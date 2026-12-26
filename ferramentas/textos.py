@@ -136,6 +136,11 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": '{feitas} of {total} lessons are ready. The others are marked "in production".',
         "pt": '{feitas} de {total} aulas prontas. As outras aparecem como "em produção".',
     },
+    "completo": {
+        "en": "{total} lessons in 19 levels, 10 to 20 minutes each. Start with lesson 1 or go to your level.",
+        "pt": "{total} aulas em 19 níveis, de 10 a 20 minutos cada. Comece pela aula 1 ou vá até o seu nível.",
+    },
+    "aulas_total": {"en": "{total} lessons", "pt": "{total} aulas"},
     "buscar": {"en": "Search for a lesson", "pt": "Buscar uma aula"},
     "exemplo_busca": {"en": "for example: loop, table, cost", "pt": "por exemplo: laço, tabela, custo"},
     "titulo_mapa": {"en": "Course map", "pt": "Mapa do curso"},

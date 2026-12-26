@@ -1,0 +1,187 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma decisão bem defendida mostra quatro coisas: os critérios, as opções recusadas com o motivo, o preço da escolhida e o sinal que faria você voltar atrás."
+imagine = """
+Uma escola compara três ônibus para a excursão. Um é barato e não tem cinto. Outro é confortável e só chega ao meio-dia. O terceiro custa mais e resolve.
+
+Quem escolheu mostra os três orçamentos e avisa: se o motorista não confirmar até quarta, voltamos à lista.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda é fictício. O app precisa mostrar o limite do cartão a qualquer hora. O sistema central, que guarda o limite, para 2 horas por noite. A equipe deu notas de 1 a 5 a três opções. Notas e pesos são inventados para a aula."
+codigo = '''
+criterios = {"dado recente": 3, "independência": 2, "custo mensal": 1}
+opcoes = {
+    "Consultar o central": (5, 1, 4),
+    "Cópia por eventos": (3, 5, 3),
+    "Ler o banco do central": (4, 1, 5),
+}
+pesos = list(criterios.values())
+placar = {}
+for nome, notas in opcoes.items():
+    placar[nome] = sum(p * n for p, n in zip(pesos, notas))
+    print(placar[nome], nome)
+primeira, segunda = sorted(placar.values(), reverse=True)[:2]
+print("Vantagem:", primeira - segunda, "de", 5 * sum(pesos))
+'''
+pergunta = "O máximo possível é 30 pontos. Qual a vantagem da primeira sobre a segunda: 1, 5 ou 10 pontos?"
+resposta = "Só 1 ponto, 22 contra 21. Uma diferença dessas cabe em uma nota mal dada. A tabela organizou a conversa, e o argumento decisivo é outro: o central para à noite, e a cópia continua respondendo."
+
+[rodar]
+intro = "Olhe as três somas e a última linha, que mede a folga da vencedora."
+
+[[linhas]]
+n = 1
+faz = "Define três critérios com pesos."
+porque = "Dado recente pesa mais porque um limite velho engana a pessoa."
+[[linhas]]
+n = 2
+faz = "Abre as opções."
+porque = "Três dão comparação de verdade."
+[[linhas]]
+n = 3
+faz = "Perguntar ao central a cada toque."
+porque = "O dado é sempre o atual, mas o app cai junto com o central."
+[[linhas]]
+n = 4
+faz = "Manter uma cópia atualizada por eventos."
+porque = "O app fica independente e pode mostrar um dado com segundos de atraso."
+[[linhas]]
+n = 5
+faz = "Ler direto o banco de dados do central."
+porque = "É barato hoje, e qualquer mudança no banco quebra o app."
+[[linhas]]
+n = 7
+faz = "Separa os pesos em uma lista."
+porque = "A ordem é a mesma das notas."
+[[linhas]]
+n = 8
+faz = "Começa o placar vazio."
+porque = "Ele vai guardar um total por opção."
+[[linhas]]
+n = 9
+faz = "Percorre as opções."
+porque = "Todas passam pela mesma conta."
+[[linhas]]
+n = 10
+faz = "Calcula o total com pesos."
+porque = "Quem discorda sabe qual número contestar."
+[[linhas]]
+n = 11
+faz = "Mostra o total e o nome."
+porque = "As recusadas aparecem também."
+[[linhas]]
+n = 12
+faz = "Pega os dois maiores totais."
+porque = "A distância entre eles diz quanto confiar na tabela."
+[[linhas]]
+n = 13
+faz = "Mostra a vantagem e o máximo possível."
+porque = "Uma vantagem pequena pede um argumento fora da tabela."
+
+[arquitetura]
+decisao = "O banco mantém uma cópia do limite alimentada por eventos. Ela responde durante as 2 horas de parada. O preço é operar mais um armazenamento e aceitar alguns segundos de atraso, com a hora da atualização na tela."
+validade = """
+**Gatilho de revisão.** Se o atraso passar de 8 segundos por três semanas seguidas, a decisão volta à mesa.
+
+**O central deixar de parar.** Sem a parada noturna, consultar direto volta a ser uma opção forte.
+
+**O app passar a autorizar compras com esse dado.** Mostrar aceita atraso; autorizar pede o valor atual.
+"""
+[[arquitetura.opcoes]]
+nome = "Consultar o central"
+ganha = "O dado é sempre o atual."
+custa = "O app para junto, 2 horas por noite."
+motivo = "Recusada: a exigência é responder a qualquer hora."
+[[arquitetura.opcoes]]
+nome = "Cópia por eventos"
+ganha = "Responde mesmo com o central parado."
+custa = "Um armazenamento a mais e segundos de atraso."
+motivo = "Escolhida: é a única que atende à noite."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ler o banco do central"
+ganha = "O menor custo mensal."
+custa = "Prende o app ao formato interno do central, que também para."
+motivo = "Recusada: soma as duas dependências."
+
+[quebre]
+intro = "**A nota que virou o jogo.** Alguém subiu um ponto na independência do central, e o placar mudou. O programa obedece ao placar."
+codigo = '''
+placar = {"Consultar o central": 23, "Cópia por eventos": 22,
+          "Ler o banco do central": 19}
+horas_fora = {"Consultar o central": 2, "Cópia por eventos": 0,
+              "Ler o banco do central": 2}
+print("Escolhida:", max(placar, key=placar.get))
+'''
+ler = """
+Sai `Consultar o central`, com 23. A opção para 2 horas por noite, e o app precisa responder a qualquer hora. A lista `horas_fora` já dizia isso, e ninguém a consultou.
+
+Soma de notas deixa um ponto forte esconder um defeito que elimina.
+"""
+conserto = '''
+placar = {"Consultar o central": 23, "Cópia por eventos": 22,
+          "Ler o banco do central": 19}
+horas_fora = {"Consultar o central": 2, "Cópia por eventos": 0,
+              "Ler o banco do central": 2}
+servem = [nome for nome in placar if horas_fora[nome] == 0]
+print("Atendem à exigência:", servem)
+print("Escolhida:", max(servem, key=placar.get))
+'''
+porque = "Primeiro a exigência elimina, depois as notas ordenam o que sobrou. Aqui sobra uma opção só, e a tabela serve para mostrar o preço dela. Se nenhuma sobrasse, a conversa seria sobre a exigência."
+
+[agora]
+pedido = "O gatilho combinado é: atraso acima de 8 segundos por três semanas seguidas. Com as medições de oito semanas, descubra em qual delas a decisão deve ser revista."
+dica = "Conte as semanas seguidas acima do limite e volte a zero quando uma ficar dentro."
+solucao = '''
+atrasos = [3, 4, 3, 9, 4, 9, 10, 11]
+seguidas = 0
+for semana, atraso in enumerate(atrasos, 1):
+    seguidas = seguidas + 1 if atraso > 8 else 0
+    print(semana, atraso, seguidas)
+    if seguidas == 3:
+        print("Rever a decisão na semana", semana)
+'''
+explica = "O gatilho dispara na semana 8. O pico da semana 4 ficou sozinho, e a contagem voltou a zero na seguinte. Exigir três semanas evita reagir a um susto e atrasa a reação a um problema real; esse é o preço do número três."
+
+[lembrar]
+resumo = "Critério, recusa com motivo, preço e gatilho: sem o quarto, a decisão não sabe quando acaba."
+[[lembrar.perguntas]]
+p = "Por que separar exigência de critério?"
+r = "A exigência elimina, e o critério ordena. Se tudo vira nota, uma opção proibida pode ganhar por pontos."
+[[lembrar.perguntas]]
+p = "O que torna um gatilho útil?"
+r = "Um número, um prazo e alguém que mede. \"Se ficar lento\" não dispara nunca."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não consultar direto o sistema central?"
+r = "\"Ele para 2 horas por noite, e o app precisa responder sempre. A cópia custa mais uma peça e segundos de atraso. Se o atraso passar de 8 segundos por três semanas, ou se o central deixar de parar, eu revejo.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tyree e Akerman (2005), Architecture Decisions: Demystifying Architecture"
+url = "https://doi.org/10.1109/ms.2005.27"
+apoia = "Registrar as decisões principais deixa a arquitetura e as razões dela mais claras para todos. DOI 10.1109/ms.2005.27."
+[[fontes]]
+tipo = "cientifica"
+texto = "Falessi e outros (2011), Decision-making techniques for software architecture design: A comparative survey"
+url = "https://doi.org/10.1145/1978802.1978812"
+apoia = "Nenhuma técnica de decisão é a melhor em tudo; cada uma tem dificuldades próprias. DOI 10.1145/1978802.1978812."
+
+[[visuais]]
+id = "notas"
+secao = "rodar"
+titulo = "A vencedora ganha por um ponto"
+como = "Tabela. Cada nota vai de 1 a 5 e é multiplicada pelo peso do critério."
+alt = "Central 21, cópia por eventos 22, ler o banco 19"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="180" y="12" width="70" height="212" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="130" y="38" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Central</text><text x="215" y="38" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Cópia</text><text x="310" y="38" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Ler o banco</text><text x="12" y="66" font-size="15" fill="#a9b7c6" text-anchor="start">dado recente, peso 3</text><text x="130" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><text x="215" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">3</text><text x="310" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">4</text><text x="12" y="114" font-size="15" fill="#a9b7c6" text-anchor="start">independência, peso 2</text><text x="130" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">1</text><text x="215" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><text x="310" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">1</text><text x="12" y="162" font-size="15" fill="#a9b7c6" text-anchor="start">custo mensal, peso 1</text><text x="130" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">4</text><text x="215" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">3</text><text x="310" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><path d="M12 194H388" stroke="#334155" stroke-width="2"/><text x="12" y="216" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Total</text><text x="130" y="216" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">21</text><text x="215" y="216" font-size="20" fill="#34d399" text-anchor="middle" font-weight="700">22</text><text x="310" y="216" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">19</text></svg>
+'''
+[[visuais]]
+id = "gatilho"
+secao = "agora"
+titulo = "O gatilho espera três semanas seguidas"
+como = "Barras. Cada barra é uma semana. A linha tracejada é o limite de 8 segundos; em rosa, as semanas acima dele."
+alt = "Oito barras de atraso; a semana 4 passa do limite sozinha, e as semanas 6, 7 e 8 passam juntas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="26" y="158" width="32" height="42" rx="4" fill="#6aaeff"/><text x="42" y="151" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="42" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="71" y="144" width="32" height="56" rx="4" fill="#6aaeff"/><text x="87" y="137" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="87" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="116" y="158" width="32" height="42" rx="4" fill="#6aaeff"/><text x="132" y="151" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="132" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="161" y="74" width="32" height="126" rx="4" fill="#f472b6"/><text x="177" y="67" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="177" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="206" y="144" width="32" height="56" rx="4" fill="#6aaeff"/><text x="222" y="137" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="222" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="251" y="74" width="32" height="126" rx="4" fill="#f472b6"/><text x="267" y="67" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="267" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><rect x="296" y="60" width="32" height="140" rx="4" fill="#f472b6"/><text x="312" y="53" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">10</text><text x="312" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><rect x="341" y="46" width="32" height="154" rx="4" fill="#f472b6"/><text x="357" y="39" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">11</text><text x="357" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><path d="M16 88H388" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="20" y="80" font-size="15" fill="#facc15" text-anchor="start">limite: 8 s</text><path d="M250 232V238H374V232" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="312" y="255" font-size="15" fill="#f472b6" text-anchor="middle">três seguidas</text><text x="20" y="255" font-size="15" fill="#a9b7c6" text-anchor="start">semana</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M16 88H388"/></circle></svg>
+'''

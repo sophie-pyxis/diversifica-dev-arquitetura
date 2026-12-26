@@ -1,0 +1,189 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Interview practice means answering aloud, comparing with a rubric and repeating your weakest point. A small program looks after the order and the clues; the judgement stays with a person."
+imagine = """
+People learning to park practise between two cones in an empty street. A cone can't drive. It only falls when the car touches it, so it shows the same mistake every time, in the same way.
+
+A real street has people, rain and hurry. The cones train your hands. The person beside you says what the cones can't see.
+"""
+
+[preveja]
+intro = """
+**The program.** It runs on your machine, with no internet and no language model. The rubric has three criteria: a number, an alternative that was considered and a limit you admit to. Each criterion has pieces of text that act as **clues**.
+
+The answers come from a fictional person. The criteria belong to this lesson; build your own from the job description.
+"""
+codigo = '''
+rubric = {"number": ["%", "days"], "alternative": ["instead of"], "limit": ["don't know", "haven't measured"]}
+answers = {
+    "Tell me about a hard decision": "I chose the queue instead of a direct call. The delay fell from 9 to 2 days.",
+    "Tell me about a mistake": "I underestimated the deadline. I warned people early and haven't measured the effect yet.",
+}
+scores = {}
+for question, answer in answers.items():
+    found = [c for c, clues in rubric.items() if any(p in answer.lower() for p in clues)]
+    scores[question] = len(found)
+    missing = [c for c in rubric if c not in found]
+    print(f"{question}: {len(found)} out of 3, missing {missing}")
+print("Repeat first:", min(scores, key=scores.get))
+'''
+pergunta = "How many criteria does the answer about the mistake meet: 0, 1 or 2?"
+resposta = "One. It admits a limit, \"haven't measured\", but brings no number and no alternative. The answer about the decision meets 2. So the program tells you to repeat the one about the mistake first."
+
+[rodar]
+intro = "Look at the `missing` list for each answer. It is worth more than the score, because it says what to add on the next attempt."
+
+[[linhas]]
+n = 1
+faz = "Opens the rubric, with the clues for each criterion."
+porque = "The criteria are written before the answer, so you can't move the bar to please yourself."
+[[linhas]]
+n = 2
+faz = "Opens the practice answers."
+porque = "They are transcripts of what was said aloud."
+[[linhas]]
+n = 3
+faz = "The first question and its answer."
+porque = "It has a choice, a rejected option and a measure."
+[[linhas]]
+n = 4
+faz = "The second question and its answer."
+porque = "It is honest, but the listener can't tell how big the mistake was."
+[[linhas]]
+n = 6
+faz = "Prepares the scores."
+porque = "They will decide the order of the next session."
+[[linhas]]
+n = 7
+faz = "Goes through the questions."
+porque = "They all face the same rubric."
+[[linhas]]
+n = 8
+faz = "Picks the criteria with at least one clue in the text."
+porque = "This is a word search. The program doesn't understand the sentence."
+[[linhas]]
+n = 9
+faz = "Stores how many criteria appeared."
+porque = "One point per criterion, with no weights."
+[[linhas]]
+n = 10
+faz = "Lists what didn't appear."
+porque = "It is your exercise for the next round."
+[[linhas]]
+n = 11
+faz = "Shows the score and what is missing."
+porque = "A score with no reason teaches nothing."
+[[linhas]]
+n = 12
+faz = "Chooses the question with the lowest score."
+porque = "We tend to repeat the answer we like."
+
+[arquitetura]
+decisao = "A fictional candidate practises for 15 minutes a day with the local program and, once a week, answers the same questions for a colleague. The price is writing the rubric by hand and accepting that the program won't notice a muddled answer that uses the right words."
+validade = """
+**The scores have stopped changing.** If they have all reached 3, the clues have become too gentle for you. Change the questions.
+
+**The job has changed.** Another job calls for other criteria. Rebuild the rubric from the advert.
+
+**Your colleague and the program always disagree.** Trust your colleague and repair the clues.
+"""
+[[arquitetura.opcoes]]
+nome = "Local program plus a person each week"
+ganha = "Daily practice without exposing your stories."
+custa = "The rubric takes work at the start."
+motivo = "Chosen: it combines regular practice and judgement."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Talking to a language model"
+ganha = "New questions and instant follow-ups."
+custa = "Your stories leave the machine, and praise may come without a reason."
+motivo = "Turned down here: the stories mention people. With fictional data, it can help."
+[[arquitetura.opcoes]]
+nome = "Rereading prepared answers"
+ganha = "It takes little effort."
+custa = "Recognising the text feels like being able to say it."
+motivo = "Turned down: in the interview there is no text to recognise."
+
+[quebre]
+intro = "Someone found out the clues and built an answer from nothing else."
+codigo = '''
+rubric = {"number": ["%", "days"], "alternative": ["instead of"], "limit": ["don't know", "haven't measured"]}
+answer = "I don't know, instead of, 100% in 3 days."
+points = 0
+for clues in rubric.values():
+    if any(p in answer.lower() for p in clues):
+        points += 1
+print(f"Score: {points} out of 3")
+'''
+ler = "Full marks for a sentence that makes no sense. Nothing failed on screen, and the result is wrong: the program measured words, and the rubric wanted ideas."
+conserto = '''
+rubric = {"number": ["%", "days"], "alternative": ["instead of"], "limit": ["don't know", "haven't measured"]}
+answer = "I don't know, instead of, 100% in 3 days."
+listener = {"number": False, "alternative": False, "limit": False}
+clues_found, points = 0, 0
+for criterion, clues in rubric.items():
+    if any(p in answer.lower() for p in clues):
+        clues_found += 1
+        points += listener[criterion]
+print(f"Clues: {clues_found} out of 3. Confirmed by the listener: {points}")
+'''
+porque = "The clue is now an invitation to look, and the point only counts when someone confirms it. That can be you, listening to the recording the next day. Choose another person when you can: research on self-assessment shows that the marks we give ourselves match our performance poorly, and tend to be generous."
+
+[agora]
+pedido = "You have practised over five days. Each record has a question, a day and a score from 0 to 3. Choose today's two questions: first the lowest **latest** score; on a tie, the one left longest without practice."
+dica = "Go through in day order and let the new record replace the old one. A tuple with score and day already sorts by both."
+solucao = '''
+history = [
+    ("decision", 1, 2), ("mistake", 1, 1), ("cost", 2, 1),
+    ("risk", 3, 3), ("mistake", 4, 3), ("decision", 5, 1),
+]
+latest = {}
+for question, day, score in history:
+    latest[question] = (score, day)
+queue = sorted(latest, key=latest.get)
+for question in queue:
+    score, day = latest[question]
+    print(f"{question}: score {score}, day {day}")
+print("Today:", queue[:2])
+'''
+explica = "Cost and decision go in today, both with a score of 1. Cost comes first because it has been idle since day 2. The decision fell from 2 to 1, and that happens: a score is one attempt, with tiredness and hurry inside it. The mistake went from 1 to 3 and can rest. Look at the direction over several rounds before concluding that you got worse."
+
+[lembrar]
+resumo = "Write the rubric first, answer aloud, ask someone to confirm and go back to your weakest point."
+[[lembrar.perguntas]]
+p = "What can't the program in this lesson assess?"
+r = "Meaning, tone, clarity and truth. It finds words, counts and sorts."
+[[lembrar.perguntas]]
+p = "Why not rely on your own score alone?"
+r = "Because self-assessment has a weak to modest relationship with performance, and on average it leans upwards. A rubric and another person reduce the problem without removing it."
+[[lembrar.perguntas]]
+p = "In an interview: \"how did you prepare for today?\""
+r = "\"I read the advert, wrote down what it asks for and practised five questions aloud with a colleague. What I worked on most was stating the limit of each result.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dunning, Heath and Suls (2004), Flawed Self-Assessment: Implications for Health, Education, and the Workplace"
+url = "https://doi.org/10.1111/j.1529-1006.2004.00018.x"
+apoia = "A review of research: the marks we give ourselves have a weak to modest relationship with performance, and people tend to overrate themselves. DOI 10.1111/j.1529-1006.2004.00018.x."
+[[fontes]]
+tipo = "oficial"
+texto = "OPM, the United States government's personnel office, Structured Interviews"
+url = "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/"
+apoia = "In a structured interview, the questions are the same, in the same order, and every answer goes through the same scale."
+
+[[visuais]]
+id = "cones"
+secao = "imagine"
+titulo = "The cone shows where you touched it; the person beside you says why"
+como = "Illustration seen from the side. The car moves in and out of the space between the two cones."
+alt = "A blue car moves between two orange cones, with two people inside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 190H400" stroke="#475569" stroke-width="4"/><path d="M20 206H60M100 206H140M180 206H220M260 206H300M340 206H380" stroke="#facc15" stroke-width="4"/><g class="move"><path d="M108 168q0-34 34-36l22-34q6-8 16-8h54q10 0 16 8l20 34q24 4 24 36z" fill="#6aaeff"/><path d="M160 130l18-28h26v28zM212 130v-28h22l16 28z" fill="#0f1419"/><circle cx="190" cy="116" r="9" fill="#8d5a3b"/><circle cx="224" cy="116" r="9" fill="#f3c9a5"/><g fill="#14181d" stroke="#a9b7c6" stroke-width="5"><circle cx="146" cy="172" r="15"/><circle cx="254" cy="172" r="15"/></g><animateTransform attributeName="transform" type="translate" values="-22 0;22 0;-22 0" dur="5s" repeatCount="indefinite"/></g><g fill="#fb923c"><path d="M42 188l16-62 16 62z"/><path d="M326 188l16-62 16 62z"/><rect x="34" y="184" width="48" height="8" rx="3"/><rect x="318" y="184" width="48" height="8" rx="3"/></g><path d="M51 154h14M335 154h14" stroke="#e6edf3" stroke-width="9"/><text x="200" y="34" font-size="17" fill="#fb923c" text-anchor="middle" font-weight="700">the rubric always marks the same</text><text x="200" y="58" font-size="16" fill="#a9b7c6" text-anchor="middle">the listener explains the reason</text><text x="200" y="236" font-size="15" fill="#a9b7c6" text-anchor="middle">empty street, same mistake in view</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "agora"
+titulo = "Each lap of practice chooses the next question"
+como = "Cycle. Follow the arrows. Today's record decides where you start tomorrow."
+alt = "Cycle of four steps: choose the weakest, answer aloud, check with the rubric and record score and day"
+spec = '''{"type": "cycle", "title": "", "represents": "one lap of practice", "width": 640, "radius": 120, "center": "15 minutes", "steps": [{"label": "Choose", "sub": "the weakest", "kind": "env"}, {"label": "Answer", "sub": "aloud", "kind": "app"}, {"label": "Check", "sub": "with the rubric", "kind": "gold"}, {"label": "Record", "sub": "score and day", "kind": "silver"}]}'''

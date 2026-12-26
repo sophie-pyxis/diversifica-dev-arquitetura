@@ -1,0 +1,187 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A well-defended decision shows four things: the criteria, the rejected options with the reason, the price of the chosen one and the signal that would make you go back."
+imagine = """
+A school compares three coaches for a trip. One is cheap and has no seat belts. Another is comfortable and only arrives at midday. The third costs more and does the job.
+
+The person who chose shows all three quotes and adds: if the driver has not confirmed by Wednesday, we go back to the list.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda is a fictional bank. The app has to show the card limit at any hour. The central system, which holds the limit, stops for 2 hours every night. The team scored three options from 1 to 5. The scores and weights are invented for the lesson."
+codigo = '''
+criteria = {"fresh data": 3, "independence": 2, "monthly cost": 1}
+options = {
+    "Ask the central system": (5, 1, 4),
+    "Copy fed by events": (3, 5, 3),
+    "Read the central database": (4, 1, 5),
+}
+weights = list(criteria.values())
+board = {}
+for name, scores in options.items():
+    board[name] = sum(w * s for w, s in zip(weights, scores))
+    print(board[name], name)
+first, second = sorted(board.values(), reverse=True)[:2]
+print("Lead:", first - second, "of", 5 * sum(weights))
+'''
+pergunta = "The highest possible score is 30 points. What is the lead of the first over the second: 1, 5 or 10 points?"
+resposta = "Only 1 point, 22 against 21. A gap like that fits inside one badly judged score. The table set the conversation in order, and the deciding argument is another one: the central system stops at night, and the copy keeps answering."
+
+[rodar]
+intro = "Look at the three sums and the last line, which measures the winner's margin."
+
+[[linhas]]
+n = 1
+faz = "Sets three criteria with weights."
+porque = "Fresh data weighs more because an old limit misleads the customer."
+[[linhas]]
+n = 2
+faz = "Opens the options."
+porque = "Three give a real comparison."
+[[linhas]]
+n = 3
+faz = "Ask the central system at every tap."
+porque = "The data is always current, but the app goes down with the central system."
+[[linhas]]
+n = 4
+faz = "Keep a copy updated by events."
+porque = "The app becomes independent and may show data that is a few seconds old."
+[[linhas]]
+n = 5
+faz = "Read the central system's database directly."
+porque = "It is cheap today, and any change to the database breaks the app."
+[[linhas]]
+n = 7
+faz = "Puts the weights in a list."
+porque = "The order matches the scores."
+[[linhas]]
+n = 8
+faz = "Starts with an empty board."
+porque = "It will hold one total per option."
+[[linhas]]
+n = 9
+faz = "Goes through the options."
+porque = "They all go through the same sum."
+[[linhas]]
+n = 10
+faz = "Works out the weighted total."
+porque = "Anyone who disagrees knows which number to challenge."
+[[linhas]]
+n = 11
+faz = "Shows the total and the name."
+porque = "The rejected ones appear too."
+[[linhas]]
+n = 12
+faz = "Takes the two highest totals."
+porque = "The distance between them says how far to trust the table."
+[[linhas]]
+n = 13
+faz = "Shows the lead and the highest possible score."
+porque = "A small lead calls for an argument from outside the table."
+
+[arquitetura]
+decisao = "The bank keeps a copy of the limit fed by events. It answers during the 2-hour stop. The price is running one more data store and accepting a few seconds of delay, with the update time shown on the screen."
+validade = """
+**Review trigger.** If the delay goes above 8 seconds for three weeks in a row, the decision comes back to the table.
+
+**The central system no longer stops.** Without the nightly stop, asking it directly becomes a strong option again.
+
+**The app starts authorising purchases with this data.** Displaying tolerates a delay; authorising needs the current value.
+"""
+[[arquitetura.opcoes]]
+nome = "Ask the central system"
+ganha = "The data is always current."
+custa = "The app stops with it, 2 hours a night."
+motivo = "Turned down: the requirement is to answer at any hour."
+[[arquitetura.opcoes]]
+nome = "Copy fed by events"
+ganha = "It answers even when the central system is down."
+custa = "One more data store and seconds of delay."
+motivo = "Chosen: it is the only one that works at night."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Read the central database"
+ganha = "The lowest monthly cost."
+custa = "It ties the app to the internal format of the central system, which also stops."
+motivo = "Turned down: it adds both dependencies together."
+
+[quebre]
+intro = "**The score that turned the game.** Someone raised the central system's independence by one point, and the board changed. The program obeys the board."
+codigo = '''
+board = {"Ask the central system": 23, "Copy fed by events": 22,
+          "Read the central database": 19}
+hours_down = {"Ask the central system": 2, "Copy fed by events": 0,
+              "Read the central database": 2}
+print("Chosen:", max(board, key=board.get))
+'''
+ler = """
+Out comes `Ask the central system`, with 23. That option stops for 2 hours a night, and the app has to answer at any hour. The `hours_down` dictionary already said so, and nobody looked at it.
+
+Adding up scores lets a strong point hide a defect that rules the option out.
+"""
+conserto = '''
+board = {"Ask the central system": 23, "Copy fed by events": 22,
+          "Read the central database": 19}
+hours_down = {"Ask the central system": 2, "Copy fed by events": 0,
+              "Read the central database": 2}
+fit = [name for name in board if hours_down[name] == 0]
+print("Meet the requirement:", fit)
+print("Chosen:", max(fit, key=board.get))
+'''
+porque = "First the requirement rules options out, then the scores rank what is left. Here only one option is left, and the table serves to show its price. If none were left, the conversation would be about the requirement."
+
+[agora]
+pedido = "The agreed trigger is: a delay above 8 seconds for three weeks in a row. With eight weeks of measurements, find the week in which the decision should be reviewed."
+dica = "Count the weeks in a row above the limit and go back to zero when one falls within it."
+solucao = '''
+delays = [3, 4, 3, 9, 4, 9, 10, 11]
+streak = 0
+for week, delay in enumerate(delays, 1):
+    streak = streak + 1 if delay > 8 else 0
+    print(week, delay, streak)
+    if streak == 3:
+        print("Review the decision in week", week)
+'''
+explica = "The trigger fires in week 8. The peak in week 4 stood alone, and the count went back to zero the week after. Asking for three weeks avoids reacting to a one-off and delays the reaction to a real problem; that is the price of the number three."
+
+[lembrar]
+resumo = "Criteria, rejection with a reason, price and trigger: without the fourth, the decision does not know when it ends."
+[[lembrar.perguntas]]
+p = "Why separate a requirement from a criterion?"
+r = "A requirement rules out, and a criterion ranks. If everything becomes a score, a forbidden option can win on points."
+[[lembrar.perguntas]]
+p = "What makes a trigger useful?"
+r = "A number, a period and someone who measures. \"If it gets slow\" never fires."
+[[lembrar.perguntas]]
+p = "In an interview: why not ask the central system directly?"
+r = "\"It stops for 2 hours a night, and the app has to answer at all times. The copy costs one more piece and seconds of delay. If the delay goes above 8 seconds for three weeks, or if the central system no longer stops, I review it.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Tyree and Akerman (2005), Architecture Decisions: Demystifying Architecture"
+url = "https://doi.org/10.1109/ms.2005.27"
+apoia = "Documenting the major decisions makes the architecture and its rationale clearer for everyone. DOI 10.1109/ms.2005.27."
+[[fontes]]
+tipo = "cientifica"
+texto = "Falessi and others (2011), Decision-making techniques for software architecture design: A comparative survey"
+url = "https://doi.org/10.1145/1978802.1978812"
+apoia = "No decision-making technique is best at everything; each has its own difficulties. DOI 10.1145/1978802.1978812."
+
+[[visuais]]
+id = "notas"
+secao = "rodar"
+titulo = "The winner leads by one point"
+como = "Table. Each score runs from 1 to 5 and is multiplied by the criterion's weight."
+alt = "Central 21, copy fed by events 22, reading the database 19"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="180" y="12" width="70" height="212" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="130" y="38" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Central</text><text x="215" y="38" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Copy</text><text x="310" y="38" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Read DB</text><text x="12" y="66" font-size="15" fill="#a9b7c6" text-anchor="start">fresh data, weight 3</text><text x="130" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><text x="215" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">3</text><text x="310" y="90" font-size="18" fill="#e6edf3" text-anchor="middle">4</text><text x="12" y="114" font-size="15" fill="#a9b7c6" text-anchor="start">independence, weight 2</text><text x="130" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">1</text><text x="215" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><text x="310" y="138" font-size="18" fill="#e6edf3" text-anchor="middle">1</text><text x="12" y="162" font-size="15" fill="#a9b7c6" text-anchor="start">monthly cost, weight 1</text><text x="130" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">4</text><text x="215" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">3</text><text x="310" y="186" font-size="18" fill="#e6edf3" text-anchor="middle">5</text><path d="M12 194H388" stroke="#334155" stroke-width="2"/><text x="12" y="216" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Total</text><text x="130" y="216" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">21</text><text x="215" y="216" font-size="20" fill="#34d399" text-anchor="middle" font-weight="700">22</text><text x="310" y="216" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">19</text></svg>
+'''
+[[visuais]]
+id = "gatilho"
+secao = "agora"
+titulo = "The trigger waits for three weeks in a row"
+como = "Bars. Each bar is a week. The dashed line is the 8-second limit; the pink bars are the weeks above it."
+alt = "Eight delay bars; week 4 goes over the limit alone, and weeks 6, 7 and 8 go over together"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="26" y="158" width="32" height="42" rx="4" fill="#6aaeff"/><text x="42" y="151" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="42" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><rect x="71" y="144" width="32" height="56" rx="4" fill="#6aaeff"/><text x="87" y="137" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="87" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><rect x="116" y="158" width="32" height="42" rx="4" fill="#6aaeff"/><text x="132" y="151" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="132" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><rect x="161" y="74" width="32" height="126" rx="4" fill="#f472b6"/><text x="177" y="67" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="177" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><rect x="206" y="144" width="32" height="56" rx="4" fill="#6aaeff"/><text x="222" y="137" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="222" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><rect x="251" y="74" width="32" height="126" rx="4" fill="#f472b6"/><text x="267" y="67" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="267" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><rect x="296" y="60" width="32" height="140" rx="4" fill="#f472b6"/><text x="312" y="53" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">10</text><text x="312" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><rect x="341" y="46" width="32" height="154" rx="4" fill="#f472b6"/><text x="357" y="39" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">11</text><text x="357" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><path d="M16 88H388" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="20" y="80" font-size="15" fill="#facc15" text-anchor="start">limit: 8 s</text><path d="M250 232V238H374V232" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="312" y="255" font-size="15" fill="#f472b6" text-anchor="middle">three in a row</text><text x="20" y="255" font-size="15" fill="#a9b7c6" text-anchor="start">week</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M16 88H388"/></circle></svg>
+'''

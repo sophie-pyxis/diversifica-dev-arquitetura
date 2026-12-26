@@ -1,0 +1,187 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "With 30 domains, centralise the rules and decentralise the work. The rule becomes code that checks every publication, and the people at the centre deal only with exceptions."
+imagine = """
+At a street market, each stall chooses its fruit, its prices and how to lay them out. The market looks after the power, the certified scales and the hygiene rules.
+
+If the market wanted to pick every tomato, nobody would open before noon. If it had no rules at all, one faulty scale would cost all the stalls their customers' trust.
+"""
+
+[preveja]
+intro = """
+**The case.** The farming cooperative Raízes is fictional and has 30 domains: harvest, freight, members and others. Each one publishes about 10 data products and changes each product twice a month. There are 500 TB today, growing by 40% a year.
+
+A person takes 3 hours to review a change. The central team has 4 people, with 140 working hours a month each. The numbers are invented.
+"""
+codigo = '''
+domains, products, changes = 30, 10, 2
+review_hours = 3
+team_hours = 4 * 140
+total = domains * products * changes
+tb = 500 * 1.4 ** 3
+print(f"{domains * products} products, {total} changes a month, {tb:.0f} TB in 3 years")
+for name, share in [("review everything", 1.0), ("exceptions only", 0.1)]:
+    hours = total * share * review_hours
+    load = hours / team_hours
+    print(f"{name}: {hours:.0f} h of {team_hours} h, load {load:.0%}")
+'''
+pergunta = "Can the central team review all the changes of the month with 560 hours?"
+resposta = "No. It would take 1800 hours, more than three times what the team has. If a program checks the rules and only 10% of the changes go to a person, there are 180 hours of work left."
+
+[rodar]
+intro = "Look at the load in the last two lines. Above 100%, the queue grows every month and never empties. The 1372 TB look impressive, but the review is what gets tight first."
+
+[[linhas]]
+n = 1
+faz = "Keeps domains, products per domain and changes per month."
+porque = "The number of people publishing weighs more than the size of the data."
+[[linhas]]
+n = 2
+faz = "Keeps the hours of one review."
+porque = "It is a time measured with the reviewers, not a hopeful guess."
+[[linhas]]
+n = 3
+faz = "Works out the team's hours in a month."
+porque = "This is the capacity. Hiring one person adds only 140."
+[[linhas]]
+n = 4
+faz = "Works out the changes of the month."
+porque = "There are 600. This is the work that arrives."
+[[linhas]]
+n = 5
+faz = "Projects the volume in 3 years."
+porque = "Forty per cent a year almost triples in 3 years."
+[[linhas]]
+n = 6
+faz = "Shows the three quantities."
+porque = "Each one calls for a different kind of care: rules, review and storage."
+[[linhas]]
+n = 7
+faz = "Compares reviewing everything with reviewing only exceptions."
+porque = "The 10% is a target. If it turns out to be 40%, the design has failed."
+[[linhas]]
+n = 8
+faz = "Works out the hours of each case."
+porque = "Work = changes × time for each one."
+[[linhas]]
+n = 9
+faz = "Divides by the capacity."
+porque = "Close to 100% there is already a long wait, as you saw in the lessons on queues."
+[[linhas]]
+n = 10
+faz = "Shows the load."
+porque = "It is the argument for automating the rule, without blaming anyone."
+
+[arquitetura]
+decisao = "One catalogue, 30 domains and a shared platform. The domain decides the content and publishes on its own once it passes three rules checked by code: owner, classification and contract. The central team maintains the rules and handles exceptions with a deadline. The price is building and maintaining the platform. If the check goes down, nothing new is published and the last version of each product stays available."
+validade = "Review it if exceptions go above 20% for two months, if a domain has nobody to look after the data or if few domains are left. With 3 or 4, a central team that works closely with the areas can usually cope."
+[[arquitetura.opcoes]]
+nome = "Rules at the centre, work in the domains"
+ganha = "Those who know the data look after it, and the rule applies to all."
+custa = "A platform to maintain and domains that need to learn."
+motivo = "Chosen: the sum shows that reviewing everything does not fit."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A central team does everything"
+ganha = "One standard, with one team responsible."
+custa = "A queue of more than three months of work every month."
+motivo = "Turned down: to cope, the team would have to go from 4 to 13 people."
+[[arquitetura.opcoes]]
+nome = "Each domain with its own platform"
+ganha = "Full autonomy."
+custa = "Thirty ways of protecting data and thirty bills."
+motivo = "Turned down: nobody could answer who saw a member's tax number."
+
+[quebre]
+intro = "**The rule that lets things through.** The check refuses a product with no classification. Someone wrote the condition as a comparison with an empty text."
+codigo = '''
+products = [
+    {"name": "harvest", "level": "internal"},
+    {"name": "members", "level": None},
+]
+for p in products:
+    if p["level"] != "":
+        print(f"{p['name']}: published")
+    else:
+        print(f"{p['name']}: refused, classification missing")
+'''
+ler = """
+`members` was published with no classification. The field came as `None`, which is different from `""`, and the condition refused only the empty text.
+
+It is a one-line defect with a large effect: the rule exists, everyone trusts it, and a product with personal data got through.
+"""
+conserto = '''
+products = [
+    {"name": "harvest", "level": "internal"},
+    {"name": "members", "level": None},
+]
+allowed = ["public", "internal", "personal"]
+for p in products:
+    if p["level"] in allowed:
+        print(f"{p['name']}: published")
+    else:
+        print(f"{p['name']}: refused, classification missing")
+'''
+porque = "The rule now says what it accepts, instead of trying to list everything it refuses. So `None`, empty text and typing mistakes stay out. A rule in code also needs tests with bad cases."
+
+[agora]
+pedido = """
+Autonomy has a floor: the domain may be stricter than the centre, never looser. The centre requires hiding `tax_number` and `phone`.
+
+`freight` hides `tax_number`, `phone` and `plate`. `harvest` hides only `tax_number`. Show who may publish and what is missing.
+"""
+dica = "For each domain, list what is in the centre's requirement and is not in the domain's own rule."
+solucao = '''
+centre = ["tax_number", "phone"]
+rules = {"freight": ["tax_number", "phone", "plate"], "harvest": ["tax_number"]}
+for domain, hides in rules.items():
+    missing = [field for field in centre if field not in hides]
+    extra = [field for field in hides if field not in centre]
+    if missing:
+        print(f"{domain}: cannot publish, must hide {', '.join(missing)}")
+    else:
+        print(f"{domain}: publishes, with extra care for {', '.join(extra)}")
+'''
+explica = "`freight` passes and also protects the number plate, a decision of its own. `harvest` does not pass. The boundary is clear: the centre sets the minimum and the domain decides the rest, with no meeting."
+
+[lembrar]
+resumo = "Rules at the centre and in code, work in the domain, people only for exceptions."
+[[lembrar.perguntas]]
+p = "What stays at the centre and what goes to the domains?"
+r = "The minimum rules, the catalogue and the platform stay at the centre. The meaning of the data, its quality and the pace of publishing go to the domains."
+[[lembrar.perguntas]]
+p = "How can you tell that governance has become a queue?"
+r = "Measure the time between asking and publishing, and the share of changes that goes to a person."
+[[lembrar.perguntas]]
+p = "In an interview: what if a domain has nobody to look after its data?"
+r = "It does not become an autonomous domain on day one. The platform team looks after it together with them for an agreed period, and autonomy comes with a named person."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Goedegebuure and others (2024), Data Mesh: A Systematic Gray Literature Review"
+url = "https://doi.org/10.1145/3687301"
+apoia = "A review of 114 industry texts on the four principles, among them federated computational governance. It sums up practitioners' accounts; it does not measure results. DOI 10.1145/3687301."
+[[fontes]]
+tipo = "tecnica"
+texto = "Zhamak Dehghani (2020), Data Mesh Principles and Logical Architecture"
+url = "https://martinfowler.com/articles/data-mesh-principles.html"
+apoia = "What belongs to the domains, to the platform and to shared governance."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "The market handles what is shared; the stall, what is its own"
+como = "Illustration. The yellow line with light bulbs runs over every stall. What is on each table is that stall's choice."
+alt = "Three market stalls, with fruit, cheese and flowers, under the same line of light bulbs"
+svg = '''
+<svg viewBox="0 0 400 242" font-family="system-ui"><rect width="400" height="242" fill="#0f1419"/><path d="M14 40H386" stroke="#facc15" stroke-width="5"/><path d="M40 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="40" cy="60" r="7" fill="#fde68a"/><path d="M120 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="120" cy="60" r="7" fill="#fde68a"/><path d="M200 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="200" cy="60" r="7" fill="#fde68a"/><path d="M280 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="280" cy="60" r="7" fill="#fde68a"/><path d="M360 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="360" cy="60" r="7" fill="#fde68a"/><path d="M20 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M38 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M56 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M74 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M92 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M110 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M26 112V196M122 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="20" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="36" cy="150" r="9" fill="#facc15"/><circle cx="55" cy="150" r="9" fill="#facc15"/><circle cx="74" cy="150" r="9" fill="#facc15"/><circle cx="93" cy="150" r="9" fill="#facc15"/><circle cx="112" cy="150" r="9" fill="#facc15"/><text x="74" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">fruit</text><path d="M146 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M164 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M182 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M200 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M218 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M236 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M152 112V196M248 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="146" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="162" cy="150" r="9" fill="#f3ead2"/><circle cx="181" cy="150" r="9" fill="#f3ead2"/><circle cx="200" cy="150" r="9" fill="#f3ead2"/><circle cx="219" cy="150" r="9" fill="#f3ead2"/><circle cx="238" cy="150" r="9" fill="#f3ead2"/><text x="200" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">cheese</text><path d="M272 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M290 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M308 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M326 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M344 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M362 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M278 112V196M374 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="272" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="288" cy="150" r="9" fill="#f472b6"/><circle cx="307" cy="150" r="9" fill="#f472b6"/><circle cx="326" cy="150" r="9" fill="#f472b6"/><circle cx="345" cy="150" r="9" fill="#f472b6"/><circle cx="364" cy="150" r="9" fill="#f472b6"/><text x="326" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">flowers</text><text x="200" y="24" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">power, scales and rules are shared</text><text x="200" y="226" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">each stall looks after what it sells</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "The domains work between the rules and the platform"
+como = "Three bands. The rules come down from the top; the tools come up from the bottom; in the middle, each domain publishes at its own pace."
+alt = "A band of rules as code at the top, the domains harvest, freight and 28 more in the middle and the shared platform at the bottom, with arrows towards the domains"
+svg = '''
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><rect x="14" y="14" width="372" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Rules as code</text><text x="200" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">owner, class and contract</text><rect x="14" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="72" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Harvest</text><text x="72" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domain</text><path d="M72 66L72 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M72 102L66.0 92.0L78.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.0s" repeatCount="indefinite" path="M72 66L72 92"/></circle><path d="M72 198L72 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M72 162L78.0 172.0L66.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.0s" repeatCount="indefinite" path="M72 198L72 172"/></circle><rect x="142" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Freight</text><text x="200" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domain</text><path d="M200 66L200 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M200 102L194.0 92.0L206.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 66L200 92"/></circle><path d="M200 198L200 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 162L206.0 172.0L194.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 198L200 172"/></circle><rect x="270" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">+ 28</text><text x="328" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domains</text><path d="M328 66L328 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M328 102L322.0 92.0L334.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M328 66L328 92"/></circle><path d="M328 198L328 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M328 162L334.0 172.0L322.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M328 198L328 172"/></circle><rect x="14" y="200" width="372" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Shared platform</text><text x="200" y="241.5" font-size="15" text-anchor="middle" fill="#b9c5d2">templates, catalogue, cost</text></svg>
+'''

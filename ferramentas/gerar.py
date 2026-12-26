@@ -491,16 +491,20 @@ def pagina_trilha(niveis: list[mapa.Nivel], prontas: dict) -> str:
                     f'<li data-busca="{busca}"><span>{texto}<em>{t("producao")}</em></span></li>'
                 )
         feitas = sum(a.chave in prontas for a in n.aulas)
-        conta = t("prontas", feitas=feitas, total=len(n.aulas))
+        conta = t(
+            "aulas_total" if feitas == len(n.aulas) else "prontas",
+            feitas=feitas,
+            total=len(n.aulas),
+        )
         blocos.append(
-            f'<details class="nivel" id="n{n.numero}"{" open" if feitas else ""}><summary><span class="ordem">{n.numero}</span>'
+            f'<details class="nivel" id="n{n.numero}"{" open" if n.numero == 1 else ""}><summary><span class="ordem">{n.numero}</span>'
             f"<span><strong>{e(n.titulo)}</strong><small>{e(n.promessa)}</small></span>"
             f'<span class="conta">{conta}</span></summary><ul class="aulas">{"".join(itens)}</ul></details>'
         )
     total = sum(len(n.aulas) for n in niveis)
     miolo = f"""<header class="abre"><h1>{t("site")}</h1>
 <p class="objetivo">{t("promessa")}</p>
-<p class="meta">{t("situacao", feitas=len(prontas), total=numero(total))}</p></header>
+<p class="meta">{t("completo" if len(prontas) == total else "situacao", feitas=numero(len(prontas)), total=numero(total))}</p></header>
 <div class="capa">{abertura("trilha")}</div>
 <div class="busca"><label for="busca">{t("buscar")}</label>
 <input id="busca" type="search" placeholder="{t("exemplo_busca")}" autocomplete="off">

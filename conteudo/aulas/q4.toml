@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Use uma chamada direta quando quem pede precisa da resposta para continuar. Quando um fato interessa a vários e pode esperar, publique um evento e cuide de duas coisas: repetição e atraso."
+imagine = """
+Uma escola avisa que a festa mudou de dia. Ligar para cada família prende a secretaria a tarde inteira. O aviso no mural resolve, e cada família lê quando passa.
+
+Mas, para saber se uma criança pode sair mais cedo hoje, a secretaria liga. Ela precisa da resposta agora.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício. Cada pagamento interessa a quatro sistemas. O antifraude decide se o pagamento segue; os outros três só precisam saber que ele aconteceu. Os tempos, em milissegundos, são inventados.
+
+O programa compara dois desenhos: chamar os quatro em sequência, ou chamar só quem responde e publicar um evento para o resto.
+"""
+codigo = '''
+sistemas = {
+    "antifraude": (80, True),
+    "recibo": (90, False),
+    "pontos": (110, False),
+    "relatório": (200, False),
+}
+pagamento, publicar = 120, 10
+todos = pagamento + sum(tempo for tempo, responde in sistemas.values())
+misto = pagamento + publicar + sum(t for t, r in sistemas.values() if r)
+for nome, (tempo, responde) in sistemas.items():
+    meio = "chamada" if responde else "evento"
+    print(f"{nome}: {meio}")
+print("Tudo por chamada:", todos, "ms;", "misto:", misto, "ms")
+'''
+pergunta = "Com chamadas para todos, a pessoa espera 600 ms. No desenho misto, espera quanto: 210, 400 ou 590?"
+resposta = "Espera 210 ms: 120 do pagamento, 80 do antifraude e 10 para gravar o evento. Recibo, pontos e relatório saem do caminho. Eles continuam acontecendo, um pouco depois, e uma falha no relatório deixa de derrubar o pagamento."
+
+[rodar]
+intro = "Veja qual sistema fica como chamada. A diferença entre os dois totais é o que saiu do caminho da pessoa."
+
+[[linhas]]
+n = 1
+faz = "Abre os sistemas interessados no pagamento."
+porque = "Cada um traz o tempo e se quem paga precisa da resposta."
+[[linhas]]
+n = 2
+faz = "O antifraude leva 80 ms e precisa responder."
+porque = "Sem a resposta, o pagamento não pode seguir."
+[[linhas]]
+n = 3
+faz = "O recibo leva 90 ms e pode esperar."
+porque = "Chegar dois segundos depois não prejudica ninguém."
+[[linhas]]
+n = 4
+faz = "Os pontos levam 110 ms e podem esperar."
+porque = "A pessoa confere os pontos em outro momento."
+[[linhas]]
+n = 5
+faz = "O relatório leva 200 ms e pode esperar."
+porque = "É o mais lento, e o que menos importa na hora."
+[[linhas]]
+n = 7
+faz = "Define o tempo do pagamento e o de publicar."
+porque = "Publicar aqui é gravar o evento junto com o pagamento."
+[[linhas]]
+n = 8
+faz = "Soma tudo em sequência."
+porque = "É o desenho em que tudo é chamada."
+[[linhas]]
+n = 9
+faz = "Soma só quem precisa responder."
+porque = "Os outros trabalham depois, no próprio ritmo."
+[[linhas]]
+n = 10
+faz = "Percorre os sistemas."
+porque = "A pergunta é a mesma para cada um."
+[[linhas]]
+n = 11
+faz = "Escolhe o meio pela necessidade de resposta."
+porque = "É o critério que você vai defender."
+[[linhas]]
+n = 12
+faz = "Mostra a escolha."
+porque = "A banca pode discordar de uma linha, e a conversa fica concreta."
+[[linhas]]
+n = 13
+faz = "Mostra os dois tempos."
+porque = "O ganho tem um preço, que aparece na próxima parte."
+
+[arquitetura]
+decisao = "O antifraude é chamada direta. Recibo, pontos e relatório recebem um evento gravado na mesma transação do pagamento. O preço é tratar eventos repetidos, conferir as cópias todo dia e explicar que os pontos podem demorar alguns segundos."
+validade = """
+Reveja a escolha se uma destas condições aparecer:
+
+**Alguém passar a precisar da resposta.** Se os pontos virarem desconto na hora, eles entram no caminho.
+
+**Houver um interessado só.** Com um consumidor e pouco volume, uma chamada simples custa menos para operar.
+
+**A conferência diária achar diferenças por três dias.** O problema está na publicação ou no consumo, e precisa parar antes de crescer.
+"""
+[[arquitetura.opcoes]]
+nome = "Chamada para quem responde, evento para o resto"
+ganha = "Menos espera, e o relatório pode falhar sozinho."
+custa = "Repetição, atraso e uma conferência diária."
+motivo = "Escolhida: só um dos quatro decide o pagamento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo por chamada"
+ganha = "Resultado conhecido na hora."
+custa = "600 ms, e qualquer um dos quatro derruba o pagamento."
+motivo = "Recusada: a pessoa espera por um relatório que não vê."
+[[arquitetura.opcoes]]
+nome = "Tudo por evento"
+ganha = "O pagamento responde em 130 ms."
+custa = "O antifraude chega depois de o dinheiro sair."
+motivo = "Recusada: a resposta do antifraude vem antes da decisão."
+
+[quebre]
+intro = "**O evento que chegou duas vezes.** A rede falhou, o sistema enviou de novo, e o programa de pontos somou tudo o que recebeu."
+codigo = '''
+eventos = [("e1", 100), ("e2", 50), ("e1", 100)]
+pontos = 0
+for ident, valor in eventos:
+    pontos += valor
+print("Pontos:", pontos)
+'''
+ler = """
+Saem 250 pontos, e a pessoa ganhou 150. O evento `e1` foi contado duas vezes. O programa não tem erro de sintaxe, e a rede fez o papel dela: na dúvida, enviou de novo.
+
+Muitos sistemas de mensagens garantem a entrega repetindo. Quem recebe precisa saber lidar com isso.
+"""
+conserto = '''
+eventos = [("e1", 100), ("e2", 50), ("e1", 100)]
+pontos = 0
+vistos = []
+for ident, valor in eventos:
+    if ident in vistos:
+        print(ident, "repetido, ignorado")
+        continue
+    vistos.append(ident)
+    pontos += valor
+print("Pontos:", pontos)
+'''
+porque = "Guardar os identificadores já tratados torna a repetição inofensiva. O nome disso é **idempotência**: fazer duas vezes dá o mesmo resultado que fazer uma. Em produção, a lista de vistos e os pontos são gravados na mesma transação; se não forem, uma queda entre os dois traz o problema de volta."
+
+[agora]
+pedido = "Prove que a cópia dos pontos está certa. Compare a origem com a cópia, no fim do dia, e liste o que falta e o que está diferente."
+dica = "Percorra as chaves da origem. `chave not in copia` acha o que falta; a comparação dos valores acha o resto."
+solucao = '''
+origem = {"p1": 100, "p2": 50, "p3": 80, "p4": 20}
+copia = {"p1": 100, "p3": 8, "p4": 20}
+faltam = [chave for chave in origem if chave not in copia]
+diferentes = [chave for chave in copia if copia[chave] != origem[chave]]
+print("Faltam:", faltam)
+print("Diferentes:", diferentes)
+print("Total na origem:", sum(origem.values()), "na cópia:", sum(copia.values()))
+'''
+explica = "Falta o `p2`, e o `p3` está com 8 em vez de 80. A diferença entre os totais, 250 contra 128, avisa que há um problema; a comparação por chave diz onde. Escolha a hora da conferência depois do atraso normal, senão um evento a caminho aparece como falta."
+
+[lembrar]
+resumo = "Resposta necessária pede chamada; fato para muitos pede evento, com repetição tratada e cópia conferida."
+[[lembrar.perguntas]]
+p = "O que é consistência eventual, em uma frase?"
+r = "Se nada novo acontecer, as cópias acabam iguais; até lá, alguém pode ler um valor antigo."
+[[lembrar.perguntas]]
+p = "Por que gravar o evento na mesma transação do pagamento?"
+r = "Para não existir pagamento sem aviso, nem aviso sem pagamento, se o sistema cair no meio."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não resolver tudo com API?"
+r = "\"Chamo quem precisa responder, que é o antifraude. O resto recebe evento, e a espera cai de 600 para 210 ms. O preço é atraso e repetição, que trato com identificador e conferência diária. Se alguém passar a precisar da resposta, ele volta a ser chamada.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence Is Not a Medical Condition"
+url = "https://doi.org/10.1145/2181796.2187821"
+apoia = "Mensagens entre sistemas podem se perder, chegar repetidas ou fora de ordem, e quem recebe precisa aguentar isso. DOI 10.1145/2181796.2187821."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis e Ghodsi (2013), Eventual consistency today: limitations, extensions, and beyond"
+url = "https://doi.org/10.1145/2447976.2447992"
+apoia = "O artigo discute como construir aplicações sobre consistência eventual sem garantia de segurança. DOI 10.1145/2447976.2447992."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Pattern: Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "Gravar a mensagem na mesma transação do dado e publicá-la depois. Lida em 26/12/2026."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Ligue para quem precisa responder; use o mural para o resto"
+como = "Ilustração. À esquerda, uma conversa em que a resposta importa. À direita, um aviso que cada um lê quando passa."
+alt = "Um telefone com uma pergunta e um sim, ao lado de um mural com um aviso e três leitores"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M178 14V210" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><rect x="58" y="66" width="60" height="112" rx="12" fill="#2a3139" stroke="#6aaeff" stroke-width="3"/><rect x="66" y="80" width="44" height="76" rx="3" fill="#0f1419"/><circle cx="88" cy="167" r="5" fill="#6aaeff"/><path d="M12 22h70q8 0 8 8v18q0 8 -8 8H40l-12 12v-12H12z" fill="#6aaeff"/><text x="46" y="45" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">pode?</text><g class="move"><path d="M122 92h40q8 0 8 8v18q0 8 -8 8h-20l-10 12v-12h-10q-6 0 -6 -6v-20q0 -8 6 -8z" fill="#34d399"/><text x="143" y="115" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">sim</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" repeatCount="indefinite"/></g><rect x="206" y="24" width="176" height="104" rx="4" fill="#8d5a3b" stroke="#c98a5e" stroke-width="5"/><rect x="238" y="42" width="112" height="68" fill="#e6edf3"/><circle cx="294" cy="46" r="5" fill="#fb8b8b"/><text x="294" y="72" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">pagamento</text><text x="294" y="95" font-size="16" fill="#0f1419" text-anchor="middle">feito</text><circle cx="234" cy="160" r="13" fill="#8d5a3b"/><path d="M214 204q0 -26 20 -26t20 26z" fill="#f472b6"/><circle cx="294" cy="160" r="13" fill="#e0ac7e"/><path d="M274 204q0 -26 20 -26t20 26z" fill="#facc15"/><circle cx="354" cy="160" r="13" fill="#5a3a28"/><path d="M334 204q0 -26 20 -26t20 26z" fill="#c084fc"/><text x="88" y="234" font-size="15" fill="#6aaeff" text-anchor="middle">chamada: resposta já</text><text x="294" y="234" font-size="15" fill="#facc15" text-anchor="middle">evento: cada um lê depois</text></svg>
+'''
+[[visuais]]
+id = "espera"
+secao = "rodar"
+titulo = "Três sistemas saem do caminho de quem paga"
+como = "Barras, em milissegundos. A altura é a espera de quem paga."
+alt = "600 milissegundos com tudo por chamada e 210 no desenho misto"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="74.0" y="30.0" width="64.0" height="160.0" rx="4" fill="#fb8b8b"/><text x="106" y="22" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">600 ms</text><text x="106" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">tudo por chamada</text><rect x="262.0" y="134.0" width="64.0" height="56.0" rx="4" fill="#34d399"/><text x="294" y="126" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">210 ms</text><text x="294" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">misto</text><path d="M12 190H388" stroke="#94a3b8" stroke-width="2"/><text x="200" y="110" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">saem 390</text></svg>
+'''

@@ -1,0 +1,187 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Com 30 domínios, centralize as regras e descentralize o trabalho. A regra vira código que confere cada publicação, e as pessoas do centro cuidam só das exceções."
+imagine = """
+Na feira, cada banca escolhe a fruta, o preço e o jeito de arrumar. A feira cuida da luz, da balança aferida e da regra de higiene.
+
+Se a feira quisesse escolher cada tomate, ninguém abriria antes do meio-dia. Se não tivesse regra nenhuma, uma balança errada tiraria a confiança de todas.
+"""
+
+[preveja]
+intro = """
+**O caso.** A cooperativa agrícola Raízes é fictícia e tem 30 domínios: safra, fretes, cooperados e outros. Cada um publica cerca de 10 produtos de dados e muda cada produto 2 vezes por mês. São 500 TB hoje, com 40% de crescimento ao ano.
+
+Uma pessoa leva 3 horas para revisar uma mudança. O time central tem 4 pessoas, com 140 horas úteis por mês cada. Os números são inventados.
+"""
+codigo = '''
+dominios, produtos, mudancas = 30, 10, 2
+horas_revisao = 3
+horas_time = 4 * 140
+total = dominios * produtos * mudancas
+tb = 500 * 1.4 ** 3
+print(f"{dominios * produtos} produtos, {total} mudanças por mês, {tb:.0f} TB em 3 anos")
+for nome, parte in [("revisar tudo", 1.0), ("só exceções", 0.1)]:
+    horas = total * parte * horas_revisao
+    ocupacao = horas / horas_time
+    print(f"{nome}: {horas:.0f} h de {horas_time} h, ocupação {ocupacao:.0%}")
+'''
+pergunta = "O time central consegue revisar todas as mudanças do mês com 560 horas?"
+resposta = "Não. Seriam 1800 horas, mais de três vezes o que o time tem. Se um programa conferir as regras e só 10% das mudanças forem para uma pessoa, sobram 180 horas de trabalho."
+
+[rodar]
+intro = "Olhe a ocupação nas duas últimas linhas. Acima de 100%, a fila cresce todo mês e nunca zera. O volume de 1372 TB impressiona, mas quem aperta primeiro é a revisão."
+
+[[linhas]]
+n = 1
+faz = "Guarda domínios, produtos por domínio e mudanças por mês."
+porque = "A quantidade de gente publicando pesa mais do que o tamanho dos dados."
+[[linhas]]
+n = 2
+faz = "Guarda as horas de uma revisão."
+porque = "É um tempo medido com quem revisa, não um chute otimista."
+[[linhas]]
+n = 3
+faz = "Calcula as horas do time no mês."
+porque = "É a capacidade. Contratar uma pessoa soma só 140."
+[[linhas]]
+n = 4
+faz = "Calcula as mudanças do mês."
+porque = "São 600. Este é o trabalho que chega."
+[[linhas]]
+n = 5
+faz = "Projeta o volume em 3 anos."
+porque = "Quarenta por cento ao ano quase triplica em 3 anos."
+[[linhas]]
+n = 6
+faz = "Mostra as três grandezas."
+porque = "Cada uma pede um cuidado diferente: regra, revisão e guarda."
+[[linhas]]
+n = 7
+faz = "Compara revisar tudo com revisar só exceções."
+porque = "Os 10% são uma meta. Se vier 40%, o desenho falhou."
+[[linhas]]
+n = 8
+faz = "Calcula as horas de cada caso."
+porque = "Trabalho = mudanças × tempo de cada uma."
+[[linhas]]
+n = 9
+faz = "Divide pela capacidade."
+porque = "Perto de 100% já há espera longa, como você viu nas aulas de fila."
+[[linhas]]
+n = 10
+faz = "Mostra a ocupação."
+porque = "É o argumento para automatizar a regra, sem culpar ninguém."
+
+[arquitetura]
+decisao = "Um catálogo, 30 domínios e uma plataforma comum. O domínio decide o conteúdo e publica sozinho quando passa em três regras conferidas por código: dono, classificação e contrato. O time central mantém as regras e atende exceções com prazo. O preço é construir e manter a plataforma. Se a conferência cair, nada novo é publicado e a última versão de cada produto continua disponível."
+validade = "Reveja se as exceções passarem de 20% por dois meses, se um domínio não tiver ninguém para cuidar dos dados ou se sobrarem poucos domínios. Com 3 ou 4, um time central bem próximo das áreas costuma dar conta."
+[[arquitetura.opcoes]]
+nome = "Regras no centro, trabalho nos domínios"
+ganha = "Quem conhece o dado cuida dele, e a regra vale para todos."
+custa = "Uma plataforma para manter e domínios que precisam aprender."
+motivo = "Escolhida: a conta mostra que revisar tudo não cabe."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Time central faz tudo"
+ganha = "Um padrão só, com um responsável."
+custa = "Fila de mais de três meses de trabalho por mês."
+motivo = "Recusada: para dar conta, o time teria de passar de 4 para 13 pessoas."
+[[arquitetura.opcoes]]
+nome = "Cada domínio com a própria plataforma"
+ganha = "Autonomia total."
+custa = "Trinta formas de proteger dado e trinta contas."
+motivo = "Recusada: ninguém conseguiria responder quem viu o CPF de uma pessoa cooperada."
+
+[quebre]
+intro = "**A regra que deixa passar.** A conferência recusa produto sem classificação. Alguém escreveu a condição comparando com um texto vazio."
+codigo = '''
+produtos = [
+    {"nome": "safra", "classe": "interno"},
+    {"nome": "cooperados", "classe": None},
+]
+for p in produtos:
+    if p["classe"] != "":
+        print(f"{p['nome']}: publicado")
+    else:
+        print(f"{p['nome']}: recusado, falta classificação")
+'''
+ler = """
+`cooperados` foi publicado sem classificação. O campo veio como `None`, que é diferente de `""`, e a condição só recusava o texto vazio.
+
+É um defeito de uma linha com efeito grande: a regra existe, todos confiam nela, e um produto com dado pessoal passou.
+"""
+conserto = '''
+produtos = [
+    {"nome": "safra", "classe": "interno"},
+    {"nome": "cooperados", "classe": None},
+]
+permitidas = ["público", "interno", "pessoal"]
+for p in produtos:
+    if p["classe"] in permitidas:
+        print(f"{p['nome']}: publicado")
+    else:
+        print(f"{p['nome']}: recusado, falta classificação")
+'''
+porque = "A regra agora diz o que aceita, em vez de tentar listar tudo o que recusa. Assim, `None`, texto vazio e erro de digitação ficam de fora. Regra em código também precisa de teste com casos ruins."
+
+[agora]
+pedido = """
+Autonomia tem um piso: o domínio pode ser mais rígido do que o centro, nunca mais frouxo. O centro exige esconder `cpf` e `telefone`.
+
+`fretes` esconde `cpf`, `telefone` e `placa`. `safra` esconde só `cpf`. Mostre quem pode publicar e o que falta.
+"""
+dica = "Para cada domínio, liste o que está na exigência do centro e não está na regra dele."
+solucao = '''
+centro = ["cpf", "telefone"]
+regras = {"fretes": ["cpf", "telefone", "placa"], "safra": ["cpf"]}
+for dominio, esconde in regras.items():
+    falta = [campo for campo in centro if campo not in esconde]
+    extra = [campo for campo in esconde if campo not in centro]
+    if falta:
+        print(f"{dominio}: não publica, falta esconder {', '.join(falta)}")
+    else:
+        print(f"{dominio}: publica, com cuidado extra em {', '.join(extra)}")
+'''
+explica = "`fretes` passa e ainda protege a placa, uma decisão dele. `safra` não passa. A fronteira fica clara: o centro define o mínimo e o domínio decide o resto, sem reunião."
+
+[lembrar]
+resumo = "Regra no centro e em código, trabalho no domínio, pessoas só para exceções."
+[[lembrar.perguntas]]
+p = "O que fica no centro e o que vai para os domínios?"
+r = "No centro ficam as regras mínimas, o catálogo e a plataforma. Nos domínios ficam o significado do dado, a qualidade e o ritmo de publicação."
+[[lembrar.perguntas]]
+p = "Como saber se a governança virou fila?"
+r = "Medindo o tempo entre pedir e publicar e a parcela de mudanças que vai para uma pessoa."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: e se um domínio não tiver gente para cuidar dos dados?"
+r = "Ele não vira domínio autônomo no primeiro dia. O time da plataforma cuida com ele por um prazo combinado, e a autonomia vem com uma pessoa nomeada."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Goedegebuure e outros (2024), Data Mesh: A Systematic Gray Literature Review"
+url = "https://doi.org/10.1145/3687301"
+apoia = "Revisão de 114 textos de mercado sobre os quatro princípios, entre eles a governança federada computacional. Resume relatos de prática, não mede resultado. DOI 10.1145/3687301."
+[[fontes]]
+tipo = "tecnica"
+texto = "Zhamak Dehghani (2020), Data Mesh Principles and Logical Architecture"
+url = "https://martinfowler.com/articles/data-mesh-principles.html"
+apoia = "O que fica com os domínios, com a plataforma e com a governança comum."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "A feira cuida do comum; a banca, do próprio"
+como = "Ilustração. A linha amarela com lâmpadas passa por todas as bancas. O que está em cada mesa é escolha de cada uma."
+alt = "Três bancas de feira, de frutas, queijos e flores, debaixo de uma mesma linha de lâmpadas"
+svg = '''
+<svg viewBox="0 0 400 242" font-family="system-ui"><rect width="400" height="242" fill="#0f1419"/><path d="M14 40H386" stroke="#facc15" stroke-width="5"/><path d="M40 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="40" cy="60" r="7" fill="#fde68a"/><path d="M120 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="120" cy="60" r="7" fill="#fde68a"/><path d="M200 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="200" cy="60" r="7" fill="#fde68a"/><path d="M280 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="280" cy="60" r="7" fill="#fde68a"/><path d="M360 40v14" stroke="#facc15" stroke-width="3"/><circle class="move" cx="360" cy="60" r="7" fill="#fde68a"/><path d="M20 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M38 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M56 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M74 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M92 88h18v22q-9 10-18 0z" fill="#fb8b8b"/><path d="M110 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M26 112V196M122 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="20" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="36" cy="150" r="9" fill="#facc15"/><circle cx="55" cy="150" r="9" fill="#facc15"/><circle cx="74" cy="150" r="9" fill="#facc15"/><circle cx="93" cy="150" r="9" fill="#facc15"/><circle cx="112" cy="150" r="9" fill="#facc15"/><text x="74" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">frutas</text><path d="M146 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M164 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M182 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M200 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M218 88h18v22q-9 10-18 0z" fill="#6aaeff"/><path d="M236 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M152 112V196M248 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="146" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="162" cy="150" r="9" fill="#f3ead2"/><circle cx="181" cy="150" r="9" fill="#f3ead2"/><circle cx="200" cy="150" r="9" fill="#f3ead2"/><circle cx="219" cy="150" r="9" fill="#f3ead2"/><circle cx="238" cy="150" r="9" fill="#f3ead2"/><text x="200" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">queijos</text><path d="M272 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M290 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M308 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M326 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M344 88h18v22q-9 10-18 0z" fill="#34d399"/><path d="M362 88h18v22q-9 10-18 0z" fill="#f8fafc"/><path d="M278 112V196M374 112V196" stroke="#cbd5e1" stroke-width="4"/><rect x="272" y="156" width="108" height="42" rx="4" fill="#7c4a1e"/><circle cx="288" cy="150" r="9" fill="#f472b6"/><circle cx="307" cy="150" r="9" fill="#f472b6"/><circle cx="326" cy="150" r="9" fill="#f472b6"/><circle cx="345" cy="150" r="9" fill="#f472b6"/><circle cx="364" cy="150" r="9" fill="#f472b6"/><text x="326" y="183" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">flores</text><text x="200" y="24" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">luz, balança e regras são de todos</text><text x="200" y="226" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">cada banca cuida do que vende</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "Os domínios trabalham entre a regra e a plataforma"
+como = "Três faixas. De cima descem as regras; de baixo sobem as ferramentas; no meio, cada domínio publica no seu ritmo."
+alt = "Faixa de regras em código no alto, domínios safra, fretes e mais 28 no meio e a plataforma comum embaixo, com setas para os domínios"
+svg = '''
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><rect x="14" y="14" width="372" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Regras em código</text><text x="200" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">dono, classe e contrato</text><rect x="14" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="72" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Safra</text><text x="72" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domínio</text><path d="M72 66L72 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M72 102L66.0 92.0L78.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.0s" repeatCount="indefinite" path="M72 66L72 92"/></circle><path d="M72 198L72 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M72 162L78.0 172.0L66.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.0s" repeatCount="indefinite" path="M72 198L72 172"/></circle><rect x="142" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Fretes</text><text x="200" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domínio</text><path d="M200 66L200 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M200 102L194.0 92.0L206.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 66L200 92"/></circle><path d="M200 198L200 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 162L206.0 172.0L194.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 198L200 172"/></circle><rect x="270" y="104" width="116" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="328" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">+ 28</text><text x="328" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">domínios</text><path d="M328 66L328 92" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M328 102L322.0 92.0L334.0 92.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M328 66L328 92"/></circle><path d="M328 198L328 172" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M328 162L334.0 172.0L322.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M328 198L328 172"/></circle><rect x="14" y="200" width="372" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Plataforma comum</text><text x="200" y="241.5" font-size="15" text-anchor="middle" fill="#b9c5d2">modelos prontos, catálogo, custo</text></svg>
+'''

@@ -1,0 +1,182 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "When you defend a lakehouse, three numbers carry weight: where most of the spending is, where one table has to change together with another, and how much of the cost has an owner. The volume of data is often the smallest of them."
+imagine = """
+A group comes home from a trip and the bill is a shock. Someone suggests cutting the snacks. Snacks were 50; the hotel, 220; the tickets, 330.
+
+Cutting the snacks leaves everyone hungry and hardly changes the total. Before you cut, look at the size of each pile.
+"""
+
+[preveja]
+intro = """
+**The case.** The cooperative Raízes, from the previous lesson, has already chosen the lakehouse. Now the spending has to be defended. A month costs 600 thousand: storage 50, computing 220 and platform people 330. There are 300 data products.
+
+The team is looking at three actions. Figures in thousands, all invented.
+"""
+codigo = '''
+costs = {"storage": 50, "computing": 220, "people": 330}
+actions = [
+    ("compress more", "storage", 0.30),
+    ("switch off what is idle", "computing", 0.25),
+    ("ready-made templates", "people", 0.20),
+]
+total = sum(costs.values())
+print(f"Total: {total} thousand, {total / 300:.1f} thousand per product")
+for action, item, cut in actions:
+    effect = costs[item] * cut
+    print(f"{action}: {item} is {costs[item] / total:.0%}, effect of {effect:.0f} thousand")
+'''
+pergunta = "Compressing more has the largest percentage cut: 30%. Is it also the action with the largest effect in money?"
+resposta = "No. Thirty per cent of a small pile is 15 thousand. Twenty-five per cent of computing is 55 thousand. The templates free up the equivalent of 66 thousand in people's hours."
+
+[rodar]
+intro = "Compare the percentage of the cut with the printed effect. The size of the pile decides more than the size of the cut."
+
+[[linhas]]
+n = 1
+faz = "Keeps the three costs of the month."
+porque = "People are part of the sum. Many proposals forget the largest pile."
+[[linhas]]
+n = 2
+faz = "Opens the list of actions."
+porque = "Each action targets a single pile, so that its effect can be checked later."
+[[linhas]]
+n = 3
+faz = "Compression, on storage."
+porque = "It is the idea that comes up first, because volume is visible."
+[[linhas]]
+n = 4
+faz = "Switching off idle computing."
+porque = "A machine that is on and unused costs the same."
+[[linhas]]
+n = 5
+faz = "Ready-made templates, on people's time."
+porque = "Less repeated work in each of the 300 products."
+[[linhas]]
+n = 7
+faz = "Adds up the month."
+porque = "The total gives you the scale to judge each action."
+[[linhas]]
+n = 8
+faz = "Shows the total and the cost per product."
+porque = "Two thousand per product lets you ask which ones are worth it."
+[[linhas]]
+n = 9
+faz = "Goes through the actions."
+porque = "They all go through the same sum."
+[[linhas]]
+n = 10
+faz = "Multiplies the cut by the pile."
+porque = "This is the sum that is missing when people speak only in percentages."
+[[linhas]]
+n = 11
+faz = "Shows the share of the total and the effect."
+porque = "With both numbers, the priority defends itself."
+
+[arquitetura]
+decisao = "First, switch off idle computing: 55 thousand a month, reversible in minutes. In parallel, ready-made publishing templates. Storage stays as it is. The publishing **boundary** is the set of tables that has to add up together, not the single table. If a publication fails halfway, readers stay on the last complete version, with its date in view."
+validade = "Review it if storage goes above 20% of the total, if computing charges more to restart than it saves while off, or if the product you adopted offers transactions across tables. Freed hours are not money returned: they become a saving only if the person does other work that would have been paid for."
+[[arquitetura.opcoes]]
+nome = "Switch off what is idle"
+ganha = "55 thousand a month, quickly reversible."
+custa = "A wait of a few minutes to restart."
+motivo = "Chosen: the largest effect in money and the lowest risk."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Compress more"
+ganha = "15 thousand a month."
+custa = "Rewriting 500 TB, which costs computing."
+motivo = "Turned down: the rewrite may cost more than a year of savings."
+[[arquitetura.opcoes]]
+nome = "Cut the platform team"
+ganha = "Reduces the largest pile at once."
+custa = "Manual review comes back, and so does the queue."
+motivo = "Turned down: it removes the people who maintain the rules used by the 30 domains."
+
+[quebre]
+intro = "**The table that changed on its own.** The \"crop\" product has two tables: the harvest summary and the trips that delivered it. The new load published the summary and stopped before the trips."
+codigo = '''
+harvest = {"version 1": 100, "version 2": 130}
+trips = {"version 1": [60, 40], "version 2": [60, 40, 30]}
+current_harvest = "version 2"
+current_trips = "version 1"
+print("Summary:", harvest[current_harvest], "tonnes")
+print("Sum of the trips:", sum(trips[current_trips]), "tonnes")
+'''
+ler = """
+The summary says 130 tonnes and the trips add up to 100. No table is corrupted: each one is right in its own version.
+
+The lakehouse paper, from 2021, already pointed to this limit: the open formats of the time guaranteed transactions on one table at a time. Check what your product offers today.
+"""
+conserto = '''
+harvest = {"version 1": 100, "version 2": 130}
+trips = {"version 1": [60, 40], "version 2": [60, 40, 30]}
+ready = {"harvest": "version 2", "trips": "version 1"}
+published = "version 1"
+if all(v == "version 2" for v in ready.values()):
+    published = "version 2"
+print("Published:", published)
+print("Summary:", harvest[published], "tonnes")
+print("Sum of the trips:", sum(trips[published]), "tonnes")
+'''
+porque = "Readers look at a single pointer, which changes only when both tables are ready. The number is a little old and it adds up. The price is that everyone has to read through the pointer; anyone who opens the table directly still sees the mixture."
+
+[agora]
+pedido = """
+Of the 220 thousand of computing, the domain tag shows: harvest 80, freight 50 and members 20. The rest has no tag.
+
+Show the share of each domain and the share with no owner. If that share goes above 20%, the program must ask for tags before charging the domains.
+"""
+dica = "Whatever is missing to reach 220 is the spending with no owner."
+solucao = '''
+total = 220
+by_domain = {"harvest": 80, "freight": 50, "members": 20}
+no_owner = total - sum(by_domain.values())
+for domain, amount in by_domain.items():
+    print(f"{domain}: {amount / total:.0%}")
+print(f"no owner: {no_owner / total:.0%}")
+print("Require tags before charging" if no_owner / total > 0.2 else "Ready to charge")
+'''
+explica = "Almost a third of the spending has no owner. Charging now would make every domain dispute the bill. First the tag becomes compulsory when a resource is created; charging comes later."
+
+[lembrar]
+resumo = "Cut where the pile is large, publish together what has to add up together and give every cost an owner."
+[[lembrar.perguntas]]
+p = "Why talk about people when you talk about the cost of a platform?"
+r = "Because they are often a large part of the spending. A design that saves disk and needs more people may end up more expensive."
+[[lembrar.perguntas]]
+p = "What is the publishing boundary?"
+r = "The set of tables that makes sense only together. For the reader, it changes version all at once."
+[[lembrar.perguntas]]
+p = "In an interview: the lakehouse budget was refused. What do you cut?"
+r = "I show the piles, cut idle computing and postpone the domains with less value. I keep owners, classification and joint publishing, because without them people stop trusting the data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2020), Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "How a transaction log gives versions and consistency to a table on object storage. DOI 10.14778/3415478.3415560."
+[[fontes]]
+tipo = "tecnica"
+texto = "Armbrust, Ghodsi, Xin and Zaharia (2021), Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics"
+url = "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+apoia = "The limit of transactions on one table at a time in the open formats of the time."
+
+[[visuais]]
+id = "pilhas"
+secao = "imagine"
+titulo = "Before you cut, look at the height of the pile"
+como = "Illustration. The height of each pile of coins follows the spending. The smallest is the one somebody wanted to cut."
+alt = "Three piles of coins: snacks with 50, hotel with 220 and tickets with 330"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><ellipse cx="70" cy="184" rx="42" ry="11" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><ellipse cx="70" cy="173" rx="42" ry="11" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="70" y="152" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">50</text><text x="70" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">snacks</text><ellipse cx="200" cy="184" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="173" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="162" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="151" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="140" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="129" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="118" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="107" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="200" y="86" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">220</text><text x="200" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">hotel</text><ellipse cx="330" cy="184" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="173" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="162" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="151" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="140" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="129" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="118" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="107" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="96" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="85" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="74" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="63" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><text x="330" y="42" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">330</text><text x="330" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">tickets</text></svg>
+'''
+[[visuais]]
+id = "juntas"
+secao = "quebre"
+titulo = "Switching both tables together avoids a sum that does not add up"
+como = "On the left, each table changes when it likes. On the right, both change version at the same time for the reader."
+alt = "Loose publishing with versions 2 and 1 shows 130 and 100; joint publishing with versions 2 and 2 shows 130 and 130"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="101" y="28" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">loose publishing</text><rect x="12" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="53" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">harvest</text><text x="53" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><rect x="108" y="46" width="82" height="60" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="149" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">trips</text><text x="149" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v1</text><path d="M53 108L53 140L101 140L101 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M101 162L95.0 152.0L107.0 152.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M53 108L53 140L101 140L101 152"/></circle><path d="M149 108L149 140L101 140L101 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M101 162L95.0 152.0L107.0 152.0z" fill="#a9bdd3"/><rect x="26" y="164" width="150" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="101" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">130 and 100</text><text x="101" y="207.5" font-size="15" text-anchor="middle" fill="#b9c5d2">does not add up</text><text x="299" y="28" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">joint publishing</text><rect x="210" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="251" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">harvest</text><text x="251" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><rect x="306" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="347" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">trips</text><text x="347" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><path d="M251 108L251 140L299 140L299 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M299 162L293.0 152.0L305.0 152.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M251 108L251 140L299 140L299 152"/></circle><path d="M347 108L347 140L299 140L299 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M299 162L293.0 152.0L305.0 152.0z" fill="#a9bdd3"/><rect x="224" y="164" width="150" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="299" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">130 and 130</text><text x="299" y="207.5" font-size="15" text-anchor="middle" fill="#b9c5d2">adds up</text><path d="M200 20V224" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/></svg>
+'''

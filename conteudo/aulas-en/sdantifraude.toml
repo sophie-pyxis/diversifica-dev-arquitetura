@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "To decide quickly, the payment path only reads a state that another path has already worked out. Since that state can lag, the design says from the start at what age it stops counting and what takes its place."
+imagine = """
+A lifeguard does not count the swimmers one by one when somebody asks whether they may go in. She watches all the time and already knows the answer.
+
+If fog comes down, what she saw fifteen minutes ago no longer counts. She does not guess. She switches to the agreed flag, and everyone knows what to do until the view clears.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Pitanga is a fictional bank. It assesses 8 million payments a day over Pix, Brazil's instant payment system, with a peak of 8 times the average, and set aside 150 ms for the decision. The Central Bank's Manual de Tempos do Pix, version 7.0, read on 26 December 2026, gives 40 seconds as the maximum for a Pix on the primary channel; the assessment is a small fraction of that.
+
+The **state** is the recent summary of each account, such as "3 Pix in the last 10 minutes". Volumes, times and the 60-second limit are invented. Adding the times is an approximation: percentiles of stages do not add up exactly.
+"""
+codigo = '''
+pix_per_day, peak_factor, limit_ms = 8_000_000, 8, 150
+stages = {"network": 15, "read state": 10, "model": 40, "record": 10}
+peak = pix_per_day / 86_400 * peak_factor
+path = sum(stages.values())
+in_flight = peak * path / 1000
+print(f"Peak: {peak:.0f} a second")
+print(f"Path: {path} of {limit_ms} ms, {in_flight:.0f} in flight")
+for age in [2, 40, 900]:
+    mode = "model" if age <= 60 else "local rule"
+    print(f"State {age} s behind: {mode}")
+'''
+pergunta = "The counter of Pix per account got stuck 15 minutes ago, and the model still answers in 40 ms. Does the bank use the model's score or the local rule?"
+resposta = "The local rule. The model is fast and blind: with a state 900 seconds old, it cannot see the Pix of the last 15 minutes. Answering on time does not prove that the answer is good."
+
+[rodar]
+intro = "There are two checks. The first is the time of the path, with 75 ms to spare. The second is the age of the state. Only the second changes the mode."
+
+[[linhas]]
+n = 1
+faz = "Keeps the volume, the peak factor and the time limit."
+porque = "These are the three numbers you confirm with whoever brought the case."
+[[linhas]]
+n = 2
+faz = "Splits the time between the stages."
+porque = "Reading the state takes 10 ms because it is ready. Counting on the spot would take much longer."
+[[linhas]]
+n = 3
+faz = "Works out the Pix per second at the peak."
+porque = "The peak is also where fraud hides."
+[[linhas]]
+n = 4
+faz = "Adds up the stages of the path."
+porque = "The sum shows the slack before you choose a larger model."
+[[linhas]]
+n = 5
+faz = "Works out how many decisions are open at the same time."
+porque = "It is Little's law. The result sizes the servers."
+[[linhas]]
+n = 6
+faz = "Shows the peak."
+porque = "Seven hundred a second already gives the conversation an order of magnitude."
+[[linhas]]
+n = 7
+faz = "Shows the time and the decisions in flight."
+porque = "Half the time is free, and it protects you on a bad day."
+[[linhas]]
+n = 8
+faz = "Tests three ages of the state."
+porque = "A normal lag, a tolerated lag and a stopped counter."
+[[linhas]]
+n = 9
+faz = "Picks the mode by the age."
+porque = "The switch was agreed beforehand, in a calm moment."
+[[linhas]]
+n = 10
+faz = "Shows the mode of each case."
+porque = "The dashboard has to show how many decisions came from the rule."
+
+[arquitetura]
+decisao = "Two paths. On the fast one, the Pix arrives, the service reads the state, applies the model and the rules and answers. On the other, a copy of the event goes to a durable log and updates the account's counter. A state older than 60 seconds, or a model with no answer within 100 ms, leads to the local rule: approve low amounts and hold the rest for analysis. The estimated cost is 90 thousand a month, or 0.0004 per Pix, invented figures. The price is running a log and accepting a state that lags by a few seconds."
+validade = "Review it if the local rule makes more than 1% of the decisions in a month, if the volume doubles or if the common fraud starts to fit inside the lag of the state. A person may ask for a review of an automated decision, under art. 20 of the LGPD, Brazil's data protection law, so the trail keeps the reason and the mode used."
+[[arquitetura.opcoes]]
+nome = "Two paths, with the state ready"
+ganha = "A decision in 75 ms and counting done outside the payment."
+custa = "A log, a counter and the age of the state to watch."
+motivo = "Chosen: it fits in the time and has an answer for when the state gets old."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Count in the payments database at every Pix"
+ganha = "The state is always current."
+custa = "A heavy query in the system that moves the money."
+motivo = "Turned down: at the peak, the analysis would compete with settlement for resources."
+[[arquitetura.opcoes]]
+nome = "Analyse in hourly batches"
+ganha = "Cheap, with the whole history."
+custa = "The money has gone by the time the analysis ends."
+motivo = "Turned down for deciding. Still useful for training the model."
+
+[quebre]
+intro = "**The repeated event.** The log delivers each event at least once, so it may repeat one. The rule holds an account that goes over 3 Pix in 10 minutes. This person made 3."
+codigo = '''
+events = ["pix-a", "pix-b", "pix-b", "pix-c"]
+counter = 0
+for event in events:
+    counter += 1
+print(f"Count: {counter}. {'Hold' if counter > 3 else 'Go ahead'}")
+'''
+ler = """
+The count is 4 and an honest customer has her Pix held. The event `pix-b` arrived twice, because the acknowledgement was lost and the log sent it again.
+
+No part failed. The counter assumed a single delivery that the log never promised.
+"""
+conserto = '''
+events = ["pix-a", "pix-b", "pix-b", "pix-c"]
+seen = []
+for event in events:
+    if event not in seen:
+        seen.append(event)
+counter = len(seen)
+print(f"Count: {counter}. {'Hold' if counter > 3 else 'Go ahead'}")
+'''
+porque = "Every Pix has an identifier, and the counter ignores the ones it has seen. In production you keep only the identifiers of the 10-minute window, so that memory does not grow for ever."
+
+[agora]
+pedido = """
+A very popular payee receives 30% of the Pix at the peak of 741 a second. Its state sits in a partition that copes with 100 updates a second.
+
+Into how many parts do you split its counter? Show the load of each part.
+"""
+dica = "Work out 30% of 741, divide it by 100 and round up with `math.ceil`."
+solucao = '''
+import math
+
+load = 741 * 0.30
+parts = math.ceil(load / 100)
+print(f"Load of the payee: {load:.0f} a second")
+print(f"Parts: {parts}, with {load / parts:.0f} a second each")
+print(f"To read the total: add up {parts} counters")
+'''
+explica = "Three parts, with 74 a second each. The price shows up when reading: adding three counters costs a little more than reading one. Do it only for the accounts that need it, not for all of them."
+
+[lembrar]
+resumo = "One path decides, another prepares the state; the age of the state chooses between the model and an agreed rule."
+[[lembrar.perguntas]]
+p = "Why does the payment not wait for the event log?"
+r = "Because a slow log would stop Pix. The event is written together with the operation and copied afterwards."
+[[lembrar.perguntas]]
+p = "What should you measure besides response time?"
+r = "The age of the state, the share of decisions made by the rule, the false alarms and the fraud confirmed later."
+[[lembrar.perguntas]]
+p = "In an interview: the whole fraud service is down. Does Pix stop?"
+r = "Not by accident. There is a local rule agreed with the risk team, with a limit on the amount and a record. The business signs that choice, and I show the cost of each option."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carcillo and others (2018), SCARFF: a scalable framework for streaming credit card fraud detection with Spark"
+url = "https://doi.org/10.1016/j.inffus.2017.09.005"
+apoia = "Streaming card fraud detection with separate log, processing and storage, and the difficulty of labels that arrive late. Abstract read on arXiv. DOI 10.1016/j.inffus.2017.09.005."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, version 7.0 (in Portuguese)"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "The maximum of 40 seconds on the primary channel. Read on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709/2018 (LGPD, data protection), updated text (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 20: the right to ask for a review of an automated decision. Read on 26 December 2026."
+
+[[visuais]]
+id = "praia"
+secao = "imagine"
+titulo = "With no current view, the agreed flag applies"
+como = "Illustration. The green flag applies while the lifeguard can see; the red one goes up when the view closes in."
+alt = "A lifeguard with binoculars on a high chair at the beach, next to a green flag and a red one"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect width="400" height="150" fill="#1b2f4a"/><path d="M0 118q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V176H0z" fill="#2563eb"/><path d="M0 170Q200 150 400 170V250H0z" fill="#e2c9a6"/><path d="M66 224L84 120H128L146 224M78 160H134M74 190H140" stroke="#7c4a1e" stroke-width="7" fill="none"/><rect x="74" y="112" width="64" height="10" rx="3" fill="#7c4a1e"/><circle cx="106" cy="70" r="12" fill="#8d5a3b"/><path d="M92 112V94q0-10 14-10t14 10v18z" fill="#facc15"/><path d="M116 92l22-12" stroke="#8d5a3b" stroke-width="6"/><rect x="134" y="70" width="18" height="10" rx="3" fill="#0b0f14"/><path d="M226 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M226 88h48l-12 16 12 16h-48z" fill="#34d399"/><text x="232" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">I can see</text><path d="M328 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M328 88h48l-12 16 12 16h-48z" fill="#fb8b8b"/><text x="334" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">I cannot see</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "The payment reads the state; the other path works it out"
+como = "Solid arrows are the fast path, and the dots move quickly. Dashed arrows are the copy that updates the state with a lag."
+alt = "Pix arrives, goes through the 75-millisecond decision and gets an answer; a copy goes to the events, the per-account counter and the state read by the decision"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="14" width="112" height="52" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="45.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix arrives</text><rect x="158" y="14" width="112" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="214" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decision</text><text x="214" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">75 ms</text><rect x="304" y="14" width="84" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="45.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">answer</text><path d="M124 40L146 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M156 40L146.0 46.0L146.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M124 40L146 40"/></circle><path d="M270 40L292 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M302 40L292.0 46.0L292.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M270 40L292 40"/></circle><rect x="12" y="168" width="112" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="68" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Events</text><text x="68" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">durable log</text><rect x="158" y="168" width="112" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="214" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Counter</text><text x="214" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">per account</text><rect x="158" y="92" width="112" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="214" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">State</text><path d="M68 66L68 156" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M68 166L62.0 156.0L74.0 156.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M68 66L68 156"/></circle><path d="M124 196L146 196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M156 196L146.0 202.0L146.0 190.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M124 196L146 196"/></circle><path d="M214 168L214 150" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M214 140L220.0 150.0L208.0 150.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M214 168L214 150"/></circle><path d="M214 92L214 78" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 68L220.0 78.0L208.0 78.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M214 92L214 78"/></circle><text x="284" y="112" font-size="15" text-anchor="start" fill="#6aaeff">age up to 60 s</text><text x="284" y="132" font-size="15" text-anchor="start" fill="#6aaeff">or use the rule</text><text x="76" y="122" font-size="15" text-anchor="start" fill="#b9c5d2">copy</text></svg>
+'''

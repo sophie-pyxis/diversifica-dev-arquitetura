@@ -1,0 +1,204 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Refreshing a feature faster costs more. Measure how wrong the delayed value is, choose the cheapest pace that fits the accepted error, and train the model with the same delayed value it will see in use."
+imagine = """
+On the pitch the score is 2-1. The scoreboard, changed by hand, still says 1-1. Nobody notices, because a late scoreboard neither flashes nor warns.
+
+Changing it every minute takes a person who does nothing else. Before you hire one, ask who makes a decision by looking at the scoreboard.
+"""
+
+[preveja]
+intro = """
+**The case.** The bike-sharing service Pedala, a fictional one, forecasts where bikes will run out. Its main feature is "bikes at the station now", from 0 to 40. With 900 stations and 3 million people with 60 features of 8 bytes, it all adds up to about 1.5 GB: size is not the problem.
+
+The code draws a day of movement at random, with a fixed seed, and measures the average error of each refresh pace. The operations team accepts being wrong by up to 2 bikes. The costs are invented.
+"""
+codigo = '''
+import random
+
+def average_error(interval):
+    draw = random.Random(7)
+    actual = seen = 20
+    total = 0
+    for minute in range(1440):
+        actual = max(0, min(40, actual + draw.choice([-1, 0, 1])))
+        if minute % interval == 0:
+            seen = actual
+        total += abs(actual - seen)
+    return total / 1440
+
+for name, interval, cost in [("daily batch", 1440, 900), ("every 15 min", 15, 4_000), ("stream", 1, 15_000)]:
+    error = average_error(interval)
+    print(f"{name}: error of {error:.1f}, cost {cost}, {'fits' if error <= 2 else 'does not fit'}")
+'''
+pergunta = "The stream has zero error. Is it the best choice for a team that accepts being wrong by up to 2 bikes?"
+resposta = "No. Every 15 minutes, the average error is 1.3 and the cost is 4 thousand, against 15 thousand for the stream. The stream's zero error exists only in this simulation, which refreshes together with the movement."
+
+[rodar]
+intro = "Look at the three printed lines. The first does not fit, and the third pays for precision that nobody asked for. Real movement has morning and afternoon peaks that this draw does not imitate."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random module."
+porque = "The day is invented, and the seed makes it repeat."
+[[linhas]]
+n = 3
+faz = "Creates the function that measures the error of a pace."
+porque = "The same ruler for the three options."
+[[linhas]]
+n = 4
+faz = "Fixes the seed at 7."
+porque = "The three paces face exactly the same day."
+[[linhas]]
+n = 5
+faz = "Starts with 20 bikes, both actual and seen."
+porque = "`seen` is what the model can see."
+[[linhas]]
+n = 6
+faz = "Sets the sum of errors to zero."
+porque = "It gathers the difference of each minute."
+[[linhas]]
+n = 7
+faz = "Goes through the 1440 minutes of the day."
+porque = "The station changes all the time, even when nobody is looking."
+[[linhas]]
+n = 8
+faz = "Changes the actual value by -1, 0 or 1, between 0 and 40."
+porque = "`max` and `min` prevent negative bikes and an overfull station."
+[[linhas]]
+n = 9
+faz = "Checks whether it is time to refresh."
+porque = "This is where the cost lives: a shorter interval means more runs."
+[[linhas]]
+n = 10
+faz = "Copies the actual value to the seen one."
+porque = "Only in this minute are the two equal."
+[[linhas]]
+n = 11
+faz = "Adds the distance between the two."
+porque = "`abs` counts errors in both directions."
+[[linhas]]
+n = 12
+faz = "Returns the average error per minute."
+porque = "An average hides the worst minute. Measure the worst one too."
+[[linhas]]
+n = 14
+faz = "Goes through the three paces with their costs."
+porque = "Delay, error and cost appear together."
+[[linhas]]
+n = 15
+faz = "Works out the error of the pace."
+porque = "The number comes from the simulation, not from opinion."
+[[linhas]]
+n = 16
+faz = "Shows whether it fits the limit of 2."
+porque = "The limit came from operations, before the result."
+
+[arquitetura]
+decisao = "Refresh every 15 minutes, with a single definition of the feature for training and use. The history table keeps two times: when the fact happened and when the value became available. The cost is 4 thousand a month. If the refresh stops for more than 30 minutes, the model uses the average for that time of day and the forecast is shown with a mark."
+validade = "Review it if operations starts to need an error below 1.3, if a use appears that decides within seconds or if a single model uses the platform for more than six months. For one model and a few features, a well-kept table is often enough."
+[[arquitetura.opcoes]]
+nome = "Every 15 minutes"
+ganha = "An error of 1.3 for 4 thousand a month."
+custa = "Up to 15 minutes of delay, which has to go into the training."
+motivo = "Chosen: it is the cheapest within the limit."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Continuous stream"
+ganha = "The shortest delay."
+custa = "15 thousand a month and someone on call for a part that never stops."
+motivo = "Turned down: it buys precision that operations does not use."
+[[arquitetura.opcoes]]
+nome = "Daily batch"
+ganha = "900 a month and little to break."
+custa = "An average error of 11.9 bikes."
+motivo = "Turned down for this feature. It suits those that change slowly, such as the district."
+
+[quebre]
+intro = "**Training with the perfect value.** The model learned from the exact value at each moment: warn of a shortage when there are 5 bikes or fewer. In use, it receives the value from up to 15 minutes earlier, at a station that is emptying."
+codigo = '''
+actual = [12, 9, 5, 2]
+served = [14, 12, 9, 5]
+cutoff = 5
+warnings_in_training = sum(v <= cutoff for v in actual)
+warnings_in_use = sum(v <= cutoff for v in served)
+print(f"In training: {warnings_in_training} warnings. In use: {warnings_in_use}")
+'''
+ler = """
+The same cut-off gives 2 warnings in training and 1 in use. No line failed, and the model got worse when it went live.
+
+This difference between the training data and the data in use has a name: **skew**. It usually shows up as "the model was better in the test".
+"""
+conserto = '''
+actual = [12, 9, 5, 2]
+served = [14, 12, 9, 5]
+cutoff = max(s for s, a in zip(served, actual) if a <= 5)
+warnings_in_use = sum(v <= cutoff for v in served)
+print(f"Cut-off learned from the served value: {cutoff}")
+print(f"In use: {warnings_in_use} warnings")
+'''
+porque = "The cut-off was learned from the value the model really receives, recorded at the time of use. Four rows do not train a model; the example shows only the mechanism. Keeping a sample of what was served is already enough to find the difference."
+
+[agora]
+pedido = """
+Six readings arrived with these ages, in minutes: 3, 14, 22, 41, 8 and 95. Above 30, the model must use the average for that time of day.
+
+Show how many readings fall back to plan B and alert the team if the share goes above 20%.
+"""
+dica = "Count the ages above 30 and divide by the total."
+solucao = '''
+ages = [3, 14, 22, 41, 8, 95]
+limit = 30
+old = [a for a in ages if a > limit]
+share = len(old) / len(ages)
+print(f"Plan B in {len(old)} of {len(ages)}: {share:.0%}")
+print("Alert the team" if share > 0.2 else "Within the normal range")
+'''
+explica = "A third of the forecasts would use the average, so the team is alerted. Without the age limit, the 95-minute reading would go in as current. Plan B has to be counted: if nobody looks, it becomes the normal state."
+
+[lembrar]
+resumo = "Measure the error of the delay, pay for the pace that fits the limit and train with the value that will be served."
+[[lembrar.perguntas]]
+p = "Why keep two times for each value?"
+r = "Because a correction may arrive days later. In training, only what was already available at the time of the forecast counts."
+[[lembrar.perguntas]]
+p = "When is a feature platform not worth it?"
+r = "With one model, one team and a few features. The gain comes from reusing definitions across models."
+[[lembrar.perguntas]]
+p = "In an interview: the business wants everything in real time. What do you do?"
+r = "I ask which decision changes with fresher data and measure the error of each pace. I show the cost next to it and leave the error limit to the business."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orr and others (2021), Managing ML Pipelines: Feature Stores and the Coming Wave of Embedding Ecosystems"
+url = "https://doi.org/10.14778/3476311.3476402"
+apoia = "What feature platforms are for and what they do not yet solve for embeddings. DOI 10.14778/3476311.3476402."
+[[fontes]]
+tipo = "oficial"
+texto = "Feast, Point-in-time joins"
+url = "https://docs.feast.dev/getting-started/concepts/point-in-time-joins"
+apoia = "The two times of a value and the age limit when reading the history."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Rules of Machine Learning"
+url = "https://developers.google.com/machine-learning/guides/rules-of-ml"
+apoia = "Rule 29: record the features used in production and train with them."
+
+[[visuais]]
+id = "placar"
+secao = "imagine"
+titulo = "A late scoreboard looks as right as a current one"
+como = "Illustration. On the left, what is happening on the pitch; on the right, what the scoreboard shows."
+alt = "A football pitch with the score 2-1 next to a scoreboard that still reads 1-1"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><rect x="16" y="86" width="230" height="124" rx="8" fill="#14532d"/><path d="M131 86v124" stroke="#f8fafc" stroke-width="2"/><circle cx="131" cy="148" r="24" fill="none" stroke="#f8fafc" stroke-width="2"/><path d="M16 120h28v56H16M246 120h-28v56h28" fill="none" stroke="#f8fafc" stroke-width="2"/><circle class="pulso" r="7" fill="#f8fafc"><animateMotion dur="3s" repeatCount="indefinite" path="M60 190L131 130L236 150"/></circle><text x="131" y="68" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">on the pitch: 2-1</text><rect x="276" y="70" width="108" height="76" rx="6" fill="#0b0f14" stroke="#94a3b8" stroke-width="4"/><path d="M296 146v64M364 146v64" stroke="#94a3b8" stroke-width="6"/><text x="330" y="120" font-size="28" text-anchor="middle" fill="#facc15" font-weight="700">1-1</text><text x="330" y="54" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">scoreboard</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Late, it still looks right.</text></svg>
+'''
+[[visuais]]
+id = "trocas"
+secao = "rodar"
+titulo = "Within the limit, the cheapest point wins"
+como = "Each point is a pace. Further right costs more; further up is more wrong. The green band is the accepted error."
+alt = "Daily batch costs almost a thousand with an error of 11.9; every 15 minutes costs 4 thousand with an error of 1.3, inside the band; the stream costs 15 thousand with an error of zero"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M50 20V206H388" fill="none" stroke="#a9bdd3" stroke-width="2"/><rect x="51" y="179" width="337" height="27" fill="#173a30"/><text x="384" y="173" font-size="15" text-anchor="end" fill="#34d399">limit: error of 2</text><circle cx="80" cy="45" r="8" fill="#fb8b8b"/><text x="93.55" y="50.35" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">daily batch</text><circle cx="140" cy="188" r="8" fill="#34d399"/><text x="152" y="192.45" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">15 min</text><circle cx="354" cy="206" r="8" fill="#6aaeff"/><text x="354.5" y="192" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">stream</text><text x="220" y="250" font-size="15" text-anchor="middle" fill="#b9c5d2">cost per month, in thousands</text><text x="58" y="20" font-size="15" text-anchor="start" fill="#b9c5d2">error, in bikes</text><text x="81.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">1</text><text x="140" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">4</text><text x="354.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">15</text></svg>
+'''

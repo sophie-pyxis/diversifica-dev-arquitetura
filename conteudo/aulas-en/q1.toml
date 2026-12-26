@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "You defend discovery before building with a short deadline, a list of what will be found out and proof that the plan got better. Without all three, it becomes waiting."
+imagine = """
+Before digging a well, the team drills the ground with a thin probe at three points. That is two days of work without a drop of water to show.
+
+But the wide well takes a month. Two days with the probe say where that month is worth spending.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank, and the ranges were invented for the lesson. The replacement of customer records has three waves. For each one, the team estimated three numbers of weeks: the best case, the most likely and the worst.
+
+The program draws 2,000 possible plans with the ranges from before and after discovery. A deadline "with margin" is one that 90% of the plans meet.
+"""
+codigo = '''
+import random
+def simulate(ranges, times=2000):
+    random.seed(7)
+    return sorted(sum(random.triangular(low, high, mode) for low, mode, high in ranges)
+                  for _ in range(times))
+before = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+after = [(6, 8, 14), (5, 6, 10), (6, 10, 16)]
+for name, ranges in [("Before", before), ("After", after)]:
+    t = simulate(ranges)
+    print(f"{name}: half within {t[1000]:.0f}, with margin {t[1800]:.0f}")
+'''
+pergunta = "Before discovery, the deadline with margin is 48 weeks. After it, does it fall to about 45, 31 or 20?"
+resposta = "To 31. Discovery took 5 weeks, so the honest comparison is 36 against 48. The gain came from narrowing the worst cases: the wave that could take 30 weeks now takes 14 at most."
+
+[rodar]
+intro = "Compare the two numbers on each line. The distance between them is the size of the doubt."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random module."
+porque = "Random draws let you test thousands of plans."
+[[linhas]]
+n = 2
+faz = "Defines the simulation, with 2,000 repetitions."
+porque = "A single plan would say little about bad luck."
+[[linhas]]
+n = 3
+faz = "Fixes the seed."
+porque = "That way the result is the same every time and can be checked."
+[[linhas]]
+n = 4
+faz = "Draws one duration per wave and adds them up."
+porque = "`triangular` takes the lowest, the highest and the most likely, in that order."
+[[linhas]]
+n = 5
+faz = "Repeats the draw and returns everything in order."
+porque = "With the list sorted, position 1,800 separates the fastest 90%."
+[[linhas]]
+n = 6
+faz = "Holds the ranges from before."
+porque = "They are wide because nobody has opened the old system."
+[[linhas]]
+n = 7
+faz = "Holds the ranges from after."
+porque = "The most likely barely changed; the worst case shrank."
+[[linhas]]
+n = 8
+faz = "Goes through both situations."
+porque = "The same sum serves both."
+[[linhas]]
+n = 9
+faz = "Simulates the plans."
+porque = "`t` is the sorted list of durations."
+[[linhas]]
+n = 10
+faz = "Shows the middle and the deadline with margin."
+porque = "Promising the middle means missing it half the time."
+
+[arquitetura]
+decisao = "The bank spends 5 weeks on discovery, with three written questions: how many systems write the customer, who owns each field and which part can change on its own. The price is showing the first delivery 5 weeks later."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The questions already have answers.** With a recent, reliable inventory, discovery shrinks to checking a sample.
+
+**The ranges do not narrow.** If by the third week the worst case is still the same, stop and start with the smallest part.
+
+**Building is the cheapest way to learn.** A small trial in real use may answer better than interviews.
+"""
+[[arquitetura.opcoes]]
+nome = "A 5-week discovery, with questions"
+ganha = "A deadline that holds and a well-chosen first wave."
+custa = "Five weeks with nothing visible to customers."
+motivo = "Chosen: 36 weeks with margin against 48."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Start building now"
+ganha = "Code in the first week."
+custa = "A deadline that runs from 11 to 76 weeks, adding up the extremes."
+motivo = "Turned down: the bank would be making a blind commitment."
+[[arquitetura.opcoes]]
+nome = "Study until certain"
+ganha = "Fewer surprises on paper."
+custa = "No end date, and some doubts only show up in use."
+motivo = "Turned down: complete certainty never arrives."
+
+[quebre]
+intro = "**The sum of the most likely.** To answer quickly, someone added up the most likely case of each wave and promised the total."
+codigo = '''
+before = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+likely = sum(mode for low, mode, high in before)
+print("Promise in weeks:", likely)
+'''
+ler = "The promise comes out at 22 weeks. The sum is right and the deadline is bad. The possible delays are much larger than the possible gains, and the sum of the most likely ignores that."
+conserto = '''
+import random
+random.seed(7)
+before = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+likely = sum(mode for low, mode, high in before)
+def met(deadline, times=2000):
+    totals = [sum(random.triangular(low, high, mode) for low, mode, high in before) for _ in range(times)]
+    return sum(t <= deadline for t in totals)
+print(likely, "weeks:", met(likely), "of 2000 plans meet it")
+'''
+porque = "Only 70 of the 2,000 plans meet the 22 weeks, 3.5%. Showing the chance next to the deadline changes the conversation. The model is still optimistic: it draws each wave separately, and in practice one delay tends to pull another."
+
+[agora]
+pedido = "The panel asks how long discovery can last. Without it, the chance of picking the wrong part is 40%; with it, 15%. A mistake costs 24 weeks. Compare the two expected costs and find the largest number of weeks that pays off."
+dica = "The expected cost is the chance times the loss. The limit is the difference between the chances, times 24."
+solucao = '''
+wrong_without, wrong_with = 0.40, 0.15
+rework = 24
+weeks = 5
+without = wrong_without * rework
+with_it = weeks + wrong_with * rework
+print(f"Without discovery: {without:.1f}")
+print(f"With discovery: {with_it:.1f}")
+print(f"Longest that pays off: {(wrong_without - wrong_with) * rework:.1f}")
+'''
+explica = "With 5 weeks, discovery wins narrowly: 8.6 against 9.6. The longest that pays off is 6 weeks. That is where the fixed deadline comes from. The chances are the team's guesses; if discovery only cuts the error to 25%, the longest falls to 3.6 weeks."
+
+[lembrar]
+resumo = "A fixed deadline, written questions and proof that the worst case shrank."
+[[lembrar.perguntas]]
+p = "What proves that discovery was worth it?"
+r = "The range of the estimates got narrower, or the order of the waves changed because of a new fact."
+[[lembrar.perguntas]]
+p = "Does doubt shrink on its own over time?"
+r = "Do not count on it. In a study with one company's data, the uncertainty range stayed almost the same throughout the project. It narrows only when someone answers a concrete question."
+[[lembrar.perguntas]]
+p = "In an interview: why not start building now?"
+r = "\"Because today my honest deadline is 48 weeks. With 5 weeks of discovery, it becomes 36 in total. The price is a later first delivery. If the worst case has not shrunk in three weeks, I stop studying and start with the smallest part.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2006), Schedule estimation and uncertainty surrounding the cone of uncertainty"
+url = "https://doi.org/10.1109/ms.2006.82"
+apoia = "In one company's projects, the uncertainty range stayed nearly identical from start to finish, contrary to the popular belief. DOI 10.1109/ms.2006.82."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buehler and others (1994), Exploring the \"planning fallacy\": Why people underestimate their task completion times"
+url = "https://doi.org/10.1037/0022-3514.67.3.366"
+apoia = "People predicted over-optimistic completion times, thinking about the plan and forgetting past experience. DOI 10.1037/0022-3514.67.3.366."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: random, triangular draw"
+url = "https://docs.python.org/3/library/random.html"
+apoia = "The order of the arguments of `triangular` and the use of the seed. Read on 26 December 2026."
+
+[[visuais]]
+id = "sonda"
+secao = "imagine"
+titulo = "The thin probe chooses where to dig the wide well"
+como = "Illustration. Three thin holes; only the one on the right found water."
+alt = "A cross-section of the ground with three probe holes; the third reaches a blue pocket of water"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 60H400V250H0z" fill="#3b2a1e"/><path d="M0 60H400V72H0z" fill="#34d399"/><path d="M0 130Q100 118 200 134T400 126V250H0z" fill="#5a4030"/><path d="M0 214Q120 200 210 216T400 206V250H0z" fill="#2a3139"/><ellipse cx="318" cy="192" rx="70" ry="22" fill="#6aaeff"/><path d="M72 72V198" stroke="#0f1419" stroke-width="10"/><text x="72" y="48" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">dry</text><path d="M192 72V180" stroke="#0f1419" stroke-width="10"/><text x="192" y="48" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">rock</text><path d="M318 72V184" stroke="#0f1419" stroke-width="10"/><text x="318" y="48" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">water</text><path d="M168 186l12 -14h22l10 14l-14 14h-20z" fill="#94a3b8"/><g class="move"><path d="M318 72V150" stroke="#facc15" stroke-width="5"/><path d="M311 150h14l-7 16z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 20;0 0" dur="3s" repeatCount="indefinite"/></g><text x="130" y="242" font-size="15" fill="#facc15" text-anchor="middle">two days of probing</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "The worst case shrank, and the deadline with it"
+como = "Each bar runs from the deadline that half the plans meet to the deadline with margin, in weeks. At the bottom, the total with the 5 weeks of discovery."
+alt = "Before: 36 to 48 weeks. After: 27 to 31. With discovery: 32 to 36"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 24V212" stroke="#26313f" stroke-width="2"/><text x="20" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><path d="M92 24V212" stroke="#26313f" stroke-width="2"/><text x="92" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><path d="M164 24V212" stroke="#26313f" stroke-width="2"/><text x="164" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><path d="M236 24V212" stroke="#26313f" stroke-width="2"/><text x="236" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><path d="M308 24V212" stroke="#26313f" stroke-width="2"/><text x="308" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">40</text><path d="M380 24V212" stroke="#26313f" stroke-width="2"/><text x="380" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">50</text><rect x="16" y="22" width="196" height="21" fill="#0f1419"/><text x="20" y="38" font-size="16" fill="#e6edf3" text-anchor="start">Before</text><rect x="279" y="44" width="86" height="26" rx="5" fill="#fb8b8b"/><text x="273" y="63" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">36</text><text x="372" y="63" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">48</text><rect x="16" y="82" width="196" height="21" fill="#0f1419"/><text x="20" y="98" font-size="16" fill="#e6edf3" text-anchor="start">After</text><rect x="214" y="104" width="29" height="26" rx="5" fill="#6aaeff"/><text x="208" y="123" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">27</text><text x="249" y="123" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">31</text><rect x="16" y="142" width="196" height="21" fill="#0f1419"/><text x="20" y="158" font-size="16" fill="#e6edf3" text-anchor="start">With 5 for discovery</text><rect x="250" y="164" width="29" height="26" rx="5" fill="#34d399"/><text x="244" y="183" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">32</text><text x="285" y="183" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">36</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M365 90H283"/></circle></svg>
+'''

@@ -11,13 +11,13 @@
     ligar: 'Turn motion on', pausar: 'Pause motion', dica: 'Drag sideways to see the whole drawing.',
     entra: ' The loop goes round again.', sai: ' The loop has ended.', linha: 'Line', nada: 'Nothing has run yet. Memory is empty.',
     passo: (i, n) => `step ${i} of ${n}`, tocar: '▶ Play', parar: '❚❚ Pause', dentro: 'in the table', fora: 'out of the table',
-    feita: 'Done. Undo', marcar: 'Mark as done', progresso: (a, b) => `You have finished ${a} of ${b} ready lessons.`,
+    feita: 'Done. Undo', marcar: 'Mark as done', progresso: (a, b) => `You have finished ${a} of ${b} lessons.`,
     achou: (n) => (n === 1 ? '1 lesson found.' : `${n} lessons found.`), nenhuma: 'No lessons found. Try a shorter word.',
   } : {
     ligar: 'Ligar movimento', pausar: 'Pausar movimento', dica: 'Arraste para o lado para ver o desenho inteiro.',
     entra: ' O laço entra em mais uma volta.', sai: ' O laço terminou.', linha: 'Linha', nada: 'Nada rodou ainda. A memória está vazia.',
     passo: (i, n) => `passo ${i} de ${n}`, tocar: '▶ Tocar', parar: '❚❚ Pausar', dentro: 'na tabela', fora: 'fora da tabela',
-    feita: 'Concluída. Desmarcar', marcar: 'Marcar como concluída', progresso: (a, b) => `Você concluiu ${a} de ${b} aulas prontas.`,
+    feita: 'Concluída. Desmarcar', marcar: 'Marcar como concluída', progresso: (a, b) => `Você concluiu ${a} de ${b} aulas.`,
     achou: (n) => (n === 1 ? '1 aula encontrada.' : `${n} aulas encontradas.`), nenhuma: 'Nenhuma aula encontrada. Tente uma palavra mais curta.',
   };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];

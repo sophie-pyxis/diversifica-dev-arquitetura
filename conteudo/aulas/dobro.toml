@@ -1,0 +1,165 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Quando o volume dobra, uma peça chega ao limite antes das outras. Ache essa peça com a conta do pico, diga o que faria com ela e peça o dado que mudaria a resposta."
+imagine = """
+O teatro vai receber o dobro de gente. O saguão aguenta, a sala aguenta, o bar aguenta. A porta estreita da escada, não.
+
+Trocar o tapete do saguão não ajuda ninguém. E a média de visitantes do ano não diz nada sobre os dez minutos antes de o espetáculo começar.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício. No pico, o extrato recebe 120 pedidos por segundo. Cada peça do caminho tem uma capacidade medida em teste de carga, também em pedidos por segundo. Os números são inventados.
+
+A banca diz: "o volume dobra em seis meses".
+"""
+codigo = '''
+pico = 120
+capacidade = {"entrada": 900, "serviço": 400, "banco de dados": 200, "sistema central": 500}
+for vezes in [1, 2]:
+    print("Pico:", pico * vezes)
+    for peca, limite in capacidade.items():
+        uso = pico * vezes / limite
+        aviso = "NÃO AGUENTA" if uso > 1 else ""
+        print(f"  {peca}: {uso:.0%} {aviso}")
+'''
+pergunta = "Com o dobro do pico, qual peça passa do limite: o serviço, o banco de dados ou o sistema central?"
+resposta = "O banco de dados, com 120%. As outras três ficam em 60% ou menos. Dobrar tudo gastaria em três peças que têm folga. A resposta começa por uma só."
+
+[rodar]
+intro = "Compare a mesma peça nas duas rodadas. O uso dobra em todas, e só uma cruza 100%."
+
+[[linhas]]
+n = 1
+faz = "Guarda o pico atual, em pedidos por segundo."
+porque = "O sistema cai no pico, e não na média."
+[[linhas]]
+n = 2
+faz = "Guarda a capacidade de cada peça."
+porque = "Ela vem de um teste de carga; sem teste, é palpite."
+[[linhas]]
+n = 3
+faz = "Testa o volume de hoje e o dobro."
+porque = "Hoje serve de referência."
+[[linhas]]
+n = 4
+faz = "Mostra o pico da rodada."
+porque = "São 120 e 240."
+[[linhas]]
+n = 5
+faz = "Percorre as peças."
+porque = "Cada pedido passa por todas."
+[[linhas]]
+n = 6
+faz = "Divide o pico pela capacidade."
+porque = "O resultado é a parte ocupada."
+[[linhas]]
+n = 7
+faz = "Marca quem passa de 100%."
+porque = "Acima disso a fila cresce enquanto o pico durar."
+[[linhas]]
+n = 8
+faz = "Mostra o uso e o aviso."
+porque = "A tabela aponta onde agir."
+
+[arquitetura]
+decisao = "O banco cria uma réplica só de leitura para as consultas de extrato, porque a equipe estima que 70% dos pedidos só leem. O banco principal ficaria com 72 dos 240 pedidos por segundo, 36% da capacidade. O preço é a réplica e um extrato com alguns segundos de atraso."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A parte de leitura for menor.** É o dado que falta. Com 30% de leitura, o banco principal ficaria com 168 por segundo, 84%, e a réplica não bastaria por muito tempo.
+
+**O pico crescer mais do que o volume.** Um dia de pagamento pode dobrar o total e triplicar o pico.
+
+**O extrato precisar do valor do instante.** Aí a consulta volta ao banco principal.
+"""
+[[arquitetura.opcoes]]
+nome = "Réplica de leitura"
+ganha = "Tira a leitura do banco principal sem mudar os dados de lugar."
+custa = "Mais um banco para operar e segundos de atraso."
+motivo = "Escolhida, se a medição confirmar a parte de leitura."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um banco maior"
+ganha = "Nenhuma mudança no programa."
+custa = "Tem um teto, e o preço costuma subir mais rápido do que a capacidade."
+motivo = "Fica de reserva para ganhar tempo."
+[[arquitetura.opcoes]]
+nome = "Dobrar todas as peças"
+ganha = "Não exige descobrir o limite."
+custa = "Paga três folgas que já existem."
+motivo = "Recusada: só uma peça passa de 100%."
+
+[quebre]
+intro = "**A média tranquila.** Alguém tinha só o total do dia, 2,16 milhões de pedidos, e dividiu pelos segundos."
+codigo = '''
+por_dia = 2_160_000 * 2
+banco = 200
+media = por_dia / 86_400
+print(f"Média: {media:.0f} por segundo, {media / banco:.0%} do banco de dados")
+'''
+ler = "A média dá 50 por segundo, 25% do banco de dados, como se houvesse muita folga. As pessoas não consultam o extrato de madrugada na mesma proporção que ao meio-dia. A média espalha o pico pelo dia inteiro e o esconde."
+conserto = '''
+por_dia = 2_160_000 * 2
+banco = 200
+parte_na_hora = 0.20
+pico = por_dia * parte_na_hora / 3600
+print(f"Hora mais cheia: {pico:.0f} por segundo, {pico / banco:.0%} do banco de dados")
+'''
+porque = "Neste banco, 20% dos pedidos do dia caem em uma hora. A conta sobe para 240 por segundo e 120%, igual ao pico medido, dobrado. Dentro da hora ainda há minutos piores, então peça a medição por minuto."
+
+[agora]
+pedido = "Antes de chegar a 100%, a fila já incomoda. Use o modelo de uma fila só: tempo = 5 ms / (1 - uso), com capacidade de 200 por segundo. Para crescimentos de 1,0 a 1,6, veja até onde o tempo fica em 25 ms ou menos."
+dica = "O uso é 120 vezes o crescimento, dividido por 200. Se o uso chegar a 1, a fórmula deixa de valer."
+solucao = '''
+pico, limite = 120, 200
+atendimento = 5
+for crescimento in [1.0, 1.2, 1.3, 1.4, 1.6]:
+    uso = pico * crescimento / limite
+    espera = atendimento / (1 - uso)
+    cabe = "ok" if espera <= 25 else "passa de 25 ms"
+    print(f"{crescimento}x: uso {uso:.0%}, {espera:.1f} ms, {cabe}")
+'''
+explica = "O tempo passa da meta entre 1,3 e 1,4 vezes o volume, bem antes do dobro. De 1,0 para 1,6 o uso sobe 36 pontos, e o tempo fica dez vezes maior. Pela lei de Little, os pedidos dentro do banco de dados ao mesmo tempo vão de 1,5 para 24. O modelo supõe chegadas ao acaso e uma fila só; o banco real se comporta de outro jeito, e o teste de carga dá a resposta final."
+
+[lembrar]
+resumo = "Conta do pico, a primeira peça a encher, uma ação e o dado que falta."
+[[lembrar.perguntas]]
+p = "Que dado você pede antes de decidir?"
+r = "O pico por minuto, a parte de leitura e de escrita, e de onde vem o crescimento: mais clientes ou mais consultas por cliente."
+[[lembrar.perguntas]]
+p = "Contar pedidos por segundo é suficiente?"
+r = "É um começo. Pedidos diferentes gastam recursos diferentes, e a mistura muda com o tempo. Meça também processador, memória e disco."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o volume dobra em seis meses. O que quebra?"
+r = "\"O banco de dados, que vai de 60% para 120% no pico. O resto tem folga. Eu poria uma réplica de leitura, com alguns segundos de atraso como preço. Falta confirmar quanto é leitura; estimo 70%. Se for menos da metade, mudo a solução.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2011), Little's Law as Viewed on Its 50th Anniversary"
+url = "https://doi.org/10.1287/opre.1110.0940"
+apoia = "A lei que liga chegadas, tempo e itens no sistema, e o seu uso em operações e em arquitetura de computadores. DOI 10.1287/opre.1110.0940."
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE Book, Handling Overload"
+url = "https://sre.google/sre-book/handling-overload/"
+apoia = "Pedidos por segundo costumam ser uma medida fraca de capacidade, porque cada pedido gasta recursos diferentes. Lida em 26/12/2026."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "A porta mais estreita decide quantas pessoas passam"
+como = "Ilustração. Leia da esquerda para a direita. A altura da abertura é a capacidade de cada peça."
+alt = "Quatro passagens em sequência, com 900, 400, 200 e 500; a terceira é a mais estreita, e uma fila se forma antes dela"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 28H100V68H200V89H300V58H400V182H300V131H200V152H100V192H0z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><path d="M200 89H300M200 131H300" stroke="#fb8b8b" stroke-width="7"/><circle cx="186" cy="84" r="6" fill="#f472b6"/><circle cx="170" cy="92" r="6" fill="#34d399"/><circle cx="186" cy="104" r="6" fill="#facc15"/><circle cx="168" cy="112" r="6" fill="#c084fc"/><circle cx="186" cy="122" r="6" fill="#f472b6"/><circle cx="170" cy="132" r="6" fill="#facc15"/><circle cx="186" cy="140" r="6" fill="#34d399"/><circle cx="152" cy="100" r="6" fill="#facc15"/><circle cx="152" cy="122" r="6" fill="#f472b6"/><circle cx="50" cy="110" r="6" fill="#34d399"/><circle cx="350" cy="110" r="6" fill="#facc15"/><circle class="pulso" r="6" fill="#e6edf3"><animateMotion dur="3.6s" repeatCount="indefinite" path="M194 110H396"/></circle><text x="50" y="54" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">900</text><text x="150" y="60" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">400</text><text x="250" y="80" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">200</text><text x="350" y="50" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">500</text><text x="50" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">entrada</text><text x="150" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">serviço</text><text x="250" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle">banco</text><text x="350" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">central</text><text x="200" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">pedidos por segundo</text></svg>
+'''
+[[visuais]]
+id = "joelho"
+secao = "agora"
+titulo = "O tempo dispara antes de o uso chegar a 100%"
+como = "Barras, em milissegundos, para cada crescimento do volume. A linha tracejada é a meta de 25."
+alt = "Tempos de 12,5, 17,9, 22,7, 31,2 e 125 milissegundos para crescimentos de 1,0 a 1,6"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="27.0" y="174.0" width="45.1" height="16.0" rx="4" fill="#6aaeff"/><text x="50" y="166" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">12,5</text><text x="50" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1,0x</text><rect x="102.2" y="167.1" width="45.1" height="22.9" rx="4" fill="#6aaeff"/><text x="125" y="159" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">17,9</text><text x="125" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1,2x</text><rect x="177.4" y="160.9" width="45.1" height="29.1" rx="4" fill="#6aaeff"/><text x="200" y="153" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">22,7</text><text x="200" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1,3x</text><rect x="252.6" y="150.1" width="45.1" height="39.9" rx="4" fill="#fb8b8b"/><text x="275" y="142" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">31,2</text><text x="275" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1,4x</text><rect x="327.8" y="30.0" width="45.1" height="160.0" rx="4" fill="#fb8b8b"/><text x="350" y="22" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">125</text><text x="350" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1,6x</text><path d="M12 190H388" stroke="#94a3b8" stroke-width="2"/><path d="M12 158H26M76 158H100M152 158H176M226 158H388" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="14" y="112" font-size="15" fill="#facc15" text-anchor="start">meta: 25 ms</text></svg>
+'''

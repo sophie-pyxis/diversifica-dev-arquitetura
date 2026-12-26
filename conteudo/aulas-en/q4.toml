@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Use a direct call when whoever asks needs the answer to carry on. When a fact interests several parties and can wait, publish an event and take care of two things: repeats and delay."
+imagine = """
+A school announces that its party has moved to another day. Phoning every family ties up the office all afternoon. A notice on the board does the job, and each family reads it when passing by.
+
+But to find out whether a child may leave early today, the office phones. It needs the answer now.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank. Every payment interests four systems. The fraud check decides whether the payment goes ahead; the other three only need to know that it happened. The times, in milliseconds, are invented.
+
+The program compares two designs: calling all four in sequence, or calling only the one that answers and publishing an event for the rest.
+"""
+codigo = '''
+systems = {
+    "fraud check": (80, True),
+    "receipt": (90, False),
+    "points": (110, False),
+    "report": (200, False),
+}
+payment, publish = 120, 10
+all_calls = payment + sum(time_ms for time_ms, answers in systems.values())
+mixed = payment + publish + sum(t for t, r in systems.values() if r)
+for name, (time_ms, answers) in systems.items():
+    route = "call" if answers else "event"
+    print(f"{name}: {route}")
+print("All by call:", all_calls, "ms;", "mixed:", mixed, "ms")
+'''
+pergunta = "With calls to all four, the customer waits 600 ms. In the mixed design, how long: 210, 400 or 590?"
+resposta = "The wait is 210 ms: 120 for the payment, 80 for the fraud check and 10 to record the event. Receipt, points and report leave the path. They still happen, a little later, and a failure in the report no longer brings the payment down."
+
+[rodar]
+intro = "See which system stays as a call. The difference between the totals is what left the customer's path."
+
+[[linhas]]
+n = 1
+faz = "Opens the systems interested in the payment."
+porque = "Each one carries its time and whether the payer needs the answer."
+[[linhas]]
+n = 2
+faz = "The fraud check takes 80 ms and has to answer."
+porque = "Without the answer, the payment cannot go ahead."
+[[linhas]]
+n = 3
+faz = "The receipt takes 90 ms and can wait."
+porque = "Arriving two seconds later harms nobody."
+[[linhas]]
+n = 4
+faz = "Points take 110 ms and can wait."
+porque = "Customers check their points at another time."
+[[linhas]]
+n = 5
+faz = "The report takes 200 ms and can wait."
+porque = "It is the slowest, and matters least at that moment."
+[[linhas]]
+n = 7
+faz = "Sets the time for the payment and for publishing."
+porque = "Publishing here means recording the event along with the payment."
+[[linhas]]
+n = 8
+faz = "Adds everything in sequence."
+porque = "It is the design where everything is a call."
+[[linhas]]
+n = 9
+faz = "Adds only the ones that have to answer."
+porque = "The others work later, at their own pace."
+[[linhas]]
+n = 10
+faz = "Goes through the systems."
+porque = "The question is the same for each one."
+[[linhas]]
+n = 11
+faz = "Chooses the route by the need for an answer."
+porque = "It is the criterion you will defend."
+[[linhas]]
+n = 12
+faz = "Shows the choice."
+porque = "The panel can disagree with one line, and the conversation stays concrete."
+[[linhas]]
+n = 13
+faz = "Shows both times."
+porque = "The gain has a price, which appears in the next part."
+
+[arquitetura]
+decisao = "The fraud check is a direct call. Receipt, points and report receive an event recorded in the same transaction as the payment. The price is handling repeated events, checking the copies every day and explaining that points may take a few seconds."
+validade = """
+Review the choice if one of these conditions appears:
+
+**Someone starts to need the answer.** If points become an instant discount, they join the path.
+
+**There is only one interested party.** With one consumer and little volume, a plain call costs less to run.
+
+**The daily check finds differences for three days.** The problem is in publishing or in consuming, and it has to stop before it grows.
+"""
+[[arquitetura.opcoes]]
+nome = "A call for the one that answers, an event for the rest"
+ganha = "Less waiting, and the report can fail on its own."
+custa = "Repeats, delay and a daily check."
+motivo = "Chosen: only one of the four decides the payment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything by call"
+ganha = "The result is known at once."
+custa = "600 ms, and any one of the four can bring the payment down."
+motivo = "Turned down: the customer waits for a report they never see."
+[[arquitetura.opcoes]]
+nome = "Everything by event"
+ganha = "The payment answers in 130 ms."
+custa = "The fraud check arrives after the money has gone."
+motivo = "Turned down: the fraud answer has to come before the decision."
+
+[quebre]
+intro = "**The event that arrived twice.** The network failed, the system sent it again, and the points program added up everything it received."
+codigo = '''
+events = [("e1", 100), ("e2", 50), ("e1", 100)]
+points = 0
+for event_id, amount in events:
+    points += amount
+print("Points:", points)
+'''
+ler = """
+Out come 250 points, and the customer earned 150. Event `e1` was counted twice. The program has no syntax error, and the network did its job: when in doubt, it sent the event again.
+
+Many messaging systems guarantee delivery by repeating. Whoever receives has to know how to handle it.
+"""
+conserto = '''
+events = [("e1", 100), ("e2", 50), ("e1", 100)]
+points = 0
+seen = []
+for event_id, amount in events:
+    if event_id in seen:
+        print(event_id, "repeated, ignored")
+        continue
+    seen.append(event_id)
+    points += amount
+print("Points:", points)
+'''
+porque = "Keeping the identifiers already handled makes a repeat harmless. The name for this is **idempotence**: doing it twice gives the same result as doing it once. In production, the list of seen events and the points are saved in the same transaction; if they are not, a crash between the two brings the problem back."
+
+[agora]
+pedido = "Prove that the copy of the points is right. Compare the source with the copy, at the end of the day, and list what is missing and what differs."
+dica = "Go through the keys of the source. `key not in copy` finds what is missing; comparing the values finds the rest."
+solucao = '''
+source = {"p1": 100, "p2": 50, "p3": 80, "p4": 20}
+copy = {"p1": 100, "p3": 8, "p4": 20}
+missing = [key for key in source if key not in copy]
+different = [key for key in copy if copy[key] != source[key]]
+print("Missing:", missing)
+print("Different:", different)
+print("Total at source:", sum(source.values()), "in the copy:", sum(copy.values()))
+'''
+explica = "`p2` is missing, and `p3` holds 8 instead of 80. The gap between the totals, 250 against 128, warns that there is a problem; comparing by key says where. Run the check after the normal delay has passed, or an event still on its way will show up as missing."
+
+[lembrar]
+resumo = "A needed answer calls for a call; a fact for many calls for an event, with repeats handled and the copy checked."
+[[lembrar.perguntas]]
+p = "What is eventual consistency, in one sentence?"
+r = "If nothing new happens, the copies end up the same; until then, someone may read an old value."
+[[lembrar.perguntas]]
+p = "Why record the event in the same transaction as the payment?"
+r = "So that there is never a payment with no notice, or a notice with no payment, if the system crashes halfway."
+[[lembrar.perguntas]]
+p = "In an interview: why not solve everything with an API?"
+r = "\"I call the one that has to answer, which is the fraud check. The rest receive an event, and the wait falls from 600 to 210 ms. The price is delay and repeats, which I handle with an identifier and a daily check. If anyone starts to need the answer, they go back to being a call.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence Is Not a Medical Condition"
+url = "https://doi.org/10.1145/2181796.2187821"
+apoia = "Messages between systems can be lost, repeated or reordered, and the receiver has to cope with that. DOI 10.1145/2181796.2187821."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis and Ghodsi (2013), Eventual consistency today: limitations, extensions, and beyond"
+url = "https://doi.org/10.1145/2447976.2447992"
+apoia = "The article discusses how to build applications on eventual consistency without a guarantee of safety. DOI 10.1145/2447976.2447992."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Pattern: Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "Storing the message in the same transaction as the data and publishing it afterwards. Read on 26 December 2026."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Phone the one who must answer; use the board for the rest"
+como = "Illustration. On the left, a conversation where the answer matters. On the right, a notice that each person reads when passing by."
+alt = "A telephone with a question and a yes, next to a noticeboard with a notice and three readers"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M178 14V210" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><rect x="58" y="66" width="60" height="112" rx="12" fill="#2a3139" stroke="#6aaeff" stroke-width="3"/><rect x="66" y="80" width="44" height="76" rx="3" fill="#0f1419"/><circle cx="88" cy="167" r="5" fill="#6aaeff"/><path d="M12 22h70q8 0 8 8v18q0 8 -8 8H40l-12 12v-12H12z" fill="#6aaeff"/><text x="46" y="45" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">okay?</text><g class="move"><path d="M122 92h40q8 0 8 8v18q0 8 -8 8h-20l-10 12v-12h-10q-6 0 -6 -6v-20q0 -8 6 -8z" fill="#34d399"/><text x="143" y="115" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">yes</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" repeatCount="indefinite"/></g><rect x="206" y="24" width="176" height="104" rx="4" fill="#8d5a3b" stroke="#c98a5e" stroke-width="5"/><rect x="238" y="42" width="112" height="68" fill="#e6edf3"/><circle cx="294" cy="46" r="5" fill="#fb8b8b"/><text x="294" y="72" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">payment</text><text x="294" y="95" font-size="16" fill="#0f1419" text-anchor="middle">made</text><circle cx="234" cy="160" r="13" fill="#8d5a3b"/><path d="M214 204q0 -26 20 -26t20 26z" fill="#f472b6"/><circle cx="294" cy="160" r="13" fill="#e0ac7e"/><path d="M274 204q0 -26 20 -26t20 26z" fill="#facc15"/><circle cx="354" cy="160" r="13" fill="#5a3a28"/><path d="M334 204q0 -26 20 -26t20 26z" fill="#c084fc"/><text x="88" y="234" font-size="15" fill="#6aaeff" text-anchor="middle">call: answer now</text><text x="294" y="234" font-size="15" fill="#facc15" text-anchor="middle">event: each reads it later</text></svg>
+'''
+[[visuais]]
+id = "espera"
+secao = "rodar"
+titulo = "Three systems leave the payer's path"
+como = "Bars, in milliseconds. The height is how long the payer waits."
+alt = "600 milliseconds with everything by call and 210 in the mixed design"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="74.0" y="30.0" width="64.0" height="160.0" rx="4" fill="#fb8b8b"/><text x="106" y="22" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">600 ms</text><text x="106" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">all by call</text><rect x="262.0" y="134.0" width="64.0" height="56.0" rx="4" fill="#34d399"/><text x="294" y="126" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">210 ms</text><text x="294" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">mixed</text><path d="M12 190H388" stroke="#94a3b8" stroke-width="2"/><text x="200" y="110" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">gone: 390</text></svg>
+'''

@@ -1,0 +1,182 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Na defesa de um lakehouse, três números pesam: onde está a maior parte do gasto, onde cada tabela muda junto com outra e quanto do custo tem dono. O volume de dados costuma ser o menor deles."
+imagine = """
+Um grupo volta de uma viagem e a conta assustou. Alguém propõe cortar o lanche. O lanche foi 50; o hotel, 220; as passagens, 330.
+
+Cortar o lanche deixa todos com fome e quase não muda o total. Antes de cortar, olhe o tamanho de cada pilha.
+"""
+
+[preveja]
+intro = """
+**O caso.** A cooperativa Raízes, da aula anterior, já escolheu o lakehouse. Falta defender o gasto. O mês custa 600 mil: armazenamento 50, computação 220 e pessoas da plataforma 330. São 300 produtos de dados.
+
+A equipe estuda três ações. Valores em milhares, todos inventados.
+"""
+codigo = '''
+custos = {"armazenamento": 50, "computação": 220, "pessoas": 330}
+acoes = [
+    ("comprimir mais", "armazenamento", 0.30),
+    ("desligar o que está parado", "computação", 0.25),
+    ("modelos prontos", "pessoas", 0.20),
+]
+total = sum(custos.values())
+print(f"Total: {total} mil, {total / 300:.1f} mil por produto")
+for acao, item, corte in acoes:
+    efeito = custos[item] * corte
+    print(f"{acao}: {item} é {custos[item] / total:.0%}, efeito de {efeito:.0f} mil")
+'''
+pergunta = "Comprimir mais tem o maior corte em porcentagem: 30%. É também a ação com maior efeito em dinheiro?"
+resposta = "Não. Trinta por cento de uma pilha pequena dá 15 mil. Vinte e cinco por cento da computação dá 55 mil. Os modelos prontos liberam o equivalente a 66 mil em horas de gente."
+
+[rodar]
+intro = "Compare a porcentagem do corte com o efeito impresso. O tamanho da pilha decide mais do que o tamanho do corte."
+
+[[linhas]]
+n = 1
+faz = "Guarda os três custos do mês."
+porque = "Pessoas entram na conta. Muitas propostas esquecem a maior pilha."
+[[linhas]]
+n = 2
+faz = "Abre a lista de ações."
+porque = "Cada ação mira uma pilha só, para o efeito poder ser conferido depois."
+[[linhas]]
+n = 3
+faz = "Compressão, sobre o armazenamento."
+porque = "É a ideia que aparece primeiro, porque o volume é visível."
+[[linhas]]
+n = 4
+faz = "Desligar computação parada."
+porque = "Máquina ligada sem uso cobra igual."
+[[linhas]]
+n = 5
+faz = "Modelos prontos, sobre o tempo das pessoas."
+porque = "Menos trabalho repetido em cada um dos 300 produtos."
+[[linhas]]
+n = 7
+faz = "Soma o mês."
+porque = "O total dá a escala para julgar cada ação."
+[[linhas]]
+n = 8
+faz = "Mostra o total e o custo por produto."
+porque = "Dois mil por produto permite perguntar quais valem isso."
+[[linhas]]
+n = 9
+faz = "Percorre as ações."
+porque = "Todas passam pela mesma conta."
+[[linhas]]
+n = 10
+faz = "Multiplica o corte pela pilha."
+porque = "É a conta que falta quando só se fala em porcentagem."
+[[linhas]]
+n = 11
+faz = "Mostra a parte do total e o efeito."
+porque = "Com os dois números, a prioridade se defende sozinha."
+
+[arquitetura]
+decisao = "Primeiro, desligar a computação parada: 55 mil por mês, com volta em minutos. Em paralelo, modelos prontos de publicação. O armazenamento fica como está. A **fronteira** de publicação é o conjunto de tabelas que precisa fechar junto, não a tabela. Se uma publicação falhar no meio, quem lê continua na última versão completa, com a data à vista."
+validade = "Reveja se o armazenamento passar de 20% do total, se a computação cobrar mais para religar do que economiza parada ou se o produto adotado oferecer transação entre tabelas. Hora liberada não é dinheiro devolvido: só vira economia se a pessoa fizer outro trabalho que seria pago."
+[[arquitetura.opcoes]]
+nome = "Desligar o que está parado"
+ganha = "55 mil por mês, com volta rápida."
+custa = "Espera de alguns minutos para religar."
+motivo = "Escolhida: maior efeito em dinheiro e o menor risco."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Comprimir mais"
+ganha = "15 mil por mês."
+custa = "Reescrever 500 TB, com custo de computação."
+motivo = "Recusada: a reescrita pode custar mais do que um ano de economia."
+[[arquitetura.opcoes]]
+nome = "Reduzir o time da plataforma"
+ganha = "Corta a maior pilha na hora."
+custa = "A revisão manual volta, e a fila também."
+motivo = "Recusada: tira quem mantém as regras que os 30 domínios usam."
+
+[quebre]
+intro = "**A tabela que mudou sozinha.** O produto \"colheita\" tem duas tabelas: o resumo da safra e as entregas. A carga nova publicou o resumo e parou antes das entregas."
+codigo = '''
+safra = {"versão 1": 100, "versão 2": 130}
+entregas = {"versão 1": [60, 40], "versão 2": [60, 40, 30]}
+atual_safra = "versão 2"
+atual_entregas = "versão 1"
+print("Resumo:", safra[atual_safra], "toneladas")
+print("Soma das entregas:", sum(entregas[atual_entregas]), "toneladas")
+'''
+ler = """
+O resumo diz 130 toneladas e as entregas somam 100. Nenhuma tabela está corrompida: cada uma está certa na própria versão.
+
+O artigo do lakehouse, de 2021, já apontava esse limite: os formatos abertos da época garantiam transação em uma tabela por vez. Confira o que o seu produto oferece hoje.
+"""
+conserto = '''
+safra = {"versão 1": 100, "versão 2": 130}
+entregas = {"versão 1": [60, 40], "versão 2": [60, 40, 30]}
+prontas = {"safra": "versão 2", "entregas": "versão 1"}
+publicada = "versão 1"
+if all(v == "versão 2" for v in prontas.values()):
+    publicada = "versão 2"
+print("Publicada:", publicada)
+print("Resumo:", safra[publicada], "toneladas")
+print("Soma das entregas:", sum(entregas[publicada]), "toneladas")
+'''
+porque = "Quem lê consulta um único apontador, que só muda quando as duas tabelas estão prontas. O número fica um pouco velho e fecha. O preço é que todos precisam ler pelo apontador; quem abre a tabela direto ainda vê a mistura."
+
+[agora]
+pedido = """
+Dos 220 mil de computação, a etiqueta de domínio mostra: safra 80, fretes 50 e cooperados 20. O resto não tem etiqueta.
+
+Mostre a parcela de cada domínio e a parcela sem dono. Se ela passar de 20%, o programa deve pedir etiqueta antes de cobrar os domínios.
+"""
+dica = "O que falta para 220 é o gasto sem dono."
+solucao = '''
+total = 220
+por_dominio = {"safra": 80, "fretes": 50, "cooperados": 20}
+sem_dono = total - sum(por_dominio.values())
+for dominio, valor in por_dominio.items():
+    print(f"{dominio}: {valor / total:.0%}")
+print(f"sem dono: {sem_dono / total:.0%}")
+print("Exigir etiqueta antes de cobrar" if sem_dono / total > 0.2 else "Pode cobrar")
+'''
+explica = "Quase um terço do gasto não tem dono. Cobrar agora faria cada domínio contestar a conta. Primeiro a etiqueta vira obrigatória na criação do recurso; depois vem a cobrança."
+
+[lembrar]
+resumo = "Corte onde a pilha é grande, publique junto o que precisa fechar junto e dê dono a cada gasto."
+[[lembrar.perguntas]]
+p = "Por que falar de pessoas ao falar do custo de uma plataforma?"
+r = "Porque elas costumam ser uma parte grande do gasto. Um desenho que economiza disco e exige mais gente pode sair mais caro."
+[[lembrar.perguntas]]
+p = "O que é a fronteira de publicação?"
+r = "O conjunto de tabelas que só faz sentido junto. Ele troca de versão de uma vez, para quem lê."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o orçamento do lakehouse foi reprovado. O que você corta?"
+r = "Mostro as pilhas, corto computação parada e adio domínios de menor valor. Mantenho dono, classificação e a publicação conjunta, porque sem eles o dado perde a confiança."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2020), Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "Como um registro de transações dá versões e consistência a uma tabela em armazenamento de objetos. DOI 10.14778/3415478.3415560."
+[[fontes]]
+tipo = "tecnica"
+texto = "Armbrust, Ghodsi, Xin e Zaharia (2021), Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics"
+url = "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+apoia = "O limite de transações em uma tabela por vez nos formatos abertos da época."
+
+[[visuais]]
+id = "pilhas"
+secao = "imagine"
+titulo = "Antes de cortar, olhe a altura da pilha"
+como = "Ilustração. A altura de cada pilha de moedas acompanha o gasto. A menor é a que alguém quis cortar."
+alt = "Três pilhas de moedas: lanche com 50, hotel com 220 e passagem com 330"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><ellipse cx="70" cy="184" rx="42" ry="11" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><ellipse cx="70" cy="173" rx="42" ry="11" fill="#6aaeff" stroke="#0f1419" stroke-width="2"/><text x="70" y="152" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">50</text><text x="70" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">lanche</text><ellipse cx="200" cy="184" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="173" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="162" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="151" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="140" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="129" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="118" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><ellipse cx="200" cy="107" rx="42" ry="11" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="200" y="86" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">220</text><text x="200" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">hotel</text><ellipse cx="330" cy="184" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="173" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="162" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="151" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="140" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="129" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="118" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="107" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="96" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="85" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="74" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><ellipse cx="330" cy="63" rx="42" ry="11" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><text x="330" y="42" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">330</text><text x="330" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">passagem</text></svg>
+'''
+[[visuais]]
+id = "juntas"
+secao = "quebre"
+titulo = "Trocar as duas tabelas juntas evita a conta que não fecha"
+como = "À esquerda, cada tabela muda quando quer. À direita, as duas mudam de versão ao mesmo tempo para quem lê."
+alt = "Publicação solta com versões 2 e 1 mostra 130 e 100; publicação junta com versões 2 e 2 mostra 130 e 130"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="101" y="28" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">publicação solta</text><rect x="12" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="53" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">safra</text><text x="53" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><rect x="108" y="46" width="82" height="60" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="149" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">entregas</text><text x="149" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v1</text><path d="M53 108L53 140L101 140L101 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M101 162L95.0 152.0L107.0 152.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M53 108L53 140L101 140L101 152"/></circle><path d="M149 108L149 140L101 140L101 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M101 162L95.0 152.0L107.0 152.0z" fill="#a9bdd3"/><rect x="26" y="164" width="150" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="101" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">130 e 100</text><text x="101" y="207.5" font-size="15" text-anchor="middle" fill="#b9c5d2">não fecha</text><text x="299" y="28" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">publicação junta</text><rect x="210" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="251" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">safra</text><text x="251" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><rect x="306" y="46" width="82" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="347" y="71.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">entregas</text><text x="347" y="91.5" font-size="15" text-anchor="middle" fill="#b9c5d2">v2</text><path d="M251 108L251 140L299 140L299 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M299 162L293.0 152.0L305.0 152.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M251 108L251 140L299 140L299 152"/></circle><path d="M347 108L347 140L299 140L299 152" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M299 162L293.0 152.0L305.0 152.0z" fill="#a9bdd3"/><rect x="224" y="164" width="150" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="299" y="187.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">130 e 130</text><text x="299" y="207.5" font-size="15" text-anchor="middle" fill="#b9c5d2">fecha</text><path d="M200 20V224" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/></svg>
+'''

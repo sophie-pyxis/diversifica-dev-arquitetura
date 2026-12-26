@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In enterprise RAG, the permission stored in the index is a copy, and copies get old. Filter in the search to find good results, check again at the source before you deliver, and treat a leak as a criterion that blocks the release."
+imagine = """
+The list of who may enter the legal room is printed at 10am. Ana moved to another department at 10:05. At 10:30, her name is still on the paper.
+
+The list helps to organise the queue. To open the door, whoever looks after the entrance has to ask the system whether Ana may still go in.
+"""
+
+[preveja]
+intro = """
+**The case.** Água Boa, a fictional water company, wants an assistant that answers from manuals, rules and legal opinions. There are 400 thousand passages, 90 thousand questions a month and a cost of 0.04 per question, invented numbers: 3600 a month for the model.
+
+Ana has left the legal group. The index copies the groups every hour, and the copy does not know yet. The code simulates the search by group only; it does not work out text similarity.
+"""
+codigo = '''
+groups_now = {"Ana": ["works"], "Rui": ["works", "legal"]}
+copy_in_index = {"Ana": ["works", "legal"], "Rui": ["works", "legal"]}
+passages = {"pump manual": "works", "legal opinion 12": "legal", "opening hours": "everyone"}
+for person in groups_now:
+    old = copy_in_index[person] + ["everyone"]
+    current = groups_now[person] + ["everyone"]
+    found = [p for p, group in passages.items() if group in old]
+    delivered = [p for p in found if passages[p] in current]
+    print(f"{person}: the search finds {len(found)}, the person gets {len(delivered)}")
+    blocked = [p for p in found if p not in delivered]
+    if blocked:
+        print(f"   blocked at the check: {blocked[0]}")
+'''
+pergunta = "Ana asks a question half an hour after leaving the legal group. Does the search, which uses the copy, find legal opinion 12?"
+resposta = "It does. The copy still says that she may see it. The opinion fails to reach Ana only because the check uses the groups as they are now."
+
+[rodar]
+intro = "Compare Ana's two numbers. The difference between them is the leak that would have happened. For Rui, the two are equal."
+
+[[linhas]]
+n = 1
+faz = "Keeps the groups as they are now, at the source."
+porque = "This is the official register. Only it knows who moved department today."
+[[linhas]]
+n = 2
+faz = "Keeps the copy that sits in the index."
+porque = "The copy makes the search fast and lags by up to an hour."
+[[linhas]]
+n = 3
+faz = "Links each passage to a group."
+porque = "The permission comes from the original document, not from whoever built the index."
+[[linhas]]
+n = 4
+faz = "Serves each person."
+porque = "The same question can have different answers, and that is right."
+[[linhas]]
+n = 5
+faz = "Builds the groups according to the copy."
+porque = "`everyone` applies to anyone in the company."
+[[linhas]]
+n = 6
+faz = "Builds the groups as they are now."
+porque = "This lookup costs a few milliseconds per question."
+[[linhas]]
+n = 7
+faz = "Searches with the copy's filter."
+porque = "Filtering here stops the list from filling up with forbidden passages."
+[[linhas]]
+n = 8
+faz = "Checks each result at the source."
+porque = "It happens before the passage goes into the text sent to the model."
+[[linhas]]
+n = 9
+faz = "Shows the two numbers."
+porque = "Equal on an ordinary day, different when someone changes group."
+[[linhas]]
+n = 10
+faz = "Separates what was blocked."
+porque = "This record shows how far the copy lags in real cases."
+[[linhas]]
+n = 11
+faz = "Tests whether anything was blocked."
+porque = "An empty list is what you expect."
+[[linhas]]
+n = 12
+faz = "Shows the blocked passage."
+porque = "In a real log, keep the document code, without the text."
+
+[arquitetura]
+decisao = "One index for the company, with the group on each passage. The search filters by the copy and the service checks at the source before building the question for the model. The answer carries its citation, and with no good passage the assistant says that it found nothing. The price is one more lookup for each question. If the group register goes down, the assistant answers only from `everyone` passages and says so."
+validade = "Review it if the check takes more than 100 ms, if the blocked share grows, a sign of a very old copy, or if documents with personal data come in. The LGPD, Brazil's data protection law, in art. 6, III, asks for processing to be limited to the minimum necessary: the first question is whether that document needs to be in the index."
+[[arquitetura.opcoes]]
+nome = "Filter in the search and check at the source"
+ganha = "Good search and current permissions."
+custa = "One more lookup and two places to test."
+motivo = "Chosen: it covers the hour when the copy is old."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the filter in the index"
+ganha = "One part fewer."
+custa = "Up to an hour with yesterday's permissions."
+motivo = "Turned down: the opinion would appear to someone who has already left."
+[[arquitetura.opcoes]]
+nome = "One index per group"
+ganha = "Strong separation."
+custa = "Documents repeated across indexes and updates multiplied."
+motivo = "Turned down for most cases. It is worth it for a small and very sensitive set."
+
+[quebre]
+intro = "**The missing check.** To save one lookup, the service trusts the filter in the index."
+codigo = '''
+copy_in_index = {"Ana": ["works", "legal"]}
+passages = {"pump manual": "works", "legal opinion 12": "legal"}
+for passage, group in passages.items():
+    if group in copy_in_index["Ana"]:
+        print(f"Ana gets: {passage}")
+'''
+ler = """
+Legal opinion 12 reaches Ana. The program filtered correctly, with data from before the change. In a test where the register never changes, this defect does not show.
+
+Telling the model "do not show opinions to people who may not see them" does not solve it either: the passage is already in the text.
+"""
+conserto = '''
+groups_now = {"Ana": ["works"]}
+copy_in_index = {"Ana": ["works", "legal"]}
+passages = {"pump manual": "works", "legal opinion 12": "legal"}
+for passage, group in passages.items():
+    if group in copy_in_index["Ana"] and group in groups_now["Ana"]:
+        print(f"Ana gets: {passage}")
+'''
+porque = "The two filters have to agree. The check removes access that has ended. It does not give Ana the access she has only now gained and that the copy does not know about: in that case, she waits for the next copy."
+
+[agora]
+pedido = """
+The team tested 40 forbidden questions and none leaked. Does that prove zero leaks?
+
+Work out the highest leak rate that would still be consistent with zero failures, at 95% confidence, for 40 and for 300 tests. The sum is 1 − 0.05 to the power of (1 ÷ n), and it assumes tests that are independent and similar to real use.
+"""
+dica = "In Python, `1 - 0.05 ** (1 / n)`."
+solucao = '''
+for tests in [40, 300]:
+    highest_rate = 1 - 0.05 ** (1 / tests)
+    per_thousand = highest_rate * 1000
+    print(f"{tests} tests with no failure: up to {per_thousand:.0f} in every 1000 may leak")
+'''
+explica = "Forty clean tests are still consistent with 72 leaks in every thousand; three hundred, with 10. That is why the test blocks the release, and why the check at the source stays on after it."
+
+[lembrar]
+resumo = "Filter in the search, check at the source, cite the passage and treat a leak as a blocking criterion."
+[[lembrar.perguntas]]
+p = "Why filter in the search if there is a check afterwards?"
+r = "Because without the filter the forbidden passages take up the places in the list. After the check, little would be left to answer with."
+[[lembrar.perguntas]]
+p = "Which measures should you keep apart in the evaluation?"
+r = "Whether the right passage was found, whether the answer rests on it, whether the assistant refuses when there is no basis and whether anything leaked. A single average hides the one that failed."
+[[lembrar.perguntas]]
+p = "In an interview: why not train a model on the documents?"
+r = "Because you cannot apply per-person permissions to what is stored in the weights, nor remove a document safely. With search, taking the passage out of the index settles the next question."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barnett and others (2024), Seven Failure Points When Engineering a Retrieval Augmented Generation System"
+url = "https://doi.org/10.1145/3644815.3644945"
+apoia = "An account of three cases: validation is only feasible with the system in operation, and robustness evolves over time. DOI 10.1145/3644815.3644945."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM08:2025 Vector and Embedding Weaknesses"
+url = "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+apoia = "The risk of improper access through the index and the advice to use permission-aware stores."
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709/2018 (LGPD, data protection), updated text (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 6, III, the principle of necessity. Read on 26 December 2026."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "The paper does not know who has left since"
+como = "Illustration. The crossed-out name left after the list was printed; the tick beside it still lets her in."
+alt = "The door of the legal room next to a 10am list with Ana, crossed out and marked as left, Rui and Lia"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="150" height="180" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="58" y="70" width="74" height="134" fill="#7c4a1e"/><circle cx="122" cy="140" r="4" fill="#facc15"/><text x="95" y="54" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">legal room</text><rect x="212" y="24" width="172" height="150" rx="6" fill="#f3ead2"/><text x="298" y="50" font-size="16" text-anchor="middle" fill="#1d2630" font-weight="700">10am list</text><text x="232" y="84" font-size="18" fill="#1d2630">Ana</text><path d="M286 78l7 8 14-16" stroke="#b91c1c" stroke-width="4" fill="none"/><text x="232" y="116" font-size="18" fill="#1d2630">Rui</text><path d="M286 110l7 8 14-16" stroke="#047857" stroke-width="4" fill="none"/><text x="232" y="148" font-size="18" fill="#1d2630">Lia</text><path d="M286 142l7 8 14-16" stroke="#047857" stroke-width="4" fill="none"/><path d="M228 78H272" stroke="#b91c1c" stroke-width="3"/><text x="346" y="84" font-size="15" text-anchor="middle" fill="#b91c1c">left</text><text x="200" y="234" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">The list gets old; ask again now.</text></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "rodar"
+titulo = "Between leaving and the new copy there is an hour of risk"
+como = "Timeline. The red band is the period when the index still accepts Ana; the green box is what protects it."
+alt = "At 10:00 Ana leaves the group, at 10:30 she asks and at 11:00 the new copy arrives; between the two ends, the check stops the passage"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M24 120H376" stroke="#a9bdd3" stroke-width="3"/><rect x="60" y="104" width="280" height="32" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="126" font-size="16" text-anchor="middle" fill="#fb8b8b">the copy still says yes</text><circle cx="60" cy="120" r="8" fill="#facc15"/><text x="26" y="62" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">10:00</text><text x="26" y="82" font-size="15" text-anchor="start" fill="#e6edf3">Ana leaves the group</text><circle cx="170" cy="146" r="8" fill="#6aaeff"/><text x="170" y="172" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">10:30</text><text x="170" y="192" font-size="15" text-anchor="middle" fill="#e6edf3">Ana asks</text><circle cx="340" cy="120" r="8" fill="#34d399"/><text x="376" y="62" font-size="17" text-anchor="end" fill="#34d399" font-weight="700">11:00</text><text x="376" y="82" font-size="15" text-anchor="end" fill="#e6edf3">new copy</text><rect x="230" y="166" width="152" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="306" y="185.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">checking now</text><text x="306" y="205.5" font-size="15" text-anchor="middle" fill="#b9c5d2">stops it</text></svg>
+'''

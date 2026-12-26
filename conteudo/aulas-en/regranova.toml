@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A requirement with a date reorders the plan without throwing it away. Read what the text asks for, find what it depends on, bring forward only that path and say who will wait."
+imagine = """
+The bakery was going to refit the counter, replace the oven and paint the front, in that order. A notice arrives: in six months, the emergency exit has to open outwards.
+
+The work on the door uses the same crew and depends on the counter wall. The owner finishes the wall, does the door and only then replaces the oven.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda and the rule are both fictional. The rule gives the bank 26 weeks to keep a trail of who accessed each payment. The plan had other priorities, and there is a single team, which does one thing at a time.
+
+The program compares the old order with the new one.
+"""
+codigo = '''
+duration = {"baseline": 4, "shared entry": 10, "digital account": 12, "access trail": 8}
+deadline = 26
+old_order = ["baseline", "shared entry", "digital account", "access trail"]
+new_order = ["baseline", "shared entry", "access trail", "digital account"]
+for order in [old_order, new_order]:
+    end = 0
+    for name in order:
+        end += duration[name]
+        if name == "access trail":
+            status = "on time" if end <= deadline else "LATE"
+            print(f"Trail in week {end}: {status}")
+    print("All ready in week", end)
+'''
+pergunta = "In the new order, the trail is ready in week 22. When does the whole plan end: week 34, 42 or 26?"
+resposta = "In week 34, as before. The team and the work are the same; what changed is who waits. The digital account moves from week 26 to week 34. The price of the new rule, in this plan, is eight weeks of delay for one delivery."
+
+[rodar]
+intro = "Compare the week of the trail in the two orders. Then notice that the end is the same."
+
+[[linhas]]
+n = 1
+faz = "Holds the duration of each delivery, in weeks."
+porque = "The trail came in as one more piece of work, of 8 weeks."
+[[linhas]]
+n = 2
+faz = "Sets the rule's deadline."
+porque = "It comes from the text, not from the team."
+[[linhas]]
+n = 3
+faz = "Holds the old order, with the trail at the end."
+porque = "It is what would happen if nobody touched the plan."
+[[linhas]]
+n = 4
+faz = "Holds the new order."
+porque = "The trail goes ahead of the digital account, after the shared entry."
+[[linhas]]
+n = 5
+faz = "Tests both orders."
+porque = "Comparing shows the price of the change."
+[[linhas]]
+n = 6
+faz = "Resets the clock."
+porque = "Each order starts on the same date."
+[[linhas]]
+n = 7
+faz = "Goes through the deliveries."
+porque = "There is one team, so one starts when the other ends."
+[[linhas]]
+n = 8
+faz = "Moves the clock forward."
+porque = "`end` is the week when the delivery is ready."
+[[linhas]]
+n = 9
+faz = "Looks for the trail."
+porque = "It is the only one with a legal deadline."
+[[linhas]]
+n = 10
+faz = "Compares the week with the deadline."
+porque = "It is the answer the panel wants first."
+[[linhas]]
+n = 11
+faz = "Shows the week and the status."
+porque = "22 against 34 sums up the decision."
+[[linhas]]
+n = 12
+faz = "Shows the end of the plan."
+porque = "If it does not change, the conversation is about who waits."
+
+[arquitetura]
+decisao = "The bank keeps the baseline and the shared entry, does the trail next and delays the digital account by eight weeks. The trail is built into the shared entry, which every access already goes through. The price falls on the accounts area, which is told the same day."
+validade = """
+Review the order if one of these conditions appears:
+
+**The final text changes.** A public consultation or an amendment may change the deadline or the scope; someone follows it every week.
+
+**The shared entry slips by more than four weeks.** The slack is gone, and the trail needs a temporary path of its own.
+
+**A second team arrives.** The digital account can move in parallel.
+"""
+[[arquitetura.opcoes]]
+nome = "Trail right after the shared entry"
+ganha = "Ready in week 22, with 4 to spare."
+custa = "The digital account slips 8 weeks."
+motivo = "Chosen: it uses the piece that was going to be built anyway."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Keep the order and ask for more time"
+ganha = "No area waits."
+custa = "The plan depends on a permission that may never come."
+motivo = "Turned down: week 34 is past the deadline."
+[[arquitetura.opcoes]]
+nome = "A separate trail in each system"
+ganha = "It starts now, without waiting for the shared entry."
+custa = "The same work repeated, in different formats."
+motivo = "Turned down. It stays as a fallback if the shared entry slips."
+
+[quebre]
+intro = "**Urgent first.** Afraid of the deadline, someone put the trail before everything else. The week looked great."
+codigo = '''
+duration = {"baseline": 4, "shared entry": 10, "digital account": 12, "access trail": 8}
+order = ["access trail", "baseline", "shared entry", "digital account"]
+end = duration[order[0]]
+print(f"{order[0]}: week {end}")
+'''
+ler = "Out comes week 8, with 18 to spare. The program does not know that the trail depends on the shared entry, which the accesses go through. In week 8 there would be a finished, empty trail."
+conserto = '''
+needs = {"baseline": [], "shared entry": ["baseline"], "access trail": ["shared entry"], "digital account": ["shared entry"]}
+order = ["access trail", "baseline", "shared entry", "digital account"]
+done = []
+for name in order:
+    missing = [d for d in needs[name] if d not in done]
+    print(name, "waits for" if missing else "ok", missing if missing else "")
+    done.append(name)
+'''
+porque = "The check shows that the trail waits for the shared entry. What you can bring forward is its whole path: baseline, entry, trail. If the baseline can run in parallel, you gain a few more weeks; ask the team about that."
+
+[agora]
+pedido = "Turn weeks into dates. The rule came out on 26 December 2026 and is due on 26 June 2027. The team starts on 4 January and takes 22 weeks. Set aside 14 days to gather the evidence. How many days of slack are left?"
+dica = "`date + timedelta(weeks=22)` gives the date when the trail is ready. Subtracting two dates gives the days."
+solucao = '''
+from datetime import date, timedelta
+due = date(2027, 6, 26)
+start = date(2027, 1, 4)
+ready = start + timedelta(weeks=22)
+proof = ready + timedelta(days=14)
+print("Trail ready:", ready)
+print("Evidence gathered:", proof)
+print("Slack in days:", (due - proof).days)
+'''
+explica = "The trail is ready on 7 June, the evidence on the 21st, and 5 days are left. The four weeks of slack have almost gone: one went before the team started, and two went to the evidence. With 5 days, the time to warn the board is now, not in May."
+
+[lembrar]
+resumo = "Read the text, follow the dependency, bring forward only that path and tell whoever waits."
+[[lembrar.perguntas]]
+p = "What do you read first in a new rule?"
+r = "Who it applies to, what it requires, the date and whether there is an adaptation period for those already operating. Doubts about interpretation go to the lawyers, with the question in writing."
+[[lembrar.perguntas]]
+p = "Is there a real example of a short deadline?"
+r = "Yes. Resolução CMN 5.274, of 18 December 2025, gave institutions already operating until 1 March 2026 to adapt. That was a little over ten weeks."
+[[lembrar.perguntas]]
+p = "In an interview: a requirement arrives, due in six months. What changes?"
+r = "\"The order changes; the destination stays. The trail depends on the shared entry, so it comes right after it, in week 22 of 26. The digital account waits eight weeks. I confirm the text with the lawyers. If the entry slips four weeks, I start the temporary trail.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Breaux and Antón (2008), Analyzing Regulatory Rules for Privacy and Security Requirements"
+url = "https://doi.org/10.1109/tse.2007.70746"
+apoia = "Legal rules set out rights and obligations in complex, sometimes ambiguous language and need refinement before they become requirements. The study is about a United States rule. DOI 10.1109/tse.2007.70746."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 5.274, of 18 December 2025 (in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5274"
+apoia = "Article 2: adaptation by 1 March 2026 for institutions already operating. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: datetime"
+url = "https://docs.python.org/3/library/datetime.html"
+apoia = "Adding weeks to a date and subtracting two dates. Read on 26 December 2026."
+
+[[visuais]]
+id = "ordens"
+secao = "rodar"
+titulo = "The trail moves ahead, and the end stays in week 34"
+como = "Two timelines, in weeks. The yellow line is the rule's deadline."
+alt = "In the old order the trail runs from week 26 to 34, after the deadline; in the new one, from 14 to 22, before it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="38" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Old order</text><rect x="16" y="48" width="41" height="42" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="38" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><rect x="59" y="48" width="106" height="42" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="113" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">entry</text><rect x="167" y="48" width="128" height="42" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="232" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">account</text><rect x="297" y="48" width="84" height="42" rx="5" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="340" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">trail</text><text x="16" y="130" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">New order</text><rect x="16" y="140" width="41" height="42" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><rect x="59" y="140" width="106" height="42" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="113" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">entry</text><rect x="167" y="140" width="84" height="42" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="210" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">trail</text><rect x="254" y="140" width="128" height="42" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="318" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">account</text><path d="M296 26V136M296 186V200" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="296" y="18" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">deadline: 26</text><text x="59" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="167" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">14</text><text x="254" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">22</text><text x="383" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">34</text><text x="200" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">weeks</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M16 194H384"/></circle></svg>
+'''
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "The new door depends on the counter wall"
+como = "Illustration. The numbers are the order of the work. The oven, which came earlier, waits."
+alt = "A bakery with the counter wall marked 1, the exit door opening outwards marked 2 and the oven marked 3"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 60H380" stroke="#c2410c" stroke-width="10"/><rect x="26" y="64" width="348" height="138" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="140" width="130" height="62" fill="#8d5a3b"/><rect x="38" y="132" width="142" height="11" rx="3" fill="#c98a5e"/><path d="M50 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M60 116l5 10M70 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><path d="M92 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M102 116l5 10M112 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><path d="M134 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M144 116l5 10M154 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><rect x="204" y="124" width="70" height="78" rx="4" fill="#64748b"/><rect x="214" y="150" width="50" height="38" rx="3" fill="#0f1419"/><circle cx="222" cy="137" r="4" fill="#e6edf3"/><circle cx="239" cy="137" r="4" fill="#e6edf3"/><circle cx="256" cy="137" r="4" fill="#e6edf3"/><rect x="306" y="104" width="50" height="98" fill="#0f1419" stroke="#34d399" stroke-width="3"/><path d="M356 104l30 14v98l-30 -14z" fill="#34d399"/><circle cx="380" cy="164" r="3.5" fill="#0f1419"/><rect x="302" y="78" width="58" height="20" rx="3" fill="#34d399"/><text x="331" y="93" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">EXIT</text><path d="M318 178L346 178" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M346 178L335.0 184.0L335.0 172.0z" fill="#facc15"/><circle cx="109" cy="172" r="15" fill="#6aaeff"/><text x="109" y="178" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><circle cx="331" cy="140" r="15" fill="#facc15"/><text x="331" y="146" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><circle cx="239" cy="102" r="15" fill="#94a3b8"/><text x="239" y="108" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="200" y="40" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1 wall, 2 door, 3 oven</text><text x="200" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">the door has a date; the oven waits</text></svg>
+'''

@@ -1,0 +1,180 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma norma entra no desenho como qualquer requisito: o que o texto pede, a escolha que atende e a evidência que prova. Se ela só aparece no último slide, o desenho já foi feito sem ela."
+imagine = """
+Um prédio público precisa de entrada acessível. Se a rampa está na primeira planta, ela é larga, fica na porta principal e todo mundo usa.
+
+Se alguém lembra dela depois da obra, a rampa vai para os fundos, custa mais e fica íngreme. A exigência era a mesma. O que mudou foi a hora em que entrou.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Cooperativa de Crédito Araçá, fictícia, desenha o ambiente do Pix na nuvem. Texto lido em 26/12/2026 no portal do Banco Central: a Resolução CMN 4.893, no art. 3º-A, I, "b", incluído pela 5.274, pede isolamento físico e lógico do ambiente Pix, com instância dedicada em nuvem. O art. 3º, § 7º, pede trilhas de auditoria do processamento fim a fim.
+
+**Leitura desta aula:** cada sistema em uma conta de nuvem separada é uma forma de atender ao isolamento. O texto não usa a palavra "conta". Isto não é orientação jurídica.
+"""
+codigo = '''
+contas = {"pix": "conta-1", "portal": "conta-1", "dados": "conta-2"}
+trilha = {"pix": True, "portal": True, "dados": False}
+vizinhos = [s for s, c in contas.items() if c == contas["pix"] and s != "pix"]
+sem_trilha = [s for s, tem in trilha.items() if not tem]
+exame = [
+    ("art. 3º-A, I, b: Pix isolado", vizinhos),
+    ("art. 3º, § 7º: trilha de auditoria", sem_trilha),
+]
+for requisito, falhas in exame:
+    print(f"{requisito}: {'atende' if not falhas else 'falha em ' + ', '.join(falhas)}")
+'''
+pergunta = "O Pix tem trilha de auditoria. Isso é suficiente para os dois requisitos passarem?"
+resposta = "Não. O primeiro falha porque o portal divide a conta com o Pix. O segundo falha em `dados`. São exigências diferentes, e uma não compensa a outra."
+
+[rodar]
+intro = "O código lê a configuração, não uma declaração. Veja que cada requisito aponta o sistema que precisa mudar."
+
+[[linhas]]
+n = 1
+faz = "Guarda em que conta cada sistema roda."
+porque = "É a configuração. No trabalho real, ela vem do inventário da nuvem."
+[[linhas]]
+n = 2
+faz = "Guarda quais sistemas têm trilha."
+porque = "Trilha é o registro que permite refazer o caminho de uma operação."
+[[linhas]]
+n = 3
+faz = "Procura quem divide a conta com o Pix."
+porque = "Um vizinho na mesma conta pode ganhar acesso por engano."
+[[linhas]]
+n = 4
+faz = "Procura sistemas sem trilha."
+porque = "O § 7º fala do processamento fim a fim, e um elo sem registro quebra o caminho."
+[[linhas]]
+n = 5
+faz = "Abre a lista de requisitos."
+porque = "Cada linha liga um artigo a uma verificação."
+[[linhas]]
+n = 6
+faz = "Liga o isolamento à lista de vizinhos."
+porque = "Com o artigo escrito, outra pessoa pode abrir a norma e discordar da leitura."
+[[linhas]]
+n = 7
+faz = "Liga a trilha à lista de faltas."
+porque = "O requisito passa quando a lista está vazia."
+[[linhas]]
+n = 9
+faz = "Percorre os requisitos."
+porque = "O mesmo exame pode rodar todo dia."
+[[linhas]]
+n = 10
+faz = "Mostra se atende ou onde falha."
+porque = "\"Falha em portal\" é um trabalho com destino. \"Não conforme\" é só um susto."
+
+[arquitetura]
+decisao = "O Pix vai para uma conta só dele, com acesso administrativo próprio, e o exame roda todo dia e guarda o resultado. O preço é uma conta a mais para operar, estimada em 3 mil por mês, valor inventado. Se a conta do Pix parar, o portal continua no ar e mostra o Pix como indisponível, sem abrir caminho entre as duas."
+validade = "Reveja a cada mudança da Resolução 4.893, quando um sistema novo tocar o Pix ou se a área jurídica entender que outra forma de isolamento é exigida. A leitura da norma é dela, não da engenharia."
+[[arquitetura.opcoes]]
+nome = "Conta dedicada e exame diário"
+ganha = "A fronteira é da nuvem, e a prova se renova sozinha."
+custa = "Uma conta a mais, com rede e acessos próprios."
+motivo = "Escolhida: atende à leitura feita com o jurídico e deixa evidência."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mesma conta, separada por regras de acesso"
+ganha = "Nada novo para operar."
+custa = "Uma regra errada junta os dois ambientes."
+motivo = "Recusada: é difícil mostrar que isso é uma instância apartada."
+[[arquitetura.opcoes]]
+nome = "Desenhar tudo e chamar o jurídico no fim"
+ganha = "O desenho anda mais rápido no começo."
+custa = "Refazer rede e contas com o sistema no ar."
+motivo = "Recusada: a exigência muda a base do desenho."
+
+[quebre]
+intro = "**A conformidade declarada.** Uma planilha tem a coluna \"Pix isolado?\" preenchida com \"sim\" no ano passado. O programa acredita nela."
+codigo = '''
+planilha = {"Pix isolado?": "sim", "Trilha completa?": "sim"}
+if all(resposta == "sim" for resposta in planilha.values()):
+    print("Tudo conforme")
+'''
+ler = """
+O programa imprime "Tudo conforme", e o portal continua na mesma conta do Pix. Ele conferiu o que alguém escreveu, não o que existe.
+
+A planilha pode ter sido verdadeira no dia em que foi preenchida. Depois disso, um sistema novo entrou na conta.
+"""
+conserto = '''
+contas = {"pix": "conta-1", "portal": "conta-1", "dados": "conta-2"}
+vizinhos = [s for s, c in contas.items() if c == contas["pix"] and s != "pix"]
+if vizinhos:
+    print(f"Não conforme: {', '.join(vizinhos)} divide conta com o Pix")
+else:
+    print("Conforme na configuração de hoje")
+'''
+porque = "A resposta passa a sair da configuração. Mesmo assim, o exame prova só o que ele olha: a conta. Rede, senhas e pessoas pedem outros exames."
+
+[agora]
+pedido = """
+O art. 20 da LGPD dá à pessoa o direito de solicitar a revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses.
+
+Estas são três decisões da cooperativa: "negar limite" é automática e afeta a pessoa; "bloquear Pix" é automática e afeta; "ordenar o menu" é automática e não afeta, na leitura da equipe. Só "negar limite" tem canal de revisão. Mostre o que falta.
+"""
+dica = "Filtre as decisões automáticas que afetam a pessoa e veja quais não têm canal."
+solucao = '''
+decisoes = [
+    ("negar limite", True, True, True),
+    ("bloquear Pix", True, True, False),
+    ("ordenar o menu", True, False, False),
+]
+for nome, automatica, afeta, tem_canal in decisoes:
+    precisa = automatica and afeta
+    if precisa and not tem_canal:
+        print(f"{nome}: falta canal de revisão")
+    else:
+        print(f"{nome}: {'canal pronto' if precisa else 'fora do art. 20 nesta leitura'}")
+'''
+explica = "Falta o canal do bloqueio de Pix, e isso muda o desenho: é preciso guardar o motivo da decisão. O texto em vigor fala em revisão e não diz que ela deve ser feita por uma pessoa; o parágrafo que tratava disso foi vetado em 2019. Colocar uma pessoa é uma escolha da cooperativa."
+
+[lembrar]
+resumo = "Artigo, requisito, escolha e evidência andam juntos, e entram antes do primeiro desenho."
+[[lembrar.perguntas]]
+p = "Como separar o que a norma diz da sua leitura?"
+r = "Escrevo os dois: o trecho resumido com artigo e data, e abaixo \"nossa leitura\". Assim o jurídico corrige a leitura sem discutir o texto."
+[[lembrar.perguntas]]
+p = "Por que uma planilha preenchida não é boa evidência?"
+r = "Porque registra uma resposta em um dia. Evidência melhor sai do sistema: configuração, registro ou teste com data."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você não lembra o número da norma. E agora?"
+r = "Digo o tema e o efeito no desenho, por exemplo o isolamento do ambiente Pix, e aviso que confirmaria o artigo no portal do Banco Central. Não invento número."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, de 26/2/2021, texto com as mudanças da Resolução CMN nº 5.274, de 18/12/2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Art. 3º, § 7º, sobre trilhas de auditoria, e art. 3º-A, I, sobre o ambiente Pix. Lida em 26/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709/2018 (LGPD), texto atualizado"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 20: revisão de decisões automatizadas, e o § 3º vetado. Lida em 26/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breaux e Antón (2008), Analyzing Regulatory Rules for Privacy and Security Requirements"
+url = "https://doi.org/10.1109/TSE.2007.70746"
+apoia = "Um método para tirar direitos e obrigações do texto legal antes de virarem requisitos, aplicado a uma norma de saúde dos Estados Unidos. DOI 10.1109/TSE.2007.70746."
+
+[[visuais]]
+id = "rampa"
+secao = "imagine"
+titulo = "Quem entra na planta não vira remendo"
+como = "Ilustração. A rampa leva à porta principal, a mesma de todos. O ponto amarelo faz o caminho."
+alt = "Prédio com porta amarela e uma rampa larga com corrimão verde que sobe da calçada até a entrada principal"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="196" y="36" width="180" height="152" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="262" y="104" width="48" height="66" fill="#3a3216" stroke="#facc15" stroke-width="3"/><circle cx="300" cy="138" r="3" fill="#facc15"/><rect x="212" y="58" width="32" height="30" fill="#6aaeff"/><rect x="330" y="58" width="32" height="30" fill="#6aaeff"/><path d="M20 206L196 170H376V206z" fill="#94a3b8"/><path d="M24 170L196 134" stroke="#34d399" stroke-width="5"/><path d="M40 202V167M100 189V154M160 177V142" stroke="#34d399" stroke-width="4"/><path d="M10 206H390" stroke="#cbd5e1" stroke-width="3"/><circle class="pulso" r="7" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M30 196L196 162H280"/></circle><text x="200" y="234" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">A rampa nasceu com a planta do prédio.</text></svg>
+'''
+[[visuais]]
+id = "cadeia"
+secao = "rodar"
+titulo = "A evidência volta para a norma e fecha a volta"
+como = "Siga as setas a partir da norma. A seta tracejada é a prova que você mostra a quem pergunta pelo artigo."
+alt = "Norma vira requisito, requisito vira desenho, desenho gera evidência e a evidência prova o cumprimento da norma"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="14" y="18" width="170" height="74" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="99" y="50.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Norma</text><text x="99" y="70.5" font-size="15" text-anchor="middle" fill="#b9c5d2">art. 3º-A, I, b</text><rect x="216" y="18" width="170" height="74" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="301" y="50.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Requisito</text><text x="301" y="70.5" font-size="15" text-anchor="middle" fill="#b9c5d2">Pix isolado</text><rect x="216" y="146" width="170" height="74" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="301" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Desenho</text><text x="301" y="198.5" font-size="15" text-anchor="middle" fill="#b9c5d2">conta separada</text><rect x="14" y="146" width="170" height="74" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Evidência</text><text x="99" y="198.5" font-size="15" text-anchor="middle" fill="#b9c5d2">teste diário</text><path d="M184 55L204 55" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 55L204.0 61.0L204.0 49.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M184 55L204 55"/></circle><path d="M301 92L301 134" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M301 144L295.0 134.0L307.0 134.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M301 92L301 134"/></circle><path d="M216 183L196 183" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M186 183L196.0 177.0L196.0 189.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M216 183L196 183"/></circle><path d="M99 146L99 104" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M99 94L105.0 104.0L93.0 104.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M99 146L99 104"/></circle><text x="110" y="124" font-size="15" text-anchor="start" fill="#b9c5d2">prova</text><text x="312" y="124" font-size="15" text-anchor="start" fill="#b9c5d2">vira</text></svg>
+'''

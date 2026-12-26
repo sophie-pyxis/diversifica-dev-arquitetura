@@ -1,0 +1,204 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Atualizar uma feature mais depressa custa mais. Meça quanto o valor atrasado erra, escolha o ritmo mais barato que cabe no erro aceito e treine o modelo com o mesmo valor atrasado que ele verá em uso."
+imagine = """
+No campo, o jogo está 2 a 1. O placar, trocado à mão, ainda mostra 1 a 1. Ninguém percebe, porque um placar atrasado não pisca nem avisa.
+
+Trocar a cada minuto exige uma pessoa só para isso. Antes de contratar, pergunte quem decide algo olhando o placar.
+"""
+
+[preveja]
+intro = """
+**O caso.** O serviço de bicicletas Pedala, fictício, prevê onde vai faltar bicicleta. A feature principal é "bicicletas na estação agora", de 0 a 40. Com 900 estações e 3 milhões de pessoas com 60 features de 8 bytes, tudo soma cerca de 1,5 GB: o tamanho não é o problema.
+
+O código sorteia um dia de movimento, com semente fixa, e mede o erro médio de cada ritmo de atualização. A operação aceita errar até 2 bicicletas. Custos inventados.
+"""
+codigo = '''
+import random
+
+def erro_medio(intervalo):
+    sorteio = random.Random(7)
+    real = lido = 20
+    soma = 0
+    for minuto in range(1440):
+        real = max(0, min(40, real + sorteio.choice([-1, 0, 1])))
+        if minuto % intervalo == 0:
+            lido = real
+        soma += abs(real - lido)
+    return soma / 1440
+
+for nome, intervalo, custo in [("lote diário", 1440, 900), ("a cada 15 min", 15, 4_000), ("fluxo", 1, 15_000)]:
+    erro = erro_medio(intervalo)
+    print(f"{nome}: erro de {erro:.1f}, custo {custo}, {'serve' if erro <= 2 else 'não serve'}")
+'''
+pergunta = "O fluxo tem erro zero. Ele é a melhor escolha para quem aceita errar até 2 bicicletas?"
+resposta = "Não. A cada 15 minutos, o erro médio é de 1,3 e o custo é de 4 mil, contra 15 mil do fluxo. O erro zero do fluxo existe só nesta simulação, que atualiza junto com o movimento."
+
+[rodar]
+intro = "Olhe as três linhas impressas. A primeira não serve, a terceira paga por uma precisão que ninguém pediu. O movimento real tem picos de manhã e à tarde que este sorteio não imita."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo de sorteio."
+porque = "O dia é inventado, e a semente faz ele se repetir."
+[[linhas]]
+n = 3
+faz = "Cria a função que mede o erro de um ritmo."
+porque = "A mesma régua para as três opções."
+[[linhas]]
+n = 4
+faz = "Fixa a semente em 7."
+porque = "Os três ritmos enfrentam exatamente o mesmo dia."
+[[linhas]]
+n = 5
+faz = "Começa com 20 bicicletas, no real e no lido."
+porque = "`lido` é o que o modelo enxerga."
+[[linhas]]
+n = 6
+faz = "Zera a soma dos erros."
+porque = "Ela junta a diferença de cada minuto."
+[[linhas]]
+n = 7
+faz = "Percorre os 1440 minutos do dia."
+porque = "A estação muda o tempo todo, mesmo quando ninguém olha."
+[[linhas]]
+n = 8
+faz = "Muda o valor real em -1, 0 ou 1, entre 0 e 40."
+porque = "`max` e `min` impedem vaga negativa e estação estourada."
+[[linhas]]
+n = 9
+faz = "Confere se chegou a hora de atualizar."
+porque = "Aqui mora o custo: menor intervalo, mais execuções."
+[[linhas]]
+n = 10
+faz = "Copia o real para o lido."
+porque = "Só neste minuto os dois ficam iguais."
+[[linhas]]
+n = 11
+faz = "Soma a distância entre os dois."
+porque = "`abs` conta erro para mais e para menos."
+[[linhas]]
+n = 12
+faz = "Devolve o erro médio por minuto."
+porque = "Uma média esconde o pior minuto. Meça também o pior."
+[[linhas]]
+n = 14
+faz = "Percorre os três ritmos com o custo."
+porque = "Atraso, erro e custo aparecem juntos."
+[[linhas]]
+n = 15
+faz = "Calcula o erro do ritmo."
+porque = "O número sai da simulação, não da opinião."
+[[linhas]]
+n = 16
+faz = "Mostra se cabe no limite de 2."
+porque = "O limite veio da operação, antes do resultado."
+
+[arquitetura]
+decisao = "Atualizar a cada 15 minutos, com uma única definição da feature para treino e uso. A tabela histórica guarda dois horários: quando o fato aconteceu e quando o valor ficou disponível. O custo é de 4 mil por mês. Se a atualização parar por mais de 30 minutos, o modelo usa a média daquele horário e a previsão aparece marcada."
+validade = "Reveja se a operação passar a exigir erro menor que 1,3, se surgir um uso que decide em segundos ou se um só modelo usar a plataforma por mais de seis meses. Para um modelo e poucas features, uma tabela bem cuidada costuma bastar."
+[[arquitetura.opcoes]]
+nome = "A cada 15 minutos"
+ganha = "Erro de 1,3 por 4 mil ao mês."
+custa = "Até 15 minutos de atraso, que precisam entrar no treino."
+motivo = "Escolhida: é a mais barata dentro do limite."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fluxo contínuo"
+ganha = "O menor atraso."
+custa = "15 mil ao mês e plantão para uma peça que não para."
+motivo = "Recusada: compra precisão que a operação não usa."
+[[arquitetura.opcoes]]
+nome = "Lote diário"
+ganha = "900 ao mês e pouca coisa para quebrar."
+custa = "Erro médio de 11,9 bicicletas."
+motivo = "Recusada para esta feature. Serve para as que mudam devagar, como o bairro."
+
+[quebre]
+intro = "**O treino com o valor perfeito.** O modelo aprendeu com o valor exato de cada momento: avisar falta quando houver 5 bicicletas ou menos. Em uso, ele recebe o valor de até 15 minutos antes, de uma estação que está esvaziando."
+codigo = '''
+real = [12, 9, 5, 2]
+servido = [14, 12, 9, 5]
+corte = 5
+avisos_no_treino = sum(v <= corte for v in real)
+avisos_em_uso = sum(v <= corte for v in servido)
+print(f"No treino: {avisos_no_treino} avisos. Em uso: {avisos_em_uso}")
+'''
+ler = """
+O mesmo corte dá 2 avisos no treino e 1 em uso. Nenhuma linha falhou, e o modelo piorou ao entrar em produção.
+
+Essa diferença entre o dado do treino e o dado do uso tem nome: **skew**. Ela costuma aparecer como "o modelo era melhor no teste".
+"""
+conserto = '''
+real = [12, 9, 5, 2]
+servido = [14, 12, 9, 5]
+corte = max(s for s, r in zip(servido, real) if r <= 5)
+avisos_em_uso = sum(v <= corte for v in servido)
+print(f"Corte aprendido com o valor servido: {corte}")
+print(f"Em uso: {avisos_em_uso} avisos")
+'''
+porque = "O corte foi aprendido com o valor que o modelo de fato recebe, guardado na hora do uso. Quatro linhas não treinam um modelo; o exemplo mostra só o mecanismo. Guardar uma amostra do que foi servido já permite achar a diferença."
+
+[agora]
+pedido = """
+Seis leituras chegaram com estas idades, em minutos: 3, 14, 22, 41, 8 e 95. Acima de 30, o modelo deve usar a média do horário.
+
+Mostre quantas leituras caem no plano B e avise a equipe se a parcela passar de 20%.
+"""
+dica = "Conte as idades maiores que 30 e divida pelo total."
+solucao = '''
+idades = [3, 14, 22, 41, 8, 95]
+limite = 30
+velhas = [i for i in idades if i > limite]
+parcela = len(velhas) / len(idades)
+print(f"Plano B em {len(velhas)} de {len(idades)}: {parcela:.0%}")
+print("Avisar a equipe" if parcela > 0.2 else "Dentro do normal")
+'''
+explica = "Um terço das previsões usaria a média, então a equipe é avisada. Sem o limite de idade, a leitura de 95 minutos entraria como atual. O plano B precisa ser contado: se ninguém olha, ele vira o normal."
+
+[lembrar]
+resumo = "Meça o erro do atraso, pague pelo ritmo que cabe no limite e treine com o valor que será servido."
+[[lembrar.perguntas]]
+p = "Por que guardar dois horários em cada valor?"
+r = "Porque uma correção pode chegar dias depois. No treino, só vale o que já estava disponível no momento da previsão."
+[[lembrar.perguntas]]
+p = "Quando uma plataforma de features não vale a pena?"
+r = "Com um modelo, uma equipe e poucas features. O ganho vem de reusar definições entre modelos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a área pede tudo em tempo real. O que você faz?"
+r = "Pergunto que decisão muda com o dado mais novo e meço o erro de cada ritmo. Mostro o custo ao lado e deixo o limite de erro com a área."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orr e outros (2021), Managing ML Pipelines: Feature Stores and the Coming Wave of Embedding Ecosystems"
+url = "https://doi.org/10.14778/3476311.3476402"
+apoia = "Para que servem as plataformas de features e o que elas ainda não resolvem com embeddings. DOI 10.14778/3476311.3476402."
+[[fontes]]
+tipo = "oficial"
+texto = "Feast, Point-in-time joins"
+url = "https://docs.feast.dev/getting-started/concepts/point-in-time-joins"
+apoia = "Os dois horários de um valor e o limite de idade na busca do histórico."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Rules of Machine Learning"
+url = "https://developers.google.com/machine-learning/guides/rules-of-ml"
+apoia = "A regra 29: guardar as features usadas em produção e treinar com elas."
+
+[[visuais]]
+id = "placar"
+secao = "imagine"
+titulo = "O placar atrasado parece tão certo quanto o atual"
+como = "Ilustração. À esquerda, o que acontece no campo; à direita, o que o placar mostra."
+alt = "Campo de futebol com o resultado 2 a 1 ao lado de um placar que ainda marca 1 a 1"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><rect x="16" y="86" width="230" height="124" rx="8" fill="#14532d"/><path d="M131 86v124" stroke="#f8fafc" stroke-width="2"/><circle cx="131" cy="148" r="24" fill="none" stroke="#f8fafc" stroke-width="2"/><path d="M16 120h28v56H16M246 120h-28v56h28" fill="none" stroke="#f8fafc" stroke-width="2"/><circle class="pulso" r="7" fill="#f8fafc"><animateMotion dur="3s" repeatCount="indefinite" path="M60 190L131 130L236 150"/></circle><text x="131" y="68" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">no campo: 2 a 1</text><rect x="276" y="70" width="108" height="76" rx="6" fill="#0b0f14" stroke="#94a3b8" stroke-width="4"/><path d="M296 146v64M364 146v64" stroke="#94a3b8" stroke-width="6"/><text x="330" y="120" font-size="28" text-anchor="middle" fill="#facc15" font-weight="700">1 a 1</text><text x="330" y="54" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">placar</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Atrasado, ele ainda parece certo.</text></svg>
+'''
+[[visuais]]
+id = "trocas"
+secao = "rodar"
+titulo = "Dentro do limite, vence o ponto mais barato"
+como = "Cada ponto é um ritmo. Para a direita custa mais; para cima erra mais. A faixa verde é o erro aceito."
+alt = "Lote diário custa quase mil e erra 11,9; a cada 15 minutos custa 4 mil e erra 1,3, dentro da faixa; fluxo custa 15 mil e erra zero"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M50 20V206H388" fill="none" stroke="#a9bdd3" stroke-width="2"/><rect x="51" y="179" width="337" height="27" fill="#173a30"/><text x="384" y="173" font-size="15" text-anchor="end" fill="#34d399">limite: erro de 2</text><circle cx="80" cy="45" r="8" fill="#fb8b8b"/><text x="93.55" y="50.35" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">lote diário</text><circle cx="140" cy="188" r="8" fill="#34d399"/><text x="152" y="192.45" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">15 min</text><circle cx="354" cy="206" r="8" fill="#6aaeff"/><text x="354.5" y="192" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">fluxo</text><text x="220" y="250" font-size="15" text-anchor="middle" fill="#b9c5d2">custo por mês, em milhares</text><text x="58" y="20" font-size="15" text-anchor="start" fill="#b9c5d2">erro, em bicicletas</text><text x="81.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">1</text><text x="140" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">4</text><text x="354.5" y="226" font-size="15" text-anchor="middle" fill="#b9c5d2">15</text></svg>
+'''

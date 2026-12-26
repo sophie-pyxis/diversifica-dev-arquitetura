@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Para decidir rápido, o caminho do pagamento só lê um estado que outro caminho já calculou. Como esse estado pode atrasar, o desenho diz desde o início a partir de que idade ele deixa de valer e o que entra no lugar."
+imagine = """
+A salva-vidas não conta as pessoas na água uma por uma quando alguém pergunta se pode entrar. Ela observa o tempo todo e já sabe a resposta.
+
+Se desce uma neblina, o que ela viu há quinze minutos não vale mais. Ela não chuta. Troca a bandeira para a cor combinada, e todos sabem o que fazer até a vista abrir.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Pitanga é fictício. Ele avalia 8 milhões de Pix por dia, com pico de 8 vezes a média, e reservou 150 ms para a decisão. O Manual de Tempos do Pix, versão 7.0, lido em 26/12/2026, dá 40 segundos como limite máximo para um Pix no canal primário; a avaliação é uma fração pequena disso.
+
+O **estado** é o resumo recente de cada conta, como "3 Pix nos últimos 10 minutos". Volumes, tempos e o limite de 60 segundos são inventados. A soma dos tempos é uma aproximação: percentis de etapas não se somam com exatidão.
+"""
+codigo = '''
+pix_por_dia, fator_pico, limite_ms = 8_000_000, 8, 150
+etapas = {"rede": 15, "ler estado": 10, "modelo": 40, "registrar": 10}
+pico = pix_por_dia / 86_400 * fator_pico
+caminho = sum(etapas.values())
+em_voo = pico * caminho / 1000
+print(f"Pico: {pico:.0f} por segundo")
+print(f"Caminho: {caminho} de {limite_ms} ms, {em_voo:.0f} em voo")
+for idade in [2, 40, 900]:
+    modo = "modelo" if idade <= 60 else "regra local"
+    print(f"Estado com {idade} s de atraso: {modo}")
+'''
+pergunta = "O contador de Pix por conta travou há 15 minutos, e o modelo continua respondendo em 40 ms. O banco usa a nota do modelo ou a regra local?"
+resposta = "A regra local. O modelo está rápido e cego: com estado de 900 segundos, ele não vê os Pix dos últimos 15 minutos. Responder no prazo não prova que a resposta é boa."
+
+[rodar]
+intro = "São duas checagens. A primeira é o tempo do caminho, com folga de 75 ms. A segunda é a idade do estado. Só a segunda muda o modo."
+
+[[linhas]]
+n = 1
+faz = "Guarda volume, fator de pico e limite de tempo."
+porque = "São os três números que você confirma com quem trouxe o caso."
+[[linhas]]
+n = 2
+faz = "Reparte o tempo entre as etapas."
+porque = "Ler o estado leva 10 ms porque ele já está pronto. Contar na hora levaria muito mais."
+[[linhas]]
+n = 3
+faz = "Calcula os Pix por segundo no pico."
+porque = "É no pico que o golpe também se esconde."
+[[linhas]]
+n = 4
+faz = "Soma as etapas do caminho."
+porque = "A soma mostra a folga antes de escolher um modelo maior."
+[[linhas]]
+n = 5
+faz = "Calcula quantas decisões estão abertas ao mesmo tempo."
+porque = "É a lei de Little. O resultado dimensiona os servidores."
+[[linhas]]
+n = 6
+faz = "Mostra o pico."
+porque = "Setecentos por segundo já dão uma ordem de grandeza para a conversa."
+[[linhas]]
+n = 7
+faz = "Mostra o tempo e as decisões em voo."
+porque = "Metade do tempo está livre, e ela protege contra um dia ruim."
+[[linhas]]
+n = 8
+faz = "Testa três idades do estado."
+porque = "Atraso normal, atraso tolerado e contador parado."
+[[linhas]]
+n = 9
+faz = "Escolhe o modo pela idade."
+porque = "A troca foi combinada antes, em tempo de calma."
+[[linhas]]
+n = 10
+faz = "Mostra o modo de cada caso."
+porque = "O painel precisa mostrar quantas decisões saíram por regra."
+
+[arquitetura]
+decisao = "Dois caminhos. No rápido, o Pix chega, o serviço lê o estado, aplica modelo e regras e responde. No outro, uma cópia do evento vai para uma fila durável e atualiza o contador da conta. Estado com mais de 60 segundos, ou modelo sem resposta em 100 ms, leva à regra local: aprovar valores baixos e reter o resto para análise. O custo estimado é de 90 mil por mês, ou 0,0004 por Pix, valores inventados. O preço é operar uma fila e aceitar um estado com alguns segundos de atraso."
+validade = "Reveja se a regra local passar de 1% das decisões em um mês, se o volume dobrar ou se o golpe comum passar a caber dentro do atraso do estado. Uma pessoa pode pedir revisão da decisão automatizada, pelo art. 20 da LGPD, então a trilha guarda o motivo e o modo usado."
+[[arquitetura.opcoes]]
+nome = "Dois caminhos, com estado pronto"
+ganha = "Decisão em 75 ms e contagem fora do pagamento."
+custa = "Uma fila, um contador e a idade do estado para vigiar."
+motivo = "Escolhida: cabe no tempo e tem uma resposta para quando o estado envelhece."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Contar no banco de pagamentos a cada Pix"
+ganha = "Estado sempre atual."
+custa = "Uma consulta pesada no sistema que move o dinheiro."
+motivo = "Recusada: no pico, a análise disputaria recurso com a liquidação."
+[[arquitetura.opcoes]]
+nome = "Analisar em lote a cada hora"
+ganha = "Barato e com o histórico inteiro."
+custa = "O dinheiro já saiu quando a análise termina."
+motivo = "Recusada para decidir. Continua útil para treinar o modelo."
+
+[quebre]
+intro = "**O evento repetido.** A fila entrega cada evento pelo menos uma vez, então pode repetir. A regra retém a conta que passar de 3 Pix em 10 minutos. Esta pessoa fez 3."
+codigo = '''
+eventos = ["pix-a", "pix-b", "pix-b", "pix-c"]
+contador = 0
+for evento in eventos:
+    contador += 1
+print(f"Contagem: {contador}. {'Reter' if contador > 3 else 'Seguir'}")
+'''
+ler = """
+A contagem dá 4 e uma cliente honesta tem o Pix retido. O evento `pix-b` chegou duas vezes, porque a confirmação se perdeu e a fila enviou de novo.
+
+Nenhuma peça falhou. O contador supôs uma entrega única que a fila nunca prometeu.
+"""
+conserto = '''
+eventos = ["pix-a", "pix-b", "pix-b", "pix-c"]
+vistos = []
+for evento in eventos:
+    if evento not in vistos:
+        vistos.append(evento)
+contador = len(vistos)
+print(f"Contagem: {contador}. {'Reter' if contador > 3 else 'Seguir'}")
+'''
+porque = "Cada Pix tem um identificador, e o contador ignora o que já viu. Em produção, guardam-se só os identificadores da janela de 10 minutos, para a memória não crescer sem fim."
+
+[agora]
+pedido = """
+Um recebedor muito popular concentra 30% dos Pix do pico de 741 por segundo. O estado dele fica em uma partição que aguenta 100 atualizações por segundo.
+
+Em quantas partes você divide o contador dele? Mostre a carga de cada parte.
+"""
+dica = "Calcule 30% de 741, divida por 100 e arredonde para cima com `math.ceil`."
+solucao = '''
+import math
+
+carga = 741 * 0.30
+partes = math.ceil(carga / 100)
+print(f"Carga do recebedor: {carga:.0f} por segundo")
+print(f"Partes: {partes}, com {carga / partes:.0f} por segundo cada")
+print(f"Para ler o total: somar {partes} contadores")
+'''
+explica = "Três partes, com 74 por segundo cada. O preço aparece na leitura: somar três contadores custa um pouco mais do que ler um. Faça isso só para as contas que precisam, não para todas."
+
+[lembrar]
+resumo = "Um caminho decide, outro prepara o estado; a idade do estado escolhe entre modelo e regra combinada."
+[[lembrar.perguntas]]
+p = "Por que o pagamento não espera a fila de eventos?"
+r = "Porque uma fila lenta pararia o Pix. O evento é gravado junto com a operação e copiado depois."
+[[lembrar.perguntas]]
+p = "O que medir além do tempo de resposta?"
+r = "A idade do estado, a parcela de decisões tomadas por regra, os alarmes falsos e as fraudes confirmadas depois."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o serviço de fraude caiu inteiro. O Pix para?"
+r = "Não por acidente. Existe uma regra local combinada com a área de risco, com limite de valor e registro. Quem assina essa escolha é o negócio, e eu mostro o custo de cada opção."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Carcillo e outros (2018), SCARFF: a scalable framework for streaming credit card fraud detection with Spark"
+url = "https://doi.org/10.1016/j.inffus.2017.09.005"
+apoia = "Detecção de fraude em fluxo de cartões com fila, processamento e armazenamento separados, e com a dificuldade de rótulos que chegam tarde. Resumo lido no arXiv. DOI 10.1016/j.inffus.2017.09.005."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "O limite máximo de 40 segundos no canal primário. Lido em 26/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709/2018 (LGPD), texto atualizado"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 20: o direito de pedir revisão de decisão automatizada. Lida em 26/12/2026."
+
+[[visuais]]
+id = "praia"
+secao = "imagine"
+titulo = "Sem visão atual, vale a bandeira combinada"
+como = "Ilustração. A bandeira verde vale enquanto a salva-vidas enxerga; a vermelha entra quando a vista fecha."
+alt = "Salva-vidas com binóculo em uma cadeira alta na praia, ao lado de uma bandeira verde e de uma vermelha"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect width="400" height="150" fill="#1b2f4a"/><path d="M0 118q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V176H0z" fill="#2563eb"/><path d="M0 170Q200 150 400 170V250H0z" fill="#e2c9a6"/><path d="M66 224L84 120H128L146 224M78 160H134M74 190H140" stroke="#7c4a1e" stroke-width="7" fill="none"/><rect x="74" y="112" width="64" height="10" rx="3" fill="#7c4a1e"/><circle cx="106" cy="70" r="12" fill="#8d5a3b"/><path d="M92 112V94q0-10 14-10t14 10v18z" fill="#facc15"/><path d="M116 92l22-12" stroke="#8d5a3b" stroke-width="6"/><rect x="134" y="70" width="18" height="10" rx="3" fill="#0b0f14"/><path d="M226 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M226 88h48l-12 16 12 16h-48z" fill="#34d399"/><text x="232" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">vejo bem</text><path d="M328 210V86" stroke="#f8fafc" stroke-width="5"/><path class="move" d="M328 88h48l-12 16 12 16h-48z" fill="#fb8b8b"/><text x="334" y="234" font-size="17" text-anchor="middle" fill="#1d2630" font-weight="700">não vejo</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "rodar"
+titulo = "O pagamento lê o estado; quem calcula é o outro caminho"
+como = "As setas cheias são o caminho rápido, e os pontos andam depressa. As tracejadas são a cópia que atualiza o estado com atraso."
+alt = "Pix chega, passa pela decisão de 75 milissegundos e recebe resposta; uma cópia vai para os eventos, o contador por conta e o estado lido pela decisão"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="12" y="14" width="112" height="52" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="68" y="45.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pix chega</text><rect x="158" y="14" width="112" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="214" y="35.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decisão</text><text x="214" y="55.5" font-size="15" text-anchor="middle" fill="#b9c5d2">75 ms</text><rect x="304" y="14" width="84" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="45.5" font-size="15" text-anchor="middle" fill="#e6edf3" font-weight="700">resposta</text><path d="M124 40L146 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M156 40L146.0 46.0L146.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M124 40L146 40"/></circle><path d="M270 40L292 40" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M302 40L292.0 46.0L292.0 34.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M270 40L292 40"/></circle><rect x="12" y="168" width="112" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="68" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Eventos</text><text x="68" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">fila durável</text><rect x="158" y="168" width="112" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="214" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contador</text><text x="214" y="211.5" font-size="15" text-anchor="middle" fill="#b9c5d2">por conta</text><rect x="158" y="92" width="112" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="214" y="120.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Estado</text><path d="M68 66L68 156" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M68 166L62.0 156.0L74.0 156.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M68 66L68 156"/></circle><path d="M124 196L146 196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M156 196L146.0 202.0L146.0 190.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M124 196L146 196"/></circle><path d="M214 168L214 150" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M214 140L220.0 150.0L208.0 150.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M214 168L214 150"/></circle><path d="M214 92L214 78" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 68L220.0 78.0L208.0 78.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M214 92L214 78"/></circle><text x="284" y="112" font-size="15" text-anchor="start" fill="#6aaeff">idade até 60 s</text><text x="284" y="132" font-size="15" text-anchor="start" fill="#6aaeff">senão, regra</text><text x="76" y="122" font-size="15" text-anchor="start" fill="#b9c5d2">cópia</text></svg>
+'''

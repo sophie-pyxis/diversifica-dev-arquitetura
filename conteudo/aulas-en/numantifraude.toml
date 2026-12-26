@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Catching more fraud nearly always means bothering more honest people. Put a price on both mistakes, compare the cut-offs by total cost, and do the same for the minute when the system goes down."
+imagine = """
+A very sensitive smoke detector screams every time someone makes toast. The third time, the family takes the battery out.
+
+One that is not sensitive enough stays silent until the fire has grown. The right setting depends on what each mistake costs in that home, not on how good the sensor is.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Pitanga, a fictional bank, looks at the fraud score of each Pix, Brazil's instant payment. Above the **cut-off**, the Pix is held for analysis. In 1 million Pix there are 500 frauds, with an average loss of 900. Holding an honest Pix costs 15, between customer service and ill feeling.
+
+Each row of `cutoffs` has the cut-off, the frauds caught and the false alarms. Everything is invented.
+"""
+codigo = '''
+frauds, loss, friction = 500, 900, 15
+cutoffs = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+for cutoff, caught, alarms in cutoffs:
+    let_through = (frauds - caught) * loss
+    bothered = alarms * friction
+    correct = caught / (caught + alarms)
+    print(f"Cut-off {cutoff}: catches {caught / frauds:.0%}, cost {let_through + bothered}")
+    print(f"   frauds in every 100 held: {correct * 100:.0f}")
+'''
+pergunta = "Cut-off 0.5 catches 90% of the frauds, and 0.9 catches half. Which of the three is cheapest for the bank?"
+resposta = "The middle one, 0.7, with a cost of 225 thousand. Cut-off 0.5 catches more fraud and costs 645 thousand, because it holds 40 thousand honest people."
+
+[rodar]
+intro = "Compare the cost lines. Then read the line below each one: even at the chosen cut-off, only 4 of every 100 Pix held are fraud. The analysts need to know this so that they do not treat the person as guilty."
+
+[[linhas]]
+n = 1
+faz = "Keeps the frauds, the average loss and the cost of bothering someone."
+porque = "Friction is the number that is usually missing. Without it, the most aggressive cut-off always wins."
+[[linhas]]
+n = 2
+faz = "Lists the cut-offs with hits and alarms."
+porque = "These pairs come from past data, with the fraud already confirmed."
+[[linhas]]
+n = 3
+faz = "Goes through the cut-offs."
+porque = "The model is the same. Only the line between going ahead and holding moves."
+[[linhas]]
+n = 4
+faz = "Works out the loss from the frauds that get through."
+porque = "This is the cost that makes the news."
+[[linhas]]
+n = 5
+faz = "Works out the cost of the false alarms."
+porque = "This is the cost that shows up in customer service and in closed accounts."
+[[linhas]]
+n = 6
+faz = "Works out the share of held payments that were fraud."
+porque = "Fraud is rare, so even a good model holds many honest people."
+[[linhas]]
+n = 7
+faz = "Shows the share caught and the total cost."
+porque = "The two measures point to different cut-offs."
+[[linhas]]
+n = 8
+faz = "Shows how many of those held are fraud."
+porque = "This number sets how many analysts you need."
+
+[arquitetura]
+decisao = "Use cut-off 0.7, hold for analysis rather than refuse, and redo the sum every month. If the assessment goes down, the local rule applies: approve up to a low amount and hold above it. The risk team signs both numbers. The price is accepting that 100 frauds in every million Pix get through, with refunds handled by their own process."
+validade = "The choice sits close to the tipping point. If friction goes above about 16.50 per person, cut-off 0.9 becomes cheaper. Measure the friction before arguing about the model, and redo the sum when the fraud changes."
+[[arquitetura.opcoes]]
+nome = "Cut-off 0.7 with analysis"
+ganha = "The lowest total cost in this sum: 225 thousand per million Pix."
+custa = "Nine thousand honest people wait."
+motivo = "Chosen: it balances the two mistakes with today's numbers."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cut-off 0.5"
+ganha = "Catches 90% of the frauds."
+custa = "Holds 40 thousand honest people and costs 645 thousand."
+motivo = "Turned down: it protects the bank from one mistake and creates a larger one."
+[[arquitetura.opcoes]]
+nome = "Cut-off 0.9"
+ganha = "Hardly anyone is bothered."
+custa = "Half the frauds get through: a cost of 237 thousand."
+motivo = "Turned down by a small margin. It is the first to be tested if friction rises."
+
+[quebre]
+intro = "**The pretty metric.** The team picked the cut-off with the largest share of fraud caught. It sounds like the goal of a fraud system."
+codigo = '''
+cutoffs = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+best = max(cutoffs, key=lambda c: c[1])
+print(f"Chosen cut-off: {best[0]}, catches {best[1]} of 500")
+'''
+ler = """
+The program picks 0.5 without hesitation. The 40 thousand alarms are in the same row of data, and the search key looks only at position 1.
+
+A measure that ignores one of the mistakes always pushes you to the extreme. Holding everybody would catch 100% of the frauds.
+"""
+conserto = '''
+cutoffs = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+
+def cost(c):
+    return (500 - c[1]) * 900 + c[2] * 15
+
+best = min(cutoffs, key=cost)
+print(f"Chosen cut-off: {best[0]}, catches {best[1]} of 500, cost {cost(best)}")
+'''
+porque = "The cost function adds up both mistakes, and the search looks for the smallest. Discussing the value of the friction is more useful than discussing the model's second decimal place."
+
+[agora]
+pedido = """
+The assessment was down for 20 minutes, at the peak of 741 Pix a second. Fraud is 0.05% and the average loss is 900. Holding a Pix at that moment costs 2.
+
+Compare three ways out: approve everything; hold everything; and a rule that holds the 15% with the highest amounts and avoids 80% of the loss.
+"""
+dica = "Work out the Pix during the outage and the total loss. Then, for each way out, add the loss that gets through and the cost of those held."
+solucao = '''
+pix = 741 * 60 * 20
+loss = pix * 0.0005 * 900
+ways_out = [("approve everything", 0.0, 0.0), ("hold everything", 1.0, 1.0),
+            ("rule by amount", 0.15, 0.80)]
+for name, held, avoided in ways_out:
+    cost = loss * (1 - avoided) + pix * held * 2
+    print(f"{name}: {cost / 1000:.0f} thousand")
+'''
+explica = "The rule costs 347 thousand, against 400 thousand for approving everything and 1778 thousand for holding everything. The gap to approving everything is small: if holding cost 3, approving everything would win. That is why this choice belongs to the business, written down before the outage."
+
+[lembrar]
+resumo = "Price both mistakes, choose the cut-off by total cost and keep the same sum ready for the moment of an outage."
+[[lembrar.perguntas]]
+p = "Why are so many held Pix honest, if the model is good?"
+r = "Because fraud is rare. With 500 cases in 1 million, a small share of mistakes among honest people already outnumbers the real cases."
+[[lembrar.perguntas]]
+p = "What do you do when nobody knows the cost of friction?"
+r = "Estimate a range and find the tipping point. If the decision does not change within the range, go ahead; if it does, it is worth measuring."
+[[lembrar.perguntas]]
+p = "In an interview: what is the goal of a fraud system?"
+r = "The lowest total cost, with a ceiling on honest people held and a review for those who complain. \"Catch more fraud\" on its own leads to holding everybody."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bahnsen, Stojanovic, Aouada and Ottersten (2013), Cost Sensitive Credit Card Fraud Detection Using Bayes Minimum Risk"
+url = "https://doi.org/10.1109/ICMLA.2013.68"
+apoia = "Assessing fraud detection by its real cost, and not only by hits, with data from a European card company. DOI 10.1109/ICMLA.2013.68."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Site Reliability Engineering: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "Planning when and how the service enters degraded mode, and keeping that mode understandable."
+
+[[visuais]]
+id = "fumaca"
+secao = "imagine"
+titulo = "Both settings make mistakes, each in its own way"
+como = "Illustration. The detector is on the ceiling and the smoke comes from the toaster. The texts show the mistake of each setting."
+alt = "A toaster with two slices giving off smoke below a ceiling detector with a red light"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><rect x="20" y="16" width="360" height="12" fill="#475569"/><ellipse cx="200" cy="38" rx="48" ry="14" fill="#f8fafc"/><circle class="move" cx="200" cy="40" r="5" fill="#fb8b8b"/><path class="move" d="M200 128q-16-14 0-28t0-28M176 128q-12-10 0-22t0-20M224 128q-12-10 0-22t0-20" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round"/><rect x="142" y="146" width="116" height="62" rx="14" fill="#94a3b8"/><path d="M164 146v-14q0-8 10-8h16q10 0 10 8v14M204 146v-14q0-8 10-8h16q10 0 10 8v14" fill="#b45309" stroke="#7c4a1e" stroke-width="3"/><rect x="252" y="164" width="14" height="10" rx="3" fill="#0b0f14"/><path d="M20 210H380" stroke="#7c4a1e" stroke-width="6"/><text x="70" y="96" font-size="15" text-anchor="middle" fill="#facc15">too sensitive:</text><text x="70" y="116" font-size="15" text-anchor="middle" fill="#facc15">toast sets it off</text><text x="328" y="96" font-size="15" text-anchor="middle" fill="#fb8b8b">not enough:</text><text x="328" y="116" font-size="15" text-anchor="middle" fill="#fb8b8b">silent in a fire</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">The setting is a choice about cost.</text></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "rodar"
+titulo = "The middle cut-off loses on both sides and wins on the total"
+como = "Stacked bars, in thousands per million Pix. The lower part is fraud that gets through; the upper part is false alarms. The number is the sum."
+alt = "Cost by cut-off: 0.5 adds up to 645, mostly false alarms; 0.7 adds up to 225; 0.9 adds up to 237, mostly fraud that gets through"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="64" y="184" width="62" height="12" fill="#fb8b8b"/><rect x="64" y="28" width="62" height="156" fill="#6aaeff" stroke="#0f1419"/><text x="95" y="20.3" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">645</text><text x="95" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0.5</text><rect x="176" y="173" width="62" height="23" fill="#fb8b8b"/><rect x="176" y="138" width="62" height="35" fill="#6aaeff" stroke="#0f1419"/><text x="207" y="129.5" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">225</text><text x="207" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0.7</text><rect x="288" y="138" width="62" height="58" fill="#fb8b8b"/><rect x="288" y="134" width="62" height="3" fill="#6aaeff" stroke="#0f1419"/><text x="319" y="126.38" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">237</text><text x="319" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0.9</text><path d="M40 196H380" stroke="#a9bdd3" stroke-width="2"/><rect x="40" y="228" width="16" height="16" fill="#fb8b8b"/><rect x="214" y="228" width="16" height="16" fill="#6aaeff"/><text x="62" y="241" font-size="15" text-anchor="start" fill="#e6edf3">fraud let through</text><text x="236" y="241" font-size="15" text-anchor="start" fill="#e6edf3">false alarm</text><text x="236" y="60" font-size="15" text-anchor="start" fill="#b9c5d2">in thousands</text></svg>
+'''

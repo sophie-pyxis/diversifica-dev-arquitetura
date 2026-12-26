@@ -1,0 +1,165 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "When the volume doubles, one piece reaches its limit before the others. Find that piece with the peak-time sum, say what you would do with it and ask for the data that would change the answer."
+imagine = """
+The theatre is about to receive twice as many people. The foyer can take it, the hall can take it, the bar can take it. The narrow door to the stairs cannot.
+
+A new carpet in the foyer helps nobody. And the year's average number of visitors says nothing about the ten minutes before the show starts.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank. At peak time, statements receive 120 requests a second. Each piece on the path has a capacity measured in a load test, also in requests per second. The numbers are invented.
+
+The panel says: "the volume doubles in six months".
+"""
+codigo = '''
+peak = 120
+capacity = {"entry": 900, "service": 400, "database": 200, "central system": 500}
+for factor in [1, 2]:
+    print("Peak:", peak * factor)
+    for piece, limit in capacity.items():
+        load = peak * factor / limit
+        flag = "CANNOT COPE" if load > 1 else ""
+        print(f"  {piece}: {load:.0%} {flag}")
+'''
+pergunta = "With twice the peak, which piece goes over its limit: the service, the database or the central system?"
+resposta = "The database, at 120%. The other three stay at 60% or below. Doubling everything would spend money on three pieces that have room. The answer starts with one."
+
+[rodar]
+intro = "Compare the same piece in both rounds. The load doubles everywhere, and only one crosses 100%."
+
+[[linhas]]
+n = 1
+faz = "Holds the current peak, in requests per second."
+porque = "The system fails at the peak, not at the average."
+[[linhas]]
+n = 2
+faz = "Holds the capacity of each piece."
+porque = "It comes from a load test; without a test, it is a guess."
+[[linhas]]
+n = 3
+faz = "Tests today's volume and twice that."
+porque = "Today serves as the reference."
+[[linhas]]
+n = 4
+faz = "Shows the peak for the round."
+porque = "They are 120 and 240."
+[[linhas]]
+n = 5
+faz = "Goes through the pieces."
+porque = "Every request goes through all of them."
+[[linhas]]
+n = 6
+faz = "Divides the peak by the capacity."
+porque = "The result is the share in use."
+[[linhas]]
+n = 7
+faz = "Flags whatever goes over 100%."
+porque = "Above that, the queue grows for as long as the peak lasts."
+[[linhas]]
+n = 8
+faz = "Shows the load and the flag."
+porque = "The table points to where to act."
+
+[arquitetura]
+decisao = "The bank creates a read-only replica for statement queries, because the team estimates that 70% of requests only read. The main database would keep 72 of the 240 requests per second, 36% of its capacity. The price is the replica and statements that may be a few seconds old."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The share of reads is smaller.** This is the missing data. With 30% reads, the main database would keep 168 a second, 84%, and the replica would not be enough for long.
+
+**The peak grows more than the volume.** A payday can double the total and triple the peak.
+
+**Statements need the value of that instant.** Then the query goes back to the main database.
+"""
+[[arquitetura.opcoes]]
+nome = "Read replica"
+ganha = "It takes reads off the main database without moving the data."
+custa = "One more database to run and seconds of delay."
+motivo = "Chosen, if measurement confirms the share of reads."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A bigger database"
+ganha = "No change to the program."
+custa = "It has a ceiling, and the price tends to rise faster than the capacity."
+motivo = "Kept in reserve, to buy time."
+[[arquitetura.opcoes]]
+nome = "Double every piece"
+ganha = "No need to find the limit."
+custa = "It pays for room that three pieces already have."
+motivo = "Turned down: only one piece goes over 100%."
+
+[quebre]
+intro = "**The calm average.** Someone had only the day's total, 2.16 million requests, and divided it by the seconds."
+codigo = '''
+per_day = 2_160_000 * 2
+database = 200
+average = per_day / 86_400
+print(f"Average: {average:.0f} a second, {average / database:.0%} of the database")
+'''
+ler = "The average gives 50 a second, 25% of the database, as if there were plenty of room. People do not check their statements at three in the morning as often as at midday. The average spreads the peak over the whole day and hides it."
+conserto = '''
+per_day = 2_160_000 * 2
+database = 200
+busy_hour_share = 0.20
+peak = per_day * busy_hour_share / 3600
+print(f"Busiest hour: {peak:.0f} a second, {peak / database:.0%} of the database")
+'''
+porque = "In this bank, 20% of the day's requests fall within one hour. The sum rises to 240 a second and 120%, the same as the measured peak, doubled. Within that hour some minutes are still worse, so ask for the measurement by minute."
+
+[agora]
+pedido = "Before reaching 100%, the queue already hurts. Use the single-queue model: time = 5 ms / (1 - load), with a capacity of 200 a second. For growth from 1.0 to 1.6, see how far the time stays at 25 ms or less."
+dica = "The load is 120 times the growth, divided by 200. If the load reaches 1, the formula no longer holds."
+solucao = '''
+peak, limit = 120, 200
+service_ms = 5
+for growth in [1.0, 1.2, 1.3, 1.4, 1.6]:
+    load = peak * growth / limit
+    response = service_ms / (1 - load)
+    fits = "ok" if response <= 25 else "over 25 ms"
+    print(f"{growth}x: load {load:.0%}, {response:.1f} ms, {fits}")
+'''
+explica = "The time goes over the target between 1.3 and 1.4 times the volume, well before it doubles. From 1.0 to 1.6 the load rises by 36 points, and the time becomes ten times longer. By Little's Law, the requests inside the database at the same time go from 1.5 to 24. The model assumes random arrivals and a single queue; the real database behaves differently, and a load test gives the final answer."
+
+[lembrar]
+resumo = "The peak-time sum, the first piece to fill up, one action and the missing data."
+[[lembrar.perguntas]]
+p = "What data do you ask for before deciding?"
+r = "The peak by minute, the share of reads and writes, and where the growth comes from: more customers or more queries per customer."
+[[lembrar.perguntas]]
+p = "Is counting requests per second enough?"
+r = "It is a start. Different requests use different resources, and the mix changes over time. Measure processor, memory and disk too."
+[[lembrar.perguntas]]
+p = "In an interview: the volume doubles in six months. What breaks?"
+r = "\"The database, which goes from 60% to 120% at the peak. The rest has room. I would add a read replica, with a few seconds of delay as the price. I still have to confirm how much is reads; I estimate 70%. If it is under half, I change the solution.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2011), Little's Law as Viewed on Its 50th Anniversary"
+url = "https://doi.org/10.1287/opre.1110.0940"
+apoia = "The law linking arrivals, time and items in the system, and its use in operations and computer architecture. DOI 10.1287/opre.1110.0940."
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE Book, Handling Overload"
+url = "https://sre.google/sre-book/handling-overload/"
+apoia = "Requests per second often make a poor measure of capacity, because each request uses different resources. Read on 26 December 2026."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "The narrowest door decides how many people get through"
+como = "Illustration. Read from left to right. The height of the opening is the capacity of each piece."
+alt = "Four passages in sequence, with 900, 400, 200 and 500; the third is the narrowest, and a queue forms before it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 28H100V68H200V89H300V58H400V182H300V131H200V152H100V192H0z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><path d="M200 89H300M200 131H300" stroke="#fb8b8b" stroke-width="7"/><circle cx="186" cy="84" r="6" fill="#f472b6"/><circle cx="170" cy="92" r="6" fill="#34d399"/><circle cx="186" cy="104" r="6" fill="#facc15"/><circle cx="168" cy="112" r="6" fill="#c084fc"/><circle cx="186" cy="122" r="6" fill="#f472b6"/><circle cx="170" cy="132" r="6" fill="#facc15"/><circle cx="186" cy="140" r="6" fill="#34d399"/><circle cx="152" cy="100" r="6" fill="#facc15"/><circle cx="152" cy="122" r="6" fill="#f472b6"/><circle cx="50" cy="110" r="6" fill="#34d399"/><circle cx="350" cy="110" r="6" fill="#facc15"/><circle class="pulso" r="6" fill="#e6edf3"><animateMotion dur="3.6s" repeatCount="indefinite" path="M194 110H396"/></circle><text x="50" y="54" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">900</text><text x="150" y="60" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">400</text><text x="250" y="80" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">200</text><text x="350" y="50" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">500</text><text x="50" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">entry</text><text x="150" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">service</text><text x="250" y="218" font-size="16" fill="#fb8b8b" text-anchor="middle">database</text><text x="350" y="218" font-size="16" fill="#d3dde8" text-anchor="middle">central</text><text x="200" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">requests per second</text></svg>
+'''
+[[visuais]]
+id = "joelho"
+secao = "agora"
+titulo = "The time shoots up before the load reaches 100%"
+como = "Bars, in milliseconds, for each growth in volume. The dashed line is the target of 25."
+alt = "Times of 12.5, 17.9, 22.7, 31.2 and 125 milliseconds for growth from 1.0 to 1.6"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="27.0" y="174.0" width="45.1" height="16.0" rx="4" fill="#6aaeff"/><text x="50" y="166" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">12.5</text><text x="50" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1.0x</text><rect x="102.2" y="167.1" width="45.1" height="22.9" rx="4" fill="#6aaeff"/><text x="125" y="159" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">17.9</text><text x="125" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1.2x</text><rect x="177.4" y="160.9" width="45.1" height="29.1" rx="4" fill="#6aaeff"/><text x="200" y="153" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">22.7</text><text x="200" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1.3x</text><rect x="252.6" y="150.1" width="45.1" height="39.9" rx="4" fill="#fb8b8b"/><text x="275" y="142" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">31.2</text><text x="275" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1.4x</text><rect x="327.8" y="30.0" width="45.1" height="160.0" rx="4" fill="#fb8b8b"/><text x="350" y="22" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">125</text><text x="350" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">1.6x</text><path d="M12 190H388" stroke="#94a3b8" stroke-width="2"/><path d="M12 158H26M76 158H100M152 158H176M226 158H388" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><text x="14" y="112" font-size="15" fill="#facc15" text-anchor="start">target: 25 ms</text></svg>
+'''

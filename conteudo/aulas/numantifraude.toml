@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Pegar mais fraude quase sempre significa incomodar mais gente honesta. Coloque preço nos dois erros, compare os cortes pelo custo total e faça o mesmo para o minuto em que o sistema cai."
+imagine = """
+Um detector de fumaça muito sensível grita toda vez que alguém torra pão. Na terceira vez, a família tira a pilha.
+
+Um detector pouco sensível fica em silêncio até o fogo crescer. O ajuste certo depende de quanto custa cada erro naquela casa, não de quão bom é o sensor.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Pitanga, fictício, avalia a nota de fraude de cada Pix. Acima do **corte**, o Pix é retido para análise. Em 1 milhão de Pix há 500 fraudes, com perda média de 900. Reter um Pix honesto custa 15, entre atendimento e desgaste.
+
+Cada linha de `cortes` traz o corte, as fraudes pegas e os alarmes falsos. Tudo é inventado.
+"""
+codigo = '''
+fraudes, perda, atrito = 500, 900, 15
+cortes = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+for corte, pegas, alarmes in cortes:
+    passa = (fraudes - pegas) * perda
+    incomoda = alarmes * atrito
+    certos = pegas / (pegas + alarmes)
+    print(f"Corte {corte}: pega {pegas / fraudes:.0%}, custo {passa + incomoda}")
+    print(f"   fraudes em cada 100 retidos: {certos * 100:.0f}")
+'''
+pergunta = "O corte 0.5 pega 90% das fraudes, e o 0.9 pega metade. Qual dos três cortes sai mais barato para o banco?"
+resposta = "O do meio, 0.7, com custo de 225 mil. O corte 0.5 pega mais fraude e custa 645 mil, porque retém 40 mil pessoas honestas."
+
+[rodar]
+intro = "Compare as linhas de custo. Depois leia a linha de baixo: mesmo no corte escolhido, só 4 de cada 100 Pix retidos são fraude. Quem analisa precisa saber disso para não tratar a pessoa como culpada."
+
+[[linhas]]
+n = 1
+faz = "Guarda as fraudes, a perda média e o custo de incomodar."
+porque = "O atrito é o número que costuma faltar. Sem ele, o corte mais agressivo sempre ganha."
+[[linhas]]
+n = 2
+faz = "Lista os cortes com acertos e alarmes."
+porque = "Esses pares vêm de dados passados, com fraude já confirmada."
+[[linhas]]
+n = 3
+faz = "Percorre os cortes."
+porque = "O modelo é o mesmo. Só muda a linha que separa seguir de reter."
+[[linhas]]
+n = 4
+faz = "Calcula a perda das fraudes que passam."
+porque = "É o custo que aparece no jornal."
+[[linhas]]
+n = 5
+faz = "Calcula o custo dos alarmes falsos."
+porque = "É o custo que aparece no atendimento e na conta fechada."
+[[linhas]]
+n = 6
+faz = "Calcula a parte dos retidos que era fraude."
+porque = "Fraude é rara, então até um bom modelo retém muita gente honesta."
+[[linhas]]
+n = 7
+faz = "Mostra a parcela pega e o custo total."
+porque = "As duas medidas apontam para cortes diferentes."
+[[linhas]]
+n = 8
+faz = "Mostra quantos retidos são fraude."
+porque = "Esse número define quantas pessoas a análise precisa ter."
+
+[arquitetura]
+decisao = "Usar o corte 0,7, reter para análise em vez de recusar, e rever a conta todo mês. Se a avaliação cair, vale a regra local: aprovar até um valor baixo e reter acima. A área de risco assina os dois números. O preço é aceitar que 100 fraudes em cada milhão de Pix passem, com devolução tratada pelo fluxo próprio."
+validade = "A escolha está perto da virada. Se o atrito passar de cerca de 16,50 por pessoa, o corte 0,9 fica mais barato. Meça o atrito antes de discutir o modelo, e refaça a conta quando o golpe mudar."
+[[arquitetura.opcoes]]
+nome = "Corte 0,7 com análise"
+ganha = "O menor custo total nesta conta: 225 mil por milhão de Pix."
+custa = "Nove mil pessoas honestas esperam."
+motivo = "Escolhida: equilibra os dois erros com os números de hoje."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Corte 0,5"
+ganha = "Pega 90% das fraudes."
+custa = "Retém 40 mil pessoas honestas e custa 645 mil."
+motivo = "Recusada: protege o banco de um erro e cria outro maior."
+[[arquitetura.opcoes]]
+nome = "Corte 0,9"
+ganha = "Quase ninguém é incomodado."
+custa = "Metade das fraudes passa: custo de 237 mil."
+motivo = "Recusada por pouco. É a primeira a ser testada se o atrito subir."
+
+[quebre]
+intro = "**A métrica bonita.** A equipe escolheu o corte pela maior parcela de fraude pega. Parece o objetivo de um antifraude."
+codigo = '''
+cortes = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+melhor = max(cortes, key=lambda c: c[1])
+print(f"Corte escolhido: {melhor[0]}, pega {melhor[1]} de 500")
+'''
+ler = """
+O programa escolhe 0.5 sem hesitar. Os 40 mil alarmes estão na mesma linha de dados, e a chave da busca olha só a posição 1.
+
+Uma medida que ignora um dos erros sempre empurra para o extremo. Reter todo mundo pegaria 100% das fraudes.
+"""
+conserto = '''
+cortes = [(0.5, 450, 40_000), (0.7, 400, 9_000), (0.9, 250, 800)]
+
+def custo(c):
+    return (500 - c[1]) * 900 + c[2] * 15
+
+melhor = min(cortes, key=custo)
+print(f"Corte escolhido: {melhor[0]}, pega {melhor[1]} de 500, custo {custo(melhor)}")
+'''
+porque = "A função de custo soma os dois erros, e a busca procura o menor. Discutir o valor do atrito é mais útil do que discutir a segunda casa decimal do modelo."
+
+[agora]
+pedido = """
+A avaliação ficou fora do ar por 20 minutos, no pico de 741 Pix por segundo. A fraude é de 0,05% e a perda média, 900. Reter um Pix nessa hora custa 2.
+
+Compare três saídas: aprovar tudo; reter tudo; e uma regra que retém os 15% de maior valor e evita 80% da perda.
+"""
+dica = "Calcule os Pix da parada e a perda total. Depois, para cada saída, some a perda que passa e o custo dos retidos."
+solucao = '''
+pix = 741 * 60 * 20
+perda = pix * 0.0005 * 900
+saidas = [("aprovar tudo", 0.0, 0.0), ("reter tudo", 1.0, 1.0),
+          ("regra por valor", 0.15, 0.80)]
+for nome, retidos, evitada in saidas:
+    custo = perda * (1 - evitada) + pix * retidos * 2
+    print(f"{nome}: {custo / 1000:.0f} mil")
+'''
+explica = "A regra custa 347 mil, contra 400 mil de aprovar tudo e 1778 mil de reter tudo. A diferença para aprovar tudo é pequena: se reter custasse 3, aprovar tudo ganharia. Por isso essa escolha é do negócio, escrita antes da parada."
+
+[lembrar]
+resumo = "Dê preço aos dois erros, escolha o corte pelo custo total e tenha a mesma conta pronta para a hora da queda."
+[[lembrar.perguntas]]
+p = "Por que tantos Pix retidos são honestos, se o modelo é bom?"
+r = "Porque fraude é rara. Com 500 casos em 1 milhão, uma parcela pequena de erro entre os honestos já supera os casos verdadeiros."
+[[lembrar.perguntas]]
+p = "O que fazer quando ninguém sabe o custo do atrito?"
+r = "Estimar uma faixa e achar o ponto de virada. Se a decisão não muda dentro da faixa, siga; se muda, vale medir."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: qual é a meta de um antifraude?"
+r = "Menor custo total, com um teto para gente honesta retida e com revisão para quem reclama. Só \"pegar mais fraude\" leva a reter todo mundo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bahnsen, Stojanovic, Aouada e Ottersten (2013), Cost Sensitive Credit Card Fraud Detection Using Bayes Minimum Risk"
+url = "https://doi.org/10.1109/ICMLA.2013.68"
+apoia = "Avaliar detecção de fraude pelo custo real, e não só por acertos, com dados de uma empresa europeia de cartões. DOI 10.1109/ICMLA.2013.68."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Site Reliability Engineering: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "Planejar quando e como o serviço entra em modo degradado, e manter esse modo compreensível."
+
+[[visuais]]
+id = "fumaca"
+secao = "imagine"
+titulo = "Os dois ajustes erram, cada um de um jeito"
+como = "Ilustração. O detector está no teto e a fumaça vem da torradeira. Os textos mostram o erro de cada ajuste."
+alt = "Torradeira com duas fatias soltando fumaça embaixo de um detector no teto com luz vermelha"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><rect x="20" y="16" width="360" height="12" fill="#475569"/><ellipse cx="200" cy="38" rx="48" ry="14" fill="#f8fafc"/><circle class="move" cx="200" cy="40" r="5" fill="#fb8b8b"/><path class="move" d="M200 128q-16-14 0-28t0-28M176 128q-12-10 0-22t0-20M224 128q-12-10 0-22t0-20" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round"/><rect x="142" y="146" width="116" height="62" rx="14" fill="#94a3b8"/><path d="M164 146v-14q0-8 10-8h16q10 0 10 8v14M204 146v-14q0-8 10-8h16q10 0 10 8v14" fill="#b45309" stroke="#7c4a1e" stroke-width="3"/><rect x="252" y="164" width="14" height="10" rx="3" fill="#0b0f14"/><path d="M20 210H380" stroke="#7c4a1e" stroke-width="6"/><text x="70" y="96" font-size="15" text-anchor="middle" fill="#facc15">sensível demais:</text><text x="70" y="116" font-size="15" text-anchor="middle" fill="#facc15">grita com pão</text><text x="328" y="96" font-size="15" text-anchor="middle" fill="#fb8b8b">sensível de menos:</text><text x="328" y="116" font-size="15" text-anchor="middle" fill="#fb8b8b">cala no fogo</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">O ajuste é uma escolha de custo.</text></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "rodar"
+titulo = "O corte do meio perde nos dois lados e ganha no total"
+como = "Barras empilhadas, em milhares por milhão de Pix. A parte de baixo é fraude que passa; a de cima, alarme falso. O número é a soma."
+alt = "Custo por corte: 0,5 soma 645, quase todo de alarme falso; 0,7 soma 225; 0,9 soma 237, quase todo de fraude que passa"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="64" y="184" width="62" height="12" fill="#fb8b8b"/><rect x="64" y="28" width="62" height="156" fill="#6aaeff" stroke="#0f1419"/><text x="95" y="20.3" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">645</text><text x="95" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0,5</text><rect x="176" y="173" width="62" height="23" fill="#fb8b8b"/><rect x="176" y="138" width="62" height="35" fill="#6aaeff" stroke="#0f1419"/><text x="207" y="129.5" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">225</text><text x="207" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0,7</text><rect x="288" y="138" width="62" height="58" fill="#fb8b8b"/><rect x="288" y="134" width="62" height="3" fill="#6aaeff" stroke="#0f1419"/><text x="319" y="126.38" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">237</text><text x="319" y="216" font-size="16" text-anchor="middle" fill="#e6edf3">0,9</text><path d="M40 196H380" stroke="#a9bdd3" stroke-width="2"/><rect x="40" y="228" width="16" height="16" fill="#fb8b8b"/><rect x="214" y="228" width="16" height="16" fill="#6aaeff"/><text x="62" y="241" font-size="15" text-anchor="start" fill="#e6edf3">fraude que passa</text><text x="236" y="241" font-size="15" text-anchor="start" fill="#e6edf3">alarme falso</text><text x="236" y="60" font-size="15" text-anchor="start" fill="#b9c5d2">em milhares</text></svg>
+'''

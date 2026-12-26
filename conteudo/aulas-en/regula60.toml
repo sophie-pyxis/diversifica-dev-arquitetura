@@ -1,0 +1,180 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A regulation enters the design like any other requirement: what the text asks for, the choice that meets it and the evidence that proves it. If it only appears on the last slide, the design was made without it."
+imagine = """
+A public building needs an accessible entrance. If the ramp is in the first drawing, it is wide, leads to the main door and everybody uses it.
+
+If someone remembers it after the building is finished, the ramp goes round the back, costs more and ends up steep. The requirement was the same. What changed was when it came in.
+"""
+
+[preveja]
+intro = """
+**The case.** Cooperativa de Crédito Araçá, a fictional credit union, is designing its cloud environment for Pix, Brazil's instant payment system. Text read on 26 December 2026 on the Central Bank website: Resolução CMN 4.893, in art. 3-A, I, "b", added by 5.274, asks for physical and logical isolation of the Pix environment, with a dedicated instance in the cloud. Art. 3, § 7, asks for audit trails of the processing from end to end.
+
+**This lesson's reading:** a separate cloud account for each system is one way to meet the isolation. The text does not use the word "account". This is not legal advice.
+"""
+codigo = '''
+accounts = {"pix": "account-1", "portal": "account-1", "data": "account-2"}
+trail = {"pix": True, "portal": True, "data": False}
+neighbours = [s for s, a in accounts.items() if a == accounts["pix"] and s != "pix"]
+no_trail = [s for s, has in trail.items() if not has]
+checks = [
+    ("art. 3-A, I, b: Pix isolated", neighbours),
+    ("art. 3, § 7: audit trail", no_trail),
+]
+for requirement, faults in checks:
+    print(f"{requirement}: {'met' if not faults else 'fails in ' + ', '.join(faults)}")
+'''
+pergunta = "Pix has an audit trail. Is that enough for both requirements to pass?"
+resposta = "No. The first fails because the portal shares the account with Pix. The second fails in `data`. They are different demands, and one does not make up for the other."
+
+[rodar]
+intro = "The code reads the configuration, not a statement. Notice that each requirement points to the system that has to change."
+
+[[linhas]]
+n = 1
+faz = "Keeps the account in which each system runs."
+porque = "This is the configuration. In real work it comes from the cloud inventory."
+[[linhas]]
+n = 2
+faz = "Keeps which systems have a trail."
+porque = "A trail is the record that lets you retrace the path of an operation."
+[[linhas]]
+n = 3
+faz = "Looks for whoever shares the account with Pix."
+porque = "A neighbour in the same account may gain access by mistake."
+[[linhas]]
+n = 4
+faz = "Looks for systems with no trail."
+porque = "§ 7 speaks of processing from end to end, and one link without a record breaks the path."
+[[linhas]]
+n = 5
+faz = "Opens the list of requirements."
+porque = "Each line ties an article to a check."
+[[linhas]]
+n = 6
+faz = "Ties the isolation to the list of neighbours."
+porque = "With the article written down, someone else can open the rule and disagree with the reading."
+[[linhas]]
+n = 7
+faz = "Ties the trail to the list of gaps."
+porque = "The requirement passes when the list is empty."
+[[linhas]]
+n = 9
+faz = "Goes through the requirements."
+porque = "The same check can run every day."
+[[linhas]]
+n = 10
+faz = "Shows whether it is met or where it fails."
+porque = "\"Fails in portal\" is work with an address. \"Not compliant\" is only a scare."
+
+[arquitetura]
+decisao = "Pix moves to an account of its own, with its own administrative access, and the check runs every day and keeps the result. The price is one more account to run, estimated at 3 thousand a month, an invented figure. If the Pix account stops, the portal stays up and shows Pix as unavailable, without opening a path between the two."
+validade = "Review it whenever Resolução 4.893 changes, when a new system touches Pix or if the legal team decides that another form of isolation is required. The reading of the rule is theirs, not engineering's."
+[[arquitetura.opcoes]]
+nome = "A dedicated account and a daily check"
+ganha = "The cloud itself draws the boundary, and the proof renews itself."
+custa = "One more account, with its own network and access."
+motivo = "Chosen: it meets the reading made with the legal team and leaves evidence."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Same account, separated by access rules"
+ganha = "Nothing new to run."
+custa = "One wrong rule joins the two environments."
+motivo = "Turned down: it is hard to show that this is a separate instance."
+[[arquitetura.opcoes]]
+nome = "Design everything and call the legal team at the end"
+ganha = "The design moves faster at the start."
+custa = "Redoing networks and accounts with the system live."
+motivo = "Turned down: the requirement changes the foundations of the design."
+
+[quebre]
+intro = "**Declared compliance.** A spreadsheet has the column \"Pix isolated?\" filled in with \"yes\" last year. The program believes it."
+codigo = '''
+spreadsheet = {"Pix isolated?": "yes", "Full trail?": "yes"}
+if all(answer == "yes" for answer in spreadsheet.values()):
+    print("All compliant")
+'''
+ler = """
+The program prints "All compliant", and the portal is still in the same account as Pix. It checked what someone wrote, not what exists.
+
+The spreadsheet may have been true on the day it was filled in. After that, a new system joined the account.
+"""
+conserto = '''
+accounts = {"pix": "account-1", "portal": "account-1", "data": "account-2"}
+neighbours = [s for s, a in accounts.items() if a == accounts["pix"] and s != "pix"]
+if neighbours:
+    print(f"Not compliant: {', '.join(neighbours)} shares an account with Pix")
+else:
+    print("Compliant in today's configuration")
+'''
+porque = "The answer now comes from the configuration. Even so, the check proves only what it looks at: the account. Networks, passwords and people need other checks."
+
+[agora]
+pedido = """
+Art. 20 of the LGPD, Brazil's data protection law, gives people the right to request a review of decisions based solely on automated processing that affect their interests.
+
+Here are three decisions of the credit union: "refuse a limit" is automated and affects the person; "block a Pix" is automated and affects them; "sort the menu" is automated and does not affect them, in the team's reading. Only "refuse a limit" has a review channel. Show what is missing.
+"""
+dica = "Filter the automated decisions that affect the person and see which have no channel."
+solucao = '''
+decisions = [
+    ("refuse a limit", True, True, True),
+    ("block a Pix", True, True, False),
+    ("sort the menu", True, False, False),
+]
+for name, automated, affects, has_channel in decisions:
+    needed = automated and affects
+    if needed and not has_channel:
+        print(f"{name}: review channel missing")
+    else:
+        print(f"{name}: {'channel ready' if needed else 'outside art. 20 in this reading'}")
+'''
+explica = "The channel for blocking a Pix is missing, and that changes the design: the reason for the decision has to be kept. The text in force speaks of a review and does not say that a person must do it; the paragraph that dealt with this was vetoed in 2019. Putting a person there is the credit union's choice."
+
+[lembrar]
+resumo = "Article, requirement, choice and evidence travel together, and they come in before the first drawing."
+[[lembrar.perguntas]]
+p = "How do you separate what the rule says from your own reading?"
+r = "I write both: the passage summarised with article and date, and below it \"our reading\". That way the legal team corrects the reading without arguing about the text."
+[[lembrar.perguntas]]
+p = "Why is a filled-in spreadsheet weak evidence?"
+r = "Because it records an answer on one day. Better evidence comes from the system: configuration, a log or a dated test."
+[[lembrar.perguntas]]
+p = "In an interview: you cannot remember the number of the regulation. What now?"
+r = "I name the subject and its effect on the design, for example the isolation of the Pix environment, and say that I would confirm the article on the Central Bank website. I do not make up a number."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893 of 26 February 2021, as amended by Resolução CMN nº 5.274 of 18 December 2025 (in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Art. 3, § 7, on audit trails, and art. 3-A, I, on the Pix environment. Read on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709/2018 (LGPD, data protection), updated text (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 20: review of automated decisions, and the vetoed § 3. Read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breaux and Antón (2008), Analyzing Regulatory Rules for Privacy and Security Requirements"
+url = "https://doi.org/10.1109/TSE.2007.70746"
+apoia = "A method for extracting rights and obligations from legal text before they become requirements, applied to a United States health privacy rule. DOI 10.1109/TSE.2007.70746."
+
+[[visuais]]
+id = "rampa"
+secao = "imagine"
+titulo = "What is in the first drawing never becomes a patch"
+como = "Illustration. The ramp leads to the main door, the same one for everybody. The yellow dot follows the path."
+alt = "A building with a yellow door and a wide ramp with a green handrail rising from the pavement to the main entrance"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="196" y="36" width="180" height="152" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><rect x="262" y="104" width="48" height="66" fill="#3a3216" stroke="#facc15" stroke-width="3"/><circle cx="300" cy="138" r="3" fill="#facc15"/><rect x="212" y="58" width="32" height="30" fill="#6aaeff"/><rect x="330" y="58" width="32" height="30" fill="#6aaeff"/><path d="M20 206L196 170H376V206z" fill="#94a3b8"/><path d="M24 170L196 134" stroke="#34d399" stroke-width="5"/><path d="M40 202V167M100 189V154M160 177V142" stroke="#34d399" stroke-width="4"/><path d="M10 206H390" stroke="#cbd5e1" stroke-width="3"/><circle class="pulso" r="7" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M30 196L196 162H280"/></circle><text x="200" y="234" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">The ramp was in the first drawing.</text></svg>
+'''
+[[visuais]]
+id = "cadeia"
+secao = "rodar"
+titulo = "The evidence goes back to the rule and closes the loop"
+como = "Follow the arrows from the rule. The dashed arrow is the proof you show to whoever asks about the article."
+alt = "Rule becomes requirement, requirement becomes design, design produces evidence and the evidence proves that the rule is met"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><rect x="14" y="18" width="170" height="74" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="99" y="50.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Rule</text><text x="99" y="70.5" font-size="15" text-anchor="middle" fill="#b9c5d2">art. 3-A, I, b</text><rect x="216" y="18" width="170" height="74" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="301" y="50.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Requirement</text><text x="301" y="70.5" font-size="15" text-anchor="middle" fill="#b9c5d2">Pix isolated</text><rect x="216" y="146" width="170" height="74" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="301" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Design</text><text x="301" y="198.5" font-size="15" text-anchor="middle" fill="#b9c5d2">separate account</text><rect x="14" y="146" width="170" height="74" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="178.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Evidence</text><text x="99" y="198.5" font-size="15" text-anchor="middle" fill="#b9c5d2">daily test</text><path d="M184 55L204 55" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M214 55L204.0 61.0L204.0 49.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M184 55L204 55"/></circle><path d="M301 92L301 134" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M301 144L295.0 134.0L307.0 134.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M301 92L301 134"/></circle><path d="M216 183L196 183" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M186 183L196.0 177.0L196.0 189.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M216 183L196 183"/></circle><path d="M99 146L99 104" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M99 94L105.0 104.0L93.0 104.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M99 146L99 104"/></circle><text x="110" y="124" font-size="15" text-anchor="start" fill="#b9c5d2">proves</text><text x="312" y="124" font-size="15" text-anchor="start" fill="#b9c5d2">becomes</text></svg>
+'''

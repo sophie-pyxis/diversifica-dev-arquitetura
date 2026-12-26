@@ -1,0 +1,174 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In the first minutes, ask about the goal, agree what is out of scope and do a short sum. The sum tells you which part of the system will be tight, and that is where the design starts."
+imagine = """
+Before you buy paint, you measure the wall and ask: is it indoors or outdoors? One coat or two? Does the ceiling count?
+
+It takes two minutes. Without them, you run out of paint halfway along the wall, or you are left with three tins that no shop will take back.
+"""
+
+[preveja]
+intro = """
+**The brief.** "Store the inspection photos of the rural insurer Campo Firme." The company is fictional.
+
+You asked and were told: 30 thousand inspections a day, 8 photos in each, about 2.5 MB per photo, kept for 5 years. Photo editing is out of scope. The peak of 5 times the average is your own assumption. All the numbers are invented.
+"""
+codigo = '''
+inspections_per_day, photos, mb_per_photo = 30_000, 8, 2.5
+peak_factor, years = 5, 5
+photos_per_day = inspections_per_day * photos
+peak = photos_per_day / 86_400 * peak_factor
+incoming = peak * mb_per_photo
+tb_per_day = photos_per_day * mb_per_photo / 1_000_000
+tb_stored = tb_per_day * 365 * years
+print(f"At the peak: {peak:.0f} photos a second, {incoming:.0f} MB/s")
+print(f"Per day: {tb_per_day:.1f} TB")
+print(f"In {years} years: {tb_stored:.0f} TB")
+'''
+pergunta = "What will be tight first in this system: the number of photos per second or the space to store them?"
+resposta = "The space. There are 14 photos a second at the peak, which is modest, and 1095 TB after 5 years. The design starts with where the photos sleep and for how long."
+
+[rodar]
+intro = "The first two lines are what you asked. The rest is multiplication and division. Watch the step from MB to TB: a million MB makes 1 TB, in powers of ten."
+
+[[linhas]]
+n = 1
+faz = "Keeps the three answers you were given."
+porque = "Each number has someone who said it. If it changes, the sum changes with it."
+[[linhas]]
+n = 2
+faz = "Keeps the peak factor, which is an assumption, and the years of storage."
+porque = "Separating answers from assumptions shows what still needs confirming."
+[[linhas]]
+n = 3
+faz = "Works out the photos per day."
+porque = "240 thousand photos. The unit of this system is the photo, not the inspection."
+[[linhas]]
+n = 4
+faz = "Turns it into photos per second at the peak."
+porque = "This is the number that sizes the way in."
+[[linhas]]
+n = 5
+faz = "Works out how many MB arrive per second."
+porque = "The network feels bytes, not photos."
+[[linhas]]
+n = 6
+faz = "Works out the TB of one day."
+porque = "0.6 TB a day looks small. It repeats every day."
+[[linhas]]
+n = 7
+faz = "Multiplies by the days of storage."
+porque = "The question \"for how long?\" matters more here than any choice of product."
+[[linhas]]
+n = 8
+faz = "Shows what comes in at the peak."
+porque = "Fourteen a second fits in a modest design."
+[[linhas]]
+n = 9
+faz = "Shows the daily volume."
+porque = "You can check it with someone who knows the operation."
+[[linhas]]
+n = 10
+faz = "Shows the total stored."
+porque = "It is the number that is tight, and the sentence with which you open the design."
+
+[arquitetura]
+decisao = "Keep the photos in object storage, with 90 days in the fast class and the rest in a cold class. At invented prices of 0.10 and 0.02 per GB a month, the fifth year costs about 26 thousand a month, against 110 thousand with everything in the fast class. If the cold class is down, new inspections still come in, and an old photo is shown as \"available later\"."
+validade = "Review it if the 5-year period shrinks, if old photos start being opened every day or if the cold class's charge for reading exceeds the saving. The sum ignores reads and the company's growth: ask for both numbers."
+[[arquitetura.opcoes]]
+nome = "Objects with a fast class and a cold class"
+ganha = "You pay a high price only for what is used a lot."
+custa = "A rule for changing class and a longer wait for old photos."
+motivo = "Chosen: volume is what is tight, and old inspections are hardly ever opened, according to those who answered."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything in the fast class"
+ganha = "One rule fewer to run."
+custa = "About 84 thousand more a month in the fifth year."
+motivo = "Turned down: it pays for speed on photos that are asleep."
+[[arquitetura.opcoes]]
+nome = "Photos inside the database"
+ganha = "Photo and record are written together."
+custa = "A petabyte database, with slow and expensive backups."
+motivo = "Turned down: the database keeps the address of the photo, not the photo."
+
+[quebre]
+intro = "**The swapped unit.** The branch has a link of 100 megabits per second. The person compares it with the 35 megabytes per second from the sum and concludes that it fits."
+codigo = '''
+incoming = 34.7
+link = 100
+print(f"Incoming {incoming}, link {link}")
+print("Fits" if incoming < link else "Does not fit")
+'''
+ler = """
+Python compares two numbers and answers "Fits". It does not know that one is in megabytes and the other in megabits. A byte has 8 bits, so 34.7 MB/s is 278 Mbit/s, almost three times the link.
+
+This mistake slips through because the abbreviations look alike: MB and Mbit.
+"""
+conserto = '''
+incoming_mb_s = 34.7
+link_mbit_s = 100
+incoming_mbit_s = incoming_mb_s * 8
+print(f"Incoming {incoming_mbit_s:.0f} Mbit/s, link {link_mbit_s} Mbit/s")
+print("Fits" if incoming_mbit_s < link_mbit_s else "Does not fit")
+'''
+porque = "The unit went into the name of the variable, and the conversion became visible. Do the same when you speak: say the unit with every number."
+
+[agora]
+pedido = """
+Each photo takes 4 seconds to upload over the connection in the countryside. How many uploads are open at the same time at the peak of 14 a second? And if the internet gets worse and each one takes 20 seconds?
+
+Compare it with a server that copes with 200 open uploads.
+"""
+dica = "Use Little's law, from level 14: on average, open at the same time = arrivals per second × duration."
+solucao = '''
+arrivals = 14
+limit = 200
+for duration in [4, 20]:
+    open_now = arrivals * duration
+    status = "fits" if open_now <= limit else "does not fit"
+    print(f"{duration} s per upload: {open_now} open, {status}")
+'''
+explica = "At 4 seconds there are 56 open uploads; at 20 there are 280, which does not fit. The number of photos did not change: the slow internet multiplied the work. It is a good question for the first five minutes: \"where do people upload from?\""
+
+[lembrar]
+resumo = "Ask about goal, volume, storage period and what is out of scope; then do the sum and start with what is tight."
+[[lembrar.perguntas]]
+p = "Which questions are nearly always worth asking?"
+r = "What it is for and for whom; how much and at what peak; how quickly it must answer; what happens if it stops; which data is sensitive; how much can be spent."
+[[lembrar.perguntas]]
+p = "How exact does the sum have to be?"
+r = "Exact enough to choose between designs. Between 14 and 20 photos a second nothing changes; between 14 and 14 thousand everything does."
+[[lembrar.perguntas]]
+p = "In an interview: nobody answers your questions. What do you do?"
+r = "I state the assumption, say what would change if it is wrong and carry on. \"I assume storage for 5 years; with 1 year, storage is no longer the centre.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2011), Little's Law as Viewed on Its 50th Anniversary"
+url = "https://doi.org/10.1287/opre.1110.0940"
+apoia = "The law used in the challenge and its use in operations and in computing. DOI 10.1287/opre.1110.0940."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Site Reliability Engineering: Service Level Objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "How to choose what to measure in a service before setting targets."
+
+[[visuais]]
+id = "parede"
+secao = "imagine"
+titulo = "Measuring comes before the paint"
+como = "Illustration. The yellow lines are the measurements; the roller only started after them."
+alt = "A wall of 5 by 3 metres with yellow measurement lines, a roller applying blue paint and two tins beside it"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><rect x="20" y="24" width="220" height="140" fill="#e2c9a6" stroke="#8a6d3b" stroke-width="3"/><rect x="20" y="24" width="84" height="140" fill="#6aaeff"/><path d="M20 180H240M20 174v12M240 174v12" stroke="#facc15" stroke-width="3"/><path d="M254 24V164M248 24h12M248 164h12" stroke="#facc15" stroke-width="3"/><text x="130" y="206" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">5 m</text><text x="270" y="100" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">3 m</text><path class="move" d="M104 62h26v22h-26z" fill="#fb8b8b"/><path d="M130 73h16v40" fill="none" stroke="#cbd5e1" stroke-width="5"/><rect x="310" y="132" width="34" height="40" rx="4" fill="#94a3b8"/><rect x="310" y="144" width="34" height="14" fill="#6aaeff"/><path d="M313 132q14-22 28 0" fill="none" stroke="#cbd5e1" stroke-width="3"/><rect x="352" y="132" width="34" height="40" rx="4" fill="#94a3b8"/><rect x="352" y="144" width="34" height="14" fill="#6aaeff"/><path d="M355 132q14-22 28 0" fill="none" stroke="#cbd5e1" stroke-width="3"/><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Measure for a minute, save an afternoon.</text></svg>
+'''
+[[visuais]]
+id = "cano"
+secao = "quebre"
+titulo = "With the same unit, you can see that it does not fit"
+como = "Read from left to right. The width of the pipe is the speed; the photos arrive faster than the link can carry them."
+alt = "A wide pipe with 278 megabits per second that narrows to a link of 100 megabits per second"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 60H150L196 100H386V136H196L150 176H14z" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><path d="M24 74H146L192 108H376V128H192L146 162H24z" fill="#1b2f4a"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M30 92H146L196 118H372"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M30 118H146L196 118H372"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M30 144H146L196 118H372"/></circle><text x="82" y="44" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">278 Mbit/s</text><text x="292" y="88" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">100 Mbit/s</text><text x="82" y="202" font-size="15" text-anchor="middle" fill="#b9c5d2">photos at the peak</text><text x="292" y="162" font-size="15" text-anchor="middle" fill="#b9c5d2">today's link</text><text x="200" y="234" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">35 MB is 278 Mbit: 1 byte has 8 bits.</text></svg>
+'''

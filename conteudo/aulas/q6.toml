@@ -1,0 +1,181 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Se uma regra fixa resolve, use a regra. A IA entra quando o custo dos erros da regra é maior do que o preço da IA, e a revisão humana só protege se a pessoa tiver tempo de revisar."
+imagine = """
+Para somar a conta da feira, a calculadora acerta sempre. Para entender o bilhete manchado que a vizinha deixou, alguém precisa ler, pensar e às vezes perguntar.
+
+Pedir a um intérprete que some a feira custa mais e abre a porta para um erro que não existia.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício. Há duas tarefas de 10 mil itens por mês: calcular tarifas, que seguem uma tabela, e separar mensagens de clientes por assunto. O banco compara uma regra fixa com um modelo de linguagem.
+
+Cada item tem um preço, e cada erro custa 1,50 para corrigir. Preços e acertos são inventados.
+"""
+codigo = '''
+tarefas = {
+    "tarifas": {"regra": (0.00, 1.00), "IA": (0.04, 0.98)},
+    "mensagens": {"regra": (0.00, 0.62), "IA": (0.04, 0.90)},
+}
+itens = 10_000
+corrigir = 1.50
+for tarefa, opcoes in tarefas.items():
+    custos = {}
+    for opcao, (preco, acerto) in opcoes.items():
+        custos[opcao] = round(itens * (preco + (1 - acerto) * corrigir))
+    print(tarefa, custos, "menor:", min(custos, key=custos.get))
+'''
+pergunta = "Em quantas das duas tarefas a IA sai mais barata, já contando os erros: nenhuma, 1 ou 2?"
+resposta = "Em 1, a das mensagens: 1.900 contra 5.700. Nas tarifas, a regra custa zero e não erra, e a IA custaria 700 para errar 200 vezes. A mesma tecnologia é boa em uma linha e ruim na outra."
+
+[rodar]
+intro = "Compare os dois custos de cada tarefa. O erro pesa mais do que o preço por item."
+
+[[linhas]]
+n = 1
+faz = "Abre as duas tarefas."
+porque = "Cada uma tem as mesmas duas opções."
+[[linhas]]
+n = 2
+faz = "Nas tarifas, a regra acerta tudo."
+porque = "O cálculo está em uma tabela; não há o que interpretar."
+[[linhas]]
+n = 3
+faz = "Nas mensagens, a regra acerta 62% e a IA, 90%."
+porque = "Uma lista de palavras não dá conta de como as pessoas escrevem."
+[[linhas]]
+n = 5
+faz = "Define o volume mensal."
+porque = "Com pouco volume, a diferença pode não pagar o projeto."
+[[linhas]]
+n = 6
+faz = "Define o custo de corrigir um erro."
+porque = "É a estimativa mais discutível, e a que mais muda o resultado."
+[[linhas]]
+n = 7
+faz = "Percorre as tarefas."
+porque = "A decisão é por tarefa."
+[[linhas]]
+n = 8
+faz = "Começa os custos vazios."
+porque = "Cada tarefa tem a própria comparação."
+[[linhas]]
+n = 9
+faz = "Percorre as opções."
+porque = "Regra e IA passam pela mesma conta."
+[[linhas]]
+n = 10
+faz = "Soma o preço e o custo esperado dos erros."
+porque = "Olhar só o preço por item esconderia os erros."
+[[linhas]]
+n = 11
+faz = "Mostra os custos e a opção mais barata."
+porque = "A banca vê a conta e pode trocar um número."
+
+[arquitetura]
+decisao = "As tarifas ficam com a regra. As mensagens vão para a IA, com uma amostra lida por pessoas e revisão humana nos casos que afetam o cliente. O preço é pagar por item, montar um conjunto de avaliação e reservar gente para revisar."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O acerto cair.** Abaixo de 80% nas mensagens, medido na amostra do mês, o caso volta para a regra com fila humana.
+
+**O erro ficar mais caro.** Se uma mensagem mal separada passar a bloquear uma conta, a conta de 1,50 não serve mais.
+
+**A regra melhorar.** Um menu com cinco assuntos no app pode dispensar o modelo.
+"""
+[[arquitetura.opcoes]]
+nome = "Regra nas tarifas, IA nas mensagens"
+ganha = "O menor custo em cada tarefa."
+custa = "Dois jeitos de operar e de avaliar."
+motivo = "Escolhida: 1.900 por mês, sem erro nas tarifas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "IA nas duas"
+ganha = "Uma ferramenta só."
+custa = "700 a mais e 200 tarifas erradas por mês."
+motivo = "Recusada: cria erro onde não havia."
+[[arquitetura.opcoes]]
+nome = "Regra nas duas"
+ganha = "Nenhum gasto com modelo."
+custa = "3.800 mensagens por mês no lugar errado."
+motivo = "Recusada para as mensagens. Continua como plano de reserva."
+
+[quebre]
+intro = "**A revisão que cabe no slide.** O plano diz que duas pessoas revisam todos os 900 casos do dia. O programa confirma: 100%."
+codigo = '''
+casos = 900
+pessoas = 2
+print(f"Casos com revisão humana: {casos / casos:.0%}")
+print("Casos por pessoa:", casos // pessoas)
+'''
+ler = "Sai 100%, e a segunda linha mostra 450 casos por pessoa em um dia. Em 6 horas de trabalho, são 48 segundos para cada um. Ninguém lê um pedido, confere e discorda em 48 segundos. O número de 100% mede assinaturas."
+conserto = '''
+casos, pessoas, horas = 900, 2, 6
+minimo = 240
+segundos = pessoas * horas * 3600 / casos
+print(f"Tempo por caso: {segundos:.0f} s, mínimo {minimo} s")
+para_revisar = pessoas * horas * 3600 // minimo
+print(f"Revisão de verdade: {para_revisar} de {casos}, {para_revisar / casos:.0%}")
+'''
+porque = "Com 4 minutos por caso, a equipe revisa 180 por dia, 20%. O banco escolhe quais: os que negam algo ao cliente, os de valor alto e uma amostra sorteada dos demais. Se os casos que afetam pessoas passarem de 180, a resposta é mais gente ou menos automação. Os 4 minutos são inventados; meça os seus."
+
+[agora]
+pedido = "Um segundo modelo dá nota às respostas do primeiro. Antes de confiar nele, compare 10 notas com as de uma pessoa: 1 é aprovada, 0 é reprovada. Calcule a concordância e quantas reprovadas pela pessoa ele aprovou."
+dica = "`zip` junta as duas listas. Conte os pares iguais e depois os pares em que a pessoa deu 0 e o modelo deu 1."
+solucao = '''
+humano = [1, 1, 0, 1, 0, 1, 1, 0, 1, 1]
+modelo = [1, 1, 1, 1, 0, 1, 1, 1, 1, 1]
+iguais = sum(h == m for h, m in zip(humano, modelo))
+aprovou_errado = sum(h == 0 and m == 1 for h, m in zip(humano, modelo))
+print(f"Concordância: {iguais / len(humano):.0%}")
+print("Reprovadas que ele aprovou:", aprovou_errado, "de", humano.count(0))
+'''
+explica = "A concordância de 80% parece boa. Só que ele aprovou 2 das 3 respostas ruins, justamente as que precisava pegar. Dez exemplos são poucos para concluir; sirvam de alerta para olhar os erros por tipo, com uma amostra maior."
+
+[lembrar]
+resumo = "Regra quando há regra; IA quando o erro da regra custa mais; revisão só com tempo para revisar."
+[[lembrar.perguntas]]
+p = "O art. 20 da LGPD obriga uma pessoa a revisar?"
+r = "O texto atual dá a quem é titular dos dados o direito de pedir revisão de decisões tomadas só por meio automatizado. Ele não diz que a revisão seja feita por uma pessoa. Colocar uma pessoa é escolha do banco, por risco; confirme com o jurídico."
+[[lembrar.perguntas]]
+p = "Por que não olhar só o preço por item?"
+r = "Porque um erro pode custar muitas vezes o preço da resposta, e às vezes não se mede em dinheiro."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quando você não usaria IA?"
+r = "\"Quando há uma tabela que responde, como nas tarifas. Uso nas mensagens, porque a regra erra 38% e a IA, 10%. O preço é avaliar todo mês e revisar o que afeta o cliente. Se o acerto cair abaixo de 80%, volto para a regra.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Green (2022), The flaws of policies requiring human oversight of government algorithms"
+url = "https://doi.org/10.1016/j.clsr.2022.105681"
+apoia = "Em 41 políticas públicas, exigir supervisão humana deu falsa segurança, porque há indícios de que as pessoas não conseguem cumprir esse papel como previsto. DOI 10.1016/j.clsr.2022.105681."
+[[fontes]]
+tipo = "cientifica"
+texto = "Shankar e outros (2024), Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences"
+url = "https://doi.org/10.1145/3654777.3676450"
+apoia = "Avaliadores feitos com modelos herdam os problemas dos modelos que avaliam e pedem validação humana. DOI 10.1145/3654777.3676450."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), texto atualizado"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Art. 20: direito de pedir revisão de decisões unicamente automatizadas e de receber informações sobre os critérios. Lida em 26/12/2026."
+
+[[visuais]]
+id = "custos"
+secao = "rodar"
+titulo = "A IA compensa nas mensagens e atrapalha nas tarifas"
+como = "Barras. Custo por mês, com os erros incluídos."
+alt = "Tarifas: regra 0 e IA 700. Mensagens: regra 5700 e IA 1900"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30.8" y="190.0" width="56.4" height="0.0" rx="4" fill="#34d399"/><text x="59" y="182" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">0</text><text x="59" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">regra</text><rect x="124.8" y="170.4" width="56.4" height="19.6" rx="4" fill="#fb8b8b"/><text x="153" y="162" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">700</text><text x="153" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">IA</text><rect x="218.8" y="30.0" width="56.4" height="160.0" rx="4" fill="#fb8b8b"/><text x="247" y="22" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">5700</text><text x="247" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">regra</text><rect x="312.8" y="136.7" width="56.4" height="53.3" rx="4" fill="#34d399"/><text x="341" y="129" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">1900</text><text x="341" y="212" font-size="15" fill="#d3dde8" text-anchor="middle">IA</text><path d="M12 190H388" stroke="#94a3b8" stroke-width="2"/><path d="M200 40V206" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><text x="106" y="240" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">tarifas</text><text x="294" y="240" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">mensagens</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "quebre"
+titulo = "48 segundos não são uma revisão"
+como = "Ilustração. À esquerda, a pilha do dia. À direita, o cronômetro de cada caso."
+alt = "Uma pilha alta de 450 casos ao lado de um cronômetro marcando 48 segundos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="34" y="188" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="41" y="177" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="35" y="166" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="42" y="155" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="36" y="144" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="43" y="133" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="37" y="122" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="44" y="111" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="38" y="100" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="45" y="89" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="39" y="78" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="46" y="67" width="120" height="9" rx="2" fill="#c9d4df"/><rect x="40" y="56" width="120" height="9" rx="2" fill="#e6edf3"/><rect x="34" y="45" width="120" height="9" rx="2" fill="#c9d4df"/><path d="M20 199H180" stroke="#c98a5e" stroke-width="7"/><text x="100" y="228" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">450 por pessoa</text><rect x="286" y="18" width="24" height="18" rx="4" fill="#94a3b8"/><path d="M358 56l12 -12" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/><circle cx="298" cy="116" r="80" fill="#17202c" stroke="#94a3b8" stroke-width="6"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(0 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(30 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(60 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(90 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(120 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(150 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(180 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(210 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(240 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(270 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(300 298 116)"/><path d="M298 44V54" stroke="#a9b7c6" stroke-width="3" transform="rotate(330 298 116)"/><path d="M298 116L298 62" stroke="#facc15" stroke-width="5" stroke-linecap="round" transform="rotate(288 298 116)"/><circle cx="298" cy="116" r="6" fill="#facc15"/><text x="298" y="156" font-size="24" fill="#facc15" text-anchor="middle" font-weight="700">48 s</text><text x="298" y="228" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">por caso</text></svg>
+'''

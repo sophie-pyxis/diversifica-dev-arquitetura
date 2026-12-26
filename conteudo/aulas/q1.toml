@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Descobrir antes de construir se defende com um prazo curto, uma lista do que será descoberto e a prova de que o plano ficou melhor. Sem os três, vira espera."
+imagine = """
+Antes de cavar um poço, a equipe fura a terra com uma sonda fina em três pontos. São dois dias de trabalho sem uma gota de água para mostrar.
+
+Só que o poço largo leva um mês. Dois dias de sonda dizem onde vale a pena gastar o mês.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício, e as faixas foram inventadas para a aula. A troca do cadastro tem três ondas. Para cada uma, a equipe estimou três números de semanas: o melhor caso, o mais provável e o pior.
+
+O programa sorteia 2.000 planos possíveis com as faixas de antes e de depois da descoberta. Um prazo "com folga" é o que 90% dos planos cumprem.
+"""
+codigo = '''
+import random
+def simular(faixas, vezes=2000):
+    random.seed(7)
+    return sorted(sum(random.triangular(a, b, m) for a, m, b in faixas)
+                  for _ in range(vezes))
+antes = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+depois = [(6, 8, 14), (5, 6, 10), (6, 10, 16)]
+for nome, faixas in [("Antes", antes), ("Depois", depois)]:
+    t = simular(faixas)
+    print(f"{nome}: metade em {t[1000]:.0f}, com folga {t[1800]:.0f}")
+'''
+pergunta = "Antes da descoberta, o prazo com folga é de 48 semanas. Depois dela, ele cai para perto de quanto: 45, 31 ou 20?"
+resposta = "Para 31. A descoberta levou 5 semanas, então a comparação honesta é 36 contra 48. O ganho veio de estreitar os piores casos: a onda que podia levar 30 semanas agora leva no máximo 14."
+
+[rodar]
+intro = "Compare os dois números de cada linha. A distância entre eles é o tamanho da dúvida."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo de sorteio."
+porque = "O sorteio permite testar milhares de planos."
+[[linhas]]
+n = 2
+faz = "Define a simulação, com 2.000 repetições."
+porque = "Um plano só diria pouco sobre o azar."
+[[linhas]]
+n = 3
+faz = "Fixa a semente."
+porque = "Assim o resultado é o mesmo toda vez e pode ser conferido."
+[[linhas]]
+n = 4
+faz = "Sorteia uma duração por onda e soma."
+porque = "`triangular` recebe o menor, o maior e o mais provável, nessa ordem."
+[[linhas]]
+n = 5
+faz = "Repete o sorteio e devolve tudo em ordem."
+porque = "Com a lista ordenada, a posição 1.800 separa os 90% mais rápidos."
+[[linhas]]
+n = 6
+faz = "Guarda as faixas de antes."
+porque = "São largas porque ninguém abriu o sistema antigo."
+[[linhas]]
+n = 7
+faz = "Guarda as faixas de depois."
+porque = "O provável quase não mudou; o pior caso encolheu."
+[[linhas]]
+n = 8
+faz = "Percorre as duas situações."
+porque = "A mesma conta serve para as duas."
+[[linhas]]
+n = 9
+faz = "Simula os planos."
+porque = "`t` é a lista ordenada de durações."
+[[linhas]]
+n = 10
+faz = "Mostra o meio e o prazo com folga."
+porque = "Prometer pelo meio é errar metade das vezes."
+
+[arquitetura]
+decisao = "O banco gasta 5 semanas em descoberta, com três perguntas escritas: quantos sistemas gravam o cliente, quem é dono de cada campo e qual parte pode mudar sozinha. O preço é mostrar a primeira entrega 5 semanas mais tarde."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As perguntas já tiverem resposta.** Com um inventário recente e confiável, a descoberta cai para conferir por amostra.
+
+**As faixas não estreitarem.** Se na terceira semana o pior caso continua igual, pare e comece pela parte menor.
+
+**Construir for a forma mais barata de aprender.** Um teste pequeno em uso real pode responder melhor do que entrevistas.
+"""
+[[arquitetura.opcoes]]
+nome = "Descoberta de 5 semanas, com perguntas"
+ganha = "Um prazo que se sustenta e a primeira onda bem escolhida."
+custa = "Cinco semanas sem entrega visível ao cliente."
+motivo = "Escolhida: 36 semanas com folga contra 48."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Começar a construir já"
+ganha = "Código na primeira semana."
+custa = "Um prazo que vai de 11 a 76 semanas, somando os extremos."
+motivo = "Recusada: o banco assumiria um compromisso às cegas."
+[[arquitetura.opcoes]]
+nome = "Estudar até ter certeza"
+ganha = "Menos surpresa no papel."
+custa = "Sem data de fim, e parte das dúvidas só aparece no uso."
+motivo = "Recusada: a certeza completa não chega."
+
+[quebre]
+intro = "**A soma dos prováveis.** Para responder depressa, alguém somou o caso mais provável de cada onda e prometeu o total."
+codigo = '''
+antes = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+provavel = sum(m for a, m, b in antes)
+print("Promessa em semanas:", provavel)
+'''
+ler = "A promessa sai em 22 semanas. A conta está certa e o prazo é ruim. Os atrasos possíveis são muito maiores do que os adiantamentos, e a soma dos prováveis ignora isso."
+conserto = '''
+import random
+random.seed(7)
+antes = [(4, 8, 30), (3, 6, 20), (4, 8, 26)]
+provavel = sum(m for a, m, b in antes)
+def cumprem(prazo, vezes=2000):
+    totais = [sum(random.triangular(a, b, m) for a, m, b in antes) for _ in range(vezes)]
+    return sum(t <= prazo for t in totais)
+print(provavel, "semanas:", cumprem(provavel), "de 2000 planos cumprem")
+'''
+porque = "Só 70 de 2.000 planos cumprem as 22 semanas, 3,5%. Mostrar a chance junto com o prazo muda a conversa. O modelo ainda é otimista: ele sorteia cada onda em separado, e na prática um atraso costuma puxar outro."
+
+[agora]
+pedido = "A banca pergunta quanto tempo a descoberta pode durar. Sem ela, a chance de escolher a parte errada é de 40%; com ela, de 15%. Errar custa 24 semanas. Compare os dois custos esperados e ache o máximo de semanas que se pagam."
+dica = "O custo esperado é a chance vezes o prejuízo. O limite é a diferença entre as chances, vezes 24."
+solucao = '''
+erro_sem, erro_com = 0.40, 0.15
+refazer = 24
+semanas = 5
+sem = erro_sem * refazer
+com = semanas + erro_com * refazer
+print(f"Sem descoberta: {sem:.1f}")
+print(f"Com descoberta: {com:.1f}")
+print(f"Máximo que se paga: {(erro_sem - erro_com) * refazer:.1f}")
+'''
+explica = "Com 5 semanas, a descoberta ganha por pouco: 8,6 contra 9,6. O máximo que se paga é 6 semanas. É daí que sai o prazo fechado. As chances são palpites da equipe; se a descoberta reduzir o erro só para 25%, o máximo cai para 3,6 semanas."
+
+[lembrar]
+resumo = "Prazo fechado, perguntas escritas e a prova de que o pior caso encolheu."
+[[lembrar.perguntas]]
+p = "Qual a prova de que a descoberta valeu?"
+r = "A faixa das estimativas ficou mais estreita, ou a ordem das ondas mudou por um fato novo."
+[[lembrar.perguntas]]
+p = "A dúvida diminui sozinha com o tempo?"
+r = "Não conte com isso. Em um estudo com dados de uma empresa, a faixa de incerteza ficou quase igual durante todo o projeto. Ela só estreita quando alguém responde a uma pergunta concreta."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não começar a construir já?"
+r = "\"Porque hoje meu prazo honesto é 48 semanas. Com 5 de descoberta, passa a 36 no total. O preço é a primeira entrega mais tarde. Se em três semanas o pior caso não encolher, paro de estudar e começo pela menor parte.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (2006), Schedule estimation and uncertainty surrounding the cone of uncertainty"
+url = "https://doi.org/10.1109/ms.2006.82"
+apoia = "Em projetos de uma empresa, a faixa de incerteza ficou quase igual do começo ao fim, ao contrário do que se costuma dizer. DOI 10.1109/ms.2006.82."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buehler e outros (1994), Exploring the \"planning fallacy\": Why people underestimate their task completion times"
+url = "https://doi.org/10.1037/0022-3514.67.3.366"
+apoia = "As pessoas previram prazos otimistas demais, pensando no plano e esquecendo experiências passadas. DOI 10.1037/0022-3514.67.3.366."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: random, sorteio triangular"
+url = "https://docs.python.org/pt-br/3/library/random.html"
+apoia = "A ordem dos argumentos de `triangular` e o uso da semente. Lida em 26/12/2026."
+
+[[visuais]]
+id = "sonda"
+secao = "imagine"
+titulo = "A sonda fina escolhe onde cavar o poço largo"
+como = "Ilustração. Três furos finos; só o da direita encontrou água."
+alt = "Corte do solo com três furos de sonda; o terceiro chega a um lençol de água azul"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 60H400V250H0z" fill="#3b2a1e"/><path d="M0 60H400V72H0z" fill="#34d399"/><path d="M0 130Q100 118 200 134T400 126V250H0z" fill="#5a4030"/><path d="M0 214Q120 200 210 216T400 206V250H0z" fill="#2a3139"/><ellipse cx="318" cy="192" rx="70" ry="22" fill="#6aaeff"/><path d="M72 72V198" stroke="#0f1419" stroke-width="10"/><text x="72" y="48" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">seco</text><path d="M192 72V180" stroke="#0f1419" stroke-width="10"/><text x="192" y="48" font-size="16" fill="#a9b7c6" text-anchor="middle" font-weight="700">pedra</text><path d="M318 72V184" stroke="#0f1419" stroke-width="10"/><text x="318" y="48" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">água</text><path d="M168 186l12 -14h22l10 14l-14 14h-20z" fill="#94a3b8"/><g class="move"><path d="M318 72V150" stroke="#facc15" stroke-width="5"/><path d="M311 150h14l-7 16z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 20;0 0" dur="3s" repeatCount="indefinite"/></g><text x="130" y="242" font-size="15" fill="#facc15" text-anchor="middle">dois dias de sonda</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "O pior caso encolheu, e o prazo com ele"
+como = "Cada barra vai do prazo que metade dos planos cumpre até o prazo com folga, em semanas. Embaixo, o total com as 5 semanas de descoberta."
+alt = "Antes: de 36 a 48 semanas. Depois: de 27 a 31. Com a descoberta: de 32 a 36"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 24V212" stroke="#26313f" stroke-width="2"/><text x="20" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><path d="M92 24V212" stroke="#26313f" stroke-width="2"/><text x="92" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><path d="M164 24V212" stroke="#26313f" stroke-width="2"/><text x="164" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><path d="M236 24V212" stroke="#26313f" stroke-width="2"/><text x="236" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><path d="M308 24V212" stroke="#26313f" stroke-width="2"/><text x="308" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">40</text><path d="M380 24V212" stroke="#26313f" stroke-width="2"/><text x="380" y="234" font-size="15" fill="#a9b7c6" text-anchor="middle">50</text><rect x="16" y="22" width="196" height="21" fill="#0f1419"/><text x="20" y="38" font-size="16" fill="#e6edf3" text-anchor="start">Antes</text><rect x="279" y="44" width="86" height="26" rx="5" fill="#fb8b8b"/><text x="273" y="63" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">36</text><text x="372" y="63" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">48</text><rect x="16" y="82" width="196" height="21" fill="#0f1419"/><text x="20" y="98" font-size="16" fill="#e6edf3" text-anchor="start">Depois</text><rect x="214" y="104" width="29" height="26" rx="5" fill="#6aaeff"/><text x="208" y="123" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">27</text><text x="249" y="123" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">31</text><rect x="16" y="142" width="196" height="21" fill="#0f1419"/><text x="20" y="158" font-size="16" fill="#e6edf3" text-anchor="start">Com as 5 da descoberta</text><rect x="250" y="164" width="29" height="26" rx="5" fill="#34d399"/><text x="244" y="183" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">32</text><text x="285" y="183" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">36</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M365 90H283"/></circle></svg>
+'''

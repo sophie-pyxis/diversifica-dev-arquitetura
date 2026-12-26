@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma exigência com data reordena o plano sem jogá-lo fora. Leia o que o texto pede, ache de que ela depende, antecipe só esse caminho e diga quem vai esperar."
+imagine = """
+A padaria ia reformar o balcão, trocar o forno e pintar a fachada, nessa ordem. Chega um aviso: em seis meses, a saída de emergência precisa abrir para fora.
+
+A obra da porta usa a mesma equipe e depende da parede do balcão. A dona termina a parede, faz a porta e só depois troca o forno.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda e a regra são fictícios. A regra dá 26 semanas para o banco guardar uma trilha de quem acessou cada pagamento. O plano tinha outras prioridades, e há uma equipe só, que faz uma coisa por vez.
+
+O programa compara a ordem antiga com a nova.
+"""
+codigo = '''
+duracao = {"linha de base": 4, "entrada comum": 10, "conta digital": 12, "trilha de acesso": 8}
+prazo = 26
+antiga = ["linha de base", "entrada comum", "conta digital", "trilha de acesso"]
+nova = ["linha de base", "entrada comum", "trilha de acesso", "conta digital"]
+for ordem in [antiga, nova]:
+    fim = 0
+    for nome in ordem:
+        fim += duracao[nome]
+        if nome == "trilha de acesso":
+            situacao = "no prazo" if fim <= prazo else "ATRASADA"
+            print(f"Trilha na semana {fim}: {situacao}")
+    print("Tudo pronto na semana", fim)
+'''
+pergunta = "Na ordem nova, a trilha fica pronta na semana 22. E o plano inteiro termina em qual: 34, 42 ou 26?"
+resposta = "Na 34, como antes. A equipe e o trabalho são os mesmos; mudou quem espera. A conta digital sai da semana 26 para a 34. O preço da regra nova, neste plano, são oito semanas de atraso para uma entrega."
+
+[rodar]
+intro = "Compare a semana da trilha nas duas ordens. Depois veja que o final é igual."
+
+[[linhas]]
+n = 1
+faz = "Guarda a duração de cada entrega, em semanas."
+porque = "A trilha entrou como mais um trabalho, de 8 semanas."
+[[linhas]]
+n = 2
+faz = "Define o prazo da regra."
+porque = "Ele vem do texto, e não da equipe."
+[[linhas]]
+n = 3
+faz = "Guarda a ordem antiga, com a trilha no fim."
+porque = "É o que aconteceria se ninguém mexesse no plano."
+[[linhas]]
+n = 4
+faz = "Guarda a ordem nova."
+porque = "A trilha passa na frente da conta digital, depois da entrada comum."
+[[linhas]]
+n = 5
+faz = "Testa as duas ordens."
+porque = "Comparar mostra o preço da mudança."
+[[linhas]]
+n = 6
+faz = "Zera o relógio."
+porque = "Cada ordem começa na mesma data."
+[[linhas]]
+n = 7
+faz = "Percorre as entregas."
+porque = "Há uma equipe, então uma começa quando a outra acaba."
+[[linhas]]
+n = 8
+faz = "Avança o relógio."
+porque = "`fim` é a semana em que a entrega fica pronta."
+[[linhas]]
+n = 9
+faz = "Procura a trilha."
+porque = "Só ela tem prazo legal."
+[[linhas]]
+n = 10
+faz = "Compara a semana com o prazo."
+porque = "É a resposta que a banca quer primeiro."
+[[linhas]]
+n = 11
+faz = "Mostra a semana e a situação."
+porque = "22 contra 34 resume a decisão."
+[[linhas]]
+n = 12
+faz = "Mostra o fim do plano."
+porque = "Se ele não muda, a conversa é sobre quem espera."
+
+[arquitetura]
+decisao = "O banco mantém a linha de base e a entrada comum, faz a trilha em seguida e adia a conta digital em oito semanas. A trilha nasce na entrada comum, onde todo acesso já passa. O preço é da área de contas, que é avisada no mesmo dia."
+validade = """
+Reveja a ordem se uma destas condições aparecer:
+
+**O texto final mudar.** Uma consulta pública ou uma alteração pode mudar o prazo ou o alcance; alguém acompanha a cada semana.
+
+**A entrada comum atrasar mais de quatro semanas.** A folga acaba, e a trilha precisa de um caminho próprio, provisório.
+
+**Vier uma segunda equipe.** A conta digital pode andar em paralelo.
+"""
+[[arquitetura.opcoes]]
+nome = "Trilha logo depois da entrada comum"
+ganha = "Pronta na semana 22, com 4 de folga."
+custa = "A conta digital atrasa 8 semanas."
+motivo = "Escolhida: usa a peça que já seria construída."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Manter a ordem e pedir mais prazo"
+ganha = "Nenhuma área espera."
+custa = "O plano depende de uma permissão que pode não vir."
+motivo = "Recusada: a semana 34 passa do prazo."
+[[arquitetura.opcoes]]
+nome = "Uma trilha separada em cada sistema"
+ganha = "Começa já, sem esperar a entrada comum."
+custa = "O mesmo trabalho repetido, com formatos diferentes."
+motivo = "Recusada. Fica de reserva se a entrada comum atrasar."
+
+[quebre]
+intro = "**Urgente primeiro.** Com medo do prazo, alguém pôs a trilha antes de tudo. A semana ficou ótima."
+codigo = '''
+duracao = {"linha de base": 4, "entrada comum": 10, "conta digital": 12, "trilha de acesso": 8}
+ordem = ["trilha de acesso", "linha de base", "entrada comum", "conta digital"]
+fim = duracao[ordem[0]]
+print(f"{ordem[0]}: semana {fim}")
+'''
+ler = "Sai a semana 8, com 18 de sobra. O programa não sabe que a trilha depende da entrada comum, por onde os acessos passam. Na semana 8 haveria uma trilha pronta e vazia."
+conserto = '''
+depende = {"linha de base": [], "entrada comum": ["linha de base"], "trilha de acesso": ["entrada comum"], "conta digital": ["entrada comum"]}
+ordem = ["trilha de acesso", "linha de base", "entrada comum", "conta digital"]
+feitas = []
+for nome in ordem:
+    falta = [d for d in depende[nome] if d not in feitas]
+    print(nome, "espera" if falta else "ok", falta if falta else "")
+    feitas.append(nome)
+'''
+porque = "A conferência mostra que a trilha espera pela entrada comum. O que se pode antecipar é o caminho dela inteiro: linha de base, entrada, trilha. Se a linha de base couber em paralelo, ainda se ganham semanas; pergunte isso à equipe."
+
+[agora]
+pedido = "Troque semanas por datas. A regra saiu em 26 de dezembro de 2026 e vence em 26 de junho de 2027. A equipe começa em 4 de janeiro e leva 22 semanas. Reserve 14 dias para reunir as provas. Quantos dias de folga sobram?"
+dica = "`date + timedelta(weeks=22)` dá a data em que a trilha fica pronta. Subtrair duas datas dá os dias."
+solucao = '''
+from datetime import date, timedelta
+limite = date(2027, 6, 26)
+inicio = date(2027, 1, 4)
+pronta = inicio + timedelta(weeks=22)
+prova = pronta + timedelta(days=14)
+print("Trilha pronta:", pronta)
+print("Provas reunidas:", prova)
+print("Folga em dias:", (limite - prova).days)
+'''
+explica = "A trilha fica pronta em 7 de junho, as provas em 21, e sobram 5 dias. As quatro semanas de folga quase sumiram: uma se foi antes de a equipe começar, e duas ficaram com as provas. Com 5 dias, o aviso à diretoria é agora, e não em maio."
+
+[lembrar]
+resumo = "Leia o texto, siga a dependência, antecipe só esse caminho e avise quem espera."
+[[lembrar.perguntas]]
+p = "O que você lê primeiro em uma regra nova?"
+r = "A quem ela se aplica, o que exige, a data e se há adaptação para quem já opera. A dúvida de interpretação vai para o jurídico, com a pergunta escrita."
+[[lembrar.perguntas]]
+p = "Existe exemplo real de prazo curto?"
+r = "Sim. A Resolução CMN 5.274, de 18 de dezembro de 2025, deu até 1º de março de 2026 para as instituições em funcionamento se adaptarem. Foram pouco mais de dez semanas."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: chega uma exigência para daqui a seis meses. O que muda?"
+r = "\"Muda a ordem; o destino fica. A trilha depende da entrada comum, então vem logo depois dela, na semana 22 de 26. A conta digital espera oito semanas. Confirmo o texto com o jurídico. Se a entrada atrasar quatro semanas, aciono a trilha provisória.\""
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Breaux e Antón (2008), Analyzing Regulatory Rules for Privacy and Security Requirements"
+url = "https://doi.org/10.1109/tse.2007.70746"
+apoia = "Regras legais trazem direitos e obrigações em linguagem complexa e às vezes ambígua, e precisam de refino antes de virar requisito. O estudo é sobre uma regra dos Estados Unidos. DOI 10.1109/tse.2007.70746."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 5.274, de 18 de dezembro de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5274"
+apoia = "Art. 2º: adaptação até 1º de março de 2026 para quem já funcionava. Lida em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: datetime"
+url = "https://docs.python.org/pt-br/3/library/datetime.html"
+apoia = "Somar semanas a uma data e subtrair duas datas. Lida em 26/12/2026."
+
+[[visuais]]
+id = "ordens"
+secao = "rodar"
+titulo = "A trilha passa na frente, e o fim continua na semana 34"
+como = "Duas linhas do tempo, em semanas. A linha amarela é o prazo da regra."
+alt = "Na ordem antiga, a trilha vai da semana 26 à 34, depois do prazo; na nova, da 14 à 22, antes dele"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="38" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Ordem antiga</text><rect x="16" y="48" width="41" height="42" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="38" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><rect x="59" y="48" width="106" height="42" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="113" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">entrada</text><rect x="167" y="48" width="128" height="42" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="232" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">conta digital</text><rect x="297" y="48" width="84" height="42" rx="5" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="340" y="75" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">trilha</text><text x="16" y="130" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Ordem nova</text><rect x="16" y="140" width="41" height="42" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">base</text><rect x="59" y="140" width="106" height="42" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="113" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">entrada</text><rect x="167" y="140" width="84" height="42" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="210" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">trilha</text><rect x="254" y="140" width="128" height="42" rx="5" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="318" y="167" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">conta digital</text><path d="M296 26V136M296 186V200" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="296" y="18" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">prazo: 26</text><text x="59" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="167" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">14</text><text x="254" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">22</text><text x="383" y="222" font-size="15" fill="#a9b7c6" text-anchor="middle">34</text><text x="200" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">semanas</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M16 194H384"/></circle></svg>
+'''
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "A porta nova depende da parede do balcão"
+como = "Ilustração. Os números são a ordem da obra. O forno, que vinha antes, espera."
+alt = "Padaria com a parede do balcão marcada 1, a porta de saída que abre para fora marcada 2 e o forno marcado 3"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 60H380" stroke="#c2410c" stroke-width="10"/><rect x="26" y="64" width="348" height="138" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="44" y="140" width="130" height="62" fill="#8d5a3b"/><rect x="38" y="132" width="142" height="11" rx="3" fill="#c98a5e"/><path d="M50 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M60 116l5 10M70 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><path d="M92 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M102 116l5 10M112 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><path d="M134 131q0 -20 18 -20t18 20z" fill="#e0ac7e"/><path d="M144 116l5 10M154 114l5 10" stroke="#8d5a3b" stroke-width="2.5"/><rect x="204" y="124" width="70" height="78" rx="4" fill="#64748b"/><rect x="214" y="150" width="50" height="38" rx="3" fill="#0f1419"/><circle cx="222" cy="137" r="4" fill="#e6edf3"/><circle cx="239" cy="137" r="4" fill="#e6edf3"/><circle cx="256" cy="137" r="4" fill="#e6edf3"/><rect x="306" y="104" width="50" height="98" fill="#0f1419" stroke="#34d399" stroke-width="3"/><path d="M356 104l30 14v98l-30 -14z" fill="#34d399"/><circle cx="380" cy="164" r="3.5" fill="#0f1419"/><rect x="302" y="78" width="58" height="20" rx="3" fill="#34d399"/><text x="331" y="93" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">SAÍDA</text><path d="M318 178L346 178" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M346 178L335.0 184.0L335.0 172.0z" fill="#facc15"/><circle cx="109" cy="172" r="15" fill="#6aaeff"/><text x="109" y="178" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><circle cx="331" cy="140" r="15" fill="#facc15"/><text x="331" y="146" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><circle cx="239" cy="102" r="15" fill="#94a3b8"/><text x="239" y="108" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><text x="200" y="40" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1 parede, 2 porta, 3 forno</text><text x="200" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">a porta tem data; o forno espera</text></svg>
+'''

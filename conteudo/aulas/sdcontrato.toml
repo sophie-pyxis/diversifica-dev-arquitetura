@@ -1,0 +1,189 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Prove que a cópia bate com a origem antes de publicar. Se não bater, o contrato já diz o que fazer: quem consome continua com a última versão boa, com a data à vista."
+imagine = """
+A padaria entrega pão em um café todo dia. O combinado diz quantidade, peso e horário. Quem recebe conta e pesa.
+
+Se vierem três pães com metade do peso, a contagem está certa e o pedido está errado. O combinado também prevê isso: serve-se o pão de ontem, com a plaquinha "de ontem", e alguém liga para a padaria.
+"""
+
+[preveja]
+intro = """
+**O caso.** A financeira Sabiá, fictícia, copia os contratos de crédito do sistema central para uma plataforma de dados, lendo as mudanças no registro de transações (CDC). Cobrança, risco e finanças usam o produto "posição de crédito".
+
+O programa compara o dia de ontem, já fechado, nos dois lados. Os saldos estão em centavos, como números inteiros, para não haver arredondamento. Dados inventados.
+"""
+codigo = '''
+origem = {"c1": 120_000, "c2": 80_000, "c3": 50_000}
+copia = {"c1": 120_000, "c2": 80_000, "c3": 5_000}
+testes = {
+    "quantidade": len(origem) == len(copia),
+    "chaves": sorted(origem) == sorted(copia),
+    "soma dos saldos": sum(origem.values()) == sum(copia.values()),
+}
+for nome, passou in testes.items():
+    print(f"{nome}: {'passa' if passou else 'falha'}")
+diferentes = [c for c in origem if origem[c] != copia.get(c)]
+versao = "hoje" if all(testes.values()) else "ontem, com a data à vista"
+print(f"Publicar: {versao}. Investigar: {diferentes}")
+'''
+pergunta = "Os dois lados têm 3 contratos com as mesmas chaves. A posição de hoje é publicada?"
+resposta = "Não. A soma dos saldos falha: o contrato `c3` chegou com 5.000 em vez de 50.000. Quem consome continua vendo a posição de ontem, com a data."
+
+[rodar]
+intro = "Dois testes passam e um falha. Uma falha é suficiente para segurar a versão. A última linha aponta o contrato, e a busca pela causa começa por ele."
+
+[[linhas]]
+n = 1
+faz = "Guarda os saldos na origem."
+porque = "É a verdade até o dia do corte."
+[[linhas]]
+n = 2
+faz = "Guarda os saldos na cópia."
+porque = "`c3` perdeu um zero, um erro típico de conversão de campo numérico."
+[[linhas]]
+n = 3
+faz = "Abre os testes do contrato de dados."
+porque = "Eles foram combinados com quem consome, antes do problema."
+[[linhas]]
+n = 4
+faz = "Compara a quantidade."
+porque = "É barato e pega carga pela metade."
+[[linhas]]
+n = 5
+faz = "Compara as chaves."
+porque = "Pega um contrato trocado por outro com a mesma quantidade."
+[[linhas]]
+n = 6
+faz = "Compara a soma."
+porque = "Pega valor errado. Dois erros opostos ainda poderiam se anular."
+[[linhas]]
+n = 8
+faz = "Percorre os testes."
+porque = "Cada um aparece com nome, para quem está de plantão."
+[[linhas]]
+n = 9
+faz = "Mostra o resultado."
+porque = "\"Falha na soma\" já reduz a busca."
+[[linhas]]
+n = 10
+faz = "Lista os contratos com valor diferente."
+porque = "A comparação linha a linha cobre o caso em que os erros se anulam."
+[[linhas]]
+n = 11
+faz = "Escolhe a versão a publicar."
+porque = "A regra de falha está no código, não na memória de alguém."
+[[linhas]]
+n = 12
+faz = "Mostra a decisão e o que investigar."
+porque = "Consumo e investigação andam em paralelo."
+
+[arquitetura]
+decisao = "Copiar pelo registro de transações, conferir o dia fechado e publicar só quando o contrato passa. São 4 milhões de mudanças por dia, 46 por segundo em média. Tolerância zero para dinheiro. Se a conferência falhar, vale a última versão boa, com a data; se passar das 8h, o plantão avisa as três áreas. O custo é de 40 mil por mês, a maior parte em gente, valor inventado. O preço é um dado mais velho nos dias ruins."
+validade = "Reveja se surgir um uso que não pode esperar o dia fechado, se o registro de transações passar a guardar menos de 24 horas ou se a comparação linha a linha demorar mais do que a noite. O desligamento da origem só entra em pauta após 30 dias seguidos sem diferença."
+[[arquitetura.opcoes]]
+nome = "CDC, conferência e publicação por contrato"
+ganha = "Atraso pequeno, exclusões capturadas e prova diária."
+custa = "Três peças para operar e um dono do contrato."
+motivo = "Escolhida: dá a prova que risco e finanças pedem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Extração completa toda noite"
+ganha = "Uma peça só, rápida de explicar."
+custa = "Horas de leitura no sistema central e um dia de atraso."
+motivo = "Recusada: a janela da noite já está cheia. Continua útil como conferência mensal."
+[[arquitetura.opcoes]]
+nome = "Publicar sempre e corrigir depois"
+ganha = "Dado novo todo dia às 6h."
+custa = "Decisão de crédito com saldo errado e sem aviso."
+motivo = "Recusada: um número errado e silencioso custa mais do que um atraso declarado."
+
+[quebre]
+intro = "**A mudança de sentido.** O time produtor trocou `atraso` de dias para semanas. O nome e o tipo ficaram iguais, e o teste de formato passou."
+codigo = '''
+posicao = [{"contrato": "c1", "atraso": 0}, {"contrato": "c2", "atraso": 5}]
+formato_ok = all(isinstance(p["atraso"], int) for p in posicao)
+em_cobranca = [p["contrato"] for p in posicao if p["atraso"] > 30]
+print(f"Formato: {'passa' if formato_ok else 'falha'}")
+print(f"Cobrança, acima de 30 dias: {em_cobranca}")
+'''
+ler = """
+A lista de cobrança sai vazia. O contrato `c2` tem 5 semanas, ou 35 dias, e deveria estar nela. Nada falhou, e uma pessoa deixou de ser avisada da dívida.
+
+Formato é o que o programa vê. Significado é o que as pessoas combinaram, e ele mudou sem aviso.
+"""
+conserto = '''
+posicao = [
+    {"contrato": "c1", "atraso_dias": 0, "atraso_semanas": 0},
+    {"contrato": "c2", "atraso_dias": 35, "atraso_semanas": 5},
+]
+unidades_ok = all(p["atraso_dias"] // 7 == p["atraso_semanas"] for p in posicao)
+em_cobranca = [p["contrato"] for p in posicao if p["atraso_dias"] > 30]
+print(f"Unidades: {'passa' if unidades_ok else 'falha'}")
+print(f"Cobrança, acima de 30 dias: {em_cobranca}")
+'''
+porque = "O campo novo entra ao lado do antigo, com a unidade no nome. As duas colunas convivem por um prazo combinado, e quem consome muda quando puder. Trocar unidade é quebra de contrato, mesmo com o tipo igual."
+
+[agora]
+pedido = """
+O programa que copia ficou parado 20 horas. Chegam 46 mudanças por segundo e ele processa 200 por segundo. O registro da origem guarda 48 horas.
+
+Perdeu-se alguma mudança? Em quantas horas a cópia fica em dia?
+"""
+dica = "Ao recuperar, novas mudanças continuam chegando. A fila diminui na velocidade da diferença: 200 − 46."
+solucao = '''
+parada_h, guarda_h = 20, 48
+chegam, processa = 46, 200
+fila = chegam * parada_h * 3600
+horas = fila / (processa - chegam) / 3600
+print("Refazer a carga completa" if parada_h > guarda_h else "Nada se perdeu")
+print(f"Fila de {fila / 1e6:.1f} milhões, em dia em {horas:.1f} horas")
+'''
+explica = "Nada se perdeu, e a recuperação leva 6 horas. O alerta precisa tocar bem antes das 48 horas: depois disso, só uma carga completa refaz a cópia. E, se o programa processasse 50 por segundo, a fila levaria dias."
+
+[lembrar]
+resumo = "Confira o dia fechado, segure a versão que não bate e trate mudança de sentido como quebra."
+[[lembrar.perguntas]]
+p = "Por que comparar só o dia fechado?"
+r = "Porque o dia de hoje ainda muda. Comparar durante o movimento acusa diferenças que são só atraso."
+[[lembrar.perguntas]]
+p = "Por que publicar o dado de ontem em vez de um erro?"
+r = "Para quem calcula risco, um dado de ontem com data permite decidir. O contrato define até quando isso vale; depois do limite, o certo é parar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a conferência achou 37 diferenças em 15 milhões. É aceitável?"
+r = "Primeiro separo por causa: atraso, conversão ou perda. Em valor monetário não aceito nenhuma sem explicação, porque 37 pode ser o começo de um defeito que cresce."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis e Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arXiv.2010.12597"
+apoia = "Como juntar as mudanças do registro de transações com a carga completa, sem parar o registro. Relato técnico no arXiv. DOI 10.48550/arXiv.2010.12597."
+[[fontes]]
+tipo = "cientifica"
+texto = "Akhmadov e Tkachenko (2026), Data Contracts and Data Lineage for Improving the Reliability of Streaming ELT Pipelines"
+url = "https://doi.org/10.18523/2617-3808.2026.9.165-171"
+apoia = "Em um experimento local, o contrato detectou as violações que tinham sido modeladas e isolou os eventos inválidos. Não prevê o que ninguém escreveu. DOI 10.18523/2617-3808.2026.9.165-171."
+[[fontes]]
+tipo = "oficial"
+texto = "Bitol, Open Data Contract Standard"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/"
+apoia = "As partes de um contrato de dados: esquema, qualidade, nível de serviço, equipe e suporte."
+
+[[visuais]]
+id = "balanca"
+secao = "imagine"
+titulo = "Contar e pesar são provas diferentes"
+como = "Ilustração. À esquerda, os pães que chegaram; à direita, o papel com o combinado."
+alt = "Balança com três pães em um prato e o papel do combinado no outro, inclinada"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><path d="M200 44V196M150 200h100" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/><path d="M90 76L310 56" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="66" r="9" fill="#facc15"/><path d="M90 76L46 148H134z" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M38 148h104q-10 26-52 26t-52-26z" fill="#64748b"/><path d="M310 56L266 128H354z" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M258 128h104q-10 26-52 26t-52-26z" fill="#64748b"/><ellipse cx="62" cy="138" rx="17" ry="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/><ellipse cx="90" cy="138" rx="17" ry="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/><ellipse cx="118" cy="138" rx="17" ry="10" fill="#b45309" stroke="#fcd34d" stroke-width="2"/><rect x="284" y="84" width="52" height="42" rx="3" fill="#f3ead2"/><path d="M292 96h36M292 106h36M292 116h24" stroke="#1d2630" stroke-width="3"/><text x="74" y="206" font-size="16" text-anchor="middle" fill="#fcd34d">o que chegou</text><text x="326" y="186" font-size="16" text-anchor="middle" fill="#f3ead2">o combinado</text><text x="200" y="238" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contar três pães não diz o peso.</text></svg>
+'''
+[[visuais]]
+id = "portao"
+secao = "rodar"
+titulo = "O contrato decide qual versão as pessoas veem"
+como = "Siga as setas. Quem passa no contrato é publicado; quem falha deixa a versão de ontem no ar e abre a busca pela causa."
+alt = "Cópia de hoje passa pelo contrato; se passa, publica hoje; se falha, mantém ontem e investiga a causa, que corrige e refaz a cópia"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="12" y="16" width="112" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="68" y="37.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cópia</text><text x="68" y="57.5" font-size="15" text-anchor="middle" fill="#b9c5d2">de hoje</text><rect x="148" y="16" width="108" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="202" y="47.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Contrato</text><rect x="280" y="16" width="108" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="334" y="37.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Passou:</text><text x="334" y="57.5" font-size="15" text-anchor="middle" fill="#b9c5d2">publica hoje</text><rect x="280" y="122" width="108" height="62" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="334" y="148.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Falhou:</text><text x="334" y="168.5" font-size="15" text-anchor="middle" fill="#b9c5d2">fica ontem</text><rect x="80" y="122" width="150" height="62" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="155" y="148.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Causa</text><text x="155" y="168.5" font-size="15" text-anchor="middle" fill="#b9c5d2">erro ou perda</text><path d="M124 42L136 42" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M146 42L136.0 48.0L136.0 36.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 42L136 42"/></circle><path d="M256 42L268 42" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M278 42L268.0 48.0L268.0 36.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M256 42L268 42"/></circle><path d="M220 68L220 94L334 94L334 110" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M334 120L328.0 110.0L340.0 110.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M220 68L220 94L334 94L334 110"/></circle><path d="M170 68L170 110" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M170 120L164.0 110.0L176.0 110.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 68L170 110"/></circle><text x="300" y="88" font-size="15" text-anchor="middle" fill="#fb8b8b">falha</text><text x="160" y="100" font-size="15" text-anchor="end" fill="#fb8b8b">falha</text><path d="M80 153L40 153L40 80" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M40 70L46.0 80.0L34.0 80.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M80 153L40 153L40 80"/></circle><text x="48" y="204" font-size="15" text-anchor="start" fill="#b9c5d2">corrige e refaz a cópia</text></svg>
+'''
