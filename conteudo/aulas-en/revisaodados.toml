@@ -1,0 +1,207 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A data product review ends with a decision: keep, change or retire. Look at usage, trust, cost and what would replace the product, over a period that covers the whole business cycle."
+imagine = """
+A city reviews its bus routes. One carries few people, and the report suggests cutting it. Somebody notices that it is the only one that reaches the hospital.
+
+Another, equally empty, runs alongside the underground. The same number of passengers leads to opposite decisions, because the missing question is: who will be left to walk?
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional farming co-operative keeps four data tables for its member families. Every three months, it holds a one-hour review.
+
+For each table there are four facts: how many groups used it in the year, on what share of days it arrived correct and on time, the monthly cost in pounds, and whether something could replace it. Everything is invented.
+"""
+codigo = '''
+products = [
+    ("harvest forecast", 9, 0.99, 1800, None),
+    ("market prices", 2, 0.98, 3000, "weekly bulletin"),
+    ("frost alert", 1, 0.99, 900, None),
+    ("seed stock", 7, 0.90, 1400, None),
+]
+for name, groups, trust, cost, replacement in products:
+    if replacement and groups < 3:
+        decision = f"retire, use {replacement}"
+    elif trust < 0.95:
+        decision = "change: meet the target"
+    else:
+        decision = "keep"
+    print(f"{name}: £{cost / groups:.0f} per group, {decision}")
+'''
+pergunta = "The frost alert has a single group and costs £900 per group. Will the decision be keep, change or retire?"
+resposta = "Keep. Nothing replaces it, and whoever uses it could lose a crop without it. The market prices have twice as many groups and go, because the bulletin already carries the same information."
+
+[rodar]
+intro = "Compare the frost alert with the market prices. Both have little use, and the last field separates their fates."
+
+[[linhas]]
+n = 1
+faz = "Starts the list for the review."
+porque = "They all go through the same table."
+[[linhas]]
+n = 2
+faz = "The harvest: a lot of use and on time."
+porque = "This is the quiet case."
+[[linhas]]
+n = 3
+faz = "Market prices: two groups and a replacement."
+porque = "Those who use it have somewhere to go."
+[[linhas]]
+n = 4
+faz = "The frost alert: one group and no replacement."
+porque = "Little use, with a lot at stake."
+[[linhas]]
+n = 5
+faz = "The seeds: a lot of use and 90% trust."
+porque = "People depend on something that fails."
+[[linhas]]
+n = 7
+faz = "Goes through each product."
+porque = "The five fields arrive together."
+[[linhas]]
+n = 8
+faz = "Tests for a replacement and little use."
+porque = "Both conditions together, not one alone."
+[[linhas]]
+n = 9
+faz = "Proposes retiring and says what to use."
+porque = "Nobody is left without a path."
+[[linhas]]
+n = 10
+faz = "Tests whether trust is below target."
+porque = "The 95% target was agreed with those who use it."
+[[linhas]]
+n = 11
+faz = "Proposes a change."
+porque = "The next action is to repair, not to add more."
+[[linhas]]
+n = 12
+faz = "Handles the rest."
+porque = "Keeping is a decision too, with a cost."
+[[linhas]]
+n = 13
+faz = "Records keep."
+porque = "It holds until the next review."
+[[linhas]]
+n = 14
+faz = "Shows the cost per group and the decision."
+porque = "Cost informs the conversation without deciding for it."
+
+[arquitetura]
+decisao = "The co-operative retires the market prices in 90 days, repairs the seed stock before any new column and keeps the other two. The price is that two groups have to switch source, with help to do so."
+validade = """
+The decision holds until the next review, or until:
+
+**The replacement fails.** If the bulletin is late during the switch, the date moves.
+
+**A use nobody knew about turns up.** Stop and talk before switching anything off.
+
+**Frost gets another reliable warning.** Then the alert faces the same question as the market prices.
+"""
+[[arquitetura.opcoes]]
+nome = "Decide by usage, trust, cost and replacement"
+ganha = "Each table gets the fate that makes sense."
+custa = "It takes an hour a quarter and up-to-date numbers."
+motivo = "Chosen: there are few tables, with very different uses."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cut the least used"
+ganha = "Fast, with a single sum."
+custa = "The frost alert would go first."
+motivo = "Turned down: it ignores the harm of being without it."
+[[arquitetura.opcoes]]
+nome = "Keep everything"
+ganha = "Nobody complains."
+custa = "£3,000 a month on something that already exists elsewhere."
+motivo = "Turned down: the seed stock needs the money."
+
+[quebre]
+intro = "**Thirty days with no use.** In December, somebody filtered the tables with no reads in the last 30 days, to tidy up before the end of the year."
+codigo = '''
+reads = [0, 0, 0, 0, 2, 9, 14, 8, 1, 0, 0, 0]
+last_month = reads[-1]
+print("frost alert, reads in December:", last_month)
+print("Retire" if last_month == 0 else "Keep")
+'''
+ler = "The output says retire. The list runs from January to December, and the co-operative is in southern Brazil, where frost comes in the middle of the year. Nobody looks up a frost alert in summer. The filter measured the season, not the usefulness."
+conserto = '''
+reads = [0, 0, 0, 0, 2, 9, 14, 8, 1, 0, 0, 0]
+in_the_year = sum(reads)
+months = [m for m, n in enumerate(reads, 1) if n > 0]
+print("frost alert, reads in the year:", in_the_year)
+print("Months with use:", months)
+print("Retire" if in_the_year == 0 else "Keep: seasonal use")
+'''
+porque = "Over the whole year, 34 reads appear between May and September. Choose the period by the business cycle: harvest, school year, month-end, annual return. Some reports are read once a year, and on that day they are badly missed."
+
+[agora]
+pedido = "The market prices will go 90 days after the notice, given on 15 January 2027. On the day, check who still read the table in the previous 14 days. Switch it off only if there is nobody."
+dica = "Work out the leaving date and the start of the window. Filter the reads from there on."
+solucao = '''
+from datetime import date, timedelta
+leaving = date(2027, 1, 15) + timedelta(days=90)
+window = leaving - timedelta(days=14)
+last_read = {"town market": date(2027, 4, 10), "harbour market": date(2027, 2, 3)}
+still_reading = [g for g, day in last_read.items() if day >= window]
+print(f"Planned date: {leaving:%d/%m/%Y}")
+print("Still reading:", still_reading)
+print("Talk first" if still_reading else "Switch off")
+'''
+explica = "The town market read it on 10 April, five days before the date. The next step is to phone them, not to switch it off and see who complains. Switching off is not erasing either: where there is personal data, Brazil's LGPD provides for deletion when processing ends, with exceptions such as a legal duty. That part is decided with the legal department."
+
+[lembrar]
+resumo = "Usage over the right cycle, trust, cost and replacement; in the end, keep, change or retire with a date."
+[[lembrar.perguntas]]
+p = "Is little use a reason to retire?"
+r = "Not on its own. Ask what happens to its users if the product disappears and whether there is another path."
+[[lembrar.perguntas]]
+p = "Who takes part in the review?"
+r = "The data product owner, two or three consumers, whoever runs the platform and, if access or retention is at stake, the data owner. This is a proposal from this lesson."
+[[lembrar.perguntas]]
+p = "In an interview: “how do you retire a data product?”"
+r = "I show evidence of use over a full cycle, offer the replacement, give dated notice, follow who still reads it and only then switch it off. Keeping and deleting the data follow their own rules."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Furneaux and Wade (2011), An Exploration of Organizational Level Information Systems Discontinuance Intentions"
+url = "https://doi.org/10.2307/23042797"
+apoia = "Interviews and a survey of leaders in the United States and Canada: system shortcomings, little available support and low technical integration raise the intention to replace it. It deals with systems, not data tables. DOI 10.2307/23042797."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bode, Kühl, Kreuzberger and Holtmann (2024), Toward Avoiding the Data Mess: Industry Insights From Data Mesh Implementations"
+url = "https://doi.org/10.1109/access.2024.3417291"
+apoia = "Among the suggestions drawn from 15 interviews is observing how data products are used. DOI 10.1109/access.2024.3417291."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709/2018 (LGPD), artigo 16"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Brazil's data protection law, article 16: personal data is deleted after processing ends, with four purposes that allow it to be kept, among them a legal or regulatory duty. Updated text read on 26 December 2026."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "One passenger, and the only way there"
+como = "Illustration. The bus is almost empty, and no other route reaches the hospital."
+alt = "A blue bus with one person on board heads towards a hospital with a red cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 178H400" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 192H390" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><rect x="24" y="78" width="176" height="84" rx="12" fill="#6aaeff"/><rect x="36" y="92" width="32" height="30" rx="4" fill="#dbeafe"/><rect x="76" y="92" width="32" height="30" rx="4" fill="#dbeafe"/><rect x="116" y="92" width="32" height="30" rx="4" fill="#dbeafe"/><rect x="156" y="92" width="32" height="30" rx="4" fill="#dbeafe"/><rect x="24" y="134" width="176" height="8" rx="0" fill="#1e3a5f"/><circle cx="66" cy="164" r="17" fill="#14181d" stroke="#a9b7c6" stroke-width="4"/><circle cx="160" cy="164" r="17" fill="#14181d" stroke="#a9b7c6" stroke-width="4"/><circle cx="92" cy="108" r="9" fill="#8d5a3b"/><path d="M80 122q12-10 24 0" fill="#f472b6"/><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="4s" repeatCount="indefinite"/></g><rect x="280" y="58" width="100" height="120" rx="4" fill="#e6edf3"/><rect x="318" y="72" width="24" height="8" rx="1" fill="#fb8b8b"/><rect x="326" y="64" width="8" height="24" rx="1" fill="#fb8b8b"/><rect x="292" y="100" width="18" height="18" rx="2" fill="#6aaeff"/><rect x="320" y="100" width="18" height="18" rx="2" fill="#6aaeff"/><rect x="348" y="100" width="18" height="18" rx="2" fill="#6aaeff"/><rect x="318" y="138" width="24" height="40" rx="2" fill="#475569"/><text x="112" y="40" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">one passenger</text><text x="112" y="62" font-size="15" fill="#a9b7c6" text-anchor="middle">a route with little use</text><text x="330" y="44" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">hospital</text><text x="200" y="222" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">little used, badly missed</text><text x="200" y="243" font-size="15" fill="#a9b7c6" text-anchor="middle">ask who will be left to walk</text></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "rodar"
+titulo = "Two questions, three fates"
+como = "Start at the top. Follow yes or no to one of the three fates."
+alt = "Tree: if there is a replacement and little use, retire; if not, does it meet the target? no leads to change, yes leads to keep"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="100" y="10" width="200" height="46" rx="10" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="200.0" y="39.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">replaceable, little used?</text><rect x="8" y="100" width="150" height="60" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="83.0" y="127.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">retire</text><text x="83.0" y="147.0" font-size="15" fill="#a9b7c6" text-anchor="middle">market prices</text><rect x="196" y="100" width="196" height="46" rx="10" fill="#17202c" stroke="#e6edf3" stroke-width="2"/><text x="294.0" y="129.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">meets the target?</text><rect x="150" y="200" width="112" height="60" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="206.0" y="227.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">change</text><text x="206.0" y="247.0" font-size="15" fill="#a9b7c6" text-anchor="middle">seed stock</text><rect x="280" y="200" width="112" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="336.0" y="227.0" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">keep</text><text x="336.0" y="247.0" font-size="15" fill="#a9b7c6" text-anchor="middle">crop, frost</text><path d="M150 58L84 98" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M84 98L95 104L95 92z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0s" repeatCount="indefinite" path="M150 58L84 98"/></circle><path d="M250 58L294 98" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M294 98L283 92L283 104z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1s" repeatCount="indefinite" path="M250 58L294 98"/></circle><path d="M250 148L206 198" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M206 198L200 187L212 187z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.5s" repeatCount="indefinite" path="M250 148L206 198"/></circle><path d="M320 148L336 198" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M336 198L330 187L342 187z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.5s" repeatCount="indefinite" path="M320 148L336 198"/></circle><text x="96" y="78" font-size="15" fill="#a9b7c6" text-anchor="middle">yes</text><text x="296" y="78" font-size="15" fill="#a9b7c6" text-anchor="middle">no</text><text x="206" y="176" font-size="15" fill="#a9b7c6" text-anchor="middle">no</text><text x="350" y="176" font-size="15" fill="#a9b7c6" text-anchor="middle">yes</text></svg>
+'''
+[[visuais]]
+id = "meses"
+secao = "quebre"
+titulo = "One month hides the season"
+como = "Each bar is a month. The red box is what the filter saw; the green one is the year."
+alt = "Reads per month: zero until April, rising from May to August with a peak of 14 in July, falling in September and back to zero"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="46" width="384" height="150" rx="10" fill="none" stroke="#34d399" stroke-width="2"/><rect x="18" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="29" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">J</text><rect x="49" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="60" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">F</text><rect x="80" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="91" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">M</text><rect x="111" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="122" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">A</text><rect x="142" y="168" width="22" height="16" rx="2" fill="#6aaeff"/><text x="153" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">M</text><rect x="173" y="112" width="22" height="72" rx="2" fill="#6aaeff"/><text x="184" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">J</text><rect x="204" y="72" width="22" height="112" rx="2" fill="#6aaeff"/><text x="215" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">J</text><rect x="235" y="120" width="22" height="64" rx="2" fill="#6aaeff"/><text x="246" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">A</text><rect x="266" y="176" width="22" height="8" rx="2" fill="#6aaeff"/><text x="277" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">S</text><rect x="297" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="308" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">O</text><rect x="328" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="339" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">N</text><rect x="359" y="184" width="22" height="3" rx="2" fill="#475569"/><text x="370" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">D</text><rect x="356" y="150" width="30" height="42" rx="6" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 4"/><text x="12" y="32" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">whole year: 34 reads</text><text x="388" y="32" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">30 days: 0</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">reads of the frost alert per month</text></svg>
+'''

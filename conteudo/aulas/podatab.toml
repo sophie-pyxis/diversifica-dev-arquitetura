@@ -1,0 +1,192 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quando várias áreas pedem ao mesmo tempo, combine os critérios antes de olhar os pedidos e mostre a conta. E, se a promessa atual não está sendo cumprida, ela passa na frente."
+imagine = """
+Uma associação tem uma van e três grupos que querem usá-la no sábado. Se a escolha for feita depois de ouvir os nomes, cada um puxa o argumento que favorece o seu.
+
+A associação decidiu em janeiro: primeiro quem leva pessoas a consulta, depois quem divide a viagem, depois a ordem de chegada. No sábado, ninguém precisa brigar.
+"""
+
+[preveja]
+intro = """
+**O caso.** A cooperativa fictícia Mãos Dadas tem 12 clínicas e uma tabela de consultas usada por várias áreas. Quem cuida da tabela recebeu três pedidos.
+
+As áreas combinaram quatro critérios, com notas de 1 a 5 e pesos que somam 100. Em **leveza**, nota alta quer dizer pouco trabalho. Tudo aqui é inventado.
+"""
+codigo = '''
+pesos = {"valor": 40, "reuso": 30, "risco": 20, "leveza": 10}
+pedidos = {
+    "agenda atualizada a cada hora": {"valor": 4, "reuso": 5, "risco": 2, "leveza": 3},
+    "painel só para a diretoria": {"valor": 5, "reuso": 1, "risco": 1, "leveza": 4},
+    "esconder o CPF nos registros": {"valor": 2, "reuso": 3, "risco": 5, "leveza": 4},
+}
+notas = {}
+for nome, n in pedidos.items():
+    notas[nome] = sum(pesos[c] * n[c] for c in pesos)
+for nome in sorted(notas, key=notas.get, reverse=True):
+    print(notas[nome], nome)
+'''
+pergunta = "O painel da diretoria tem a maior nota de valor. Em que lugar ele fica: primeiro, segundo ou terceiro?"
+resposta = "Terceiro, com 290. Ele vale muito para uma área e quase nada para as outras. A agenda fica com 380, porque quatro áreas a usam, e esconder o CPF sobe para 310 pelo risco que evita."
+
+[rodar]
+intro = "Procure de onde vem cada total: 40 vezes o valor, 30 vezes o reuso, e assim por diante."
+
+[[linhas]]
+n = 1
+faz = "Define os pesos."
+porque = "Foram combinados com as áreas antes dos pedidos."
+[[linhas]]
+n = 2
+faz = "Abre os pedidos com as notas."
+porque = "Cada nota tem uma justificativa escrita ao lado, na vida real."
+[[linhas]]
+n = 3
+faz = "A agenda: muito reuso."
+porque = "Um trabalho atende quatro áreas."
+[[linhas]]
+n = 4
+faz = "O painel: muito valor e pouco reuso."
+porque = "Uma área só."
+[[linhas]]
+n = 5
+faz = "O CPF: muito risco evitado."
+porque = "Quem pede raramente dá nota alta de valor para isso."
+[[linhas]]
+n = 7
+faz = "Prepara o lugar dos totais."
+porque = "Um total por pedido."
+[[linhas]]
+n = 8
+faz = "Passa por cada pedido."
+porque = "A mesma régua para todos."
+[[linhas]]
+n = 9
+faz = "Multiplica nota por peso e soma."
+porque = "É a conta que qualquer área refaz."
+[[linhas]]
+n = 10
+faz = "Ordena do maior para o menor."
+porque = "A ordem é uma proposta para conversar."
+[[linhas]]
+n = 11
+faz = "Mostra total e nome."
+porque = "O número ajuda a perguntar o porquê."
+
+[arquitetura]
+decisao = "A cooperativa usa a nota para propor a ordem, mostra os quatro critérios ao lado do total e deixa a palavra final com a product owner de dados, que escreve o motivo quando muda a ordem. O preço é uma reunião por trimestre para rever os pesos."
+validade = """
+Reveja os critérios se:
+
+**Um pedido for obrigação legal.** Ele sai da conta e ganha data.
+
+**A nota final sempre confirmar o que já se queria.** Os números estão sendo escolhidos de trás para a frente.
+
+**Duas notas ficarem muito próximas.** A diferença não significa nada; conversem.
+"""
+[[arquitetura.opcoes]]
+nome = "Nota com pesos combinados e critérios à vista"
+ganha = "A conversa fica nos critérios."
+custa = "As notas ainda são opiniões."
+motivo = "Escolhida: são muitas áreas e uma equipe só."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ordem de chegada"
+ganha = "Fácil de entender e de explicar."
+custa = "O pedido rápido de abrir passa na frente do importante."
+motivo = "Recusada: o CPF ficaria por último."
+[[arquitetura.opcoes]]
+nome = "Quem tem o cargo mais alto"
+ganha = "Decide na hora."
+custa = "As outras áreas criam as próprias planilhas."
+motivo = "Recusada: o reuso desaparece."
+
+[quebre]
+intro = "**Os pesos mudaram depois.** O painel ficou em último, e alguém sugeriu \"dar mais importância ao valor\"."
+codigo = '''
+pesos = {"valor": 70, "reuso": 10, "risco": 10, "leveza": 10}
+pedidos = {"agenda": [4, 5, 2, 3], "painel": [5, 1, 1, 4], "CPF": [2, 3, 5, 4]}
+notas = {}
+for nome, n in pedidos.items():
+    notas[nome] = sum(p * nota for p, nota in zip(pesos.values(), n))
+print("Primeiro:", max(notas, key=notas.get), notas)
+'''
+ler = "O painel passa a ser o primeiro, com 410. A conta está certa, e ninguém mentiu. Só que a regra foi escolhida para dar aquele resultado, e a tabela agora serve de enfeite para uma decisão já tomada."
+conserto = '''
+combinado = {"valor": 40, "reuso": 30, "risco": 20, "leveza": 10}
+pesos = {"valor": 70, "reuso": 10, "risco": 10, "leveza": 10}
+pedidos = {"agenda": [4, 5, 2, 3], "painel": [5, 1, 1, 4], "CPF": [2, 3, 5, 4]}
+if pesos != combinado:
+    print("Pesos diferentes do combinado: usar os antigos nesta rodada")
+notas = {}
+for nome, n in pedidos.items():
+    notas[nome] = sum(p * nota for p, nota in zip(combinado.values(), n))
+print("Primeiro:", max(notas, key=notas.get), notas)
+'''
+porque = "A proposta de novos pesos é legítima e vale para a próxima rodada, com todas as áreas presentes. Uma nota única também esconde trocas: por isso a tabela mostra os quatro critérios, e não só o total."
+
+[agora]
+pedido = "Antes de aceitar pedidos novos, confira a promessa atual: a tabela atrasa no máximo 30 minutos em 95% dos dias. Aqui estão os atrasos de dez dias, em minutos. Calcule a proporção cumprida e diga o que vem primeiro."
+dica = "Conte os dias com até 30 e divida pelo total."
+solucao = '''
+atrasos = [12, 25, 18, 40, 22, 28, 15, 55, 20, 19]
+cumpridos = sum(minutos <= 30 for minutos in atrasos)
+proporcao = cumpridos / len(atrasos)
+print(f"Dentro do combinado: {proporcao:.0%}, meta 95%")
+print("Primeiro:", "pedidos novos" if proporcao >= 0.95 else "cumprir o atraso combinado")
+'''
+explica = "Foram 8 de 10 dias, ou 80%. O próximo item é descobrir o que houve nos dias de 40 e 55 minutos. Prometer atualização a cada hora em cima disso criaria uma segunda promessa quebrada. Dez dias são pouco para afirmar uma taxa de 95%: use pelo menos um mês inteiro, e aceite a incerteza."
+
+[lembrar]
+resumo = "Critérios antes, conta à vista e promessa atual na frente."
+[[lembrar.perguntas]]
+p = "A nota decide?"
+r = "Não. Ela organiza a conversa. No Scrum, quem responde pela ordem da lista é a Product Owner, que pode mudar a ordem e explica o motivo."
+[[lembrar.perguntas]]
+p = "O que uma nota única esconde?"
+r = "As trocas. Um pedido mediano em tudo e outro ótimo em um critério e péssimo no resto podem ter o mesmo total."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"três diretorias querem o seu painel primeiro\""
+r = "Mostro os critérios combinados e a nota de cada pedido, e pergunto que decisão cada painel muda. Se um dado comum atende às três, proponho começar por ele."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Alsafadi, Alwidian e Elgazzar (2026), How Requirements Prioritization Methods Handle Multiple Quality Dimensions: A Systematic Literature Review"
+url = "https://doi.org/10.3390/software5040042"
+apoia = "Revisão de 56 estudos: juntar critérios em uma nota só pode esconder trocas, e ainda falta evidência sobre qual forma de juntar é melhor para cada projeto. DOI 10.3390/software5040042."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bode, Kühl, Kreuzberger e Holtmann (2024), Toward Avoiding the Data Mess: Industry Insights From Data Mesh Implementations"
+url = "https://doi.org/10.1109/access.2024.3417291"
+apoia = "A partir de 15 entrevistas, sugere observar o uso dos produtos de dados e buscar ganhos rápidos no começo. DOI 10.1109/access.2024.3417291."
+[[fontes]]
+tipo = "tecnica"
+texto = "Schwaber e Sutherland (2020), The Scrum Guide"
+url = "https://scrumguides.org/scrum-guide.html"
+apoia = "O Product Owner responde pela ordem do Product Backlog. Lido em 26/12/2026."
+
+[[visuais]]
+id = "van"
+secao = "imagine"
+titulo = "A regra foi escrita antes do sábado"
+como = "Ilustração. A van é a equipe, e o cartaz traz a ordem combinada em janeiro."
+alt = "Uma van azul ao lado de um cartaz com três regras: consulta médica, viagem dividida e ordem de chegada"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><path d="M0 190H400" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 204H390" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><path d="M30 92q0-22 22-22h104q18 0 28 20l16 32q6 4 6 14v34H30z" fill="#6aaeff"/><rect x="44" y="84" width="34" height="30" rx="4" fill="#dbeafe"/><rect x="86" y="84" width="34" height="30" rx="4" fill="#dbeafe"/><path d="M128 84h26q8 0 14 12l8 18h-48z" fill="#dbeafe"/><circle cx="72" cy="172" r="18" fill="#14181d" stroke="#a9b7c6" stroke-width="4"/><circle cx="72" cy="172" r="6" fill="#a9b7c6"/><circle cx="164" cy="172" r="18" fill="#14181d" stroke="#a9b7c6" stroke-width="4"/><circle cx="164" cy="172" r="6" fill="#a9b7c6"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="232" y="32" width="156" height="142" rx="6" fill="#fef3c7"/><text x="310" y="58" font-size="16" font-weight="700" fill="#1f2937" text-anchor="middle">em janeiro</text><text x="246" y="88" font-size="15" fill="#1f2937">1. consulta</text><text x="246" y="116" font-size="15" fill="#1f2937">2. viagem dividida</text><text x="246" y="144" font-size="15" fill="#1f2937">3. chegada</text><text x="200" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">uma van, três grupos, uma regra</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "rodar"
+titulo = "O reuso leva a agenda ao topo"
+como = "Cada barra soma quatro partes. Compare a parte verde, do reuso."
+alt = "Barras empilhadas: agenda soma 380, CPF 310 e painel 290; a maior parte da agenda vem de valor e reuso"
+svg = '''
+<svg viewBox="0 0 400 254" font-family="system-ui"><rect width="400" height="254" fill="#0f1419"/><text x="12" y="28" font-size="15" fill="#e6edf3" text-anchor="start">agenda atualizada</text><rect x="12" y="35" width="123" height="22" rx="3" fill="#6aaeff"/><rect x="137" y="35" width="115" height="22" rx="3" fill="#34d399"/><rect x="254" y="35" width="29" height="22" rx="3" fill="#fb8b8b"/><rect x="285" y="35" width="21" height="22" rx="3" fill="#facc15"/><text x="314" y="52" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">380</text><text x="12" y="86" font-size="15" fill="#e6edf3" text-anchor="start">esconder o CPF</text><rect x="12" y="93" width="60" height="22" rx="3" fill="#6aaeff"/><rect x="74" y="93" width="68" height="22" rx="3" fill="#34d399"/><rect x="144" y="93" width="76" height="22" rx="3" fill="#fb8b8b"/><rect x="222" y="93" width="29" height="22" rx="3" fill="#facc15"/><text x="259" y="110" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">310</text><text x="12" y="144" font-size="15" fill="#e6edf3" text-anchor="start">painel da diretoria</text><rect x="12" y="151" width="154" height="22" rx="3" fill="#6aaeff"/><rect x="168" y="151" width="21" height="22" rx="3" fill="#34d399"/><rect x="191" y="151" width="14" height="22" rx="3" fill="#fb8b8b"/><rect x="207" y="151" width="29" height="22" rx="3" fill="#facc15"/><text x="244" y="168" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">290</text><rect x="12" y="198" width="16" height="16" rx="3" fill="#6aaeff"/><text x="34" y="211" font-size="15" fill="#a9b7c6" text-anchor="start">valor</text><rect x="202" y="198" width="16" height="16" rx="3" fill="#34d399"/><text x="224" y="211" font-size="15" fill="#a9b7c6" text-anchor="start">reuso</text><rect x="12" y="222" width="16" height="16" rx="3" fill="#fb8b8b"/><text x="34" y="235" font-size="15" fill="#a9b7c6" text-anchor="start">risco</text><rect x="202" y="222" width="16" height="16" rx="3" fill="#facc15"/><text x="224" y="235" font-size="15" fill="#a9b7c6" text-anchor="start">leveza</text></svg>
+'''
+[[visuais]]
+id = "atrasos"
+secao = "agora"
+titulo = "Dois dias passaram do combinado"
+como = "Cada barra é um dia. Compare a altura com o limite de 30 minutos."
+alt = "Atrasos de dez dias: o quarto dia tem 40 minutos e o oitavo tem 55; os outros ficam abaixo de 30"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "minutos de atraso por dia, limite 30", "x": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "series": [{"name": "Atraso", "values": [12, 25, 18, 40, 22, 28, 15, 55, 20, 19]}]}'''
