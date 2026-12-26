@@ -1,0 +1,217 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A board only helps when it shows what is standing still and which rule moves each item on. A column called \"doing\" often hides queues."
+imagine = """
+In a repair shop, the bicycles hang from hooks. If every tag says "in repair", an owner who calls about hers gets no answer. With tags such as "waiting for a tyre" and "waiting for approval", the answer is on the wall.
+
+New tags did not make the shop faster. They told it which wait to work on.
+"""
+
+[preveja]
+intro = "**The case.** The street lighting team of a fictional town council has a board with three columns: to do, doing and done. Six items sit in \"doing\". The program holds the real state of each one and how many days ago it started. The numbers are invented."
+codigo = '''
+doing = {
+    "lamp in Third Street": ("in repair", 2),
+    "lamp in the square": ("waiting for a part", 9),
+    "bridge traffic light": ("waiting for a part", 6),
+    "school lamp": ("waiting for inspection", 4),
+    "park light": ("in repair", 1),
+    "court light": ("waiting for inspection", 7),
+}
+columns = {}
+for item, (state, days) in doing.items():
+    columns.setdefault(state, []).append(days)
+for state, ages in columns.items():
+    print(f"{state}: {len(ages)} items, the oldest at {max(ages)} days")
+stopped = sum(len(v) for k, v in columns.items() if k.startswith("waiting"))
+print(f"Standing still: {stopped} of {len(doing)}")
+'''
+pergunta = "The board says six items are being done. How many is somebody working on right now: 2, 4 or 6?"
+resposta = "On 2. The other 4 are waiting for a part or an inspection. Anyone looking at the \"doing\" column would ask for more hands, yet the wait is in purchasing and in the inspector's diary."
+
+[rodar]
+intro = "Look at the age beside each state. The oldest item is in a wait, and the three-column board did not show it."
+
+[[linhas]]
+n = 1
+faz = "Opens the items in the \"doing\" column."
+porque = "It is what the wall shows today, plus one more fact: the real state."
+[[linhas]]
+n = 2
+faz = "The lamp in Third Street has been in repair for 2 days."
+porque = "Somebody is working on it."
+[[linhas]]
+n = 3
+faz = "The lamp in the square has been waiting for a part for 9 days."
+porque = "It is the oldest, and no tool the team owns can hurry it."
+[[linhas]]
+n = 4
+faz = "The traffic light is waiting for a part too."
+porque = "Two items in the same wait already make a queue."
+[[linhas]]
+n = 5
+faz = "The school lamp is waiting for inspection."
+porque = "The repair is over, but the street cannot rely on it yet."
+[[linhas]]
+n = 6
+faz = "The park light is in repair."
+porque = "It started yesterday."
+[[linhas]]
+n = 7
+faz = "The court light has been waiting for inspection for 7 days."
+porque = "Another queue, with another owner."
+[[linhas]]
+n = 9
+faz = "Creates the new columns, empty."
+porque = "They will come from the real states, not from a ready-made template."
+[[linhas]]
+n = 10
+faz = "Goes through the items."
+porque = "Each one says which state it is in and for how many days."
+[[linhas]]
+n = 11
+faz = "Puts the item's age in the column for its state."
+porque = "`setdefault` creates the list the first time. Keeping the age shows what is getting old."
+[[linhas]]
+n = 12
+faz = "Goes through the columns."
+porque = "Each one calls for a different conversation."
+[[linhas]]
+n = 13
+faz = "Shows the size and the oldest item."
+porque = "The Kanban guide calls this work item age, and it keeps growing during a wait."
+[[linhas]]
+n = 14
+faz = "Adds up the items in the waiting columns."
+porque = "Separating work from waiting is the point of the new board."
+[[linhas]]
+n = 15
+faz = "Shows how many are standing still."
+porque = "This number turns \"we need more people\" into \"we need the part\"."
+
+[arquitetura]
+decisao = "The team splits \"doing\" into three columns, writes the entry condition on each and reviews the oldest item in every wait each morning. The price is updating the card when the state changes, and accepting that the wall shows other departments' queues."
+validade = """
+Review the board if one of these conditions appears:
+
+**A column is always empty.** The wait is over, and the column has become decoration.
+
+**The real state lives somewhere else.** If people ask by message, the board has lost their trust.
+
+**The work has changed.** A new item that fits no column calls for another definition of the workflow.
+"""
+[[arquitetura.opcoes]]
+nome = "Waiting columns with an entry rule"
+ganha = "It shows the queue, the age and who can act."
+custa = "Somebody updates the card at every change."
+motivo = "Chosen: four of the six items depend on another department."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Keep three columns and hire more people"
+ganha = "More repairs start."
+custa = "Wages, and more items in the inspection queue."
+motivo = "Turned down: only two items need hands."
+[[arquitetura.opcoes]]
+nome = "One column for every detail"
+ganha = "No doubt about the state."
+custa = "Fifteen columns nobody updates."
+motivo = "Turned down: the board has to fit in a ten-minute conversation."
+
+[quebre]
+intro = "**The flattering number.** A report shows the average time of the items finished this month, and celebrates."
+codigo = '''
+finished = [2, 3, 2, 3]
+open_items = [9, 6, 4, 7]
+average = sum(finished) / len(finished)
+print(f"Average of the finished: {average} days. All quick!")
+'''
+ler = """
+There is no error message. The program shows 2.5 days and leaves out the `open_items` list, which exists and was never used.
+
+The hard items have not finished yet, so they are not in the average. If the team closes only the quick ones, the number improves while the square stays dark.
+"""
+conserto = '''
+finished = [2, 3, 2, 3]
+open_items = [9, 6, 4, 7]
+average = sum(finished) / len(finished)
+print(f"Average of the finished: {average} days")
+print(f"Oldest open item: {max(open_items)} days")
+'''
+porque = "The two numbers tell the story together: what came out and what is being left behind. The time of a finished item looks at the past; the age of an open one still lets you act."
+
+[agora]
+pedido = """
+The Kanban guide asks for a service level expectation: a time and a probability. With the 20 times below, in days, find the shortest time that covers 85% of them. Then show which open items have already passed 70% of it.
+
+History: 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 14, 19, 26. Open: square 9, bridge 6, school 4, court 7.
+"""
+dica = "Put them in order. Eighty-five per cent of 20 is 17 items, and the 17th is at position 16 in the list."
+solucao = '''
+history = [2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 14, 19, 26]
+open_items = {"square": 9, "bridge": 6, "school": 4, "court": 7}
+ordered = sorted(history)
+position = len(ordered) * 85 // 100 - 1
+expected = ordered[position]
+print(f"85% of items finish within {expected} days")
+ageing = [k for k, age in open_items.items() if age > expected * 0.7]
+print("Look at today:", ", ".join(ageing))
+'''
+explica = "The expectation is 10 days, while the average of the same history is 8. Only the square has passed 7 days; the court is exactly at 7. The warning comes before the time runs out. The history is short and assumes the next items will be like the past ones. The 70% line is the team's choice, not a rule from the guide."
+
+[lembrar]
+resumo = "Give every wait a column, write down the rule for moving on and watch the age of what is open."
+[[lembrar.perguntas]]
+p = "What is missing from a board with \"to do, doing and done\"?"
+r = "The waits, the rules for an item to move from one state to the next, and the agreed way to control how much work is in progress."
+[[lembrar.perguntas]]
+p = "What is the difference between work item age and cycle time?"
+r = "Age runs from the start until today, for an open item. Cycle time runs from start to finish, for a finished one."
+[[lembrar.perguntas]]
+p = "In an interview: \"is Kanban a board with columns?\""
+r = "The board is the visible part. The 2025 guide describes three practices working together: defining and visualising the workflow, actively managing the items and improving the workflow. Without control of work in progress and without measures, what is left is a notice board."
+
+[[fontes]]
+tipo = "oficial"
+texto = "The Kanban Guide, May 2025 edition"
+url = "https://kanbanguides.org/the-kanban-guide/2025.5/"
+apoia = "The three practices, what a definition of workflow has to contain, work item age, cycle time and the service level expectation with a probability."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Oza, Fagerholm and Münch (2013), How does Kanban impact communication and collaboration in software engineering teams?"
+url = "https://doi.org/10.1109/chase.2013.6614747"
+apoia = "In one team followed for seven weeks, Kanban helped people to surface missing tasks and to coordinate the early work; later on, the effect on collaboration could not be shown. It is a single case. DOI 10.1109/chase.2013.6614747."
+
+[[fontes]]
+tipo = "autora"
+texto = "Lean: como eu procuro as filas que desaparecem do quadro (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/lean-como-eu-procuro-as-filas-que-desaparecem-do-quadro-1e2"
+apoia = "How to reconstruct the waits that a team's board leaves out."
+
+[[visuais]]
+id = "ganchos"
+secao = "imagine"
+titulo = "The right tag answers by itself"
+como = "Illustration. Read the tags: only the first bicycle is being repaired."
+alt = "Three bicycles hanging from hooks, tagged in repair, needs tyre and needs approval"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M16 40H384" stroke="#8a5a35" stroke-width="9"/><path d="M63 44V72" stroke="#94a3b8" stroke-width="3"/><g fill="none" stroke="#34d399" stroke-width="4"><circle cx="37" cy="112" r="17"/><circle cx="87" cy="112" r="17"/><path d="M37 112L55 84H77L87 112M55 84L64 112L77 84M37 112H64M77 84L74 74H85M55 84V76M48 76H62"/></g><rect x="12" y="146" width="104" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="64" y="168" font-size="15" fill="#e6edf3" text-anchor="middle">in repair</text><path d="M193 44V72" stroke="#94a3b8" stroke-width="3"/><g fill="none" stroke="#facc15" stroke-width="4"><circle cx="167" cy="112" r="17"/><circle cx="217" cy="112" r="17"/><path d="M167 112L185 84H207L217 112M185 84L194 112L207 84M167 112H194M207 84L204 74H215M185 84V76M178 76H192"/></g><rect x="142" y="146" width="104" height="34" rx="6" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="194" y="168" font-size="15" fill="#e6edf3" text-anchor="middle">needs a tyre</text><path d="M323 44V72" stroke="#94a3b8" stroke-width="3"/><g fill="none" stroke="#facc15" stroke-width="4"><circle cx="297" cy="112" r="17"/><circle cx="347" cy="112" r="17"/><path d="M297 112L315 84H337L347 112M315 84L324 112L337 84M297 112H324M337 84L334 74H345M315 84V76M308 76H322"/></g><rect x="272" y="146" width="104" height="34" rx="6" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="324" y="168" font-size="15" fill="#e6edf3" text-anchor="middle">needs a yes</text><path class="move" d="M54 196l8 8 16-16" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="40 0;40 0;0 40;40 0" dur="3s" repeatCount="indefinite"/></path><text x="258" y="206" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">these two are standing still</text><path d="M150 190H366" stroke="#facc15" stroke-width="2"/></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "rodar"
+titulo = "The \"doing\" column was three columns"
+como = "Board. Each card shows the place and the days since it started. At the bottom, who can move the item on."
+alt = "Board with three columns: in repair, with Third Street and park; needs part, with square and bridge; inspection, with school and court"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="200" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">What "doing" was hiding</text><rect x="10" y="42" width="122" height="196" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="71" y="66" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">repair</text><rect x="19" y="80" width="104" height="42" rx="6" fill="#173a30" stroke="#34d399"/><text x="71" y="106" font-size="15" fill="#e6edf3" text-anchor="middle">Third St: 2 d</text><rect x="19" y="132" width="104" height="42" rx="6" fill="#173a30" stroke="#34d399"/><text x="71" y="158" font-size="15" fill="#e6edf3" text-anchor="middle">park: 1 d</text><text x="71" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">team</text><rect x="139" y="42" width="122" height="196" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="200" y="66" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">needs a part</text><rect x="148" y="80" width="104" height="42" rx="6" fill="#3a3216" stroke="#facc15"/><text x="200" y="106" font-size="15" fill="#e6edf3" text-anchor="middle">square: 9 d</text><rect x="148" y="132" width="104" height="42" rx="6" fill="#3a3216" stroke="#facc15"/><text x="200" y="158" font-size="15" fill="#e6edf3" text-anchor="middle">bridge: 6 d</text><text x="200" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">purchasing</text><rect x="268" y="42" width="122" height="196" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="329" y="66" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">inspection</text><rect x="277" y="80" width="104" height="42" rx="6" fill="#3a3216" stroke="#facc15"/><text x="329" y="106" font-size="15" fill="#e6edf3" text-anchor="middle">school: 4 d</text><rect x="277" y="132" width="104" height="42" rx="6" fill="#3a3216" stroke="#facc15"/><text x="329" y="158" font-size="15" fill="#e6edf3" text-anchor="middle">court: 7 d</text><text x="329" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">inspector</text></svg>
+'''
+
+[[visuais]]
+id = "passagem"
+secao = "linhas"
+titulo = "Every move has a written rule"
+como = "The states of an item. Read the arrows: they say what has to be true for the item to move."
+alt = "An item starts in repair, may stop to wait for a part or move to inspection and ends lit"
+spec = '''{"type":"state","title":"","represents":"the life of an item","states":[{"id":"c","label":"In repair","col":0,"row":0,"initial":true},{"id":"p","label":"Needs a part","col":1,"row":0},{"id":"v","label":"Inspection","col":0,"row":1},{"id":"a","label":"Lit","col":1,"row":1,"final":true}],"transitions":[{"from":"c","to":"p","label":"missing"},{"from":"c","to":"v","label":"photo attached"},{"from":"v","to":"a","label":"passed"}]}'''

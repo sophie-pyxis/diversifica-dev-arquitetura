@@ -1,0 +1,211 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A measure is only defined when two people, given the same cases and without talking, count the same. Before comparing teams or months, test that."
+imagine = """
+How many people are at the party? One friend says four; another says six. Both can count. One left out the baby and the person on the porch.
+
+The question looked clear and was not. An **operational definition** says what counts, what does not and how to look, in a way another person can repeat: "everyone in the house or on the porch at 8 pm, of any age".
+"""
+
+[preveja]
+intro = "**The case.** A fictional town measures how many street lights were repaired. Ana and Bruno read the same 20 requests, separately. Y means fixed; N, not fixed. Besides the agreement, the program works out **kappa**, which takes away what two people would match on by chance. The data is invented."
+codigo = '''
+ana = "YYNYYNYNNYYNYYNYNYYN"
+bruno = "YYNYNNYYNYNNYYNYYYYN"
+pairs = list(zip(ana, bruno))
+same = sum(a == b for a, b in pairs) / len(pairs)
+chance = 0
+for answer in "YN":
+    chance += ana.count(answer) / 20 * bruno.count(answer) / 20
+kappa = (same - chance) / (1 - chance)
+print(f"Fixed: Ana {ana.count('Y')}, Bruno {bruno.count('Y')}")
+print(f"They agree on {same:.0%}; chance alone would give {chance:.0%}")
+print(f"Kappa: {kappa:.2f}")
+print("They disagree on:", [n for n, (a, b) in enumerate(pairs, 1) if a != b])
+'''
+pergunta = "Both report 12 fixed out of 20. Did they agree on all 20 cases, on 16 or on 12?"
+resposta = "On 16, or 80%. The equal total was hiding four cases where one said yes and the other said no. Chance would explain 52% agreement, and kappa comes to 0.58."
+
+[rodar]
+intro = "Compare the first line with the last. The total is the same, and the cases are not."
+
+[[linhas]]
+n = 1
+faz = "Keeps Ana's answers, one letter per request."
+porque = "The order matters: letter 5 is request 5."
+[[linhas]]
+n = 2
+faz = "Keeps Bruno's, for the same requests."
+porque = "He did not see Ana's. If he had, we would be measuring copying."
+[[linhas]]
+n = 3
+faz = "Pairs the answers to the same request."
+porque = "The comparison is case by case, not by the total."
+[[linhas]]
+n = 4
+faz = "Works out the share where both are the same."
+porque = "It is plain agreement."
+[[linhas]]
+n = 5
+faz = "Starts the chance sum at zero."
+porque = "Two coins agree sometimes as well."
+[[linhas]]
+n = 6
+faz = "Goes through the two possible answers."
+porque = "Chance can bring together two Ys or two Ns."
+[[linhas]]
+n = 7
+faz = "Adds the chance of both giving that answer without looking."
+porque = "It uses how often each of them gave it."
+[[linhas]]
+n = 8
+faz = "Takes chance away."
+porque = "A kappa of 1 is full agreement; 0 is what chance would give."
+[[linhas]]
+n = 9
+faz = "Shows the totals."
+porque = "This is all a dashboard would show."
+[[linhas]]
+n = 10
+faz = "Shows the agreement and the chance."
+porque = "80% looks like a lot until you see that 52% would come free."
+[[linhas]]
+n = 11
+faz = "Shows kappa."
+porque = "There is no universal pass mark: decide by the cost of being wrong."
+[[linhas]]
+n = 12
+faz = "Shows the cases where they disagree."
+porque = "It is the most useful output. These are the ones the team opens together."
+
+[arquitetura]
+decisao = "The town defines fixed as the light being on, confirmed by a resident or a sensor, within 5 days. Requests with no confirmation are shown separately. Every quarter, two people reread 50 requests without consulting each other. The price is an indicator that drops in the first month, and a day of work each quarter."
+validade = """
+Repeat the test if one of these conditions appears:
+
+**The rule or the source changed.** One new field in the system is enough for people to read differently.
+
+**New people joined.** Anyone who missed the conversation reads only what is written.
+
+**The indicator starts to carry money.** With a fine or a bonus, the grey area becomes a dispute, and the definition has to be firmer.
+"""
+[[arquitetura.opcoes]]
+nome = "The light is on and confirmed"
+ganha = "It measures what the resident sees."
+custa = "It means chasing the confirmation."
+motivo = "Chosen: two people can check the same fact."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Request closed by the crew"
+ganha = "The data is already in the system."
+custa = "It counts a dark lamp post as fixed."
+motivo = "Turned down for the target; useful for planning the crew."
+[[arquitetura.opcoes]]
+nome = "Let each district decide"
+ganha = "Nobody has to change."
+custa = "Comparing districts becomes comparing definitions."
+motivo = "Turned down: the dashboard puts the districts in a single table."
+
+[quebre]
+intro = "**The definition that forgot a case.** The new rule says: \"fixed means the light is on within 5 days\". One request was closed by the crew, but nobody confirmed that the light came on."
+codigo = '''
+requests = [
+    {"closed": 2, "lit": 3},
+    {"closed": 4, "lit": 9},
+    {"closed": 3, "lit": None},
+]
+on_time = [c for c in requests if c["lit"] <= 5]
+print(f"On time: {len(on_time)} of {len(requests)}")
+'''
+ler = "The program stops with `TypeError`: it cannot compare `None`, a missing answer, with 5. The line it points at is the rule. The program has found a gap in the definition: it does not say what to do without confirmation. A person in its place would choose alone and tell nobody."
+conserto = '''
+requests = [
+    {"closed": 2, "lit": 3},
+    {"closed": 4, "lit": 9},
+    {"closed": 3, "lit": None},
+]
+unproven = [c for c in requests if c["lit"] is None]
+on_time = [c for c in requests if c["lit"] is not None and c["lit"] <= 5]
+print(f"On time: {len(on_time)} of {len(requests)}; not confirmed: {len(unproven)}")
+'''
+porque = "The unconfirmed case gets a category of its own and shows in the report: 1 on time out of 3, with 1 not confirmed. The old rule, by closing date, would give 3 out of 3. When you change the definition, record the date and do not join the two series with one line."
+
+[agora]
+pedido = "Now two people look for something rare: lamp posts with a risk of electric shock. In 20 requests, each marked a single Y, on different requests: 19 and 20. Work out the agreement, kappa and how many risk cases both saw."
+dica = "Build the strings with `\"N\" * 18 + \"YN\"` and `\"N\" * 18 + \"NY\"`, and use the same sum."
+solucao = '''
+ana = "N" * 18 + "YN"
+bruno = "N" * 18 + "NY"
+pairs = list(zip(ana, bruno))
+same = sum(a == b for a, b in pairs) / 20
+chance = sum(ana.count(r) / 20 * bruno.count(r) / 20 for r in "YN")
+both = sum(a == b == "Y" for a, b in pairs)
+print(f"Agreement: {same:.0%}")
+print(f"Kappa: {(same - chance) / (1 - chance):.2f}")
+print(f"Risk cases both saw: {both}")
+'''
+explica = "Agreement is 90%, kappa is -0.05, and no risk case was seen by both. They agree on the ordinary lamp posts, which are nearly all of them. When a category is rare, kappa is also unstable with so few cases. So show the count per category, and pick rare cases on purpose for the test."
+
+[lembrar]
+resumo = "Write what counts, what does not and the case with no answer; then test it with two people, case by case."
+[[lembrar.perguntas]]
+p = "Why does comparing only the totals mislead?"
+r = "Because errors in opposite directions cancel out. Both gave 12, with four different cases."
+[[lembrar.perguntas]]
+p = "Two people agree on everything. Is the measure right?"
+r = "It is repeatable. Both may repeat the same mistake; to find out, also compare with a reference, such as the light measured on site."
+[[lembrar.perguntas]]
+p = "In an interview: \"the indicator rose 20 points in the month of the system change. Do you celebrate?\""
+r = "First I ask whether the definition or the source changed. I work out the same period under both rules, and only then talk about improvement."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McHugh (2012), Interrater reliability: the kappa statistic"
+url = "https://doi.org/10.11613/BM.2012.031"
+apoia = "Explains plain agreement, the kappa Cohen proposed in 1960 to account for chance, and the limits of both measures. DOI 10.11613/BM.2012.031."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Feinstein and Cicchetti (1990), High agreement but low Kappa: I. the problems of two paradoxes"
+url = "https://doi.org/10.1016/0895-4356(90)90158-l"
+apoia = "High agreement can come with a low kappa when one answer dominates the totals. DOI 10.1016/0895-4356(90)90158-l."
+
+[[fontes]]
+tipo = "autora"
+texto = "Qualidade: quando duas pessoas leem os mesmos dados e chegam a decisões diferentes (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/qualidade-quando-duas-pessoas-leem-os-mesmos-dados-e-chegam-a-decisoes-diferentes-32ep"
+apoia = "An agreement study with fifty hypothetical contracts."
+
+[[fontes]]
+tipo = "autora"
+texto = "Qualidade: o processo mudou e o indicador continuou contando outra coisa (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/qualidade-o-processo-mudou-e-o-indicador-continuou-contando-outra-coisa-23fg"
+apoia = "How to change an indicator's definition without losing the meaning of its history."
+
+[[visuais]]
+id = "festa"
+secao = "imagine"
+titulo = "Four or six? It depends on what counts"
+como = "Illustration. Count the people and see which ones are in doubt: the small one and the one outside."
+alt = "Four adults and a baby inside a room, and one person on the porch"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M20 60H262V206H20Z" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><path d="M262 124V200" stroke="#0f1419" stroke-width="6"/><circle cx="52" cy="142" r="12" fill="#b98560"/><path d="M35 184q0-28 17-28t17 28z" fill="#6aaeff"/><circle cx="100" cy="142" r="12" fill="#b98560"/><path d="M83 184q0-28 17-28t17 28z" fill="#c084fc"/><circle cx="148" cy="142" r="12" fill="#b98560"/><path d="M131 184q0-28 17-28t17 28z" fill="#34d399"/><circle cx="196" cy="142" r="12" fill="#b98560"/><path d="M179 184q0-28 17-28t17 28z" fill="#f472b6"/><circle cx="236" cy="166.0" r="7.199999999999999" fill="#b98560"/><path d="M225.8 191.2q0-16.8 10.2-16.8t10.2 16.8z" fill="#facc15"/><circle cx="312" cy="142" r="12" fill="#b98560"/><path d="M295 184q0-28 17-28t17 28z" fill="#c2410c"/><text x="92" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">one counted 4</text><text x="300" y="34" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">another counted 6</text><text x="312" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">porch</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">both counted well, with different rules</text></svg>
+'''
+
+[[visuais]]
+id = "pares"
+secao = "rodar"
+titulo = "The same total, with four cases swapped"
+como = "Each column is a request. A filled dot means fixed; an empty one, not fixed. The frames mark where the two disagree."
+alt = "Twenty requests read by Ana and Bruno, with 12 fixed for each and four disagreements: 5, 8, 11 and 17"
+svg = '''
+<svg viewBox="0 0 400 206" font-family="system-ui"><rect width="400" height="206" fill="#0f1419"/><text x="14" y="24" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Ana</text><text x="386" y="24" font-size="15" fill="#a9b7c6" text-anchor="end">12 of 20</text><circle cx="21.5" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="40.2" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="58.9" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="77.6" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="87.8" y="36" width="17" height="94" rx="5" fill="none" stroke="#facc15" stroke-width="2.5"/><circle cx="96.3" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="115.0" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="133.7" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="143.9" y="36" width="17" height="94" rx="5" fill="none" stroke="#facc15" stroke-width="2.5"/><circle cx="152.4" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="171.1" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="189.8" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="200.0" y="36" width="17" height="94" rx="5" fill="none" stroke="#facc15" stroke-width="2.5"/><circle cx="208.5" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="227.2" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="245.9" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="264.6" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="283.3" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="302.0" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><rect x="312.2" y="36" width="17" height="94" rx="5" fill="none" stroke="#facc15" stroke-width="2.5"/><circle cx="320.7" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="339.4" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="358.1" cy="52" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="376.8" cy="52" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><text x="14" y="158" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Bruno</text><text x="386" y="158" font-size="15" fill="#a9b7c6" text-anchor="end">12 of 20</text><circle cx="21.5" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="40.2" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="58.9" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="77.6" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="96.3" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="115.0" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="133.7" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="152.4" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="171.1" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="189.8" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="208.5" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="227.2" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="245.9" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="264.6" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="283.3" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="302.0" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="320.7" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="339.4" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="358.1" cy="114" r="6.5" fill="#34d399" stroke="#34d399" stroke-width="2.5"/><circle cx="376.8" cy="114" r="6.5" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><text x="200" y="192" font-size="15" fill="#facc15" text-anchor="middle" font-weight="700">4 cases to open together</text></svg>
+'''
+
+[[visuais]]
+id = "raro"
+secao = "agora"
+titulo = "90% agreement, and no risk seen by both"
+como = "Table of counts. Rows: Ana. Columns: Bruno. Agreement about risk would be in the first cell, which is empty: zero."
+alt = "Risk for both: 0. Risk for Ana only: 1. For Bruno only: 1. Ordinary for both: 18"
+spec = '''{"type":"heatmap","title":"","represents":"requests by answer","rows":["Ana: risk","Ana: ordinary"],"cols":["Bruno: risk","Bruno: ordinary"],"values":[[0,1],[1,18]]}'''

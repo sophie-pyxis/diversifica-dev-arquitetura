@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "DMAIC is five questions in order: what is the problem, how big is it, where does it come from, which change works, and who holds the result. The order is there so that you do not buy the solution before you know the cause."
+imagine = """
+A choir goes out of tune in the chorus. Asking everyone to sing better tires four sections and does not help the one that slipped. The conductor asks for the passage again, one section at a time, until the stray note can be heard.
+
+**DMAIC** stands for define, measure, analyse, improve and control. Listening section by section is measuring and analysing. Agreeing who gives the note at the next rehearsal is controlling.
+"""
+
+[preveja]
+intro = "**The case.** A fictional joinery makes shelves to measure. **Define:** many pieces go back to be redone, and deadlines slip. **Measure:** over 1,000 pieces, each step got some share right first time. The program does the **analyse** part: where does halving the errors pay off most? The numbers are invented."
+codigo = '''
+steps = {"measure": 0.98, "cut": 0.95, "drill": 0.80, "assemble": 0.96}
+
+def right_first_time(rates):
+    total = 1
+    for rate in rates.values():
+        total *= rate
+    return total
+
+print(f"Today: {right_first_time(steps):.1%} with nothing redone")
+for step, rate in steps.items():
+    trial = steps | {step: 1 - (1 - rate) / 2}
+    print(f"Half the errors in {step}: {right_first_time(trial):.1%}")
+'''
+pergunta = "Three of the four steps get 95% or more right. What share of pieces goes through all four with nothing redone: about 95%, 80% or 71%?"
+resposta = "71.5%. The errors of each step add up along the way. Halving the errors in drilling takes the total to 80.4%. The same cut in any other step gets no further than 73.4%."
+
+[rodar]
+intro = "Look at the first line, then compare the four attempts. One of them stands out."
+
+[[linhas]]
+n = 1
+faz = "Keeps the share right first time at each step."
+porque = "This is \"measure\". Without a figure per step, there is only each team's opinion."
+[[linhas]]
+n = 3
+faz = "Creates the function that combines the steps."
+porque = "The same sum serves today and every attempt."
+[[linhas]]
+n = 4
+faz = "Starts from 1, meaning every piece."
+porque = "Each step will take some away."
+[[linhas]]
+n = 5
+faz = "Goes through the rates."
+porque = "A piece has to pass all of them."
+[[linhas]]
+n = 6
+faz = "Multiplies by the share that passed."
+porque = "It assumes an error in one step does not depend on an error in another. Check that in your data."
+[[linhas]]
+n = 7
+faz = "Returns the total."
+porque = "It is the share that never went back to the bench."
+[[linhas]]
+n = 9
+faz = "Shows how things are today."
+porque = "It is the project's starting point."
+[[linhas]]
+n = 10
+faz = "Goes through the steps, one at a time."
+porque = "It isolates the effect of each, like hearing one section."
+[[linhas]]
+n = 11
+faz = "Copies the rates and halves the errors of one step."
+porque = "The `|` makes another dictionary, so the measured data stays untouched."
+[[linhas]]
+n = 12
+faz = "Shows the total for that attempt."
+porque = "It is a sum about priority. It does not say how to fix anything."
+
+[arquitetura]
+decisao = "The joinery invests in the drilling jig, tests it on 100 pieces and hands the weekly check to the drilling owner. The price is living with the cutting errors, which also annoy people, for one more quarter, and setting aside an hour a week to measure."
+validade = """
+Redo the analysis if one of these conditions appears:
+
+**Drilling stops being the biggest loss.** The next gain may be in cutting.
+
+**The errors travel together.** If a wrong measurement causes the wrong hole, multiplying the rates misleads, and the cause lies earlier.
+
+**The product changes.** Another material or machine calls for a new measurement.
+"""
+[[arquitetura.opcoes]]
+nome = "A jig for drilling"
+ganha = "It takes the total to about 80%."
+custa = "The jig, the test and the weekly check."
+motivo = "Chosen: it is the step where the same cut in errors pays off most."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One more person to inspect at the end"
+ganha = "Fewer errors reach the customer."
+custa = "A salary, and the rework goes on."
+motivo = "Turned down: it finds the error after it has cost wood and time."
+[[arquitetura.opcoes]]
+nome = "Train every step"
+ganha = "Nobody feels singled out."
+custa = "Four teams stopped for a day."
+motivo = "Turned down: it spends the same where the loss is small."
+
+[quebre]
+intro = "**The measure that hides the problem.** The joinery measures quality on delivery. Every piece that leaves is perfect, because somebody has already redone what was wrong."
+codigo = '''
+items = [
+    {"delivered": True, "redone": 0},
+    {"delivered": True, "redone": 2},
+    {"delivered": True, "redone": 1},
+    {"delivered": True, "redone": 0},
+]
+good = [item for item in items if item["delivered"]]
+print(f"No defect: {len(good) / len(items):.0%}")
+'''
+ler = "It prints 100%, and the sum is right. It answers another question, though. Two of the four pieces went back to the bench, and one of them went back twice. With this measure, the project would end before it began."
+conserto = '''
+items = [
+    {"delivered": True, "redone": 0},
+    {"delivered": True, "redone": 2},
+    {"delivered": True, "redone": 1},
+    {"delivered": True, "redone": 0},
+]
+good = [item for item in items if item["redone"] == 0]
+print(f"Right first time: {len(good) / len(items):.0%}")
+'''
+porque = "The measure now counts the rework, which is the problem defined at the start: 50%. When the measure cannot see the problem, the three steps after it work in the dark."
+
+[agora]
+pedido = "**Improve:** a jig, the piece that guides the drill, took drilling from 80% to 90% in the test. **Control** is still missing. The agreed rule is: below 85 right pieces in 100, stop and call the drilling owner. The next eight weeks had 91, 90, 92, 89, 90, 84, 83 and 91. Show the new total for the four steps, and the weeks when somebody has to act."
+dica = "`enumerate(weeks, 1)` gives the week number starting at 1."
+solucao = '''
+weeks = [91, 90, 92, 89, 90, 84, 83, 91]
+limit = 85
+print(f"New total: {0.98 * 0.95 * 0.90 * 0.96:.1%}")
+for week, right in enumerate(weeks, 1):
+    if right < limit:
+        print(f"Week {week}: {right}, stop and call the drilling owner")
+'''
+explica = "The total rises to 80.4%. Weeks 6 and 7 call for action: the jig may have worn out, or somebody new may not know about it. With no rule and no owner, the drop would only show up as a missed deadline. The limit of 85 was the team's choice; the control chart lesson shows how to draw limits from the data itself."
+
+[lembrar]
+resumo = "Define, measure, analyse, improve and control: the cause comes before the solution, and the project only ends when somebody looks after the result."
+[[lembrar.perguntas]]
+p = "Why do four good steps give a poor total?"
+r = "Because a piece has to pass all of them. Each takes away a share of what reached it."
+[[lembrar.perguntas]]
+p = "What is the difference between PDCA and DMAIC?"
+r = "PDCA is a short turn that tests one change. DMAIC organises a larger project in which the cause is still unknown. Several turns of PDCA fit inside \"improve\"."
+[[lembrar.perguntas]]
+p = "In an interview: \"when would you not use DMAIC?\""
+r = "When the cause is known and the fix is cheap: I fix it and measure. I also avoid it for creating something new, because there is no process to measure yet."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "DelliFraine and others (2010), Assessing the Evidence of Six Sigma and Lean in the Health Care Industry"
+url = "https://doi.org/10.1097/qmh.0b013e3181eb140e"
+apoia = "Review of 177 healthcare articles: only 34 reported outcomes, and under a third of those tested the change with statistics. The authors find very weak evidence that the method improves quality. Measure your own case. DOI 10.1097/qmh.0b013e3181eb140e."
+
+[[fontes]]
+tipo = "autora"
+texto = "DMAIC: reduza o retrabalho no fechamento de dados (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/dmaic-reduza-o-retrabalho-no-fechamento-de-dados-47i2"
+apoia = "The five steps in a hypothetical data reconciliation case, with the first pass as the measure."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "One section is off, and the whole choir sounds wrong"
+como = "Illustration. Each row is a section. Read the result on the right."
+alt = "Four rows of singers: soprano, alto and bass in tune, and tenor off key"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">One section at a time</text><circle cx="28" cy="56" r="8" fill="#b98560"/><path d="M17 82q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="58" cy="56" r="8" fill="#b98560"/><path d="M47 82q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="88" cy="56" r="8" fill="#b98560"/><path d="M77 82q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="118" cy="56" r="8" fill="#b98560"/><path d="M107 82q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="148" cy="56" r="8" fill="#b98560"/><path d="M137 82q0-16 11-16t11 16z" fill="#6aaeff"/><text x="182" y="74" font-size="16" fill="#e6edf3" text-anchor="start">soprano</text><text x="384" y="74" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">in tune</text><circle cx="28" cy="100" r="8" fill="#b98560"/><path d="M17 126q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="58" cy="100" r="8" fill="#b98560"/><path d="M47 126q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="88" cy="100" r="8" fill="#b98560"/><path d="M77 126q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="118" cy="100" r="8" fill="#b98560"/><path d="M107 126q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="148" cy="100" r="8" fill="#b98560"/><path d="M137 126q0-16 11-16t11 16z" fill="#6aaeff"/><text x="182" y="118" font-size="16" fill="#e6edf3" text-anchor="start">alto</text><text x="384" y="118" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">in tune</text><circle cx="28" cy="144" r="8" fill="#b98560"/><path d="M17 170q0-16 11-16t11 16z" fill="#fb8b8b"/><circle cx="58" cy="144" r="8" fill="#b98560"/><path d="M47 170q0-16 11-16t11 16z" fill="#fb8b8b"/><circle cx="88" cy="144" r="8" fill="#b98560"/><path d="M77 170q0-16 11-16t11 16z" fill="#fb8b8b"/><circle cx="118" cy="144" r="8" fill="#b98560"/><path d="M107 170q0-16 11-16t11 16z" fill="#fb8b8b"/><circle cx="148" cy="144" r="8" fill="#b98560"/><path d="M137 170q0-16 11-16t11 16z" fill="#fb8b8b"/><text x="182" y="162" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">tenor</text><text x="384" y="162" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">off key</text><circle cx="28" cy="188" r="8" fill="#b98560"/><path d="M17 214q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="58" cy="188" r="8" fill="#b98560"/><path d="M47 214q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="88" cy="188" r="8" fill="#b98560"/><path d="M77 214q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="118" cy="188" r="8" fill="#b98560"/><path d="M107 214q0-16 11-16t11 16z" fill="#6aaeff"/><circle cx="148" cy="188" r="8" fill="#b98560"/><path d="M137 214q0-16 11-16t11 16z" fill="#6aaeff"/><text x="182" y="206" font-size="16" fill="#e6edf3" text-anchor="start">bass</text><text x="384" y="206" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">in tune</text><text x="200" y="246" font-size="15" fill="#a9b7c6" text-anchor="middle">only one needs extra rehearsal</text></svg>
+'''
+
+[[visuais]]
+id = "passagem"
+secao = "rodar"
+titulo = "The biggest loss happens at drilling"
+como = "Funnel with 1,000 pieces. Each band shows how many are still without any error. On the left, the share that passed."
+alt = "Of 1,000 pieces, 980 pass measuring, 931 cutting, 745 drilling and 715 assembly"
+spec = '''{"type":"funnel","title":"","represents":"pieces without error","stages":[{"label":"Start","value":1000},{"label":"Measure","value":980},{"label":"Cut","value":931},{"label":"Drill","value":745},{"label":"Assemble","value":715}]}'''
+
+[[visuais]]
+id = "cinco"
+secao = "linhas"
+titulo = "Five questions, and the solution is only the fourth"
+como = "A list in order, from top to bottom. On the right, the joinery's answers."
+alt = "Define: pieces redone. Measure: 71.5% right first time. Analyse: drilling weighs most. Improve: a jig. Control: a limit and an owner"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><rect x="14" y="12" width="372" height="42" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="1.5"/><circle cx="38" cy="33" r="15" fill="#6aaeff"/><text x="38" y="39" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">D</text><text x="64" y="39" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Define</text><text x="376" y="39" font-size="15" fill="#a9b7c6" text-anchor="end">pieces redone</text><rect x="14" y="64" width="372" height="42" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="1.5"/><circle cx="38" cy="85" r="15" fill="#c084fc"/><text x="38" y="91" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">M</text><text x="64" y="91" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Measure</text><text x="376" y="91" font-size="15" fill="#a9b7c6" text-anchor="end">71.5% first time</text><rect x="14" y="116" width="372" height="42" rx="8" fill="#3a3216" stroke="#facc15" stroke-width="1.5"/><circle cx="38" cy="137" r="15" fill="#facc15"/><text x="38" y="143" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><text x="64" y="143" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Analyse</text><text x="376" y="143" font-size="15" fill="#a9b7c6" text-anchor="end">drilling weighs most</text><rect x="14" y="168" width="372" height="42" rx="8" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><circle cx="38" cy="189" r="15" fill="#34d399"/><text x="38" y="195" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">I</text><text x="64" y="195" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Improve</text><text x="376" y="195" font-size="15" fill="#a9b7c6" text-anchor="end">a jig, on trial</text><rect x="14" y="220" width="372" height="42" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="1.5"/><circle cx="38" cy="241" r="15" fill="#f472b6"/><text x="38" y="247" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><text x="64" y="247" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Control</text><text x="376" y="247" font-size="15" fill="#a9b7c6" text-anchor="end">a limit and an owner</text></svg>
+'''

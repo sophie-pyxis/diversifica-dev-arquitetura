@@ -1,0 +1,225 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "In a sequence of steps, the slowest one decides how much comes out at the end. Improving any other step only lengthens the queue in front of it."
+imagine = """
+A two-lane road crosses a river over a single-lane bridge. Widening the road to four lanes before the bridge takes more cars to the queue, and the same number to the other side.
+
+The bridge is the **constraint**: the point that limits the whole. Before building another bridge, there is something cheaper to do, such as stopping anyone from parking on it.
+"""
+
+[preveja]
+intro = "**The case.** A fictional second-hand furniture shop receives 9 pieces a day. Each piece goes through four steps: check (up to 12 a day), repair (8), photograph (3) and publish on the website (10). There is money to improve one step. The program follows 20 days, with no variation, to show the pure effect."
+codigo = '''
+def run(capacity, days=20):
+    queues = [0] * len(capacity)
+    listed = 0
+    for _ in range(days):
+        queues[0] += 9
+        for i, limit in enumerate(capacity):
+            moved = min(queues[i], limit)
+            queues[i] -= moved
+            if i + 1 < len(capacity):
+                queues[i + 1] += moved
+            else:
+                listed += moved
+    return listed, queues[2]
+
+cases = {"today": [12, 8, 3, 10], "more repair": [12, 16, 3, 10], "more photos": [12, 8, 6, 10]}
+for name, capacity in cases.items():
+    listed, queue = run(capacity)
+    print(f"{name}: {listed} on the website, {queue} waiting for a photo")
+'''
+pergunta = "The shop doubles the repair team, from 8 to 16 a day. Over 20 days, do more pieces reach the website, the same number or fewer?"
+resposta = "The same number: 60. The difference shows up in the photo room, where the queue goes from 100 to 120 pieces. Taking photos from 3 to 6 a day doubles the result, to 120."
+
+[rodar]
+intro = "Compare the first two lines of the output. The website number does not change, and the queue grows."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that runs the shop for 20 days."
+porque = "The three plans go through the same test."
+[[linhas]]
+n = 2
+faz = "Creates an empty queue before each step."
+porque = "The queues are where the constraint reveals itself."
+[[linhas]]
+n = 3
+faz = "Starts counting what reaches the website."
+porque = "Only that can be sold."
+[[linhas]]
+n = 4
+faz = "Repeats for each day."
+porque = "Twenty days show the trend."
+[[linhas]]
+n = 5
+faz = "Nine pieces arrive in the first queue."
+porque = "The arrivals are the same in all three plans."
+[[linhas]]
+n = 6
+faz = "Goes through the steps in order, with the limit of each."
+porque = "A piece can cross several steps in one day if there is capacity."
+[[linhas]]
+n = 7
+faz = "Moves the smaller of the queue and the limit."
+porque = "A step does no more than it receives and no more than it can."
+[[linhas]]
+n = 8
+faz = "Takes what moved out of the queue."
+porque = "The rest waits for the next day."
+[[linhas]]
+n = 9
+faz = "Asks whether there is a next step."
+porque = "The last one is different: a piece leaves it finished."
+[[linhas]]
+n = 10
+faz = "Puts the pieces in the next queue."
+porque = "The pace of one step becomes the arrivals of the next."
+[[linhas]]
+n = 11
+faz = "Otherwise, the piece has left the last step."
+porque = "That is the case for publishing."
+[[linhas]]
+n = 12
+faz = "Counts the published pieces."
+porque = "It is the result of the whole."
+[[linhas]]
+n = 13
+faz = "Returns the total and the queue before the photo."
+porque = "`queues[2]` is the wait for the third step."
+[[linhas]]
+n = 15
+faz = "Describes the shop today and the two plans."
+porque = "Each list has the capacities in the order of the steps."
+[[linhas]]
+n = 16
+faz = "Goes through the cases."
+porque = "Only the capacity changes."
+[[linhas]]
+n = 17
+faz = "Runs the shop with that plan."
+porque = "Real money would be spent only after the comparison."
+[[linhas]]
+n = 18
+faz = "Shows what reached the website and what was left waiting."
+porque = "The two numbers together explain the effect."
+
+[arquitetura]
+decisao = "The shop starts with the photo step, buying nothing: the repair team leaves each piece clean and in place, and the person taking photos does only that. If the queue still grows after two weeks, it buys a second camera. Repair now stops when 18 pieces are waiting. The price is seeing repair staff with nothing to repair on some days."
+validade = """
+Look for the constraint again if one of these conditions appears:
+
+**The queue has moved.** Another step has become the limit.
+
+**Arrivals have fallen.** With fewer than 3 pieces a day, the limit is supply, not the shop.
+
+**Pieces follow different routes.** With many paths and priorities, a single sequence does not describe the shop, and the constraint may change from one day to the next.
+"""
+[[arquitetura.opcoes]]
+nome = "Use the photo step better, and buy only afterwards"
+ganha = "A result with no spending, and a purchase backed by measurement."
+custa = "It changes the routine of two teams."
+motivo = "Chosen: photos do 3 a day, against 8 in the next slowest step."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Double the repair team"
+ganha = "Pieces ready sooner."
+custa = "Wages, and 20 more pieces in the queue."
+motivo = "Turned down: the website still gets 60 pieces in 20 days."
+[[arquitetura.opcoes]]
+nome = "Improve every step a little"
+ganha = "It seems fair to all the teams."
+custa = "It splits the money four ways, and three of the parts change nothing."
+motivo = "Turned down: only the constraint alters the total."
+
+[quebre]
+intro = "**The investment that did not stop.** Photos went from 3 to 9 a day and it worked. The manager approves one more camera, to reach 14."
+codigo = '''
+steps = {"check": 12, "repair": 8, "photograph": 9, "publish": 10}
+for photo in (9, 14):
+    steps["photograph"] = photo
+    print(f"{photo} photos a day: output {min(steps.values())}")
+'''
+ler = "There is no error on the screen, and both lines end in 8. Since the first improvement, the photo is no longer the slowest step. The second camera does not bring a single extra piece."
+conserto = '''
+steps = {"check": 12, "repair": 8, "photograph": 9, "publish": 10}
+constraint = min(steps, key=steps.get)
+print(f"output {steps[constraint]} a day, the limit is {constraint}")
+steps["repair"] = 9
+print(f"output {min(steps.values())} a day")
+'''
+porque = "The program looks for the constraint again before spending. It is now repair, with 8. A little more there takes it to 9, which is also everything that arrives in a day: from that point on, the limit is outside the shop, in the supply of pieces."
+
+[agora]
+pedido = "In real life, repair varies: some days bring 0 pieces and some bring 15. The photo step does up to 6 a day. If no piece is ready, the camera stands idle, and that time does not come back. Simulate 1,000 days and compare how many photos come out per day when the space before the photo holds 6, 12, 18 and 30 pieces."
+dica = "Draw the arrivals from 0, 5, 10 and 15, with seed 5. The queue never goes over the space: use `min`."
+solucao = '''
+from random import Random
+
+def photos(buffer):
+    draw = Random(5)
+    queue, taken = 0, 0
+    for _ in range(1000):
+        arriving = draw.choice([0, 5, 10, 15])
+        queue = min(buffer, queue + arriving)
+        moved = min(queue, 6)
+        queue -= moved
+        taken += moved
+    return taken / 1000
+
+for buffer in (6, 12, 18, 30):
+    print(f"up to {buffer} pieces waiting: {photos(buffer):.1f} a day")
+'''
+explica = "With room for 6, 4.2 photos come out a day, although the camera could do 6. With 18, it is 5.7. A small buffer in front of the constraint protects it from the bad days in repair. From 18 to 30 the gain is 0.2 and the room fills up: a buffer costs space and time too. The model assumes that repair stops when there is no room and, on average, can do more than the photo step."
+
+[lembrar]
+resumo = "Find the step that limits, make better use of what it already has, align the rest with it, only then add capacity, and look again."
+[[lembrar.perguntas]]
+p = "How do you find the constraint without a sum?"
+r = "Look for where work piles up and which next step is always waiting. Then confirm by measuring, because a queue can also come from a large batch or from an absence."
+[[lembrar.perguntas]]
+p = "Why make better use of the constraint before buying capacity?"
+r = "It usually costs less: take away what someone else can do, do not let it receive faulty work and never leave it without work."
+[[lembrar.perguntas]]
+p = "In an interview: \"your team develops fast and the security review delays everything. What do you do?\""
+r = "I show the queue with numbers, check that requests arrive complete and make development follow the pace of the review. I automate the repeated part, and only then ask for more people. I measure again, because the limit moves."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Theory of Constraints Institute, The five focusing steps"
+url = "https://www.tocinstitute.org/five-focusing-steps.html"
+apoia = "The five steps linked to Eliyahu Goldratt: identify, exploit, subordinate, elevate and begin again, before inertia becomes the constraint."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bacelar-Silva, Cox and Rodrigues (2020), Outcomes of managing healthcare services using the Theory of Constraints: a systematic review"
+url = "https://doi.org/10.1080/20476965.2020.1813056"
+apoia = "A review of 42 applications in health services, all with positive results reported. Some came from the field's own conferences; in my reading, that calls for caution, because failed cases tend not to be published. DOI 10.1080/20476965.2020.1813056."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "The bridge decides how many cars cross"
+como = "Illustration. Compare the queue before the bridge with the empty road after it."
+alt = "A road with many cars stopped before a narrow bridge; one car crosses and the road beyond is clear"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 96H140L160 118H240L260 96H400V176H260L240 154H160L140 176H0Z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M140 176L160 154H240L260 176V214H140Z" fill="#1b2f4a"/><path d="M150 196q12-8 24 0t24 0 24 0 24 0" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M8 136H136M264 136H392" stroke="#facc15" stroke-width="2" stroke-dasharray="12 9"/><rect x="8" y="104" width="28" height="15" rx="4" fill="#fb8b8b"/><rect x="15" y="107" width="11" height="9" rx="2" fill="#14181d"/><rect x="42" y="104" width="28" height="15" rx="4" fill="#facc15"/><rect x="49" y="107" width="11" height="9" rx="2" fill="#14181d"/><rect x="76" y="104" width="28" height="15" rx="4" fill="#f472b6"/><rect x="83" y="107" width="11" height="9" rx="2" fill="#14181d"/><rect x="110" y="106" width="28" height="15" rx="4" fill="#6aaeff"/><rect x="117" y="109" width="11" height="9" rx="2" fill="#14181d"/><rect x="8" y="149" width="28" height="15" rx="4" fill="#fb8b8b"/><rect x="15" y="152" width="11" height="9" rx="2" fill="#14181d"/><rect x="42" y="149" width="28" height="15" rx="4" fill="#facc15"/><rect x="49" y="152" width="11" height="9" rx="2" fill="#14181d"/><rect x="76" y="149" width="28" height="15" rx="4" fill="#f472b6"/><rect x="83" y="152" width="11" height="9" rx="2" fill="#14181d"/><g class="move"><rect x="180" y="128" width="28" height="15" rx="4" fill="#34d399"/><rect x="187" y="131" width="11" height="9" rx="2" fill="#14181d"/><animateTransform attributeName="transform" type="translate" values="0 0;150 0;150 0;0 0" keyTimes="0;.6;.99;1" dur="3.5s" repeatCount="indefinite"/></g><text x="70" y="80" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">queue</text><text x="200" y="80" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">one lane</text><text x="330" y="80" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">clear</text></svg>
+'''
+
+[[visuais]]
+id = "etapas"
+secao = "rodar"
+titulo = "The shortest bar is in charge"
+como = "Bars with the daily capacity of each step, from top to bottom. The shortest has a thicker outline."
+alt = "Check 12, repair 8, photograph 3, publish 10; 3 come out a day and the queue forms before the photo"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><text x="112" y="42" font-size="16" fill="#e6edf3" text-anchor="end">check</text><rect x="124" y="20" width="204" height="34" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="338" y="43" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">12</text><path d="M136 56L136 80" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M136 80l-6 -11h12z" fill="#a9bdd3"/><text x="112" y="104" font-size="16" fill="#e6edf3" text-anchor="end">repair</text><rect x="124" y="82" width="136" height="34" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="270" y="105" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">8</text><path d="M136 118L136 142" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M136 142l-6 -11h12z" fill="#a9bdd3"/><text x="112" y="166" font-size="16" fill="#e6edf3" text-anchor="end" font-weight="700">photograph</text><rect x="124" y="144" width="51" height="34" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="3"/><text x="185" y="167" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">3</text><path d="M136 180L136 204" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M136 204l-6 -11h12z" fill="#a9bdd3"/><text x="112" y="228" font-size="16" fill="#e6edf3" text-anchor="end">publish</text><rect x="124" y="206" width="170" height="34" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="304" y="229" font-size="17" fill="#6aaeff" text-anchor="start" font-weight="700">10</text><text x="214" y="152" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">100 in the queue</text><text x="214" y="172" font-size="15" fill="#facc15" text-anchor="start">after 20 days</text><text x="200" y="262" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">3 come out a day</text></svg>
+'''
+
+[[visuais]]
+id = "passos"
+secao = "lembrar"
+titulo = "Five steps, and the last returns to the first"
+como = "Cycle. Start at \"Find\" and follow the arrows. Money only comes in at the fourth step."
+alt = "Cycle with five steps: find, use well, align, add and look again"
+spec = '''{"type":"cycle","title":"","represents":"the five focusing steps","width":640,"radius":130,"center":"the constraint","steps":[{"label":"Find","sub":"where it piles up","kind":"source"},{"label":"Use well","sub":"never idle","kind":"app"},{"label":"Align","sub":"the rest to it","kind":"platform"},{"label":"Add","sub":"with money","kind":"gold"},{"label":"Look","sub":"again","kind":"env"}]}'''

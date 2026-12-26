@@ -1,0 +1,244 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Starting more things at once does not make more come out. Beyond what the team can work on, each extra item only adds to everyone's time."
+imagine = """
+Imagine reading twelve books at the same time, one page of each a day. You read plenty every day, and for months you finish none. Reading one at a time, the number of pages is the same, and the first book ends in the second week.
+
+A **limit on work in progress**, or WIP limit, is an agreement to open another book only when one is finished.
+"""
+
+[preveja]
+intro = "**The case.** A fictional library network has 4 people who update pages on its website. Each request needs 2 to 8 days of work, drawn with a fixed seed. Every day, each person works on one item and then sends it to the back of the line, to \"give everyone some attention\". New requests are always waiting."
+codigo = '''
+from random import Random
+
+def simulate(limit):
+    draw = Random(7)
+    open_items, times = [], []
+    for day in range(200):
+        while len(open_items) < limit:
+            open_items.append([draw.randrange(2, 9), day])
+        for _ in range(min(4, len(open_items))):
+            item = open_items.pop(0)
+            item[0] -= 1
+            if item[0]:
+                open_items.append(item)
+            else:
+                times.append(day - item[1] + 1)
+    return len(times), sum(times) / len(times)
+
+for limit in (2, 4, 16):
+    finished, average = simulate(limit)
+    print(f"limit {limit}: {finished} finished, {average:.1f} days each")
+'''
+pergunta = "The limit goes from 4 to 16 open items. Over 200 days, does the number finished go up four times, stay about the same or halve?"
+resposta = "It stays about the same: 167 with a limit of 4 and 161 with a limit of 16. The hands are the same four. What changes is the time of each item, from 4.8 to 18.7 days. With a limit of 2, half the team has no item and only 86 come out."
+
+[rodar]
+intro = "Compare the three lines of the output, first the number finished and then the days. The two columns do not move together."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator."
+porque = "The fixed seed gives the same list of requests in every run."
+[[linhas]]
+n = 3
+faz = "Creates the function that simulates one limit."
+porque = "That way the three scenarios follow the same rules."
+[[linhas]]
+n = 4
+faz = "Prepares the draw."
+porque = "The size of the requests comes from the same sequence in all three cases."
+[[linhas]]
+n = 5
+faz = "Starts with nothing open and no times measured."
+porque = "We are going to measure, not use a formula."
+[[linhas]]
+n = 6
+faz = "Goes through 200 days."
+porque = "It is long enough for the start to weigh little."
+[[linhas]]
+n = 7
+faz = "While there is room under the limit, pulls a request."
+porque = "The limit decides when to start. Here demand never runs out."
+[[linhas]]
+n = 8
+faz = "Opens an item with the work left and the day it started."
+porque = "`randrange(2, 9)` draws from 2 to 8."
+[[linhas]]
+n = 9
+faz = "Four people work, one on each item."
+porque = "With fewer items than people, somebody has nothing to do."
+[[linhas]]
+n = 10
+faz = "Takes the first in line."
+porque = "It is its turn today."
+[[linhas]]
+n = 11
+faz = "Takes off one day of work."
+porque = "A day of effort is worth the same in every scenario."
+[[linhas]]
+n = 12
+faz = "Asks whether anything is left."
+porque = "Zero counts as false."
+[[linhas]]
+n = 13
+faz = "Sends the item to the back of the line."
+porque = "This is the \"attention for everyone\" that makes each item wait for the others."
+[[linhas]]
+n = 14
+faz = "Otherwise, the item is finished."
+porque = "Only now can somebody use the page."
+[[linhas]]
+n = 15
+faz = "Records the days between start and finish."
+porque = "The time includes the wait between one turn and the next."
+[[linhas]]
+n = 16
+faz = "Returns how many finished and the average time."
+porque = "Those are the two questions people ask."
+[[linhas]]
+n = 18
+faz = "Tries three limits."
+porque = "One below the number of people, one equal to it and one far above."
+[[linhas]]
+n = 19
+faz = "Runs the simulation."
+porque = "Only the limit changes."
+[[linhas]]
+n = 20
+faz = "Shows the two results side by side."
+porque = "Looking at one alone leads to the wrong decision."
+
+[arquitetura]
+decisao = "The team adopts a limit of 6 for everything started and not finished, for four weeks, and looks at items finished and days per item together. The price is saying \"not yet\" to people who ask, and accepting that somebody will have no item of their own and will help another person."
+validade = """
+Change the limit if one of these conditions appears:
+
+**People have nothing to help with.** If it keeps happening and nothing is blocked, the limit is too low.
+
+**Time grows and output does not.** The limit is too high, or more items are getting blocked.
+
+**The work needs specialists.** If only one person does the reviews, a general limit does not solve it alone: that stage needs its own.
+"""
+[[arquitetura.opcoes]]
+nome = "Limit of 6, counting the waits"
+ganha = "Shorter times, with room for two blocked items."
+custa = "New requests wait outside, in plain sight."
+motivo = "Chosen: in the simulation with surprises, it delivers 733 items at 8.1 days each."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Limit of 4, one person per item"
+ganha = "The fewest things open."
+custa = "One blocked item already leaves somebody idle."
+motivo = "Turned down: output falls from 733 to 552 items."
+[[arquitetura.opcoes]]
+nome = "No limit, start everything"
+ganha = "Every request gets a \"we have started\"."
+custa = "More than 19 days per item, for a little more output."
+motivo = "Turned down: people want the page finished, not started."
+
+[quebre]
+intro = "**The limit with a back door.** The limit is 4, but the team agreed that a waiting item does not count. The program decides whether another can start."
+codigo = '''
+board = {"doing": 3, "waiting for a file": 5, "review": 2}
+limit = 4
+count = board["doing"]
+print(f"{count} in progress. Can we pull another? {count < limit}")
+'''
+ler = "The program answers `True` with 10 items started and not finished. Each item that gets stuck leaves the count, opens a place and calls in one more. The wait grows without anybody going over the limit on paper."
+conserto = '''
+board = {"doing": 3, "waiting for a file": 5, "review": 2}
+limit = 4
+count = sum(board.values())
+print(f"{count} in progress. Can we pull another? {count < limit}")
+'''
+porque = "By the definition in the Kanban guide, work in progress is everything between the agreed start and finish, waiting items included. The answer is now `False`, and the useful action becomes chasing the 5 files or helping with the review."
+
+[agora]
+pedido = "The opening model has no surprises. Add one: every day, each item has a 30% chance of being blocked, and nobody can work on it. The team now looks after the oldest item that is free. Compare limits of 4, 6, 8 and 16 over 1,000 days. Which would you choose?"
+dica = "Each day, go once through all the items, in order. Keep the number of hands still free in a variable."
+solucao = '''
+from random import Random
+
+def simulate(limit, chance=0.3):
+    draw = Random(7)
+    open_items, times = [], []
+    for day in range(1000):
+        while len(open_items) < limit:
+            open_items.append([draw.randrange(2, 9), day])
+        hands = 4
+        for _ in range(limit):
+            item = open_items.pop(0)
+            if hands and draw.random() > chance:
+                hands -= 1
+                item[0] -= 1
+            if item[0]:
+                open_items.append(item)
+            else:
+                times.append(day - item[1] + 1)
+    return len(times), sum(times) / len(times)
+
+for limit in (4, 6, 8, 16):
+    finished, average = simulate(limit)
+    print(f"limit {limit}: {finished} finished, {average:.1f} days each")
+'''
+explica = "With surprises, a limit equal to the number of people loses output: 552 finished. With 6 it is 733 and with 8 it is 784, at about 10 days per item. Going up to 16 brings only 46 more and almost doubles the time, to 19.2 days. Between 6 and 8 is a good starting point for this model. It assumes that everyone can do everything and that switching items costs nothing; in real life, both matter."
+
+[lembrar]
+resumo = "Too low a limit leaves people idle; too high a limit leaves work idle. Start near the number of people and adjust by measuring."
+[[lembrar.perguntas]]
+p = "Does a blocked item count towards the limit?"
+r = "Yes, because it has started and has not finished. Leaving it out hides the wait and opens a place for one more."
+[[lembrar.perguntas]]
+p = "The column is full and you have finished your item. What do you do?"
+r = "Help to finish or unblock something already open, before pulling in a new item."
+[[lembrar.perguntas]]
+p = "In an interview: \"what WIP limit would you use?\""
+r = "I start near the number of people, with some slack for blocked items, and measure output and time together. I say that no number is universal: in a study of five teams, less open work came with shorter lead times, but more open work came with higher measured productivity."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sjøberg (2018), An empirical study of WIP in kanban teams"
+url = "https://doi.org/10.1145/3239235.3239238"
+apoia = "More than 8,000 items from five teams: less work in progress came with shorter lead times, but measured productivity rose with open work. The author warns that indicating an optimal limit is difficult. DOI 10.1145/3239235.3239238."
+
+[[fontes]]
+tipo = "oficial"
+texto = "The Kanban Guide, May 2025 edition"
+url = "https://kanbanguides.org/the-kanban-guide/2025.5/"
+apoia = "What counts as work in progress, and the idea of pulling an item only when there is a signal of capacity."
+
+[[fontes]]
+tipo = "autora"
+texto = "Lean: o limite de trabalho em andamento vale quando a fila aperta (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/lean-o-limite-de-trabalho-em-andamento-vale-quando-a-fila-aperta-1o9n"
+apoia = "How to treat blocked items and exceptions without emptying the limit of meaning."
+
+[[visuais]]
+id = "livros"
+secao = "imagine"
+titulo = "Twelve open books, none finished"
+como = "Illustration. On the left, every book has a bookmark in the middle. On the right, one is open and two have been read."
+alt = "On the left, a shelf of twelve bookmarked books; on the right, one open book beside two that have been read"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><path d="M200 20V226" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><path d="M14 176H186M214 176H386" stroke="#8a5a35" stroke-width="8"/><rect x="20" y="110" width="12" height="62" fill="#1b2f4a" stroke="#6aaeff"/><rect x="23" y="100" width="6" height="22" fill="#fb8b8b"/><rect x="33.6" y="103" width="12" height="69" fill="#3a3216" stroke="#facc15"/><rect x="36.6" y="93" width="6" height="22" fill="#fb8b8b"/><rect x="47.2" y="96" width="12" height="76" fill="#173a30" stroke="#34d399"/><rect x="50.2" y="86" width="6" height="22" fill="#fb8b8b"/><rect x="60.8" y="89" width="12" height="83" fill="#3d2738" stroke="#f472b6"/><rect x="63.8" y="79" width="6" height="22" fill="#fb8b8b"/><rect x="74.4" y="82" width="12" height="90" fill="#322a46" stroke="#c084fc"/><rect x="77.4" y="72" width="6" height="22" fill="#fb8b8b"/><rect x="88" y="105" width="12" height="67" fill="#3f2529" stroke="#fb8b8b"/><rect x="91" y="95" width="6" height="22" fill="#fb8b8b"/><rect x="101.6" y="98" width="12" height="74" fill="#1b2f4a" stroke="#6aaeff"/><rect x="104.6" y="88" width="6" height="22" fill="#fb8b8b"/><rect x="115.2" y="91" width="12" height="81" fill="#3a3216" stroke="#facc15"/><rect x="118.2" y="81" width="6" height="22" fill="#fb8b8b"/><rect x="128.8" y="84" width="12" height="88" fill="#173a30" stroke="#34d399"/><rect x="131.8" y="74" width="6" height="22" fill="#fb8b8b"/><rect x="142.4" y="107" width="12" height="65" fill="#3d2738" stroke="#f472b6"/><rect x="145.4" y="97" width="6" height="22" fill="#fb8b8b"/><rect x="156" y="100" width="12" height="72" fill="#322a46" stroke="#c084fc"/><rect x="159" y="90" width="6" height="22" fill="#fb8b8b"/><rect x="169.6" y="93" width="12" height="79" fill="#3f2529" stroke="#fb8b8b"/><rect x="172.6" y="83" width="6" height="22" fill="#fb8b8b"/><rect x="330" y="86" width="20" height="86" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="354" y="86" width="20" height="86" fill="#3a3216" stroke="#facc15" stroke-width="2"/><path d="M224 112q24-14 46 0q22-14 46 0v50q-24-12-46 0q-22-12-46 0z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M270 112v50" stroke="#8a6d3b" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="2"><path d="M234 122h26M234 132h26M234 142h26M280 122h26M280 132h26"/></g><path class="move" d="M280 142h26" stroke="#c2410c" stroke-width="3"><animate attributeName="stroke-dasharray" values="26 0;26 0;0 26;26 0" dur="3s" repeatCount="indefinite"/></path><text x="100" y="40" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">12 started</text><text x="300" y="40" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 at a time</text><text x="100" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">none finished</text><text x="300" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">two already read</text></svg>
+'''
+
+[[visuais]]
+id = "barras"
+secao = "rodar"
+titulo = "From 4 to 16, the output is the same and the time is four times longer"
+como = "Bars from the program's output. At the top, items finished in 200 days; at the bottom, days per item. Compare limits 4 and 16."
+alt = "Finished: 86, 167 and 161 for limits 2, 4 and 16. Days per item: 4.6, 4.8 and 18.7"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">The effect of the limit</text><text x="14" y="54" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">finished in 200 days</text><text x="84" y="80" font-size="15" fill="#a9b7c6" text-anchor="end">limit 2</text><rect x="92" y="64" width="108" height="21" rx="4" fill="#6aaeff"/><text x="208.1437125748503" y="80" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">86</text><text x="84" y="107" font-size="15" fill="#a9b7c6" text-anchor="end">limit 4</text><rect x="92" y="91" width="210" height="21" rx="4" fill="#6aaeff"/><text x="310.0" y="107" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">167</text><text x="84" y="134" font-size="15" fill="#a9b7c6" text-anchor="end">limit 16</text><rect x="92" y="118" width="202" height="21" rx="4" fill="#6aaeff"/><text x="302.45508982035926" y="134" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">161</text><text x="14" y="162" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">days per item</text><text x="84" y="188" font-size="15" fill="#a9b7c6" text-anchor="end">limit 2</text><rect x="92" y="172" width="52" height="21" rx="4" fill="#facc15"/><text x="151.6577540106952" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">4.6</text><text x="84" y="215" font-size="15" fill="#a9b7c6" text-anchor="end">limit 4</text><rect x="92" y="199" width="54" height="21" rx="4" fill="#facc15"/><text x="153.90374331550802" y="215" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">4.8</text><text x="84" y="242" font-size="15" fill="#a9b7c6" text-anchor="end">limit 16</text><rect x="92" y="226" width="210" height="21" rx="4" fill="#facc15"/><text x="310.0" y="242" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">18.7</text></svg>
+'''
+
+[[visuais]]
+id = "joelho"
+secao = "agora"
+titulo = "With surprises, the gain fades after 8"
+como = "Bars with the items finished in 1,000 days for each limit. After 8, they grow very little."
+alt = "Bars rising from 552 at limit 4 to 733 at 6, 784 at 8 and 830 at 16"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"items finished in 1,000 days","x":["limit 4","limit 6","limit 8","limit 16"],"series":[{"name":"Finished","values":[552,733,784,830]}]}'''

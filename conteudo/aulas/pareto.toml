@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um gráfico de Pareto ordena as causas da maior para a menor. Antes de desenhar, escolha a medida: a causa que mais aparece pode não ser a que mais custa."
+imagine = """
+Alguém quer gastar menos e anota tudo por um mês. Vinte cafés na rua ocupam vinte linhas do caderno. O conserto da geladeira ocupa uma. Pela quantidade de linhas, o vilão é o café. Pelo dinheiro, a geladeira custou bem mais.
+
+O caderno é o mesmo. A resposta mudou porque a pergunta mudou de "o que acontece mais" para "o que pesa mais".
+"""
+
+[preveja]
+intro = "**O caso.** Uma empresa fictícia de ônibus anotou 100 paradas em um trimestre. Cada causa traz quantas vezes ocorreu e quantas horas, em média, o ônibus ficou fora da rua. Os números são inventados."
+codigo = '''
+paradas = {"porta": (60, 0.3), "pneu": (20, 1), "motor": (10, 6), "painel": (10, 0.5)}
+por_vezes = sorted(paradas, key=lambda causa: paradas[causa][0], reverse=True)
+horas = {causa: vezes * media for causa, (vezes, media) in paradas.items()}
+por_horas = sorted(horas, key=horas.get, reverse=True)
+total = sum(horas.values())
+print("Mais frequente:", por_vezes[0])
+soma = 0
+for causa in por_horas:
+    soma += horas[causa]
+    print(f"{causa}: {horas[causa]:.0f} h, acumulado {soma / total:.0%}")
+'''
+pergunta = "A porta causou 60 das 100 paradas. Pelas horas perdidas, ela fica em primeiro, segundo ou terceiro lugar?"
+resposta = "Terceiro. O motor parou 10 vezes e custou 60 horas, 58% do total. A porta parou 60 vezes e custou 18 horas."
+
+[rodar]
+intro = "Compare a causa mais frequente, na primeira linha, com a ordem das horas logo abaixo."
+
+[[linhas]]
+n = 1
+faz = "Guarda, para cada causa, as vezes e as horas médias."
+porque = "As duas medidas vêm das mesmas 100 paradas."
+[[linhas]]
+n = 2
+faz = "Ordena pelas vezes, da maior para a menor."
+porque = "É o Pareto que quase toda reunião mostra."
+[[linhas]]
+n = 3
+faz = "Multiplica vezes por horas médias."
+porque = "Agora cada causa tem o peso dela para quem espera o ônibus."
+[[linhas]]
+n = 4
+faz = "Ordena pelas horas."
+porque = "A mesma lista, com outra pergunta."
+[[linhas]]
+n = 5
+faz = "Soma todas as horas."
+porque = "Sem o total, não há porcentagem."
+[[linhas]]
+n = 6
+faz = "Mostra a causa mais frequente."
+porque = "Serve de comparação."
+[[linhas]]
+n = 7
+faz = "Começa a soma acumulada em zero."
+porque = "É a linha que sobe no gráfico de Pareto."
+[[linhas]]
+n = 8
+faz = "Percorre as causas da mais cara para a mais barata."
+porque = "A ordem faz o acumulado subir depressa no começo."
+[[linhas]]
+n = 9
+faz = "Junta as horas da causa à soma."
+porque = "Mostra quanto do problema as primeiras causas explicam."
+[[linhas]]
+n = 10
+faz = "Mostra horas e acumulado."
+porque = "Motor e pneu somam 78%. Não espere 80 e 20 exatos: essa proporção é um lembrete, não uma lei."
+
+[arquitetura]
+decisao = "A empresa ordena por horas fora da rua e investiga primeiro o motor. A porta continua dando trabalho à oficina por mais um trimestre: esse é o preço, e a equipe da oficina soube antes do resto. Qualquer parada com risco a passageiros fica fora da fila e é tratada no dia."
+validade = """
+Ordene de novo se uma destas condições aparecer:
+
+**A consequência muda.** Se a multa passa a ser por viagem cancelada, horas deixam de ser a medida certa.
+
+**A categoria mistura causas.** "Motor" pode ser óleo, correia e sensor; abra a barra antes de gastar.
+
+**A primeira causa foi reduzida.** O gráfico envelhece junto com o conserto.
+"""
+[[arquitetura.opcoes]]
+nome = "Ordenar por horas fora da rua"
+ganha = "Olha para quem espera o ônibus."
+custa = "Exige anotar o começo e o fim de cada parada."
+motivo = "Escolhida: é a consequência que a empresa quer reduzir."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ordenar por quantidade"
+ganha = "O dado já existe."
+custa = "Leva o dinheiro para a porta, que pesa 18 horas em 103."
+motivo = "Recusada para o orçamento; serve para planejar a rotina da oficina."
+[[arquitetura.opcoes]]
+nome = "Uma nota que junta tudo"
+ganha = "Parece completa."
+custa = "Ninguém sabe explicar por que a causa ganhou 7,3."
+motivo = "Recusada: esconde a escolha dentro dos pesos."
+
+[quebre]
+intro = "**Contar avisos em vez de paradas.** O sistema da garagem repete o aviso enquanto o defeito continua. A parada P2 gerou quatro avisos sozinha."
+codigo = '''
+from collections import Counter
+
+avisos = [("P1", "porta"), ("P2", "painel"), ("P2", "painel"), ("P2", "painel"),
+          ("P2", "painel"), ("P3", "porta"), ("P4", "porta")]
+contagem = Counter(causa for parada, causa in avisos)
+print(contagem.most_common())
+'''
+ler = "O painel aparece em primeiro, com 4, e a porta em segundo, com 3. Nada quebrou. Mas o painel parou um ônibus uma vez, e a porta parou três. A lista mede quem avisa mais."
+conserto = '''
+from collections import Counter
+
+avisos = [("P1", "porta"), ("P2", "painel"), ("P2", "painel"), ("P2", "painel"),
+          ("P2", "painel"), ("P3", "porta"), ("P4", "porta")]
+contagem = Counter(dict(avisos).values())
+print(contagem.most_common())
+'''
+porque = "O dicionário guarda uma causa por parada, porque a chave não se repete. A porta fica com 3 e o painel com 1. Se uma parada puder ter duas causas, a equipe precisa combinar qual conta antes de ordenar."
+
+[agora]
+pedido = "Sempre haverá uma barra maior, mesmo quando todas as causas são iguais. Simule: cinco causas com a mesma chance, 2.000 repetições, semente 4. Qual é, em média, a fatia da maior causa com 20, 100 e 500 casos? Sem acaso, seria 20%."
+dica = "`sorteio.randrange(5)` escolhe uma causa. Conte em uma lista com cinco zeros e guarde `max(contas) / casos`."
+solucao = '''
+from random import Random
+
+def maior_fatia(casos, vezes=2000):
+    sorteio = Random(4)
+    fatias = 0
+    for _ in range(vezes):
+        contas = [0] * 5
+        for _ in range(casos):
+            contas[sorteio.randrange(5)] += 1
+        fatias += max(contas) / casos
+    return fatias / vezes
+
+for casos in (20, 100, 500):
+    print(f"{casos}: maior causa com {maior_fatia(casos):.0%}")
+'''
+explica = "Com 20 casos, a \"campeã\" fica com 32% em média, embora nenhuma causa seja pior que a outra. Com 100 casos, 25%; com 500, 22%. Por isso, com poucos casos, uma barra um pouco maior é pouco para mover um orçamento. O modelo supõe casos independentes; um lote de portas com defeito quebra essa suposição."
+
+[lembrar]
+resumo = "Escolha a medida pela consequência, conte cada ocorrência uma vez e desconfie de barras com poucos casos."
+[[lembrar.perguntas]]
+p = "Por que dois gráficos de Pareto da mesma base podem discordar?"
+r = "Porque um ordena por quantidade e o outro por consequência, como horas, dinheiro ou pessoas afetadas."
+[[lembrar.perguntas]]
+p = "A primeira barra diz o que consertar?"
+r = "Diz onde investigar. O conserto depende da causa por trás dela e do preço de mudá-la."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a causa mais rara é um risco à segurança. O Pareto a colocou em último. E agora?\""
+r = "Ela sai da fila. O Pareto ordena o que se pode comparar pela mesma medida; um risco grave é tratado por critério próprio, mesmo com um caso só."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wilkinson (2006), Revising the Pareto Chart"
+url = "https://doi.org/10.1198/000313006X152243"
+apoia = "Descreve o gráfico, com barras em ordem e linha acumulada, diz que ele é muito usado em controle de qualidade e propõe revisões para corrigir problemas dele. DOI 10.1198/000313006X152243."
+
+[[fontes]]
+tipo = "autora"
+texto = "Six Sigma: o Pareto muda quando você mede o impacto"
+url = "https://dev.to/sophie-pyxis/six-sigma-o-pareto-muda-quando-voce-mede-o-impacto-4md7"
+apoia = "Dois gráficos com a mesma base fictícia, um por frequência e outro por esforço."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "Vinte linhas de café pesam menos que uma de conserto"
+como = "Ilustração. À esquerda, muitos gastos pequenos. À direita, um só. Os valores são inventados."
+alt = "Vinte xícaras de café somam 120 reais; uma geladeira em conserto custa 480 reais"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="100" y="30" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">20 vezes</text><text x="300" y="30" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">1 vez</text><path d="M24 48h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M42 51q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M56 48h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M74 51q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M88 48h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M106 51q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M120 48h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M138 51q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M152 48h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M170 51q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M24 82h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M42 85q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M56 82h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M74 85q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M88 82h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M106 85q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M120 82h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M138 85q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M152 82h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M170 85q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M24 116h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M42 119q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M56 116h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M74 119q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M88 116h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M106 119q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M120 116h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M138 119q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M152 116h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M170 119q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M24 150h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M42 153q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M56 150h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M74 153q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M88 150h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M106 153q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M120 150h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M138 153q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M152 150h18v13q0 7-9 7t-9-7z" fill="#facc15"/><path d="M170 153q8 0 8 5t-8 5" fill="none" stroke="#facc15" stroke-width="2.5"/><rect x="262" y="48" width="76" height="130" rx="8" fill="#cbd5e1"/><path d="M262 94H338" stroke="#64748b" stroke-width="3"/><path d="M272 66v16M272 106v26" stroke="#64748b" stroke-width="5" stroke-linecap="round"/><path d="M308 112l-10 18h12l-8 20" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 20V216" stroke="#2f3b4b" stroke-width="2"/><text x="100" y="206" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">R$ 120</text><text x="300" y="206" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">R$ 480</text><text x="200" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">quantas vezes ou quanto pesa?</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "rodar"
+titulo = "Motor e porta trocam de lugar"
+como = "Duas listas das mesmas paradas. Siga as linhas da esquerda para a direita: as grossas são as que trocam."
+alt = "Por vezes: porta 60, pneu 20, motor 10, painel 10. Por horas: motor 60, pneu 20, porta 18, painel 5"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="84" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">por vezes</text><text x="316" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">por horas</text><path d="M150 66L250 166" stroke="#6aaeff" stroke-width="4" fill="none"/><path d="M150 116L250 116" stroke="#94a3b8" stroke-width="2" fill="none"/><path d="M150 166L250 66" stroke="#fb8b8b" stroke-width="4" fill="none"/><path d="M150 216L250 216" stroke="#94a3b8" stroke-width="2" fill="none"/><rect x="14" y="46" width="136" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="24" y="72" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">porta</text><text x="140" y="72" font-size="15" fill="#a9b7c6" text-anchor="end">60</text><rect x="14" y="96" width="136" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="24" y="122" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">pneu</text><text x="140" y="122" font-size="15" fill="#a9b7c6" text-anchor="end">20</text><rect x="14" y="146" width="136" height="40" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="24" y="172" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">motor</text><text x="140" y="172" font-size="15" fill="#a9b7c6" text-anchor="end">10</text><rect x="14" y="196" width="136" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="24" y="222" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">painel</text><text x="140" y="222" font-size="15" fill="#a9b7c6" text-anchor="end">10</text><rect x="250" y="46" width="136" height="40" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="260" y="72" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">motor</text><text x="376" y="72" font-size="15" fill="#a9b7c6" text-anchor="end">60 h</text><rect x="250" y="96" width="136" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="260" y="122" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">pneu</text><text x="376" y="122" font-size="15" fill="#a9b7c6" text-anchor="end">20 h</text><rect x="250" y="146" width="136" height="40" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="260" y="172" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">porta</text><text x="376" y="172" font-size="15" fill="#a9b7c6" text-anchor="end">18 h</text><rect x="250" y="196" width="136" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="260" y="222" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">painel</text><text x="376" y="222" font-size="15" fill="#a9b7c6" text-anchor="end">5 h</text></svg>
+'''
+
+[[visuais]]
+id = "acaso"
+secao = "agora"
+titulo = "Com poucos casos, o acaso fabrica uma campeã"
+como = "Barras com a fatia média da maior causa quando as cinco são iguais. O certo seria 20%."
+alt = "32% com 20 casos, 25% com 100 e 22% com 500"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"fatia da maior causa, em porcentagem","x":["20 casos","100 casos","500 casos"],"series":[{"name":"% da maior","values":[32,25,22]}]}'''

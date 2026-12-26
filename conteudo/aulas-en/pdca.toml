@@ -1,0 +1,205 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Write down what you expect to see before you change anything, change it in a small group, compare, and only then decide. Small protects the workflow; the written prediction protects you from fooling yourself."
+imagine = """
+Someone cooking for fifty people tastes a spoonful before salting the pot. If the spoonful is bad, one spoonful is lost.
+
+**PDCA** is that gesture with a name: plan, do, check, act. Planning includes saying what taste you expect. Without that, any taste seems good to someone in a hurry to serve.
+"""
+
+[preveja]
+intro = "**The case.** At a fictional public library, 30% of books come back late. The team thinks a reminder the day before would help. The plan was written first: reach 20% or less, with at most 3 complaints, over 50 loans at a single branch. The test is over. The numbers are invented."
+codigo = '''
+plan = {"late_today": 0.30, "target": 0.20, "max_complaints": 3}
+loans, late, complaints = 50, 9, 2
+late_share = late / loans
+improved = late_share <= plan["target"]
+no_harm = complaints <= plan["max_complaints"]
+if improved and no_harm:
+    act = "extend to one more branch and measure again"
+elif improved:
+    act = "adjust the message before extending"
+else:
+    act = "drop it and test another cause"
+print(f"Late: {plan['late_today']:.0%} before, {late_share:.0%} in the test")
+print(f"Act: {act}")
+'''
+pergunta = "There were 9 late returns in 50 and 2 complaints. Does the program say extend, adjust or drop?"
+resposta = "Extend to one more branch. The late share was 18%, below the target, and complaints stayed within the agreed limit. \"Extend\" does not mean taking it to the whole town: it is another cycle, with another measurement."
+
+[rodar]
+intro = "See where each number in the decision comes from. The target and the limit are on the first line, written before the test."
+
+[[linhas]]
+n = 1
+faz = "Keeps the plan: how things are, where to get to and what harm is acceptable."
+porque = "This is \"plan\", and it is dated before the test."
+[[linhas]]
+n = 2
+faz = "Records what happened."
+porque = "This is \"do\": 50 loans at one branch."
+[[linhas]]
+n = 3
+faz = "Works out the late share."
+porque = "\"Check\" begins. The sum is the same one used for the 30%."
+[[linhas]]
+n = 4
+faz = "Compares it with the target."
+porque = "The question already has a right and a wrong answer."
+[[linhas]]
+n = 5
+faz = "Compares the complaints with the limit."
+porque = "A change can hit the target and annoy many people."
+[[linhas]]
+n = 6
+faz = "Tests whether it improved without harm."
+porque = "Both conditions were agreed beforehand."
+[[linhas]]
+n = 7
+faz = "Decides to extend a little."
+porque = "This is \"act\". The next cycle may give another result."
+[[linhas]]
+n = 8
+faz = "Tests whether it improved, but with harm."
+porque = "The effect is there and the form is wrong."
+[[linhas]]
+n = 9
+faz = "Decides to adjust."
+porque = "Change one thing and test again."
+[[linhas]]
+n = 10
+faz = "What is left is the case where it did not improve."
+porque = "That is a good result for a test too: it cost little and gave an answer."
+[[linhas]]
+n = 11
+faz = "Decides to drop it."
+porque = "The cause of late returns may be another, such as the opening hours."
+[[linhas]]
+n = 12
+faz = "Shows the before and the test."
+porque = "Both numbers stay on record."
+[[linhas]]
+n = 13
+faz = "Shows the decision."
+porque = "Whoever reads it knows what comes next."
+
+[arquitetura]
+decisao = "The library tests the reminder at one branch, with 50 loans, a target of 20% and a limit of 3 complaints. If it passes, it extends to another branch with 200 before deciding for the network. The price is two months until the final decision, and one month in which only some people get the reminder."
+validade = """
+Redo the plan if one of these conditions appears:
+
+**The period is unusual.** Holidays or a change in opening hours during the test mix two effects.
+
+**Two things changed together.** Without knowing which one worked, the next decision is a guess.
+
+**The change cannot be small.** A new law or a core system switch calls for rehearsal and a way back, not a pilot.
+"""
+[[arquitetura.opcoes]]
+nome = "One branch, 50 loans and a written target"
+ganha = "An answer in a month, at low risk."
+custa = "Chance still misleads in about 8% of cases."
+motivo = "Chosen: the second round, with 200, reduces that risk."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The whole network at once"
+ganha = "Everyone gets it straight away."
+custa = "If it annoys people, it annoys the town, and there is nothing to compare with."
+motivo = "Turned down: nobody would know whether it was the reminder or the season."
+[[arquitetura.opcoes]]
+nome = "A test with 20 loans"
+ganha = "An answer in a week."
+custa = "One in four useless tests would look good."
+motivo = "Turned down: too quick to trust."
+
+[quebre]
+intro = "**The target that follows the result.** Another test gave 28% late. The team was excited and wrote the target after seeing the number."
+codigo = '''
+late_share = 14 / 50
+target = late_share + 0.01
+worked = late_share <= target
+print(f"Result {late_share:.0%}. Did it work? {worked}")
+'''
+ler = "The program answers `True`, and would answer the same for any result, even 90%. The target was worked out from the very thing it was meant to judge. In a meeting, it sounds like \"well, it is an improvement\"."
+conserto = '''
+target = 0.20
+late_share = 14 / 50
+worked = late_share <= target
+print(f"Result {late_share:.0%}. Did it work? {worked}")
+'''
+porque = "The target line moves up and stops depending on the result. From 30% to 28%, over 50 loans, is a single late return fewer. Writing the target beforehand, somewhere with a date, is what lets you hear a \"no\"."
+
+[agora]
+pedido = "Too small also misleads. Suppose the reminder does **nothing** and the true late share stays at 30%. Simulate 2,000 tests of each size, with seed 5, and find in how many of them chance shows 20% or less: with 20, 50 and 200 loans."
+dica = "Each loan is late when `draw.random() < 0.3`. Count the late ones in the test and compare with 20% of its size."
+solucao = '''
+from random import Random
+
+def false_hope(loans, tests=2000):
+    draw = Random(5)
+    misled = 0
+    for _ in range(tests):
+        late = sum(draw.random() < 0.3 for _ in range(loans))
+        misled += late <= 0.2 * loans
+    return misled / tests
+
+for loans in (20, 50, 200):
+    chance = false_hope(loans)
+    print(f"{loans}: {chance:.1%} of the time it looks better")
+'''
+explica = "With 20 loans, a useless reminder seems to work in 25.4% of the tests. With 50, in 7.9%; with 200, almost never. That is why the lesson's case extends to one branch and measures again, without declaring victory. The model assumes each loan is late independently; holidays or a bus strike affect many at the same time."
+
+[lembrar]
+resumo = "A written prediction, a small group, an honest comparison, a decision, and another turn."
+[[lembrar.perguntas]]
+p = "What has to be written down before running the test?"
+r = "How things are today, what you expect to see, the harm you accept, the size of the group and the date of the decision."
+[[lembrar.perguntas]]
+p = "The test missed the target. Did the cycle fail?"
+r = "No. It answered the question at low cost. It would fail if nobody recorded what was learned."
+[[lembrar.perguntas]]
+p = "In an interview: \"why not roll it out to everyone at once?\""
+r = "Because the mistake would be the size of the whole workflow, with nothing to compare against. I test in a group large enough for chance not to decide, with an agreed way back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Taylor and others (2013), Systematic review of the application of the plan–do–study–act method to improve quality in healthcare"
+url = "https://doi.org/10.1136/bmjqs-2013-001862"
+apoia = "Prediction, small tests, repeated cycles and data over time as parts of the method. Fewer than 20% of the 73 articles reviewed fully documented a sequence of cycles. DOI 10.1136/bmjqs-2013-001862."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Reed and Card (2015), The problem with Plan-Do-Study-Act cycles"
+url = "https://doi.org/10.1136/bmjqs-2015-005076"
+apoia = "The method looks simpler than it is; applying it well takes rigour and investment. DOI 10.1136/bmjqs-2015-005076."
+
+[[fontes]]
+tipo = "autora"
+texto = "PDCA: teste uma mudança pequena antes de mexer no fluxo inteiro (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/pdca-teste-uma-mudanca-pequena-antes-de-mexer-no-fluxo-inteiro-4a4"
+apoia = "A pilot on data access requests, with a hypothesis and a criterion."
+
+[[visuais]]
+id = "sopa"
+secao = "imagine"
+titulo = "Taste the spoonful before salting the pot"
+como = "Illustration. On the left, the whole workflow. On the right, the test."
+alt = "A large steaming pot and, beside it, a spoon with a little soup"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M50 110H230V170Q230 212 190 212H90Q50 212 50 170Z" fill="#94a3b8"/><rect x="38" y="100" width="204" height="14" rx="7" fill="#cbd5e1"/><ellipse cx="140" cy="102" rx="88" ry="10" fill="#c2410c"/><g fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round"><path d="M110 80q8-12 0-24M140 76q8-12 0-24M170 80q8-12 0-24"/></g><g class="move"><path d="M302 118L372 70" stroke="#8a5a35" stroke-width="7" stroke-linecap="round"/><ellipse cx="290" cy="126" rx="24" ry="13" fill="#8a5a35"/><ellipse cx="290" cy="123" rx="17" ry="7" fill="#c2410c"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/></g><text x="140" y="34" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">50 plates</text><text x="140" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">a mistake costs the party</text><text x="306" y="166" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 spoonful</text><text x="306" y="188" font-size="15" fill="#a9b7c6" text-anchor="middle">costs one spoonful</text></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "linhas"
+titulo = "Every turn starts with a prediction"
+como = "Cycle. Start at the top. After acting, the next turn starts from what you learned."
+alt = "Cycle with four steps: plan, do, check and act"
+spec = '''{"type":"cycle","title":"","represents":"one turn of PDCA","width":640,"radius":120,"center":"learn","steps":[{"label":"Plan","sub":"written target","kind":"source"},{"label":"Do","sub":"50 loans","kind":"app"},{"label":"Check","sub":"18% and 20%","kind":"silver"},{"label":"Act","sub":"one more branch","kind":"gold"}]}'''
+
+[[visuais]]
+id = "acaso"
+secao = "agora"
+titulo = "The smaller the test, the more chance misleads"
+como = "Bars with the percentage of tests in which a useless reminder seems to work."
+alt = "25.4% with 20 loans, 7.9% with 50 and close to zero with 200"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"tests that mislead, as a percentage","x":["20 loans","50 loans","200 loans"],"series":[{"name":"% misled","values":[25.4,7.9,0.1]}]}'''

@@ -1,0 +1,244 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Começar mais coisas ao mesmo tempo não faz sair mais. Acima do que a equipe consegue tocar, cada item extra só aumenta o tempo de todos."
+imagine = """
+Imagine ler doze livros ao mesmo tempo, uma página de cada por dia. Você lê bastante todos os dias, e durante meses não termina nenhum. Lendo um de cada vez, o número de páginas é o mesmo, e o primeiro livro acaba na segunda semana.
+
+Um **limite de trabalho em andamento** é o combinado de só abrir outro livro quando um terminar. Em inglês, a sigla é WIP, de *work in progress*.
+"""
+
+[preveja]
+intro = "**O caso.** Uma rede de bibliotecas fictícia tem 4 pessoas que atualizam páginas do site. Cada pedido precisa de 2 a 8 dias de trabalho, sorteados com semente fixa. A cada dia, cada pessoa trabalha em um item e depois o devolve para o fim da fila, para \"dar atenção a todos\". Sempre há pedidos novos à espera."
+codigo = '''
+from random import Random
+
+def simular(limite):
+    sorteio = Random(7)
+    abertos, tempos = [], []
+    for dia in range(200):
+        while len(abertos) < limite:
+            abertos.append([sorteio.randrange(2, 9), dia])
+        for _ in range(min(4, len(abertos))):
+            item = abertos.pop(0)
+            item[0] -= 1
+            if item[0]:
+                abertos.append(item)
+            else:
+                tempos.append(dia - item[1] + 1)
+    return len(tempos), sum(tempos) / len(tempos)
+
+for limite in (2, 4, 16):
+    prontos, media = simular(limite)
+    print(f"limite {limite}: {prontos} prontos, {media:.1f} dias cada um")
+'''
+pergunta = "O limite sobe de 4 para 16 itens abertos. Em 200 dias, a quantidade de prontos quadruplica, fica parecida ou cai pela metade?"
+resposta = "Fica parecida: 167 com limite 4 e 161 com limite 16. As mãos são as mesmas quatro. O que muda é o tempo de cada item, de 4,8 para 18,7 dias. Com limite 2, metade da equipe fica sem item e saem só 86."
+
+[rodar]
+intro = "Compare as três linhas da saída, primeiro a quantidade de prontos e depois os dias. As duas colunas não andam juntas."
+
+[[linhas]]
+n = 1
+faz = "Traz o gerador de sorteios."
+porque = "A semente fixa dá a mesma lista de pedidos em toda execução."
+[[linhas]]
+n = 3
+faz = "Cria a função que simula um limite."
+porque = "Assim os três cenários seguem as mesmas regras."
+[[linhas]]
+n = 4
+faz = "Prepara o sorteio."
+porque = "O tamanho dos pedidos sai da mesma sequência nos três casos."
+[[linhas]]
+n = 5
+faz = "Começa sem nada aberto e sem tempos medidos."
+porque = "Vamos medir, não usar fórmula."
+[[linhas]]
+n = 6
+faz = "Passa por 200 dias."
+porque = "É tempo suficiente para o começo pesar pouco."
+[[linhas]]
+n = 7
+faz = "Enquanto houver vaga abaixo do limite, puxa um pedido."
+porque = "O limite decide quando começar. Aqui a demanda nunca acaba."
+[[linhas]]
+n = 8
+faz = "Abre um item com o trabalho que falta e o dia em que começou."
+porque = "`randrange(2, 9)` sorteia de 2 a 8."
+[[linhas]]
+n = 9
+faz = "Quatro pessoas trabalham, uma em cada item."
+porque = "Com menos itens que pessoas, alguém fica sem trabalho."
+[[linhas]]
+n = 10
+faz = "Pega o primeiro da fila."
+porque = "É a vez dele hoje."
+[[linhas]]
+n = 11
+faz = "Desconta um dia de trabalho."
+porque = "Um dia de esforço vale o mesmo em qualquer cenário."
+[[linhas]]
+n = 12
+faz = "Pergunta se ainda falta algo."
+porque = "Zero conta como falso."
+[[linhas]]
+n = 13
+faz = "Devolve o item para o fim da fila."
+porque = "É a \"atenção para todos\", que faz cada item esperar pelos outros."
+[[linhas]]
+n = 14
+faz = "Senão, o item acabou."
+porque = "Só agora alguém pode usar a página."
+[[linhas]]
+n = 15
+faz = "Guarda os dias entre o começo e o fim."
+porque = "O tempo inclui a espera entre uma vez e outra."
+[[linhas]]
+n = 16
+faz = "Devolve quantos terminaram e o tempo médio."
+porque = "São as duas perguntas de quem pediu."
+[[linhas]]
+n = 18
+faz = "Testa três limites."
+porque = "Um abaixo do número de pessoas, um igual e um muito acima."
+[[linhas]]
+n = 19
+faz = "Roda a simulação."
+porque = "Só o limite muda."
+[[linhas]]
+n = 20
+faz = "Mostra os dois resultados lado a lado."
+porque = "Olhar só um deles leva à decisão errada."
+
+[arquitetura]
+decisao = "A equipe adota limite 6 para tudo o que começou e não terminou, por quatro semanas, e olha juntos os itens prontos e os dias por item. O preço é dizer \"ainda não\" a quem pede, e aceitar que alguém fique sem item próprio e ajude outra pessoa."
+validade = """
+Mude o limite se uma destas condições aparecer:
+
+**Pessoas ficam sem o que ajudar.** Se isso se repete e nada está travado, o limite está baixo.
+
+**O tempo cresce e a entrega não.** O limite está alto, ou os bloqueios aumentaram.
+
+**O trabalho exige especialistas.** Se só uma pessoa faz a revisão, um limite geral não resolve sozinho: a etapa dela precisa do próprio limite.
+"""
+[[arquitetura.opcoes]]
+nome = "Limite 6, contando as esperas"
+ganha = "Prazo menor, com folga para dois itens travados."
+custa = "Pedidos novos esperam do lado de fora, à vista de todos."
+motivo = "Escolhida: na simulação com imprevistos, entrega 733 itens com 8,1 dias cada."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Limite 4, uma pessoa por item"
+ganha = "O menor número de coisas abertas."
+custa = "Um bloqueio já deixa alguém parado."
+motivo = "Recusada: a entrega cai de 733 para 552 itens."
+[[arquitetura.opcoes]]
+nome = "Sem limite, começar tudo"
+ganha = "Todo pedido recebe um \"já começamos\"."
+custa = "Mais de 19 dias por item, para entregar um pouco mais."
+motivo = "Recusada: quem pede quer a página pronta, não a página começada."
+
+[quebre]
+intro = "**O limite com porta dos fundos.** O limite é 4, mas a equipe combinou que item em espera não conta. O programa decide se pode começar outro."
+codigo = '''
+quadro = {"fazendo": 3, "espera arquivo": 5, "revisão": 2}
+limite = 4
+contagem = quadro["fazendo"]
+print(f"{contagem} em andamento. Pode puxar outro? {contagem < limite}")
+'''
+ler = "O programa responde `True` com 10 itens começados e não terminados. Cada item que trava sai da conta, abre uma vaga e chama mais um. A espera cresce sem ninguém passar do limite no papel."
+conserto = '''
+quadro = {"fazendo": 3, "espera arquivo": 5, "revisão": 2}
+limite = 4
+contagem = sum(quadro.values())
+print(f"{contagem} em andamento. Pode puxar outro? {contagem < limite}")
+'''
+porque = "Pela definição do guia de Kanban, andamento é tudo entre o começo e o fim combinados, inclusive o que espera. A resposta agora é `False`, e a ação útil passa a ser cobrar os 5 arquivos ou ajudar na revisão."
+
+[agora]
+pedido = "O modelo do começo não tem imprevistos. Acrescente um: em cada dia, cada item tem 30% de chance de estar travado, e ninguém consegue trabalhar nele. A equipe passa a cuidar primeiro do item mais antigo que esteja livre. Compare os limites 4, 6, 8 e 16 em 1.000 dias. Qual você escolheria?"
+dica = "A cada dia, passe uma vez por todos os itens, na ordem. Guarde em uma variável quantas mãos ainda estão livres."
+solucao = '''
+from random import Random
+
+def simular(limite, chance=0.3):
+    sorteio = Random(7)
+    abertos, tempos = [], []
+    for dia in range(1000):
+        while len(abertos) < limite:
+            abertos.append([sorteio.randrange(2, 9), dia])
+        maos = 4
+        for _ in range(limite):
+            item = abertos.pop(0)
+            if maos and sorteio.random() > chance:
+                maos -= 1
+                item[0] -= 1
+            if item[0]:
+                abertos.append(item)
+            else:
+                tempos.append(dia - item[1] + 1)
+    return len(tempos), sum(tempos) / len(tempos)
+
+for limite in (4, 6, 8, 16):
+    prontos, media = simular(limite)
+    print(f"limite {limite}: {prontos} prontos, {media:.1f} dias cada um")
+'''
+explica = "Com imprevistos, o limite igual ao número de pessoas perde entrega: 552 prontos. Com 6 são 733 e com 8 são 784, com cerca de 10 dias por item. Subir para 16 traz só 46 a mais e quase dobra o tempo, para 19,2 dias. Entre 6 e 8 há um bom ponto de partida para este modelo. Ele supõe que todas as pessoas sabem fazer tudo e que trocar de item não custa nada; na vida real, os dois pesam."
+
+[lembrar]
+resumo = "Limite baixo demais deixa gente parada; alto demais deixa o trabalho parado. Comece perto do número de pessoas e ajuste medindo."
+[[lembrar.perguntas]]
+p = "Um item bloqueado conta no limite?"
+r = "Conta, porque começou e não terminou. Tirar da conta esconde a espera e abre vaga para mais um."
+[[lembrar.perguntas]]
+p = "A coluna está cheia e você terminou o seu item. O que fazer?"
+r = "Ajudar a terminar ou destravar algo que já está aberto, antes de puxar um item novo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"que limite de WIP você usaria?\""
+r = "Começo perto do número de pessoas, com alguma folga para bloqueios, e meço entregas e tempo juntos. Digo que não há número universal: em um estudo com cinco times, menos trabalho aberto veio com prazos menores, mas mais trabalho aberto veio com mais produtividade medida."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sjøberg (2018), An empirical study of WIP in kanban teams"
+url = "https://doi.org/10.1145/3239235.3239238"
+apoia = "Mais de 8 mil itens de cinco times: menos trabalho em andamento veio com prazos menores, mas a produtividade medida subia junto com o trabalho aberto. O autor avisa que indicar um limite ótimo é difícil. DOI 10.1145/3239235.3239238."
+
+[[fontes]]
+tipo = "oficial"
+texto = "The Kanban Guide, edição de maio de 2025"
+url = "https://kanbanguides.org/the-kanban-guide/2025.5/"
+apoia = "O que conta como trabalho em andamento e a ideia de só puxar um item quando há sinal de capacidade."
+
+[[fontes]]
+tipo = "autora"
+texto = "Lean: o limite de trabalho em andamento vale quando a fila aperta"
+url = "https://dev.to/sophie-pyxis/lean-o-limite-de-trabalho-em-andamento-vale-quando-a-fila-aperta-1o9n"
+apoia = "Como tratar bloqueio e exceção sem esvaziar o limite."
+
+[[visuais]]
+id = "livros"
+secao = "imagine"
+titulo = "Doze livros abertos, nenhum terminado"
+como = "Ilustração. À esquerda, cada livro tem um marcador no meio. À direita, um aberto e dois já lidos."
+alt = "À esquerda, uma estante com doze livros marcados; à direita, um livro aberto ao lado de dois já lidos"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><path d="M200 20V226" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><path d="M14 176H186M214 176H386" stroke="#8a5a35" stroke-width="8"/><rect x="20" y="110" width="12" height="62" fill="#1b2f4a" stroke="#6aaeff"/><rect x="23" y="100" width="6" height="22" fill="#fb8b8b"/><rect x="33.6" y="103" width="12" height="69" fill="#3a3216" stroke="#facc15"/><rect x="36.6" y="93" width="6" height="22" fill="#fb8b8b"/><rect x="47.2" y="96" width="12" height="76" fill="#173a30" stroke="#34d399"/><rect x="50.2" y="86" width="6" height="22" fill="#fb8b8b"/><rect x="60.8" y="89" width="12" height="83" fill="#3d2738" stroke="#f472b6"/><rect x="63.8" y="79" width="6" height="22" fill="#fb8b8b"/><rect x="74.4" y="82" width="12" height="90" fill="#322a46" stroke="#c084fc"/><rect x="77.4" y="72" width="6" height="22" fill="#fb8b8b"/><rect x="88" y="105" width="12" height="67" fill="#3f2529" stroke="#fb8b8b"/><rect x="91" y="95" width="6" height="22" fill="#fb8b8b"/><rect x="101.6" y="98" width="12" height="74" fill="#1b2f4a" stroke="#6aaeff"/><rect x="104.6" y="88" width="6" height="22" fill="#fb8b8b"/><rect x="115.2" y="91" width="12" height="81" fill="#3a3216" stroke="#facc15"/><rect x="118.2" y="81" width="6" height="22" fill="#fb8b8b"/><rect x="128.8" y="84" width="12" height="88" fill="#173a30" stroke="#34d399"/><rect x="131.8" y="74" width="6" height="22" fill="#fb8b8b"/><rect x="142.4" y="107" width="12" height="65" fill="#3d2738" stroke="#f472b6"/><rect x="145.4" y="97" width="6" height="22" fill="#fb8b8b"/><rect x="156" y="100" width="12" height="72" fill="#322a46" stroke="#c084fc"/><rect x="159" y="90" width="6" height="22" fill="#fb8b8b"/><rect x="169.6" y="93" width="12" height="79" fill="#3f2529" stroke="#fb8b8b"/><rect x="172.6" y="83" width="6" height="22" fill="#fb8b8b"/><rect x="330" y="86" width="20" height="86" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="354" y="86" width="20" height="86" fill="#3a3216" stroke="#facc15" stroke-width="2"/><path d="M224 112q24-14 46 0q22-14 46 0v50q-24-12-46 0q-22-12-46 0z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M270 112v50" stroke="#8a6d3b" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="2"><path d="M234 122h26M234 132h26M234 142h26M280 122h26M280 132h26"/></g><path class="move" d="M280 142h26" stroke="#c2410c" stroke-width="3"><animate attributeName="stroke-dasharray" values="26 0;26 0;0 26;26 0" dur="3s" repeatCount="indefinite"/></path><text x="100" y="40" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">12 começados</text><text x="300" y="40" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">1 de cada vez</text><text x="100" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">nenhum terminado</text><text x="300" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">dois já lidos</text></svg>
+'''
+
+[[visuais]]
+id = "barras"
+secao = "rodar"
+titulo = "De 4 para 16, sai o mesmo e demora quatro vezes mais"
+como = "Barras da saída do programa. Em cima, itens prontos em 200 dias; embaixo, dias por item. Compare os limites 4 e 16."
+alt = "Prontos: 86, 167 e 161 para os limites 2, 4 e 16. Dias por item: 4,6, 4,8 e 18,7"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">O efeito do limite</text><text x="14" y="54" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">prontos em 200 dias</text><text x="84" y="80" font-size="15" fill="#a9b7c6" text-anchor="end">limite 2</text><rect x="92" y="64" width="108" height="21" rx="4" fill="#6aaeff"/><text x="208.1437125748503" y="80" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">86</text><text x="84" y="107" font-size="15" fill="#a9b7c6" text-anchor="end">limite 4</text><rect x="92" y="91" width="210" height="21" rx="4" fill="#6aaeff"/><text x="310.0" y="107" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">167</text><text x="84" y="134" font-size="15" fill="#a9b7c6" text-anchor="end">limite 16</text><rect x="92" y="118" width="202" height="21" rx="4" fill="#6aaeff"/><text x="302.45508982035926" y="134" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">161</text><text x="14" y="162" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dias por item</text><text x="84" y="188" font-size="15" fill="#a9b7c6" text-anchor="end">limite 2</text><rect x="92" y="172" width="52" height="21" rx="4" fill="#facc15"/><text x="151.6577540106952" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">4,6</text><text x="84" y="215" font-size="15" fill="#a9b7c6" text-anchor="end">limite 4</text><rect x="92" y="199" width="54" height="21" rx="4" fill="#facc15"/><text x="153.90374331550802" y="215" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">4,8</text><text x="84" y="242" font-size="15" fill="#a9b7c6" text-anchor="end">limite 16</text><rect x="92" y="226" width="210" height="21" rx="4" fill="#facc15"/><text x="310.0" y="242" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">18,7</text></svg>
+'''
+
+[[visuais]]
+id = "joelho"
+secao = "agora"
+titulo = "Com imprevistos, o ganho some depois de 8"
+como = "Barras com os itens prontos em 1.000 dias para cada limite. Depois de 8, elas crescem pouco."
+alt = "Barras que sobem de 552 no limite 4 para 733 no 6, 784 no 8 e 830 no 16"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"itens prontos em 1.000 dias","x":["limite 4","limite 6","limite 8","limite 16"],"series":[{"name":"Prontos","values":[552,733,784,830]}]}'''

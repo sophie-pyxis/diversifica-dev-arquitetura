@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Todo processo varia um pouco todos os dias. O gráfico de controle usa os próprios dados para dizer qual variação é a de sempre e qual merece uma pergunta."
+imagine = """
+Seu ônibus leva 40 minutos até o trabalho. Às vezes 38, às vezes 45. Você não liga para a empresa por causa de 45. No dia em que ele leva 75, você quer saber o que houve.
+
+Você já carrega dois limites na cabeça, aprendidos com as viagens comuns. O **gráfico de controle** escreve esses limites. A variação de sempre se chama **variação comum**. O que sai dos limites é um **sinal**: um convite para investigar, sem culpado pronto.
+"""
+
+[preveja]
+intro = "**O caso.** No fictício Banco Alameda, a conferência da manhã leva uns 44 minutos. A equipe guardou 25 dias comuns. Nesta semana, os tempos foram 46, 49, 57 e 44, e a chefia pediu explicação para cada subida. Os números são inventados."
+codigo = '''
+base = [42, 45, 41, 44, 43, 46, 42, 44, 45, 43, 41, 44, 47,
+        43, 42, 45, 44, 46, 43, 42, 44, 45, 43, 41, 44]
+saltos = [abs(b - a) for a, b in zip(base, base[1:])]
+centro = sum(base) / len(base)
+folga = 3 * (sum(saltos) / len(saltos)) / 1.128
+baixo, alto = centro - folga, centro + folga
+print(f"Esperado: de {baixo:.1f} a {alto:.1f} minutos")
+for dia, minutos in [("seg", 46), ("ter", 49), ("qua", 57), ("qui", 44)]:
+    sinal = minutos < baixo or minutos > alto
+    print(dia, minutos, "investigar" if sinal else "variação comum")
+'''
+pergunta = "Segunda, terça e quarta ficaram acima do centro. Quantos desses dias pedem investigação: um, dois ou três?"
+resposta = "Um: a quarta, com 57. Os limites vão de 37,4 a 49,8 minutos. A terça, com 49, foi o dia mais lento até ali e ainda assim cabe na variação de sempre."
+
+[rodar]
+intro = "Veja os dois limites na primeira linha e compare cada dia com eles."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista com os dias comuns."
+porque = "Os limites só valem se a base for de um período sem mudança conhecida."
+[[linhas]]
+n = 2
+faz = "Completa os 25 dias."
+porque = "Poucos dias dão limites tremidos. O manual do NIST cita uma regra antiga de ao menos 25 amostras."
+[[linhas]]
+n = 3
+faz = "Calcula o salto entre cada dia e o seguinte."
+porque = "Mede a variação de curto prazo, que uma mudança de nível no meio quase não estraga."
+[[linhas]]
+n = 4
+faz = "Calcula a média."
+porque = "É a linha do centro."
+[[linhas]]
+n = 5
+faz = "Transforma o salto médio em três desvios padrão."
+porque = "1,128 é uma constante que converte salto médio em desvio, supondo dados normais."
+[[linhas]]
+n = 6
+faz = "Coloca os limites dos dois lados."
+porque = "Eles descrevem o processo. A meta do banco é outra coisa."
+[[linhas]]
+n = 7
+faz = "Mostra a faixa esperada."
+porque = "Qualquer pessoa pode conferir o dia sem fazer a conta."
+[[linhas]]
+n = 8
+faz = "Percorre os quatro dias novos."
+porque = "Eles não entram no cálculo; são julgados por ele."
+[[linhas]]
+n = 9
+faz = "Testa se o dia saiu da faixa."
+porque = "Rápido demais também é sinal: um arquivo pode ter vindo vazio."
+[[linhas]]
+n = 10
+faz = "Mostra o veredito."
+porque = "\"Variação comum\" não quer dizer bom. Quer dizer que procurar a causa daquele dia não ajuda."
+
+[arquitetura]
+decisao = "A equipe do Banco Alameda investiga só os dias fora dos limites, com uma pessoa responsável e uma hora por caso. Usa uma regra só, a dos três desvios. O preço é demorar mais para notar mudanças pequenas, de um ou dois minutos."
+validade = """
+Reveja os limites se uma destas condições aparecer:
+
+**O processo mudou de verdade.** Sistema novo ou volume novo pede base nova, com a data anotada.
+
+**Os dias dependem uns dos outros.** Se o atraso de hoje sobra para amanhã, os limites ficam estreitos demais e o alarme falso cresce.
+
+**Um dia ruim é inaceitável.** Se 48 minutos já causam multa, a ação vem do prazo, esteja ou não dentro dos limites.
+"""
+[[arquitetura.opcoes]]
+nome = "Limites de três desvios, uma regra"
+ganha = "Cerca de 3 alarmes falsos em 1.000 dias, se os dados forem simétricos."
+custa = "Mudanças pequenas demoram a aparecer."
+motivo = "Escolhida: a equipe tem pouca gente para investigar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Explicar toda subida"
+ganha = "Parece atenção total."
+custa = "Quase metade dos dias vira reunião, e a equipe aprende a inventar causas."
+motivo = "Recusada: trata o acaso como culpa."
+[[arquitetura.opcoes]]
+nome = "Somar várias regras de sequência"
+ganha = "Acha mudanças pequenas mais cedo."
+custa = "Segundo o NIST, um alarme falso a cada 92 pontos, em vez de 371."
+motivo = "Recusada por enquanto: volta se uma mudança pequena passar a custar caro."
+
+[quebre]
+intro = "**Limites largos demais.** Depois do décimo dia, uma mudança no sistema deixou a conferência uns 8 minutos mais lenta. Alguém calculou os limites com os 20 dias juntos e com o desvio padrão de todos eles."
+codigo = '''
+from statistics import mean, stdev
+
+dias = [44, 43, 45, 44, 42, 44, 45, 43, 44, 43,
+        52, 53, 51, 52, 54, 52, 51, 53, 52, 53]
+centro, folga = mean(dias), 3 * stdev(dias)
+fora = [d for d in dias if abs(d - centro) > folga]
+print(f"Limites: {centro - folga:.1f} a {centro + folga:.1f}; dias fora: {len(fora)}")
+'''
+ler = "Os limites vão de 34,5 a 61,5, e nenhum dia fica fora. A mudança que o gráfico devia mostrar entrou na conta e alargou os limites até caber neles."
+conserto = '''
+from statistics import mean
+
+dias = [44, 43, 45, 44, 42, 44, 45, 43, 44, 43,
+        52, 53, 51, 52, 54, 52, 51, 53, 52, 53]
+comum = dias[:10]
+centro = mean(comum)
+folga = 3 * mean(abs(b - a) for a, b in zip(comum, comum[1:])) / 1.128
+fora = [d for d in dias if abs(d - centro) > folga]
+print(f"Limites: {centro - folga:.1f} a {centro + folga:.1f}; dias fora: {len(fora)}")
+'''
+porque = "Os limites agora vêm dos 10 dias antes da mudança: de 39,9 a 47,5. Os 10 dias seguintes ficam fora. Se a mudança for conhecida e aceita, a equipe calcula uma base nova a partir dela e anota a data. Dez dias dão limites provisórios; refaça quando houver mais."
+
+[agora]
+pedido = "Um processo em que **nada mudou** também dispara alarme de vez em quando. Conte quantos, em 100.000 dias simulados com semente 3 e limites de três desvios. Compare dados simétricos, `gauss(0, 1)`, com dados tortos, em que poucos dias demoram muito: `expovariate(1) - 1`."
+dica = "As duas listas têm média 0 e desvio 1. Então o alarme é `abs(valor) > 3`. Divida por 100 para ter alarmes em 1.000 dias."
+solucao = '''
+from random import Random
+
+def alarmes(sorteia, dias=100_000):
+    sorteio = Random(3)
+    return sum(abs(sorteia(sorteio)) > 3 for _ in range(dias)) / 100
+
+simetrico = alarmes(lambda s: s.gauss(0, 1))
+torto = alarmes(lambda s: s.expovariate(1) - 1)
+print(f"Simétrico: {simetrico:.1f} alarmes falsos em 1.000 dias")
+print(f"Torto: {torto:.1f} alarmes falsos em 1.000 dias")
+'''
+explica = "Dados simétricos dão 2,7 alarmes falsos em 1.000 dias; os tortos, 18,1. Tempos de espera costumam ser tortos, então veja o formato dos seus antes de confiar nos limites. Acrescentar regras, como \"oito pontos seguidos do mesmo lado\", acha mudanças pequenas mais cedo e cobra mais alarmes falsos. O modelo supõe dias independentes: se um dia ruim puxa o seguinte, as contas mudam."
+
+[lembrar]
+resumo = "Limites vêm dos dados de um período comum; fora deles, investigue; dentro deles, só mudar o processo melhora o resultado."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre limite de controle e meta?"
+r = "O limite descreve o que o processo faz. A meta diz o que alguém precisa. Um processo pode estar estável e longe da meta."
+[[lembrar.perguntas]]
+p = "Todos os pontos estão dentro dos limites. Está tudo bem?"
+r = "Nem sempre. Uma sequência toda subindo, ou toda de um lado, também não parece acaso. E o processo pode ser estável e lento."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a diretoria pede explicação toda vez que o número piora. O que você propõe?\""
+r = "Um gráfico com limites e uma regra: explicação só para sinal. Se a variação comum incomoda, o assunto passa a ser mudar o processo, e não cobrar quem estava de plantão."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST/SEMATECH e-Handbook of Statistical Methods, 6.3.2.2, Individuals Control Charts"
+url = "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm"
+apoia = "A fórmula dos limites com o salto médio e a constante 1,128."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST/SEMATECH e-Handbook of Statistical Methods, 6.3.2, What are Variables Control Charts?"
+url = "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm"
+apoia = "Limite de controle é diferente de especificação. Alarme falso a cada 371 pontos, em média, com a regra dos três desvios; a cada 91,75 com o conjunto de regras WECO. Cita a recomendação de Shewhart de ao menos 25 amostras de quatro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Thor e outros (2007), Application of statistical process control in healthcare improvement: systematic review"
+url = "https://doi.org/10.1136/qshc.2006.022194"
+apoia = "Revisão de 57 estudos em saúde: a ferramenta ajuda a conduzir mudanças, e o resultado depende de aplicá-la bem, o que nem sempre é trivial. DOI 10.1136/qshc.2006.022194."
+
+[[fontes]]
+tipo = "autora"
+texto = "Six Sigma: o que um gráfico de controle revela quando a média parece estável"
+url = "https://dev.to/sophie-pyxis/six-sigma-o-que-um-grafico-de-controle-revela-quando-a-media-parece-estavel-3klg"
+apoia = "O gráfico para proporções, com limites que mudam conforme o volume do dia."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Você já sabe qual viagem merece uma pergunta"
+como = "Ilustração. Cada barra é uma viagem, em minutos. Procure a que não combina com as outras."
+alt = "Um ônibus e sete viagens: seis entre 38 e 45 minutos e uma de 75"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="20" y="40" width="150" height="80" rx="12" fill="#6aaeff"/><rect x="32" y="54" width="28" height="28" rx="4" fill="#0f1419"/><rect x="68" y="54" width="28" height="28" rx="4" fill="#0f1419"/><rect x="104" y="54" width="54" height="28" rx="4" fill="#0f1419"/><circle cx="54" cy="122" r="14" fill="#94a3b8"/><circle cx="136" cy="122" r="14" fill="#94a3b8"/><path d="M10 138H180" stroke="#94a3b8" stroke-width="3"/><text x="290" y="32" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">minutos por viagem</text><rect x="206" y="44" width="76" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="290.0" y="58" font-size="15" fill="#e6edf3" text-anchor="start">40</text><rect x="206" y="67" width="82" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="295.7" y="81" font-size="15" fill="#e6edf3" text-anchor="start">43</text><rect x="206" y="90" width="72" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="286.2" y="104" font-size="15" fill="#e6edf3" text-anchor="start">38</text><rect x="206" y="113" width="86" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="299.5" y="127" font-size="15" fill="#e6edf3" text-anchor="start">45</text><rect x="206" y="136" width="78" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="291.9" y="150" font-size="15" fill="#e6edf3" text-anchor="start">41</text><rect x="206" y="159" width="142" height="16" rx="3" fill="#3f2529" stroke="#fb8b8b" stroke-width="1.5"/><text x="356.5" y="173" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">75</text><rect x="206" y="182" width="80" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="1.5"/><text x="293.8" y="196" font-size="15" fill="#e6edf3" text-anchor="start">42</text><text x="95" y="176" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">38 a 45: de sempre</text><text x="95" y="200" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">75: o que houve?</text><text x="200" y="244" font-size="15" fill="#a9b7c6" text-anchor="middle">os limites vêm das viagens comuns</text></svg>
+'''
+
+[[visuais]]
+id = "carta"
+secao = "rodar"
+titulo = "Só a quarta-feira sai da faixa"
+como = "Gráfico de controle. Cada ponto é um dia, em ordem. As linhas tracejadas são os limites, e a contínua é o centro."
+alt = "Vinte e nove dias em volta de 43,6 minutos, entre 37,4 e 49,8, com um único ponto fora, em 57"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="12" y="100" width="312" height="104" fill="#13241f"/><path d="M12 100H324M12 204H324" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><path d="M12 152H324" stroke="#94a3b8" stroke-width="1.5"/><path d="M20 165L31 140L41 173L52 148L62 156L73 131L84 165L94 148L105 140L115 156L126 173L137 148L147 123L158 156L168 165L179 140L190 148L200 131L211 156L221 165L232 148L243 140L253 156L264 173L274 148L285 131L296 106L306 39L317 148" fill="none" stroke="#6aaeff" stroke-width="2"/><circle cx="20" cy="165" r="3.5" fill="#6aaeff"/><circle cx="31" cy="140" r="3.5" fill="#6aaeff"/><circle cx="41" cy="173" r="3.5" fill="#6aaeff"/><circle cx="52" cy="148" r="3.5" fill="#6aaeff"/><circle cx="62" cy="156" r="3.5" fill="#6aaeff"/><circle cx="73" cy="131" r="3.5" fill="#6aaeff"/><circle cx="84" cy="165" r="3.5" fill="#6aaeff"/><circle cx="94" cy="148" r="3.5" fill="#6aaeff"/><circle cx="105" cy="140" r="3.5" fill="#6aaeff"/><circle cx="115" cy="156" r="3.5" fill="#6aaeff"/><circle cx="126" cy="173" r="3.5" fill="#6aaeff"/><circle cx="137" cy="148" r="3.5" fill="#6aaeff"/><circle cx="147" cy="123" r="3.5" fill="#6aaeff"/><circle cx="158" cy="156" r="3.5" fill="#6aaeff"/><circle cx="168" cy="165" r="3.5" fill="#6aaeff"/><circle cx="179" cy="140" r="3.5" fill="#6aaeff"/><circle cx="190" cy="148" r="3.5" fill="#6aaeff"/><circle cx="200" cy="131" r="3.5" fill="#6aaeff"/><circle cx="211" cy="156" r="3.5" fill="#6aaeff"/><circle cx="221" cy="165" r="3.5" fill="#6aaeff"/><circle cx="232" cy="148" r="3.5" fill="#6aaeff"/><circle cx="243" cy="140" r="3.5" fill="#6aaeff"/><circle cx="253" cy="156" r="3.5" fill="#6aaeff"/><circle cx="264" cy="173" r="3.5" fill="#6aaeff"/><circle cx="274" cy="148" r="3.5" fill="#6aaeff"/><circle cx="285" cy="131" r="3.5" fill="#6aaeff"/><circle cx="296" cy="106" r="3.5" fill="#6aaeff"/><circle cx="306" cy="39" r="7" fill="#fb8b8b"/><circle cx="317" cy="148" r="3.5" fill="#6aaeff"/><text x="332" y="104.53199999999998" font-size="15" fill="#facc15" text-anchor="start">49,8</text><text x="332" y="156.69599999999997" font-size="15" fill="#a9b7c6" text-anchor="start">43,6</text><text x="332" y="208.85999999999999" font-size="15" fill="#facc15" text-anchor="start">37,4</text><text x="292.2" y="44.79999999999998" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">quarta: 57</text><text x="168" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">25 dias de base e 4 novos</text></svg>
+'''
+
+[[visuais]]
+id = "reagir"
+secao = "linhas"
+titulo = "O tipo de variação escolhe a conversa"
+como = "Árvore. Comece pela pergunta de cima e siga para o lado do seu caso."
+alt = "Saiu dos limites? Se sim, sinal: veja o que houve naquele dia. Se não, variação comum: mude o processo ou deixe como está"
+spec = '''{"type":"tree","title":"","represents":"o que fazer com um ponto","tipos":{"platform":"Pergunta","risk":"Sim","silver":"Não","app":"Investigar","gold":"Se incomoda"},"nodes":[{"id":"r","label":"Saiu da faixa?","kind":"platform"},{"id":"a","label":"Um sinal","parent":"r","kind":"risk"},{"id":"b","label":"Variação comum","parent":"r","kind":"silver"},{"id":"c","label":"Ver aquele dia","parent":"a","kind":"app"},{"id":"d","label":"Mudar o processo","parent":"b","kind":"gold"}]}'''

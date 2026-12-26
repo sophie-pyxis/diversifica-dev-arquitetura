@@ -1,0 +1,199 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The best time to deal with a mistake is before it exists. A good control makes the wrong step impossible, or visible straight away, and has a person who looks after it."
+imagine = """
+Many washing machines do not start with the door open. Nobody has to remember, read a warning or be sharp at six in the morning. The design of the machine takes care of it.
+
+The idea has a Japanese name, **poka-yoke**, translated as "mistake-proofing". It starts from respect: careful people make mistakes too, and the process can help.
+"""
+
+[preveja]
+intro = "**The case.** Schools in a fictional town order food through a form. One day somebody ordered 48 of milk, meaning single cartons, and 48 boxes arrived. The new form checks the unit before the order exists. The data is invented."
+codigo = '''
+catalogue = {"rice": "sack", "milk": "box", "egg": "dozen"}
+orders = [("rice", "sack", 12), ("milk", "unit", 48),
+           ("egg", "dozen", 30), ("beans", "sack", 5)]
+
+def check(item, unit):
+    if item not in catalogue:
+        return "on hold: Purchasing adds the item"
+    if unit != catalogue[item]:
+        return f"refused: order by the {catalogue[item]}"
+    return "accepted"
+
+for item, unit, quantity in orders:
+    print(f"{item}: {quantity} {unit}, {check(item, unit)}")
+'''
+pergunta = "There are four orders. How many go through: two, three or all four?"
+resposta = "Two: rice and egg. The milk goes back to whoever ordered it, with the right unit in the message. The beans wait, because nobody has registered their unit."
+
+[rodar]
+intro = "Read the end of each line. See that the refusals say what to do."
+
+[[linhas]]
+n = 1
+faz = "Keeps the right unit for each item."
+porque = "It is the source of the control. If it goes stale, the control goes wrong with it, so it needs an owner."
+[[linhas]]
+n = 2
+faz = "Opens the list of orders, with a mistake in the unit."
+porque = "Somebody was thinking of single cartons, and the item comes in boxes."
+[[linhas]]
+n = 3
+faz = "Two more orders, one of them not in the catalogue."
+porque = "Every control meets a case nobody foresaw."
+[[linhas]]
+n = 5
+faz = "Creates the check."
+porque = "It runs before the order is saved."
+[[linhas]]
+n = 6
+faz = "Asks whether the item is in the catalogue."
+porque = "This is the unknown case, handled first."
+[[linhas]]
+n = 7
+faz = "Holds the order and says who sorts it out."
+porque = "Holding without saying who acts turns into a forgotten queue."
+[[linhas]]
+n = 8
+faz = "Compares the unit ordered with the right one."
+porque = "This is where the milk mistake is caught."
+[[linhas]]
+n = 9
+faz = "Refuses and shows the right unit."
+porque = "The person fixes it there and then, while they still remember what they wanted."
+[[linhas]]
+n = 10
+faz = "Accepts the rest."
+porque = "Only what passed both questions gets here."
+[[linhas]]
+n = 12
+faz = "Goes through the orders."
+porque = "They all face the same rule."
+[[linhas]]
+n = 13
+faz = "Shows the result."
+porque = "The quantity is not checked: 30 dozen goes through even if the school wanted 3."
+
+[arquitetura]
+decisao = "The town puts the unit check in the form. The Purchasing coordinator owns it: she keeps the catalogue, answers held items within a day and reviews the refusals every month. The price is some schools waiting a day for a new item, and an hour a week of the coordinator's time."
+validade = """
+Review the control if one of these conditions appears:
+
+**Wrong refusals grow.** If many people are blocked with a correct order, somebody will find a shortcut.
+
+**The owner has left.** With no replacement, the catalogue goes stale in silence.
+
+**Stopping costs more than the mistake.** In an emergency, the order needs a fast route, with a record.
+"""
+[[arquitetura.opcoes]]
+nome = "The form refuses the wrong unit"
+ganha = "The mistake never reaches the supplier."
+custa = "A catalogue somebody has to keep."
+motivo = "Chosen: it acts at the origin, and the person fixes it there and then."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Two people check every order"
+ganha = "It needs no system."
+custa = "Twice the time, and little gain if one copies the other."
+motivo = "Turned down: the evidence for it is weak, and the mistake is still possible."
+[[arquitetura.opcoes]]
+nome = "A warning on the screen"
+ganha = "Ready in a day."
+custa = "People stop reading a warning they always see."
+motivo = "Turned down as the only control; useful until the form is ready."
+
+[quebre]
+intro = "**The control that lets the unknown through.** To avoid holding up orders, somebody replaced the check with a shorter line. If the item is not in the catalogue, it uses the unit the person typed."
+codigo = '''
+catalogue = {"rice": "sack", "milk": "box"}
+orders = [("milk", "unit", 48), ("beans", "kilo", 500)]
+for item, unit, quantity in orders:
+    match = catalogue.get(item, unit) == unit
+    print(item, quantity, unit, "accepted" if match else "refused")
+'''
+ler = "The milk is refused, as before. The 500 kilos of beans are accepted: with nothing registered, the program compares the unit with itself, and that always matches. No error appears, and the control seems to work."
+conserto = '''
+catalogue = {"rice": "sack", "milk": "box"}
+orders = [("milk", "unit", 48), ("beans", "kilo", 500)]
+for item, unit, quantity in orders:
+    match = catalogue.get(item) == unit
+    print(item, quantity, unit, "accepted" if match else "refused")
+'''
+porque = "With no fallback value, `get` returns `None`, which matches no unit, so the beans are refused. Always decide what the control does when it does not know. Here, stopping costs a phone call; in another process, stopping may cost more than the mistake."
+
+[agora]
+pedido = "The town is thinking of replacing the form with two people checking each order. Each lets 20% of mistakes through. If they are independent, only 20% of 20% escape. But sometimes the second copies the first one's tick. Of 100 mistakes, how many get through if she copies 0%, 50% and 100% of the time?"
+dica = "A mistake gets through if the first one misses it and then the second either copies or misses it alone: `miss * (copying + (1 - copying) * miss)`."
+solucao = '''
+miss = 0.20
+for copying in (0, 0.5, 1):
+    second = copying + (1 - copying) * miss
+    slip = 100 * miss * second
+    print(f"Copies {copying:.0%} of the time: {slip:.0f} of 100 mistakes get through")
+'''
+explica = "The answer is 4, 12 or 20. When the second person always copies, the pair is worth the same as one person, for twice the work. The 20% is invented. The sum shows why double checking has to be independent, without seeing the other answer, and why it does not replace a form that prevents the mistake."
+
+[lembrar]
+resumo = "Prevent the mistake if you can; if not, show it straight away; and give the control an owner and an answer for the unknown case."
+[[lembrar.perguntas]]
+p = "Why is a \"take care\" poster a weak control?"
+r = "Because it depends on somebody reading and remembering every time. It helps, but the mistake is still possible."
+[[lembrar.perguntas]]
+p = "What does the owner of the control do?"
+r = "Keeps the rule current, looks at how many refusals were right and decides what to do with exceptions. Without an owner, people learn to work around it."
+[[lembrar.perguntas]]
+p = "In an interview: \"human error caused the incident. What is the action?\""
+r = "I ask what in the process let an ordinary mistake travel so far. Then I choose the barrier closest to the origin, with an owner and a test of the case in which it fails."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Grout (2006), Mistake proofing: changing designs to reduce error"
+url = "https://doi.org/10.1136/qshc.2005.016030"
+apoia = "Design changes can prevent an error, detect it before harm, let the process fail safely or improve the surroundings. DOI 10.1136/qshc.2005.016030."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Koyama and others (2019), Effectiveness of double checking to reduce medication administration errors: a systematic review"
+url = "https://doi.org/10.1136/bmjqs-2019-009552"
+apoia = "Thirteen hospital studies. Of the three of good quality, only one linked double checking with fewer errors. Few told independent checking apart from checking that has already seen the answer. DOI 10.1136/bmjqs-2019-009552."
+
+[[fontes]]
+tipo = "autora"
+texto = "Six Sigma: como eu escolheria um controle para evitar pagamentos duplicados (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/six-sigma-como-eu-escolheria-um-controle-para-evitar-pagamentos-duplicados-5hbi"
+apoia = "Choosing a control in a hypothetical case, from defining the defect to the pilot."
+
+[[fontes]]
+tipo = "autora"
+texto = "Six Sigma: quem assume o controle quando o projeto termina? (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/six-sigma-quem-assume-o-controle-quando-o-projeto-termina-44hp"
+apoia = "The plan that hands the control to the people who run the process, with a measure and the authority to act."
+
+[[visuais]]
+id = "lavadora"
+secao = "imagine"
+titulo = "The machine does not start with the door open"
+como = "Illustration. Compare the door and the light on the two machines."
+alt = "Two washing machines: the one with its door open is idle, and the one with its door closed has water in it"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="24" y="42" width="130" height="150" rx="10" fill="#cbd5e1"/><rect x="34" y="52" width="110" height="20" rx="4" fill="#94a3b8"/><circle cx="134" cy="62" r="6" fill="#fb8b8b"/><circle cx="89" cy="130" r="42" fill="#1b2f4a" stroke="#64748b" stroke-width="7"/><path d="M131 92q42 8 42 38t-42 38z" fill="#64748b" stroke="#94a3b8" stroke-width="3"/><rect x="222" y="42" width="130" height="150" rx="10" fill="#cbd5e1"/><rect x="232" y="52" width="110" height="20" rx="4" fill="#94a3b8"/><circle cx="332" cy="62" r="6" fill="#34d399"/><circle cx="287" cy="130" r="42" fill="#1b2f4a" stroke="#64748b" stroke-width="7"/><g class="move"><path d="M259 134q14-12 28 0t28 0v8q-6 22-28 22t-28-22z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1.8s" repeatCount="indefinite"/></g><circle cx="287" cy="130" r="42" fill="none" stroke="#64748b" stroke-width="7"/><text x="96" y="30" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">door open</text><text x="287" y="30" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">door closed</text><text x="96" y="216" font-size="16" fill="#e6edf3" text-anchor="middle">will not start</text><text x="287" y="216" font-size="16" fill="#e6edf3" text-anchor="middle">washes</text></svg>
+'''
+
+[[visuais]]
+id = "barreira"
+secao = "rodar"
+titulo = "The check comes before the order exists"
+como = "Each row is an order. The dashed strip is the form. Only the full arrows cross it."
+alt = "Rice by the sack and eggs by the dozen cross. Milk by the unit goes back and beans are on hold"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M218 14V224" stroke="#facc15" stroke-width="6" stroke-dasharray="14 8"/><rect x="12" y="16" width="150" height="40" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="87" y="42" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">12 sacks rice</text><path d="M162 36L268 36" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M268 36l-11 -6v12z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M162 36L268 36"/></circle><text x="274" y="42" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">accepted</text><rect x="12" y="70" width="150" height="40" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="87" y="96" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">48 units milk</text><path d="M162 90H204" stroke="#fb8b8b" stroke-width="2.5"/><path d="M198 83l14 14M212 83l-14 14" stroke="#fb8b8b" stroke-width="3.5"/><text x="274" y="96" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">order boxes</text><rect x="12" y="124" width="150" height="40" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="87" y="150" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">30 dozen eggs</text><path d="M162 144L268 144" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M268 144l-11 -6v12z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M162 144L268 144"/></circle><text x="274" y="150" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">accepted</text><rect x="12" y="178" width="150" height="40" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="87" y="204" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">5 sacks beans</text><path d="M162 198H204" stroke="#fb8b8b" stroke-width="2.5"/><path d="M198 191l14 14M212 191l-14 14" stroke="#fb8b8b" stroke-width="3.5"/><text x="274" y="204" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">Purchasing</text><text x="200" y="250" font-size="15" fill="#facc15" text-anchor="middle">the dashed line is the form</text></svg>
+'''
+
+[[visuais]]
+id = "forca"
+secao = "linhas"
+titulo = "The nearer the top, the less it relies on memory"
+como = "Pyramid from top to bottom: from the strongest control to the weakest. The order is this lesson's own reading."
+alt = "Three levels: prevent, show at once and remind"
+spec = '''{"type":"pyramid","title":"","represents":"strength of the control","levels":[{"label":"Prevent","sub":"the form refuses"},{"label":"Show at once","sub":"the screen tells you"},{"label":"Remind","sub":"poster and training"}]}'''
