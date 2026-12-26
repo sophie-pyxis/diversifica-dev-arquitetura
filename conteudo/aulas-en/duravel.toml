@@ -1,0 +1,219 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A long process cannot depend on the program staying up. In durable execution, every completed step is recorded, and whoever comes back after a crash carries on from there."
+imagine = """
+Célia is knitting a blanket that takes months. Each time she finishes a row, she ticks off a number on the pattern. If the phone rings, if she goes away, if someone else picks up the needles, the paper shows which row comes next.
+
+Without the ticks, you would have to unravel everything or guess. The work is in the blanket, but what lets you carry on is the paper.
+"""
+
+[preveja]
+intro = "The program below crashes on purpose before the last step. Then the same function runs again, as if the service had restarted. The diary is kept in a file, outside the program's memory. It is a small simulation of the idea; ready-made services do this with far more care."
+codigo = '''
+import json
+from pathlib import Path
+
+STEPS = ["book room", "charge fee", "notify class"]
+diary = Path("diary.json")
+diary.write_text("[]")
+
+def run(crash_at=None):
+    done = json.loads(diary.read_text())
+    for step in STEPS[len(done):]:
+        if step == crash_at:
+            return "the program crashed"
+        print("does:", step)
+        done.append(step)
+        diary.write_text(json.dumps(done))
+    return "process complete"
+
+print(run(crash_at="notify class"))
+print(run())
+'''
+pergunta = "On the second call, is the fee charged again? How many times does `does:` appear in total: 3 or 5?"
+resposta = "The fee is not charged again, and `does:` appears 3 times. The second call read the diary, saw two completed steps and started from the third."
+
+[rodar]
+intro = "Look at the Disk box and the screen. Between the two calls, what survives is the file: the first call's `done` list no longer exists."
+
+[[linhas]]
+n = 1
+faz = "Brings in JSON."
+porque = "The diary has to become text to go to disk."
+[[linhas]]
+n = 2
+faz = "Brings in file paths."
+porque = "The file plays the part of the database."
+[[linhas]]
+n = 4
+faz = "Defines the steps, in order."
+porque = "Each step is a unit that is completed as a whole."
+[[linhas]]
+n = 5
+faz = "Keeps the diary's address."
+porque = "It lives outside the function and the program."
+[[linhas]]
+n = 6
+faz = "Starts the diary empty."
+porque = "This happens only when the process is born, not when it resumes."
+[[linhas]]
+n = 8
+faz = "Creates the run. The parameter says where to simulate the crash."
+porque = "The same function is used to start and to carry on."
+[[linhas]]
+n = 9
+faz = "Reads what has already been done."
+porque = "Nothing comes from memory. That is what makes it possible to resume on another machine."
+[[linhas]]
+n = 10
+faz = "Goes through only the steps that are left."
+porque = "The slice skips the completed ones."
+[[linhas]]
+n = 11
+faz = "Checks whether it is time to crash."
+porque = "It simulates a power cut, an update or a fault."
+[[linhas]]
+n = 12
+faz = "Ends without doing the step."
+porque = "A real crash gives no warning and cleans nothing up."
+[[linhas]]
+n = 13
+faz = "Does the step."
+porque = "The call to the other service would go here."
+[[linhas]]
+n = 14
+faz = "Adds the step to the list."
+porque = "It is still only in memory."
+[[linhas]]
+n = 15
+faz = "Writes the list to disk."
+porque = "From here on, the step is safe."
+[[linhas]]
+n = 16
+faz = "Returns that it is complete."
+porque = "Only a run that went through every step gets here."
+[[linhas]]
+n = 18
+faz = "Runs and crashes before the notification."
+porque = "Two steps were recorded."
+[[linhas]]
+n = 19
+faz = "Runs again."
+porque = "The service that comes back does not need to know that there was a crash."
+
+[quebre]
+intro = "The crash now happens in the worst place: **after** charging the fee and **before** writing to the diary."
+codigo = '''
+diary = []
+charges = []
+
+def charge(key):
+    charges.append(20)
+
+def run(crash_before_writing):
+    if "charge fee" in diary:
+        return
+    charge("sign-up-7")
+    if crash_before_writing:
+        return
+    diary.append("charge fee")
+
+run(crash_before_writing=True)
+run(crash_before_writing=False)
+print("Total charged:", sum(charges))
+'''
+ler = """
+The person paid 40, and the fee is 20. The diary had no record of the step, so the second run did it again.
+
+There is no way to charge in another service and write to your own diary in one single instant. There is always a gap between the two, and the crash can fall into it.
+"""
+conserto = '''
+diary = []
+charges = {}
+
+def charge(key):
+    charges.setdefault(key, 20)
+
+def run(crash_before_writing):
+    if "charge fee" in diary:
+        return
+    charge("sign-up-7")
+    if crash_before_writing:
+        return
+    diary.append("charge fee")
+
+run(crash_before_writing=True)
+run(crash_before_writing=False)
+print("Total charged:", sum(charges.values()))
+'''
+porque = "The step carries an idempotency key that comes from the process, `sign-up-7`, not from the attempt. The charging service recognises the repeat. The diary makes sure that no step is forgotten. The key makes sure that repeating does no harm. You need both."
+
+[agora]
+pedido = "A process may wait days for an approval. Keeping the program parked in a `sleep` does not survive a crash. Store in a file the state and the day on which it should wake up. Write `wake_up(today)`, which sends the reminder only from day 3 onwards, and only once. Call it on days 1, 2, 3 and 4."
+dica = 'Store `{"state": "waiting", "wakes": 3}`. On each call, read the file, decide and write the new state.'
+solucao = '''
+import json
+from pathlib import Path
+
+file = Path("process.json")
+file.write_text(json.dumps({"state": "waiting", "wakes": 3}))
+
+def wake_up(today):
+    process = json.loads(file.read_text())
+    if process["state"] == "reminded":
+        return "already sent"
+    if today < process["wakes"]:
+        return "goes back to sleep"
+    process["state"] = "reminded"
+    file.write_text(json.dumps(process))
+    return "sends the reminder"
+
+for day in [1, 2, 3, 4]:
+    print(f"day {day}: {wake_up(day)}")
+'''
+explica = "Between one day and the next, no program needs to be running. The wait has become data. The condition uses `<`, not `==`, because the service might be down on day 3 itself and wake up on day 4. Here the state is written before the sending. In a real case, deal with the gap between the two as you saw in the previous part."
+
+[lembrar]
+resumo = "Record each completed step outside the program, resume from the next one and make steps safe to repeat."
+[[lembrar.perguntas]]
+p = "What does a durable execution tool keep?"
+r = "The history of the process: which steps started, which finished and with what result. With it, another machine carries on the work."
+[[lembrar.perguntas]]
+p = "Why does the diary alone not prevent a double charge?"
+r = "The crash can happen after the charge and before the record. The idempotency key covers that gap."
+[[lembrar.perguntas]]
+p = "When is a durable process too much?"
+r = "When everything fits into one database transaction or a short queued task. The history has a cost in running it and in learning it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burckhardt and others (2021), Durable functions: semantics for stateful serverless"
+url = "https://doi.org/10.1145/3485510"
+apoia = "A published model of workflows with durable state on top of functions that can fail at any moment. DOI 10.1145/3485510."
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina and Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "Splitting long work into a sequence of smaller transactions, instead of a single one. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure: durable orchestrations"
+url = "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-orchestrations"
+apoia = "A service that keeps the execution history and rebuilds the state after a crash."
+
+[[visuais]]
+id = "manta"
+secao = "imagine"
+titulo = "The ticks on the paper say where to carry on"
+como = "Illustration. Each tick on the pattern matches a finished stripe of the blanket. The dashed stripe is the next one."
+alt = "A knitted blanket with three finished stripes and a dashed one, next to a pattern with three items ticked and the fourth open"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="58" width="190" height="34" rx="2" fill="#f472b6"/><rect x="22" y="92" width="190" height="34" rx="2" fill="#6aaeff"/><rect x="22" y="126" width="190" height="34" rx="2" fill="#34d399"/><rect x="22" y="160" width="190" height="34" rx="2" fill="#0f1419" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g stroke="#0f1419" stroke-width="2" fill="none" opacity=".5"><path d="M30 66l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/><path d="M30 100l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/><path d="M30 134l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/></g><path d="M120 214L228 150" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 146L222 212" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="215" r="6" fill="#facc15"/><circle cx="224" cy="214" r="6" fill="#facc15"/><rect x="252" y="28" width="128" height="190" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="316" y="56" text-anchor="middle" font-size="17" fill="#14181d">pattern</text><rect x="268" y="72" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="106" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="140" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="174" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><path d="M271 81l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M271 115l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M271 149l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="298" y="87" font-size="16" fill="#14181d">stripe 1</text><text x="298" y="121" font-size="16" fill="#14181d">stripe 2</text><text x="298" y="155" font-size="16" fill="#14181d">stripe 3</text><text x="298" y="189" font-size="16" fill="#a16207" font-weight="700">stripe 4</text></svg>
+'''
+[[visuais]]
+id = "retomada"
+secao = "linhas"
+titulo = "The second run skips what the diary already has"
+como = "Grid. Read each row: one run. The notice column shows the only step that was left."
+alt = "Matrix: in the first run, room and fee were done and the notice was lost to the crash; in the second, room and fee were read from the diary and the notice was done"
+spec = '''{"type":"matrix","title":"","represents":"the steps in each run","width":640,"labelWidth":150,"rows":["1st run","2nd run"],"cols":["Room","Fee","Notice"],"cells":{"1st run|Room":"done","1st run|Fee":"done","1st run|Notice":"crash","2nd run|Room":"read","2nd run|Fee":"read","2nd run|Notice":"done"},"values":{"done":"gold","crash":"risk","read":"env"},"legend":{"done":"ran the step","crash":"never got to do it","read":"came from the diary"}}'''

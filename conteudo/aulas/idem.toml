@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um pedido pode chegar duas vezes. Com uma chave que identifica a intenção da pessoa, o serviço reconhece a repetição e devolve o mesmo resultado, sem repetir o efeito."
+imagine = """
+Você aperta o botão do elevador. Ele demora, e você aperta mais três vezes. Vem um elevador, não quatro. O painel entende todos os toques como o mesmo pedido.
+
+Pagar uma conta não funciona assim sozinho. Se a tela trava e você toca de novo, o serviço precisa de um jeito de saber que é o mesmo pagamento.
+"""
+
+[preveja]
+intro = "A chave é um texto criado pelo aplicativo quando a pessoa abre a tela de confirmação. No HTTP, costuma viajar no cabeçalho `Idempotency-Key`."
+codigo = '''
+saldo = {"Ana": 100}
+respostas = {}
+
+def pagar(chave, pessoa, valor):
+    if chave in respostas:
+        return respostas[chave]
+    saldo[pessoa] -= valor
+    respostas[chave] = f"recibo {len(respostas) + 1}: {valor} reais"
+    return respostas[chave]
+
+print(pagar("k-71", "Ana", 30))
+print(pagar("k-71", "Ana", 30))
+print("Saldo:", saldo["Ana"])
+'''
+pergunta = "A mesma chamada chega duas vezes. O saldo termina em 70 ou em 40? A segunda resposta é um erro ou um recibo?"
+resposta = "O saldo termina em 70, e a segunda resposta é o mesmo recibo 1. Quem repetiu não precisa saber que repetiu. Fazer uma ou várias vezes com o mesmo efeito se chama **idempotência**."
+
+[rodar]
+intro = "Compare a caixa `saldo` depois da linha 11 e depois da linha 12. Na segunda chamada, ela não muda."
+
+[[linhas]]
+n = 1
+faz = "Guarda o saldo de Ana."
+porque = "É o dado que não pode mudar duas vezes."
+[[linhas]]
+n = 2
+faz = "Cria o registro de respostas por chave."
+porque = "É a memória do serviço sobre o que já foi feito."
+[[linhas]]
+n = 4
+faz = "Cria o pagamento, que exige uma chave."
+porque = "Sem chave, dois pagamentos iguais e legítimos seriam indistinguíveis de uma repetição."
+[[linhas]]
+n = 5
+faz = "Verifica se esta chave já apareceu."
+porque = "A pergunta vem antes de qualquer efeito."
+[[linhas]]
+n = 6
+faz = "Devolve a resposta guardada."
+porque = "A pessoa que perdeu a primeira resposta recebe o recibo que faltava."
+[[linhas]]
+n = 7
+faz = "Desconta o valor."
+porque = "Só chega aqui quem traz uma chave nova."
+[[linhas]]
+n = 8
+faz = "Guarda a resposta com a chave."
+porque = "O registro e o desconto precisam acontecer juntos. Você verá isso no desafio."
+[[linhas]]
+n = 9
+faz = "Devolve a resposta."
+porque = "É igual para a primeira vez e para as repetições."
+[[linhas]]
+n = 11
+faz = "Faz o pagamento."
+porque = "O saldo cai para 70."
+[[linhas]]
+n = 12
+faz = "Repete o mesmo pagamento."
+porque = "Simula a rede que caiu na volta e o aplicativo que tentou de novo."
+[[linhas]]
+n = 13
+faz = "Mostra o saldo."
+porque = "Houve dois pedidos e um efeito."
+
+[quebre]
+intro = "O serviço está certo, mas o aplicativo cria uma chave nova **a cada toque** no botão."
+codigo = '''
+saldo = {"Ana": 100}
+respostas = {}
+
+def pagar(chave, pessoa, valor):
+    if chave not in respostas:
+        saldo[pessoa] -= valor
+        respostas[chave] = f"recibo {len(respostas) + 1}: {valor} reais"
+    return respostas[chave]
+
+for toque in [1, 2]:
+    chave = f"toque-{toque}"
+    print(pagar(chave, "Ana", 30))
+print("Saldo:", saldo["Ana"])
+'''
+ler = """
+Saíram dois recibos, e o saldo caiu para 40. Nada falhou no servidor: ele recebeu duas chaves diferentes e fez dois pagamentos.
+
+A chave estava identificando o toque, e não o que a pessoa queria fazer.
+"""
+conserto = '''
+saldo = {"Ana": 100}
+respostas = {}
+
+def pagar(chave, pessoa, valor):
+    if chave not in respostas:
+        saldo[pessoa] -= valor
+        respostas[chave] = f"recibo {len(respostas) + 1}: {valor} reais"
+    return respostas[chave]
+
+chave = "confirmacao-da-conta-de-luz"
+for toque in [1, 2]:
+    print(pagar(chave, "Ana", 30))
+print("Saldo:", saldo["Ana"])
+'''
+porque = "Crie a chave uma vez, quando a intenção nasce, e reutilize em toda repetição. Na prática, ela é um código sorteado longo, como um UUID, e não um nome legível. Uma nova conta gera uma nova chave."
+
+[agora]
+pedido = "Guarde no SQLite, para sobreviver a uma reinicialização. A chave vai para uma tabela em que ela é `PRIMARY KEY`, na **mesma transação** do desconto. Se a chave vier com outro valor, responda `422`. Teste: 30, 30 de novo, e a mesma chave com 50."
+dica = "Dentro de `with banco:`, insira a chave primeiro. Se ela já existir, o banco levanta `sqlite3.IntegrityError`, e nada muda. No `except`, leia o valor guardado e compare."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (pessoa TEXT PRIMARY KEY, saldo INTEGER)")
+banco.execute("CREATE TABLE pedido (chave TEXT PRIMARY KEY, valor INTEGER)")
+banco.execute("INSERT INTO conta VALUES ('Ana', 100)")
+banco.commit()
+
+def pagar(chave, valor):
+    try:
+        with banco:
+            banco.execute("INSERT INTO pedido VALUES (?, ?)", (chave, valor))
+            banco.execute("UPDATE conta SET saldo = saldo - ? WHERE pessoa = 'Ana'", (valor,))
+        return 201, "pago"
+    except sqlite3.IntegrityError:
+        consulta = "SELECT valor FROM pedido WHERE chave = ?"
+        guardado = banco.execute(consulta, (chave,)).fetchone()[0]
+        return (201, "pago") if guardado == valor else (422, "chave usada com outro valor")
+
+for valor in [30, 30, 50]:
+    print(valor, pagar("k-71", valor))
+print("Saldo:", banco.execute("SELECT saldo FROM conta").fetchone()[0])
+'''
+explica = "Inserir primeiro resolve também dois pedidos simultâneos: só um consegue criar a chave. A transação garante que chave e desconto existam juntos ou não existam. A mesma chave com outro valor é sinal de defeito no aplicativo, e devolver o recibo antigo esconderia isso."
+
+[lembrar]
+resumo = "Uma intenção, uma chave, um efeito. Repetir devolve a mesma resposta."
+[[lembrar.perguntas]]
+p = "Quem cria a chave e quando?"
+r = "O cliente, quando a intenção nasce. Toda repetição da mesma intenção leva a mesma chave."
+[[lembrar.perguntas]]
+p = "Por que gravar a chave na mesma transação do efeito?"
+r = "Se só o efeito for gravado, a repetição cobra de novo. Se só a chave for gravada, o pagamento se perde e o serviço diz que foi feito."
+[[lembrar.perguntas]]
+p = "`GET` precisa de chave de idempotência?"
+r = "Não. Pela norma do HTTP, `GET`, `PUT` e `DELETE` já são definidos como idempotentes. `POST` não é, e ali a chave ajuda."
+[[lembrar.perguntas]]
+p = "Por quanto tempo guardar as chaves?"
+r = "Por mais tempo do que alguém ainda pode repetir o pedido. O prazo faz parte do contrato da API."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Mensagens podem ser repetidas, e a idempotência torna isso aceitável. DOI 10.1145/2160718.2160734."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP, métodos idempotentes"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "Quais métodos HTTP são idempotentes por definição."
+[[fontes]]
+tipo = "oficial"
+texto = "IETF: rascunho do cabeçalho Idempotency-Key"
+url = "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+apoia = "Revisão 09, de novembro de 2026. Ainda é rascunho, não norma. Sugere 422 para chave reutilizada com outro conteúdo e 409 para pedido ainda em andamento."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: APIs idempotentes"
+url = "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+apoia = "Registrar a chave e fazer a mudança em uma operação só, e recusar parâmetros diferentes."
+
+[[visuais]]
+id = "elevador"
+secao = "imagine"
+titulo = "Quatro toques, um elevador"
+como = "Ilustração. Os anéis em volta do botão são os toques repetidos. Só uma cabine se move."
+alt = "Um dedo aperta várias vezes o botão de um elevador, e uma única cabine sobe"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="210" y="16" width="150" height="218" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><g><g><rect x="226" y="120" width="118" height="100" rx="4" fill="#173a30" stroke="#34d399" stroke-width="4"/><path d="M285 122V218" stroke="#34d399" stroke-width="3"/><path d="M285 30V120" stroke="#94a3b8" stroke-width="4"/></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -60;0 -60;0 0" keyTimes="0;.5;.8;1" dur="5s" repeatCount="indefinite"/></g><rect x="60" y="60" width="72" height="116" rx="12" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><circle cx="96" cy="118" r="24" fill="#facc15" stroke="#a16207" stroke-width="4"/><path d="M96 106l11 14h-22z" fill="#14181d"/><circle cx="96" cy="118" r="32" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="96" cy="118" r="41" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="96" cy="118" r="50" fill="none" stroke="#facc15" stroke-width="2"/><path d="M118 244l-22-66q-6-22 0-48q8-10 14 2l10 44 30 14q10 6 8 20l-6 34z" fill="#c98f6b"/><text x="96" y="42" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">4 toques</text></svg>
+'''
+[[visuais]]
+id = "repete"
+secao = "linhas"
+titulo = "A segunda chegada encontra a chave e não cobra de novo"
+como = "Sequência. Leia de cima para baixo. A primeira resposta se perde na rede; a segunda traz o mesmo recibo."
+alt = "Sequência: o aplicativo paga com a chave k-71, o serviço desconta 30 e a resposta se perde; o aplicativo repete com a mesma chave e recebe o recibo 1 sem novo desconto"
+spec = '''{"type":"sequence","title":"","represents":"um pagamento repetido","width":640,"tipos":{"app":"Aplicativo","platform":"Serviço","silver":"Registro"},"participants":[{"id":"a","label":"Tela da Ana","kind":"app"},{"id":"s","label":"Pagamentos","kind":"platform"},{"id":"b","label":"Banco","kind":"silver"}],"messages":[{"from":"a","to":"s","label":"pagar, k-71","kind":"sync"},{"from":"s","to":"b","label":"grava k-71 e -30","kind":"sync"},{"from":"s","to":"a","label":"recibo 1 se perde","kind":"return"},{"from":"a","to":"s","label":"pagar, k-71","kind":"sync"},{"from":"b","to":"s","label":"k-71 já existe","kind":"return"},{"from":"s","to":"a","label":"recibo 1","kind":"return"}]}'''

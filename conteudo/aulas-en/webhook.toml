@@ -1,0 +1,205 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A webhook is a `POST` that your service makes to a partner's address when something happens. The signature proves who sent it, and the event identifier makes it possible to repeat without duplicating."
+imagine = """
+The co-operative sends notes to the farms by messenger. The envelope is sealed with wax and the co-operative's stamp. Whoever receives it checks the stamp before opening it.
+
+If nobody confirms that it arrived, the co-operative sends the same note again, with the same number. The farm writes the numbers down so as not to harvest twice.
+"""
+
+[preveja]
+intro = "The two sides agreed on a secret beforehand. **HMAC** is a calculation that mixes the secret with the body of the message. Without the secret, nobody can produce the same signature. The secret here is for testing."
+codigo = '''
+import hashlib
+import hmac
+
+secret = b"test-secret"
+
+def sign(body):
+    return hmac.new(secret, body, hashlib.sha256).hexdigest()
+
+def receive(body, signature):
+    if hmac.compare_digest(sign(body), signature):
+        return 200
+    return 401
+
+body = b'{"event":"e-9","sacks":12}'
+signature = sign(body)
+print("original:", receive(body, signature))
+print("altered:", receive(body.replace(b"12", b"99"), signature))
+'''
+pergunta = "Somebody along the way changes 12 to 99 and keeps the signature. Does the partner respond with 200 or 401?"
+resposta = "It responds with 401. The signature was calculated over the body with 12. A single different number changes the whole calculation, and the comparison fails."
+
+[rodar]
+intro = "Look at the `signature` box: 64 letters and digits that do not reveal the secret. The body, though, is still readable. Signing does not hide anything."
+
+[[linhas]]
+n = 1
+faz = "Brings in the hash functions."
+porque = "SHA-256 is the basis of the calculation."
+[[linhas]]
+n = 2
+faz = "Brings in HMAC."
+porque = "It combines secret and message in a well-studied way. Do not invent your own mixture."
+[[linhas]]
+n = 4
+faz = "Keeps the agreed secret, in bytes."
+porque = "In a service, it comes from the configuration, and each partner has its own."
+[[linhas]]
+n = 6
+faz = "Creates the signature."
+porque = "Both sides use the same function."
+[[linhas]]
+n = 7
+faz = "Calculates the HMAC of the body and returns it as text."
+porque = "It travels in a header, next to the body."
+[[linhas]]
+n = 9
+faz = "Creates the receiving end, on the partner's side."
+porque = "The address is public: anyone can send a `POST` to it."
+[[linhas]]
+n = 10
+faz = "Calculates again and compares the two signatures."
+porque = "`compare_digest` takes the same time wherever the difference is, so it gives no hints to someone trying to guess."
+[[linhas]]
+n = 11
+faz = "Accepts it."
+porque = "The 200 tells the sender that it can stop trying."
+[[linhas]]
+n = 12
+faz = "Refuses it."
+porque = "Do not explain the reason in detail to someone who has not proved who they are."
+[[linhas]]
+n = 14
+faz = "Creates the body, in bytes."
+porque = "These are the exact bytes that go over the network."
+[[linhas]]
+n = 15
+faz = "Signs the body."
+porque = "This happens in your service, before sending."
+[[linhas]]
+n = 16
+faz = "Delivers the original."
+porque = "The calculation matches."
+[[linhas]]
+n = 17
+faz = "Delivers the altered body with the old signature."
+porque = "The calculation does not match."
+
+[quebre]
+intro = "The partner reads the JSON, turns it into a dictionary and, when it is time to check, produces the text again."
+codigo = '''
+import hashlib
+import hmac
+import json
+
+secret = b"test-secret"
+
+def sign(body):
+    return hmac.new(secret, body, hashlib.sha256).hexdigest()
+
+body = b'{"event":"e-9","sacks":12}'
+signature = sign(body)
+data = json.loads(body)
+rebuilt = json.dumps(data).encode()
+print("received:", body.decode())
+print("rebuilt: ", rebuilt.decode())
+print("matches?", hmac.compare_digest(sign(rebuilt), signature))
+'''
+ler = """
+A genuine notice was refused. Compare the two lines: the rebuilt text has spaces after the colon and the comma.
+
+The data is the same, but the bytes are not. The signature protects bytes.
+"""
+conserto = '''
+import hashlib
+import hmac
+import json
+
+secret = b"test-secret"
+
+def sign(body):
+    return hmac.new(secret, body, hashlib.sha256).hexdigest()
+
+body = b'{"event":"e-9","sacks":12}'
+signature = sign(body)
+if hmac.compare_digest(sign(body), signature):
+    data = json.loads(body)
+    print("matches, sacks:", data["sacks"])
+'''
+porque = "Check the signature over the raw body, before interpreting anything. In FastAPI, it comes from `await request.body()`. There is a second gain: no data of unknown origin reaches your code."
+
+[agora]
+pedido = "The first delivery works, but the response is lost, and the sender tries again. Write `Partner`, which keeps the identifiers it has seen and adds the sacks only once, and `deliver(event, responses_that_arrive)`, which tries up to three times and stops when it gets a response."
+dica = 'Always use the same `event["id"]` for every attempt. The partner answers 200 for the repeat too: it has already been dealt with.'
+solucao = '''
+class Partner:
+    def __init__(self):
+        self.seen = set()
+        self.sacks = 0
+
+    def receive(self, event):
+        if event["id"] not in self.seen:
+            self.seen.add(event["id"])
+            self.sacks += event["sacks"]
+        return 200
+
+def deliver(partner, event, responses_that_arrive):
+    for attempt, response_arrives in enumerate(responses_that_arrive[:3], start=1):
+        code = partner.receive(event)
+        print(f"attempt {attempt}:", code if response_arrives else "no response")
+        if response_arrives and code == 200:
+            return "delivered"
+    return "set aside to investigate"
+
+farm = Partner()
+print(deliver(farm, {"id": "e-9", "sacks": 12}, [False, True]))
+print("sacks:", farm.sacks)
+'''
+explica = "Two attempts, one effect. Between attempts, use a growing wait with jitter. After the limit, keep the event in a dead letter queue and offer a query in the API, so that the partner can check what it missed. In a service, the identifier and the sum are written in the same transaction."
+
+[lembrar]
+resumo = "Sign the bytes, repeat with the same identifier and agree that the partner ignores repeats."
+[[lembrar.perguntas]]
+p = "Is the signature good for ever?"
+r = "It should not be. Anyone who copies an old delivery can send it again. Include the time in the signed content and refuse anything too old, for example more than five minutes."
+[[lembrar.perguntas]]
+p = "Does signing do away with HTTPS?"
+r = "No. The signature shows whether the body changed, but does not hide it. HTTPS protects it from being read on the way."
+[[lembrar.perguntas]]
+p = "A partner registers the address `http://127.0.0.1/admin`. What is the risk?"
+r = "Your server would make a request into its own network. Validate the address, refuse internal ones and do not follow redirects without checking."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 2104: HMAC"
+url = "https://www.rfc-editor.org/rfc/rfc2104"
+apoia = "How to combine a secret key with a hash function to authenticate messages."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: hmac"
+url = "https://docs.python.org/3/library/hmac.html"
+apoia = "How to use `hmac.new`, and the comparison that resists timing attacks, `compare_digest`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "The meaning of codes 200 and 401 in the partner's response."
+
+[[visuais]]
+id = "lacre"
+secao = "imagine"
+titulo = "The seal proves the origin; the number avoids repeats"
+como = "Illustration. The stamp is the signature. The number in the corner is the event identifier. The envelope does not hide what is written."
+alt = "An envelope with the number e-9 and a red wax seal; beside it, a notebook with the numbers e-7, e-8 and e-9 written down"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="58" width="220" height="142" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><path d="M24 62L132 142L240 62" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="132" cy="146" r="27" fill="#dc2626" stroke="#991b1b" stroke-width="4"/><path d="M120 146l9 9 16-19" fill="none" stroke="#f3ead2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="34" y="188" font-size="18" fill="#14181d" font-weight="700">e-9</text><text x="132" y="34" text-anchor="middle" font-size="17" fill="#fb8b8b">seal = signature</text><path d="M250 128L284 128" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M284 128L273 134L273 122z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 128L284 128"/></circle><rect x="292" y="44" width="92" height="162" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M308 46V204" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="78" font-size="17" fill="#14181d">e-7</text><text x="318" y="112" font-size="17" fill="#14181d">e-8</text><text x="318" y="146" font-size="17" fill="#15803d" font-weight="700">e-9</text><path d="M356 138l6 7 11-15" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="338" y="230" text-anchor="middle" font-size="16" fill="#e6edf3">already seen</text><text x="132" y="230" text-anchor="middle" font-size="16" fill="#a9b7c6">readable from outside</text></svg>
+'''
+[[visuais]]
+id = "entregas"
+secao = "agora"
+titulo = "The second delivery gets a 200, but is not added again"
+como = "Sequence. Read from top to bottom. The response to the first attempt is lost; the second carries the same identifier."
+alt = "Sequence: the service sends e-9 to the partner, which adds 12 sacks, but the 200 is lost; the service sends e-9 again, the partner ignores it and responds 200"
+spec = '''{"type":"sequence","title":"","represents":"a repeated webhook","width":640,"tipos":{"platform":"Sender","external":"Partner","silver":"Record"},"participants":[{"id":"s","label":"Co-operative","kind":"platform"},{"id":"p","label":"Farm","kind":"external"},{"id":"r","label":"Seen","kind":"silver"}],"messages":[{"from":"s","to":"p","label":"POST e-9","kind":"sync"},{"from":"p","to":"r","label":"new: adds 12","kind":"sync"},{"from":"p","to":"s","label":"200 gets lost","kind":"return"},{"from":"s","to":"p","label":"POST e-9","kind":"sync"},{"from":"r","to":"p","label":"already seen","kind":"return"},{"from":"p","to":"s","label":"200","kind":"return"}]}'''

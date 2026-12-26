@@ -1,0 +1,217 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A service handles many people at once, and its log lines get mixed up. An identifier on every line lets you put the story of one request back together."
+imagine = """
+At the blood test centre, every tube gets a label before it goes into the laboratory. Tubes from a hundred people go through the same machines, out of order. At the end, the label brings everything together in the right result.
+
+Without labels, there would be a hundred correct results and nobody would know whose they were.
+"""
+
+[preveja]
+intro = "`ContextVar` keeps a separate value for each task. It is like a label that travels with the request, without being passed as a parameter to every function. The two requests below get mixed up on purpose, at the `await`."
+codigo = '''
+import asyncio
+import json
+from contextvars import ContextVar
+
+request = ContextVar("request")
+
+def record(message, **fields):
+    line = {"request": request.get(), "message": message} | fields
+    print(json.dumps(line, ensure_ascii=False))
+
+async def handle(identifier, group):
+    request.set(identifier)
+    record("arrived", group=group)
+    await asyncio.sleep(0)
+    record("responded", code=200)
+
+async def service():
+    await asyncio.gather(handle("r-1", "7A"), handle("r-2", "8B"))
+
+asyncio.run(service())
+'''
+pergunta = "Do the four lines come out grouped by request or mixed up? And can you tell whose each `responded` is?"
+resposta = "They come out mixed: `r-1`, `r-2`, `r-1`, `r-2`. But each line says whose it is. Searching for `r-1` returns the whole story of that request."
+
+[rodar]
+intro = "Read the lines on the screen. `record` never received the identifier, and yet it is on all of them."
+
+[[linhas]]
+n = 1
+faz = "Brings in the event loop."
+porque = "Several requests share the same thread."
+[[linhas]]
+n = 2
+faz = "Brings in JSON."
+porque = "A line in JSON can be filtered by field, without guessing the format of the text."
+[[linhas]]
+n = 3
+faz = "Brings in the context variable."
+porque = "An ordinary global variable would be the same for everyone."
+[[linhas]]
+n = 5
+faz = "Creates the label."
+porque = "The name helps when you investigate faults."
+[[linhas]]
+n = 7
+faz = "Creates the recording function, which accepts extra fields."
+porque = "A single place decides the format of every line."
+[[linhas]]
+n = 8
+faz = "Joins the label, the message and the fields."
+porque = "Whoever calls it does not need to remember the label."
+[[linhas]]
+n = 9
+faz = "Writes one line."
+porque = "Each event takes up one line, which helps tools to read it."
+[[linhas]]
+n = 11
+faz = "Creates the handling."
+porque = "In an API, this would go in the part that runs before every route."
+[[linhas]]
+n = 12
+faz = "Attaches the label to this task."
+porque = "The functions called from here on see this value."
+[[linhas]]
+n = 13
+faz = "Records the arrival, with the group."
+porque = "The field has a name. You can search by group."
+[[linhas]]
+n = 14
+faz = "Gives up the turn."
+porque = "This is where the requests get mixed up."
+[[linhas]]
+n = 15
+faz = "Records the response."
+porque = "The label is still right after the pause."
+[[linhas]]
+n = 17
+faz = "Creates the service."
+porque = "It receives the requests."
+[[linhas]]
+n = 18
+faz = "Handles two requests together."
+porque = "In a real service, there would be hundreds."
+[[linhas]]
+n = 20
+faz = "Runs it."
+porque = "The output has four lines from two requests."
+
+[quebre]
+intro = "Somebody replaces `ContextVar` with a global variable, because it seems to do the same thing."
+codigo = '''
+import asyncio
+import json
+
+current = {"request": None}
+
+def record(message):
+    print(json.dumps({"request": current["request"], "message": message}))
+
+async def handle(identifier):
+    current["request"] = identifier
+    record("arrived")
+    await asyncio.sleep(0)
+    record("responded")
+
+async def service():
+    await asyncio.gather(handle("r-1"), handle("r-2"))
+
+asyncio.run(service())
+'''
+ler = """
+Both responses came out as `r-2`. Request `r-1` seems never to have finished, and `r-2` seems to have responded twice.
+
+During the pause, the second request wrote over the first one's variable. With one request at a time, the test would pass.
+"""
+conserto = '''
+import asyncio
+import json
+from contextvars import ContextVar
+
+request = ContextVar("request")
+
+def record(message):
+    print(json.dumps({"request": request.get(), "message": message}))
+
+async def handle(identifier):
+    request.set(identifier)
+    record("arrived")
+    await asyncio.sleep(0)
+    record("responded")
+
+async def service():
+    await asyncio.gather(handle("r-1"), handle("r-2"))
+
+asyncio.run(service())
+'''
+porque = "Each task created by `gather` receives a copy of the context. A `set` in one does not show in the other. A log that lies is worse than no log, because it sends the investigation the wrong way."
+
+[agora]
+pedido = "Two services wrote six mixed lines. Write `story(lines, request)`, which returns the steps of that request in order of time and how long it took. Use `r-1`. The times are in milliseconds."
+dica = "Filter by request, sort by `ms` with `sorted(..., key=...)` and subtract the first time from the last."
+solucao = '''
+lines = [
+    {"ms": 0, "service": "api", "request": "r-1", "message": "arrived"},
+    {"ms": 5, "service": "api", "request": "r-2", "message": "arrived"},
+    {"ms": 240, "service": "marks", "request": "r-1", "message": "queried the database"},
+    {"ms": 9, "service": "marks", "request": "r-2", "message": "queried the database"},
+    {"ms": 12, "service": "api", "request": "r-2", "message": "responded"},
+    {"ms": 246, "service": "api", "request": "r-1", "message": "responded"},
+]
+
+def story(lines, request):
+    steps = sorted((x for x in lines if x["request"] == request), key=lambda x: x["ms"])
+    for step in steps:
+        print(step["ms"], step["service"], step["message"])
+    return steps[-1]["ms"] - steps[0]["ms"]
+
+print("duration:", story(lines, "r-1"), "ms")
+'''
+explica = "The delay is in the part up to the end of the database query: 240 of the 246 ms. For the label to reach the second service, it travels in an HTTP header. The W3C defined a common format, `traceparent`, which many tools understand. Clocks on different machines may be a few milliseconds apart, so be wary of very small differences."
+
+[lembrar]
+resumo = "One label per request, on every line and in every service, in named fields."
+[[lembrar.perguntas]]
+p = "Why JSON rather than a sentence?"
+r = "A sentence is good for a person reading one line. A named field lets you filter, count and add up millions of them."
+[[lembrar.perguntas]]
+p = "What must not go into the log, even with tidy fields?"
+r = "Passwords, tokens, identity documents and personal content. Record the internal identifier and what happened."
+[[lembrar.perguntas]]
+p = "A client sends its own identifier in the header. Do you trust it?"
+r = "Accept it only in the agreed format and with a limited size. Free text in the log lets people forge lines. If it is not suitable, create another."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C: Trace Context"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "The `traceparent` header, which carries the identifier from one service to the next."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: contextvars"
+url = "https://docs.python.org/3/library/contextvars.html"
+apoia = "Values of their own for each context, with support from asyncio."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: logging"
+url = "https://docs.python.org/3/library/logging.html"
+apoia = "The logging module, which takes filters and formatters to add fields to each line."
+
+[[visuais]]
+id = "tubos"
+secao = "imagine"
+titulo = "The label brings together what the machine mixed up"
+como = "Illustration. The tubes go through the machine mixed up. The colour and name on the label show which request they belong to."
+alt = "Four tubes on a conveyor with labels r-1, r-2, r-1 and r-2, sorted below into two groups"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="20" y="96" width="360" height="14" rx="7" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><circle cx="34" cy="103" r="5" fill="#94a3b8"/><circle cx="366" cy="103" r="5" fill="#94a3b8"/><rect x="56" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="136" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="216" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="296" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="56" y="44" width="44" height="28" rx="0" fill="#facc15"/><rect x="136" y="44" width="44" height="28" rx="0" fill="#c084fc"/><rect x="216" y="44" width="44" height="28" rx="0" fill="#facc15"/><rect x="296" y="44" width="44" height="28" rx="0" fill="#c084fc"/><text x="78" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-1</text><text x="158" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-2</text><text x="238" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-1</text><text x="318" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-2</text><path d="M70 114L70 158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M70 158L64 147L76 147z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M70 114L70 158"/></circle><path d="M232 114L124 158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M124 158L131.9 148.3L136.5 159.4z" fill="#facc15"/><path d="M166 114L270 158" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M270 158L257.5 159.2L262.2 148.2z" fill="#c084fc"/><path d="M326 114L326 158" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M326 158L320 147L332 147z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M326 114L326 158"/></circle><rect x="20" y="162" width="172" height="82" rx="10" fill="#17202c" stroke="#facc15" stroke-width="3"/><rect x="208" y="162" width="172" height="82" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="3"/><text x="106" y="188" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">request r-1</text><text x="294" y="188" text-anchor="middle" font-size="17" fill="#c084fc" font-weight="700">request r-2</text><text x="106" y="212" text-anchor="middle" font-size="15" fill="#e6edf3">arrived</text><text x="106" y="233" text-anchor="middle" font-size="15" fill="#e6edf3">responded</text><text x="294" y="212" text-anchor="middle" font-size="15" fill="#e6edf3">arrived</text><text x="294" y="233" text-anchor="middle" font-size="15" fill="#e6edf3">responded</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "agora"
+titulo = "Request r-1 spent almost all its time before the query finished"
+como = "Bars in milliseconds since arrival. Compare r-1 with r-2, which took the same route."
+alt = "Bars: r-1 finished the query at 240 ms and responded at 246; r-2 finished at 4 ms and responded at 7"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milliseconds since each request arrived","x":["r-1 query","r-1 response","r-2 query","r-2 response"],"series":[{"name":"ms","values":[240,246,4,7]}]}'''

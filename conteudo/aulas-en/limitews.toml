@@ -1,0 +1,180 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Every long-lived connection goes through parts that have their own clock. One cuts it off when nobody speaks; another cuts it off after a maximum time, even in mid-conversation. Plan for both."
+imagine = """
+The light in the hallway of the block has a sensor: if nobody moves for a while, it goes out. Anyone standing still to read has to wave now and then.
+
+And at ten at night, the caretaker turns off the mains. Then waving is no use. There are two limits: one counts silence, the other counts the clock.
+"""
+
+[preveja]
+intro = "The figures are those of the WebSocket service of Amazon API Gateway, checked in the documentation on 26 December 2026: 10 minutes of silence and 2 hours in total, with no way to raise them. The sum is local; nothing is called in the cloud."
+codigo = '''
+IDLE_LIMIT = 10 * 60
+MAX_DURATION = 2 * 60 * 60
+
+def when_it_drops(signal_every):
+    if signal_every is None or signal_every >= IDLE_LIMIT:
+        return IDLE_LIMIT, "silence"
+    return MAX_DURATION, "maximum duration"
+
+for signal in [None, 900, 300]:
+    second, reason = when_it_drops(signal)
+    name = f"signal every {signal} s" if signal else "no signal"
+    print(f"{name}: drops at {second} s because of {reason}")
+'''
+pergunta = "With a sign of life every 300 seconds, does the connection last for ever, 10 minutes or 2 hours?"
+resposta = "It lasts 2 hours, or 7,200 seconds. The signal beats the silence limit, but not the duration limit. No signal prevents the second drop, so reconnecting is part of normal operation."
+
+[rodar]
+intro = "Compare the second case with the third. A signal every 900 seconds does exist, but it comes too late."
+
+[[linhas]]
+n = 1
+faz = "Stores the silence limit, in seconds."
+porque = "It applies to the time with no message in either direction."
+[[linhas]]
+n = 2
+faz = "Stores the maximum duration."
+porque = "It counts from the opening, with or without conversation."
+[[linhas]]
+n = 4
+faz = "Creates the forecast, from the interval between signals."
+porque = "The signal is a short message, sent only to show that somebody is there."
+[[linhas]]
+n = 5
+faz = "Checks whether there is no signal or it is too slow."
+porque = "At the exact limit, treat it as a drop. Leave some slack."
+[[linhas]]
+n = 6
+faz = "Returns the drop caused by silence."
+porque = "For the person using it, the screen stops updating with no explanation."
+[[linhas]]
+n = 7
+faz = "Returns the drop caused by the duration."
+porque = "It is the best you can get from this service."
+[[linhas]]
+n = 9
+faz = "Tries three intervals."
+porque = "No signal, a slow signal and a suitable one."
+[[linhas]]
+n = 10
+faz = "Works it out for the current case."
+porque = "The function returns two values."
+[[linhas]]
+n = 11
+faz = "Gives the case a name."
+porque = "`None` means that nobody sends a signal."
+[[linhas]]
+n = 12
+faz = "Shows when it drops and why."
+porque = "Knowing the reason saves you from looking for a fault that does not exist."
+
+[arquitetura]
+decisao = "A made-up bus co-operative shows the position of its vehicles on 20,000 screens. Three people look after everything. The choice is a managed connection service, used only for delivery: the positions stay in the co-operative's database. The price is accepting the provider's limits, such as the drop after the maximum duration, and paying for use."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The cost per message goes above the cost of running it yourself.** Do the sum again with real traffic every quarter.
+
+**A fixed limit gets in the way.** If messages grow beyond the accepted size, send only an identifier and let the screen fetch the rest. If that is not enough, change service.
+
+**Delivery has become mixed up with business rules.** Keep an interface of your own in front of the service. Without it, changing provider means touching everything.
+"""
+[[arquitetura.opcoes]]
+nome = "Managed service, for delivery only"
+ganha = "The team does not look after thousands of connections or the channel between servers."
+custa = "The provider's limits, a cost per use and an external dependency."
+motivo = "Chosen: three people cannot keep this part working day and night."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Your own connection servers"
+ganha = "Control over limits and over the cost per connection."
+custa = "Scaling, updates without outages, the shared channel and on-call duty are up to the team."
+motivo = "Turned down for now: the work of running it is bigger than the team."
+[[arquitetura.opcoes]]
+nome = "Polling only, no long-lived connection"
+ganha = "No new part."
+custa = "With 20,000 screens asking every 5 seconds, that is 4,000 requests per second."
+motivo = "Turned down as the main route. It stays as plan B while reconnecting."
+
+[quebre]
+intro = "The 300-second signal passed the test. In production, the connections drop every minute. There is another part on the way: a load balancer with a silence limit of 60 seconds."
+codigo = '''
+path = {"load balancer": 60, "connection service": 600}
+signal = path["connection service"] // 2
+for part, limit in path.items():
+    print(f"{part}: {'holds' if signal < limit else 'cuts off'}")
+'''
+ler = """
+The load balancer cuts off. The server is fine and the client is fine; what ends the connection is a part in the middle.
+
+The team looked at the limit of one part only. What counts is the smallest of them all, including those you do not manage, such as a company network or a mobile operator.
+"""
+conserto = '''
+path = {"load balancer": 60, "connection service": 600}
+signal = min(path.values()) // 2
+print("signal every", signal, "s")
+for part, limit in path.items():
+    print(f"{part}: {'holds' if signal < limit else 'cuts off'}")
+'''
+porque = "Half of the smallest limit leaves room for one signal to be lost. Sixty seconds is the default of the AWS application load balancer, which accepts 1 to 4000. The signal has to be real data: the documentation warns that the HTTP/2 `PING` does not reset this count. With SSE, a comment line does the job."
+
+[agora]
+pedido = "A failure drops 100,000 connections at once. The service accepts 500 new connections per second per account and region, which is the default. Work out how long it takes, at the least, for everyone to come back. Then work out how many new connections per second there are if the client picks a random moment within a window of 60 and of 300 seconds, and say which window fits."
+dica = "The minimum time is the total divided by the accepted rate. The average rate of each window is the total divided by the window."
+solucao = '''
+clients = 100_000
+accepted_per_second = 500
+print("minimum time:", clients // accepted_per_second, "s")
+for window in [60, 300]:
+    rate = clients / window
+    status = "fits" if rate <= accepted_per_second else "over the limit"
+    print(f"window of {window} s: {rate:.0f} per second, {status}")
+'''
+explica = "Coming back takes at least 200 seconds, so a window of 60 only creates refusals. The one of 300 fits on average, with some slack because random choices are never perfectly even. Meanwhile, the screen needs a plan B, such as asking the API now and then."
+
+[lembrar]
+resumo = "Find the smallest clock on the path, send signals with slack and treat reconnection as routine."
+[[lembrar.perguntas]]
+p = "Why does the connection drop even with traffic?"
+r = "Some services have a maximum duration. In AWS API Gateway it is 2 hours, checked in December 2026. Renewing a certificate or updating the server also drops connections."
+[[lembrar.perguntas]]
+p = "How do you update the server without dropping everyone at once?"
+r = "Stop accepting new connections on that copy, close the old ones gradually and rely on resuming from the last number."
+[[lembrar.perguntas]]
+p = "Which figures should you ask for before choosing a managed service?"
+r = "Maximum silence, maximum duration, message size, new connections per second and how the price is counted. Check the date, because limits change."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon API Gateway: WebSocket quotas"
+url = "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html"
+apoia = "Silence of 10 minutes, duration of 2 hours, frames of 32 KB, messages of 128 KB and 500 new connections per second. Checked on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Elastic Load Balancing: application load balancer attributes"
+url = "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html"
+apoia = "The default silence of 60 seconds, the range of 1 to 4000 and the warning about the HTTP/2 `PING`. Checked on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6455: the WebSocket protocol"
+url = "https://www.rfc-editor.org/rfc/rfc6455"
+apoia = "Ping and Pong frames, which serve to keep the connection alive and check the other side."
+
+[[visuais]]
+id = "corredor"
+secao = "imagine"
+titulo = "Waving beats the sensor, but not the clock"
+como = "Illustration. On the left, the silence limit: the person waves and the light stays on. On the right, the duration limit: at ten o'clock everything goes out."
+alt = "A hallway with a lamp on and a person waving; beside it, a clock showing ten o'clock and a lamp that is off"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="12" width="186" height="186" rx="10" fill="#17202c" stroke="#2a3646" stroke-width="2"/><rect x="204" y="12" width="186" height="186" rx="10" fill="#17202c" stroke="#2a3646" stroke-width="2"/><path d="M103 14V30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 52a17 17 0 0 1 34 0z" fill="#facc15"/><path d="M86 54L48 186H158L120 54z" fill="#facc15" opacity=".16"/><circle cx="103" cy="116" r="17" fill="#8a5a35"/><path d="M78 186q0-52 25-52t25 52z" fill="#c084fc"/><g><path d="M124 146L146 112" stroke="#8a5a35" stroke-width="9" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-12 124 146;12 124 146;-12 124 146" dur="1.6s" repeatCount="indefinite"/></g><path d="M297 14V30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M280 52a17 17 0 0 1 34 0z" fill="#475569"/><circle cx="297" cy="124" r="44" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><path d="M297 124L276 112" fill="none" stroke="#f3ead2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M297 124V90" fill="none" stroke="#f3ead2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="103" y="224" text-anchor="middle" font-size="17" fill="#facc15">silence</text><text x="103" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">a signal renews it</text><text x="297" y="224" text-anchor="middle" font-size="17" fill="#fb8b8b">duration</text><text x="297" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">nothing renews it</text></svg>
+'''
+[[visuais]]
+id = "limites"
+secao = "quebre"
+titulo = "The smallest silence limit on the path is what counts"
+como = "Bars in seconds. The signal has to be below the shortest limit. The one of 300 was not; the one of 30 was."
+alt = "Bars in seconds: load balancer limit 60, service limit 600, old signal 300 and new signal 30"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"seconds of silence","x":["Load balancer","Service","Old signal","New signal"],"series":[{"name":"Seconds","values":[60,600,300,30]}]}'''

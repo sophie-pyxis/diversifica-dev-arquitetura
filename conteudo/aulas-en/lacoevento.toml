@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The event loop serves everyone with a single thread. If one job does not give up its turn, everybody else waits for it."
+imagine = """
+At the health centre there is one receptionist. She is quick, because she calls one person while she waits for another's file. One day, somebody hands her a 50-page report to type up there and then.
+
+The queue stops. People who only wanted to confirm an appointment wait for all 50 pages. The report needs to go to another room, or be done in pieces, between one person and the next.
+"""
+
+[preveja]
+intro = 'The clock below is simulated: each page of the report adds 10 milliseconds to `clock["now"]`. That way, the measurement is the same on every run. In a service, you would measure the delay with a real clock.'
+codigo = '''
+import asyncio
+
+clock = {"now": 0}
+
+async def report(pages):
+    for _ in range(pages):
+        clock["now"] += 10
+
+async def enquiry(name):
+    print(f"{name}: waited {clock['now']} ms")
+
+async def front_desk():
+    await asyncio.gather(report(50), enquiry("Ana"), enquiry("Davi"))
+
+asyncio.run(front_desk())
+'''
+pergunta = "The three tasks start together in `gather`. Does Ana wait 0, 10 or 500 milliseconds?"
+resposta = "Ana waits 500 ms, and so does Davi. The function `report` is `async`, but it has no `await` at all. It never gives up its turn, and the two enquiries only get in after the last page."
+
+[rodar]
+intro = "On the last line, notice that both enquiries show the same delay. One person's work became everyone's wait."
+
+[[linhas]]
+n = 1
+faz = "Brings in the event loop library."
+porque = "FastAPI also runs on a loop like this one."
+[[linhas]]
+n = 3
+faz = "Creates the simulated clock, at zero."
+porque = "Every task reads the same clock."
+[[linhas]]
+n = 5
+faz = "Creates the report, the heavy work."
+porque = "`async` does not make the computing any lighter. It only allows `await` to be used."
+[[linhas]]
+n = 6
+faz = "Goes through the pages."
+porque = "Fifty turns in a row, without a pause."
+[[linhas]]
+n = 7
+faz = "Adds 10 ms per page."
+porque = "It stands for computing: the thread is busy, not waiting."
+[[linhas]]
+n = 9
+faz = "Creates the enquiry, a quick request."
+porque = "On its own, it would take almost no time."
+[[linhas]]
+n = 10
+faz = "Shows how much time went by before the enquiry was served."
+porque = "This is the measure of the blocking."
+[[linhas]]
+n = 12
+faz = "Creates the front desk, which brings it all together."
+porque = "It plays the part of the service that receives requests."
+[[linhas]]
+n = 13
+faz = "Starts the three tasks and waits for them."
+porque = "They join the loop's queue in the order written. The report got there first."
+[[linhas]]
+n = 15
+faz = "Starts the loop."
+porque = "There is one loop and one thread for the three tasks."
+
+[quebre]
+intro = "The team decides to send the report to another thread, with `asyncio.to_thread`. One pair of brackets ruins the plan."
+codigo = '''
+import asyncio
+
+def report(pages):
+    return f"report with {pages} pages"
+
+async def front_desk():
+    text = await asyncio.to_thread(report(50))
+    print(text)
+
+asyncio.run(front_desk())
+'''
+ler = """
+The message says that a `str` cannot be called: `'str' object is not callable`.
+
+With the brackets, `report(50)` was run **first**, on the event loop itself, which was blocked. Only the finished text was handed to `to_thread`, which was expecting a function.
+"""
+conserto = '''
+import asyncio
+from threading import Event
+
+def report(pages, enquiry_done):
+    enquiry_done.wait(timeout=5)
+    return f"report with {pages} pages"
+
+async def enquiry(name, done):
+    print(f"{name}: served")
+    done.set()
+
+async def front_desk():
+    done = Event()
+    work = asyncio.to_thread(report, 50, done)
+    text, _ = await asyncio.gather(work, enquiry("Ana", done))
+    print(text)
+
+asyncio.run(front_desk())
+'''
+porque = "Hand over the function and its arguments, separated by commas. Here the `Event` makes the report wait for the enquiry, to prove that the loop was free: Ana was served while the report was in the other thread. If the work is a long computation in pure Python, the other thread competes for the GIL and the loop may be slowed a little. In that case, choose another process or a queue."
+
+[agora]
+pedido = "Go back to the first program. Without using another thread, change `report` so that nobody waits more than 50 ms. Show when the report finishes as well."
+dica = "Each page takes 10 ms. Give up the turn every 5 pages with `await asyncio.sleep(0)`."
+solucao = '''
+import asyncio
+
+clock = {"now": 0}
+
+async def report(pages):
+    for page in range(1, pages + 1):
+        clock["now"] += 10
+        if page % 5 == 0:
+            await asyncio.sleep(0)
+    print(f"report: ready at {clock['now']} ms")
+
+async def enquiry(name):
+    print(f"{name}: waited {clock['now']} ms")
+
+async def front_desk():
+    await asyncio.gather(report(50), enquiry("Ana"), enquiry("Davi"))
+
+asyncio.run(front_desk())
+'''
+explica = "The report takes the same 500 ms, but now the wait for enquiries has a ceiling of 50. Cutting work into pieces is only possible when you control the code that does the computing. A library that computes in one go has nowhere to put the `await`."
+
+[lembrar]
+resumo = "A function without `await` holds up the whole loop. Heavy work leaves the loop or is cut into pieces."
+[[lembrar.perguntas]]
+p = "Does writing `async def` prevent blocking?"
+r = "No. What gives up the turn is an `await` on something that really waits. Long computations and ordinary calls such as `time.sleep` block even inside `async def`."
+[[lembrar.perguntas]]
+p = "In FastAPI, what is the difference between a route with `def` and one with `async def`?"
+r = "A route with `def` runs in a separate pool of threads. A route with `async def` runs on the loop, so nothing inside it may block."
+[[lembrar.perguntas]]
+p = "How do you find out what is holding up the loop?"
+r = "The debug mode of `asyncio` logs steps that take more than 100 ms. Measuring the loop's delay in production shows when it happens to real people."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: developing with asyncio"
+url = "https://docs.python.org/3/library/asyncio-dev.html"
+apoia = "Debug mode and the logging of steps that take more than 100 milliseconds."
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI: concurrency and async"
+url = "https://fastapi.tiangolo.com/async/"
+apoia = "Routes with `def` run in a pool of threads, so that they do not block the server."
+[[fontes]]
+tipo = "cientifica"
+texto = "Davis, Kildow and Lee (2017), The case of the poisoned event handler"
+url = "https://doi.org/10.1145/3065913.3065916"
+apoia = "In Node.js, which also uses an event loop, holding the loop stops the service for everyone and can become an attack. DOI 10.1145/3065913.3065916."
+
+[[visuais]]
+id = "recepcao"
+secao = "imagine"
+titulo = "One long report stops the whole queue"
+como = "Illustration. The yellow dot is the receptionist's attention. It is stuck on the pile of paper and does not reach the queue."
+alt = "A receptionist behind a counter with a tall pile of paper; three people wait in a queue with a clock on the wall"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="330" cy="46" r="26" fill="#f3ead2" stroke="#94a3b8" stroke-width="4"/><path d="M330 46V28" fill="none" stroke="#14181d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 46L344 54" fill="none" stroke="#14181d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="92" r="22" fill="#8a5a35"/><path d="M52 90q1-26 22-26t22 26q-9-10-22-10t-22 10z" fill="#facc15"/><path d="M34 176q0-62 40-62t40 62z" fill="#34d399"/><rect x="16" y="164" width="176" height="74" rx="6" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="122" y="80" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="90" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="100" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="110" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="120" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="130" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="140" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="150" width="56" height="12" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><text x="150" y="68" text-anchor="middle" font-size="16" fill="#e6edf3">50 pages</text><path d="M98 96L118 96" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M118 96L107 102L107 90z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 96L118 96"/></circle><circle cx="236" cy="134" r="17" fill="#c98f6b"/><path d="M212 212q0-56 24-56t24 56z" fill="#c084fc"/><circle cx="290" cy="134" r="17" fill="#8a5a35"/><path d="M266 212q0-56 24-56t24 56z" fill="#6aaeff"/><circle cx="344" cy="134" r="17" fill="#e0b08c"/><path d="M320 212q0-56 24-56t24 56z" fill="#f472b6"/><text x="104" y="206" text-anchor="middle" font-size="17" fill="#e6edf3">front desk</text><text x="290" y="236" text-anchor="middle" font-size="17" fill="#a9b7c6">everyone waits</text></svg>
+'''
+[[visuais]]
+id = "atraso"
+secao = "agora"
+titulo = "Cutting the work into pieces changes the wait for others, not the work"
+como = "Bars in milliseconds of the simulated clock. The report takes 500 in both cases. The wait for an enquiry falls from 500 to 50."
+alt = "Bars: the enquiry waited 500 ms when the report had no pauses and 50 ms with a pause every 5 pages"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milliseconds until the enquiry was served","x":["No pauses","Pause every 5 pages"],"series":[{"name":"Wait","values":[500,50]}]}'''

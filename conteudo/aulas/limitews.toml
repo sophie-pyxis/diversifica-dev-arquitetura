@@ -1,0 +1,180 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Toda conexão longa atravessa peças que têm o próprio relógio. Uma corta quando ninguém fala; outra corta depois de um tempo máximo, mesmo com conversa. Planeje as duas quedas."
+imagine = """
+A luz do corredor do prédio tem sensor: se ninguém se mexe por um tempo, ela apaga. Quem está parado lendo precisa acenar de vez em quando.
+
+E, às dez da noite, o zelador desliga a chave geral. Aí não adianta acenar. São dois limites: um conta o silêncio, o outro conta o relógio.
+"""
+
+[preveja]
+intro = "Os números são os do serviço de WebSocket do Amazon API Gateway, conferidos na documentação em 26 de dezembro de 2026: 10 minutos de silêncio e 2 horas de duração, sem possibilidade de aumento. A conta é local; nada é chamado na nuvem."
+codigo = '''
+OCIOSIDADE = 10 * 60
+DURACAO = 2 * 60 * 60
+
+def quando_cai(sinal_a_cada):
+    if sinal_a_cada is None or sinal_a_cada >= OCIOSIDADE:
+        return OCIOSIDADE, "silêncio"
+    return DURACAO, "duração máxima"
+
+for sinal in [None, 900, 300]:
+    segundo, motivo = quando_cai(sinal)
+    nome = f"sinal a cada {sinal} s" if sinal else "sem sinal"
+    print(f"{nome}: cai em {segundo} s por {motivo}")
+'''
+pergunta = "Com um sinal de vida a cada 300 segundos, a conexão dura para sempre, 10 minutos ou 2 horas?"
+resposta = "Dura 2 horas, ou 7.200 segundos. O sinal vence o limite de silêncio, mas não o de duração. Nenhum sinal impede a segunda queda, então reconectar faz parte do funcionamento normal."
+
+[rodar]
+intro = "Compare o segundo caso com o terceiro. Um sinal a cada 900 segundos existe, mas chega tarde demais."
+
+[[linhas]]
+n = 1
+faz = "Guarda o limite de silêncio, em segundos."
+porque = "Vale para o tempo sem nenhuma mensagem nos dois sentidos."
+[[linhas]]
+n = 2
+faz = "Guarda a duração máxima."
+porque = "Conta desde a abertura, com ou sem conversa."
+[[linhas]]
+n = 4
+faz = "Cria a previsão, a partir do intervalo entre sinais."
+porque = "O sinal é uma mensagem curta, só para mostrar que há alguém ali."
+[[linhas]]
+n = 5
+faz = "Verifica se não há sinal ou se ele é lento demais."
+porque = "No limite exato, trate como queda. Deixe folga."
+[[linhas]]
+n = 6
+faz = "Devolve a queda por silêncio."
+porque = "Do lado de quem usa, a tela para de atualizar sem explicação."
+[[linhas]]
+n = 7
+faz = "Devolve a queda pela duração."
+porque = "É o melhor que se consegue neste serviço."
+[[linhas]]
+n = 9
+faz = "Testa três intervalos."
+porque = "Nenhum sinal, um sinal lento e um adequado."
+[[linhas]]
+n = 10
+faz = "Calcula para o caso da vez."
+porque = "A função devolve dois valores."
+[[linhas]]
+n = 11
+faz = "Dá um nome ao caso."
+porque = "`None` quer dizer que ninguém envia sinal."
+[[linhas]]
+n = 12
+faz = "Mostra quando cai e por quê."
+porque = "Saber o motivo evita procurar um defeito que não existe."
+
+[arquitetura]
+decisao = "Uma cooperativa de ônibus fictícia mostra a posição dos veículos em 20 mil telas. Três pessoas cuidam de tudo. A escolha é um serviço gerenciado de conexões, usado só como entrega: as posições ficam no banco da cooperativa. O preço é aceitar os limites do fornecedor, como a queda depois da duração máxima, e pagar por uso."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O custo por mensagem passa o de operar.** Refaça a conta com o tráfego real a cada trimestre.
+
+**Um limite fixo atrapalha o uso.** Se as mensagens crescerem além do tamanho aceito, envie só um identificador e deixe a tela buscar o resto. Se não bastar, troque de serviço.
+
+**A entrega se misturou com a regra.** Mantenha uma interface própria na frente do serviço. Sem ela, trocar de fornecedor exige mexer em tudo.
+"""
+[[arquitetura.opcoes]]
+nome = "Serviço gerenciado, só para entregar"
+ganha = "A equipe não cuida de milhares de conexões nem do canal entre servidores."
+custa = "Limites do fornecedor, custo por uso e uma dependência externa."
+motivo = "Escolhida: três pessoas não conseguem manter essa peça funcionando dia e noite."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Servidores próprios de conexão"
+ganha = "Controle dos limites e do custo por conexão."
+custa = "Escala, atualização sem queda, canal comum e plantão por conta da equipe."
+motivo = "Recusada agora: o trabalho de operação é maior do que o time."
+[[arquitetura.opcoes]]
+nome = "Só polling, sem conexão longa"
+ganha = "Nenhuma peça nova."
+custa = "Com 20 mil telas perguntando a cada 5 segundos, são 4.000 pedidos por segundo."
+motivo = "Recusada como caminho principal. Fica como plano B durante a reconexão."
+
+[quebre]
+intro = "O sinal de 300 segundos passou no teste. Em produção, as conexões caem a cada minuto. Há outra peça no caminho: um balanceador com limite de silêncio de 60 segundos."
+codigo = '''
+caminho = {"balanceador": 60, "serviço de conexões": 600}
+sinal = caminho["serviço de conexões"] // 2
+for peca, limite in caminho.items():
+    print(f"{peca}: {'aguenta' if sinal < limite else 'corta'}")
+'''
+ler = """
+O balanceador corta. O servidor está bem e o cliente está bem; quem encerra é uma peça do meio.
+
+A equipe olhou para o limite de uma peça só. Vale o menor de todos, incluindo os que você não administra, como a rede de uma empresa ou a operadora do celular.
+"""
+conserto = '''
+caminho = {"balanceador": 60, "serviço de conexões": 600}
+sinal = min(caminho.values()) // 2
+print("sinal a cada", sinal, "s")
+for peca, limite in caminho.items():
+    print(f"{peca}: {'aguenta' if sinal < limite else 'corta'}")
+'''
+porque = "Metade do menor limite deixa espaço para um sinal se perder. Sessenta segundos é o padrão do balanceador de aplicação da AWS, que aceita de 1 a 4000. O sinal precisa ser dado de verdade: a documentação avisa que o `PING` do HTTP/2 não reinicia essa contagem. No SSE, uma linha de comentário resolve."
+
+[agora]
+pedido = "Uma falha derruba 100.000 conexões de uma vez. O serviço aceita 500 conexões novas por segundo por conta e região, que é o valor padrão. Calcule quanto tempo leva, no mínimo, para todos voltarem. Depois, calcule quantas conexões novas por segundo acontecem se o cliente sorteia a volta em uma janela de 60 e de 300 segundos, e diga qual janela cabe."
+dica = "O tempo mínimo é o total dividido pelo ritmo aceito. O ritmo médio de cada janela é o total dividido pela janela."
+solucao = '''
+clientes = 100_000
+aceitas_por_segundo = 500
+print("tempo mínimo:", clientes // aceitas_por_segundo, "s")
+for janela in [60, 300]:
+    ritmo = clientes / janela
+    situacao = "cabe" if ritmo <= aceitas_por_segundo else "passa do limite"
+    print(f"janela de {janela} s: {ritmo:.0f} por segundo, {situacao}")
+'''
+explica = "A volta leva pelo menos 200 segundos, então uma janela de 60 só cria recusas. A de 300 cabe em média, com alguma folga para o sorteio não ser perfeito. Nesse intervalo, a tela precisa de um plano B, como perguntar à API de vez em quando."
+
+[lembrar]
+resumo = "Descubra o menor relógio do caminho, envie sinais com folga e trate a reconexão como rotina."
+[[lembrar.perguntas]]
+p = "Por que a conexão cai mesmo com tráfego?"
+r = "Alguns serviços têm duração máxima. No API Gateway da AWS, são 2 horas, conferidas em dezembro de 2026. Renovar um certificado ou atualizar o servidor também derruba conexões."
+[[lembrar.perguntas]]
+p = "Como atualizar o servidor sem derrubar todo mundo junto?"
+r = "Pare de aceitar conexões novas naquela cópia, feche as antigas aos poucos e conte com a retomada pelo último número."
+[[lembrar.perguntas]]
+p = "Que número pedir antes de escolher um serviço gerenciado?"
+r = "Silêncio máximo, duração máxima, tamanho da mensagem, conexões novas por segundo e como o preço é contado. Confira a data, porque limites mudam."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon API Gateway: cotas de WebSocket"
+url = "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html"
+apoia = "Silêncio de 10 minutos, duração de 2 horas, quadro de 32 KB, mensagem de 128 KB e 500 conexões novas por segundo. Conferido em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Elastic Load Balancing: atributos do balanceador de aplicação"
+url = "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html"
+apoia = "O silêncio padrão de 60 segundos, a faixa de 1 a 4000 e o aviso sobre o `PING` do HTTP/2. Conferido em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6455: o protocolo WebSocket"
+url = "https://www.rfc-editor.org/rfc/rfc6455"
+apoia = "Os quadros Ping e Pong, que servem para manter a conexão e verificar o outro lado."
+
+[[visuais]]
+id = "corredor"
+secao = "imagine"
+titulo = "Acenar vence o sensor, mas não vence o relógio"
+como = "Ilustração. À esquerda, o limite de silêncio: a pessoa acena e a luz continua. À direita, o limite de duração: às 22h tudo apaga."
+alt = "Corredor com lâmpada acesa e uma pessoa acenando; ao lado, um relógio marcando dez horas e uma lâmpada apagada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="12" width="186" height="186" rx="10" fill="#17202c" stroke="#2a3646" stroke-width="2"/><rect x="204" y="12" width="186" height="186" rx="10" fill="#17202c" stroke="#2a3646" stroke-width="2"/><path d="M103 14V30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 52a17 17 0 0 1 34 0z" fill="#facc15"/><path d="M86 54L48 186H158L120 54z" fill="#facc15" opacity=".16"/><circle cx="103" cy="116" r="17" fill="#8a5a35"/><path d="M78 186q0-52 25-52t25 52z" fill="#c084fc"/><g><path d="M124 146L146 112" stroke="#8a5a35" stroke-width="9" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-12 124 146;12 124 146;-12 124 146" dur="1.6s" repeatCount="indefinite"/></g><path d="M297 14V30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M280 52a17 17 0 0 1 34 0z" fill="#475569"/><circle cx="297" cy="124" r="44" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><path d="M297 124L276 112" fill="none" stroke="#f3ead2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M297 124V90" fill="none" stroke="#f3ead2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="103" y="224" text-anchor="middle" font-size="17" fill="#facc15">silêncio</text><text x="103" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">um sinal renova</text><text x="297" y="224" text-anchor="middle" font-size="17" fill="#fb8b8b">duração</text><text x="297" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">nada renova</text></svg>
+'''
+[[visuais]]
+id = "limites"
+secao = "quebre"
+titulo = "Vale o menor limite de silêncio do caminho"
+como = "Barras em segundos. O sinal precisa ficar abaixo da menor barra. O de 300 não ficou; o de 30 ficou."
+alt = "Barras em segundos: limite do balanceador 60, limite do serviço 600, sinal antigo 300 e sinal novo 30"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"segundos de silêncio","x":["Balanceador","Serviço","Sinal antigo","Sinal novo"],"series":[{"name":"Segundos","values":[60,600,300,30]}]}'''

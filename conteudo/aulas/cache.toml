@@ -1,0 +1,205 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um cache guarda uma cópia perto de quem lê. Você ganha velocidade e paga com a chance de mostrar um valor velho."
+imagine = """
+Seu Osvaldo vende tomate na feira. O preço certo está na lista da distribuidora, do outro lado da rua. Ele copia o preço em uma plaquinha e responde na hora a quem pergunta.
+
+Se a distribuidora muda o preço, a plaquinha continua com o antigo. Alguém precisa decidir quanto tempo ela vale, ou avisar quando apagar.
+"""
+
+[preveja]
+intro = "O padrão se chama **cache-aside**: o programa procura primeiro no cache; se não acha, lê da fonte e guarda uma cópia. O relógio é simulado, em segundos, e cada cópia vale 60."
+codigo = '''
+fonte = {"tomate": 8}
+cache = {}
+leituras = 0
+agora = 0
+
+def preco(item, validade=60):
+    global leituras
+    if item in cache and agora < cache[item][1]:
+        return cache[item][0]
+    leituras += 1
+    cache[item] = (fonte[item], agora + validade)
+    return fonte[item]
+
+print(preco("tomate"), preco("tomate"), "leituras da fonte:", leituras)
+fonte["tomate"] = 10
+for agora in [59, 60]:
+    print(f"aos {agora} s: {preco('tomate')} reais")
+'''
+pergunta = "O preço muda para 10 logo depois da primeira linha. O que a pessoa vê aos 59 segundos: 8 ou 10? E aos 60?"
+resposta = "Aos 59 segundos ela vê 8, o valor velho. Aos 60, a cópia vence, o programa lê a fonte de novo e mostra 10. A validade é o tempo máximo de atraso que você aceita."
+
+[rodar]
+intro = "Olhe a caixa `cache`. Cada cópia guarda dois números: o preço e o segundo em que vence."
+
+[[linhas]]
+n = 1
+faz = "Cria a fonte, o lugar onde o preço é verdadeiro."
+porque = "Em um serviço, seria o banco de dados."
+[[linhas]]
+n = 2
+faz = "Cria o cache vazio."
+porque = "É uma cópia. Pode ser apagado sem perder nada."
+[[linhas]]
+n = 3
+faz = "Conta quantas vezes a fonte foi lida."
+porque = "Mostra o que o cache economiza."
+[[linhas]]
+n = 4
+faz = "Cria o relógio simulado."
+porque = "O programa controla o tempo, então o resultado se repete."
+[[linhas]]
+n = 6
+faz = "Cria a leitura, com validade de 60 segundos."
+porque = "O valor vem de uma pergunta de negócio: por quanto tempo um preço antigo é aceitável?"
+[[linhas]]
+n = 7
+faz = "Permite mudar o contador que está fora da função."
+porque = "Sem esta linha, o Python criaria um nome local."
+[[linhas]]
+n = 8
+faz = "Verifica se há cópia e se ela ainda vale."
+porque = "As duas condições importam. Cópia vencida é tratada como ausente."
+[[linhas]]
+n = 9
+faz = "Devolve a cópia."
+porque = "Este é o caminho rápido, sem tocar na fonte."
+[[linhas]]
+n = 10
+faz = "Conta uma leitura da fonte."
+porque = "Só chega aqui quando faltou cópia válida."
+[[linhas]]
+n = 11
+faz = "Guarda o preço e o momento em que vence."
+porque = "A próxima pessoa aproveita."
+[[linhas]]
+n = 12
+faz = "Devolve o preço lido."
+porque = "Quem abriu o caminho pagou a espera."
+[[linhas]]
+n = 14
+faz = "Pergunta duas vezes."
+porque = "A segunda vem do cache: houve uma leitura só."
+[[linhas]]
+n = 15
+faz = "Muda o preço na fonte."
+porque = "Ninguém avisou o cache."
+[[linhas]]
+n = 16
+faz = "Avança o relógio para 59 e depois para 60."
+porque = "Os dois lados do limite."
+[[linhas]]
+n = 17
+faz = "Mostra o preço em cada momento."
+porque = "Aos 59 a cópia ainda vale; aos 60, não."
+
+[quebre]
+intro = "Para o preço novo aparecer logo, a equipe apaga a cópia quando o preço muda. Isso se chama **invalidar**. Mas apaga antes de gravar, e alguém pergunta o preço bem no meio."
+codigo = '''
+fonte = {"tomate": 8}
+cache = {"tomate": 8}
+
+def preco(item):
+    if item not in cache:
+        cache[item] = fonte[item]
+    return cache[item]
+
+cache.pop("tomate")
+print("alguém pergunta no meio:", preco("tomate"))
+fonte["tomate"] = 10
+print("depois da mudança:", preco("tomate"))
+'''
+ler = """
+Depois da mudança, o preço mostrado ainda é 8. A cópia foi apagada, mas a pessoa do meio leu a fonte antiga e guardou o 8 de volta. Sem validade, ele ficaria ali para sempre.
+
+O programa não mostra erro. Um cache errado responde rápido e com segurança o valor errado.
+"""
+conserto = '''
+fonte = {"tomate": 8}
+cache = {"tomate": 8}
+
+def preco(item):
+    if item not in cache:
+        cache[item] = fonte[item]
+    return cache[item]
+
+print("alguém pergunta no meio:", preco("tomate"))
+fonte["tomate"] = 10
+cache.pop("tomate", None)
+print("depois da mudança:", preco("tomate"))
+'''
+porque = "Grave na fonte primeiro e apague a cópia depois. Ainda resta uma chance pequena: uma leitura lenta, iniciada antes da gravação, pode guardar o valor velho depois da limpeza. Por isso, use também uma validade, como rede de segurança."
+
+[agora]
+pedido = "A cópia do tomate venceu e 10 pessoas perguntam no mesmo instante. Se cada uma for à fonte, são 10 leituras iguais: uma **debandada**. Com `asyncio`, faça a primeira pessoa buscar e as outras esperarem pela mesma busca. Conte as leituras."
+dica = "Guarde em um dicionário a tarefa em andamento: `asyncio.create_task(ler_fonte(item))`. Várias pessoas podem dar `await` na mesma tarefa."
+solucao = '''
+import asyncio
+
+leituras = []
+em_andamento = {}
+
+async def ler_fonte(item):
+    leituras.append(item)
+    await asyncio.sleep(0)
+    return 10
+
+async def preco(item):
+    if item not in em_andamento:
+        em_andamento[item] = asyncio.create_task(ler_fonte(item))
+    return await em_andamento[item]
+
+async def feira():
+    return await asyncio.gather(*[preco("tomate") for _ in range(10)])
+
+precos = asyncio.run(feira())
+print("respostas:", len(precos), "leituras da fonte:", len(leituras))
+'''
+explica = "Dez respostas saíram de uma leitura só. Em um serviço completo, a tarefa sai do dicionário quando termina, e o valor vai para o cache com validade. Com várias cópias do serviço, cada uma faria a própria leitura, o que costuma ser aceitável."
+
+[lembrar]
+resumo = "Leia do cache, busque se faltar, guarde com validade e apague depois de gravar."
+[[lembrar.perguntas]]
+p = "Como escolher a validade?"
+r = "Pergunte quanto atraso o uso aceita. Uma lista de feriados pode valer um dia. O saldo usado para autorizar um pagamento não deve vir do cache."
+[[lembrar.perguntas]]
+p = "A chave do cache do extrato é só `extrato`. Qual é o perigo?"
+r = "Uma pessoa recebe o extrato de outra. A chave precisa incluir tudo o que muda a resposta, começando por quem pede."
+[[lembrar.perguntas]]
+p = "O cache caiu. O serviço deve parar?"
+r = "Não deveria: a verdade está na fonte. Mas a fonte passa a receber todas as leituras, e é preciso saber se ela aguenta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: cache-aside"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+apoia = "O padrão, a ordem de gravar na fonte e só então apagar a cópia, e a escolha da validade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vattani, Chierichetti e Lowenstein (2015), Optimal probabilistic cache stampede prevention"
+url = "https://doi.org/10.14778/2757807.2757813"
+apoia = "A debandada quando um item muito lido vence, e uma forma de evitá-la renovando antes da hora. DOI 10.14778/2757807.2757813."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9111: cache no HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc9111"
+apoia = "As mesmas ideias de validade e frescor aplicadas a respostas da web."
+
+[[visuais]]
+id = "plaquinha"
+secao = "imagine"
+titulo = "A plaquinha responde rápido, mas pode estar velha"
+como = "Ilustração. À esquerda, a cópia na barraca. À direita, a lista verdadeira. Os números não batem."
+alt = "Barraca de tomates com uma placa de 8 reais; do outro lado, a lista da distribuidora diz 10 reais"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M16 62L36 24H184L204 62z" fill="#fb8b8b"/><path d="M54 62L64 24M110 62V24M166 62L156 24" fill="none" stroke="#f3ead2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 62V214" fill="none" stroke="#8a5a35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 62V214" fill="none" stroke="#8a5a35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="160" width="188" height="56" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><circle cx="52" cy="150" r="15" fill="#fb8b8b"/><circle cx="84" cy="150" r="15" fill="#fb8b8b"/><circle cx="68" cy="128" r="15" fill="#fb8b8b"/><path d="M52 137V131" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 137V131" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 115V109" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="88" width="72" height="58" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><text x="148" y="126" text-anchor="middle" font-size="26" fill="#14181d" font-weight="700">R$ 8</text><text x="110" y="194" text-anchor="middle" font-size="17" fill="#e6edf3">cópia</text><rect x="268" y="40" width="116" height="176" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><path d="M284 64H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 82H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="326" y="132" text-anchor="middle" font-size="26" fill="#15803d" font-weight="700">R$ 10</text><path d="M284 156H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 174H350" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="326" y="204" text-anchor="middle" font-size="17" fill="#14181d">fonte</text><path d="M262 108L210 108" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M210 108L221 102L221 114z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M262 108L210 108"/></circle><text x="236" y="92" text-anchor="middle" font-size="15" fill="#a9b7c6">60 s</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "Só quem não acha cópia válida vai até a fonte"
+como = "Fluxo. Leia de cima para baixo. À esquerda, o caminho rápido. À direita, o caminho que enche o cache."
+alt = "O pedido chega ao cache; se há cópia válida, responde; se não há, lê a fonte, guarda a cópia e responde"
+spec = '''{"title":"","represents":"uma leitura com cache-aside","layout":"flow","tipos":{"app":"Pergunta","platform":"Cópia","gold":"Verdade","consumer":"Resposta"},"nodes":[{"id":"p","label":"Preço?","sub":"chega o pedido","kind":"app","col":0,"icon":false},{"id":"c","label":"Cache","sub":"ainda vale?","kind":"platform","col":1,"focus":true,"icon":false},{"id":"r","label":"8 reais","sub":"sem ir à fonte","kind":"consumer","col":2,"icon":false},{"id":"f","label":"Fonte","sub":"lê e guarda","kind":"gold","col":2,"icon":false}],"edges":[{"from":"p","to":"c","label":"procura"},{"from":"c","to":"r","label":"vale"},{"from":"c","to":"f","label":"falta"}]}'''

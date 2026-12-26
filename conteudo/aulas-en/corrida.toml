@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A race condition happens when the result depends on who gets there first. The most common case is reading a value, working something out and writing it back while someone else does the same."
+imagine = """
+At a coat drive, a board shows how many coats are left: 10. Iara and Bento look at the board at the same moment, each hands out one coat, and each goes back to write 9.
+
+Two coats went out and the board says 9. Nobody got the sum wrong. The mistake was working with a number that was already out of date.
+"""
+
+[preveja]
+intro = "In real life, this coincidence happens now and then, in an order nobody controls. Here, `Barrier(2)` forces the worst case: both people read the board before either of them writes."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+board = {"coats": 10}
+
+def hand_out(person, both_read=Barrier(2)):
+    seen = board["coats"]
+    both_read.wait(timeout=5)
+    board["coats"] = seen - 1
+    return f"{person} read {seen}"
+
+with ThreadPoolExecutor(max_workers=2) as team:
+    for note in team.map(hand_out, ["Iara", "Bento"]):
+        print(note)
+print("On the board:", board["coats"])
+'''
+pergunta = "Two coats went out. Does the board end up with 8 or with 9?"
+resposta = "It ends up with 9. Both threads read 10, and both wrote 9. The second write covered the first. This is called a **lost update**."
+
+[rodar]
+intro = "Move forward to the last line and compare the two notes. Both of them read the same number."
+
+[[linhas]]
+n = 1
+faz = "Brings in the pool of threads."
+porque = "Two people are going to act at the same time."
+[[linhas]]
+n = 2
+faz = "Brings in the meeting point."
+porque = "It is only here to cause the fault on every run."
+[[linhas]]
+n = 4
+faz = "Creates the board with 10 coats."
+porque = "This is the shared data. Without shared data that changes, this race does not exist."
+[[linhas]]
+n = 6
+faz = "Creates the hand-out. The meeting point is the same for both calls."
+porque = "The default value is created once, along with the function."
+[[linhas]]
+n = 7
+faz = "Reads the board and keeps the number."
+porque = "From here on, `seen` is a copy. It can go out of date."
+[[linhas]]
+n = 8
+faz = "Waits for the other person to read too."
+porque = "This is the dangerous gap, between reading and writing. In an ordinary program it lasts almost no time, which is why the fault shows up so rarely."
+[[linhas]]
+n = 9
+faz = "Writes the number it read, minus 1."
+porque = "The sum uses the old copy, not what is on the board now."
+[[linhas]]
+n = 10
+faz = "Tells us what each person read."
+porque = "The note shows the cause. The total alone would show only the effect."
+[[linhas]]
+n = 12
+faz = "Opens a pool of two threads."
+porque = "One thread alone would never get past the meeting point."
+[[linhas]]
+n = 13
+faz = "Does both hand-outs."
+porque = "`map` returns the notes in the order of the names."
+[[linhas]]
+n = 14
+faz = "Shows what each person read."
+porque = "Both say 10."
+[[linhas]]
+n = 15
+faz = "Shows the total."
+porque = "There is one more coat on paper than on the shelf."
+
+[quebre]
+intro = "The team finds out about locks. A `Lock` lets one thread at a time into the `with` block. But they protect only the write."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+
+board = {"coats": 10}
+
+def hand_out(person, both_read=Barrier(2), lock=Lock()):
+    seen = board["coats"]
+    both_read.wait(timeout=5)
+    with lock:
+        board["coats"] = seen - 1
+
+with ThreadPoolExecutor(max_workers=2) as team:
+    list(team.map(hand_out, ["Iara", "Bento"]))
+print("On the board:", board["coats"])
+'''
+ler = """
+The board still says 9, and there is no error message. The lock worked: the writes happened one at a time. But both wrote the same 9.
+
+The number was already old when the thread reached the lock. Protecting half of the path protects nothing.
+"""
+conserto = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+board = {"coats": 10}
+
+def hand_out(person, lock=Lock()):
+    with lock:
+        seen = board["coats"]
+        board["coats"] = seen - 1
+
+with ThreadPoolExecutor(max_workers=2) as team:
+    list(team.map(hand_out, ["Iara", "Bento"]))
+print("On the board:", board["coats"])
+'''
+porque = "Reading, working out and writing become a single step, and whoever comes second reads the new number. The meeting point is gone from the code: with the lock covering the read, the second thread would never reach it. Keep only what you need inside the lock, because everyone else is waiting outside."
+
+[agora]
+pedido = "A Python lock works only inside one process. A service usually runs as several copies, and the board lives in the database. Create a table in SQLite with 2 coats. Serve three requests with an `UPDATE` that takes 1 away **only if** there is a coat left. Use `rowcount` to say who got one."
+dica = "Put the condition in the command itself: `WHERE item = 'coat' AND remaining > 0`. The cursor's `rowcount` tells you how many rows changed: 1 or 0."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE stock (item TEXT PRIMARY KEY, remaining INTEGER)")
+database.execute("INSERT INTO stock VALUES ('coat', 2)")
+
+hand_out = """UPDATE stock SET remaining = remaining - 1
+              WHERE item = 'coat' AND remaining > 0"""
+for person in ["Iara", "Bento", "Caio"]:
+    changed = database.execute(hand_out).rowcount
+    print(person, "got one" if changed == 1 else "went without")
+print("Remaining:", database.execute("SELECT remaining FROM stock").fetchone()[0])
+'''
+explica = "The database reads and writes within the same command, so Python never holds an old copy. Here the requests came one after another. With several connections, SQLite lets one write at a time, and the condition `remaining > 0` is checked at the moment of writing."
+
+[lembrar]
+resumo = "A read and a write that depend on each other must be a single step."
+[[lembrar.perguntas]]
+p = "What is a lost update?"
+r = "Two parts read the same value, work something out and write. The second write wipes out the effect of the first, with no error."
+[[lembrar.perguntas]]
+p = "Why does an ordinary test hardly ever find this fault?"
+r = "The gap between reading and writing is very short. You have to force the order, as `Barrier` did, or repeat it under heavy load."
+[[lembrar.perguntas]]
+p = "Your service runs as four copies. Does a Python `Lock` solve it?"
+r = "No. Each process has its own lock. The rule has to live somewhere they all share, such as the database."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: threading"
+url = "https://docs.python.org/3/library/threading.html"
+apoia = "How `Lock` and `Barrier` work."
+[[fontes]]
+tipo = "cientifica"
+texto = "Netzer and Miller (1992), What are race conditions?"
+url = "https://doi.org/10.1145/130616.130623"
+apoia = "Races arise when accesses to shared memory are not synchronised. The paper separates two kinds: general races and data races. DOI 10.1145/130616.130623."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lu and others (2008), Learning from mistakes"
+url = "https://doi.org/10.1145/1346281.1346323"
+apoia = "A study of 105 real concurrency bugs in MySQL, Apache, Mozilla and OpenOffice. DOI 10.1145/1346281.1346323."
+
+[[visuais]]
+id = "lousa"
+secao = "imagine"
+titulo = "Two coats went out, and the board counted one"
+como = "Illustration. Each person takes a coat and thinks of the number they read. Both of them write the same 9."
+alt = "A board with the number 10 crossed out and 9 beside it; two people, each with a coat, are thinking of 10 minus 1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="18" width="160" height="92" rx="6" fill="#1f3b32" stroke="#8a5a35" stroke-width="7"/><text x="170" y="76" text-anchor="middle" font-size="36" fill="#a9b7c6" font-weight="700">10</text><path d="M142 64H198" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="236" y="76" text-anchor="middle" font-size="36" fill="#facc15" font-weight="700">9</text><circle cx="62" cy="150" r="20" fill="#c98f6b"/><path d="M42 148q0-24 20-24t20 24q-8-9-20-9t-20 9z" fill="#6b3f24"/><path d="M28 232q0-58 34-58t34 58z" fill="#c084fc"/><circle cx="338" cy="150" r="20" fill="#8a5a35"/><path d="M318 146q2-22 20-22t20 22z" fill="#2f4256"/><path d="M304 232q0-58 34-58t34 58z" fill="#34d399"/><path d="M108 184l16-12h24l16 12-8 14-8-5v36h-24v-36l-8 5z" fill="#6aaeff"/><path d="M236 184l16-12h24l16 12-8 14-8-5v36h-24v-36l-8 5z" fill="#f472b6"/><path d="M136 176V228" fill="none" stroke="#f3ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M264 176V228" fill="none" stroke="#f3ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="86" width="84" height="34" rx="14" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="62" y="109" text-anchor="middle" font-size="17" fill="#e6edf3">10 − 1</text><rect x="296" y="86" width="84" height="34" rx="14" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="338" y="109" text-anchor="middle" font-size="17" fill="#e6edf3">10 − 1</text><path d="M62 121v5" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 121v5" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="252" text-anchor="middle" font-size="16" fill="#e6edf3">Iara</text><text x="338" y="252" text-anchor="middle" font-size="16" fill="#e6edf3">Bento</text><text x="200" y="252" text-anchor="middle" font-size="16" fill="#a9b7c6">2 went out</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "Both reads come before the first write"
+como = "Sequence. Read from top to bottom. The problem is in the first two arrows: both receive 10."
+alt = "Sequence: Iara reads 10, Bento reads 10, Iara writes 9 and Bento writes 9 over it"
+spec = '''{"type":"sequence","title":"","represents":"two hand-outs on the same board","width":640,"tipos":{"app":"Person","platform":"Data"},"participants":[{"id":"i","label":"Iara","kind":"app"},{"id":"l","label":"Board","kind":"platform"},{"id":"b","label":"Bento","kind":"app"}],"messages":[{"from":"l","to":"i","label":"read 10","kind":"return"},{"from":"l","to":"b","label":"read 10","kind":"return"},{"from":"i","to":"l","label":"writes 9","kind":"sync"},{"from":"b","to":"l","label":"writes 9 over it","kind":"sync"}]}'''

@@ -1,0 +1,217 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um serviço atende muita gente ao mesmo tempo, e as linhas do log se misturam. Um identificador em cada linha permite juntar de novo a história de um pedido."
+imagine = """
+No posto de coleta, cada tubo recebe uma etiqueta antes de entrar no laboratório. Os tubos de cem pessoas passam pelas mesmas máquinas, fora de ordem. No fim, a etiqueta junta tudo no resultado certo.
+
+Sem etiqueta, haveria cem resultados corretos e ninguém saberia de quem são.
+"""
+
+[preveja]
+intro = "`ContextVar` guarda um valor separado para cada tarefa. É como uma etiqueta que acompanha o pedido, sem passar por parâmetro em todas as funções. Os dois pedidos abaixo se misturam de propósito, no `await`."
+codigo = '''
+import asyncio
+import json
+from contextvars import ContextVar
+
+pedido = ContextVar("pedido")
+
+def registrar(mensagem, **campos):
+    linha = {"pedido": pedido.get(), "mensagem": mensagem} | campos
+    print(json.dumps(linha, ensure_ascii=False))
+
+async def atender(identificador, turma):
+    pedido.set(identificador)
+    registrar("chegou", turma=turma)
+    await asyncio.sleep(0)
+    registrar("respondeu", codigo=200)
+
+async def servico():
+    await asyncio.gather(atender("r-1", "7A"), atender("r-2", "8B"))
+
+asyncio.run(servico())
+'''
+pergunta = "As quatro linhas saem agrupadas por pedido ou misturadas? E dá para saber de quem é cada `respondeu`?"
+resposta = "Saem misturadas: `r-1`, `r-2`, `r-1`, `r-2`. Mas cada linha diz de quem é. Procurar por `r-1` devolve a história inteira desse pedido."
+
+[rodar]
+intro = "Leia as linhas na tela. `registrar` nunca recebeu o identificador, e mesmo assim ele está em todas."
+
+[[linhas]]
+n = 1
+faz = "Traz o laço de eventos."
+porque = "Vários pedidos dividem a mesma thread."
+[[linhas]]
+n = 2
+faz = "Traz o JSON."
+porque = "Uma linha em JSON pode ser filtrada por campo, sem adivinhar o formato do texto."
+[[linhas]]
+n = 3
+faz = "Traz a variável de contexto."
+porque = "Uma variável global comum seria a mesma para todos."
+[[linhas]]
+n = 5
+faz = "Cria a etiqueta."
+porque = "O nome ajuda na investigação de defeitos."
+[[linhas]]
+n = 7
+faz = "Cria a função de registro, que aceita campos extras."
+porque = "Um lugar só decide o formato de todas as linhas."
+[[linhas]]
+n = 8
+faz = "Junta a etiqueta, a mensagem e os campos."
+porque = "Quem chama não precisa lembrar da etiqueta."
+[[linhas]]
+n = 9
+faz = "Escreve uma linha."
+porque = "Cada acontecimento ocupa uma linha, o que ajuda a leitura por ferramentas."
+[[linhas]]
+n = 11
+faz = "Cria o atendimento."
+porque = "Em uma API, isto ficaria no trecho que roda antes de todas as rotas."
+[[linhas]]
+n = 12
+faz = "Prende a etiqueta a esta tarefa."
+porque = "As funções chamadas daqui em diante enxergam este valor."
+[[linhas]]
+n = 13
+faz = "Registra a chegada, com a turma."
+porque = "O campo tem nome. Procurar por turma é possível."
+[[linhas]]
+n = 14
+faz = "Devolve a vez."
+porque = "É aqui que os pedidos se misturam."
+[[linhas]]
+n = 15
+faz = "Registra a resposta."
+porque = "A etiqueta continua certa depois da pausa."
+[[linhas]]
+n = 17
+faz = "Cria o serviço."
+porque = "Recebe os pedidos."
+[[linhas]]
+n = 18
+faz = "Atende dois pedidos juntos."
+porque = "Em um serviço de verdade, seriam centenas."
+[[linhas]]
+n = 20
+faz = "Executa."
+porque = "A saída tem quatro linhas de dois pedidos."
+
+[quebre]
+intro = "Alguém troca o `ContextVar` por uma variável global, porque parece dar no mesmo."
+codigo = '''
+import asyncio
+import json
+
+atual = {"pedido": None}
+
+def registrar(mensagem):
+    print(json.dumps({"pedido": atual["pedido"], "mensagem": mensagem}))
+
+async def atender(identificador):
+    atual["pedido"] = identificador
+    registrar("chegou")
+    await asyncio.sleep(0)
+    registrar("respondeu")
+
+async def servico():
+    await asyncio.gather(atender("r-1"), atender("r-2"))
+
+asyncio.run(servico())
+'''
+ler = """
+As duas respostas saíram com `r-2`. O pedido `r-1` parece nunca ter terminado, e `r-2` parece ter respondido duas vezes.
+
+Durante a pausa, o segundo pedido escreveu por cima da variável do primeiro. Com um pedido por vez, o teste passaria.
+"""
+conserto = '''
+import asyncio
+import json
+from contextvars import ContextVar
+
+pedido = ContextVar("pedido")
+
+def registrar(mensagem):
+    print(json.dumps({"pedido": pedido.get(), "mensagem": mensagem}))
+
+async def atender(identificador):
+    pedido.set(identificador)
+    registrar("chegou")
+    await asyncio.sleep(0)
+    registrar("respondeu")
+
+async def servico():
+    await asyncio.gather(atender("r-1"), atender("r-2"))
+
+asyncio.run(servico())
+'''
+porque = "Cada tarefa criada pelo `gather` recebe uma cópia do contexto. O `set` de uma não aparece na outra. Um log que mente é pior que a falta dele, porque leva a investigação para o lado errado."
+
+[agora]
+pedido = "Dois serviços escreveram seis linhas misturadas. Escreva `historia(linhas, pedido)`, que devolve os passos daquele pedido em ordem de tempo e quanto durou. Use `r-1`. Os tempos estão em milissegundos."
+dica = "Filtre pelo pedido, ordene por `ms` com `sorted(..., key=...)` e subtraia o primeiro tempo do último."
+solucao = '''
+linhas = [
+    {"ms": 0, "servico": "api", "pedido": "r-1", "mensagem": "chegou"},
+    {"ms": 5, "servico": "api", "pedido": "r-2", "mensagem": "chegou"},
+    {"ms": 240, "servico": "notas", "pedido": "r-1", "mensagem": "consultou o banco"},
+    {"ms": 9, "servico": "notas", "pedido": "r-2", "mensagem": "consultou o banco"},
+    {"ms": 12, "servico": "api", "pedido": "r-2", "mensagem": "respondeu"},
+    {"ms": 246, "servico": "api", "pedido": "r-1", "mensagem": "respondeu"},
+]
+
+def historia(linhas, pedido):
+    passos = sorted((x for x in linhas if x["pedido"] == pedido), key=lambda x: x["ms"])
+    for passo in passos:
+        print(passo["ms"], passo["servico"], passo["mensagem"])
+    return passos[-1]["ms"] - passos[0]["ms"]
+
+print("duração:", historia(linhas, "r-1"), "ms")
+'''
+explica = "A demora está até o fim da consulta ao banco: 240 dos 246 ms. Para a etiqueta chegar ao segundo serviço, ela viaja em um cabeçalho HTTP. O W3C definiu um formato comum, o `traceparent`, que várias ferramentas entendem. Relógios de máquinas diferentes podem divergir alguns milissegundos, então desconfie de diferenças muito pequenas."
+
+[lembrar]
+resumo = "Uma etiqueta por pedido, em toda linha e em todo serviço, em campos com nome."
+[[lembrar.perguntas]]
+p = "Por que JSON em vez de uma frase?"
+r = "A frase é boa para uma pessoa lendo uma linha. O campo com nome permite filtrar, contar e somar milhões delas."
+[[lembrar.perguntas]]
+p = "O que não pode entrar no log, mesmo com campos organizados?"
+r = "Senha, token, documento e conteúdo pessoal. Registre o identificador interno e o que aconteceu."
+[[lembrar.perguntas]]
+p = "Um cliente envia o próprio identificador no cabeçalho. Você confia?"
+r = "Aceite só no formato combinado e com tamanho limitado. Texto livre no log permite forjar linhas. Se não servir, crie outro."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C: Trace Context"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "O cabeçalho `traceparent`, que leva o identificador de um serviço ao seguinte."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: contextvars"
+url = "https://docs.python.org/pt-br/3/library/contextvars.html"
+apoia = "Valores próprios de cada contexto, com suporte do asyncio."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: logging"
+url = "https://docs.python.org/pt-br/3/library/logging.html"
+apoia = "O módulo de registro que recebe filtros e formatadores para acrescentar campos a cada linha."
+
+[[visuais]]
+id = "tubos"
+secao = "imagine"
+titulo = "A etiqueta junta o que a máquina misturou"
+como = "Ilustração. Os tubos passam misturados pela máquina. A cor e o nome da etiqueta mostram de qual pedido são."
+alt = "Quatro tubos em uma esteira com etiquetas r-1, r-2, r-1 e r-2, separados abaixo em dois grupos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="20" y="96" width="360" height="14" rx="7" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><circle cx="34" cy="103" r="5" fill="#94a3b8"/><circle cx="366" cy="103" r="5" fill="#94a3b8"/><rect x="56" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="136" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="216" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="296" y="18" width="44" height="78" rx="10" fill="#e6f1ff" stroke="#94a3b8" stroke-width="3"/><rect x="56" y="44" width="44" height="28" rx="0" fill="#facc15"/><rect x="136" y="44" width="44" height="28" rx="0" fill="#c084fc"/><rect x="216" y="44" width="44" height="28" rx="0" fill="#facc15"/><rect x="296" y="44" width="44" height="28" rx="0" fill="#c084fc"/><text x="78" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-1</text><text x="158" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-2</text><text x="238" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-1</text><text x="318" y="64" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">r-2</text><path d="M70 114L70 158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M70 158L64 147L76 147z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M70 114L70 158"/></circle><path d="M232 114L124 158" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M124 158L131.9 148.3L136.5 159.4z" fill="#facc15"/><path d="M166 114L270 158" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M270 158L257.5 159.2L262.2 148.2z" fill="#c084fc"/><path d="M326 114L326 158" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M326 158L320 147L332 147z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M326 114L326 158"/></circle><rect x="20" y="162" width="172" height="82" rx="10" fill="#17202c" stroke="#facc15" stroke-width="3"/><rect x="208" y="162" width="172" height="82" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="3"/><text x="106" y="188" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">pedido r-1</text><text x="294" y="188" text-anchor="middle" font-size="17" fill="#c084fc" font-weight="700">pedido r-2</text><text x="106" y="212" text-anchor="middle" font-size="15" fill="#e6edf3">chegou</text><text x="106" y="233" text-anchor="middle" font-size="15" fill="#e6edf3">respondeu</text><text x="294" y="212" text-anchor="middle" font-size="15" fill="#e6edf3">chegou</text><text x="294" y="233" text-anchor="middle" font-size="15" fill="#e6edf3">respondeu</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "agora"
+titulo = "O pedido r-1 passou quase todo o tempo antes da consulta terminar"
+como = "Barras em milissegundos desde a chegada. Compare r-1 com r-2, que fez o mesmo caminho."
+alt = "Barras: r-1 terminou a consulta em 240 ms e respondeu em 246; r-2 terminou em 4 ms e respondeu em 7"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milissegundos desde a chegada de cada pedido","x":["r-1 consulta","r-1 resposta","r-2 consulta","r-2 resposta"],"series":[{"name":"ms","values":[240,246,4,7]}]}'''

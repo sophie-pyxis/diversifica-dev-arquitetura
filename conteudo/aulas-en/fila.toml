@@ -1,0 +1,212 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A queue keeps slow work for later. The caller gets an answer straight away, and a separate worker deals with the task at its own pace."
+imagine = """
+You take your bicycle to Neide's repair shop. She writes down the job, gives you a numbered ticket, and off you go. Nobody stands at the counter watching the chain being replaced.
+
+The ticket does not say that the bicycle is ready. It says that the job was accepted and written down. The bicycles are repaired in order, by whoever is free.
+"""
+
+[preveja]
+intro = "Here the queue lives in the program's memory, so that you can see each step. If the program crashes, it is gone. In a service, the queue lives outside it: in a queue server or in a database table."
+codigo = '''
+from collections import deque
+
+queue = deque()
+sent = []
+
+def sign_up(name):
+    queue.append(name)
+    return 202, "sign-up received"
+
+def work():
+    while queue:
+        sent.append(queue.popleft())
+
+print(sign_up("Ana"), "messages sent:", len(sent))
+print(sign_up("Davi"), "messages sent:", len(sent))
+work()
+print("Later:", sent)
+'''
+pergunta = "Does the person get the `202` response before or after the welcome message is sent? How many messages appear as sent on the first two lines?"
+resposta = "Before. The first two lines show 0 messages sent. Both go out only when `work` runs. The `202 Accepted` code means that the request was accepted, but the work is not finished yet."
+
+[rodar]
+intro = "Follow the `queue` box. It grows with each sign-up and empties in one go when the worker steps in."
+
+[[linhas]]
+n = 1
+faz = "Brings in `deque`, a list that is good at removing items from the front."
+porque = "Taking the first item from an ordinary list means moving all the others."
+[[linhas]]
+n = 3
+faz = "Creates the empty queue."
+porque = "It is the meeting point between those who ask and those who work."
+[[linhas]]
+n = 4
+faz = "Creates the record of what was sent."
+porque = "It simulates the messaging service."
+[[linhas]]
+n = 6
+faz = "Creates the sign-up, the part that serves the person."
+porque = "It has to be fast."
+[[linhas]]
+n = 7
+faz = "Puts the task at the back of the queue."
+porque = "It keeps only what is needed to do the work later."
+[[linhas]]
+n = 8
+faz = "Answers straight away."
+porque = "The 202 promises that the request was stored. It does not promise that the work succeeded."
+[[linhas]]
+n = 10
+faz = "Creates the worker."
+porque = "In a service, it runs in another process and can have several copies."
+[[linhas]]
+n = 11
+faz = "Repeats while there is a task."
+porque = "A real worker keeps waiting for the next one."
+[[linhas]]
+n = 12
+faz = "Takes the first one from the queue and sends it."
+porque = "Whoever came first leaves first."
+[[linhas]]
+n = 14
+faz = "Signs Ana up and shows the response."
+porque = "No message has been sent yet."
+[[linhas]]
+n = 15
+faz = "Signs Davi up."
+porque = "The queue now holds two tasks, and both people have already been served."
+[[linhas]]
+n = 16
+faz = "Runs the stored work."
+porque = "A rush of sign-ups would only make the queue longer. The counter would still be fast."
+[[linhas]]
+n = 17
+faz = "Shows the result."
+porque = "The order of arrival was kept."
+
+[quebre]
+intro = "Sending to Davi fails on the first attempt, because the network went down. The worker takes the task off the queue **before** sending."
+codigo = '''
+from collections import deque
+
+queue = deque(["Ana", "Davi", "Lia"])
+failures = {"Davi": 1}
+sent = []
+
+def send(name):
+    if failures.get(name, 0) > 0:
+        failures[name] -= 1
+        raise ConnectionError("network down")
+    sent.append(name)
+
+while queue:
+    name = queue.popleft()
+    try:
+        send(name)
+    except ConnectionError:
+        print("failed:", name)
+print("Sent:", sent, "In the queue:", list(queue))
+'''
+ler = """
+The program ends normally, but Davi has disappeared. He is neither among those sent nor in the queue.
+
+The task left the queue before the work had succeeded. When the sending failed, there was nothing left to try again.
+"""
+conserto = '''
+from collections import deque
+
+queue = deque([("Ana", 0), ("Davi", 0), ("Lia", 0)])
+failures = {"Davi": 1}
+sent, dead = [], []
+
+def send(name):
+    if failures.get(name, 0) > 0:
+        failures[name] -= 1
+        raise ConnectionError("network down")
+    sent.append(name)
+
+while queue:
+    name, attempts = queue[0]
+    try:
+        send(name)
+    except ConnectionError:
+        target = queue if attempts < 2 else dead
+        target.append((name, attempts + 1))
+    queue.popleft()
+print("Sent:", sent, "Unresolved:", dead)
+'''
+porque = "The work comes first, the confirmation afterwards. Looking with `queue[0]` does not remove anything. A task that fails goes to the back, for up to three attempts. After that, it goes to the **dead letter queue**, where a person looks into it. The price: if the program crashes between sending and removing, the task runs again. That is why the work has to tolerate being repeated."
+
+[agora]
+pedido = "Can a queue cope with a rush? Each minute `[5, 5, 5, 5, 1, 1, 1, 1, 1, 1]` tasks arrive, and the worker does up to 3 per minute. Show the size of the queue at the end of each minute, its largest size and the minute in which it empties."
+dica = "For each minute: `size = max(0, size + arrived - 3)`. Keep the sizes in a list."
+solucao = '''
+arrivals = [5, 5, 5, 5, 1, 1, 1, 1, 1, 1]
+size = 0
+sizes = []
+for arrived in arrivals:
+    size = max(0, size + arrived - 3)
+    sizes.append(size)
+print("End of each minute:", sizes)
+print("Longest queue:", max(sizes))
+print("Empty at minute", sizes.index(0) + 1)
+'''
+explica = "The rush passes and the queue empties, because fewer tasks then arrive than the worker can do. If 5 per minute kept coming, the queue would grow without end. A queue absorbs a rush, not a lack of capacity. Watch the age of the oldest task: it shows how long people are waiting."
+
+[lembrar]
+resumo = "Store it, answer, work later. Take off the queue only what has already succeeded."
+[[lembrar.perguntas]]
+p = "What does the 202 code promise?"
+r = "That the request was accepted for processing. The work may not have started, and it may still fail later."
+[[lembrar.perguntas]]
+p = "Why confirm only after the work is done?"
+r = "If the worker crashes halfway, the task is still in the queue. The price is that it may run twice."
+[[lembrar.perguntas]]
+p = "What is a dead letter queue for?"
+r = "It takes a task that always fails out of the way, without losing it. It needs an alarm and someone responsible for it."
+[[lembrar.perguntas]]
+p = "The queue will not stop growing. What do you do?"
+r = "Add workers, reduce what comes in, or make each task cheaper. A bigger queue only postpones the problem."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics, code 202"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "202 means that the request was accepted and processing is not complete."
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A proof for the queuing formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "In a stable system, the average number of items is the arrival rate times the average time each one stays. DOI 10.1287/opre.9.3.383."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: queue-based load leveling"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+apoia = "The queue as a buffer between those who ask and those who process, to smooth out peaks."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "The ticket comes at once; the repair comes later"
+como = "Illustration. On the left, the counter hands out the ticket. The bicycles wait in order until they reach the workbench."
+alt = "A repair shop counter with ticket number 12; two bicycles wait in a queue and a third is on the workbench"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="96" width="88" height="110" rx="6" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><text x="58" y="156" text-anchor="middle" font-size="17" fill="#e6edf3">counter</text><rect x="30" y="54" width="56" height="34" rx="5" fill="#facc15"/><text x="58" y="77" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">12</text><g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#6aaeff"><circle cx="134" cy="178" r="15"/><circle cx="172" cy="178" r="15"/><path d="M134 178l12-26h20l6 26M146 152l8 26h-20M154 178l12-26M162 144h10M142 148h10"/></g><g stroke="#34d399"><circle cx="212" cy="178" r="15"/><circle cx="250" cy="178" r="15"/><path d="M212 178l12-26h20l6 26M224 152l8 26h-20M232 178l12-26M240 144h10M220 148h10"/></g></g><path d="M116 120L280 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M280 120L269 126L269 114z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M116 120L280 120"/></circle><text x="190" y="108" text-anchor="middle" font-size="16" fill="#a9b7c6">queue, in order</text><rect x="290" y="168" width="100" height="10" rx="3" fill="#8a5a35"/><rect x="298" y="178" width="8" height="40" rx="2" fill="#8a5a35"/><rect x="374" y="178" width="8" height="40" rx="2" fill="#8a5a35"/><g fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="322" cy="152" r="15"/><circle cx="360" cy="152" r="15"/><path d="M322 152l12-26h20l6 26M334 126l8 26h-20M342 152l12-26M350 118h10M330 122h10"/></g><text x="340" y="92" text-anchor="middle" font-size="17" fill="#e6edf3">workbench</text><path d="M14 218H390" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "pico"
+secao = "agora"
+titulo = "The queue absorbs the rush and empties at minute 8"
+como = "Line showing the size of the queue at the end of each minute. It rises while 5 arrive and falls when 1 arrives."
+alt = "Line of queue size per minute: 2, 4, 6, 8, 6, 4, 2, 0, 0, 0"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"tasks in the queue","x":["1","2","3","4","5","6","7","8","9","10"],"series":[{"name":"Queue","values":[2,4,6,8,6,4,2,0,0,0]}]}'''
+[[visuais]]
+id = "caminho"
+secao = "quebre"
+titulo = "Only what succeeded or was set aside leaves the queue"
+como = "The path of a task. Follow the arrows. A failure has two destinations: another attempt or the dead letter queue."
+alt = "States of a task: queued, in progress, done; if it fails it goes back to the queue, and after three failures it goes to the dead letter queue"
+spec = '''{"type":"state","title":"","represents":"the life of a task","states":[{"id":"f","label":"Queued","col":0,"row":0,"initial":true},{"id":"t","label":"Trying","col":1,"row":0},{"id":"c","label":"Done","col":2,"row":0,"final":true},{"id":"m","label":"Dead","col":2,"row":1,"final":true}],"transitions":[{"from":"f","to":"t","label":"picks up"},{"from":"t","to":"f","label":"fails"},{"from":"t","to":"c","label":"succeeds"},{"from":"t","to":"m","label":"3 failures"}]}'''

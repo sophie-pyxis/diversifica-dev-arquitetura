@@ -1,0 +1,198 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Limitar o uso protege todo mundo do exagero de uma pessoa só. O limite precisa ser por cliente, aceitar uma rajada curta e dizer quando tentar de novo."
+imagine = """
+No parque, cada criança tem um bolso onde cabem 3 fichas de brinquedo. A cada minuto, ela ganha mais uma, se houver espaço. Com o bolso cheio, pode andar três vezes seguidas. Depois, anda no ritmo em que as fichas chegam.
+
+O bolso é de cada uma. Se fosse um pote comum, quem corresse mais deixaria as outras sem brincar.
+"""
+
+[preveja]
+intro = "O nome técnico é **balde de fichas**. O relógio é simulado: a lista no `for` diz em que segundo chega cada pedido."
+codigo = '''
+class Balde:
+    def __init__(self, capacidade, por_segundo):
+        self.capacidade, self.por_segundo = capacidade, por_segundo
+        self.fichas, self.hora = capacidade, 0
+
+    def pedir(self, agora):
+        ganhou = (agora - self.hora) * self.por_segundo
+        self.fichas = min(self.capacidade, self.fichas + ganhou)
+        self.hora = agora
+        if self.fichas < 1:
+            return 429
+        self.fichas -= 1
+        return 200
+
+balde = Balde(capacidade=3, por_segundo=1)
+for agora in [0, 0, 0, 0, 2, 2, 2]:
+    print(f"segundo {agora}: {balde.pedir(agora)}")
+'''
+pergunta = "Quatro pedidos chegam no segundo 0 e três no segundo 2. Quais são recusados?"
+resposta = "O quarto do segundo 0 e o terceiro do segundo 2. O balde começou com 3 fichas, que acabaram na rajada. Dois segundos depois, ganhou 2, que atendem dois pedidos."
+
+[rodar]
+intro = "Olhe a tela a cada volta. O 200 significa atendido e o 429, pedidos demais."
+
+[[linhas]]
+n = 1
+faz = "Cria a classe do balde."
+porque = "Cada balde guarda a situação de um cliente."
+[[linhas]]
+n = 2
+faz = "Recebe a capacidade e o ritmo."
+porque = "São duas decisões: o tamanho da rajada e o uso sustentado."
+[[linhas]]
+n = 3
+faz = "Guarda os dois números."
+porque = "Vêm de medição e de contrato, e não de um palpite."
+[[linhas]]
+n = 4
+faz = "Começa cheio, na hora zero."
+porque = "Um cliente novo pode usar logo."
+[[linhas]]
+n = 6
+faz = "Cria o pedido, que recebe a hora."
+porque = "Receber a hora de fora deixa o teste previsível."
+[[linhas]]
+n = 7
+faz = "Calcula as fichas ganhas desde o último pedido."
+porque = "Não é preciso um programa enchendo baldes: a conta é feita na chegada."
+[[linhas]]
+n = 8
+faz = "Soma sem passar da capacidade."
+porque = "Quem ficou um dia parado não acumula mil fichas."
+[[linhas]]
+n = 9
+faz = "Anota a hora."
+porque = "A próxima conta começa daqui."
+[[linhas]]
+n = 10
+faz = "Verifica se falta uma ficha inteira."
+porque = "O ritmo pode ser fração, como 0,5 por segundo."
+[[linhas]]
+n = 11
+faz = "Recusa com 429."
+porque = "Recusar custa muito menos do que atender."
+[[linhas]]
+n = 12
+faz = "Gasta uma ficha."
+porque = "Um pedido caro poderia gastar mais de uma."
+[[linhas]]
+n = 13
+faz = "Aceita."
+porque = "O pedido segue para o trabalho de verdade."
+[[linhas]]
+n = 15
+faz = "Cria o balde de um cliente."
+porque = "Rajada de 3 e ritmo de 1 por segundo."
+[[linhas]]
+n = 16
+faz = "Percorre as chegadas."
+porque = "Quatro juntas e, depois, três juntas."
+[[linhas]]
+n = 17
+faz = "Mostra a resposta de cada uma."
+porque = "Dois 429 em sete pedidos."
+
+[quebre]
+intro = "A equipe cria um balde só para o serviço inteiro. O programa de Rui tem um defeito e repete pedidos sem parar."
+codigo = '''
+fichas = 3
+
+def pedir(cliente):
+    global fichas
+    if fichas < 1:
+        return 429
+    fichas -= 1
+    return 200
+
+for cliente in ["Rui", "Rui", "Rui", "Rui", "Lia"]:
+    print(cliente, pedir(cliente))
+'''
+ler = """
+Lia fez um único pedido e foi recusada. Rui gastou as fichas de todo mundo.
+
+O serviço ficou de pé, mas o defeito de uma pessoa virou a falha de outra.
+"""
+conserto = '''
+fichas = {}
+
+def pedir(cliente):
+    restam = fichas.setdefault(cliente, 3)
+    if restam < 1:
+        return 429
+    fichas[cliente] = restam - 1
+    return 200
+
+for cliente in ["Rui", "Rui", "Rui", "Rui", "Lia"]:
+    print(cliente, pedir(cliente))
+'''
+porque = "Cada cliente tem o próprio balde, e o exagero fica com quem exagerou. Identifique pelo que você autenticou, como a chave da API. O endereço de rede é uma pista fraca: uma escola inteira pode sair pelo mesmo. Com várias cópias do serviço, os baldes precisam ficar em um lugar compartilhado."
+
+[agora]
+pedido = "Uma recusa útil diz quando voltar. Mude `pedir` para devolver também o cabeçalho `Retry-After`, em segundos inteiros, com o ritmo de 0,5 ficha por segundo e capacidade 2. Teste nos segundos 0, 0, 0 e 2."
+dica = "Faltam `1 - fichas` para completar uma. Divida pelo ritmo e arredonde para cima com `math.ceil`."
+solucao = '''
+import math
+
+class Balde:
+    def __init__(self, capacidade, por_segundo):
+        self.capacidade, self.por_segundo = capacidade, por_segundo
+        self.fichas, self.hora = capacidade, 0
+
+    def pedir(self, agora):
+        ganhou = (agora - self.hora) * self.por_segundo
+        self.fichas = min(self.capacidade, self.fichas + ganhou)
+        self.hora = agora
+        if self.fichas < 1:
+            espera = math.ceil((1 - self.fichas) / self.por_segundo)
+            return 429, {"Retry-After": espera}
+        self.fichas -= 1
+        return 200, {}
+
+balde = Balde(capacidade=2, por_segundo=0.5)
+for agora in [0, 0, 0, 2]:
+    print(f"segundo {agora}:", *balde.pedir(agora))
+'''
+explica = "O pedido recusado no segundo 0 recebeu 2, voltou no segundo 2 e foi atendido. Um cliente bem escrito obedece e soma um pequeno sorteio. Sem o cabeçalho, ele adivinha, e costuma adivinhar cedo demais."
+
+[lembrar]
+resumo = "Um balde por cliente, rajada curta, ritmo constante e uma recusa que diz quando voltar."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre limitar por cliente e descartar carga?"
+r = "O limite por cliente cuida da justiça entre pessoas. O descarte protege o serviço quando a soma de todos passa da capacidade, mesmo com cada um dentro do limite. Em geral, a resposta ali é 503."
+[[lembrar.perguntas]]
+p = "Por que não contar pedidos por minuto e zerar no minuto seguinte?"
+r = "Funciona, mas deixa uma brecha: alguém gasta tudo no fim de um minuto e tudo de novo no começo do outro, e faz o dobro em poucos segundos."
+[[lembrar.perguntas]]
+p = "Que valor escolher para o limite?"
+r = "Meça o uso normal e a capacidade. Deixe folga acima do uso comum, comece só registrando quem passaria do limite e depois ligue a recusa."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585: código 429"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "O 429 indica pedidos demais em um período, e a resposta pode trazer `Retry-After`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP, Retry-After"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O cabeçalho pode levar um número de segundos ou uma data."
+
+[[visuais]]
+id = "bolso"
+secao = "imagine"
+titulo = "Três fichas no bolso, uma nova por minuto"
+como = "Ilustração. As fichas douradas são os usos que ainda cabem agora. A que cai é a reposição. O bolso não passa de três."
+alt = "Bolso com três fichas douradas e uma quarta caindo por cima; ao lado, uma roda-gigante"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="34" y="92" width="150" height="128" rx="18" fill="#35507a" stroke="#6aaeff" stroke-width="5"/><path d="M46 106H172V200Q172 208 164 208H54Q46 208 46 200Z" fill="none" stroke="#9ec9ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><circle cx="74" cy="176" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><circle cx="110" cy="142" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><circle cx="146" cy="176" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><text x="74" y="182" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><text x="110" y="148" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><text x="146" y="182" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><g><circle cx="110" cy="34" r="18" fill="#facc15" stroke="#a16207" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 -8;0 34;0 34" keyTimes="0;.7;1" dur="3s" repeatCount="indefinite"/></g><text x="140" y="42" font-size="16" fill="#facc15">1 por minuto</text><circle cx="312" cy="110" r="66" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M312 44V176M246 110H378M265 63L359 157M359 63L265 157" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="312" cy="110" r="9" fill="#fb8b8b"/><circle cx="312" cy="44" r="11" fill="#f472b6"/><circle cx="378" cy="110" r="11" fill="#34d399"/><circle cx="312" cy="176" r="11" fill="#6aaeff"/><circle cx="246" cy="110" r="11" fill="#c084fc"/><circle cx="265" cy="63" r="11" fill="#facc15"/><circle cx="359" cy="157" r="11" fill="#facc15"/><circle cx="359" cy="63" r="11" fill="#6aaeff"/><circle cx="265" cy="157" r="11" fill="#f472b6"/><path d="M312 110L276 220M312 110L348 220M264 220H360" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="109" y="243" text-anchor="middle" font-size="16" fill="#e6edf3">cabem 3</text><text x="312" y="243" text-anchor="middle" font-size="16" fill="#e6edf3">brinquedo</text></svg>
+'''
+[[visuais]]
+id = "fichas"
+secao = "linhas"
+titulo = "A rajada esvazia o balde, e o tempo o enche de volta"
+como = "Barras com as fichas que restam depois de cada pedido da aula. Quando não há ficha, o pedido é recusado."
+alt = "Barras de fichas depois de cada pedido: 2, 1, 0 e recusado no segundo 0; 1, 0 e recusado no segundo 2"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"fichas que restam depois de cada pedido","x":["0 s","0 s ","0 s  ","0 s: 429","2 s","2 s ","2 s: 429"],"series":[{"name":"Fichas","values":[2,1,0,0,1,0,0]}]}'''

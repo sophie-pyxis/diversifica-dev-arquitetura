@@ -1,0 +1,176 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Se o serviço tem duas cópias, as duas acordam na hora marcada. Só uma pode fazer a tarefa, e outra precisa assumir se a primeira cair."
+imagine = """
+Duas vizinhas têm a chave da horta comunitária e combinaram de regar às 7h. Se as duas regam, a planta encharca. Se cada uma supõe que a outra foi, a planta seca.
+
+Um caderno na porta resolve parte do problema: quem chega primeiro assina o dia. Quem chega depois lê a assinatura e volta para casa.
+"""
+
+[preveja]
+intro = "O caderno é uma tabela que as duas cópias do serviço compartilham. A chave primária junta tarefa e dia, então só cabe uma assinatura por dia. As cópias aqui chegam uma depois da outra; no banco, o resultado seria o mesmo se chegassem juntas."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (tarefa TEXT, dia TEXT, quem TEXT, PRIMARY KEY (tarefa, dia))")
+
+def regar(copia, dia):
+    assinatura = "INSERT OR IGNORE INTO caderno VALUES ('regar', ?, ?)"
+    assinou = banco.execute(assinatura, (dia, copia)).rowcount == 1
+    return "rega" if assinou else "já tem assinatura"
+
+for dia in ["segunda", "terça"]:
+    for copia in ["cópia A", "cópia B"]:
+        print(f"{dia}, {copia}: {regar(copia, dia)}")
+'''
+pergunta = "As duas cópias tentam nos dois dias. Quantas vezes a horta é regada: 1, 2 ou 4?"
+resposta = "Duas vezes, uma por dia. Em cada dia, só a primeira assinatura entra na tabela. A segunda encontra a chave ocupada, e o `INSERT OR IGNORE` não muda nenhuma linha."
+
+[rodar]
+intro = "Compare as quatro linhas da tela. O dia faz parte da chave: na terça, o caderno tem uma linha nova para assinar."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Em um serviço com várias máquinas, seria o banco que todas usam."
+[[linhas]]
+n = 3
+faz = "Abre um banco na memória."
+porque = "Existe só durante a aula."
+[[linhas]]
+n = 4
+faz = "Cria o caderno, com chave formada por tarefa e dia."
+porque = "A regra mora no banco. Duas cópias não conseguem quebrá-la, mesmo ao mesmo tempo."
+[[linhas]]
+n = 6
+faz = "Cria a rega, que recebe quem tenta e qual é o dia."
+porque = "O dia é o da agenda, e não o horário em que o programa acordou."
+[[linhas]]
+n = 7
+faz = "Prepara a assinatura, que é ignorada se já houver uma."
+porque = "Os pontos de interrogação recebem os valores com segurança."
+[[linhas]]
+n = 8
+faz = "Tenta assinar e vê se uma linha entrou."
+porque = "O `rowcount` é 1 para quem chegou primeiro e 0 para quem chegou depois."
+[[linhas]]
+n = 9
+faz = "Diz o que esta cópia deve fazer."
+porque = "Perder a disputa é um final normal, sem erro."
+[[linhas]]
+n = 11
+faz = "Percorre dois dias."
+porque = "Cada dia é uma rodada separada."
+[[linhas]]
+n = 12
+faz = "Percorre as duas cópias."
+porque = "As duas têm a mesma agenda e acordam na mesma hora."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado de cada tentativa."
+porque = "Uma rega por dia."
+
+[quebre]
+intro = "A cópia A assina e cai antes de regar. O relógio é simulado, em minutos."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT)")
+
+def assinar(copia, dia):
+    comando = "INSERT OR IGNORE INTO caderno VALUES (?, ?)"
+    return banco.execute(comando, (dia, copia)).rowcount == 1
+
+print("minuto 0, A assinou:", assinar("A", "segunda"))
+print("minuto 1, A caiu antes de regar")
+for minuto in [5, 15]:
+    print(f"minuto {minuto}, B pode regar:", assinar("B", "segunda"))
+'''
+ler = """
+B nunca pode regar, e a planta seca. A assinatura disse que alguém **pegou** a tarefa, mas ninguém registrou se ela **terminou**.
+
+Uma trava sem prazo transforma uma queda de um minuto em um dia perdido.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE caderno (dia TEXT PRIMARY KEY, quem TEXT, ate INTEGER, feito INTEGER)")
+banco.execute("INSERT INTO caderno VALUES ('segunda', '', 0, 0)")
+
+def pegar(copia, dia, agora):
+    comando = """UPDATE caderno SET quem = ?, ate = ? + 10
+                 WHERE dia = ? AND feito = 0 AND ate <= ?"""
+    return banco.execute(comando, (copia, agora, dia, agora)).rowcount == 1
+
+print("minuto 0, A pegou:", pegar("A", "segunda", 0))
+print("minuto 1, A caiu antes de regar")
+for minuto in [5, 15]:
+    print(f"minuto {minuto}, B pode regar:", pegar("B", "segunda", minuto))
+'''
+porque = "A assinatura agora vale 10 minutos. Isso se chama **concessão**, ou *lease*. Aos 5 minutos ela ainda é de A; aos 15, venceu, e B assume. Quem termina marca `feito = 1`. Resta um risco: A pode estar lenta, e não caída, e voltar depois que B assumiu. Por isso a tarefa também precisa aceitar repetição sem dano."
+
+[agora]
+pedido = "O serviço ficou fora do ar de quarta a sexta. A tarefa de cada dia gera um relatório. Escreva `pendentes(agenda, feitos)`, que devolve os dias sem relatório, em ordem. Depois, faça cada um e mostre a lista final de pendências."
+dica = "Compare a agenda com o que foi feito. Não calcule a partir da data de hoje: o programa pode acordar atrasado."
+solucao = '''
+agenda = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
+feitos = ["segunda", "terça"]
+
+def pendentes(agenda, feitos):
+    return [dia for dia in agenda if dia not in feitos]
+
+print("Pendentes ao voltar:", pendentes(agenda, feitos))
+for dia in pendentes(agenda, feitos):
+    print("gerando o relatório de", dia)
+    feitos.append(dia)
+print("Pendentes no fim:", pendentes(agenda, feitos))
+'''
+explica = "A tarefa recebe o dia como dado, e por isso consegue refazer o passado. Se o código usasse a data de hoje, os três dias perdidos virariam três relatórios de sábado. Decida antes se faz sentido recuperar: relatório atrasado ainda serve; um aviso de bom dia de quarta-feira, não."
+
+[lembrar]
+resumo = "Uma assinatura por rodada, com prazo para vencer e registro de conclusão."
+[[lembrar.perguntas]]
+p = "Por que não ligar a agenda em uma cópia só?"
+r = "Funciona até essa cópia cair. Aí ninguém executa e ninguém percebe. Com assinatura compartilhada, qualquer cópia assume."
+[[lembrar.perguntas]]
+p = "O que acontece se a concessão for mais curta do que a tarefa?"
+r = "Outra cópia assume enquanto a primeira ainda trabalha, e as duas agem. Renove a concessão durante o trabalho ou dê folga ao prazo."
+[[lembrar.perguntas]]
+p = "Um agendador gerenciado garante exatamente uma execução?"
+r = "Não conte com isso. A documentação do CronJob do Kubernetes avisa que, em certos casos, podem nascer dois trabalhos ou nenhum, e pede tarefas idempotentes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "A concessão com prazo como forma de tolerar a queda de quem a detém. DOI 10.1145/74850.74870."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "O agendamento é aproximado: podem ser criados dois trabalhos ou nenhum, e a tarefa deve ser idempotente."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: sqlite3"
+url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
+apoia = "O uso de parâmetros e do `rowcount` para saber quantas linhas mudaram."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "Duas chaves, uma assinatura por dia"
+como = "Ilustração. O caderno mostra quem assinou cada dia. A vizinha da direita chega depois, lê e não rega de novo."
+alt = "Horta com três plantas entre duas vizinhas, uma com regador; acima, um caderno com segunda assinada por A e terça assinada por B"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="118" y="14" width="164" height="84" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M140 14V98" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="42" font-size="16" fill="#14181d">segunda: A</text><path d="M140 52H280" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="74" font-size="16" fill="#14181d">terça: B</text><circle cx="58" cy="116" r="19" fill="#8a5a35"/><path d="M38 114q2-22 20-22t20 22q-9-9-20-9t-20 9z" fill="#facc15"/><path d="M26 212q0-72 32-72t32 72z" fill="#f472b6"/><rect x="92" y="158" width="34" height="28" rx="4" fill="#6aaeff"/><path d="M126 166L148 150" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 158q14-20 26 0" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#6aaeff"><circle cx="152" cy="160" r="3"/><circle cx="160" cy="170" r="3"/><circle cx="153" cy="178" r="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 12" dur="1.2s" repeatCount="indefinite"/></g><rect x="142" y="206" width="140" height="18" rx="4" fill="#7a4a2b"/><path d="M166 206V184M212 206V176M258 206V184" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 188q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16zM212 180q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16zM258 188q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16z" fill="#34d399"/><circle cx="340" cy="116" r="19" fill="#e0b08c"/><path d="M320 116q0-24 20-24t20 24q-6-10-20-10t-20 10z" fill="#7a4a2b"/><path d="M308 212q0-72 32-72t32 72z" fill="#c084fc"/><text x="58" y="238" text-anchor="middle" font-size="17" fill="#e6edf3">A rega</text><text x="340" y="238" text-anchor="middle" font-size="17" fill="#a9b7c6">B volta</text></svg>
+'''
+[[visuais]]
+id = "concessao"
+secao = "quebre"
+titulo = "Quando a concessão vence, outra cópia assume"
+como = "Sequência. Leia de cima para baixo. A primeira tentativa de B cai dentro do prazo de A; a segunda, depois dele."
+alt = "Sequência: A pega a tarefa até o minuto 10 e cai; B tenta no minuto 5 e é recusada; B tenta no minuto 15 e consegue até o 25"
+spec = '''{"type":"sequence","title":"","represents":"uma tarefa com concessão de 10 minutos","width":640,"tipos":{"app":"Cópia","platform":"Banco"},"participants":[{"id":"a","label":"A","kind":"app"},{"id":"c","label":"Caderno","kind":"platform"},{"id":"b","label":"B","kind":"app"}],"messages":[{"from":"a","to":"c","label":"pega no minuto 0","kind":"sync"},{"from":"c","to":"a","label":"sua até o 10","kind":"return"},{"from":"b","to":"c","label":"tenta no minuto 5","kind":"sync"},{"from":"c","to":"b","label":"não, é de A","kind":"return"},{"from":"b","to":"c","label":"tenta no minuto 15","kind":"sync"},{"from":"c","to":"b","label":"sua até o 25","kind":"return"}]}'''

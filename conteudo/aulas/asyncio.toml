@@ -1,0 +1,173 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Com `asyncio`, uma única thread cuida de várias esperas. Em cada `await`, a tarefa que precisa esperar devolve a vez para outra seguir."
+imagine = """
+Dona Lúcia cozinha sozinha. Põe o feijão no fogo e, enquanto ele cozinha, põe o arroz. Ela não fica parada olhando a panela. Quando uma panela pede atenção, ela volta.
+
+É uma cozinheira só, com várias panelas em andamento. O segredo é que cada panela sabe esperar sem segurar as mãos dela.
+"""
+
+[preveja]
+intro = "Uma função criada com `async def` é uma **corrotina**: ela pode parar no meio e continuar depois. `await asyncio.sleep(0)` só devolve a vez, sem esperar tempo nenhum. Usamos isso para contar passos em vez de segundos."
+codigo = '''
+import asyncio
+
+async def cozinhar(prato, passos):
+    print("começa:", prato)
+    for _ in range(passos):
+        await asyncio.sleep(0)
+    print("pronto:", prato)
+    return prato
+
+async def almoco():
+    return await asyncio.gather(cozinhar("feijão", 3), cozinhar("arroz", 1))
+
+servido = asyncio.run(almoco())
+print(servido)
+'''
+pergunta = "O feijão começa primeiro e precisa de 3 passos. O arroz precisa de 1. Quem fica pronto antes? E em que ordem a lista final aparece?"
+resposta = "O arroz fica pronto antes. Mesmo assim, a lista final é `['feijão', 'arroz']`: o `gather` devolve os resultados na ordem em que você pediu, e não na ordem em que terminaram."
+
+[rodar]
+intro = "Olhe a tela no passo da linha 13. As quatro mensagens saem durante essa única linha, com as tarefas se revezando."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca que cuida das esperas."
+porque = "Ela inclui o **laço de eventos**, a peça que escolhe quem segue a cada momento."
+[[linhas]]
+n = 3
+faz = "Cria a corrotina."
+porque = "O `async` permite usar `await` dentro dela."
+[[linhas]]
+n = 4
+faz = "Avisa que começou."
+porque = "Mostra que o arroz começa antes de o feijão acabar."
+[[linhas]]
+n = 5
+faz = "Repete uma vez por passo de cozimento."
+porque = "Cada passo representa uma espera de rede."
+[[linhas]]
+n = 6
+faz = "Devolve a vez ao laço de eventos."
+porque = "Este é o único tipo de ponto em que outra tarefa pode entrar. Entre dois `await`, ninguém interrompe."
+[[linhas]]
+n = 7
+faz = "Avisa que acabou."
+porque = "A ordem destas mensagens depende do número de passos."
+[[linhas]]
+n = 8
+faz = "Devolve o nome do prato."
+porque = "Vira o resultado da tarefa."
+[[linhas]]
+n = 10
+faz = "Cria a corrotina principal."
+porque = "Um programa costuma ter uma, que chama as outras."
+[[linhas]]
+n = 11
+faz = "Inicia os dois pratos e espera por ambos."
+porque = "O `gather` cria uma tarefa para cada corrotina, e por isso elas se revezam."
+[[linhas]]
+n = 13
+faz = "Liga o laço de eventos, executa o almoço e desliga."
+porque = "É a ponte entre o código comum e o código assíncrono."
+[[linhas]]
+n = 14
+faz = "Mostra os resultados."
+porque = "A lista segue a ordem do pedido."
+
+[quebre]
+intro = "Um esquecimento muito comum: chamar a corrotina sem `await`."
+codigo = '''
+import asyncio
+
+async def buscar_convidados():
+    await asyncio.sleep(0)
+    return ["Ana", "Davi", "Lia"]
+
+async def almoco():
+    convidados = buscar_convidados()
+    print("Pratos na mesa:", len(convidados))
+
+asyncio.run(almoco())
+'''
+ler = """
+A última linha diz que um objeto do tipo `coroutine` não tem `len()`. Você esperava uma lista e recebeu uma corrotina.
+
+Chamar uma função `async` não executa o corpo dela. Só prepara o trabalho. Quem executa é o `await` ou uma tarefa. Fora desta página, o Python também mostra o aviso `coroutine 'buscar_convidados' was never awaited`.
+"""
+conserto = '''
+import asyncio
+
+async def buscar_convidados():
+    await asyncio.sleep(0)
+    return ["Ana", "Davi", "Lia"]
+
+async def almoco():
+    convidados = await buscar_convidados()
+    print("Pratos na mesa:", len(convidados))
+
+asyncio.run(almoco())
+'''
+porque = "O `await` executa a corrotina e entrega o valor do `return`. Se a mensagem fala em `coroutine`, procure um `await` que faltou."
+
+[agora]
+pedido = 'O programa abaixo do seu serviço busca três fichas, uma de cada vez: `await buscar("turma")`, depois `await buscar("notas")`, depois `await buscar("foto")`. Escreva `buscar` e mude para buscar as três juntas com `asyncio.TaskGroup`. Mostre quando cada uma sai e volta, para provar que as esperas se sobrepõem.'
+dica = "Use `async with asyncio.TaskGroup() as grupo:` e `grupo.create_task(buscar(nome))`. Ao sair do bloco, todas terminaram, e `tarefa.result()` traz o valor."
+solucao = '''
+import asyncio
+
+async def buscar(nome):
+    print("saiu:", nome)
+    await asyncio.sleep(0)
+    print("voltou:", nome)
+    return nome.upper()
+
+async def montar_tela():
+    async with asyncio.TaskGroup() as grupo:
+        tarefas = [grupo.create_task(buscar(n)) for n in ["turma", "notas", "foto"]]
+    return [t.result() for t in tarefas]
+
+print(asyncio.run(montar_tela()))
+'''
+explica = "As três saem antes de a primeira voltar. Uma espera por vez somaria os tempos. Juntas, elas levam mais ou menos o tempo da mais demorada. Se uma tarefa do grupo falha, o `TaskGroup` cancela as outras e mostra o erro. Com o `gather` padrão, as outras continuam rodando. Na rede de verdade, a ordem das voltas muda a cada execução."
+
+[lembrar]
+resumo = "`await` devolve a vez. Várias tarefas esperando cabem em uma thread só."
+[[lembrar.perguntas]]
+p = "O que acontece quando você chama uma função `async` sem `await`?"
+r = "Você recebe uma corrotina, que não executou nada. O resultado só vem com `await` ou com uma tarefa."
+[[lembrar.perguntas]]
+p = "`await buscar(1)` seguido de `await buscar(2)` faz as duas buscas juntas?"
+r = "Não. A segunda só começa quando a primeira termina. Para juntar, use `gather` ou `TaskGroup`."
+[[lembrar.perguntas]]
+p = "Quando preferir `asyncio` a threads?"
+r = "Quando há muitas esperas de rede e as bibliotecas usadas têm versão assíncrona. Cada tarefa custa pouca memória. Se a biblioteca só tem chamadas comuns, threads são o caminho mais curto."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: corrotinas e tarefas"
+url = "https://docs.python.org/pt-br/3/library/asyncio-task.html"
+apoia = "O comportamento de `gather`, `TaskGroup` e `asyncio.sleep(0)`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Elizarov e outros (2021), Kotlin coroutines: design and implementation"
+url = "https://doi.org/10.1145/3486607.3486751"
+apoia = "As corrotinas como base da programação assíncrona em várias linguagens, com o Kotlin como caso. DOI 10.1145/3486607.3486751."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Uma cozinheira, várias panelas"
+como = "Ilustração. A colher vai para a panela que precisa dela. As outras seguem no fogo sozinhas."
+alt = "Fogão com três panelas no fogo, feijão, arroz e sopa, e uma colher que se move de uma para a outra"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="150" width="360" height="84" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><path d="M66 150q-8-10 2-20q2 8 8 6q0-8 6-12q8 14 0 26z" fill="#fb8b8b"/><path d="M190 150q-8-10 2-20q2 8 8 6q0-8 6-12q8 14 0 26z" fill="#fb8b8b"/><path d="M314 150q-8-10 2-20q2 8 8 6q0-8 6-12q8 14 0 26z" fill="#fb8b8b"/><rect x="26" y="66" width="96" height="62" rx="8" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="152" y="66" width="96" height="62" rx="8" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><rect x="278" y="66" width="96" height="62" rx="8" fill="#173a30" stroke="#34d399" stroke-width="3"/><rect x="20" y="58" width="108" height="10" rx="4" fill="#8a5a35"/><rect x="146" y="58" width="108" height="10" rx="4" fill="#6aaeff"/><rect x="272" y="58" width="108" height="10" rx="4" fill="#34d399"/><text x="74" y="104" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">feijão</text><text x="200" y="104" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">arroz</text><text x="326" y="104" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">sopa</text><circle cx="74" cy="192" r="13" fill="#0f1419" stroke="#94a3b8" stroke-width="3"/><circle cx="200" cy="192" r="13" fill="#0f1419" stroke="#94a3b8" stroke-width="3"/><circle cx="326" cy="192" r="13" fill="#0f1419" stroke="#94a3b8" stroke-width="3"/><g class="move"><path d="M74 12V44" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><ellipse cx="74" cy="48" rx="11" ry="7" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;126 0;126 0;252 0;252 0;0 0" keyTimes="0;.2;.3;.5;.6;.85;1" dur="6s" repeatCount="indefinite"/></g><text x="200" y="226" text-anchor="middle" font-size="16" fill="#a9b7c6">uma thread, três esperas</text></svg>
+'''
+[[visuais]]
+id = "revezar"
+secao = "linhas"
+titulo = "As tarefas se revezam nos pontos de await"
+como = "Quadro. Leia da esquerda para a direita. Cada coluna é uma rodada do laço de eventos."
+alt = "Matriz de duas tarefas por quatro rodadas: o feijão começa na rodada 1 e fica pronto na 4; o arroz começa na rodada 1 e fica pronto na 2"
+spec = '''{"type":"matrix","title":"","represents":"quem anda em cada rodada","width":640,"labelWidth":110,"rows":["feijão","arroz"],"cols":["Rodada 1","Rodada 2","Rodada 3","Rodada 4"],"cells":{"feijão|Rodada 1":"começa","feijão|Rodada 2":"segue","feijão|Rodada 3":"segue","feijão|Rodada 4":"pronto","arroz|Rodada 1":"começa","arroz|Rodada 2":"pronto"},"values":{"começa":"app","segue":"env","pronto":"gold"},"legend":{"começa":"começou","segue":"esperando","pronto":"terminou"}}'''

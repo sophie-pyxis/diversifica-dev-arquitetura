@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Start with the simplest transport that meets the delay you can accept. Go up a step only when a real need asks for it, because each step adds something to look after."
+imagine = """
+To get to the bakery on the corner, you walk. To get to work on the other side of the city, you take the Tube. Nobody hires a lorry to fetch a loaf of bread, even though it would get there too.
+
+The question is not which transport is best. It is how far, how soon and with how much to carry.
+"""
+
+[preveja]
+intro = "Four questions settle most cases: is it another server? Might the app be closed? Does the screen send a lot as well? How many seconds of delay are acceptable? The 30-second cut-off is a choice made for this lesson, not a standard."
+codigo = '''
+def choose(server, closed, sends_a_lot, delay):
+    if server:
+        return "webhook"
+    if closed:
+        return "phone push + API"
+    if sends_a_lot:
+        return "WebSocket"
+    return "polling" if delay >= 30 else "SSE"
+
+cases = {
+    "ticket number on the clinic screen": (False, False, False, 5),
+    "test result ready, app closed": (False, True, False, 300),
+    "whiteboard drawn by many hands": (False, False, True, 1),
+    "weather forecast": (False, False, False, 600),
+}
+for case, answers in cases.items():
+    print(f"{case}: {choose(*answers)}")
+'''
+pergunta = "The screen that shows the ticket being called at the clinic only receives, and accepts a 5-second delay. Does the code choose polling, SSE or WebSocket?"
+resposta = "It chooses SSE. The screen only receives, so a two-way channel would go unused. Five seconds is too short to keep asking without making many empty requests."
+
+[rodar]
+intro = "For each case, follow which `return` the function stops at. The order of the questions is part of the decision."
+
+[[linhas]]
+n = 1
+faz = "Creates the choice from four answers."
+porque = "These are questions about use, not about technology."
+[[linhas]]
+n = 2
+faz = "Checks whether the receiver is another server."
+porque = "It has a public address, so it can be called."
+[[linhas]]
+n = 3
+faz = "Chooses a webhook."
+porque = "Nobody needs to keep a connection open."
+[[linhas]]
+n = 4
+faz = "Checks whether the app might be closed."
+porque = "A page's connection does not survive being closed."
+[[linhas]]
+n = 5
+faz = "Chooses the platform's notification, with the API beside it."
+porque = "The notification calls; the API brings the state."
+[[linhas]]
+n = 6
+faz = "Checks whether the screen also sends often."
+porque = "An occasional message fits in an ordinary `POST`."
+[[linhas]]
+n = 7
+faz = "Chooses the two-way channel."
+porque = "The price is looking after reconnection, resumption and protection yourself."
+[[linhas]]
+n = 8
+faz = "Chooses by the delay."
+porque = "With plenty of slack, asking is enough. With little, the server tells you over SSE."
+[[linhas]]
+n = 10
+faz = "Creates the cases."
+porque = "Four screens of the same health system, made up for this lesson."
+[[linhas]]
+n = 11
+faz = "Only receives, with 5 seconds."
+porque = "It falls to the last question."
+[[linhas]]
+n = 12
+faz = "App closed."
+porque = "The text of the notification should not mention the test."
+[[linhas]]
+n = 13
+faz = "Sends and receives all the time."
+porque = "Each stroke goes to the other screens."
+[[linhas]]
+n = 14
+faz = "Changes slowly."
+porque = "A ten-minute delay bothers nobody."
+[[linhas]]
+n = 16
+faz = "Goes through the cases."
+porque = "The same rule works for all of them."
+[[linhas]]
+n = 17
+faz = "Shows the choice."
+porque = "One system can use several transports at the same time."
+
+[arquitetura]
+decisao = "Boa Vista Network is made up. It has 3,000 screens in health clinics showing the ticket being called. The acceptable delay is 5 seconds, the screens only receive, and four people look after the system. The choice is SSE, with polling every 15 seconds as plan B when the connection fails. The price is keeping 3,000 connections open, with a periodic sign of life and care whenever the service is updated."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The screen starts to send.** If the panel gets a keypad for triage, with many messages a minute, the two-way channel becomes worth its cost.
+
+**The network at some clinic holds the response back.** Some intermediaries collect the content before passing it on. Measure at each clinic. Where this happens, use plan B.
+
+**The acceptable delay grows.** With a minute of slack, polling does the job with fewer parts.
+"""
+[[arquitetura.opcoes]]
+nome = "SSE with polling in reserve"
+ganha = "News within seconds over ordinary HTTP, with the browser doing the reconnecting."
+custa = "3,000 open connections and a plan B to test."
+motivo = "Chosen: the screen only receives, and a small team can run it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Polling every 5 seconds"
+ganha = "Almost nothing new to learn or run."
+custa = "600 requests per second, most of them empty, and the delay can reach the limit with no slack."
+motivo = "Turned down: it uses more and sits right at the delay limit. It works as plan B, with a longer interval."
+[[arquitetura.opcoes]]
+nome = "WebSocket"
+ganha = "Low delay and a two-way channel."
+custa = "Reconnection, resumption and access control are up to the team."
+motivo = "Turned down: the screen sends nothing, so the second direction would be an unused cost."
+
+[quebre]
+intro = "The team decides to standardise: WebSocket for everything. Look at the weather forecast, opened by 200,000 people. The numbers are invented."
+codigo = '''
+people = 200_000
+changes_per_hour = 6
+open_connections = people
+messages_per_second = people * changes_per_hour / 3600
+print("open connections:", open_connections)
+print("each one used", changes_per_hour, "times an hour")
+'''
+ler = """
+It works, but 200,000 connections stay open to receive one piece of news every ten minutes. Each one takes up memory, needs signs of life and has to reconnect whenever the server is updated.
+
+Standardising saves on deciding and charges you in operations.
+"""
+conserto = '''
+people = 200_000
+interval = 600
+requests_per_second = people / interval
+print("idle connections:", 0)
+print(f"requests per second: {requests_per_second:.0f}")
+print("the same answer suits everyone: it can be cached")
+'''
+porque = "Asking every 600 seconds makes about 333 requests per second, with the same answer for everyone. A cache at the edge can serve nearly all of them. The oldest transport is the cheapest for this case."
+
+[agora]
+pedido = "Compare three options for the clinic's ticket screen with marks from 0 to 4 and weights. Criteria: delay (weight 3), operation by a small team (weight 3), load (weight 2). Marks: polling every 5 s = 2, 4, 1; SSE = 4, 3, 3; WebSocket = 4, 1, 3. Show the totals. Then double the weight of operation and see whether the choice changes."
+dica = "The total is the sum of mark times weight. Use `zip(marks, weights)`."
+solucao = '''
+options = {"polling 5 s": (2, 4, 1), "SSE": (4, 3, 3), "WebSocket": (4, 1, 3)}
+
+def totals(weights):
+    return {name: sum(m * w for m, w in zip(marks, weights)) for name, marks in options.items()}
+
+for weights in [(3, 3, 2), (3, 6, 2)]:
+    result = totals(weights)
+    print(weights, result, "->", max(result, key=result.get))
+'''
+explica = "The choice holds when the weight of operation doubles. Testing the weights is what makes the table worth having: if the answer changed with a small adjustment, the decision would rest on opinion, and it would be better to measure more first. Marks are judgements, and each one needs a sentence to back it up."
+
+[lembrar]
+resumo = "Ask who receives, whether it is open, whether it sends too and how much delay it accepts. Go up only as far as you need."
+[[lembrar.perguntas]]
+p = "When does SSE stop being enough?"
+r = "When the screen starts sending many messages, when the content is binary, or when something in the network holds the response back instead of passing on each line."
+[[lembrar.perguntas]]
+p = "Why does SSE need care in browsers with HTTP/1.1?"
+r = "The browser limits connections to 6 per domain, counting every tab. With HTTP/2, several conversations share one connection, and the limit is usually much higher."
+[[lembrar.perguntas]]
+p = "In an interview, they ask why you did not choose WebSocket. What do you answer?"
+r = "That the screen only receives, the acceptable delay is 5 seconds and the team is small. WebSocket would do the job, but would bring reconnection, resumption and protection to look after with no gain for the people using it. Say what would make you change your mind, too."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML: Server-sent events"
+url = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+apoia = "SSE is an HTTP response that stays open, with the browser doing the reconnecting."
+[[fontes]]
+tipo = "cientifica"
+texto = "Pimentel and Nickerson (2012), Communicating and displaying real-time data with WebSocket"
+url = "https://doi.org/10.1109/MIC.2012.64"
+apoia = "A measured comparison of the delay of WebSocket, polling and long polling with data from a wind sensor. DOI 10.1109/MIC.2012.64."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: EventSource"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/EventSource"
+apoia = "The limit of 6 connections per domain when HTTP/2 is not used. Checked on 26 December 2026."
+
+[[visuais]]
+id = "escada"
+secao = "imagine"
+titulo = "Each step is quicker and needs more care"
+como = "Staircase. Go up from left to right, only as far as the step that solves your case. The marker shows this lesson's choice for the clinic screen."
+alt = "Staircase with three steps: polling, SSE and WebSocket; the marker is on SSE"
+spec = '''{"type":"staircase","title":"","represents":"transports for an open screen","width":640,"steps":[{"label":"Polling"},{"label":"SSE"},{"label":"WebSocket"}],"markers":[{"at":1,"label":"clinic screen"}]}'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Four questions, in order, lead to the transport"
+como = 'Decision tree. Start at the top. Each "yes" goes off to the right and ends; each "no" goes down to the next question.'
+alt = "Four questions in sequence: another server leads to a webhook; app closed leads to push plus API; sends a lot leads to WebSocket; accepts 30 seconds leads to polling; if not, SSE"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><rect x="14" y="14" width="190" height="42" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><rect x="14" y="80" width="190" height="42" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><rect x="14" y="146" width="190" height="42" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><rect x="14" y="212" width="190" height="42" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="109" y="41" text-anchor="middle" font-size="16" fill="#e6edf3">Another server?</text><text x="109" y="107" text-anchor="middle" font-size="16" fill="#e6edf3">App closed?</text><text x="109" y="173" text-anchor="middle" font-size="16" fill="#e6edf3">Sends a lot?</text><text x="109" y="239" text-anchor="middle" font-size="16" fill="#e6edf3">Accepts 30 s?</text><path d="M204 35L262 35" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M262 35L251 41L251 29z" fill="#34d399"/><path d="M204 101L262 101" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M262 101L251 107L251 95z" fill="#34d399"/><path d="M204 167L262 167" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M262 167L251 173L251 161z" fill="#34d399"/><path d="M204 233L262 233" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M262 233L251 239L251 227z" fill="#34d399"/><text x="232" y="28" text-anchor="middle" font-size="15" fill="#34d399">yes</text><text x="232" y="94" text-anchor="middle" font-size="15" fill="#34d399">yes</text><text x="232" y="160" text-anchor="middle" font-size="15" fill="#34d399">yes</text><text x="232" y="226" text-anchor="middle" font-size="15" fill="#34d399">yes</text><rect x="264" y="14" width="122" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="264" y="80" width="122" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="264" y="146" width="122" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="264" y="212" width="122" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="325" y="41" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">webhook</text><text x="325" y="107" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">push + API</text><text x="325" y="173" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">WebSocket</text><text x="325" y="239" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">polling</text><path d="M109 56L109 79" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M109 79L103 68L115 68z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M109 56L109 79"/></circle><path d="M109 122L109 145" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M109 145L103 134L115 134z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M109 122L109 145"/></circle><path d="M109 188L109 211" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M109 211L103 200L115 200z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M109 188L109 211"/></circle><path d="M109 254L109 273" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M109 273L103 262L115 262z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M109 254L109 273"/></circle><text x="136" y="74" text-anchor="middle" font-size="15" fill="#a9b7c6">no</text><text x="136" y="140" text-anchor="middle" font-size="15" fill="#a9b7c6">no</text><text x="136" y="206" text-anchor="middle" font-size="15" fill="#a9b7c6">no</text><text x="136" y="270" text-anchor="middle" font-size="15" fill="#a9b7c6">no</text><rect x="48" y="274" width="122" height="40" rx="10" fill="#3d3410" stroke="#facc15" stroke-width="3"/><text x="109" y="300" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">SSE</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "agora"
+titulo = "SSE wins with both sets of weights"
+como = "Decision table. The circle shows the mark from 0 to 4. The total adds up mark times weight, with the initial weights."
+alt = "Table with delay, operation and load: polling adds up to 20, SSE to 27 and WebSocket to 21; SSE is chosen"
+spec = '''{"type":"decision","title":"","represents":"marks from 0 to 4 given by the team","criteria":[{"name":"Delay","weight":3},{"name":"Operation","weight":3},{"name":"Load","weight":2}],"options":[{"name":"Polling, 5 s","scores":[2,4,1]},{"name":"SSE","scores":[4,3,3],"chosen":true},{"name":"WebSocket","scores":[4,1,3]}]}'''

@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = '"Estou vivo?" e "posso receber pedidos agora?" são perguntas diferentes. Uma resposta negativa para a primeira reinicia a cópia; para a segunda, só a tira da fila por um tempo.'
+imagine = """
+O ônibus está no terminal com o motor ligado e as portas fechadas. O motorista confere os freios. O ônibus está vivo, mas ainda não está pronto. Ninguém o manda para o ferro-velho por isso.
+
+E, se a rua está alagada, trocar de motorista não resolve. O problema não está no ônibus.
+"""
+
+[preveja]
+intro = "Três cópias do serviço estão no ar. A cópia C acabou de iniciar e ainda carrega os dados. Uma plataforma faz as duas perguntas a cada cópia e age conforme a resposta."
+codigo = '''
+copias = {"A": "carregada", "B": "carregada", "C": "iniciando"}
+
+def vivo(copia):
+    return True
+
+def pronto(copia):
+    return copias[copia] == "carregada"
+
+for copia in copias:
+    if not vivo(copia):
+        acao = "reinicia"
+    elif not pronto(copia):
+        acao = "espera, sem receber pedidos"
+    else:
+        acao = "recebe pedidos"
+    print(f"cópia {copia}: {acao}")
+'''
+pergunta = "O que acontece com a cópia C: é reiniciada, espera ou recebe pedidos?"
+resposta = "Espera. Ela respondeu que está viva, então ninguém a reinicia. Como ainda não está pronta, os pedidos vão só para A e B. Quando terminar de carregar, ela entra na fila sozinha."
+
+[rodar]
+intro = "Siga a cópia C pelos três caminhos do `if`. A ordem das perguntas importa: primeiro a vida, depois a prontidão."
+
+[[linhas]]
+n = 1
+faz = "Cria três cópias, uma ainda iniciando."
+porque = "Acontece a cada atualização e a cada aumento de capacidade."
+[[linhas]]
+n = 3
+faz = "Cria a verificação de vida."
+porque = "Ela só prova que o processo consegue responder."
+[[linhas]]
+n = 4
+faz = "Responde que sim."
+porque = "Parece pouco, e é de propósito. Se o processo travou, nem esta resposta sai."
+[[linhas]]
+n = 6
+faz = "Cria a verificação de prontidão."
+porque = "Ela olha o que esta cópia precisa para trabalhar."
+[[linhas]]
+n = 7
+faz = "Compara a situação desta cópia."
+porque = "Cada cópia responde por si."
+[[linhas]]
+n = 9
+faz = "Percorre as cópias."
+porque = "Faz o papel da plataforma, que pergunta a cada poucos segundos."
+[[linhas]]
+n = 10
+faz = "Verifica se não está viva."
+porque = "Reiniciar cura processo travado."
+[[linhas]]
+n = 11
+faz = "Escolhe reiniciar."
+porque = "É a ação mais forte: tudo o que estava na memória se perde."
+[[linhas]]
+n = 12
+faz = "Verifica se não está pronta."
+porque = "Só chega aqui quem está viva."
+[[linhas]]
+n = 13
+faz = "Escolhe esperar."
+porque = "A cópia continua trabalhando para ficar pronta."
+[[linhas]]
+n = 14
+faz = "Cobre o caso restante."
+porque = "Viva e pronta."
+[[linhas]]
+n = 15
+faz = "Escolhe receber."
+porque = "Os pedidos chegam só aqui."
+[[linhas]]
+n = 16
+faz = "Mostra a ação."
+porque = "Uma cópia iniciando não causa erro para ninguém."
+
+[quebre]
+intro = "Alguém acha a verificação de vida fraca demais e coloca nela uma consulta ao banco. O banco, que todas usam, fica fora do ar por um minuto."
+codigo = '''
+banco_no_ar = False
+copias = ["A", "B", "C"]
+
+def vivo(copia):
+    return banco_no_ar
+
+reiniciadas = [copia for copia in copias if not vivo(copia)]
+print("reinicia:", reiniciadas)
+print("atendendo:", [copia for copia in copias if copia not in reiniciadas])
+'''
+ler = """
+As três cópias foram reiniciadas ao mesmo tempo, e ninguém atende. Reiniciar não conserta o banco.
+
+Quando o banco voltar, as três ainda estarão iniciando e vão abrir todas as conexões juntas. Um minuto de falha no banco virou vários minutos de falha no serviço.
+"""
+conserto = '''
+banco_no_ar = False
+copias = ["A", "B", "C"]
+
+def vivo(copia):
+    return True
+
+def atender(pedido):
+    if pedido == "salvar" and not banco_no_ar:
+        return 503, "não foi salvo, tente em um minuto"
+    return 200, "ok"
+
+reiniciadas = [copia for copia in copias if not vivo(copia)]
+print("reinicia:", reiniciadas)
+print("salvar:", atender("salvar"))
+print("ver a página:", atender("ver"))
+'''
+porque = "A vida não depende de ninguém de fora. A falha do banco aparece no pedido que precisa dele, com uma resposta clara, e o resto continua funcionando. Cuidado parecido vale para a prontidão: se ela depende de algo que todas as cópias usam, todas saem da fila juntas, e não sobra quem responda."
+
+[agora]
+pedido = 'Escreva `decidir(problema)`, que recebe um dicionário com `travou`, `so_desta_copia` e `falhou`. Ela devolve `"reiniciar"` se o processo travou; `"tirar da fila"` se algo falhou só nesta cópia; `"responder com aviso"` se falhou algo que todas usam; e `"receber"` se está tudo bem.'
+dica = "Verifique na ordem: travou, falhou só aqui, falhou para todas. Teste os quatro casos em um laço."
+solucao = '''
+def decidir(problema):
+    if problema["travou"]:
+        return "reiniciar"
+    if problema["falhou"] and problema["so_desta_copia"]:
+        return "tirar da fila"
+    if problema["falhou"]:
+        return "responder com aviso"
+    return "receber"
+
+casos = {
+    "processo congelado": {"travou": True, "falhou": True, "so_desta_copia": True},
+    "disco desta cópia cheio": {"travou": False, "falhou": True, "so_desta_copia": True},
+    "banco fora para todas": {"travou": False, "falhou": True, "so_desta_copia": False},
+    "tudo certo": {"travou": False, "falhou": False, "so_desta_copia": False},
+}
+for nome, problema in casos.items():
+    print(f"{nome}: {decidir(problema)}")
+'''
+explica = "A pergunta que separa os casos é: esta ação ajuda? Reiniciar ajuda um processo travado. Tirar da fila ajuda quando as outras cópias estão melhores do que esta. Se todas têm o mesmo problema, nenhuma das duas ajuda, e resta avisar quem está usando e quem está de plantão."
+
+[lembrar]
+resumo = "Vida olha só o processo. Prontidão olha esta cópia. Falha de todos vira resposta clara, e não reinício."
+[[lembrar.perguntas]]
+p = "O que deve conter a verificação de vida?"
+r = "O mínimo que prove que o processo responde. Nada de banco, fila ou outro serviço."
+[[lembrar.perguntas]]
+p = "A cópia demora dois minutos para iniciar e é reiniciada antes disso. O que falta?"
+r = "Uma folga para o começo. O Kubernetes tem uma verificação própria de início, que segura as outras duas até a cópia terminar de subir."
+[[lembrar.perguntas]]
+p = "As verificações estão verdes, e as pessoas reclamam de erro. Como é possível?"
+r = "A verificação olha de dentro e com um pedido pequeno. O que as pessoas fazem pode falhar de outro jeito. Meça também a taxa de erro e o tempo dos pedidos reais."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: verificações de vida, prontidão e início"
+url = "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+apoia = "A falha de vida reinicia a cópia; a de prontidão a tira do tráfego; a de início segura as outras."
+[[fontes]]
+tipo = "cientifica"
+texto = "Huang e outros (2017), Gray failure"
+url = "https://doi.org/10.1145/3102980.3103005"
+apoia = "O verificador pode achar que está tudo bem enquanto quem usa sofre com a falha. DOI 10.1145/3102980.3103005."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Motor ligado, portas fechadas"
+como = "Ilustração. O verde é a vida: o motor funciona. O amarelo é a prontidão: as portas ainda não abriram, e a fila espera outro ônibus."
+alt = "Ônibus parado com o motor ligado e as portas fechadas; ao lado, pessoas na fila seguem para outro ônibus de portas abertas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="56" width="210" height="104" rx="14" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><rect x="30" y="72" width="40" height="34" rx="5" fill="#9ec9ff"/><rect x="78" y="72" width="40" height="34" rx="5" fill="#9ec9ff"/><rect x="170" y="72" width="42" height="34" rx="5" fill="#9ec9ff"/><rect x="126" y="72" width="36" height="82" rx="4" fill="#2a3646" stroke="#facc15" stroke-width="4"/><path d="M144 74V152" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="184" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="24" cy="140" r="5" fill="#facc15"/><text x="121" y="36" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">vivo: motor ligado</text><text x="121" y="206" text-anchor="middle" font-size="17" fill="#facc15">não pronto: espere</text><rect x="306" y="56" width="110" height="104" rx="14" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="320" y="72" width="40" height="82" rx="4" fill="#0f1419" stroke="#34d399" stroke-width="4"/><circle cx="336" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="254" cy="130" r="11" fill="#8a5a35"/><path d="M238 180q0-36 16-36t16 36z" fill="#c084fc"/><circle cx="284" cy="134" r="10" fill="#c98f6b"/><path d="M270 180q0-34 14-34t14 34z" fill="#f472b6"/><text x="326" y="206" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">pronto</text><path d="M262 222L316 222" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M316 222L305 228L305 216z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M262 222L316 222"/></circle></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Duas perguntas, duas consequências"
+como = 'Fluxo. Comece no alto. Só o "não" da primeira pergunta reinicia a cópia.'
+alt = "Fluxo: está viva? se não, reinicia; se sim, está pronta? se não, sai da fila e espera; se sim, recebe pedidos"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="50" y="12" width="180" height="48" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="140" y="42" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Está viva?</text><rect x="50" y="108" width="180" height="48" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="140" y="138" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Está pronta?</text><rect x="50" y="204" width="180" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="140" y="234" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">recebe pedidos</text><path d="M140 60L140 106" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 106L134 95L146 95z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 60L140 106"/></circle><path d="M140 156L140 202" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 202L134 191L146 191z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 156L140 202"/></circle><text x="166" y="89" text-anchor="middle" font-size="16" fill="#34d399">sim</text><text x="166" y="185" text-anchor="middle" font-size="16" fill="#34d399">sim</text><path d="M230 36L288 36" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M288 36L277 42L277 30z" fill="#fb8b8b"/><path d="M230 132L288 132" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M288 132L277 138L277 126z" fill="#facc15"/><text x="258" y="27" text-anchor="middle" font-size="15" fill="#fb8b8b">não</text><text x="258" y="123" text-anchor="middle" font-size="15" fill="#facc15">não</text><rect x="290" y="12" width="92" height="48" rx="8" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="336" y="41" text-anchor="middle" font-size="15" fill="#fb8b8b">reinicia</text><rect x="290" y="108" width="92" height="48" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><text x="336" y="137" text-anchor="middle" font-size="15" fill="#facc15">espera</text></svg>
+'''

@@ -1,0 +1,195 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Every long-lived connection drops sooner or later. If each message has a number, the client says which one it received last and carries on from there, with no gaps and no repeats."
+imagine = """
+Joel is dictating the shopping list to his granddaughter over the phone: one, flour; two, eggs. The line drops. He rings back, and she says: "I got as far as two".
+
+Without the numbers, he would have to start again or guess. With them, she knows whether something is missing and recognises an item she already has.
+"""
+
+[preveja]
+intro = "The server keeps the messages in a log. When in doubt, it sends again from slightly before the point where the connection dropped. The client recognises what it has already seen."
+codigo = '''
+log = [(1, "flour"), (2, "eggs"), (3, "milk"), (4, "bananas")]
+last = 0
+
+def receive(messages):
+    global last
+    for number, text in messages:
+        if number <= last:
+            print(number, "repeated, ignored")
+            continue
+        print(number, text)
+        last = number
+
+receive(log[:2])
+print("the line dropped after number", last)
+receive(log[1:])
+print("last received:", last)
+'''
+pergunta = "On reconnecting, the server sends again from message 2. Does the granddaughter's list end up with eggs twice?"
+resposta = "No. Message 2 arrives again and is ignored, because 2 is not greater than the last number. Then 3 and 4 go in. Repeating with a number is safe; losing something in silence is not."
+
+[rodar]
+intro = "Look at the `last` box. It is all the client needs to keep in order to resume."
+
+[[linhas]]
+n = 1
+faz = "Creates the server's log, with number and text."
+porque = "The number belongs to the subject, the list, not to the connection."
+[[linhas]]
+n = 2
+faz = "Starts with no message received."
+porque = "The client keeps this value. In an app, it survives the screen being closed."
+[[linhas]]
+n = 4
+faz = "Creates the receiving function."
+porque = "It works for the first connection and for every resumption."
+[[linhas]]
+n = 5
+faz = "Allows `last` to be updated."
+porque = "It lives outside the function."
+[[linhas]]
+n = 6
+faz = "Goes through the messages that arrived."
+porque = "Within one WebSocket connection, they arrive in the order they were sent."
+[[linhas]]
+n = 7
+faz = "Checks whether this one has been seen."
+porque = "The numbers only grow, so one comparison is enough."
+[[linhas]]
+n = 8
+faz = "Says so and does not use the content."
+porque = "Being sent again is expected. It is not an error."
+[[linhas]]
+n = 9
+faz = "Skips to the next message."
+porque = "It avoids showing the item twice."
+[[linhas]]
+n = 10
+faz = "Shows the new message."
+porque = "This is where the screen would be updated."
+[[linhas]]
+n = 11
+faz = "Notes the number."
+porque = "Only after using the message. Noting it earlier could lose it in a crash."
+[[linhas]]
+n = 13
+faz = "Receives the first two."
+porque = "The connection is working."
+[[linhas]]
+n = 14
+faz = "Shows where it dropped."
+porque = "This is what the client sends when it comes back."
+[[linhas]]
+n = 15
+faz = "Receives the resend, which starts at message 2."
+porque = "The server would rather send too much than too little."
+[[linhas]]
+n = 16
+faz = "Shows the end."
+porque = "Four items, with no gaps and no repeats."
+
+[quebre]
+intro = "On coming back, the client landed on another server. This one numbers messages **per connection**, starting from 1."
+codigo = '''
+last = 2
+
+def receive(messages):
+    global last
+    for number, text in messages:
+        if number <= last:
+            print(number, text, "-> repeated, ignored")
+        else:
+            print(number, text, "-> new")
+            last = number
+
+new_connection = ["milk", "bananas"]
+receive(enumerate(new_connection, start=1))
+'''
+ler = """
+Milk and bananas were new and were thrown away as repeats. The program shows no error, and the list is incomplete.
+
+The client compared numbers from two different counts. The 1 of the new connection is not the 1 of the list.
+"""
+conserto = '''
+last = 2
+log = [(1, "flour"), (2, "eggs"), (3, "milk"), (4, "bananas")]
+
+def receive(messages):
+    global last
+    for number, text in messages:
+        if number <= last:
+            print(number, text, "-> repeated, ignored")
+        else:
+            print(number, text, "-> new")
+            last = number
+
+receive([m for m in log if m[0] > last])
+'''
+porque = "The number is born where the order is born, in the log that every server reads. That way the client can come back through any door. Be careful with using the time as a number too: two servers have slightly different clocks, and the order is lost."
+
+[agora]
+pedido = 'The server does not keep everything for ever. Here it keeps only the last 3 messages. Write `resume(kept, last)`: if it is still possible to carry on without a gap, return `("carry on", messages)`; if not, return `("reload", [])`, so that the client fetches the whole list from the API. Try it with 8, 6 and 3.'
+dica = "If the oldest one kept is 7, someone who stopped at 6 can still carry on. Someone who stopped at 5 has lost 6."
+solucao = '''
+kept = [(7, "soap"), (8, "rice"), (9, "coffee")]
+
+def resume(kept, last):
+    oldest = kept[0][0]
+    if last < oldest - 1:
+        return "reload", []
+    return "carry on", [m for m in kept if m[0] > last]
+
+for last in [8, 6, 3]:
+    print(last, resume(kept, last))
+'''
+explica = "Saying that it cannot be done is part of the contract. The worst case would be to return 7, 8 and 9 to someone who stopped at 3, without mentioning the gap. The size of the window is a decision: how long an outage must a resumption cover?"
+
+[lembrar]
+resumo = "Number in the log, keep the last one, ask for what came after it and reload if the gap is too big."
+[[lembrar.perguntas]]
+p = "Does WebSocket reconnect by itself?"
+r = "No. The protocol defines neither reconnection nor resumption: that is your code or a library's. With SSE, the browser reconnects and sends the last `id`."
+[[lembrar.perguntas]]
+p = "If TCP already guarantees order, why number the messages?"
+r = "The guarantee holds within one connection. When it drops, you do not know what arrived, and the next connection is another conversation."
+[[lembrar.perguntas]]
+p = "What happens when a thousand clients drop at once?"
+r = "They all come back at the same time. Use a growing wait with jitter, so as not to knock over the server that has only now recovered."
+[[lembrar.perguntas]]
+p = "The connection was authenticated when it opened. Is that good for two hours?"
+r = "No. The session may expire or be revoked in that time. The server needs to check again and close the connection of anyone who has lost access."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6455: the WebSocket protocol"
+url = "https://www.rfc-editor.org/rfc/rfc6455"
+apoia = "Messages, closing and what the protocol defines. Resumption is not part of it."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML: Server-sent events"
+url = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+apoia = "The `id` of each message and reconnection with `Last-Event-ID`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamport (1978), Time, clocks, and the ordering of events in a distributed system"
+url = "https://doi.org/10.1145/359545.359563"
+apoia = "Why counters, rather than wall clocks, are suitable for ordering events across machines. DOI 10.1145/359545.359563."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = '"I got as far as two" is worth more than starting again'
+como = "Illustration. The broken line is the dropped call. The numbered items show what has arrived and what is missing."
+alt = "A person on the phone with a broken line; on the right, a list with flour and eggs ticked and milk and bananas still open"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="60" cy="82" r="24" fill="#c98f6b"/><path d="M36 80q1-28 24-28t24 28q-8-12-24-12t-24 12z" fill="#cbd5e1"/><path d="M18 190q0-76 42-76t42 76z" fill="#34d399"/><rect x="84" y="72" width="14" height="40" rx="5" fill="#14181d" stroke="#94a3b8" stroke-width="2"/><path d="M98 100q24 40 50 16" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 116q24 26 48-8" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 96l10 14-12 6 12 16" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 94l-8 14" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="160" text-anchor="middle" font-size="16" fill="#fb8b8b">dropped</text><rect x="236" y="28" width="148" height="196" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="256" y="64" font-size="17" fill="#14181d">1 flour</text><text x="256" y="100" font-size="17" fill="#14181d">2 eggs</text><text x="256" y="146" font-size="17" fill="#a16207" font-weight="700">3 milk</text><text x="256" y="182" font-size="17" fill="#a16207" font-weight="700">4 bananas</text><path d="M344 58l7 8 13-18" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M344 94l7 8 13-18" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M246 118H374" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><text x="310" y="212" text-anchor="middle" font-size="15" fill="#14181d">got to 2</text><text x="60" y="222" text-anchor="middle" font-size="16" fill="#a9b7c6">dictates</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "linhas"
+titulo = "The client sends the last number and gets the rest"
+como = "Sequence. Read from top to bottom. The drop happens between the second and third arrows."
+alt = "Sequence: the server sends 1 and 2; the connection drops; the client comes back saying it stopped at 2; the server checks the log and sends 3 and 4"
+spec = '''{"type":"sequence","title":"","represents":"a drop and a resumption","width":640,"tipos":{"app":"Client","platform":"Server","silver":"Log"},"participants":[{"id":"c","label":"Screen","kind":"app"},{"id":"s","label":"Connection","kind":"platform"},{"id":"r","label":"Messages","kind":"silver"}],"messages":[{"from":"s","to":"c","label":"1 flour","kind":"return"},{"from":"s","to":"c","label":"2 eggs, then drops","kind":"return"},{"from":"c","to":"s","label":"back, got to 2","kind":"sync"},{"from":"s","to":"r","label":"what is after 2?","kind":"sync"},{"from":"r","to":"s","label":"3 and 4","kind":"return"},{"from":"s","to":"c","label":"3 milk, 4 bananas","kind":"return"}]}'''

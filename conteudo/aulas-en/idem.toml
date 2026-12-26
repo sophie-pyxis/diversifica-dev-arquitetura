@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A request can arrive twice. With a key that identifies what the person intended, the service recognises the repeat and returns the same result, without repeating the effect."
+imagine = """
+You press the lift button. It takes a while, and you press it three more times. One lift comes, not four. The panel treats every press as the same request.
+
+Paying a bill does not work like that on its own. If the screen freezes and you tap again, the service needs a way of knowing that it is the same payment.
+"""
+
+[preveja]
+intro = "The key is a piece of text created by the app when the person opens the confirmation screen. In HTTP, it usually travels in the `Idempotency-Key` header."
+codigo = '''
+balance = {"Ana": 100}
+responses = {}
+
+def pay(key, person, amount):
+    if key in responses:
+        return responses[key]
+    balance[person] -= amount
+    responses[key] = f"receipt {len(responses) + 1}: {amount} pounds"
+    return responses[key]
+
+print(pay("k-71", "Ana", 30))
+print(pay("k-71", "Ana", 30))
+print("Balance:", balance["Ana"])
+'''
+pergunta = "The same call arrives twice. Does the balance end up at 70 or at 40? Is the second response an error or a receipt?"
+resposta = "The balance ends up at 70, and the second response is the same receipt 1. Whoever repeated the call does not need to know it was a repeat. Doing something once or many times with the same effect is called **idempotence**."
+
+[rodar]
+intro = "Compare the `balance` box after line 11 and after line 12. In the second call, it does not change."
+
+[[linhas]]
+n = 1
+faz = "Stores Ana's balance."
+porque = "This is the data that must not change twice."
+[[linhas]]
+n = 2
+faz = "Creates the record of responses by key."
+porque = "It is the service's memory of what has already been done."
+[[linhas]]
+n = 4
+faz = "Creates the payment, which requires a key."
+porque = "Without a key, two identical and genuine payments could not be told apart from a repeat."
+[[linhas]]
+n = 5
+faz = "Checks whether this key has been seen."
+porque = "The question comes before any effect."
+[[linhas]]
+n = 6
+faz = "Returns the stored response."
+porque = "Someone who lost the first response gets the missing receipt."
+[[linhas]]
+n = 7
+faz = "Takes the amount off."
+porque = "Only a new key gets this far."
+[[linhas]]
+n = 8
+faz = "Stores the response with the key."
+porque = "The record and the payment have to happen together. You will see this in the challenge."
+[[linhas]]
+n = 9
+faz = "Returns the response."
+porque = "It is the same the first time and for every repeat."
+[[linhas]]
+n = 11
+faz = "Makes the payment."
+porque = "The balance falls to 70."
+[[linhas]]
+n = 12
+faz = "Repeats the same payment."
+porque = "It simulates a network that dropped on the way back and an app that tried again."
+[[linhas]]
+n = 13
+faz = "Shows the balance."
+porque = "There were two requests and one effect."
+
+[quebre]
+intro = "The service is right, but the app creates a new key **on every tap** of the button."
+codigo = '''
+balance = {"Ana": 100}
+responses = {}
+
+def pay(key, person, amount):
+    if key not in responses:
+        balance[person] -= amount
+        responses[key] = f"receipt {len(responses) + 1}: {amount} pounds"
+    return responses[key]
+
+for tap in [1, 2]:
+    key = f"tap-{tap}"
+    print(pay(key, "Ana", 30))
+print("Balance:", balance["Ana"])
+'''
+ler = """
+There are two receipts, and the balance fell to 40. Nothing failed on the server: it received two different keys and made two payments.
+
+The key was identifying the tap, not what the person wanted to do.
+"""
+conserto = '''
+balance = {"Ana": 100}
+responses = {}
+
+def pay(key, person, amount):
+    if key not in responses:
+        balance[person] -= amount
+        responses[key] = f"receipt {len(responses) + 1}: {amount} pounds"
+    return responses[key]
+
+key = "electricity-bill-confirmation"
+for tap in [1, 2]:
+    print(pay(key, "Ana", 30))
+print("Balance:", balance["Ana"])
+'''
+porque = "Create the key once, when the intention is born, and reuse it on every repeat. In practice, it is a long random code, such as a UUID, not a readable name. A new bill creates a new key."
+
+[agora]
+pedido = "Store it in SQLite, so that it survives a restart. The key goes into a table where it is the `PRIMARY KEY`, in the **same transaction** as the payment. If the key comes with a different amount, respond with `422`. Try it: 30, 30 again, and the same key with 50."
+dica = "Inside `with database:`, insert the key first. If it already exists, the database raises `sqlite3.IntegrityError`, and nothing changes. In the `except`, read the stored amount and compare."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (person TEXT PRIMARY KEY, balance INTEGER)")
+database.execute("CREATE TABLE request (key TEXT PRIMARY KEY, amount INTEGER)")
+database.execute("INSERT INTO account VALUES ('Ana', 100)")
+database.commit()
+
+def pay(key, amount):
+    try:
+        with database:
+            database.execute("INSERT INTO request VALUES (?, ?)", (key, amount))
+            database.execute("UPDATE account SET balance = balance - ? WHERE person = 'Ana'", (amount,))
+        return 201, "paid"
+    except sqlite3.IntegrityError:
+        query = "SELECT amount FROM request WHERE key = ?"
+        stored = database.execute(query, (key,)).fetchone()[0]
+        return (201, "paid") if stored == amount else (422, "key used with another amount")
+
+for amount in [30, 30, 50]:
+    print(amount, pay("k-71", amount))
+print("Balance:", database.execute("SELECT balance FROM account").fetchone()[0])
+'''
+explica = "Inserting first also settles two simultaneous requests: only one of them manages to create the key. The transaction guarantees that the key and the payment either both exist or neither does. The same key with another amount is a sign of a fault in the app, and returning the old receipt would hide it."
+
+[lembrar]
+resumo = "One intention, one key, one effect. Repeating returns the same response."
+[[lembrar.perguntas]]
+p = "Who creates the key, and when?"
+r = "The client, when the intention is born. Every repeat of the same intention carries the same key."
+[[lembrar.perguntas]]
+p = "Why store the key in the same transaction as the effect?"
+r = "If only the effect is stored, a repeat charges again. If only the key is stored, the payment is lost and the service says that it was made."
+[[lembrar.perguntas]]
+p = "Does `GET` need an idempotency key?"
+r = "No. The HTTP standard already defines `GET`, `PUT` and `DELETE` as idempotent. `POST` is not, and that is where the key helps."
+[[lembrar.perguntas]]
+p = "How long should you keep the keys?"
+r = "Longer than anyone could still be repeating the request. The period is part of the API's contract."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Messages may be retried, and idempotence makes that acceptable. DOI 10.1145/2160718.2160734."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics, idempotent methods"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "Which HTTP methods are idempotent by definition."
+[[fontes]]
+tipo = "oficial"
+texto = "IETF: draft of the Idempotency-Key header"
+url = "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+apoia = "Revision 09, from November 2026. It is still a draft, not a standard. It suggests 422 for a key reused with different content and 409 for a request still in progress."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: idempotent APIs"
+url = "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+apoia = "Recording the key and making the change in a single operation, and refusing different parameters."
+
+[[visuais]]
+id = "elevador"
+secao = "imagine"
+titulo = "Four presses, one lift"
+como = "Illustration. The rings around the button are the repeated presses. Only one lift moves."
+alt = "A finger presses a lift button several times, and a single lift goes up"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="210" y="16" width="150" height="218" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><g><g><rect x="226" y="120" width="118" height="100" rx="4" fill="#173a30" stroke="#34d399" stroke-width="4"/><path d="M285 122V218" stroke="#34d399" stroke-width="3"/><path d="M285 30V120" stroke="#94a3b8" stroke-width="4"/></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -60;0 -60;0 0" keyTimes="0;.5;.8;1" dur="5s" repeatCount="indefinite"/></g><rect x="60" y="60" width="72" height="116" rx="12" fill="#17202c" stroke="#94a3b8" stroke-width="4"/><circle cx="96" cy="118" r="24" fill="#facc15" stroke="#a16207" stroke-width="4"/><path d="M96 106l11 14h-22z" fill="#14181d"/><circle cx="96" cy="118" r="32" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="96" cy="118" r="41" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="96" cy="118" r="50" fill="none" stroke="#facc15" stroke-width="2"/><path d="M118 244l-22-66q-6-22 0-48q8-10 14 2l10 44 30 14q10 6 8 20l-6 34z" fill="#c98f6b"/><text x="96" y="42" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">4 presses</text></svg>
+'''
+[[visuais]]
+id = "repete"
+secao = "linhas"
+titulo = "The second arrival finds the key and does not charge again"
+como = "Sequence. Read from top to bottom. The first response is lost on the network; the second brings the same receipt."
+alt = "Sequence: the app pays with key k-71, the service takes 30 off and the response is lost; the app repeats with the same key and gets receipt 1 without another charge"
+spec = '''{"type":"sequence","title":"","represents":"a repeated payment","width":640,"tipos":{"app":"App","platform":"Service","silver":"Record"},"participants":[{"id":"a","label":"Ana's screen","kind":"app"},{"id":"s","label":"Payments","kind":"platform"},{"id":"b","label":"Database","kind":"silver"}],"messages":[{"from":"a","to":"s","label":"pay, k-71","kind":"sync"},{"from":"s","to":"b","label":"stores k-71 and -30","kind":"sync"},{"from":"s","to":"a","label":"receipt 1 gets lost","kind":"return"},{"from":"a","to":"s","label":"pay, k-71","kind":"sync"},{"from":"b","to":"s","label":"k-71 already exists","kind":"return"},{"from":"s","to":"a","label":"receipt 1","kind":"return"}]}'''

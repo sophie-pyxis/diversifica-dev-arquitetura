@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Many failures go away by themselves, and trying again works. But if everyone tries again at the same instant, the service that was recovering goes down once more."
+imagine = """
+On enrolment day, the school's phone is engaged. If all 80 families ring again exactly one minute later, it will be engaged again for nearly all of them.
+
+If each family waits a different, randomly chosen time, the calls spread out and the office can answer them. The number of calls is the same. What changes is how bunched up they are.
+"""
+
+[preveja]
+intro = "Eighty clients failed together and are on attempt number 3. The wait grows with each attempt: 100, 200, 400, 800 milliseconds, up to a ceiling. Picking a random time inside that window is called **jitter**. Seed 7 makes the random numbers the same on every run."
+codigo = '''
+from collections import Counter
+from random import Random
+
+draw = Random(7)
+base, ceiling = 100, 1000
+
+def wait(attempt, jitter):
+    window = min(ceiling, base * 2 ** attempt)
+    return draw.randrange(window) if jitter else window
+
+for jitter in [False, True]:
+    arrivals = Counter(wait(3, jitter) // 100 for _ in range(80))
+    print(f"jitter {jitter}: up to {max(arrivals.values())} clients in the same tenth of a second")
+'''
+pergunta = "Without randomness, how many of the 80 clients come back together? And with it, does the worst moment get about 80, 50 or 20?"
+resposta = "Without randomness, all 80 come back together. With it, the worst tenth of a second gets 20. The 800 ms window has 8 tenths, so the average is 10 clients in each. The worst figure changes with the seed, but the peak stays far below 80."
+
+[rodar]
+intro = "Look at the `arrivals` box on both turns. On the first there is a single moment with 80. On the second, eight moments share the same total."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It will tell us how many clients arrive at each moment."
+[[linhas]]
+n = 2
+faz = "Brings in a random generator that accepts a seed."
+porque = "Each real client draws its own number."
+[[linhas]]
+n = 4
+faz = "Creates the generator with a fixed seed."
+porque = "It makes the lesson repeatable. In production, do not fix the seed: everyone would draw the same value."
+[[linhas]]
+n = 5
+faz = "Sets the first wait and the ceiling, in milliseconds."
+porque = "Without a ceiling, the wait would double until it became absurd."
+[[linhas]]
+n = 7
+faz = "Creates the function that works out the wait."
+porque = "Attempt 0 is the first retry."
+[[linhas]]
+n = 8
+faz = "Doubles the window with each attempt, without going past the ceiling."
+porque = "If the failure goes on, the service needs more time. On attempt 3, the window is 800."
+[[linhas]]
+n = 9
+faz = "Draws a value inside the window, or uses the whole window."
+porque = "Drawing from zero up to the window is the form called full jitter."
+[[linhas]]
+n = 11
+faz = "Compares the two modes."
+porque = "The number of clients and the window are the same."
+[[linhas]]
+n = 12
+faz = "Counts how many clients come back in each tenth of a second."
+porque = "The service feels the peak, not the average."
+[[linhas]]
+n = 13
+faz = "Shows the worst moment."
+porque = "This is the number that knocks over a service that is recovering."
+
+[quebre]
+intro = "A request goes through three layers: app, service and database. Each team, on its own, put in three attempts. The database is down."
+codigo = '''
+calls = {"database": 0}
+
+def database():
+    calls["database"] += 1
+    return False
+
+def insist(call, attempts):
+    return any(call() for _ in range(attempts))
+
+def service():
+    return insist(database, 3)
+
+def app():
+    return insist(service, 3)
+
+insist(app, 3)
+print("Calls to the database:", calls["database"])
+'''
+ler = """
+One request became 27 calls to the database, which was already in trouble. The attempts multiply: 3 × 3 × 3.
+
+Each layer looked reasonable when seen by itself. The number only shows up when you count at the bottom of the stack.
+"""
+conserto = '''
+calls = {"database": 0}
+
+def database():
+    calls["database"] += 1
+    return False
+
+def insist(call, attempts):
+    return any(call() for _ in range(attempts))
+
+def service():
+    return insist(database, 1)
+
+def app():
+    return insist(service, 1)
+
+insist(app, 3)
+print("Calls to the database:", calls["database"])
+'''
+porque = "Choose a single layer to do the retrying. The others report the failure quickly. Many teams also use a budget, for example: retries may not go above 10% of requests."
+
+[agora]
+pedido = "Write `call(responses)`, which receives a list of simulated responses, each with a status code and the seconds from the `Retry-After` header (or `None`). Retry only for 429 and 503, with three calls at most. Respect `Retry-After`; without it, wait 1, 2, 4 seconds. Return the final code and the total wait, without really sleeping."
+dica = "Go through them with `enumerate(responses[:3])`. Stop when the code is not temporary or when it is the last call allowed."
+solucao = '''
+TEMPORARY = {429, 503}
+
+def call(responses, limit=3):
+    total_wait = 0
+    for number, (code, retry_after) in enumerate(responses[:limit]):
+        last = number == limit - 1
+        if code not in TEMPORARY or last:
+            return code, total_wait
+        total_wait += 2 ** number if retry_after is None else retry_after
+    return code, total_wait
+
+print("recovers:", call([(503, None), (429, 5), (200, None)]))
+print("bad request:", call([(400, None), (200, None)]))
+print("stays down:", call([(503, None)] * 5))
+'''
+explica = "The 400 is not retried: the same bad request would still be bad. The 429 said how long to wait, and obeying is better than guessing. The solution left the randomness out so that the output is predictable. In real code, add a random amount to `Retry-After` as well, and retry only actions that can happen twice without harm."
+
+[lembrar]
+resumo = "Retry only what is temporary and safe, slower each time, with jitter and a limit."
+[[lembrar.perguntas]]
+p = "Why is a growing wait not enough on its own?"
+r = "Clients that failed together grow their waits together and come back together. Jitter separates the moments."
+[[lembrar.perguntas]]
+p = "Which errors do not deserve another attempt?"
+r = "Those that do not change with time, such as 400, 403 and 404. Retrying only uses up resources on both sides."
+[[lembrar.perguntas]]
+p = "Three layers with three attempts each: how many calls reach the bottom in the worst case?"
+r = "27. That is why retrying belongs in a single layer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: timeouts, retries and backoff with jitter"
+url = "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+apoia = "Retrying spends the server's time in favour of the caller, and random variation avoids bursts."
+[[fontes]]
+tipo = "cientifica"
+texto = "Metcalfe and Boggs (1976), Ethernet: distributed packet switching for local computer networks"
+url = "https://doi.org/10.1145/360248.360253"
+apoia = "One origin of the idea: stations competing for the same cable use statistical arbitration to share access. DOI 10.1145/360248.360253."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics, the Retry-After header"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "The server can say how long to wait before a new request."
+
+[[visuais]]
+id = "telefones"
+secao = "imagine"
+titulo = "The same calls, spread over time"
+como = "Illustration. Each dot is a call. At the top, they all reach the phone together. At the bottom, they arrive at different moments."
+alt = "Two timelines with a phone at the end: on the first, eight dots bunched together and the phone engaged; on the second, eight dots spaced out and the phone free"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="34" font-size="17" fill="#fb8b8b" font-weight="700">Same instant</text><path d="M20 78H290" fill="none" stroke="#2a3646" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="236" cy="58" r="7" fill="#fb8b8b"/><circle cx="252" cy="58" r="7" fill="#fb8b8b"/><circle cx="268" cy="58" r="7" fill="#fb8b8b"/><circle cx="236" cy="76" r="7" fill="#fb8b8b"/><circle cx="252" cy="76" r="7" fill="#fb8b8b"/><circle cx="268" cy="76" r="7" fill="#fb8b8b"/><circle cx="244" cy="94" r="7" fill="#fb8b8b"/><circle cx="260" cy="94" r="7" fill="#fb8b8b"/><rect x="306" y="48" width="78" height="56" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M322 68q23-16 46 0l-6 9q-17-9-34 0z" fill="#fb8b8b"/><text x="345" y="97" text-anchor="middle" font-size="15" fill="#fb8b8b">engaged</text><text x="16" y="156" font-size="17" fill="#34d399" font-weight="700">Random time</text><path d="M20 194H290" fill="none" stroke="#2a3646" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="194" r="7" fill="#34d399"/><circle cx="66" cy="194" r="7" fill="#34d399"/><circle cx="92" cy="194" r="7" fill="#34d399"/><circle cx="132" cy="194" r="7" fill="#34d399"/><circle cx="158" cy="194" r="7" fill="#34d399"/><circle cx="200" cy="194" r="7" fill="#34d399"/><circle cx="226" cy="194" r="7" fill="#34d399"/><circle cx="262" cy="194" r="7" fill="#34d399"/><rect x="306" y="166" width="78" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M322 186q23-16 46 0l-6 9q-17-9-34 0z" fill="#34d399"/><text x="345" y="215" text-anchor="middle" font-size="15" fill="#34d399">answers</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 194H296"/></circle></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "linhas"
+titulo = "The window doubles until it hits the ceiling"
+como = "Bars in milliseconds. Each bar is the longest time that can be drawn on that attempt."
+alt = "Bars of the waiting window per attempt: 100, 200, 400, 800, 1000 and 1000 milliseconds"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"waiting window in milliseconds","x":["0","1","2","3","4","5"],"series":[{"name":"Window","values":[100,200,400,800,1000,1000]}]}'''
+[[visuais]]
+id = "pilha"
+secao = "quebre"
+titulo = "Three attempts per layer become 27 at the bottom"
+como = "Upside-down funnel. Read from top to bottom and watch the number of calls grow with each layer."
+alt = "Three bands that get wider: the app makes 3 calls, the service makes 9 and the database receives 27"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M170 16H230L250 76H150z" fill="#14283f"/><path d="M146 88H254L290 152H110z" fill="#3d3410"/><path d="M106 164H294L350 234H50z" fill="#3a2226"/><text x="200" y="54" text-anchor="middle" font-size="22" fill="#6aaeff" font-weight="700">3</text><text x="200" y="130" text-anchor="middle" font-size="26" fill="#facc15" font-weight="700">9</text><text x="200" y="212" text-anchor="middle" font-size="32" fill="#fb8b8b" font-weight="700">27</text><text x="262" y="52" font-size="16" fill="#e6edf3">app</text><text x="302" y="126" font-size="16" fill="#e6edf3">service</text><text x="12" y="168" font-size="16" fill="#e6edf3">database</text></svg>
+'''

@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma condição de corrida acontece quando o resultado depende de quem chega primeiro. O caso mais comum é ler um valor, calcular e gravar enquanto outra pessoa faz o mesmo."
+imagine = """
+Na campanha do agasalho, uma lousa mostra quantos casacos restam: 10. Iara e Bento olham a lousa ao mesmo tempo, cada um entrega um casaco e cada um volta para escrever 9.
+
+Saíram dois casacos e a lousa diz 9. Ninguém errou a conta. O erro foi calcular com um número que já tinha envelhecido.
+"""
+
+[preveja]
+intro = "Na vida real, essa coincidência acontece às vezes, em uma ordem que ninguém controla. Aqui, a `Barrier(2)` força o pior caso: as duas pessoas leem a lousa antes de qualquer uma escrever."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+lousa = {"casacos": 10}
+
+def retirar(pessoa, leram=Barrier(2)):
+    visto = lousa["casacos"]
+    leram.wait(timeout=5)
+    lousa["casacos"] = visto - 1
+    return f"{pessoa} leu {visto}"
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    for recado in equipe.map(retirar, ["Iara", "Bento"]):
+        print(recado)
+print("Na lousa:", lousa["casacos"])
+'''
+pergunta = "Saíram dois casacos. A lousa termina com 8 ou com 9?"
+resposta = "Termina com 9. As duas threads leram 10, e as duas gravaram 9. A segunda gravação cobriu a primeira. O nome disso é **atualização perdida**."
+
+[rodar]
+intro = "Avance até a última linha e compare os dois recados. Os dois leram o mesmo número."
+
+[[linhas]]
+n = 1
+faz = "Traz o conjunto de threads."
+porque = "Duas pessoas vão agir ao mesmo tempo."
+[[linhas]]
+n = 2
+faz = "Traz o ponto de encontro."
+porque = "Ele existe só para provocar o defeito em toda execução."
+[[linhas]]
+n = 4
+faz = "Cria a lousa com 10 casacos."
+porque = "É o dado compartilhado. Sem dado compartilhado que muda, não há esta corrida."
+[[linhas]]
+n = 6
+faz = "Cria a retirada. O encontro é o mesmo para as duas chamadas."
+porque = "O valor padrão nasce uma vez só, com a função."
+[[linhas]]
+n = 7
+faz = "Lê a lousa e guarda o número."
+porque = "A partir daqui, `visto` é uma cópia. Ela pode ficar velha."
+[[linhas]]
+n = 8
+faz = "Espera a outra pessoa também ler."
+porque = "Este é o intervalo perigoso, entre ler e gravar. Em um programa comum ele dura quase nada, por isso o defeito aparece raramente."
+[[linhas]]
+n = 9
+faz = "Grava o número lido menos 1."
+porque = "A conta usa a cópia velha, e não o que está na lousa agora."
+[[linhas]]
+n = 10
+faz = "Conta o que cada pessoa leu."
+porque = "O recado mostra a causa. O total sozinho mostraria só o efeito."
+[[linhas]]
+n = 12
+faz = "Abre um conjunto com duas threads."
+porque = "Uma thread só nunca passaria pelo encontro."
+[[linhas]]
+n = 13
+faz = "Faz as duas retiradas."
+porque = "O `map` devolve os recados na ordem dos nomes."
+[[linhas]]
+n = 14
+faz = "Mostra o que cada pessoa leu."
+porque = "Os dois dizem 10."
+[[linhas]]
+n = 15
+faz = "Mostra o total."
+porque = "Sobrou um casaco a mais no papel do que na prateleira."
+
+[quebre]
+intro = "A equipe descobre a trava. Um `Lock` deixa passar uma thread por vez pelo bloco `with`. Mas ela protege só a gravação."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
+
+lousa = {"casacos": 10}
+
+def retirar(pessoa, leram=Barrier(2), tranca=Lock()):
+    visto = lousa["casacos"]
+    leram.wait(timeout=5)
+    with tranca:
+        lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print("Na lousa:", lousa["casacos"])
+'''
+ler = """
+A lousa continua com 9, e não há mensagem de erro. A trava funcionou: as gravações aconteceram uma de cada vez. Mas as duas gravaram o mesmo 9.
+
+O número já estava velho quando a thread chegou à trava. Proteger metade do caminho não protege nada.
+"""
+conserto = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
+lousa = {"casacos": 10}
+
+def retirar(pessoa, tranca=Lock()):
+    with tranca:
+        visto = lousa["casacos"]
+        lousa["casacos"] = visto - 1
+
+with ThreadPoolExecutor(max_workers=2) as equipe:
+    list(equipe.map(retirar, ["Iara", "Bento"]))
+print("Na lousa:", lousa["casacos"])
+'''
+porque = "Ler, calcular e gravar viram um passo só, e quem chega depois lê o número novo. O encontro saiu do código: com a trava cobrindo a leitura, a segunda thread nunca chegaria até ele. Deixe dentro da trava só o necessário, porque todo mundo espera do lado de fora."
+
+[agora]
+pedido = "Uma trava do Python só vale dentro de um processo. Um serviço costuma ter várias cópias, e a lousa mora no banco. Crie no SQLite uma tabela com 2 casacos. Atenda três pedidos com um `UPDATE` que diminui 1 **somente se** ainda houver casaco. Use `rowcount` para dizer quem conseguiu."
+dica = "Coloque a condição no próprio comando: `WHERE item = 'casaco' AND restam > 0`. O `rowcount` do cursor diz quantas linhas mudaram: 1 ou 0."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (item TEXT PRIMARY KEY, restam INTEGER)")
+banco.execute("INSERT INTO estoque VALUES ('casaco', 2)")
+
+retirada = """UPDATE estoque SET restam = restam - 1
+              WHERE item = 'casaco' AND restam > 0"""
+for pessoa in ["Iara", "Bento", "Caio"]:
+    mudou = banco.execute(retirada).rowcount
+    print(pessoa, "levou" if mudou == 1 else "ficou sem")
+print("Restam:", banco.execute("SELECT restam FROM estoque").fetchone()[0])
+'''
+explica = "O banco lê e grava dentro do mesmo comando, então o Python nunca segura uma cópia velha. Aqui os pedidos vieram um depois do outro. Com várias conexões, o SQLite deixa uma escrever por vez, e a condição `restam > 0` é conferida na hora da gravação."
+
+[lembrar]
+resumo = "Leitura e gravação que dependem uma da outra precisam ser um passo só."
+[[lembrar.perguntas]]
+p = "O que é uma atualização perdida?"
+r = "Duas partes leem o mesmo valor, calculam e gravam. A segunda gravação apaga o efeito da primeira, sem erro."
+[[lembrar.perguntas]]
+p = "Por que um teste comum quase nunca encontra este defeito?"
+r = "O intervalo entre ler e gravar é muito curto. É preciso forçar a ordem, como fez a `Barrier`, ou repetir sob muita carga."
+[[lembrar.perguntas]]
+p = "Seu serviço roda em quatro cópias. Um `Lock` do Python resolve?"
+r = "Não. Cada processo tem a própria trava. A regra precisa ficar em um lugar que todas compartilham, como o banco."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: threading"
+url = "https://docs.python.org/pt-br/3/library/threading.html"
+apoia = "O funcionamento de `Lock` e `Barrier`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Netzer e Miller (1992), What are race conditions?"
+url = "https://doi.org/10.1145/130616.130623"
+apoia = "Corridas surgem quando acessos à memória compartilhada não são sincronizados. O artigo separa dois tipos: corridas gerais e corridas de dados. DOI 10.1145/130616.130623."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lu e outros (2008), Learning from mistakes"
+url = "https://doi.org/10.1145/1346281.1346323"
+apoia = "Um estudo de 105 defeitos reais de concorrência em MySQL, Apache, Mozilla e OpenOffice. DOI 10.1145/1346281.1346323."
+
+[[visuais]]
+id = "lousa"
+secao = "imagine"
+titulo = "Dois casacos saíram, e a lousa contou um"
+como = "Ilustração. Cada pessoa leva um casaco e pensa no número que leu. As duas escrevem o mesmo 9."
+alt = "Lousa com o número 10 riscado e 9 ao lado; duas pessoas, cada uma com um casaco, pensam em 10 menos 1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="18" width="160" height="92" rx="6" fill="#1f3b32" stroke="#8a5a35" stroke-width="7"/><text x="170" y="76" text-anchor="middle" font-size="36" fill="#a9b7c6" font-weight="700">10</text><path d="M142 64H198" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="236" y="76" text-anchor="middle" font-size="36" fill="#facc15" font-weight="700">9</text><circle cx="62" cy="150" r="20" fill="#c98f6b"/><path d="M42 148q0-24 20-24t20 24q-8-9-20-9t-20 9z" fill="#6b3f24"/><path d="M28 232q0-58 34-58t34 58z" fill="#c084fc"/><circle cx="338" cy="150" r="20" fill="#8a5a35"/><path d="M318 146q2-22 20-22t20 22z" fill="#2f4256"/><path d="M304 232q0-58 34-58t34 58z" fill="#34d399"/><path d="M108 184l16-12h24l16 12-8 14-8-5v36h-24v-36l-8 5z" fill="#6aaeff"/><path d="M236 184l16-12h24l16 12-8 14-8-5v36h-24v-36l-8 5z" fill="#f472b6"/><path d="M136 176V228" fill="none" stroke="#f3ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M264 176V228" fill="none" stroke="#f3ead2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="86" width="84" height="34" rx="14" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="62" y="109" text-anchor="middle" font-size="17" fill="#e6edf3">10 − 1</text><rect x="296" y="86" width="84" height="34" rx="14" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="338" y="109" text-anchor="middle" font-size="17" fill="#e6edf3">10 − 1</text><path d="M62 121v5" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 121v5" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="252" text-anchor="middle" font-size="16" fill="#e6edf3">Iara</text><text x="338" y="252" text-anchor="middle" font-size="16" fill="#e6edf3">Bento</text><text x="200" y="252" text-anchor="middle" font-size="16" fill="#a9b7c6">saíram 2</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "A leitura das duas vem antes da primeira gravação"
+como = "Sequência. Leia de cima para baixo. O problema está nas duas primeiras setas: ambas recebem 10."
+alt = "Sequência: Iara lê 10, Bento lê 10, Iara grava 9 e Bento grava 9 por cima"
+spec = '''{"type":"sequence","title":"","represents":"duas retiradas na mesma lousa","width":640,"tipos":{"app":"Pessoa","platform":"Dado"},"participants":[{"id":"i","label":"Iara","kind":"app"},{"id":"l","label":"Lousa","kind":"platform"},{"id":"b","label":"Bento","kind":"app"}],"messages":[{"from":"l","to":"i","label":"leu 10","kind":"return"},{"from":"l","to":"b","label":"leu 10","kind":"return"},{"from":"i","to":"l","label":"grava 9","kind":"sync"},{"from":"b","to":"l","label":"grava 9 por cima","kind":"sync"}]}'''

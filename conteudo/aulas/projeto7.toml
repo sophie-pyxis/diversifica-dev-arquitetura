@@ -1,0 +1,335 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A API da turma junta o nível: confere quem pede, marca a falta uma vez só, responde logo e deixa o aviso para a fila. O painel do nível anterior passa a ter um serviço de verdade por trás."
+imagine = """
+Na secretaria da escola, a professora Lia mostra o crachá e entrega um bilhete numerado: "Davi faltou". A secretária anota na ficha, põe o recado para a família na bandeja de saída e devolve o recibo.
+
+Se o mesmo bilhete chega de novo, ela reconhece o número e entrega o mesmo recibo. Quem liga para a família é outra pessoa, mais tarde, com calma.
+"""
+
+[preveja]
+intro = "O primeiro pedido chega sem crachá. O segundo e o terceiro são o mesmo bilhete, enviado duas vezes. A sessão e a chave são de teste, e tudo mora na memória nesta primeira versão."
+codigo = '''
+from collections import deque
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+sessoes, faltas = {"sessao-de-teste": "Lia"}, {"Iara": 0, "Davi": 4}
+recibos, fila = {}, deque()
+
+def quem(authorization: str = Header("")):
+    pessoa = sessoes.get(authorization.removeprefix("Bearer "))
+    if pessoa is None:
+        raise HTTPException(401, "entre de novo")
+    return pessoa
+
+@app.post("/alunas/{nome}/faltas", status_code=201)
+def marcar(nome: str, idempotency_key: str = Header(), pessoa: str = Depends(quem)):
+    if idempotency_key not in recibos:
+        faltas[nome] += 1
+        fila.append(f"avisar a família de {nome}")
+        recibos[idempotency_key] = {"nome": nome, "faltas": faltas[nome]}
+    return recibos[idempotency_key]
+
+bilhete = {"Authorization": "Bearer sessao-de-teste", "Idempotency-Key": "b-1"}
+for cabecalhos in [{}, bilhete, bilhete]:
+    resposta = TestClient(app).post("/alunas/Davi/faltas", headers=cabecalhos)
+    print(resposta.status_code, "faltas:", faltas["Davi"], "na fila:", len(fila))
+'''
+pergunta = "Davi começa com 4 faltas. Depois dos três pedidos, ele tem 5, 6 ou 7? E quantos avisos estão na fila?"
+resposta = "Ele tem 5 faltas, e há 1 aviso. O primeiro pedido parou no 401. O segundo marcou a falta. O terceiro trouxe a mesma chave e recebeu o mesmo recibo, sem novo efeito."
+
+[rodar]
+intro = "Olhe as caixas `faltas`, `recibos` e `fila` a cada volta do laço. Só a segunda volta muda alguma coisa."
+
+[[linhas]]
+n = 1
+faz = "Traz a fila."
+porque = "Ela separa marcar a falta de avisar a família."
+[[linhas]]
+n = 2
+faz = "Traz as peças da API."
+porque = "Cada uma veio de uma aula deste nível."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "O projeto nasce com um jeito de ser conferido."
+[[linhas]]
+n = 5
+faz = "Cria a aplicação."
+porque = "As rotas se registram nela."
+[[linhas]]
+n = 6
+faz = "Guarda uma sessão de teste e as faltas."
+porque = "Os dados têm a mesma forma do painel do nível 6."
+[[linhas]]
+n = 7
+faz = "Cria os recibos e a fila."
+porque = "Os recibos são a memória das chaves já usadas."
+[[linhas]]
+n = 9
+faz = "Cria a dependência que descobre quem pede."
+porque = "Toda rota pode usá-la, sem copiar código."
+[[linhas]]
+n = 10
+faz = "Tira o prefixo e procura a sessão."
+porque = "O cabeçalho chega como `Bearer` seguido do código da sessão."
+[[linhas]]
+n = 11
+faz = "Verifica se a sessão não existe."
+porque = "Vale para quem não entrou e para quem saiu."
+[[linhas]]
+n = 12
+faz = "Recusa com 401."
+porque = "A rota nem começa."
+[[linhas]]
+n = 13
+faz = "Devolve a pessoa."
+porque = "A rota sabe quem marcou."
+[[linhas]]
+n = 15
+faz = "Cria a rota de marcar falta."
+porque = "`POST` cria algo novo, e 201 confirma."
+[[linhas]]
+n = 16
+faz = "Recebe o nome, a chave e a pessoa."
+porque = "A chave é obrigatória: sem ela, o FastAPI recusa com 422."
+[[linhas]]
+n = 17
+faz = "Verifica se o bilhete é novo."
+porque = "A pergunta vem antes de qualquer efeito."
+[[linhas]]
+n = 18
+faz = "Marca a falta."
+porque = "Acontece uma vez por bilhete."
+[[linhas]]
+n = 19
+faz = "Coloca o aviso na fila."
+porque = "A professora não espera a ligação para a família."
+[[linhas]]
+n = 20
+faz = "Guarda o recibo com a chave."
+porque = "É ele que responde às repetições."
+[[linhas]]
+n = 21
+faz = "Devolve o recibo."
+porque = "Igual na primeira vez e nas seguintes."
+[[linhas]]
+n = 23
+faz = "Prepara o bilhete com crachá e número."
+porque = "O número nasce quando a professora aperta o botão, e não a cada tentativa."
+[[linhas]]
+n = 24
+faz = "Envia três pedidos: sem crachá, o bilhete e o bilhete repetido."
+porque = "São os três finais que você precisa conhecer."
+[[linhas]]
+n = 25
+faz = "Faz o pedido."
+porque = "Os cabeçalhos mudam a cada volta."
+[[linhas]]
+n = 26
+faz = "Mostra o código e os efeitos."
+porque = "Conferir só o código esconderia uma falta contada em dobro."
+
+[quebre]
+intro = "Agora com banco. O aviso vai para uma fila fora dele. No meio do caminho, a gravação falha."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE aluna (nome TEXT, faltas INTEGER CHECK (faltas <= 5))")
+banco.execute("INSERT INTO aluna VALUES ('Davi', 5)")
+banco.commit()
+fila = []
+
+def marcar(nome):
+    fila.append(f"avisar a família de {nome}")
+    with banco:
+        banco.execute("UPDATE aluna SET faltas = faltas + 1 WHERE nome = ?", (nome,))
+
+try:
+    marcar("Davi")
+except sqlite3.IntegrityError:
+    print("a falta não foi gravada")
+print("avisos na fila:", fila)
+'''
+ler = """
+A falta não foi gravada, porque o banco recusou passar do limite de 5. Mas o aviso já estava na fila, e a família vai receber uma notícia falsa.
+
+Trocar a ordem não resolve. Se o programa caísse depois de gravar e antes de pôr na fila, a falta existiria e ninguém seria avisado. São dois lugares, sem transação que cubra os dois.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE aluna (nome TEXT, faltas INTEGER CHECK (faltas <= 5))")
+banco.execute("CREATE TABLE aviso (nome TEXT, enviado INTEGER DEFAULT 0)")
+banco.execute("INSERT INTO aluna VALUES ('Davi', 5)")
+banco.commit()
+
+def marcar(nome):
+    with banco:
+        banco.execute("INSERT INTO aviso (nome) VALUES (?)", (nome,))
+        banco.execute("UPDATE aluna SET faltas = faltas + 1 WHERE nome = ?", (nome,))
+
+try:
+    marcar("Davi")
+except sqlite3.IntegrityError:
+    print("a falta não foi gravada")
+print("avisos na fila:", banco.execute("SELECT nome FROM aviso").fetchall())
+'''
+porque = "A fila virou uma tabela, e o aviso entra na mesma transação da falta. Ou existem os dois, ou nenhum. O trabalhador lê a tabela e envia. Esse desenho tem nome, **caixa de saída**, ou *outbox*, e volta mais adiante no curso."
+
+[agora]
+pedido = "Monte a versão completa com SQLite. `criar_app(banco)` recebe o banco pronto. As rotas são `GET /alunas`, que alimenta o painel, e `POST /alunas/{nome}/faltas`. Aluna inexistente recebe 404. A mesma chave com outra aluna recebe 422. `trabalhar(banco, enviar)` envia os avisos pendentes. Escreva um teste para cada promessa."
+dica = "Comece pelos testes. Use uma função `preparar()` que cria um banco novo para cada teste. Dentro da rota, faça tudo em um `with banco:`; um `HTTPException` lançado ali desfaz a transação."
+solucao = '''
+import sqlite3
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+TABELAS = """
+CREATE TABLE sessao (codigo TEXT PRIMARY KEY, pessoa TEXT);
+CREATE TABLE aluna (nome TEXT PRIMARY KEY, faltas INTEGER NOT NULL);
+CREATE TABLE recibo (chave TEXT PRIMARY KEY, nome TEXT, faltas INTEGER);
+CREATE TABLE aviso (id INTEGER PRIMARY KEY, nome TEXT, enviado INTEGER DEFAULT 0);
+INSERT INTO sessao VALUES ('sessao-de-teste', 'Lia');
+INSERT INTO aluna VALUES ('Davi', 4), ('Iara', 0);
+"""
+
+def criar_app(banco):
+    app = FastAPI()
+
+    def quem(authorization: str = Header("")):
+        codigo = authorization.removeprefix("Bearer ")
+        linha = banco.execute("SELECT pessoa FROM sessao WHERE codigo = ?", (codigo,)).fetchone()
+        if linha is None:
+            raise HTTPException(401, "entre de novo")
+        return linha[0]
+
+    @app.get("/alunas")
+    def listar(pessoa: str = Depends(quem)):
+        linhas = banco.execute("SELECT nome, faltas FROM aluna ORDER BY nome").fetchall()
+        return [{"nome": nome, "faltas": faltas} for nome, faltas in linhas]
+
+    @app.post("/alunas/{nome}/faltas", status_code=201)
+    def marcar(nome: str, idempotency_key: str = Header(), pessoa: str = Depends(quem)):
+        with banco:
+            consulta = "SELECT nome, faltas FROM recibo WHERE chave = ?"
+            recibo = banco.execute(consulta, (idempotency_key,)).fetchone()
+            if recibo and recibo[0] != nome:
+                raise HTTPException(422, "chave usada para outra aluna")
+            if recibo:
+                return {"nome": nome, "faltas": recibo[1]}
+            mudou = banco.execute("UPDATE aluna SET faltas = faltas + 1 WHERE nome = ?", (nome,))
+            if mudou.rowcount == 0:
+                raise HTTPException(404, "aluna não encontrada")
+            total = banco.execute("SELECT faltas FROM aluna WHERE nome = ?", (nome,)).fetchone()[0]
+            banco.execute("INSERT INTO recibo VALUES (?, ?, ?)", (idempotency_key, nome, total))
+            banco.execute("INSERT INTO aviso (nome) VALUES (?)", (nome,))
+            return {"nome": nome, "faltas": total}
+
+    return app
+
+def trabalhar(banco, enviar):
+    for id, nome in banco.execute("SELECT id, nome FROM aviso WHERE enviado = 0").fetchall():
+        enviar(id, nome)
+        with banco:
+            banco.execute("UPDATE aviso SET enviado = 1 WHERE id = ?", (id,))
+
+def preparar():
+    banco = sqlite3.connect(":memory:", check_same_thread=False)
+    banco.executescript(TABELAS)
+    return banco, TestClient(criar_app(banco), headers={"Authorization": "Bearer sessao-de-teste"})
+
+def falta(cliente, nome, chave):
+    return cliente.post(f"/alunas/{nome}/faltas", headers={"Idempotency-Key": chave})
+
+def test_sem_login_recebe_401():
+    banco, _ = preparar()
+    assert TestClient(criar_app(banco)).get("/alunas").status_code == 401
+
+def test_painel_recebe_nome_e_faltas():
+    _, cliente = preparar()
+    assert cliente.get("/alunas").json()[0] == {"nome": "Davi", "faltas": 4}
+
+def test_repetir_a_chave_conta_uma_falta_so():
+    _, cliente = preparar()
+    primeira, segunda = falta(cliente, "Davi", "b-1"), falta(cliente, "Davi", "b-1")
+    assert primeira.json() == segunda.json() == {"nome": "Davi", "faltas": 5}
+
+def test_mesma_chave_para_outra_aluna_recebe_422():
+    _, cliente = preparar()
+    falta(cliente, "Davi", "b-1")
+    assert falta(cliente, "Iara", "b-1").status_code == 422
+
+def test_aluna_inexistente_recebe_404_e_nao_gera_aviso():
+    banco, cliente = preparar()
+    assert falta(cliente, "Zoe", "b-2").status_code == 404
+    assert banco.execute("SELECT count(*) FROM aviso").fetchone()[0] == 0
+
+def test_aviso_sai_uma_vez():
+    banco, cliente = preparar()
+    enviados = []
+    falta(cliente, "Davi", "b-1")
+    for _ in range(2):
+        trabalhar(banco, lambda id, nome: enviados.append(nome))
+    assert enviados == ["Davi"]
+
+testes = [valor for nome, valor in sorted(globals().items()) if nome.startswith("test_")]
+for teste in testes:
+    teste()
+    print("passou:", teste.__name__.removeprefix("test_").replace("_", " "))
+'''
+explica = "O banco entra pronto em `criar_app`, então cada teste começa do zero. O trabalhador envia e só depois marca: se cair entre os dois, o aviso sai de novo, e por isso leva o `id`, para quem recebe reconhecer a repetição. Falta bastante para publicar: conferir se Lia dá aula para aquela aluna, uma conexão por pedido, HTTPS, limite de uso, prazo para as chaves e registro com identificador. Cada item já tem uma aula neste nível."
+
+[lembrar]
+resumo = "Confira quem pede, faça uma vez, grave tudo junto e deixe o trabalho lento para depois."
+[[lembrar.perguntas]]
+p = "Por que a chave de idempotência e o total ficam na mesma tabela de recibos?"
+r = "Para devolver, na repetição, a mesma resposta da primeira vez, mesmo que as faltas tenham mudado depois."
+[[lembrar.perguntas]]
+p = "Dois pedidos com a mesma chave chegam no mesmo instante. O que segura?"
+r = "A chave primária da tabela de recibos. O segundo falha ao gravar, e a transação dele é desfeita. Falta tratar esse erro e devolver o recibo que já existe."
+[[lembrar.perguntas]]
+p = "Qualquer pessoa com login pode marcar falta. Isso está certo?"
+r = "Não. Saber quem é não diz o que pode. A rota precisa conferir se aquela professora dá aula para aquela aluna."
+[[lembrar.perguntas]]
+p = "Por que o teste olha os avisos, e não só o código da resposta?"
+r = "O código diz o que a API contou. O banco diz o que ela fez. Um defeito pode estar entre os dois."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O significado de 201, 401, 404 e 422 e a definição de método idempotente."
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI: testes"
+url = "https://fastapi.tiangolo.com/tutorial/testing/"
+apoia = "O `TestClient`, que chama a aplicação sem abrir uma porta de rede."
+[[fontes]]
+tipo = "oficial"
+texto = "IETF: rascunho do cabeçalho Idempotency-Key"
+url = "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+apoia = "Revisão 09, de novembro de 2026, ainda um rascunho. Sugere 422 para a chave reutilizada com outro conteúdo."
+
+[[visuais]]
+id = "secretaria"
+secao = "imagine"
+titulo = "Crachá, bilhete numerado, ficha e bandeja de saída"
+como = "Ilustração. Siga da esquerda para a direita. O recibo volta logo. O telefonema fica para depois."
+alt = "Professora com crachá entrega o bilhete b-1 no balcão; a ficha de Davi mostra 5 faltas e o aviso espera em uma bandeja de saída"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="52" cy="92" r="22" fill="#8a5a35"/><path d="M30 90q0-28 22-28t22 28v18q-6-26-22-26t-22 26z" fill="#7a4a2b"/><path d="M14 202q0-84 38-84t38 84z" fill="#c084fc"/><rect x="38" y="142" width="28" height="34" rx="3" fill="#f3ead2" stroke="#6aaeff" stroke-width="3"/><path d="M44 142L52 120L60 142" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="128" width="56" height="36" rx="3" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="132" y="152" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700" font-family="monospace">b-1</text><path d="M92 190L162 190" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M162 190L151 196L151 184z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M92 190L162 190"/></circle><rect x="170" y="176" width="218" height="50" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><text x="279" y="207" text-anchor="middle" font-size="17" fill="#e6edf3">secretaria</text><rect x="178" y="70" width="88" height="98" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="222" y="96" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">Davi</text><path d="M188 106H256" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="222" y="128" text-anchor="middle" font-size="15" fill="#14181d">faltas</text><text x="222" y="156" text-anchor="middle" font-size="22" fill="#b91c1c" font-weight="700">5</text><rect x="292" y="132" width="88" height="36" rx="4" fill="#2a3646" stroke="#f472b6" stroke-width="3"/><path d="M302 118h68v30h-68z" fill="#f3ead2"/><path d="M302 118l34 16 34-16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="336" y="104" text-anchor="middle" font-size="15" fill="#f472b6">saída</text><path d="M270 56L336 56L336 84" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M336 84L330 73L342 73z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M270 56L336 56L336 84"/></circle><text x="226" y="50" text-anchor="middle" font-size="15" fill="#a9b7c6">depois</text><text x="126" y="218" text-anchor="middle" font-size="15" fill="#facc15">agora</text></svg>
+'''
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "Um pedido passa por quatro portas antes de mudar algo"
+como = "Funil de verificações. Leia de cima para baixo. Cada faixa mostra o que barra e com qual código."
+alt = "Quatro etapas: sem login recebe 401; chave usada para outra aluna recebe 422; chave repetida recebe o mesmo recibo; aluna inexistente recebe 404; o que passa grava falta, recibo e aviso juntos"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="12" y="12" width="250" height="44" rx="8" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><rect x="26" y="66" width="236" height="44" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="40" y="120" width="222" height="44" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><rect x="54" y="174" width="208" height="44" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="137" y="40" text-anchor="middle" font-size="16" fill="#e6edf3">Quem é você?</text><text x="144" y="94" text-anchor="middle" font-size="16" fill="#e6edf3">Chave de outra?</text><text x="151" y="148" text-anchor="middle" font-size="16" fill="#e6edf3">Chave repetida?</text><text x="158" y="202" text-anchor="middle" font-size="16" fill="#e6edf3">A aluna existe?</text><path d="M262 34L300 34" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 34L289 40L289 28z" fill="#fb8b8b"/><path d="M262 88L300 88" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 88L289 94L289 82z" fill="#fb8b8b"/><path d="M262 142L300 142" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M300 142L289 148L289 136z" fill="#34d399"/><path d="M262 196L300 196" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 196L289 202L289 190z" fill="#fb8b8b"/><text x="344" y="40" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">401</text><text x="344" y="94" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">422</text><text x="344" y="148" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">recibo</text><text x="344" y="202" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">404</text><path d="M158 218L158 238" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M158 238L152 227L164 227z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 218L158 238"/></circle><rect x="54" y="240" width="334" height="42" rx="8" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="221" y="267" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">grava falta, recibo e aviso</text></svg>
+'''

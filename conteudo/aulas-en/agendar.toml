@@ -1,0 +1,176 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "If the service has two copies, both wake up at the scheduled time. Only one may do the task, and another has to take over if the first one crashes."
+imagine = """
+Two neighbours have a key to the community garden and agreed to water it at 7 o'clock. If both of them water it, the plants drown. If each assumes that the other has been, the plants dry out.
+
+A notebook by the gate solves part of the problem: whoever arrives first signs for the day. Whoever arrives later reads the signature and goes home.
+"""
+
+[preveja]
+intro = "The notebook is a table shared by both copies of the service. The primary key combines the task and the day, so there is room for only one signature per day. Here the copies arrive one after the other; in the database, the result would be the same if they arrived together."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE notebook (task TEXT, day TEXT, who TEXT, PRIMARY KEY (task, day))")
+
+def water(copy, day):
+    signature = "INSERT OR IGNORE INTO notebook VALUES ('water', ?, ?)"
+    signed = database.execute(signature, (day, copy)).rowcount == 1
+    return "waters" if signed else "already signed"
+
+for day in ["Monday", "Tuesday"]:
+    for copy in ["copy A", "copy B"]:
+        print(f"{day}, {copy}: {water(copy, day)}")
+'''
+pergunta = "Both copies try on both days. How many times is the garden watered: 1, 2 or 4?"
+resposta = "Twice, once a day. On each day, only the first signature gets into the table. The second finds the key taken, and `INSERT OR IGNORE` does not change any row."
+
+[rodar]
+intro = "Compare the four lines on the screen. The day is part of the key: on Tuesday, the notebook has a new line to sign."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "In a service with several machines, it would be the database they all use."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "It exists only during the lesson."
+[[linhas]]
+n = 4
+faz = "Creates the notebook, with a key made of task and day."
+porque = "The rule lives in the database. Two copies cannot break it, even at the same time."
+[[linhas]]
+n = 6
+faz = "Creates the watering, which receives who is trying and which day it is."
+porque = "The day is the one on the schedule, not the time at which the program woke up."
+[[linhas]]
+n = 7
+faz = "Prepares the signature, which is ignored if there already is one."
+porque = "The question marks receive the values safely."
+[[linhas]]
+n = 8
+faz = "Tries to sign and checks whether a row went in."
+porque = "`rowcount` is 1 for whoever got there first and 0 for whoever came later."
+[[linhas]]
+n = 9
+faz = "Says what this copy should do."
+porque = "Losing the race is a normal ending, not an error."
+[[linhas]]
+n = 11
+faz = "Goes through two days."
+porque = "Each day is a separate round."
+[[linhas]]
+n = 12
+faz = "Goes through the two copies."
+porque = "Both have the same schedule and wake up at the same time."
+[[linhas]]
+n = 13
+faz = "Shows the result of each attempt."
+porque = "One watering per day."
+
+[quebre]
+intro = "Copy A signs and crashes before watering. The clock is simulated, in minutes."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE notebook (day TEXT PRIMARY KEY, who TEXT)")
+
+def sign(copy, day):
+    command = "INSERT OR IGNORE INTO notebook VALUES (?, ?)"
+    return database.execute(command, (day, copy)).rowcount == 1
+
+print("minute 0, A signed:", sign("A", "Monday"))
+print("minute 1, A crashed before watering")
+for minute in [5, 15]:
+    print(f"minute {minute}, B may water:", sign("B", "Monday"))
+'''
+ler = """
+B may never water, and the plants dry out. The signature said that someone had **taken** the task, but nobody recorded whether it was **finished**.
+
+A lock with no expiry turns a one-minute crash into a lost day.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE notebook (day TEXT PRIMARY KEY, who TEXT, until INTEGER, done INTEGER)")
+database.execute("INSERT INTO notebook VALUES ('Monday', '', 0, 0)")
+
+def take(copy, day, now):
+    command = """UPDATE notebook SET who = ?, until = ? + 10
+                 WHERE day = ? AND done = 0 AND until <= ?"""
+    return database.execute(command, (copy, now, day, now)).rowcount == 1
+
+print("minute 0, A took it:", take("A", "Monday", 0))
+print("minute 1, A crashed before watering")
+for minute in [5, 15]:
+    print(f"minute {minute}, B may water:", take("B", "Monday", minute))
+'''
+porque = "The signature is now good for 10 minutes. This is called a **lease**. At minute 5 it still belongs to A; at minute 15 it has expired, and B takes over. Whoever finishes sets `done = 1`. One risk remains: A may be slow rather than down, and come back after B has taken over. That is why the task also has to tolerate being repeated without harm."
+
+[agora]
+pedido = "The service was down from Wednesday to Friday. Each day's task produces a report. Write `pending(schedule, done)`, which returns the days without a report, in order. Then do each one and show the final list of pending days."
+dica = "Compare the schedule with what has been done. Do not work it out from today's date: the program may wake up late."
+solucao = '''
+schedule = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+done = ["Monday", "Tuesday"]
+
+def pending(schedule, done):
+    return [day for day in schedule if day not in done]
+
+print("Pending on return:", pending(schedule, done))
+for day in pending(schedule, done):
+    print("producing the report for", day)
+    done.append(day)
+print("Pending at the end:", pending(schedule, done))
+'''
+explica = "The task receives the day as data, and that is why it can redo the past. If the code used today's date, the three lost days would become three Saturday reports. Decide beforehand whether catching up makes sense: a late report is still useful; a good morning message for Wednesday is not."
+
+[lembrar]
+resumo = "One signature per round, with an expiry time and a record of completion."
+[[lembrar.perguntas]]
+p = "Why not switch the schedule on in only one copy?"
+r = "It works until that copy crashes. Then nobody runs the task and nobody notices. With a shared signature, any copy can take over."
+[[lembrar.perguntas]]
+p = "What happens if the lease is shorter than the task?"
+r = "Another copy takes over while the first is still working, and both act. Renew the lease during the work or allow more time."
+[[lembrar.perguntas]]
+p = "Does a managed scheduler guarantee exactly one run?"
+r = "Do not count on it. The Kubernetes CronJob documentation warns that, in certain cases, two jobs or none may be created, and asks for idempotent tasks."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "A lease with an expiry time as a way to tolerate the failure of whoever holds it. DOI 10.1145/74850.74870."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "Scheduling is approximate: two jobs or none may be created, and the task should be idempotent."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: sqlite3"
+url = "https://docs.python.org/3/library/sqlite3.html"
+apoia = "How to use parameters, and `rowcount` to find out how many rows changed."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "Two keys, one signature per day"
+como = "Illustration. The notebook shows who signed for each day. The neighbour on the right arrives later, reads it and does not water again."
+alt = "A garden with three plants between two neighbours, one with a watering can; above, a notebook with Monday signed by A and Tuesday signed by B"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="118" y="14" width="164" height="84" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M140 14V98" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="42" font-size="16" fill="#14181d">Monday: A</text><path d="M140 52H280" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="150" y="74" font-size="16" fill="#14181d">Tuesday: B</text><circle cx="58" cy="116" r="19" fill="#8a5a35"/><path d="M38 114q2-22 20-22t20 22q-9-9-20-9t-20 9z" fill="#facc15"/><path d="M26 212q0-72 32-72t32 72z" fill="#f472b6"/><rect x="92" y="158" width="34" height="28" rx="4" fill="#6aaeff"/><path d="M126 166L148 150" fill="none" stroke="#6aaeff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 158q14-20 26 0" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#6aaeff"><circle cx="152" cy="160" r="3"/><circle cx="160" cy="170" r="3"/><circle cx="153" cy="178" r="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 12" dur="1.2s" repeatCount="indefinite"/></g><rect x="142" y="206" width="140" height="18" rx="4" fill="#7a4a2b"/><path d="M166 206V184M212 206V176M258 206V184" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 188q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16zM212 180q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16zM258 188q-16-2-16-16q16 0 16 16q0-16 16-16q0 14-16 16z" fill="#34d399"/><circle cx="340" cy="116" r="19" fill="#e0b08c"/><path d="M320 116q0-24 20-24t20 24q-6-10-20-10t-20 10z" fill="#7a4a2b"/><path d="M308 212q0-72 32-72t32 72z" fill="#c084fc"/><text x="58" y="238" text-anchor="middle" font-size="17" fill="#e6edf3">A waters</text><text x="340" y="238" text-anchor="middle" font-size="17" fill="#a9b7c6">B goes home</text></svg>
+'''
+[[visuais]]
+id = "concessao"
+secao = "quebre"
+titulo = "When the lease expires, another copy takes over"
+como = "Sequence. Read from top to bottom. B's first attempt falls inside A's lease; the second comes after it."
+alt = "Sequence: A takes the task until minute 10 and crashes; B tries at minute 5 and is refused; B tries at minute 15 and gets it until 25"
+spec = '''{"type":"sequence","title":"","represents":"a task with a 10-minute lease","width":640,"tipos":{"app":"Copy","platform":"Database"},"participants":[{"id":"a","label":"A","kind":"app"},{"id":"c","label":"Notebook","kind":"platform"},{"id":"b","label":"B","kind":"app"}],"messages":[{"from":"a","to":"c","label":"takes at minute 0","kind":"sync"},{"from":"c","to":"a","label":"yours until 10","kind":"return"},{"from":"b","to":"c","label":"tries at minute 5","kind":"sync"},{"from":"c","to":"b","label":"no, it is A's","kind":"return"},{"from":"b","to":"c","label":"tries at minute 15","kind":"sync"},{"from":"c","to":"b","label":"yours until 25","kind":"return"}]}'''

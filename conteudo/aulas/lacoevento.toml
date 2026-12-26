@@ -1,0 +1,185 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O laço de eventos atende todo mundo com uma thread só. Se um trabalho não devolve a vez, todas as outras pessoas esperam por ele."
+imagine = """
+No posto de saúde há uma recepcionista. Ela atende rápido, porque chama uma pessoa enquanto espera a ficha de outra. Um dia, alguém entrega a ela um relatório de 50 páginas para digitar ali mesmo.
+
+A fila para. Quem só queria confirmar um horário espera as 50 páginas. O relatório precisa ir para outra sala, ou ser feito aos pedaços, entre um atendimento e outro.
+"""
+
+[preveja]
+intro = 'O relógio abaixo é simulado: cada página do relatório soma 10 milissegundos a `relogio["agora"]`. Assim a medida sai igual em toda execução. Em um serviço, você mediria o atraso com um relógio de verdade.'
+codigo = '''
+import asyncio
+
+relogio = {"agora": 0}
+
+async def relatorio(paginas):
+    for _ in range(paginas):
+        relogio["agora"] += 10
+
+async def consulta(nome):
+    print(f"{nome}: esperou {relogio['agora']} ms")
+
+async def recepcao():
+    await asyncio.gather(relatorio(50), consulta("Ana"), consulta("Davi"))
+
+asyncio.run(recepcao())
+'''
+pergunta = "As três tarefas começam juntas no `gather`. Ana espera 0, 10 ou 500 milissegundos?"
+resposta = "Ana espera 500 ms, e Davi também. A função `relatorio` é `async`, mas não tem nenhum `await`. Ela nunca devolve a vez, e as duas consultas só entram depois da última página."
+
+[rodar]
+intro = "Na última linha, veja que as duas consultas mostram o mesmo atraso. O trabalho de uma pessoa virou a espera de todas."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca do laço de eventos."
+porque = "O FastAPI também roda sobre um laço como este."
+[[linhas]]
+n = 3
+faz = "Cria o relógio simulado, em zero."
+porque = "Todas as tarefas leem o mesmo relógio."
+[[linhas]]
+n = 5
+faz = "Cria o relatório, o trabalho pesado."
+porque = "O `async` não deixa o cálculo mais leve. Ele só permite usar `await`."
+[[linhas]]
+n = 6
+faz = "Percorre as páginas."
+porque = "Cinquenta voltas seguidas, sem pausa."
+[[linhas]]
+n = 7
+faz = "Soma 10 ms por página."
+porque = "Representa cálculo: a thread está ocupada, e não esperando."
+[[linhas]]
+n = 9
+faz = "Cria a consulta, um pedido rápido."
+porque = "Sozinha, ela levaria quase nada."
+[[linhas]]
+n = 10
+faz = "Mostra quanto tempo se passou até a consulta ser atendida."
+porque = "É a medida do bloqueio."
+[[linhas]]
+n = 12
+faz = "Cria a recepção, que junta tudo."
+porque = "Faz o papel do serviço que recebe pedidos."
+[[linhas]]
+n = 13
+faz = "Inicia as três tarefas e espera por elas."
+porque = "Elas entram na fila do laço na ordem escrita. O relatório chegou primeiro."
+[[linhas]]
+n = 15
+faz = "Liga o laço."
+porque = "Há um laço e uma thread para as três tarefas."
+
+[quebre]
+intro = "A equipe decide mandar o relatório para outra thread, com `asyncio.to_thread`. Um par de parênteses estraga o plano."
+codigo = '''
+import asyncio
+
+def relatorio(paginas):
+    return f"relatório de {paginas} páginas"
+
+async def recepcao():
+    texto = await asyncio.to_thread(relatorio(50))
+    print(texto)
+
+asyncio.run(recepcao())
+'''
+ler = """
+A mensagem diz que um `str` não pode ser chamado: `'str' object is not callable`.
+
+Com os parênteses, `relatorio(50)` foi executada **antes**, no próprio laço de eventos, que ficou bloqueado. Só o texto pronto foi entregue ao `to_thread`, que esperava uma função.
+"""
+conserto = '''
+import asyncio
+from threading import Event
+
+def relatorio(paginas, consulta_feita):
+    consulta_feita.wait(timeout=5)
+    return f"relatório de {paginas} páginas"
+
+async def consulta(nome, feita):
+    print(f"{nome}: atendida")
+    feita.set()
+
+async def recepcao():
+    feita = Event()
+    trabalho = asyncio.to_thread(relatorio, 50, feita)
+    texto, _ = await asyncio.gather(trabalho, consulta("Ana", feita))
+    print(texto)
+
+asyncio.run(recepcao())
+'''
+porque = "Entregue a função e os argumentos separados por vírgula. Aqui o `Event` obriga o relatório a esperar a consulta, para provar que o laço ficou livre: Ana foi atendida enquanto o relatório estava na outra thread. Se o trabalho for cálculo longo em Python puro, a outra thread disputa a GIL e o laço pode atrasar um pouco. Nesse caso, prefira outro processo ou uma fila."
+
+[agora]
+pedido = "Volte ao programa do começo. Sem usar outra thread, mude `relatorio` para que ninguém espere mais de 50 ms. Mostre também quando o relatório acaba."
+dica = "São 10 ms por página. Devolva a vez a cada 5 páginas com `await asyncio.sleep(0)`."
+solucao = '''
+import asyncio
+
+relogio = {"agora": 0}
+
+async def relatorio(paginas):
+    for pagina in range(1, paginas + 1):
+        relogio["agora"] += 10
+        if pagina % 5 == 0:
+            await asyncio.sleep(0)
+    print(f"relatório: pronto em {relogio['agora']} ms")
+
+async def consulta(nome):
+    print(f"{nome}: esperou {relogio['agora']} ms")
+
+async def recepcao():
+    await asyncio.gather(relatorio(50), consulta("Ana"), consulta("Davi"))
+
+asyncio.run(recepcao())
+'''
+explica = "O relatório leva os mesmos 500 ms, mas agora a espera das consultas tem um teto de 50. Dividir em pedaços só funciona quando você controla o código do cálculo. Uma biblioteca que calcula de uma vez não tem onde pôr o `await`."
+
+[lembrar]
+resumo = "Uma função sem `await` segura o laço inteiro. Trabalho pesado sai do laço ou é cortado em pedaços."
+[[lembrar.perguntas]]
+p = "Escrever `async def` impede o bloqueio?"
+r = "Não. O que devolve a vez é o `await` de algo que de fato espera. Cálculo longo e chamadas comuns, como `time.sleep`, bloqueiam mesmo dentro de `async def`."
+[[lembrar.perguntas]]
+p = "No FastAPI, qual é a diferença entre uma rota com `def` e uma com `async def`?"
+r = "A rota com `def` roda em um conjunto de threads à parte. A rota com `async def` roda no laço, então nada dentro dela pode bloquear."
+[[lembrar.perguntas]]
+p = "Como descobrir quem segura o laço?"
+r = "O modo de depuração do `asyncio` registra passos com mais de 100 ms. Medir o atraso do laço em produção mostra quando isso acontece com gente de verdade."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: programar com asyncio"
+url = "https://docs.python.org/pt-br/3/library/asyncio-dev.html"
+apoia = "O modo de depuração e o registro de passos que levam mais de 100 milissegundos."
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI: concorrência e async"
+url = "https://fastapi.tiangolo.com/async/"
+apoia = "Rotas com `def` rodam em um conjunto de threads, para não bloquear o servidor."
+[[fontes]]
+tipo = "cientifica"
+texto = "Davis, Kildow e Lee (2017), The case of the poisoned event handler"
+url = "https://doi.org/10.1145/3065913.3065916"
+apoia = "Em Node.js, que também usa um laço de eventos, prender o laço derruba o serviço para todos e pode virar um ataque. DOI 10.1145/3065913.3065916."
+
+[[visuais]]
+id = "recepcao"
+secao = "imagine"
+titulo = "Um relatório longo para a fila inteira"
+como = "Ilustração. O ponto amarelo é a atenção da recepcionista. Ele fica preso na pilha de papel e não chega à fila."
+alt = "Recepcionista atrás de um balcão com uma pilha alta de papéis; três pessoas esperam em fila com um relógio na parede"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="330" cy="46" r="26" fill="#f3ead2" stroke="#94a3b8" stroke-width="4"/><path d="M330 46V28" fill="none" stroke="#14181d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 46L344 54" fill="none" stroke="#14181d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="92" r="22" fill="#8a5a35"/><path d="M52 90q1-26 22-26t22 26q-9-10-22-10t-22 10z" fill="#facc15"/><path d="M34 176q0-62 40-62t40 62z" fill="#34d399"/><rect x="16" y="164" width="176" height="74" rx="6" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="122" y="80" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="90" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="100" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="110" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="120" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="130" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="140" width="56" height="10" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><rect x="122" y="150" width="56" height="12" rx="2" fill="#f3ead2" stroke="#94a3b8" stroke-width="1"/><text x="150" y="68" text-anchor="middle" font-size="16" fill="#e6edf3">50 páginas</text><path d="M98 96L118 96" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M118 96L107 102L107 90z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M98 96L118 96"/></circle><circle cx="236" cy="134" r="17" fill="#c98f6b"/><path d="M212 212q0-56 24-56t24 56z" fill="#c084fc"/><circle cx="290" cy="134" r="17" fill="#8a5a35"/><path d="M266 212q0-56 24-56t24 56z" fill="#6aaeff"/><circle cx="344" cy="134" r="17" fill="#e0b08c"/><path d="M320 212q0-56 24-56t24 56z" fill="#f472b6"/><text x="104" y="206" text-anchor="middle" font-size="17" fill="#e6edf3">recepção</text><text x="290" y="236" text-anchor="middle" font-size="17" fill="#a9b7c6">todos esperam</text></svg>
+'''
+[[visuais]]
+id = "atraso"
+secao = "agora"
+titulo = "Cortar em pedaços muda a espera dos outros, não o trabalho"
+como = "Barras em milissegundos do relógio simulado. O relatório leva 500 nos dois casos. A espera da consulta cai de 500 para 50."
+alt = "Barras: consulta esperou 500 ms com o relatório sem pausa e 50 ms com pausas a cada 5 páginas"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milissegundos até a consulta ser atendida","x":["Sem pausa","Pausa a cada 5 páginas"],"series":[{"name":"Espera","values":[500,50]}]}'''

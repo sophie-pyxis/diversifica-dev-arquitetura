@@ -1,0 +1,222 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "To resume a durable process, the tool repeats the code from the beginning and uses the history in place of the effects. This works only if the code makes the same decisions on every repeat."
+imagine = """
+A group of friends writes down every board game they play: whose turn it was, what the dice showed, where the piece went. If the cat knocks the table over, they rebuild the board by following the notes.
+
+Nobody rolls the dice again. If they did, a different number would come up, and it would be a different game. The dice are written down; the rules are applied again.
+"""
+
+[preveja]
+intro = "The code has two parts. `enrolment` decides what to do. `activity` does whatever touches the outside world and notes the result in `history`. Running again with the same history is called a **replay**. It is a small model, with no disk or network."
+codigo = '''
+from itertools import count
+
+def run(workflow, history):
+    position = count()
+    def activity(name, action):
+        i = next(position)
+        if i == len(history):
+            print("runs:", name)
+            history.append(action())
+        return history[i]
+    return workflow(activity)
+
+def enrolment(activity):
+    place = activity("draw a place", lambda: 17)
+    return activity("reserve", lambda: f"place {place} reserved")
+
+history = []
+print(run(enrolment, history))
+print(run(enrolment, history))
+'''
+pergunta = "The whole workflow runs twice. How many times does `runs:` appear: 2 or 4? And is the second answer the same as the first?"
+resposta = "It appears twice, and the answers are the same. The second time, the decisions were made again, but the results came from the history. No draw and no reservation happened again."
+
+[rodar]
+intro = "Look at the `history` box after the first call. On the second, it does not grow."
+
+[[linhas]]
+n = 1
+faz = "Brings in a counter that never ends."
+porque = "It will number the activities in the order the workflow asks for them."
+[[linhas]]
+n = 3
+faz = "Creates the engine, which receives the workflow and the history."
+porque = "In a ready-made tool, this part is already written."
+[[linhas]]
+n = 4
+faz = "Starts counting from zero on each run."
+porque = "A replay always starts at the beginning of the workflow."
+[[linhas]]
+n = 5
+faz = "Creates the function the workflow uses to touch the outside world."
+porque = "It is the only way out."
+[[linhas]]
+n = 6
+faz = "Takes the number of this activity."
+porque = "The position links the current request to the old note."
+[[linhas]]
+n = 7
+faz = "Checks whether the history has nothing at this position yet."
+porque = "If not, this is the first time."
+[[linhas]]
+n = 8
+faz = "Says that it is really going to run."
+porque = "It is there for you to count the effects."
+[[linhas]]
+n = 9
+faz = "Runs it and notes the result."
+porque = "After this, the result no longer changes."
+[[linhas]]
+n = 10
+faz = "Returns what has been noted."
+porque = "It works for the first time and for the replay."
+[[linhas]]
+n = 11
+faz = "Runs the workflow from the beginning."
+porque = "The workflow does not know whether this is the first run or a repeat."
+[[linhas]]
+n = 13
+faz = "Creates the workflow, made only of decisions."
+porque = "It does not draw numbers, look at the clock or call the network by itself."
+[[linhas]]
+n = 14
+faz = "Asks for a draw."
+porque = "The value 17 plays the part of the dice. A real random draw would also be noted."
+[[linhas]]
+n = 15
+faz = "Asks for the reservation with the number received."
+porque = "In a replay, the number is the same, so the decision is the same."
+[[linhas]]
+n = 17
+faz = "Creates the empty history."
+porque = "In a service, it lives in a database."
+[[linhas]]
+n = 18
+faz = "Runs for the first time."
+porque = "Both activities run."
+[[linhas]]
+n = 19
+faz = "Runs again, as after a crash."
+porque = "Everything is read from the history."
+
+[quebre]
+intro = "The workflow now chooses the channel according to the time of day, and reads the clock directly. The program crashed in the morning and came back in the afternoon. The engine checks whether the request matches the name in its notes."
+codigo = '''
+from itertools import count
+
+def run(workflow, history):
+    position = count()
+    def activity(name, action):
+        i = next(position)
+        if i == len(history):
+            history.append((name, action()))
+        if history[i][0] != name:
+            raise RuntimeError(f"the history says {history[i][0]!r}, the code asked for {name!r}")
+        return history[i][1]
+    return workflow(activity)
+
+clock = {"hour": 9}
+
+def notify(activity):
+    channel = "message" if clock["hour"] < 12 else "phone call"
+    return activity(channel, lambda: f"notified by {channel}")
+
+history = []
+print(run(notify, history))
+clock["hour"] = 15
+print(run(notify, history))
+'''
+ler = """
+The last line shows the mismatch: the history says `message`, and the code asked for `phone call`. The same workflow made a different decision, because the clock changed between the two runs.
+
+The engine stopped on purpose. Without the check, it would return the result of the message as if it were the result of the phone call.
+"""
+conserto = '''
+from itertools import count
+
+def run(workflow, history):
+    position = count()
+    def activity(name, action):
+        i = next(position)
+        if i == len(history):
+            history.append((name, action()))
+        if history[i][0] != name:
+            raise RuntimeError(f"the history says {history[i][0]!r}, the code asked for {name!r}")
+        return history[i][1]
+    return workflow(activity)
+
+clock = {"hour": 9}
+
+def notify(activity):
+    hour = activity("read clock", lambda: clock["hour"])
+    channel = "message" if hour < 12 else "phone call"
+    return activity(channel, lambda: f"notified by {channel}")
+
+history = []
+print(run(notify, history))
+clock["hour"] = 15
+print(run(notify, history))
+'''
+porque = "Reading the clock became an activity, so the hour is written down: 9, for ever, in this history. The same goes for anything that can change between runs: time, random numbers, unique codes, files, the network and environment variables. The tools offer their own functions for time and random numbers, with the same effect."
+
+[agora]
+pedido = 'Changing the code changes the decisions too. There are processes under way with the history `["draw a place", "reserve"]`. The team wants to put `"ask for document"` in the middle. Write `matches(new_steps, history)`, which says whether the new code starts with the same steps already noted. Try it with the change in the middle and with the change at the end.'
+dica = "Compare the history with the start of the new list: `new_steps[:len(history)]`."
+solucao = '''
+def matches(new_steps, history):
+    return new_steps[:len(history)] == history
+
+history = ["draw a place", "reserve"]
+in_the_middle = ["draw a place", "ask for document", "reserve"]
+at_the_end = ["draw a place", "reserve", "ask for document"]
+for name, steps in {"in the middle": in_the_middle, "at the end": at_the_end}.items():
+    print(name, "->", "matches" if matches(steps, history) else "breaks the replay")
+'''
+explica = "Adding at the end preserves what has already happened, but a process that has finished does not come back to do the new step. To change the middle, keep the old version for those that have started and use the new one only for those that start now. Before you release, run the new code against stored histories: it is a cheap test."
+
+[lembrar]
+resumo = "The workflow always decides the same way. Whatever can vary becomes an activity and is written down."
+[[lembrar.perguntas]]
+p = "What can stay in the workflow code, and what must be an activity?"
+r = "Decisions, sums and loops over data already noted stay in the workflow. Network, database, files, time and random numbers are activities."
+[[lembrar.perguntas]]
+p = "Does the replay charge the card again?"
+r = "No, if the result of the charge has been noted. If the crash came before the note, the activity runs again. That is why it still needs an idempotency key."
+[[lembrar.perguntas]]
+p = "Why do tools use replay instead of saving every variable?"
+r = "The history is small and doubles as a record of what happened. The state comes from it, by repeating the code. The price is the rule of always deciding the same way."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Elnozahy and others (2002), A survey of rollback-recovery protocols in message-passing systems"
+url = "https://doi.org/10.1145/568522.568525"
+apoia = "Log-based recovery: keeping the non-deterministic events in order to repeat the execution. DOI 10.1145/568522.568525."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure: durable orchestrator code constraints"
+url = "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints"
+apoia = "The orchestrator is replayed several times and must produce the same result; the page lists what to avoid."
+[[fontes]]
+tipo = "oficial"
+texto = "Temporal: workflow definition"
+url = "https://docs.temporal.io/workflow-definition"
+apoia = "The same requirement in another tool, with the error raised when the code does not match the history."
+
+[[visuais]]
+id = "tabuleiro"
+secao = "imagine"
+titulo = "The dice are written down; the path is walked again"
+como = "Illustration. The piece goes along the squares again, following the numbers in the notebook. The dice are not rolled a second time."
+alt = "A board with seven squares and a piece moving along; beside it, a notebook with the numbers 3 and 2 and a dice crossed out"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="54" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="90" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="126" y="128" width="34" height="34" rx="4" fill="#14283f" stroke="#facc15" stroke-width="3"/><rect x="162" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="198" y="128" width="34" height="34" rx="4" fill="#14283f" stroke="#facc15" stroke-width="3"/><rect x="234" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="35" y="184" text-anchor="middle" font-size="15" fill="#a9b7c6">start</text><text x="143" y="184" text-anchor="middle" font-size="15" fill="#facc15">3</text><text x="215" y="184" text-anchor="middle" font-size="15" fill="#facc15">3 + 2</text><g><ellipse cx="35" cy="150" rx="11" ry="5" fill="#be3f86"/><path d="M27 149l5-20h6l5 20z" fill="#f472b6"/><circle cx="35" cy="122" r="8" fill="#f472b6"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;108 0;108 0;180 0;180 0" keyTimes="0;.1;.35;.5;.7;1" dur="5s" repeatCount="indefinite"/></g><rect x="292" y="40" width="92" height="122" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><text x="338" y="66" text-anchor="middle" font-size="16" fill="#14181d">notebook</text><text x="338" y="104" text-anchor="middle" font-size="24" fill="#14181d" font-weight="700">3</text><text x="338" y="142" text-anchor="middle" font-size="24" fill="#14181d" font-weight="700">2</text><rect x="92" y="32" width="56" height="56" rx="10" fill="#f3ead2" stroke="#94a3b8" stroke-width="2"/><circle cx="107" cy="47" r="5" fill="#14181d"/><circle cx="120" cy="60" r="5" fill="#14181d"/><circle cx="133" cy="73" r="5" fill="#14181d"/><path d="M84 96L156 24" fill="none" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="226" y="64" text-anchor="middle" font-size="16" fill="#fb8b8b">not rolled again</text><text x="200" y="226" text-anchor="middle" font-size="17" fill="#e6edf3">replay: same history, same place</text></svg>
+'''
+[[visuais]]
+id = "fronteira"
+secao = "linhas"
+titulo = "Deciding stays inside; touching the world stays outside"
+como = "Comparison. On the left, what can be repeated as often as you like. On the right, what happens once and is written down."
+alt = "Two cards: decisions, sums and loops go in the workflow; clock, random numbers, network and database go in the activities"
+spec = '''{"type":"compare","title":"","represents":"what goes on each side","columns":[{"title":"Workflow: repeats","items":["Decisions","Sums","Loops over noted data"],"kind":"app"},{"title":"Activity: notes","items":["Clock, random numbers","Network and database","Files"],"kind":"gold"}]}'''

@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Shutting down is part of a service's life. First it stops accepting requests, then it finishes the ones it has started, and only then does it close."
+imagine = """
+At six in the evening, the bakery turns its sign to "closed". Anyone already inside is served to the end. Only then does somebody switch off the oven and the lights.
+
+If they switched the lights off first, there would be people in the dark who had paid for bread and could not take it. If they never turned the sign, the bakery would never manage to close.
+"""
+
+[preveja]
+intro = "At every update, the platform tells the old service to stop and gives it a time limit. The clock here is simulated: each turn of the loop is one second, and one request finishes per second."
+codigo = '''
+service = {"open": True, "in_progress": ["request 1", "request 2"]}
+
+def health():
+    return 200 if service["open"] else 503
+
+def shut_down(limit):
+    service["open"] = False
+    for second in range(1, limit + 1):
+        if not service["in_progress"]:
+            return f"closed cleanly at second {second}"
+        print("finished:", service["in_progress"].pop(0))
+    return f"time is up, lost: {service['in_progress']}"
+
+print("health before:", health())
+print(shut_down(limit=5))
+print("health after:", health())
+'''
+pergunta = "The service gets the order to stop with two requests in progress and a limit of 5 seconds. Does it lose the requests, or does it finish both before closing?"
+resposta = "It finishes both and closes at second 3, without using up the whole limit. The health check starts to answer 503 at the very beginning of the shutdown, so that nobody sends new requests."
+
+[rodar]
+intro = "Look at the `service` box on the last three lines. The `open` field changes before the list empties."
+
+[[linhas]]
+n = 1
+faz = "Creates the service, open and with two requests halfway through."
+porque = "This is the usual situation when an update arrives."
+[[linhas]]
+n = 3
+faz = "Creates the health check."
+porque = "Another machine calls this address every few seconds."
+[[linhas]]
+n = 4
+faz = "Answers 200 if it accepts requests and 503 if it does not."
+porque = "The number is read by programs. Text would be for people."
+[[linhas]]
+n = 6
+faz = "Creates the shutdown, with a time limit."
+porque = "Without a limit, one stuck request would block the update."
+[[linhas]]
+n = 7
+faz = "Turns the sign."
+porque = "This comes before anything else. New requests go to another copy."
+[[linhas]]
+n = 8
+faz = "Counts the seconds of the limit."
+porque = "It stands for waiting for the requests in progress."
+[[linhas]]
+n = 9
+faz = "Checks whether everything has finished."
+porque = "There is no need to wait for the whole limit."
+[[linhas]]
+n = 10
+faz = "Closes cleanly."
+porque = "Closing the database and the connections would go here, in this order: whatever everyone uses comes last."
+[[linhas]]
+n = 11
+faz = "Finishes one request."
+porque = "The person gets their response and does not even notice the change."
+[[linhas]]
+n = 12
+faz = "If the time is up, reports what was left behind."
+porque = "Those requests will be cut off. The record helps you to adjust the limit."
+[[linhas]]
+n = 14
+faz = "Shows the health before."
+porque = "The service is receiving."
+[[linhas]]
+n = 15
+faz = "Shuts down with a limit of 5 seconds."
+porque = "Two seconds of work fit in."
+[[linhas]]
+n = 16
+faz = "Shows the health after."
+porque = "Anyone who asks is told to go elsewhere."
+
+[quebre]
+intro = "In a hurry to free resources, the shutdown closes the database before finishing the requests."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE attendance (person TEXT)")
+in_progress = ["Ana", "Davi"]
+
+def shut_down():
+    database.close()
+    for person in in_progress:
+        database.execute("INSERT INTO attendance VALUES (?)", (person,))
+        print("saved:", person)
+
+shut_down()
+'''
+ler = """
+The last line says that a closed database cannot be used: `Cannot operate on a closed database`. Ana's and Davi's attendance was lost.
+
+The error happens only during an update, lasts a second and disappears. That is why it is often put down to bad luck.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE attendance (person TEXT)")
+in_progress = ["Ana", "Davi"]
+
+def shut_down():
+    for person in in_progress:
+        database.execute("INSERT INTO attendance VALUES (?)", (person,))
+        print("saved:", person)
+    database.commit()
+    database.close()
+    print("database closed")
+
+shut_down()
+'''
+porque = "Close in the opposite order to opening: first the entrance, then the work, and last the resources that the work uses. FastAPI has a place for this, the lifespan function, which runs one part at start-up and another at shutdown."
+
+[agora]
+pedido = "The order to stop arrives as a signal from the system, `SIGTERM`. Write a worker that processes four tasks. When it receives the signal, it finishes the current task and does not start another. To simulate it, send the signal to the program itself during task 2, with `signal.raise_signal(signal.SIGTERM)`."
+dica = "Register a function with `signal.signal(signal.SIGTERM, function)`. It receives two parameters and only notes that it is time to stop. The loop checks the note before each task."
+solucao = '''
+import signal
+
+stop = {"requested": False}
+
+def on_signal(number, frame):
+    stop["requested"] = True
+
+signal.signal(signal.SIGTERM, on_signal)
+for task in [1, 2, 3, 4]:
+    if stop["requested"]:
+        print("does not start task", task)
+        break
+    if task == 2:
+        signal.raise_signal(signal.SIGTERM)
+    print("finished task", task)
+print("left of its own accord")
+'''
+explica = "Without the registered function, the signal would end the program in the middle of task 2. The function makes a note and returns quickly; the work of closing stays in the loop, at a safe point. There is another signal, `SIGKILL`, that cannot be handled: it arrives when the time runs out."
+
+[lembrar]
+resumo = "Stop accepting, finish what you started, close the resources last and respect the limit."
+[[lembrar.perguntas]]
+p = "How long does Kubernetes give by default?"
+r = "30 seconds between the request to finish and the forced end, according to the documentation consulted in December 2026. It can be changed per service."
+[[lembrar.perguntas]]
+p = "Why not shut the door and leave at once?"
+r = "Whoever distributes the requests takes a while to notice. In that gap, requests still arrive. Many services wait a few seconds after giving notice."
+[[lembrar.perguntas]]
+p = "What do you do with work that is longer than the limit?"
+r = "Do not keep it inside the request. Send it to a queue or record each step, so that another copy can carry on."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics, code 503"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "503 means that the server cannot handle requests for a while."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: Pod lifecycle"
+url = "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+apoia = "The termination signal, the default limit of 30 seconds and the forced end after it."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: signal"
+url = "https://docs.python.org/3/library/signal.html"
+apoia = "How to register a function for a signal, and which signals cannot be handled."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Sign turned, lights on"
+como = "Illustration. The sign already says closed, but the lights stay on for those inside."
+alt = "The front of a bakery with a closed sign on the door; through the lit window, two people are being served; outside, one person goes on to another shop"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="24" y="70" width="250" height="150" rx="4" fill="#5b3a25" stroke="#8a5a35" stroke-width="3"/><path d="M14 72L34 36H264L284 72z" fill="#fb8b8b"/><path d="M74 72L84 36M134 72L138 36M194 72L192 36M250 72L240 36" fill="none" stroke="#f3ead2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="149" y="62" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">Bakery</text><rect x="44" y="92" width="130" height="96" rx="4" fill="#fde68a" stroke="#facc15" stroke-width="4"/><circle cx="82" cy="138" r="13" fill="#8a5a35"/><path d="M62 188q0-34 20-34t20 34z" fill="#c084fc"/><circle cx="134" cy="138" r="13" fill="#c98f6b"/><path d="M114 188q0-34 20-34t20 34z" fill="#6aaeff"/><rect x="196" y="92" width="62" height="128" rx="3" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="193" y="114" width="68" height="28" rx="4" fill="#f3ead2" stroke="#fb8b8b" stroke-width="2"/><text x="227" y="134" text-anchor="middle" font-size="14" fill="#14181d">closed</text><circle cx="206" cy="172" r="4" fill="#facc15"/><circle cx="318" cy="140" r="15" fill="#e0b08c"/><path d="M296 206q0-50 22-50t22 50z" fill="#34d399"/><path d="M346 176L386 176" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M386 176L375 182L375 170z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M346 176L386 176"/></circle><text x="340" y="240" text-anchor="middle" font-size="15" fill="#a9b7c6">another copy</text><text x="109" y="212" text-anchor="middle" font-size="15" fill="#f3ead2">finishes here</text><path d="M10 221H390" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "Closing is opening in reverse"
+como = "Steps. Read from left to right. The database is last, because the requests still need it."
+alt = "Four steps of the shutdown: turn the sign, wait for the notice to spread, finish the requests, close the database"
+spec = '''{"type":"chevrons","title":"","represents":"the order of the shutdown","steps":[{"label":"Turn the sign","sub":"health 503"},{"label":"Wait","sub":"everyone notices"},{"label":"Finish","sub":"in progress"},{"label":"Close DB","sub":"last of all"}]}'''

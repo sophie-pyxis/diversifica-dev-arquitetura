@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "When a program spends its time waiting, several threads can wait at once. When it spends its time computing in Python, the usual route is several processes."
+imagine = """
+At the local launderette, Rosa starts three machines at once. While they spin, Rosa only waits. Three machines are no more tiring than one.
+
+Folding is different. Rosa's hands fold one item at a time, and starting more machines does not help. To fold faster, she needs another person. A **thread** is a line of execution inside the same program, like a running machine. A **process** is a separate program with its own memory, like another person at another table.
+"""
+
+[preveja]
+intro = "`Barrier(3)` is a meeting point: nobody gets through until three threads are waiting there. We use it to prove that the three waits happen together, without measuring time."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+def wash(basket, meeting=Barrier(3)):
+    meeting.wait(timeout=5)
+    return f"{basket}: done"
+
+baskets = ["towels", "sheets", "uniforms"]
+with ThreadPoolExecutor(max_workers=3) as machines:
+    for note in machines.map(wash, baskets):
+        print(note)
+print("The three waits happened together")
+'''
+pergunta = "The first thread stops at the meeting point and waits for the others. Does the program hang for ever, or does it show the three notes? If it shows them, in what order?"
+resposta = "It shows the three notes, in the order of the list: towels, sheets, uniforms. The three threads reached the meeting point and were let through together. `map` hands back results in the order of the requests, even if the tasks finish in a different order."
+
+[rodar]
+intro = "Stop at the `for` line. The main program waits there while the three threads meet."
+
+[[linhas]]
+n = 1
+faz = "Brings in a ready-made pool of threads from the standard library."
+porque = "It creates, reuses and shuts down the threads for you."
+[[linhas]]
+n = 2
+faz = "Brings in the meeting point."
+porque = "It is here for this demonstration. You will hardly ever see it in an ordinary service."
+[[linhas]]
+n = 4
+faz = "Creates the task. The meeting point is created once, along with the function."
+porque = "Every call receives the same default value, so the three threads use the same point."
+[[linhas]]
+n = 5
+faz = "Waits until three threads are at this point, for 5 seconds at most."
+porque = "It plays the part of the network or the disk: idle time, no computing. The limit avoids hanging if something goes wrong."
+[[linhas]]
+n = 6
+faz = "Returns the note."
+porque = "It only gets here after the three have met."
+[[linhas]]
+n = 8
+faz = "Stores the three tasks."
+porque = "They are three independent waits."
+[[linhas]]
+n = 9
+faz = "Opens a pool of up to three threads."
+porque = "The `with` waits for all of them to finish and closes the pool at the end."
+[[linhas]]
+n = 10
+faz = "Hands over one task per basket and receives the notes in order."
+porque = "This is also where an error raised in a thread shows up in the main program."
+[[linhas]]
+n = 11
+faz = "Shows the current note."
+porque = "Only the main program writes to the screen, so the output does not get mixed up."
+[[linhas]]
+n = 12
+faz = "Wraps up."
+porque = "With one thread at a time, the meeting point would never gather three, and the program would stop with an error."
+
+[quebre]
+intro = "Pleased with the result, the team also uses threads to work out statistics in pure Python. The model below estimates the time. It is a sum with invented numbers, not a measurement."
+codigo = '''
+def duration(tasks, waiting, computing, cores, mode):
+    if mode == "threads":
+        return max(waiting + computing, tasks * computing)
+    rounds = -(-tasks // cores)
+    return (waiting + computing) * rounds
+
+mode = "threads"
+print("Waiting for 6 s:", duration(4, 6, 0, 4, mode), "s")
+print("Computing for 6 s:", duration(4, 0, 6, 4, mode), "s")
+'''
+ler = """
+The four waits of 6 seconds fit into 6 seconds. The four computations of 6 seconds take 24, as if they were done in a queue.
+
+Ordinary Python, called CPython, has an internal lock, the **GIL**: only one thread at a time runs Python code. While it waits for the network or the disk, a thread lets go of the lock. While they compute in pure Python, threads compete for that lock and add no speed.
+"""
+conserto = '''
+def duration(tasks, waiting, computing, cores, mode):
+    if mode == "threads":
+        return max(waiting + computing, tasks * computing)
+    rounds = -(-tasks // cores)
+    return (waiting + computing) * rounds
+
+print("Waiting for 6 s:", duration(4, 6, 0, 4, "threads"), "s")
+print("Computing for 6 s:", duration(4, 0, 6, 4, "processes"), "s")
+'''
+porque = "Each process has its own Python and its own lock, so four cores compute at the same time. The price is left out of the sum: starting processes takes time, and data has to be copied between them. For short tasks, that price can be higher than the gain."
+
+[agora]
+pedido = 'Write `choose(waiting, computing)`, which receives the seconds each part of a task takes. It returns `"none"` if the whole task takes less than 1 second, `"threads"` if the waiting is longer and `"processes"` if the computing is longer. Try it with three tasks: downloading book covers (4 and 0.2), compressing videos (0.5 and 30) and adding up a short list (0 and 0.01).'
+dica = 'Check the cheapest case first, `"none"`. Then compare the two numbers.'
+solucao = '''
+def choose(waiting, computing):
+    if waiting + computing < 1:
+        return "none"
+    return "threads" if waiting >= computing else "processes"
+
+tasks = {
+    "download covers": (4, 0.2),
+    "compress videos": (0.5, 30),
+    "add up a short list": (0, 0.01),
+}
+for name, (waiting, computing) in tasks.items():
+    print(f"{name}: {choose(waiting, computing)}")
+'''
+explica = "The rule is a starting point, and the 1-second limit was made up for this exercise. Measure before you decide. Libraries written in C, such as NumPy, can let go of the GIL while they compute, and then threads help too."
+
+[lembrar]
+resumo = "A lot of waiting calls for threads. A lot of computing in Python calls for processes. A small job calls for neither."
+[[lembrar.perguntas]]
+p = "Why do threads help to download ten files but not to add up ten large lists?"
+r = "Downloading is waiting, and a thread lets go of the GIL while it waits. Adding in pure Python is computing, and only one thread at a time runs Python code."
+[[lembrar.perguntas]]
+p = "What do threads share that processes do not?"
+r = "Memory. Threads in the same program see the same objects. Processes have separate memories and exchange copies."
+[[lembrar.perguntas]]
+p = "What is Python without the GIL?"
+r = "An alternative build of CPython, called free-threaded, available since 3.13. In it, threads can compute in parallel. The Python installed by default still uses the GIL."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: concurrent.futures"
+url = "https://docs.python.org/3/library/concurrent.futures.html"
+apoia = "The pools of threads and processes, and the order of the results from `map`."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: support for free threading"
+url = "https://docs.python.org/3/howto/free-threading-python.html"
+apoia = "The build without the GIL has existed since CPython 3.13 and is separate from the default one."
+[[fontes]]
+tipo = "cientifica"
+texto = "Meier, Rigo and Gross (2018), Virtual machine design for parallel dynamic programming languages"
+url = "https://doi.org/10.1145/3276479"
+apoia = "Why running threads in parallel is hard for dynamic languages, the family Python belongs to. DOI 10.1145/3276479."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "Three machines spin together, but one pair of hands folds one item at a time"
+como = "Illustration. On the left, waiting: the three machines work at the same time. On the right, computing: the pile of clothes goes through one person."
+alt = "Three washing machines running at the same time, next to a person folding one item while a pile waits"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><rect x="92" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><rect x="170" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><circle cx="49" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><circle cx="127" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><circle cx="205" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><g fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"><path d="M35 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 49 112;360 49 112" dur="3s" repeatCount="indefinite"/></path><path d="M113 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 127 112;360 127 112" dur="3s" repeatCount="indefinite"/></path><path d="M191 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 205 112;360 205 112" dur="3s" repeatCount="indefinite"/></path></g><circle cx="28" cy="72" r="4" fill="#34d399"/><circle cx="106" cy="72" r="4" fill="#34d399"/><circle cx="184" cy="72" r="4" fill="#34d399"/><path d="M254 30V210" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="318" cy="78" r="19" fill="#8a5a35"/><path d="M299 74q1-22 19-22t19 22q-8-8-19-8t-19 8z" fill="#facc15"/><path d="M284 150q0-52 34-52t34 52z" fill="#f472b6"/><rect x="264" y="150" width="124" height="10" rx="2" fill="#7a4a2b"/><rect x="270" y="138" width="34" height="12" rx="3" fill="#facc15"/><rect x="338" y="126" width="38" height="8" rx="2" fill="#6aaeff"/><rect x="338" y="134" width="38" height="8" rx="2" fill="#34d399"/><rect x="338" y="142" width="38" height="8" rx="2" fill="#c084fc"/><path d="M296 120L290 138" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 120L322 140" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="127" y="34" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">Waiting: together</text><text x="324" y="34" text-anchor="middle" font-size="17" fill="#f472b6" font-weight="700">Computing: one</text><text x="127" y="190" text-anchor="middle" font-size="16" fill="#e6edf3">three threads</text><text x="127" y="212" text-anchor="middle" font-size="16" fill="#a9b7c6">6 s in total</text><text x="324" y="190" text-anchor="middle" font-size="16" fill="#e6edf3">one GIL</text><text x="324" y="212" text-anchor="middle" font-size="16" fill="#a9b7c6">one item at a time</text></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "quebre"
+titulo = "Threads for waiting, processes for computing"
+como = "Bars with the seconds from the lesson's model, for four 6-second tasks on four cores. A shorter bar is better."
+alt = "Bars: waiting with threads takes 6 seconds, computing with threads takes 24 and computing with processes takes 6"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"seconds estimated by the model","x":["Wait: threads","Compute: threads","Compute: processes"],"series":[{"name":"Seconds","values":[6,24,6]}]}'''

@@ -1,0 +1,212 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma fila guarda o trabalho lento para depois. Quem pediu recebe a resposta logo, e um trabalhador à parte cuida da tarefa no ritmo dele."
+imagine = """
+Você leva a bicicleta à oficina da Neide. Ela anota o serviço, entrega uma senha e você vai embora. Ninguém fica no balcão vendo a corrente ser trocada.
+
+A senha não diz que a bicicleta está pronta. Diz que o pedido foi aceito e está guardado. As bicicletas são consertadas na ordem, por quem estiver livre.
+"""
+
+[preveja]
+intro = "Aqui a fila mora na memória do programa, para você ver cada passo. Se o programa cair, ela some. Em um serviço, a fila fica fora dele: em um servidor de filas ou em uma tabela do banco."
+codigo = '''
+from collections import deque
+
+fila = deque()
+enviados = []
+
+def inscrever(nome):
+    fila.append(nome)
+    return 202, "inscrição recebida"
+
+def trabalhar():
+    while fila:
+        enviados.append(fila.popleft())
+
+print(inscrever("Ana"), "mensagens enviadas:", len(enviados))
+print(inscrever("Davi"), "mensagens enviadas:", len(enviados))
+trabalhar()
+print("Depois:", enviados)
+'''
+pergunta = "A pessoa recebe a resposta `202` antes ou depois de a mensagem de boas-vindas ser enviada? Quantas mensagens aparecem como enviadas nas duas primeiras linhas?"
+resposta = "Antes. As duas primeiras linhas mostram 0 mensagens enviadas. As duas só saem quando `trabalhar` executa. O código `202 Accepted` significa que o pedido foi aceito, mas o trabalho ainda não terminou."
+
+[rodar]
+intro = "Acompanhe a caixa `fila`. Ela cresce a cada inscrição e esvazia de uma vez quando o trabalhador entra."
+
+[[linhas]]
+n = 1
+faz = "Traz o `deque`, uma lista boa para tirar itens do começo."
+porque = "Tirar o primeiro item de uma lista comum obriga a mover todos os outros."
+[[linhas]]
+n = 3
+faz = "Cria a fila vazia."
+porque = "É o ponto de contato entre quem pede e quem trabalha."
+[[linhas]]
+n = 4
+faz = "Cria o registro do que foi enviado."
+porque = "Simula o serviço de mensagens."
+[[linhas]]
+n = 6
+faz = "Cria a inscrição, a parte que atende a pessoa."
+porque = "Ela precisa ser rápida."
+[[linhas]]
+n = 7
+faz = "Coloca a tarefa no fim da fila."
+porque = "Guarda só o necessário para fazer o trabalho depois."
+[[linhas]]
+n = 8
+faz = "Responde na hora."
+porque = "O 202 promete que o pedido foi guardado. Ele não promete que o trabalho deu certo."
+[[linhas]]
+n = 10
+faz = "Cria o trabalhador."
+porque = "Em um serviço, ele roda em outro processo e pode ter várias cópias."
+[[linhas]]
+n = 11
+faz = "Repete enquanto houver tarefa."
+porque = "Um trabalhador de verdade fica esperando a próxima."
+[[linhas]]
+n = 12
+faz = "Tira a primeira da fila e envia."
+porque = "Quem chegou antes sai antes."
+[[linhas]]
+n = 14
+faz = "Inscreve Ana e mostra a resposta."
+porque = "Nenhuma mensagem foi enviada ainda."
+[[linhas]]
+n = 15
+faz = "Inscreve Davi."
+porque = "A fila agora tem duas tarefas, e as duas pessoas já foram atendidas."
+[[linhas]]
+n = 16
+faz = "Executa o trabalho guardado."
+porque = "Um pico de inscrições só faria a fila crescer. O balcão continuaria rápido."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado."
+porque = "A ordem de chegada foi mantida."
+
+[quebre]
+intro = "O envio para Davi falha na primeira tentativa, porque a rede caiu. O trabalhador tira a tarefa da fila **antes** de enviar."
+codigo = '''
+from collections import deque
+
+fila = deque(["Ana", "Davi", "Lia"])
+falhas = {"Davi": 1}
+enviados = []
+
+def enviar(nome):
+    if falhas.get(nome, 0) > 0:
+        falhas[nome] -= 1
+        raise ConnectionError("rede fora")
+    enviados.append(nome)
+
+while fila:
+    nome = fila.popleft()
+    try:
+        enviar(nome)
+    except ConnectionError:
+        print("falhou:", nome)
+print("Enviados:", enviados, "Na fila:", list(fila))
+'''
+ler = """
+O programa termina bem, mas Davi sumiu. Ele não está entre os enviados nem na fila.
+
+A tarefa saiu da fila antes de o trabalho dar certo. Quando o envio falhou, não havia mais nada para tentar de novo.
+"""
+conserto = '''
+from collections import deque
+
+fila = deque([("Ana", 0), ("Davi", 0), ("Lia", 0)])
+falhas = {"Davi": 1}
+enviados, mortas = [], []
+
+def enviar(nome):
+    if falhas.get(nome, 0) > 0:
+        falhas[nome] -= 1
+        raise ConnectionError("rede fora")
+    enviados.append(nome)
+
+while fila:
+    nome, tentativas = fila[0]
+    try:
+        enviar(nome)
+    except ConnectionError:
+        destino = fila if tentativas < 2 else mortas
+        destino.append((nome, tentativas + 1))
+    fila.popleft()
+print("Enviados:", enviados, "Sem solução:", mortas)
+'''
+porque = "Primeiro o trabalho, depois a confirmação. Olhar com `fila[0]` não remove. Quem falha volta para o fim, até três tentativas. Depois disso vai para a **fila de mensagens mortas**, onde uma pessoa investiga. O preço: se o programa cair entre enviar e remover, a tarefa roda de novo. Por isso, o trabalho precisa aceitar repetição."
+
+[agora]
+pedido = "Uma fila aguenta um pico? A cada minuto chegam `[5, 5, 5, 5, 1, 1, 1, 1, 1, 1]` tarefas, e o trabalhador faz até 3 por minuto. Mostre o tamanho da fila no fim de cada minuto, o maior tamanho e em que minuto ela esvazia."
+dica = "A cada minuto: `tamanho = max(0, tamanho + chegaram - 3)`. Guarde os tamanhos em uma lista."
+solucao = '''
+chegadas = [5, 5, 5, 5, 1, 1, 1, 1, 1, 1]
+tamanho = 0
+tamanhos = []
+for chegaram in chegadas:
+    tamanho = max(0, tamanho + chegaram - 3)
+    tamanhos.append(tamanho)
+print("Fim de cada minuto:", tamanhos)
+print("Maior fila:", max(tamanhos))
+print("Vazia no minuto", tamanhos.index(0) + 1)
+'''
+explica = "O pico passa e a fila esvazia, porque depois chegam menos tarefas do que o trabalhador faz. Se o ritmo de 5 por minuto continuasse, a fila cresceria sem parar. Fila absorve pico, não falta de capacidade. Vigie a idade da tarefa mais antiga: ela mostra quanto a pessoa está esperando."
+
+[lembrar]
+resumo = "Guarde, responda, trabalhe depois. Só tire da fila o que já deu certo."
+[[lembrar.perguntas]]
+p = "O que o código 202 promete?"
+r = "Que o pedido foi aceito para processamento. O trabalho pode ainda não ter começado, e pode falhar depois."
+[[lembrar.perguntas]]
+p = "Por que confirmar só depois de concluir?"
+r = "Se o trabalhador cair no meio, a tarefa continua na fila. O preço é que ela pode rodar duas vezes."
+[[lembrar.perguntas]]
+p = "Para que serve a fila de mensagens mortas?"
+r = "Para tirar do caminho a tarefa que falha sempre, sem perdê-la. Ela precisa de alarme e de uma pessoa responsável."
+[[lembrar.perguntas]]
+p = "A fila não para de crescer. O que fazer?"
+r = "Aumentar os trabalhadores, reduzir a entrada ou o custo de cada tarefa. Uma fila maior só adia o problema."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP, código 202"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O 202 indica pedido aceito, com processamento ainda não concluído."
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A proof for the queuing formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "Em um sistema estável, o número médio de itens é a taxa de chegada vezes o tempo médio de permanência. DOI 10.1287/opre.9.3.383."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: fila para nivelar a carga"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+apoia = "A fila como amortecedor entre quem pede e quem processa, para suavizar picos."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "A senha sai na hora; o conserto vem depois"
+como = "Ilustração. À esquerda, o balcão entrega a senha. As bicicletas esperam em ordem até chegar à bancada."
+alt = "Balcão de oficina com uma senha de número 12; duas bicicletas esperam em fila e uma terceira está na bancada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="96" width="88" height="110" rx="6" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><text x="58" y="156" text-anchor="middle" font-size="17" fill="#e6edf3">balcão</text><rect x="30" y="54" width="56" height="34" rx="5" fill="#facc15"/><text x="58" y="77" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">12</text><g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#6aaeff"><circle cx="134" cy="178" r="15"/><circle cx="172" cy="178" r="15"/><path d="M134 178l12-26h20l6 26M146 152l8 26h-20M154 178l12-26M162 144h10M142 148h10"/></g><g stroke="#34d399"><circle cx="212" cy="178" r="15"/><circle cx="250" cy="178" r="15"/><path d="M212 178l12-26h20l6 26M224 152l8 26h-20M232 178l12-26M240 144h10M220 148h10"/></g></g><path d="M116 120L280 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M280 120L269 126L269 114z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M116 120L280 120"/></circle><text x="190" y="108" text-anchor="middle" font-size="16" fill="#a9b7c6">fila, em ordem</text><rect x="290" y="168" width="100" height="10" rx="3" fill="#8a5a35"/><rect x="298" y="178" width="8" height="40" rx="2" fill="#8a5a35"/><rect x="374" y="178" width="8" height="40" rx="2" fill="#8a5a35"/><g fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="322" cy="152" r="15"/><circle cx="360" cy="152" r="15"/><path d="M322 152l12-26h20l6 26M334 126l8 26h-20M342 152l12-26M350 118h10M330 122h10"/></g><text x="340" y="92" text-anchor="middle" font-size="17" fill="#e6edf3">bancada</text><path d="M14 218H390" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "pico"
+secao = "agora"
+titulo = "A fila absorve o pico e esvazia no minuto 8"
+como = "Linha com o tamanho da fila no fim de cada minuto. Ela sobe enquanto chegam 5 e desce quando chega 1."
+alt = "Linha do tamanho da fila por minuto: 2, 4, 6, 8, 6, 4, 2, 0, 0, 0"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"tarefas na fila","x":["1","2","3","4","5","6","7","8","9","10"],"series":[{"name":"Fila","values":[2,4,6,8,6,4,2,0,0,0]}]}'''
+[[visuais]]
+id = "caminho"
+secao = "quebre"
+titulo = "Só sai da fila o que deu certo ou foi separado"
+como = "Fluxo de uma tarefa. Siga as setas. A falha tem dois destinos: tentar de novo ou a fila de mortas."
+alt = "Estados de uma tarefa: na fila, em trabalho, concluída; se falha volta para a fila, e depois de três falhas vai para a fila de mortas"
+spec = '''{"type":"state","title":"","represents":"a vida de uma tarefa","states":[{"id":"f","label":"Na fila","col":0,"row":0,"initial":true},{"id":"t","label":"Tentando","col":1,"row":0},{"id":"c","label":"Concluída","col":2,"row":0,"final":true},{"id":"m","label":"Morta","col":2,"row":1,"final":true}],"transitions":[{"from":"f","to":"t","label":"pega"},{"from":"t","to":"f","label":"falha"},{"from":"t","to":"c","label":"dá certo"},{"from":"t","to":"m","label":"3 falhas"}]}'''

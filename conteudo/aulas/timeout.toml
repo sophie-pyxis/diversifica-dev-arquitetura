@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Toda chamada que depende de outra máquina precisa de um prazo. Quando ele acaba, o trabalho é cancelado e quem pediu recebe uma resposta clara."
+imagine = """
+Você espera o ônibus para uma consulta às 9h. Se ele não passar até 8h30, você muda de plano: chama uma carona ou liga avisando. Sem esse limite, você ficaria no ponto o dia inteiro.
+
+Um programa sem prazo faz isso. Ele segura a conexão, a memória e a vez, esperando uma resposta que talvez nunca venha.
+"""
+
+[preveja]
+intro = "O `asyncio.Event()` é um aviso que alguém liga. Aqui ninguém liga, então a espera nunca acabaria sozinha: é um serviço que parou de responder. O prazo é real, de 0,05 segundo, mas o resultado não depende da velocidade da máquina."
+codigo = '''
+import asyncio
+
+async def buscar_horario(chegou, diario):
+    try:
+        await chegou.wait()
+        return "ônibus às 8h10"
+    finally:
+        diario.append("conexão fechada")
+
+async def responder():
+    diario = []
+    try:
+        async with asyncio.timeout(0.05):
+            await buscar_horario(asyncio.Event(), diario)
+    except TimeoutError:
+        diario.append("prazo esgotado: tente mais tarde")
+    return diario
+
+print(asyncio.run(responder()))
+'''
+pergunta = "O serviço nunca responde. O que aparece: só o aviso de prazo, ou também `conexão fechada`? Em que ordem?"
+resposta = "Aparecem os dois, e `conexão fechada` vem primeiro. O prazo **cancela** a busca. O cancelamento chega ao `await` como uma exceção, o `finally` faz a limpeza, e só depois o `TimeoutError` chega a quem pediu."
+
+[rodar]
+intro = "O resultado aparece em uma linha só. Leia a lista da esquerda para a direita: primeiro a limpeza, depois a resposta."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca."
+porque = "O `asyncio.timeout` existe desde o Python 3.11."
+[[linhas]]
+n = 3
+faz = "Cria a busca, que recebe o aviso e o diário."
+porque = "Representa uma chamada a outro serviço."
+[[linhas]]
+n = 4
+faz = "Abre um trecho com limpeza garantida."
+porque = "Uma conexão aberta precisa ser devolvida em qualquer final."
+[[linhas]]
+n = 5
+faz = "Espera o aviso, que nunca vem."
+porque = "É aqui que a tarefa está quando o prazo acaba."
+[[linhas]]
+n = 6
+faz = "Devolveria o horário."
+porque = "Esta linha não executa nesta aula."
+[[linhas]]
+n = 7
+faz = "Abre a parte que roda sempre."
+porque = "Sucesso, erro ou cancelamento passam por aqui."
+[[linhas]]
+n = 8
+faz = "Anota que a conexão foi fechada."
+porque = "Sem isso, cada prazo estourado deixaria uma conexão presa."
+[[linhas]]
+n = 10
+faz = "Cria a resposta a quem pediu."
+porque = "É a função que decide o prazo."
+[[linhas]]
+n = 11
+faz = "Cria um diário vazio."
+porque = "Mostra a ordem dos acontecimentos."
+[[linhas]]
+n = 12
+faz = "Abre o trecho que pode falhar."
+porque = "Prazo esgotado é um caso previsto."
+[[linhas]]
+n = 13
+faz = "Define o prazo de 0,05 segundo para tudo o que está no bloco."
+porque = "Passado o prazo, o que estiver esperando é cancelado."
+[[linhas]]
+n = 14
+faz = "Faz a busca com um aviso que ninguém liga."
+porque = "Simula o serviço parado."
+[[linhas]]
+n = 15
+faz = "Recebe o prazo esgotado."
+porque = "O bloco transforma o cancelamento em `TimeoutError`."
+[[linhas]]
+n = 16
+faz = "Anota a resposta."
+porque = "Em uma API, aqui entraria uma resposta de erro, como `504`."
+[[linhas]]
+n = 17
+faz = "Devolve o diário."
+porque = "A função terminou no prazo, mesmo com o outro lado parado."
+[[linhas]]
+n = 19
+faz = "Executa e mostra."
+porque = "Em nenhum caso o programa fica preso."
+
+[quebre]
+intro = "Uma página faz três chamadas, uma depois da outra. Cada uma tem prazo de 2 segundos, e a equipe acha que está protegida. O navegador desiste em 3 segundos. O código soma os prazos no pior caso."
+codigo = '''
+prazo_total = 3
+gasto = 0
+for etapa in ["turma", "notas", "foto"]:
+    limite = 2
+    gasto += limite
+    print(f"{etapa}: até {limite} s, total {gasto} s")
+print("Passou do prazo de quem pediu?", gasto > prazo_total)
+'''
+ler = """
+Nenhum erro na tela, mas o total chega a 6 segundos. A pessoa desistiu aos 3, e o servidor continuou trabalhando por uma resposta que ninguém vai ler.
+
+Cada chamada olhou para o próprio relógio. Ninguém olhou para o relógio de quem pediu.
+"""
+conserto = '''
+prazo_total = 3
+gasto = 0
+for etapa in ["turma", "notas", "foto"]:
+    limite = min(2, prazo_total - gasto)
+    if limite <= 0:
+        print(f"{etapa}: sem tempo, não chama")
+        continue
+    gasto += limite
+    print(f"{etapa}: até {limite} s, total {gasto} s")
+print("Passou do prazo de quem pediu?", gasto > prazo_total)
+'''
+porque = "Um prazo único, medido desde a chegada do pedido, passa de etapa em etapa. Cada uma usa o que sobrou. Os nomes ajudam: **timeout** é quanto uma chamada pode durar; **deadline** é a hora em que o pedido inteiro perde o sentido."
+
+[agora]
+pedido = "Qual prazo escolher? Use as 20 medições inventadas em milissegundos: `[40, 42, 45, 47, 48, 50, 51, 52, 55, 58, 60, 62, 65, 70, 75, 80, 95, 120, 180, 4000]`. Para os prazos de 60, 200 e 5000, mostre quantas respostas seriam cortadas e quanto espera a pessoa mais azarada."
+dica = "Conte com `sum(m > prazo for m in medidas)`. A pior espera é o menor valor entre o prazo e a maior medida."
+solucao = '''
+medidas = [40, 42, 45, 47, 48, 50, 51, 52, 55, 58,
+           60, 62, 65, 70, 75, 80, 95, 120, 180, 4000]
+for prazo in [60, 200, 5000]:
+    cortadas = sum(m > prazo for m in medidas)
+    pior = min(prazo, max(medidas))
+    print(f"prazo {prazo} ms: corta {cortadas} de {len(medidas)}, pior espera {pior} ms")
+'''
+explica = "O prazo de 60 ms corta 9 respostas que chegariam bem. O de 5000 não protege: a pessoa espera 4 segundos. O de 200 corta só a que travou. Escolha o prazo a partir da distribuição medida, com folga acima do comum, e revise quando ela mudar."
+
+[lembrar]
+resumo = "Defina o prazo, cancele o trabalho e responda com clareza."
+[[lembrar.perguntas]]
+p = "Por que um prazo longo demais é perigoso?"
+r = "Cada pedido parado segura memória, conexão e vez. Com muitos deles, o serviço para mesmo sem ter defeito próprio."
+[[lembrar.perguntas]]
+p = "O que acontece com o trabalho quando o prazo do `asyncio.timeout` acaba?"
+r = "A tarefa é cancelada no `await` em que está. O `finally` ainda roda, e quem pediu recebe `TimeoutError`."
+[[lembrar.perguntas]]
+p = "Prazo esgotado significa que o outro lado não fez nada?"
+r = "Não. Ele pode ter feito e a resposta se perdeu. Antes de repetir uma ação que muda dados, é preciso garantir que ela não aconteça duas vezes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: prazos com asyncio.timeout"
+url = "https://docs.python.org/pt-br/3/library/asyncio-task.html"
+apoia = "O cancelamento da tarefa e a conversão em `TimeoutError`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Serviços grandes precisam de técnicas que tolerem a variação do tempo de resposta. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: prazos, novas tentativas e espera com variação"
+url = "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+apoia = "Por que pôr prazo em toda chamada remota e como escolher o valor a partir da latência medida."
+
+[[visuais]]
+id = "ponto"
+secao = "imagine"
+titulo = "Depois das 8h30, o plano muda"
+como = "Ilustração. O ponteiro percorre o prazo, a fatia amarela. No fim dela, a pessoa deixa o ponto e usa o plano B."
+alt = "Relógio com uma fatia amarela até 8h30 ao lado de um ponto de ônibus vazio, com uma seta para um telefone escrito plano B"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="96" cy="104" r="70" fill="#2a3646" stroke="#94a3b8" stroke-width="5"/><path d="M96 104V40A64 64 0 0 1 96 168z" fill="#facc15" opacity=".35"/><circle cx="96" cy="104" r="5" fill="#e6edf3"/><path d="M96 104V48" stroke="#facc15" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 96 104;180 96 104;180 96 104" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><text x="96" y="26" text-anchor="middle" font-size="15" fill="#a9b7c6">8h</text><text x="96" y="160" text-anchor="middle" font-size="15" fill="#e6edf3">8h30</text><path d="M216 60V196" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="192" y="34" width="48" height="34" rx="6" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><text x="216" y="57" text-anchor="middle" font-size="16" fill="#6aaeff" font-weight="700">BUS</text><circle cx="256" cy="130" r="14" fill="#8a5a35"/><path d="M236 196q0-50 20-50t20 50z" fill="#c084fc"/><path d="M190 197H290" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 120L328 120" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M328 120L317 126L317 114z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M286 120L328 120"/></circle><rect x="330" y="78" width="60" height="84" rx="8" fill="#0f1419" stroke="#34d399" stroke-width="4"/><text x="360" y="118" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">plano</text><text x="360" y="138" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">B</text><text x="96" y="204" text-anchor="middle" font-size="17" fill="#e6edf3">prazo</text><text x="250" y="226" text-anchor="middle" font-size="17" fill="#a9b7c6">sem ônibus</text></svg>
+'''
+[[visuais]]
+id = "relogios"
+secao = "quebre"
+titulo = "Três prazos separados somam mais do que a pessoa espera"
+como = "Barras em segundos. Cada etapa tem prazo de 2. Compare a soma com o limite de quem pediu."
+alt = "Barras em segundos: turma 2, notas 2, foto 2, soma 6 e limite de quem pediu 3"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"segundos no pior caso","x":["Turma","Notas","Foto","Soma","Limite da pessoa"],"series":[{"name":"Segundos","values":[2,2,2,6,3]}]}'''
+[[visuais]]
+id = "cancelar"
+secao = "linhas"
+titulo = "O cancelamento limpa antes de responder"
+como = "Estados. Siga as setas a partir do ponto claro. Os dois caminhos passam pela limpeza."
+alt = "Estados de uma chamada: esperando vai para limpando quando a resposta chega ou quando o prazo acaba; depois termina em respondida ou sem tempo"
+spec = '''{"type":"state","title":"","represents":"uma chamada com prazo","states":[{"id":"e","label":"Esperando","col":0,"row":0,"initial":true},{"id":"l","label":"Limpando","col":1,"row":0},{"id":"r","label":"Respondida","col":2,"row":0,"final":true},{"id":"t","label":"Sem tempo","col":2,"row":1,"final":true}],"transitions":[{"from":"e","to":"l","label":"chega ou cancela"},{"from":"l","to":"r","label":"chegou"},{"from":"l","to":"t","label":"cancelou"}]}'''

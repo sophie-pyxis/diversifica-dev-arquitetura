@@ -1,0 +1,196 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Desligar um serviço faz parte da vida dele. Primeiro ele para de aceitar pedidos, depois termina os que já começou e só então fecha."
+imagine = """
+Às seis da tarde, a padaria vira a placa para "fechado". Quem já está lá dentro é atendido até o fim. Só depois alguém apaga o forno e a luz.
+
+Se apagassem a luz primeiro, haveria gente no escuro com o pão pago e sem levar. Se não virassem a placa, a padaria nunca conseguiria fechar.
+"""
+
+[preveja]
+intro = "A cada atualização, a plataforma manda o serviço antigo parar e dá um prazo. O relógio aqui é simulado: cada volta do laço vale um segundo, e um pedido termina por segundo."
+codigo = '''
+servico = {"aberto": True, "em_andamento": ["pedido 1", "pedido 2"]}
+
+def saude():
+    return 200 if servico["aberto"] else 503
+
+def desligar(prazo):
+    servico["aberto"] = False
+    for segundo in range(1, prazo + 1):
+        if not servico["em_andamento"]:
+            return f"fechou limpo no segundo {segundo}"
+        print("terminou:", servico["em_andamento"].pop(0))
+    return f"prazo acabou, perdidos: {servico['em_andamento']}"
+
+print("saúde antes:", saude())
+print(desligar(prazo=5))
+print("saúde depois:", saude())
+'''
+pergunta = "O serviço recebe a ordem de parar com dois pedidos em andamento e prazo de 5 segundos. Ele perde os pedidos, ou termina os dois antes de fechar?"
+resposta = "Termina os dois e fecha no segundo 3, sem gastar o prazo todo. A saúde passa a responder 503 logo no começo do desligamento, para que ninguém mande pedidos novos."
+
+[rodar]
+intro = "Olhe a caixa `servico` nas três últimas linhas. O campo `aberto` muda antes de a lista esvaziar."
+
+[[linhas]]
+n = 1
+faz = "Cria o serviço, aberto e com dois pedidos no meio do caminho."
+porque = "É a situação comum quando chega uma atualização."
+[[linhas]]
+n = 3
+faz = "Cria a verificação de saúde."
+porque = "Outra máquina chama este endereço a cada poucos segundos."
+[[linhas]]
+n = 4
+faz = "Responde 200 se aceita pedidos e 503 se não aceita."
+porque = "O número é lido por programas. O texto ficaria para pessoas."
+[[linhas]]
+n = 6
+faz = "Cria o desligamento, com prazo."
+porque = "Sem prazo, um pedido travado impediria a atualização."
+[[linhas]]
+n = 7
+faz = "Vira a placa."
+porque = "Vem antes de tudo. Os pedidos novos vão para outra cópia."
+[[linhas]]
+n = 8
+faz = "Conta os segundos do prazo."
+porque = "Representa a espera pelos pedidos em andamento."
+[[linhas]]
+n = 9
+faz = "Verifica se já terminou tudo."
+porque = "Não é preciso esperar o prazo inteiro."
+[[linhas]]
+n = 10
+faz = "Fecha limpo."
+porque = "Aqui entraria fechar o banco e as conexões, nesta ordem: por último o que todos usam."
+[[linhas]]
+n = 11
+faz = "Termina um pedido."
+porque = "A pessoa recebe a resposta e nem percebe a troca."
+[[linhas]]
+n = 12
+faz = "Se o prazo acabou, conta o que ficou para trás."
+porque = "Esses pedidos serão cortados. O registro ajuda a ajustar o prazo."
+[[linhas]]
+n = 14
+faz = "Mostra a saúde antes."
+porque = "O serviço está recebendo."
+[[linhas]]
+n = 15
+faz = "Desliga com prazo de 5 segundos."
+porque = "Dois segundos de trabalho cabem."
+[[linhas]]
+n = 16
+faz = "Mostra a saúde depois."
+porque = "Quem perguntar é avisado para ir a outro lugar."
+
+[quebre]
+intro = "Na pressa de liberar recursos, o desligamento fecha o banco antes de terminar os pedidos."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE presenca (pessoa TEXT)")
+em_andamento = ["Ana", "Davi"]
+
+def desligar():
+    banco.close()
+    for pessoa in em_andamento:
+        banco.execute("INSERT INTO presenca VALUES (?)", (pessoa,))
+        print("gravou:", pessoa)
+
+desligar()
+'''
+ler = """
+A última linha diz que não é possível usar um banco fechado: `Cannot operate on a closed database`. A presença de Ana e de Davi se perdeu.
+
+O erro só acontece durante uma atualização, dura um segundo e some. Por isso costuma ser tratado como azar.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE presenca (pessoa TEXT)")
+em_andamento = ["Ana", "Davi"]
+
+def desligar():
+    for pessoa in em_andamento:
+        banco.execute("INSERT INTO presenca VALUES (?)", (pessoa,))
+        print("gravou:", pessoa)
+    banco.commit()
+    banco.close()
+    print("banco fechado")
+
+desligar()
+'''
+porque = "Feche na ordem contrária à abertura: primeiro a porta de entrada, depois o trabalho, por último os recursos que o trabalho usa. O FastAPI tem um lugar para isso, a função de ciclo de vida, que executa um trecho ao iniciar e outro ao encerrar."
+
+[agora]
+pedido = "A ordem de parar chega como um sinal do sistema, o `SIGTERM`. Escreva um trabalhador que processa quatro tarefas. Ao receber o sinal, ele termina a tarefa atual e não começa outra. Para simular, envie o sinal ao próprio programa durante a tarefa 2, com `signal.raise_signal(signal.SIGTERM)`."
+dica = "Registre uma função com `signal.signal(signal.SIGTERM, funcao)`. Ela recebe dois parâmetros e só anota que é hora de parar. O laço consulta a anotação antes de cada tarefa."
+solucao = '''
+import signal
+
+parar = {"pedido": False}
+
+def ao_receber(numero, quadro):
+    parar["pedido"] = True
+
+signal.signal(signal.SIGTERM, ao_receber)
+for tarefa in [1, 2, 3, 4]:
+    if parar["pedido"]:
+        print("não começa a tarefa", tarefa)
+        break
+    if tarefa == 2:
+        signal.raise_signal(signal.SIGTERM)
+    print("terminou a tarefa", tarefa)
+print("saiu por vontade própria")
+'''
+explica = "Sem a função registrada, o sinal encerraria o programa no meio da tarefa 2. A função anota e volta depressa; o trabalho de fechar fica no laço, em um ponto seguro. Existe outro sinal, o `SIGKILL`, que não pode ser tratado: ele chega quando o prazo acaba."
+
+[lembrar]
+resumo = "Pare de aceitar, termine o que começou, feche os recursos por último e respeite o prazo."
+[[lembrar.perguntas]]
+p = "Quanto prazo o Kubernetes dá por padrão?"
+r = "30 segundos entre o pedido para terminar e o encerramento forçado, conforme a documentação consultada em dezembro de 2026. Dá para mudar por serviço."
+[[lembrar.perguntas]]
+p = "Por que não fechar a porta e sair na hora?"
+r = "Quem distribui os pedidos leva um tempo para perceber. Nesse intervalo ainda chegam pedidos. Muitos serviços esperam alguns segundos depois de avisar."
+[[lembrar.perguntas]]
+p = "O que fazer com um trabalho maior que o prazo?"
+r = "Não deixá-lo dentro do pedido. Mande para uma fila ou grave cada passo, para outra cópia continuar."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP, código 503"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O 503 indica que o servidor não pode atender por um tempo."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: ciclo de vida de um Pod"
+url = "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+apoia = "O sinal de término, o prazo padrão de 30 segundos e o encerramento forçado depois dele."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: signal"
+url = "https://docs.python.org/pt-br/3/library/signal.html"
+apoia = "Como registrar uma função para um sinal e quais sinais não podem ser tratados."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Placa virada, luz acesa"
+como = "Ilustração. A placa já diz fechado, mas a luz continua acesa para quem está dentro."
+alt = "Fachada de padaria com placa de fechado na porta; pela janela iluminada, duas pessoas são atendidas; do lado de fora, uma pessoa segue para outra loja"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="24" y="70" width="250" height="150" rx="4" fill="#5b3a25" stroke="#8a5a35" stroke-width="3"/><path d="M14 72L34 36H264L284 72z" fill="#fb8b8b"/><path d="M74 72L84 36M134 72L138 36M194 72L192 36M250 72L240 36" fill="none" stroke="#f3ead2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="149" y="62" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700">Padaria</text><rect x="44" y="92" width="130" height="96" rx="4" fill="#fde68a" stroke="#facc15" stroke-width="4"/><circle cx="82" cy="138" r="13" fill="#8a5a35"/><path d="M62 188q0-34 20-34t20 34z" fill="#c084fc"/><circle cx="134" cy="138" r="13" fill="#c98f6b"/><path d="M114 188q0-34 20-34t20 34z" fill="#6aaeff"/><rect x="196" y="92" width="62" height="128" rx="3" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="193" y="114" width="68" height="28" rx="4" fill="#f3ead2" stroke="#fb8b8b" stroke-width="2"/><text x="227" y="134" text-anchor="middle" font-size="14" fill="#14181d">fechado</text><circle cx="206" cy="172" r="4" fill="#facc15"/><circle cx="318" cy="140" r="15" fill="#e0b08c"/><path d="M296 206q0-50 22-50t22 50z" fill="#34d399"/><path d="M346 176L386 176" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M386 176L375 182L375 170z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M346 176L386 176"/></circle><text x="340" y="240" text-anchor="middle" font-size="15" fill="#a9b7c6">outra cópia</text><text x="109" y="212" text-anchor="middle" font-size="15" fill="#f3ead2">termina aqui</text><path d="M10 221H390" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "Fechar é abrir ao contrário"
+como = "Etapas. Leia da esquerda para a direita. O banco é o último, porque os pedidos ainda precisam dele."
+alt = "Quatro etapas do desligamento: vira a placa, espera avisar, termina os pedidos, fecha o banco"
+spec = '''{"type":"chevrons","title":"","represents":"a ordem do desligamento","steps":[{"label":"Vira a placa","sub":"saúde 503"},{"label":"Espera","sub":"todos percebem"},{"label":"Termina","sub":"em andamento"},{"label":"Fecha o banco","sub":"por último"}]}'''

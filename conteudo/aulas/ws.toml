@@ -1,0 +1,195 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Toda conexão longa cai um dia. Se cada mensagem tem um número, o cliente diz a última que recebeu e continua dali, sem buraco e sem repetição."
+imagine = """
+Seu Joel dita a lista da feira por telefone para a neta: um, farinha; dois, ovos. A ligação cai. Ele liga de volta, e ela diz: "parei no dois".
+
+Sem os números, ele teria de recomeçar tudo ou adivinhar. Com os números, ela sabe se faltou alguma coisa e reconhece um item repetido.
+"""
+
+[preveja]
+intro = "O servidor guarda as mensagens em um registro. Na dúvida, ele reenvia um pouco antes do ponto em que a conexão caiu. O cliente reconhece o que já viu."
+codigo = '''
+registro = [(1, "farinha"), (2, "ovos"), (3, "leite"), (4, "banana")]
+ultimo = 0
+
+def receber(mensagens):
+    global ultimo
+    for numero, texto in mensagens:
+        if numero <= ultimo:
+            print(numero, "repetida, ignora")
+            continue
+        print(numero, texto)
+        ultimo = numero
+
+receber(registro[:2])
+print("a ligação caiu depois da", ultimo)
+receber(registro[1:])
+print("última recebida:", ultimo)
+'''
+pergunta = "Na volta, o servidor manda de novo a partir da mensagem 2. A lista da neta fica com ovos duas vezes?"
+resposta = "Não. A mensagem 2 chega repetida e é ignorada, porque 2 não é maior que o último número. Depois entram a 3 e a 4. Repetir com número é seguro; perder em silêncio, não."
+
+[rodar]
+intro = "Olhe a caixa `ultimo`. Ela é tudo o que o cliente precisa guardar para retomar."
+
+[[linhas]]
+n = 1
+faz = "Cria o registro do servidor, com número e texto."
+porque = "O número pertence ao assunto, a lista, e não à conexão."
+[[linhas]]
+n = 2
+faz = "Começa sem nenhuma mensagem recebida."
+porque = "O cliente guarda este valor. Em um aplicativo, ele sobrevive ao fechamento da tela."
+[[linhas]]
+n = 4
+faz = "Cria o recebimento."
+porque = "Vale para a primeira conexão e para todas as retomadas."
+[[linhas]]
+n = 5
+faz = "Permite atualizar `ultimo`."
+porque = "Ele mora fora da função."
+[[linhas]]
+n = 6
+faz = "Percorre as mensagens que chegaram."
+porque = "Dentro de uma conexão WebSocket, elas chegam na ordem do envio."
+[[linhas]]
+n = 7
+faz = "Verifica se esta já foi vista."
+porque = "Os números só crescem, então uma comparação resolve."
+[[linhas]]
+n = 8
+faz = "Avisa e não usa o conteúdo."
+porque = "O reenvio é esperado. Não é um erro."
+[[linhas]]
+n = 9
+faz = "Pula para a próxima mensagem."
+porque = "Evita mostrar o item duas vezes."
+[[linhas]]
+n = 10
+faz = "Mostra a mensagem nova."
+porque = "Aqui a tela seria atualizada."
+[[linhas]]
+n = 11
+faz = "Anota o número."
+porque = "Só depois de usar a mensagem. Anotar antes poderia perdê-la em uma queda."
+[[linhas]]
+n = 13
+faz = "Recebe as duas primeiras."
+porque = "A conexão funciona."
+[[linhas]]
+n = 14
+faz = "Mostra em que ponto caiu."
+porque = "É o que o cliente envia ao voltar."
+[[linhas]]
+n = 15
+faz = "Recebe o reenvio, que começa na mensagem 2."
+porque = "O servidor prefere sobrar a faltar."
+[[linhas]]
+n = 16
+faz = "Mostra o fim."
+porque = "Quatro itens, sem buraco e sem repetição."
+
+[quebre]
+intro = "Ao voltar, o cliente caiu em outro servidor. Este numera as mensagens **por conexão**, começando do 1."
+codigo = '''
+ultimo = 2
+
+def receber(mensagens):
+    global ultimo
+    for numero, texto in mensagens:
+        if numero <= ultimo:
+            print(numero, texto, "-> repetida, ignora")
+        else:
+            print(numero, texto, "-> nova")
+            ultimo = numero
+
+nova_conexao = ["leite", "banana"]
+receber(enumerate(nova_conexao, start=1))
+'''
+ler = """
+Leite e banana eram novidades e foram descartadas como repetidas. O programa não mostra erro, e a lista fica incompleta.
+
+O cliente comparou números de duas contagens diferentes. O 1 da nova conexão não é o 1 da lista.
+"""
+conserto = '''
+ultimo = 2
+registro = [(1, "farinha"), (2, "ovos"), (3, "leite"), (4, "banana")]
+
+def receber(mensagens):
+    global ultimo
+    for numero, texto in mensagens:
+        if numero <= ultimo:
+            print(numero, texto, "-> repetida, ignora")
+        else:
+            print(numero, texto, "-> nova")
+            ultimo = numero
+
+receber([m for m in registro if m[0] > ultimo])
+'''
+porque = "O número nasce onde a ordem nasce, no registro que todos os servidores leem. Assim o cliente pode voltar por qualquer porta. Cuidado também com usar a hora como número: dois servidores têm relógios um pouco diferentes, e a ordem se perde."
+
+[agora]
+pedido = 'O servidor não guarda tudo para sempre. Aqui ele mantém só as 3 últimas mensagens. Escreva `retomar(guardadas, ultimo)`: se ainda dá para continuar sem buraco, devolva `("continua", mensagens)`; se não dá, devolva `("recarrega", [])`, para o cliente buscar a lista inteira na API. Teste com 8, 6 e 3.'
+dica = "Se a mais antiga guardada é a 7, quem parou na 6 ainda consegue. Quem parou na 5 perdeu a 6."
+solucao = '''
+guardadas = [(7, "sabão"), (8, "arroz"), (9, "café")]
+
+def retomar(guardadas, ultimo):
+    mais_antiga = guardadas[0][0]
+    if ultimo < mais_antiga - 1:
+        return "recarrega", []
+    return "continua", [m for m in guardadas if m[0] > ultimo]
+
+for ultimo in [8, 6, 3]:
+    print(ultimo, retomar(guardadas, ultimo))
+'''
+explica = "Dizer que não dá é parte do contrato. O pior caso seria devolver 7, 8 e 9 a quem parou na 3, sem avisar do buraco. O tamanho da janela é uma decisão: quanto tempo de queda a retomada precisa cobrir?"
+
+[lembrar]
+resumo = "Numere no registro, guarde o último, peça o que veio depois e recarregue se o buraco for grande demais."
+[[lembrar.perguntas]]
+p = "O WebSocket reconecta sozinho?"
+r = "Não. O protocolo não define reconexão nem retomada: é código seu ou de uma biblioteca. No SSE, o navegador reconecta e envia o último `id`."
+[[lembrar.perguntas]]
+p = "Se o TCP já garante a ordem, para que numerar?"
+r = "A garantia vale dentro de uma conexão. Quando ela cai, você não sabe o que chegou, e a próxima conexão é outra conversa."
+[[lembrar.perguntas]]
+p = "O que acontece quando mil clientes caem juntos?"
+r = "Todos voltam ao mesmo tempo. Use espera crescente com sorteio, para não derrubar o servidor que acabou de voltar."
+[[lembrar.perguntas]]
+p = "A conexão foi autenticada na abertura. Isso vale por duas horas?"
+r = "Não. A sessão pode vencer ou ser revogada nesse tempo. O servidor precisa conferir de novo e fechar a conexão de quem perdeu o acesso."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6455: o protocolo WebSocket"
+url = "https://www.rfc-editor.org/rfc/rfc6455"
+apoia = "As mensagens, o fechamento e o que o protocolo define. Retomada não faz parte dele."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML: Server-sent events"
+url = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+apoia = "O `id` de cada mensagem e a reconexão com `Last-Event-ID`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamport (1978), Time, clocks, and the ordering of events in a distributed system"
+url = "https://doi.org/10.1145/359545.359563"
+apoia = "Por que contadores, e não relógios de parede, servem para ordenar acontecimentos entre máquinas. DOI 10.1145/359545.359563."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = '"Parei no dois" vale mais do que começar de novo'
+como = "Ilustração. O fio cortado é a queda. Os itens numerados mostram o que já chegou e o que falta."
+alt = "Um homem ao telefone com a linha partida; à direita, uma lista com farinha e ovos marcados e leite e banana em aberto"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="60" cy="82" r="24" fill="#c98f6b"/><path d="M36 80q1-28 24-28t24 28q-8-12-24-12t-24 12z" fill="#cbd5e1"/><path d="M18 190q0-76 42-76t42 76z" fill="#34d399"/><rect x="84" y="72" width="14" height="40" rx="5" fill="#14181d" stroke="#94a3b8" stroke-width="2"/><path d="M98 100q24 40 50 16" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 116q24 26 48-8" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 96l10 14-12 6 12 16" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 94l-8 14" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="160" text-anchor="middle" font-size="16" fill="#fb8b8b">caiu</text><rect x="236" y="28" width="148" height="196" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="256" y="64" font-size="17" fill="#14181d">1 farinha</text><text x="256" y="100" font-size="17" fill="#14181d">2 ovos</text><text x="256" y="146" font-size="17" fill="#a16207" font-weight="700">3 leite</text><text x="256" y="182" font-size="17" fill="#a16207" font-weight="700">4 banana</text><path d="M344 58l7 8 13-18" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M344 94l7 8 13-18" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M246 118H374" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><text x="310" y="212" text-anchor="middle" font-size="15" fill="#14181d">parei no 2</text><text x="60" y="222" text-anchor="middle" font-size="16" fill="#a9b7c6">dita</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "linhas"
+titulo = "O cliente manda o último número e recebe o resto"
+como = "Sequência. Leia de cima para baixo. A queda acontece entre a segunda e a terceira seta."
+alt = "Sequência: o servidor envia 1 e 2; a conexão cai; o cliente volta dizendo que parou no 2; o servidor consulta o registro e envia 3 e 4"
+spec = '''{"type":"sequence","title":"","represents":"uma queda e a retomada","width":640,"tipos":{"app":"Cliente","platform":"Servidor","silver":"Registro"},"participants":[{"id":"c","label":"Tela","kind":"app"},{"id":"s","label":"Conexão","kind":"platform"},{"id":"r","label":"Mensagens","kind":"silver"}],"messages":[{"from":"s","to":"c","label":"1 farinha","kind":"return"},{"from":"s","to":"c","label":"2 ovos, e cai","kind":"return"},{"from":"c","to":"s","label":"voltei, parei no 2","kind":"sync"},{"from":"s","to":"r","label":"o que há após o 2?","kind":"sync"},{"from":"r","to":"s","label":"3 e 4","kind":"return"},{"from":"s","to":"c","label":"3 leite, 4 banana","kind":"return"}]}'''

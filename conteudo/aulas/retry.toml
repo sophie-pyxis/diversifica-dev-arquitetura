@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Muitas falhas passam sozinhas, e tentar de novo resolve. Mas, se todo mundo tenta de novo no mesmo instante, o serviço que estava se recuperando cai outra vez."
+imagine = """
+No dia da matrícula, o telefone da escola dá ocupado. Se as 80 famílias ligarem de novo exatamente um minuto depois, vai dar ocupado de novo, para quase todas.
+
+Se cada família esperar um tempo diferente, sorteado, as ligações se espalham e a secretaria consegue atender. A quantidade de ligações é a mesma. O que muda é a concentração.
+"""
+
+[preveja]
+intro = "Oitenta clientes falharam juntos e estão na tentativa de número 3. A espera cresce a cada tentativa: 100, 200, 400, 800 milissegundos, até um teto. O sorteio dentro dessa janela se chama **jitter**. A semente 7 faz o sorteio sair igual em toda execução."
+codigo = '''
+from collections import Counter
+from random import Random
+
+sorteio = Random(7)
+base, teto = 100, 1000
+
+def espera(tentativa, jitter):
+    janela = min(teto, base * 2 ** tentativa)
+    return sorteio.randrange(janela) if jitter else janela
+
+for jitter in [False, True]:
+    chegadas = Counter(espera(3, jitter) // 100 for _ in range(80))
+    print(f"jitter {jitter}: até {max(chegadas.values())} clientes no mesmo décimo de segundo")
+'''
+pergunta = "Sem sorteio, quantos dos 80 clientes voltam juntos? E com sorteio, o pior momento recebe cerca de 80, 50 ou 20?"
+resposta = "Sem sorteio, voltam os 80 juntos. Com sorteio, o pior décimo de segundo recebe 20. A janela de 800 ms tem 8 décimos, então a média é de 10 clientes em cada um. O pior valor muda com a semente, mas o pico fica sempre muito abaixo de 80."
+
+[rodar]
+intro = "Olhe a caixa `chegadas` nas duas voltas. Na primeira há um único momento com 80. Na segunda, oito momentos dividem o mesmo total."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Ele vai dizer quantos clientes chegam em cada momento."
+[[linhas]]
+n = 2
+faz = "Traz um sorteador que aceita semente."
+porque = "Cada cliente de verdade sorteia por conta própria."
+[[linhas]]
+n = 4
+faz = "Cria o sorteador com semente fixa."
+porque = "Deixa a aula repetível. Em produção, não fixe a semente: todos sorteariam o mesmo valor."
+[[linhas]]
+n = 5
+faz = "Define a primeira espera e o teto, em milissegundos."
+porque = "Sem teto, a espera dobraria até ficar absurda."
+[[linhas]]
+n = 7
+faz = "Cria a função que calcula a espera."
+porque = "A tentativa 0 é a primeira repetição."
+[[linhas]]
+n = 8
+faz = "Dobra a janela a cada tentativa, sem passar do teto."
+porque = "Se a falha continua, o serviço precisa de mais tempo. Na tentativa 3, a janela é de 800."
+[[linhas]]
+n = 9
+faz = "Sorteia um valor dentro da janela, ou usa a janela inteira."
+porque = "Sortear de zero até a janela é a forma chamada jitter completo."
+[[linhas]]
+n = 11
+faz = "Compara os dois modos."
+porque = "O número de clientes e a janela são os mesmos."
+[[linhas]]
+n = 12
+faz = "Conta quantos clientes voltam em cada décimo de segundo."
+porque = "O serviço sente o pico, e não a média."
+[[linhas]]
+n = 13
+faz = "Mostra o pior momento."
+porque = "É esse número que derruba quem está se recuperando."
+
+[quebre]
+intro = "Um pedido passa por três camadas: aplicativo, serviço e banco. Cada equipe, por conta própria, colocou três tentativas. O banco está fora do ar."
+codigo = '''
+chamadas = {"banco": 0}
+
+def banco():
+    chamadas["banco"] += 1
+    return False
+
+def insistir(chamar, tentativas):
+    return any(chamar() for _ in range(tentativas))
+
+def servico():
+    return insistir(banco, 3)
+
+def aplicativo():
+    return insistir(servico, 3)
+
+insistir(aplicativo, 3)
+print("Chamadas ao banco:", chamadas["banco"])
+'''
+ler = """
+Um pedido virou 27 chamadas ao banco, que já estava com problema. As tentativas se multiplicam: 3 × 3 × 3.
+
+Cada camada parecia razoável quando vista sozinha. O número só aparece quando você conta no fundo da pilha.
+"""
+conserto = '''
+chamadas = {"banco": 0}
+
+def banco():
+    chamadas["banco"] += 1
+    return False
+
+def insistir(chamar, tentativas):
+    return any(chamar() for _ in range(tentativas))
+
+def servico():
+    return insistir(banco, 1)
+
+def aplicativo():
+    return insistir(servico, 1)
+
+insistir(aplicativo, 3)
+print("Chamadas ao banco:", chamadas["banco"])
+'''
+porque = "Escolha uma camada só para insistir. As outras avisam a falha depressa. Muitas equipes também usam um orçamento, por exemplo: as repetições não podem passar de 10% dos pedidos."
+
+[agora]
+pedido = "Escreva `chamar(respostas)`, que recebe uma lista de respostas simuladas, cada uma com código e segundos do cabeçalho `Retry-After` (ou `None`). Repita só para 429 e 503, no máximo três chamadas. Respeite o `Retry-After`; sem ele, espere 1, 2, 4 segundos. Devolva o código final e a espera total, sem dormir de verdade."
+dica = "Percorra com `enumerate(respostas[:3])`. Pare quando o código não for temporário ou quando for a última chamada permitida."
+solucao = '''
+TEMPORARIOS = {429, 503}
+
+def chamar(respostas, limite=3):
+    espera_total = 0
+    for numero, (codigo, retry_after) in enumerate(respostas[:limite]):
+        ultima = numero == limite - 1
+        if codigo not in TEMPORARIOS or ultima:
+            return codigo, espera_total
+        espera_total += 2 ** numero if retry_after is None else retry_after
+    return codigo, espera_total
+
+print("melhora:", chamar([(503, None), (429, 5), (200, None)]))
+print("pedido errado:", chamar([(400, None), (200, None)]))
+print("não volta:", chamar([(503, None)] * 5))
+'''
+explica = "O 400 não é repetido: o mesmo pedido errado continuaria errado. O 429 disse quanto esperar, e obedecer é melhor do que adivinhar. A solução deixou o sorteio de fora para a saída ser previsível. No código de verdade, some um valor sorteado também ao `Retry-After`, e só repita ações que podem acontecer duas vezes sem dano."
+
+[lembrar]
+resumo = "Repita só o que é temporário e seguro, cada vez mais devagar, com sorteio e limite."
+[[lembrar.perguntas]]
+p = "Por que crescer a espera não resolve sozinho?"
+r = "Clientes que falharam juntos crescem juntos e voltam juntos. O sorteio separa os momentos."
+[[lembrar.perguntas]]
+p = "Quais erros não merecem nova tentativa?"
+r = "Os que não mudam com o tempo, como 400, 403 e 404. Repetir só gasta recursos dos dois lados."
+[[lembrar.perguntas]]
+p = "Três camadas com três tentativas cada: quantas chamadas chegam ao fundo no pior caso?"
+r = "27. Por isso a repetição fica em uma camada só."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: prazos, novas tentativas e espera com variação"
+url = "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+apoia = "Repetir gasta tempo do servidor em favor de quem chama, e a variação aleatória evita rajadas."
+[[fontes]]
+tipo = "cientifica"
+texto = "Metcalfe e Boggs (1976), Ethernet: distributed packet switching for local computer networks"
+url = "https://doi.org/10.1145/360248.360253"
+apoia = "Uma origem da ideia: estações que disputam o mesmo cabo usam arbitragem estatística para dividir o acesso. DOI 10.1145/360248.360253."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP, cabeçalho Retry-After"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O servidor pode dizer quanto tempo esperar antes de um novo pedido."
+
+[[visuais]]
+id = "telefones"
+secao = "imagine"
+titulo = "As mesmas ligações, espalhadas no tempo"
+como = "Ilustração. Cada ponto é uma ligação. Em cima, todas chegam juntas ao telefone. Embaixo, chegam em momentos diferentes."
+alt = "Duas linhas do tempo com um telefone no fim: na primeira, oito pontos amontoados e o telefone ocupado; na segunda, oito pontos espaçados e o telefone livre"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="34" font-size="17" fill="#fb8b8b" font-weight="700">Mesmo instante</text><path d="M20 78H290" fill="none" stroke="#2a3646" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="236" cy="58" r="7" fill="#fb8b8b"/><circle cx="252" cy="58" r="7" fill="#fb8b8b"/><circle cx="268" cy="58" r="7" fill="#fb8b8b"/><circle cx="236" cy="76" r="7" fill="#fb8b8b"/><circle cx="252" cy="76" r="7" fill="#fb8b8b"/><circle cx="268" cy="76" r="7" fill="#fb8b8b"/><circle cx="244" cy="94" r="7" fill="#fb8b8b"/><circle cx="260" cy="94" r="7" fill="#fb8b8b"/><rect x="306" y="48" width="78" height="56" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M322 68q23-16 46 0l-6 9q-17-9-34 0z" fill="#fb8b8b"/><text x="345" y="97" text-anchor="middle" font-size="15" fill="#fb8b8b">ocupado</text><text x="16" y="156" font-size="17" fill="#34d399" font-weight="700">Tempo sorteado</text><path d="M20 194H290" fill="none" stroke="#2a3646" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="194" r="7" fill="#34d399"/><circle cx="66" cy="194" r="7" fill="#34d399"/><circle cx="92" cy="194" r="7" fill="#34d399"/><circle cx="132" cy="194" r="7" fill="#34d399"/><circle cx="158" cy="194" r="7" fill="#34d399"/><circle cx="200" cy="194" r="7" fill="#34d399"/><circle cx="226" cy="194" r="7" fill="#34d399"/><circle cx="262" cy="194" r="7" fill="#34d399"/><rect x="306" y="166" width="78" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M322 186q23-16 46 0l-6 9q-17-9-34 0z" fill="#34d399"/><text x="345" y="215" text-anchor="middle" font-size="15" fill="#34d399">atende</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 194H296"/></circle></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "linhas"
+titulo = "A janela dobra até bater no teto"
+como = "Barras em milissegundos. Cada barra é o maior tempo que o sorteio pode escolher naquela tentativa."
+alt = "Barras da janela de espera por tentativa: 100, 200, 400, 800, 1000 e 1000 milissegundos"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"janela de espera em milissegundos","x":["0","1","2","3","4","5"],"series":[{"name":"Janela","values":[100,200,400,800,1000,1000]}]}'''
+[[visuais]]
+id = "pilha"
+secao = "quebre"
+titulo = "Três tentativas por camada viram 27 no fundo"
+como = "Funil invertido. Leia de cima para baixo e veja o número de chamadas crescer a cada camada."
+alt = "Três faixas que se alargam: aplicativo faz 3 chamadas, serviço faz 9 e o banco recebe 27"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M170 16H230L250 76H150z" fill="#14283f"/><path d="M146 88H254L290 152H110z" fill="#3d3410"/><path d="M106 164H294L350 234H50z" fill="#3a2226"/><text x="200" y="54" text-anchor="middle" font-size="22" fill="#6aaeff" font-weight="700">3</text><text x="200" y="130" text-anchor="middle" font-size="26" fill="#facc15" font-weight="700">9</text><text x="200" y="212" text-anchor="middle" font-size="32" fill="#fb8b8b" font-weight="700">27</text><text x="262" y="52" font-size="16" fill="#e6edf3">aplicativo</text><text x="302" y="126" font-size="16" fill="#e6edf3">serviço</text><text x="12" y="168" font-size="16" fill="#e6edf3">banco</text></svg>
+'''

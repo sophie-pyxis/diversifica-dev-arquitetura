@@ -1,0 +1,222 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Para retomar um processo durável, a ferramenta repete o código desde o começo e usa o histórico no lugar dos efeitos. Isso só funciona se o código tomar as mesmas decisões em toda repetição."
+imagine = """
+Um grupo de amigas anota cada partida de tabuleiro: quem jogou, que número saiu no dado, para onde foi a peça. Se o gato derruba a mesa, elas remontam o tabuleiro seguindo as anotações.
+
+Ninguém joga o dado de novo. Se jogasse, sairia outro número, e a partida seria outra. O dado fica anotado; as regras são refeitas.
+"""
+
+[preveja]
+intro = "O código tem duas partes. `matricula` decide o que fazer. `atividade` faz o que toca o mundo de fora e anota o resultado em `historia`. Rodar de novo com a mesma história se chama **replay**. É um modelo pequeno, sem disco nem rede."
+codigo = '''
+from itertools import count
+
+def rodar(fluxo, historia):
+    posicao = count()
+    def atividade(nome, acao):
+        i = next(posicao)
+        if i == len(historia):
+            print("executa:", nome)
+            historia.append(acao())
+        return historia[i]
+    return fluxo(atividade)
+
+def matricula(atividade):
+    vaga = atividade("sortear vaga", lambda: 17)
+    return atividade("reservar", lambda: f"vaga {vaga} reservada")
+
+historia = []
+print(rodar(matricula, historia))
+print(rodar(matricula, historia))
+'''
+pergunta = "O fluxo roda duas vezes inteiro. Quantas vezes `executa:` aparece: 2 ou 4? E a segunda resposta é igual à primeira?"
+resposta = "Aparece 2 vezes, e as respostas são iguais. Na segunda vez, as decisões foram refeitas, mas os resultados vieram da história. Nenhum sorteio e nenhuma reserva aconteceram de novo."
+
+[rodar]
+intro = "Olhe a caixa `historia` depois da primeira chamada. Na segunda, ela não cresce."
+
+[[linhas]]
+n = 1
+faz = "Traz um contador que não acaba."
+porque = "Vai numerar as atividades na ordem em que o fluxo pede."
+[[linhas]]
+n = 3
+faz = "Cria o motor, que recebe o fluxo e a história."
+porque = "Em uma ferramenta pronta, esta parte já vem feita."
+[[linhas]]
+n = 4
+faz = "Começa a contagem em zero a cada execução."
+porque = "O replay sempre começa do início do fluxo."
+[[linhas]]
+n = 5
+faz = "Cria a função que o fluxo usa para tocar o mundo de fora."
+porque = "É a única porta de saída."
+[[linhas]]
+n = 6
+faz = "Pega o número desta atividade."
+porque = "A posição liga o pedido de agora à anotação antiga."
+[[linhas]]
+n = 7
+faz = "Verifica se a história ainda não tem esta posição."
+porque = "Se não tem, é a primeira vez."
+[[linhas]]
+n = 8
+faz = "Avisa que vai executar de verdade."
+porque = "Serve para você contar os efeitos."
+[[linhas]]
+n = 9
+faz = "Executa e anota o resultado."
+porque = "Depois disso, o resultado não muda mais."
+[[linhas]]
+n = 10
+faz = "Devolve o que está anotado."
+porque = "Vale para a primeira vez e para o replay."
+[[linhas]]
+n = 11
+faz = "Roda o fluxo do começo."
+porque = "O fluxo não sabe se é a primeira execução ou uma repetição."
+[[linhas]]
+n = 13
+faz = "Cria o fluxo, só com decisões."
+porque = "Ele não sorteia, não olha o relógio e não chama a rede por conta própria."
+[[linhas]]
+n = 14
+faz = "Pede um sorteio."
+porque = "O valor 17 faz o papel do dado. Um sorteio de verdade também ficaria anotado."
+[[linhas]]
+n = 15
+faz = "Pede a reserva com o número recebido."
+porque = "No replay, o número é o mesmo, então a decisão é a mesma."
+[[linhas]]
+n = 17
+faz = "Cria a história vazia."
+porque = "Em um serviço, ela fica em um banco."
+[[linhas]]
+n = 18
+faz = "Roda pela primeira vez."
+porque = "As duas atividades executam."
+[[linhas]]
+n = 19
+faz = "Roda de novo, como depois de uma queda."
+porque = "Tudo é lido da história."
+
+[quebre]
+intro = "O fluxo agora escolhe o canal conforme a hora, e lê o relógio direto. O programa caiu de manhã e voltou à tarde. O motor confere se o pedido combina com o nome anotado."
+codigo = '''
+from itertools import count
+
+def rodar(fluxo, historia):
+    posicao = count()
+    def atividade(nome, acao):
+        i = next(posicao)
+        if i == len(historia):
+            historia.append((nome, acao()))
+        if historia[i][0] != nome:
+            raise RuntimeError(f"a história diz {historia[i][0]!r}, o código pediu {nome!r}")
+        return historia[i][1]
+    return fluxo(atividade)
+
+relogio = {"hora": 9}
+
+def avisar(atividade):
+    canal = "mensagem" if relogio["hora"] < 12 else "ligação"
+    return atividade(canal, lambda: f"avisou por {canal}")
+
+historia = []
+print(rodar(avisar, historia))
+relogio["hora"] = 15
+print(rodar(avisar, historia))
+'''
+ler = """
+A última linha mostra o desencontro: a história diz `mensagem`, e o código pediu `ligação`. O mesmo fluxo tomou outra decisão, porque o relógio mudou entre as duas execuções.
+
+O motor parou de propósito. Sem a conferência, ele devolveria o resultado da mensagem como se fosse o da ligação.
+"""
+conserto = '''
+from itertools import count
+
+def rodar(fluxo, historia):
+    posicao = count()
+    def atividade(nome, acao):
+        i = next(posicao)
+        if i == len(historia):
+            historia.append((nome, acao()))
+        if historia[i][0] != nome:
+            raise RuntimeError(f"a história diz {historia[i][0]!r}, o código pediu {nome!r}")
+        return historia[i][1]
+    return fluxo(atividade)
+
+relogio = {"hora": 9}
+
+def avisar(atividade):
+    hora = atividade("ler relógio", lambda: relogio["hora"])
+    canal = "mensagem" if hora < 12 else "ligação"
+    return atividade(canal, lambda: f"avisou por {canal}")
+
+historia = []
+print(rodar(avisar, historia))
+relogio["hora"] = 15
+print(rodar(avisar, historia))
+'''
+porque = "A leitura do relógio virou atividade, então a hora fica anotada: 9, para sempre, nesta história. Vale para tudo o que pode mudar entre execuções: hora, sorteio, código único, arquivo, rede e variável de ambiente. As ferramentas oferecem funções próprias para hora e sorteio, com o mesmo efeito."
+
+[agora]
+pedido = 'Mudar o código também muda as decisões. Há processos em andamento com a história `["sortear vaga", "reservar"]`. A equipe quer pôr `"pedir documento"` no meio. Escreva `combina(passos_novos, historia)`, que diz se o código novo começa com os mesmos passos já anotados. Teste com a mudança no meio e com a mudança no fim.'
+dica = "Compare a história com o começo da lista nova: `passos_novos[:len(historia)]`."
+solucao = '''
+def combina(passos_novos, historia):
+    return passos_novos[:len(historia)] == historia
+
+historia = ["sortear vaga", "reservar"]
+no_meio = ["sortear vaga", "pedir documento", "reservar"]
+no_fim = ["sortear vaga", "reservar", "pedir documento"]
+for nome, passos in {"no meio": no_meio, "no fim": no_fim}.items():
+    print(nome, "->", "combina" if combina(passos, historia) else "quebra o replay")
+'''
+explica = "Acrescentar no fim preserva o que já aconteceu, mas um processo que já terminou não volta para fazer o passo novo. Para mudar no meio, mantenha a versão antiga para quem já começou e use a nova só para quem começa agora. Antes de publicar, rode o código novo contra histórias guardadas: é um teste barato."
+
+[lembrar]
+resumo = "O fluxo decide sempre igual. O que pode variar vira atividade e fica anotado."
+[[lembrar.perguntas]]
+p = "O que pode ficar no código do fluxo e o que precisa ser atividade?"
+r = "Decisões, contas e laços sobre dados já anotados ficam no fluxo. Rede, banco, arquivo, hora e sorteio são atividades."
+[[lembrar.perguntas]]
+p = "O replay repete a cobrança do cartão?"
+r = "Não, se o resultado da cobrança já foi anotado. Se a queda veio antes da anotação, a atividade roda de novo. Por isso ela ainda precisa de chave de idempotência."
+[[lembrar.perguntas]]
+p = "Por que ferramentas usam replay em vez de gravar todas as variáveis?"
+r = "A história é pequena e serve de registro do que aconteceu. O estado sai dela, repetindo o código. O preço é a regra de decidir sempre igual."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Elnozahy e outros (2002), A survey of rollback-recovery protocols in message-passing systems"
+url = "https://doi.org/10.1145/568522.568525"
+apoia = "A recuperação baseada em registro: guardar os eventos não determinísticos para repetir a execução. DOI 10.1145/568522.568525."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure: restrições do código de orquestração durável"
+url = "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints"
+apoia = "O orquestrador é repetido várias vezes e precisa produzir o mesmo resultado; a página lista o que evitar."
+[[fontes]]
+tipo = "oficial"
+texto = "Temporal: definição de workflow"
+url = "https://docs.temporal.io/workflow-definition"
+apoia = "A mesma exigência em outra ferramenta, com o erro quando o código não combina com a história."
+
+[[visuais]]
+id = "tabuleiro"
+secao = "imagine"
+titulo = "O dado fica anotado; o caminho é refeito"
+como = "Ilustração. A peça percorre as casas de novo, seguindo os números do caderno. O dado não é jogado outra vez."
+alt = "Tabuleiro de sete casas com uma peça que avança; ao lado, um caderno com os números 3 e 2 e um dado riscado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="18" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="54" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="90" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="126" y="128" width="34" height="34" rx="4" fill="#14283f" stroke="#facc15" stroke-width="3"/><rect x="162" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><rect x="198" y="128" width="34" height="34" rx="4" fill="#14283f" stroke="#facc15" stroke-width="3"/><rect x="234" y="128" width="34" height="34" rx="4" fill="#2a3646" stroke="#6aaeff" stroke-width="2"/><text x="35" y="184" text-anchor="middle" font-size="15" fill="#a9b7c6">início</text><text x="143" y="184" text-anchor="middle" font-size="15" fill="#facc15">3</text><text x="215" y="184" text-anchor="middle" font-size="15" fill="#facc15">3 + 2</text><g><ellipse cx="35" cy="150" rx="11" ry="5" fill="#be3f86"/><path d="M27 149l5-20h6l5 20z" fill="#f472b6"/><circle cx="35" cy="122" r="8" fill="#f472b6"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;108 0;108 0;180 0;180 0" keyTimes="0;.1;.35;.5;.7;1" dur="5s" repeatCount="indefinite"/></g><rect x="292" y="40" width="92" height="122" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><text x="338" y="66" text-anchor="middle" font-size="16" fill="#14181d">caderno</text><text x="338" y="104" text-anchor="middle" font-size="24" fill="#14181d" font-weight="700">3</text><text x="338" y="142" text-anchor="middle" font-size="24" fill="#14181d" font-weight="700">2</text><rect x="92" y="32" width="56" height="56" rx="10" fill="#f3ead2" stroke="#94a3b8" stroke-width="2"/><circle cx="107" cy="47" r="5" fill="#14181d"/><circle cx="120" cy="60" r="5" fill="#14181d"/><circle cx="133" cy="73" r="5" fill="#14181d"/><path d="M84 96L156 24" fill="none" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="226" y="64" text-anchor="middle" font-size="16" fill="#fb8b8b">não joga de novo</text><text x="200" y="226" text-anchor="middle" font-size="17" fill="#e6edf3">replay: mesma história, mesmo lugar</text></svg>
+'''
+[[visuais]]
+id = "fronteira"
+secao = "linhas"
+titulo = "Decidir fica dentro; tocar o mundo fica fora"
+como = "Comparação. À esquerda, o que pode ser repetido à vontade. À direita, o que acontece uma vez e fica anotado."
+alt = "Dois cartões: no fluxo ficam decisões, contas e laços; nas atividades ficam relógio, sorteio, rede e banco"
+spec = '''{"type":"compare","title":"","represents":"o que vai em cada lado","columns":[{"title":"Fluxo: repete","items":["Decisões","Contas","Laços sobre dados anotados"],"kind":"app"},{"title":"Atividade: anota","items":["Relógio e sorteio","Rede e banco","Arquivos"],"kind":"gold"}]}'''

@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "No polling, o cliente pergunta de tempos em tempos. No push, o servidor avisa quando algo acontece. Perguntar é mais direto de construir; avisar chega antes e exige uma conexão ou um endereço para onde ligar."
+imagine = """
+Você espera uma encomenda no prédio. Pode descer à portaria a cada cinco minutos e perguntar. Ou pode pedir que toquem o interfone quando ela chegar.
+
+Descer funciona sempre, mas quase todas as viagens são à toa, e a caixa pode ficar um tempo esperando por você. O interfone avisa na hora, desde que a linha esteja ligada.
+"""
+
+[preveja]
+intro = "O programa simula 20 segundos. Uma entrega muda de situação nos segundos 3 e 14. O aplicativo pergunta a cada 5 segundos."
+codigo = '''
+eventos = {3: "saiu para entrega", 14: "entregue"}
+intervalo = 5
+perguntas = 0
+pendentes = []
+for segundo in range(1, 21):
+    if segundo in eventos:
+        pendentes.append((segundo, eventos[segundo]))
+    if segundo % intervalo == 0:
+        perguntas += 1
+        for quando, texto in pendentes:
+            print(f"{texto}: atraso de {segundo - quando} s")
+        pendentes = []
+print("Perguntas feitas:", perguntas)
+'''
+pergunta = "Quantas perguntas o aplicativo faz em 20 segundos: 2 ou 4? E de quanto é o atraso de cada notícia?"
+resposta = "São 4 perguntas para 2 notícias. A do segundo 3 só aparece no segundo 5, com 2 de atraso. A do segundo 14 aparece no 15, com 1 de atraso. O atraso depende da sorte: vai de quase nada até o intervalo inteiro."
+
+[rodar]
+intro = "Pare nos segundos 10 e 20. Nesses momentos o aplicativo pergunta e não há nada novo."
+
+[[linhas]]
+n = 1
+faz = "Define o que acontece e em que segundo."
+porque = "O servidor sabe na hora. A questão é quando a pessoa fica sabendo."
+[[linhas]]
+n = 2
+faz = "Define o intervalo entre as perguntas."
+porque = "Este número decide o atraso e a quantidade de pedidos."
+[[linhas]]
+n = 3
+faz = "Começa a contagem de perguntas."
+porque = "Cada uma é um pedido HTTP completo."
+[[linhas]]
+n = 4
+faz = "Cria a lista do que ainda não foi entregue."
+porque = "Fica no servidor até alguém perguntar."
+[[linhas]]
+n = 5
+faz = "Percorre 20 segundos simulados."
+porque = "O relógio da aula não depende da máquina."
+[[linhas]]
+n = 6
+faz = "Verifica se algo aconteceu agora."
+porque = "O acontecimento não espera a pergunta."
+[[linhas]]
+n = 7
+faz = "Guarda o momento e o texto."
+porque = "O momento serve para medir o atraso."
+[[linhas]]
+n = 8
+faz = "Verifica se é hora de perguntar."
+porque = "Acontece nos segundos 5, 10, 15 e 20."
+[[linhas]]
+n = 9
+faz = "Conta a pergunta."
+porque = "Ela custa o mesmo quando a resposta vem vazia."
+[[linhas]]
+n = 10
+faz = "Percorre as notícias que esperavam."
+porque = "Pode não haver nenhuma."
+[[linhas]]
+n = 11
+faz = "Mostra a notícia e o atraso."
+porque = "O atraso é a diferença entre perguntar e acontecer."
+[[linhas]]
+n = 12
+faz = "Esvazia a lista."
+porque = "Tudo o que havia foi entregue."
+[[linhas]]
+n = 13
+faz = "Mostra o total de perguntas."
+porque = "Metade delas voltou vazia."
+
+[quebre]
+intro = "Para reduzir o atraso, alguém baixa o intervalo para 1 segundo. O serviço tem 10.000 pessoas com a tela aberta, e cada uma recebe 2 notícias em 20 segundos. São números inventados."
+codigo = '''
+pessoas = 10_000
+noticias_por_pessoa = 2
+duracao = 20
+for intervalo in [5, 1]:
+    pedidos = pessoas * duracao // intervalo
+    uteis = pessoas * noticias_por_pessoa
+    print(f"a cada {intervalo} s: {pedidos // duracao} pedidos por segundo, {1 - uteis / pedidos:.0%} vazios")
+'''
+ler = """
+O atraso caiu, mas o servidor passou de 2.000 para 10.000 pedidos por segundo, e 90% deles não trazem nada.
+
+No polling, a carga depende de quantas pessoas estão olhando, e não de quantas coisas acontecem.
+"""
+conserto = '''
+pessoas = 10_000
+noticias_por_pessoa = 2
+duracao = 20
+mensagens = pessoas * noticias_por_pessoa
+print(f"com aviso: {mensagens // duracao} mensagens por segundo, 0% vazias")
+print(f"preço: {pessoas} conexões abertas ao mesmo tempo")
+'''
+porque = "Com o servidor avisando, a carga segue os acontecimentos, e o atraso é só o da rede. O preço muda de lugar: cada pessoa ocupa uma conexão aberta, que gasta memória e pode cair. Se as notícias são raras e um minuto de atraso não incomoda, perguntar a cada minuto continua sendo uma boa escolha."
+
+[agora]
+pedido = "No **SSE** (*Server-Sent Events*), o servidor mantém uma resposta HTTP aberta e escreve linhas de texto. `id:` numera, `data:` traz o conteúdo, uma linha em branco fecha a mensagem, e uma linha que começa com `:` é um comentário para manter a conexão viva. Escreva `ler(fluxo)`, que devolve as mensagens e o último `id`."
+dica = 'Separe com `fluxo.splitlines()`. Use `linha.partition(":")` para dividir o nome do valor e `strip()` para tirar o espaço.'
+solucao = '''
+fluxo = """id: 1
+data: saiu para entrega
+
+: ainda aqui
+
+id: 2
+data: entregue
+
+"""
+
+def ler(fluxo):
+    mensagens, dados, ultimo = [], "", None
+    for linha in fluxo.splitlines():
+        nome, _, valor = linha.partition(":")
+        if nome == "id":
+            ultimo = valor.strip()
+        elif nome == "data":
+            dados = valor.strip()
+        elif linha == "" and dados:
+            mensagens.append(dados)
+            dados = ""
+    return mensagens, ultimo
+
+print(ler(fluxo))
+'''
+explica = "O comentário foi ignorado: o nome antes dos dois pontos é vazio. No navegador, o `EventSource` faz essa leitura e, se a conexão cai, volta sozinho e manda o último `id` no cabeçalho `Last-Event-ID`. O padrão completo aceita várias linhas `data:` por mensagem e outros detalhes que esta versão curta deixou de fora."
+
+[lembrar]
+resumo = "Perguntar custa por pessoa olhando. Avisar custa por conexão aberta. Escolha pelo atraso que a tela aceita."
+[[lembrar.perguntas]]
+p = "Com polling a cada 30 segundos, qual é o pior atraso? E o médio?"
+r = "O pior é cerca de 30 segundos, mais o tempo do pedido. O médio fica perto de 15, se as notícias chegam em qualquer momento."
+[[lembrar.perguntas]]
+p = "Quando SSE serve e quando é preciso WebSocket?"
+r = "SSE leva mensagens do servidor para o navegador, só em texto. WebSocket é um canal nos dois sentidos, útil quando a tela também envia mensagens com frequência."
+[[lembrar.perguntas]]
+p = "E o webhook?"
+r = "É um aviso entre servidores: um serviço faz um `POST` no endereço que o parceiro registrou. Navegador e celular não têm esse endereço público."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6202: problemas conhecidos do long polling"
+url = "https://www.rfc-editor.org/rfc/rfc6202"
+apoia = "O custo do polling em pedidos vazios e a relação entre intervalo e atraso."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML: Server-sent events"
+url = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+apoia = "O formato das linhas, o comentário periódico e o cabeçalho `Last-Event-ID`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6455: o protocolo WebSocket"
+url = "https://www.rfc-editor.org/rfc/rfc6455"
+apoia = "O canal nos dois sentidos, aberto a partir de um pedido HTTP."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "Descer e perguntar, ou esperar o interfone"
+como = "Ilustração. À esquerda, quatro viagens até a portaria, duas à toa. À direita, um toque do interfone para cada novidade."
+alt = "À esquerda, quatro setas, duas com novidade e duas com nada; à direita, um interfone que toca duas vezes ao receber uma caixa"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="98" y="32" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">Perguntar</text><text x="304" y="32" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">Ser avisada</text><path d="M200 20V230" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 70L104 70" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 70L93 76L93 64z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M26 70L104 70"/></circle><path d="M26 106L104 106" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M104 106L93 112L93 100z" fill="#94a3b8"/><path d="M26 142L104 142" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 142L93 148L93 136z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M26 142L104 142"/></circle><path d="M26 178L104 178" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="M104 178L93 184L93 172z" fill="#94a3b8"/><text x="114" y="75" font-size="15" fill="#facc15">novidade</text><text x="114" y="111" font-size="15" fill="#a9b7c6">nada</text><text x="114" y="147" font-size="15" fill="#facc15">novidade</text><text x="114" y="183" font-size="15" fill="#a9b7c6">nada</text><text x="98" y="226" text-anchor="middle" font-size="16" fill="#e6edf3">4 viagens</text><rect x="218" y="82" width="64" height="96" rx="10" fill="#2a3646" stroke="#94a3b8" stroke-width="3"/><circle cx="250" cy="108" r="14" fill="#0f1419" stroke="#94a3b8" stroke-width="3"/><path d="M234 140H266" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M234 150H266" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M234 160H266" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"><path d="M290 96q12 14 0 28"/><path d="M300 88q20 22 0 44"/></g><rect x="326" y="134" width="56" height="46" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><path d="M354 136V178" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 72L284 84" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M284 84L292.5 74.8L296.3 86.2z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M320 72L284 84"/></circle><text x="346" y="58" text-anchor="middle" font-size="16" fill="#34d399">avisa</text><text x="304" y="226" text-anchor="middle" font-size="16" fill="#e6edf3">2 avisos</text></svg>
+'''
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "Quatro caminhos e quem começa a conversa"
+como = "Quadro. Leia uma linha por vez. As setas mostram quem pode falar depois que a conversa começa."
+alt = "Quadro: no polling o cliente pergunta e recebe resposta; no SSE o servidor envia ao cliente; no WebSocket os dois enviam; no webhook um servidor envia a outro servidor"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="14" width="376" height="50" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="12" y="72" width="376" height="50" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><rect x="12" y="130" width="376" height="50" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><rect x="12" y="188" width="376" height="50" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="26" y="45" font-size="17" fill="#6aaeff" font-weight="700">Polling</text><text x="26" y="103" font-size="17" fill="#34d399" font-weight="700">SSE</text><text x="26" y="161" font-size="17" fill="#c084fc" font-weight="700">WebSocket</text><text x="26" y="219" font-size="17" fill="#facc15" font-weight="700">Webhook</text><text x="168" y="45" text-anchor="middle" font-size="16" fill="#e6edf3">tela</text><text x="344" y="45" text-anchor="middle" font-size="16" fill="#e6edf3">servidor</text><text x="168" y="103" text-anchor="middle" font-size="16" fill="#e6edf3">tela</text><text x="344" y="103" text-anchor="middle" font-size="16" fill="#e6edf3">servidor</text><text x="168" y="161" text-anchor="middle" font-size="16" fill="#e6edf3">tela</text><text x="344" y="161" text-anchor="middle" font-size="16" fill="#e6edf3">servidor</text><text x="172" y="219" text-anchor="middle" font-size="16" fill="#e6edf3">servidor</text><text x="344" y="219" text-anchor="middle" font-size="16" fill="#e6edf3">parceiro</text><path d="M196 34L300 34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 34L289 40L289 28z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 34L300 34"/></circle><path d="M300 48L196 48" fill="none" stroke="#6aaeff" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M196 48L207 42L207 54z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 48L196 48"/></circle><path d="M300 98L196 98" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M196 98L207 92L207 104z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 98L196 98"/></circle><path d="M196 150L300 150" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M300 150L289 156L289 144z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 150L300 150"/></circle><path d="M300 164L196 164" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M196 164L207 158L207 170z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M300 164L196 164"/></circle><path d="M214 214L300 214" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M300 214L289 220L289 208z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M214 214L300 214"/></circle></svg>
+'''

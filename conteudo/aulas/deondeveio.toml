@@ -1,0 +1,183 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Todo serviço publicado deve saber dizer de qual commit nasceu. Sem isso, uma investigação começa com um palpite sobre qual código está rodando."
+imagine = """
+No pote de iogurte há um número de lote. Se alguém passa mal, a fábrica sabe de qual tanque e de qual dia ele saiu. Sem o lote, seria preciso recolher tudo ou adivinhar.
+
+O número não melhora o iogurte. Ele liga o pote na mesa à história de como foi feito.
+"""
+
+[preveja]
+intro = "A **construção** é o passo que transforma o código em algo pronto para publicar. O programa simula duas construções. Cada uma grava um arquivo com o commit de origem, e cada cópia do serviço lê o arquivo que veio com ela."
+codigo = '''
+import json
+from pathlib import Path
+
+def construir(commit, copia):
+    origem = {"servico": "turma", "commit": commit}
+    Path(f"{copia}.json").write_text(json.dumps(origem))
+
+def versao(copia):
+    return json.loads(Path(f"{copia}.json").read_text())["commit"][:7]
+
+esperado = "9f2c1ab0d4e7"
+construir(esperado, "copia-A")
+construir("41d07be9aa31", "copia-B")
+for copia in ["copia-A", "copia-B"]:
+    situacao = "em dia" if esperado.startswith(versao(copia)) else "versão antiga"
+    print(copia, versao(copia), situacao)
+'''
+pergunta = "A equipe publicou o commit `9f2c1ab`, e metade das pessoas ainda vê o defeito antigo. O que o programa mostra que explica isso?"
+resposta = "Mostra que a cópia B responde `41d07be`, de outro commit. A publicação ficou pela metade. Ninguém precisou procurar um defeito novo no código: ele já estava consertado, mas não em todo lugar."
+
+[rodar]
+intro = "Olhe a caixa Disco: há um arquivo para cada cópia. O número foi gravado na construção, e o serviço só repete."
+
+[[linhas]]
+n = 1
+faz = "Traz o JSON."
+porque = "A resposta será lida por programas e por pessoas."
+[[linhas]]
+n = 2
+faz = "Traz os caminhos."
+porque = "O arquivo viaja junto com o serviço."
+[[linhas]]
+n = 4
+faz = "Cria a construção."
+porque = "Na prática, é a automação de testes e publicação que faz este passo."
+[[linhas]]
+n = 5
+faz = "Monta a ficha com o commit."
+porque = "O valor vem do Git, no momento da construção. Ninguém digita."
+[[linhas]]
+n = 6
+faz = "Grava a ficha ao lado do serviço."
+porque = "Depois disso ela não muda mais."
+[[linhas]]
+n = 8
+faz = "Cria a consulta."
+porque = "Em uma API, seria uma rota como `GET /versao`."
+[[linhas]]
+n = 9
+faz = "Lê o commit e devolve os 7 primeiros caracteres."
+porque = "Costuma ser o suficiente para reconhecer o commit em um projeto pequeno. Guarde o completo."
+[[linhas]]
+n = 11
+faz = "Guarda o commit que deveria estar no ar."
+porque = "É com ele que comparamos."
+[[linhas]]
+n = 12
+faz = "Constrói a cópia A com o commit certo."
+porque = "Esta foi atualizada."
+[[linhas]]
+n = 13
+faz = "Constrói a cópia B com outro commit."
+porque = "Esta ficou para trás."
+[[linhas]]
+n = 14
+faz = "Pergunta para cada cópia."
+porque = "Uma resposta só poderia enganar: o balanceador escolhe a cópia por você."
+[[linhas]]
+n = 15
+faz = "Compara com o esperado."
+porque = "A comparação usa o começo do commit completo."
+[[linhas]]
+n = 16
+faz = "Mostra o resultado."
+porque = "A causa aparece em uma linha."
+
+[quebre]
+intro = "Outra equipe escreve o número da versão à mão, em uma linha do código. Dois consertos diferentes saem com o mesmo número."
+codigo = '''
+segunda = 'VERSAO = "1.4"\nLIMITE = 30\n'
+terca = 'VERSAO = "1.4"\nLIMITE = 300\n'
+
+def versao(codigo):
+    return codigo.splitlines()[0].split('"')[1]
+
+print("segunda:", versao(segunda))
+print("terça:  ", versao(terca))
+print("dá para distinguir?", versao(segunda) != versao(terca))
+'''
+ler = """
+As duas respondem 1.4, e o limite passou de 30 para 300. Quem investiga não consegue saber qual das duas está no ar.
+
+Um número digitado depende de alguém lembrar. Na pressa de um conserto, ninguém lembra.
+"""
+conserto = '''
+import hashlib
+
+segunda = 'VERSAO = "1.4"\nLIMITE = 30\n'
+terca = 'VERSAO = "1.4"\nLIMITE = 300\n'
+
+def origem(codigo):
+    return hashlib.sha256(codigo.encode()).hexdigest()[:7]
+
+print("segunda:", origem(segunda))
+print("terça:  ", origem(terca))
+print("dá para distinguir?", origem(segunda) != origem(terca))
+'''
+porque = "O identificador agora é calculado a partir do conteúdo, como o Git faz com os commits. Conteúdo diferente, identificador diferente. O 1.4 continua útil para conversar com pessoas; publique os dois."
+
+[agora]
+pedido = "A automação precisa conferir a publicação antes de dizer que acabou. Escreva `conferir(respostas, esperado)`, que recebe o que cada cópia respondeu. Ela separa as atrasadas e recusa qualquer uma que termine em `-sujo`, marca usada quando havia mudança sem commit na hora da construção."
+dica = 'Percorra `respostas.items()`. Use `endswith("-sujo")` antes de comparar com o esperado.'
+solucao = '''
+def conferir(respostas, esperado):
+    atrasadas, sujas = [], []
+    for copia, commit in respostas.items():
+        if commit.endswith("-sujo"):
+            sujas.append(copia)
+        elif commit != esperado:
+            atrasadas.append(copia)
+    return "publicada" if not atrasadas and not sujas else f"atrasadas {atrasadas}, sujas {sujas}"
+
+print(conferir({"A": "9f2c1ab", "B": "9f2c1ab"}, "9f2c1ab"))
+print(conferir({"A": "9f2c1ab", "B": "41d07be", "C": "9f2c1ab-sujo"}, "9f2c1ab"))
+'''
+explica = "A cópia C é a mais traiçoeira: diz o commit certo, mas foi construída com algo que não está no repositório. Ninguém consegue reproduzi-la. Por isso, construa na automação, a partir de um commit limpo, e não na máquina de alguém."
+
+[lembrar]
+resumo = "O commit entra na construção, viaja com o serviço e responde quando alguém pergunta."
+[[lembrar.perguntas]]
+p = "Onde expor o commit de origem?"
+r = "Em uma rota do serviço, no registro de início, na etiqueta da imagem e no rodapé de uma página. O importante é que venha da construção, e não de alguém digitando."
+[[lembrar.perguntas]]
+p = "Mostrar o commit ao público é perigoso?"
+r = "Em um projeto aberto, o código já é público. Em um projeto fechado, deixe a rota para quem opera e mostre um número neutro ao público. O commit não é senha, mas ajuda quem procura versões com falhas conhecidas."
+[[lembrar.perguntas]]
+p = "Ter o commit prova que o arquivo veio dele?"
+r = "Não. É uma declaração. Provar exige assinatura da automação ou uma construção que qualquer pessoa consiga repetir com o mesmo resultado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OCI: anotações de imagem"
+url = "https://github.com/opencontainers/image-spec/blob/main/annotations.md"
+apoia = "A chave padrão para registrar em uma imagem a revisão do código de origem, `org.opencontainers.image.revision`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamb e Zacchiroli (2022), Reproducible builds: increasing the integrity of software supply chains"
+url = "https://doi.org/10.1109/MS.2021.3073045"
+apoia = "Confiar no código não é o mesmo que confiar no programa gerado dele; a construção reproduzível permite conferir. DOI 10.1109/MS.2021.3073045."
+[[fontes]]
+tipo = "oficial"
+texto = "SLSA: procedência"
+url = "https://slsa.dev/spec/v1.1/provenance"
+apoia = "Um formato para declarar onde, quando e a partir de quê um artefato foi construído."
+
+[[visuais]]
+id = "lote"
+secao = "imagine"
+titulo = "O lote liga o pote à fábrica"
+como = "Ilustração. Siga a linha amarela do pote até a origem. Sem o lote, ela não existiria."
+alt = "Pote de iogurte com a etiqueta lote 9f2c1ab ligado por uma seta a um tanque de fábrica com o mesmo número"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 88H146L132 208H44z" fill="#f3ead2"/><rect x="24" y="70" width="128" height="20" rx="5" fill="#f472b6"/><rect x="44" y="112" width="88" height="62" rx="4" fill="#ffffff"/><text x="88" y="134" text-anchor="middle" font-size="15" fill="#14181d">lote</text><text x="88" y="160" text-anchor="middle" font-size="17" font-weight="700" font-family="monospace" fill="#a16207">9f2c1ab</text><circle cx="78" cy="192" r="6" fill="#f472b6"/><circle cx="96" cy="195" r="5" fill="#f472b6"/><path d="M160 142L232 142" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 142L221 148L221 136z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 142L232 142"/></circle><text x="196" y="128" text-anchor="middle" font-size="15" fill="#facc15">veio de</text><rect x="246" y="50" width="118" height="130" rx="18" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><path d="M286 50V32H324V50z" fill="#94a3b8"/><path d="M262 180V212M348 180V212" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="258" y="92" width="94" height="48" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="3"/><text x="305" y="122" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700" font-family="monospace">9f2c1ab</text><text x="88" y="236" text-anchor="middle" font-size="17" fill="#e6edf3">no ar</text><text x="305" y="236" text-anchor="middle" font-size="17" fill="#e6edf3">commit</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "O commit entra na construção e segue até a resposta"
+como = "Fluxo. Leia de cima para baixo. O valor é copiado, nunca digitado."
+alt = "O repositório fornece o commit à construção, que grava a ficha no artefato; o serviço publicado responde com ela"
+spec = '''{"title":"","represents":"de onde vem o que está no ar","layout":"flow","tipos":{"source":"Código","control":"Automação","gold":"Artefato","platform":"No ar"},"nodes":[{"id":"r","label":"Commit 9f2c1ab","sub":"no repositório","kind":"source","col":0,"icon":false},{"id":"c","label":"Construção","sub":"testa e grava","kind":"control","col":1,"icon":false},{"id":"a","label":"Pacote e ficha","sub":"não muda mais","kind":"gold","col":2,"focus":true,"icon":false},{"id":"s","label":"GET /versao","sub":"responde 9f2c1ab","kind":"platform","col":3,"icon":false}],"edges":[{"from":"r","to":"c","label":"entra"},{"from":"c","to":"a","label":"gera"},{"from":"a","to":"s","label":"publica"}]}'''

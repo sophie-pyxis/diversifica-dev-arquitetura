@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Quando o programa passa o tempo esperando, várias threads esperam ao mesmo tempo. Quando ele passa o tempo calculando em Python, o caminho costuma ser usar vários processos."
+imagine = """
+Na lavanderia do bairro, Rosa liga três máquinas de uma vez. Enquanto elas giram, Rosa só espera. Três máquinas não cansam mais do que uma.
+
+Dobrar a roupa é diferente. As mãos de Rosa dobram uma peça por vez, e ligar mais máquinas não ajuda. Para dobrar mais rápido, é preciso chamar outra pessoa. Uma **thread** é uma linha de execução dentro do mesmo programa, como uma máquina ligada. Um **processo** é um programa separado, com memória própria, como outra pessoa com outra mesa.
+"""
+
+[preveja]
+intro = "`Barrier(3)` é um ponto de encontro: ninguém passa enquanto não houver três threads esperando ali. Usamos essa peça para provar que as três esperas acontecem juntas, sem medir tempo."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+def lavar(cesto, encontro=Barrier(3)):
+    encontro.wait(timeout=5)
+    return f"{cesto}: pronto"
+
+cestos = ["toalhas", "lençóis", "uniformes"]
+with ThreadPoolExecutor(max_workers=3) as maquinas:
+    for recado in maquinas.map(lavar, cestos):
+        print(recado)
+print("As três esperas aconteceram juntas")
+'''
+pergunta = "A primeira thread para no encontro e espera as outras. O programa fica preso para sempre, ou mostra os três recados? Se mostra, em que ordem?"
+resposta = "Mostra os três recados, na ordem da lista: toalhas, lençóis, uniformes. As três threads chegaram ao encontro e foram liberadas juntas. O `map` entrega os resultados na ordem dos pedidos, mesmo que as tarefas terminem em outra ordem."
+
+[rodar]
+intro = "Pare na linha do `for`. O programa principal espera ali enquanto as três threads se encontram."
+
+[[linhas]]
+n = 1
+faz = "Traz o conjunto de threads pronto da biblioteca padrão."
+porque = "Ele cria, reaproveita e encerra as threads por você."
+[[linhas]]
+n = 2
+faz = "Traz o ponto de encontro."
+porque = "Serve para esta demonstração. Em um serviço comum, ele quase nunca aparece."
+[[linhas]]
+n = 4
+faz = "Cria a tarefa. O encontro é criado uma vez só, com a função."
+porque = "Todas as chamadas recebem o mesmo valor padrão, então as três threads usam o mesmo ponto."
+[[linhas]]
+n = 5
+faz = "Espera até haver três threads neste ponto, por no máximo 5 segundos."
+porque = "Faz o papel da rede ou do disco: tempo parado, sem cálculo. O limite evita ficar preso se algo der errado."
+[[linhas]]
+n = 6
+faz = "Devolve o recado."
+porque = "Só chega aqui depois que as três se encontraram."
+[[linhas]]
+n = 8
+faz = "Guarda as três tarefas."
+porque = "São três esperas independentes."
+[[linhas]]
+n = 9
+faz = "Abre um conjunto com até três threads."
+porque = "O `with` espera todas terminarem e fecha o conjunto no fim."
+[[linhas]]
+n = 10
+faz = "Entrega uma tarefa por cesto e recebe os recados na ordem."
+porque = "Também é aqui que um erro ocorrido em uma thread aparece no programa principal."
+[[linhas]]
+n = 11
+faz = "Mostra o recado da vez."
+porque = "Só o programa principal escreve na tela, e a saída não se mistura."
+[[linhas]]
+n = 12
+faz = "Conclui."
+porque = "Com uma thread de cada vez, o encontro nunca juntaria três, e o programa pararia com erro."
+
+[quebre]
+intro = "Animada com o resultado, a equipe usa threads também para calcular estatísticas em Python puro. O modelo abaixo estima o tempo. É uma conta com números inventados, não uma medição."
+codigo = '''
+def duracao(tarefas, espera, calculo, nucleos, modo):
+    if modo == "threads":
+        return max(espera + calculo, tarefas * calculo)
+    rodadas = -(-tarefas // nucleos)
+    return (espera + calculo) * rodadas
+
+modo = "threads"
+print("Espera de 6 s:", duracao(4, 6, 0, 4, modo), "s")
+print("Cálculo de 6 s:", duracao(4, 0, 6, 4, modo), "s")
+'''
+ler = """
+As quatro esperas de 6 segundos cabem em 6 segundos. Os quatro cálculos de 6 segundos levam 24, como se fossem feitos em fila.
+
+O Python comum, chamado CPython, tem uma trava interna, a **GIL**: só uma thread por vez executa código Python. Durante uma espera de rede ou disco, a thread solta a trava. Durante um cálculo em Python puro, as threads disputam essa trava e não somam velocidade.
+"""
+conserto = '''
+def duracao(tarefas, espera, calculo, nucleos, modo):
+    if modo == "threads":
+        return max(espera + calculo, tarefas * calculo)
+    rodadas = -(-tarefas // nucleos)
+    return (espera + calculo) * rodadas
+
+print("Espera de 6 s:", duracao(4, 6, 0, 4, "threads"), "s")
+print("Cálculo de 6 s:", duracao(4, 0, 6, 4, "processos"), "s")
+'''
+porque = "Cada processo tem o próprio Python e a própria trava, então quatro núcleos calculam ao mesmo tempo. O preço fica fora da conta: iniciar processos leva tempo, e os dados precisam ser copiados entre eles. Para tarefas curtas, esse preço pode ser maior que o ganho."
+
+[agora]
+pedido = 'Escreva `escolher(espera, calculo)`, que recebe os segundos de cada parte de uma tarefa. Ela devolve `"nenhum"` se a tarefa inteira leva menos de 1 segundo, `"threads"` se a espera é maior e `"processos"` se o cálculo é maior. Teste com três tarefas: baixar capas de livros (4 e 0.2), comprimir vídeos (0.5 e 30) e somar uma lista curta (0 e 0.01).'
+dica = 'Verifique primeiro o caso mais barato, o `"nenhum"`. Depois compare os dois números.'
+solucao = '''
+def escolher(espera, calculo):
+    if espera + calculo < 1:
+        return "nenhum"
+    return "threads" if espera >= calculo else "processos"
+
+tarefas = {
+    "baixar capas": (4, 0.2),
+    "comprimir vídeos": (0.5, 30),
+    "somar lista curta": (0, 0.01),
+}
+for nome, (espera, calculo) in tarefas.items():
+    print(f"{nome}: {escolher(espera, calculo)}")
+'''
+explica = "A regra é um ponto de partida, e o limite de 1 segundo foi inventado para o exercício. Antes de decidir, meça. Bibliotecas escritas em C, como o NumPy, podem soltar a GIL durante o cálculo, e então threads também ajudam."
+
+[lembrar]
+resumo = "Muita espera pede threads. Muito cálculo em Python pede processos. Pouco trabalho não pede nada."
+[[lembrar.perguntas]]
+p = "Por que threads ajudam a baixar dez arquivos e não a somar dez listas grandes?"
+r = "Baixar é esperar, e a thread solta a GIL enquanto espera. Somar em Python puro é calcular, e só uma thread por vez executa código Python."
+[[lembrar.perguntas]]
+p = "O que threads compartilham e processos não?"
+r = "A memória. Threads do mesmo programa enxergam os mesmos objetos. Processos têm memórias separadas e trocam cópias."
+[[lembrar.perguntas]]
+p = "O que é o Python sem GIL?"
+r = "Uma versão alternativa do CPython, chamada free-threaded, que existe desde o 3.13. Nela, threads podem calcular em paralelo. O Python instalado por padrão ainda usa a GIL."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: concurrent.futures"
+url = "https://docs.python.org/pt-br/3/library/concurrent.futures.html"
+apoia = "Os conjuntos de threads e de processos, e a ordem dos resultados do `map`."
+[[fontes]]
+tipo = "oficial"
+texto = "Python: suporte a threads sem a GIL"
+url = "https://docs.python.org/pt-br/3/howto/free-threading-python.html"
+apoia = "A versão sem GIL existe desde o CPython 3.13 e é uma compilação à parte."
+[[fontes]]
+tipo = "cientifica"
+texto = "Meier, Rigo e Gross (2018), Virtual machine design for parallel dynamic programming languages"
+url = "https://doi.org/10.1145/3276479"
+apoia = "Por que executar threads em paralelo é difícil para linguagens dinâmicas, a família do Python. DOI 10.1145/3276479."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "Três máquinas giram juntas, mas um par de mãos dobra uma peça por vez"
+como = "Ilustração. À esquerda, a espera: as três máquinas trabalham ao mesmo tempo. À direita, o cálculo: a pilha de roupa passa por uma pessoa só."
+alt = "Três máquinas de lavar funcionando ao mesmo tempo ao lado de uma pessoa que dobra uma peça enquanto uma pilha espera"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><rect x="92" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><rect x="170" y="60" width="70" height="96" rx="8" fill="#2a3646" stroke="#94a3b8" stroke-width="2"/><circle cx="49" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><circle cx="127" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><circle cx="205" cy="112" r="26" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><g fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"><path d="M35 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 49 112;360 49 112" dur="3s" repeatCount="indefinite"/></path><path d="M113 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 127 112;360 127 112" dur="3s" repeatCount="indefinite"/></path><path d="M191 112q7-9 14 0t14 0"><animateTransform attributeName="transform" type="rotate" values="0 205 112;360 205 112" dur="3s" repeatCount="indefinite"/></path></g><circle cx="28" cy="72" r="4" fill="#34d399"/><circle cx="106" cy="72" r="4" fill="#34d399"/><circle cx="184" cy="72" r="4" fill="#34d399"/><path d="M254 30V210" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="318" cy="78" r="19" fill="#8a5a35"/><path d="M299 74q1-22 19-22t19 22q-8-8-19-8t-19 8z" fill="#facc15"/><path d="M284 150q0-52 34-52t34 52z" fill="#f472b6"/><rect x="264" y="150" width="124" height="10" rx="2" fill="#7a4a2b"/><rect x="270" y="138" width="34" height="12" rx="3" fill="#facc15"/><rect x="338" y="126" width="38" height="8" rx="2" fill="#6aaeff"/><rect x="338" y="134" width="38" height="8" rx="2" fill="#34d399"/><rect x="338" y="142" width="38" height="8" rx="2" fill="#c084fc"/><path d="M296 120L290 138" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M340 120L322 140" fill="none" stroke="#8a5a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="127" y="34" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">Esperar: juntas</text><text x="324" y="34" text-anchor="middle" font-size="17" fill="#f472b6" font-weight="700">Calcular: uma</text><text x="127" y="190" text-anchor="middle" font-size="16" fill="#e6edf3">três threads</text><text x="127" y="212" text-anchor="middle" font-size="16" fill="#a9b7c6">6 s no total</text><text x="324" y="190" text-anchor="middle" font-size="16" fill="#e6edf3">uma GIL</text><text x="324" y="212" text-anchor="middle" font-size="16" fill="#a9b7c6">uma peça por vez</text></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "quebre"
+titulo = "Para esperar, threads. Para calcular, processos"
+como = "Barras com os segundos do modelo da aula, para quatro tarefas de 6 segundos em quatro núcleos. Barra menor é melhor."
+alt = "Barras: esperar com threads leva 6 segundos, calcular com threads leva 24 e calcular com processos leva 6"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"segundos estimados pelo modelo","x":["Esperar: threads","Calcular: threads","Calcular: processos"],"series":[{"name":"Segundos","values":[6,24,6]}]}'''

@@ -1,0 +1,205 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um webhook é um `POST` que o seu serviço faz no endereço de um parceiro quando algo acontece. A assinatura prova quem enviou, e o identificador do evento permite repetir sem duplicar."
+imagine = """
+A cooperativa manda recados às fazendas por um mensageiro. O envelope vai lacrado com cera e o carimbo da cooperativa. Quem recebe confere o carimbo antes de abrir.
+
+Se ninguém confirma o recebimento, a cooperativa manda o mesmo recado de novo, com o mesmo número. A fazenda anota os números para não colher duas vezes.
+"""
+
+[preveja]
+intro = "Os dois lados combinaram um segredo antes. **HMAC** é uma conta que mistura o segredo com o corpo da mensagem. Sem o segredo, ninguém produz a mesma assinatura. O segredo daqui é de teste."
+codigo = '''
+import hashlib
+import hmac
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+def receber(corpo, assinatura):
+    if hmac.compare_digest(assinar(corpo), assinatura):
+        return 200
+    return 401
+
+corpo = b'{"evento":"e-9","sacas":12}'
+assinatura = assinar(corpo)
+print("original:", receber(corpo, assinatura))
+print("alterado:", receber(corpo.replace(b"12", b"99"), assinatura))
+'''
+pergunta = "Alguém no caminho troca 12 por 99 e mantém a assinatura. O parceiro responde 200 ou 401?"
+resposta = "Responde 401. A assinatura foi calculada sobre o corpo com 12. Um único número diferente muda a conta inteira, e a comparação falha."
+
+[rodar]
+intro = "Olhe a caixa `assinatura`: 64 letras e números que não revelam o segredo. O corpo, porém, continua legível. Assinar não esconde."
+
+[[linhas]]
+n = 1
+faz = "Traz as funções de resumo."
+porque = "O SHA-256 é a base da conta."
+[[linhas]]
+n = 2
+faz = "Traz o HMAC."
+porque = "Ele junta segredo e mensagem de um jeito estudado. Não invente a sua mistura."
+[[linhas]]
+n = 4
+faz = "Guarda o segredo combinado, em bytes."
+porque = "Em um serviço, ele vem da configuração, e cada parceiro tem o seu."
+[[linhas]]
+n = 6
+faz = "Cria a assinatura."
+porque = "Os dois lados usam a mesma função."
+[[linhas]]
+n = 7
+faz = "Calcula o HMAC do corpo e devolve em texto."
+porque = "Viaja em um cabeçalho, ao lado do corpo."
+[[linhas]]
+n = 9
+faz = "Cria o recebimento, do lado do parceiro."
+porque = "O endereço é público: qualquer pessoa pode mandar um `POST` para ele."
+[[linhas]]
+n = 10
+faz = "Recalcula e compara as duas assinaturas."
+porque = "O `compare_digest` leva o mesmo tempo onde quer que esteja a diferença, e assim não dá pistas a quem tenta adivinhar."
+[[linhas]]
+n = 11
+faz = "Aceita."
+porque = "O 200 diz ao remetente que pode parar de tentar."
+[[linhas]]
+n = 12
+faz = "Recusa."
+porque = "Não explique o motivo em detalhe a quem não provou quem é."
+[[linhas]]
+n = 14
+faz = "Cria o corpo, em bytes."
+porque = "São os bytes exatos que vão pela rede."
+[[linhas]]
+n = 15
+faz = "Assina o corpo."
+porque = "Isso acontece no seu serviço, antes do envio."
+[[linhas]]
+n = 16
+faz = "Entrega o original."
+porque = "A conta bate."
+[[linhas]]
+n = 17
+faz = "Entrega o corpo alterado com a assinatura antiga."
+porque = "A conta não bate."
+
+[quebre]
+intro = "O parceiro lê o JSON, transforma em dicionário e, na hora de conferir, gera o texto outra vez."
+codigo = '''
+import hashlib
+import hmac
+import json
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+corpo = b'{"evento":"e-9","sacas":12}'
+assinatura = assinar(corpo)
+dados = json.loads(corpo)
+refeito = json.dumps(dados).encode()
+print("recebido:", corpo.decode())
+print("refeito: ", refeito.decode())
+print("confere?", hmac.compare_digest(assinar(refeito), assinatura))
+'''
+ler = """
+Um aviso legítimo foi recusado. Compare as duas linhas: o texto refeito tem espaços depois dos dois pontos e da vírgula.
+
+Os dados são os mesmos, mas os bytes não. A assinatura protege bytes.
+"""
+conserto = '''
+import hashlib
+import hmac
+import json
+
+segredo = b"segredo-de-teste"
+
+def assinar(corpo):
+    return hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
+
+corpo = b'{"evento":"e-9","sacas":12}'
+assinatura = assinar(corpo)
+if hmac.compare_digest(assinar(corpo), assinatura):
+    dados = json.loads(corpo)
+    print("confere, sacas:", dados["sacas"])
+'''
+porque = "Confira a assinatura sobre o corpo cru, antes de interpretar qualquer coisa. No FastAPI, ele vem de `await request.body()`. Há um segundo ganho: nenhum dado de origem desconhecida chega ao seu código."
+
+[agora]
+pedido = "A primeira entrega funciona, mas a resposta se perde, e o remetente tenta de novo. Escreva `Parceiro`, que guarda os identificadores já vistos e só soma as sacas uma vez, e `entregar(evento, respostas_que_chegam)`, que tenta até três vezes e para quando recebe uma resposta."
+dica = 'Use sempre o mesmo `evento["id"]` nas tentativas. O parceiro responde 200 também para o repetido: ele já está resolvido.'
+solucao = '''
+class Parceiro:
+    def __init__(self):
+        self.vistos = set()
+        self.sacas = 0
+
+    def receber(self, evento):
+        if evento["id"] not in self.vistos:
+            self.vistos.add(evento["id"])
+            self.sacas += evento["sacas"]
+        return 200
+
+def entregar(parceiro, evento, respostas_que_chegam):
+    for tentativa, resposta_chega in enumerate(respostas_que_chegam[:3], start=1):
+        codigo = parceiro.receber(evento)
+        print(f"tentativa {tentativa}:", codigo if resposta_chega else "sem resposta")
+        if resposta_chega and codigo == 200:
+            return "entregue"
+    return "separar para investigar"
+
+fazenda = Parceiro()
+print(entregar(fazenda, {"id": "e-9", "sacas": 12}, [False, True]))
+print("sacas:", fazenda.sacas)
+'''
+explica = "Duas tentativas, um efeito. Entre tentativas, use espera crescente com sorteio. Depois do limite, guarde o evento em uma fila de mortas e ofereça uma consulta na API, para o parceiro conferir o que perdeu. Em um serviço, o identificador e a soma são gravados na mesma transação."
+
+[lembrar]
+resumo = "Assine os bytes, repita com o mesmo identificador e combine que o parceiro ignora o repetido."
+[[lembrar.perguntas]]
+p = "A assinatura vale para sempre?"
+r = "Não deveria. Quem copiar uma entrega antiga pode reenviá-la. Inclua a hora no conteúdo assinado e recuse o que for velho demais, por exemplo mais de cinco minutos."
+[[lembrar.perguntas]]
+p = "Assinar dispensa HTTPS?"
+r = "Não. A assinatura mostra se o corpo mudou, mas não o esconde. O HTTPS protege a leitura no caminho."
+[[lembrar.perguntas]]
+p = "Um parceiro cadastra o endereço `http://127.0.0.1/admin`. Qual é o risco?"
+r = "Seu servidor faria um pedido para dentro da própria rede. Valide o endereço, recuse os internos e não siga redirecionamentos sem conferir."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 2104: HMAC"
+url = "https://www.rfc-editor.org/rfc/rfc2104"
+apoia = "Como combinar uma chave secreta com uma função de resumo para autenticar mensagens."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca do Python: hmac"
+url = "https://docs.python.org/pt-br/3/library/hmac.html"
+apoia = "O uso de `hmac.new` e a comparação resistente a ataques de tempo com `compare_digest`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O significado dos códigos 200 e 401 na resposta do parceiro."
+
+[[visuais]]
+id = "lacre"
+secao = "imagine"
+titulo = "O lacre prova a origem; o número evita repetir"
+como = "Ilustração. O carimbo é a assinatura. O número no canto é o identificador do evento. O envelope não esconde o que está escrito."
+alt = "Envelope com número e-9 e um lacre de cera vermelho; ao lado, um caderno com os números e-7, e-8 e e-9 anotados"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="58" width="220" height="142" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><path d="M24 62L132 142L240 62" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="132" cy="146" r="27" fill="#dc2626" stroke="#991b1b" stroke-width="4"/><path d="M120 146l9 9 16-19" fill="none" stroke="#f3ead2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="34" y="188" font-size="18" fill="#14181d" font-weight="700">e-9</text><text x="132" y="34" text-anchor="middle" font-size="17" fill="#fb8b8b">lacre = assinatura</text><path d="M250 128L284 128" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M284 128L273 134L273 122z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 128L284 128"/></circle><rect x="292" y="44" width="92" height="162" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M308 46V204" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="318" y="78" font-size="17" fill="#14181d">e-7</text><text x="318" y="112" font-size="17" fill="#14181d">e-8</text><text x="318" y="146" font-size="17" fill="#15803d" font-weight="700">e-9</text><path d="M356 138l6 7 11-15" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="338" y="230" text-anchor="middle" font-size="16" fill="#e6edf3">já vistos</text><text x="132" y="230" text-anchor="middle" font-size="16" fill="#a9b7c6">legível por fora</text></svg>
+'''
+[[visuais]]
+id = "entregas"
+secao = "agora"
+titulo = "A segunda entrega recebe 200, mas não soma de novo"
+como = "Sequência. Leia de cima para baixo. A resposta da primeira tentativa se perde; a segunda traz o mesmo identificador."
+alt = "Sequência: o serviço envia e-9 ao parceiro, que soma 12 sacas, mas o 200 se perde; o serviço envia e-9 de novo, o parceiro ignora e responde 200"
+spec = '''{"type":"sequence","title":"","represents":"um webhook repetido","width":640,"tipos":{"platform":"Remetente","external":"Parceiro","silver":"Registro"},"participants":[{"id":"s","label":"Cooperativa","kind":"platform"},{"id":"p","label":"Fazenda","kind":"external"},{"id":"r","label":"Vistos","kind":"silver"}],"messages":[{"from":"s","to":"p","label":"POST e-9","kind":"sync"},{"from":"p","to":"r","label":"novo: soma 12","kind":"sync"},{"from":"p","to":"s","label":"200 se perde","kind":"return"},{"from":"s","to":"p","label":"POST e-9","kind":"sync"},{"from":"r","to":"p","label":"já visto","kind":"return"},{"from":"p","to":"s","label":"200","kind":"return"}]}'''

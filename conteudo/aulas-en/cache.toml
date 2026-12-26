@@ -1,0 +1,205 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A cache keeps a copy close to whoever is reading. You gain speed and pay for it with the chance of showing an old value."
+imagine = """
+Osvaldo sells tomatoes at the market. The right price is on the wholesaler's list, across the road. He copies it on to a small sign and can answer anyone who asks on the spot.
+
+If the wholesaler changes the price, the sign still shows the old one. Somebody has to decide how long the sign is good for, or say when to wipe it.
+"""
+
+[preveja]
+intro = "The pattern is called **cache-aside**: the program looks in the cache first; if it finds nothing, it reads from the source and keeps a copy. The clock is simulated, in seconds, and each copy is good for 60."
+codigo = '''
+source = {"tomato": 3}
+cache = {}
+reads = 0
+now = 0
+
+def price(item, lifetime=60):
+    global reads
+    if item in cache and now < cache[item][1]:
+        return cache[item][0]
+    reads += 1
+    cache[item] = (source[item], now + lifetime)
+    return source[item]
+
+print(price("tomato"), price("tomato"), "reads from the source:", reads)
+source["tomato"] = 4
+for now in [59, 60]:
+    print(f"at {now} s: £{price('tomato')}")
+'''
+pergunta = "The price changes to 4 right after the first line. What does the person see at 59 seconds: 3 or 4? And at 60?"
+resposta = "At 59 seconds they see 3, the old value. At 60, the copy expires, the program reads the source again and shows 4. The lifetime is the longest delay you are willing to accept."
+
+[rodar]
+intro = "Look at the `cache` box. Each copy holds two numbers: the price and the second at which it expires."
+
+[[linhas]]
+n = 1
+faz = "Creates the source, the place where the price is true."
+porque = "In a service, this would be the database."
+[[linhas]]
+n = 2
+faz = "Creates the empty cache."
+porque = "It is a copy. It can be wiped without losing anything."
+[[linhas]]
+n = 3
+faz = "Counts how many times the source was read."
+porque = "It shows what the cache saves."
+[[linhas]]
+n = 4
+faz = "Creates the simulated clock."
+porque = "The program controls time, so the result is repeatable."
+[[linhas]]
+n = 6
+faz = "Creates the read, with a lifetime of 60 seconds."
+porque = "The value comes from a business question: for how long is an old price acceptable?"
+[[linhas]]
+n = 7
+faz = "Allows the counter outside the function to be changed."
+porque = "Without this line, Python would create a local name."
+[[linhas]]
+n = 8
+faz = "Checks whether there is a copy and whether it is still good."
+porque = "Both conditions matter. An expired copy is treated as missing."
+[[linhas]]
+n = 9
+faz = "Returns the copy."
+porque = "This is the fast route, without touching the source."
+[[linhas]]
+n = 10
+faz = "Counts one read from the source."
+porque = "It only gets here when no valid copy was found."
+[[linhas]]
+n = 11
+faz = "Stores the price and the moment it expires."
+porque = "The next person benefits."
+[[linhas]]
+n = 12
+faz = "Returns the price it read."
+porque = "Whoever went first paid for the wait."
+[[linhas]]
+n = 14
+faz = "Asks twice."
+porque = "The second answer comes from the cache: there was only one read."
+[[linhas]]
+n = 15
+faz = "Changes the price at the source."
+porque = "Nobody told the cache."
+[[linhas]]
+n = 16
+faz = "Moves the clock to 59 and then to 60."
+porque = "The two sides of the limit."
+[[linhas]]
+n = 17
+faz = "Shows the price at each moment."
+porque = "At 59 the copy is still good; at 60 it is not."
+
+[quebre]
+intro = "To make the new price appear at once, the team wipes the copy when the price changes. This is called **invalidating**. But they wipe before writing, and somebody asks for the price right in the middle."
+codigo = '''
+source = {"tomato": 3}
+cache = {"tomato": 3}
+
+def price(item):
+    if item not in cache:
+        cache[item] = source[item]
+    return cache[item]
+
+cache.pop("tomato")
+print("someone asks in the middle:", price("tomato"))
+source["tomato"] = 4
+print("after the change:", price("tomato"))
+'''
+ler = """
+After the change, the price shown is still 3. The copy was wiped, but the person in the middle read the old source and put the 3 back. Without a lifetime, it would stay there for ever.
+
+The program shows no error. A cache that is wrong gives the wrong value quickly and with confidence.
+"""
+conserto = '''
+source = {"tomato": 3}
+cache = {"tomato": 3}
+
+def price(item):
+    if item not in cache:
+        cache[item] = source[item]
+    return cache[item]
+
+print("someone asks in the middle:", price("tomato"))
+source["tomato"] = 4
+cache.pop("tomato", None)
+print("after the change:", price("tomato"))
+'''
+porque = "Write to the source first and wipe the copy afterwards. A small chance remains: a slow read that began before the write can store the old value after the wipe. That is why you should use a lifetime as well, as a safety net."
+
+[agora]
+pedido = "The tomato's copy has expired and 10 people ask at the same instant. If each one goes to the source, that is 10 identical reads: a **stampede**. With `asyncio`, make the first person fetch and the others wait for the same fetch. Count the reads."
+dica = "Keep the task in progress in a dictionary: `asyncio.create_task(read_source(item))`. Several people can `await` the same task."
+solucao = '''
+import asyncio
+
+reads = []
+in_progress = {}
+
+async def read_source(item):
+    reads.append(item)
+    await asyncio.sleep(0)
+    return 4
+
+async def price(item):
+    if item not in in_progress:
+        in_progress[item] = asyncio.create_task(read_source(item))
+    return await in_progress[item]
+
+async def market():
+    return await asyncio.gather(*[price("tomato") for _ in range(10)])
+
+prices = asyncio.run(market())
+print("answers:", len(prices), "reads from the source:", len(reads))
+'''
+explica = "Ten answers came from a single read. In a complete service, the task leaves the dictionary when it finishes, and the value goes into the cache with a lifetime. With several copies of the service, each would do its own read, which is usually acceptable."
+
+[lembrar]
+resumo = "Read from the cache, fetch if it is missing, store with a lifetime, and wipe after writing."
+[[lembrar.perguntas]]
+p = "How do you choose the lifetime?"
+r = "Ask how much delay the use can accept. A list of public holidays can be good for a day. The balance used to authorise a payment should not come from the cache."
+[[lembrar.perguntas]]
+p = "The cache key for a bank statement is only `statement`. What is the danger?"
+r = "One person gets another person's statement. The key must include everything that changes the answer, starting with who is asking."
+[[lembrar.perguntas]]
+p = "The cache has gone down. Should the service stop?"
+r = "It should not: the truth is in the source. But the source now gets every read, and you need to know whether it can cope."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: cache-aside"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+apoia = "The pattern, the order of writing to the source and only then wiping the copy, and the choice of lifetime."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vattani, Chierichetti and Lowenstein (2015), Optimal probabilistic cache stampede prevention"
+url = "https://doi.org/10.14778/2757807.2757813"
+apoia = "The stampede when a much-read item expires, and a way to avoid it by renewing early. DOI 10.14778/2757807.2757813."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9111: HTTP caching"
+url = "https://www.rfc-editor.org/rfc/rfc9111"
+apoia = "The same ideas of lifetime and freshness applied to web responses."
+
+[[visuais]]
+id = "plaquinha"
+secao = "imagine"
+titulo = "The sign answers quickly, but it may be old"
+como = "Illustration. On the left, the copy at the stall. On the right, the true list. The numbers do not match."
+alt = "A tomato stall with a sign saying 3 pounds; on the other side, the wholesaler's list says 4 pounds"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M16 62L36 24H184L204 62z" fill="#fb8b8b"/><path d="M54 62L64 24M110 62V24M166 62L156 24" fill="none" stroke="#f3ead2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 62V214" fill="none" stroke="#8a5a35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M194 62V214" fill="none" stroke="#8a5a35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="160" width="188" height="56" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><circle cx="52" cy="150" r="15" fill="#fb8b8b"/><circle cx="84" cy="150" r="15" fill="#fb8b8b"/><circle cx="68" cy="128" r="15" fill="#fb8b8b"/><path d="M52 137V131" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 137V131" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 115V109" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="88" width="72" height="58" rx="5" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><text x="148" y="126" text-anchor="middle" font-size="26" fill="#14181d" font-weight="700">£3</text><text x="110" y="194" text-anchor="middle" font-size="17" fill="#e6edf3">copy</text><rect x="268" y="40" width="116" height="176" rx="6" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><path d="M284 64H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 82H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="326" y="132" text-anchor="middle" font-size="26" fill="#15803d" font-weight="700">£4</text><path d="M284 156H368" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 174H350" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="326" y="204" text-anchor="middle" font-size="17" fill="#14181d">source</text><path d="M262 108L210 108" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M210 108L221 102L221 114z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M262 108L210 108"/></circle><text x="236" y="92" text-anchor="middle" font-size="15" fill="#a9b7c6">60 s</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "Only those who find no valid copy go to the source"
+como = "Flow. Read from top to bottom. On the left, the fast route. On the right, the route that fills the cache."
+alt = "The request reaches the cache; if there is a valid copy, it answers; if not, it reads the source, stores a copy and answers"
+spec = '''{"title":"","represents":"a cache-aside read","layout":"flow","tipos":{"app":"Question","platform":"Copy","gold":"Truth","consumer":"Answer"},"nodes":[{"id":"p","label":"Price?","sub":"request arrives","kind":"app","col":0,"icon":false},{"id":"c","label":"Cache","sub":"still valid?","kind":"platform","col":1,"focus":true,"icon":false},{"id":"r","label":"£3","sub":"source not read","kind":"consumer","col":2,"icon":false},{"id":"f","label":"Source","sub":"read and store","kind":"gold","col":2,"icon":false}],"edges":[{"from":"p","to":"c","label":"looks"},{"from":"c","to":"r","label":"valid"},{"from":"c","to":"f","label":"missing"}]}'''

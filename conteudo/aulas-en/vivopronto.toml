@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = '"Am I alive?" and "can I take requests right now?" are different questions. A no to the first restarts the copy; a no to the second only takes it out of the line for a while.'
+imagine = """
+The bus is at the station with its engine running and its doors closed. The driver is checking the brakes. The bus is alive, but not ready yet. Nobody sends it to the scrapyard for that.
+
+And if the road is flooded, changing the driver does not help. The problem is not in the bus.
+"""
+
+[preveja]
+intro = "Three copies of the service are running. Copy C has only now started and is still loading its data. A platform asks each copy both questions and acts on the answer."
+codigo = '''
+copies = {"A": "loaded", "B": "loaded", "C": "starting"}
+
+def alive(copy):
+    return True
+
+def ready(copy):
+    return copies[copy] == "loaded"
+
+for copy in copies:
+    if not alive(copy):
+        action = "restart"
+    elif not ready(copy):
+        action = "wait, without receiving requests"
+    else:
+        action = "receive requests"
+    print(f"copy {copy}: {action}")
+'''
+pergunta = "What happens to copy C: is it restarted, does it wait or does it receive requests?"
+resposta = "It waits. It answered that it is alive, so nobody restarts it. As it is not ready yet, requests go only to A and B. When it finishes loading, it joins the line by itself."
+
+[rodar]
+intro = "Follow copy C through the three branches of the `if`. The order of the questions matters: life first, readiness afterwards."
+
+[[linhas]]
+n = 1
+faz = "Creates three copies, one still starting."
+porque = "This happens at every update and every time capacity is added."
+[[linhas]]
+n = 3
+faz = "Creates the life check."
+porque = "It only proves that the process is able to answer."
+[[linhas]]
+n = 4
+faz = "Answers yes."
+porque = "It looks like very little, and that is on purpose. If the process has frozen, not even this answer comes out."
+[[linhas]]
+n = 6
+faz = "Creates the readiness check."
+porque = "It looks at what this copy needs in order to work."
+[[linhas]]
+n = 7
+faz = "Compares the state of this copy."
+porque = "Each copy answers for itself."
+[[linhas]]
+n = 9
+faz = "Goes through the copies."
+porque = "It plays the part of the platform, which asks every few seconds."
+[[linhas]]
+n = 10
+faz = "Checks whether it is not alive."
+porque = "Restarting cures a frozen process."
+[[linhas]]
+n = 11
+faz = "Chooses to restart."
+porque = "It is the strongest action: everything in memory is lost."
+[[linhas]]
+n = 12
+faz = "Checks whether it is not ready."
+porque = "Only those that are alive get here."
+[[linhas]]
+n = 13
+faz = "Chooses to wait."
+porque = "The copy goes on working towards being ready."
+[[linhas]]
+n = 14
+faz = "Covers the remaining case."
+porque = "Alive and ready."
+[[linhas]]
+n = 15
+faz = "Chooses to receive."
+porque = "Requests arrive only here."
+[[linhas]]
+n = 16
+faz = "Shows the action."
+porque = "A copy that is starting causes no errors for anyone."
+
+[quebre]
+intro = "Somebody finds the life check too weak and puts a database query in it. The database, which all of them use, goes down for a minute."
+codigo = '''
+database_up = False
+copies = ["A", "B", "C"]
+
+def alive(copy):
+    return database_up
+
+restarted = [copy for copy in copies if not alive(copy)]
+print("restart:", restarted)
+print("serving:", [copy for copy in copies if copy not in restarted])
+'''
+ler = """
+The three copies were restarted at the same time, and nobody is serving. Restarting does not fix the database.
+
+When the database comes back, all three will still be starting and will open all their connections together. One minute of database failure became several minutes of service failure.
+"""
+conserto = '''
+database_up = False
+copies = ["A", "B", "C"]
+
+def alive(copy):
+    return True
+
+def serve(request):
+    if request == "save" and not database_up:
+        return 503, "not saved, try again in a minute"
+    return 200, "ok"
+
+restarted = [copy for copy in copies if not alive(copy)]
+print("restart:", restarted)
+print("save:", serve("save"))
+print("view the page:", serve("view"))
+'''
+porque = "Life does not depend on anyone outside. The database failure appears in the request that needs it, with a clear response, and the rest carries on working. Similar care applies to readiness: if it depends on something that every copy uses, they all leave the line together, and nobody is left to answer."
+
+[agora]
+pedido = 'Write `decide(problem)`, which receives a dictionary with `frozen`, `only_this_copy` and `failed`. It returns `"restart"` if the process is frozen; `"take out of the line"` if something failed in this copy only; `"respond with a warning"` if something that all of them use failed; and `"receive"` if all is well.'
+dica = "Check in this order: frozen, failed only here, failed for everyone. Try the four cases in a loop."
+solucao = '''
+def decide(problem):
+    if problem["frozen"]:
+        return "restart"
+    if problem["failed"] and problem["only_this_copy"]:
+        return "take out of the line"
+    if problem["failed"]:
+        return "respond with a warning"
+    return "receive"
+
+cases = {
+    "frozen process": {"frozen": True, "failed": True, "only_this_copy": True},
+    "this copy's disk is full": {"frozen": False, "failed": True, "only_this_copy": True},
+    "database down for everyone": {"frozen": False, "failed": True, "only_this_copy": False},
+    "all well": {"frozen": False, "failed": False, "only_this_copy": False},
+}
+for name, problem in cases.items():
+    print(f"{name}: {decide(problem)}")
+'''
+explica = "The question that separates the cases is: does this action help? Restarting helps a frozen process. Taking it out of the line helps when the other copies are better off than this one. If they all have the same problem, neither helps, and what is left is to tell the people using it and the people on call."
+
+[lembrar]
+resumo = "Life looks only at the process. Readiness looks at this copy. A failure shared by all becomes a clear response, not a restart."
+[[lembrar.perguntas]]
+p = "What should the life check contain?"
+r = "The least that proves that the process answers. No database, no queue, no other service."
+[[lembrar.perguntas]]
+p = "A copy takes two minutes to start and is restarted before that. What is missing?"
+r = "Some slack at the beginning. Kubernetes has a separate start-up check, which holds back the other two until the copy has finished starting."
+[[lembrar.perguntas]]
+p = "The checks are green, and people complain about errors. How is that possible?"
+r = "The check looks from the inside and with a small request. What people do may fail in another way. Measure the error rate and the timing of real requests as well."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes: liveness, readiness and startup probes"
+url = "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+apoia = "A liveness failure restarts the copy; a readiness failure takes it out of traffic; the startup check holds back the others."
+[[fontes]]
+tipo = "cientifica"
+texto = "Huang and others (2017), Gray failure"
+url = "https://doi.org/10.1145/3102980.3103005"
+apoia = "The checker may think that all is well while those using the system suffer from the failure. DOI 10.1145/3102980.3103005."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Engine running, doors closed"
+como = "Illustration. Green is life: the engine works. Yellow is readiness: the doors have not opened yet, and the queue waits for another bus."
+alt = "A bus standing with its engine running and its doors closed; next to it, people in the queue head for another bus with open doors"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="56" width="210" height="104" rx="14" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><rect x="30" y="72" width="40" height="34" rx="5" fill="#9ec9ff"/><rect x="78" y="72" width="40" height="34" rx="5" fill="#9ec9ff"/><rect x="170" y="72" width="42" height="34" rx="5" fill="#9ec9ff"/><rect x="126" y="72" width="36" height="82" rx="4" fill="#2a3646" stroke="#facc15" stroke-width="4"/><path d="M144 74V152" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="184" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="24" cy="140" r="5" fill="#facc15"/><text x="121" y="36" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">alive: engine on</text><text x="121" y="206" text-anchor="middle" font-size="17" fill="#facc15">not ready: wait</text><rect x="306" y="56" width="110" height="104" rx="14" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="320" y="72" width="40" height="82" rx="4" fill="#0f1419" stroke="#34d399" stroke-width="4"/><circle cx="336" cy="162" r="17" fill="#14181d" stroke="#94a3b8" stroke-width="5"/><circle cx="254" cy="130" r="11" fill="#8a5a35"/><path d="M238 180q0-36 16-36t16 36z" fill="#c084fc"/><circle cx="284" cy="134" r="10" fill="#c98f6b"/><path d="M270 180q0-34 14-34t14 34z" fill="#f472b6"/><text x="326" y="206" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">ready</text><path d="M262 222L316 222" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M316 222L305 228L305 216z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M262 222L316 222"/></circle></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Two questions, two consequences"
+como = 'Flow. Start at the top. Only a "no" to the first question restarts the copy.'
+alt = "Flow: is it alive? if not, restart; if so, is it ready? if not, it leaves the line and waits; if so, it receives requests"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="50" y="12" width="180" height="48" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="140" y="42" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Is it alive?</text><rect x="50" y="108" width="180" height="48" rx="10" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><text x="140" y="138" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Is it ready?</text><rect x="50" y="204" width="180" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="140" y="234" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">takes requests</text><path d="M140 60L140 106" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 106L134 95L146 95z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 60L140 106"/></circle><path d="M140 156L140 202" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M140 202L134 191L146 191z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 156L140 202"/></circle><text x="166" y="89" text-anchor="middle" font-size="16" fill="#34d399">yes</text><text x="166" y="185" text-anchor="middle" font-size="16" fill="#34d399">yes</text><path d="M230 36L288 36" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M288 36L277 42L277 30z" fill="#fb8b8b"/><path d="M230 132L288 132" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M288 132L277 138L277 126z" fill="#facc15"/><text x="258" y="27" text-anchor="middle" font-size="15" fill="#fb8b8b">no</text><text x="258" y="123" text-anchor="middle" font-size="15" fill="#facc15">no</text><rect x="290" y="12" width="92" height="48" rx="8" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="336" y="41" text-anchor="middle" font-size="15" fill="#fb8b8b">restart</text><rect x="290" y="108" width="92" height="48" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><text x="336" y="137" text-anchor="middle" font-size="15" fill="#facc15">wait</text></svg>
+'''

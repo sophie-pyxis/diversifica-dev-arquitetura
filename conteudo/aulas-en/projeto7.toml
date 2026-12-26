@@ -1,0 +1,335 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The class API brings the level together: it checks who is asking, records an absence only once, answers straight away and leaves the notice to the queue. The dashboard from the previous level now has a real service behind it."
+imagine = """
+At the school office, Lia, a teacher, shows her badge and hands over a numbered slip: "Davi was absent". The secretary notes it on the record card, puts the message for the family in the out tray and gives back a receipt.
+
+If the same slip arrives again, he recognises the number and hands over the same receipt. The person who rings the family is somebody else, later, with time to spare.
+"""
+
+[preveja]
+intro = "The first request arrives without a badge. The second and third are the same slip, sent twice. The session and the key are for testing, and everything lives in memory in this first version."
+codigo = '''
+from collections import deque
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+app = FastAPI()
+sessions, absences = {"test-session": "Lia"}, {"Iara": 0, "Davi": 4}
+receipts, queue = {}, deque()
+
+def who(authorization: str = Header("")):
+    person = sessions.get(authorization.removeprefix("Bearer "))
+    if person is None:
+        raise HTTPException(401, "sign in again")
+    return person
+
+@app.post("/students/{name}/absences", status_code=201)
+def record(name: str, idempotency_key: str = Header(), person: str = Depends(who)):
+    if idempotency_key not in receipts:
+        absences[name] += 1
+        queue.append(f"notify {name}'s family")
+        receipts[idempotency_key] = {"name": name, "absences": absences[name]}
+    return receipts[idempotency_key]
+
+slip = {"Authorization": "Bearer test-session", "Idempotency-Key": "s-1"}
+for headers in [{}, slip, slip]:
+    response = TestClient(app).post("/students/Davi/absences", headers=headers)
+    print(response.status_code, "absences:", absences["Davi"], "in the queue:", len(queue))
+'''
+pergunta = "Davi starts with 4 absences. After the three requests, does he have 5, 6 or 7? And how many notices are in the queue?"
+resposta = "He has 5 absences, and there is 1 notice. The first request stopped at the 401. The second recorded the absence. The third brought the same key and got the same receipt, with no new effect."
+
+[rodar]
+intro = "Look at the `absences`, `receipts` and `queue` boxes on each turn of the loop. Only the second turn changes anything."
+
+[[linhas]]
+n = 1
+faz = "Brings in the queue."
+porque = "It separates recording the absence from notifying the family."
+[[linhas]]
+n = 2
+faz = "Brings in the parts of the API."
+porque = "Each one came from a lesson in this level."
+[[linhas]]
+n = 3
+faz = "Brings in the test client."
+porque = "The project is born with a way of being checked."
+[[linhas]]
+n = 5
+faz = "Creates the application."
+porque = "The routes are registered on it."
+[[linhas]]
+n = 6
+faz = "Stores a test session and the absences."
+porque = "The data has the same shape as the level 6 dashboard."
+[[linhas]]
+n = 7
+faz = "Creates the receipts and the queue."
+porque = "The receipts are the memory of the keys already used."
+[[linhas]]
+n = 9
+faz = "Creates the dependency that finds out who is asking."
+porque = "Any route can use it, without copying code."
+[[linhas]]
+n = 10
+faz = "Removes the prefix and looks for the session."
+porque = "The header arrives as `Bearer` followed by the session code."
+[[linhas]]
+n = 11
+faz = "Checks whether the session does not exist."
+porque = "This covers those who never signed in and those who signed out."
+[[linhas]]
+n = 12
+faz = "Refuses with 401."
+porque = "The route does not even start."
+[[linhas]]
+n = 13
+faz = "Returns the person."
+porque = "The route knows who recorded it."
+[[linhas]]
+n = 15
+faz = "Creates the route that records an absence."
+porque = "`POST` creates something new, and 201 confirms it."
+[[linhas]]
+n = 16
+faz = "Receives the name, the key and the person."
+porque = "The key is required: without it, FastAPI refuses with 422."
+[[linhas]]
+n = 17
+faz = "Checks whether the slip is new."
+porque = "The question comes before any effect."
+[[linhas]]
+n = 18
+faz = "Records the absence."
+porque = "It happens once per slip."
+[[linhas]]
+n = 19
+faz = "Puts the notice in the queue."
+porque = "The teacher does not wait for the call to the family."
+[[linhas]]
+n = 20
+faz = "Stores the receipt with the key."
+porque = "This is what answers the repeats."
+[[linhas]]
+n = 21
+faz = "Returns the receipt."
+porque = "The same the first time and every time after."
+[[linhas]]
+n = 23
+faz = "Prepares the slip with badge and number."
+porque = "The number is born when the teacher presses the button, not on each attempt."
+[[linhas]]
+n = 24
+faz = "Sends three requests: no badge, the slip and the repeated slip."
+porque = "These are the three endings you need to know."
+[[linhas]]
+n = 25
+faz = "Makes the request."
+porque = "The headers change on each turn."
+[[linhas]]
+n = 26
+faz = "Shows the code and the effects."
+porque = "Checking only the code would hide an absence counted twice."
+
+[quebre]
+intro = "Now with a database. The notice goes to a queue outside it. Halfway through, the write fails."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE student (name TEXT, absences INTEGER CHECK (absences <= 5))")
+database.execute("INSERT INTO student VALUES ('Davi', 5)")
+database.commit()
+queue = []
+
+def record(name):
+    queue.append(f"notify {name}'s family")
+    with database:
+        database.execute("UPDATE student SET absences = absences + 1 WHERE name = ?", (name,))
+
+try:
+    record("Davi")
+except sqlite3.IntegrityError:
+    print("the absence was not saved")
+print("notices in the queue:", queue)
+'''
+ler = """
+The absence was not saved, because the database refused to go over the limit of 5. But the notice was already in the queue, and the family is going to get false news.
+
+Swapping the order does not solve it. If the program crashed after saving and before queueing, the absence would exist and nobody would be told. There are two places, with no transaction covering both.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE student (name TEXT, absences INTEGER CHECK (absences <= 5))")
+database.execute("CREATE TABLE notice (name TEXT, sent INTEGER DEFAULT 0)")
+database.execute("INSERT INTO student VALUES ('Davi', 5)")
+database.commit()
+
+def record(name):
+    with database:
+        database.execute("INSERT INTO notice (name) VALUES (?)", (name,))
+        database.execute("UPDATE student SET absences = absences + 1 WHERE name = ?", (name,))
+
+try:
+    record("Davi")
+except sqlite3.IntegrityError:
+    print("the absence was not saved")
+print("notices in the queue:", database.execute("SELECT name FROM notice").fetchall())
+'''
+porque = "The queue became a table, and the notice goes into the same transaction as the absence. Either both exist or neither does. The worker reads the table and sends. This design has a name, the **outbox**, and it comes back later in the course."
+
+[agora]
+pedido = "Build the complete version with SQLite. `create_app(database)` receives the database ready to use. The routes are `GET /students`, which feeds the dashboard, and `POST /students/{name}/absences`. A student who does not exist gets a 404. The same key with another student gets a 422. `work(database, send)` sends the pending notices. Write one test for each promise."
+dica = "Start with the tests. Use a function `set_up()` that creates a new database for each test. Inside the route, do everything in one `with database:`; an `HTTPException` raised there undoes the transaction."
+solucao = '''
+import sqlite3
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+TABLES = """
+CREATE TABLE session (code TEXT PRIMARY KEY, person TEXT);
+CREATE TABLE student (name TEXT PRIMARY KEY, absences INTEGER NOT NULL);
+CREATE TABLE receipt (key TEXT PRIMARY KEY, name TEXT, absences INTEGER);
+CREATE TABLE notice (id INTEGER PRIMARY KEY, name TEXT, sent INTEGER DEFAULT 0);
+INSERT INTO session VALUES ('test-session', 'Lia');
+INSERT INTO student VALUES ('Davi', 4), ('Iara', 0);
+"""
+
+def create_app(database):
+    app = FastAPI()
+
+    def who(authorization: str = Header("")):
+        code = authorization.removeprefix("Bearer ")
+        row = database.execute("SELECT person FROM session WHERE code = ?", (code,)).fetchone()
+        if row is None:
+            raise HTTPException(401, "sign in again")
+        return row[0]
+
+    @app.get("/students")
+    def list_students(person: str = Depends(who)):
+        rows = database.execute("SELECT name, absences FROM student ORDER BY name").fetchall()
+        return [{"name": name, "absences": absences} for name, absences in rows]
+
+    @app.post("/students/{name}/absences", status_code=201)
+    def record(name: str, idempotency_key: str = Header(), person: str = Depends(who)):
+        with database:
+            query = "SELECT name, absences FROM receipt WHERE key = ?"
+            receipt = database.execute(query, (idempotency_key,)).fetchone()
+            if receipt and receipt[0] != name:
+                raise HTTPException(422, "key used for another student")
+            if receipt:
+                return {"name": name, "absences": receipt[1]}
+            changed = database.execute("UPDATE student SET absences = absences + 1 WHERE name = ?", (name,))
+            if changed.rowcount == 0:
+                raise HTTPException(404, "student not found")
+            total = database.execute("SELECT absences FROM student WHERE name = ?", (name,)).fetchone()[0]
+            database.execute("INSERT INTO receipt VALUES (?, ?, ?)", (idempotency_key, name, total))
+            database.execute("INSERT INTO notice (name) VALUES (?)", (name,))
+            return {"name": name, "absences": total}
+
+    return app
+
+def work(database, send):
+    for id, name in database.execute("SELECT id, name FROM notice WHERE sent = 0").fetchall():
+        send(id, name)
+        with database:
+            database.execute("UPDATE notice SET sent = 1 WHERE id = ?", (id,))
+
+def set_up():
+    database = sqlite3.connect(":memory:", check_same_thread=False)
+    database.executescript(TABLES)
+    return database, TestClient(create_app(database), headers={"Authorization": "Bearer test-session"})
+
+def absence(client, name, key):
+    return client.post(f"/students/{name}/absences", headers={"Idempotency-Key": key})
+
+def test_no_login_gets_401():
+    database, _ = set_up()
+    assert TestClient(create_app(database)).get("/students").status_code == 401
+
+def test_dashboard_gets_name_and_absences():
+    _, client = set_up()
+    assert client.get("/students").json()[0] == {"name": "Davi", "absences": 4}
+
+def test_repeating_the_key_counts_one_absence_only():
+    _, client = set_up()
+    first, second = absence(client, "Davi", "s-1"), absence(client, "Davi", "s-1")
+    assert first.json() == second.json() == {"name": "Davi", "absences": 5}
+
+def test_same_key_for_another_student_gets_422():
+    _, client = set_up()
+    absence(client, "Davi", "s-1")
+    assert absence(client, "Iara", "s-1").status_code == 422
+
+def test_unknown_student_gets_404_and_creates_no_notice():
+    database, client = set_up()
+    assert absence(client, "Zoe", "s-2").status_code == 404
+    assert database.execute("SELECT count(*) FROM notice").fetchone()[0] == 0
+
+def test_notice_goes_out_once():
+    database, client = set_up()
+    sent = []
+    absence(client, "Davi", "s-1")
+    for _ in range(2):
+        work(database, lambda id, name: sent.append(name))
+    assert sent == ["Davi"]
+
+tests = [value for name, value in sorted(globals().items()) if name.startswith("test_")]
+for test in tests:
+    test()
+    print("passed:", test.__name__.removeprefix("test_").replace("_", " "))
+'''
+explica = "The database comes ready into `create_app`, so each test starts from scratch. The worker sends first and marks afterwards: if it crashes between the two, the notice goes out again, and that is why it carries the `id`, so that the receiver can recognise the repeat. A good deal is still missing before you publish it: checking whether Lia teaches that student, one connection per request, HTTPS, a usage limit, an expiry time for the keys and logs with an identifier. Each item already has a lesson in this level."
+
+[lembrar]
+resumo = "Check who is asking, do it once, save everything together and leave slow work for later."
+[[lembrar.perguntas]]
+p = "Why are the idempotency key and the total in the same receipts table?"
+r = "To return, on a repeat, the same response as the first time, even if the absences have changed since."
+[[lembrar.perguntas]]
+p = "Two requests with the same key arrive at the same instant. What holds them?"
+r = "The primary key of the receipts table. The second fails to write, and its transaction is undone. What is missing is to handle that error and return the receipt that already exists."
+[[lembrar.perguntas]]
+p = "Anyone with a login can record an absence. Is that right?"
+r = "No. Knowing who someone is does not say what they may do. The route needs to check whether that teacher teaches that student."
+[[lembrar.perguntas]]
+p = "Why does the test look at the notices, and not only at the status code?"
+r = "The code says what the API reported. The database says what it did. A fault can sit between the two."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "The meaning of 201, 401, 404 and 422, and the definition of an idempotent method."
+[[fontes]]
+tipo = "oficial"
+texto = "FastAPI: testing"
+url = "https://fastapi.tiangolo.com/tutorial/testing/"
+apoia = "`TestClient`, which calls the application without opening a network port."
+[[fontes]]
+tipo = "oficial"
+texto = "IETF: draft of the Idempotency-Key header"
+url = "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+apoia = "Revision 09, from November 2026, still a draft. It suggests 422 for a key reused with different content."
+
+[[visuais]]
+id = "secretaria"
+secao = "imagine"
+titulo = "Badge, numbered slip, record card and out tray"
+como = "Illustration. Follow it from left to right. The receipt comes back at once. The phone call is left for later."
+alt = "A teacher with a badge hands slip s-1 over the counter; Davi's record card shows 5 absences and the notice waits in an out tray"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="52" cy="92" r="22" fill="#8a5a35"/><path d="M30 90q0-28 22-28t22 28v18q-6-26-22-26t-22 26z" fill="#7a4a2b"/><path d="M14 202q0-84 38-84t38 84z" fill="#c084fc"/><rect x="38" y="142" width="28" height="34" rx="3" fill="#f3ead2" stroke="#6aaeff" stroke-width="3"/><path d="M44 142L52 120L60 142" fill="none" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="128" width="56" height="36" rx="3" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="132" y="152" text-anchor="middle" font-size="18" fill="#14181d" font-weight="700" font-family="monospace">s-1</text><path d="M92 190L162 190" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M162 190L151 196L151 184z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M92 190L162 190"/></circle><rect x="170" y="176" width="218" height="50" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><text x="279" y="207" text-anchor="middle" font-size="17" fill="#e6edf3">school office</text><rect x="178" y="70" width="88" height="98" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="222" y="96" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">Davi</text><path d="M188 106H256" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="222" y="128" text-anchor="middle" font-size="15" fill="#14181d">absences</text><text x="222" y="156" text-anchor="middle" font-size="22" fill="#b91c1c" font-weight="700">5</text><rect x="292" y="132" width="88" height="36" rx="4" fill="#2a3646" stroke="#f472b6" stroke-width="3"/><path d="M302 118h68v30h-68z" fill="#f3ead2"/><path d="M302 118l34 16 34-16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="336" y="104" text-anchor="middle" font-size="15" fill="#f472b6">out tray</text><path d="M270 56L336 56L336 84" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M336 84L330 73L342 73z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M270 56L336 56L336 84"/></circle><text x="226" y="50" text-anchor="middle" font-size="15" fill="#a9b7c6">later</text><text x="126" y="218" text-anchor="middle" font-size="15" fill="#facc15">now</text></svg>
+'''
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "A request goes through four gates before anything changes"
+como = "Chain of checks. Read from top to bottom. Each band shows what it stops and with which code."
+alt = "Four stages: no login gets a 401; a key used for another student gets a 422; a repeated key gets the same receipt; an unknown student gets a 404; whatever gets through saves absence, receipt and notice together"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="12" y="12" width="250" height="44" rx="8" fill="#14283f" stroke="#6aaeff" stroke-width="2"/><rect x="26" y="66" width="236" height="44" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="40" y="120" width="222" height="44" rx="8" fill="#3d3410" stroke="#facc15" stroke-width="2"/><rect x="54" y="174" width="208" height="44" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="137" y="40" text-anchor="middle" font-size="16" fill="#e6edf3">Who are you?</text><text x="144" y="94" text-anchor="middle" font-size="16" fill="#e6edf3">Someone else's key?</text><text x="151" y="148" text-anchor="middle" font-size="16" fill="#e6edf3">Repeated key?</text><text x="158" y="202" text-anchor="middle" font-size="16" fill="#e6edf3">Student exists?</text><path d="M262 34L300 34" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 34L289 40L289 28z" fill="#fb8b8b"/><path d="M262 88L300 88" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 88L289 94L289 82z" fill="#fb8b8b"/><path d="M262 142L300 142" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M300 142L289 148L289 136z" fill="#34d399"/><path d="M262 196L300 196" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M300 196L289 202L289 190z" fill="#fb8b8b"/><text x="344" y="40" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">401</text><text x="344" y="94" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">422</text><text x="344" y="148" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">receipt</text><text x="344" y="202" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">404</text><path d="M158 218L158 238" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M158 238L152 227L164 227z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M158 218L158 238"/></circle><rect x="54" y="240" width="334" height="42" rx="8" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="221" y="267" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">saves absence, receipt, notice</text></svg>
+'''

@@ -1,0 +1,183 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Every published service should be able to say which commit it came from. Without that, an investigation starts with a guess about which code is running."
+imagine = """
+A pot of yoghurt carries a batch number. If somebody falls ill, the factory knows which tank it came from and on which day. Without the batch, it would have to recall everything or guess.
+
+The number does not improve the yoghurt. It links the pot on the table to the story of how it was made.
+"""
+
+[preveja]
+intro = "The **build** is the step that turns code into something ready to publish. The program simulates two builds. Each one writes a file with the source commit, and each copy of the service reads the file that came with it."
+codigo = '''
+import json
+from pathlib import Path
+
+def build(commit, copy):
+    source = {"service": "class", "commit": commit}
+    Path(f"{copy}.json").write_text(json.dumps(source))
+
+def version(copy):
+    return json.loads(Path(f"{copy}.json").read_text())["commit"][:7]
+
+expected = "9f2c1ab0d4e7"
+build(expected, "copy-A")
+build("41d07be9aa31", "copy-B")
+for copy in ["copy-A", "copy-B"]:
+    status = "up to date" if expected.startswith(version(copy)) else "old version"
+    print(copy, version(copy), status)
+'''
+pergunta = "The team published commit `9f2c1ab`, and half of the people still see the old fault. What does the program show that explains it?"
+resposta = "It shows that copy B answers `41d07be`, from another commit. The release stopped halfway. Nobody had to look for a new fault in the code: it was already fixed, but not everywhere."
+
+[rodar]
+intro = "Look at the Disk box: there is one file for each copy. The number was written during the build, and the service only repeats it."
+
+[[linhas]]
+n = 1
+faz = "Brings in JSON."
+porque = "The answer will be read by programs and by people."
+[[linhas]]
+n = 2
+faz = "Brings in paths."
+porque = "The file travels with the service."
+[[linhas]]
+n = 4
+faz = "Creates the build."
+porque = "In practice, the automation that tests and publishes does this step."
+[[linhas]]
+n = 5
+faz = "Puts together the record with the commit."
+porque = "The value comes from Git, at the moment of the build. Nobody types it."
+[[linhas]]
+n = 6
+faz = "Writes the record next to the service."
+porque = "After this, it no longer changes."
+[[linhas]]
+n = 8
+faz = "Creates the query."
+porque = "In an API, it would be a route such as `GET /version`."
+[[linhas]]
+n = 9
+faz = "Reads the commit and returns the first 7 characters."
+porque = "They are usually enough to recognise a commit in a small project. Keep the full one."
+[[linhas]]
+n = 11
+faz = "Stores the commit that should be live."
+porque = "This is what we compare with."
+[[linhas]]
+n = 12
+faz = "Builds copy A with the right commit."
+porque = "This one was updated."
+[[linhas]]
+n = 13
+faz = "Builds copy B with another commit."
+porque = "This one was left behind."
+[[linhas]]
+n = 14
+faz = "Asks each copy."
+porque = "A single answer could mislead: the load balancer chooses the copy for you."
+[[linhas]]
+n = 15
+faz = "Compares with the expected one."
+porque = "The comparison uses the start of the full commit."
+[[linhas]]
+n = 16
+faz = "Shows the result."
+porque = "The cause appears on one line."
+
+[quebre]
+intro = "Another team types the version number by hand, in a line of the code. Two different fixes go out with the same number."
+codigo = '''
+monday = 'VERSION = "1.4"\nLIMIT = 30\n'
+tuesday = 'VERSION = "1.4"\nLIMIT = 300\n'
+
+def version(code):
+    return code.splitlines()[0].split('"')[1]
+
+print("Monday: ", version(monday))
+print("Tuesday:", version(tuesday))
+print("can you tell them apart?", version(monday) != version(tuesday))
+'''
+ler = """
+Both answer 1.4, and the limit went from 30 to 300. Whoever is investigating cannot tell which of the two is live.
+
+A typed number depends on somebody remembering. In the rush of a fix, nobody remembers.
+"""
+conserto = '''
+import hashlib
+
+monday = 'VERSION = "1.4"\nLIMIT = 30\n'
+tuesday = 'VERSION = "1.4"\nLIMIT = 300\n'
+
+def source(code):
+    return hashlib.sha256(code.encode()).hexdigest()[:7]
+
+print("Monday: ", source(monday))
+print("Tuesday:", source(tuesday))
+print("can you tell them apart?", source(monday) != source(tuesday))
+'''
+porque = "The identifier is now worked out from the content, as Git does with commits. Different content, different identifier. The 1.4 is still useful for talking to people; publish both."
+
+[agora]
+pedido = "The automation has to check the release before saying that it is finished. Write `check(answers, expected)`, which receives what each copy answered. It sorts out the ones left behind and refuses any that ends in `-dirty`, a mark used when there were uncommitted changes at build time."
+dica = 'Go through `answers.items()`. Use `endswith("-dirty")` before comparing with the expected one.'
+solucao = '''
+def check(answers, expected):
+    behind, dirty = [], []
+    for copy, commit in answers.items():
+        if commit.endswith("-dirty"):
+            dirty.append(copy)
+        elif commit != expected:
+            behind.append(copy)
+    return "published" if not behind and not dirty else f"behind {behind}, dirty {dirty}"
+
+print(check({"A": "9f2c1ab", "B": "9f2c1ab"}, "9f2c1ab"))
+print(check({"A": "9f2c1ab", "B": "41d07be", "C": "9f2c1ab-dirty"}, "9f2c1ab"))
+'''
+explica = "Copy C is the most treacherous: it gives the right commit, but it was built with something that is not in the repository. Nobody can reproduce it. That is why you should build in the automation, from a clean commit, and not on somebody's machine."
+
+[lembrar]
+resumo = "The commit goes in at the build, travels with the service and answers when somebody asks."
+[[lembrar.perguntas]]
+p = "Where should you expose the source commit?"
+r = "In a route of the service, in the start-up log, in the image label and in the footer of a page. What matters is that it comes from the build, not from somebody typing."
+[[lembrar.perguntas]]
+p = "Is it dangerous to show the commit to the public?"
+r = "In an open project, the code is already public. In a closed one, keep the route for those who run it and show the public a neutral number. The commit is not a password, but it helps anyone looking for versions with known faults."
+[[lembrar.perguntas]]
+p = "Does having the commit prove that the file came from it?"
+r = "No. It is a claim. Proving it takes a signature from the automation, or a build that anyone can repeat with the same result."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OCI: image annotations"
+url = "https://github.com/opencontainers/image-spec/blob/main/annotations.md"
+apoia = "The standard key for recording the revision of the source code in an image, `org.opencontainers.image.revision`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamb and Zacchiroli (2022), Reproducible builds: increasing the integrity of software supply chains"
+url = "https://doi.org/10.1109/MS.2021.3073045"
+apoia = "Trusting the code is not the same as trusting the program built from it; a reproducible build makes it possible to check. DOI 10.1109/MS.2021.3073045."
+[[fontes]]
+tipo = "oficial"
+texto = "SLSA: provenance"
+url = "https://slsa.dev/spec/v1.1/provenance"
+apoia = "A format for stating where, when and from what an artefact was built."
+
+[[visuais]]
+id = "lote"
+secao = "imagine"
+titulo = "The batch links the pot to the factory"
+como = "Illustration. Follow the yellow line from the pot to where it came from. Without the batch, it would not exist."
+alt = "A pot of yoghurt with the label batch 9f2c1ab connected by an arrow to a factory tank with the same number"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 88H146L132 208H44z" fill="#f3ead2"/><rect x="24" y="70" width="128" height="20" rx="5" fill="#f472b6"/><rect x="44" y="112" width="88" height="62" rx="4" fill="#ffffff"/><text x="88" y="134" text-anchor="middle" font-size="15" fill="#14181d">batch</text><text x="88" y="160" text-anchor="middle" font-size="17" font-weight="700" font-family="monospace" fill="#a16207">9f2c1ab</text><circle cx="78" cy="192" r="6" fill="#f472b6"/><circle cx="96" cy="195" r="5" fill="#f472b6"/><path d="M160 142L232 142" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 142L221 148L221 136z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 142L232 142"/></circle><text x="196" y="128" text-anchor="middle" font-size="15" fill="#facc15">came from</text><rect x="246" y="50" width="118" height="130" rx="18" fill="#2a3646" stroke="#94a3b8" stroke-width="4"/><path d="M286 50V32H324V50z" fill="#94a3b8"/><path d="M262 180V212M348 180V212" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="258" y="92" width="94" height="48" rx="6" fill="#0f1419" stroke="#facc15" stroke-width="3"/><text x="305" y="122" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700" font-family="monospace">9f2c1ab</text><text x="88" y="236" text-anchor="middle" font-size="17" fill="#e6edf3">live</text><text x="305" y="236" text-anchor="middle" font-size="17" fill="#e6edf3">commit</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The commit goes into the build and carries on to the answer"
+como = "Flow. Read from top to bottom. The value is copied, never typed."
+alt = "The repository gives the commit to the build, which writes the record in the artefact; the published service answers with it"
+spec = '''{"title":"","represents":"where what is live comes from","layout":"flow","tipos":{"source":"Code","control":"Automation","gold":"Artefact","platform":"Live"},"nodes":[{"id":"r","label":"Commit 9f2c1ab","sub":"in the repository","kind":"source","col":0,"icon":false},{"id":"c","label":"Build","sub":"tests and writes","kind":"control","col":1,"icon":false},{"id":"a","label":"Package, record","sub":"no longer changes","kind":"gold","col":2,"focus":true,"icon":false},{"id":"s","label":"GET /version","sub":"answers 9f2c1ab","kind":"platform","col":3,"icon":false}],"edges":[{"from":"r","to":"c","label":"goes in"},{"from":"c","to":"a","label":"produces"},{"from":"a","to":"s","label":"publishes"}]}'''

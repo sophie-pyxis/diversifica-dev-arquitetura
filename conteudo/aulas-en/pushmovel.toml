@@ -1,0 +1,195 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A phone notification is a nudge, with no guarantee that it will arrive. The truth lives in your API, and the app fetches the data when it opens."
+imagine = """
+The postwoman leaves a card on your door: "there is a parcel for you". The wind may carry the card away. If three parcels come, there may still be only one card.
+
+The card is not the parcel. If you want to know what has arrived, you go to the post office. The full list is there, with or without a card on the door.
+"""
+
+[preveja]
+intro = "Your server hands the notification to Apple (**APNs**) or to Google (**FCM**), and the platform decides when, and whether, to deliver it to the device. Here, a library sends notices about reserved books. The second notice is lost."
+codigo = '''
+reservations = []
+phone = {"notices": [], "screen": []}
+
+def book_arrived(book, notice_arrives):
+    reservations.append(book)
+    if notice_arrives:
+        phone["notices"] = ["There is news about your reservations"]
+
+def open_app():
+    phone["screen"] = list(reservations)
+    phone["notices"] = []
+
+for book, notice_arrives in [("Atlas", True), ("Tales", False), ("Maps", True)]:
+    book_arrived(book, notice_arrives)
+print("notices on the phone:", len(phone["notices"]))
+open_app()
+print("on the screen:", phone["screen"])
+'''
+pergunta = "Three books arrived, and one notice was lost. How many notices are on the phone: 1, 2 or 3? And how many books appear on the screen after opening?"
+resposta = "There is 1 notice and there are 3 books. The third notice replaced the first, and the second never arrived. The screen shows everything, because it read the official list and not the notices."
+
+[rodar]
+intro = "Compare the `reservations` and `phone` boxes after the second book. The official list grows even without a notice."
+
+[[linhas]]
+n = 1
+faz = "Creates the official list, on the server."
+porque = "It is the source of truth."
+[[linhas]]
+n = 2
+faz = "Creates the phone, with notices and screen kept apart."
+porque = "The operating system looks after the notices; the app looks after the screen."
+[[linhas]]
+n = 4
+faz = "Creates the arrival of a book."
+porque = "The second parameter simulates whether the platform managed to deliver."
+[[linhas]]
+n = 5
+faz = "Records the book."
+porque = "This always happens, before the notice and without depending on it."
+[[linhas]]
+n = 6
+faz = "Checks whether the notice arrives."
+porque = "Phone switched off, no network, saving battery: there are many reasons."
+[[linhas]]
+n = 7
+faz = "Replaces the old notice with the new one."
+porque = "The platforms let you merge notices about the same subject into one."
+[[linhas]]
+n = 9
+faz = "Creates the opening of the app."
+porque = "It may come from tapping the notice or from tapping the icon."
+[[linhas]]
+n = 10
+faz = "Fetches the official list."
+porque = "It plays the part of a call to the API."
+[[linhas]]
+n = 11
+faz = "Clears the notices."
+porque = "They have done their job."
+[[linhas]]
+n = 13
+faz = "Simulates three arrivals, with the second notice lost."
+porque = "The order and the loss are fixed for the lesson. In real life, nobody can predict them."
+[[linhas]]
+n = 14
+faz = "Records the arrival and tries to send a notice."
+porque = "These are two actions with different guarantees."
+[[linhas]]
+n = 15
+faz = "Counts the notices."
+porque = "The number does not say how many books there are."
+[[linhas]]
+n = 16
+faz = "Opens the app."
+porque = "This is the moment when the truth appears."
+[[linhas]]
+n = 17
+faz = "Shows the screen."
+porque = "Nothing was lost."
+
+[quebre]
+intro = "To save a call, somebody sends the book's title inside the notice and builds the screen from whatever arrives."
+codigo = '''
+screen = []
+
+def receive_notice(content):
+    screen.append(content["book"])
+
+sent = [{"book": "Atlas"}, {"book": "Tales"}, {"book": "Maps"}]
+lost = {"Tales"}
+for notice in sent:
+    if notice["book"] not in lost:
+        receive_notice(notice)
+print("on the screen:", screen)
+'''
+ler = """
+"Tales" is missing, and nothing on the screen says so. The person concludes that the book has not arrived.
+
+There is another problem: the text of the notice may appear while the phone is locked, for anyone nearby to read. A book title, a test result or a bank balance may reveal something the person did not mean to show.
+"""
+conserto = '''
+official = ["Atlas", "Tales", "Maps"]
+screen = []
+
+def fetch_from_api():
+    screen[:] = official
+
+notices_that_arrived = [{"subject": "reservations"}, {"subject": "reservations"}]
+for notice in notices_that_arrived:
+    if notice["subject"] == "reservations":
+        fetch_from_api()
+print("on the screen:", screen)
+'''
+porque = "The notice says only that something changed, and in which subject. The app fetches the rest with the person signed in. If a notice is lost, the next opening puts it right. If it arrives twice, fetching again spoils nothing."
+
+[agora]
+pedido = "The platforms limit the size of the content: 4096 bytes in both common cases, checked on 26 December 2026. Write `build(title, subject)`, which returns the JSON text and refuses anything over the limit with a `ValueError`. Try it with a short title and with one of 5000 letters."
+dica = 'Count bytes, not letters: `len(text.encode())`. A "£" takes up two bytes in UTF-8.'
+solucao = '''
+import json
+
+LIMIT = 4096
+
+def build(title, subject):
+    text = json.dumps({"title": title, "subject": subject}, ensure_ascii=False)
+    size = len(text.encode())
+    if size > LIMIT:
+        raise ValueError(f"{size} bytes, the limit is {LIMIT}")
+    return text
+
+print(build("There is news about your reservations", "reservations"))
+try:
+    build("a" * 5000, "reservations")
+except ValueError as error:
+    print("refused:", error)
+'''
+explica = "If you need more room, it is a sign that you are sending data instead of a nudge. In a real send, the JSON has the shape each platform defines, and the limit applies to all of it. Apple allows 5120 bytes for voice calls only."
+
+[lembrar]
+resumo = "The notice calls. The API answers. Never rely on the notice to know the state."
+[[lembrar.perguntas]]
+p = "FCM returned a message identifier. Was the message delivered?"
+r = "Not necessarily. The identifier says that the message was accepted for delivery."
+[[lembrar.perguntas]]
+p = "How long does the platform keep an undelivered notice?"
+r = "You decide. In FCM, up to 28 days. In APNs, 30 days or less, depending on the expiry date you send. For a notice that stops making sense within minutes, use a short period."
+[[lembrar.perguntas]]
+p = "What should never go in the text of the notice?"
+r = "Personal or sensitive data: a balance, a test result, an address. It may appear on the locked screen."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apple: sending notification requests to APNs"
+url = "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+apoia = "APNs is a best-effort service, may reorder notifications and limits the content to 4096 bytes. Checked on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Firebase: lifespan of a message in FCM"
+url = "https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan"
+apoia = "The identifier means accepted, not delivered, and the lifespan goes from 0 to 28 days. Checked on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8030: generic event delivery using HTTP push"
+url = "https://www.rfc-editor.org/rfc/rfc8030"
+apoia = "In web push, every message carries a time to live, and a new one can replace another on the same topic."
+
+[[visuais]]
+id = "papel"
+secao = "imagine"
+titulo = "The card on the door is a nudge; the parcel is at the post office"
+como = "Illustration. On the left, a single notice. On the right, the full list. The arrow is the person going to collect."
+alt = "A door with a single card saying there is news; on the right, a post office counter with three stacked books"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="26" y="26" width="104" height="196" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="4"/><circle cx="118" cy="146" r="6" fill="#facc15"/><rect x="36" y="66" width="78" height="56" rx="3" fill="#f3ead2" stroke="#94a3b8" stroke-width="2"/><text x="75" y="90" text-anchor="middle" font-size="15" fill="#14181d">There</text><text x="75" y="110" text-anchor="middle" font-size="15" fill="#14181d">is news</text><text x="78" y="242" text-anchor="middle" font-size="16" fill="#a9b7c6">1 notice</text><path d="M144 150L236 150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M236 150L225 156L225 144z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 150L236 150"/></circle><text x="190" y="138" text-anchor="middle" font-size="16" fill="#facc15">collects</text><rect x="250" y="172" width="136" height="50" rx="4" fill="#7a4a2b" stroke="#8a5a35" stroke-width="3"/><rect x="270" y="142" width="96" height="28" rx="3" fill="#6aaeff"/><rect x="276" y="112" width="90" height="28" rx="3" fill="#34d399"/><rect x="268" y="82" width="94" height="28" rx="3" fill="#c084fc"/><text x="318" y="162" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">Atlas</text><text x="321" y="132" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">Tales</text><text x="315" y="102" text-anchor="middle" font-size="16" fill="#14181d" font-weight="700">Maps</text><text x="318" y="203" text-anchor="middle" font-size="17" fill="#e6edf3">post office</text><text x="318" y="242" text-anchor="middle" font-size="16" fill="#a9b7c6">3 books</text></svg>
+'''
+[[visuais]]
+id = "entrega"
+secao = "linhas"
+titulo = "Only the API route is guaranteed by your service"
+como = "Sequence. Read from top to bottom. The notice goes through a platform that may delay, merge or lose it. The app's fetch is a question with an answer."
+alt = "The service sends a notice to the platform, which may deliver it to the app; the app fetches the state from the API"
+spec = '''{"type":"sequence","title":"","represents":"a notice and a fetch","width":640,"tipos":{"platform":"Your service","external":"Platform","app":"On the phone"},"participants":[{"id":"s","label":"Reservations","kind":"platform"},{"id":"p","label":"APNs or FCM","kind":"external"},{"id":"a","label":"App","kind":"app"}],"messages":[{"from":"s","to":"p","label":"there is news","kind":"sync"},{"from":"p","to":"a","label":"may deliver","kind":"return"},{"from":"a","to":"s","label":"opened: which books?","kind":"sync"},{"from":"s","to":"a","label":"Atlas, Tales, Maps","kind":"return"}]}'''

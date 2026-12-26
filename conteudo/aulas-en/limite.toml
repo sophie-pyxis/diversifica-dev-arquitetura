@@ -1,0 +1,198 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Limiting usage protects everyone from one person's excess. The limit should be per client, allow a short burst and say when to try again."
+imagine = """
+At the funfair, each child has a pocket that holds 3 ride tokens. Every minute, they get one more, if there is room. With a full pocket, they can go on three rides in a row. After that, they ride at the pace the tokens arrive.
+
+The pocket belongs to each child. If it were one shared jar, whoever ran fastest would leave the others with no rides.
+"""
+
+[preveja]
+intro = "The technical name is **token bucket**. The clock is simulated: the list in the `for` says at which second each request arrives."
+codigo = '''
+class Bucket:
+    def __init__(self, capacity, per_second):
+        self.capacity, self.per_second = capacity, per_second
+        self.tokens, self.time = capacity, 0
+
+    def ask(self, now):
+        gained = (now - self.time) * self.per_second
+        self.tokens = min(self.capacity, self.tokens + gained)
+        self.time = now
+        if self.tokens < 1:
+            return 429
+        self.tokens -= 1
+        return 200
+
+bucket = Bucket(capacity=3, per_second=1)
+for now in [0, 0, 0, 0, 2, 2, 2]:
+    print(f"second {now}: {bucket.ask(now)}")
+'''
+pergunta = "Four requests arrive at second 0 and three at second 2. Which ones are refused?"
+resposta = "The fourth at second 0 and the third at second 2. The bucket started with 3 tokens, which ran out in the burst. Two seconds later, it had gained 2, which serve two requests."
+
+[rodar]
+intro = "Look at the screen on each turn. 200 means served and 429 means too many requests."
+
+[[linhas]]
+n = 1
+faz = "Creates the bucket class."
+porque = "Each bucket keeps the state of one client."
+[[linhas]]
+n = 2
+faz = "Receives the capacity and the rate."
+porque = "These are two decisions: the size of the burst and the sustained use."
+[[linhas]]
+n = 3
+faz = "Stores the two numbers."
+porque = "They come from measurement and from the contract, not from a guess."
+[[linhas]]
+n = 4
+faz = "Starts full, at time zero."
+porque = "A new client can use it straight away."
+[[linhas]]
+n = 6
+faz = "Creates the request, which receives the time."
+porque = "Receiving the time from outside makes the test predictable."
+[[linhas]]
+n = 7
+faz = "Works out the tokens gained since the last request."
+porque = "No program has to go round filling buckets: the sum is done on arrival."
+[[linhas]]
+n = 8
+faz = "Adds them without going over the capacity."
+porque = "Someone who was idle for a day does not pile up a thousand tokens."
+[[linhas]]
+n = 9
+faz = "Notes the time."
+porque = "The next sum starts from here."
+[[linhas]]
+n = 10
+faz = "Checks whether a whole token is missing."
+porque = "The rate can be a fraction, such as 0.5 per second."
+[[linhas]]
+n = 11
+faz = "Refuses with 429."
+porque = "Refusing costs far less than serving."
+[[linhas]]
+n = 12
+faz = "Spends one token."
+porque = "An expensive request could spend more than one."
+[[linhas]]
+n = 13
+faz = "Accepts."
+porque = "The request goes on to the real work."
+[[linhas]]
+n = 15
+faz = "Creates one client's bucket."
+porque = "A burst of 3 and a rate of 1 per second."
+[[linhas]]
+n = 16
+faz = "Goes through the arrivals."
+porque = "Four together and then three together."
+[[linhas]]
+n = 17
+faz = "Shows the response to each one."
+porque = "Two 429s in seven requests."
+
+[quebre]
+intro = "The team creates a single bucket for the whole service. Rui's program has a fault and repeats requests without stopping."
+codigo = '''
+tokens = 3
+
+def ask(client):
+    global tokens
+    if tokens < 1:
+        return 429
+    tokens -= 1
+    return 200
+
+for client in ["Rui", "Rui", "Rui", "Rui", "Lia"]:
+    print(client, ask(client))
+'''
+ler = """
+Lia made a single request and was refused. Rui spent everyone's tokens.
+
+The service stayed up, but one person's fault became another person's failure.
+"""
+conserto = '''
+tokens = {}
+
+def ask(client):
+    left = tokens.setdefault(client, 3)
+    if left < 1:
+        return 429
+    tokens[client] = left - 1
+    return 200
+
+for client in ["Rui", "Rui", "Rui", "Rui", "Lia"]:
+    print(client, ask(client))
+'''
+porque = "Each client has their own bucket, and the excess stays with whoever caused it. Identify them by what you authenticated, such as the API key. The network address is a weak clue: a whole school may go out through the same one. With several copies of the service, the buckets need to live in a shared place."
+
+[agora]
+pedido = "A useful refusal says when to come back. Change `ask` to return the `Retry-After` header as well, in whole seconds, with a rate of 0.5 tokens per second and a capacity of 2. Try it at seconds 0, 0, 0 and 2."
+dica = "`1 - tokens` is what is missing to complete one. Divide by the rate and round up with `math.ceil`."
+solucao = '''
+import math
+
+class Bucket:
+    def __init__(self, capacity, per_second):
+        self.capacity, self.per_second = capacity, per_second
+        self.tokens, self.time = capacity, 0
+
+    def ask(self, now):
+        gained = (now - self.time) * self.per_second
+        self.tokens = min(self.capacity, self.tokens + gained)
+        self.time = now
+        if self.tokens < 1:
+            wait = math.ceil((1 - self.tokens) / self.per_second)
+            return 429, {"Retry-After": wait}
+        self.tokens -= 1
+        return 200, {}
+
+bucket = Bucket(capacity=2, per_second=0.5)
+for now in [0, 0, 0, 2]:
+    print(f"second {now}:", *bucket.ask(now))
+'''
+explica = "The request refused at second 0 was told 2, came back at second 2 and was served. A well-written client obeys and adds a small random amount. Without the header, it guesses, and it usually guesses too early."
+
+[lembrar]
+resumo = "One bucket per client, a short burst, a steady rate and a refusal that says when to come back."
+[[lembrar.perguntas]]
+p = "What is the difference between a limit per client and load shedding?"
+r = "A limit per client is about fairness between people. Load shedding protects the service when everyone's total goes over its capacity, even with each one inside their limit. The response there is usually 503."
+[[lembrar.perguntas]]
+p = "Why not count requests per minute and reset at the next minute?"
+r = "It works, but it leaves a gap: somebody spends everything at the end of one minute and everything again at the start of the next, and does twice as much within seconds."
+[[lembrar.perguntas]]
+p = "Which value should you choose for the limit?"
+r = "Measure normal use and capacity. Leave room above ordinary use, start by only recording who would go over the limit, and then switch the refusal on."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6585: code 429"
+url = "https://www.rfc-editor.org/rfc/rfc6585"
+apoia = "429 means too many requests in a period, and the response may carry `Retry-After`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics, Retry-After"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "The header may carry a number of seconds or a date."
+
+[[visuais]]
+id = "bolso"
+secao = "imagine"
+titulo = "Three tokens in the pocket, a new one every minute"
+como = "Illustration. The golden tokens are the uses that still fit now. The falling one is the refill. The pocket never holds more than three."
+alt = "A pocket with three golden tokens and a fourth falling from above; beside it, a big wheel"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="34" y="92" width="150" height="128" rx="18" fill="#35507a" stroke="#6aaeff" stroke-width="5"/><path d="M46 106H172V200Q172 208 164 208H54Q46 208 46 200Z" fill="none" stroke="#9ec9ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><circle cx="74" cy="176" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><circle cx="110" cy="142" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><circle cx="146" cy="176" r="22" fill="#facc15" stroke="#a16207" stroke-width="4"/><text x="74" y="182" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><text x="110" y="148" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><text x="146" y="182" text-anchor="middle" font-size="17" fill="#14181d" font-weight="700">1</text><g><circle cx="110" cy="34" r="18" fill="#facc15" stroke="#a16207" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 -8;0 34;0 34" keyTimes="0;.7;1" dur="3s" repeatCount="indefinite"/></g><text x="140" y="42" font-size="16" fill="#facc15">1 per minute</text><circle cx="312" cy="110" r="66" fill="none" stroke="#94a3b8" stroke-width="5"/><path d="M312 44V176M246 110H378M265 63L359 157M359 63L265 157" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="312" cy="110" r="9" fill="#fb8b8b"/><circle cx="312" cy="44" r="11" fill="#f472b6"/><circle cx="378" cy="110" r="11" fill="#34d399"/><circle cx="312" cy="176" r="11" fill="#6aaeff"/><circle cx="246" cy="110" r="11" fill="#c084fc"/><circle cx="265" cy="63" r="11" fill="#facc15"/><circle cx="359" cy="157" r="11" fill="#facc15"/><circle cx="359" cy="63" r="11" fill="#6aaeff"/><circle cx="265" cy="157" r="11" fill="#f472b6"/><path d="M312 110L276 220M312 110L348 220M264 220H360" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="109" y="243" text-anchor="middle" font-size="16" fill="#e6edf3">holds 3</text><text x="312" y="243" text-anchor="middle" font-size="16" fill="#e6edf3">ride</text></svg>
+'''
+[[visuais]]
+id = "fichas"
+secao = "linhas"
+titulo = "The burst empties the bucket, and time fills it again"
+como = "Bars with the tokens left after each request in the lesson. When there is no token, the request is refused."
+alt = "Bars of tokens after each request: 2, 1, 0 and refused at second 0; 1, 0 and refused at second 2"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"tokens left after each request","x":["0 s","0 s ","0 s  ","0 s: 429","2 s","2 s ","2 s: 429"],"series":[{"name":"Tokens","values":[2,1,0,0,1,0,0]}]}'''

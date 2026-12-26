@@ -1,0 +1,220 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Na aula de um assunto só, você já sabe qual ferramenta usar. Em um serviço de verdade, API, banco e identidade se cruzam na mesma rota, e escolher é metade do trabalho."
+imagine = """
+Na autoescola, você treina a baliza em um dia e a ladeira em outro. Na rua, a ladeira aparece no meio da chuva, com um ônibus atrás e uma placa que você precisa ler.
+
+Feche as aulas deste nível antes de começar. Responda em voz alta, rode e só então consulte.
+"""
+
+[preveja]
+intro = "Cinco aulas estão nesta rota. Antes de abrir a resposta, aponte onde está cada uma: validar a entrada, consulta com parâmetro, permissão por objeto, código de resposta e teste. O cabeçalho `X-Pessoa` faz o papel de um login já conferido."
+codigo = '''
+import sqlite3
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+banco = sqlite3.connect(":memory:", check_same_thread=False)
+banco.execute("CREATE TABLE nota (id INTEGER PRIMARY KEY, aluna TEXT, valor INTEGER)")
+banco.execute("INSERT INTO nota VALUES (1, 'ana', 9), (2, 'bia', 6)")
+app = FastAPI()
+
+@app.get("/notas/{id}")
+def ver(id: int, x_pessoa: str = Header()):
+    consulta = "SELECT valor FROM nota WHERE id = ? AND aluna = ?"
+    linha = banco.execute(consulta, (id, x_pessoa)).fetchone()
+    if linha is None:
+        raise HTTPException(404, "nota não encontrada")
+    return {"valor": linha[0]}
+
+cliente = TestClient(app)
+for id in ["1", "2", "abc"]:
+    print(id, cliente.get(f"/notas/{id}", headers={"X-Pessoa": "ana"}).status_code)
+'''
+pergunta = "Ana pede as notas 1, 2 e `abc`. Quais são os três códigos? Um deles seria 403, 500 ou nenhum dos dois?"
+resposta = "Os códigos são 200, 404 e 422. A nota 2 existe, mas é de Bia: responder 404 não conta a Ana que ela existe. `abc` não vira número inteiro, e o FastAPI recusa com 422 antes de a função rodar."
+
+[rodar]
+intro = "Confira suas explicações linha por linha. Marque as que errou: elas dizem quais aulas refazer."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Revê o banco em um arquivo ou na memória."
+[[linhas]]
+n = 2
+faz = "Traz as peças do FastAPI."
+porque = "Revê rota, cabeçalho e erro."
+[[linhas]]
+n = 3
+faz = "Traz o cliente de teste."
+porque = "Ele chama a API sem abrir uma porta de rede."
+[[linhas]]
+n = 5
+faz = "Abre o banco. A opção permite usá-lo em outra thread."
+porque = "Rotas com `def` rodam em um conjunto de threads. Em um serviço, use um conjunto de conexões."
+[[linhas]]
+n = 6
+faz = "Cria a tabela de notas."
+porque = "Revê a chave primária."
+[[linhas]]
+n = 7
+faz = "Guarda uma nota de Ana e uma de Bia."
+porque = "Duas donas diferentes são o mínimo para testar permissão."
+[[linhas]]
+n = 8
+faz = "Cria a aplicação."
+porque = "É nela que as rotas se registram."
+[[linhas]]
+n = 10
+faz = "Liga o endereço à função."
+porque = "Revê o método: `GET` só lê."
+[[linhas]]
+n = 11
+faz = "Pede um número inteiro e o cabeçalho."
+porque = "Revê a validação na borda. O tipo faz a recusa."
+[[linhas]]
+n = 12
+faz = "Escreve a consulta com dois pontos de interrogação."
+porque = "Revê a injeção de SQL e a permissão: a dona faz parte da busca."
+[[linhas]]
+n = 13
+faz = "Entrega os valores à parte."
+porque = "O banco os trata como dados, e nunca como comando."
+[[linhas]]
+n = 14
+faz = "Verifica se não veio nada."
+porque = "Pode não existir ou ser de outra pessoa."
+[[linhas]]
+n = 15
+faz = "Responde 404 nos dois casos."
+porque = "Uma resposta só não revela qual foi."
+[[linhas]]
+n = 16
+faz = "Devolve o valor."
+porque = "O FastAPI transforma em JSON, com código 200."
+[[linhas]]
+n = 18
+faz = "Cria o cliente."
+porque = "Revê o teste de API."
+[[linhas]]
+n = 19
+faz = "Escolhe três casos."
+porque = "Sucesso, recusa por permissão e entrada inválida."
+[[linhas]]
+n = 20
+faz = "Pede como Ana e mostra o código."
+porque = "Cada código tem um significado combinado."
+
+[quebre]
+intro = "Alguém reescreveu a listagem com f-string. Diga o nome do defeito antes de ler a explicação."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluna TEXT, valor INTEGER)")
+banco.execute("INSERT INTO nota VALUES ('ana', 9), ('bia', 6)")
+
+def minhas_notas(pessoa):
+    return banco.execute(f"SELECT * FROM nota WHERE aluna = '{pessoa}'").fetchall()
+
+print(minhas_notas("ana"))
+print(minhas_notas("ana' OR '1'='1"))
+'''
+ler = """
+A segunda linha mostra a nota de Bia também. O texto enviado fechou as aspas e acrescentou uma condição sempre verdadeira.
+
+São duas aulas em um defeito: injeção de SQL e, como consequência, quebra da permissão. O filtro por dona existia, mas quem pede conseguiu reescrevê-lo.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE nota (aluna TEXT, valor INTEGER)")
+banco.execute("INSERT INTO nota VALUES ('ana', 9), ('bia', 6)")
+
+def minhas_notas(pessoa):
+    return banco.execute("SELECT * FROM nota WHERE aluna = ?", (pessoa,)).fetchall()
+
+print(minhas_notas("ana"))
+print(minhas_notas("ana' OR '1'='1"))
+'''
+porque = "Com o parâmetro, o texto inteiro é comparado com o nome, e ninguém se chama assim. A lista vazia é a resposta certa. Além disso, a pessoa deveria vir da sessão conferida pelo servidor, e nunca de um texto livre do pedido."
+
+[agora]
+pedido = "Sem consultar as aulas, escreva `matricular(pessoa)`. A turma tem 2 vagas. Diminuir a vaga e registrar a matrícula precisam valer juntos. A mesma pessoa não pode entrar duas vezes, e as vagas não podem ficar negativas. Devolva 201 ou 409. Teste com Ana, Ana de novo, Bia e Caio, e mostre as vagas a cada passo."
+dica = "Ponha as regras no banco: `CHECK (vagas >= 0)` e `PRIMARY KEY` na matrícula. Use `with banco:` e capture `sqlite3.IntegrityError`."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE turma (vagas INTEGER CHECK (vagas >= 0))")
+banco.execute("CREATE TABLE matricula (pessoa TEXT PRIMARY KEY)")
+banco.execute("INSERT INTO turma VALUES (2)")
+banco.commit()
+
+def matricular(pessoa):
+    try:
+        with banco:
+            banco.execute("UPDATE turma SET vagas = vagas - 1")
+            banco.execute("INSERT INTO matricula VALUES (?)", (pessoa,))
+        return 201
+    except sqlite3.IntegrityError:
+        return 409
+
+for pessoa in ["Ana", "Ana", "Bia", "Caio"]:
+    codigo = matricular(pessoa)
+    vagas = banco.execute("SELECT vagas FROM turma").fetchone()[0]
+    print(pessoa, codigo, "vagas:", vagas)
+'''
+explica = "Na segunda vez de Ana, a vaga diminuiu e voltou: a transação desfez as duas escritas, e as vagas continuaram em 1. Caio foi barrado pelo `CHECK`. O código juntou transação, restrição e código de resposta. Um serviço de verdade diria também qual regra foi violada."
+
+[lembrar]
+resumo = "Lembre primeiro, confira depois e refaça só o que faltou."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 401 e 403?"
+r = "O 401 diz que o servidor não sabe quem você é: entre de novo. O 403 diz que sabe, e que você não tem permissão. O 404 no lugar do 403 esconde que o objeto existe."
+[[lembrar.perguntas]]
+p = "A senha está guardada com SHA-256. Qual é o problema?"
+r = "O SHA-256 é rápido, e quem rouba o banco testa muitos palpites por segundo. Use uma função própria para senhas, lenta de propósito e com sal, como o Argon2."
+[[lembrar.perguntas]]
+p = "Uma lista muda enquanto a pessoa troca de página. O que usar?"
+r = "Um cursor: a próxima página começa depois do último item visto. Com número de página, itens novos empurram os antigos, e alguns se repetem."
+[[lembrar.perguntas]]
+p = "O CORS impede que um programa chame a sua API?"
+r = "Não. É uma regra que o navegador aplica às páginas. Programas fora do navegador não a seguem. Quem protege a API é a verificação de identidade e de permissão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer e Taylor (2007), The shuffling of mathematics problems improves learning"
+url = "https://doi.org/10.1007/s11251-007-9015-8"
+apoia = "Misturar tipos de problema na prática melhorou o desempenho no teste feito depois, em um estudo com matemática. DOI 10.1007/s11251-007-9015-8."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: semântica do HTTP"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "O significado dos códigos 401, 403, 404, 409 e 422."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: os 10 maiores riscos de segurança em API, 2023"
+url = "https://owasp.org/API-Security/editions/2023/en/0x11-t10/"
+apoia = "A falta de verificação de permissão sobre cada objeto aparece em primeiro lugar."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "Na rua, tudo aparece junto"
+como = "Ilustração. As três placas são os blocos do nível. O carro passa por todas na mesma viagem."
+alt = "Um carro em uma estrada com três placas, API, banco e identidade, sob chuva"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="176" width="400" height="74" rx="0" fill="#2a3139"/><path d="M14 214H390" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M66 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="58" width="92" height="52" rx="8" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><rect x="152" y="58" width="92" height="52" rx="8" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="270" y="58" width="120" height="52" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="4"/><text x="66" y="90" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">API</text><text x="198" y="90" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">banco</text><text x="330" y="90" text-anchor="middle" font-size="18" fill="#c084fc" font-weight="700">identidade</text><path d="M40 14l-8 20M100 22l-8 20M160 12l-8 20M226 22l-8 20M286 12l-8 20M350 20l-8 20" fill="none" stroke="#4b6480" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M26 204v-16q0-6 8-8l12-2 14-18h36l16 18 14 4q6 2 6 8v14z" fill="#f472b6"/><path d="M52 178l11-13h13v13zM82 178v-13h11l12 13z" fill="#14283f"/><circle cx="48" cy="206" r="11" fill="#14181d" stroke="#94a3b8" stroke-width="4"/><circle cx="112" cy="206" r="11" fill="#14181d" stroke="#94a3b8" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;250 0;0 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "O sintoma aponta para a aula"
+como = "Quadro. Cubra a coluna da direita e diga a ferramenta em voz alta. Depois confira."
+alt = "Quadro de sintomas e ferramentas: metade gravada pede transação; vê dado de outra pessoa pede permissão por objeto; texto vira comando pede parâmetro; lista repete itens pede cursor"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="12" width="376" height="50" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><rect x="12" y="70" width="376" height="50" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><rect x="12" y="128" width="376" height="50" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><rect x="12" y="186" width="376" height="50" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="26" y="43" font-size="16" fill="#e6edf3">Gravou só metade</text><text x="26" y="101" font-size="16" fill="#e6edf3">Vê dado de outra</text><text x="26" y="159" font-size="16" fill="#e6edf3">Texto vira comando</text><text x="26" y="217" font-size="16" fill="#e6edf3">Lista repete itens</text><text x="238" y="43" font-size="17" fill="#fb8b8b" font-weight="700">transação</text><text x="238" y="101" font-size="17" fill="#c084fc" font-weight="700">permissão</text><text x="238" y="159" font-size="17" fill="#facc15" font-weight="700">parâmetro</text><text x="238" y="217" font-size="17" fill="#6aaeff" font-weight="700">cursor</text><path d="M196 38L228 38" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 38L217 44L217 32z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 38L228 38"/></circle><path d="M196 96L228 96" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 96L217 102L217 90z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-.6s" repeatCount="indefinite" path="M196 96L228 96"/></circle><path d="M196 154L228 154" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 154L217 160L217 148z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M196 154L228 154"/></circle><path d="M196 212L228 212" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 212L217 218L217 206z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M196 212L228 212"/></circle></svg>
+'''

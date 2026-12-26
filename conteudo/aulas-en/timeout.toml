@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Every call that depends on another machine needs a time limit. When it runs out, the work is cancelled and the caller gets a clear answer."
+imagine = """
+You are waiting for a bus to get to a 9 o'clock appointment. If it has not come by half past eight, you change your plan: you ask for a lift or ring to let them know. Without that limit, you would stand at the stop all day.
+
+A program with no time limit does exactly that. It holds on to its connection, its memory and its turn, waiting for an answer that may never come.
+"""
+
+[preveja]
+intro = "`asyncio.Event()` is a signal that somebody switches on. Here nobody does, so the wait would never end by itself: it is a service that has stopped responding. The limit is real, 0.05 seconds, but the result does not depend on how fast the machine is."
+codigo = '''
+import asyncio
+
+async def fetch_timetable(arrived, diary):
+    try:
+        await arrived.wait()
+        return "bus at 8.10"
+    finally:
+        diary.append("connection closed")
+
+async def answer():
+    diary = []
+    try:
+        async with asyncio.timeout(0.05):
+            await fetch_timetable(asyncio.Event(), diary)
+    except TimeoutError:
+        diary.append("time limit reached: try again later")
+    return diary
+
+print(asyncio.run(answer()))
+'''
+pergunta = "The service never responds. What appears: only the time limit message, or `connection closed` as well? In what order?"
+resposta = "Both appear, and `connection closed` comes first. The time limit **cancels** the fetch. The cancellation arrives at the `await` as an exception, `finally` cleans up, and only then does the `TimeoutError` reach the caller."
+
+[rodar]
+intro = "The result appears on a single line. Read the list from left to right: first the clean-up, then the answer."
+
+[[linhas]]
+n = 1
+faz = "Brings in the library."
+porque = "`asyncio.timeout` has existed since Python 3.11."
+[[linhas]]
+n = 3
+faz = "Creates the fetch, which receives the signal and the diary."
+porque = "It stands for a call to another service."
+[[linhas]]
+n = 4
+faz = "Opens a section with guaranteed clean-up."
+porque = "An open connection must be given back however things end."
+[[linhas]]
+n = 5
+faz = "Waits for the signal, which never comes."
+porque = "This is where the task is when the time runs out."
+[[linhas]]
+n = 6
+faz = "Would return the timetable."
+porque = "This line does not run in this lesson."
+[[linhas]]
+n = 7
+faz = "Opens the part that always runs."
+porque = "Success, error and cancellation all go through here."
+[[linhas]]
+n = 8
+faz = "Notes that the connection was closed."
+porque = "Without this, every expired limit would leave a connection stuck."
+[[linhas]]
+n = 10
+faz = "Creates the answer for the caller."
+porque = "This is the function that decides the time limit."
+[[linhas]]
+n = 11
+faz = "Creates an empty diary."
+porque = "It shows the order of events."
+[[linhas]]
+n = 12
+faz = "Opens the section that may fail."
+porque = "Running out of time is an expected case."
+[[linhas]]
+n = 13
+faz = "Sets a limit of 0.05 seconds for everything in the block."
+porque = "Once the time is up, whatever is waiting is cancelled."
+[[linhas]]
+n = 14
+faz = "Does the fetch with a signal nobody switches on."
+porque = "It simulates the stalled service."
+[[linhas]]
+n = 15
+faz = "Catches the expired limit."
+porque = "The block turns the cancellation into a `TimeoutError`."
+[[linhas]]
+n = 16
+faz = "Notes the answer."
+porque = "In an API, an error response such as `504` would go here."
+[[linhas]]
+n = 17
+faz = "Returns the diary."
+porque = "The function finished on time, even with the other side stalled."
+[[linhas]]
+n = 19
+faz = "Runs it and shows the result."
+porque = "In no case does the program get stuck."
+
+[quebre]
+intro = "A page makes three calls, one after another. Each has a limit of 2 seconds, and the team believes it is protected. The browser gives up after 3 seconds. The code adds up the limits in the worst case."
+codigo = '''
+total_limit = 3
+spent = 0
+for step in ["class", "marks", "photo"]:
+    limit = 2
+    spent += limit
+    print(f"{step}: up to {limit} s, total {spent} s")
+print("Past the caller's limit?", spent > total_limit)
+'''
+ler = """
+There is no error on the screen, but the total reaches 6 seconds. The person gave up at 3, and the server went on working on an answer nobody will read.
+
+Each call looked at its own clock. Nobody looked at the caller's.
+"""
+conserto = '''
+total_limit = 3
+spent = 0
+for step in ["class", "marks", "photo"]:
+    limit = min(2, total_limit - spent)
+    if limit <= 0:
+        print(f"{step}: no time left, not called")
+        continue
+    spent += limit
+    print(f"{step}: up to {limit} s, total {spent} s")
+print("Past the caller's limit?", spent > total_limit)
+'''
+porque = "A single limit, measured from the moment the request arrived, is passed from step to step. Each one uses what is left. The names help: a **timeout** is how long one call may last; a **deadline** is the moment when the whole request stops being useful."
+
+[agora]
+pedido = "Which limit should you choose? Use these 20 invented measurements in milliseconds: `[40, 42, 45, 47, 48, 50, 51, 52, 55, 58, 60, 62, 65, 70, 75, 80, 95, 120, 180, 4000]`. For limits of 60, 200 and 5000, show how many responses would be cut off and how long the unluckiest person waits."
+dica = "Count with `sum(m > limit for m in times)`. The worst wait is the smaller of the limit and the largest measurement."
+solucao = '''
+times = [40, 42, 45, 47, 48, 50, 51, 52, 55, 58,
+         60, 62, 65, 70, 75, 80, 95, 120, 180, 4000]
+for limit in [60, 200, 5000]:
+    cut_off = sum(m > limit for m in times)
+    worst = min(limit, max(times))
+    print(f"limit {limit} ms: cuts off {cut_off} of {len(times)}, worst wait {worst} ms")
+'''
+explica = "The 60 ms limit cuts off 9 responses that would have arrived without trouble. The 5000 ms one gives no protection: the person waits 4 seconds. The 200 ms one cuts off only the call that stalled. Choose the limit from the distribution you measure, with some room above the usual values, and review it when that distribution changes."
+
+[lembrar]
+resumo = "Set the limit, cancel the work and answer clearly."
+[[lembrar.perguntas]]
+p = "Why is a limit that is too long dangerous?"
+r = "Each stalled request holds on to memory, a connection and a turn. With enough of them, the service stops even though it has no fault of its own."
+[[lembrar.perguntas]]
+p = "What happens to the work when the time in `asyncio.timeout` runs out?"
+r = "The task is cancelled at the `await` where it is. `finally` still runs, and the caller gets a `TimeoutError`."
+[[lembrar.perguntas]]
+p = "Does an expired limit mean that the other side did nothing?"
+r = "No. It may have done the work and the answer was lost. Before you repeat an action that changes data, you must make sure it cannot happen twice."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: time limits with asyncio.timeout"
+url = "https://docs.python.org/3/library/asyncio-task.html"
+apoia = "How the task is cancelled and the cancellation turned into `TimeoutError`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Large services need techniques that tolerate variation in response times. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library: timeouts, retries and backoff with jitter"
+url = "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+apoia = "Why to set a time limit on every remote call and how to choose it from measured latency."
+
+[[visuais]]
+id = "ponto"
+secao = "imagine"
+titulo = "After half past eight, the plan changes"
+como = "Illustration. The hand moves through the time limit, the yellow slice. At the end of it, the person leaves the stop and uses plan B."
+alt = "A clock with a yellow slice up to 8.30 next to an empty bus stop, with an arrow to a phone that says plan B"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><circle cx="96" cy="104" r="70" fill="#2a3646" stroke="#94a3b8" stroke-width="5"/><path d="M96 104V40A64 64 0 0 1 96 168z" fill="#facc15" opacity=".35"/><circle cx="96" cy="104" r="5" fill="#e6edf3"/><path d="M96 104V48" stroke="#facc15" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 96 104;180 96 104;180 96 104" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></path><text x="96" y="26" text-anchor="middle" font-size="15" fill="#a9b7c6">8.00</text><text x="96" y="160" text-anchor="middle" font-size="15" fill="#e6edf3">8.30</text><path d="M216 60V196" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="192" y="34" width="48" height="34" rx="6" fill="#14283f" stroke="#6aaeff" stroke-width="3"/><text x="216" y="57" text-anchor="middle" font-size="16" fill="#6aaeff" font-weight="700">BUS</text><circle cx="256" cy="130" r="14" fill="#8a5a35"/><path d="M236 196q0-50 20-50t20 50z" fill="#c084fc"/><path d="M190 197H290" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 120L328 120" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M328 120L317 126L317 114z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M286 120L328 120"/></circle><rect x="330" y="78" width="60" height="84" rx="8" fill="#0f1419" stroke="#34d399" stroke-width="4"/><text x="360" y="118" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">plan</text><text x="360" y="138" text-anchor="middle" font-size="16" fill="#34d399" font-weight="700">B</text><text x="96" y="204" text-anchor="middle" font-size="17" fill="#e6edf3">time limit</text><text x="250" y="226" text-anchor="middle" font-size="17" fill="#a9b7c6">no bus</text></svg>
+'''
+[[visuais]]
+id = "relogios"
+secao = "quebre"
+titulo = "Three separate limits add up to more than the person will wait"
+como = "Bars in seconds. Each step has a limit of 2. Compare the total with the caller's limit."
+alt = "Bars in seconds: class 2, marks 2, photo 2, total 6 and the caller's limit 3"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"seconds in the worst case","x":["Class","Marks","Photo","Total","Caller's limit"],"series":[{"name":"Seconds","values":[2,2,2,6,3]}]}'''
+[[visuais]]
+id = "cancelar"
+secao = "linhas"
+titulo = "Cancellation cleans up before it answers"
+como = "States. Follow the arrows from the light dot. Both paths go through the clean-up."
+alt = "States of a call: waiting goes to cleaning up when the response arrives or the time runs out; it then ends as answered or timed out"
+spec = '''{"type":"state","title":"","represents":"a call with a time limit","states":[{"id":"e","label":"Waiting","col":0,"row":0,"initial":true},{"id":"l","label":"Cleaning up","col":1,"row":0},{"id":"r","label":"Answered","col":2,"row":0,"final":true},{"id":"t","label":"Timed out","col":2,"row":1,"final":true}],"transitions":[{"from":"e","to":"l","label":"arrives or cancels"},{"from":"l","to":"r","label":"arrived"},{"from":"l","to":"t","label":"cancelled"}]}'''

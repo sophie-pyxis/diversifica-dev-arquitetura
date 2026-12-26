@@ -1,0 +1,220 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In a lesson about one subject, you already know which tool to use. In a real service, API, database and identity cross in the same route, and choosing is half the work."
+imagine = """
+At driving school, you practise parking one day and hill starts another. On the road, the hill comes up in the rain, with a bus behind you and a sign you need to read.
+
+Close the lessons of this level before you begin. Answer out loud, run the code, and only then look things up.
+"""
+
+[preveja]
+intro = "Five lessons are in this route. Before you open the answer, point to each one: validating input, parameterised queries, permission per object, status codes and tests. The `X-Person` header plays the part of a login that has already been checked."
+codigo = '''
+import sqlite3
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.testclient import TestClient
+
+database = sqlite3.connect(":memory:", check_same_thread=False)
+database.execute("CREATE TABLE mark (id INTEGER PRIMARY KEY, student TEXT, value INTEGER)")
+database.execute("INSERT INTO mark VALUES (1, 'ana', 9), (2, 'bia', 6)")
+app = FastAPI()
+
+@app.get("/marks/{id}")
+def view(id: int, x_person: str = Header()):
+    query = "SELECT value FROM mark WHERE id = ? AND student = ?"
+    row = database.execute(query, (id, x_person)).fetchone()
+    if row is None:
+        raise HTTPException(404, "mark not found")
+    return {"value": row[0]}
+
+client = TestClient(app)
+for id in ["1", "2", "abc"]:
+    print(id, client.get(f"/marks/{id}", headers={"X-Person": "ana"}).status_code)
+'''
+pergunta = "Ana asks for marks 1, 2 and `abc`. What are the three codes? Is one of them 403, 500 or neither?"
+resposta = "The codes are 200, 404 and 422. Mark 2 exists, but it is Bia's: answering 404 does not tell Ana that it exists. `abc` cannot become a whole number, and FastAPI refuses it with 422 before the function runs."
+
+[rodar]
+intro = "Check your explanations line by line. Note the ones you got wrong: they tell you which lessons to redo."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It reviews the database in a file or in memory."
+[[linhas]]
+n = 2
+faz = "Brings in the parts of FastAPI."
+porque = "It reviews routes, headers and errors."
+[[linhas]]
+n = 3
+faz = "Brings in the test client."
+porque = "It calls the API without opening a network port."
+[[linhas]]
+n = 5
+faz = "Opens the database. The option allows it to be used in another thread."
+porque = "Routes with `def` run in a pool of threads. In a service, use a connection pool."
+[[linhas]]
+n = 6
+faz = "Creates the table of marks."
+porque = "It reviews the primary key."
+[[linhas]]
+n = 7
+faz = "Stores one mark for Ana and one for Bia."
+porque = "Two different owners are the least you need to test permission."
+[[linhas]]
+n = 8
+faz = "Creates the application."
+porque = "This is where the routes are registered."
+[[linhas]]
+n = 10
+faz = "Links the address to the function."
+porque = "It reviews the method: `GET` only reads."
+[[linhas]]
+n = 11
+faz = "Asks for a whole number and the header."
+porque = "It reviews validation at the boundary. The type does the refusing."
+[[linhas]]
+n = 12
+faz = "Writes the query with two question marks."
+porque = "It reviews SQL injection and permission: the owner is part of the search."
+[[linhas]]
+n = 13
+faz = "Hands over the values separately."
+porque = "The database treats them as data, never as a command."
+[[linhas]]
+n = 14
+faz = "Checks whether nothing came back."
+porque = "It may not exist, or it may be someone else's."
+[[linhas]]
+n = 15
+faz = "Answers 404 in both cases."
+porque = "A single response does not reveal which one it was."
+[[linhas]]
+n = 16
+faz = "Returns the value."
+porque = "FastAPI turns it into JSON, with code 200."
+[[linhas]]
+n = 18
+faz = "Creates the client."
+porque = "It reviews testing an API."
+[[linhas]]
+n = 19
+faz = "Chooses three cases."
+porque = "Success, refusal by permission and invalid input."
+[[linhas]]
+n = 20
+faz = "Asks as Ana and shows the code."
+porque = "Each code has an agreed meaning."
+
+[quebre]
+intro = "Somebody rewrote the listing with an f-string. Name the fault before you read the explanation."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE mark (student TEXT, value INTEGER)")
+database.execute("INSERT INTO mark VALUES ('ana', 9), ('bia', 6)")
+
+def my_marks(person):
+    return database.execute(f"SELECT * FROM mark WHERE student = '{person}'").fetchall()
+
+print(my_marks("ana"))
+print(my_marks("ana' OR '1'='1"))
+'''
+ler = """
+The second line shows Bia's mark too. The text that was sent closed the quotes and added a condition that is always true.
+
+There are two lessons in one fault: SQL injection and, as a consequence, broken permission. The filter by owner was there, but the person asking managed to rewrite it.
+"""
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE mark (student TEXT, value INTEGER)")
+database.execute("INSERT INTO mark VALUES ('ana', 9), ('bia', 6)")
+
+def my_marks(person):
+    return database.execute("SELECT * FROM mark WHERE student = ?", (person,)).fetchall()
+
+print(my_marks("ana"))
+print(my_marks("ana' OR '1'='1"))
+'''
+porque = "With the parameter, the whole text is compared with the name, and nobody is called that. The empty list is the right answer. Besides, the person should come from the session checked by the server, never from free text in the request."
+
+[agora]
+pedido = "Without looking at the lessons, write `enrol(person)`. The class has 2 places. Taking one place away and recording the enrolment must count together. The same person cannot get in twice, and the places cannot go below zero. Return 201 or 409. Try it with Ana, Ana again, Bia and Caio, and show the places at each step."
+dica = "Put the rules in the database: `CHECK (places >= 0)` and `PRIMARY KEY` on the enrolment. Use `with database:` and catch `sqlite3.IntegrityError`."
+solucao = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE class (places INTEGER CHECK (places >= 0))")
+database.execute("CREATE TABLE enrolment (person TEXT PRIMARY KEY)")
+database.execute("INSERT INTO class VALUES (2)")
+database.commit()
+
+def enrol(person):
+    try:
+        with database:
+            database.execute("UPDATE class SET places = places - 1")
+            database.execute("INSERT INTO enrolment VALUES (?)", (person,))
+        return 201
+    except sqlite3.IntegrityError:
+        return 409
+
+for person in ["Ana", "Ana", "Bia", "Caio"]:
+    code = enrol(person)
+    places = database.execute("SELECT places FROM class").fetchone()[0]
+    print(person, code, "places:", places)
+'''
+explica = "On Ana's second attempt, the place was taken away and came back: the transaction undid both writes, and the places stayed at 1. Caio was stopped by the `CHECK`. The code brought together a transaction, a constraint and a status code. A real service would also say which rule was broken."
+
+[lembrar]
+resumo = "Remember first, check afterwards and redo only what was missing."
+[[lembrar.perguntas]]
+p = "What is the difference between 401 and 403?"
+r = "401 says that the server does not know who you are: sign in again. 403 says that it knows, and that you do not have permission. A 404 instead of a 403 hides the fact that the object exists."
+[[lembrar.perguntas]]
+p = "The password is stored with SHA-256. What is the problem?"
+r = "SHA-256 is fast, and whoever steals the database can test many guesses per second. Use a function made for passwords, slow on purpose and with a salt, such as Argon2."
+[[lembrar.perguntas]]
+p = "A list changes while the person moves between pages. What do you use?"
+r = "A cursor: the next page starts after the last item seen. With page numbers, new items push the old ones along, and some appear twice."
+[[lembrar.perguntas]]
+p = "Does CORS stop a program from calling your API?"
+r = "No. It is a rule that the browser applies to pages. Programs outside the browser do not follow it. What protects the API is checking identity and permission."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer and Taylor (2007), The shuffling of mathematics problems improves learning"
+url = "https://doi.org/10.1007/s11251-007-9015-8"
+apoia = "Mixing types of problem during practice improved performance on a later test, in a study with mathematics. DOI 10.1007/s11251-007-9015-8."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9110: HTTP semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110"
+apoia = "The meaning of codes 401, 403, 404, 409 and 422."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: top 10 API security risks, 2023"
+url = "https://owasp.org/API-Security/editions/2023/en/0x11-t10/"
+apoia = "The lack of a permission check on each object comes first."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "On the road, everything comes at once"
+como = "Illustration. The three signs are the blocks of this level. The car passes all of them on the same journey."
+alt = "A car on a road with three signs, API, database and identity, in the rain"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="176" width="400" height="74" rx="0" fill="#2a3139"/><path d="M14 214H390" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M66 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 108V176" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="58" width="92" height="52" rx="8" fill="#14283f" stroke="#6aaeff" stroke-width="4"/><rect x="152" y="58" width="92" height="52" rx="8" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="270" y="58" width="120" height="52" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="4"/><text x="66" y="90" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">API</text><text x="198" y="90" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">database</text><text x="330" y="90" text-anchor="middle" font-size="18" fill="#c084fc" font-weight="700">identity</text><path d="M40 14l-8 20M100 22l-8 20M160 12l-8 20M226 22l-8 20M286 12l-8 20M350 20l-8 20" fill="none" stroke="#4b6480" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M26 204v-16q0-6 8-8l12-2 14-18h36l16 18 14 4q6 2 6 8v14z" fill="#f472b6"/><path d="M52 178l11-13h13v13zM82 178v-13h11l12 13z" fill="#14283f"/><circle cx="48" cy="206" r="11" fill="#14181d" stroke="#94a3b8" stroke-width="4"/><circle cx="112" cy="206" r="11" fill="#14181d" stroke="#94a3b8" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;250 0;0 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "The symptom points to the lesson"
+como = "Chart. Cover the right-hand column and say the tool out loud. Then check."
+alt = "Chart of symptoms and tools: half was saved calls for a transaction; sees someone else's data calls for permission per object; text becomes a command calls for a parameter; a list repeats items calls for a cursor"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="12" width="376" height="50" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><rect x="12" y="70" width="376" height="50" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2"/><rect x="12" y="128" width="376" height="50" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2"/><rect x="12" y="186" width="376" height="50" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="26" y="43" font-size="16" fill="#e6edf3">Only half was saved</text><text x="26" y="101" font-size="16" fill="#e6edf3">Sees others' data</text><text x="26" y="159" font-size="16" fill="#e6edf3">Text runs as SQL</text><text x="26" y="217" font-size="16" fill="#e6edf3">List repeats items</text><text x="238" y="43" font-size="17" fill="#fb8b8b" font-weight="700">transaction</text><text x="238" y="101" font-size="17" fill="#c084fc" font-weight="700">permission</text><text x="238" y="159" font-size="17" fill="#facc15" font-weight="700">parameter</text><text x="238" y="217" font-size="17" fill="#6aaeff" font-weight="700">cursor</text><path d="M196 38L228 38" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 38L217 44L217 32z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 38L228 38"/></circle><path d="M196 96L228 96" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 96L217 102L217 90z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-.6s" repeatCount="indefinite" path="M196 96L228 96"/></circle><path d="M196 154L228 154" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 154L217 160L217 148z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M196 154L228 154"/></circle><path d="M196 212L228 212" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M228 212L217 218L217 206z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M196 212L228 212"/></circle></svg>
+'''

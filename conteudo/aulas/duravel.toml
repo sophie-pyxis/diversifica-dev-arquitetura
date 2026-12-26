@@ -1,0 +1,219 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um processo longo não pode depender de o programa ficar de pé. Na execução durável, cada passo concluído é gravado, e quem volta depois da queda continua dali."
+imagine = """
+Dona Célia tricota uma manta que leva meses. A cada carreira pronta, ela risca um número na receita. Se o telefone toca, se viaja, se outra pessoa assume as agulhas, o papel mostra a carreira seguinte.
+
+Sem os riscos, seria preciso desmanchar tudo ou adivinhar. O trabalho está na manta, mas o que permite continuar é o papel.
+"""
+
+[preveja]
+intro = "O programa abaixo cai de propósito antes do último passo. Depois, a mesma função roda de novo, como se o serviço tivesse reiniciado. O diário fica em um arquivo, fora da memória do programa. É uma simulação pequena da ideia; os serviços prontos fazem isso com muito mais cuidado."
+codigo = '''
+import json
+from pathlib import Path
+
+PASSOS = ["reservar sala", "cobrar taxa", "avisar turma"]
+diario = Path("diario.json")
+diario.write_text("[]")
+
+def executar(cai_em=None):
+    feitos = json.loads(diario.read_text())
+    for passo in PASSOS[len(feitos):]:
+        if passo == cai_em:
+            return "o programa caiu"
+        print("faz:", passo)
+        feitos.append(passo)
+        diario.write_text(json.dumps(feitos))
+    return "processo concluído"
+
+print(executar(cai_em="avisar turma"))
+print(executar())
+'''
+pergunta = "Na segunda chamada, a taxa é cobrada de novo? Quantas vezes `faz:` aparece no total: 3 ou 5?"
+resposta = "A taxa não é cobrada de novo, e `faz:` aparece 3 vezes. A segunda chamada leu o diário, viu dois passos concluídos e começou pelo terceiro."
+
+[rodar]
+intro = "Olhe a caixa Disco e a tela. Entre as duas chamadas, o que sobrevive é o arquivo: a lista `feitos` da primeira chamada já não existe."
+
+[[linhas]]
+n = 1
+faz = "Traz o JSON."
+porque = "O diário precisa virar texto para ir ao disco."
+[[linhas]]
+n = 2
+faz = "Traz os caminhos de arquivo."
+porque = "O arquivo faz o papel do banco de dados."
+[[linhas]]
+n = 4
+faz = "Define os passos, na ordem."
+porque = "Cada passo é uma unidade que se conclui inteira."
+[[linhas]]
+n = 5
+faz = "Guarda o endereço do diário."
+porque = "Fica fora da função e do programa."
+[[linhas]]
+n = 6
+faz = "Começa o diário vazio."
+porque = "Só acontece quando o processo nasce, e não quando ele retoma."
+[[linhas]]
+n = 8
+faz = "Cria a execução. O parâmetro diz onde simular a queda."
+porque = "A mesma função serve para começar e para continuar."
+[[linhas]]
+n = 9
+faz = "Lê o que já foi feito."
+porque = "Nada vem da memória. É isso que permite retomar em outra máquina."
+[[linhas]]
+n = 10
+faz = "Percorre só os passos que faltam."
+porque = "A fatia pula os concluídos."
+[[linhas]]
+n = 11
+faz = "Verifica se é hora de cair."
+porque = "Simula falta de energia, atualização ou falha."
+[[linhas]]
+n = 12
+faz = "Encerra sem fazer o passo."
+porque = "Uma queda real não avisa nem limpa nada."
+[[linhas]]
+n = 13
+faz = "Faz o passo."
+porque = "Aqui entraria a chamada ao outro serviço."
+[[linhas]]
+n = 14
+faz = "Acrescenta o passo à lista."
+porque = "Ainda está só na memória."
+[[linhas]]
+n = 15
+faz = "Grava a lista no disco."
+porque = "A partir daqui, o passo está garantido."
+[[linhas]]
+n = 16
+faz = "Devolve a conclusão."
+porque = "Só chega aqui quem passou por todos."
+[[linhas]]
+n = 18
+faz = "Executa e cai antes do aviso."
+porque = "Dois passos ficaram gravados."
+[[linhas]]
+n = 19
+faz = "Executa de novo."
+porque = "O serviço que volta não precisa saber que houve queda."
+
+[quebre]
+intro = "A queda agora acontece no pior lugar: **depois** de cobrar a taxa e **antes** de gravar no diário."
+codigo = '''
+diario = []
+cobrancas = []
+
+def cobrar(chave):
+    cobrancas.append(20)
+
+def executar(cai_antes_de_gravar):
+    if "cobrar taxa" in diario:
+        return
+    cobrar("inscricao-7")
+    if cai_antes_de_gravar:
+        return
+    diario.append("cobrar taxa")
+
+executar(cai_antes_de_gravar=True)
+executar(cai_antes_de_gravar=False)
+print("Total cobrado:", sum(cobrancas))
+'''
+ler = """
+A pessoa pagou 40, e a taxa é 20. O diário não tinha registro do passo, então a retomada fez de novo.
+
+Não há como fazer a cobrança em outro serviço e gravar no seu diário em um instante só. Sempre existe um intervalo entre os dois, e a queda pode cair nele.
+"""
+conserto = '''
+diario = []
+cobrancas = {}
+
+def cobrar(chave):
+    cobrancas.setdefault(chave, 20)
+
+def executar(cai_antes_de_gravar):
+    if "cobrar taxa" in diario:
+        return
+    cobrar("inscricao-7")
+    if cai_antes_de_gravar:
+        return
+    diario.append("cobrar taxa")
+
+executar(cai_antes_de_gravar=True)
+executar(cai_antes_de_gravar=False)
+print("Total cobrado:", sum(cobrancas.values()))
+'''
+porque = "O passo leva uma chave de idempotência que vem do processo, `inscricao-7`, e não da tentativa. O serviço de cobrança reconhece a repetição. O diário garante que nenhum passo seja esquecido. A chave garante que repetir não cause dano. Você precisa dos dois."
+
+[agora]
+pedido = "Um processo pode esperar dias por uma aprovação. Manter o programa parado em um `sleep` não sobrevive a uma queda. Guarde em um arquivo o estado e o dia em que ele deve acordar. Escreva `acordar(hoje)`, que só envia o lembrete a partir do dia 3 e uma vez só. Chame-a nos dias 1, 2, 3 e 4."
+dica = 'Guarde `{"estado": "esperando", "acorda": 3}`. A cada chamada, leia o arquivo, decida e grave o estado novo.'
+solucao = '''
+import json
+from pathlib import Path
+
+arquivo = Path("processo.json")
+arquivo.write_text(json.dumps({"estado": "esperando", "acorda": 3}))
+
+def acordar(hoje):
+    processo = json.loads(arquivo.read_text())
+    if processo["estado"] == "lembrado":
+        return "já enviou"
+    if hoje < processo["acorda"]:
+        return "volta a dormir"
+    processo["estado"] = "lembrado"
+    arquivo.write_text(json.dumps(processo))
+    return "envia o lembrete"
+
+for dia in [1, 2, 3, 4]:
+    print(f"dia {dia}: {acordar(dia)}")
+'''
+explica = "Entre um dia e outro, nenhum programa precisa estar ligado. A espera virou um dado. A condição usa `<`, e não `==`, porque o serviço pode estar fora do ar bem no dia 3 e acordar no dia 4. Aqui o estado é gravado antes do envio. Em um caso real, trate o intervalo entre os dois como você viu na parte anterior."
+
+[lembrar]
+resumo = "Grave cada passo concluído fora do programa, retome do próximo e aceite repetir um passo sem dano."
+[[lembrar.perguntas]]
+p = "O que uma ferramenta de execução durável guarda?"
+r = "O histórico do processo: quais passos começaram, quais terminaram e com que resultado. Com ele, outra máquina continua o trabalho."
+[[lembrar.perguntas]]
+p = "Por que o diário sozinho não evita cobrança dupla?"
+r = "A queda pode acontecer depois da cobrança e antes do registro. A chave de idempotência cobre esse intervalo."
+[[lembrar.perguntas]]
+p = "Quando um processo durável é exagero?"
+r = "Quando tudo cabe em uma transação do banco ou em uma tarefa curta de fila. O histórico tem custo de operação e de aprendizado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burckhardt e outros (2021), Durable functions: semantics for stateful serverless"
+url = "https://doi.org/10.1145/3485510"
+apoia = "Um modelo publicado de fluxos com estado durável sobre funções que podem falhar a qualquer momento. DOI 10.1145/3485510."
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina e Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "Dividir um trabalho longo em uma sequência de transações menores, em vez de uma transação única. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure: orquestrações duráveis"
+url = "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-orchestrations"
+apoia = "Um serviço que guarda o histórico da execução e reconstrói o estado depois de uma queda."
+
+[[visuais]]
+id = "manta"
+secao = "imagine"
+titulo = "Os riscos no papel dizem onde continuar"
+como = "Ilustração. Cada marca na receita corresponde a uma faixa pronta da manta. A faixa tracejada é a próxima."
+alt = "Manta de tricô com três faixas prontas e uma tracejada, ao lado de uma receita com três itens marcados e o quarto em aberto"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="22" y="58" width="190" height="34" rx="2" fill="#f472b6"/><rect x="22" y="92" width="190" height="34" rx="2" fill="#6aaeff"/><rect x="22" y="126" width="190" height="34" rx="2" fill="#34d399"/><rect x="22" y="160" width="190" height="34" rx="2" fill="#0f1419" stroke="#facc15" stroke-width="2" stroke-dasharray="6 5"/><g stroke="#0f1419" stroke-width="2" fill="none" opacity=".5"><path d="M30 66l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/><path d="M30 100l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/><path d="M30 134l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10"/></g><path d="M120 214L228 150" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 146L222 212" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="215" r="6" fill="#facc15"/><circle cx="224" cy="214" r="6" fill="#facc15"/><rect x="252" y="28" width="128" height="190" rx="4" fill="#f3ead2" stroke="#94a3b8" stroke-width="3"/><text x="316" y="56" text-anchor="middle" font-size="17" fill="#14181d">receita</text><rect x="268" y="72" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="106" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="140" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><rect x="268" y="174" width="18" height="18" rx="3" fill="#ffffff" stroke="#14181d" stroke-width="2"/><path d="M271 81l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M271 115l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M271 149l5 6 9-13" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="298" y="87" font-size="16" fill="#14181d">faixa 1</text><text x="298" y="121" font-size="16" fill="#14181d">faixa 2</text><text x="298" y="155" font-size="16" fill="#14181d">faixa 3</text><text x="298" y="189" font-size="16" fill="#a16207" font-weight="700">faixa 4</text></svg>
+'''
+[[visuais]]
+id = "retomada"
+secao = "linhas"
+titulo = "A segunda execução pula o que o diário já tem"
+como = "Quadro. Leia cada linha: uma execução. A coluna do aviso mostra o único passo que sobrou."
+alt = "Matriz: na primeira execução, sala e taxa foram feitas e o aviso caiu; na segunda, sala e taxa foram lidas do diário e o aviso foi feito"
+spec = '''{"type":"matrix","title":"","represents":"os passos em cada execução","width":640,"labelWidth":150,"rows":["1ª execução","2ª execução"],"cols":["Sala","Taxa","Aviso"],"cells":{"1ª execução|Sala":"feito","1ª execução|Taxa":"feito","1ª execução|Aviso":"queda","2ª execução|Sala":"lido","2ª execução|Taxa":"lido","2ª execução|Aviso":"feito"},"values":{"feito":"gold","queda":"risk","lido":"env"},"legend":{"feito":"executou o passo","queda":"não chegou a fazer","lido":"veio do diário"}}'''
