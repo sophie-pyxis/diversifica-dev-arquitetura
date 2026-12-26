@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Timeout, retry, circuit breaker and limits solve different problems, and the order between them changes the result. Decide which one wraps which before you choose the numbers."
+imagine = """
+To go out in the snow, you put on a vest, a jumper and a waterproof coat. All three are good. If the waterproof goes under the jumper, the jumper gets soaked, and you have the same three garments and you are cold.
+
+Each layer protects what is inside it. The question isn't only "do I have a coat?" but "what is the coat covering?"
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, queries a credit agency that has stopped responding. From the outside in, the program has: a total deadline of 1,000 milliseconds, up to 3 attempts, a circuit breaker that opens after 4 failures in a row and a limit of 300 for each attempt.
+
+The clock is a sum, with no real waiting. The breaker never tests the dependency again, so that the example stays short.
+"""
+codigo = '''
+DEADLINE, TIMEOUT, PAUSE, THRESHOLD = 1000, 300, 100, 4
+failures = calls = 0
+for request in range(1, 4):
+    clock = attempt = 0
+    while attempt < 3 and clock + TIMEOUT <= DEADLINE:
+        if failures >= THRESHOLD:
+            break
+        attempt += 1
+        calls += 1
+        failures += 1
+        clock += TIMEOUT + PAUSE
+    print(f"Request {request}: {attempt} attempts, {clock} ms")
+print("Calls to the dependency:", calls)
+'''
+pergunta = "There are 3 requests with up to 3 attempts. How many calls reach the dependency that is down: 9, 6 or 4?"
+resposta = "4. The total deadline cut the third attempt of the first two requests, because it would have finished at 1,100 milliseconds. That would give 6. The breaker opened on the fourth failure, and request 3 made no call at all."
+
+[rodar]
+intro = "Look at `clock` and `failures` together. The first goes back to zero on each request. The second carries over between requests: the breaker has a memory."
+
+[[linhas]]
+n = 1
+faz = "Sets the four numbers."
+porque = "They are invented. In a real system, they come from measured latency and from the caller's deadline."
+[[linhas]]
+n = 2
+faz = "Resets the counts."
+porque = "`failures` is the breaker's state."
+[[linhas]]
+n = 3
+faz = "Goes through three requests."
+porque = "In a bank, there would be hundreds per second."
+[[linhas]]
+n = 4
+faz = "Resets the clock and the attempt."
+porque = "These belong to each request."
+[[linhas]]
+n = 5
+faz = "Starts an attempt only if it fits in the deadline."
+porque = "The total deadline wraps the attempts. Without it, three attempts would take 1,200."
+[[linhas]]
+n = 6
+faz = "Asks the breaker."
+porque = "It sits inside the retry and sees each attempt."
+[[linhas]]
+n = 7
+faz = "Gives up without calling."
+porque = "The fallback answer would go here."
+[[linhas]]
+n = 8
+faz = "Counts the attempt."
+porque = "It serves this request's limit."
+[[linhas]]
+n = 9
+faz = "Counts the call."
+porque = "It is the load the dependency receives."
+[[linhas]]
+n = 10
+faz = "Counts the failure."
+porque = "In this example every call fails. A success would reset the count."
+[[linhas]]
+n = 11
+faz = "Moves the clock on."
+porque = "300 waiting for the reply and 100 of pause."
+[[linhas]]
+n = 12
+faz = "Shows what the request spent."
+porque = "The third ends at 0 ms: it failed fast."
+[[linhas]]
+n = 13
+faz = "Shows the total number of calls."
+porque = "Four, instead of nine."
+
+[arquitetura]
+decisao = "Banco Alameda builds the credit check in this order, from the outside in: a limit on simultaneous calls, total deadline, retry, circuit breaker and a time limit per attempt. Only this layer retries. The price is six numbers to calibrate, a hidden state in the breaker and tests that cause the failure on purpose."
+validade = """
+**The operation is no longer repeatable.** For a debit with no idempotency key, remove the retry and check the outcome first.
+
+**Normal latency has changed.** If the dependency has gone from 100 to 280 milliseconds, the 300 limit will cut off good calls. Measure again.
+
+**Another layer has started retrying.** If the service mesh has gained retries, switch one of the two off.
+"""
+[[arquitetura.opcoes]]
+nome = "Five protections, in one layer and in order"
+ganha = "People wait 1 second at most, and the dependency can breathe."
+custa = "Six numbers to measure and review."
+motivo = "Chosen: the query is read-only and has a fallback answer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only a time limit and a fallback answer"
+ganha = "Little to calibrate and nothing to retry."
+custa = "A momentary failure already leads to the fallback."
+motivo = "Turned down by a narrow margin. It is the best start when nobody has measured the dependency."
+[[arquitetura.opcoes]]
+nome = "Retry in every layer"
+ganha = "Each team solves its own."
+custa = "Three layers with three attempts become up to 27 calls."
+motivo = "Turned down: the load grows when the dependency is at its weakest."
+
+[quebre]
+intro = "The breaker was placed outside the retry. It only learns the outcome after the three attempts. There is no total deadline here, to isolate the effect."
+codigo = '''
+failures = calls = 0
+for request in range(10):
+    if failures < 4:
+        for attempt in range(3):
+            calls += 1
+        failures += 1
+print("Calls to the dependency:", calls)
+'''
+ler = "It takes 12 calls for the breaker to open, with the same threshold of 4. Each request counts as one failure and hides three. The number 4 hasn't changed its value, it has changed its meaning."
+conserto = '''
+failures = calls = 0
+for request in range(10):
+    for attempt in range(3):
+        if failures >= 4:
+            break
+        calls += 1
+        failures += 1
+print("Calls to the dependency:", calls)
+'''
+porque = "On the inside, the breaker sees each call and cuts in the middle of a request. The outside position isn't forbidden: it measures requests, so the threshold should be thought of in requests. The mistake is choosing the number without knowing what it counts. And when the breaker is open, don't retry: the refusal is immediate, and insisting only wastes time."
+
+[agora]
+pedido = "Before retrying, three questions: can the error pass? Can the operation be repeated? Does it still fit in the deadline? Write `decide(status, repeatable, remaining)` and try four cases. One attempt costs 300 milliseconds."
+dica = "Codes 408, 429 and 503 are usually transient. A 400 says that the request is wrong."
+solucao = '''
+def decide(status, repeatable, remaining):
+    transient = {408, 429, 503}
+    if status not in transient:
+        return "return the error"
+    if not repeatable:
+        return "check first"
+    if remaining < 300:
+        return "out of time"
+    return "retry"
+
+for status, repeatable, remaining in [(400, True, 900), (503, False, 900), (503, True, 200), (503, True, 900)]:
+    print(status, repeatable, remaining, decide(status, repeatable, remaining))
+'''
+explica = "Only the last case retries. The 400 shouldn't count as a failure in the breaker either: it says that your request is wrong, not that the dependency is ill. In the second case, a debit may have happened, so you check first. If a 429 or 503 brings a `Retry-After`, respect the time it asks for."
+
+[lembrar]
+resumo = "From the outside in: limit, total deadline, retry, breaker, time per call."
+[[lembrar.perguntas]]
+p = "Why have two deadlines, one total and one per attempt?"
+r = "The attempt's cuts off a stuck call and makes room for another. The total protects whoever is waiting, with all the attempts and pauses inside."
+[[lembrar.perguntas]]
+p = "What is still to be defined when the breaker opens?"
+r = "What the person sees: an old value with its date, a reduced version or a clear refusal. That is a business decision."
+[[lembrar.perguntas]]
+p = "In an interview: \"the dependency has become slow. What does your service do?\""
+r = "It cuts each call off at the measured time, retries in one layer only and with a randomised pause, stops calling when failures pass the threshold and answers with the agreed fallback. The limit on simultaneous calls keeps it from taking over the whole service. I show the sum: 9 calls became 4."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saleh Sedghpour, Klein and Tordsson (2022), An Empirical Study of Service Mesh Traffic Management Policies for Microservices"
+url = "https://doi.org/10.1145/3489525.3511686"
+apoia = "Experiments on the effect of circuit breakers and retries, with configurations that worked in a test environment. DOI 10.1145/3489525.3511686."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson and others (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "A failure pattern that affects distributed systems and the techniques developed after incidents to withstand it. DOI 10.1145/3458336.3465286."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Build resilient HTTP apps with .NET"
+url = "https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience"
+apoia = "A default order from the outside in: rate limiter, total timeout, retry, circuit breaker and attempt timeout."
+
+[[visuais]]
+id = "camadas"
+secao = "ideia"
+titulo = "Each layer covers what is inside"
+como = "Read from the edge to the centre. The call goes through all five layers before leaving for the dependency."
+alt = "Five rectangles one inside another: call limit, total deadline, retry, circuit breaker and time per attempt, with the call at the centre"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="10" y="12" width="380" height="336" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="36" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. call limit</text><rect x="30" y="48" width="340" height="276" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="72" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. total deadline: 1,000 ms</text><rect x="50" y="84" width="300" height="216" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. up to 3 attempts</text><rect x="70" y="120" width="260" height="156" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="144" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">4. breaker: 4 failures</text><rect x="90" y="156" width="220" height="96" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="180" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">5. 300 ms each</text><rect x="140" y="196" width="120" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="221.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">call</text></svg>
+'''
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "Each protection cut a part"
+como = "Bars. Calls that reach the dependency that is down, for the same three requests."
+alt = "Bars: retries only 9, with total deadline 6, with deadline and breaker 4"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "calls to the dependency", "x": ["retries only", "+ deadline", "+ breaker"], "series": [{"name": "Calls", "values": [9, 6, 4]}]}'''

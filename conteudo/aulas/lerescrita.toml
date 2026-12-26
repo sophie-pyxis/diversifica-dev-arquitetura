@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quem acabou de gravar espera ver o que gravou. Quando a leitura vem de uma cópia atrasada, devolva a versão no comando e exija essa versão na leitura seguinte."
+imagine = """
+Você muda o telefone na secretaria do clube. A atendente anota na ficha e entrega um protocolo: "alteração número 8". Na portaria, a lista impressa ainda é a de ontem, com o número antigo.
+
+Se você mostra o protocolo, o porteiro vê que a lista dele vai só até a alteração 7. Ele não diz que o seu telefone está errado. Diz: "a minha lista ainda não chegou na 8, vou ligar para a secretaria".
+"""
+
+[preveja]
+intro = """
+**O caso.** No Banco Alameda, fictício, o saldo da tela vem de um modelo de leitura. Rosa tem 100 e paga 40. Ela volta à tela antes de a cópia ser atualizada.
+
+O programa compara duas formas de consultar. A atualização da cópia acontece em uma linha, na hora que escolhemos.
+"""
+codigo = '''
+escrita = {"versao": 7, "saldo": 100}
+leitura = dict(escrita)
+
+def pagar(valor):
+    escrita["saldo"] -= valor
+    escrita["versao"] += 1
+    return escrita["versao"]
+
+def consultar(minima):
+    if leitura["versao"] < minima:
+        return f"atualizando: tenho a {leitura['versao']}, preciso da {minima}"
+    return f"saldo {leitura['saldo']}"
+
+minha = pagar(40)
+print("Sem versão:", consultar(0))
+print("Com versão:", consultar(minha))
+leitura.update(escrita)
+print("Depois:", consultar(minha))
+'''
+pergunta = "O que a primeira consulta mostra logo depois do pagamento: 60, 100 ou um aviso?"
+resposta = "100. O pagamento valeu, e a cópia ainda está na versão 7. Rosa conclui que não deu certo e paga de novo. Como a segunda vez é uma intenção nova, com chave nova, a idempotência não a impede."
+
+[rodar]
+intro = "Compare as três linhas. A segunda não traz o saldo e mesmo assim é melhor que a primeira: ela sabe que não sabe."
+
+[[linhas]]
+n = 1
+faz = "Cria o lado da escrita, na versão 7."
+porque = "A versão sobe a cada mudança desta conta."
+[[linhas]]
+n = 2
+faz = "Copia para o lado da leitura."
+porque = "As duas começam iguais."
+[[linhas]]
+n = 4
+faz = "Define o comando de pagar."
+porque = "Ele mexe só na escrita."
+[[linhas]]
+n = 5
+faz = "Desconta o valor."
+porque = "A verdade agora é 60."
+[[linhas]]
+n = 6
+faz = "Sobe a versão."
+porque = "Em um banco real, saldo e versão mudam na mesma transação."
+[[linhas]]
+n = 7
+faz = "Devolve a versão nova."
+porque = "É o protocolo que a tela leva para a próxima consulta."
+[[linhas]]
+n = 9
+faz = "Define a consulta, com a versão mínima aceita."
+porque = "Quem pergunta diz até onde precisa."
+[[linhas]]
+n = 10
+faz = "Compara a cópia com o mínimo."
+porque = "É a única pergunta que separa atrasado de errado."
+[[linhas]]
+n = 11
+faz = "Responde que ainda não chegou lá."
+porque = "A tela pode mostrar \"atualizando\", em vez de um número velho."
+[[linhas]]
+n = 12
+faz = "Responde o saldo da cópia."
+porque = "A escrita não foi incomodada."
+[[linhas]]
+n = 14
+faz = "Paga 40 e guarda a versão 8."
+porque = "O app precisa guardar esse número."
+[[linhas]]
+n = 15
+faz = "Consulta sem exigir nada."
+porque = "Mostra 100, sem aviso."
+[[linhas]]
+n = 16
+faz = "Consulta exigindo a versão 8."
+porque = "A cópia está na 7, e a resposta diz isso."
+[[linhas]]
+n = 17
+faz = "A cópia alcança a escrita."
+porque = "Aqui passou o atraso."
+[[linhas]]
+n = 18
+faz = "Consulta de novo com a mesma exigência."
+porque = "Agora mostra 60."
+
+[arquitetura]
+decisao = "No Banco Alameda, todo comando devolve a versão da conta, e o app a envia nas leituras seguintes. A leitura espera até 300 milissegundos pela cópia; se ela não chega, busca na escrita, com limite. O preço é levar a versão em toda resposta, uma espera curta logo depois de pagar e carga extra na escrita quando a cópia atrasa."
+validade = """
+**A cópia passou a ser atualizada na mesma transação.** Não há atraso, e a versão perde esse papel.
+
+**Quem lê é outra pessoa.** A gerente que consulta a conta de Rosa não tem o protocolo dela. Para ela, mostre a hora do dado.
+
+**A cópia parou por horas.** Mandar todas as leituras para a escrita pode derrubá-la. Acima do limite, mostre "atualizando" e avise a equipe.
+"""
+[[arquitetura.opcoes]]
+nome = "Exigir a versão na leitura"
+ganha = "Rosa nunca vê a conta sem o próprio pagamento."
+custa = "Um número a mais em toda conversa."
+motivo = "Escolhida: protege quem escreveu e deixa as outras leituras na cópia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ler sempre da escrita"
+ganha = "Nenhuma leitura antiga."
+custa = "A cópia deixa de aliviar o banco."
+motivo = "Recusada: a tela de saldo é a mais aberta do app."
+[[arquitetura.opcoes]]
+nome = "Aceitar o atraso e avisar na tela"
+ganha = "Nada a construir além de um texto."
+custa = "A pessoa fica sem saber se o pagamento entrou."
+motivo = "Recusada para dinheiro. Serve para o contador de curtidas."
+
+[quebre]
+intro = "Alguém mediu o atraso, viu que quase sempre é menor que meio segundo e mandou a tela esperar um segundo antes de ler. Os atrasos são inventados."
+codigo = '''
+atrasos = [0.2, 0.4, 0.3, 2.5]
+espera = 1.0
+vista = []
+for atraso in atrasos:
+    vista.append("novo" if atraso <= espera else "antigo")
+print("Quatro leituras:", vista)
+'''
+ler = "A quarta leitura mostra o saldo antigo, sem aviso. As três primeiras esperaram um segundo inteiro sem precisar. Um tempo fixo é uma aposta sobre o atraso: castiga os casos bons e não cobre a cauda."
+conserto = '''
+atrasos = [0.2, 0.4, 0.3, 2.5]
+espera = 1.0
+vista = []
+for atraso in atrasos:
+    if atraso <= espera:
+        vista.append(f"{atraso}s: do modelo de leitura")
+    else:
+        vista.append(f"{espera}s: escrita (reserva)")
+print("Quatro leituras:", vista)
+'''
+porque = "A consulta exige a versão, e por isso sabe **quando** a cópia chegou. Segue assim que pode, e o segundo vira um teto, não uma espera. Depois do teto, vai à escrita, que tem a resposta certa. Limite quantas leituras podem fazer esse desvio ao mesmo tempo."
+
+[agora]
+pedido = "Há duas cópias, e cada consulta pode cair em uma delas. Rosa atualiza a tela três vezes e recebe as versões 8, 7 e 9. Sem cuidado, o saldo anda para trás. Escreva o lado do app que guarda a maior versão vista e ignora resposta mais velha."
+dica = "Guarde o par versão e saldo que está na tela. Troque só se a versão que chegou for maior."
+solucao = '''
+respostas = [(8, 60), (7, 100), (9, 85)]
+na_tela = (0, None)
+for versao, saldo in respostas:
+    if versao > na_tela[0]:
+        na_tela = (versao, saldo)
+        print("Na tela:", saldo)
+    else:
+        print("ignorar", versao, saldo)
+'''
+explica = "A tela mostrou 60, ignorou o 100 e passou a 85. Isso se chama **leitura monotônica**: quem viu um valor não volta a ver um anterior. É outra garantia, diferente de ler a própria escrita. As duas são por sessão: se Rosa abrir outro aparelho, ele não conhece a versão 8, a não ser que o servidor a guarde."
+
+[lembrar]
+resumo = "O comando devolve a versão; a leitura a exige; a tela nunca anda para trás."
+[[lembrar.perguntas]]
+p = "Por que um cache de um segundo não garante ler a própria escrita?"
+r = "Ele limita a idade do dado, e não o que ele contém. Dentro daquele segundo, a pessoa ainda vê o valor de antes."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre ler a própria escrita e leitura monotônica?"
+r = "A primeira fala do que eu gravei. A segunda, do que eu já vi, mesmo que outra pessoa tenha gravado."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a pessoa pagou e o saldo continuou o mesmo. O que você faz?\""
+r = "Confirmo se o pagamento entrou na escrita e meço o atraso da cópia. No desenho, o comando devolve a versão, a leitura seguinte a exige e a tela diz \"atualizando\" enquanto não chega. Alarme no atraso, e um teto para as leituras que desviam para a escrita."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vogels (2009), Eventually consistent"
+url = "https://doi.org/10.1145/1435417.1435432"
+apoia = "A escolha entre consistência e disponibilidade em escala mundial e os nomes das garantias do lado de quem lê, entre elas ler a própria escrita e leitura monotônica. DOI 10.1145/1435417.1435432."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis e outros (2013), Highly available transactions"
+url = "https://doi.org/10.14778/2732232.2732237"
+apoia = "Uma classificação de quais garantias podem ou não ser oferecidas sem perder disponibilidade durante uma partição. DOI 10.14778/2732232.2732237."
+
+[[visuais]]
+id = "telas"
+secao = "rodar"
+titulo = "Um número velho engana; um aviso, não"
+como = "Dois celulares, logo depois do mesmo pagamento. Só o da direita sabe que a cópia está atrasada."
+alt = "Celular da esquerda mostra saldo 100 e uma pessoa pensa em pagar de novo; o da direita mostra pagamento feito e saldo atualizando"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><text x="105" y="26" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">sem versão</text><text x="295" y="26" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">com versão</text><rect x="30" y="40" width="150" height="226" rx="18" fill="#0b0f14" stroke="#fb8b8b" stroke-width="3"/><rect x="85" y="50" width="40" height="6" rx="3" fill="#475569"/><rect x="220" y="40" width="150" height="226" rx="18" fill="#0b0f14" stroke="#34d399" stroke-width="3"/><rect x="275" y="50" width="40" height="6" rx="3" fill="#475569"/><text x="105" y="92" font-size="16" fill="#a9b7c6" text-anchor="middle">Saldo</text><text x="105" y="136" font-size="38" fill="#e6edf3" text-anchor="middle" font-weight="700">100</text><rect x="46" y="190" width="118" height="44" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2"/><text x="105" y="217.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pagar 40?</text><text x="295" y="92" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Pago: 40</text><path d="M285 114L293 122L305 105" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="295" y="160" font-size="16" fill="#a9b7c6" text-anchor="middle">Saldo</text><text x="295" y="188" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">atualizando</text><g fill="none" stroke-width="5" stroke-linecap="round"><circle cx="295" cy="226" r="16" stroke="#3a3213"/><path class="move" d="M295 210a16 16 0 0 1 16 16" stroke="#facc15"><animateTransform attributeName="transform" type="rotate" from="0 295 226" to="360 295 226" dur="1.8s" repeatCount="indefinite"/></path></g><text x="105" y="296" font-size="17" fill="#e6edf3" text-anchor="middle">paga duas vezes</text><text x="295" y="296" font-size="17" fill="#e6edf3" text-anchor="middle">espera a versão 8</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "A versão vai com a pergunta"
+como = "Sequência. Siga o número 8: sai da escrita, passa pelo app e chega à leitura."
+alt = "O app manda pagar 40 à escrita, recebe versão 8, pergunta o saldo à leitura com versão mínima 8 e recebe atualizando; depois pergunta de novo e recebe 60"
+spec = '''{"type": "sequence", "title": "", "represents": "ler a própria escrita", "width": 640, "tipos": {"app": "Quem pergunta", "gold": "Fonte da verdade", "silver": "Cópia"}, "participants": [{"id": "e", "label": "Escrita", "kind": "gold"}, {"id": "a", "label": "App", "kind": "app"}, {"id": "l", "label": "Leitura", "kind": "silver"}], "messages": [{"from": "a", "to": "e", "label": "pagar 40", "kind": "sync"}, {"from": "e", "to": "a", "label": "versão 8", "kind": "return"}, {"from": "a", "to": "l", "label": "saldo, 8 ou mais", "kind": "sync"}, {"from": "l", "to": "a", "label": "atualizando", "kind": "return"}, {"from": "a", "to": "l", "label": "saldo, 8 ou mais", "kind": "sync"}, {"from": "l", "to": "a", "label": "60", "kind": "return"}]}'''

@@ -1,0 +1,200 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The translator puts every reply in the same format. The aggregator joins those that belong to the same request and decides when to stop waiting. With no deadline, it waits for ever."
+imagine = """
+You are collecting money for a present and write to six cousins. Some reply with a voice message, others with a note, and one sends a photo of the receipt. You write it all in the same table, in pounds.
+
+The shop closes at six. At half past five, two are missing. You buy with what has arrived and write on the card who took part. Waiting for everyone would cost you the present. Pretending that everyone replied would be worse.
+"""
+
+[preveja]
+intro = """
+**The case.** The Girassol Co-operative, which is fictional, asks three carriers for a delivery quote. Each one replies in its own format and its own time. The checkout screen waits for 800 milliseconds only.
+
+The times are invented and already written in the list: the program doesn't really wait.
+"""
+codigo = '''
+DEADLINE = 800
+replies = [(120, "north", "£90.00"), (430, "south", {"pence": 8700}), (950, "east", {"pence": 7900})]
+translators = {
+    "north": lambda r: int(r[1:].replace(".", "")),
+    "south": lambda r: r["pence"],
+    "east": lambda r: r["pence"],
+}
+quotes = {}
+for ms, source, reply in replies:
+    if ms <= DEADLINE:
+        quotes[source] = translators[source](reply)
+missing = [source for source in translators if source not in quotes]
+best = min(quotes, key=quotes.get)
+print(f"Best: {best}, {quotes[best]} pence, no reply: {missing}")
+'''
+pergunta = "Which carrier does the screen show: north, south or east?"
+resposta = "South, at 8,700 pence. East would charge 7,900, but it replied at 950 milliseconds, after the deadline. The aggregator chose between the two it had and said who was missing."
+
+[rodar]
+intro = "Look at `quotes` after the loop: two numbers in the same unit. The end of the printed line matters as much as the start, because it warns that the best price is the best **among the replies received**."
+
+[[linhas]]
+n = 1
+faz = "Sets the deadline in milliseconds."
+porque = "It comes from the person waiting at the screen, not from the slowest carrier."
+[[linhas]]
+n = 2
+faz = "Lists the replies with time, source and content."
+porque = "They all belong to the same request. In a real system, each would carry its number."
+[[linhas]]
+n = 3
+faz = "Opens the table of translators."
+porque = "It also serves as the list of who was asked."
+[[linhas]]
+n = 4
+faz = "Translates north's text."
+porque = "It removes the symbol and the decimal point. The meaning, 9,000 pence, stays the same."
+[[linhas]]
+n = 5
+faz = "Translates south's reply."
+porque = "It already comes in pence."
+[[linhas]]
+n = 6
+faz = "Translates east's reply."
+porque = "The translator exists even if the reply doesn't arrive in time."
+[[linhas]]
+n = 8
+faz = "Creates the place for accepted replies."
+porque = "It is the aggregator's memory."
+[[linhas]]
+n = 9
+faz = "Goes through the replies in order of arrival."
+porque = "Nobody controls that order."
+[[linhas]]
+n = 10
+faz = "Checks the deadline."
+porque = "This is the rule that guarantees an end."
+[[linhas]]
+n = 11
+faz = "Translates and stores by source."
+porque = "Using the source as the key stops a repeated reply from counting twice."
+[[linhas]]
+n = 12
+faz = "Finds who didn't reply in time."
+porque = "It compares with who was asked, not with who arrived."
+[[linhas]]
+n = 13
+faz = "Picks the lowest price."
+porque = "It only makes sense because everything is in pence."
+[[linhas]]
+n = 14
+faz = "Shows the choice and the gap."
+porque = "A partial answer has to say that it is partial."
+
+[arquitetura]
+decisao = "The Girassol Co-operative closes the quote with all three replies or at 800 milliseconds, whichever comes first, and shows who didn't reply. The price is sometimes missing the cheapest offer, keeping state per request and deciding what to do with a late reply."
+validade = """
+**The missing part is mandatory.** In a contract that needs two signatures, a partial answer won't do. The deadline then cancels instead of closing.
+
+**The wait has gone from seconds to days.** Keeping that in an in-memory aggregator is fragile. Use a saga with its state on disk.
+
+**The carriers have agreed a common format.** The translators shrink, and only the aggregator remains.
+"""
+[[arquitetura.opcoes]]
+nome = "Close with all or at the deadline"
+ganha = "The screen always answers within 800 milliseconds."
+custa = "A better offer may be left out."
+motivo = "Chosen: shoppers give up on a slow screen, and the partial price is marked as such."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Wait for all three"
+ganha = "A full comparison when everyone replies."
+custa = "One carrier that is down holds up every purchase."
+motivo = "Turned down: the screen would be as slow as the worst one."
+[[arquitetura.opcoes]]
+nome = "Take the first reply"
+ganha = "The shortest possible wait."
+custa = "The fastest is rarely the cheapest."
+motivo = "Turned down: the co-operative wants to compare prices. It would do if all three gave the same answer."
+
+[quebre]
+intro = "Someone else wrote the aggregator by counting messages. The south carrier sent the same quote twice, because it didn't receive the acknowledgement."
+codigo = '''
+expected = 3
+received = [("north", 9000), ("south", 8700), ("south", 8700)]
+if len(received) == expected:
+    print("Complete:", len(received), "replies")
+'''
+ler = "It shows `Complete: 3 replies`, and east never replied. The aggregator counted envelopes, not sources. Since a delivery can be repeated, three messages don't prove three replies."
+conserto = '''
+expected = {"north", "south", "east"}
+received = [("north", 9000), ("south", 8700), ("south", 8700)]
+by_source = dict(received)
+missing = sorted(expected - by_source.keys())
+if missing:
+    print("Missing:", missing)
+else:
+    print("Complete:", len(by_source), "replies")
+'''
+porque = "The expected set has names, and the repeat lands on the same dictionary key. Correlation answers two questions: which request this message belongs to and which part of it this is."
+
+[agora]
+pedido = "Now there are two requests at the same time, `g1` and `g2`. Each group closes 800 milliseconds after its first reply. Write the aggregator that closes expired groups, frees the memory and notes the late reply, without reopening the group."
+dica = "For each open group, keep the start and the sources. On each message, first close whatever has expired."
+solucao = '''
+events = [(100, "g1", "north"), (600, "g2", "south"), (700, "g1", "south"), (1200, "g1", "east"), (1250, "g2", "north")]
+open_groups, closed, late = {}, {}, []
+for ms, group, source in events:
+    for g in [g for g, (start, _) in open_groups.items() if ms - start > 800]:
+        closed[g] = open_groups.pop(g)[1]
+    if group in closed:
+        late.append((group, source))
+    else:
+        open_groups.setdefault(group, (ms, []))[1].append(source)
+print("Closed:", closed)
+print("Open:", open_groups)
+print("Late:", late)
+'''
+explica = "`g1` closed with two replies, and east was noted as late. `g2` is still within its deadline. Notice the limit of this code: it only closes a group when **another** message arrives. If everything goes quiet, `g2` never expires. A real aggregator needs its own clock, and a date on which to forget the closed groups."
+
+[lembrar]
+resumo = "Translate at the edge; join by identity; close when complete or at the deadline; say what is missing."
+[[lembrar.perguntas]]
+p = "What are the three decisions of an aggregator?"
+r = "What links the messages, when the group is ready and how to combine the parts into one."
+[[lembrar.perguntas]]
+p = "Why does the deadline come from who is waiting, not from who replies?"
+r = "Because it is the one waiting who gives up. A deadline equal to the source's worst time protects nobody."
+[[lembrar.perguntas]]
+p = "In an interview: \"when wouldn't you use an aggregator?\""
+r = "When the wait lasts hours or days, or when each part needs compensating if another fails. That is a business process, with state on disk and an owner: a saga. I also don't use one if there is no answer to \"what do we do when a part never arrives\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Large responsive services need software techniques that tolerate variability in latency. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Aggregator"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggregator.html"
+apoia = "The aggregator keeps state and has to define correlation, a completeness condition and a way of combining."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Message Translator"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslator.html"
+apoia = "A piece between systems converts one format into another."
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "The cheapest offer arrived after the end"
+como = "Read from left to right, in milliseconds. The dashed line is the deadline. Anything to its right doesn't get in."
+alt = "Time line: north replies at 120 with 90, south at 430 with 87, deadline at 800, east at 950 with 79, crossed out"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="30" width="288" height="190" rx="8" fill="#17261f"/><text x="32" y="54" font-size="16" fill="#34d399" text-anchor="start">within the deadline</text><path d="M20 220H388" stroke="#a9b7c6" stroke-width="3"/><path d="M308 22V236" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><path d="M63 160V220M175 160V220M351 160V220" stroke="#a9b7c6" stroke-width="2"/><rect x="24" y="96" width="84" height="64" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="66" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">north</text><text x="66" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">90.00</text><rect x="133" y="96" width="84" height="64" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="175" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">south</text><text x="175" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">87.00</text><rect x="312" y="96" width="80" height="64" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="352" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">east</text><text x="352" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">79.00</text><path d="M341 62L361 82M361 62L341 82" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M165 76L173 84L185 67" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="63" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">120</text><text x="175" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">430</text><text x="300" y="258" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">deadline 800</text><text x="351" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">950</text><text x="200" y="282" font-size="15" fill="#a9b7c6" text-anchor="middle">milliseconds</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 220H308"/></circle></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Every group has an end"
+como = "States of a group. There are two exits: complete or expired. No group may stay open for ever."
+alt = "States: open goes to complete when the last part arrives, or to expired when time runs out"
+spec = '''{"type": "state", "title": "", "represents": "a group in the aggregator", "states": [{"id": "n", "label": "New", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Open", "col": 0, "row": 1}, {"id": "c", "label": "Complete", "col": 1, "row": 1, "final": true}, {"id": "v", "label": "Expired", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "a", "label": "1st part"}, {"from": "a", "to": "c", "label": "all"}, {"from": "a", "to": "v", "label": "time out"}]}'''

@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma saga divide uma operação longa em transações locais. Quando um passo falha, os anteriores são compensados por novas ações. Compensar não apaga o que aconteceu."
+imagine = """
+Você organiza uma festa: paga o sinal do salão, encomenda a comida e contrata a banda. A banda cancela. Não existe um botão que faça a semana voltar. Você liga para o salão e recebe parte do sinal, liga para o bufê e desmarca.
+
+Cada ligação é uma ação nova, com regra própria. O extrato mostra o sinal pago **e** a devolução. E depois que os convites foram entregues, já não se desmarca: procura-se outra banda até conseguir.
+"""
+
+[preveja]
+intro = """
+**O caso.** No Banco Alameda, fictício, contratar um empréstimo passa por quatro serviços, cada um com seu banco. Depois que o dinheiro cai na conta da pessoa, ele pode ser gasto. Esse passo é o **pivô**: antes dele, compensa-se; depois dele, repete-se até concluir.
+
+O código percorre os passos duas vezes, com a falha em lugares diferentes.
+"""
+codigo = '''
+passos = ["reservar limite", "cobrar tarifa", "creditar conta", "emitir contrato"]
+voltas = {"reservar limite": "liberar limite", "cobrar tarifa": "devolver tarifa"}
+for falha in ["creditar conta", "emitir contrato"]:
+    historico = []
+    for passo in passos:
+        if passo != falha:
+            historico.append(passo)
+        elif "creditar conta" in historico:
+            historico.append("repetir " + passo)
+        else:
+            historico += [voltas[feito] for feito in reversed(historico)]
+            break
+    print(f"Falha em {falha}: {historico}")
+'''
+pergunta = "Quando a falha é em `emitir contrato`, a tarifa é devolvida: sim ou não?"
+resposta = "Não. O crédito já aconteceu, então a saga repete a emissão do contrato. Na primeira falha, antes do crédito, ela devolve a tarifa e depois libera o limite, na ordem inversa."
+
+[rodar]
+intro = "Compare os dois históricos. No primeiro, nada sumiu: `cobrar tarifa` continua lá, seguido de `devolver tarifa`. O modelo supõe que as voltas e a repetição dão certo de primeira. Na vida real, elas também falham."
+
+[[linhas]]
+n = 1
+faz = "Lista os passos na ordem."
+porque = "Cada um é uma transação completa em um serviço. Não há transação que cubra os quatro."
+[[linhas]]
+n = 2
+faz = "Liga cada passo compensável à sua volta."
+porque = "É uma regra de negócio, escrita com quem conhece o produto. `creditar conta` não tem volta aqui, de propósito."
+[[linhas]]
+n = 3
+faz = "Testa duas falhas em lugares diferentes."
+porque = "O lugar da falha decide se a saga anda para trás ou para a frente."
+[[linhas]]
+n = 4
+faz = "Começa um histórico vazio."
+porque = "Em um sistema real, ele fica em disco, para a saga continuar depois de uma queda."
+[[linhas]]
+n = 5
+faz = "Percorre os passos."
+porque = "Um de cada vez, porque o seguinte depende do anterior."
+[[linhas]]
+n = 6
+faz = "Pergunta se este passo deu certo."
+porque = "Falhar aqui quer dizer recusar de vez, e não demorar."
+[[linhas]]
+n = 7
+faz = "Anota o passo concluído."
+porque = "O que foi feito já está visível para outras pessoas."
+[[linhas]]
+n = 8
+faz = "Pergunta se o pivô já passou."
+porque = "Com o dinheiro na conta, voltar atrás deixou de ser uma opção segura."
+[[linhas]]
+n = 9
+faz = "Repete o passo que falhou."
+porque = "Depois do pivô, os passos precisam ser repetíveis e, um dia, concluir."
+[[linhas]]
+n = 10
+faz = "Trata a falha antes do pivô."
+porque = "Aqui ainda se pode compensar."
+[[linhas]]
+n = 11
+faz = "Acrescenta as voltas, da última para a primeira."
+porque = "A ordem inversa é um bom começo, não uma lei. Um dado mais sensível pode ser compensado antes."
+[[linhas]]
+n = 12
+faz = "Encerra a saga."
+porque = "Os passos seguintes não devem começar."
+[[linhas]]
+n = 13
+faz = "Mostra o histórico."
+porque = "Ele é a prova do que foi feito e do que foi devolvido."
+
+[arquitetura]
+decisao = "O Banco Alameda usa uma saga com o crédito como pivô. Todo passo que pode ser recusado vem antes dele; depois dele só ficam passos repetíveis. O preço é conviver com estados intermediários visíveis, escrever e testar cada volta e manter gente para os casos em que a compensação não dá certo."
+validade = """
+**O negócio não tolera ver o meio do caminho.** Se limite reservado sem crédito for inaceitável, junte os dois dados no mesmo serviço e use uma transação.
+
+**Não há compensação aceitável.** Uma carta enviada não volta. Se um passo assim precisa vir cedo, a ordem da saga tem de mudar.
+
+**Os quatro serviços viraram um.** Com um banco só, a saga custa mais do que resolve.
+"""
+[[arquitetura.opcoes]]
+nome = "Saga com pivô no crédito"
+ganha = "Cada serviço confirma sozinho e não prende os outros."
+custa = "Estados intermediários visíveis e voltas para manter."
+motivo = "Escolhida: a análise pode levar minutos, e o banco aceita mostrar \"em andamento\"."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma transação distribuída nos quatro"
+ganha = "Ninguém vê o meio do caminho."
+custa = "Recursos presos enquanto o mais lento decide."
+motivo = "Recusada: prender o limite de uma pessoa por minutos travaria as compras dela."
+[[arquitetura.opcoes]]
+nome = "Sem volta automática, com ajuste manual"
+ganha = "Nada a programar agora."
+custa = "Trabalho humano que cresce com o volume."
+motivo = "Recusada como regra. Continua como último recurso, com alerta e responsável."
+
+[quebre]
+intro = "A volta foi escrita como se fosse um \"desfazer\": guarda o saldo antigo e o põe de volta. No meio da saga, a pessoa sacou 30."
+codigo = '''
+saldo = 100
+saldo_antes = saldo
+saldo -= 20
+saldo -= 30
+saldo = saldo_antes
+print("Saldo no fim:", saldo)
+'''
+ler = "O saldo volta a 100 e o saque de 30 desaparece. O programa não reclama. A saga não tem isolamento: entre um passo e a volta dele, outras operações mexem no mesmo dado. Restaurar uma foto apaga o trabalho de outra pessoa."
+conserto = '''
+lancamentos = [("saldo", 100)]
+lancamentos.append(("tarifa", -20))
+lancamentos.append(("saque", -30))
+lancamentos.append(("estorno", 20))
+print("Saldo no fim:", sum(v for _, v in lancamentos))
+print(lancamentos)
+'''
+porque = "A compensação é um lançamento novo, de sinal contrário, e o saque continua valendo: 70. O extrato conta a história inteira. O estorno também precisa de aviso à pessoa, porque ela viu a tarifa sair."
+
+[agora]
+pedido = "A compensação também pode cair no meio e ser repetida. Escreva `compensar(saga, passo, saldo)` de modo que devolver a tarifa duas vezes tenha um só efeito. A pessoa tem 80 e a tarifa era 20. Mostre o saldo depois de duas chamadas e o resultado de uma segunda saga."
+dica = "Junte a saga e o passo em uma chave. Lembre que, em um banco real, a chave e o estorno ficam na mesma transação."
+solucao = '''
+aplicadas = set()
+
+def compensar(saga, passo, saldo):
+    chave = (saga, passo)
+    if chave in aplicadas:
+        return saldo
+    aplicadas.add(chave)
+    return saldo + 20
+
+saldo = 80
+for _ in range(2):
+    saldo = compensar("s1", "cobrar tarifa", saldo)
+print("s1:", saldo)
+saldo = compensar("s2", "cobrar tarifa", saldo)
+print("s2:", saldo)
+'''
+explica = "Duas chamadas para `s1` dão 100, e não 120. A saga `s2` tem outra chave e recebe o próprio estorno: 120. Sem o número da saga na chave, o segundo empréstimo ficaria sem devolução."
+
+[lembrar]
+resumo = "Antes do pivô, compense com ações novas; depois dele, repita até concluir."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre desfazer e compensar?"
+r = "Desfazer finge que nada houve. Compensar é uma ação nova que equilibra o efeito e deixa as duas no histórico."
+[[lembrar.perguntas]]
+p = "O que deve vir antes do pivô?"
+r = "Tudo o que pode ser recusado e que ainda tem uma volta aceitável."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a saga garante atomicidade?\""
+r = "Ela leva a operação a um fim coerente: tudo concluído ou o que foi feito compensado. Durante o caminho, os estados intermediários ficam visíveis, porque não há isolamento. Trato isso com reserva, versão e estados com nome na tela."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina e Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "A definição de saga: uma sequência de transações que se conclui ou é corrigida por transações compensatórias. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão de transação compensatória (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+apoia = "A compensação pode falhar, deve ser repetível e nem sempre devolve o sistema ao estado inicial."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão Saga (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+apoia = "A falta de isolamento entre sagas e as contramedidas, como o bloqueio semântico e a releitura."
+
+[[visuais]]
+id = "pivo"
+secao = "linhas"
+titulo = "O crédito divide a saga em duas"
+como = "Desça pela esquerda. As setas rosa são as voltas, antes da linha. Depois dela, a seta gira no próprio passo."
+alt = "Quatro passos de cima para baixo; reservar limite e cobrar tarifa têm volta; creditar conta é o ponto sem volta; emitir contrato repete até dar certo"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="12" y="14" width="190" height="48" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="107" y="43.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1. reservar limite</text><rect x="12" y="92" width="190" height="48" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="107" y="121.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2. cobrar tarifa</text><rect x="12" y="184" width="190" height="52" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="107" y="215.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3. creditar conta</text><rect x="12" y="290" width="190" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="107" y="319.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4. emitir contrato</text><path d="M107 62 L107 90" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M107 90L101.0 80.0L113.0 80.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 62 L107 90"/></circle><path d="M107 140 L107 182" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M107 182L101.0 172.0L113.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 140 L107 182"/></circle><path d="M107 236 L107 288" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M107 288L101.0 278.0L113.0 278.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 236 L107 288"/></circle><path d="M202 38 L240 38" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M240 38L230.0 44.0L230.0 32.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 38 L240 38"/></circle><path d="M202 116 L240 116" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M240 116L230.0 122.0L230.0 110.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 116 L240 116"/></circle><rect x="244" y="14" width="146" height="48" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="317" y="43.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">liberar limite</text><rect x="244" y="92" width="146" height="48" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="317" y="121.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">devolver tarifa</text><path d="M8 262H392" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="390" y="254" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">ponto sem volta</text><path d="M202 302 L226 302 L226 328 L204 328" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M204 328L214.0 322.0L214.0 334.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 302 L226 302 L226 328 L204 328"/></circle><text x="236" y="320" font-size="15" fill="#a9b7c6" text-anchor="start">repete até dar certo</text></svg>
+'''
+[[visuais]]
+id = "saldo"
+secao = "quebre"
+titulo = "O estorno soma 20 e respeita o saque de 30"
+como = "Cascata. Cada barra parte de onde a anterior parou. O saque continua no meio do caminho."
+alt = "Cascata: início 100, tarifa menos 20, saque menos 30, estorno mais 20, fim 70"
+spec = '''{"type": "waterfall", "title": "", "represents": "o saldo durante a saga", "steps": [{"label": "Início", "value": 100, "total": true}, {"label": "Tarifa", "value": -20}, {"label": "Saque", "value": -30}, {"label": "Estorno", "value": 20}, {"label": "Fim", "value": 70, "total": true}]}'''

@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma fila entrega cada mensagem a uma só pessoa do grupo que trabalha nela. Um tópico entrega uma cópia a cada interessado. O roteador escolhe o destino, para que quem envia não precise conhecê-lo."
+imagine = """
+No açougue do mercado, a senha 32 é chamada uma vez. Há três balconistas, e uma delas atende. Isso é uma fila. Já o alto-falante avisa que a loja fecha em dez minutos, e todos ouvem. Isso é publicar para assinantes.
+
+Imagine a troca: três balconistas atendem a mesma senha 32, ou só uma pessoa da loja escuta que vai fechar. Os dois jeitos de avisar funcionam. O erro é usar um no lugar do outro.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Livraria Travessia, fictícia, tem duas pessoas que embalam pedidos, Ana e Bia. Ela também tem dois sistemas que precisam saber de cada pedido: o estoque e a nota fiscal. O programa entrega os mesmos quatro pedidos dos dois jeitos.
+
+O revezamento é uma simplificação: em uma fila real, recebe a próxima quem estiver livre.
+"""
+codigo = '''
+pedidos = ["p1", "p2", "p3", "p4"]
+fila = {"Ana": [], "Bia": []}
+topico = {"estoque": [], "nota": []}
+for n, pedido in enumerate(pedidos):
+    quem = ["Ana", "Bia"][n % 2]
+    fila[quem].append(pedido)
+    for assinante in topico:
+        topico[assinante].append(pedido)
+print("Fila:", fila)
+print("Tópico:", topico)
+'''
+pergunta = "Quantas vezes o pedido `p1` é entregue na fila e no tópico: 1 e 1, 1 e 2, ou 2 e 2?"
+resposta = "1 e 2. Na fila, só Ana recebe `p1`, e o trabalho se divide. No tópico, estoque e nota recebem os quatro pedidos cada um, porque fazem coisas diferentes com o mesmo fato."
+
+[rodar]
+intro = "Compare o tamanho das listas. As da fila somam 4. As do tópico somam 8. Uma falha pode repetir uma entrega nos dois casos: esta simulação não mostra isso."
+
+[[linhas]]
+n = 1
+faz = "Lista os quatro pedidos."
+porque = "São os fatos. Quem os publica não deveria citar Ana, Bia nem o estoque."
+[[linhas]]
+n = 2
+faz = "Prepara a fila com duas pessoas."
+porque = "As duas são intercambiáveis: tanto faz quem embala."
+[[linhas]]
+n = 3
+faz = "Prepara o tópico com dois assinantes."
+porque = "Eles não são intercambiáveis: baixar estoque não emite nota."
+[[linhas]]
+n = 4
+faz = "Passa por cada pedido, com a posição."
+porque = "A posição serve para revezar."
+[[linhas]]
+n = 5
+faz = "Escolhe uma pessoa."
+porque = "`n % 2` alterna entre 0 e 1."
+[[linhas]]
+n = 6
+faz = "Entrega só a ela."
+porque = "É a entrega ponto a ponto."
+[[linhas]]
+n = 7
+faz = "Passa por todos os assinantes."
+porque = "Um assinante novo entra aqui, sem mudar quem publica."
+[[linhas]]
+n = 8
+faz = "Entrega uma cópia a cada um."
+porque = "Cada um lê no próprio ritmo e falha sozinho."
+[[linhas]]
+n = 9
+faz = "Mostra a divisão da fila."
+porque = "Dois pedidos para cada pessoa."
+[[linhas]]
+n = 10
+faz = "Mostra as cópias do tópico."
+porque = "Quatro pedidos para cada sistema."
+
+[arquitetura]
+decisao = "A Livraria Travessia publica cada pedido em um tópico, e cada sistema interessado tem a própria fila ligada a ele. Um roteador separa livro digital de impresso pelo campo `formato`. O preço é guardar uma cópia por assinante, cuidar das assinaturas e aceitar que estoque e nota fiquem prontos em momentos diferentes."
+validade = """
+**Só um sistema precisa do fato.** Uma fila sozinha custa menos.
+
+**A ordem entre todos os pedidos importa.** Várias pessoas lendo a mesma fila podem terminar fora de ordem. Separe por chave, uma por cliente, ou aceite um leitor só.
+
+**A rota passou a depender de uma consulta ao banco.** O destino virou decisão de negócio e deve morar no serviço dono.
+"""
+[[arquitetura.opcoes]]
+nome = "Tópico com uma fila por sistema"
+ganha = "Um sistema novo assina sem mexer na loja. Um parado não segura os outros."
+custa = "Uma cópia por assinante e mais itens para vigiar."
+motivo = "Escolhida: já são dois interessados, e a entrega será o terceiro."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma fila só para todos"
+ganha = "Um item para operar."
+custa = "Estoque e nota disputam as mesmas mensagens."
+motivo = "Recusada: cada um receberia uma parte dos pedidos, sem erro nenhum."
+[[arquitetura.opcoes]]
+nome = "A loja chama cada sistema"
+ganha = "Resposta na hora e código direto."
+custa = "A loja precisa conhecer todos e esperar por todos."
+motivo = "Recusada: a nota lenta atrasaria a compra."
+
+[quebre]
+intro = "Para economizar, a equipe ligou o estoque e a nota à mesma fila."
+codigo = '''
+pedidos = ["p1", "p2", "p3", "p4"]
+recebeu = {"estoque": [], "nota": []}
+for n, pedido in enumerate(pedidos):
+    quem = ["estoque", "nota"][n % 2]
+    recebeu[quem].append(pedido)
+print(recebeu)
+'''
+ler = "O estoque recebeu `p1` e `p3`; a nota, `p2` e `p4`. Metade dos pedidos ficou sem nota, e a outra metade não baixou o estoque. A fila fez o trabalho dela: tratou os dois como colegas que dividem a mesma tarefa. No Kafka, o mesmo engano acontece quando dois sistemas usam o mesmo grupo de consumo."
+conserto = '''
+pedidos = ["p1", "p2", "p3", "p4"]
+recebeu = {"estoque": [], "nota": []}
+for pedido in pedidos:
+    for assinante in recebeu:
+        recebeu[assinante].append(pedido)
+print(recebeu)
+'''
+porque = "Cada sistema tem a própria assinatura e recebe tudo. Dentro do sistema de notas, você ainda pode pôr três cópias do programa dividindo a fila dele. A pergunta que decide: os leitores fazem o mesmo trabalho, ou trabalhos diferentes?"
+
+[agora]
+pedido = "Escreva o roteador da livraria. Pedido `digital` vai para `envio`; `impresso` vai para `separação`. Um pedido de `audiolivro` chegou, e não há rota para ele. Mostre os destinos sem perder nenhum pedido e sem alterar o conteúdo."
+dica = "Guarde as rotas em um dicionário e use `get` com um destino de reserva."
+solucao = '''
+rotas = {"digital": "envio", "impresso": "separação"}
+pedidos = [("p1", "impresso"), ("p2", "digital"), ("p3", "audiolivro")]
+destinos = {"envio": [], "separação": [], "sem rota": []}
+for pedido, formato in pedidos:
+    canal = rotas.get(formato, "sem rota")
+    destinos[canal].append((pedido, formato))
+for canal, grupo in destinos.items():
+    print(canal, grupo)
+'''
+explica = "`p3` ficou em `sem rota`, com o formato original, à espera de alguém. Um `rotas[formato]` pararia o roteador, e um `if` sem `else` perderia o pedido em silêncio. Ponha um alarme nesse canal: ele costuma ser o primeiro sinal de que outro time lançou algo."
+
+[lembrar]
+resumo = "Mesmo trabalho dividido: fila. Trabalhos diferentes sobre o mesmo fato: tópico. Destino pelo conteúdo: roteador."
+[[lembrar.perguntas]]
+p = "Como você decide entre fila e tópico?"
+r = "Pergunto se os leitores são intercambiáveis. Se são, dividem uma fila. Se cada um faz outra coisa, cada um recebe uma cópia."
+[[lembrar.perguntas]]
+p = "O que fazer com a mensagem sem rota?"
+r = "Mandar para um canal próprio, com alarme e dono. Não descartar nem parar o roteador."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"publicar e assinar deixa os sistemas desacoplados?\""
+r = "Quem publica não conhece quem lê, não espera por ele e não precisa que ele esteja no ar. O formato da mensagem continua sendo um acordo entre os dois. Por isso o canal precisa de dono, esquema versionado e prazo de retenção."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster e outros (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "O que há em comum entre as variantes: separar quem publica e quem assina no tempo, no espaço e na sincronização. DOI 10.1145/857076.857078."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Message Router (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html"
+apoia = "O roteador escolhe o canal de saída e não altera o conteúdo."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Publish-Subscribe Channel (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/PublishSubscribeChannel.html"
+apoia = "O canal que entrega uma cópia da mensagem a cada assinante."
+
+[[visuais]]
+id = "entregas"
+secao = "rodar"
+titulo = "A fila divide; o tópico copia"
+como = "Conte os envelopes embaixo de cada lado. São 4 pedidos nos dois."
+alt = "À esquerda, uma fila entrega dois pedidos a Ana e dois a Bia; à direita, um tópico entrega os quatro pedidos ao estoque e os quatro à nota"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="100" y="28" font-size="19" fill="#6aaeff" text-anchor="middle" font-weight="700">Fila</text><text x="300" y="28" font-size="19" fill="#facc15" text-anchor="middle" font-weight="700">Tópico</text><path d="M200 14V276" stroke="#64748b" stroke-width="1.5"/><rect x="40" y="42" width="120" height="44" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="100" y="69.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4 pedidos</text><rect x="240" y="42" width="120" height="44" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="300" y="69.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4 pedidos</text><path d="M80 86 L52 140" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M52 140L51.3 128.4L61.9 133.9z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M80 86 L52 140"/></circle><path d="M120 86 L148 140" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M148 140L138.1 133.9L148.7 128.4z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M120 86 L148 140"/></circle><path d="M280 86 L252 140" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M252 140L251.3 128.4L261.9 133.9z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M280 86 L252 140"/></circle><path d="M320 86 L348 140" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M348 140L338.1 133.9L348.7 128.4z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M320 86 L348 140"/></circle><rect x="10" y="144" width="84" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="52" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana</text><rect x="106" y="144" width="84" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="148" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Bia</text><rect x="210" y="144" width="84" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="252" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Estoque</text><rect x="306" y="144" width="84" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="348" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Nota</text><rect x="16" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M18 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="54" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M56 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="112" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M114 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="150" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M152 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="214" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M216 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="214" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M216 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="254" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M256 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="254" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M256 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="310" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M312 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="310" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M312 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="350" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M352 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="350" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M352 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><text x="100" y="272" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">2 + 2</text><text x="300" y="272" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">4 + 4</text></svg>
+'''
+[[visuais]]
+id = "desvio"
+secao = "agora"
+titulo = "O desvio escolhe o trilho e não abre o vagão"
+como = "Ilustração. O vagão chega por um trilho só. O roteador lê a etiqueta e move o desvio. O terceiro trilho recebe o que não tem rota."
+alt = "Um vagão com a etiqueta impresso chega a um desvio com três trilhos: envio, separação e sem rota; o trilho da separação está aceso"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none"><path d="M150 136C200 136 200 46 262 46H392" stroke="#475569" stroke-width="12"/><path d="M150 136C200 136 200 226 262 226H392" stroke="#fb8b8b" stroke-width="12" stroke-dasharray="14 9" opacity=".7"/><path d="M10 136H392" stroke="#34d399" stroke-width="12"/><g stroke="#0f1419" stroke-width="3"><path d="M10 136H392M262 46H392"/></g></g><circle cx="150" cy="136" r="17" fill="#3a3213" stroke="#facc15" stroke-width="3"/><path d="M143 136h13m-6-6l7 6-7 6" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="16" y="78" width="104" height="42" rx="6" fill="#6aaeff"/><circle cx="40" cy="124" r="9" fill="#e6edf3"/><circle cx="96" cy="124" r="9" fill="#e6edf3"/></g><text x="68" y="105" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">impresso</text><text x="150" y="186" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">roteador</text><text x="390" y="30" font-size="17" fill="#e6edf3" text-anchor="end">envio</text><text x="390" y="120" font-size="17" fill="#34d399" text-anchor="end" font-weight="700">separação</text><text x="390" y="210" font-size="17" fill="#fb8b8b" text-anchor="end">sem rota</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 136H392"/></circle></svg>
+'''

@@ -1,0 +1,201 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Cada proteção deste nível resolve uma falha e cobra cuidado todo mês. Decida por fluxo, e não por empresa: quantos sistemas ele cruza, quanto custa uma perda e que regra o alcança."
+imagine = """
+Para levar um livro à vizinha, você vai a pé. Para mudar de apartamento, aluga um caminhão. Para levar um órgão a um transplante, há caixa térmica, documento e horário, porque a regra manda e o erro não tem volta.
+
+É a mesma pessoa e a mesma cidade. O que muda é a carga. Quem aluga caminhão para o livro perde a manhã. Quem leva a mudança a pé perde a mudança.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma cooperativa fictícia tem três fluxos bem diferentes. Perdas e custos são inventados, em reais por mês. O programa só acrescenta uma peça quando ela resolve um problema que o fluxo tem.
+
+Os dois limites são desta aula, para discutir. Não são padrão de mercado.
+"""
+codigo = '''
+CUSTO_OUTBOX, CUSTO_SAGA = 800, 4000
+fluxos = [
+    {"nome": "aviso de ensaio", "sistemas": 1, "perda": 5, "regra": False},
+    {"nome": "repasse do frete", "sistemas": 2, "perda": 3000, "regra": False},
+    {"nome": "pagamento Pix", "sistemas": 4, "perda": 50000, "regra": True},
+]
+for f in fluxos:
+    pecas = []
+    if f["sistemas"] > 1 and f["perda"] > CUSTO_OUTBOX:
+        pecas.append("outbox")
+    if f["sistemas"] > 2 and f["perda"] > CUSTO_SAGA:
+        pecas.append("saga")
+    if f["regra"]:
+        pecas.append("teste de continuidade")
+    print(f["nome"], pecas or ["uma transação"])
+'''
+pergunta = "Quantas peças o repasse do frete recebe: nenhuma, 1 ou 3?"
+resposta = "Uma, o outbox. Ele cruza dois sistemas e perde mais do que a peça custa. Com dois passos, não há o que coordenar em uma saga. O aviso de ensaio fica com uma transação comum, e isso é um desenho completo."
+
+[rodar]
+intro = "Veja `pecas` nascer vazia em cada volta. O ponto de partida é nada, e cada condição precisa se justificar."
+
+[[linhas]]
+n = 1
+faz = "Define quanto custa manter cada peça por mês."
+porque = "São números inventados. No seu caso, conte horas de cuidado e de plantão."
+[[linhas]]
+n = 2
+faz = "Abre a lista de fluxos."
+porque = "A mesma organização tem cargas diferentes."
+[[linhas]]
+n = 3
+faz = "Um aviso, um sistema, perda pequena."
+porque = "Se um aviso some, alguém pergunta no corredor."
+[[linhas]]
+n = 4
+faz = "Um repasse, dois sistemas, perda que dói."
+porque = "A transportadora cobra o que não recebeu."
+[[linhas]]
+n = 5
+faz = "Um pagamento, quatro sistemas, perda alta e regra externa."
+porque = "Aqui a conta não é só da cooperativa."
+[[linhas]]
+n = 7
+faz = "Passa por cada fluxo."
+porque = "A decisão é por fluxo."
+[[linhas]]
+n = 8
+faz = "Começa sem nenhuma peça."
+porque = "O desenho menor é o padrão."
+[[linhas]]
+n = 9
+faz = "Pergunta se há dois sistemas e perda acima do custo."
+porque = "Sem segundo sistema, não existe escrita dupla."
+[[linhas]]
+n = 10
+faz = "Acrescenta o outbox."
+porque = "Ele vem com consumidor idempotente, ou só troca o defeito."
+[[linhas]]
+n = 11
+faz = "Pergunta se há mais de dois sistemas e perda alta."
+porque = "Com três ou mais passos, alguém precisa saber onde parou."
+[[linhas]]
+n = 12
+faz = "Acrescenta a saga."
+porque = "Traz estado, prazo e compensações para manter."
+[[linhas]]
+n = 13
+faz = "Pergunta se uma regra alcança o fluxo."
+porque = "Esta condição não compara custo."
+[[linhas]]
+n = 14
+faz = "Acrescenta o teste de continuidade."
+porque = "Quem é supervisionado precisa mostrar o resultado."
+[[linhas]]
+n = 15
+faz = "Mostra as peças ou a transação comum."
+porque = "A lista vazia é uma resposta, com nome próprio."
+
+[arquitetura]
+decisao = "A cooperativa fictícia usa uma transação para os avisos, outbox com conferência diária para o frete e contrata um parceiro autorizado para o Pix, em vez de construir a saga. O preço é uma tarifa por pagamento, depender do prazo do parceiro e continuar responsável por conferir os dois lados."
+validade = """
+**A tarifa passou do custo de uma equipe.** Refaça a conta com o volume real, e inclua plantão e auditoria.
+
+**A cooperativa virou participante do Pix.** Passa a responder pelos tempos e pela disponibilidade da sua categoria.
+
+**Um fluxo pequeno cresceu.** Se o aviso virou cobrança, ele mudou de linha na tabela. Reveja uma vez por semestre.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma medida para cada fluxo"
+ganha = "As horas vão para onde a perda é maior."
+custa = "Três desenhos diferentes para explicar a quem chega."
+motivo = "Escolhida: 94% da perda está em um fluxo só."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "O desenho do pagamento para todos"
+ganha = "Um padrão só, igual em toda parte."
+custa = "Saga e plantão para um aviso de ensaio."
+motivo = "Recusada: o custo de cuidar passaria da perda em dois dos três fluxos."
+[[arquitetura.opcoes]]
+nome = "Uma transação para todos"
+ganha = "O menor custo de manter."
+custa = "Ela não alcança os sistemas de fora."
+motivo = "Recusada para frete e Pix. Continua certa para o aviso."
+
+[quebre]
+intro = "Uma empresa pequena copiou a divisão em cinco serviços de um banco. Cada um fica no ar 99,5% do tempo, e o painel mostra a média."
+codigo = '''
+servicos = [0.995] * 5
+painel = sum(servicos) / len(servicos)
+print(f"Disponibilidade: {painel:.1%}")
+'''
+ler = "O painel mostra 99,5%, e a pessoa encontra o pagamento fora do ar cinco vezes mais. Todos os cinco precisam responder para um pagamento sair. A média descreve um serviço típico, e não o caminho inteiro."
+conserto = '''
+servicos = [0.995] * 5
+juntos = 1
+for s in servicos:
+    juntos *= s
+print(f"Disponibilidade: {juntos:.1%}")
+'''
+porque = "Em série, as disponibilidades se multiplicam: 97,5%, se as falhas forem independentes. No Manual de Tempos do Pix, versão 7.0, a meta mensal vai de 95,0% a 99,5%, conforme a categoria do participante. O mesmo desenho pode cumprir a meta de um e falhar na de outro. Separar serviços só ajuda se um puder funcionar sem o outro."
+
+[agora]
+pedido = "A cooperativa tem 15 horas livres por mês. As proteções dependem umas das outras: outbox sem chave de idempotência repete efeito. Percorra os passos em ordem, pule o que já existe e pare no primeiro que não couber."
+dica = "Use `break` quando o passo não couber. Pular para um passo menor mais adiante quebraria a dependência."
+solucao = '''
+passos = [("prazo em toda chamada", 2), ("chave de idempotência", 4), ("conferência diária", 6), ("outbox", 10), ("saga", 30)]
+ja_tem = {"prazo em toda chamada"}
+livres, adotar = 15, []
+for passo, horas in passos:
+    if passo in ja_tem:
+        continue
+    if horas > livres:
+        break
+    adotar.append(passo)
+    livres -= horas
+print("Adotar agora:", adotar)
+print("Horas livres:", livres)
+'''
+explica = "Entram a chave de idempotência e a conferência diária. O outbox pede 10 horas, e sobraram 5. A conferência já mostra o que se perde entre os dois sistemas, com número: é a prova para pedir as horas que faltam. Se ela não achar diferença em três meses, talvez o outbox possa esperar."
+
+[lembrar]
+resumo = "Conte os sistemas, o custo da perda e as regras de cada fluxo; comece da transação e só suba com motivo."
+[[lembrar.perguntas]]
+p = "Qual proteção costuma vir primeiro, em qualquer tamanho?"
+r = "Prazo em toda chamada remota e chave de idempotência em todo efeito que não pode se repetir. Custam pouco, e as outras dependem delas."
+[[lembrar.perguntas]]
+p = "O que a regra brasileira muda na escolha?"
+r = "Ela tira algumas opções da mesa. Participante do Pix responde por tempo e disponibilidade; instituição alcançada pela Resolução CMN 4.893 cuida de continuidade e testa cenários de indisponibilidade. Confirme com o jurídico se ela alcança você."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"você colocaria saga em um sistema novo?\""
+r = "Primeiro pergunto se os dados podem morar no mesmo banco. Se podem, uma transação resolve, e eu ganho tempo para aprender o negócio. A saga entra quando há parceiro de fora ou times com bancos próprios, e eu sei dizer quanto custa cada falha."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner e outros (2021), Data management in microservices"
+url = "https://doi.org/10.14778/3484224.3484232"
+apoia = "Revisão da literatura, análise de aplicações abertas e consulta a mais de 120 profissionais sobre as dificuldades de dados em microsserviços. DOI 10.14778/3484224.3484232."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "Seção 4.3: a meta mensal de disponibilidade é de 99,5%, 99,0%, 98,5% ou 95,0%, conforme a categoria do participante."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, de 26 de fevereiro de 2021, com a redação da Resolução CMN nº 5.274, de 18 de dezembro de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "O tratamento da continuidade de negócios e os testes com cenários de indisponibilidade, para as instituições alcançadas."
+
+[[visuais]]
+id = "cargas"
+secao = "imagine"
+titulo = "A carga escolhe o transporte"
+como = "Ilustração, de cima para baixo. O livro vai na mão, a mudança vai no caminhão, e a caixa térmica tem regra e horário."
+alt = "Três faixas: uma pessoa com um livro e a legenda uma transação; um caminhão e a legenda outbox; uma ambulância com caixa térmica e a legenda saga e regra"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><path d="M10 104H390M10 212H390M10 316H390" stroke="#475569" stroke-width="3"/><g><circle cx="76" cy="38" r="12" fill="#f3c9a5"/><path d="M76 50v30M76 80l-13 23M76 80l14 23" stroke="#6aaeff" stroke-width="9" stroke-linecap="round"/><path d="M76 58l24 8" stroke="#6aaeff" stroke-width="7" stroke-linecap="round"/><rect x="98" y="54" width="24" height="18" rx="2" fill="#facc15"/><path d="M110 54v18" stroke="#14181d" stroke-width="2"/></g><g class="move"><rect x="26" y="136" width="86" height="58" rx="5" fill="#34d399"/><path d="M114 154h26l16 20v20h-42z" fill="#6aaeff"/><path d="M122 160h14l9 13h-23z" fill="#0f1419"/><g fill="#0f1419" stroke="#e6edf3" stroke-width="4"><circle cx="54" cy="198" r="10"/><circle cx="134" cy="198" r="10"/></g><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><g><rect x="26" y="242" width="96" height="56" rx="6" fill="#e6edf3"/><path d="M122 258h20l16 20v20h-36z" fill="#e6edf3"/><path d="M128 264h12l10 13h-22z" fill="#0f1419"/><path d="M50 252v28M36 266h28" stroke="#fb8b8b" stroke-width="8"/><rect x="78" y="258" width="34" height="26" rx="4" fill="#6aaeff"/><path d="M86 258v-6h18v6" stroke="#6aaeff" stroke-width="4" fill="none"/><rect x="100" y="232" width="18" height="10" rx="3" fill="#fb8b8b"/><g fill="#0f1419" stroke="#a9b7c6" stroke-width="4"><circle cx="52" cy="302" r="10"/><circle cx="136" cy="302" r="10"/></g></g><text x="190" y="54" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">um livro</text><text x="190" y="80" font-size="16" fill="#6aaeff" text-anchor="start">uma transação</text><text x="190" y="160" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">uma mudança</text><text x="190" y="186" font-size="16" fill="#34d399" text-anchor="start">outbox e conferência</text><text x="190" y="264" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">um transplante</text><text x="190" y="290" font-size="16" fill="#fb8b8b" text-anchor="start">saga, prazo e regra</text></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "agora"
+titulo = "Cada degrau se apoia no anterior"
+como = "Escada. A marca mostra até onde as horas deste mês alcançam."
+alt = "Escada de cinco degraus: prazo, chave, conferência, outbox e saga, com a marca este mês na conferência"
+spec = '''{"type": "staircase", "title": "", "represents": "proteções em ordem", "steps": [{"label": "Prazo"}, {"label": "Chave"}, {"label": "Conferência"}, {"label": "Outbox"}, {"label": "Saga"}], "markers": [{"at": 2, "label": "este mês"}]}'''

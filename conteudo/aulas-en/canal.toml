@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A queue delivers each message to one member of the group that works on it. A topic delivers a copy to each interested party. The router picks the destination, so that the sender doesn't have to know it."
+imagine = """
+At the butcher's counter, ticket 32 is called once. There are three assistants, and one of them serves it. That is a queue. The loudspeaker, on the other hand, says the shop closes in ten minutes, and everyone hears it. That is publishing to subscribers.
+
+Imagine them swapped: three assistants serve the same ticket 32, or only one person in the shop hears that it is about to close. Both ways of telling people work. The mistake is using one in place of the other.
+"""
+
+[preveja]
+intro = """
+**The case.** Travessia Books, a fictional bookshop, has two people who pack orders, Ana and Bia. It also has two systems that need to know about every order: stock and invoicing. The program delivers the same four orders both ways.
+
+Taking turns is a simplification: in a real queue, whoever is free gets the next one.
+"""
+codigo = '''
+orders = ["p1", "p2", "p3", "p4"]
+queue = {"Ana": [], "Bia": []}
+topic = {"stock": [], "invoice": []}
+for n, order in enumerate(orders):
+    who = ["Ana", "Bia"][n % 2]
+    queue[who].append(order)
+    for subscriber in topic:
+        topic[subscriber].append(order)
+print("Queue:", queue)
+print("Topic:", topic)
+'''
+pergunta = "How many times is order `p1` delivered on the queue and on the topic: 1 and 1, 1 and 2, or 2 and 2?"
+resposta = "1 and 2. On the queue, only Ana receives `p1`, and the work is shared out. On the topic, stock and invoicing receive all four orders each, because they do different things with the same fact."
+
+[rodar]
+intro = "Compare the length of the lists. The queue's add up to 4. The topic's add up to 8. A failure can repeat a delivery in both cases: this simulation doesn't show it."
+
+[[linhas]]
+n = 1
+faz = "Lists the four orders."
+porque = "They are the facts. Whoever publishes them shouldn't mention Ana, Bia or stock."
+[[linhas]]
+n = 2
+faz = "Prepares the queue with two people."
+porque = "The two are interchangeable: it doesn't matter who packs."
+[[linhas]]
+n = 3
+faz = "Prepares the topic with two subscribers."
+porque = "They are not interchangeable: reducing stock doesn't issue an invoice."
+[[linhas]]
+n = 4
+faz = "Goes through each order, with its position."
+porque = "The position is used for taking turns."
+[[linhas]]
+n = 5
+faz = "Picks one person."
+porque = "`n % 2` alternates between 0 and 1."
+[[linhas]]
+n = 6
+faz = "Delivers to that person only."
+porque = "This is point-to-point delivery."
+[[linhas]]
+n = 7
+faz = "Goes through every subscriber."
+porque = "A new subscriber joins here, without changing the publisher."
+[[linhas]]
+n = 8
+faz = "Delivers a copy to each."
+porque = "Each one reads at its own pace and fails on its own."
+[[linhas]]
+n = 9
+faz = "Shows how the queue was shared."
+porque = "Two orders for each person."
+[[linhas]]
+n = 10
+faz = "Shows the topic's copies."
+porque = "Four orders for each system."
+
+[arquitetura]
+decisao = "Travessia Books publishes each order to a topic, and each interested system has its own queue attached to it. A router separates digital from printed books by the `format` field. The price is storing one copy per subscriber, looking after the subscriptions and accepting that stock and invoice are ready at different moments."
+validade = """
+**Only one system needs the fact.** A queue on its own costs less.
+
+**The order across all orders matters.** Several people reading the same queue may finish out of order. Split by key, one per customer, or accept a single reader.
+
+**The route now depends on a database query.** The destination has become a business decision and belongs in the service that owns it.
+"""
+[[arquitetura.opcoes]]
+nome = "Topic with one queue per system"
+ganha = "A new system subscribes without touching the shop. One that is down doesn't hold up the others."
+custa = "One copy per subscriber and more things to watch."
+motivo = "Chosen: there are already two interested parties, and delivery will be the third."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One queue for everyone"
+ganha = "One thing to run."
+custa = "Stock and invoicing compete for the same messages."
+motivo = "Turned down: each would receive part of the orders, with no error at all."
+[[arquitetura.opcoes]]
+nome = "The shop calls each system"
+ganha = "An immediate answer and direct code."
+custa = "The shop has to know them all and wait for them all."
+motivo = "Turned down: slow invoicing would delay the purchase."
+
+[quebre]
+intro = "To save money, the team connected stock and invoicing to the same queue."
+codigo = '''
+orders = ["p1", "p2", "p3", "p4"]
+received = {"stock": [], "invoice": []}
+for n, order in enumerate(orders):
+    who = ["stock", "invoice"][n % 2]
+    received[who].append(order)
+print(received)
+'''
+ler = "Stock received `p1` and `p3`; invoicing, `p2` and `p4`. Half of the orders have no invoice, and the other half didn't reduce the stock. The queue did its job: it treated the two as colleagues sharing the same task. In Kafka, the same mistake happens when two systems use the same consumer group."
+conserto = '''
+orders = ["p1", "p2", "p3", "p4"]
+received = {"stock": [], "invoice": []}
+for order in orders:
+    for subscriber in received:
+        received[subscriber].append(order)
+print(received)
+'''
+porque = "Each system has its own subscription and receives everything. Inside the invoicing system, you can still have three copies of the program sharing its queue. The question that decides: do the readers do the same job, or different jobs?"
+
+[agora]
+pedido = "Write the bookshop's router. A `digital` order goes to `sending`; a `printed` one goes to `packing`. An `audiobook` order has arrived, and there is no route for it. Show the destinations without losing any order and without changing the content."
+dica = "Keep the routes in a dictionary and use `get` with a fallback destination."
+solucao = '''
+routes = {"digital": "sending", "printed": "packing"}
+orders = [("p1", "printed"), ("p2", "digital"), ("p3", "audiobook")]
+destinations = {"sending": [], "packing": [], "no route": []}
+for order, format in orders:
+    channel = routes.get(format, "no route")
+    destinations[channel].append((order, format))
+for channel, group in destinations.items():
+    print(channel, group)
+'''
+explica = "`p3` ended up in `no route`, with its original format, waiting for someone. A `routes[format]` would stop the router, and an `if` with no `else` would lose the order in silence. Put an alarm on this channel: it is often the first sign that another team has launched something."
+
+[lembrar]
+resumo = "Same job shared: queue. Different jobs on the same fact: topic. Destination by content: router."
+[[lembrar.perguntas]]
+p = "How do you decide between a queue and a topic?"
+r = "I ask whether the readers are interchangeable. If so, they share a queue. If each does something different, each gets a copy."
+[[lembrar.perguntas]]
+p = "What do you do with a message that has no route?"
+r = "Send it to a channel of its own, with an alarm and an owner. Neither discard it nor stop the router."
+[[lembrar.perguntas]]
+p = "In an interview: \"does publish and subscribe decouple the systems?\""
+r = "The publisher doesn't know who reads, doesn't wait for them and doesn't need them to be up. The message format is still an agreement between the two. That is why the channel needs an owner, a versioned schema and a retention period."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster and others (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "What the variants have in common: decoupling publishers and subscribers in time, space and synchronisation. DOI 10.1145/857076.857078."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Message Router"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html"
+apoia = "The router chooses the output channel and doesn't modify the content."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Publish-Subscribe Channel"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/PublishSubscribeChannel.html"
+apoia = "The channel that delivers a copy of the message to each subscriber."
+
+[[visuais]]
+id = "entregas"
+secao = "rodar"
+titulo = "The queue divides; the topic copies"
+como = "Count the envelopes at the bottom of each side. There are 4 orders on both."
+alt = "On the left, a queue delivers two orders to Ana and two to Bia; on the right, a topic delivers all four orders to stock and all four to invoicing"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><text x="100" y="28" font-size="19" fill="#6aaeff" text-anchor="middle" font-weight="700">Queue</text><text x="300" y="28" font-size="19" fill="#facc15" text-anchor="middle" font-weight="700">Topic</text><path d="M200 14V276" stroke="#64748b" stroke-width="1.5"/><rect x="40" y="42" width="120" height="44" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="100" y="69.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4 orders</text><rect x="240" y="42" width="120" height="44" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="300" y="69.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4 orders</text><path d="M80 86 L52 140" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M52 140L51.3 128.4L61.9 133.9z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M80 86 L52 140"/></circle><path d="M120 86 L148 140" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M148 140L138.1 133.9L148.7 128.4z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M120 86 L148 140"/></circle><path d="M280 86 L252 140" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M252 140L251.3 128.4L261.9 133.9z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M280 86 L252 140"/></circle><path d="M320 86 L348 140" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M348 140L338.1 133.9L348.7 128.4z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M320 86 L348 140"/></circle><rect x="10" y="144" width="84" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="52" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana</text><rect x="106" y="144" width="84" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="148" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Bia</text><rect x="210" y="144" width="84" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="252" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Stock</text><rect x="306" y="144" width="84" height="40" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="348" y="169.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Invoice</text><rect x="16" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M18 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="54" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M56 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="112" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M114 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="150" y="194" width="34" height="24" rx="3" fill="#6aaeff"/><path d="M152 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="214" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M216 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="214" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M216 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="254" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M256 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="254" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M256 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="310" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M312 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="310" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M312 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="350" y="194" width="34" height="24" rx="3" fill="#facc15"/><path d="M352 197l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><rect x="350" y="224" width="34" height="24" rx="3" fill="#facc15"/><path d="M352 227l15 10 15-10" fill="none" stroke="#14181d" stroke-width="2"/><text x="100" y="272" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">2 + 2</text><text x="300" y="272" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">4 + 4</text></svg>
+'''
+[[visuais]]
+id = "desvio"
+secao = "agora"
+titulo = "The points choose the track and don't open the wagon"
+como = "Illustration. The wagon arrives on a single track. The router reads the label and moves the points. The third track takes what has no route."
+alt = "A wagon labelled printed reaches points with three tracks: sending, packing and no route; the packing track is lit"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none"><path d="M150 136C200 136 200 46 262 46H392" stroke="#475569" stroke-width="12"/><path d="M150 136C200 136 200 226 262 226H392" stroke="#fb8b8b" stroke-width="12" stroke-dasharray="14 9" opacity=".7"/><path d="M10 136H392" stroke="#34d399" stroke-width="12"/><g stroke="#0f1419" stroke-width="3"><path d="M10 136H392M262 46H392"/></g></g><circle cx="150" cy="136" r="17" fill="#3a3213" stroke="#facc15" stroke-width="3"/><path d="M143 136h13m-6-6l7 6-7 6" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="16" y="78" width="104" height="42" rx="6" fill="#6aaeff"/><circle cx="40" cy="124" r="9" fill="#e6edf3"/><circle cx="96" cy="124" r="9" fill="#e6edf3"/></g><text x="68" y="105" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">printed</text><text x="150" y="186" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">router</text><text x="390" y="30" font-size="17" fill="#e6edf3" text-anchor="end">sending</text><text x="390" y="120" font-size="17" fill="#34d399" text-anchor="end" font-weight="700">packing</text><text x="390" y="210" font-size="17" fill="#fb8b8b" text-anchor="end">no route</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 136H392"/></circle></svg>
+'''

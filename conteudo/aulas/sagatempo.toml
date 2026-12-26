@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Na orquestração, um coordenador comanda os passos e sabe onde cada pedido está. Na coreografia, cada serviço reage ao evento do anterior, e ninguém guarda o caminho inteiro."
+imagine = """
+Na quadrilha de São João, a marcadora grita: "olha a chuva!", e todos os pares respondem. Se um par se perde, ela vê e chama de novo. Na ola do estádio, ninguém comanda: cada pessoa levanta quando a vizinha levanta. É bonita e não depende de ninguém em especial.
+
+Mas, se a ola some no setor 12, quem sabe onde ela parou? E quem é responsável por recomeçar?
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma rede fictícia de clínicas marca exames em quatro passos: pedir, reservar horário, obter a autorização do convênio e avisar a paciente. A resposta do convênio se perdeu.
+
+O código mostra o que cada estilo consegue dizer sobre esse pedido. Os tempos são inventados, em minutos.
+"""
+codigo = '''
+reage = {"exame pedido": "horário reservado", "horário reservado": "convênio autorizou", "convênio autorizou": "paciente avisada"}
+perdido = "convênio autorizou"
+evento = "exame pedido"
+while reage.get(evento) not in (None, perdido):
+    evento = reage[evento]
+print("Coreografia parou depois de:", evento)
+estado = {"passo": perdido, "desde": 10, "prazo": 30}
+agora = 45
+espera = agora - estado["desde"]
+print(f"Orquestração: espera {estado['passo']} há {espera} min, atrasada: {espera > estado['prazo']}")
+'''
+pergunta = "Qual dos dois estilos consegue dizer sozinho que o pedido está atrasado: a coreografia, a orquestração ou os dois?"
+resposta = "A orquestração. O coordenador anotou o que espera, desde quando e até quando, e vê 35 minutos contra um prazo de 30. Na coreografia, o último evento foi `horário reservado`; nenhum serviço sabe que outro ficou devendo."
+
+[rodar]
+intro = "A primeira linha da tela só existe porque o programa vê todos os serviços de uma vez. Em um sistema real, para saber onde a coreografia parou, alguém precisa juntar os registros dos quatro."
+
+[[linhas]]
+n = 1
+faz = "Diz a que evento cada serviço reage e o que publica."
+porque = "O fluxo inteiro está espalhado: na vida real, cada par mora em um serviço diferente."
+[[linhas]]
+n = 2
+faz = "Marca o evento que se perdeu."
+porque = "Pode ser uma mensagem recusada, um serviço parado ou uma falha do parceiro."
+[[linhas]]
+n = 3
+faz = "Começa pelo pedido."
+porque = "É o primeiro evento."
+[[linhas]]
+n = 4
+faz = "Continua enquanto houver reação e ela não for a perdida."
+porque = "Sem evento, o próximo serviço não acorda."
+[[linhas]]
+n = 5
+faz = "Passa ao evento seguinte."
+porque = "Cada passo só conhece o anterior. Isso é o baixo acoplamento."
+[[linhas]]
+n = 6
+faz = "Mostra onde a corrente parou."
+porque = "Nenhum erro: só silêncio."
+[[linhas]]
+n = 7
+faz = "Guarda o que o coordenador espera, desde quando e por quanto tempo."
+porque = "É um registro em disco. Ele permite retomar depois de uma queda."
+[[linhas]]
+n = 8
+faz = "Define o instante da conferência."
+porque = "Um relógio fixo deixa o resultado repetível."
+[[linhas]]
+n = 9
+faz = "Calcula a espera."
+porque = "O tempo é parte do estado da saga, e não um detalhe."
+[[linhas]]
+n = 10
+faz = "Compara com o prazo e mostra."
+porque = "Quem coordena pode repetir, compensar ou chamar uma pessoa."
+
+[arquitetura]
+decisao = "A rede de clínicas orquestra a marcação de exames. São quatro passos, dois com parceiros de fora, prazo combinado com a paciente e uma tela que mostra a situação. O preço é um componente a mais, que precisa sobreviver a quedas, e o risco de ele acumular regras que pertencem a cada serviço."
+validade = """
+**O fluxo encolheu.** Com dois ou três passos, sem prazo e sem tela de acompanhamento, a coreografia custa menos.
+
+**Muitos times passaram a reagir ao mesmo fato.** Para avisos que ninguém espera, como alimentar um relatório, publique o evento e deixe o coordenador fora.
+
+**O coordenador virou gargalo de mudança.** Se todo time precisa alterá-lo para entregar, as regras dos serviços vazaram para dentro dele.
+"""
+[[arquitetura.opcoes]]
+nome = "Orquestração com estado e prazo em disco"
+ganha = "Um lugar responde onde está cada pedido e decide o que fazer com o atraso."
+custa = "Um componente a operar e a proteger."
+motivo = "Escolhida: há prazo, parceiro externo e uma paciente esperando a resposta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Coreografia por eventos"
+ganha = "Serviços mudam e entram sem pedir licença a um centro."
+custa = "O caminho só aparece juntando registros; o prazo não tem dono."
+motivo = "Recusada para a marcação. Segue em uso para estatística e faturamento."
+[[arquitetura.opcoes]]
+nome = "Um serviço chama o outro em cadeia"
+ganha = "Código direto e resposta na hora."
+custa = "Se o convênio demora, os três anteriores ficam presos."
+motivo = "Recusada: a autorização pode levar horas."
+
+[quebre]
+intro = "O coordenador recebe dois comandos quase juntos: a paciente cancela e o sistema envia. Os dois leram `em análise` antes de qualquer um gravar."
+codigo = '''
+estado = "em análise"
+leitura_a = estado
+leitura_b = estado
+feito = []
+if leitura_a == "em análise":
+    estado = "cancelado"
+    feito.append("cancelar")
+if leitura_b == "em análise":
+    estado = "enviado"
+    feito.append("enviar")
+print(estado, feito)
+'''
+ler = "O pedido termina `enviado`, e a lista mostra que o cancelamento também foi aceito. A paciente recebeu \"cancelado\" e o exame será cobrado. É a condição de corrida que você já conhece: ler e gravar em dois momentos."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE exames (id INTEGER, estado TEXT)")
+banco.execute("INSERT INTO exames VALUES (7, 'em análise')")
+for acao, novo in [("cancelar", "cancelado"), ("enviar", "enviado")]:
+    with banco:
+        mudou = banco.execute("UPDATE exames SET estado = ? WHERE id = 7 AND estado = 'em análise'", (novo,)).rowcount
+    print(acao, "aceita" if mudou else "recusada")
+print(banco.execute("SELECT estado FROM exames").fetchone()[0])
+'''
+porque = "O `UPDATE` confere e muda em um só comando do banco. O primeiro muda a linha; o segundo não encontra mais `em análise` e altera zero linhas. Quem envia só age depois de ver `aceita`. O envio passa a ser o ponto sem volta da saga."
+
+[agora]
+pedido = "O faturamento da rede continua coreografado, e alguém pediu uma lista do que está parado. Escute os eventos de todos os serviços, guarde o último de cada exame e mostre os que não terminaram e estão há mais de 30 minutos sem novidade. Agora é o minuto 60."
+dica = "Um dicionário com o último evento por exame resolve. O evento mais recente é o de maior minuto, e não o que chegou por último."
+solucao = '''
+eventos = [(7, 10, "exame pedido"), (8, 40, "exame pedido"), (7, 12, "horário reservado"), (9, 20, "paciente avisada"), (9, 5, "exame pedido")]
+situacao = {}
+for exame, minuto, evento in eventos:
+    if minuto > situacao.get(exame, (0, ""))[0]:
+        situacao[exame] = (minuto, evento)
+paradas = {e: s for e, s in situacao.items() if s[1] != "paciente avisada" and 60 - s[0] > 30}
+print("Paradas:", paradas)
+'''
+explica = "O exame 7 está há 48 minutos em `horário reservado`. O 8 ainda está no prazo e o 9 terminou. Repare no que você acabou de construir: um lugar que conhece o caminho inteiro. A coreografia não elimina essa peça quando alguém precisa acompanhar; ela a torna uma tarefa separada."
+
+[lembrar]
+resumo = "Há prazo, tela ou parceiro? Coordene. É um aviso que ninguém espera? Publique."
+[[lembrar.perguntas]]
+p = "O que o coordenador precisa gravar em cada passo?"
+r = "O que espera, desde quando e até quando, em disco. Sem isso, uma queda dele perde todas as sagas abertas."
+[[lembrar.perguntas]]
+p = "O que se perde na coreografia quando uma mensagem some?"
+r = "O fluxo para em silêncio. É preciso vigiar de fora, com eventos e prazo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"orquestração não recria o acoplamento?\""
+r = "Ela concentra o conhecimento da ordem, e só isso. Cada serviço guarda suas regras e expõe um comando. Se o coordenador decide taxa ou limite, o acoplamento voltou. Os dois estilos podem conviver: comando para o que tem prazo, evento para quem só quer saber."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Megargel, Poskitt e Shankararaman (2021), Microservices Orchestration vs. Choreography: A Decision Framework"
+url = "https://doi.org/10.1109/EDOC52215.2021.00024"
+apoia = "Uma forma de escolher por acoplamento, volume de conversa, visibilidade e desenho, com a opção híbrida quando não há preferência clara. DOI 10.1109/EDOC52215.2021.00024."
+[[fontes]]
+tipo = "cientifica"
+texto = "Peltz (2003), Web services orchestration and choreography"
+url = "https://doi.org/10.1109/MC.2003.1236471"
+apoia = "Os dois termos já eram usados na composição de serviços entre organizações. DOI 10.1109/MC.2003.1236471."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão Coreografia (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/choreography"
+apoia = "Cada componente participa da decisão sobre o fluxo, em vez de depender de um ponto central."
+
+[[visuais]]
+id = "estilos"
+secao = "ideia"
+titulo = "Em cima ninguém vê o todo; embaixo há quem veja"
+como = "Compare as setas. Na coreografia, cada peça só toca a vizinha. Na orquestração, todas falam com o centro."
+alt = "Coreografia: agenda, convênio e aviso em fila, um ligado ao outro; orquestração: um coordenador no alto ligado aos três"
+svg = '''
+<svg viewBox="0 0 400 366" font-family="system-ui"><rect width="400" height="366" fill="#0f1419"/><text x="12" y="26" font-size="18" fill="#6aaeff" text-anchor="start" font-weight="700">Coreografia</text><text x="388" y="26" font-size="15" fill="#a9b7c6" text-anchor="end">cada um ouve o anterior</text><rect x="12" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Agenda</text><rect x="148" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Convênio</text><rect x="284" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="336" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Aviso</text><path d="M116 75 L146 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M146 75L136.0 81.0L136.0 69.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M116 75 L146 75"/></circle><path d="M252 75 L282 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M282 75L272.0 81.0L272.0 69.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M252 75 L282 75"/></circle><path d="M12 130H388" stroke="#64748b" stroke-width="1.5"/><text x="12" y="160" font-size="18" fill="#facc15" text-anchor="start" font-weight="700">Orquestração</text><text x="388" y="160" font-size="15" fill="#a9b7c6" text-anchor="end">um pergunta e anota</text><rect x="120" y="180" width="160" height="54" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="212.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Coordenador</text><rect x="12" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Agenda</text><rect x="148" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Convênio</text><rect x="284" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="336" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Aviso</text><path d="M150 234 L70 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M70 294L74.4 283.2L81.6 292.8z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 234 L70 294"/></circle><path d="M200 234 L200 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M200 294L194.0 284.0L206.0 284.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 234 L200 294"/></circle><path d="M250 234 L330 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M330 294L318.4 292.8L325.6 283.2z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M250 234 L330 294"/></circle></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "quebre"
+titulo = "De \"em análise\" só sai um caminho"
+como = "Estados do pedido. As duas saídas competem; o banco deixa passar a primeira."
+alt = "Estados: pedido vai para em análise; de em análise vai para enviado ou para cancelado"
+spec = '''{"type": "state", "title": "", "represents": "o pedido de exame", "tipos": {"silver": "Estado"}, "states": [{"id": "n", "label": "Pedido", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "Em análise", "col": 0, "row": 1}, {"id": "e", "label": "Enviado", "col": 1, "row": 1, "final": true}, {"id": "c", "label": "Cancelado", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "p", "label": "analisa"}, {"from": "p", "to": "e", "label": "envia"}, {"from": "p", "to": "c", "label": "desiste"}]}'''

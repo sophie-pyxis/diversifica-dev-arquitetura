@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Prazo, nova tentativa, disjuntor e limite resolvem problemas diferentes, e a ordem entre eles muda o resultado. Decida qual envolve qual antes de escolher os números."
+imagine = """
+Para sair na neve, você veste camiseta, blusa e casaco impermeável. As três peças são boas. Se o impermeável vai por baixo da blusa, a blusa encharca, e você tem as mesmas três peças e passa frio.
+
+Cada camada protege a que está dentro dela. A pergunta não é só "tenho casaco?", mas "o que o casaco está cobrindo?".
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, consulta uma empresa de crédito que parou de responder. De fora para dentro, o programa tem: prazo total de 1.000 milissegundos, até 3 tentativas, um disjuntor que abre depois de 4 falhas seguidas e um limite de 300 para cada tentativa.
+
+O relógio é uma soma, sem espera real. O disjuntor não volta a testar a dependência, para o exemplo caber.
+"""
+codigo = '''
+PRAZO, TEMPO, PAUSA, LIMITE = 1000, 300, 100, 4
+falhas = chamadas = 0
+for pedido in range(1, 4):
+    relogio = tentativa = 0
+    while tentativa < 3 and relogio + TEMPO <= PRAZO:
+        if falhas >= LIMITE:
+            break
+        tentativa += 1
+        chamadas += 1
+        falhas += 1
+        relogio += TEMPO + PAUSA
+    print(f"Pedido {pedido}: {tentativa} tentativas, {relogio} ms")
+print("Chamadas à dependência:", chamadas)
+'''
+pergunta = "São 3 pedidos com até 3 tentativas. Quantas chamadas chegam à dependência parada: 9, 6 ou 4?"
+resposta = "4. O prazo total cortou a terceira tentativa dos dois primeiros pedidos, porque ela terminaria aos 1.100 milissegundos. Isso daria 6. O disjuntor abriu na quarta falha, e o pedido 3 nem chamou."
+
+[rodar]
+intro = "Olhe `relogio` e `falhas` ao mesmo tempo. O primeiro volta a zero a cada pedido. O segundo atravessa os pedidos: o disjuntor tem memória."
+
+[[linhas]]
+n = 1
+faz = "Define os quatro números."
+porque = "São inventados. Em um sistema real, saem da latência medida e do prazo de quem chama."
+[[linhas]]
+n = 2
+faz = "Zera as contagens."
+porque = "`falhas` é o estado do disjuntor."
+[[linhas]]
+n = 3
+faz = "Passa por três pedidos."
+porque = "Em um banco, seriam centenas por segundo."
+[[linhas]]
+n = 4
+faz = "Zera o relógio e a tentativa."
+porque = "Estes são de cada pedido."
+[[linhas]]
+n = 5
+faz = "Só começa uma tentativa que cabe no prazo."
+porque = "O prazo total envolve as tentativas. Sem ele, três tentativas gastariam 1.200."
+[[linhas]]
+n = 6
+faz = "Pergunta ao disjuntor."
+porque = "Ele fica dentro da repetição e vê cada tentativa."
+[[linhas]]
+n = 7
+faz = "Desiste sem chamar."
+porque = "Aqui entraria a resposta reserva."
+[[linhas]]
+n = 8
+faz = "Conta a tentativa."
+porque = "Serve ao limite deste pedido."
+[[linhas]]
+n = 9
+faz = "Conta a chamada."
+porque = "É a carga que a dependência recebe."
+[[linhas]]
+n = 10
+faz = "Conta a falha."
+porque = "Neste exemplo toda chamada falha. Um sucesso zeraria a contagem."
+[[linhas]]
+n = 11
+faz = "Avança o relógio."
+porque = "300 de espera pela resposta e 100 de pausa."
+[[linhas]]
+n = 12
+faz = "Mostra o gasto do pedido."
+porque = "O terceiro termina em 0 ms: falhou rápido."
+[[linhas]]
+n = 13
+faz = "Mostra o total de chamadas."
+porque = "Quatro, em vez de nove."
+
+[arquitetura]
+decisao = "O Banco Alameda monta a consulta de crédito nesta ordem, de fora para dentro: limite de chamadas ao mesmo tempo, prazo total, nova tentativa, disjuntor e limite de tempo por tentativa. Só esta camada repete. O preço é ter seis números para calibrar, um estado escondido no disjuntor e testes que provocam a falha de propósito."
+validade = """
+**A operação deixou de ser repetível.** Para um débito sem chave de idempotência, tire a nova tentativa e consulte o resultado antes.
+
+**A latência normal mudou.** Se a dependência passou de 100 para 280 milissegundos, o limite de 300 vai derrubar chamadas boas. Meça outra vez.
+
+**Outra camada começou a repetir.** Se a malha de serviços ganhou novas tentativas, desligue uma das duas.
+"""
+[[arquitetura.opcoes]]
+nome = "Cinco proteções, em uma camada e em ordem"
+ganha = "A pessoa espera no máximo 1 segundo, e a dependência respira."
+custa = "Seis números para medir e rever."
+motivo = "Escolhida: a consulta é só de leitura e tem resposta reserva."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só limite de tempo e resposta reserva"
+ganha = "Pouco a calibrar e nada a repetir."
+custa = "Uma falha de um instante já leva à reserva."
+motivo = "Recusada por pouco. É o melhor começo quando ninguém mediu a dependência."
+[[arquitetura.opcoes]]
+nome = "Nova tentativa em cada camada"
+ganha = "Cada time resolve o seu."
+custa = "Três camadas com três tentativas viram até 27 chamadas."
+motivo = "Recusada: a carga cresce quando a dependência está mais fraca."
+
+[quebre]
+intro = "O disjuntor foi posto por fora da repetição. Ele só fica sabendo do resultado depois das três tentativas. Aqui não há prazo total, para isolar o efeito."
+codigo = '''
+falhas = chamadas = 0
+for pedido in range(10):
+    if falhas < 4:
+        for tentativa in range(3):
+            chamadas += 1
+        falhas += 1
+print("Chamadas à dependência:", chamadas)
+'''
+ler = "São 12 chamadas até o disjuntor abrir, com o mesmo limite de 4. Cada pedido conta como uma falha e esconde três. O número 4 não mudou de valor, mudou de significado."
+conserto = '''
+falhas = chamadas = 0
+for pedido in range(10):
+    for tentativa in range(3):
+        if falhas >= 4:
+            break
+        chamadas += 1
+        falhas += 1
+print("Chamadas à dependência:", chamadas)
+'''
+porque = "Por dentro, o disjuntor vê cada chamada e corta no meio de um pedido. A posição de fora não é proibida: ela mede pedidos, e então o limite deve ser pensado em pedidos. O erro é escolher o número sem saber o que ele conta. E, com o disjuntor aberto, não repita: a recusa é imediata, e insistir só gasta tempo."
+
+[agora]
+pedido = "Antes de repetir, três perguntas: o erro pode passar? A operação pode ser repetida? Ainda cabe no prazo? Escreva `decidir(estado, repetivel, restante)` e teste quatro casos. Uma tentativa custa 300 milissegundos."
+dica = "Os códigos 408, 429 e 503 costumam ser passageiros. O 400 diz que o pedido está errado."
+solucao = '''
+def decidir(estado, repetivel, restante):
+    passageiros = {408, 429, 503}
+    if estado not in passageiros:
+        return "devolver o erro"
+    if not repetivel:
+        return "consultar antes"
+    if restante < 300:
+        return "acabou o prazo"
+    return "repetir"
+
+for estado, repetivel, restante in [(400, True, 900), (503, False, 900), (503, True, 200), (503, True, 900)]:
+    print(estado, repetivel, restante, decidir(estado, repetivel, restante))
+'''
+explica = "Só o último caso repete. O 400 também não deveria contar como falha no disjuntor: ele diz que o seu pedido está errado, e não que a dependência está doente. No segundo caso, um débito pode ter acontecido, e por isso se consulta antes. Se um 429 ou 503 trouxer `Retry-After`, respeite o tempo pedido."
+
+[lembrar]
+resumo = "De fora para dentro: limite, prazo total, tentativa, disjuntor, tempo de cada chamada."
+[[lembrar.perguntas]]
+p = "Por que ter dois prazos, um total e um por tentativa?"
+r = "O da tentativa corta uma chamada presa e abre espaço para outra. O total protege quem espera, com todas as tentativas e pausas dentro."
+[[lembrar.perguntas]]
+p = "O que falta definir quando o disjuntor abre?"
+r = "O que a pessoa vê: um valor antigo com data, uma versão reduzida ou uma recusa clara. Isso é decisão do negócio."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a dependência ficou lenta. O que o seu serviço faz?\""
+r = "Corta cada chamada no tempo medido, repete em uma camada só e com pausa sorteada, para de chamar quando as falhas passam do limite e responde com a reserva combinada. O limite de chamadas ao mesmo tempo impede que ela ocupe todo o serviço. Mostro a conta: 9 chamadas viraram 4."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saleh Sedghpour, Klein e Tordsson (2022), An Empirical Study of Service Mesh Traffic Management Policies for Microservices"
+url = "https://doi.org/10.1145/3489525.3511686"
+apoia = "Experimentos sobre o efeito de disjuntores e novas tentativas, com configurações que funcionaram em um ambiente de teste. DOI 10.1145/3489525.3511686."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson e outros (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "Um padrão de falha que atinge sistemas distribuídos e as técnicas criadas depois dos incidentes para resistir a ele. DOI 10.1145/3458336.3465286."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, resiliência em aplicações HTTP com .NET (em inglês)"
+url = "https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience"
+apoia = "Uma ordem padrão de fora para dentro: limite, prazo total, nova tentativa, disjuntor e prazo por tentativa."
+
+[[visuais]]
+id = "camadas"
+secao = "ideia"
+titulo = "Cada camada cobre o que está dentro"
+como = "Leia da borda para o centro. A chamada atravessa as cinco camadas antes de sair para a dependência."
+alt = "Cinco retângulos um dentro do outro: limite de chamadas, prazo total, nova tentativa, disjuntor e tempo por tentativa, com a chamada no centro"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="10" y="12" width="380" height="336" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="36" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. limite de chamadas</text><rect x="30" y="48" width="340" height="276" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="72" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. prazo total: 1.000 ms</text><rect x="50" y="84" width="300" height="216" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. até 3 tentativas</text><rect x="70" y="120" width="260" height="156" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="144" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">4. disjuntor: 4 falhas</text><rect x="90" y="156" width="220" height="96" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="180" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">5. 300 ms cada</text><rect x="140" y="196" width="120" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="221.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">chamada</text></svg>
+'''
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "Cada proteção cortou uma parte"
+como = "Barras. Chamadas que chegam à dependência parada, nos mesmos três pedidos."
+alt = "Barras: só tentativas 9, com prazo total 6, com prazo e disjuntor 4"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "chamadas à dependência", "x": ["só tentativas", "+ prazo", "+ disjuntor"], "series": [{"name": "Chamadas", "values": [9, 6, 4]}]}'''

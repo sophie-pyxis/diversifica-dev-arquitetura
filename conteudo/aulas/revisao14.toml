@@ -1,0 +1,227 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Capacidade, falha, consistência e mensagens aparecem juntas em qualquer incidente. Esta revisão embaralha os blocos, para você descobrir o que reconhece sem a pista do título."
+imagine = """
+No treino de goleira, chutar dez bolas seguidas no mesmo canto deixa todo mundo contente. No jogo, a bola vem de qualquer lado, e a primeira tarefa é ler o chute.
+
+Hoje as bolas vêm misturadas. Errar aqui faz parte do treino: cada erro diz qual aula refazer.
+"""
+
+[preveja]
+intro = """
+**Antes de olhar o código**, responda em um papel, sem consultar. O que você sabe depois de um timeout? Por que três réplicas com escrita em duas e leitura em uma podem devolver valor antigo? O que o outbox promete? Quando compensar e quando repetir? As respostas estão no fim.
+
+Agora leia uma noite de vendas do Teatro Aurora, fictício. Três contas, de três blocos diferentes.
+"""
+codigo = '''
+chegada, tempo = 50, 0.4
+print("Em andamento:", chegada * tempo)
+
+mensagens = [("m1", 1, 100), ("m3", 3, 60), ("m1", 1, 100), ("m2", 2, 80)]
+vistos, versao, lugares = [], 0, 0
+for id, v, livres in mensagens:
+    if id in vistos:
+        continue
+    vistos.append(id)
+    if v > versao:
+        versao, lugares = v, livres
+print("Lugares:", lugares, "únicas:", len(vistos))
+
+replicas, escrita, leitura = 3, 2, 1
+print("Leitura cruza a escrita:", leitura + escrita > replicas)
+'''
+pergunta = "A última mensagem a chegar diz 80 lugares. A tela deve mostrar 60, 80 ou 100?"
+resposta = "60. A mensagem `m2` chegou por último e é mais velha: versão 2 contra 3. A repetição de `m1` foi reconhecida pelo número. São duas proteções diferentes, uma contra repetição e outra contra ordem trocada."
+
+[rodar]
+intro = "Para cada linha da tela, diga o bloco: capacidade, mensagens ou consistência. Depois tire o `if v > versao` de cabeça e diga o que a tela mostraria."
+
+[[linhas]]
+n = 1
+faz = "Define 50 pedidos por segundo e 0,4 segundo em cada um."
+porque = "São números inventados, em médias de um período estável."
+[[linhas]]
+n = 2
+faz = "Multiplica os dois."
+porque = "É a Lei de Little: 20 pedidos em andamento, em média."
+[[linhas]]
+n = 4
+faz = "Lista as mensagens na ordem de chegada."
+porque = "Há uma repetida e uma atrasada. A entrega não promete nem unicidade nem ordem."
+[[linhas]]
+n = 5
+faz = "Prepara os vistos, a versão e os lugares."
+porque = "É o estado do consumidor."
+[[linhas]]
+n = 6
+faz = "Passa por cada mensagem."
+porque = "Id, versão e valor têm papéis diferentes."
+[[linhas]]
+n = 7
+faz = "Verifica se já viu este id."
+porque = "Protege contra repetição."
+[[linhas]]
+n = 8
+faz = "Pula a repetida."
+porque = "O efeito já foi aplicado."
+[[linhas]]
+n = 9
+faz = "Anota o id."
+porque = "Em um banco, vai na mesma transação do efeito."
+[[linhas]]
+n = 10
+faz = "Compara a versão com a atual."
+porque = "Protege contra mensagem que chega fora de ordem."
+[[linhas]]
+n = 11
+faz = "Atualiza versão e lugares."
+porque = "Só anda para a frente."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado."
+porque = "60 lugares, com três mensagens únicas."
+[[linhas]]
+n = 14
+faz = "Define três réplicas, escrita em duas, leitura em uma."
+porque = "É uma configuração rápida para ler."
+[[linhas]]
+n = 15
+faz = "Verifica se leitura e escrita sempre se encontram."
+porque = "1 + 2 não passa de 3. Uma leitura pode cair na réplica que ficou para trás."
+
+[arquitetura]
+decisao = "O Teatro Aurora vende lugares em um banco só, com transação e chave por compra, e manda e-mail e estatística pelo outbox. O preço é que a venda para se esse banco parar, e que o e-mail pode atrasar ou se repetir."
+validade = """
+**Uma noite de estreia passou da capacidade do banco.** Antes de dividir os dados, meça a fila e limite quem entra.
+
+**O teatro passou a vender por parceiros.** Lugar reservado fora do banco pede reserva com prazo e compensação.
+
+**Vender em dobro virou aceitável.** Se houver assento extra garantido, uma confirmação posterior pode custar menos.
+"""
+[[arquitetura.opcoes]]
+nome = "Um banco para o lugar, outbox para o resto"
+ganha = "O lugar tem um dono só, e o aviso não some."
+custa = "A venda depende desse banco."
+motivo = "Escolhida: são 20 pedidos em andamento, e um banco dá conta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Réplicas que aceitam venda"
+ganha = "Continua vendendo durante uma partição."
+custa = "Duas réplicas podem vender o mesmo lugar."
+motivo = "Recusada: não existe meio assento para resolver o conflito."
+[[arquitetura.opcoes]]
+nome = "Trava distribuída por lugar"
+ganha = "Serve a vários bancos."
+custa = "Uma trava vencida exige número de proteção no destino."
+motivo = "Recusada: uma restrição de unicidade faz o mesmo aqui, sem peça nova."
+
+[quebre]
+intro = "A venda foi feita, e a resposta se perdeu no caminho. O programa tratou a falta de resposta como falha."
+codigo = '''
+vendidos = []
+
+def vender(lugar):
+    vendidos.append(lugar)
+    raise TimeoutError("sem resposta")
+
+for tentativa in range(2):
+    try:
+        vender("A1")
+    except TimeoutError as erro:
+        print(erro)
+print("Vendas do A1:", vendidos.count("A1"))
+'''
+ler = "O lugar A1 foi vendido duas vezes. As duas mensagens dizem `sem resposta`, e nenhuma diz que falhou. Depois de um timeout há três possibilidades: não chegou, chegou e falhou, ou chegou e deu certo. O programa escolheu uma sem saber."
+conserto = '''
+vendidos = {}
+
+def vender(chave, lugar):
+    if chave not in vendidos:
+        vendidos[chave] = lugar
+        raise TimeoutError("sem resposta")
+    return vendidos[chave]
+
+for tentativa in range(2):
+    try:
+        print(vender("c-9", "A1"))
+    except TimeoutError as erro:
+        print(erro)
+print("Vendas do A1:", list(vendidos.values()).count("A1"))
+'''
+porque = "A chave nasce na intenção de compra e vai igual nas duas tentativas. Na segunda, o servidor devolve o resultado guardado. Repetir ficou seguro, e a pessoa recebe a resposta que se perdeu. Se errou, refaça \"A resposta que nunca chegou\" e \"Fazer duas vezes e ter um só efeito\"."
+
+[agora]
+pedido = "Chegaram quatro chamados com medidas, sem o nome do problema. Escreva a função que diz o **primeiro passo**: gravou e não avisou; mais avisos do que fatos; versão lida menor que a exigida; mais de 3 chamadas por pedido."
+dica = "Cada chamado traz só algumas medidas. Use `get` com um valor que não dispare a regra."
+solucao = '''
+def primeiro_passo(m):
+    if m.get("gravou") and not m.get("avisou"):
+        return "publicar pelo outbox"
+    if m.get("avisos", 0) > m.get("fatos", 0):
+        return "guardar o número da mensagem"
+    if m.get("lida", 0) < m.get("exigida", 0):
+        return "exigir a versão na leitura"
+    if m.get("chamadas", 0) > 3 * m.get("pedidos", 1):
+        return "repetir em uma camada só"
+    return "observar"
+
+sintomas = {
+    "o e-mail não chegou": {"gravou": True, "avisou": False},
+    "dois e-mails iguais": {"avisos": 2, "fatos": 1},
+    "o saldo voltou": {"lida": 7, "exigida": 8},
+    "a parceira caiu de vez": {"chamadas": 27, "pedidos": 1},
+}
+for texto, medidas in sintomas.items():
+    print(f"{texto}: {primeiro_passo(medidas)}")
+'''
+explica = "As frases vieram de quem usa, e as medidas apontam o bloco. Anote as que você errou ou demorou a decidir. Refaça essas aulas daqui a dois dias, e não agora: o intervalo faz parte do treino. O último caso são três camadas com três tentativas cada: 3 vezes 3 vezes 3."
+
+[lembrar]
+resumo = "Id contra repetição, versão contra desordem, chave contra dúvida, prazo contra espera."
+[[lembrar.perguntas]]
+p = "O que você sabe depois de um timeout?"
+r = "Que a resposta não chegou. O efeito pode ter acontecido. Consulte pela chave ou repita com a mesma chave. Se errou, refaça \"A resposta que nunca chegou\"."
+[[lembrar.perguntas]]
+p = "Por que escrita em duas de três e leitura em uma podem devolver valor antigo?"
+r = "Porque os dois grupos podem não ter réplica em comum. Leitura em duas garante o encontro, e fica mais lenta. Se errou, refaça \"Quórum e consenso\"."
+[[lembrar.perguntas]]
+p = "O que o outbox promete?"
+r = "Que o aviso existe se o fato existe, e que sai ao menos uma vez. O efeito único depende de quem recebe. Se errou, refaça \"Transactional outbox\"."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"quando você compensa e quando repete?\""
+r = "Antes do ponto sem volta, compenso os passos feitos com ações novas. Depois dele, repito os seguintes até concluir, com chave e com alarme. Digo também qual é o ponto sem volta. Se errou, refaça \"Saga e compensação\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpicke e Roediger (2008), The Critical Importance of Retrieval for Learning"
+url = "https://doi.org/10.1126/science.1152408"
+apoia = "Em um estudo com vocabulário estrangeiro, testar-se de novo ajudou muito a lembrança posterior, e estudar de novo não ajudou. DOI 10.1126/science.1152408."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer, Dedrick e Stershic (2015), Interleaved practice improves mathematics learning"
+url = "https://doi.org/10.1037/edu0000001"
+apoia = "Exercícios misturados obrigam a escolher a estratégia pelo próprio problema. DOI 10.1037/edu0000001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Mensagens podem ser reenviadas, e a idempotência torna isso aceitável. DOI 10.1145/2160718.2160734."
+
+[[visuais]]
+id = "chutes"
+secao = "imagine"
+titulo = "Primeiro ler o chute, depois defender"
+como = "Ilustração. Quatro bolas, uma de cada bloco, chegam ao gol por lados diferentes. A goleira precisa reconhecer cada uma."
+alt = "Um gol com uma goleira no centro e quatro bolas com os nomes capacidade, falha, consistência e mensagens vindo dos quatro cantos"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect width="400" height="290" fill="#17202c"/><rect y="236" width="400" height="54" fill="#1d3a2c"/><path d="M70 236V44H330V236" fill="none" stroke="#e6edf3" stroke-width="8"/><g stroke="#475569" stroke-width="1.5"><path d="M110 48V236M150 48V236M190 48V236M230 48V236M270 48V236M74 84H326M74 124H326M74 164H326M74 204H326"/></g><g class="move"><circle cx="200" cy="120" r="17" fill="#f3c9a5"/><path d="M183 118q0-20 17-20t17 20q-17-8-34 0z" fill="#2b1d14"/><path d="M200 138v50M200 188l-22 46M200 188l22 46" stroke="#c084fc" stroke-width="20" stroke-linecap="round"/><path d="M196 148l-52-30M204 148l52-30" stroke="#c084fc" stroke-width="13" stroke-linecap="round"/><circle cx="141" cy="116" r="11" fill="#facc15"/><circle cx="259" cy="116" r="11" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="-6 0;6 0;-6 0" dur="2.4s" repeatCount="indefinite"/></g><circle cx="36" cy="56" r="15" fill="#6aaeff" stroke="#0f1419" stroke-width="3"/><path d="M30 53l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="12" y="24" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">capacidade</text><circle cx="364" cy="56" r="15" fill="#fb8b8b" stroke="#0f1419" stroke-width="3"/><path d="M358 53l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="388" y="24" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">falha</text><circle cx="36" cy="212" r="15" fill="#34d399" stroke="#0f1419" stroke-width="3"/><path d="M30 209l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="12" y="276" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">consistência</text><circle cx="364" cy="212" r="15" fill="#facc15" stroke="#0f1419" stroke-width="3"/><path d="M358 209l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="388" y="276" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">mensagens</text></svg>
+'''
+[[visuais]]
+id = "quorum"
+secao = "rodar"
+titulo = "Uma leitura pode cair na réplica de trás"
+como = "Três réplicas. A escrita chegou às duas da esquerda. A leitura tracejada foi à terceira e trouxe a versão 2."
+alt = "Escrita da versão 3 chega às réplicas A e B; a leitura vai à réplica C, que tem a versão 2"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="40" y="14" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="130" y="42.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">escrita em 2</text><rect x="262" y="14" width="126" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="325" y="42.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">leitura em 1</text><path d="M90 60 L72 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M72 118L69.2 106.7L80.7 110.2z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M90 60 L72 118"/></circle><path d="M170 60 L198 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M198 118L188.2 111.6L199.1 106.4z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M170 60 L198 118"/></circle><path d="M325 118 L325 62" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M325 62L331.0 72.0L319.0 72.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M325 118 L325 62"/></circle><rect x="12" y="122" width="116" height="70" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="70" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">réplica A</text><text x="70" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">versão 3</text><rect x="142" y="122" width="116" height="70" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">réplica B</text><text x="200" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">versão 3</text><rect x="272" y="122" width="116" height="70" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="330" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">réplica C</text><text x="330" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">versão 2</text><text x="200" y="238" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">2 + 1 não passa de 3</text></svg>
+'''

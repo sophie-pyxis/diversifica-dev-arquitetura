@@ -1,0 +1,200 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O tradutor põe todas as respostas no mesmo formato. O agregador junta as que pertencem ao mesmo pedido e decide quando parar de esperar. Sem prazo, ele espera para sempre."
+imagine = """
+Você organiza a vaquinha do presente e escreve a seis primos. Uns respondem por áudio, outros por bilhete, e um manda foto do comprovante. Você anota tudo na mesma tabela, em reais.
+
+A loja fecha às seis. Às cinco e meia, faltam dois. Você compra com o que chegou e escreve no cartão quem participou. Esperar por todos custaria o presente. Fingir que todos responderam seria pior.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Cooperativa Girassol, fictícia, pede cotação de frete a três transportadoras. Cada uma responde em um formato e em um tempo. A tela de compra só espera 800 milissegundos.
+
+Os tempos são inventados e já vêm escritos na lista: o programa não espera de verdade.
+"""
+codigo = '''
+PRAZO = 800
+respostas = [(120, "norte", "R$ 90,00"), (430, "sul", {"centavos": 8700}), (950, "leste", {"centavos": 7900})]
+tradutores = {
+    "norte": lambda r: int(r[3:].replace(",", "")),
+    "sul": lambda r: r["centavos"],
+    "leste": lambda r: r["centavos"],
+}
+cotacoes = {}
+for ms, origem, resposta in respostas:
+    if ms <= PRAZO:
+        cotacoes[origem] = tradutores[origem](resposta)
+faltou = [origem for origem in tradutores if origem not in cotacoes]
+melhor = min(cotacoes, key=cotacoes.get)
+print(f"Melhor: {melhor}, {cotacoes[melhor]} centavos, sem resposta: {faltou}")
+'''
+pergunta = "Qual transportadora a tela mostra: norte, sul ou leste?"
+resposta = "Sul, com 8.700 centavos. A leste cobraria 7.900, mas respondeu aos 950 milissegundos, depois do prazo. O agregador escolheu entre as duas que tinha e disse quem faltou."
+
+[rodar]
+intro = "Olhe `cotacoes` depois do laço: dois números na mesma unidade. O fim da linha impressa importa tanto quanto o começo, porque avisa que o melhor preço é o melhor **entre as respostas recebidas**."
+
+[[linhas]]
+n = 1
+faz = "Define o prazo em milissegundos."
+porque = "Ele vem da pessoa que espera a tela, e não da transportadora mais lenta."
+[[linhas]]
+n = 2
+faz = "Lista as respostas com tempo, origem e conteúdo."
+porque = "Todas são do mesmo pedido. Em um sistema real, cada uma traria o número dele."
+[[linhas]]
+n = 3
+faz = "Abre a tabela de tradutores."
+porque = "Também serve de lista de quem foi consultada."
+[[linhas]]
+n = 4
+faz = "Traduz o texto da norte."
+porque = "Tira o símbolo e a vírgula. O significado, 9.000 centavos, fica igual."
+[[linhas]]
+n = 5
+faz = "Traduz a resposta da sul."
+porque = "Ela já vem em centavos."
+[[linhas]]
+n = 6
+faz = "Traduz a resposta da leste."
+porque = "O tradutor existe mesmo que a resposta não chegue a tempo."
+[[linhas]]
+n = 8
+faz = "Cria o lugar das respostas aceitas."
+porque = "É a memória do agregador."
+[[linhas]]
+n = 9
+faz = "Passa pelas respostas na ordem de chegada."
+porque = "Ninguém controla essa ordem."
+[[linhas]]
+n = 10
+faz = "Confere o prazo."
+porque = "É a regra que garante um fim."
+[[linhas]]
+n = 11
+faz = "Traduz e guarda pela origem."
+porque = "A origem como chave impede que uma resposta repetida conte duas vezes."
+[[linhas]]
+n = 12
+faz = "Descobre quem não respondeu a tempo."
+porque = "Compara com quem foi consultada, e não com quem chegou."
+[[linhas]]
+n = 13
+faz = "Escolhe o menor preço."
+porque = "Só faz sentido porque tudo está em centavos."
+[[linhas]]
+n = 14
+faz = "Mostra a escolha e a falta."
+porque = "Uma resposta parcial precisa dizer que é parcial."
+
+[arquitetura]
+decisao = "A Cooperativa Girassol fecha a cotação com as três respostas ou aos 800 milissegundos, o que vier primeiro, e mostra quem não respondeu. O preço é perder, às vezes, a oferta mais barata, guardar estado por pedido e decidir o que fazer com a resposta atrasada."
+validade = """
+**A parte que falta é obrigatória.** Em um contrato que exige duas assinaturas, resposta parcial não serve. O prazo passa a cancelar, em vez de fechar.
+
+**A espera passou de segundos para dias.** Guardar isso em um agregador na memória é frágil. Use uma saga com estado em disco.
+
+**As transportadoras aceitaram um formato comum.** Os tradutores encolhem, e só o agregador continua.
+"""
+[[arquitetura.opcoes]]
+nome = "Fechar com todas ou no prazo"
+ganha = "A tela sempre responde em até 800 milissegundos."
+custa = "Uma oferta melhor pode ficar de fora."
+motivo = "Escolhida: quem compra desiste da tela lenta, e o preço parcial vem marcado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Esperar as três"
+ganha = "Comparação completa quando todas respondem."
+custa = "Uma transportadora parada prende todas as compras."
+motivo = "Recusada: o tempo da tela passaria a ser o da pior."
+[[arquitetura.opcoes]]
+nome = "Ficar com a primeira resposta"
+ganha = "A menor espera possível."
+custa = "A mais rápida não costuma ser a mais barata."
+motivo = "Recusada: a cooperativa quer comparar preço. Serviria se as três dessem a mesma resposta."
+
+[quebre]
+intro = "Outra pessoa escreveu o agregador contando mensagens. A transportadora sul mandou a mesma cotação duas vezes, porque não recebeu a confirmação."
+codigo = '''
+esperadas = 3
+recebidas = [("norte", 9000), ("sul", 8700), ("sul", 8700)]
+if len(recebidas) == esperadas:
+    print("Completo:", len(recebidas), "respostas")
+'''
+ler = "Aparece `Completo: 3 respostas`, e a leste nunca respondeu. O agregador contou envelopes, e não origens. Como a entrega pode se repetir, três mensagens não provam três respostas."
+conserto = '''
+esperadas = {"norte", "sul", "leste"}
+recebidas = [("norte", 9000), ("sul", 8700), ("sul", 8700)]
+por_origem = dict(recebidas)
+faltou = sorted(esperadas - por_origem.keys())
+if faltou:
+    print("Faltam:", faltou)
+else:
+    print("Completo:", len(por_origem), "respostas")
+'''
+porque = "O conjunto esperado tem nome, e a repetição cai na mesma chave do dicionário. Correlação responde a duas perguntas: de que pedido é esta mensagem e que parte dele ela é."
+
+[agora]
+pedido = "Agora há dois pedidos ao mesmo tempo, `g1` e `g2`. Cada grupo fecha 800 milissegundos depois da sua primeira resposta. Escreva o agregador que fecha os grupos vencidos, libera a memória e anota a resposta atrasada, sem reabrir o grupo."
+dica = "Guarde de cada grupo aberto o começo e as origens. A cada mensagem, feche primeiro o que venceu."
+solucao = '''
+eventos = [(100, "g1", "norte"), (600, "g2", "sul"), (700, "g1", "sul"), (1200, "g1", "leste"), (1250, "g2", "norte")]
+abertos, fechados, atrasadas = {}, {}, []
+for ms, grupo, origem in eventos:
+    for g in [g for g, (inicio, _) in abertos.items() if ms - inicio > 800]:
+        fechados[g] = abertos.pop(g)[1]
+    if grupo in fechados:
+        atrasadas.append((grupo, origem))
+    else:
+        abertos.setdefault(grupo, (ms, []))[1].append(origem)
+print("Fechados:", fechados)
+print("Abertos:", abertos)
+print("Atrasadas:", atrasadas)
+'''
+explica = "`g1` fechou com duas respostas, e a leste entrou como atrasada. `g2` ainda está no prazo. Repare no limite deste código: ele só fecha um grupo quando **outra** mensagem chega. Se tudo ficar quieto, `g2` nunca vence. Um agregador real precisa de um relógio próprio e de um dia para esquecer os grupos fechados."
+
+[lembrar]
+resumo = "Traduza na borda; junte pela identidade; feche por completo ou por prazo; diga o que faltou."
+[[lembrar.perguntas]]
+p = "Quais são as três decisões de um agregador?"
+r = "O que junta as mensagens, quando o grupo está pronto e como combinar as partes em uma só."
+[[lembrar.perguntas]]
+p = "Por que o prazo sai de quem espera, e não de quem responde?"
+r = "Porque é quem espera que desiste. Um prazo igual ao pior tempo da origem não protege ninguém."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"quando você não usaria um agregador?\""
+r = "Quando a espera dura horas ou dias, ou quando cada parte exige uma compensação se outra falha. Aí é um processo de negócio, com estado em disco e dono: uma saga. Também não uso se não há resposta para \"o que fazer quando uma parte nunca chega\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Serviços grandes e responsivos precisam de técnicas de software que tolerem a variação da latência. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Aggregator (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggregator.html"
+apoia = "O agregador guarda estado e precisa definir correlação, condição de completude e forma de combinar."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Message Translator (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslator.html"
+apoia = "Uma peça entre sistemas converte um formato em outro."
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "A oferta mais barata chegou depois do fim"
+como = "Leia da esquerda para a direita, em milissegundos. A linha tracejada é o prazo. O que está à direita dela não entra."
+alt = "Linha do tempo: norte responde aos 120 com 90, sul aos 430 com 87, prazo aos 800, leste aos 950 com 79, riscada"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="30" width="288" height="190" rx="8" fill="#17261f"/><text x="32" y="54" font-size="16" fill="#34d399" text-anchor="start">dentro do prazo</text><path d="M20 220H388" stroke="#a9b7c6" stroke-width="3"/><path d="M308 22V236" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><path d="M63 160V220M175 160V220M351 160V220" stroke="#a9b7c6" stroke-width="2"/><rect x="24" y="96" width="84" height="64" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="66" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">norte</text><text x="66" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">90,00</text><rect x="133" y="96" width="84" height="64" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="175" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">sul</text><text x="175" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">87,00</text><rect x="312" y="96" width="80" height="64" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="352" y="124.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">leste</text><text x="352" y="143.8" font-size="15" fill="#a9b7c6" text-anchor="middle">79,00</text><path d="M341 62L361 82M361 62L341 82" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M165 76L173 84L185 67" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="63" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">120</text><text x="175" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">430</text><text x="300" y="258" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">prazo 800</text><text x="351" y="244" font-size="16" fill="#e6edf3" text-anchor="middle">950</text><text x="200" y="282" font-size="15" fill="#a9b7c6" text-anchor="middle">milissegundos</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M20 220H308"/></circle></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Todo grupo tem um fim"
+como = "Estados de um grupo. Há duas saídas: completo ou vencido. Nenhum grupo pode ficar aberto para sempre."
+alt = "Estados: aberto vai para completo quando chega a última parte, ou para vencido quando acaba o prazo"
+spec = '''{"type": "state", "title": "", "represents": "um grupo no agregador", "states": [{"id": "n", "label": "Novo", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Aberto", "col": 0, "row": 1}, {"id": "c", "label": "Completo", "col": 1, "row": 1, "final": true}, {"id": "v", "label": "Vencido", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "a", "label": "1ª parte"}, {"from": "a", "to": "c", "label": "todas"}, {"from": "a", "to": "v", "label": "prazo"}]}'''

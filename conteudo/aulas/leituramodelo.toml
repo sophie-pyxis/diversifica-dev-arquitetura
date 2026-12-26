@@ -1,0 +1,212 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um modelo de leitura é uma tabela feita sob medida para uma tela e atualizada por eventos. A tela abre com uma busca por chave. Em troca, ela mostra o passado recente, e alguém precisa saber refazer a tabela."
+imagine = """
+Na rodoviária, o painel mostra as próximas partidas. Ninguém liga para a garagem a cada passageiro que olha para cima. Quando um ônibus muda de plataforma, a garagem avisa e o painel troca uma linha.
+
+O painel é uma cópia, feita para uma pergunta só: "para onde vou agora?". Ele pode estar alguns segundos atrás. Se pifar, monta-se outro com a escala da garagem, que é a informação que vale.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma rede de escolas fictícia registra cada presença. A tela da coordenação mostra o total por turma. A **projeção** é a função que leva um registro para o painel. No programa, ela ainda não processou o terceiro registro.
+
+As duas tabelas estão no mesmo SQLite para caber na aula. Em produção, podem estar em bancos diferentes.
+"""
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE presencas (n INTEGER PRIMARY KEY, turma TEXT)")
+banco.execute("CREATE TABLE painel (turma TEXT PRIMARY KEY, total INTEGER)")
+
+def projetar(turma):
+    banco.execute("INSERT INTO painel VALUES (?, 1) ON CONFLICT (turma) DO UPDATE SET total = total + 1", (turma,))
+
+for n, turma in [(1, "7A"), (2, "7B"), (3, "7A")]:
+    banco.execute("INSERT INTO presencas VALUES (?, ?)", (n, turma))
+    if n < 3:
+        projetar(turma)
+print("Escrita:", banco.execute("SELECT turma, count(*) FROM presencas GROUP BY turma ORDER BY turma").fetchall())
+print("Painel:", banco.execute("SELECT * FROM painel ORDER BY turma").fetchall())
+'''
+pergunta = "O que o painel mostra para a turma 7A: 1 ou 2?"
+resposta = "1. O registro existe do lado da escrita, que conta 2, e a projeção ainda não chegou nele. O painel não está errado: está atrasado. Quando ela processar o registro 3, os dois lados voltam a concordar."
+
+[rodar]
+intro = "Compare as duas consultas. A da escrita lê todos os registros e conta. A do painel lê uma linha por turma, já pronta. Com milhões de presenças, a diferença pesa a cada abertura de tela."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Faz o papel dos dois lados."
+[[linhas]]
+n = 3
+faz = "Abre um banco vazio."
+porque = "Começa do zero a cada execução."
+[[linhas]]
+n = 4
+faz = "Cria a tabela da escrita, um registro por presença."
+porque = "É a fonte da verdade e aceita qualquer pergunta futura."
+[[linhas]]
+n = 5
+faz = "Cria a tabela do painel, uma linha por turma."
+porque = "Tem a forma da tela, e só dela."
+[[linhas]]
+n = 7
+faz = "Define a projeção."
+porque = "É código que você precisa manter, testar e vigiar."
+[[linhas]]
+n = 8
+faz = "Cria a linha da turma ou soma 1."
+porque = "Rápida, e sensível a repetição: rodar duas vezes soma duas."
+[[linhas]]
+n = 10
+faz = "Passa por três presenças numeradas."
+porque = "O número é a posição no fluxo."
+[[linhas]]
+n = 11
+faz = "Grava na fonte da verdade."
+porque = "Quem registra a presença espera só por isto."
+[[linhas]]
+n = 12
+faz = "Deixa o registro 3 sem projetar."
+porque = "Imita o atraso entre os dois lados."
+[[linhas]]
+n = 13
+faz = "Atualiza o painel."
+porque = "Em produção, roda em outro processo."
+[[linhas]]
+n = 14
+faz = "Conta do lado da escrita."
+porque = "2 para a 7A e 1 para a 7B."
+[[linhas]]
+n = 15
+faz = "Lê o painel pronto."
+porque = "1 e 1: falta um registro."
+
+[arquitetura]
+decisao = "A rede mantém um modelo de leitura para a tela da coordenação, atualizado por eventos, com a posição do último registro aplicado. A tela mostra \"atualizado às 10h42\". O preço é uma tabela a mais, código de projeção, um alarme de atraso e um roteiro ensaiado para refazer tudo a partir da fonte."
+validade = """
+**Um índice resolve.** Se a consulta na escrita ficar rápida com um índice, apague o modelo de leitura.
+
+**A decisão não aceita atraso.** Liberar saída de criança, autorizar pagamento ou reservar a última vaga pedem leitura na fonte.
+
+**As telas viraram vinte.** Cada modelo tem custo. Junte as que fazem a mesma pergunta.
+"""
+[[arquitetura.opcoes]]
+nome = "Modelo de leitura por eventos"
+ganha = "A tela abre com uma busca por chave."
+custa = "Atraso, mais código e reconstrução ensaiada."
+motivo = "Escolhida: a tela abre 9 mil vezes na mesma meia hora, número inventado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Contar na escrita a cada abertura"
+ganha = "Sempre atual e sem peça nova."
+custa = "Cada olhada disputa o banco com quem registra presença."
+motivo = "Recusada: a entrada da manhã ficou lenta por causa do relatório."
+[[arquitetura.opcoes]]
+nome = "Refazer o painel toda madrugada"
+ganha = "Um trabalho só, sem eventos."
+custa = "Atraso de até um dia."
+motivo = "Recusada para a coordenação, que age na mesma manhã. Serve para o relatório mensal."
+
+[quebre]
+intro = "A projeção guarda a posição em que parou. Ela soma no painel, confirma, e **cai** antes de gravar a posição. Ao voltar, relê o registro 2."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE painel (total INTEGER, posicao INTEGER)")
+banco.execute("INSERT INTO painel VALUES (0, 0)")
+for queda in [True, False]:
+    posicao = banco.execute("SELECT posicao FROM painel").fetchone()[0]
+    for n in range(posicao + 1, 3):
+        banco.execute("UPDATE painel SET total = total + 1")
+        banco.commit()
+        if queda and n == 2:
+            break
+        banco.execute("UPDATE painel SET posicao = ?", (n,))
+        banco.commit()
+print("Painel:", banco.execute("SELECT total, posicao FROM painel").fetchone())
+'''
+ler = "O painel mostra 3 presenças, e só existem 2. O `(3, 2)` conta a história: a posição está certa e o total passou dela. É a escrita dupla outra vez, agora dentro de um banco só, porque alguém usou duas transações."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE painel (total INTEGER, posicao INTEGER)")
+banco.execute("INSERT INTO painel VALUES (0, 0)")
+banco.commit()
+for queda in [True, False]:
+    posicao = banco.execute("SELECT posicao FROM painel").fetchone()[0]
+    for n in range(posicao + 1, 3):
+        banco.execute("UPDATE painel SET total = total + 1")
+        if queda and n == 2:
+            banco.rollback()
+            break
+        banco.execute("UPDATE painel SET posicao = ?", (n,))
+        banco.commit()
+print("Painel:", banco.execute("SELECT total, posicao FROM painel").fetchone())
+'''
+porque = "Total e posição entram na mesma transação. A queda desfaz os dois, e a volta recomeça do lugar certo. O `rollback` imita o que o banco faz sozinho quando o processo morre sem confirmar. Isso só vale se a posição mora no **mesmo banco** do painel."
+
+[agora]
+pedido = "O painel em uso tem 3 na turma 7A por causa do defeito. Refaça o modelo a partir dos registros, em uma tabela **nova**, compare com a antiga e mostre as diferenças antes de trocar."
+dica = "Um `Counter` faz o papel da tabela nova. Compare as chaves dos dois lados, porque uma turma pode existir só em um deles."
+solucao = '''
+from collections import Counter
+
+presencas = [(1, "7A"), (2, "7B"), (3, "7A"), (4, "8C")]
+velho = {"7A": 3, "7B": 1}
+novo = Counter(turma for _, turma in presencas)
+diferencas = {t: (velho.get(t, 0), novo[t]) for t in sorted(velho.keys() | novo.keys()) if velho.get(t, 0) != novo[t]}
+print("Diferenças:", diferencas)
+print("Painel novo:", dict(sorted(novo.items())))
+'''
+explica = "A 7A tinha uma presença a mais, e a 8C nem aparecia. Montar ao lado e trocar no fim mantém a tela no ar durante a reconstrução. Essa volta só é possível porque os registros foram guardados: se a fila apaga eventos depois de sete dias, a fonte para refazer precisa ser a tabela da escrita."
+
+[lembrar]
+resumo = "Uma tabela por pergunta, posição na mesma transação, idade à vista e reconstrução ensaiada."
+[[lembrar.perguntas]]
+p = "Por que gravar a posição junto com o painel?"
+r = "Para que uma queda não some duas vezes nem pule um registro. Ou os dois avançam, ou nenhum."
+[[lembrar.perguntas]]
+p = "O que a tela deve dizer além do número?"
+r = "Até quando ele vale. Um total sem horário parece atual, mesmo com a projeção parada."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"separar leitura e escrita exige dois bancos?\""
+r = "Não. CQRS pede dois modelos. Eles podem ser duas tabelas do mesmo banco, até atualizadas na mesma transação, sem atraso. Bancos separados vêm depois, se a carga pedir, e trazem o atraso junto. Começo pelo índice, porque em muitos casos ele resolve."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Blakeley, Larson e Tompa (1986), Efficiently updating materialized views"
+url = "https://doi.org/10.1145/16894.16861"
+apoia = "Manter visões prontas acelera consultas, desde que elas sejam atualizadas; o artigo propõe reaplicar só a parte que mudou. DOI 10.1145/16894.16861."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão de visão materializada (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+apoia = "A visão pode ser refeita a partir da fonte, serve poucas consultas e precisa de alerta quando fica velha."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, CQRS (em inglês)"
+url = "https://martinfowler.com/bliki/CQRS.html"
+apoia = "Dois modelos, um para escrever e outro para ler, em partes específicas do sistema, com o aviso de que na maioria dos casos isso acrescenta complexidade."
+
+[[visuais]]
+id = "lados"
+secao = "rodar"
+titulo = "Um lado registra, o outro responde"
+como = "Desça pelo desenho. A escrita recebe os fatos. A projeção leva cada um ao painel. A tela só conversa com o painel."
+alt = "A tabela de presenças com 3 registros passa pela projeção, que parou na posição 2, até o painel com 7A 1 e 7B 1; a tela lê o painel"
+svg = '''
+<svg viewBox="0 0 400 392" font-family="system-ui"><rect width="400" height="392" fill="#0f1419"/><rect x="20" y="14" width="360" height="96" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="36" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Escrita: presenças</text><rect x="36" y="54" width="104" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="88" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1 7A</text><rect x="152" y="54" width="104" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="204" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">2 7B</text><rect x="268" y="54" width="104" height="42" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="320" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">3 7A</text><path d="M200 110 L200 146" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M200 146L194.0 136.0L206.0 136.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 110 L200 146"/></circle><rect x="80" y="150" width="240" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="173.6" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Projeção</text><text x="200" y="193.1" font-size="15" fill="#a9b7c6" text-anchor="middle">parou no 2</text><path d="M200 204 L200 240" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M200 240L194.0 230.0L206.0 230.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 204 L200 240"/></circle><rect x="60" y="244" width="280" height="66" rx="8" fill="#0b0f14" stroke="#facc15" stroke-width="3"/><text x="78" y="284" font-size="24" fill="#facc15" text-anchor="start" font-weight="700" font-family="ui-monospace, Menlo, monospace">7A</text><text x="170" y="284" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1</text><text x="230" y="284" font-size="24" fill="#facc15" text-anchor="start" font-weight="700" font-family="ui-monospace, Menlo, monospace">7B</text><text x="318" y="284" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1</text><path d="M200 310 L200 342" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 342L194.0 332.0L206.0 332.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 310 L200 342"/></circle><rect x="80" y="346" width="240" height="38" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="370.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tela da coordenação</text></svg>
+'''
+[[visuais]]
+id = "tabelas"
+secao = "linhas"
+titulo = "Cada tabela tem a forma da sua pergunta"
+como = "Duas tabelas. A da esquerda tem uma linha por fato. A da direita, uma linha por turma."
+alt = "Tabela presenças com n e turma, ligada por alimenta à tabela painel com turma, total e posição"
+spec = '''{"type": "er", "title": "", "represents": "escrita e leitura", "entities": [{"id": "p", "label": "presenças", "fields": [{"name": "n", "type": "número", "pk": true}, {"name": "turma", "type": "texto"}]}, {"id": "q", "label": "painel", "fields": [{"name": "turma", "type": "texto", "pk": true}, {"name": "total", "type": "número"}, {"name": "posição", "type": "número"}]}], "rels": [{"from": "q", "to": "p", "card": "1:n", "label": "resume"}]}'''

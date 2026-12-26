@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Quando um programa grava no banco e depois avisa uma fila, existe um instante entre os dois passos. Se ele cai ali, um lado sabe do fato e o outro não."
+imagine = """
+Na padaria, uma pessoa anota a encomenda no caderno e depois grita para a cozinha: "um bolo para as cinco!". Entre a anotação e o grito, o telefone toca. Ela atende, conversa e esquece o grito.
+
+O caderno diz que há uma encomenda. A cozinha não sabe de nada. Ninguém mentiu, e às cinco horas não há bolo. Gritar antes de anotar também não resolve: a cozinha pode assar um bolo que ninguém encomendou.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício. Ao confirmar uma transferência, o serviço grava no banco de dados e publica um aviso na fila que alimenta o comprovante. São dois sistemas, sem uma transação que cubra os dois. Isso se chama **escrita dupla**.
+
+O código simula duas execuções. Na segunda, o programa cai logo depois do `commit`. A fila aqui é uma lista do Python.
+"""
+codigo = '''
+import sqlite3
+
+for queda in ["nenhuma", "depois do commit"]:
+    banco = sqlite3.connect(":memory:")
+    banco.execute("CREATE TABLE transferencias (id TEXT, valor INTEGER)")
+    fila = []
+    banco.execute("INSERT INTO transferencias VALUES ('t1', 250)")
+    banco.commit()
+    if queda == "nenhuma":
+        fila.append("t1")
+    gravadas = banco.execute("SELECT count(*) FROM transferencias").fetchone()[0]
+    print(f"Queda {queda}: banco {gravadas}, fila {len(fila)}")
+'''
+pergunta = "Na segunda execução, o que sobra: banco 0 e fila 0, banco 1 e fila 0, ou banco 1 e fila 1?"
+resposta = "Banco 1 e fila 0. O `commit` já valia quando o programa caiu, e o aviso nunca saiu. O dinheiro andou e o comprovante não vai chegar. Nenhuma mensagem de erro aparece no banco nem na fila."
+
+[rodar]
+intro = "Compare as duas linhas da tela. A única diferença entre as execuções é a linha 9, que deixa de rodar. Uma queda de verdade não escolhe a hora: aqui ela tem lugar marcado para você ver a janela."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Ele faz o papel do banco do serviço."
+[[linhas]]
+n = 3
+faz = "Prepara duas execuções: uma sem queda e uma com queda."
+porque = "O mesmo código precisa ser visto nos dois casos. Testar só o caminho feliz esconde a janela."
+[[linhas]]
+n = 4
+faz = "Abre um banco vazio."
+porque = "Cada execução começa do zero."
+[[linhas]]
+n = 5
+faz = "Cria a tabela de transferências."
+porque = "É a fonte da verdade do serviço."
+[[linhas]]
+n = 6
+faz = "Cria a fila vazia."
+porque = "Uma fila real fica em outro servidor, com a própria confirmação."
+[[linhas]]
+n = 7
+faz = "Grava a transferência."
+porque = "Ainda dentro da transação: uma queda aqui não deixaria nada."
+[[linhas]]
+n = 8
+faz = "Confirma a transação."
+porque = "A partir daqui o fato existe. A garantia termina neste banco e não alcança a fila."
+[[linhas]]
+n = 9
+faz = "Pergunta se o programa continua de pé."
+porque = "Este é o instante entre as duas escritas: a janela da aula."
+[[linhas]]
+n = 10
+faz = "Publica o aviso."
+porque = "Só acontece se nada falhou antes."
+[[linhas]]
+n = 11
+faz = "Conta o que ficou no banco."
+porque = "Conferir os dois lados é a única forma de ver a diferença."
+[[linhas]]
+n = 12
+faz = "Mostra os dois lados."
+porque = "1 e 1 na primeira execução; 1 e 0 na segunda."
+
+[arquitetura]
+decisao = "O Banco Alameda proíbe a escrita dupla para dinheiro. O serviço escreve em um só lugar, o próprio banco, e o aviso é gravado na mesma transação para ser publicado depois por outro processo. O preço é um atraso entre o fato e o aviso, mais um processo para operar e a possibilidade de aviso repetido."
+validade = """
+Reveja a decisão se uma destas condições mudar:
+
+**Perder o aviso não faz mal.** Para limpar um cache que vence em um minuto, a escrita dupla pode ser aceita, desde que alguém tenha escrito essa escolha.
+
+**Os dois dados passaram a morar no mesmo banco.** Uma transação comum resolve, sem peça nova.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma escrita só, aviso derivado do banco"
+ganha = "O fato e o aviso existem juntos ou não existem."
+custa = "Atraso, um publicador para operar e avisos repetidos."
+motivo = "Escolhida: para dinheiro, atraso se tolera e divergência silenciosa não."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Escrita dupla com novas tentativas"
+ganha = "Pouco código e nenhuma peça nova."
+custa = "A tentativa mora na memória do programa que caiu."
+motivo = "Recusada: a nova tentativa cobre a fila lenta, mas não a queda do próprio serviço."
+[[arquitetura.opcoes]]
+nome = "Confirmação em duas fases entre banco e fila"
+ganha = "Tudo ou nada nos dois sistemas."
+custa = "Os dois precisam aceitar o protocolo, e ele bloqueia se o coordenador cai."
+motivo = "Recusada: a fila do banco não participa desse protocolo."
+
+[quebre]
+intro = "Alguém propõe inverter: avisar primeiro, gravar depois. \"Assim o aviso nunca se perde.\" A tabela tem um limite de 1.000 por transferência."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE transferencias (id TEXT, valor INTEGER CHECK (valor <= 1000))")
+fila = []
+fila.append("t2")
+try:
+    banco.execute("INSERT INTO transferencias VALUES ('t2', 5000)")
+    banco.commit()
+except sqlite3.IntegrityError as erro:
+    print(erro)
+print("Avisou:", fila, "Banco:", banco.execute("SELECT id FROM transferencias").fetchall())
+'''
+ler = "A primeira linha mostra que o banco recusou a transferência: `CHECK constraint failed`. A segunda mostra que o aviso de `t2` já está na fila. O comprovante vai sair para um dinheiro que não andou. Trocar a ordem trocou o defeito: antes faltava um aviso verdadeiro, agora sobra um falso."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE transferencias (id TEXT, valor INTEGER CHECK (valor <= 1000))")
+banco.execute("CREATE TABLE avisos (id TEXT)")
+for id, valor in [("t2", 5000), ("t3", 300)]:
+    try:
+        with banco:
+            banco.execute("INSERT INTO avisos VALUES (?)", (id,))
+            banco.execute("INSERT INTO transferencias VALUES (?, ?)", (id, valor))
+    except sqlite3.IntegrityError as erro:
+        print(id, erro)
+print("Avisos:", banco.execute("SELECT id FROM avisos").fetchall())
+print("Banco:", banco.execute("SELECT id FROM transferencias").fetchall())
+'''
+porque = "O aviso virou uma linha no mesmo banco. O `with banco` desfaz as duas escritas quando uma falha, e por isso `t2` não deixou aviso, mesmo tendo sido inserido primeiro. Falta quem leve a linha até a fila. É o assunto da próxima aula."
+
+[agora]
+pedido = "A escrita dupla tem um segundo defeito, que aparece **sem queda nenhuma**. Ana e Bia mudam o mesmo limite, e o serviço grava em duas cópias. As escritas chegam em ordens diferentes em cada cópia. Mostre com quanto cada cópia termina. Depois dê a cada escrita uma versão, criada em um só lugar, e aceite só versão maior que a atual."
+dica = "Guarde cada cópia como um par `(versao, valor)`. A versão nasce em quem decide a ordem, por exemplo o banco principal."
+solucao = '''
+ordem_a = [(1, 100), (2, 90)]
+ordem_b = [(2, 90), (1, 100)]
+
+def aplicar(escritas, com_versao):
+    atual = (0, 0)
+    for versao, valor in escritas:
+        if not com_versao or versao > atual[0]:
+            atual = (versao, valor)
+    return atual[1]
+
+print("Sem versão:", aplicar(ordem_a, False), aplicar(ordem_b, False))
+print("Com versão:", aplicar(ordem_a, True), aplicar(ordem_b, True))
+'''
+explica = "Sem versão, uma cópia fica com 90 e a outra com 100, para sempre e sem erro. Com versão, as duas ficam com 90. Repetir a escrita não ajudaria: o problema é a ordem. Só quem escreve em um lugar só consegue dizer qual veio depois."
+
+[lembrar]
+resumo = "Duas escritas em dois sistemas deixam uma janela; escreva em um lugar e derive o resto."
+[[lembrar.perguntas]]
+p = "Por que avisar antes de gravar não resolve?"
+r = "Porque a gravação ainda pode falhar. O aviso já saiu e anuncia algo que não aconteceu."
+[[lembrar.perguntas]]
+p = "Uma nova tentativa na publicação elimina a janela?"
+r = "Não. Ela cobre uma falha passageira da fila. Se o serviço cai entre as duas escritas, ninguém lembra que havia algo a repetir."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"por que não usar uma transação distribuída?\""
+r = "Ela exige que banco e fila falem o mesmo protocolo e, na versão clássica em duas fases, bloqueia se o coordenador falha. Vale onde os dois lados a oferecem e a espera é aceitável. No caso da aula, a fila não participa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kleppmann, Beresford e Svingen (2019), Online event processing"
+url = "https://doi.org/10.1145/3312527"
+apoia = "Artigo sobre obter consistência entre sistemas onde a transação distribuída não funcionou bem. DOI 10.1145/3312527."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e Lamport (2006), Consensus on transaction commit"
+url = "https://doi.org/10.1145/1132863.1132867"
+apoia = "A confirmação clássica em duas fases bloqueia quando o coordenador falha. DOI 10.1145/1132863.1132867."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Pattern: Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "O problema de atualizar o banco e enviar a mensagem de forma atômica, e por que a confirmação em duas fases fica de fora."
+
+[[visuais]]
+id = "janela"
+secao = "rodar"
+titulo = "A janela fica entre as duas escritas"
+como = "Leia de cima para baixo. O serviço faz o passo 1, cai na faixa vermelha e nunca chega ao passo 2."
+alt = "O serviço grava no banco, cai logo depois e não publica na fila; o banco fica com uma transferência e a fila com zero avisos"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="24" width="120" height="250" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74" y="54" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Serviço</text><rect x="262" y="24" width="124" height="74" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="324" y="57.7" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Banco</text><text x="324" y="77.2" font-size="15" fill="#a9b7c6" text-anchor="middle">t1: 250</text><rect x="262" y="200" width="124" height="74" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="324" y="233.6" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Fila</text><text x="324" y="253.1" font-size="15" fill="#a9b7c6" text-anchor="middle">vazia</text><path d="M134 61 L260 61" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M260 61L250.0 67.0L250.0 55.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M134 61 L260 61"/></circle><text x="197" y="50" font-size="16" fill="#e6edf3" text-anchor="middle">1. grava</text><rect x="8" y="122" width="384" height="54" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><path d="M28 137L52 161M52 137L28 161" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><text x="200" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">queda aqui</text><path d="M134 237 L260 237" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M260 237L250.0 243.0L250.0 231.0z" fill="#a9b7c6"/><text x="197" y="226" font-size="16" fill="#a9b7c6" text-anchor="middle">2. avisa</text></svg>
+'''
+[[visuais]]
+id = "ordens"
+secao = "agora"
+titulo = "Sem queda, duas ordens deixam duas verdades"
+como = "As setas mostram o caminho de cada escrita. Compare a última que chega a cada cópia."
+alt = "Ana põe 100 e Bia põe 90; a cópia A recebe 100 e depois 90 e fica com 90; a cópia B recebe 90 e depois 100 e fica com 100"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="14" y="20" width="160" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="94" y="49" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana põe 100</text><rect x="226" y="20" width="160" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="306" y="49" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Bia põe 90</text><path d="M60 66 L60 146" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M60 146L54.0 136.0L66.0 136.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 66 L60 146"/></circle><path d="M140 66 L300 146" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 146L288.4 146.9L293.7 136.2z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M140 66 L300 146"/></circle><path d="M260 66 L110 146" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M110 146L116.0 136.0L121.6 146.6z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M260 66 L110 146"/></circle><path d="M345 66 L345 146" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M345 146L339.0 136.0L351.0 136.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M345 66 L345 146"/></circle><rect x="8" y="150" width="186" height="118" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><rect x="206" y="150" width="186" height="118" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="101" y="176" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Cópia A</text><text x="299" y="176" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Cópia B</text><text x="101" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">chega 100, depois 90</text><text x="299" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">chega 90, depois 100</text><text x="101" y="246" font-size="20" fill="#f472b6" text-anchor="middle" font-weight="700">fica com 90</text><text x="299" y="246" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">fica com 100</text></svg>
+'''

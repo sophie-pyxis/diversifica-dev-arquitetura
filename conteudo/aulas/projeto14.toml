@@ -1,0 +1,365 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um pagamento sobrevive à falha quando cada passo pode ser repetido sem mudar o resultado, e quando alguém confere os dois lados no fim. O projeto derruba o programa em pontos escolhidos e prova o saldo em cada um."
+imagine = """
+Antes de abrir uma ponte, a engenheira não pergunta se ela parece forte. Ela para caminhões cheios em pontos escolhidos: no começo, no meio do vão, sobre o pilar. Em cada parada, mede.
+
+Se todas as medidas batem, ela assina com os pontos anotados. A ponte pode sofrer algo que ninguém testou, e o papel diz isso também.
+"""
+
+[preveja]
+intro = """
+**O caso.** Rosa tem 100 no Banco Alameda, fictício, e paga 40 a outra instituição. O programa junta três aulas: chave de idempotência, outbox na mesma transação e recebedor que reconhece repetição.
+
+Ele cai em três pontos e volta sempre do mesmo jeito, como faria quem repete o pedido. O `assert` é o teste: se saldo e crédito não forem 60 e 40, ele para o programa.
+
+A queda aqui é um erro do Python. Ela não reproduz disco com defeito, rede de verdade nem duas pessoas pagando ao mesmo tempo.
+"""
+codigo = '''
+import sqlite3
+
+class Queda(Exception):
+    pass
+
+def cair(ponto, queda):
+    if ponto == queda:
+        raise Queda(ponto)
+
+def pagar(banco, chave, valor, queda):
+    with banco:
+        nova = banco.execute("INSERT OR IGNORE INTO pagamentos VALUES (?, ?)", (chave, valor)).rowcount
+        if nova:
+            banco.execute("UPDATE conta SET saldo = saldo - ?", (valor,))
+            banco.execute("INSERT INTO outbox VALUES (?, ?, 0)", (chave, valor))
+        cair("antes do commit", queda)
+    cair("depois do commit", queda)
+
+def publicar(banco, recebedor, queda):
+    for chave, valor in banco.execute("SELECT chave, valor FROM outbox WHERE enviado = 0").fetchall():
+        recebedor.setdefault(chave, valor)
+        cair("depois de entregar", queda)
+        with banco:
+            banco.execute("UPDATE outbox SET enviado = 1 WHERE chave = ?", (chave,))
+
+for ponto in ["nenhum", "antes do commit", "depois do commit", "depois de entregar"]:
+    banco, recebedor = sqlite3.connect(":memory:"), {}
+    banco.execute("CREATE TABLE conta (saldo INTEGER)")
+    banco.execute("CREATE TABLE pagamentos (chave TEXT PRIMARY KEY, valor INTEGER)")
+    banco.execute("CREATE TABLE outbox (chave TEXT, valor INTEGER, enviado INTEGER)")
+    with banco:
+        banco.execute("INSERT INTO conta VALUES (100)")
+    for queda in [ponto, None]:
+        try:
+            pagar(banco, "k1", 40, queda)
+            publicar(banco, recebedor, queda)
+        except Queda as erro:
+            print("caiu:", erro)
+    saldo = banco.execute("SELECT saldo FROM conta").fetchone()[0]
+    assert (saldo, sum(recebedor.values())) == (60, 40)
+print("4 cenários, sempre 60 e 40")
+'''
+pergunta = "Em quantos dos quatro cenários o dinheiro termina diferente de 60 e 40: nenhum, 1 ou 3?"
+resposta = "Nenhum. Aparecem três quedas, e o `assert` passa nos quatro cenários. No primeiro não há queda, mas o pedido é repetido, e a chave impede o segundo débito. O pagamento foi tentado oito vezes no total e teve um efeito em cada cenário."
+
+[rodar]
+intro = "Para cada linha `caiu`, diga o que já estava gravado. Antes do commit: nada. Depois do commit: o débito e o aviso. Depois de entregar: tudo, menos a marca de enviado."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "É o banco do Alameda."
+[[linhas]]
+n = 3
+faz = "Cria um tipo de erro próprio."
+porque = "Assim o teste não confunde a queda planejada com um defeito real."
+[[linhas]]
+n = 4
+faz = "Não acrescenta nada."
+porque = "O nome já diz tudo."
+[[linhas]]
+n = 6
+faz = "Define a função que derruba."
+porque = "Ela fica no código em pontos com nome."
+[[linhas]]
+n = 7
+faz = "Compara o ponto atual com o escolhido."
+porque = "Só um ponto cai por vez."
+[[linhas]]
+n = 8
+faz = "Levanta a queda."
+porque = "Nada depois dela roda, como em um processo morto."
+[[linhas]]
+n = 10
+faz = "Define o pagamento."
+porque = "A chave vem de quem pede e é a mesma em toda repetição."
+[[linhas]]
+n = 11
+faz = "Abre a transação."
+porque = "Se algo falhar aqui dentro, tudo é desfeito."
+[[linhas]]
+n = 12
+faz = "Tenta gravar a chave."
+porque = "A chave primária deixa passar só a primeira vez."
+[[linhas]]
+n = 13
+faz = "Pergunta se é um pagamento novo."
+porque = "A repetição pula o débito."
+[[linhas]]
+n = 14
+faz = "Debita."
+porque = "É o efeito que não pode acontecer duas vezes."
+[[linhas]]
+n = 15
+faz = "Grava o aviso na mesma transação."
+porque = "É o outbox: débito e aviso nascem juntos."
+[[linhas]]
+n = 16
+faz = "Primeiro ponto de queda."
+porque = "Nada foi confirmado. A volta começa do zero."
+[[linhas]]
+n = 17
+faz = "Segundo ponto de queda."
+porque = "O débito vale, e o recebedor não sabe."
+[[linhas]]
+n = 19
+faz = "Define o publicador."
+porque = "Em produção, é outro processo."
+[[linhas]]
+n = 20
+faz = "Lê os avisos pendentes."
+porque = "O que falta fazer está no banco."
+[[linhas]]
+n = 21
+faz = "Entrega ao recebedor."
+porque = "`setdefault` só grava se a chave não existe: é o recebedor idempotente."
+[[linhas]]
+n = 22
+faz = "Terceiro ponto de queda."
+porque = "O crédito valeu, e a marca não foi feita."
+[[linhas]]
+n = 23
+faz = "Abre outra transação."
+porque = "A marca vem depois da entrega."
+[[linhas]]
+n = 24
+faz = "Marca como enviado."
+porque = "A próxima volta não verá este aviso."
+[[linhas]]
+n = 26
+faz = "Lista os quatro cenários."
+porque = "Um ponto novo no código pede uma linha nova aqui."
+[[linhas]]
+n = 27
+faz = "Cria um banco e um recebedor vazios."
+porque = "Um cenário não pode herdar nada do outro."
+[[linhas]]
+n = 28
+faz = "Cria a conta."
+porque = "Uma pessoa só, para caber."
+[[linhas]]
+n = 29
+faz = "Cria a tabela de pagamentos."
+porque = "`PRIMARY KEY` é quem garante a chave única."
+[[linhas]]
+n = 30
+faz = "Cria o outbox."
+porque = "`enviado` começa em 0."
+[[linhas]]
+n = 31
+faz = "Abre a transação do preparo."
+porque = "O preparo precisa estar confirmado antes do teste."
+[[linhas]]
+n = 32
+faz = "Põe 100 na conta."
+porque = "É o ponto de partida conhecido."
+[[linhas]]
+n = 33
+faz = "Roda com a queda e depois sem ela."
+porque = "A segunda volta é a recuperação."
+[[linhas]]
+n = 34
+faz = "Começa a tentativa."
+porque = "A queda precisa ser capturada para o teste continuar."
+[[linhas]]
+n = 35
+faz = "Pede o pagamento com a mesma chave."
+porque = "É o que faz o app quando não recebe resposta."
+[[linhas]]
+n = 36
+faz = "Roda o publicador."
+porque = "Em produção, ele roda sozinho, de tempo em tempo."
+[[linhas]]
+n = 37
+faz = "Captura só a queda planejada."
+porque = "Outro erro derrubaria o teste, e deve."
+[[linhas]]
+n = 38
+faz = "Mostra onde caiu."
+porque = "Prova que a queda aconteceu mesmo."
+[[linhas]]
+n = 39
+faz = "Lê o saldo final."
+porque = "Lê do banco, e não de uma variável."
+[[linhas]]
+n = 40
+faz = "Confere os dois lados."
+porque = "60 e 40 somam 100: nada sumiu e nada apareceu."
+[[linhas]]
+n = 41
+faz = "Mostra que todos passaram."
+porque = "Só chega aqui se nenhum `assert` falhou."
+
+[arquitetura]
+decisao = "O Banco Alameda confirma o débito no próprio banco, avisa pelo outbox, exige um recebedor que reconheça a chave, devolve o dinheiro por uma saga quando há recusa e confere os dois lados todo dia. O preço é um estado \"em andamento\" visível, quatro peças para operar e pessoas para tratar o que a conferência achar."
+validade = """
+**As duas contas estão no mesmo banco.** Uma transação só faz tudo, e este desenho vira peso.
+
+**O recebedor não aceita chave.** A entrega repetida pode creditar duas vezes. Consulte antes de repetir, ou mude de parceiro.
+
+**O prazo de guarda das chaves é menor que o das repetições.** Uma mensagem que volta depois da limpeza parece nova. Guarde a chave por mais tempo do que qualquer aviso pode levar para voltar.
+"""
+[[arquitetura.opcoes]]
+nome = "Outbox, chave, saga e conferência"
+ganha = "Cada queda tem uma volta conhecida e testada."
+custa = "Atraso, peças a operar e um estado intermediário."
+motivo = "Escolhida: são duas instituições, e nenhuma pode travar o banco da outra."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chamar o recebedor dentro da transação"
+ganha = "Um fluxo só, sem outbox."
+custa = "A conta fica presa enquanto o outro responde, e um timeout não diz o que houve."
+motivo = "Recusada: desfazer aqui não desfaz o crédito lá."
+[[arquitetura.opcoes]]
+nome = "Só a conferência diária"
+ganha = "Pouco código e uma visão do todo."
+custa = "Rosa espera até um dia pela correção."
+motivo = "Recusada sozinha. Continua como última defesa, porque acha o que ninguém previu."
+
+[quebre]
+intro = "O recebedor recusou: conta fechada. A saga devolve os 40, e cai antes de gravar o estado `devolvido`. Na volta, ela relê o pagamento pendente."
+codigo = '''
+conta = {"saldo": 60}
+pagamentos = {"k1": {"valor": 40, "estado": "pendente"}}
+
+def devolver(chave, queda):
+    if pagamentos[chave]["estado"] == "pendente":
+        conta["saldo"] += pagamentos[chave]["valor"]
+        if queda:
+            return
+        pagamentos[chave]["estado"] = "devolvido"
+
+for queda in [True, False]:
+    devolver("k1", queda)
+print("Saldo:", conta["saldo"])
+'''
+ler = "O saldo é 140. Rosa tinha 100 antes de tudo, e o banco criou 40. A volta estava certa e foi aplicada duas vezes, porque dinheiro e estado foram gravados em momentos separados. A compensação precisa do mesmo cuidado que o pagamento."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (saldo INTEGER)")
+banco.execute("CREATE TABLE pagamentos (chave TEXT, valor INTEGER, estado TEXT)")
+with banco:
+    banco.execute("INSERT INTO conta VALUES (60)")
+    banco.execute("INSERT INTO pagamentos VALUES ('k1', 40, 'pendente')")
+
+def devolver(chave, queda):
+    with banco:
+        mudou = banco.execute("UPDATE pagamentos SET estado = 'devolvido' WHERE chave = ? AND estado = 'pendente'", (chave,)).rowcount
+        if mudou:
+            banco.execute("UPDATE conta SET saldo = saldo + (SELECT valor FROM pagamentos WHERE chave = ?)", (chave,))
+        if queda:
+            raise RuntimeError("caiu")
+
+for queda in [True, False, False]:
+    try:
+        devolver("k1", queda)
+    except RuntimeError:
+        pass
+print("Saldo:", banco.execute("SELECT saldo FROM conta").fetchone()[0])
+'''
+porque = "Estado e dinheiro mudam na mesma transação, e o `WHERE estado = 'pendente'` deixa passar uma devolução só. São três chamadas, uma com queda, e o saldo é 100. Só devolva diante de uma **recusa** clara. Um timeout não é recusa: o crédito pode ter entrado lá, e você pagaria duas vezes."
+
+[agora]
+pedido = "Falta a última defesa. Escreva `conferir(nosso, deles)`, que compara os dois lados por chave e devolve as diferenças: falta lá, sobra lá, valor diferente. Um pagamento pendente há menos de 10 minutos não é erro: está em trânsito. Escreva também três testes."
+dica = "Percorra a união das chaves. Um pagamento devolvido não deveria existir do outro lado."
+solucao = '''
+def conferir(nosso, deles):
+    achados = {}
+    for chave in sorted(nosso.keys() | deles.keys()):
+        valor, estado, minutos = nosso.get(chave, (0, "devolvido", 0))
+        if estado == "devolvido":
+            if chave in deles:
+                achados[chave] = "sobra lá"
+        elif chave not in deles:
+            recente = estado == "pendente" and minutos < 10
+            achados[chave] = "em trânsito" if recente else "falta lá"
+        elif deles[chave] != valor:
+            achados[chave] = "valor diferente"
+    return achados
+
+def teste_lados_iguais():
+    assert conferir({"k1": (40, "concluido", 5)}, {"k1": 40}) == {}
+
+def teste_recente_espera():
+    assert conferir({"k1": (40, "pendente", 2)}, {}) == {"k1": "em trânsito"}
+
+def teste_devolvido_nao_chega():
+    assert conferir({"k1": (40, "devolvido", 5)}, {"k1": 40}) == {"k1": "sobra lá"}
+
+testes = [teste_lados_iguais, teste_recente_espera, teste_devolvido_nao_chega]
+for teste in testes:
+    teste()
+print(len(testes), "testes passaram")
+nosso = {"k1": (40, "concluido", 60), "k2": (25, "concluido", 60), "k3": (10, "pendente", 45), "k4": (30, "concluido", 60)}
+print("Conferência:", conferir(nosso, {"k1": 40, "k4": 3, "k9": 15}))
+'''
+explica = "Três testes passam, e a conferência acha quatro diferenças. `k2` diz concluído aqui e não existe lá. `k3` está pendente há 45 minutos e já não é trânsito. `k4` tem outro valor, e `k9` só existe do outro lado. A conferência **não corrige**: ela aponta, e a correção passa pelos mesmos caminhos, com chave. Para continuar, junte as três partes em um arquivo e acrescente um ponto de queda dentro da devolução."
+
+[lembrar]
+resumo = "Grave junto, repita com chave, devolva só na recusa e confira os dois lados."
+[[lembrar.perguntas]]
+p = "O que estes testes não provam?"
+r = "Que o sistema aguenta duas pessoas na mesma conta, disco com defeito, rede de verdade ou um ponto de queda que ninguém listou. Eles provam os pontos anotados."
+[[lembrar.perguntas]]
+p = "Por que um timeout do recebedor não autoriza a devolução?"
+r = "Porque o crédito pode ter acontecido. Consulte pela chave ou repita a entrega com a mesma chave até ter uma resposta clara."
+[[lembrar.perguntas]]
+p = "Para que serve a conferência se tudo o mais funciona?"
+r = "Para achar o erro que o desenho não previu: uma chave trocada, um ajuste manual, um defeito no próprio publicador."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"você garante exatamente uma vez?\""
+r = "Garanto um efeito por chave, dentro dos bancos que participam. A entrega acontece ao menos uma vez, e quem recebe descarta a repetição. Mostro os pontos de queda testados, o que fica de fora e a conferência diária que vigia o resto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2017), Life beyond distributed transactions"
+url = "https://doi.org/10.1145/3009826"
+apoia = "Um ensaio sobre como construir sistemas grandes sem contar com transações distribuídas. DOI 10.1145/3009826."
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina e Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "Ou todas as transações da sequência se concluem, ou compensações corrigem a execução parcial. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "cientifica"
+texto = "Alvaro, Rosen e Hellerstein (2015), Lineage-driven Fault Injection"
+url = "https://doi.org/10.1145/2723372.2723711"
+apoia = "Escolher as falhas a injetar a partir do resultado correto, em vez de sorteá-las. DOI 10.1145/2723372.2723711."
+
+[[visuais]]
+id = "pontos"
+secao = "rodar"
+titulo = "Três quedas, três voltas conhecidas"
+como = "Desça pelo caminho. Cada X é um ponto de queda. À direita, o que a volta encontra gravado."
+alt = "Caminho vertical: transação com débito e outbox, publicador, recebedor; três quedas marcadas antes do commit, depois do commit e depois de entregar, com nada gravado, aviso pendente e crédito já feito"
+svg = '''
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><rect x="10" y="12" width="200" height="112" rx="12" fill="#17202c" stroke="#34d399" stroke-width="2" stroke-dasharray="7 5"/><rect x="22" y="24" width="176" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="110" y="49.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">chave e débito</text><rect x="22" y="72" width="176" height="40" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="110" y="97.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">outbox</text><path d="M110 124 L110 186" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M110 186L104.0 176.0L116.0 176.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 124 L110 186"/></circle><rect x="22" y="190" width="176" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="110" y="218.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">publicador</text><path d="M110 236 L110 296" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M110 296L104.0 286.0L116.0 286.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 236 L110 296"/></circle><rect x="22" y="300" width="176" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="110" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">recebedor</text><path d="M226 82L246 102M246 82L226 102" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M130 144L150 164M150 144L130 164" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M226 312L246 332M246 312L226 332" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><text x="260" y="84" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">antes do commit</text><text x="260" y="106" font-size="15" fill="#e6edf3" text-anchor="start">nada gravado</text><text x="260" y="148" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">após o commit</text><text x="260" y="170" font-size="15" fill="#e6edf3" text-anchor="start">aviso pendente</text><text x="260" y="314" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">após entregar</text><text x="260" y="336" font-size="15" fill="#e6edf3" text-anchor="start">crédito já feito</text><path d="M152 154H252" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 4"/><rect x="22" y="368" width="356" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="394.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">no fim: 60 + 40 = 100</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "quebre"
+titulo = "Todo pagamento termina em um estado com nome"
+como = "Estados do pagamento. De pendente só saem dois caminhos, e o banco deixa passar um."
+alt = "Estados: novo vai para pendente com o débito; pendente vai para concluído com o crédito ou para devolvido com a recusa"
+spec = '''{"type": "state", "title": "", "represents": "a vida de um pagamento", "states": [{"id": "n", "label": "Novo", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "Pendente", "col": 0, "row": 1}, {"id": "c", "label": "Concluído", "col": 1, "row": 1, "final": true}, {"id": "d", "label": "Devolvido", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "p", "label": "débito"}, {"from": "p", "to": "c", "label": "crédito"}, {"from": "p", "to": "d", "label": "recusa"}]}'''

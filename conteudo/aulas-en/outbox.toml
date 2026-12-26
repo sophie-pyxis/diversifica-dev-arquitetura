@@ -1,0 +1,217 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The outbox keeps the notice in a table of the same database, in the same transaction as the fact. Another process reads the table and publishes. No notice is lost, but one may go out twice."
+imagine = """
+At the front desk of a building there is a tray labelled "out". Whoever registers a visitor writes the letter to the flat and puts it in the tray, in the same gesture. Later, the messenger collects the letters and delivers them.
+
+If she delivers a letter and is called away before crossing the name off the list, she will deliver a copy when she comes back. A repeated letter is a small nuisance, as long as the resident recognises its number. Nobody can recognise a letter that never left.
+"""
+
+[preveja]
+intro = "Banco Alameda, a fictional bank, has to tell its points programme when a bill is paid. The **relay** is the process that carries rows from the outbox to the queue. On the first pass, it crashes after publishing and before marking. This is a simulation: the queue is a list and the crash is an `if`."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE payments (id TEXT)")
+database.execute("CREATE TABLE outbox (n INTEGER PRIMARY KEY, fact TEXT, sent INTEGER DEFAULT 0)")
+queue = []
+with database:
+    database.execute("INSERT INTO payments VALUES ('p1')")
+    database.execute("INSERT INTO outbox (fact) VALUES ('p1 paid')")
+for crash in [True, False]:
+    pending = database.execute("SELECT n, fact FROM outbox WHERE sent = 0 ORDER BY n").fetchall()
+    for n, fact in pending:
+        queue.append((n, fact))
+        if not crash:
+            database.execute("UPDATE outbox SET sent = 1 WHERE n = ?", (n,))
+print(queue)
+'''
+pergunta = "One payment, one crash of the relay. How many messages reach the queue: 0, 1 or 2?"
+resposta = "Two, identical, both with the number 1. The relay delivered, crashed before marking and, when it came back, found the row still pending. The outbox guarantees **at least one** delivery, not exactly one."
+
+[rodar]
+intro = "Stop at line 13 on each pass and look at `queue`. Then think of the opposite: if the relay marked before publishing, the crash would erase the notice instead of repeating it."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "The outbox only works in a database with transactions."
+[[linhas]]
+n = 3
+faz = "Opens the service's database."
+porque = "Fact and notice will live here, together."
+[[linhas]]
+n = 4
+faz = "Creates the business table."
+porque = "It is what the service already had."
+[[linhas]]
+n = 5
+faz = "Creates the outgoing table, with a number, the fact and a sent mark."
+porque = "The number gives the message an identity. Without it, the receiver can't recognise a repeat."
+[[linhas]]
+n = 6
+faz = "Creates the empty queue."
+porque = "It plays the part of the messaging system."
+[[linhas]]
+n = 7
+faz = "Opens a transaction."
+porque = "`with database` commits everything at the end or undoes everything."
+[[linhas]]
+n = 8
+faz = "Saves the payment."
+porque = "It is the fact."
+[[linhas]]
+n = 9
+faz = "Saves the notice in the same transaction."
+porque = "This is the line that closes the window from the previous lesson: both exist or neither does."
+[[linhas]]
+n = 10
+faz = "Runs the relay twice: the first crashes, the second doesn't."
+porque = "A process that crashes and is restarted is the common case in production."
+[[linhas]]
+n = 11
+faz = "Reads what hasn't been sent yet, in order."
+porque = "What is left to do sits on disk, not in the memory of whoever crashed."
+[[linhas]]
+n = 12
+faz = "Goes through each pending row."
+porque = "Relays usually read in small batches."
+[[linhas]]
+n = 13
+faz = "Publishes to the queue."
+porque = "Publishing comes before marking. This order is what trades loss for repetition."
+[[linhas]]
+n = 14
+faz = "Checks whether the relay is still running."
+porque = "On the first pass it crashes here."
+[[linhas]]
+n = 15
+faz = "Marks the row as sent."
+porque = "Only after publishing."
+[[linhas]]
+n = 16
+faz = "Shows what reached the queue."
+porque = "`(1, 'p1 paid')` appears twice."
+
+[arquitetura]
+decisao = "Banco Alameda saves the event to the outbox, in the payment's transaction, and a relay reads the table every second. Every consumer keeps the number of the messages it has already applied. The price is up to a second of delay, extra writes in the database, clearing out the sent rows, and the duty of idempotency in every consumer."
+validade = """
+**The volume has grown.** If querying the table every second weighs on the database, replace the read with log capture (CDC). The outbox stays; only its reader changes.
+
+**The database offers no transaction across the two writes.** Without it the pattern loses its guarantee, and you need another design.
+
+**The consumer can't be idempotent.** If it calls an external system that doesn't recognise repeats, the outbox may duplicate the effect.
+"""
+[[arquitetura.opcoes]]
+nome = "Outbox read by periodic queries"
+ganha = "Works in any relational database, with no new product."
+custa = "A delay of up to one cycle and a constant read load."
+motivo = "Chosen: 40 payments per second, an invented figure, fit comfortably at that pace."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Outbox read from the database log (CDC)"
+ganha = "Less delay and no repeated queries."
+custa = "A connector to run, and a log that piles up if it stops."
+motivo = "Turned down for now: the team doesn't run connectors. It is the next step if volume grows."
+[[arquitetura.opcoes]]
+nome = "Capture the payments table directly"
+ganha = "No change to the service."
+custa = "Consumers come to depend on internal columns."
+motivo = "Turned down: renaming a column would break other teams. The outbox publishes a contract, not the table."
+
+[quebre]
+intro = "The points programme trusted that each notice arrives once. It adds 10 points per message."
+codigo = '''
+queue = [(1, "p1 paid"), (1, "p1 paid")]
+points = 0
+for n, fact in queue:
+    points += 10
+print("Points:", points)
+'''
+ler = "It shows 20 points for a single payment. The relay did what it promised. The mistake is in the consumer, which treated the delivery as if it were the fact."
+conserto = '''
+import sqlite3
+
+wallet = sqlite3.connect(":memory:")
+wallet.execute("CREATE TABLE seen (n INTEGER PRIMARY KEY)")
+wallet.execute("CREATE TABLE points (total INTEGER)")
+wallet.execute("INSERT INTO points VALUES (0)")
+queue = [(1, "p1 paid"), (1, "p1 paid")]
+for n, fact in queue:
+    with wallet:
+        if wallet.execute("INSERT OR IGNORE INTO seen VALUES (?)", (n,)).rowcount == 1:
+            wallet.execute("UPDATE points SET total = total + 10")
+print("Points:", wallet.execute("SELECT total FROM points").fetchone()[0])
+'''
+porque = "`INSERT OR IGNORE` doesn't save a number that already exists, and `rowcount` says whether it saved. The number and the points go into the **same transaction** in the consumer. In separate transactions, a crash between them would lose the points or award them again."
+
+[agora]
+pedido = "A colleague replaces the `sent` column with a cursor: the relay keeps the last number it read and looks only for higher ones. In databases with several writes at the same time, number 1 can be **committed after** number 2. Simulate it: on the first read only 2 is visible; on the second, 1 and 2 are. Compare the two methods."
+dica = "Represent each read as the list of numbers visible at that moment. The cursor is a number; the mark is a set."
+solucao = '''
+committed = [[2], [1, 2]]
+last, sent = 0, set()
+by_cursor, by_mark = [], []
+for visible in committed:
+    for n in visible:
+        if n > last:
+            by_cursor.append(n)
+            last = n
+        if n not in sent:
+            by_mark.append(n)
+            sent.add(n)
+print("By cursor:", by_cursor)
+print("By mark:", by_mark)
+'''
+explica = "The cursor lost notice 1 for ever, with no error. The mark published both, although out of order. SQLite doesn't show this fault because it accepts one write at a time; in databases with simultaneous writes, it happens. If order matters, it has to come from the fact itself, with a version per account."
+
+[lembrar]
+resumo = "Fact and notice in the same transaction; publish, then mark; the receiver recognises repeats."
+[[lembrar.perguntas]]
+p = "Why publish before marking as sent?"
+r = "A crash between the two steps repeats the notice. In the opposite order, it would lose it."
+[[lembrar.perguntas]]
+p = "What does the consumer save along with the effect?"
+r = "The message identifier, in the same transaction as the effect."
+[[lembrar.perguntas]]
+p = "In an interview: \"does the outbox deliver exactly once?\""
+r = "No. It guarantees that the notice exists if the fact exists, and that it goes out at least once. The single effect comes from adding an idempotent consumer, and only within what that consumer controls."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Messages may be retried, and idempotence makes that acceptable. DOI 10.1145/2160718.2160734."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bernstein, Hsu and Mann (1990), Implementing recoverable requests using queues"
+url = "https://doi.org/10.1145/93605.98721"
+apoia = "Work on requests that survive failures through queues, the same family of ideas as the outbox. DOI 10.1145/93605.98721."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Pattern: Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "The parts of the pattern, the possibility of publishing more than once and the need for an idempotent consumer."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite: transactions"
+url = "https://sqlite.org/lang_transaction.html"
+apoia = "How a transaction begins and ends, and the limit of one write at a time in SQLite."
+
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The fact and the notice are born together; delivery comes later"
+como = "The dashed frame is the transaction. Outside it, every arrow may repeat."
+alt = "Inside one transaction, the payments table and the outbox; the relay reads the outbox and publishes to the queue; the consumer receives and checks whether it has seen the number"
+svg = '''
+<svg viewBox="0 0 400 372" font-family="system-ui"><rect width="400" height="372" fill="#0f1419"/><rect x="10" y="12" width="380" height="112" rx="12" fill="#17202c" stroke="#34d399" stroke-width="2" stroke-dasharray="7 5"/><text x="200" y="36" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">one transaction</text><rect x="24" y="50" width="160" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104" y="76.7" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Payments</text><text x="104" y="96.2" font-size="15" fill="#a9b7c6" text-anchor="middle">p1</text><rect x="216" y="50" width="160" height="60" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="296" y="76.7" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Outbox</text><text x="296" y="96.2" font-size="15" fill="#a9b7c6" text-anchor="middle">p1 paid</text><path d="M296 110 L296 166" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M296 166L290.0 156.0L302.0 156.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M296 110 L296 166"/></circle><text x="286" y="146" font-size="15" fill="#a9b7c6" text-anchor="end">reads and publishes</text><rect x="216" y="170" width="160" height="50" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="296" y="200.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Relay</text><path d="M216 195 L186 195" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M186 195L196.0 189.0L196.0 201.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M216 195 L186 195"/></circle><rect x="24" y="170" width="160" height="50" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="104" y="200.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Queue</text><path d="M104 220 L104 296" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 296L98.0 286.0L110.0 286.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M104 220 L104 296"/></circle><text x="116" y="264" font-size="15" fill="#a9b7c6" text-anchor="start">delivers, maybe twice</text><rect x="24" y="300" width="352" height="58" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="325.6" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Consumer</text><text x="200" y="345.1" font-size="15" fill="#a9b7c6" text-anchor="middle">seen 1 already?</text></svg>
+'''
+[[visuais]]
+id = "repete"
+secao = "rodar"
+titulo = "A crash between publishing and marking repeats the notice"
+como = "Sequence. Read from top to bottom. The relay comes back and doesn't know it had already published."
+alt = "The relay reads pending rows from the database, publishes p1, crashes before marking, comes back, rereads, publishes p1 again and marks it as sent"
+spec = '''{"type": "sequence", "title": "", "represents": "the relay coming back", "width": 640, "tipos": {"silver": "Where it lives", "app": "Who publishes", "consumer": "Who receives"}, "participants": [{"id": "b", "label": "Database", "kind": "silver"}, {"id": "p", "label": "Relay", "kind": "app"}, {"id": "f", "label": "Queue", "kind": "consumer"}], "messages": [{"from": "p", "to": "b", "label": "reads pending", "kind": "sync"}, {"from": "p", "to": "f", "label": "publishes p1", "kind": "sync"}, {"from": "p", "to": "b", "label": "comes back, rereads", "kind": "sync"}, {"from": "p", "to": "f", "label": "publishes p1 again", "kind": "sync"}, {"from": "p", "to": "b", "label": "marks as sent", "kind": "sync"}]}'''

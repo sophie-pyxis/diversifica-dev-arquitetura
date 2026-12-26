@@ -1,0 +1,212 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A read model is a table made to measure for one screen and updated by events. The screen opens with a lookup by key. In exchange, it shows the recent past, and someone has to know how to rebuild the table."
+imagine = """
+At the coach station, the board shows the next departures. Nobody phones the depot for every passenger who looks up. When a coach changes bay, the depot sends word and the board changes one line.
+
+The board is a copy, made for one question only: "where do I go now?" It may be a few seconds behind. If it breaks, another is put together from the depot's schedule, which is the information that counts.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional chain of schools records each attendance. The head's screen shows the total per class. The **projection** is the function that takes a record to the board. In the program, it hasn't processed the third record yet.
+
+The two tables are in the same SQLite database so that they fit in the lesson. In production they may be in different databases.
+"""
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE attendance (n INTEGER PRIMARY KEY, class_name TEXT)")
+database.execute("CREATE TABLE board (class_name TEXT PRIMARY KEY, total INTEGER)")
+
+def project(class_name):
+    database.execute("INSERT INTO board VALUES (?, 1) ON CONFLICT (class_name) DO UPDATE SET total = total + 1", (class_name,))
+
+for n, class_name in [(1, "7A"), (2, "7B"), (3, "7A")]:
+    database.execute("INSERT INTO attendance VALUES (?, ?)", (n, class_name))
+    if n < 3:
+        project(class_name)
+print("Write side:", database.execute("SELECT class_name, count(*) FROM attendance GROUP BY class_name ORDER BY class_name").fetchall())
+print("Board:", database.execute("SELECT * FROM board ORDER BY class_name").fetchall())
+'''
+pergunta = "What does the board show for class 7A: 1 or 2?"
+resposta = "1. The record exists on the write side, which counts 2, and the projection hasn't reached it yet. The board isn't wrong: it is behind. When the projection processes record 3, the two sides will agree again."
+
+[rodar]
+intro = "Compare the two queries. The write-side one reads every record and counts. The board's reads one row per class, ready made. With millions of attendances, the difference is felt every time the screen opens."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It plays the part of both sides."
+[[linhas]]
+n = 3
+faz = "Opens an empty database."
+porque = "It starts from scratch on each run."
+[[linhas]]
+n = 4
+faz = "Creates the write table, one row per attendance."
+porque = "It is the source of truth and can answer any future question."
+[[linhas]]
+n = 5
+faz = "Creates the board table, one row per class."
+porque = "It has the shape of the screen, and of nothing else."
+[[linhas]]
+n = 7
+faz = "Defines the projection."
+porque = "It is code you have to maintain, test and watch."
+[[linhas]]
+n = 8
+faz = "Creates the class row or adds 1."
+porque = "Fast, and sensitive to repeats: running it twice adds two."
+[[linhas]]
+n = 10
+faz = "Goes through three numbered attendances."
+porque = "The number is the position in the stream."
+[[linhas]]
+n = 11
+faz = "Stores it in the source of truth."
+porque = "Whoever records the attendance waits for this only."
+[[linhas]]
+n = 12
+faz = "Leaves record 3 unprojected."
+porque = "It imitates the lag between the two sides."
+[[linhas]]
+n = 13
+faz = "Updates the board."
+porque = "In production, it runs in another process."
+[[linhas]]
+n = 14
+faz = "Counts on the write side."
+porque = "2 for 7A and 1 for 7B."
+[[linhas]]
+n = 15
+faz = "Reads the ready-made board."
+porque = "1 and 1: one record is missing."
+
+[arquitetura]
+decisao = "The chain keeps a read model for the head's screen, updated by events, with the position of the last record applied. The screen shows \"updated at 10:42\". The price is one more table, projection code, a lag alarm and a rehearsed procedure to rebuild everything from the source."
+validade = """
+**An index solves it.** If the query on the write side becomes fast with an index, delete the read model.
+
+**The decision can't accept a lag.** Letting a child leave, authorising a payment or booking the last place need a read from the source.
+
+**There are now twenty screens.** Each model has a cost. Merge the ones that ask the same question.
+"""
+[[arquitetura.opcoes]]
+nome = "Read model fed by events"
+ganha = "The screen opens with a lookup by key."
+custa = "A lag, more code and a rehearsed rebuild."
+motivo = "Chosen: the screen is opened 9,000 times in the same half hour, an invented figure."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Count on the write side at each opening"
+ganha = "Always current and no new piece."
+custa = "Every look competes for the database with those recording attendance."
+motivo = "Turned down: the morning check-in became slow because of the report."
+[[arquitetura.opcoes]]
+nome = "Rebuild the board every night"
+ganha = "A single job, with no events."
+custa = "A lag of up to a day."
+motivo = "Turned down for the head, who acts the same morning. It does for the monthly report."
+
+[quebre]
+intro = "The projection stores the position where it stopped. It adds to the board, commits, and **crashes** before storing the position. When it comes back, it reads record 2 again."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE board (total INTEGER, position INTEGER)")
+database.execute("INSERT INTO board VALUES (0, 0)")
+for crash in [True, False]:
+    position = database.execute("SELECT position FROM board").fetchone()[0]
+    for n in range(position + 1, 3):
+        database.execute("UPDATE board SET total = total + 1")
+        database.commit()
+        if crash and n == 2:
+            break
+        database.execute("UPDATE board SET position = ?", (n,))
+        database.commit()
+print("Board:", database.execute("SELECT total, position FROM board").fetchone())
+'''
+ler = "The board shows 3 attendances, and only 2 exist. The `(3, 2)` tells the story: the position is right and the total has gone past it. It is the dual write again, this time inside a single database, because someone used two transactions."
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE board (total INTEGER, position INTEGER)")
+database.execute("INSERT INTO board VALUES (0, 0)")
+database.commit()
+for crash in [True, False]:
+    position = database.execute("SELECT position FROM board").fetchone()[0]
+    for n in range(position + 1, 3):
+        database.execute("UPDATE board SET total = total + 1")
+        if crash and n == 2:
+            database.rollback()
+            break
+        database.execute("UPDATE board SET position = ?", (n,))
+        database.commit()
+print("Board:", database.execute("SELECT total, position FROM board").fetchone())
+'''
+porque = "Total and position go into the same transaction. The crash undoes both, and the restart begins from the right place. The `rollback` imitates what the database does by itself when a process dies without committing. This only holds if the position lives in the **same database** as the board."
+
+[agora]
+pedido = "The board in use shows 3 for class 7A because of the fault. Rebuild the model from the records, in a **new** table, compare it with the old one and show the differences before switching."
+dica = "A `Counter` plays the part of the new table. Compare the keys on both sides, because a class may exist on only one of them."
+solucao = '''
+from collections import Counter
+
+attendance = [(1, "7A"), (2, "7B"), (3, "7A"), (4, "8C")]
+old = {"7A": 3, "7B": 1}
+new = Counter(class_name for _, class_name in attendance)
+differences = {t: (old.get(t, 0), new[t]) for t in sorted(old.keys() | new.keys()) if old.get(t, 0) != new[t]}
+print("Differences:", differences)
+print("New board:", dict(sorted(new.items())))
+'''
+explica = "7A had one attendance too many, and 8C didn't appear at all. Building alongside and switching at the end keeps the screen up during the rebuild. This way back is only possible because the records were kept: if the queue deletes events after seven days, the source for the rebuild has to be the write table."
+
+[lembrar]
+resumo = "One table per question, position in the same transaction, age on show and a rehearsed rebuild."
+[[lembrar.perguntas]]
+p = "Why store the position along with the board?"
+r = "So that a crash neither adds twice nor skips a record. Either both move on, or neither does."
+[[lembrar.perguntas]]
+p = "What should the screen say besides the number?"
+r = "As of when it holds. A total with no time looks current, even when the projection has stopped."
+[[lembrar.perguntas]]
+p = "In an interview: \"does separating reads and writes require two databases?\""
+r = "No. CQRS asks for two models. They can be two tables in the same database, even updated in the same transaction, with no lag. Separate databases come later, if the load asks for them, and they bring the lag along. I start with an index, because in many cases that solves it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Blakeley, Larson and Tompa (1986), Efficiently updating materialized views"
+url = "https://doi.org/10.1145/16894.16861"
+apoia = "Keeping views ready speeds up queries, as long as they are maintained; the paper proposes re-evaluating only the part that changed. DOI 10.1145/16894.16861."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Materialized View pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+apoia = "The view can be rebuilt from the source, serves few queries and needs an alert when it goes stale."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, CQRS"
+url = "https://martinfowler.com/bliki/CQRS.html"
+apoia = "Two models, one for writing and one for reading, in specific parts of a system, with the warning that in most cases this adds complexity."
+
+[[visuais]]
+id = "lados"
+secao = "rodar"
+titulo = "One side records, the other answers"
+como = "Go down the drawing. The write side receives the facts. The projection takes each one to the board. The screen only talks to the board."
+alt = "The attendance table with 3 records goes through the projection, which stopped at position 2, to the board with 7A 1 and 7B 1; the screen reads the board"
+svg = '''
+<svg viewBox="0 0 400 392" font-family="system-ui"><rect width="400" height="392" fill="#0f1419"/><rect x="20" y="14" width="360" height="96" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="36" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Write: attendance</text><rect x="36" y="54" width="104" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="88" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1 7A</text><rect x="152" y="54" width="104" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="204" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">2 7B</text><rect x="268" y="54" width="104" height="42" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="320" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">3 7A</text><path d="M200 110 L200 146" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M200 146L194.0 136.0L206.0 136.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 110 L200 146"/></circle><rect x="80" y="150" width="240" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="173.6" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Projection</text><text x="200" y="193.1" font-size="15" fill="#a9b7c6" text-anchor="middle">stopped at 2</text><path d="M200 204 L200 240" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M200 240L194.0 230.0L206.0 230.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 204 L200 240"/></circle><rect x="60" y="244" width="280" height="66" rx="8" fill="#0b0f14" stroke="#facc15" stroke-width="3"/><text x="78" y="284" font-size="24" fill="#facc15" text-anchor="start" font-weight="700" font-family="ui-monospace, Menlo, monospace">7A</text><text x="170" y="284" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1</text><text x="230" y="284" font-size="24" fill="#facc15" text-anchor="start" font-weight="700" font-family="ui-monospace, Menlo, monospace">7B</text><text x="318" y="284" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">1</text><path d="M200 310 L200 342" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M200 342L194.0 332.0L206.0 332.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 310 L200 342"/></circle><rect x="80" y="346" width="240" height="38" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="370.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Head's screen</text></svg>
+'''
+[[visuais]]
+id = "tabelas"
+secao = "linhas"
+titulo = "Each table has the shape of its question"
+como = "Two tables. The left one has a row per fact. The right one, a row per class."
+alt = "Attendance table with n and class name, linked by feeds to the board table with class name, total and position"
+spec = '''{"type": "er", "title": "", "represents": "write and read", "entities": [{"id": "p", "label": "attendance", "fields": [{"name": "n", "type": "number", "pk": true}, {"name": "class", "type": "text"}]}, {"id": "q", "label": "board", "fields": [{"name": "class", "type": "text", "pk": true}, {"name": "total", "type": "number"}, {"name": "position", "type": "number"}]}], "rels": [{"from": "q", "to": "p", "card": "1:n", "label": "sums up"}]}'''

@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "When a program saves to the database and then tells a queue, there is an instant between the two steps. If it crashes there, one side knows the fact and the other doesn't."
+imagine = """
+In a bakery, someone writes an order in the notebook and then calls out to the kitchen: "one cake for five o'clock!" Between the writing and the calling, the phone rings. They answer, chat and forget to call out.
+
+The notebook says there is an order. The kitchen knows nothing. Nobody lied, and at five o'clock there is no cake. Calling out before writing doesn't solve it either: the kitchen may bake a cake nobody ordered.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank. When it confirms a transfer, the service saves to the database and publishes a notice to the queue that feeds the receipt. These are two systems, with no transaction covering both. This is called a **dual write**.
+
+The code simulates two runs. In the second, the program crashes right after the `commit`. The queue here is a Python list.
+"""
+codigo = '''
+import sqlite3
+
+for crash in ["none", "after the commit"]:
+    database = sqlite3.connect(":memory:")
+    database.execute("CREATE TABLE transfers (id TEXT, amount INTEGER)")
+    queue = []
+    database.execute("INSERT INTO transfers VALUES ('t1', 250)")
+    database.commit()
+    if crash == "none":
+        queue.append("t1")
+    saved = database.execute("SELECT count(*) FROM transfers").fetchone()[0]
+    print(f"Crash {crash}: database {saved}, queue {len(queue)}")
+'''
+pergunta = "In the second run, what is left: database 0 and queue 0, database 1 and queue 0, or database 1 and queue 1?"
+resposta = "Database 1 and queue 0. The `commit` already counted when the program crashed, and the notice never left. The money moved and the receipt won't arrive. No error shows up in the database or in the queue."
+
+[rodar]
+intro = "Compare the two lines on the screen. The only difference between the runs is line 9, which doesn't run. A real crash doesn't pick its moment: here it has a fixed place so that you can see the window."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It plays the part of the service's database."
+[[linhas]]
+n = 3
+faz = "Prepares two runs: one with no crash and one with a crash."
+porque = "The same code has to be seen in both cases. Testing only the happy path hides the window."
+[[linhas]]
+n = 4
+faz = "Opens an empty database."
+porque = "Each run starts from scratch."
+[[linhas]]
+n = 5
+faz = "Creates the transfers table."
+porque = "It is the service's source of truth."
+[[linhas]]
+n = 6
+faz = "Creates the empty queue."
+porque = "A real queue lives on another server, with its own confirmation."
+[[linhas]]
+n = 7
+faz = "Saves the transfer."
+porque = "Still inside the transaction: a crash here would leave nothing behind."
+[[linhas]]
+n = 8
+faz = "Commits the transaction."
+porque = "From here on the fact exists. The guarantee ends at this database and doesn't reach the queue."
+[[linhas]]
+n = 9
+faz = "Asks whether the program is still running."
+porque = "This is the instant between the two writes: the lesson's window."
+[[linhas]]
+n = 10
+faz = "Publishes the notice."
+porque = "It only happens if nothing failed before."
+[[linhas]]
+n = 11
+faz = "Counts what stayed in the database."
+porque = "Checking both sides is the only way to see the difference."
+[[linhas]]
+n = 12
+faz = "Shows both sides."
+porque = "1 and 1 in the first run; 1 and 0 in the second."
+
+[arquitetura]
+decisao = "Banco Alameda forbids dual writes for money. The service writes in one place only, its own database, and the notice is saved in the same transaction, to be published later by another process. The price is a delay between the fact and the notice, one more process to run, and the possibility of a repeated notice."
+validade = """
+Review the decision if one of these conditions changes:
+
+**Losing the notice does no harm.** To clear a cache that expires in a minute, a dual write can be accepted, as long as someone has written that choice down.
+
+**Both pieces of data now live in the same database.** An ordinary transaction solves it, with no new piece.
+"""
+[[arquitetura.opcoes]]
+nome = "One write only, notice derived from the database"
+ganha = "The fact and the notice exist together or not at all."
+custa = "A delay, a publisher to run and repeated notices."
+motivo = "Chosen: with money, a delay is tolerable and a silent mismatch is not."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Dual write with retries"
+ganha = "Little code and no new piece."
+custa = "The retry lives in the memory of the program that crashed."
+motivo = "Turned down: a retry covers a slow queue, but not a crash of the service itself."
+[[arquitetura.opcoes]]
+nome = "Two-phase commit between database and queue"
+ganha = "All or nothing across both systems."
+custa = "Both must support the protocol, and it blocks if the coordinator fails."
+motivo = "Turned down: the bank's queue doesn't take part in that protocol."
+
+[quebre]
+intro = "Someone suggests swapping the order: announce first, save later. \"That way the notice is never lost.\" The table has a limit of 1,000 per transfer."
+codigo = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE transfers (id TEXT, amount INTEGER CHECK (amount <= 1000))")
+queue = []
+queue.append("t2")
+try:
+    database.execute("INSERT INTO transfers VALUES ('t2', 5000)")
+    database.commit()
+except sqlite3.IntegrityError as error:
+    print(error)
+print("Announced:", queue, "Database:", database.execute("SELECT id FROM transfers").fetchall())
+'''
+ler = "The first line shows that the database refused the transfer: `CHECK constraint failed`. The second shows that the notice for `t2` is already in the queue. A receipt will go out for money that never moved. Swapping the order swapped the fault: before, a true notice was missing; now there is a false one."
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE transfers (id TEXT, amount INTEGER CHECK (amount <= 1000))")
+database.execute("CREATE TABLE notices (id TEXT)")
+for id, amount in [("t2", 5000), ("t3", 300)]:
+    try:
+        with database:
+            database.execute("INSERT INTO notices VALUES (?)", (id,))
+            database.execute("INSERT INTO transfers VALUES (?, ?)", (id, amount))
+    except sqlite3.IntegrityError as error:
+        print(id, error)
+print("Notices:", database.execute("SELECT id FROM notices").fetchall())
+print("Database:", database.execute("SELECT id FROM transfers").fetchall())
+'''
+porque = "The notice became a row in the same database. `with database` undoes both writes when one fails, so `t2` left no notice, even though its notice was inserted first. Something still has to carry the row to the queue. That is the next lesson."
+
+[agora]
+pedido = "The dual write has a second fault, which shows up **with no crash at all**. Ana and Bia change the same limit, and the service writes to two copies. The writes arrive in a different order at each copy. Show what each copy ends up with. Then give each write a version, created in one place only, and accept only a version higher than the current one."
+dica = "Keep each copy as a pair `(version, amount)`. The version is born where the order is decided, for example in the main database."
+solucao = '''
+order_a = [(1, 100), (2, 90)]
+order_b = [(2, 90), (1, 100)]
+
+def apply_writes(writes, with_version):
+    current = (0, 0)
+    for version, amount in writes:
+        if not with_version or version > current[0]:
+            current = (version, amount)
+    return current[1]
+
+print("Without version:", apply_writes(order_a, False), apply_writes(order_b, False))
+print("With version:", apply_writes(order_a, True), apply_writes(order_b, True))
+'''
+explica = "Without a version, one copy ends with 90 and the other with 100, for ever and with no error. With a version, both end with 90. Repeating the write wouldn't help: the problem is the order. Only a single place of writing can say which one came later."
+
+[lembrar]
+resumo = "Two writes to two systems leave a window; write in one place and derive the rest."
+[[lembrar.perguntas]]
+p = "Why doesn't announcing before saving solve it?"
+r = "Because the save can still fail. The notice has already gone out and announces something that didn't happen."
+[[lembrar.perguntas]]
+p = "Does retrying the publication remove the window?"
+r = "No. It covers a passing failure of the queue. If the service crashes between the two writes, nobody remembers there was something to repeat."
+[[lembrar.perguntas]]
+p = "In an interview: \"why not use a distributed transaction?\""
+r = "It requires the database and the queue to speak the same protocol and, in the classic two-phase version, it blocks if the coordinator fails. It is worth it where both sides offer it and the wait is acceptable. In this lesson's case, the queue doesn't take part."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kleppmann, Beresford and Svingen (2019), Online event processing"
+url = "https://doi.org/10.1145/3312527"
+apoia = "An article on achieving consistency between systems where distributed transactions haven't worked well. DOI 10.1145/3312527."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and Lamport (2006), Consensus on transaction commit"
+url = "https://doi.org/10.1145/1132863.1132867"
+apoia = "The classic two-phase commit blocks when the coordinator fails. DOI 10.1145/1132863.1132867."
+[[fontes]]
+tipo = "tecnica"
+texto = "Chris Richardson, Pattern: Transactional outbox"
+url = "https://microservices.io/patterns/data/transactional-outbox.html"
+apoia = "The problem of updating the database and sending the message atomically, and why two-phase commit is left out."
+
+[[visuais]]
+id = "janela"
+secao = "rodar"
+titulo = "The window sits between the two writes"
+como = "Read from top to bottom. The service does step 1, crashes in the red strip and never reaches step 2."
+alt = "The service saves to the database, crashes right after and doesn't publish to the queue; the database holds one transfer and the queue holds no notices"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="14" y="24" width="120" height="250" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74" y="54" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Service</text><rect x="262" y="24" width="124" height="74" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="324" y="57.7" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Database</text><text x="324" y="77.2" font-size="15" fill="#a9b7c6" text-anchor="middle">t1: 250</text><rect x="262" y="200" width="124" height="74" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="324" y="233.6" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Queue</text><text x="324" y="253.1" font-size="15" fill="#a9b7c6" text-anchor="middle">empty</text><path d="M134 61 L260 61" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M260 61L250.0 67.0L250.0 55.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M134 61 L260 61"/></circle><text x="197" y="50" font-size="16" fill="#e6edf3" text-anchor="middle">1. saves</text><rect x="8" y="122" width="384" height="54" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><path d="M28 137L52 161M52 137L28 161" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><text x="200" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">crash here</text><path d="M134 237 L260 237" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M260 237L250.0 243.0L250.0 231.0z" fill="#a9b7c6"/><text x="197" y="226" font-size="16" fill="#a9b7c6" text-anchor="middle">2. announces</text></svg>
+'''
+[[visuais]]
+id = "ordens"
+secao = "agora"
+titulo = "With no crash, two orders leave two truths"
+como = "The arrows show the path of each write. Compare the last one to reach each copy."
+alt = "Ana sets 100 and Bia sets 90; copy A gets 100 then 90 and ends with 90; copy B gets 90 then 100 and ends with 100"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="14" y="20" width="160" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="94" y="49" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana sets 100</text><rect x="226" y="20" width="160" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="306" y="49" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Bia sets 90</text><path d="M60 66 L60 146" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M60 146L54.0 136.0L66.0 136.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 66 L60 146"/></circle><path d="M140 66 L300 146" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M300 146L288.4 146.9L293.7 136.2z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M140 66 L300 146"/></circle><path d="M260 66 L110 146" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M110 146L116.0 136.0L121.6 146.6z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M260 66 L110 146"/></circle><path d="M345 66 L345 146" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M345 146L339.0 136.0L351.0 136.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M345 66 L345 146"/></circle><rect x="8" y="150" width="186" height="118" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><rect x="206" y="150" width="186" height="118" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="101" y="176" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Copy A</text><text x="299" y="176" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Copy B</text><text x="101" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">gets 100, then 90</text><text x="299" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">gets 90, then 100</text><text x="101" y="246" font-size="20" fill="#f472b6" text-anchor="middle" font-weight="700">ends with 90</text><text x="299" y="246" font-size="20" fill="#6aaeff" text-anchor="middle" font-weight="700">ends with 100</text></svg>
+'''

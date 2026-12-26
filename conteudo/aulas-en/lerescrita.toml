@@ -1,0 +1,206 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Whoever has written something expects to see it. When reads come from a copy that lags behind, return the version with the command and require that version on the next read."
+imagine = """
+You change your phone number at the club office. The clerk writes it on the card and hands you a receipt: "change number 8". At the front gate, the printed list is still yesterday's, with the old number.
+
+If you show the receipt, the gatekeeper sees that his list only goes up to change 7. He doesn't say your number is wrong. He says: "my list hasn't got to 8 yet, I'll ring the office".
+"""
+
+[preveja]
+intro = """
+**The case.** At Banco Alameda, a fictional bank, the balance on the screen comes from a read model. Rosa has 100 and pays 40. She goes back to the screen before the copy has been updated.
+
+The program compares two ways of checking. The copy is updated on one line, at the moment we choose.
+"""
+codigo = '''
+write_side = {"version": 7, "balance": 100}
+read_side = dict(write_side)
+
+def pay(amount):
+    write_side["balance"] -= amount
+    write_side["version"] += 1
+    return write_side["version"]
+
+def check(minimum):
+    if read_side["version"] < minimum:
+        return f"updating: have {read_side['version']}, need {minimum}"
+    return f"balance {read_side['balance']}"
+
+mine = pay(40)
+print("Without version:", check(0))
+print("With version:", check(mine))
+read_side.update(write_side)
+print("Later:", check(mine))
+'''
+pergunta = "What does the first check show right after the payment: 60, 100 or a notice?"
+resposta = "100. The payment went through, and the copy is still at version 7. Rosa concludes that it failed and pays again. Since the second time is a new intention, with a new key, idempotency doesn't stop it."
+
+[rodar]
+intro = "Compare the three lines. The second doesn't give the balance and is still better than the first: it knows that it doesn't know."
+
+[[linhas]]
+n = 1
+faz = "Creates the write side, at version 7."
+porque = "The version goes up with each change to this account."
+[[linhas]]
+n = 2
+faz = "Copies it to the read side."
+porque = "The two start out the same."
+[[linhas]]
+n = 4
+faz = "Defines the pay command."
+porque = "It only touches the write side."
+[[linhas]]
+n = 5
+faz = "Takes off the amount."
+porque = "The truth is now 60."
+[[linhas]]
+n = 6
+faz = "Raises the version."
+porque = "In a real database, balance and version change in the same transaction."
+[[linhas]]
+n = 7
+faz = "Returns the new version."
+porque = "It is the receipt the screen takes to the next check."
+[[linhas]]
+n = 9
+faz = "Defines the check, with the lowest version accepted."
+porque = "Whoever asks says how far they need it to go."
+[[linhas]]
+n = 10
+faz = "Compares the copy with the minimum."
+porque = "It is the only question that separates late from wrong."
+[[linhas]]
+n = 11
+faz = "Replies that it hasn't got there yet."
+porque = "The screen can show \"updating\" instead of an old number."
+[[linhas]]
+n = 12
+faz = "Replies with the copy's balance."
+porque = "The write side wasn't disturbed."
+[[linhas]]
+n = 14
+faz = "Pays 40 and keeps version 8."
+porque = "The app has to keep this number."
+[[linhas]]
+n = 15
+faz = "Checks without requiring anything."
+porque = "It shows 100, with no warning."
+[[linhas]]
+n = 16
+faz = "Checks requiring version 8."
+porque = "The copy is at 7, and the reply says so."
+[[linhas]]
+n = 17
+faz = "The copy catches up with the write side."
+porque = "The lag has passed here."
+[[linhas]]
+n = 18
+faz = "Checks again with the same requirement."
+porque = "It now shows 60."
+
+[arquitetura]
+decisao = "At Banco Alameda, every command returns the account's version, and the app sends it with the reads that follow. The read waits up to 300 milliseconds for the copy; if it doesn't arrive, it goes to the write side, with a limit. The price is carrying the version in every reply, a short wait right after paying and extra load on the write side when the copy lags."
+validade = """
+**The copy is now updated in the same transaction.** There is no lag, and the version loses this role.
+
+**The reader is someone else.** A manager who looks at Rosa's account doesn't hold her receipt. For the manager, show the time of the data.
+
+**The copy has stopped for hours.** Sending every read to the write side may bring it down. Above the limit, show "updating" and alert the team.
+"""
+[[arquitetura.opcoes]]
+nome = "Require the version on the read"
+ganha = "Rosa never sees the account without her own payment."
+custa = "One more number in every exchange."
+motivo = "Chosen: it protects whoever wrote and leaves the other reads on the copy."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Always read from the write side"
+ganha = "No old reads."
+custa = "The copy no longer relieves the database."
+motivo = "Turned down: the balance screen is the one opened most in the app."
+[[arquitetura.opcoes]]
+nome = "Accept the lag and say so on the screen"
+ganha = "Nothing to build beyond a text."
+custa = "People are left not knowing whether the payment went in."
+motivo = "Turned down for money. It does for a like counter."
+
+[quebre]
+intro = "Someone measured the lag, saw that it is nearly always under half a second and made the screen wait one second before reading. The lags are invented."
+codigo = '''
+lags = [0.2, 0.4, 0.3, 2.5]
+wait = 1.0
+seen = []
+for lag in lags:
+    seen.append("new" if lag <= wait else "old")
+print("Four reads:", seen)
+'''
+ler = "The fourth read shows the old balance, with no warning. The first three waited a whole second for no reason. A fixed time is a bet on the lag: it punishes the good cases and doesn't cover the tail."
+conserto = '''
+lags = [0.2, 0.4, 0.3, 2.5]
+wait = 1.0
+seen = []
+for lag in lags:
+    if lag <= wait:
+        seen.append(f"{lag}s: from the read side")
+    else:
+        seen.append(f"{wait}s: write side (fallback)")
+print("Four reads:", seen)
+'''
+porque = "The check requires the version, so it knows **when** the copy has arrived. It carries on as soon as it can, and the second becomes a ceiling, not a wait. After the ceiling, it goes to the write side, which has the right answer. Limit how many reads can take that detour at the same time."
+
+[agora]
+pedido = "There are two copies, and each check may land on either of them. Rosa refreshes the screen three times and receives versions 8, 7 and 9. Without care, the balance goes backwards. Write the app side that keeps the highest version seen and ignores an older reply."
+dica = "Keep the pair of version and balance that is on the screen. Replace it only if the version that arrived is higher."
+solucao = '''
+replies = [(8, 60), (7, 100), (9, 85)]
+on_screen = (0, None)
+for version, balance in replies:
+    if version > on_screen[0]:
+        on_screen = (version, balance)
+        print("On screen:", balance)
+    else:
+        print("ignore", version, balance)
+'''
+explica = "The screen showed 60, ignored the 100 and moved on to 85. This is called a **monotonic read**: whoever has seen a value doesn't go back to an earlier one. It is a different guarantee from reading your own write. Both are per session: if Rosa opens another device, it doesn't know about version 8, unless the server keeps it."
+
+[lembrar]
+resumo = "The command returns the version; the read requires it; the screen never goes backwards."
+[[lembrar.perguntas]]
+p = "Why doesn't a one-second cache guarantee reading your own write?"
+r = "It limits the age of the data, not what it contains. Within that second, the person still sees the earlier value."
+[[lembrar.perguntas]]
+p = "What is the difference between read your writes and monotonic reads?"
+r = "The first is about what I wrote. The second is about what I have already seen, even if someone else wrote it."
+[[lembrar.perguntas]]
+p = "In an interview: \"someone paid and the balance stayed the same. What do you do?\""
+r = "I confirm that the payment reached the write side and measure the copy's lag. In the design, the command returns the version, the next read requires it and the screen says \"updating\" until it arrives. An alarm on the lag, and a ceiling on the reads that divert to the write side."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vogels (2009), Eventually consistent"
+url = "https://doi.org/10.1145/1435417.1435432"
+apoia = "The trade-off between consistency and availability at worldwide scale and the names of the guarantees on the reader's side, among them read-your-writes and monotonic reads. DOI 10.1145/1435417.1435432."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis and others (2013), Highly available transactions"
+url = "https://doi.org/10.14778/2732232.2732237"
+apoia = "A classification of which guarantees can and can't be offered without losing availability during a partition. DOI 10.14778/2732232.2732237."
+
+[[visuais]]
+id = "telas"
+secao = "rodar"
+titulo = "An old number misleads; a notice doesn't"
+como = "Two phones, right after the same payment. Only the one on the right knows that the copy is behind."
+alt = "The phone on the left shows a balance of 100 and prompts paying again; the one on the right shows payment made and balance updating"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><text x="105" y="26" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">without version</text><text x="295" y="26" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">with version</text><rect x="30" y="40" width="150" height="226" rx="18" fill="#0b0f14" stroke="#fb8b8b" stroke-width="3"/><rect x="85" y="50" width="40" height="6" rx="3" fill="#475569"/><rect x="220" y="40" width="150" height="226" rx="18" fill="#0b0f14" stroke="#34d399" stroke-width="3"/><rect x="275" y="50" width="40" height="6" rx="3" fill="#475569"/><text x="105" y="92" font-size="16" fill="#a9b7c6" text-anchor="middle">Balance</text><text x="105" y="136" font-size="38" fill="#e6edf3" text-anchor="middle" font-weight="700">100</text><rect x="46" y="190" width="118" height="44" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2"/><text x="105" y="217.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pay 40?</text><text x="295" y="92" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Paid: 40</text><path d="M285 114L293 122L305 105" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="295" y="160" font-size="16" fill="#a9b7c6" text-anchor="middle">Balance</text><text x="295" y="188" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">updating</text><g fill="none" stroke-width="5" stroke-linecap="round"><circle cx="295" cy="226" r="16" stroke="#3a3213"/><path class="move" d="M295 210a16 16 0 0 1 16 16" stroke="#facc15"><animateTransform attributeName="transform" type="rotate" from="0 295 226" to="360 295 226" dur="1.8s" repeatCount="indefinite"/></path></g><text x="105" y="296" font-size="17" fill="#e6edf3" text-anchor="middle">pays twice</text><text x="295" y="296" font-size="17" fill="#e6edf3" text-anchor="middle">waits for version 8</text></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "The version travels with the question"
+como = "Sequence. Follow the number 8: it leaves the write side, goes through the app and reaches the read side."
+alt = "The app sends pay 40 to the write side, gets version 8, asks the read side for the balance at version 8 or later and gets updating; then asks again and gets 60"
+spec = '''{"type": "sequence", "title": "", "represents": "reading your own write", "width": 640, "tipos": {"app": "Who asks", "gold": "Source of truth", "silver": "Copy"}, "participants": [{"id": "e", "label": "Write side", "kind": "gold"}, {"id": "a", "label": "App", "kind": "app"}, {"id": "l", "label": "Read side", "kind": "silver"}], "messages": [{"from": "a", "to": "e", "label": "pay 40", "kind": "sync"}, {"from": "e", "to": "a", "label": "version 8", "kind": "return"}, {"from": "a", "to": "l", "label": "balance, 8 or later", "kind": "sync"}, {"from": "l", "to": "a", "label": "updating", "kind": "return"}, {"from": "a", "to": "l", "label": "balance, 8 or later", "kind": "sync"}, {"from": "l", "to": "a", "label": "60", "kind": "return"}]}'''

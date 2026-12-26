@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A saga splits a long operation into local transactions. When a step fails, the earlier ones are compensated by new actions. Compensating doesn't erase what happened."
+imagine = """
+You are organising a party: you pay the deposit for the hall, order the food and book the band. The band cancels. There is no button that rewinds the week. You phone the hall and get part of the deposit back, then phone the caterers and cancel.
+
+Each call is a new action, with its own rule. The bank statement shows the deposit paid **and** the refund. And once the invitations have been delivered, you no longer cancel: you look for another band until you find one.
+"""
+
+[preveja]
+intro = """
+**The case.** At Banco Alameda, a fictional bank, taking out a loan goes through four services, each with its own database. Once the money lands in the person's account, it can be spent. That step is the **pivot**: before it, you compensate; after it, you repeat until it completes.
+
+The code goes through the steps twice, with the failure in different places.
+"""
+codigo = '''
+steps = ["reserve limit", "charge fee", "credit account", "issue contract"]
+undo = {"reserve limit": "release limit", "charge fee": "refund fee"}
+for failure in ["credit account", "issue contract"]:
+    history = []
+    for step in steps:
+        if step != failure:
+            history.append(step)
+        elif "credit account" in history:
+            history.append("retry " + step)
+        else:
+            history += [undo[done] for done in reversed(history)]
+            break
+    print(f"Failure in {failure}: {history}")
+'''
+pergunta = "When the failure is in `issue contract`, is the fee refunded: yes or no?"
+resposta = "No. The credit has already happened, so the saga retries issuing the contract. In the first failure, before the credit, it refunds the fee and then releases the limit, in reverse order."
+
+[rodar]
+intro = "Compare the two histories. In the first, nothing vanished: `charge fee` is still there, followed by `refund fee`. The model assumes that the undo actions and the retry work first time. In real life, they fail too."
+
+[[linhas]]
+n = 1
+faz = "Lists the steps in order."
+porque = "Each one is a complete transaction in one service. No transaction covers all four."
+[[linhas]]
+n = 2
+faz = "Links each step that can be compensated to its undo action."
+porque = "It is a business rule, written with those who know the product. `credit account` has no undo here, on purpose."
+[[linhas]]
+n = 3
+faz = "Tries two failures in different places."
+porque = "Where it fails decides whether the saga goes backwards or forwards."
+[[linhas]]
+n = 4
+faz = "Starts an empty history."
+porque = "In a real system it is on disk, so that the saga can continue after a crash."
+[[linhas]]
+n = 5
+faz = "Goes through the steps."
+porque = "One at a time, because each depends on the one before."
+[[linhas]]
+n = 6
+faz = "Asks whether this step worked."
+porque = "Failing here means a definite refusal, not a delay."
+[[linhas]]
+n = 7
+faz = "Records the completed step."
+porque = "What was done is already visible to other people."
+[[linhas]]
+n = 8
+faz = "Asks whether the pivot has been passed."
+porque = "With the money in the account, going back is no longer a safe option."
+[[linhas]]
+n = 9
+faz = "Retries the step that failed."
+porque = "After the pivot, steps must be repeatable and must complete one day."
+[[linhas]]
+n = 10
+faz = "Handles the failure before the pivot."
+porque = "Here you can still compensate."
+[[linhas]]
+n = 11
+faz = "Adds the undo actions, from last to first."
+porque = "Reverse order is a good start, not a law. More sensitive data may be compensated first."
+[[linhas]]
+n = 12
+faz = "Ends the saga."
+porque = "The next steps must not start."
+[[linhas]]
+n = 13
+faz = "Shows the history."
+porque = "It is the evidence of what was done and what was given back."
+
+[arquitetura]
+decisao = "Banco Alameda uses a saga with the credit as the pivot. Every step that can be refused comes before it; after it there are only repeatable steps. The price is living with visible intermediate states, writing and testing each undo action, and having people ready for the cases in which compensation doesn't work."
+validade = """
+**The business can't tolerate seeing the middle.** If a reserved limit with no credit is unacceptable, put both pieces of data in the same service and use a transaction.
+
+**There is no acceptable compensation.** A letter that has been posted doesn't come back. If a step like that has to come early, the saga's order must change.
+
+**The four services have become one.** With a single database, the saga costs more than it solves.
+"""
+[[arquitetura.opcoes]]
+nome = "Saga with the credit as pivot"
+ganha = "Each service commits on its own and doesn't hold up the others."
+custa = "Visible intermediate states and undo actions to maintain."
+motivo = "Chosen: the assessment can take minutes, and the bank accepts showing \"in progress\"."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One distributed transaction across all four"
+ganha = "Nobody sees the middle."
+custa = "Resources held while the slowest one decides."
+motivo = "Turned down: holding a person's limit for minutes would block their purchases."
+[[arquitetura.opcoes]]
+nome = "No automatic undo, with manual fixes"
+ganha = "Nothing to program now."
+custa = "Human work that grows with volume."
+motivo = "Turned down as the rule. It stays as a last resort, with an alert and an owner."
+
+[quebre]
+intro = "The undo was written as if it were a real \"undo\": keep the old balance and put it back. In the middle of the saga, the person withdrew 30."
+codigo = '''
+balance = 100
+balance_before = balance
+balance -= 20
+balance -= 30
+balance = balance_before
+print("Final balance:", balance)
+'''
+ler = "The balance goes back to 100 and the withdrawal of 30 disappears. The program doesn't complain. A saga has no isolation: between a step and its undo, other operations touch the same data. Restoring a snapshot erases someone else's work."
+conserto = '''
+entries = [("balance", 100)]
+entries.append(("fee", -20))
+entries.append(("withdrawal", -30))
+entries.append(("refund", 20))
+print("Final balance:", sum(v for _, v in entries))
+print(entries)
+'''
+porque = "The compensation is a new entry, with the opposite sign, and the withdrawal still stands: 70. The statement tells the whole story. The person also needs to be told about the refund, because they saw the fee leave."
+
+[agora]
+pedido = "Compensation can also crash halfway and be repeated. Write `compensate(saga, step, balance)` so that refunding the fee twice has a single effect. The person has 80 and the fee was 20. Show the balance after two calls, and the result for a second saga."
+dica = "Join the saga and the step into a key. Remember that, in a real database, the key and the refund go in the same transaction."
+solucao = '''
+applied = set()
+
+def compensate(saga, step, balance):
+    key = (saga, step)
+    if key in applied:
+        return balance
+    applied.add(key)
+    return balance + 20
+
+balance = 80
+for _ in range(2):
+    balance = compensate("s1", "charge fee", balance)
+print("s1:", balance)
+balance = compensate("s2", "charge fee", balance)
+print("s2:", balance)
+'''
+explica = "Two calls for `s1` give 100, not 120. Saga `s2` has a different key and gets its own refund: 120. Without the saga's number in the key, the second loan would get no refund."
+
+[lembrar]
+resumo = "Before the pivot, compensate with new actions; after it, repeat until it completes."
+[[lembrar.perguntas]]
+p = "What is the difference between undoing and compensating?"
+r = "Undoing pretends nothing happened. Compensating is a new action that balances the effect and leaves both in the history."
+[[lembrar.perguntas]]
+p = "What should come before the pivot?"
+r = "Everything that can be refused and still has an acceptable way back."
+[[lembrar.perguntas]]
+p = "In an interview: \"does a saga guarantee atomicity?\""
+r = "It brings the operation to a coherent end: all completed, or what was done compensated. Along the way, intermediate states are visible, because there is no isolation. I handle that with reservations, versions and named states on the screen."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina and Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "The definition of a saga: a sequence of transactions that completes or is amended by compensating transactions. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Compensating Transaction pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+apoia = "Compensation can fail, should be repeatable and doesn't always return the system to its initial state."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Saga pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+apoia = "The lack of isolation between sagas and the countermeasures, such as semantic locks and rereading values."
+
+[[visuais]]
+id = "pivo"
+secao = "linhas"
+titulo = "The credit splits the saga in two"
+como = "Go down the left side. The pink arrows are the undo actions, before the line. After it, the arrow turns on the step itself."
+alt = "Four steps from top to bottom; reserve limit and charge fee have an undo; credit account is the point of no return; issue contract repeats until it works"
+svg = '''
+<svg viewBox="0 0 400 360" font-family="system-ui"><rect width="400" height="360" fill="#0f1419"/><rect x="12" y="14" width="190" height="48" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="107" y="43.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1. reserve limit</text><rect x="12" y="92" width="190" height="48" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="107" y="121.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2. charge fee</text><rect x="12" y="184" width="190" height="52" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="107" y="215.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3. credit account</text><rect x="12" y="290" width="190" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="107" y="319.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4. issue contract</text><path d="M107 62 L107 90" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M107 90L101.0 80.0L113.0 80.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 62 L107 90"/></circle><path d="M107 140 L107 182" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M107 182L101.0 172.0L113.0 172.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 140 L107 182"/></circle><path d="M107 236 L107 288" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M107 288L101.0 278.0L113.0 278.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M107 236 L107 288"/></circle><path d="M202 38 L240 38" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M240 38L230.0 44.0L230.0 32.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 38 L240 38"/></circle><path d="M202 116 L240 116" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M240 116L230.0 122.0L230.0 110.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 116 L240 116"/></circle><rect x="244" y="14" width="146" height="48" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="317" y="43.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">release limit</text><rect x="244" y="92" width="146" height="48" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="317" y="121.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">refund fee</text><path d="M8 262H392" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="390" y="254" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">point of no return</text><path d="M202 302 L226 302 L226 328 L204 328" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M204 328L214.0 322.0L214.0 334.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M202 302 L226 302 L226 328 L204 328"/></circle><text x="236" y="320" font-size="15" fill="#a9b7c6" text-anchor="start">repeats until it works</text></svg>
+'''
+[[visuais]]
+id = "saldo"
+secao = "quebre"
+titulo = "The refund adds 20 and respects the withdrawal of 30"
+como = "Waterfall. Each bar starts where the previous one stopped. The withdrawal stays in the middle."
+alt = "Waterfall: start 100, fee minus 20, withdrawal minus 30, refund plus 20, end 70"
+spec = '''{"type": "waterfall", "title": "", "represents": "the balance during the saga", "steps": [{"label": "Start", "value": 100, "total": true}, {"label": "Fee", "value": -20}, {"label": "Withdraw", "value": -30}, {"label": "Refund", "value": 20}, {"label": "End", "value": 70, "total": true}]}'''

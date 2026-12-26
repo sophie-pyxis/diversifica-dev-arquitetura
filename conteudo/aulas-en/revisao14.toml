@@ -1,0 +1,227 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Capacity, failure, consistency and messages turn up together in any incident. This review shuffles the blocks, so that you find out what you recognise without the clue of a title."
+imagine = """
+In goalkeeping practice, ten shots in a row to the same corner make everyone happy. In a match, the ball comes from anywhere, and the first task is to read the shot.
+
+Today the shots are mixed. Getting some wrong is part of the practice: each miss tells you which lesson to redo.
+"""
+
+[preveja]
+intro = """
+**Before looking at the code**, answer on paper, without looking anything up. What do you know after a timeout? Why can three replicas, writing to two and reading from one, return an old value? What does the outbox promise? When do you compensate and when do you retry? The answers are at the end.
+
+Now read one evening of sales at the Aurora Theatre, which is fictional. Three sums, from three different blocks.
+"""
+codigo = '''
+arrivals, duration = 50, 0.4
+print("In progress:", arrivals * duration)
+
+messages = [("m1", 1, 100), ("m3", 3, 60), ("m1", 1, 100), ("m2", 2, 80)]
+seen, version, seats = [], 0, 0
+for id, v, free in messages:
+    if id in seen:
+        continue
+    seen.append(id)
+    if v > version:
+        version, seats = v, free
+print("Seats:", seats, "unique:", len(seen))
+
+replicas, writes, reads = 3, 2, 1
+print("Reads overlap writes:", reads + writes > replicas)
+'''
+pergunta = "The last message to arrive says 80 seats. Should the screen show 60, 80 or 100?"
+resposta = "60. Message `m2` arrived last and is older: version 2 against 3. The repeat of `m1` was recognised by its number. These are two different protections, one against repeats and one against wrong order."
+
+[rodar]
+intro = "For each line on the screen, name the block: capacity, messages or consistency. Then remove the `if v > version` in your head and say what the screen would show."
+
+[[linhas]]
+n = 1
+faz = "Sets 50 requests per second and 0.4 seconds for each."
+porque = "They are invented numbers, averages over a stable period."
+[[linhas]]
+n = 2
+faz = "Multiplies the two."
+porque = "This is Little's law: 20 requests in progress, on average."
+[[linhas]]
+n = 4
+faz = "Lists the messages in order of arrival."
+porque = "There is one repeat and one late arrival. Delivery promises neither uniqueness nor order."
+[[linhas]]
+n = 5
+faz = "Prepares the seen set, the version and the seats."
+porque = "It is the consumer's state."
+[[linhas]]
+n = 6
+faz = "Goes through each message."
+porque = "Id, version and value play different parts."
+[[linhas]]
+n = 7
+faz = "Checks whether it has seen this id."
+porque = "It protects against repeats."
+[[linhas]]
+n = 8
+faz = "Skips the repeat."
+porque = "The effect has already been applied."
+[[linhas]]
+n = 9
+faz = "Records the id."
+porque = "In a database, it goes in the same transaction as the effect."
+[[linhas]]
+n = 10
+faz = "Compares the version with the current one."
+porque = "It protects against a message that arrives out of order."
+[[linhas]]
+n = 11
+faz = "Updates version and seats."
+porque = "It only moves forward."
+[[linhas]]
+n = 12
+faz = "Shows the result."
+porque = "60 seats, with three unique messages."
+[[linhas]]
+n = 14
+faz = "Sets three replicas, writes to two, reads from one."
+porque = "It is a fast configuration for reads."
+[[linhas]]
+n = 15
+faz = "Checks whether reads and writes always meet."
+porque = "1 + 2 is not more than 3. A read may land on the replica that was left behind."
+
+[arquitetura]
+decisao = "The Aurora Theatre sells seats in a single database, with a transaction and a key per purchase, and sends emails and statistics through the outbox. The price is that sales stop if that database stops, and that the email may be late or repeated."
+validade = """
+**An opening night has gone past the database's capacity.** Before splitting the data, measure the queue and limit who comes in.
+
+**The theatre now sells through partners.** A seat held outside the database needs a reservation with a deadline and compensation.
+
+**Selling twice has become acceptable.** If spare seats are guaranteed, confirming afterwards may cost less.
+"""
+[[arquitetura.opcoes]]
+nome = "One database for the seat, outbox for the rest"
+ganha = "Each seat has a single owner, and the notice doesn't vanish."
+custa = "Sales depend on that database."
+motivo = "Chosen: there are 20 requests in progress, and one database copes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Replicas that accept sales"
+ganha = "It keeps selling during a partition."
+custa = "Two replicas may sell the same seat."
+motivo = "Turned down: there is no half seat to settle the conflict."
+[[arquitetura.opcoes]]
+nome = "A distributed lock per seat"
+ganha = "It works across several databases."
+custa = "An expired lock needs a fencing token at the destination."
+motivo = "Turned down: a unique constraint does the same here, with no new piece."
+
+[quebre]
+intro = "The sale went through, and the reply was lost on the way. The program treated the missing reply as a failure."
+codigo = '''
+sold = []
+
+def sell(seat):
+    sold.append(seat)
+    raise TimeoutError("no reply")
+
+for attempt in range(2):
+    try:
+        sell("A1")
+    except TimeoutError as error:
+        print(error)
+print("Sales of A1:", sold.count("A1"))
+'''
+ler = "Seat A1 was sold twice. Both messages say `no reply`, and neither says that it failed. After a timeout there are three possibilities: it didn't arrive, it arrived and failed, or it arrived and worked. The program picked one without knowing."
+conserto = '''
+sold = {}
+
+def sell(key, seat):
+    if key not in sold:
+        sold[key] = seat
+        raise TimeoutError("no reply")
+    return sold[key]
+
+for attempt in range(2):
+    try:
+        print(sell("c-9", "A1"))
+    except TimeoutError as error:
+        print(error)
+print("Sales of A1:", list(sold.values()).count("A1"))
+'''
+porque = "The key is born with the intention to buy and goes unchanged in both attempts. On the second, the server returns the stored result. Repeating became safe, and the person gets the reply that was lost. If you missed it, redo \"The reply that never arrived\" and \"Do it twice with a single effect\"."
+
+[agora]
+pedido = "Four tickets have come in with measures, without the name of the problem. Write the function that gives the **first step**: saved and not announced; more notices than facts; version read lower than the one required; more than 3 calls per request."
+dica = "Each ticket brings only some measures. Use `get` with a value that doesn't trigger the rule."
+solucao = '''
+def first_step(m):
+    if m.get("saved") and not m.get("announced"):
+        return "publish through the outbox"
+    if m.get("notices", 0) > m.get("facts", 0):
+        return "store the message number"
+    if m.get("read_version", 0) < m.get("required", 0):
+        return "require the version on the read"
+    if m.get("calls", 0) > 3 * m.get("requests", 1):
+        return "retry in one layer only"
+    return "watch"
+
+symptoms = {
+    "the email never arrived": {"saved": True, "announced": False},
+    "two identical emails": {"notices": 2, "facts": 1},
+    "the balance went back": {"read_version": 7, "required": 8},
+    "the partner went down for good": {"calls": 27, "requests": 1},
+}
+for text, measures in symptoms.items():
+    print(f"{text}: {first_step(measures)}")
+'''
+explica = "The phrases came from users, and the measures point to the block. Write down the ones you missed or took long to decide. Redo those lessons in two days, not now: the gap is part of the practice. The last case is three layers with three attempts each: 3 times 3 times 3."
+
+[lembrar]
+resumo = "Id against repeats, version against disorder, key against doubt, deadline against waiting."
+[[lembrar.perguntas]]
+p = "What do you know after a timeout?"
+r = "That the reply didn't arrive. The effect may have happened. Look it up by key or retry with the same key. If you missed it, redo \"The reply that never arrived\"."
+[[lembrar.perguntas]]
+p = "Why can writing to two of three and reading from one return an old value?"
+r = "Because the two groups may have no replica in common. Reading from two guarantees that they meet, and is slower. If you missed it, redo \"Quorum and consensus\"."
+[[lembrar.perguntas]]
+p = "What does the outbox promise?"
+r = "That the notice exists if the fact exists, and that it goes out at least once. The single effect depends on the receiver. If you missed it, redo \"Transactional outbox\"."
+[[lembrar.perguntas]]
+p = "In an interview: \"when do you compensate and when do you retry?\""
+r = "Before the point of no return, I compensate for the completed steps with new actions. After it, I retry the next ones until they complete, with a key and an alarm. I also say which step is the point of no return. If you missed it, redo \"Sagas and compensation\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpicke and Roediger (2008), The Critical Importance of Retrieval for Learning"
+url = "https://doi.org/10.1126/science.1152408"
+apoia = "In a study with foreign vocabulary, repeated testing helped later recall a great deal, and repeated studying didn't. DOI 10.1126/science.1152408."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer, Dedrick and Stershic (2015), Interleaved practice improves mathematics learning"
+url = "https://doi.org/10.1037/edu0000001"
+apoia = "Mixed exercises make you choose the strategy from the problem itself. DOI 10.1037/edu0000001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Messages may be retried, and idempotence makes that acceptable. DOI 10.1145/2160718.2160734."
+
+[[visuais]]
+id = "chutes"
+secao = "imagine"
+titulo = "First read the shot, then save it"
+como = "Illustration. Four balls, one from each block, come at the goal from different sides. The goalkeeper has to recognise each one."
+alt = "A goal with a goalkeeper in the centre and four balls named capacity, failure, consistency and messages coming from the four corners"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect width="400" height="290" fill="#17202c"/><rect y="236" width="400" height="54" fill="#1d3a2c"/><path d="M70 236V44H330V236" fill="none" stroke="#e6edf3" stroke-width="8"/><g stroke="#475569" stroke-width="1.5"><path d="M110 48V236M150 48V236M190 48V236M230 48V236M270 48V236M74 84H326M74 124H326M74 164H326M74 204H326"/></g><g class="move"><circle cx="200" cy="120" r="17" fill="#f3c9a5"/><path d="M183 118q0-20 17-20t17 20q-17-8-34 0z" fill="#2b1d14"/><path d="M200 138v50M200 188l-22 46M200 188l22 46" stroke="#c084fc" stroke-width="20" stroke-linecap="round"/><path d="M196 148l-52-30M204 148l52-30" stroke="#c084fc" stroke-width="13" stroke-linecap="round"/><circle cx="141" cy="116" r="11" fill="#facc15"/><circle cx="259" cy="116" r="11" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="-6 0;6 0;-6 0" dur="2.4s" repeatCount="indefinite"/></g><circle cx="36" cy="56" r="15" fill="#6aaeff" stroke="#0f1419" stroke-width="3"/><path d="M30 53l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="12" y="24" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">capacity</text><circle cx="364" cy="56" r="15" fill="#fb8b8b" stroke="#0f1419" stroke-width="3"/><path d="M358 53l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="388" y="24" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">failure</text><circle cx="36" cy="212" r="15" fill="#34d399" stroke="#0f1419" stroke-width="3"/><path d="M30 209l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="12" y="276" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">consistency</text><circle cx="364" cy="212" r="15" fill="#facc15" stroke="#0f1419" stroke-width="3"/><path d="M358 209l6-5 6 5-2 7h-8z" fill="#0f1419"/><text x="388" y="276" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">messages</text></svg>
+'''
+[[visuais]]
+id = "quorum"
+secao = "rodar"
+titulo = "A read may land on the replica left behind"
+como = "Three replicas. The write reached the two on the left. The dashed read went to the third and brought back version 2."
+alt = "The write of version 3 reaches replicas A and B; the read goes to replica C, which has version 2"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="40" y="14" width="180" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="130" y="42.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">write to 2</text><rect x="262" y="14" width="126" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="325" y="42.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">read from 1</text><path d="M90 60 L72 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M72 118L69.2 106.7L80.7 110.2z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M90 60 L72 118"/></circle><path d="M170 60 L198 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M198 118L188.2 111.6L199.1 106.4z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M170 60 L198 118"/></circle><path d="M325 118 L325 62" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M325 62L331.0 72.0L319.0 72.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M325 118 L325 62"/></circle><rect x="12" y="122" width="116" height="70" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="70" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">replica A</text><text x="70" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">version 3</text><rect x="142" y="122" width="116" height="70" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">replica B</text><text x="200" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">version 3</text><rect x="272" y="122" width="116" height="70" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="330" y="153.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">replica C</text><text x="330" y="172.8" font-size="15" fill="#a9b7c6" text-anchor="middle">version 2</text><text x="200" y="238" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">2 + 1 is not more than 3</text></svg>
+'''

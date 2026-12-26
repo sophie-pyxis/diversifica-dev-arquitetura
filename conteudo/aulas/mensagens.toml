@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quatro nomes descrevem quase toda troca de mensagens: o canal leva, o roteador escolhe o caminho, o tradutor muda o formato e o agregador junta as partes."
+imagine = """
+Em um restaurante, o pedido da mesa 4 vai para o trilho de comandas. Alguém lê cada papel e o prende no lado certo: fogão ou saladas. A ajudante nova não entende as abreviações, e a colega as escreve por extenso. No fim, uma pessoa segura os pratos até a mesa 4 ficar completa.
+
+Trilho, separação, explicação e montagem são trabalhos diferentes. Se o prato sai errado, a equipe sabe a quem perguntar.
+"""
+
+[preveja]
+intro = "**O caso.** A Cooperativa Maré, fictícia, recebe pagamentos por Pix e por boleto. Cada lote tem duas partes, uma de cada tipo, e cada tipo chega em um formato. O programa procura as quatro peças. As listas fazem o papel dos canais; em um sistema real, eles ficam em outro servidor."
+codigo = '''
+entrada = [
+    {"lote": "A", "tipo": "pix", "valor": "10,50"},
+    {"lote": "A", "tipo": "boleto", "centavos": 2000},
+    {"lote": "B", "tipo": "pix", "valor": "3,00"},
+]
+canais = {"pix": [], "boleto": []}
+for m in entrada:
+    canais[m["tipo"]].append(m)
+traduzidas = [(m["lote"], int(m["valor"].replace(",", ""))) for m in canais["pix"]]
+traduzidas += [(m["lote"], m["centavos"]) for m in canais["boleto"]]
+lotes = {"A": [], "B": []}
+for lote, centavos in traduzidas:
+    lotes[lote].append(centavos)
+for lote, partes in lotes.items():
+    print(f"Lote {lote}: {len(partes)} de 2 partes, {sum(partes)} centavos")
+'''
+pergunta = "O lote B está pronto para ser fechado: sim ou não?"
+resposta = "Não. Ele tem 1 de 2 partes. O lote A juntou 1.050 e 2.000 centavos e chegou a 3.050. Só o agregador sabe dizer isso, porque é a única peça que guarda o que já chegou."
+
+[rodar]
+intro = "Pare depois da linha 8 e veja as duas listas em `canais`: o conteúdo não mudou, só o lugar. Depois compare com `traduzidas`, em que o formato virou um só."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista do que chegou."
+porque = "É o canal de entrada: quem enviou não sabe quem vai ler."
+[[linhas]]
+n = 2
+faz = "Um Pix do lote A, com valor em texto."
+porque = "`lote` é o identificador que liga as partes. Sem ele, nada pode ser juntado depois."
+[[linhas]]
+n = 3
+faz = "Um boleto do mesmo lote, já em centavos."
+porque = "O mesmo fato chega em outro formato, porque veio de outro sistema."
+[[linhas]]
+n = 4
+faz = "Um Pix do lote B."
+porque = "O par dele não chegou."
+[[linhas]]
+n = 6
+faz = "Cria um canal para cada tipo."
+porque = "Cada canal tem um assunto e um formato conhecidos."
+[[linhas]]
+n = 7
+faz = "Lê cada mensagem."
+porque = "Aqui começa o roteador."
+[[linhas]]
+n = 8
+faz = "Põe a mensagem no canal do seu tipo."
+porque = "O roteador escolhe o destino e não altera o conteúdo."
+[[linhas]]
+n = 9
+faz = "Traduz o texto do Pix para centavos inteiros."
+porque = "O tradutor conhece o formato de fora, para que o resto não precise conhecer."
+[[linhas]]
+n = 10
+faz = "Traduz o boleto para o mesmo par."
+porque = "Depois desta linha, só existe um formato."
+[[linhas]]
+n = 11
+faz = "Prepara um lugar para cada lote."
+porque = "O agregador precisa de memória. As outras peças podem esquecer a mensagem."
+[[linhas]]
+n = 12
+faz = "Passa pelas mensagens traduzidas."
+porque = "A ordem de chegada não importa."
+[[linhas]]
+n = 13
+faz = "Guarda o valor no lote certo."
+porque = "É a correlação: o identificador diz quais partes andam juntas."
+[[linhas]]
+n = 14
+faz = "Passa por cada lote."
+porque = "Alguém precisa perguntar se já está completo."
+[[linhas]]
+n = 15
+faz = "Mostra quantas partes há e a soma."
+porque = "Com 1 de 2, a soma existe e ainda não vale."
+
+[arquitetura]
+decisao = "A Cooperativa Maré desenha a integração com as quatro peças separadas: um canal por origem, um roteador só com regra de destino, um tradutor por formato e um agregador por lote. O preço é ter mais peças para acompanhar, um identificador de lote obrigatório em toda mensagem e um lugar com estado para proteger."
+validade = """
+**Sobrou uma origem só.** Com um formato e uma mensagem por pagamento, um canal e um consumidor resolvem.
+
+**Quem pergunta precisa da resposta na hora.** Aí a conversa é pedido e resposta, e uma chamada direta cabe melhor.
+
+**O roteador passou a decidir crédito ou preço.** Isso é regra de negócio. Mude-a para o serviço dono antes de acrescentar outra regra.
+"""
+[[arquitetura.opcoes]]
+nome = "Quatro peças com nome e fronteira"
+ganha = "Uma origem nova pede só um canal e um tradutor."
+custa = "Mais peças para operar e rastrear."
+motivo = "Escolhida: a cooperativa já sabe que virá uma terceira origem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um programa que faz tudo"
+ganha = "Uma implantação e nenhum canal intermediário."
+custa = "Formato, destino e soma misturados no mesmo código."
+motivo = "Recusada: a última mudança de formato do boleto quebrou o Pix."
+[[arquitetura.opcoes]]
+nome = "Cada sistema chama o outro direto"
+ganha = "Resposta na hora."
+custa = "Cada par de sistemas precisa da própria tradução."
+motivo = "Recusada: com cinco sistemas, há até vinte caminhos de ida para manter."
+
+[quebre]
+intro = "Alguém juntou as partes antes de traduzir, para poupar um passo. O Pix veio em reais e o boleto em centavos."
+codigo = '''
+partes = [{"tipo": "pix", "valor": 10.50}, {"tipo": "boleto", "valor": 2000}]
+total = sum(p["valor"] for p in partes)
+print("Total do lote:", total, "reais")
+'''
+ler = "Aparece 2010.5, e o lote vale 30,50. Somar funciona porque as duas partes são números. O agregador não tem como saber que um número é real e o outro é centavo: essa informação morava no formato de origem, e ninguém a leu."
+conserto = '''
+tradutores = {"pix": lambda v: round(v * 100), "boleto": lambda v: v}
+partes = [{"tipo": "pix", "valor": 10.50}, {"tipo": "boleto", "valor": 2000}]
+total = sum(tradutores[p["tipo"]](p["valor"]) for p in partes)
+print("Total do lote:", total / 100, "reais")
+'''
+porque = "Cada origem tem o seu tradutor, e todos entregam centavos. A ordem das peças faz parte do desenho: primeiro uma língua só, depois a soma. O `round` está aqui porque o exemplo recebeu um número com ponto; em dinheiro de verdade, peça texto ou inteiro à origem."
+
+[agora]
+pedido = "Chegou uma origem nova, a `franquia`, que manda textos como `A;700`, já em centavos. Um `totem` antigo também começou a mandar mensagens, e ninguém combinou o formato. Aceite a franquia mudando só a tabela de tradutores e separe o que não tem tradutor."
+dica = "Um dicionário liga a origem à função que traduz. Mensagem de origem desconhecida vai para um canal à parte, com a origem anotada."
+solucao = '''
+tradutores = {
+    "pix": lambda corpo: int(corpo.replace(",", "")),
+    "franquia": lambda corpo: int(corpo.split(";")[1]),
+}
+entrada = [("pix", "10,50"), ("franquia", "A;700"), ("totem", "9")]
+aceitas, invalidas = [], []
+for tipo, corpo in entrada:
+    if tipo in tradutores:
+        aceitas.append(tradutores[tipo](corpo))
+    else:
+        invalidas.append((tipo, corpo))
+print("Aceitas:", aceitas)
+print("Inválidas:", invalidas)
+'''
+explica = "A franquia entrou com uma linha. O `9` do totem não virou 9 centavos nem 9 reais: ficou separado, porque adivinhar unidade de dinheiro é pior do que parar. O catálogo de Hohpe e Woolf chama esse destino de canal de mensagens inválidas. Ele precisa de alguém que o olhe."
+
+[lembrar]
+resumo = "Canal leva, roteador escolhe, tradutor converte, agregador junta."
+[[lembrar.perguntas]]
+p = "Qual das quatro peças precisa de memória, e por quê?"
+r = "O agregador. Ele guarda as partes que já chegaram até o conjunto ficar completo ou o prazo vencer."
+[[lembrar.perguntas]]
+p = "O que o roteador não deve fazer?"
+r = "Alterar a mensagem ou decidir uma regra de negócio. Ele só escolhe o destino."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"por que usar nomes de um livro de 2003?\""
+r = "Porque nomeiam o trabalho, e não o produto. Um tópico, uma fila e uma função na nuvem mudam de marca, e a pergunta continua: quem leva, quem escolhe, quem converte, quem junta? Com os nomes, a equipe discute o desenho sem discutir a ferramenta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zimmermann, Pautasso, Hohpe e Woolf (2016), A Decade of Enterprise Integration Patterns"
+url = "https://doi.org/10.1109/MS.2016.11"
+apoia = "Entrevista com os autores do catálogo sobre o impacto do livro e a evolução da tecnologia de integração. DOI 10.1109/MS.2016.11."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Enterprise Integration Patterns: visão geral (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/"
+apoia = "Os nomes do catálogo e as famílias de canal, roteamento e transformação."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Invalid Message Channel (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/InvalidMessageChannel.html"
+apoia = "O destino à parte para mensagens que o receptor não consegue entender."
+
+[[visuais]]
+id = "linha"
+secao = "linhas"
+titulo = "Quatro peças, quatro trabalhos"
+como = "Desça pelo desenho. As cores dos envelopes mostram o formato: elas ficam iguais depois do tradutor."
+alt = "Mensagens de dois formatos entram em um canal, o roteador as separa, dois tradutores as convertem para o mesmo formato e o agregador mostra o lote A completo e o B com 1 de 2"
+svg = '''
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="60" y="14" width="280" height="52" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="76" y="46" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Canal</text><g transform="translate(178 28)"><rect width="36" height="24" rx="3" fill="#6aaeff"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><g transform="translate(228 28)"><rect width="36" height="24" rx="3" fill="#f472b6"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><g transform="translate(278 28)"><rect width="36" height="24" rx="3" fill="#6aaeff"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><path d="M200 66 L200 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 92L194.0 82.0L206.0 82.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 66 L200 92"/></circle><rect x="110" y="96" width="180" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="125" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Roteador</text><path d="M150 142 L104 182" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 182L107.6 170.9L115.5 180.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 142 L104 182"/></circle><path d="M250 142 L296 182" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M296 182L284.5 180.0L292.4 170.9z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M250 142 L296 182"/></circle><rect x="14" y="186" width="176" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="102" y="210.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tradutor Pix</text><text x="102" y="229.8" font-size="15" fill="#a9b7c6" text-anchor="middle">texto vira inteiro</text><rect x="210" y="186" width="176" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="298" y="210.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tradutor boleto</text><text x="298" y="229.8" font-size="15" fill="#a9b7c6" text-anchor="middle">já é inteiro</text><path d="M102 242 L150 282" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M150 282L138.5 280.2L146.2 271.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M102 242 L150 282"/></circle><path d="M298 242 L250 282" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M250 282L253.8 271.0L261.5 280.2z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M298 242 L250 282"/></circle><rect x="60" y="286" width="280" height="104" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="312" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Agregador</text><text x="76" y="342" font-size="16" fill="#e6edf3" text-anchor="start">lote A: 2 de 2</text><path d="M308 336L316 344L328 327" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="76" y="372" font-size="16" fill="#e6edf3" text-anchor="start">lote B: 1 de 2</text><text x="326" y="372" font-size="15" fill="#facc15" text-anchor="end">espera</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "A pergunta aponta a peça"
+como = "Cartões. Procure a pergunta à esquerda e siga até o nome. As duas de cima mexem no caminho; as duas de baixo, no conteúdo."
+alt = "Quatro perguntas ligadas a nomes: por onde vai leva a canal; para quem vai leva a roteador; em que formato leva a tradutor; o que falta leva a agregador"
+svg = '''
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="12" y="38" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="66.6" font-size="16" fill="#e6edf3" text-anchor="middle">Por onde vai?</text><path d="M208 61 L244 61" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M244 61L234.0 67.0L234.0 55.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M208 61 L244 61"/></circle><rect x="248" y="38" width="140" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="318" y="67" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Canal</text><rect x="12" y="92" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="120.6" font-size="16" fill="#e6edf3" text-anchor="middle">Para quem vai?</text><path d="M208 115 L244 115" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M244 115L234.0 121.0L234.0 109.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M208 115 L244 115"/></circle><rect x="248" y="92" width="140" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="318" y="121" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Roteador</text><rect x="12" y="198" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="226.6" font-size="16" fill="#e6edf3" text-anchor="middle">Em que formato?</text><path d="M208 221 L244 221" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M244 221L234.0 227.0L234.0 215.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M208 221 L244 221"/></circle><rect x="248" y="198" width="140" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="318" y="226.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Tradutor</text><rect x="12" y="252" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="280.6" font-size="16" fill="#e6edf3" text-anchor="middle">O que ainda falta?</text><path d="M208 275 L244 275" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M244 275L234.0 281.0L234.0 269.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M208 275 L244 275"/></circle><rect x="248" y="252" width="140" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="280.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Agregador</text><text x="12" y="26" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="700">caminho</text><text x="12" y="186" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="700">conteúdo</text><path d="M12 156H388" stroke="#64748b" stroke-width="1.5"/></svg>
+'''

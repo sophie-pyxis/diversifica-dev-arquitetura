@@ -1,0 +1,216 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma mensagem que sempre falha precisa sair do caminho das outras. A fila de mensagens mortas, ou DLQ, a guarda com o motivo do erro. Sem dono, alarme e prazo, ela é um jeito lento de perder dados."
+imagine = """
+No centro de triagem dos correios, uma carta tem o endereço borrado. Quem separa não pode parar a esteira, nem jogar a carta fora. Ela vai para uma caixa à parte, com uma etiqueta: "número ilegível".
+
+A caixa só cumpre o papel se alguém a abre todo dia, procura a pessoa e corrige o endereço. Uma caixa que ninguém abre é uma lixeira com nome bonito.
+"""
+
+[preveja]
+intro = "**O caso.** A Águas do Vale, fictícia, recebe avisos de pagamento de contas. O aviso de `c2` veio com a letra O no lugar do zero. É a **mensagem venenosa**: ela falha em toda tentativa. O programa tenta três vezes e desvia. A espera entre tentativas ficou de fora."
+codigo = '''
+from collections import deque
+
+fila = deque([("c1", "50"), ("c2", "5O"), ("c3", "30")])
+tentativas, mortas, pagas = {}, [], []
+while fila:
+    conta, valor = fila.popleft()
+    try:
+        pagas.append((conta, int(valor)))
+    except ValueError as erro:
+        tentativas[conta] = tentativas.get(conta, 0) + 1
+        if tentativas[conta] < 3:
+            fila.append((conta, valor))
+        else:
+            mortas.append((conta, valor, str(erro)))
+print("Pagas:", pagas)
+print("Na DLQ:", mortas)
+'''
+pergunta = "A conta `c3`, que vem depois da mensagem com defeito, é paga: sim ou não?"
+resposta = "Sim. `c2` volta para o fim da fila a cada falha, `c3` passa, e na terceira tentativa `c2` vai para a DLQ com o texto do erro. Uma nova tentativa nunca consertaria essa mensagem: o defeito está nela."
+
+[rodar]
+intro = "Siga a `fila` a cada volta do `while` e conte quantas vezes `c2` passa pela frente. Repare que a ordem mudou: `c3` foi paga antes de `c2` ter um destino."
+
+[[linhas]]
+n = 1
+faz = "Traz uma fila que tira do começo sem esforço."
+porque = "`deque` faz o papel do serviço de filas."
+[[linhas]]
+n = 3
+faz = "Coloca três avisos na fila."
+porque = "O segundo parece 50 e é 5 seguido da letra O."
+[[linhas]]
+n = 4
+faz = "Prepara a contagem, a DLQ e as pagas."
+porque = "A contagem mora fora da mensagem. No SQS, quem conta é o serviço."
+[[linhas]]
+n = 5
+faz = "Repete enquanto houver mensagem."
+porque = "Sem o limite de tentativas, este laço não teria fim."
+[[linhas]]
+n = 6
+faz = "Tira a próxima."
+porque = "É o recebimento."
+[[linhas]]
+n = 7
+faz = "Tenta processar."
+porque = "Falhar aqui não pode derrubar o programa inteiro."
+[[linhas]]
+n = 8
+faz = "Converte e registra o pagamento."
+porque = "`int` recusa o texto com a letra O."
+[[linhas]]
+n = 9
+faz = "Captura só o erro de valor."
+porque = "Um `except` sem tipo esconderia defeitos do próprio programa."
+[[linhas]]
+n = 10
+faz = "Soma uma tentativa."
+porque = "A contagem separa azar de defeito."
+[[linhas]]
+n = 11
+faz = "Verifica se ainda pode tentar."
+porque = "Três é um número desta aula. O certo depende de quanto dura uma falha passageira."
+[[linhas]]
+n = 12
+faz = "Devolve ao fim da fila."
+porque = "As outras passam na frente, e a ordem se perde."
+[[linhas]]
+n = 13
+faz = "Trata o fim das tentativas."
+porque = "Aqui a mensagem deixa a fila principal."
+[[linhas]]
+n = 14
+faz = "Guarda a mensagem inteira com o erro."
+porque = "Quem vai consertar precisa do conteúdo original e do motivo."
+[[linhas]]
+n = 15
+faz = "Mostra as pagas."
+porque = "`c1` e `c3`."
+[[linhas]]
+n = 16
+faz = "Mostra a DLQ."
+porque = "Vazia é o estado normal. Uma mensagem aqui já é notícia."
+
+[arquitetura]
+decisao = "A Águas do Vale tenta três vezes o que pode passar sozinho, como banco fora do ar, e manda direto para a DLQ o que não passa, como texto inválido. A dona da fila é a equipe de cobrança, o alarme toca na primeira mensagem e cada uma tem dois dias para sair. O preço é tempo de gente todo dia, uma ferramenta de reprocessamento e avisos que terminam fora de ordem."
+validade = """
+**A ordem por conta é obrigatória.** Desviar uma mensagem e seguir com as próximas da mesma conta pode aplicar o futuro antes do passado. Nesse caso, segure só aquela conta.
+
+**A DLQ recebe mensagens todo dia pelo mesmo motivo.** Deixou de ser exceção. Conserte a origem ou o contrato.
+
+**O dado perde a utilidade em minutos.** Uma posição de ônibus de ontem não merece reprocessamento. Conte e descarte.
+"""
+[[arquitetura.opcoes]]
+nome = "DLQ com dona, alarme e prazo"
+ganha = "As outras contas seguem, e nada some calado."
+custa = "Trabalho diário e uma ferramenta a manter."
+motivo = "Escolhida: um pagamento perdido corta a água de alguém."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tentar para sempre"
+ganha = "Nenhuma mensagem sai da fila."
+custa = "A venenosa ocupa capacidade e, em fila ordenada, para tudo."
+motivo = "Recusada: a tentativa mil de `int(\"5O\")` falha como a primeira."
+[[arquitetura.opcoes]]
+nome = "Registrar o erro e descartar"
+ganha = "Nenhuma peça nova."
+custa = "O pagamento existe só em uma linha de log."
+motivo = "Recusada para dinheiro. Aceita para o medidor que manda leitura a cada minuto."
+
+[quebre]
+intro = "Em uma partição do Kafka, a leitura é em ordem e avança por posição. A equipe só avança quando dá certo."
+codigo = '''
+fila = [("c1", "50"), ("c2", "5O"), ("c3", "30")]
+posicao = 0
+for volta in range(6):
+    conta, valor = fila[posicao]
+    try:
+        int(valor)
+        posicao += 1
+    except ValueError:
+        pass
+print("Posição:", posicao, "de", len(fila))
+'''
+ler = "Depois de seis voltas, a posição é 1. O programa lê `c2`, falha e lê `c2` de novo. `c3` está pronta e nunca é lida. Nenhum erro aparece, porque `pass` o engoliu. Por fora, o sinal é o atraso da fila crescendo com o consumidor ligado e ocupado."
+conserto = '''
+fila = [("c1", "50"), ("c2", "5O"), ("c3", "30")]
+posicao, desvio = 0, []
+while posicao < len(fila):
+    conta, valor = fila[posicao]
+    try:
+        int(valor)
+    except ValueError as erro:
+        desvio.append((conta, str(erro)))
+    posicao += 1
+print("Posição:", posicao, "de", len(fila))
+print("Na DLQ:", desvio)
+'''
+porque = "A posição avança sempre, e o que falhou fica guardado antes de avançar. Em um sistema real, grave na DLQ **antes** de confirmar a posição: na ordem contrária, uma queda entre os dois passos perde a mensagem. Você já viu essa janela na escrita dupla."
+
+[agora]
+pedido = "Chegou a hora de esvaziar a DLQ. Antes de reprocessar, a equipe confere três coisas: a mensagem já foi aplicada? A conta já tem versão mais nova? O valor foi corrigido? Escreva essa triagem para as quatro mensagens."
+dica = "A ordem das perguntas importa: comece pela que evita efeito dobrado."
+solucao = '''
+mortas = [("m1", "c1", 3), ("m2", "c2", 1), ("m3", "c5", 4), ("m4", "c7", 2)]
+aplicadas = {"m1"}
+atual = {"c1": 3, "c2": 0, "c5": 6, "c7": 1}
+corrigido = {"m2": 50}
+for id, conta, versao in mortas:
+    if id in aplicadas:
+        print(id, "já aplicada: descartar")
+    elif versao <= atual[conta]:
+        print(id, "ultrapassada: a dona confere")
+    elif id in corrigido:
+        print(id, "reprocessar com", corrigido[id])
+    else:
+        print(id, "falta corrigir")
+'''
+explica = "Só `m2` volta para a fila. `m1` já tinha produzido efeito e falhou depois dele. `m3` é antiga demais: aplicá-la agora desfaria a versão 6. Um botão \"reenviar tudo\" teria errado nas duas. Depois de reprocessar, confirme que `m2` saiu da DLQ e entrou em `aplicadas`."
+
+[lembrar]
+resumo = "Desvie depois de poucas tentativas, guarde o motivo, avise a dona e reprocesse com conferência."
+[[lembrar.perguntas]]
+p = "Que erro merece nova tentativa?"
+r = "O que pode passar sozinho: rede, excesso de pedidos, serviço reiniciando. Formato inválido não muda com o tempo."
+[[lembrar.perguntas]]
+p = "O que se perde ao desviar uma mensagem de uma fila ordenada?"
+r = "A ordem. As seguintes da mesma chave são aplicadas antes dela. Guarde a versão ou segure a chave."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você sabe que a DLQ funciona?\""
+r = "Olho quatro coisas: quantas entraram, a idade da mais antiga, o motivo mais comum e quem é a dona. E ensaio: coloco uma mensagem com defeito em teste e vejo se o alarme toca e se o reprocessamento não repete efeito. Também confiro o prazo de retenção, para ela não apagar antes de alguém olhar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bernstein, Hsu e Mann (1990), Implementing recoverable requests using queues"
+url = "https://doi.org/10.1145/93605.98721"
+apoia = "Protocolos tolerantes a falhas para o fluxo de pedidos entre clientes e servidores, com filas recuperáveis. DOI 10.1145/93605.98721."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Dead Letter Channel (em inglês)"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html"
+apoia = "O destino da mensagem que o sistema não consegue ou não deve entregar."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, filas de mensagens mortas no Amazon SQS (em inglês)"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+apoia = "A contagem de recebimentos, a retenção maior na DLQ e o aviso de que ela pode quebrar a ordem de uma fila FIFO."
+
+[[visuais]]
+id = "esteira"
+secao = "rodar"
+titulo = "A venenosa sai da esteira, e as outras seguem"
+como = "Ilustração. A esteira leva as contas da esquerda para a direita. A de cor vermelha desce para a caixa, com a etiqueta do erro e o sino do alarme."
+alt = "Esteira com contas c1 e c3 seguindo para a caixa de pagas; a conta c2 cai em uma caixa com a etiqueta 5O não é número, ao lado de um sino"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><g><rect x="10" y="96" width="270" height="18" rx="9" fill="#475569"/><g fill="#0f1419"><circle cx="24" cy="105" r="5"/><circle cx="80" cy="105" r="5"/><circle cx="136" cy="105" r="5"/><circle cx="210" cy="105" r="5"/><circle cx="266" cy="105" r="5"/></g></g><rect x="20" y="48" width="62" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="51" y="67.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">c3</text><text x="51" y="86.8" font-size="15" fill="#a9b7c6" text-anchor="middle">30</text><rect x="214" y="48" width="62" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="245" y="67.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">c1</text><text x="245" y="86.8" font-size="15" fill="#a9b7c6" text-anchor="middle">50</text><rect x="300" y="56" width="90" height="70" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="345" y="97" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Pagas</text><path d="M280 105 L298 105" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M298 105L288.0 111.0L288.0 99.0z" fill="#34d399"/><path d="M145 118 L145 176" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M145 176L139.0 166.0L151.0 166.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M145 118 L145 176"/></circle><rect x="114" y="44" width="62" height="50" rx="9" fill="#3f2226" stroke="#fb8b8b" stroke-width="2"/><text x="145" y="65.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">c2</text><text x="145" y="84.8" font-size="15" fill="#a9b7c6" text-anchor="middle">5O</text><text x="158" y="154" font-size="16" fill="#fb8b8b" text-anchor="start">3 tentativas</text><path d="M60 180H270V270H60z" fill="#3f2226" stroke="#fb8b8b" stroke-width="3"/><path d="M60 180l-22-18M270 180l22-18" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round"/><text x="165" y="212" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">DLQ</text><rect x="76" y="226" width="178" height="30" rx="4" fill="#e6edf3"/><text x="165" y="247" font-size="16" fill="#0f1419" text-anchor="middle">5O não é número</text><g class="move"><path d="M330 196q-26 0-26 34v18h52v-18q0-34-26-34z" fill="#facc15"/><rect x="298" y="246" width="64" height="8" rx="4" fill="#facc15"/><circle cx="330" cy="260" r="7" fill="#facc15"/><animateTransform attributeName="transform" type="rotate" values="-8 330 196;8 330 196;-8 330 196" dur="1.6s" repeatCount="indefinite"/></g><text x="330" y="288" font-size="16" fill="#facc15" text-anchor="middle">alarme</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "agora"
+titulo = "Uma DLQ é um caminho de volta, com dona"
+como = "Ciclo. Comece no alto. Se um passo falta, a mensagem fica parada nele."
+alt = "Ciclo de quatro passos: alarme toca, dona lê o motivo, corrige o valor, reprocessa com conferência"
+spec = '''{"type": "cycle", "title": "", "represents": "a saída da DLQ", "width": 640, "radius": 120, "center": "2 dias", "steps": [{"label": "Alarme", "sub": "1ª mensagem", "kind": "risk"}, {"label": "Dona lê", "sub": "o motivo", "kind": "app"}, {"label": "Corrige", "sub": "a origem", "kind": "env"}, {"label": "Reprocessa", "sub": "sem repetir", "kind": "gold"}]}'''

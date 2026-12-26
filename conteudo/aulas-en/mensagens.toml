@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Four names describe almost any exchange of messages: the channel carries, the router picks the path, the translator changes the format and the aggregator joins the parts."
+imagine = """
+In a restaurant, the order from table 4 goes onto the ticket rail. Someone reads each slip and clips it on the right side: stove or salads. The new helper doesn't understand the abbreviations, so a colleague writes them out in full. At the end, one person holds the plates until table 4 is complete.
+
+Rail, sorting, explaining and assembling are different jobs. If a plate comes out wrong, the team knows whom to ask.
+"""
+
+[preveja]
+intro = "**The case.** The Maré Co-operative, which is fictional, receives payments by Pix, the Brazilian instant payment, and by bank slip. Each batch has two parts, one of each kind, and each kind arrives in its own format. Look for the four pieces in the program. The lists play the part of the channels; in a real system, those live on another server."
+codigo = '''
+incoming = [
+    {"batch": "A", "kind": "pix", "amount": "10.50"},
+    {"batch": "A", "kind": "slip", "pence": 2000},
+    {"batch": "B", "kind": "pix", "amount": "3.00"},
+]
+channels = {"pix": [], "slip": []}
+for m in incoming:
+    channels[m["kind"]].append(m)
+translated = [(m["batch"], int(m["amount"].replace(".", ""))) for m in channels["pix"]]
+translated += [(m["batch"], m["pence"]) for m in channels["slip"]]
+batches = {"A": [], "B": []}
+for batch, pence in translated:
+    batches[batch].append(pence)
+for batch, parts in batches.items():
+    print(f"Batch {batch}: {len(parts)} of 2 parts, {sum(parts)} pence")
+'''
+pergunta = "Is batch B ready to be closed: yes or no?"
+resposta = "No. It has 1 of 2 parts. Batch A joined 1,050 and 2,000 pence and reached 3,050. Only the aggregator can say so, because it is the only piece that keeps what has already arrived."
+
+[rodar]
+intro = "Stop after line 8 and look at the two lists in `channels`: the content hasn't changed, only the place. Then compare with `translated`, where there is a single format."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of what arrived."
+porque = "It is the incoming channel: the sender doesn't know who will read it."
+[[linhas]]
+n = 2
+faz = "A Pix payment in batch A, with the amount as text."
+porque = "`batch` is the identifier that links the parts. Without it, nothing can be joined later."
+[[linhas]]
+n = 3
+faz = "A bank slip in the same batch, already in pence."
+porque = "The same kind of fact arrives in another format, because it came from another system."
+[[linhas]]
+n = 4
+faz = "A Pix payment in batch B."
+porque = "Its pair hasn't arrived."
+[[linhas]]
+n = 6
+faz = "Creates one channel per kind."
+porque = "Each channel has a known subject and a known format."
+[[linhas]]
+n = 7
+faz = "Reads each message."
+porque = "The router starts here."
+[[linhas]]
+n = 8
+faz = "Puts the message in the channel for its kind."
+porque = "The router chooses the destination and doesn't change the content."
+[[linhas]]
+n = 9
+faz = "Translates the Pix text into whole pence."
+porque = "The translator knows the outside format, so that nothing else has to."
+[[linhas]]
+n = 10
+faz = "Translates the slip into the same pair."
+porque = "After this line, there is only one format."
+[[linhas]]
+n = 11
+faz = "Prepares a place for each batch."
+porque = "The aggregator needs memory. The other pieces can forget the message."
+[[linhas]]
+n = 12
+faz = "Goes through the translated messages."
+porque = "The order of arrival doesn't matter."
+[[linhas]]
+n = 13
+faz = "Stores the amount in the right batch."
+porque = "This is correlation: the identifier says which parts belong together."
+[[linhas]]
+n = 14
+faz = "Goes through each batch."
+porque = "Someone has to ask whether it is complete."
+[[linhas]]
+n = 15
+faz = "Shows how many parts there are and their sum."
+porque = "With 1 of 2, the sum exists but doesn't count yet."
+
+[arquitetura]
+decisao = "The Maré Co-operative designs the integration with the four pieces apart: one channel per source, a router holding destination rules only, one translator per format and one aggregator per batch. The price is more pieces to follow, a mandatory batch identifier in every message and one stateful place to protect."
+validade = """
+**Only one source is left.** With one format and one message per payment, a channel and a consumer are enough.
+
+**Whoever asks needs the answer at once.** Then the conversation is request and reply, and a direct call fits better.
+
+**The router has started deciding credit or price.** That is a business rule. Move it to the service that owns it before adding another.
+"""
+[[arquitetura.opcoes]]
+nome = "Four pieces with names and boundaries"
+ganha = "A new source needs only a channel and a translator."
+custa = "More pieces to run and trace."
+motivo = "Chosen: the co-operative already knows a third source is coming."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One program that does it all"
+ganha = "One deployment and no channel in between."
+custa = "Format, destination and sum mixed in the same code."
+motivo = "Turned down: the last change to the slip format broke Pix."
+[[arquitetura.opcoes]]
+nome = "Each system calls the others directly"
+ganha = "An immediate answer."
+custa = "Every pair of systems needs its own translation."
+motivo = "Turned down: with five systems, there are up to twenty one-way paths to maintain."
+
+[quebre]
+intro = "Someone joined the parts before translating, to save a step. The Pix payment came in pounds and the slip in pence."
+codigo = '''
+parts = [{"kind": "pix", "amount": 10.50}, {"kind": "slip", "amount": 2000}]
+total = sum(p["amount"] for p in parts)
+print("Batch total:", total, "pounds")
+'''
+ler = "It shows 2010.5, and the batch is worth 30.50. The sum works because both parts are numbers. The aggregator can't know that one is in pounds and the other in pence: that information lived in the source format, and nobody read it."
+conserto = '''
+translators = {"pix": lambda v: round(v * 100), "slip": lambda v: v}
+parts = [{"kind": "pix", "amount": 10.50}, {"kind": "slip", "amount": 2000}]
+total = sum(translators[p["kind"]](p["amount"]) for p in parts)
+print("Batch total:", total / 100, "pounds")
+'''
+porque = "Each source has its translator, and they all deliver pence. The order of the pieces is part of the design: first a single language, then the sum. The `round` is here because the example received a number with a decimal point; with real money, ask the source for text or whole numbers."
+
+[agora]
+pedido = "A new source has arrived, the `franchise`, which sends text such as `A;700`, already in pence. An old `kiosk` has also started sending messages, and nobody agreed its format. Accept the franchise by changing only the table of translators, and set aside whatever has no translator."
+dica = "A dictionary links the source to the function that translates. A message from an unknown source goes to a separate channel, with its source noted."
+solucao = '''
+translators = {
+    "pix": lambda body: int(body.replace(".", "")),
+    "franchise": lambda body: int(body.split(";")[1]),
+}
+incoming = [("pix", "10.50"), ("franchise", "A;700"), ("kiosk", "9")]
+accepted, invalid = [], []
+for kind, body in incoming:
+    if kind in translators:
+        accepted.append(translators[kind](body))
+    else:
+        invalid.append((kind, body))
+print("Accepted:", accepted)
+print("Invalid:", invalid)
+'''
+explica = "The franchise came in with one line. The kiosk's `9` became neither 9 pence nor 9 pounds: it was set aside, because guessing a unit of money is worse than stopping. Hohpe and Woolf call this destination an invalid message channel. Someone has to look at it."
+
+[lembrar]
+resumo = "The channel carries, the router chooses, the translator converts, the aggregator joins."
+[[lembrar.perguntas]]
+p = "Which of the four pieces needs memory, and why?"
+r = "The aggregator. It keeps the parts that have arrived until the set is complete or the deadline passes."
+[[lembrar.perguntas]]
+p = "What should the router not do?"
+r = "Change the message or decide a business rule. It only chooses the destination."
+[[lembrar.perguntas]]
+p = "In an interview: \"why use names from a 2003 book?\""
+r = "Because they name the job, not the product. A topic, a queue and a cloud function change brand, and the question stays: who carries, who chooses, who converts, who joins? With the names, the team can discuss the design without arguing about the tool."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Zimmermann, Pautasso, Hohpe and Woolf (2016), A Decade of Enterprise Integration Patterns"
+url = "https://doi.org/10.1109/MS.2016.11"
+apoia = "An interview with the authors of the catalogue about the book's impact and how integration technology has evolved. DOI 10.1109/MS.2016.11."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Enterprise Integration Patterns: overview"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/"
+apoia = "The names in the catalogue and the families of channel, routing and transformation."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Invalid Message Channel"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/InvalidMessageChannel.html"
+apoia = "The separate destination for messages the receiver can't make sense of."
+
+[[visuais]]
+id = "linha"
+secao = "linhas"
+titulo = "Four pieces, four jobs"
+como = "Go down the drawing. The envelope colours show the format: they become the same after the translator."
+alt = "Messages in two formats enter a channel, the router separates them, two translators convert them to the same format and the aggregator shows batch A complete and batch B with 1 of 2"
+svg = '''
+<svg viewBox="0 0 400 404" font-family="system-ui"><rect width="400" height="404" fill="#0f1419"/><rect x="60" y="14" width="280" height="52" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="76" y="46" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Channel</text><g transform="translate(178 28)"><rect width="36" height="24" rx="3" fill="#6aaeff"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><g transform="translate(228 28)"><rect width="36" height="24" rx="3" fill="#f472b6"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><g transform="translate(278 28)"><rect width="36" height="24" rx="3" fill="#6aaeff"/><path d="M2 3l16 11 16-11" fill="none" stroke="#14181d" stroke-width="2"/></g><path d="M200 66 L200 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 92L194.0 82.0L206.0 82.0z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 66 L200 92"/></circle><rect x="110" y="96" width="180" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="125" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Router</text><path d="M150 142 L104 182" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M104 182L107.6 170.9L115.5 180.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 142 L104 182"/></circle><path d="M250 142 L296 182" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M296 182L284.5 180.0L292.4 170.9z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M250 142 L296 182"/></circle><rect x="14" y="186" width="176" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="102" y="210.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pix translator</text><text x="102" y="229.8" font-size="15" fill="#a9b7c6" text-anchor="middle">text to number</text><rect x="210" y="186" width="176" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="298" y="210.3" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Slip translator</text><text x="298" y="229.8" font-size="15" fill="#a9b7c6" text-anchor="middle">already a number</text><path d="M102 242 L150 282" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M150 282L138.5 280.2L146.2 271.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M102 242 L150 282"/></circle><path d="M298 242 L250 282" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M250 282L253.8 271.0L261.5 280.2z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M298 242 L250 282"/></circle><rect x="60" y="286" width="280" height="104" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="312" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Aggregator</text><text x="76" y="342" font-size="16" fill="#e6edf3" text-anchor="start">batch A: 2 of 2</text><path d="M308 336L316 344L328 327" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="76" y="372" font-size="16" fill="#e6edf3" text-anchor="start">batch B: 1 of 2</text><text x="326" y="372" font-size="15" fill="#facc15" text-anchor="end">waits</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "The question points to the piece"
+como = "Cards. Find your question on the left and follow it to the name. The top two change the path; the bottom two, the content."
+alt = "Four questions linked to names: which way leads to channel; to whom leads to router; in what format leads to translator; what is missing leads to aggregator"
+svg = '''
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="12" y="38" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="66.6" font-size="16" fill="#e6edf3" text-anchor="middle">Which way?</text><path d="M208 61 L244 61" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M244 61L234.0 67.0L234.0 55.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M208 61 L244 61"/></circle><rect x="248" y="38" width="140" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="318" y="67" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Channel</text><rect x="12" y="92" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="120.6" font-size="16" fill="#e6edf3" text-anchor="middle">To whom?</text><path d="M208 115 L244 115" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M244 115L234.0 121.0L234.0 109.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M208 115 L244 115"/></circle><rect x="248" y="92" width="140" height="46" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="318" y="121" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Router</text><rect x="12" y="198" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="226.6" font-size="16" fill="#e6edf3" text-anchor="middle">In what format?</text><path d="M208 221 L244 221" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M244 221L234.0 227.0L234.0 215.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M208 221 L244 221"/></circle><rect x="248" y="198" width="140" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="318" y="226.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Translator</text><rect x="12" y="252" width="196" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="280.6" font-size="16" fill="#e6edf3" text-anchor="middle">What is missing?</text><path d="M208 275 L244 275" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M244 275L234.0 281.0L234.0 269.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M208 275 L244 275"/></circle><rect x="248" y="252" width="140" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318" y="280.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Aggregator</text><text x="12" y="26" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="700">path</text><text x="12" y="186" font-size="16" fill="#a9b7c6" text-anchor="start" font-weight="700">content</text><path d="M12 156H388" stroke="#64748b" stroke-width="1.5"/></svg>
+'''

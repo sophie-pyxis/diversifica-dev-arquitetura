@@ -1,0 +1,365 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A payment survives failure when each step can be repeated without changing the result, and when someone checks both sides at the end. The project crashes the program at chosen points and proves the balance at each one."
+imagine = """
+Before opening a bridge, the engineer doesn't ask whether it looks strong. She parks loaded lorries at chosen points: at the start, in the middle of the span, over the pillar. At each stop, she measures.
+
+If every measurement is right, she signs, with the points written down. The bridge may face something nobody tested, and the paper says that too.
+"""
+
+[preveja]
+intro = """
+**The case.** Rosa has 100 at Banco Alameda, a fictional bank, and pays 40 to another institution. The program joins three lessons: idempotency key, outbox in the same transaction and a receiver that recognises repeats.
+
+It crashes at three points and always comes back the same way, as someone repeating the request would. The `assert` is the test: if balance and credit are not 60 and 40, it stops the program.
+
+The crash here is a Python error. It doesn't reproduce a faulty disk, a real network or two people paying at the same time.
+"""
+codigo = '''
+import sqlite3
+
+class Crash(Exception):
+    pass
+
+def maybe_crash(point, crash_at):
+    if point == crash_at:
+        raise Crash(point)
+
+def pay(database, key, amount, crash_at):
+    with database:
+        is_new = database.execute("INSERT OR IGNORE INTO payments VALUES (?, ?)", (key, amount)).rowcount
+        if is_new:
+            database.execute("UPDATE account SET balance = balance - ?", (amount,))
+            database.execute("INSERT INTO outbox VALUES (?, ?, 0)", (key, amount))
+        maybe_crash("before the commit", crash_at)
+    maybe_crash("after the commit", crash_at)
+
+def publish(database, receiver, crash_at):
+    for key, amount in database.execute("SELECT key, amount FROM outbox WHERE sent = 0").fetchall():
+        receiver.setdefault(key, amount)
+        maybe_crash("after delivering", crash_at)
+        with database:
+            database.execute("UPDATE outbox SET sent = 1 WHERE key = ?", (key,))
+
+for point in ["none", "before the commit", "after the commit", "after delivering"]:
+    database, receiver = sqlite3.connect(":memory:"), {}
+    database.execute("CREATE TABLE account (balance INTEGER)")
+    database.execute("CREATE TABLE payments (key TEXT PRIMARY KEY, amount INTEGER)")
+    database.execute("CREATE TABLE outbox (key TEXT, amount INTEGER, sent INTEGER)")
+    with database:
+        database.execute("INSERT INTO account VALUES (100)")
+    for crash_at in [point, None]:
+        try:
+            pay(database, "k1", 40, crash_at)
+            publish(database, receiver, crash_at)
+        except Crash as error:
+            print("crashed:", error)
+    balance = database.execute("SELECT balance FROM account").fetchone()[0]
+    assert (balance, sum(receiver.values())) == (60, 40)
+print("4 scenarios, always 60 and 40")
+'''
+pergunta = "In how many of the four scenarios does the money end up different from 60 and 40: none, 1 or 3?"
+resposta = "None. Three crashes appear, and the `assert` passes in all four scenarios. In the first there is no crash, but the request is repeated, and the key prevents the second debit. The payment was attempted eight times in total and had one effect in each scenario."
+
+[rodar]
+intro = "For each `crashed` line, say what had already been stored. Before the commit: nothing. After the commit: the debit and the notice. After delivering: everything except the sent mark."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It is Alameda's database."
+[[linhas]]
+n = 3
+faz = "Creates an error type of its own."
+porque = "That way the test doesn't confuse the planned crash with a real fault."
+[[linhas]]
+n = 4
+faz = "Adds nothing."
+porque = "The name says it all."
+[[linhas]]
+n = 6
+faz = "Defines the function that crashes."
+porque = "It sits in the code at named points."
+[[linhas]]
+n = 7
+faz = "Compares the current point with the chosen one."
+porque = "Only one point crashes at a time."
+[[linhas]]
+n = 8
+faz = "Raises the crash."
+porque = "Nothing after it runs, as in a dead process."
+[[linhas]]
+n = 10
+faz = "Defines the payment."
+porque = "The key comes from the requester and is the same on every repeat."
+[[linhas]]
+n = 11
+faz = "Opens the transaction."
+porque = "If something fails inside, everything is undone."
+[[linhas]]
+n = 12
+faz = "Tries to store the key."
+porque = "The primary key lets only the first one through."
+[[linhas]]
+n = 13
+faz = "Asks whether it is a new payment."
+porque = "A repeat skips the debit."
+[[linhas]]
+n = 14
+faz = "Debits."
+porque = "It is the effect that must not happen twice."
+[[linhas]]
+n = 15
+faz = "Stores the notice in the same transaction."
+porque = "This is the outbox: debit and notice are born together."
+[[linhas]]
+n = 16
+faz = "First crash point."
+porque = "Nothing has been committed. The return starts from scratch."
+[[linhas]]
+n = 17
+faz = "Second crash point."
+porque = "The debit counts, and the receiver doesn't know."
+[[linhas]]
+n = 19
+faz = "Defines the relay."
+porque = "In production, it is another process."
+[[linhas]]
+n = 20
+faz = "Reads the pending notices."
+porque = "What is left to do is in the database."
+[[linhas]]
+n = 21
+faz = "Delivers to the receiver."
+porque = "`setdefault` only stores if the key doesn't exist: this is the idempotent receiver."
+[[linhas]]
+n = 22
+faz = "Third crash point."
+porque = "The credit counted, and the mark wasn't made."
+[[linhas]]
+n = 23
+faz = "Opens another transaction."
+porque = "The mark comes after the delivery."
+[[linhas]]
+n = 24
+faz = "Marks it as sent."
+porque = "The next pass won't see this notice."
+[[linhas]]
+n = 26
+faz = "Lists the four scenarios."
+porque = "A new point in the code needs a new entry here."
+[[linhas]]
+n = 27
+faz = "Creates an empty database and receiver."
+porque = "One scenario must not inherit anything from another."
+[[linhas]]
+n = 28
+faz = "Creates the account."
+porque = "One person only, to keep it short."
+[[linhas]]
+n = 29
+faz = "Creates the payments table."
+porque = "`PRIMARY KEY` is what guarantees the unique key."
+[[linhas]]
+n = 30
+faz = "Creates the outbox."
+porque = "`sent` starts at 0."
+[[linhas]]
+n = 31
+faz = "Opens the set-up transaction."
+porque = "The set-up has to be committed before the test."
+[[linhas]]
+n = 32
+faz = "Puts 100 in the account."
+porque = "It is the known starting point."
+[[linhas]]
+n = 33
+faz = "Runs with the crash and then without it."
+porque = "The second pass is the recovery."
+[[linhas]]
+n = 34
+faz = "Starts the attempt."
+porque = "The crash has to be caught for the test to go on."
+[[linhas]]
+n = 35
+faz = "Requests the payment with the same key."
+porque = "It is what the app does when it gets no reply."
+[[linhas]]
+n = 36
+faz = "Runs the relay."
+porque = "In production, it runs by itself, every so often."
+[[linhas]]
+n = 37
+faz = "Catches only the planned crash."
+porque = "Any other error would bring the test down, and it should."
+[[linhas]]
+n = 38
+faz = "Shows where it crashed."
+porque = "It proves that the crash really happened."
+[[linhas]]
+n = 39
+faz = "Reads the final balance."
+porque = "It reads from the database, not from a variable."
+[[linhas]]
+n = 40
+faz = "Checks both sides."
+porque = "60 and 40 add up to 100: nothing vanished and nothing appeared."
+[[linhas]]
+n = 41
+faz = "Shows that they all passed."
+porque = "It only gets here if no `assert` failed."
+
+[arquitetura]
+decisao = "Banco Alameda commits the debit in its own database, announces it through the outbox, requires a receiver that recognises the key, returns the money through a saga when there is a refusal and checks both sides every day. The price is a visible \"in progress\" state, four pieces to run and people to handle whatever the check finds."
+validade = """
+**Both accounts are in the same database.** A single transaction does it all, and this design becomes dead weight.
+
+**The receiver doesn't accept a key.** A repeated delivery may credit twice. Check before retrying, or change partner.
+
+**Keys are kept for less time than repeats can take.** A message that returns after the clean-up looks new. Keep the key for longer than any notice could take to come back.
+"""
+[[arquitetura.opcoes]]
+nome = "Outbox, key, saga and reconciliation"
+ganha = "Every crash has a known and tested way back."
+custa = "Delay, pieces to run and an intermediate state."
+motivo = "Chosen: there are two institutions, and neither can lock the other's database."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Call the receiver inside the transaction"
+ganha = "A single flow, with no outbox."
+custa = "The account is held while the other side answers, and a timeout doesn't say what happened."
+motivo = "Turned down: undoing here doesn't undo the credit there."
+[[arquitetura.opcoes]]
+nome = "Only the daily reconciliation"
+ganha = "Little code and a view of the whole."
+custa = "Rosa waits up to a day for the fix."
+motivo = "Turned down on its own. It stays as the last defence, because it finds what nobody foresaw."
+
+[quebre]
+intro = "The receiver refused: account closed. The saga returns the 40, and crashes before storing the `refunded` status. On its return, it reads the pending payment again."
+codigo = '''
+account = {"balance": 60}
+payments = {"k1": {"amount": 40, "status": "pending"}}
+
+def refund(key, crash_at):
+    if payments[key]["status"] == "pending":
+        account["balance"] += payments[key]["amount"]
+        if crash_at:
+            return
+        payments[key]["status"] = "refunded"
+
+for crash_at in [True, False]:
+    refund("k1", crash_at)
+print("Balance:", account["balance"])
+'''
+ler = "The balance is 140. Rosa had 100 before it all, and the bank created 40. The undo was right and was applied twice, because money and status were stored at separate moments. The compensation needs the same care as the payment."
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE account (balance INTEGER)")
+database.execute("CREATE TABLE payments (key TEXT, amount INTEGER, status TEXT)")
+with database:
+    database.execute("INSERT INTO account VALUES (60)")
+    database.execute("INSERT INTO payments VALUES ('k1', 40, 'pending')")
+
+def refund(key, crash_at):
+    with database:
+        changed = database.execute("UPDATE payments SET status = 'refunded' WHERE key = ? AND status = 'pending'", (key,)).rowcount
+        if changed:
+            database.execute("UPDATE account SET balance = balance + (SELECT amount FROM payments WHERE key = ?)", (key,))
+        if crash_at:
+            raise RuntimeError("caiu")
+
+for crash_at in [True, False, False]:
+    try:
+        refund("k1", crash_at)
+    except RuntimeError:
+        pass
+print("Balance:", database.execute("SELECT balance FROM account").fetchone()[0])
+'''
+porque = "Status and money change in the same transaction, and `WHERE status = 'pending'` lets only one refund through. There are three calls, one with a crash, and the balance is 100. Only refund when there is a clear **refusal**. A timeout isn't a refusal: the credit may have gone in there, and you would pay twice."
+
+[agora]
+pedido = "The last defence is missing. Write `reconcile(ours, theirs)`, which compares both sides by key and returns the differences: missing there, extra there, different amount. A payment pending for less than 10 minutes isn't an error: it is in transit. Write three tests too."
+dica = "Go through the union of the keys. A refunded payment shouldn't exist on the other side."
+solucao = '''
+def reconcile(ours, theirs):
+    findings = {}
+    for key in sorted(ours.keys() | theirs.keys()):
+        amount, status, minutes = ours.get(key, (0, "refunded", 0))
+        if status == "refunded":
+            if key in theirs:
+                findings[key] = "extra there"
+        elif key not in theirs:
+            recent = status == "pending" and minutes < 10
+            findings[key] = "in transit" if recent else "missing there"
+        elif theirs[key] != amount:
+            findings[key] = "different amount"
+    return findings
+
+def test_equal_sides():
+    assert reconcile({"k1": (40, "completed", 5)}, {"k1": 40}) == {}
+
+def test_recent_waits():
+    assert reconcile({"k1": (40, "pending", 2)}, {}) == {"k1": "in transit"}
+
+def test_refund_not_received():
+    assert reconcile({"k1": (40, "refunded", 5)}, {"k1": 40}) == {"k1": "extra there"}
+
+tests = [test_equal_sides, test_recent_waits, test_refund_not_received]
+for check in tests:
+    check()
+print(len(tests), "tests passed")
+ours = {"k1": (40, "completed", 60), "k2": (25, "completed", 60), "k3": (10, "pending", 45), "k4": (30, "completed", 60)}
+print("Reconciliation:", reconcile(ours, {"k1": 40, "k4": 3, "k9": 15}))
+'''
+explica = "Three tests pass, and the reconciliation finds four differences. `k2` says completed here and doesn't exist there. `k3` has been pending for 45 minutes and is no longer in transit. `k4` has a different amount, and `k9` exists only on the other side. The reconciliation **doesn't fix**: it points, and the fix goes through the same paths, with a key. To go further, put the three parts in one file and add a crash point inside the refund."
+
+[lembrar]
+resumo = "Store together, retry with a key, refund only on refusal and check both sides."
+[[lembrar.perguntas]]
+p = "What do these tests not prove?"
+r = "That the system copes with two people on the same account, a faulty disk, a real network or a crash point nobody listed. They prove the points written down."
+[[lembrar.perguntas]]
+p = "Why doesn't a timeout from the receiver authorise a refund?"
+r = "Because the credit may have happened. Look it up by key or repeat the delivery with the same key until there is a clear answer."
+[[lembrar.perguntas]]
+p = "What is reconciliation for if everything else works?"
+r = "To find the error the design didn't foresee: a swapped key, a manual fix, a fault in the relay itself."
+[[lembrar.perguntas]]
+p = "In an interview: \"do you guarantee exactly once?\""
+r = "I guarantee one effect per key, within the databases that take part. Delivery happens at least once, and the receiver discards repeats. I show the crash points tested, what is left out and the daily reconciliation that watches over the rest."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2017), Life beyond distributed transactions"
+url = "https://doi.org/10.1145/3009826"
+apoia = "An essay on how to build large systems without relying on distributed transactions. DOI 10.1145/3009826."
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina and Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "Either all the transactions in the sequence complete, or compensations amend the partial execution. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "cientifica"
+texto = "Alvaro, Rosen and Hellerstein (2015), Lineage-driven Fault Injection"
+url = "https://doi.org/10.1145/2723372.2723711"
+apoia = "Choosing which faults to inject by reasoning back from the correct outcome, instead of at random. DOI 10.1145/2723372.2723711."
+
+[[visuais]]
+id = "pontos"
+secao = "rodar"
+titulo = "Three crashes, three known ways back"
+como = "Go down the path. Each X is a crash point. On the right, what the return finds stored."
+alt = "Vertical path: transaction with debit and outbox, relay, receiver; three crashes marked before the commit, after the commit and after delivering, with nothing stored, notice pending and credit already made"
+svg = '''
+<svg viewBox="0 0 400 420" font-family="system-ui"><rect width="400" height="420" fill="#0f1419"/><rect x="10" y="12" width="200" height="112" rx="12" fill="#17202c" stroke="#34d399" stroke-width="2" stroke-dasharray="7 5"/><rect x="22" y="24" width="176" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="110" y="49.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">key and debit</text><rect x="22" y="72" width="176" height="40" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="110" y="97.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">outbox</text><path d="M110 124 L110 186" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M110 186L104.0 176.0L116.0 176.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 124 L110 186"/></circle><rect x="22" y="190" width="176" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="110" y="218.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">relay</text><path d="M110 236 L110 296" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M110 296L104.0 286.0L116.0 286.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 236 L110 296"/></circle><rect x="22" y="300" width="176" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="110" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">receiver</text><path d="M226 82L246 102M246 82L226 102" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M130 144L150 164M150 144L130 164" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><path d="M226 312L246 332M246 312L226 332" stroke="#fb8b8b" stroke-width="6" stroke-linecap="round"/><text x="260" y="84" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">before commit</text><text x="260" y="106" font-size="15" fill="#e6edf3" text-anchor="start">nothing stored</text><text x="260" y="148" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">after commit</text><text x="260" y="170" font-size="15" fill="#e6edf3" text-anchor="start">notice pending</text><text x="260" y="314" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">after delivery</text><text x="260" y="336" font-size="15" fill="#e6edf3" text-anchor="start">credit made</text><path d="M152 154H252" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 4"/><rect x="22" y="368" width="356" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="394.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">in the end: 60 + 40 = 100</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "quebre"
+titulo = "Every payment ends in a named state"
+como = "The payment's states. Only two paths leave pending, and the database lets one through."
+alt = "States: new goes to pending with the debit; pending goes to completed with the credit or to refunded with a refusal"
+spec = '''{"type": "state", "title": "", "represents": "the life of a payment", "states": [{"id": "n", "label": "New", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "Pending", "col": 0, "row": 1}, {"id": "c", "label": "Completed", "col": 1, "row": 1, "final": true}, {"id": "d", "label": "Refunded", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "p", "label": "debit"}, {"from": "p", "to": "c", "label": "credit"}, {"from": "p", "to": "d", "label": "refusal"}]}'''

@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In orchestration, a coordinator directs the steps and knows where each request is. In choreography, each service reacts to the event before it, and nobody holds the whole path."
+imagine = """
+At a ceilidh, the caller shouts the next figure and every couple responds. If a couple gets lost, the caller sees it and calls again. In a stadium wave, nobody is in charge: each person stands when their neighbour stands. It is lovely, and it doesn't depend on anyone in particular.
+
+But if the wave dies out in block 12, who knows where it stopped? And whose job is it to start it again?
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional chain of clinics books exams in four steps: request, book a slot, get the insurer's approval and tell the patient. The insurer's reply was lost.
+
+The code shows what each style can say about that request. The times are invented, in minutes.
+"""
+codigo = '''
+reacts = {"exam requested": "slot booked", "slot booked": "insurer approved", "insurer approved": "patient told"}
+lost = "insurer approved"
+event = "exam requested"
+while reacts.get(event) not in (None, lost):
+    event = reacts[event]
+print("Choreography stopped after:", event)
+state = {"step": lost, "since": 10, "deadline": 30}
+now = 45
+waiting = now - state["since"]
+print(f"Orchestration: waiting for {state['step']} for {waiting} min, late: {waiting > state['deadline']}")
+'''
+pergunta = "Which of the two styles can say on its own that the request is late: choreography, orchestration or both?"
+resposta = "Orchestration. The coordinator recorded what it is waiting for, since when and until when, and sees 35 minutes against a deadline of 30. In choreography, the last event was `slot booked`; no service knows that another one owes something."
+
+[rodar]
+intro = "The first line on the screen exists only because the program sees every service at once. In a real system, to know where the choreography stopped, someone has to gather the records of all four."
+
+[[linhas]]
+n = 1
+faz = "Says which event each service reacts to and what it publishes."
+porque = "The whole flow is scattered: in real life, each pair lives in a different service."
+[[linhas]]
+n = 2
+faz = "Marks the event that was lost."
+porque = "It might be a rejected message, a service that is down or a failure at the partner."
+[[linhas]]
+n = 3
+faz = "Starts with the request."
+porque = "It is the first event."
+[[linhas]]
+n = 4
+faz = "Carries on while there is a reaction and it isn't the lost one."
+porque = "With no event, the next service doesn't wake up."
+[[linhas]]
+n = 5
+faz = "Moves to the next event."
+porque = "Each step knows only the one before. That is the loose coupling."
+[[linhas]]
+n = 6
+faz = "Shows where the chain stopped."
+porque = "No error: only silence."
+[[linhas]]
+n = 7
+faz = "Keeps what the coordinator is waiting for, since when and for how long."
+porque = "It is a record on disk. It lets the work resume after a crash."
+[[linhas]]
+n = 8
+faz = "Sets the moment of the check."
+porque = "A fixed clock keeps the result repeatable."
+[[linhas]]
+n = 9
+faz = "Works out the wait."
+porque = "Time is part of the saga's state, not a detail."
+[[linhas]]
+n = 10
+faz = "Compares it with the deadline and shows it."
+porque = "The coordinator can retry, compensate or call a person."
+
+[arquitetura]
+decisao = "The clinic chain orchestrates exam booking. There are four steps, two of them with outside partners, a deadline agreed with the patient and a screen showing the status. The price is one more component, which must survive crashes, and the risk of it collecting rules that belong to each service."
+validade = """
+**The flow has shrunk.** With two or three steps, no deadline and no tracking screen, choreography costs less.
+
+**Many teams now react to the same fact.** For notices nobody is waiting for, such as feeding a report, publish the event and leave the coordinator out of it.
+
+**The coordinator has become a bottleneck for change.** If every team has to edit it to deliver, the services' rules have leaked into it.
+"""
+[[arquitetura.opcoes]]
+nome = "Orchestration with state and deadline on disk"
+ganha = "One place answers where each request is and decides what to do about delays."
+custa = "A component to run and to protect."
+motivo = "Chosen: there is a deadline, an outside partner and a patient waiting for an answer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Event choreography"
+ganha = "Services change and join without asking a centre for permission."
+custa = "The path only appears by joining records; nobody owns the deadline."
+motivo = "Turned down for booking. Still in use for statistics and billing."
+[[arquitetura.opcoes]]
+nome = "One service calls the next in a chain"
+ganha = "Direct code and an immediate answer."
+custa = "If the insurer is slow, the three before it are held up."
+motivo = "Turned down: approval can take hours."
+
+[quebre]
+intro = "The coordinator receives two commands almost together: the patient cancels and the system sends. Both read `under review` before either one wrote."
+codigo = '''
+state = "under review"
+read_a = state
+read_b = state
+done = []
+if read_a == "under review":
+    state = "cancelled"
+    done.append("cancel")
+if read_b == "under review":
+    state = "sent"
+    done.append("send")
+print(state, done)
+'''
+ler = "The request ends up `sent`, and the list shows that the cancellation was accepted too. The patient was told \"cancelled\" and the exam will be billed. It is the race condition you already know: reading and writing at two separate moments."
+conserto = '''
+import sqlite3
+
+database = sqlite3.connect(":memory:")
+database.execute("CREATE TABLE exams (id INTEGER, state TEXT)")
+database.execute("INSERT INTO exams VALUES (7, 'under review')")
+for action, new in [("cancel", "cancelled"), ("send", "sent")]:
+    with database:
+        changed = database.execute("UPDATE exams SET state = ? WHERE id = 7 AND state = 'under review'", (new,)).rowcount
+    print(action, "accepted" if changed else "refused")
+print(database.execute("SELECT state FROM exams").fetchone()[0])
+'''
+porque = "The `UPDATE` checks and changes in a single database command. The first changes the row; the second no longer finds `under review` and changes zero rows. Whoever sends acts only after seeing `accepted`. Sending becomes the saga's point of no return."
+
+[agora]
+pedido = "The chain's billing is still choreographed, and someone has asked for a list of what is stuck. Listen to the events from every service, keep the last one for each exam and show those that haven't finished and have had no news for more than 30 minutes. It is now minute 60."
+dica = "A dictionary with the last event per exam does it. The latest event is the one with the highest minute, not the one that arrived last."
+solucao = '''
+events = [(7, 10, "exam requested"), (8, 40, "exam requested"), (7, 12, "slot booked"), (9, 20, "patient told"), (9, 5, "exam requested")]
+status = {}
+for exam, minute, event in events:
+    if minute > status.get(exam, (0, ""))[0]:
+        status[exam] = (minute, event)
+stuck = {e: s for e, s in status.items() if s[1] != "patient told" and 60 - s[0] > 30}
+print("Stuck:", stuck)
+'''
+explica = "Exam 7 has been at `slot booked` for 48 minutes. Exam 8 is still within the deadline and 9 has finished. Notice what you have built: a place that knows the whole path. Choreography doesn't remove that piece when someone needs to follow progress; it turns it into a separate job."
+
+[lembrar]
+resumo = "Is there a deadline, a screen or a partner? Coordinate. Is it a notice nobody waits for? Publish."
+[[lembrar.perguntas]]
+p = "What does the coordinator have to record at each step?"
+r = "What it is waiting for, since when and until when, on disk. Without it, a crash of the coordinator loses every open saga."
+[[lembrar.perguntas]]
+p = "What do you lose in choreography when a message vanishes?"
+r = "The flow stops in silence. You have to watch from outside, with events and a deadline."
+[[lembrar.perguntas]]
+p = "In an interview: \"doesn't orchestration bring the coupling back?\""
+r = "It concentrates knowledge of the order, and only that. Each service keeps its own rules and exposes a command. If the coordinator decides rates or limits, the coupling is back. The two styles can live together: commands for what has a deadline, events for those who only want to know."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Megargel, Poskitt and Shankararaman (2021), Microservices Orchestration vs. Choreography: A Decision Framework"
+url = "https://doi.org/10.1109/EDOC52215.2021.00024"
+apoia = "A way to choose based on coupling, chattiness, visibility and design, with a hybrid option when there is no clear preference. DOI 10.1109/EDOC52215.2021.00024."
+[[fontes]]
+tipo = "cientifica"
+texto = "Peltz (2003), Web services orchestration and choreography"
+url = "https://doi.org/10.1109/MC.2003.1236471"
+apoia = "The two terms were already in use for composing services across organisations. DOI 10.1109/MC.2003.1236471."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Choreography pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/choreography"
+apoia = "Each component takes part in decisions about the workflow, instead of relying on a central point."
+
+[[visuais]]
+id = "estilos"
+secao = "ideia"
+titulo = "At the top nobody sees the whole; below, someone does"
+como = "Compare the arrows. In choreography, each piece only touches its neighbour. In orchestration, they all talk to the centre."
+alt = "Choreography: diary, insurer and message in a row, each linked to the next; orchestration: a coordinator above linked to all three"
+svg = '''
+<svg viewBox="0 0 400 366" font-family="system-ui"><rect width="400" height="366" fill="#0f1419"/><text x="12" y="26" font-size="18" fill="#6aaeff" text-anchor="start" font-weight="700">Choreography</text><text x="388" y="26" font-size="15" fill="#a9b7c6" text-anchor="end">each one hears the last</text><rect x="12" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Diary</text><rect x="148" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Insurer</text><rect x="284" y="48" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="336" y="80.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Message</text><path d="M116 75 L146 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M146 75L136.0 81.0L136.0 69.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M116 75 L146 75"/></circle><path d="M252 75 L282 75" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M282 75L272.0 81.0L272.0 69.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M252 75 L282 75"/></circle><path d="M12 130H388" stroke="#64748b" stroke-width="1.5"/><text x="12" y="160" font-size="18" fill="#facc15" text-anchor="start" font-weight="700">Orchestration</text><text x="388" y="160" font-size="15" fill="#a9b7c6" text-anchor="end">one asks and records</text><rect x="120" y="180" width="160" height="54" rx="9" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="212.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Coordinator</text><rect x="12" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="64" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Diary</text><rect x="148" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Insurer</text><rect x="284" y="296" width="104" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="336" y="328.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Message</text><path d="M150 234 L70 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M70 294L74.4 283.2L81.6 292.8z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 234 L70 294"/></circle><path d="M200 234 L200 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M200 294L194.0 284.0L206.0 284.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 234 L200 294"/></circle><path d="M250 234 L330 294" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M330 294L318.4 292.8L325.6 283.2z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M250 234 L330 294"/></circle></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "quebre"
+titulo = "Only one path leaves \"under review\""
+como = "The request's states. The two exits compete; the database lets the first one through."
+alt = "States: requested goes to under review; from there to sent or to cancelled"
+spec = '''{"type": "state", "title": "", "represents": "the exam request", "tipos": {"silver": "State"}, "states": [{"id": "n", "label": "Requested", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "Under review", "col": 0, "row": 1}, {"id": "e", "label": "Sent", "col": 1, "row": 1, "final": true}, {"id": "c", "label": "Cancelled", "col": 0, "row": 2, "final": true}], "transitions": [{"from": "n", "to": "p", "label": "reviews"}, {"from": "p", "to": "e", "label": "sends"}, {"from": "p", "to": "c", "label": "gives up"}]}'''

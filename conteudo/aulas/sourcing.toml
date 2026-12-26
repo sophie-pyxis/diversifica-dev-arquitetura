@@ -1,0 +1,208 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No event sourcing, o que se grava são os fatos, em ordem, e o estado atual é a conta feita sobre eles. Isso responde a perguntas sobre o passado e cobra um preço: os formatos antigos ficam com você."
+imagine = """
+Em um jogo de xadrez por carta, você pode guardar uma foto do tabuleiro ou a lista de lances. A foto mostra onde está cada peça agora. A lista mostra isso e também como a torre foi parar ali, desde que você refaça os lances.
+
+A lista tem um custo. Se a notação mudar no meio da partida, quem relê precisa entender as duas. E um lance errado não se apaga: joga-se a partir dele.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, oferece um cofrinho: a pessoa guarda e retira dinheiro. O programa grava só os eventos e calcula o saldo quando alguém pergunta.
+
+Na vida real, os eventos ficam em um banco que só acrescenta linhas, um fluxo por cofrinho.
+"""
+codigo = '''
+eventos = [
+    ("abriu", 0, 2),
+    ("guardou", 100, 3),
+    ("retirou", 30, 9),
+    ("guardou", 50, 20),
+]
+sinal = {"abriu": 0, "guardou": 1, "retirou": -1}
+
+def saldo(historico):
+    total = 0
+    for tipo, valor, dia in historico:
+        total += sinal[tipo] * valor
+    return total
+
+print("Hoje:", saldo(eventos))
+print("No dia 9:", saldo([e for e in eventos if e[2] <= 9]))
+'''
+pergunta = "Qual era o saldo no dia 9: 70, 120 ou não dá para saber?"
+resposta = "70. O programa refez a conta só com os eventos até aquele dia. Uma tabela que guardasse apenas o saldo atual diria 120, e o passado estaria perdido."
+
+[rodar]
+intro = "Acompanhe `total` nas duas chamadas de `saldo`. O estado nasce e some dentro da função: nada além de `eventos` precisa ser guardado."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de eventos."
+porque = "É a fonte da verdade. Só cresce no fim."
+[[linhas]]
+n = 2
+faz = "O cofrinho foi aberto no dia 2."
+porque = "O verbo no passado mostra que já aconteceu e não pode ser recusado."
+[[linhas]]
+n = 3
+faz = "Guardou 100 no dia 3."
+porque = "O evento diz a intenção, e não \"saldo mudou para 100\"."
+[[linhas]]
+n = 4
+faz = "Retirou 30 no dia 9."
+porque = "A regra que permite a retirada foi conferida antes de gravar."
+[[linhas]]
+n = 5
+faz = "Guardou 50 no dia 20."
+porque = "Um erro também seria corrigido com outro evento, no fim."
+[[linhas]]
+n = 7
+faz = "Diz o efeito de cada tipo."
+porque = "É a interpretação. Ela pode mudar, e os fatos não."
+[[linhas]]
+n = 9
+faz = "Define a conta que transforma história em estado."
+porque = "Chama-se repetição, ou *replay*."
+[[linhas]]
+n = 10
+faz = "Começa do zero."
+porque = "Com milhões de eventos, começa-se de uma foto intermediária, o *snapshot*."
+[[linhas]]
+n = 11
+faz = "Passa pelos eventos na ordem."
+porque = "A ordem faz parte do dado."
+[[linhas]]
+n = 12
+faz = "Aplica o efeito."
+porque = "A função não chama nada de fora. Um replay não pode mandar e-mail outra vez."
+[[linhas]]
+n = 13
+faz = "Devolve o saldo."
+porque = "É um resultado derivado: pode ser jogado fora e refeito."
+[[linhas]]
+n = 15
+faz = "Mostra o saldo com todos os eventos."
+porque = "100 menos 30 mais 50."
+[[linhas]]
+n = 16
+faz = "Mostra o saldo até o dia 9."
+porque = "A mesma função responde sobre o passado, com menos eventos."
+
+[arquitetura]
+decisao = "O Banco Alameda usa event sourcing só no cofrinho, onde a pessoa e a auditoria perguntam \"como chegou a este valor?\". O resto do banco continua com tabelas de estado. A tela lê um modelo separado, alimentado pelos eventos. O preço é manter para sempre a leitura dos formatos antigos, operar esse segundo modelo com atraso e treinar a equipe."
+validade = """
+**Ninguém pergunta pelo passado.** Se em um ano só o saldo atual foi usado, uma tabela de estado com trilha de auditoria custa menos.
+
+**O dado pessoal precisa morar no evento.** Um histórico que não se altera dificulta corrigir e eliminar. Reveja o desenho com o jurídico antes de gravar o primeiro.
+
+**A equipe não consegue manter as versões antigas.** Sem isso, o replay para de funcionar, e com ele a fonte da verdade.
+"""
+[[arquitetura.opcoes]]
+nome = "Event sourcing só no cofrinho"
+ganha = "Toda conta pode ser refeita e explicada."
+custa = "Versões de evento, segundo modelo e curva de aprendizado."
+motivo = "Escolhida: a regra de rendimento já foi corrigida duas vezes para trás."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tabela de estado com trilha de auditoria"
+ganha = "Consulta direta e ferramenta conhecida."
+custa = "Trilha e estado podem divergir, porque são duas gravações."
+motivo = "Recusada aqui, e escolhida para o cadastro. É a melhor opção na maioria dos casos."
+[[arquitetura.opcoes]]
+nome = "Event sourcing no banco inteiro"
+ganha = "Um só jeito de guardar dados."
+custa = "O preço entra também onde ninguém usa a história."
+motivo = "Recusada: endereço e preferência de aviso não ganham nada com replay."
+
+[quebre]
+intro = "O sistema passou de reais para centavos. O código novo lê só o formato novo, e o histórico tem os dois."
+codigo = '''
+eventos = [
+    {"tipo": "guardou", "valor": 100},
+    {"v": 2, "tipo": "guardou", "centavos": 5000},
+]
+total = 0
+for evento in eventos:
+    total += evento["centavos"]
+print("Saldo:", total)
+'''
+ler = "`KeyError: 'centavos'`: o evento de antes da mudança não tem esse campo. Em uma tabela de estado, uma migração trocaria a coluna uma vez. Aqui, o evento antigo continua lá, e todo replay passa por ele. O caso perigoso é o contrário: se o campo tivesse o mesmo nome, a conta somaria reais com centavos e não haveria erro."
+conserto = '''
+def atualizar(evento):
+    if evento.get("v") == 2:
+        return evento
+    return {"v": 2, "tipo": evento["tipo"], "centavos": evento["valor"] * 100}
+
+eventos = [
+    {"tipo": "guardou", "valor": 100},
+    {"v": 2, "tipo": "guardou", "centavos": 5000},
+]
+total = sum(atualizar(evento)["centavos"] for evento in eventos)
+print("Saldo:", total)
+'''
+porque = "A função converte o evento antigo **na leitura**, e o que está gravado não muda. Em inglês, chama-se *upcasting*. O resto do código só conhece a versão 2. Se vier a versão 3, uma segunda função leva da 2 para a 3. Guarde um evento real de cada versão nos testes."
+
+[agora]
+pedido = "Rosa encerrou o cofrinho e pediu a eliminação dos dados. O nome dela está dentro de cada evento, e o banco não quer reescrever a história. Refaça o desenho: o evento guarda só uma referência, e o nome mora em uma tabela à parte. Mostre o extrato antes e depois da eliminação, com o mesmo saldo."
+dica = "Um dicionário `pessoas` liga a referência ao nome. Use `get` com um texto de reserva."
+solucao = '''
+pessoas = {"k7": "Rosa Lima"}
+eventos = [("k7", "guardou", 100), ("k7", "retirou", -30)]
+
+def extrato():
+    pessoa = eventos[0][0]
+    nome = pessoas.get(pessoa, "removido")
+    return nome, sum(valor for _, _, valor in eventos)
+
+print("Antes:", extrato())
+del pessoas["k7"]
+print("Depois:", extrato())
+'''
+explica = "O saldo continua 70, e o nome sumiu de um lugar só. Confira três pontos antes de chamar isso de resolvido. Primeiro, `k7` com valores e datas ainda pode identificar alguém se outra tabela souber quem é `k7`. Segundo, cópias, modelos de leitura e backups também têm o nome. Terceiro, a LGPD prevê casos em que o dado é conservado, como o cumprimento de obrigação legal: quem decide é o jurídico, e não o código."
+
+[lembrar]
+resumo = "Guarde fatos quando a história é a pergunta; aceite manter os formatos antigos e deixe o dado pessoal fora do evento."
+[[lembrar.perguntas]]
+p = "Event sourcing e CQRS são a mesma coisa?"
+r = "Não. O primeiro diz o que se grava: os fatos. O segundo separa o modelo que escreve do modelo que lê. Cada um existe sem o outro, embora costumem andar juntos."
+[[lembrar.perguntas]]
+p = "Como se corrige um evento errado?"
+r = "Com outro evento, no fim, que compensa o primeiro. Os dois ficam na história."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"por que não usar event sourcing em tudo?\""
+r = "Porque o custo é permanente: versões de evento, modelos de leitura para reconstruir, consistência com atraso e dado pessoal em um registro que não muda. Uso onde o passado responde a uma pergunta do negócio, em um limite pequeno. No resto, estado com auditoria."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Overeem e outros (2021), An empirical characterization of event sourced systems and their schema evolution"
+url = "https://doi.org/10.1016/j.jss.2021.110970"
+apoia = "Estudo com 25 engenheiros sobre 19 sistemas. Aponta cinco dificuldades, entre elas a evolução dos eventos, a reconstrução das projeções e a privacidade. DOI 10.1016/j.jss.2021.110970."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709, de 14 de agosto de 2018 (LGPD), texto atualizado, artigos 16 e 18"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O direito à eliminação dos dados tratados com consentimento e as hipóteses em que a conservação é autorizada, como obrigação legal ou regulatória."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: padrão Event Sourcing (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+apoia = "Eventos que não se alteram, compensação, versões, snapshots e consistência com atraso."
+
+[[visuais]]
+id = "fita"
+secao = "linhas"
+titulo = "A fita guarda os fatos; o visor é uma conta"
+como = "Ilustração. A fita da calculadora tem os quatro eventos na ordem. O visor pode ser apagado e refeito a partir dela."
+alt = "Uma fita de papel com abriu 0, guardou mais 100, retirou menos 30, guardou mais 50, ligada por uma seta a um visor que mostra 120"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M18 20H214V262l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="#efe6d0"/><path d="M30 92H202M30 140H202M30 188H202" stroke="#b8a77f" stroke-width="1.5" stroke-dasharray="4 4"/><text x="32" y="70" font-size="17" fill="#2b2412" text-anchor="start">2 abriu</text><text x="200" y="70" font-size="17" fill="#2b2412" text-anchor="end" font-weight="700">0</text><text x="32" y="118" font-size="17" fill="#2b2412" text-anchor="start">3 guardou</text><text x="200" y="118" font-size="17" fill="#2b2412" text-anchor="end" font-weight="700">+100</text><text x="32" y="166" font-size="17" fill="#2b2412" text-anchor="start">9 retirou</text><text x="200" y="166" font-size="17" fill="#2b2412" text-anchor="end" font-weight="700">−30</text><text x="32" y="214" font-size="17" fill="#2b2412" text-anchor="start">20 guardou</text><text x="200" y="214" font-size="17" fill="#2b2412" text-anchor="end" font-weight="700">+50</text><text x="32" y="42" font-size="15" fill="#6b5a30" text-anchor="start">dia</text><path d="M216 130 L254 130" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M254 130L244.0 136.0L244.0 124.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M216 130 L254 130"/></circle><rect x="256" y="76" width="134" height="150" rx="12" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><rect x="270" y="92" width="106" height="52" rx="6" fill="#173a30"/><text x="366" y="129" font-size="30" fill="#34d399" text-anchor="end" font-weight="700" font-family="ui-monospace, Menlo, monospace">120</text><g fill="#475569"><rect x="270" y="158" width="28" height="22" rx="4"/><rect x="309" y="158" width="28" height="22" rx="4"/><rect x="348" y="158" width="28" height="22" rx="4"/><rect x="270" y="190" width="28" height="22" rx="4"/><rect x="309" y="190" width="28" height="22" rx="4"/><rect x="348" y="190" width="28" height="22" rx="4"/></g><text x="116" y="288" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">fonte da verdade</text><text x="323" y="254" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">derivado</text></svg>
+'''
+[[visuais]]
+id = "saldos"
+secao = "rodar"
+titulo = "O histórico responde por qualquer dia"
+como = "Linha. Cada ponto é o saldo depois do evento daquele dia. A tabela de estado só teria o último."
+alt = "Gráfico de linha: dia 2 com 0, dia 3 com 100, dia 9 com 70, dia 20 com 120"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "saldo do cofrinho", "x": ["dia 2", "dia 3", "dia 9", "dia 20"], "series": [{"name": "Saldo", "values": [0, 100, 70, 120]}]}'''
