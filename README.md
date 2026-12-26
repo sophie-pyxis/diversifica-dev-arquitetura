@@ -1,48 +1,48 @@
-![Turma em volta de um computador com código na tela](docs/img/hero.svg)
+![A trilha do curso, do primeiro print à arquitetura](assets/img/trilha.svg)
 
-# Python básico, do zero à primeira classe
+# Diversifica Dev: do primeiro print à arquitetura
 
-Quatro aulas em português para quem nunca programou, com exercícios e soluções testadas.
+Curso gratuito em português para quem nunca programou. Começa em uma linha de Python e termina na defesa de uma arquitetura corporativa.
 
-> **Material didático** de Sophie Pyxis, usado nas aulas de Python do TransDevs, programa da [DiversificaDev](https://diversifica.dev/) que forma pessoas trans para a tecnologia. Revisado em 2026. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
+**[Abrir o curso](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/docs/curriculo.html)
 
-![Quatro aulas, cada uma usa a anterior](docs/img/trilha.svg)
+> O curso está em produção. O mapa tem 1.246 aulas em 19 níveis, e 3 estão prontas. As outras aparecem como "em produção".
 
-| Aula | O que você aprende | Exercício |
-|---|---|---|
-| [1](aulas/01_primeiro_print.ipynb) | Rodar código | Mostrar seu nome |
-| [2](aulas/02_variaveis_e_listas.ipynb) | Variáveis, textos e listas | Carrinho de compras |
-| [3](aulas/03_condicoes_e_repeticoes.ipynb) | `if`, `for` e `while` | Conversão de campanhas |
-| [4](aulas/04_funcoes_e_classes.ipynb) | Funções e classes | Fila de hospital com prioridade |
+Continua as aulas de Python que Sophie Pyxis deu no TransDevs, programa da [DiversificaDev](https://diversifica.dev/) que forma pessoas trans para a tecnologia.
 
 ## Como estudar
 
-![Errar faz parte do ciclo](docs/img/estudar.svg)
+1. Abra a primeira aula pronta e leia a ideia.
+2. Responda à previsão antes de ver o resultado.
+3. Rode passo a passo e veja a memória mudar.
+4. Quebre o código de propósito e leia o erro.
+5. Volte às perguntas em 1, 7 e 21 dias.
 
-Algumas células da aula 2 têm **erro de propósito**. Ler a mensagem de erro é parte do exercício. As soluções estão em [solucoes/exercicios.py](solucoes/exercicios.py); tente antes de abrir.
+As aulas são páginas HTML. Elas também abrem sem internet: baixe o repositório e abra `index.html`.
 
-## Como rodar
+## Como rodar e testar
 
-Abra os arquivos da pasta `aulas` no [Google Colab](https://colab.research.google.com/) ou no Jupyter. Para testar tudo:
+Use Python 3.13.
 
 ```sh
-pip install pytest
-pytest
+pip install -r requirements-dev.txt
+pytest -n auto
 ```
 
-## Para quem ensina
+Os [laboratórios](docs/laboratorios.md) rodam na sua máquina com emuladores. Nenhum pede conta em nuvem.
 
-- **Mostre o erro antes da regra.** A turma lembra mais do que viu quebrar.
-- **Peça a previsão antes de executar.** É a ideia do *Predict, Run, Investigate, Modify, Make* (PRIMM).
-- **Revise a aula 3 antes da 4.** Funções só fazem sentido depois que alguém copiou o mesmo código três vezes.
+## Como uma aula é feita
+
+O texto fica em `conteudo/aulas`. O comando `python ferramentas/gerar.py` executa o código, grava cada passo e monta a página. Valores, saídas e mensagens de erro vêm dessa execução.
 
 ## Fontes
 
-| Fonte | O que apoia aqui |
-|---|---|
-| Sentance, S., Waite, J. e Kallia, M. (2019). Teaching computer programming with PRIMM: a sociocultural perspective. *Computer Science Education*, 29(2-3). [Link](https://doi.org/10.1080/08993408.2019.1608781) | Prever antes de executar |
-| Python Software Foundation. *O tutorial de Python*. [Link](https://docs.python.org/pt-br/3/tutorial/) | Conteúdo da linguagem |
+Cada aula cita ao menos um artigo científico, uma tese ou uma norma, com DOI quando existe, e mostra o que a fonte apoia. Documentação oficial e artigos técnicos completam. Wikipédia e fóruns não entram, e um teste confere isso.
+
+## As aulas originais
+
+As quatro aulas em notebook do TransDevs continuam em [`originais`](originais), com exercícios e soluções.
 
 ## Licença e créditos
 
-[MIT](LICENSE). Escrito por Sophie Pyxis, com colaboração de [DuMilo](https://github.com/DuMilo).
+[MIT](LICENSE). Escrito por Sophie Pyxis. As aulas originais tiveram colaboração de [DuMilo](https://github.com/DuMilo).
