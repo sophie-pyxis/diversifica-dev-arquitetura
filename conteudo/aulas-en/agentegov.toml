@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Each agent has an entry in the inventory, with an owner, a review date and a level of autonomy. It moves up with evidence, and moves down on the very day something goes wrong."
+imagine = """
+At the pool, a learner starts with a float, in the shallow end, with someone beside them. Then they swim in the shallow end without the float. Only those who have crossed the pool in front of the teacher go to the deep end.
+
+Nobody goes to the deep end because they "look ready". And if one day they swallow water and get a fright, they go back to the shallow end with no shame at all.
+"""
+
+[preveja]
+intro = "A fictional animal shelter has three agents. The levels and the limits, 90 days without review and 95% accuracy, were made up for the lesson. There is no official standard for levels: each organisation writes its own."
+codigo = '''
+LEVELS = ["switched off", "reads only", "proposes and a person approves", "acts alone on what can be undone"]
+agents = {
+    "summary": {"owner": "Iara", "days_unreviewed": 20, "accuracy": 97, "incident": False, "wants": 3},
+    "diary": {"owner": "Caio", "days_unreviewed": 130, "accuracy": 98, "incident": False, "wants": 2},
+    "donations": {"owner": None, "days_unreviewed": 5, "accuracy": 99, "incident": False, "wants": 1},
+}
+
+def level(entry):
+    if entry["owner"] is None:
+        return 0
+    if entry["incident"] or entry["days_unreviewed"] > 90:
+        return min(entry["wants"], 1)
+    if entry["accuracy"] < 95:
+        return min(entry["wants"], 2)
+    return entry["wants"]
+
+for name, entry in agents.items():
+    print(f"{name}: {LEVELS[level(entry)]}")
+'''
+pergunta = "The `diary` agent is 98% accurate and wants level 2. Which level does it get: 0, 1 or 2?"
+resposta = "Level 1, reading only. Nobody has reviewed its entry for 130 days. The accuracy may have been measured with data and tools that have since changed. `donations` is even more accurate and stays switched off, because it has no owner."
+
+[rodar]
+intro = "Compare the level requested with the level granted for each agent."
+
+[[linhas]]
+n = 1
+faz = "Lists the levels, from lowest to highest."
+porque = "The position in the list is the level number."
+[[linhas]]
+n = 2
+faz = "Starts the inventory."
+porque = "Whatever is not here should not be running."
+[[linhas]]
+n = 3
+faz = "Entry for the summary agent."
+porque = "It has an owner, a recent review and good accuracy."
+[[linhas]]
+n = 4
+faz = "Entry for the diary agent."
+porque = "The better number does not make up for the late review."
+[[linhas]]
+n = 5
+faz = "Entry for the donations agent."
+porque = "The accountable person is missing."
+[[linhas]]
+n = 8
+faz = "Creates the rule that grants the level."
+porque = "Written in advance, it applies equally to everyone."
+[[linhas]]
+n = 9
+faz = "Checks whether there is an owner."
+porque = "With nobody to answer for it, there is nobody to fix it."
+[[linhas]]
+n = 10
+faz = "Switches it off."
+porque = "It is the harshest answer, and the quickest to resolve: someone takes it on."
+[[linhas]]
+n = 11
+faz = "Checks for an open incident or an overdue review."
+porque = "Both say that the trust is out of date."
+[[linhas]]
+n = 12
+faz = "Limits it to reading."
+porque = "`min` stops the rule granting more than was requested."
+[[linhas]]
+n = 13
+faz = "Checks the measured accuracy."
+porque = "It makes sense only after the earlier questions."
+[[linhas]]
+n = 14
+faz = "Limits it to proposing."
+porque = "A person catches the remaining errors."
+[[linhas]]
+n = 15
+faz = "Grants what was requested."
+porque = "Only an agent that passed everything gets here."
+[[linhas]]
+n = 17
+faz = "Goes through the inventory."
+porque = "Run this every day, not once a year."
+[[linhas]]
+n = 18
+faz = "Shows each one's level."
+porque = "The list fits in a five-minute meeting."
+
+[arquitetura]
+decisao = "The fictional shelter adopts four levels, a review every 90 days and one owner per agent. No agent acts alone on what cannot be undone, such as messaging a donor. The price is two hours of review a month and slower replies in those cases."
+validade = """
+Review the limits when there is an incident and when the model, a tool or the kind of data changes. What was approved is the whole set, not only the model.
+
+Keep an eye on the reference too. NIST's AI RMF 1.0 dates from 2023 and is voluntary, and the official page reports a draft update released on 9 December 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Levels with evidence to move up and an automatic drop"
+ganha = "Trust grows with measurement, and risk falls the moment a problem appears."
+custa = "A living inventory and dated reviews."
+motivo = "Chosen: with three agents, nobody can remember what each one may do."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Approve once and let it run"
+ganha = "A single meeting."
+custa = "The approval ages while the model, data and tools change."
+motivo = "Turned down: the diary agent shows how that ends."
+[[arquitetura.opcoes]]
+nome = "Ban agents"
+ganha = "No new risk on record."
+custa = "People use them on their own, outside the inventory."
+motivo = "Turned down: the risk remains and is no longer seen."
+
+[quebre]
+intro = "An incident happened, and the team ordered every agent to stop. The button uses the inventory as its list."
+codigo = '''
+inventory = {"summary", "diary"}
+running = {"summary", "diary", "old-test"}
+
+def stop_all():
+    for name in inventory:
+        running.discard(name)
+
+stop_all()
+print("still running:", sorted(running))
+'''
+ler = "`old-test` is left, which someone switched on one afternoon and never registered. The button said it was done, and the agent nobody knows about carries on with its credential. A stop button that has never been tested tends to fail like this."
+conserto = '''
+inventory = {"summary", "diary"}
+running = {"summary", "diary", "old-test"}
+allowed = set(inventory)
+
+def gate(name):
+    return name in allowed
+
+allowed.clear()
+print("still running:", [name for name in sorted(running) if gate(name)])
+'''
+porque = "The logic is reversed: instead of hunting for each agent to stop it, the point through which calls pass serves only those on the allowed list. Whoever is not on the list cannot act, known or unknown. Test the stop on a calm day and write down how long it took."
+
+[agora]
+pedido = "The `summary` agent had an incident and dropped to level 1. Write `promote`, which grants level 2 only with three pieces of evidence: 30 days without an incident, the injection test passed and 95% accuracy. If any is missing, say which."
+dica = "Build a dictionary with the name of each piece of evidence and its result, and collect the names of the false ones."
+solucao = '''
+def promote(clean_days, injection_test, accuracy):
+    evidence = {
+        "30 days without an incident": clean_days >= 30,
+        "injection test passed": injection_test,
+        "95% accuracy": accuracy >= 95,
+    }
+    missing = [name for name, ok in evidence.items() if not ok]
+    return f"stays at level 1, missing {' and '.join(missing)}" if missing else "moves up to level 2"
+
+print(promote(12, False, 97))
+print(promote(41, True, 96))
+'''
+explica = "Moving down is automatic and moving up needs evidence. The difference is deliberate: one more day at the low level costs manual work, and one more day at the high level can cost far more. A message that says what is missing keeps the decision from feeling personal."
+
+[lembrar]
+resumo = "An owner, a dated review, a level backed by evidence and a stop button that has been tested."
+[[lembrar.perguntas]]
+p = "What goes in an agent's entry?"
+r = "Owner, purpose, level, model and version, tools and permissions, data it touches, limits and the date of the last review."
+[[lembrar.perguntas]]
+p = "What do you do in the first hour of an incident?"
+r = "Take the agent off the allowed list, revoke the credential, keep the log and tell the owner. The cause comes later."
+[[lembrar.perguntas]]
+p = "The team replaced one of the agent's tools. Does the approval still hold?"
+r = "Not entirely. A new tool changes what it can reach, so the entry goes back for review."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0 (NIST AI 100-1), AI RMF Core"
+url = "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+apoia = "The four functions, govern, map, measure and manage, and the notice about the draft update."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST AI 600-1 (2024), Generative Artificial Intelligence Profile"
+url = "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+apoia = "Suggested actions for being able to deactivate a system and for reviewing incident response."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parasuraman, Sheridan and Wickens (2000), A model for types and levels of human interaction with automation"
+url = "https://doi.org/10.1109/3468.844354"
+apoia = "Automation can have different levels at each stage, from gathering information to acting. DOI 10.1109/3468.844354."
+
+[[visuais]]
+id = "piscina"
+secao = "imagine"
+titulo = "From the float to the deep end, one piece of evidence at a time"
+como = "Illustration. The pool gets deeper from left to right. The rope separates the shallow end from the deep end."
+alt = "Cross-section of a pool from shallow to deep; in the shallow end there is a person with a float, in the middle another one swimming, and a rope with floats marks the edge of the deep end"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><path d="M10 84H390V226H270L150 150H10z" fill="#1f4f8f"/><path d="M10 84H390" stroke="#6aaeff" stroke-width="4"/><path d="M10 84V150H150L270 226H390V84" fill="none" stroke="#cbd5e1" stroke-width="5"/><g class="move"><g><circle cx="66" cy="62" r="14" fill="#f472b6"/><ellipse cx="66" cy="86" rx="30" ry="11" fill="none" stroke="#facc15" stroke-width="10"/></g><g><circle cx="196" cy="74" r="13" fill="#34d399"/><path d="M182 84q-28 6-50 2" stroke="#34d399" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M206 80l18-16" stroke="#34d399" stroke-width="8" stroke-linecap="round"/></g><animateTransform attributeName="transform" type="translate" values="0 -2;0 3;0 -2" dur="2.4s" repeatCount="indefinite"/></g><path d="M262 60V206" stroke="#e6edf3" stroke-width="2" stroke-dasharray="3 5"/><g fill="#fb8b8b"><circle cx="262" cy="84" r="8"/><circle cx="262" cy="116" r="6"/><circle cx="262" cy="148" r="6"/><circle cx="262" cy="180" r="6"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="66" y="40">float</text><text x="66" y="132">shallow</text><text x="330" y="162">deep</text></g></svg>
+'''
+
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Moving up needs evidence; moving down is automatic"
+como = "Staircase, from left to right. The marker shows where the diary agent ended up."
+alt = "Staircase with four steps: switched off, reads only, proposes and acts where it can undo; the marker is at reads only"
+spec = '''
+{"type":"staircase","title":"","represents":"the levels of autonomy","width":640,"steps":[{"label":"switched off"},{"label":"reads only"},{"label":"proposes"},{"label":"acts, can undo"}],"markers":[{"at":1,"label":"diary today"}]}
+'''

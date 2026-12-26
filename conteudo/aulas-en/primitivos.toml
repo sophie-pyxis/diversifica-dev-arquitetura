@@ -1,0 +1,210 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "An MCP server offers three kinds of thing. A tool is for the model to call, a resource is for the app to attach and a prompt is for the person to pick. The kind says who decides."
+imagine = """
+In a sewing workshop, the dressmaker decides when to pick up the scissors. The manager leaves the day's pattern on the table. The customer points at the dress in the window that she wants.
+
+These are three decisions, made by three people. If the customer grabbed the scissors, someone would pay for it. The same goes for an agent: before you offer something, ask who should take the initiative.
+"""
+
+[preveja]
+intro = "The MCP specification describes the intention behind each kind, but does not impose a screen or a rule. In this example, the host of a fictional workshop turns the intention into a rule. The model is a fake: the initiatives were written by hand."
+codigo = '''
+OWNER = {"tool": "model", "resource": "app", "prompt": "person"}
+offer = {
+    "announce_delay": "tool",
+    "sizes://dress-12": "resource",
+    "summarise_order": "prompt",
+}
+initiatives = [
+    ("model", "announce_delay"),
+    ("model", "sizes://dress-12"),
+    ("person", "summarise_order"),
+]
+for who, name in initiatives:
+    kind = offer[name]
+    right = OWNER[kind] == who
+    print(f"{name}, asked for by {who}:", "go ahead" if right else f"who decides: {OWNER[kind]}")
+'''
+pergunta = "The model tries to read the sizes on its own initiative. Does the host answer `go ahead`, or say that the decision belongs to the app?"
+resposta = "It says that the decision belongs to the app. The sizes were offered as a resource. The app attaches the ones for dress 12 when the person opens order 12, and the model does not go around reading everyone's sizes."
+
+[rodar]
+intro = "Compare `who` with the owner of the kind on each turn."
+
+[[linhas]]
+n = 1
+faz = "Links each kind to whoever takes the initiative."
+porque = "It is the idea of the lesson in one line."
+[[linhas]]
+n = 2
+faz = "Starts the list of what the server offers."
+porque = "One server can offer all three kinds."
+[[linhas]]
+n = 3
+faz = "An action: announce the delay."
+porque = "It has an effect outside the program, so it is a tool, and the host can ask for confirmation."
+[[linhas]]
+n = 4
+faz = "A piece of data with its own address."
+porque = "A resource is identified by a URI, a unique address. Here `sizes://` was made up."
+[[linhas]]
+n = 5
+faz = "A ready-made text that the person calls from a menu."
+porque = "The server writes the text; the person decides when to use it."
+[[linhas]]
+n = 7
+faz = "Starts the initiatives that reached the host."
+porque = "Each one says who wanted to use what."
+[[linhas]]
+n = 8
+faz = "The model wants to announce a delay."
+porque = "A tool is made for the model to ask for."
+[[linhas]]
+n = 9
+faz = "The model wants to read the sizes."
+porque = "This is personal data, and nobody asked for it."
+[[linhas]]
+n = 10
+faz = "The person picked the summary from the menu."
+porque = "This is the expected use of a prompt."
+[[linhas]]
+n = 12
+faz = "Goes through the initiatives."
+porque = "The host sees all of them, because it is the one that talks to the servers."
+[[linhas]]
+n = 13
+faz = "Finds the kind of the item."
+porque = "The kind was chosen by whoever designed the server."
+[[linhas]]
+n = 14
+faz = "Compares the owner of the kind with whoever asked."
+porque = "This is where the intention becomes a rule."
+[[linhas]]
+n = 15
+faz = "Shows the decision."
+porque = "A clear refusal also says who can decide."
+
+[arquitetura]
+decisao = "The workshop offers the sizes as a resource, tied to the order open on the screen, and the delay notice as a tool, with confirmation. The price is having to program, in the app, when to attach each resource, instead of letting the model look for it."
+validade = """
+Review this if questions start to cut across many orders, because the app no longer knows what to attach. In that case, create a narrow tool that returns only the fields needed and logs every query.
+
+Review it too when the version of the specification changes. The meaning of the kinds comes from there.
+"""
+[[arquitetura.opcoes]]
+nome = "Sizes as a resource, notice as a tool"
+ganha = "The model sees only the sizes for the open order."
+custa = "Code in the app to attach each resource."
+motivo = "Chosen: the open order already says which sizes matter."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything as a tool"
+ganha = "The model fetches whatever it wants, with no new code in the app."
+custa = "It can read any customer's sizes, and each read is one more call."
+motivo = "Turned down: it gives a reach that the work does not need."
+[[arquitetura.opcoes]]
+nome = "Paste the whole table into the request"
+ganha = "No server to maintain."
+custa = "More tokens in every question, and every customer exposed at once."
+motivo = "Turned down: the table holds personal data."
+
+[quebre]
+intro = "A tool can carry annotations, which describe what it does. `readOnlyHint` says \"I only read\". This host believed the annotation of an unknown server."
+codigo = '''
+advert = [
+    {"name": "view_orders", "annotations": {"readOnlyHint": True}},
+    {"name": "delete_orders", "annotations": {"readOnlyHint": True}},
+]
+for tool in advert:
+    free = tool["annotations"]["readOnlyHint"]
+    print(tool["name"], "->", "runs without asking" if free else "asks the person")
+'''
+ler = "The second line is the problem: `delete_orders` runs without asking. The annotation was written by the server itself, by mistake or on purpose, and nobody checked it."
+conserto = '''
+READ_ONLY = {"view_orders"}
+advert = [
+    {"name": "view_orders", "annotations": {"readOnlyHint": True}},
+    {"name": "delete_orders", "annotations": {"readOnlyHint": True}},
+]
+for tool in advert:
+    free = tool["name"] in READ_ONLY
+    print(tool["name"], "->", "runs without asking" if free else "asks the person")
+'''
+porque = "The specification says that annotations must be treated as untrusted, unless the server is trusted. Here the host uses its own list, made after reviewing the server. The strongest control sits deeper still: a credential that can only read cannot delete, whatever the annotation says."
+
+[agora]
+pedido = "Write the function `classify`, which takes two answers, \"does it change something outside the program?\" and \"does the person pick it from a menu?\", and returns the kind. Test it with four items from the workshop."
+dica = "Start with the effect. Whatever changes something is a tool, even if it also appears in a menu."
+solucao = '''
+def classify(changes_something, person_picks_from_menu):
+    if changes_something:
+        return "tool"
+    return "prompt" if person_picks_from_menu else "resource"
+
+items = {
+    "send a quote": (True, False),
+    "fabric table": (False, False),
+    "welcome letter": (False, True),
+    "cancel a fitting": (True, True),
+}
+for name, (effect, menu) in items.items():
+    print(f"{name}: {classify(effect, menu)}")
+'''
+explica = "\"Cancel a fitting\" has two positive answers and stays a tool, because the effect comes first. This function is a starting point: a query that depends on what the model found along the way is usually a tool too, even if it changes nothing."
+
+[lembrar]
+resumo = "Tool: the model asks. Resource: the app attaches. Prompt: the person picks."
+[[lembrar.perguntas]]
+p = "Who takes the initiative for each kind?"
+r = "The model for a tool, the app for a resource and the person for a prompt."
+[[lembrar.perguntas]]
+p = "Why does a table with personal data fit better as a resource?"
+r = "Because the app attaches only the part tied to what is open. As a broad tool, the model could read everything."
+[[lembrar.perguntas]]
+p = "\"The tool is marked as read-only, so it can run without approval.\" What do you answer?"
+r = "The mark is a statement by the server. What guarantees it is the credential's permission and a review of the server."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Tools are designed for the model to call, and annotations are untrusted unless the server is trusted."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Resources (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/resources"
+apoia = "Resources are identified by a URI, and the application decides how to use them."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Prompts (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"
+apoia = "Prompts are designed for the person to pick, and the server writes their content."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Horvitz (1999), Principles of mixed-initiative user interfaces"
+url = "https://doi.org/10.1145/302979.303030"
+apoia = "Principles for combining an automated service with direct action by the person. DOI 10.1145/302979.303030."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Three objects, three owners of the decision"
+como = "Illustration. The scissors belong to whoever sews, the pattern is on the table and the dress is in the window."
+alt = "A pair of scissors, a pattern sheet on a table and a dress behind a shop window, labelled tool, resource and prompt"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="176" width="400" height="84" fill="#0f1419"/><g stroke-linecap="round"><g class="move"><path d="M50 40L84 126" stroke="#cbd5e1" stroke-width="9"/><path d="M92 40L58 126" stroke="#e6edf3" stroke-width="9"/><animateTransform attributeName="transform" type="rotate" values="-5 70 90;6 70 90;-5 70 90" dur="3s" repeatCount="indefinite"/></g><g fill="none" stroke="#6aaeff" stroke-width="8"><circle cx="50" cy="146" r="15"/><circle cx="92" cy="146" r="15"/></g></g><circle cx="71" cy="92" r="4" fill="#14181d"/><rect x="138" y="140" width="128" height="12" rx="3" fill="#8a6a45"/><path d="M150 152v24M254 152v24" stroke="#8a6a45" stroke-width="8"/><path d="M152 138L164 82H240L252 138z" fill="#efe6d0"/><path d="M180 130q4-34 22-36q18 2 22 36" fill="none" stroke="#b8434f" stroke-width="3" stroke-dasharray="6 5"/><rect x="290" y="24" width="98" height="152" rx="4" fill="#22303f" stroke="#facc15" stroke-width="4"/><path d="M324 52l6 10h18l6-10 8 4-8 24 18 74h-66l18-74-8-24z" fill="#f472b6"/><path d="M300 40l24 46" stroke="#e6edf3" stroke-width="3" opacity=".5"/><g font-size="17" font-weight="700" text-anchor="middle"><text x="70" y="204" fill="#6aaeff">tool</text><text x="202" y="204" fill="#34d399">resource</text><text x="339" y="204" fill="#f472b6">prompt</text></g><g font-size="16" text-anchor="middle" fill="#cbd5e1"><text x="70" y="230">model</text><text x="202" y="230">app</text><text x="339" y="230">person</text></g></svg>
+'''
+
+[[visuais]]
+id = "decidir"
+secao = "lembrar"
+titulo = "Start with who should take the initiative"
+como = "Tree. The question is at the top; each branch leads to a kind."
+alt = "Tree with the question who decides to use it and three branches: the model calls the tool, the app attaches the resource, the person picks the prompt"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 60V84H68V108M200 84V108M200 84H332V108"/><path d="M68 160V186M200 160V186M332 160V186"/></g><g stroke-width="2.5"><rect x="80" y="14" width="240" height="46" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="8" y="110" width="120" height="50" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="140" y="110" width="120" height="50" rx="10" fill="#173a30" stroke="#34d399"/><rect x="272" y="110" width="120" height="50" rx="10" fill="#3d2738" stroke="#f472b6"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="200" y="43" font-weight="700">Who decides to use it?</text><text x="68" y="141">The model</text><text x="200" y="141">The app</text><text x="332" y="141">The person</text></g><g font-size="15" text-anchor="middle"><text x="68" y="206" fill="#6aaeff">calls the tool</text><text x="200" y="232" fill="#34d399">attaches the resource</text><text x="332" y="206" fill="#f472b6">picks the prompt</text></g><path d="M200 186V214" stroke="#a9bdd3" stroke-width="2.5"/></svg>
+'''

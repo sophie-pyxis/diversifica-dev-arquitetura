@@ -1,0 +1,251 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um servidor MCP lê um pedido, confere e responde. Quando o pedido está errado na forma, ele devolve um erro do protocolo. Quando o valor não serve, devolve um resultado marcado como erro, que o modelo consegue ler e corrigir."
+imagine = """
+Em um cartório, se você entra na fila de um serviço que não existe, a atendente diz: "isso não é aqui". Se está na fila certa e esqueceu a data, ela devolve a ficha com um círculo: "falta a data, no formato dia, mês e ano".
+
+O primeiro recado pede outra fila. O segundo ensina a consertar a ficha. Um bom servidor separa os dois.
+"""
+
+[preveja]
+intro = "Um banco de alimentos fictício quer saber quantos quilos recebeu por semana. Este servidor mínimo foi escrito em Python puro, para mostrar as mensagens. Ele não valida o campo `_meta` nem oferece `server/discover`, que são obrigatórios; isso fica para o desafio. Em um projeto de verdade, use um dos SDKs oficiais."
+codigo = '''
+import json
+
+DOACOES = {1: 40, 2: 65}
+semana = {"type": "integer", "minimum": 1, "maximum": 52}
+FERRAMENTA = {
+    "name": "somar_doacoes",
+    "description": "Soma as doações de uma semana de 2026",
+    "inputSchema": {"type": "object", "properties": {"semana": semana}, "required": ["semana"]},
+}
+
+def executar(argumentos):
+    valor = argumentos.get("semana")
+    if type(valor) is not int or not 1 <= valor <= 52:
+        return True, "semana deve ser um inteiro de 1 a 52"
+    return False, f"{DOACOES.get(valor, 0)} quilos"
+
+def atender(linha):
+    pedido = json.loads(linha)
+    if pedido["method"] == "tools/list":
+        return {"id": pedido["id"], "result": {"tools": [FERRAMENTA]}}
+    if pedido["params"]["name"] != FERRAMENTA["name"]:
+        return {"id": pedido["id"], "error": {"code": -32602, "message": "Ferramenta desconhecida"}}
+    errou, texto = executar(pedido["params"]["arguments"])
+    return {"id": pedido["id"], "result": {"content": [{"type": "text", "text": texto}], "isError": errou}}
+
+for nome, valor in [("somar_doacoes", 2), ("somar_doacoes", 99), ("apagar_tudo", 1)]:
+    params = {"name": nome, "arguments": {"semana": valor}}
+    resposta = atender(json.dumps({"id": 1, "method": "tools/call", "params": params}))
+    print(nome, valor, "->", resposta.get("result") or resposta["error"])
+'''
+pergunta = "O segundo pedido usa a semana 99, que não existe. A resposta vem em `result` ou em `error`?"
+resposta = "Em `result`, com `isError` verdadeiro e uma frase que explica o limite. O host entrega esse texto ao modelo, que pode pedir a semana certa. Já a ferramenta desconhecida volta em `error`: nenhuma tentativa com outro número resolveria."
+
+[rodar]
+intro = "Compare as três respostas. Só a primeira e a segunda têm `content`."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca de JSON."
+porque = "O pedido chega como texto."
+[[linhas]]
+n = 3
+faz = "Guarda os quilos por semana."
+porque = "São números inventados para a aula."
+[[linhas]]
+n = 4
+faz = "Descreve o argumento: inteiro, de 1 a 52."
+porque = "O limite evita que o modelo mande \"semana passada\"."
+[[linhas]]
+n = 5
+faz = "Começa a descrição da ferramenta."
+porque = "É o que o modelo lê para decidir se a usa."
+[[linhas]]
+n = 6
+faz = "Dá um nome com letras e sublinhado."
+porque = "O nome precisa ser único dentro do servidor."
+[[linhas]]
+n = 7
+faz = "Explica o que ela faz, em uma frase."
+porque = "Diga também o limite: só o ano de 2026."
+[[linhas]]
+n = 8
+faz = "Publica o esquema de entrada."
+porque = "`inputSchema` segue o padrão JSON Schema."
+[[linhas]]
+n = 11
+faz = "Cria a parte que faz o trabalho."
+porque = "Ela não confia em quem chamou."
+[[linhas]]
+n = 12
+faz = "Lê o argumento sem quebrar se faltar."
+porque = "`get` devolve `None`, que a próxima linha recusa."
+[[linhas]]
+n = 13
+faz = "Confere tipo e faixa."
+porque = "`type` recusa também `True`, que o Python aceitaria como número 1."
+[[linhas]]
+n = 14
+faz = "Devolve o aviso, dizendo o que seria aceito."
+porque = "\"Valor inválido\" não ensinaria nada ao modelo."
+[[linhas]]
+n = 15
+faz = "Devolve a conta."
+porque = "Semana sem doação vale zero."
+[[linhas]]
+n = 17
+faz = "Cria o atendimento."
+porque = "É a porta de entrada de todo pedido."
+[[linhas]]
+n = 18
+faz = "Lê o texto do pedido."
+porque = "Texto que não é JSON pararia aqui; um servidor completo responde -32700."
+[[linhas]]
+n = 19
+faz = "Verifica se querem a lista de ferramentas."
+porque = "O cliente faz isso antes de chamar qualquer uma."
+[[linhas]]
+n = 20
+faz = "Devolve a lista com uma ferramenta."
+porque = "A lista completa também leva `resultType` e o tempo de validade, omitidos aqui."
+[[linhas]]
+n = 21
+faz = "Verifica se o nome existe."
+porque = "O modelo pode inventar um nome."
+[[linhas]]
+n = 22
+faz = "Devolve um erro do protocolo."
+porque = "-32602 quer dizer parâmetros inválidos."
+[[linhas]]
+n = 23
+faz = "Executa e recebe duas respostas: se errou e o texto."
+porque = "Separar as duas evita esconder o erro no meio da frase."
+[[linhas]]
+n = 24
+faz = "Monta o resultado."
+porque = "O campo `isError` avisa o cliente sem ele precisar interpretar o texto."
+[[linhas]]
+n = 26
+faz = "Percorre três pedidos: bom, valor errado e nome errado."
+porque = "Teste sempre os dois jeitos de errar."
+[[linhas]]
+n = 27
+faz = "Monta os parâmetros."
+porque = "Aqui o \"modelo\" somos nós."
+[[linhas]]
+n = 28
+faz = "Manda o pedido como texto."
+porque = "Assim o servidor é testado do jeito que será usado."
+[[linhas]]
+n = 29
+faz = "Mostra o resultado ou o erro."
+porque = "Uma resposta tem um dos dois, nunca ambos."
+
+[quebre]
+intro = "Outra ferramenta lê receitas de uma pasta. O nome do arquivo vem do modelo e foi usado sem conferir. O exemplo cria os próprios arquivos, dentro da pasta da aula."
+codigo = '''
+from pathlib import Path
+
+pasta = Path("receitas")
+pasta.mkdir(exist_ok=True)
+(pasta / "bolo.txt").write_text("farinha e ovos")
+Path("segredo.txt").write_text("senha da despensa")
+
+def ler_receita(nome):
+    return (pasta / nome).read_text()
+
+print(ler_receita("bolo.txt"))
+print(ler_receita("../segredo.txt"))
+'''
+ler = "A segunda linha mostra o conteúdo de um arquivo que está fora da pasta de receitas. Os dois pontos, `..`, sobem um nível. Nenhum erro aparece, e a ferramenta de ler receita virou uma ferramenta de ler qualquer coisa."
+conserto = '''
+from pathlib import Path
+
+pasta = Path("receitas")
+pasta.mkdir(exist_ok=True)
+(pasta / "bolo.txt").write_text("farinha e ovos")
+Path("segredo.txt").write_text("senha da despensa")
+
+def ler_receita(nome):
+    caminho = (pasta / nome).resolve()
+    if not caminho.is_relative_to(pasta.resolve()):
+        return "fora da pasta"
+    return caminho.read_text()
+
+print(ler_receita("bolo.txt"))
+print(ler_receita("../segredo.txt"))
+'''
+porque = "`resolve` desfaz os `..` e os atalhos, e só depois a comparação é feita. Melhor ainda: receba o nome de uma receita de uma lista conhecida, e não um nome de arquivo. Quanto mais estreito o argumento, menos há para conferir."
+
+[agora]
+pedido = "Complete o servidor em dois pontos obrigatórios da versão atual. Todo pedido sem a versão em `_meta` recebe o erro -32602. O método `server/discover` devolve as versões aceitas e as capacidades."
+dica = "Confira a versão antes de olhar o método, porque a regra vale para todos eles."
+solucao = '''
+PROTOCOLO = "io.modelcontextprotocol/protocolVersion"
+
+def atender(pedido):
+    versao = pedido.get("params", {}).get("_meta", {}).get(PROTOCOLO)
+    if versao is None:
+        return {"error": {"code": -32602, "message": "falta a versão do protocolo"}}
+    if pedido["method"] == "server/discover":
+        return {"result": {"supportedVersions": ["2026-07-28"], "capabilities": {"tools": {}}}}
+    return {"error": {"code": -32601, "message": "Method not found"}}
+
+sem_versao = {"method": "server/discover"}
+com_versao = {"method": "server/discover", "params": {"_meta": {PROTOCOLO: "2026-07-28"}}}
+for pedido in (sem_versao, com_versao):
+    print(atender(pedido))
+'''
+explica = "O primeiro pedido é recusado e o segundo recebe a apresentação do servidor. Um servidor completo confere também as capacidades do cliente, recusa versões que não conhece e devolve `resultType` e a validade. É por essa lista longa que os SDKs existem: use um e confira qual versão da especificação ele segue."
+
+[lembrar]
+resumo = "Descreva a entrada com limites, confira tudo e diga ao modelo como consertar."
+[[lembrar.perguntas]]
+p = "Quando usar `error` e quando usar `isError`?"
+r = "`error` para pedido malformado ou ferramenta que não existe. `isError` para valor recusado, regra do negócio ou falha de uma API, que o modelo pode tentar corrigir."
+[[lembrar.perguntas]]
+p = "O `inputSchema` já protege o servidor?"
+r = "Não. Ele descreve o que se espera. O servidor precisa conferir, porque outro cliente pode ignorar o esquema."
+[[lembrar.perguntas]]
+p = "Por que evitar uma ferramenta como `executar_sql`?"
+r = "Porque o argumento aceita qualquer coisa. Uma ferramenta estreita, com valores limitados, tem menos jeitos de dar errado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Os dois tipos de erro e a obrigação de validar toda entrada."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Base Protocol (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic"
+apoia = "Os campos obrigatórios em `_meta` e o erro -32602 quando faltam."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pezoa e outros (2016), Foundations of JSON Schema"
+url = "https://doi.org/10.1145/2872427.2883029"
+apoia = "Uma definição formal do JSON Schema, e a diferença entre validadores nos pontos mal definidos. DOI 10.1145/2872427.2883029."
+
+[[visuais]]
+id = "guiche"
+secao = "imagine"
+titulo = "\"Falta a data\" ajuda mais do que \"não\""
+como = "Ilustração. A atendente devolve a ficha com um círculo no campo que falta."
+alt = "Uma atendente atrás de um guichê devolve uma ficha com três linhas; a do meio está vazia e circulada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="18" y="24" width="176" height="150" rx="8" fill="#22303f" stroke="#64748b" stroke-width="3"/><g fill="#34d399"><circle cx="106" cy="78" r="22"/><path d="M62 174v-22q0-42 44-42t44 42v22z"/></g><rect x="8" y="172" width="196" height="20" rx="4" fill="#8a6a45"/><rect x="20" y="192" width="172" height="46" fill="#5e4528"/><g class="move"><rect x="226" y="50" width="146" height="168" rx="6" fill="#efe6d0"/><g stroke="#3b2f14" stroke-width="3"><path d="M244 100h110M244 148h110M244 196h110"/></g><path d="M246 92q12-14 24 0t24 0 24 0" fill="none" stroke="#2f6fb5" stroke-width="3"/><path d="M246 188q12-14 24 0t24 0" fill="none" stroke="#2f6fb5" stroke-width="3"/><ellipse cx="299" cy="138" rx="64" ry="20" fill="none" stroke="#b8434f" stroke-width="4"/><path d="M299 126v14M299 147v2" stroke="#b8434f" stroke-width="5" stroke-linecap="round"/><text x="299" y="74" font-size="17" font-weight="700" text-anchor="middle" fill="#3b2f14">ficha</text><animateTransform attributeName="transform" type="translate" values="-8 0;4 0;-8 0" dur="3.4s" repeatCount="indefinite"/></g><path d="M150 140L214 128" stroke="#34d399" stroke-width="13" stroke-linecap="round"/><text x="106" y="222" font-size="17" text-anchor="middle" fill="#e6edf3">guichê</text></svg>
+'''
+
+[[visuais]]
+id = "erros"
+secao = "linhas"
+titulo = "Dois jeitos de errar, dois jeitos de responder"
+como = "Leia de cima para baixo. Cada pergunta com \"não\" sai para a direita, com um tipo de erro diferente."
+alt = "Fluxo: o pedido chega, a ferramenta existe? se não, error -32602; os argumentos valem? se não, isError verdadeiro; se sim, resposta com texto"
+svg = '''
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M112 54V84M112 146V188M112 250V284M208 115H246M208 219H246"/></g><g fill="#a9bdd3"><path d="M105 78h14l-7 11zM105 182h14l-7 11zM105 278h14l-7 11zM240 108v14l11-7zM240 212v14l11-7z"/></g><g stroke-width="2.5"><rect x="22" y="12" width="180" height="42" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="14" y="90" width="194" height="56" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="14" y="194" width="194" height="56" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="22" y="290" width="180" height="42" rx="10" fill="#173a30" stroke="#34d399"/><rect x="252" y="90" width="140" height="56" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="252" y="194" width="140" height="56" rx="10" fill="#3d3617" stroke="#facc15"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="112" y="39">Pedido chega</text><text x="111" y="124">Ferramenta existe?</text><text x="111" y="228">Argumentos valem?</text><text x="112" y="317">resposta com texto</text><text x="322" y="124" font-weight="700" fill="#fb8b8b">error -32602</text><text x="322" y="228" font-weight="700" fill="#facc15">isError: true</text></g><g font-size="15" fill="#cbd5e1"><text x="216" y="106">não</text><text x="216" y="210">não</text><text x="122" y="172">sim</text><text x="122" y="272">sim</text></g><g font-size="15" fill="#a9b7c6" text-anchor="end"><text x="394" y="166">quem programa corrige</text><text x="394" y="270">o modelo corrige</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M112 54V219H250"/></circle></svg>
+'''

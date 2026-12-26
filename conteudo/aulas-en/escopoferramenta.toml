@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Give each tool its own scope and check in three places: what appears in the list, what can be called and which data can be touched. Each layer holds what the previous one let through."
+imagine = """
+In a school, the key to the gate does not open the music room, and the key to the room does not open the violin cupboard. The flute teacher has the first two.
+
+A master key for everyone would save work until the day it went missing. With one per door, losing a key means changing one lock.
+"""
+
+[preveja]
+intro = "A fictional veterinary clinic has two branches. The agent works for Rui, from the north branch, with a token that allows reading only. The system also checks which branch the record belongs to."
+codigo = '''
+SCOPE = {"read_record": "record:read", "change_record": "record:write"}
+RECORDS = {"F1": "north", "F2": "south"}
+
+def list_tools(who):
+    return [name for name, scope in SCOPE.items() if scope in who["scopes"]]
+
+def call(who, tool, record):
+    if SCOPE[tool] not in who["scopes"]:
+        return f"403, missing {SCOPE[tool]}"
+    if RECORDS[record] != who["branch"]:
+        return "refused: record from another branch"
+    return "done"
+
+rui = {"branch": "north", "scopes": {"record:read"}}
+print("sees:", list_tools(rui))
+print("read F1:", call(rui, "read_record", "F1"))
+print("read F2:", call(rui, "read_record", "F2"))
+print("change F1:", call(rui, "change_record", "F1"))
+'''
+pergunta = "Rui has the read scope. Can his agent read record F2, which belongs to the south branch?"
+resposta = "No. The scope says that he can read records, and the third layer says which ones. Without it, anyone with read permission could read every record in the clinic."
+
+[rodar]
+intro = "For each line on the screen, say which of the three layers answered."
+
+[[linhas]]
+n = 1
+faz = "Links each tool to a scope."
+porque = "Reading and changing are separate, so you can grant one without the other."
+[[linhas]]
+n = 2
+faz = "Says which branch each record belongs to."
+porque = "In a real system, this information is in the database."
+[[linhas]]
+n = 4
+faz = "Creates the first layer: the list."
+porque = "What the person cannot use does not even appear to the model."
+[[linhas]]
+n = 5
+faz = "Shows only the tools whose scope the person has."
+porque = "Fewer options on the list also means fewer wrong choices."
+[[linhas]]
+n = 7
+faz = "Creates the call, which holds the other two layers."
+porque = "It does not trust the list."
+[[linhas]]
+n = 8
+faz = "Checks the scope again."
+porque = "Someone can call by name without having seen the list."
+[[linhas]]
+n = 9
+faz = "Refuses and says what is missing."
+porque = "The name of the scope helps the administrator decide."
+[[linhas]]
+n = 10
+faz = "Compares the record's branch with the person's."
+porque = "Scope is about the action; this line is about the data."
+[[linhas]]
+n = 11
+faz = "Refuses data from another branch."
+porque = "The message reveals nothing about the content of the record."
+[[linhas]]
+n = 12
+faz = "Lets it through."
+porque = "The three layers agreed."
+[[linhas]]
+n = 14
+faz = "Describes Rui: branch and scopes."
+porque = "In a real case, this comes from the token, not from what the model writes."
+[[linhas]]
+n = 15
+faz = "Shows the list that Rui receives."
+porque = "A single tool."
+[[linhas]]
+n = 16
+faz = "Tries to read a record from his own branch."
+porque = "It is the normal use."
+[[linhas]]
+n = 17
+faz = "Tries to read a record from the other branch."
+porque = "The scope passes, and the data does not."
+[[linhas]]
+n = 18
+faz = "Tries to change a record."
+porque = "It fails before looking at the record."
+
+[quebre]
+intro = "A team hid the dangerous tool from the list and thought that was enough. The request below uses a guessed name."
+codigo = '''
+SCOPE = {"read_record": "record:read", "delete_record": "record:delete"}
+scopes = {"record:read"}
+
+def call(tool):
+    return {"read_record": "done", "delete_record": "record deleted"}[tool]
+
+print("sees:", [f for f, e in SCOPE.items() if e in scopes])
+print("guessed:", call("delete_record"))
+'''
+ler = "The list is right, and the record was deleted all the same. Hiding is not forbidding. The name can appear in a manual, in an error message or in an old version of the client."
+conserto = '''
+SCOPE = {"read_record": "record:read", "delete_record": "record:delete"}
+scopes = {"record:read"}
+
+def call(tool):
+    if SCOPE[tool] not in scopes:
+        return "403, without the scope"
+    return {"read_record": "done", "delete_record": "record deleted"}[tool]
+
+print("sees:", [f for f, e in SCOPE.items() if e in scopes])
+print("guessed:", call("delete_record"))
+'''
+porque = "Check the permission on every call. It is a security principle from 1975, complete mediation: every access to every object must be checked. The filtered list is still useful, so that the model does not try what it cannot do."
+
+[agora]
+pedido = "Write a test that tries **every** combination of person, tool and record, and compares the allowed ones with a list written by hand. Use Rui (north, reads only) and Noa (south, reads and changes)."
+dica = "Three loops inside a set comprehension will do it. The expected list has three combinations."
+solucao = '''
+SCOPE = {"read_record": "record:read", "change_record": "record:write"}
+RECORDS = {"F1": "north", "F2": "south"}
+people = {
+    "Rui": ("north", {"record:read"}),
+    "Noa": ("south", {"record:read", "record:write"}),
+}
+allowed = {
+    (name, tool, record)
+    for name, (branch, scopes) in people.items()
+    for tool, scope in SCOPE.items()
+    for record in RECORDS
+    if scope in scopes and RECORDS[record] == branch
+}
+expected = {("Rui", "read_record", "F1"), ("Noa", "read_record", "F2"), ("Noa", "change_record", "F2")}
+print("combinations allowed:", len(allowed), "of", 2 * 2 * 2)
+print("same as expected:", allowed == expected)
+'''
+explica = "It is 3 out of 8. The test also checks the five that must fail. If a change gives someone a permission that nobody reviewed, this test fails before the release. The list written by hand is what a person reviews and approves."
+
+[lembrar]
+resumo = "Filter the list, check the call and limit the data, always by the identity of whoever asked."
+[[lembrar.perguntas]]
+p = "What are the three layers?"
+r = "The list the person sees, the permission to call and the permission over that data."
+[[lembrar.perguntas]]
+p = "Why not write the ban in the agent's prompt?"
+r = "Because the prompt is a request to the model, and the model can make mistakes or be deceived. The credential holds even when it does."
+[[lembrar.perguntas]]
+p = "What is wrong with a scope called `everything`?"
+r = "It bundles unrelated permissions. Someone who needs to read one record also receives the power to delete them all."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "The list can vary with the authorisation, and the server must control access."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Security Best Practices, Scope Minimization"
+url = "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+apoia = "Starting with few scopes and avoiding the ones that bundle everything."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/proc.1975.9939"
+apoia = "The principles of complete mediation and least privilege. DOI 10.1109/proc.1975.9939."
+
+[[visuais]]
+id = "chaves"
+secao = "imagine"
+titulo = "One key per door limits what can be lost"
+como = "Illustration. Each key has the colour of the door it opens."
+alt = "Three doors side by side, gate, room and cupboard, each with a key of the same colour below; the third key is out of reach, behind glass"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="146" width="400" height="104" fill="#0f1419"/><g stroke-width="4"><g stroke="#34d399" fill="none"><path d="M30 146V44M50 146V36M70 146V32M90 146V36M110 146V44M24 70H116M24 120H116"/></g><rect x="152" y="32" width="92" height="114" rx="3" fill="#1f3350" stroke="#6aaeff"/><rect x="286" y="32" width="96" height="114" rx="3" fill="#3f2530" stroke="#fb8b8b"/><path d="M334 32V146" stroke="#fb8b8b"/></g><circle cx="230" cy="92" r="6" fill="#6aaeff"/><circle cx="324" cy="92" r="5" fill="#fb8b8b"/><circle cx="344" cy="92" r="5" fill="#fb8b8b"/><g fill="none" stroke-width="7" stroke-linecap="round"><g stroke="#34d399"><circle cx="48" cy="200" r="13"/><path d="M61 200H102M90 200v12M102 200v12"/></g><g class="move" stroke="#6aaeff"><circle cx="176" cy="200" r="13"/><path d="M189 200H230M218 200v12M230 200v12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.6s" repeatCount="indefinite"/></g><g stroke="#fb8b8b"><circle cx="312" cy="200" r="13"/><path d="M325 200H366M354 200v12M366 200v12"/></g></g><rect x="288" y="178" width="92" height="46" rx="6" fill="#cbd5e1" opacity=".22"/><rect x="288" y="178" width="92" height="46" rx="6" fill="none" stroke="#cbd5e1" stroke-width="2"/><g font-size="17" text-anchor="middle" font-weight="700"><text x="70" y="168" fill="#34d399">gate</text><text x="198" y="168" fill="#6aaeff">room</text><text x="334" y="168" fill="#fb8b8b">cupboard</text></g></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "Three layers, each with its own question"
+como = "From the outside in. The request reaches the data only if it passes all three. On the right, who checks."
+alt = "Three stacked bands: list, call and data, with the questions can I see it, do I have the scope and is this record mine; the first two belong to the MCP server and the last to the records system"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke-width="2.5"><rect x="12" y="34" width="376" height="66" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="12" y="116" width="376" height="66" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="12" y="198" width="376" height="66" rx="10" fill="#173a30" stroke="#34d399"/></g><g font-size="18" font-weight="700"><text x="50" y="62" fill="#c084fc">1. List</text><text x="50" y="144" fill="#6aaeff">2. Call</text><text x="50" y="226" fill="#34d399">3. Data</text></g><g font-size="16" fill="#e6edf3"><text x="50" y="86">can I see it?</text><text x="50" y="168">do I have the scope?</text><text x="50" y="250">is this record mine?</text></g><g font-size="15" fill="#cbd5e1" text-anchor="end"><text x="376" y="62">MCP server</text><text x="376" y="144">MCP server</text><text x="376" y="226">records system</text></g><path d="M30 8V246" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M23 240h14l-7 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M30 8V246"/></circle></svg>
+'''

@@ -1,0 +1,252 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The version of MCP is a date. In the current version, every request says which version it speaks; if the server does not know it, the server replies with the list it accepts, and the client tries again."
+imagine = """
+Two people are about to play chess in a tournament. Before the first move, one says: "I am using the new rules". The other replies: "I only know last year's". They agree on what they both know, and the game starts.
+
+If nobody said anything, the argument would come halfway through the match, over a rule that only one of them knew.
+"""
+
+[preveja]
+intro = """
+On 26 December 2026, the official page names **2026-07-28** as the current version. The previous one is 2025-11-25. The date marks the last change that breaks compatibility.
+
+The client in the example already knows a future version, 2027-03-01, which we made up for the lesson. Everything is an imitation in Python, with no network.
+"""
+codigo = '''
+KEY = "io.modelcontextprotocol/protocolVersion"
+ACCEPTS = ["2026-07-28"]
+
+def server(request):
+    version = request["params"]["_meta"][KEY]
+    if version in ACCEPTS:
+        return {"id": request["id"], "result": {"resultType": "complete"}}
+    data = {"supported": ACCEPTS, "requested": version}
+    return {"id": request["id"], "error": {"code": -32022, "data": data}}
+
+def talk(knows):
+    version = knows[0]
+    for number in (1, 2):
+        reply = server({"id": number, "params": {"_meta": {KEY: version}}})
+        print(f"request {number}, version {version}:", "accepted" if "result" in reply else "refused")
+        if "result" in reply:
+            return version
+        shared = [v for v in knows if v in reply["error"]["data"]["supported"]]
+        if not shared:
+            return "no version in common"
+        version = shared[0]
+
+print(talk(["2027-03-01", "2026-07-28"]))
+print(talk(["2027-03-01"]))
+'''
+pergunta = "The first client prefers the 2027 version, which the server does not know. Does it end up with the 2027 one, the 2026 one or an error?"
+resposta = "With the 2026 one, on the second request. The refusal carried the server's list, and the client found in it a version that it also knows. The second client knows only the 2027 one, so it stops with a clear message."
+
+[rodar]
+intro = "Watch the `shared` list: it decides whether trying again is worth it."
+
+[[linhas]]
+n = 1
+faz = "Keeps the name of the version field."
+porque = "It goes inside `_meta`, in every request."
+[[linhas]]
+n = 2
+faz = "Lists what the server accepts."
+porque = "A server can accept several versions at the same time."
+[[linhas]]
+n = 4
+faz = "Creates the server."
+porque = "It judges each request on its own, without remembering the previous one."
+[[linhas]]
+n = 5
+faz = "Reads the version from the request."
+porque = "There is no longer an opening conversation to agree on it."
+[[linhas]]
+n = 6
+faz = "Checks whether it knows the version."
+porque = "The comparison is exact: a version is a name, not a larger or smaller number."
+[[linhas]]
+n = 7
+faz = "Replies as usual."
+porque = "From here on, the subject is the tool."
+[[linhas]]
+n = 8
+faz = "Prepares the list of what it accepts and what was requested."
+porque = "Without the list, the client would have to guess."
+[[linhas]]
+n = 9
+faz = "Refuses with code -32022."
+porque = "It is the code in the specification for an unsupported version."
+[[linhas]]
+n = 11
+faz = "Creates the client, with the versions it knows in order of preference."
+porque = "The order is a choice made by whoever wrote the client."
+[[linhas]]
+n = 12
+faz = "Starts with the preferred one."
+porque = "The client can try directly, without asking first."
+[[linhas]]
+n = 13
+faz = "Allows two requests."
+porque = "A short limit stops the negotiation turning into a loop."
+[[linhas]]
+n = 14
+faz = "Sends the request with the version."
+porque = "The `id` changes on each attempt, because they are different requests."
+[[linhas]]
+n = 15
+faz = "Shows what happened."
+porque = "In production, this would go to the log."
+[[linhas]]
+n = 16
+faz = "Checks whether it worked."
+porque = "A reply with `result` means that the version will do."
+[[linhas]]
+n = 17
+faz = "Returns the agreed version."
+porque = "The client can keep it for the next requests."
+[[linhas]]
+n = 18
+faz = "Looks for what both of them know."
+porque = "The client's order of preference is kept."
+[[linhas]]
+n = 19
+faz = "Checks whether nothing is left."
+porque = "Insisting would not create a version in common."
+[[linhas]]
+n = 20
+faz = "Returns a message."
+porque = "The person needs to know that one of the sides must be updated."
+[[linhas]]
+n = 21
+faz = "Picks the best version in common."
+porque = "The next request already carries it."
+[[linhas]]
+n = 23
+faz = "Tests a client that knows two versions."
+porque = "It is the healthy situation during a change."
+[[linhas]]
+n = 24
+faz = "Tests a client that knows only the new one."
+porque = "It is what happens when someone updates only one side."
+
+[arquitetura]
+decisao = "A fictional library network, with 9 MCP servers written by different teams, keeps clients that speak both the new and the old version for twelve months. A test runs every week on each pair of client and server. The price is keeping two paths in the client's code for that period."
+validade = """
+It ends when the last old server is updated, or in twelve months, whichever comes first. The protocol's policy gives a deprecated feature at least twelve months, with a shorter exception for expedited removal, of at least ninety days.
+
+Review it on the same day if a new version comes out: the official page is the reference, not this lesson.
+"""
+[[arquitetura.opcoes]]
+nome = "A client that speaks both versions, with a deadline"
+ganha = "No server stops working during the change."
+custa = "Two paths to test for twelve months."
+motivo = "Chosen: the server teams cannot change on the same day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Change everything over a weekend"
+ganha = "A single path in the code."
+custa = "Nine teams on the same deadline, and an old client cannot move forward on its own."
+motivo = "Turned down: one late server would stop its own queries."
+[[arquitetura.opcoes]]
+nome = "Stay on the old version"
+ganha = "No work now."
+custa = "Servers that speak only the new one stop answering."
+motivo = "Turned down: it puts off the cost and makes it larger."
+
+[quebre]
+intro = "This client treats every error as \"version refused\". Now it has met a server from 2025, which does not even know that kind of refusal."
+codigo = '''
+def old_server(request):
+    return {"id": request["id"], "error": {"code": -32601, "message": "Unknown method"}}
+
+reply = old_server({"id": 1, "method": "server/discover"})
+if "error" in reply:
+    print("try again with", reply["error"]["data"]["supported"])
+'''
+ler = "`KeyError: 'data'`: the error came without the list. Code -32601 means \"unknown method\", not \"version refused\". The old server expects something else: the `initialize` method, the handshake used in versions up to 2025-11-25."
+conserto = '''
+MODERN = {-32020, -32021, -32022}
+
+def old_server(request):
+    return {"id": request["id"], "error": {"code": -32601, "message": "Unknown method"}}
+
+reply = old_server({"id": 1, "method": "server/discover"})
+error = reply.get("error")
+if error and error["code"] in MODERN:
+    print("try again with", error["data"].get("supported"))
+elif error:
+    print("use initialize, the old way")
+'''
+porque = "Only a recognised error from the new version proves that the server is new. Any other error, or silence, points to an old server. The specification warns against tying this decision to a single code, because each old server refuses in its own way."
+
+[agora]
+pedido = "Build the compatibility table. Client and server can be `new`, `old` or `both`. Show, for the nine pairs, whether they work, and count how many fail."
+dica = "Represent each side by a set of eras. The pair works when the sets have something in common, and `&` answers that."
+solucao = '''
+eras = {"new": {"2026"}, "old": {"2025"}, "both": {"2025", "2026"}}
+fails = 0
+for client, knows in eras.items():
+    for server, accepted_eras in eras.items():
+        in_common = knows & accepted_eras
+        fails += not in_common
+        print(f"{client} + {server}: {'works' if in_common else 'fails'}")
+print("pairs that fail:", fails)
+'''
+explica = "Two pairs fail: new with old, in both directions. A side that speaks both versions works with everyone, which is why a safe change starts there. The real test makes the call on each pair; this table only says what to expect from it."
+
+[lembrar]
+resumo = "State the version in every request, read the list in the refusal and test the pairs."
+[[lembrar.perguntas]]
+p = "What does the date in the version mark?"
+r = "The last change that breaks compatibility. Compatible changes do not alter the date."
+[[lembrar.perguntas]]
+p = "What happened to `initialize`?"
+r = "It was removed in version 2026-07-28. Now each request carries the version and capabilities, and the server is required to offer `server/discover`, which lists what it accepts."
+[[lembrar.perguntas]]
+p = "\"MCP keeps a session between calls.\" Does that still hold?"
+r = "Not in the current version. If the server needs to remember something, it returns an identifier, and the client sends it back as an argument."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Versioning"
+url = "https://modelcontextprotocol.io/specification/versioning"
+apoia = "The current version on 26 December 2026, the meaning of the date and the periods for deprecated features."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Key Changes (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+apoia = "The end of `initialize` and of the session, the version in every request and the new `server/discover`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Versioning and Compatibility (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning"
+apoia = "Error -32022, the fallback to the old way and the compatibility table."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Raemaekers, van Deursen and Visser (2017), Semantic versioning and impact of breaking changes in the Maven repository"
+url = "https://doi.org/10.1016/j.jss.2016.04.008"
+apoia = "A study of versions and compatibility-breaking changes in a large package repository. DOI 10.1016/j.jss.2016.04.008."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "Agreeing on the rules first avoids the argument halfway through"
+como = "Illustration. Each person brings the rule books they know. The green one appears on both sides, and the game follows it."
+alt = "Two people at a chessboard; the one on the left has a yellow book and a green one, the one on the right has a green one"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="206" width="400" height="54" fill="#0f1419"/><g fill="#c084fc"><circle cx="52" cy="66" r="22"/><path d="M14 176v-34q0-42 38-42t38 42v34z"/></g><g fill="#6aaeff"><circle cx="348" cy="66" r="22"/><path d="M310 176v-34q0-42 38-42t38 42v34z"/></g><rect x="104" y="176" width="192" height="14" rx="3" fill="#8a6a45"/><path d="M122 190v26M278 190v26" stroke="#8a6a45" stroke-width="9"/><g fill="#efe6d0"><rect x="136" y="160" width="128" height="16"/></g><g fill="#3b2f14"><rect x="136" y="160" width="16" height="8"/><rect x="168" y="160" width="16" height="8"/><rect x="200" y="160" width="16" height="8"/><rect x="232" y="160" width="16" height="8"/><rect x="152" y="168" width="16" height="8"/><rect x="184" y="168" width="16" height="8"/><rect x="216" y="168" width="16" height="8"/><rect x="248" y="168" width="16" height="8"/></g><path d="M170 158v-6q-8-8 0-16a8 8 0 1 1 10 0q8 8 0 16v6z" fill="#e6edf3"/><path d="M220 158v-6q-8-8 0-16a8 8 0 1 1 10 0q8 8 0 16v6z" fill="#fb8b8b"/><g stroke-width="2"><rect x="98" y="20" width="92" height="36" rx="4" fill="#3d3617" stroke="#facc15"/><rect x="98" y="66" width="92" height="36" rx="4" fill="#173a30" stroke="#34d399"/><rect x="210" y="66" width="92" height="36" rx="4" fill="#173a30" stroke="#34d399"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="144" y="44" fill="#facc15">2027</text><text x="144" y="90" fill="#34d399">2026</text><text x="256" y="90" fill="#34d399">2026</text></g><path class="move" d="M190 84H210" stroke="#34d399" stroke-width="4" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" values="18;0" dur="1.6s" repeatCount="indefinite"/></path></svg>
+'''
+
+[[visuais]]
+id = "mudou"
+secao = "lembrar"
+titulo = "The opening conversation is gone; each request now stands alone"
+como = "Before and after. On the left, versions up to 2025-11-25; on the right, the 2026-07-28 one."
+alt = "Comparison: before, a handshake at the start, a session over HTTP and a server that sends requests; after, a version in every request, a request that stands alone and a server that asks in its reply"
+spec = '''
+{"type":"compare","title":"","represents":"what changed in the protocol","width":640,"columns":[{"title":"Up to 2025-11-25","items":["Handshake at the start","Session over HTTP","Server sends requests"],"kind":"app"},{"title":"In 2026-07-28","items":["Version in every request","Each request stands alone","Server asks in its reply"],"kind":"gold"}]}
+'''

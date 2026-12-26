@@ -1,0 +1,224 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um agente é um laço. O modelo escolhe uma ação, o programa a executa, o resultado volta para o modelo, e ele escolhe a próxima. Quem decide o caminho é o modelo; quem decide quando parar também precisa ser o seu programa."
+imagine = """
+O gato fugiu. Você olha o quintal e vê o portão aberto. Por isso bate no vizinho. Ele diz que ouviu um miado no telhado, e você olha para cima.
+
+Ninguém escreveu esses passos antes. Cada descoberta decidiu o passo seguinte. E, se à noite o gato ainda não apareceu, você para e pede ajuda, em vez de andar em círculos.
+"""
+
+[preveja]
+intro = "Uma padaria fictícia pergunta: \"dá para fazer pão amanhã?\". O `modelo` é de mentira: uma função com regras fixas, que faz o papel de um modelo de linguagem. As ferramentas também são imitações."
+codigo = '''
+ferramentas = {
+    "ver_estoque": lambda: "farinha: 0 kg",
+    "ver_entrega": lambda: "entrega amanhã às 7h",
+}
+
+def modelo(historico):
+    if not historico:
+        return "usar", "ver_estoque"
+    if historico[-1] == "farinha: 0 kg":
+        return "usar", "ver_entrega"
+    return "responder", historico[-1]
+
+historico = []
+for volta in range(1, 6):
+    acao, valor = modelo(historico)
+    print(f"volta {volta}: {acao}, {valor}")
+    if acao == "responder":
+        break
+    historico.append(ferramentas[valor]())
+else:
+    print("parou no limite de 5 voltas")
+'''
+pergunta = "Quantas vezes o modelo é consultado até responder: uma, duas ou três?"
+resposta = "Três. Na primeira ele pede o estoque, na segunda pede a entrega, porque viu que falta farinha, e na terceira responde. Cada volta é uma consulta paga ao modelo."
+
+[rodar]
+intro = "Olhe `historico` crescer. É tudo o que o modelo sabe sobre o que já aconteceu."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de ferramentas."
+porque = "O modelo só pode agir por meio delas."
+[[linhas]]
+n = 2
+faz = "Uma ferramenta que informa o estoque."
+porque = "`lambda` cria uma função curta, que só roda quando for chamada."
+[[linhas]]
+n = 3
+faz = "Uma ferramenta que informa a entrega."
+porque = "Só vai ser usada se o estoque pedir."
+[[linhas]]
+n = 6
+faz = "Cria o modelo de mentira."
+porque = "Ele recebe o histórico inteiro, como um modelo real recebe o contexto."
+[[linhas]]
+n = 7
+faz = "Verifica se ainda não há nada."
+porque = "É o começo da tarefa."
+[[linhas]]
+n = 8
+faz = "Pede para usar o estoque."
+porque = "O modelo só pede. Quem executa é o programa."
+[[linhas]]
+n = 9
+faz = "Olha o último resultado."
+porque = "A próxima ação depende do que foi visto."
+[[linhas]]
+n = 10
+faz = "Pede a entrega."
+porque = "Este passo não existiria se houvesse farinha."
+[[linhas]]
+n = 11
+faz = "Responde com o que achou."
+porque = "É a ação que encerra o ciclo."
+[[linhas]]
+n = 13
+faz = "Começa com o histórico vazio."
+porque = "Cada tarefa tem o seu."
+[[linhas]]
+n = 14
+faz = "Permite até cinco voltas."
+porque = "O limite existe antes de a primeira volta começar."
+[[linhas]]
+n = 15
+faz = "Pergunta ao modelo o que fazer."
+porque = "É aqui que um agente difere de um programa comum: a ordem não está escrita."
+[[linhas]]
+n = 16
+faz = "Mostra a decisão."
+porque = "Sem este registro, ninguém entende depois por que o agente fez algo."
+[[linhas]]
+n = 17
+faz = "Verifica se ele quer responder."
+porque = "É a saída normal."
+[[linhas]]
+n = 18
+faz = "Sai do laço."
+porque = "O trabalho terminou."
+[[linhas]]
+n = 19
+faz = "Executa a ferramenta e guarda o resultado."
+porque = "Sem guardar, o modelo não veria o efeito da própria ação."
+[[linhas]]
+n = 20
+faz = "Só roda se o laço acabou sem `break`."
+porque = "Em Python, um `for` pode ter `else`."
+[[linhas]]
+n = 21
+faz = "Avisa que parou pelo limite."
+porque = "Parar sem avisar pareceria um sucesso."
+
+[quebre]
+intro = "Uma linha mudou: o programa executa a ferramenta e esquece de guardar o resultado."
+codigo = '''
+ferramentas = {"ver_estoque": lambda: "farinha: 30 kg"}
+
+def modelo(historico):
+    return ("responder", historico[-1]) if historico else ("usar", "ver_estoque")
+
+historico = []
+for volta in range(1, 6):
+    acao, valor = modelo(historico)
+    print(f"volta {volta}: {acao}, {valor}")
+    if acao == "responder":
+        break
+    ferramentas[valor]()
+else:
+    print("parou no limite de 5 voltas")
+'''
+ler = """
+O agente olha o estoque cinco vezes e nunca responde. Para o modelo, cada volta parece a primeira, porque o histórico continua vazio.
+
+O limite salvou a conta. Sem ele, este programa não terminaria.
+"""
+conserto = '''
+ferramentas = {"ver_estoque": lambda: "farinha: 30 kg"}
+
+def modelo(historico):
+    return ("responder", historico[-1]) if historico else ("usar", "ver_estoque")
+
+historico = []
+for volta in range(1, 6):
+    acao, valor = modelo(historico)
+    print(f"volta {volta}: {acao}, {valor}")
+    if acao == "responder":
+        break
+    historico.append(ferramentas[valor]())
+else:
+    print("parou no limite de 5 voltas")
+'''
+porque = "Observar é parte do ciclo. O resultado da ferramenta precisa voltar ao contexto, inteiro ou resumido. Mantenha o limite mesmo depois do conserto: um modelo real também pode se repetir por outros motivos."
+
+[agora]
+pedido = "Transforme o laço em uma função `rodar(estoque)`, que devolve a resposta e o número de voltas. Compare um dia sem farinha e um dia com 30 kg. O modelo não muda."
+dica = "Crie as ferramentas dentro da função, usando o parâmetro. Devolva a resposta com `return` em vez de `break`."
+solucao = '''
+def modelo(historico):
+    if not historico:
+        return "usar", "ver_estoque"
+    if historico[-1] == "farinha: 0 kg":
+        return "usar", "ver_entrega"
+    return "responder", historico[-1]
+
+def rodar(estoque):
+    ferramentas = {"ver_estoque": lambda: estoque, "ver_entrega": lambda: "entrega amanhã às 7h"}
+    historico = []
+    for volta in range(1, 6):
+        acao, valor = modelo(historico)
+        if acao == "responder":
+            return valor, volta
+        historico.append(ferramentas[valor]())
+    return "parou no limite de 5 voltas", 5
+
+for estoque in ("farinha: 0 kg", "farinha: 30 kg"):
+    valor, volta = rodar(estoque)
+    print(f"{estoque} -> {valor}, voltas: {volta}")
+'''
+explica = "O mesmo código deu três voltas em um dia e duas no outro. É a força do agente, porque ele se adapta, e também o custo: você não sabe antes quantas voltas pagará. Por isso o limite conta passos, dinheiro e tempo."
+
+[lembrar]
+resumo = "Decidir, agir, observar, repetir. E parar, por resposta ou por limite."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre um agente e um fluxo fixo?"
+r = "No fluxo fixo, o código escreve a ordem dos passos. No agente, o modelo escolhe o próximo passo a cada volta."
+[[lembrar.perguntas]]
+p = "Quem executa a ferramenta?"
+r = "O programa. O modelo só escreve o pedido, e é nesse intervalo que entram a permissão, a aprovação e o registro."
+[[lembrar.perguntas]]
+p = "O que o artigo que deu nome ao ciclo ReAct propôs?"
+r = "Alternar raciocínio e ação: o modelo escreve o que está pensando, age, vê o resultado e continua."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yao e outros (2022), ReAct: Synergizing Reasoning and Acting in Language Models"
+url = "https://doi.org/10.48550/arxiv.2210.03629"
+apoia = "O ciclo em que o modelo alterna raciocínio e ação, com resultados de fontes externas. DOI 10.48550/arxiv.2210.03629."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Anthropic, Building effective agents (2024)"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+apoia = "A diferença entre fluxo com caminho escrito e agente que dirige o próprio processo."
+
+[[visuais]]
+id = "gato"
+secao = "imagine"
+titulo = "Cada pista decide para onde olhar depois"
+como = "Ilustração. Siga o ponto amarelo: do portão aberto ao telhado onde está o gato."
+alt = "Um quintal com o portão aberto, a casa do vizinho e um gato no telhado, ligados por um caminho pontilhado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="196" width="400" height="54" fill="#13251f"/><g stroke="#8a6a45" stroke-width="7"><path d="M12 196V140M36 196V140M8 154H40M8 178H40M112 196V140M136 196V140M160 196V140M108 154H164M108 178H164"/></g><g stroke="#cbd5e1" stroke-width="5" fill="none"><path d="M44 196V136L70 150V210zM44 166L70 180"/></g><path d="M224 196V116H372V196z" fill="#22303f"/><path d="M206 118L298 54 390 118z" fill="#b8434f"/><rect x="278" y="146" width="38" height="50" fill="#8a5a35"/><rect x="238" y="136" width="26" height="24" fill="#facc15"/><rect x="332" y="136" width="26" height="24" fill="#facc15"/><g fill="#e6edf3"><ellipse cx="300" cy="44" rx="20" ry="12"/><circle cx="322" cy="34" r="9"/><path d="M315 28l1-10 7 7zM323 25l8-7 0 10z"/><path d="M282 44q-16-4-12-20" fill="none" stroke="#e6edf3" stroke-width="5" stroke-linecap="round"/></g><path d="M84 176Q160 110 196 150T298 72" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M84 176Q160 110 196 150T298 72"/></circle><g font-size="17" fill="#e6edf3"><text x="58" y="232" text-anchor="middle">portão</text><text x="248" y="56" text-anchor="end">telhado</text></g></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "linhas"
+titulo = "O ciclo gira até responder ou bater no limite"
+como = "Ciclo. Comece no alto e siga as setas. No centro está o limite do programa."
+alt = "Ciclo com três passos: decidir, agir e observar, com o limite de cinco voltas no centro"
+spec = '''
+{"type":"cycle","title":"","represents":"uma volta do agente","width":640,"radius":120,"center":"até 5 voltas","steps":[{"label":"Decidir","sub":"usar ou responder?","kind":"app"},{"label":"Agir","sub":"chamar a ferramenta","kind":"gold"},{"label":"Observar","sub":"o que voltou?","kind":"env"}]}
+'''

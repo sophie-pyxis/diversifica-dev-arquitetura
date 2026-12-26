@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Dê a cada ferramenta o seu escopo e confira em três lugares: o que aparece na lista, o que pode ser chamado e quais dados podem ser tocados. Cada camada segura o que a anterior deixou passar."
+imagine = """
+Em uma escola, a chave do portão não abre a sala de música, e a chave da sala não abre o armário dos violinos. Quem dá aula de flauta tem as duas primeiras.
+
+Uma chave-mestra para todo mundo pouparia trabalho até o dia em que ela sumisse. Com uma por porta, perder uma chave é trocar uma fechadura.
+"""
+
+[preveja]
+intro = "Uma clínica veterinária fictícia tem duas unidades. O agente atende a Rui, da unidade norte, com um token que só permite ler. O sistema confere também de qual unidade é a ficha."
+codigo = '''
+ESCOPO = {"ler_ficha": "ficha:ler", "mudar_ficha": "ficha:escrever"}
+FICHAS = {"F1": "norte", "F2": "sul"}
+
+def listar(quem):
+    return [nome for nome, escopo in ESCOPO.items() if escopo in quem["escopos"]]
+
+def chamar(quem, ferramenta, ficha):
+    if ESCOPO[ferramenta] not in quem["escopos"]:
+        return f"403, falta {ESCOPO[ferramenta]}"
+    if FICHAS[ficha] != quem["unidade"]:
+        return "recusado: ficha de outra unidade"
+    return "feito"
+
+rui = {"unidade": "norte", "escopos": {"ficha:ler"}}
+print("vê:", listar(rui))
+print("ler F1:", chamar(rui, "ler_ficha", "F1"))
+print("ler F2:", chamar(rui, "ler_ficha", "F2"))
+print("mudar F1:", chamar(rui, "mudar_ficha", "F1"))
+'''
+pergunta = "Rui tem o escopo de leitura. O agente dele consegue ler a ficha F2, que é da unidade sul?"
+resposta = "Não. O escopo diz que ele pode ler fichas, e a terceira camada diz quais. Sem ela, qualquer pessoa com permissão de leitura leria todas as fichas da clínica."
+
+[rodar]
+intro = "Para cada linha da tela, diga qual das três camadas respondeu."
+
+[[linhas]]
+n = 1
+faz = "Liga cada ferramenta a um escopo."
+porque = "Ler e mudar ficam separados, então dá para conceder um sem o outro."
+[[linhas]]
+n = 2
+faz = "Diz de qual unidade é cada ficha."
+porque = "Em um sistema real, essa informação está no banco de dados."
+[[linhas]]
+n = 4
+faz = "Cria a primeira camada: a lista."
+porque = "O que a pessoa não pode usar nem aparece para o modelo."
+[[linhas]]
+n = 5
+faz = "Mostra só as ferramentas cujo escopo a pessoa tem."
+porque = "Menos opções na lista também quer dizer menos escolhas erradas."
+[[linhas]]
+n = 7
+faz = "Cria a chamada, que tem as outras duas camadas."
+porque = "Ela não confia na lista."
+[[linhas]]
+n = 8
+faz = "Confere o escopo de novo."
+porque = "Alguém pode chamar pelo nome sem ter visto a lista."
+[[linhas]]
+n = 9
+faz = "Recusa e diz o que falta."
+porque = "O nome do escopo ajuda quem administra a decidir."
+[[linhas]]
+n = 10
+faz = "Compara a unidade da ficha com a da pessoa."
+porque = "Escopo fala da ação; esta linha fala do dado."
+[[linhas]]
+n = 11
+faz = "Recusa o dado de outra unidade."
+porque = "A mensagem não revela nada do conteúdo da ficha."
+[[linhas]]
+n = 12
+faz = "Deixa passar."
+porque = "As três camadas concordaram."
+[[linhas]]
+n = 14
+faz = "Descreve Rui: unidade e escopos."
+porque = "Em um caso real, isso sai do token, e não do que o modelo escreve."
+[[linhas]]
+n = 15
+faz = "Mostra a lista que Rui recebe."
+porque = "Uma ferramenta só."
+[[linhas]]
+n = 16
+faz = "Tenta ler uma ficha da própria unidade."
+porque = "É o uso normal."
+[[linhas]]
+n = 17
+faz = "Tenta ler uma ficha da outra unidade."
+porque = "O escopo passa, e o dado não."
+[[linhas]]
+n = 18
+faz = "Tenta mudar uma ficha."
+porque = "Falha antes de olhar a ficha."
+
+[quebre]
+intro = "Uma equipe escondeu da lista a ferramenta perigosa e achou que era suficiente. O pedido abaixo usa um nome adivinhado."
+codigo = '''
+ESCOPO = {"ler_ficha": "ficha:ler", "apagar_ficha": "ficha:apagar"}
+escopos = {"ficha:ler"}
+
+def chamar(ferramenta):
+    return {"ler_ficha": "feito", "apagar_ficha": "ficha apagada"}[ferramenta]
+
+print("vê:", [f for f, e in ESCOPO.items() if e in escopos])
+print("adivinhou:", chamar("apagar_ficha"))
+'''
+ler = "A lista está certa, e a ficha foi apagada mesmo assim. Esconder não é proibir. O nome pode aparecer em um manual, em uma mensagem de erro ou em uma versão antiga do cliente."
+conserto = '''
+ESCOPO = {"ler_ficha": "ficha:ler", "apagar_ficha": "ficha:apagar"}
+escopos = {"ficha:ler"}
+
+def chamar(ferramenta):
+    if ESCOPO[ferramenta] not in escopos:
+        return "403, sem o escopo"
+    return {"ler_ficha": "feito", "apagar_ficha": "ficha apagada"}[ferramenta]
+
+print("vê:", [f for f, e in ESCOPO.items() if e in escopos])
+print("adivinhou:", chamar("apagar_ficha"))
+'''
+porque = "Confira a permissão em toda chamada. É um princípio de segurança de 1975, a mediação completa: todo acesso a todo objeto precisa ser verificado. A lista filtrada continua útil, para o modelo não tentar o que não pode."
+
+[agora]
+pedido = "Escreva um teste que tente **todas** as combinações de pessoa, ferramenta e ficha, e compare as permitidas com uma lista escrita à mão. Use Rui (norte, só lê) e Noa (sul, lê e muda)."
+dica = "Três laços dentro de uma compreensão de conjunto resolvem. A lista esperada tem três combinações."
+solucao = '''
+ESCOPO = {"ler_ficha": "ficha:ler", "mudar_ficha": "ficha:escrever"}
+FICHAS = {"F1": "norte", "F2": "sul"}
+pessoas = {
+    "Rui": ("norte", {"ficha:ler"}),
+    "Noa": ("sul", {"ficha:ler", "ficha:escrever"}),
+}
+permitidos = {
+    (nome, ferramenta, ficha)
+    for nome, (unidade, escopos) in pessoas.items()
+    for ferramenta, escopo in ESCOPO.items()
+    for ficha in FICHAS
+    if escopo in escopos and FICHAS[ficha] == unidade
+}
+esperado = {("Rui", "ler_ficha", "F1"), ("Noa", "ler_ficha", "F2"), ("Noa", "mudar_ficha", "F2")}
+print("combinações permitidas:", len(permitidos), "de", 2 * 2 * 2)
+print("igual ao esperado:", permitidos == esperado)
+'''
+explica = "São 3 de 8. O teste confere também as cinco que devem falhar. Se uma mudança der a alguém uma permissão que ninguém revisou, este teste falha antes da publicação. A lista escrita à mão é o que uma pessoa revisa e aprova."
+
+[lembrar]
+resumo = "Filtre a lista, confira a chamada e limite o dado, sempre pela identidade de quem pediu."
+[[lembrar.perguntas]]
+p = "Quais são as três camadas?"
+r = "A lista que a pessoa vê, a permissão de chamar e a permissão sobre aquele dado."
+[[lembrar.perguntas]]
+p = "Por que não escrever a proibição no prompt do agente?"
+r = "Porque o prompt é um pedido ao modelo, e o modelo pode errar ou ser enganado. A credencial vale mesmo quando ele erra."
+[[lembrar.perguntas]]
+p = "O que há de errado em um escopo chamado `tudo`?"
+r = "Ele junta permissões sem relação. Quem precisa ler uma ficha recebe também o poder de apagar todas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "A lista pode variar conforme a autorização, e o servidor precisa controlar o acesso."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Security Best Practices, Scope Minimization"
+url = "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+apoia = "Começar com poucos escopos e evitar os que juntam tudo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/proc.1975.9939"
+apoia = "Os princípios da mediação completa e do menor privilégio. DOI 10.1109/proc.1975.9939."
+
+[[visuais]]
+id = "chaves"
+secao = "imagine"
+titulo = "Uma chave por porta limita o que se perde"
+como = "Ilustração. Cada chave tem a cor da porta que abre."
+alt = "Três portas lado a lado, portão, sala e armário, cada uma com uma chave da mesma cor embaixo; a terceira chave está fora do alcance, atrás de um vidro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="146" width="400" height="104" fill="#0f1419"/><g stroke-width="4"><g stroke="#34d399" fill="none"><path d="M30 146V44M50 146V36M70 146V32M90 146V36M110 146V44M24 70H116M24 120H116"/></g><rect x="152" y="32" width="92" height="114" rx="3" fill="#1f3350" stroke="#6aaeff"/><rect x="286" y="32" width="96" height="114" rx="3" fill="#3f2530" stroke="#fb8b8b"/><path d="M334 32V146" stroke="#fb8b8b"/></g><circle cx="230" cy="92" r="6" fill="#6aaeff"/><circle cx="324" cy="92" r="5" fill="#fb8b8b"/><circle cx="344" cy="92" r="5" fill="#fb8b8b"/><g fill="none" stroke-width="7" stroke-linecap="round"><g stroke="#34d399"><circle cx="48" cy="200" r="13"/><path d="M61 200H102M90 200v12M102 200v12"/></g><g class="move" stroke="#6aaeff"><circle cx="176" cy="200" r="13"/><path d="M189 200H230M218 200v12M230 200v12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.6s" repeatCount="indefinite"/></g><g stroke="#fb8b8b"><circle cx="312" cy="200" r="13"/><path d="M325 200H366M354 200v12M366 200v12"/></g></g><rect x="288" y="178" width="92" height="46" rx="6" fill="#cbd5e1" opacity=".22"/><rect x="288" y="178" width="92" height="46" rx="6" fill="none" stroke="#cbd5e1" stroke-width="2"/><g font-size="17" text-anchor="middle" font-weight="700"><text x="70" y="168" fill="#34d399">portão</text><text x="198" y="168" fill="#6aaeff">sala</text><text x="334" y="168" fill="#fb8b8b">armário</text></g></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "Três camadas, cada uma com a sua pergunta"
+como = "De fora para dentro. O pedido só chega ao dado se passar pelas três. À direita, quem confere."
+alt = "Três faixas empilhadas: lista, chamada e dado, com as perguntas aparece para mim, tenho o escopo e esta ficha é minha; as duas primeiras são do servidor MCP e a última do sistema das fichas"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke-width="2.5"><rect x="12" y="34" width="376" height="66" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="12" y="116" width="376" height="66" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="12" y="198" width="376" height="66" rx="10" fill="#173a30" stroke="#34d399"/></g><g font-size="18" font-weight="700"><text x="50" y="62" fill="#c084fc">1. Lista</text><text x="50" y="144" fill="#6aaeff">2. Chamada</text><text x="50" y="226" fill="#34d399">3. Dado</text></g><g font-size="16" fill="#e6edf3"><text x="50" y="86">aparece para mim?</text><text x="50" y="168">tenho o escopo?</text><text x="50" y="250">esta ficha é minha?</text></g><g font-size="15" fill="#cbd5e1" text-anchor="end"><text x="376" y="62">servidor MCP</text><text x="376" y="144">servidor MCP</text><text x="376" y="226">sistema das fichas</text></g><path d="M30 8V246" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M23 240h14l-7 12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M30 8V246"/></circle></svg>
+'''

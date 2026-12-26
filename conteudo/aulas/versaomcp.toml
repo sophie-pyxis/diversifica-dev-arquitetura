@@ -1,0 +1,252 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A versão do MCP é uma data. Na versão atual, todo pedido diz em qual versão fala; se o servidor não a conhece, ele responde com a lista das que aceita, e o cliente tenta de novo."
+imagine = """
+Duas pessoas vão jogar xadrez em um torneio. Antes da primeira jogada, uma diz: "uso o regulamento novo". A outra responde: "só conheço o do ano passado". As duas combinam o que ambas conhecem, e o jogo começa.
+
+Se ninguém dissesse nada, a briga viria no meio da partida, por causa de uma regra que só uma conhecia.
+"""
+
+[preveja]
+intro = """
+Em 26 de dezembro de 2026, a página oficial aponta **2026-07-28** como a versão vigente. A anterior é a 2025-11-25. A data marca a última mudança que quebra compatibilidade.
+
+O cliente do exemplo já conhece uma versão futura, 2027-03-01, que inventamos para a aula. Tudo é imitação em Python, sem rede.
+"""
+codigo = '''
+CHAVE = "io.modelcontextprotocol/protocolVersion"
+ACEITA = ["2026-07-28"]
+
+def servidor(pedido):
+    versao = pedido["params"]["_meta"][CHAVE]
+    if versao in ACEITA:
+        return {"id": pedido["id"], "result": {"resultType": "complete"}}
+    dados = {"supported": ACEITA, "requested": versao}
+    return {"id": pedido["id"], "error": {"code": -32022, "data": dados}}
+
+def falar(sabe):
+    versao = sabe[0]
+    for numero in (1, 2):
+        resposta = servidor({"id": numero, "params": {"_meta": {CHAVE: versao}}})
+        print(f"pedido {numero}, versão {versao}:", "aceito" if "result" in resposta else "recusado")
+        if "result" in resposta:
+            return versao
+        comuns = [v for v in sabe if v in resposta["error"]["data"]["supported"]]
+        if not comuns:
+            return "sem versão em comum"
+        versao = comuns[0]
+
+print(falar(["2027-03-01", "2026-07-28"]))
+print(falar(["2027-03-01"]))
+'''
+pergunta = "O primeiro cliente prefere a versão de 2027, que o servidor não conhece. Ele termina com a de 2027, com a de 2026 ou com um erro?"
+resposta = "Com a de 2026, no segundo pedido. A recusa trouxe a lista do servidor, e o cliente achou nela uma versão que também conhece. O segundo cliente só sabe a de 2027 e para, com um aviso claro."
+
+[rodar]
+intro = "Olhe a lista `comuns`: ela decide se vale tentar de novo."
+
+[[linhas]]
+n = 1
+faz = "Guarda o nome do campo da versão."
+porque = "Ele vai dentro de `_meta`, em cada pedido."
+[[linhas]]
+n = 2
+faz = "Lista o que o servidor aceita."
+porque = "Um servidor pode aceitar várias versões ao mesmo tempo."
+[[linhas]]
+n = 4
+faz = "Cria o servidor."
+porque = "Ele julga cada pedido sozinho, sem lembrar do anterior."
+[[linhas]]
+n = 5
+faz = "Lê a versão do pedido."
+porque = "Não existe mais uma conversa inicial para combinar isso."
+[[linhas]]
+n = 6
+faz = "Verifica se conhece a versão."
+porque = "A comparação é exata: versão é um nome, e não um número maior ou menor."
+[[linhas]]
+n = 7
+faz = "Responde normalmente."
+porque = "Daqui em diante, o assunto é a ferramenta."
+[[linhas]]
+n = 8
+faz = "Prepara a lista do que aceita e o que foi pedido."
+porque = "Sem a lista, o cliente teria de adivinhar."
+[[linhas]]
+n = 9
+faz = "Recusa com o código -32022."
+porque = "É o código da especificação para versão não aceita."
+[[linhas]]
+n = 11
+faz = "Cria o cliente, com as versões que ele sabe em ordem de preferência."
+porque = "A ordem é uma escolha de quem escreveu o cliente."
+[[linhas]]
+n = 12
+faz = "Começa pela preferida."
+porque = "O cliente pode tentar direto, sem perguntar antes."
+[[linhas]]
+n = 13
+faz = "Permite dois pedidos."
+porque = "Um limite curto impede que a negociação vire um laço."
+[[linhas]]
+n = 14
+faz = "Manda o pedido com a versão."
+porque = "O `id` muda em cada tentativa, porque são pedidos diferentes."
+[[linhas]]
+n = 15
+faz = "Mostra o que aconteceu."
+porque = "Em produção, isto iria para o registro."
+[[linhas]]
+n = 16
+faz = "Verifica se deu certo."
+porque = "Resposta com `result` quer dizer que a versão serve."
+[[linhas]]
+n = 17
+faz = "Devolve a versão combinada."
+porque = "O cliente pode guardá-la para os próximos pedidos."
+[[linhas]]
+n = 18
+faz = "Procura o que os dois conhecem."
+porque = "A ordem de preferência do cliente é mantida."
+[[linhas]]
+n = 19
+faz = "Verifica se não sobrou nada."
+porque = "Insistir não criaria uma versão em comum."
+[[linhas]]
+n = 20
+faz = "Devolve um aviso."
+porque = "A pessoa precisa saber que deve atualizar um dos lados."
+[[linhas]]
+n = 21
+faz = "Escolhe a melhor versão em comum."
+porque = "O próximo pedido já vai com ela."
+[[linhas]]
+n = 23
+faz = "Testa um cliente que conhece duas versões."
+porque = "É a situação saudável durante uma mudança."
+[[linhas]]
+n = 24
+faz = "Testa um cliente que só conhece a nova."
+porque = "É o que acontece quando alguém atualiza só um lado."
+
+[arquitetura]
+decisao = "Uma rede de bibliotecas fictícia, com 9 servidores MCP escritos por equipes diferentes, mantém clientes que falam a versão nova e a antiga por doze meses. Um teste roda toda semana com cada par de cliente e servidor. O preço é manter dois caminhos no código do cliente nesse período."
+validade = """
+Termina quando o último servidor antigo for atualizado, ou em doze meses, o que vier antes. A política do protocolo dá pelo menos doze meses a um recurso descontinuado, com uma exceção mais curta para remoção acelerada, de pelo menos noventa dias.
+
+Reveja no mesmo dia se sair uma versão nova: a página oficial é a referência, e não esta aula.
+"""
+[[arquitetura.opcoes]]
+nome = "Cliente que fala as duas versões, com prazo"
+ganha = "Nenhum servidor para de funcionar durante a mudança."
+custa = "Dois caminhos para testar por doze meses."
+motivo = "Escolhida: as equipes dos servidores não conseguem mudar no mesmo dia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trocar tudo em um fim de semana"
+ganha = "Um só caminho no código."
+custa = "Nove equipes no mesmo prazo, e um cliente antigo não consegue avançar sozinho."
+motivo = "Recusada: um servidor atrasado pararia as consultas dele."
+[[arquitetura.opcoes]]
+nome = "Ficar na versão antiga"
+ganha = "Nenhum trabalho agora."
+custa = "Os servidores que só falarem a nova deixam de responder."
+motivo = "Recusada: adia o custo e o aumenta."
+
+[quebre]
+intro = "Este cliente trata todo erro como \"versão recusada\". Agora ele encontrou um servidor de 2025, que nem conhece esse tipo de recusa."
+codigo = '''
+def servidor_antigo(pedido):
+    return {"id": pedido["id"], "error": {"code": -32601, "message": "Método desconhecido"}}
+
+resposta = servidor_antigo({"id": 1, "method": "server/discover"})
+if "error" in resposta:
+    print("tentar com", resposta["error"]["data"]["supported"])
+'''
+ler = "`KeyError: 'data'`: o erro veio sem a lista. O código -32601 quer dizer \"método desconhecido\", e não \"versão recusada\". O servidor antigo espera outra coisa: o método `initialize`, o aperto de mão das versões até 2025-11-25."
+conserto = '''
+MODERNOS = {-32020, -32021, -32022}
+
+def servidor_antigo(pedido):
+    return {"id": pedido["id"], "error": {"code": -32601, "message": "Método desconhecido"}}
+
+resposta = servidor_antigo({"id": 1, "method": "server/discover"})
+erro = resposta.get("error")
+if erro and erro["code"] in MODERNOS:
+    print("tentar com", erro["data"].get("supported"))
+elif erro:
+    print("usar initialize, o jeito antigo")
+'''
+porque = "Só um erro reconhecido da versão nova prova que o servidor é novo. Qualquer outro erro, ou silêncio, indica um servidor antigo. A especificação avisa para não amarrar essa decisão a um único código, porque cada servidor antigo recusa de um jeito."
+
+[agora]
+pedido = "Monte a tabela de compatibilidade. Cliente e servidor podem ser `novo`, `antigo` ou `os dois`. Mostre, para os nove pares, se funcionam, e conte quantos falham."
+dica = "Represente cada lado por um conjunto de eras. O par funciona quando os conjuntos têm algo em comum, e `&` responde isso."
+solucao = '''
+eras = {"novo": {"2026"}, "antigo": {"2025"}, "os dois": {"2025", "2026"}}
+falha = 0
+for cliente, sabe in eras.items():
+    for servidor, aceita in eras.items():
+        em_comum = sabe & aceita
+        falha += not em_comum
+        print(f"{cliente} + {servidor}: {'funciona' if em_comum else 'falha'}")
+print("pares que falham:", falha)
+'''
+explica = "Dois pares falham: novo com antigo, nos dois sentidos. Quem fala as duas versões funciona com todo mundo, e por isso uma mudança segura começa por aí. O teste de verdade faz a chamada em cada par; esta tabela só diz o que esperar dele."
+
+[lembrar]
+resumo = "Diga a versão em cada pedido, leia a lista na recusa e teste os pares."
+[[lembrar.perguntas]]
+p = "O que a data da versão marca?"
+r = "A última mudança que quebra compatibilidade. Mudanças compatíveis não trocam a data."
+[[lembrar.perguntas]]
+p = "O que aconteceu com o `initialize`?"
+r = "Saiu na versão 2026-07-28. Agora cada pedido leva versão e capacidades, e o servidor é obrigado a oferecer `server/discover`, que lista o que ele aceita."
+[[lembrar.perguntas]]
+p = "\"O MCP guarda uma sessão entre as chamadas.\" Ainda vale?"
+r = "Não na versão atual. Se o servidor precisa lembrar algo, devolve um identificador, e o cliente o manda de volta como argumento."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Versioning"
+url = "https://modelcontextprotocol.io/specification/versioning"
+apoia = "A versão vigente em 26 de dezembro de 2026, o sentido da data e os prazos para recursos descontinuados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Key Changes (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+apoia = "O fim do `initialize` e da sessão, a versão em cada pedido e o novo `server/discover`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Versioning and Compatibility (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning"
+apoia = "O erro -32022, a volta para o jeito antigo e a tabela de compatibilidade."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Raemaekers, van Deursen e Visser (2017), Semantic versioning and impact of breaking changes in the Maven repository"
+url = "https://doi.org/10.1016/j.jss.2016.04.008"
+apoia = "Um estudo sobre versões e mudanças que quebram compatibilidade em um grande repositório de pacotes. DOI 10.1016/j.jss.2016.04.008."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "Combinar o regulamento antes evita a briga no meio"
+como = "Ilustração. Cada pessoa traz os regulamentos que conhece. O verde aparece nos dois lados, e o jogo segue por ele."
+alt = "Duas pessoas diante de um tabuleiro de xadrez; a da esquerda tem um livro amarelo e um verde, a da direita tem um verde"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="206" width="400" height="54" fill="#0f1419"/><g fill="#c084fc"><circle cx="52" cy="66" r="22"/><path d="M14 176v-34q0-42 38-42t38 42v34z"/></g><g fill="#6aaeff"><circle cx="348" cy="66" r="22"/><path d="M310 176v-34q0-42 38-42t38 42v34z"/></g><rect x="104" y="176" width="192" height="14" rx="3" fill="#8a6a45"/><path d="M122 190v26M278 190v26" stroke="#8a6a45" stroke-width="9"/><g fill="#efe6d0"><rect x="136" y="160" width="128" height="16"/></g><g fill="#3b2f14"><rect x="136" y="160" width="16" height="8"/><rect x="168" y="160" width="16" height="8"/><rect x="200" y="160" width="16" height="8"/><rect x="232" y="160" width="16" height="8"/><rect x="152" y="168" width="16" height="8"/><rect x="184" y="168" width="16" height="8"/><rect x="216" y="168" width="16" height="8"/><rect x="248" y="168" width="16" height="8"/></g><path d="M170 158v-6q-8-8 0-16a8 8 0 1 1 10 0q8 8 0 16v6z" fill="#e6edf3"/><path d="M220 158v-6q-8-8 0-16a8 8 0 1 1 10 0q8 8 0 16v6z" fill="#fb8b8b"/><g stroke-width="2"><rect x="98" y="20" width="92" height="36" rx="4" fill="#3d3617" stroke="#facc15"/><rect x="98" y="66" width="92" height="36" rx="4" fill="#173a30" stroke="#34d399"/><rect x="210" y="66" width="92" height="36" rx="4" fill="#173a30" stroke="#34d399"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="144" y="44" fill="#facc15">2027</text><text x="144" y="90" fill="#34d399">2026</text><text x="256" y="90" fill="#34d399">2026</text></g><path class="move" d="M190 84H210" stroke="#34d399" stroke-width="4" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" values="18;0" dur="1.6s" repeatCount="indefinite"/></path></svg>
+'''
+
+[[visuais]]
+id = "mudou"
+secao = "lembrar"
+titulo = "A conversa inicial saiu; cada pedido passou a se bastar"
+como = "Antes e depois. À esquerda, as versões até 2025-11-25; à direita, a de 2026-07-28."
+alt = "Comparação: antes, aperto de mão no início, sessão no HTTP e servidor que faz pedidos; depois, versão em cada pedido, pedido que não depende do anterior e servidor que pede de volta na resposta"
+spec = '''
+{"type":"compare","title":"","represents":"o que mudou no protocolo","width":640,"columns":[{"title":"Até 2025-11-25","items":["Aperto de mão no início","Sessão no HTTP","Servidor faz pedidos"],"kind":"app"},{"title":"Na 2026-07-28","items":["Versão em cada pedido","Cada pedido se basta","Servidor pede de volta"],"kind":"gold"}]}
+'''

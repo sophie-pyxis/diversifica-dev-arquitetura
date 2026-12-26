@@ -1,0 +1,221 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In MCP, the AI application (the host) opens one client for each server. The model picks the tool, the client carries the request and the server runs it, without seeing the conversation."
+imagine = """
+In a travel agency, the agent has one phone for each hotel. You tell her about the whole trip. She tells the hotel only what it needs: "a room for two, on the 12th".
+
+Each hotel hears its own call, not the others. The agency is the host, each phone is a client and each hotel is a server.
+"""
+
+[preveja]
+intro = """
+MCP stands for Model Context Protocol, an open protocol. Its messages follow JSON-RPC 2.0: a request in JSON with a method, parameters and a number, the `id`. The format below is from version 2026-07-28, the current one on 26 December 2026.
+
+This is an imitation in plain Python. No model is called: the model's choice was written by hand. Client and server live in the same program, with no network.
+"""
+codigo = '''
+import json
+
+conversation = ["Hello! I need some help.", "I lost my card when I moved.", "When does the north branch open?"]
+
+def server(line):
+    request = json.loads(line)
+    seen = [m for m in conversation if m in line]
+    print("messages from the conversation on the server:", len(seen))
+    branch = request["params"]["arguments"]["branch"]
+    text_out = {"centre": "from 8am to 6pm", "north": "from 9am to 1pm"}[branch]
+    result = {"resultType": "complete", "content": [{"type": "text", "text": text_out}]}
+    return json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result})
+
+def client(number, name, arguments):
+    prefix = "io.modelcontextprotocol/"
+    meta = {prefix + "protocolVersion": "2026-07-28", prefix + "clientCapabilities": {}}
+    params = {"name": name, "arguments": arguments, "_meta": meta}
+    request = {"jsonrpc": "2.0", "id": number, "method": "tools/call", "params": params}
+    reply = json.loads(server(json.dumps(request, ensure_ascii=False)))
+    print(request["method"], "id", reply["id"])
+    return reply["result"]["content"][0]["text"]
+
+choice = {"name": "branch_hours", "arguments": {"branch": "north"}}
+print("The north branch opens", client(7, choice["name"], choice["arguments"]))
+'''
+pergunta = "The conversation has three messages. How many of them reach the server: 3, 1 or 0?"
+resposta = "None. The server receives the name of the tool, the arguments and the protocol data. The whole conversation stays in the host. If a server is broken into, it does not hold what the person told the app, except for what came in the arguments."
+
+[rodar]
+intro = "Follow the request: it starts in `choice`, becomes text in the client, is read in the server and comes back with the same `id`."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON library."
+porque = "Client and server exchange text, and JSON is the text they agreed on."
+[[linhas]]
+n = 3
+faz = "Keeps the conversation, which belongs to the host."
+porque = "It may hold personal data that no server needs to read."
+[[linhas]]
+n = 5
+faz = "Creates the server, which receives one line of text."
+porque = "It should not rely on the caller's variables; only the text counts."
+[[linhas]]
+n = 6
+faz = "Turns the text into a dictionary."
+porque = "It is the first thing any server does."
+[[linhas]]
+n = 7
+faz = "Looks for each message of the conversation inside the request."
+porque = "This line exists only for the lesson: it is our evidence."
+[[linhas]]
+n = 8
+faz = "Shows how many were found."
+porque = "The number answers the question in the prediction."
+[[linhas]]
+n = 9
+faz = "Reads the `branch` argument."
+porque = "The arguments sit in `params`, inside `arguments`."
+[[linhas]]
+n = 10
+faz = "Looks up the hours of that branch."
+porque = "In a real server, a database or an API would go here."
+[[linhas]]
+n = 11
+faz = "Builds the result."
+porque = "`resultType` says that the reply is complete. The content is a list, because it can hold text, images and other items."
+[[linhas]]
+n = 12
+faz = "Returns the reply with the same `id`."
+porque = "The `id` ties the reply to the request."
+[[linhas]]
+n = 14
+faz = "Creates the client, which receives the model's choice."
+porque = "The model does not talk to the server. The client does."
+[[linhas]]
+n = 15
+faz = "Keeps the start of the names of the protocol fields."
+porque = "The prefix avoids confusion with other people's fields."
+[[linhas]]
+n = 16
+faz = "Declares the protocol version and what the client can do."
+porque = "In the current version, this goes in every request."
+[[linhas]]
+n = 17
+faz = "Puts together the name, the arguments and the protocol data."
+porque = "It is all the server will know."
+[[linhas]]
+n = 18
+faz = "Builds the request in the JSON-RPC format."
+porque = "`tools/call` is the method that calls a tool."
+[[linhas]]
+n = 19
+faz = "Sends the text and reads the reply."
+porque = "Here it is a function call. In real life it would be another process or the network."
+[[linhas]]
+n = 20
+faz = "Shows the method and the `id` that came back."
+porque = "If the `id` were different, the reply would belong to another request."
+[[linhas]]
+n = 21
+faz = "Hands the text to the host."
+porque = "The host decides what to show the person and what to give back to the model."
+[[linhas]]
+n = 23
+faz = "Imitates the model's choice."
+porque = "A real model would read the list of tools and answer with something similar."
+[[linhas]]
+n = 24
+faz = "Makes the call and shows the final sentence."
+porque = "The path was person, host, client, server, and back again."
+
+[quebre]
+intro = "The client sent two requests without waiting. The second one was ready first. This client matches replies to requests by order of arrival."
+codigo = '''
+requests = {1: "centre", 2: "north"}
+arrived = [{"id": 2, "result": "from 9am to 1pm"}, {"id": 1, "result": "from 8am to 6pm"}]
+for branch, reply in zip(requests.values(), arrived):
+    print(branch, "->", reply["result"])
+'''
+ler = """
+There is no error message, and the two lines are swapped. The centre branch opens from 8am to 6pm, and the program says 9am to 1pm.
+
+This defect hides in tests that send one request at a time. It shows up when things get busy, and nobody can reproduce it.
+"""
+conserto = '''
+requests = {1: "centre", 2: "north"}
+arrived = [{"id": 2, "result": "from 9am to 1pm"}, {"id": 1, "result": "from 8am to 6pm"}]
+for reply in arrived:
+    print(requests[reply["id"]], "->", reply["result"])
+'''
+porque = "Use the `id` to find the request. JSON-RPC requires the reply to carry the same `id`, and MCP forbids reusing an `id` that is still waiting for a reply."
+
+[agora]
+pedido = "A host talks to two servers: `diary` and `books`. Both have a tool called `search`. Show the model names that cannot be confused, and make the host deliver each call to the right server."
+dica = "Join the name of the server and the name of the tool with a dot. To deliver the call, separate them with `split(\".\", 1)`."
+solucao = '''
+servers = {
+    "diary": {"search": lambda: "appointment at 10am"},
+    "books": {"search": lambda: "2 copies on the shelf"},
+}
+tools = [f"{s}.{f}" for s in servers for f in servers[s]]
+print(tools)
+
+def call(full_name):
+    prefix, tool = full_name.split(".", 1)
+    return servers[prefix][tool]()
+
+for full_name in tools:
+    print(full_name, "->", call(full_name))
+'''
+explica = "The name of a tool is unique only inside its own server. The specification recommends that the host sort out the confusion, for example with a prefix that the host chooses. Do not use the name a server declares for itself: two servers can declare the same one."
+
+[lembrar]
+resumo = "The host keeps the conversation, the client carries one request and the server sees only that request."
+[[lembrar.perguntas]]
+p = "Who talks to the server: the model or the client?"
+r = "The client. The model only picks the tool and the arguments, as text."
+[[lembrar.perguntas]]
+p = "How many servers does a client talk to?"
+r = "One. The host creates another client for each new server."
+[[lembrar.perguntas]]
+p = "What is the `id` for?"
+r = "To tie the reply to the request, even when replies arrive out of order."
+[[lembrar.perguntas]]
+p = "When is MCP not worth it?"
+r = "When one program calls one API, always in the same way. A direct call has fewer pieces to look after."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Architecture (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/architecture"
+apoia = "Host, client and server, one client per server, and the conversation that stays in the host."
+
+[[fontes]]
+tipo = "norma"
+texto = "JSON-RPC 2.0 Specification"
+url = "https://www.jsonrpc.org/specification"
+apoia = "The format of the request and the reply, and the rule of returning the same `id`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Birrell and Nelson (1984), Implementing remote procedure calls"
+url = "https://doi.org/10.1145/2080.357392"
+apoia = "Calling a procedure on another machine, an idea of which JSON-RPC is a plain descendant. DOI 10.1145/2080.357392."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "The host talks to the person; each server hears only its own client"
+como = "Read from top to bottom. The large box is the application. The yellow dot is a request leaving through client A."
+alt = "A person above a large box called host, which holds the model and two clients; each client connects to a different server below"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g fill="#f472b6"><circle cx="60" cy="26" r="13"/><path d="M36 64q0-24 24-24t24 24z"/></g><text x="96" y="48" font-size="17" fill="#e6edf3">Person</text><path d="M60 66V88" stroke="#a9bdd3" stroke-width="2.5"/><rect x="16" y="90" width="368" height="142" rx="12" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="30" y="114" font-size="17" font-weight="700" fill="#c084fc">Host: the app</text><g stroke-width="2"><rect x="230" y="100" width="140" height="40" rx="8" fill="#3d3617" stroke="#facc15"/><rect x="34" y="176" width="140" height="40" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="226" y="176" width="140" height="40" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="34" y="268" width="140" height="50" rx="8" fill="#173a30" stroke="#34d399"/><rect x="226" y="268" width="140" height="50" rx="8" fill="#173a30" stroke="#34d399"/></g><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M300 140V158H104V176"/><path d="M104 216V268M296 216V268"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="300" y="126">Model</text><text x="104" y="202">Client A</text><text x="296" y="202">Client B</text><text x="104" y="289">Server A</text><text x="296" y="289">Server B</text></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="104" y="309">branches</text><text x="296" y="309">books</text><text x="200" y="250">one client per server</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M300 140V158H104V268"/></circle></svg>
+'''
+
+[[visuais]]
+id = "chamada"
+secao = "linhas"
+titulo = "The reply comes back along the same path, with the same id"
+como = "Sequence. Read from top to bottom. The solid line is the request; the dashed one is the way back."
+alt = "Three participants: fake model, client and server; the model picks, the client calls with id 7, the server replies with id 7"
+spec = '''
+{"type":"sequence","title":"","represents":"one tool call","width":640,"tipos":{"consumer":"Who picks","app":"Who carries","gold":"Who runs it"},"participants":[{"id":"m","label":"Fake model","kind":"consumer"},{"id":"c","label":"Client","kind":"app"},{"id":"s","label":"Server","kind":"gold"}],"messages":[{"from":"m","to":"c","label":"picks the tool","kind":"sync"},{"from":"c","to":"s","label":"tools/call, id 7","kind":"sync"},{"from":"s","to":"c","label":"result, id 7","kind":"return"},{"from":"c","to":"m","label":"reply text","kind":"return"}]}
+'''

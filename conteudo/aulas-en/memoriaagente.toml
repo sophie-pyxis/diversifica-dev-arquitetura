@@ -1,0 +1,222 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Keep each fact with the date it started to hold and the source it came from. A new fact closes the old one, which becomes history instead of vanishing. That way the agent can answer \"what holds today?\" and \"what held in May?\"."
+imagine = """
+There is a note on the fridge door: "Lia has the key". No date and no name. Is it from today or from last month? Did the writer really know?
+
+With "12 March, Bento", the note starts to help. And when the key changes hands, someone crosses out the old line and writes the new one below, without tearing the paper off.
+"""
+
+[preveja]
+intro = "A model does not remember from one conversation to the next. What we call **agent memory** is a file or database that the program reads and hands over in the context. This one keeps the hours of a fictional library. The dates are written as year, month and day, which can be compared as text."
+codigo = '''
+facts = []
+
+def note_down(about, value, since, source):
+    for fact in facts:
+        if fact["about"] == about and fact["until"] is None:
+            fact["until"] = since
+    facts.append({"about": about, "value": value, "since": since, "until": None, "source": source})
+
+def on_day(about, day):
+    for fact in facts:
+        if fact["about"] == about and fact["since"] <= day and (fact["until"] is None or day < fact["until"]):
+            return f"{fact['value']}, according to {fact['source']}"
+    return "I do not know"
+
+note_down("closes at", "6pm", "2026-02-01", "poster at the entrance")
+note_down("closes at", "8pm", "2026-09-01", "email from management")
+for day in ("2026-12-26", "2026-05-10", "2025-12-01"):
+    print(day, "->", on_day("closes at", day))
+'''
+pergunta = "The hours changed in September. What does the agent answer about 10 May: 8pm, 6pm or \"I do not know\"?"
+resposta = "6pm, with the source from that time. The old fact was closed in September, not deleted. About December 2025 the answer is \"I do not know\", because nobody noted anything, and that is better than guessing."
+
+[rodar]
+intro = "Watch the `until` field of the first fact change from `None` to September when the second one comes in."
+
+[[linhas]]
+n = 1
+faz = "Starts the memory empty."
+porque = "It is a list, not a dictionary, so that it can hold more than one value on the same subject."
+[[linhas]]
+n = 3
+faz = "Creates the note, which requires a date and a source."
+porque = "Without both, the fact cannot be checked later."
+[[linhas]]
+n = 4
+faz = "Goes through what has already been noted."
+porque = "It looks for a fact that the new one will replace."
+[[linhas]]
+n = 5
+faz = "Finds the open fact on the same subject."
+porque = "`None` in `until` means \"still holds\"."
+[[linhas]]
+n = 6
+faz = "Closes the old one on the date of the new one."
+porque = "It becomes history, with a beginning and an end."
+[[linhas]]
+n = 7
+faz = "Keeps the new fact, open."
+porque = "Only one fact per subject stays open."
+[[linhas]]
+n = 9
+faz = "Creates the query by date."
+porque = "\"Today\" is only one of the possible dates."
+[[linhas]]
+n = 10
+faz = "Goes through the facts."
+porque = "The order does not matter, because the periods do not overlap."
+[[linhas]]
+n = 11
+faz = "Checks whether the day falls inside the period."
+porque = "The start counts and the end does not, so the day of the change has a single value."
+[[linhas]]
+n = 12
+faz = "Answers with the value and the source."
+porque = "The reader can go and check."
+[[linhas]]
+n = 13
+faz = "Admits that it does not know."
+porque = "A visible gap leads someone to ask."
+[[linhas]]
+n = 15
+faz = "Notes the first closing time."
+porque = "The date is when it started to hold, not when the agent read it."
+[[linhas]]
+n = 16
+faz = "Notes the change."
+porque = "The previous line stays in the memory."
+[[linhas]]
+n = 17
+faz = "Asks about three days."
+porque = "One after the change, one before it and one before everything."
+[[linhas]]
+n = 18
+faz = "Shows the answers."
+porque = "Each one says where it came from."
+
+[arquitetura]
+decisao = "The fictional library keeps short facts, with a date and a source, and only a member of staff or an official source can note them. The agent proposes new facts, and someone confirms them. The price is a ten-minute review each week."
+validade = """
+Review this when the memory passes a few hundred facts. By then it no longer fits whole in the context, and you will need to search for the facts related to the question.
+
+Review how long each kind of data is kept, too. A visitor's phone number does not need to last as long as the opening hours.
+"""
+[[arquitetura.opcoes]]
+nome = "Facts with a date, a source and confirmation"
+ganha = "You can check, correct and know what held before."
+custa = "Someone reviews them every week."
+motivo = "Chosen: a wrong closing time sends people to a locked door."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Keep every conversation"
+ganha = "Nothing is lost."
+custa = "A pile of personal data, versions that contradict each other and expensive context."
+motivo = "Turned down: keeping everything only moves the doubt to the moment of answering."
+[[arquitetura.opcoes]]
+nome = "No memory at all"
+ganha = "Nothing to look after and nothing to leak."
+custa = "People repeat the same information in every conversation."
+motivo = "Turned down here, but it is the best choice when each task is independent."
+
+[quebre]
+intro = "Another team used a dictionary and saved the documents in the order in which the agent read them. The last one read was a rule book from 2024."
+codigo = '''
+documents = [
+    ("2026-09-01", "8pm", "email from management"),
+    ("2024-03-01", "5pm", "old rule book"),
+]
+memory = {}
+for date, value, source in documents:
+    memory["closes at"] = value
+print("today:", memory["closes at"])
+'''
+ler = "The answer is 5pm, the oldest time of all. The program mistook \"read last\" for \"newest\". And because the memory kept neither source nor date, nobody can spot the mistake by looking at it."
+conserto = '''
+documents = [
+    ("2026-09-01", "8pm", "email from management"),
+    ("2024-03-01", "5pm", "old rule book"),
+]
+memory = {}
+for date, value, source in documents:
+    if "closes at" not in memory or date > memory["closes at"][0]:
+        memory["closes at"] = (date, value, source)
+print("today:", memory["closes at"])
+'''
+porque = "Compare the date on which the fact started to hold. The reading order is an accident. The function in the prediction has the same weak spot: it assumes that facts arrive in order, so a complete version would also refuse a fact older than the open one."
+
+[agora]
+pedido = "Write two protections. `note_down` refuses a fact without a source. `forget` deletes everything about a person, history included, and leaves only a count of what was removed."
+dica = "Keep in each fact the person it refers to, or `None`. To forget, rebuild the list without the facts about them."
+solucao = '''
+facts = []
+
+def note_down(about, value, source, person=None):
+    if not source:
+        return "refused: no source"
+    facts.append({"about": about, "value": value, "source": source, "person": person})
+    return "noted"
+
+def forget(person):
+    remaining = [f for f in facts if f["person"] != person]
+    how_many = len(facts) - len(remaining)
+    facts[:] = remaining
+    return how_many
+
+print(note_down("hours", "8pm", "email from management"))
+print(note_down("hours", "midnight", ""))
+print(note_down("Lia's phone", "5550-3333", "registration form", "Lia"))
+print("forgotten:", forget("Lia"), "| remaining:", len(facts))
+'''
+explica = "Correcting and forgetting are different things. An old closing time becomes history. Personal data that is no longer needed goes for good, from copies and logs too. Notice that the count does not keep Lia's name."
+
+[lembrar]
+resumo = "Fact, date and source. The new one holds, the old one becomes history, and unneeded personal data goes."
+[[lembrar.perguntas]]
+p = "Why not delete the old fact when it changes?"
+r = "To explain an answer given before the change, and to notice when a correction was wrong."
+[[lembrar.perguntas]]
+p = "What risk appears when the agent writes its own memory?"
+r = "A text planted today becomes a \"fact\" read in every later conversation. That is why writing requires a source and confirmation."
+[[lembrar.perguntas]]
+p = "Two sources say different things, with the same date. What now?"
+r = "Decide beforehand which kind of source counts more, for example management over the poster. If they tie, the agent shows both and asks."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Snodgrass and Ahn (1985), A taxonomy of time databases"
+url = "https://doi.org/10.1145/318898.318921"
+apoia = "A classification of databases by the kinds of time they record. DOI 10.1145/318898.318921."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Park and others (2023), Generative Agents: Interactive Simulacra of Human Behavior"
+url = "https://doi.org/10.1145/3586183.3606763"
+apoia = "An agent with a full record of its experiences, summaries over time and retrieval for planning. DOI 10.1145/3586183.3606763."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709/2018 (LGPD), artigos 6º e 18"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Brazil's data protection law: data must be necessary and up to date, and people can ask for correction and erasure in the cases the law sets out."
+
+[[visuais]]
+id = "geladeira"
+secao = "imagine"
+titulo = "A note with no date and no name is worth little"
+como = "Illustration. Compare the two notes: only the lower one says when and who."
+alt = "A fridge with two notes; the upper one says Lia has the key and has a question mark; the lower one also carries the date 12 March and the name Bento"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#17202c"/><rect x="28" y="12" width="344" height="262" rx="16" fill="#94a3b8"/><path d="M28 60H372" stroke="#64748b" stroke-width="4"/><rect x="344" y="26" width="10" height="24" rx="4" fill="#475569"/><rect x="344" y="76" width="10" height="70" rx="4" fill="#475569"/><g class="move"><rect x="52" y="76" width="214" height="62" fill="#f3ead2" transform="rotate(-2 159 107)"/><text x="66" y="114" font-size="17" fill="#3b2f14" transform="rotate(-2 159 107)">Lia has the key</text><animateTransform attributeName="transform" type="rotate" values="-1 159 76;1.5 159 76;-1 159 76" dur="3s" repeatCount="indefinite"/></g><circle cx="159" cy="78" r="7" fill="#b8434f"/><text x="304" y="124" font-size="44" font-weight="700" text-anchor="middle" fill="#b8434f">?</text><rect x="52" y="160" width="214" height="96" fill="#f3ead2"/><circle cx="159" cy="164" r="7" fill="#1f7a55"/><g font-size="17" fill="#3b2f14"><text x="66" y="196">Lia has the key</text><text x="66" y="238" font-weight="700" fill="#1f4f8f">12 March, Bento</text></g><path d="M66 210H252" stroke="#c9b98a" stroke-width="2"/><path d="M288 208l14 16 28-34" fill="none" stroke="#1f7a55" stroke-width="8" stroke-linecap="round"/></svg>
+'''
+
+[[visuais]]
+id = "periodos"
+secao = "linhas"
+titulo = "The new fact closes the old one without erasing it"
+como = "Timeline for 2026. The dashed line is the question about 10 May: it goes up to the fact that held on that day."
+alt = "Two bars on a timeline: closes at 6pm, from February to September, marked as history; closes at 8pm, from September onwards, marked as what holds today"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 196H388" stroke="#64748b" stroke-width="2"/><g stroke="#64748b" stroke-width="2"><path d="M40 190v12M250 190v12"/></g><rect x="40" y="36" width="210" height="58" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 112h138v58H258q-8 0-8-8v-42q0-8 8-8z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g font-size="16" font-weight="700"><text x="52" y="60" fill="#e6edf3">Closes at 6pm</text><text x="260" y="136" fill="#34d399">Closes at 8pm</text></g><g font-size="15"><text x="52" y="82" fill="#cbd5e1">poster</text><text x="240" y="82" fill="#cbd5e1" text-anchor="end">history</text><text x="260" y="158" fill="#e6edf3">holds today</text></g><g font-size="16" fill="#a9b7c6" text-anchor="middle"><text x="40" y="224">Feb.</text><text x="250" y="224">Sept.</text></g><path d="M138 94V190" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="138" cy="94" r="6" fill="#facc15"/><text x="138" y="224" font-size="16" fill="#facc15" text-anchor="middle">10 May</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M138 190V94"/></circle></svg>
+'''

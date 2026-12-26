@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Dê ao agente tetos de voltas, de custo, de repetição e de tempo, conferidos antes de cada chamada. Quando um deles é atingido, o agente para, mostra o que já fez, diz o motivo e passa o caso a uma pessoa."
+imagine = """
+No fliperama, você compra cinco fichas. Quando a última acaba, a máquina mostra "fim de jogo" e a sua pontuação. Ninguém volta para casa devendo.
+
+Um agente sem fichas é uma máquina que joga sozinha com o seu cartão, a noite inteira, na mesma fase.
+"""
+
+[preveja]
+intro = "Um agente fictício confere notas fiscais. O roteiro abaixo faz o papel do modelo: a partir da terceira volta, ele repete a mesma leitura. Os preços e os tetos são inventados. Os seus devem sair das medidas do seu uso."
+codigo = '''
+LIMITES = {"voltas": 8, "centavos": 40, "iguais": 3}
+roteiro = [("buscar", "nota 12", 6), ("buscar", "nota 13", 6)] + [("ler", "nota 14", 9)] * 6
+gasto, feitas, motivo = 0, [], "terminou"
+
+for volta, (ferramenta, alvo, preco) in enumerate(roteiro, 1):
+    if volta > LIMITES["voltas"]:
+        motivo = "teto de voltas"
+    elif gasto + preco > LIMITES["centavos"]:
+        motivo = "teto de custo"
+    elif feitas.count((ferramenta, alvo)) + 1 >= LIMITES["iguais"]:
+        motivo = "repetição"
+    if motivo != "terminou":
+        break
+    gasto += preco
+    feitas.append((ferramenta, alvo))
+
+print(f"parou por {motivo}: {len(feitas)} chamadas, {gasto} centavos")
+'''
+pergunta = "Qual teto para o agente primeiro: o de voltas, o de custo ou o de repetição?"
+resposta = "O de repetição, na quinta volta, antes de pagar a terceira leitura igual. Tinha gasto 30 centavos. Só com o teto de voltas, ele repetiria até a oitava e gastaria 66."
+
+[rodar]
+intro = "Acompanhe `gasto` e `feitas`. Repare que a conferência vem antes de somar o preço."
+
+[[linhas]]
+n = 1
+faz = "Define os três tetos."
+porque = "Eles ficam em um lugar só, onde todo mundo os encontra e revisa."
+[[linhas]]
+n = 2
+faz = "Escreve o roteiro: duas buscas e seis leituras iguais."
+porque = "Imita um modelo que não percebe que está preso."
+[[linhas]]
+n = 3
+faz = "Começa sem gasto, sem chamadas e com o motivo \"terminou\"."
+porque = "O motivo só muda se um teto agir."
+[[linhas]]
+n = 5
+faz = "Percorre o roteiro, contando as voltas a partir de 1."
+porque = "Em um agente real, cada item viria do modelo."
+[[linhas]]
+n = 6
+faz = "Confere o teto de voltas."
+porque = "Pega qualquer laço, mas tarde."
+[[linhas]]
+n = 7
+faz = "Anota esse motivo."
+porque = "Quem lê precisa saber qual teto agiu."
+[[linhas]]
+n = 8
+faz = "Confere se o próximo passo cabe no dinheiro."
+porque = "Olha o gasto futuro, e não o passado."
+[[linhas]]
+n = 9
+faz = "Anota o custo como motivo."
+porque = "Uma volta pode ser barata ou cara; contar voltas não vê isso."
+[[linhas]]
+n = 10
+faz = "Conta quantas vezes a mesma chamada já foi feita, mais esta."
+porque = "Chamada igual com argumentos iguais costuma dar a mesma resposta."
+[[linhas]]
+n = 11
+faz = "Anota a repetição."
+porque = "É o sinal mais cedo de que o agente está preso."
+[[linhas]]
+n = 12
+faz = "Verifica se algum teto agiu."
+porque = "Uma única saída para os três casos."
+[[linhas]]
+n = 13
+faz = "Para o laço."
+porque = "A chamada desta volta não é feita nem paga."
+[[linhas]]
+n = 14
+faz = "Soma o preço."
+porque = "Só chega aqui o que foi autorizado."
+[[linhas]]
+n = 15
+faz = "Guarda a chamada feita."
+porque = "A lista serve para contar repetições e para o registro."
+[[linhas]]
+n = 17
+faz = "Mostra o motivo, as chamadas e o gasto."
+porque = "São os números que alguém vai olhar para ajustar os tetos."
+
+[arquitetura]
+decisao = "O escritório fictício usa quatro tetos por tarefa: 8 voltas, 40 centavos, terceira chamada igual e 60 segundos, mais um teto por dia. Ao parar, o agente entrega o que fez e abre uma tarefa para a Marta. O preço é que alguns casos longos e legítimos param no meio."
+validade = """
+Reveja os números todo mês, com o registro na mão. Se mais de um em cada vinte casos para no teto, ou o teto está baixo ou o agente está preso, e só o registro diz qual dos dois.
+
+Reveja também quando trocar de modelo, porque o preço e o número de voltas mudam.
+"""
+[[arquitetura.opcoes]]
+nome = "Quatro tetos por tarefa e um por dia"
+ganha = "Cada tipo de problema tem um teto que o pega cedo."
+custa = "Cinco números para calibrar e revisar."
+motivo = "Escolhida: no teste, um caso preso parou em 30 centavos, e o resto da fila seguiu."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o limite de voltas"
+ganha = "Um número, uma linha de código."
+custa = "Oito voltas caras custam mais do que vinte baratas, e ele não percebe."
+motivo = "Recusada: controla o laço, mas não a conta."
+[[arquitetura.opcoes]]
+nome = "Alerta por e-mail, sem parar"
+ganha = "Nenhum caso legítimo é cortado."
+custa = "O gasto continua até alguém ler a mensagem."
+motivo = "Recusada: o aviso das duas da manhã é lido às nove."
+
+[quebre]
+intro = "O teto funcionou, mas a resposta não conta isso a ninguém."
+codigo = '''
+pedidas = ["nota 12", "nota 13", "nota 14"]
+encontradas = ["nota 12", "nota 13"]
+motivo = "repetição"
+print("Notas conferidas:", " e ".join(encontradas))
+'''
+ler = "A frase está certa e engana. Pediram três notas e a resposta fala de duas, com o mesmo tom de um trabalho terminado. Quem lê vai dar o assunto por encerrado, e a nota 14 fica para trás."
+conserto = '''
+pedidas = ["nota 12", "nota 13", "nota 14"]
+encontradas = ["nota 12", "nota 13"]
+motivo = "repetição"
+falta = [n for n in pedidas if n not in encontradas]
+estado = "parcial" if falta else "completo"
+print(f"{estado}: {len(encontradas)} de {len(pedidas)}, parou por {motivo}")
+print("falta:", falta, "| quem continua: Marta")
+'''
+porque = "Uma parada por limite é um resultado normal e precisa parecer o que é. A resposta diz o que foi feito, o que falta, por que parou e quem continua. Assim ninguém refaz o começo nem esquece o fim."
+
+[agora]
+pedido = "A cada volta, o modelo relê o histórico inteiro. Se cada volta acrescenta 100 tokens, a volta 1 lê 100, a volta 2 lê 200, e assim por diante. Calcule o total lido em 5, 10 e 20 voltas e quantas voltas cabem em 10.000 tokens."
+dica = "Some `100 * v` para cada volta `v`. Para o orçamento, aumente as voltas enquanto o total da próxima ainda couber."
+solucao = '''
+tokens_por_volta = 100
+
+def total(voltas):
+    return sum(tokens_por_volta * v for v in range(1, voltas + 1))
+
+for voltas in (5, 10, 20):
+    print(f"{voltas} voltas: {total(voltas)} tokens")
+
+orcamento, cabem = 10_000, 0
+while total(cabem + 1) <= orcamento:
+    cabem += 1
+print(cabem, "voltas cabem no orçamento")
+'''
+explica = "Dobrar as voltas de 10 para 20 quase quadruplicou o total, de 5.500 para 21.000. Um estudo de 2026 chegou à mesma forma: neste tipo de ciclo, os tokens crescem com o quadrado das voltas. Guardar respostas repetidas em cache ou resumir o histórico muda a conta, e por isso ela deve ser medida."
+
+[lembrar]
+resumo = "Confira os tetos antes de gastar, e diga com clareza quando parou por causa deles."
+[[lembrar.perguntas]]
+p = "Por que contar voltas não é suficiente?"
+r = "Porque cada volta tem um custo diferente, e o histórico cresce. Poucas voltas longas podem custar mais do que muitas curtas."
+[[lembrar.perguntas]]
+p = "Onde pôr o limite de chamadas de uma ferramenta?"
+r = "Também no servidor da ferramenta. Um limite só no agente não vale para outro cliente."
+[[lembrar.perguntas]]
+p = "O que fazer quando o teto é atingido todo dia?"
+r = "Olhar o registro. Repetição pede conserto no agente ou na ferramenta. Casos legítimos pedem um teto maior ou uma tarefa dividida."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM10:2025 Unbounded Consumption"
+url = "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+apoia = "O risco de consumo sem limite, e as defesas com cota, tempo máximo e limite de ações."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gross e Revelle (2026), A Cost Model for Token Consumption of Hypermedia and the Model-Context-Protocol in Agentic Loops"
+url = "https://doi.org/10.1145/3800935.3830851"
+apoia = "No ciclo de raciocínio e ação, o consumo de tokens cresce com o quadrado do número de ciclos. DOI 10.1145/3800935.3830851."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mohanam (2026), Budget-Aware Tool Selection in LLM Agents for Cost-Accurate Task Execution"
+url = "https://doi.org/10.1109/iccsce69880.2026.11750826"
+apoia = "Agentes comuns respeitam mal um orçamento apertado, e uma proposta de pôr o custo na escolha da ferramenta. DOI 10.1109/iccsce69880.2026.11750826."
+
+[[visuais]]
+id = "fliperama"
+secao = "imagine"
+titulo = "As fichas acabam antes da noite"
+como = "Ilustração. As fichas ao lado da máquina são o orçamento. A tela mostra o fim, e não um travamento."
+alt = "Uma máquina de fliperama com a tela fim de jogo e, ao lado, uma pilha com cinco fichas, três delas já usadas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="224" width="400" height="36" fill="#0f1419"/><path d="M70 224V40q0-16 16-16h128q16 0 16 16V224z" fill="#7a3f9e"/><rect x="84" y="36" width="132" height="24" rx="4" fill="#facc15"/><rect x="88" y="70" width="124" height="76" rx="6" fill="#0f1419" stroke="#c084fc" stroke-width="3"/><text x="150" y="104" font-size="17" font-weight="700" fill="#34d399" text-anchor="middle">fim de jogo</text><text x="150" y="130" font-size="17" fill="#e6edf3" text-anchor="middle">2 / 3</text><path d="M78 156H222L234 184H66z" fill="#4b2566"/><path d="M106 172V156" stroke="#e6edf3" stroke-width="5"/><circle cx="106" cy="152" r="8" fill="#fb8b8b"/><circle cx="166" cy="170" r="7" fill="#34d399"/><circle cx="190" cy="170" r="7" fill="#6aaeff"/><rect x="136" y="196" width="28" height="8" rx="3" fill="#0f1419"/><g stroke-width="3"><g fill="#2a2614" stroke="#8a7a3a" stroke-dasharray="6 4"><circle cx="286" cy="70" r="20"/><circle cx="340" cy="70" r="20"/><circle cx="286" cy="122" r="20"/></g><g fill="#facc15" stroke="#a16207"><circle cx="340" cy="122" r="20"/><circle cx="313" cy="174" r="20"/></g></g><path class="move" d="M340 109v26" stroke="#a16207" stroke-width="4"><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.8s" repeatCount="indefinite"/></path><path d="M313 161v26" stroke="#a16207" stroke-width="4"/><text x="313" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">fichas</text></svg>
+'''
+
+[[visuais]]
+id = "tetos"
+secao = "linhas"
+titulo = "Cada teto pega um tipo de problema"
+como = "Tabela em desenho. À esquerda, o teto; à direita, o problema que ele pega. Embaixo, o que fazer quando qualquer um age."
+alt = "Quatro linhas: voltas para laço sem fim, custo para conta alta, repetição para mesma chamada, tempo para tarefa presa; embaixo, parar, devolver o que já fez, dizer o motivo e chamar uma pessoa"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g stroke-width="2.5"><rect x="12" y="12" width="150" height="40" rx="8" fill="#322a46" stroke="#c084fc"/><rect x="12" y="60" width="150" height="40" rx="8" fill="#3d3617" stroke="#facc15"/><rect x="12" y="108" width="150" height="40" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="12" y="156" width="150" height="40" rx="8" fill="#3d2738" stroke="#f472b6"/><rect x="12" y="222" width="376" height="96" rx="10" fill="#173a30" stroke="#34d399"/></g><g stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="4 5"><path d="M168 32H216M168 80H216M168 128H216M168 176H216"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="28" y="38">Voltas</text><text x="28" y="86">Custo</text><text x="28" y="134">Repetição</text><text x="28" y="182">Tempo</text></g><g font-size="17" fill="#cbd5e1"><text x="226" y="38">laço sem fim</text><text x="226" y="86">conta alta</text><text x="226" y="134">mesma chamada</text><text x="226" y="182">tarefa presa</text></g><g font-size="16" fill="#e6edf3"><text x="30" y="258">1. parar</text><text x="30" y="294">2. dizer o motivo</text><text x="186" y="258">3. devolver o que já fez</text><text x="186" y="294">4. chamar uma pessoa</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 128H216"/></circle></svg>
+'''

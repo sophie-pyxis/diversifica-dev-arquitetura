@@ -1,0 +1,233 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Antes de rodar uma ferramenta, o servidor faz três perguntas ao token: ainda vale? foi feito para mim? permite esta ação? Um token verdadeiro, feito para outro serviço, não serve."
+imagine = """
+Você comprou uma entrada para o Teatro A e foi parar na porta do Teatro B. A entrada é verdadeira, está no seu nome e é para hoje. Mesmo assim, a pessoa da porta não deixa entrar: ela foi feita para outra casa.
+
+Se o Teatro B aceitasse qualquer entrada verdadeira, quem achasse a sua no chão entraria em todos os teatros da cidade.
+"""
+
+[preveja]
+intro = """
+Um servidor MCP fictício cuida da agenda de uma banda. O token já chega aberto, como um dicionário: conferir a assinatura vem antes e é trabalho de uma biblioteca. O relógio é fixo, para a saída não mudar.
+
+`aud`, a audiência, diz para qual serviço o token foi feito. `scope` diz o que ele permite.
+"""
+codigo = '''
+AGORA = 1_000
+EU = "https://mcp.banda.test"
+EXIGE = {"ver_agenda": "agenda:ler", "marcar_ensaio": "agenda:escrever"}
+
+def conferir(token, ferramenta):
+    if token is None or token["exp"] <= AGORA:
+        return 401, "token ausente ou vencido"
+    if token["aud"] != EU:
+        return 401, "token de outro serviço"
+    if EXIGE[ferramenta] not in token["scope"].split():
+        return 403, f"falta {EXIGE[ferramenta]}"
+    return 200, "segue"
+
+lia = {"sub": "Lia", "aud": EU, "exp": 2_000, "scope": "agenda:ler"}
+loja = lia | {"aud": "https://loja.banda.test"}
+tentativas = [(lia, "ver_agenda"), (loja, "ver_agenda"), (lia, "marcar_ensaio")]
+for token, ferramenta in tentativas:
+    codigo, motivo = conferir(token, ferramenta)
+    print(token["sub"], ferramenta, codigo, motivo)
+'''
+pergunta = "A segunda tentativa usa um token verdadeiro da Lia, dentro da validade, feito para a loja da banda. O servidor responde 200, 401 ou 403?"
+resposta = "401. O token não foi feito para este servidor, então é como não ter token. O 403 fica para a terceira tentativa: ali o token serve, mas só permite ler."
+
+[rodar]
+intro = "Repare que a linha impressa também é o registro: pessoa, ferramenta, resposta e motivo."
+
+[[linhas]]
+n = 1
+faz = "Fixa o relógio em 1.000 segundos."
+porque = "De verdade, viria do relógio do servidor."
+[[linhas]]
+n = 2
+faz = "Guarda o endereço deste servidor."
+porque = "É com ele que a audiência será comparada, letra por letra."
+[[linhas]]
+n = 3
+faz = "Diz qual escopo cada ferramenta exige."
+porque = "Ler e escrever são permissões separadas."
+[[linhas]]
+n = 5
+faz = "Cria a conferência, que roda antes de qualquer ferramenta."
+porque = "Uma porta só é mais fácil de testar."
+[[linhas]]
+n = 6
+faz = "Verifica se há token e se ele ainda vale."
+porque = "Validade curta limita o estrago de um token perdido."
+[[linhas]]
+n = 7
+faz = "Recusa com 401."
+porque = "401 quer dizer: não sei quem você é, autentique-se."
+[[linhas]]
+n = 8
+faz = "Compara a audiência com o próprio endereço."
+porque = "É a pergunta que mais se esquece."
+[[linhas]]
+n = 9
+faz = "Recusa com 401 também."
+porque = "Para este servidor, o token não prova nada."
+[[linhas]]
+n = 10
+faz = "Procura o escopo exigido dentro dos escopos do token."
+porque = "`split` separa por espaço e evita achar um pedaço de palavra."
+[[linhas]]
+n = 11
+faz = "Recusa com 403 e diz o que falta."
+porque = "403 quer dizer: sei quem você é, e você não pode."
+[[linhas]]
+n = 12
+faz = "Deixa seguir."
+porque = "Só chega aqui quem passou nas três perguntas."
+[[linhas]]
+n = 14
+faz = "Cria o token da Lia para este servidor, só com leitura."
+porque = "`sub` é a pessoa em nome de quem o pedido é feito."
+[[linhas]]
+n = 15
+faz = "Cria um token igual, feito para a loja."
+porque = "`|` copia o dicionário e troca a audiência."
+[[linhas]]
+n = 16
+faz = "Monta três tentativas."
+porque = "Uma boa e duas que devem falhar."
+[[linhas]]
+n = 17
+faz = "Percorre as tentativas."
+porque = "Testar a recusa vale tanto quanto testar o acerto."
+[[linhas]]
+n = 18
+faz = "Confere o token para aquela ferramenta."
+porque = "A função devolve o código e o motivo."
+[[linhas]]
+n = 19
+faz = "Registra o que aconteceu."
+porque = "Guarde a pessoa, e nunca o token inteiro."
+
+[arquitetura]
+decisao = "A banda fictícia tem 40 pessoas e três sistemas. Cada pessoa recebe um token próprio, curto e feito para um servidor só. Escrever exige outro escopo. O preço é manter um servidor de autorização e pedir login de novo quando o token vence."
+validade = """
+Vale para servidores acessados por HTTP. No stdio, a especificação recomenda outro caminho: a credencial vem do ambiente do processo.
+
+Reveja se um agente passar a trabalhar sem ninguém presente. Nesse caso ele precisa de identidade própria, com menos permissões, e não do token de uma pessoa.
+"""
+[[arquitetura.opcoes]]
+nome = "Um token por pessoa e por servidor"
+ganha = "Sabe-se quem pediu, e um token perdido abre uma porta só."
+custa = "Um servidor de autorização para operar."
+motivo = "Escolhida: escrever na agenda afeta 40 pessoas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma chave única para todos os agentes"
+ganha = "Pronta em uma hora."
+custa = "Ninguém sabe quem fez o quê, e trocar a chave para tudo."
+motivo = "Recusada: apaga a identidade de quem pediu."
+[[arquitetura.opcoes]]
+nome = "Confiar na rede interna"
+ganha = "Nenhuma peça nova."
+custa = "Um computador infectado na rede tem acesso a tudo."
+motivo = "Recusada: o lugar de onde vem o pedido não diz quem o fez."
+
+[quebre]
+intro = "O servidor MCP precisa chamar a API da agenda. Alguém repassou o mesmo token que recebeu da pessoa."
+codigo = '''
+def api_agenda(token):
+    if token["aud"] != "agenda":
+        return f"recusado: token feito para {token['aud']}"
+    return f"ensaio marcado por {token['sub']}"
+
+recebido = {"sub": "Lia", "aud": "servidor-mcp"}
+print(api_agenda(recebido))
+'''
+ler = "A API recusou, e fez bem: o token foi feito para o servidor MCP. O perigo é o \"conserto\" mais rápido, que é desligar a conferência na API. A partir dali, um token de qualquer serviço abriria a agenda."
+conserto = '''
+def api_agenda(token):
+    if token["aud"] != "agenda":
+        return f"recusado: token feito para {token['aud']}"
+    return f"ensaio marcado por {token['sub']}, via {token['act']}"
+
+def trocar_token(recebido, para):
+    return {"sub": recebido["sub"], "aud": para, "act": "servidor-mcp"}
+
+recebido = {"sub": "Lia", "aud": "servidor-mcp"}
+print(api_agenda(trocar_token(recebido, "agenda")))
+'''
+porque = "O servidor pede ao servidor de autorização um token novo, feito para a API, que mantém a Lia como dona e registra quem agiu por ela. Isso se chama troca de token. A especificação do MCP proíbe repassar o token recebido."
+
+[agora]
+pedido = "Quando falta escopo, o cliente pode pedir mais permissão e tentar outra vez. Escreva isso com dois cuidados: some o escopo novo aos que já tinha e pare depois de duas tentativas."
+dica = "Um conjunto e `|` fazem a soma sem repetir. A pessoa pode negar, então a autorização pode devolver os mesmos escopos."
+solucao = '''
+def chamar(escopos, falta, pessoa_aceita):
+    for tentativa in (1, 2):
+        if falta in escopos:
+            return f"200 na tentativa {tentativa}, com {sorted(escopos)}"
+        if pessoa_aceita:
+            escopos = escopos | {falta}
+    return "desiste e avisa a pessoa"
+
+print(chamar({"agenda:ler"}, "agenda:escrever", True))
+print(chamar({"agenda:ler"}, "agenda:escrever", False))
+'''
+explica = "Começar com o mínimo e pedir mais só quando precisa deixa a permissão de escrita rara e visível. Se a pessoa nega, o cliente para. Insistir em laço cansa a pessoa até ela aceitar sem ler."
+
+[lembrar]
+resumo = "Vale? É para mim? Pode isto? Três perguntas antes de cada ferramenta."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 401 e 403?"
+r = "401: o servidor não aceita o token, por falta, validade ou audiência. 403: o token serve, mas não permite a ação."
+[[lembrar.perguntas]]
+p = "Por que o cliente informa o servidor de destino ao pedir o token?"
+r = "Para que o token saia com a audiência certa. É o parâmetro `resource`, da RFC 8707."
+[[lembrar.perguntas]]
+p = "A especificação do MCP decide quem pode usar cada ferramenta?"
+r = "Não. Ela diz como provar quem é e para quem o token vale. Quem pode o quê é uma decisão da organização."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Authorization (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+apoia = "Conferir a audiência, responder 401 ou 403, pedir mais escopo com limite e não repassar tokens."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8707, Resource Indicators for OAuth 2.0"
+url = "https://www.rfc-editor.org/rfc/rfc8707.html"
+apoia = "O parâmetro `resource`, que diz para qual serviço o token será usado."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9728, OAuth 2.0 Protected Resource Metadata"
+url = "https://www.rfc-editor.org/rfc/rfc9728.html"
+apoia = "Como um serviço publica quem emite os tokens que ele aceita."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8693, OAuth 2.0 Token Exchange"
+url = "https://www.rfc-editor.org/rfc/rfc8693.html"
+apoia = "A troca de um token por outro, com a pessoa e quem age por ela."
+
+[[visuais]]
+id = "teatro"
+secao = "imagine"
+titulo = "Entrada verdadeira, porta errada"
+como = "Ilustração. A entrada é do Teatro A e a porta é do Teatro B. Por isso a cancela fica fechada."
+alt = "Uma pessoa mostra uma entrada escrita Teatro A diante de uma porta com o letreiro Teatro B e uma cancela abaixada"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="204" width="400" height="46" fill="#0f1419"/><rect x="226" y="24" width="160" height="180" fill="#3f2530"/><rect x="238" y="34" width="136" height="38" rx="6" fill="#14181d" stroke="#facc15" stroke-width="3"/><text x="306" y="60" font-size="18" font-weight="700" text-anchor="middle" fill="#facc15">Teatro B</text><rect x="266" y="88" width="80" height="116" fill="#14181d"/><path d="M266 88q10 60 0 116h16q6-60 0-116zM346 88q-10 60 0 116h-16q-6-60 0-116z" fill="#b8434f"/><rect x="206" y="146" width="12" height="58" fill="#94a3b8"/><path d="M212 152H352" stroke="#fb8b8b" stroke-width="10" stroke-dasharray="20 12"/><text x="306" y="234" font-size="17" text-anchor="middle" fill="#fb8b8b">não entra</text><g fill="#6aaeff"><circle cx="58" cy="96" r="18"/><path d="M28 204v-46q0-36 30-36t30 36v46z"/></g><path d="M80 142L112 122" stroke="#6aaeff" stroke-width="11" stroke-linecap="round"/><g class="move"><path d="M62 40H192V78q-10 0-10 0H62z" fill="#efe6d0"/><path d="M168 42V76" stroke="#3b2f14" stroke-width="2" stroke-dasharray="4 4"/><text x="114" y="65" font-size="17" font-weight="700" text-anchor="middle" fill="#3b2f14">Teatro A</text><animateTransform attributeName="transform" type="translate" values="28 40;32 34;28 40" dur="3s" repeatCount="indefinite"/></g></svg>
+'''
+
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Três perguntas, e só depois a ferramenta"
+como = "Leia de cima para baixo. À direita, a resposta de quem não passa em cada pergunta."
+alt = "Fluxo com três perguntas em sequência: vencido, é para mim, tem o escopo; as duas primeiras levam a 401 e a terceira a 403; no fim, executa e registra"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M130 52V74M130 122V144M130 192V214M130 262V286M220 98H288M220 168H288M220 238H288"/></g><g fill="#a9bdd3"><path d="M282 91v14l11-7zM282 161v14l11-7zM282 231v14l11-7zM123 280h14l-7 11z"/></g><g stroke-width="2.5"><rect x="36" y="12" width="188" height="40" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="40" y="74" width="180" height="48" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="40" y="144" width="180" height="48" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="40" y="214" width="180" height="48" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="36" y="292" width="188" height="44" rx="10" fill="#173a30" stroke="#34d399"/><rect x="296" y="76" width="84" height="44" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="296" y="146" width="84" height="44" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="296" y="216" width="84" height="44" rx="10" fill="#3d3617" stroke="#facc15"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="130" y="38">Pedido com token</text><text x="130" y="104">Vencido?</text><text x="130" y="174">É para mim?</text><text x="130" y="244">Tem o escopo?</text><text x="130" y="320">Executa e registra</text></g><g font-size="19" font-weight="700" text-anchor="middle"><text x="338" y="105" fill="#fb8b8b">401</text><text x="338" y="175" fill="#fb8b8b">401</text><text x="338" y="245" fill="#facc15">403</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M130 52V168H294"/></circle></svg>
+'''

@@ -1,0 +1,237 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Antes de o agente gravar algo, uma pessoa vê a mudança exata: o que era e o que será. A aprovação fica presa a esse conteúdo. Se um dígito mudar depois, ela perde o valor."
+imagine = """
+Antes de fazer uma tatuagem, a artista cola o desenho em papel na pele. Você olha o tamanho, a posição, a data escrita, e só então diz "pode". A agulha segue aquele risco.
+
+Ninguém aceitaria a pergunta "posso fazer uma tatuagem?" como aprovação de qualquer desenho. O sim vale para o que foi mostrado.
+"""
+
+[preveja]
+intro = "Uma associação esportiva fictícia usa um agente para atualizar contatos. A pessoa aprova uma mudança, e guardamos uma **marca** do que ela viu: um resumo SHA-256 da ferramenta e dos argumentos. Qualquer alteração gera outra marca. Usamos só 8 letras para caber na tela; de verdade, guarde o resumo inteiro."
+codigo = '''
+import hashlib
+import json
+
+def marca(ferramenta, argumentos):
+    texto = json.dumps([ferramenta, argumentos], sort_keys=True)
+    return hashlib.sha256(texto.encode()).hexdigest()[:8]
+
+proposta = {"atleta": "A7", "campo": "telefone", "antes": "5550-1111", "depois": "5550-2222"}
+aprovacao = {"por": "Inês", "marca": marca("mudar_contato", proposta), "usada": False}
+
+def executar(argumentos):
+    if aprovacao["usada"]:
+        return "recusado: aprovação já usada"
+    if marca("mudar_contato", argumentos) != aprovacao["marca"]:
+        return "recusado: mudou depois da aprovação"
+    aprovacao["usada"] = True
+    return "feito"
+
+trocada = proposta | {"depois": "5550-9999"}
+for argumentos in (trocada, proposta, proposta):
+    print(argumentos["depois"], "->", executar(argumentos))
+'''
+pergunta = "São três chamadas: a primeira com outro telefone, as duas seguintes com o que foi aprovado. Quantas gravam: uma, duas ou três?"
+resposta = "Uma, a segunda. A primeira tem outra marca. A terceira é igual à aprovada, mas a aprovação já foi usada. Cada sim vale para uma mudança, uma vez."
+
+[rodar]
+intro = "Compare a marca da aprovação com a de cada chamada. O campo `usada` muda uma única vez."
+
+[[linhas]]
+n = 1
+faz = "Traz as funções de resumo."
+porque = "Um resumo é um texto curto que muda quando o conteúdo muda."
+[[linhas]]
+n = 2
+faz = "Traz o JSON."
+porque = "Ele escreve os argumentos sempre do mesmo jeito."
+[[linhas]]
+n = 4
+faz = "Cria a função da marca."
+porque = "Quem mostra e quem grava usam a mesma função."
+[[linhas]]
+n = 5
+faz = "Escreve ferramenta e argumentos em um texto."
+porque = "`sort_keys` põe as chaves em ordem, para a mesma mudança dar sempre a mesma marca."
+[[linhas]]
+n = 6
+faz = "Calcula o resumo e corta em 8 letras."
+porque = "O corte é só para a tela."
+[[linhas]]
+n = 8
+faz = "Descreve a mudança com o antes e o depois."
+porque = "É isto que a pessoa vê, e não \"alterar contato\"."
+[[linhas]]
+n = 9
+faz = "Registra quem aprovou, o quê e se já foi usada."
+porque = "De verdade, haveria também um prazo curto."
+[[linhas]]
+n = 11
+faz = "Cria a gravação, que recebe os argumentos."
+porque = "Ela não confia que sejam os mesmos que a pessoa viu."
+[[linhas]]
+n = 12
+faz = "Verifica se a aprovação já foi gasta."
+porque = "Evita gravar duas vezes quando o agente repete."
+[[linhas]]
+n = 13
+faz = "Recusa a repetição."
+porque = "A mensagem diz o motivo, para ninguém tentar às cegas."
+[[linhas]]
+n = 14
+faz = "Compara as marcas."
+porque = "Esta é a trava da aula."
+[[linhas]]
+n = 15
+faz = "Recusa o que foi alterado."
+porque = "Pode ter sido um erro, um defeito ou alguém mal-intencionado. A trava não precisa saber."
+[[linhas]]
+n = 16
+faz = "Gasta a aprovação."
+porque = "Isto vem antes de gravar, para duas chamadas não passarem juntas."
+[[linhas]]
+n = 17
+faz = "Confirma a gravação."
+porque = "Aqui entraria a mudança no sistema."
+[[linhas]]
+n = 19
+faz = "Cria uma versão com outro telefone."
+porque = "Imita um agente que mudou de ideia depois do sim."
+[[linhas]]
+n = 20
+faz = "Tenta a trocada, a certa e a certa de novo."
+porque = "São os três casos que todo teste de aprovação precisa ter."
+[[linhas]]
+n = 21
+faz = "Mostra o telefone e a decisão."
+porque = "Só uma linha deve dizer que foi feito."
+
+[arquitetura]
+decisao = "A associação fictícia divide as ferramentas por efeito. Ler não pede aprovação. Gravar pede confirmação de quem solicitou, com o antes e o depois. Enviar algo para fora pede uma segunda pessoa. O preço é a espera: cerca de 30 avisos por dia passam por uma fila."
+validade = """
+Reveja se a fila crescer a ponto de a pessoa aprovar sem ler. Um sinal é o tempo entre abrir e aprovar cair para poucos segundos. A resposta é diminuir o volume, e não pedir mais atenção.
+
+Reveja também se uma ação reversível deixar de ser, por exemplo quando o contato passa a disparar uma mensagem.
+"""
+[[arquitetura.opcoes]]
+nome = "Aprovação conforme o efeito"
+ganha = "A atenção das pessoas vai para o que não se desfaz."
+custa = "É preciso classificar cada ferramenta nova."
+motivo = "Escolhida: separa 30 decisões importantes de centenas de leituras."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aprovar tudo"
+ganha = "Uma regra só para explicar."
+custa = "Centenas de cliques por dia, e o hábito de dizer sim."
+motivo = "Recusada: a aprovação vira um carimbo."
+[[arquitetura.opcoes]]
+nome = "Aprovar uma vez por dia, em bloco"
+ganha = "Pouca interrupção."
+custa = "Ninguém vê a mudança de cada pessoa."
+motivo = "Recusada: o sim não estaria ligado a nada concreto."
+
+[quebre]
+intro = "A tela pergunta \"Mudar a ficha A7?\" sem mostrar o antes. Enquanto a pessoa pensava, alguém corrigiu o bairro na mesma ficha."
+codigo = '''
+ficha = {"telefone": "5550-1111", "bairro": "Centro"}
+proposta = ficha | {"telefone": "5550-2222"}
+print("Mudar a ficha A7? S/N")
+ficha["bairro"] = "Porto"
+ficha = proposta
+print("gravado:", ficha)
+'''
+ler = """
+O telefone novo entrou e a correção do bairro sumiu: voltou a ser Centro. Não há erro na tela. O agente gravou a ficha inteira, copiada antes, por cima do trabalho de outra pessoa.
+
+Quem aprovou não tinha como perceber. A pergunta não dizia que o bairro faria parte da mudança.
+"""
+conserto = '''
+ficha = {"telefone": "5550-1111", "bairro": "Centro"}
+mostrado = {"campo": "telefone", "antes": "5550-1111", "depois": "5550-2222"}
+print("telefone:", mostrado["antes"], "->", mostrado["depois"], "S/N")
+ficha["bairro"] = "Porto"
+if ficha[mostrado["campo"]] == mostrado["antes"]:
+    ficha[mostrado["campo"]] = mostrado["depois"]
+    print("gravado:", ficha)
+else:
+    print("parou: a ficha mudou, mostre de novo")
+'''
+porque = "A mudança agora toca um campo só, e a gravação confere se o valor ainda é o que a pessoa viu. Se o telefone tivesse mudado nesse intervalo, o programa pararia e mostraria a situação nova."
+
+[agora]
+pedido = "Escreva a regra por classe de efeito. `ler_ficha` é livre. `anotar` pede confirmação de quem pediu. `enviar_aviso` pede outra pessoa. `apagar_ficha` nunca passa pelo agente. Teste também a Lia aprovando o próprio aviso."
+dica = "A função recebe a ferramenta, quem pediu e quem aprovou. Use `None` quando ninguém aprovou."
+solucao = '''
+CLASSES = {
+    "ler_ficha": "livre",
+    "anotar": "confirma quem pediu",
+    "enviar_aviso": "outra pessoa aprova",
+    "apagar_ficha": "fora do agente",
+}
+
+def pode(ferramenta, pediu, aprovou):
+    regra = CLASSES[ferramenta]
+    if regra == "livre":
+        return True
+    if regra == "confirma quem pediu":
+        return aprovou == pediu
+    if regra == "outra pessoa aprova":
+        return aprovou is not None and aprovou != pediu
+    return False
+
+casos = [("ler_ficha", None), ("anotar", "Lia"), ("enviar_aviso", "Lia"), ("enviar_aviso", "Inês"), ("apagar_ficha", "Inês")]
+for ferramenta, aprovou in casos:
+    print(ferramenta, aprovou, "->", pode(ferramenta, "Lia", aprovou))
+'''
+explica = "O terceiro caso falha porque a Lia pediu e aprovou. No MCP, o servidor pode pedir uma confirmação à pessoa que está usando o aplicativo, e isso serve para `anotar`. Para `enviar_aviso`, a segunda pessoa precisa de outro caminho, como uma fila com o login dela. Ponha a regra no servidor: um botão no aplicativo pode ser contornado por outro cliente."
+
+[lembrar]
+resumo = "Mostre o antes e o depois, prenda o sim ao conteúdo e use cada sim uma vez."
+[[lembrar.perguntas]]
+p = "O que a marca garante?"
+r = "Que o gravado é igual ao mostrado. Ela não diz se a mudança é boa; isso quem decide é a pessoa."
+[[lembrar.perguntas]]
+p = "Por que treinar as pessoas a prestar atenção não resolve sozinho?"
+r = "Uma revisão de estudos concluiu que o viés de confiar na automação não é evitado por treino ou instrução. Reduza o volume e mostre a mudança com clareza."
+[[lembrar.perguntas]]
+p = "Por que a mesma pessoa não pode pedir e aprovar um envio externo?"
+r = "Porque um engano dela passaria pelas duas etapas. Duas pessoas precisam errar juntas para o problema sair."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Recomenda uma pessoa com poder de negar e a confirmação em operações sensíveis."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Multi Round-Trip Requests (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr"
+apoia = "Como o servidor pede uma resposta à pessoa e protege o estado contra alteração e reuso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parasuraman e Manzey (2010), Complacency and Bias in Human Use of Automation: An Attentional Integration"
+url = "https://doi.org/10.1177/0018720810376055"
+apoia = "Confiar demais na automação atinge novatos e especialistas, e treino ou instrução não evitam o viés. DOI 10.1177/0018720810376055."
+
+[[visuais]]
+id = "tatuagem"
+secao = "imagine"
+titulo = "O sim vale para o desenho que está na pele"
+como = "Ilustração. O risco azul é o desenho aprovado. A agulha segue por cima dele."
+alt = "Um braço com o desenho de uma folha em linha azul tracejada e uma máquina de tatuagem que segue o risco"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><path d="M0 96Q150 62 300 92Q360 100 400 96V196Q340 204 280 194Q140 174 0 200z" fill="#a86f4a"/><path d="M110 140Q170 84 250 132Q180 188 110 140z" fill="none" stroke="#1f4f8f" stroke-width="4" stroke-dasharray="8 6"/><path d="M110 140Q180 134 250 132" fill="none" stroke="#1f4f8f" stroke-width="3" stroke-dasharray="6 6"/><path d="M110 140Q136 113 166 107" fill="none" stroke="#14181d" stroke-width="6" stroke-linecap="round"/><g class="move"><path d="M0 0l10-22" stroke="#e6edf3" stroke-width="4"/><path d="M8-20l14-32 22 10-14 32z" fill="#94a3b8"/><path d="M22-52l8-20 24 10-8 22z" fill="#f472b6"/><animateMotion dur="5s" repeatCount="indefinite" path="M110 140Q136 113 166 107"/></g><g font-size="17"><text x="262" y="138" fill="#0f1419" font-weight="700">estêncil</text><text x="20" y="226" fill="#e6edf3">pele</text></g></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "A marca liga o que foi visto ao que será gravado"
+como = "Leia de cima para baixo. O sim só vira gravação quando as duas marcas são iguais."
+alt = "Fluxo: o agente propõe, a pessoa vê a mudança com antes e depois, a marca é comparada; se igual, grava uma vez; se não, para e mostra de novo"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 50V72M200 166V190M200 236V256H100V280M200 256H300V280"/></g><g fill="#a9bdd3"><path d="M193 66h14l-7 11zM193 184h14l-7 11zM93 274h14l-7 11zM293 274h14l-7 11z"/></g><g stroke-width="2.5"><rect x="110" y="10" width="180" height="40" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="50" y="78" width="300" height="88" rx="10" fill="#17202c" stroke="#f472b6"/><rect x="100" y="196" width="200" height="40" rx="10" fill="#17202c" stroke="#facc15"/><rect x="14" y="286" width="172" height="50" rx="10" fill="#173a30" stroke="#34d399"/><rect x="202" y="286" width="190" height="50" rx="10" fill="#3f2530" stroke="#fb8b8b"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="200" y="36">Agente propõe</text><text x="200" y="102" font-weight="700" fill="#f472b6">Pessoa vê a mudança</text><text x="200" y="222">Marca igual?</text><text x="100" y="317">Grava uma vez</text><text x="297" y="317" font-size="16">Para e mostra de novo</text></g><g font-size="16"><text x="66" y="128" fill="#a9b7c6">O que era</text><text x="66" y="152" fill="#a9b7c6">O que será</text><text x="196" y="128" fill="#fb8b8b">5550-1111</text><text x="196" y="152" fill="#34d399">5550-2222</text></g><g font-size="15" fill="#cbd5e1"><text x="62" y="272">sim</text><text x="310" y="272">não</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 50V256H100V284"/></circle></svg>
+'''

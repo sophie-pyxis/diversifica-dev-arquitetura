@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um registro útil liga quatro coisas: a pessoa que pediu, o agente que agiu, a ferramenta usada e o que mudou. O que costura tudo é um código de rastreio que viaja junto com o pedido."
+imagine = """
+A horta comunitária amanheceu alagada. O registro da torneira diz só: "aberta pelo sistema". Isso todo mundo já sabia.
+
+No caderno ao lado, alguém anotou: "a pedido do Rui, o regador automático abriu a água do canteiro 3, de 0 para 90 minutos". Agora dá para conversar com o Rui, conferir se ele queria 9 minutos e arrumar a causa.
+"""
+
+[preveja]
+intro = "Há dois registros. O do agente sabe quem pediu. O da irrigação sabe o que mudou, mas só enxerga a conta técnica `svc-horta`. Os dois guardam o mesmo código de rastreio. Tudo aqui é inventado."
+codigo = '''
+agente = [
+    {"rastreio": "a1", "pessoa": "Rui", "ferramenta": "abrir_agua"},
+    {"rastreio": "b2", "pessoa": "Dalva", "ferramenta": "abrir_agua"},
+]
+sistema = [
+    {"rastreio": "b2", "conta": "svc-horta", "efeito": "canteiro 5: 0 para 20 minutos"},
+    {"rastreio": "a1", "conta": "svc-horta", "efeito": "canteiro 3: 0 para 90 minutos"},
+]
+
+def quem_mandou(trecho):
+    linha = next(s for s in sistema if trecho in s["efeito"])
+    pedido = next(a for a in agente if a["rastreio"] == linha["rastreio"])
+    return linha, pedido
+
+linha, pedido = quem_mandou("canteiro 3")
+print("registro do sistema:", linha["conta"], "|", linha["efeito"])
+print("pessoa:", pedido["pessoa"], "| ferramenta:", pedido["ferramenta"])
+'''
+pergunta = "Sem o registro do agente, o que se descobre sobre quem alagou o canteiro 3: Rui, Dalva ou `svc-horta`?"
+resposta = "Só `svc-horta`, a conta que todos os pedidos usam. O nome do Rui aparece porque o código `a1` está nos dois registros. Sem ele, restaria adivinhar."
+
+[rodar]
+intro = "Siga o código `a1`: ele sai do efeito e chega à pessoa."
+
+[[linhas]]
+n = 1
+faz = "Começa o registro do agente."
+porque = "É ele que recebe o pedido da pessoa."
+[[linhas]]
+n = 2
+faz = "Guarda o pedido do Rui, com o código `a1`."
+porque = "O código nasce aqui, uma vez por pedido."
+[[linhas]]
+n = 3
+faz = "Guarda o pedido da Dalva, com outro código."
+porque = "Os dois usam a mesma ferramenta. Só o código os separa."
+[[linhas]]
+n = 5
+faz = "Começa o registro da irrigação."
+porque = "É outro programa, talvez de outra equipe."
+[[linhas]]
+n = 6
+faz = "Guarda a água do canteiro 5."
+porque = "A ordem é diferente da ordem dos pedidos, como acontece de verdade."
+[[linhas]]
+n = 7
+faz = "Guarda a água do canteiro 3, com o antes e o depois."
+porque = "\"0 para 90\" diz mais do que \"alterado\"."
+[[linhas]]
+n = 10
+faz = "Cria a busca, que parte do efeito."
+porque = "Em um incidente, a primeira coisa que se conhece é o estrago."
+[[linhas]]
+n = 11
+faz = "Acha a linha da irrigação que fala daquele canteiro."
+porque = "`next` pega a primeira que combina."
+[[linhas]]
+n = 12
+faz = "Acha o pedido com o mesmo código."
+porque = "É uma junção de duas tabelas, feita à mão."
+[[linhas]]
+n = 13
+faz = "Devolve os dois lados."
+porque = "Um sem o outro conta metade da história."
+[[linhas]]
+n = 15
+faz = "Procura o canteiro alagado."
+porque = "É a pergunta que alguém faz às sete da manhã."
+[[linhas]]
+n = 16
+faz = "Mostra o que o sistema de origem sabe."
+porque = "Uma conta técnica e o efeito."
+[[linhas]]
+n = 17
+faz = "Mostra o que só o agente sabe."
+porque = "A pessoa e a ferramenta."
+
+[quebre]
+intro = "Este sistema não guarda o código de rastreio. Alguém tentou ligar os registros pelo horário."
+codigo = '''
+agente = [
+    {"hora": "06:02", "pessoa": "Dalva"},
+    {"hora": "06:02", "pessoa": "Rui"},
+]
+efeito = {"hora": "06:02", "efeito": "canteiro 3: 0 para 90 minutos"}
+escolhida = next(a for a in agente if a["hora"] == efeito["hora"])
+print("quem abriu?", escolhida["pessoa"])
+'''
+ler = "O programa acusa a Dalva, que não tem nada com isso. Dois pedidos caíram no mesmo minuto, e o primeiro da lista ganhou. Um registro que aponta a pessoa errada é pior do que um que diz \"não sei\"."
+conserto = '''
+agente = [
+    {"rastreio": "b2", "pessoa": "Dalva"},
+    {"rastreio": "a1", "pessoa": "Rui"},
+]
+efeito = {"rastreio": "a1", "efeito": "canteiro 3: 0 para 90 minutos"}
+candidatas = [a["pessoa"] for a in agente if a["rastreio"] == efeito["rastreio"]]
+print("quem abriu?", candidatas[0] if len(candidatas) == 1 else "não sei")
+'''
+porque = "O código precisa passar do agente ao servidor e do servidor ao sistema final. O padrão W3C Trace Context define um formato para isso, o campo `traceparent`, e a especificação do MCP reserva um lugar para ele nas mensagens. Se houver mais de uma candidata, o programa admite que não sabe."
+
+[agora]
+pedido = "Alguém com acesso ao registro pode trocar \"90\" por \"9\". Faça cada entrada guardar um resumo da anterior, altere uma linha e mostre onde a corrente se parte."
+dica = "Calcule `sha256(anterior + conteudo)`. Para conferir, refaça a conta desde o começo e compare."
+solucao = '''
+import hashlib
+
+def elo(anterior, conteudo):
+    return hashlib.sha256((anterior + conteudo).encode()).hexdigest()
+
+def registrar(diario, conteudo):
+    anterior = diario[-1]["elo"] if diario else "começo"
+    diario.append({"conteudo": conteudo, "elo": elo(anterior, conteudo)})
+
+def conferir(diario):
+    anterior = "começo"
+    for n, entrada in enumerate(diario, 1):
+        if entrada["elo"] != elo(anterior, entrada["conteudo"]):
+            return f"alterado na entrada {n}"
+        anterior = entrada["elo"]
+    return "íntegro"
+
+diario = []
+registrar(diario, "Rui abriu 90 minutos")
+registrar(diario, "Dalva abriu 20 minutos")
+print(conferir(diario))
+diario[0]["conteudo"] = "Rui abriu 9 minutos"
+print(conferir(diario))
+'''
+explica = "A corrente mostra a alteração, mas não a impede. Quem conseguir refazer todos os elos depois da troca passa pela conferência. Por isso guarde o último elo em outro lugar, fora do alcance de quem opera o agente."
+
+[lembrar]
+resumo = "Pessoa, agente, ferramenta e efeito, costurados por um código que viaja com o pedido."
+[[lembrar.perguntas]]
+p = "Por que registrar só no aplicativo não é suficiente?"
+r = "Porque outro cliente pode chamar o servidor, e um aplicativo invadido pode apagar o que fez. Registre também no servidor."
+[[lembrar.perguntas]]
+p = "O registro deve guardar todos os argumentos?"
+r = "Só o necessário. Se houver dado pessoal, guarde o mínimo, com prazo para apagar, porque o próprio registro passa a ser um risco."
+[[lembrar.perguntas]]
+p = "O que mais registrar para explicar uma decisão do agente?"
+r = "A versão do modelo, do prompt e da descrição da ferramenta, e quem aprovou, quando houve aprovação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chan e outros (2024), Visibility into AI Agents"
+url = "https://doi.org/10.1145/3630106.3658948"
+apoia = "Identificar agentes, acompanhar em tempo real e registrar atividades como formas de dar visibilidade. DOI 10.1145/3630106.3658948."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schneier e Kelsey (1999), Secure audit logs to support computer forensics"
+url = "https://doi.org/10.1145/317087.317089"
+apoia = "Um método para que alterar ou apagar entradas antigas de um registro seja percebido. DOI 10.1145/317087.317089."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Trace Context"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "O formato do código de rastreio que passa de um sistema a outro."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "O caderno diz o que a torneira não sabe"
+como = "Ilustração. A torneira mostra só o efeito, a água. O caderno liga a água a uma pessoa."
+alt = "Uma torneira aberta sobre um canteiro alagado e, ao lado, um caderno com o nome Rui e a anotação canteiro 3, 90 minutos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="180" width="200" height="56" rx="6" fill="#5e4528"/><ellipse cx="114" cy="190" rx="92" ry="14" fill="#6aaeff"/><g fill="#34d399"><path d="M42 186q-14-26 2-40 14 16 4 40zM186 186q-14-26 2-40 14 16 4 40zM66 188q-10-18 2-30 10 12 4 30z"/></g><g fill="#94a3b8"><rect x="14" y="56" width="92" height="20" rx="4"/><path d="M92 56h34q18 0 18 18v22h-22V80H92z"/><rect x="58" y="34" width="10" height="24"/><rect x="40" y="26" width="46" height="11" rx="5"/></g><path class="move" d="M133 98V180" stroke="#6aaeff" stroke-width="12" stroke-linecap="round" stroke-dasharray="18 10"><animate attributeName="stroke-dashoffset" values="28;0" dur="1s" repeatCount="indefinite"/></path><rect x="236" y="40" width="150" height="180" rx="6" fill="#efe6d0"/><path d="M258 40V220" stroke="#d98686" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"><path d="M229 66h14M229 106h14M229 146h14M229 186h14"/></g><g font-size="17" fill="#3b2f14"><text x="268" y="78" font-weight="700" font-size="20">Rui</text><text x="268" y="114">canteiro 3</text><text x="268" y="150">0 → 90 min</text><text x="268" y="186" fill="#1f4f8f" font-weight="700">a1</text></g><circle cx="280" cy="180" r="18" fill="none" stroke="#1f4f8f" stroke-width="3"/></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "Quatro perguntas, uma linha de registro"
+como = "Leia de cima para baixo. A linha amarela é o código de rastreio, igual nas quatro partes."
+alt = "Quatro faixas ligadas por uma linha amarela com o código a1: pessoa, agente, ferramenta e efeito"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke-width="2.5"><rect x="70" y="12" width="318" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="70" y="82" width="318" height="56" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="70" y="152" width="318" height="56" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="70" y="222" width="318" height="56" rx="10" fill="#173a30" stroke="#34d399"/></g><path d="M36 40V250" stroke="#facc15" stroke-width="3"/><g fill="#0f1419" stroke="#facc15" stroke-width="2.5"><circle cx="36" cy="40" r="17"/><circle cx="36" cy="110" r="17"/><circle cx="36" cy="180" r="17"/><circle cx="36" cy="250" r="17"/></g><g font-size="15" font-weight="700" fill="#facc15" text-anchor="middle"><text x="36" y="45">a1</text><text x="36" y="115">a1</text><text x="36" y="185">a1</text><text x="36" y="255">a1</text></g><g font-size="17" font-weight="700"><text x="86" y="46" fill="#f472b6">Pessoa</text><text x="86" y="116" fill="#c084fc">Agente</text><text x="86" y="186" fill="#6aaeff">Ferramenta</text><text x="86" y="256" fill="#34d399">Efeito</text></g><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="378" y="46">quem pediu</text><text x="378" y="116">qual, e em que versão</text><text x="378" y="186">com quais argumentos</text><text x="378" y="256">antes e depois</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M53 40V250"/></circle></svg>
+'''

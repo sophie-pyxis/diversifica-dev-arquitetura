@@ -1,0 +1,212 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "When the reply does not arrive, the agent does not know whether the action happened. To repeat without duplicating, it sends the same key. To back out of a half-finished plan, it undoes the steps in reverse order."
+imagine = """
+You order a pizza by phone, and the line drops before they say "got it". Did the order go through? If you call back and order again, two may arrive.
+
+Better to call and say: "this is Noa, about the eight o'clock order, did it go through?". The name and the time work as a key: the pizzeria recognises the order and does not make another.
+"""
+
+[preveja]
+intro = "A fictional agent books sports courts. On the first attempt, the booking is saved and the reply is lost on the network. The **idempotency key** is a code for the request: repeating with the same key creates nothing new."
+codigo = '''
+bookings = {}
+network = iter(["down", "up"])
+
+def book(key, court):
+    bookings.setdefault(key, court)
+    if next(network) == "down":
+        raise TimeoutError
+    return "booked"
+
+def agent(key, court):
+    for attempt in (1, 2):
+        try:
+            return f"attempt {attempt}: {book(key, court)}"
+        except TimeoutError:
+            print(f"attempt {attempt}: no reply")
+    return "stopped, a person will check"
+
+print(agent("request-7", "court 1"))
+print("bookings made:", len(bookings))
+'''
+pergunta = "The agent tried twice. How many bookings exist at the end: none, one or two?"
+resposta = "One. The first attempt saved it, although the agent did not know. The second arrived with the same key, and `setdefault` kept the booking that was already there."
+
+[rodar]
+intro = "Notice that `bookings` already has an item when the screen says \"no reply\"."
+
+[[linhas]]
+n = 1
+faz = "Creates the place for bookings, by key."
+porque = "It is the server's memory, not the agent's."
+[[linhas]]
+n = 2
+faz = "Prepares the network: down the first time and up the second."
+porque = "`iter` hands over one item at a time, so the failure is always the same."
+[[linhas]]
+n = 4
+faz = "Creates the tool, which receives the key."
+porque = "The key is part of the tool's contract."
+[[linhas]]
+n = 5
+faz = "Saves only if the key does not exist yet."
+porque = "This is the line that makes repetition safe."
+[[linhas]]
+n = 6
+faz = "Checks whether the network went down."
+porque = "The save has already happened. That is what confuses people."
+[[linhas]]
+n = 7
+faz = "Imitates the lost reply."
+porque = "To the caller, it looks as if nothing worked."
+[[linhas]]
+n = 8
+faz = "Returns the confirmation."
+porque = "This time it arrives."
+[[linhas]]
+n = 10
+faz = "Creates the agent, which receives the key ready-made."
+porque = "The key is born once per request, outside the loop."
+[[linhas]]
+n = 11
+faz = "Allows two attempts."
+porque = "Repeating without a limit turns one failure into many."
+[[linhas]]
+n = 12
+faz = "Starts the part that can fail."
+porque = "Only what is in here is protected."
+[[linhas]]
+n = 13
+faz = "Calls the tool and returns the result."
+porque = "On both turns, the key is the same."
+[[linhas]]
+n = 14
+faz = "Handles only the missing reply."
+porque = "Other errors need another reaction."
+[[linhas]]
+n = 15
+faz = "Shows what happened."
+porque = "The text says \"no reply\", not \"failed\", because that is what is known."
+[[linhas]]
+n = 16
+faz = "Gives up and calls a person."
+porque = "An agent that does not finish costs less than one that finishes wrongly."
+[[linhas]]
+n = 18
+faz = "Makes the request."
+porque = "The name `request-7` would come from the system that received it."
+[[linhas]]
+n = 19
+faz = "Counts the bookings."
+porque = "It is the evidence: attempts and effects are different numbers."
+
+[quebre]
+intro = "The same tool, without the key. The team thought that repeating would solve it."
+codigo = '''
+bookings = []
+network = iter(["down", "up"])
+
+def book(court):
+    bookings.append(court)
+    if next(network) == "down":
+        raise TimeoutError
+    return "booked"
+
+for attempt in (1, 2):
+    try:
+        print(f"attempt {attempt}: {book('court 1')}")
+    except TimeoutError:
+        print(f"attempt {attempt}: no reply")
+print("bookings made:", len(bookings))
+'''
+ler = "The last line shows 2. The agent's screen looks the same as before, and the court was booked twice. If it were a payment, someone would have paid double."
+conserto = '''
+bookings = {}
+network = iter(["down", "up"])
+
+def book(key, court):
+    bookings.setdefault(key, court)
+    if next(network) == "down":
+        raise TimeoutError
+    return "booked"
+
+key = "request-7"
+for attempt in (1, 2):
+    try:
+        print(f"attempt {attempt}: {book(key, 'court 1')}")
+    except TimeoutError:
+        print(f"attempt {attempt}: no reply")
+print("bookings made:", len(bookings))
+'''
+porque = "The key is created once, before the loop. If it were born inside the loop, each attempt would have a new key, and the protection would vanish. When the tool does not accept a key, check the state before repeating."
+
+[agora]
+pedido = "The plan has three steps: book a court, book a referee and tell the teams. The second one fails. Write the program that undoes, in reverse order, what has already been done, and tells nobody."
+dica = "Keep the completed steps in a list. `reversed` goes through the list from the end to the start."
+solucao = '''
+plan = [
+    ("book court", "cancel court"),
+    ("book referee", "cancel referee"),
+    ("tell the teams", "send correction"),
+]
+failure = "book referee"
+done = []
+
+for step, undo in plan:
+    if step == failure:
+        print("stopped at:", step)
+        for action in reversed(done):
+            print("undone:", action)
+        break
+    done.append(undo)
+    print("ok:", step)
+'''
+explica = "The notice came last on purpose. A message that has been sent cannot be taken back: the best there is is a correction. So leave the step that cannot be undone for the end. Cancelling can fail too, and then the case goes to a person, with the list of what is pending."
+
+[lembrar]
+resumo = "No reply does not mean it did not happen. Repeat with the same key, or ask first."
+[[lembrar.perguntas]]
+p = "Which errors can the model try to fix?"
+r = "Execution errors, with `isError`: a value outside the limit, a business rule. It changes the argument and tries again, up to a limit."
+[[lembrar.perguntas]]
+p = "Why not let the model keep correcting as it likes?"
+r = "Because it can change the value until it passes the check, and alter the meaning of the request."
+[[lembrar.perguntas]]
+p = "Does a read need a key?"
+r = "Usually not. Reading twice changes nothing, and repeating is safe."
+[[lembrar.perguntas]]
+p = "What should you keep in order to carry on after a crash?"
+r = "The plan, the steps done and the keys used, outside the model's context."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Messages may be retried, and idempotence makes that acceptable. DOI 10.1145/2160718.2160734."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "The split between protocol errors and execution errors, and who can fix each one."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "The line dropped. The order may not have"
+como = "Illustration. The wire is broken, but the order slip is already pinned up in the kitchen."
+alt = "A person on the phone with a wire broken in the middle; on the other side, an order slip with a pizza drawing and the time eight o'clock"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect y="200" width="400" height="40" fill="#0f1419"/><g fill="#f472b6"><circle cx="66" cy="84" r="24"/><path d="M26 200v-50q0-38 40-38t40 38v50z"/></g><path d="M88 66q20 18 4 42" fill="none" stroke="#e6edf3" stroke-width="10" stroke-linecap="round"/><path d="M98 108Q140 150 172 122" fill="none" stroke="#a9bdd3" stroke-width="4"/><path d="M206 112Q232 96 262 112" fill="none" stroke="#a9bdd3" stroke-width="4"/><g class="move" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"><path d="M182 102l-6-14M190 100V84M198 102l8-12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="262" y="34" width="120" height="156" rx="4" fill="#efe6d0"/><circle cx="322" cy="44" r="6" fill="#b8434f"/><circle cx="322" cy="110" r="32" fill="#d9a441"/><circle cx="322" cy="110" r="25" fill="#f0c75e"/><g fill="#b8434f"><circle cx="312" cy="102" r="6"/><circle cx="332" cy="106" r="6"/><circle cx="320" cy="122" r="6"/></g><text x="322" y="74" font-size="18" font-weight="700" text-anchor="middle" fill="#3b2f14">Noa</text><text x="322" y="172" font-size="18" text-anchor="middle" fill="#3b2f14">20:00</text></svg>
+'''
+
+[[visuais]]
+id = "reacao"
+secao = "linhas"
+titulo = "Each kind of failure needs its own reaction"
+como = "On the left, what happened. On the right, what the agent does."
+alt = "Three rows: a refused value leads to fixing and trying at most twice; a malformed request leads to stopping and telling someone; saved or not, with no reply, leads to repeating with the same key or checking first"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke-width="2.5"><rect x="8" y="12" width="172" height="68" rx="10" fill="#3d3617" stroke="#facc15"/><rect x="8" y="96" width="172" height="68" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="8" y="180" width="172" height="68" rx="10" fill="#1f3350" stroke="#6aaeff"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M180 46H200M180 130H200M180 214H200"/></g><g fill="#a9bdd3"><path d="M196 39v14l11-7zM196 123v14l11-7zM196 207v14l11-7z"/></g><g font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="94" y="51">Value refused</text><text x="94" y="135">Malformed request</text><text x="94" y="219" font-size="15">Saved or not?</text></g><g font-size="15" fill="#e6edf3"><text x="212" y="40">fix it and try again</text><text x="212" y="124">stop and tell someone</text><text x="212" y="208">repeat with the same key</text></g><g font-size="15" fill="#a9b7c6"><text x="212" y="62">at most twice</text><text x="212" y="146">repeating does not fix it</text><text x="212" y="230">or check first</text></g><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M180 214H204"/></circle></svg>
+'''

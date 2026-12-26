@@ -1,0 +1,251 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An MCP server reads a request, checks it and replies. When the request is wrong in form, it returns a protocol error. When a value will not do, it returns a result marked as an error, which the model can read and fix."
+imagine = """
+At a register office, if you join the queue for a service that does not exist, the clerk says: "not here". If you are in the right queue and forgot the date, she hands the form back with a circle on it: "the date is missing: day, month and year".
+
+The first message sends you to another queue. The second teaches you how to fix the form. A good server keeps the two apart.
+"""
+
+[preveja]
+intro = "A fictional food bank wants to know how many kilos it received each week. This minimal server was written in plain Python, to show the messages. It does not check the `_meta` field or offer `server/discover`, both of which are required; that is left for the challenge. In a real project, use one of the official SDKs."
+codigo = '''
+import json
+
+DONATIONS = {1: 40, 2: 65}
+week = {"type": "integer", "minimum": 1, "maximum": 52}
+TOOL = {
+    "name": "sum_donations",
+    "description": "Adds up the donations for one week of 2026",
+    "inputSchema": {"type": "object", "properties": {"week": week}, "required": ["week"]},
+}
+
+def run(arguments):
+    value = arguments.get("week")
+    if type(value) is not int or not 1 <= value <= 52:
+        return True, "week must be an integer from 1 to 52"
+    return False, f"{DONATIONS.get(value, 0)} kilos"
+
+def handle(line):
+    request = json.loads(line)
+    if request["method"] == "tools/list":
+        return {"id": request["id"], "result": {"tools": [TOOL]}}
+    if request["params"]["name"] != TOOL["name"]:
+        return {"id": request["id"], "error": {"code": -32602, "message": "Unknown tool"}}
+    failed, text_out = run(request["params"]["arguments"])
+    return {"id": request["id"], "result": {"content": [{"type": "text", "text": text_out}], "isError": failed}}
+
+for name, value in [("sum_donations", 2), ("sum_donations", 99), ("delete_everything", 1)]:
+    params = {"name": name, "arguments": {"week": value}}
+    reply = handle(json.dumps({"id": 1, "method": "tools/call", "params": params}))
+    print(name, value, "->", reply.get("result") or reply["error"])
+'''
+pergunta = "The second request uses week 99, which does not exist. Does the reply come in `result` or in `error`?"
+resposta = "In `result`, with `isError` set to true and a sentence that explains the limit. The host gives that text to the model, which can ask for the right week. The unknown tool, on the other hand, comes back in `error`: no attempt with another number would solve it."
+
+[rodar]
+intro = "Compare the three replies. Only the first and the second have `content`."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON library."
+porque = "The request arrives as text."
+[[linhas]]
+n = 3
+faz = "Keeps the kilos per week."
+porque = "The numbers were made up for the lesson."
+[[linhas]]
+n = 4
+faz = "Describes the argument: an integer from 1 to 52."
+porque = "The limit stops the model sending \"last week\"."
+[[linhas]]
+n = 5
+faz = "Starts the description of the tool."
+porque = "It is what the model reads to decide whether to use it."
+[[linhas]]
+n = 6
+faz = "Gives it a name with letters and an underscore."
+porque = "The name must be unique within the server."
+[[linhas]]
+n = 7
+faz = "Explains what it does, in one sentence."
+porque = "State the limit too: only the year 2026."
+[[linhas]]
+n = 8
+faz = "Publishes the input schema."
+porque = "`inputSchema` follows the JSON Schema standard."
+[[linhas]]
+n = 11
+faz = "Creates the part that does the work."
+porque = "It does not trust whoever called it."
+[[linhas]]
+n = 12
+faz = "Reads the argument without breaking if it is missing."
+porque = "`get` returns `None`, which the next line refuses."
+[[linhas]]
+n = 13
+faz = "Checks type and range."
+porque = "`type` also refuses `True`, which Python would accept as the number 1."
+[[linhas]]
+n = 14
+faz = "Returns the notice, saying what would be accepted."
+porque = "\"Invalid value\" would teach the model nothing."
+[[linhas]]
+n = 15
+faz = "Returns the sum."
+porque = "A week without donations counts as zero."
+[[linhas]]
+n = 17
+faz = "Creates the handler."
+porque = "It is the front door for every request."
+[[linhas]]
+n = 18
+faz = "Reads the text of the request."
+porque = "Text that is not JSON would stop here; a complete server replies with -32700."
+[[linhas]]
+n = 19
+faz = "Checks whether they want the list of tools."
+porque = "The client does this before calling any of them."
+[[linhas]]
+n = 20
+faz = "Returns the list with one tool."
+porque = "The full list also carries `resultType` and how long it stays valid, left out here."
+[[linhas]]
+n = 21
+faz = "Checks whether the name exists."
+porque = "The model can make up a name."
+[[linhas]]
+n = 22
+faz = "Returns a protocol error."
+porque = "-32602 means invalid parameters."
+[[linhas]]
+n = 23
+faz = "Runs it and gets two answers: whether it failed, and the text."
+porque = "Keeping the two apart avoids hiding the error inside the sentence."
+[[linhas]]
+n = 24
+faz = "Builds the result."
+porque = "The `isError` field warns the client without making it interpret the text."
+[[linhas]]
+n = 26
+faz = "Goes through three requests: a good one, a wrong value and a wrong name."
+porque = "Always test both ways of going wrong."
+[[linhas]]
+n = 27
+faz = "Builds the parameters."
+porque = "Here we are the \"model\"."
+[[linhas]]
+n = 28
+faz = "Sends the request as text."
+porque = "This way the server is tested as it will be used."
+[[linhas]]
+n = 29
+faz = "Shows the result or the error."
+porque = "A reply has one of the two, never both."
+
+[quebre]
+intro = "Another tool reads recipes from a folder. The file name comes from the model and was used without a check. The example creates its own files, inside the lesson's folder."
+codigo = '''
+from pathlib import Path
+
+folder = Path("recipes")
+folder.mkdir(exist_ok=True)
+(folder / "cake.txt").write_text("flour and eggs")
+Path("secret.txt").write_text("pantry password")
+
+def read_recipe(name):
+    return (folder / name).read_text()
+
+print(read_recipe("cake.txt"))
+print(read_recipe("../secret.txt"))
+'''
+ler = "The second line shows the content of a file that sits outside the recipe folder. The two dots, `..`, go up one level. No error appears, and the tool for reading recipes has become a tool for reading anything."
+conserto = '''
+from pathlib import Path
+
+folder = Path("recipes")
+folder.mkdir(exist_ok=True)
+(folder / "cake.txt").write_text("flour and eggs")
+Path("secret.txt").write_text("pantry password")
+
+def read_recipe(name):
+    path = (folder / name).resolve()
+    if not path.is_relative_to(folder.resolve()):
+        return "outside the folder"
+    return path.read_text()
+
+print(read_recipe("cake.txt"))
+print(read_recipe("../secret.txt"))
+'''
+porque = "`resolve` undoes the `..` and any shortcuts, and only then is the comparison made. Better still: accept the name of a recipe from a known list, not a file name. The narrower the argument, the less there is to check."
+
+[agora]
+pedido = "Complete the server on two points that the current version requires. Every request without the version in `_meta` receives error -32602. The method `server/discover` returns the accepted versions and the capabilities."
+dica = "Check the version before looking at the method, because the rule applies to all of them."
+solucao = '''
+PROTOCOL = "io.modelcontextprotocol/protocolVersion"
+
+def handle(request):
+    version = request.get("params", {}).get("_meta", {}).get(PROTOCOL)
+    if version is None:
+        return {"error": {"code": -32602, "message": "protocol version missing"}}
+    if request["method"] == "server/discover":
+        return {"result": {"supportedVersions": ["2026-07-28"], "capabilities": {"tools": {}}}}
+    return {"error": {"code": -32601, "message": "Method not found"}}
+
+no_version = {"method": "server/discover"}
+with_version = {"method": "server/discover", "params": {"_meta": {PROTOCOL: "2026-07-28"}}}
+for request in (no_version, with_version):
+    print(handle(request))
+'''
+explica = "The first request is refused and the second receives the server's introduction. A complete server also checks the client's capabilities, refuses versions it does not know and returns `resultType` and how long the answer stays valid. This long list is why SDKs exist: use one, and check which version of the specification it follows."
+
+[lembrar]
+resumo = "Describe the input with limits, check everything and tell the model how to fix it."
+[[lembrar.perguntas]]
+p = "When do you use `error` and when `isError`?"
+r = "`error` for a malformed request or a tool that does not exist. `isError` for a refused value, a business rule or an API failure, which the model can try to fix."
+[[lembrar.perguntas]]
+p = "Does `inputSchema` already protect the server?"
+r = "No. It describes what is expected. The server has to check, because another client can ignore the schema."
+[[lembrar.perguntas]]
+p = "Why avoid a tool such as `run_sql`?"
+r = "Because the argument accepts anything. A narrow tool, with limited values, has fewer ways to go wrong."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "The two kinds of error and the obligation to validate every input."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Base Protocol (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic"
+apoia = "The required fields in `_meta` and error -32602 when they are missing."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pezoa and others (2016), Foundations of JSON Schema"
+url = "https://doi.org/10.1145/2872427.2883029"
+apoia = "A formal definition of JSON Schema, and how validators differ on its unclear points. DOI 10.1145/2872427.2883029."
+
+[[visuais]]
+id = "guiche"
+secao = "imagine"
+titulo = "\"The date is missing\" helps more than \"no\""
+como = "Illustration. The clerk hands the form back with a circle around the missing field."
+alt = "A clerk behind a counter hands back a form with three lines; the middle one is empty and circled"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="18" y="24" width="176" height="150" rx="8" fill="#22303f" stroke="#64748b" stroke-width="3"/><g fill="#34d399"><circle cx="106" cy="78" r="22"/><path d="M62 174v-22q0-42 44-42t44 42v22z"/></g><rect x="8" y="172" width="196" height="20" rx="4" fill="#8a6a45"/><rect x="20" y="192" width="172" height="46" fill="#5e4528"/><g class="move"><rect x="226" y="50" width="146" height="168" rx="6" fill="#efe6d0"/><g stroke="#3b2f14" stroke-width="3"><path d="M244 100h110M244 148h110M244 196h110"/></g><path d="M246 92q12-14 24 0t24 0 24 0" fill="none" stroke="#2f6fb5" stroke-width="3"/><path d="M246 188q12-14 24 0t24 0" fill="none" stroke="#2f6fb5" stroke-width="3"/><ellipse cx="299" cy="138" rx="64" ry="20" fill="none" stroke="#b8434f" stroke-width="4"/><path d="M299 126v14M299 147v2" stroke="#b8434f" stroke-width="5" stroke-linecap="round"/><text x="299" y="74" font-size="17" font-weight="700" text-anchor="middle" fill="#3b2f14">form</text><animateTransform attributeName="transform" type="translate" values="-8 0;4 0;-8 0" dur="3.4s" repeatCount="indefinite"/></g><path d="M150 140L214 128" stroke="#34d399" stroke-width="13" stroke-linecap="round"/><text x="106" y="222" font-size="17" text-anchor="middle" fill="#e6edf3">counter</text></svg>
+'''
+
+[[visuais]]
+id = "erros"
+secao = "linhas"
+titulo = "Two ways of going wrong, two ways of replying"
+como = "Read from top to bottom. Each question answered \"no\" leaves to the right, with a different kind of error."
+alt = "Flow: the request arrives, does the tool exist? if not, error -32602; are the arguments valid? if not, isError true; if yes, a reply with text"
+svg = '''
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M112 54V84M112 146V188M112 250V284M208 115H246M208 219H246"/></g><g fill="#a9bdd3"><path d="M105 78h14l-7 11zM105 182h14l-7 11zM105 278h14l-7 11zM240 108v14l11-7zM240 212v14l11-7z"/></g><g stroke-width="2.5"><rect x="22" y="12" width="180" height="42" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="14" y="90" width="194" height="56" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="14" y="194" width="194" height="56" rx="10" fill="#17202c" stroke="#6aaeff"/><rect x="22" y="290" width="180" height="42" rx="10" fill="#173a30" stroke="#34d399"/><rect x="252" y="90" width="140" height="56" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="252" y="194" width="140" height="56" rx="10" fill="#3d3617" stroke="#facc15"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="112" y="39">Request arrives</text><text x="111" y="124">Does the tool exist?</text><text x="111" y="228">Are arguments valid?</text><text x="112" y="317">reply with text</text><text x="322" y="124" font-weight="700" fill="#fb8b8b">error -32602</text><text x="322" y="228" font-weight="700" fill="#facc15">isError: true</text></g><g font-size="15" fill="#cbd5e1"><text x="216" y="106">no</text><text x="216" y="210">no</text><text x="122" y="172">yes</text><text x="122" y="272">yes</text></g><g font-size="15" fill="#a9b7c6" text-anchor="end"><text x="394" y="166">a developer fixes it</text><text x="394" y="270">the model fixes it</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M112 54V219H250"/></circle></svg>
+'''

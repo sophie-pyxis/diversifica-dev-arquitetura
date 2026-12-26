@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Give the agent caps on turns, cost, repetition and time, checked before every call. When it reaches one of them, the agent stops, shows what it has done so far, gives the reason and hands the case to a person."
+imagine = """
+At the arcade, you buy five tokens. When the last one runs out, the machine shows "game over" and your score. Nobody goes home in debt.
+
+An agent without a limit is a machine that plays by itself with your card, all night long, on the same level.
+"""
+
+[preveja]
+intro = "A fictional agent checks invoices. The script below plays the part of the model: from the third turn on, it repeats the same read. The prices and the caps are made up. Yours should come from measurements of your own use."
+codigo = '''
+LIMITS = {"turns": 8, "pence": 40, "same": 3}
+script = [("search", "invoice 12", 6), ("search", "invoice 13", 6)] + [("read", "invoice 14", 9)] * 6
+spent, done, reason = 0, [], "finished"
+
+for turn, (tool, target, price) in enumerate(script, 1):
+    if turn > LIMITS["turns"]:
+        reason = "turn cap"
+    elif spent + price > LIMITS["pence"]:
+        reason = "cost cap"
+    elif done.count((tool, target)) + 1 >= LIMITS["same"]:
+        reason = "repetition"
+    if reason != "finished":
+        break
+    spent += price
+    done.append((tool, target))
+
+print(f"stopped by {reason}: {len(done)} calls, {spent} pence")
+'''
+pergunta = "Which cap stops the agent first: turns, cost or repetition?"
+resposta = "Repetition, on the fifth turn, before paying for the third identical read. It had spent 30 pence. With only the turn cap, it would repeat until the eighth and spend 66."
+
+[rodar]
+intro = "Follow `spent` and `done`. Notice that the check comes before adding the price."
+
+[[linhas]]
+n = 1
+faz = "Sets the three caps."
+porque = "They sit in one place, where they can be found and reviewed."
+[[linhas]]
+n = 2
+faz = "Writes the script: two searches and six identical reads."
+porque = "It imitates a model that does not notice it is stuck."
+[[linhas]]
+n = 3
+faz = "Starts with nothing spent, no calls and the reason \"finished\"."
+porque = "The reason changes only if a cap acts."
+[[linhas]]
+n = 5
+faz = "Goes through the script, counting turns from 1."
+porque = "In a real agent, each item would come from the model."
+[[linhas]]
+n = 6
+faz = "Checks the turn cap."
+porque = "It catches any loop, but late."
+[[linhas]]
+n = 7
+faz = "Notes that reason."
+porque = "The reader needs to know which cap acted."
+[[linhas]]
+n = 8
+faz = "Checks whether the next step fits the money."
+porque = "It looks at future spending, not past."
+[[linhas]]
+n = 9
+faz = "Notes cost as the reason."
+porque = "A turn can be cheap or expensive; counting turns does not see that."
+[[linhas]]
+n = 10
+faz = "Counts how many times the same call has been made, plus this one."
+porque = "The same call with the same arguments usually gives the same answer."
+[[linhas]]
+n = 11
+faz = "Notes the repetition."
+porque = "It is the earliest sign that the agent is stuck."
+[[linhas]]
+n = 12
+faz = "Checks whether any cap acted."
+porque = "A single way out for all three cases."
+[[linhas]]
+n = 13
+faz = "Stops the loop."
+porque = "This turn's call is neither made nor paid for."
+[[linhas]]
+n = 14
+faz = "Adds the price."
+porque = "Only what was authorised gets here."
+[[linhas]]
+n = 15
+faz = "Keeps the call that was made."
+porque = "The list is used to count repetitions and for the log."
+[[linhas]]
+n = 17
+faz = "Shows the reason, the calls and the spending."
+porque = "These are the numbers someone will look at to adjust the caps."
+
+[arquitetura]
+decisao = "The fictional office uses four caps per task: 8 turns, 40 pence, the third identical call and 60 seconds, plus a daily cap. When it stops, the agent hands over what it did and opens a task for Marta. The price is that some long but legitimate cases stop halfway."
+validade = """
+Review the numbers every month, with the log to hand. If more than one case in twenty stops at a cap, either the cap is low or the agent is stuck, and only the log says which.
+
+Review them too when you change models, because the price and the number of turns change.
+"""
+[[arquitetura.opcoes]]
+nome = "Four caps per task and one per day"
+ganha = "Each kind of problem has a cap that catches it early."
+custa = "Five numbers to calibrate and review."
+motivo = "Chosen: in the test, a stuck case stopped at 30 pence, and the rest of the queue carried on."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the turn limit"
+ganha = "One number, one line of code."
+custa = "Eight expensive turns cost more than twenty cheap ones, and it does not notice."
+motivo = "Turned down: it controls the loop, but not the bill."
+[[arquitetura.opcoes]]
+nome = "An email alert, without stopping"
+ganha = "No legitimate case is cut short."
+custa = "The spending continues until someone reads the message."
+motivo = "Turned down: the warning sent at two in the morning is read at nine."
+
+[quebre]
+intro = "The cap worked, but the reply does not tell anyone."
+codigo = '''
+asked = ["invoice 12", "invoice 13", "invoice 14"]
+found = ["invoice 12", "invoice 13"]
+reason = "repetition"
+print("Invoices checked:", " and ".join(found))
+'''
+ler = "The sentence is true and misleading. Three invoices were requested and the reply mentions two, in the same tone as a finished job. The reader will consider the matter closed, and invoice 14 is left behind."
+conserto = '''
+asked = ["invoice 12", "invoice 13", "invoice 14"]
+found = ["invoice 12", "invoice 13"]
+reason = "repetition"
+missing = [n for n in asked if n not in found]
+status = "partial" if missing else "complete"
+print(f"{status}: {len(found)} of {len(asked)}, stopped by {reason}")
+print("missing:", missing, "| who continues: Marta")
+'''
+porque = "Stopping at a limit is a normal outcome and must look like what it is. The reply says what was done, what is missing, why it stopped and who continues. That way nobody redoes the beginning or forgets the end."
+
+[agora]
+pedido = "On every turn, the model rereads the whole history. If each turn adds 100 tokens, turn 1 reads 100, turn 2 reads 200, and so on. Work out the total read in 5, 10 and 20 turns, and how many turns fit in 10,000 tokens."
+dica = "Add up `100 * v` for each turn `v`. For the budget, increase the turns while the total for the next one still fits."
+solucao = '''
+tokens_per_turn = 100
+
+def total(turns):
+    return sum(tokens_per_turn * v for v in range(1, turns + 1))
+
+for turns in (5, 10, 20):
+    print(f"{turns} turns: {total(turns)} tokens")
+
+budget, fit = 10_000, 0
+while total(fit + 1) <= budget:
+    fit += 1
+print(fit, "turns fit in the budget")
+'''
+explica = "Doubling the turns from 10 to 20 almost quadrupled the total, from 5,500 to 21,000. A 2026 study found the same shape: in this kind of loop, tokens grow with the square of the number of turns. Caching repeated input or summarising the history changes the sum, which is why it should be measured."
+
+[lembrar]
+resumo = "Check the caps before spending, and say clearly when you stopped because of them."
+[[lembrar.perguntas]]
+p = "Why is counting turns not enough?"
+r = "Because each turn has a different cost, and the history grows. A few long turns can cost more than many short ones."
+[[lembrar.perguntas]]
+p = "Where should the limit on calls to a tool go?"
+r = "In the tool's server as well. A limit only in the agent does not apply to another client."
+[[lembrar.perguntas]]
+p = "What should you do when a cap is hit every day?"
+r = "Look at the log. Repetition calls for a fix in the agent or the tool. Legitimate cases call for a higher cap or a task split into parts."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM10:2025 Unbounded Consumption"
+url = "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+apoia = "The risk of consumption without limits, and defences such as quotas, timeouts and limits on actions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gross and Revelle (2026), A Cost Model for Token Consumption of Hypermedia and the Model-Context-Protocol in Agentic Loops"
+url = "https://doi.org/10.1145/3800935.3830851"
+apoia = "In the reasoning and acting loop, token consumption grows with the square of the number of cycles. DOI 10.1145/3800935.3830851."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mohanam (2026), Budget-Aware Tool Selection in LLM Agents for Cost-Accurate Task Execution"
+url = "https://doi.org/10.1109/iccsce69880.2026.11750826"
+apoia = "Standard agents keep poorly to a tight budget, and a proposal to put cost into the choice of tool. DOI 10.1109/iccsce69880.2026.11750826."
+
+[[visuais]]
+id = "fliperama"
+secao = "imagine"
+titulo = "The tokens run out before the night does"
+como = "Illustration. The tokens beside the machine are the budget. The screen shows the end, not a crash."
+alt = "An arcade machine with a game over screen and, beside it, a stack of five tokens, three of them already used"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="224" width="400" height="36" fill="#0f1419"/><path d="M70 224V40q0-16 16-16h128q16 0 16 16V224z" fill="#7a3f9e"/><rect x="84" y="36" width="132" height="24" rx="4" fill="#facc15"/><rect x="88" y="70" width="124" height="76" rx="6" fill="#0f1419" stroke="#c084fc" stroke-width="3"/><text x="150" y="104" font-size="17" font-weight="700" fill="#34d399" text-anchor="middle">game over</text><text x="150" y="130" font-size="17" fill="#e6edf3" text-anchor="middle">2 / 3</text><path d="M78 156H222L234 184H66z" fill="#4b2566"/><path d="M106 172V156" stroke="#e6edf3" stroke-width="5"/><circle cx="106" cy="152" r="8" fill="#fb8b8b"/><circle cx="166" cy="170" r="7" fill="#34d399"/><circle cx="190" cy="170" r="7" fill="#6aaeff"/><rect x="136" y="196" width="28" height="8" rx="3" fill="#0f1419"/><g stroke-width="3"><g fill="#2a2614" stroke="#8a7a3a" stroke-dasharray="6 4"><circle cx="286" cy="70" r="20"/><circle cx="340" cy="70" r="20"/><circle cx="286" cy="122" r="20"/></g><g fill="#facc15" stroke="#a16207"><circle cx="340" cy="122" r="20"/><circle cx="313" cy="174" r="20"/></g></g><path class="move" d="M340 109v26" stroke="#a16207" stroke-width="4"><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.8s" repeatCount="indefinite"/></path><path d="M313 161v26" stroke="#a16207" stroke-width="4"/><text x="313" y="218" font-size="17" text-anchor="middle" fill="#e6edf3">tokens</text></svg>
+'''
+
+[[visuais]]
+id = "tetos"
+secao = "linhas"
+titulo = "Each cap catches one kind of problem"
+como = "A drawn table. On the left, the cap; on the right, the problem it catches. Below, what to do when any of them acts."
+alt = "Four rows: turns for an endless loop, cost for a large bill, repetition for the same call, time for a stuck task; below, stop, return what is done, give the reason and call a person"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g stroke-width="2.5"><rect x="12" y="12" width="150" height="40" rx="8" fill="#322a46" stroke="#c084fc"/><rect x="12" y="60" width="150" height="40" rx="8" fill="#3d3617" stroke="#facc15"/><rect x="12" y="108" width="150" height="40" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="12" y="156" width="150" height="40" rx="8" fill="#3d2738" stroke="#f472b6"/><rect x="12" y="222" width="376" height="96" rx="10" fill="#173a30" stroke="#34d399"/></g><g stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="4 5"><path d="M168 32H216M168 80H216M168 128H216M168 176H216"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="28" y="38">Turns</text><text x="28" y="86">Cost</text><text x="28" y="134">Repetition</text><text x="28" y="182">Time</text></g><g font-size="17" fill="#cbd5e1"><text x="226" y="38">endless loop</text><text x="226" y="86">large bill</text><text x="226" y="134">same call</text><text x="226" y="182">stuck task</text></g><g font-size="16" fill="#e6edf3"><text x="30" y="258">1. stop</text><text x="30" y="294">2. give the reason</text><text x="186" y="258">3. return what is done</text><text x="186" y="294">4. call a person</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 128H216"/></circle></svg>
+'''

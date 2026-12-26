@@ -1,0 +1,193 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Give each of the agent's tasks its own credential: one environment, few actions and a short life. When the agent makes a mistake, the damage is the size of the credential."
+imagine = """
+At driving school, the first lesson takes place on a closed track. The car has a second brake pedal on the instructor's side, and it is yours for two hours. Nobody hands you the keys to the family car and says "practise in the city centre".
+
+Mistakes are part of the plan. The track, the brake and the time limit keep them cheap.
+"""
+
+[preveja]
+intro = "A fictional agent summarises notes. Its credential states the environment, the actions and the minute at which it expires. An **environment** is a separate copy of the system: in the test one, the data is made up; in production, it belongs to real people."
+codigo = '''
+credential = {"task": "summarise notes", "environment": "test", "actions": {"read"}, "expires": 15}
+
+def allows(action, environment, minute):
+    if minute >= credential["expires"]:
+        return "credential expired"
+    if environment != credential["environment"]:
+        return "another environment"
+    if action not in credential["actions"]:
+        return "action not granted"
+    return "allowed"
+
+attempts = [("read", "test", 5), ("read", "production", 5), ("delete", "test", 5), ("read", "test", 20)]
+for action, environment, minute in attempts:
+    print(f"{action} in {environment}, at minute {minute}: {allows(action, environment, minute)}")
+'''
+pergunta = "Of the four attempts, how many get through: one, two or three?"
+resposta = "One, the first. Each of the others changes a single detail, and one detail is enough to stop it: another environment, another action or another moment."
+
+[rodar]
+intro = "Compare each line with the first and find the detail that changed."
+
+[[linhas]]
+n = 1
+faz = "Describes the credential for one task."
+porque = "It says what it is for, where it holds, what it can do and until when."
+[[linhas]]
+n = 3
+faz = "Creates the check."
+porque = "It receives the action, the place and the moment."
+[[linhas]]
+n = 4
+faz = "Checks the expiry."
+porque = "A forgotten credential stops working by itself."
+[[linhas]]
+n = 5
+faz = "Refuses the expired one."
+porque = "The agent asks for another, and the request is logged."
+[[linhas]]
+n = 6
+faz = "Compares the environment."
+porque = "It is what separates a rehearsal from real damage."
+[[linhas]]
+n = 7
+faz = "Refuses the other environment."
+porque = "It holds even if someone points the agent at the wrong place."
+[[linhas]]
+n = 8
+faz = "Looks for the action among those granted."
+porque = "What was not granted is refused, with no list of bans."
+[[linhas]]
+n = 9
+faz = "Refuses the action."
+porque = "Summarising notes does not require deleting."
+[[linhas]]
+n = 10
+faz = "Allows it."
+porque = "Only what matches on everything gets through."
+[[linhas]]
+n = 12
+faz = "Sets up four attempts."
+porque = "One right and three with one detail changed."
+[[linhas]]
+n = 13
+faz = "Goes through the attempts."
+porque = "Testing the refusals shows that the locks work."
+[[linhas]]
+n = 14
+faz = "Shows the decision."
+porque = "The reason helps you fix the request, not the lock."
+
+[arquitetura]
+decisao = "The fictional team creates one credential per task and per environment, valid for 15 minutes, issued on the spot by a service. The price is running that service and waiting half a second at the start of each task."
+validade = """
+Review the lifetime if tasks start to take longer than 15 minutes. Renewing during the task is better than granting a long validity.
+
+Review the list of actions every three months, comparing what was granted with what was used. A permission nobody has used for a quarter can go.
+"""
+[[arquitetura.opcoes]]
+nome = "One short credential per task and environment"
+ganha = "The mistake is confined to one task, in one place."
+custa = "A service to issue them, and a list to maintain."
+motivo = "Chosen: the agent reads outside text and can be deceived."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single credential for everything"
+ganha = "Nothing to operate."
+custa = "A mistake in one task reaches all the others, in production."
+motivo = "Turned down: the gain is small next to what is at risk."
+[[arquitetura.opcoes]]
+nome = "Use the credential of the person who wrote it"
+ganha = "It works on day one."
+custa = "The agent inherits everything she can do, and the log shows her name."
+motivo = "Turned down: it mixes two identities and outlives her time on the team."
+
+[quebre]
+intro = "The agent cleans the test database every night. Which database to use comes from an environment variable. On this machine, nobody set it."
+codigo = '''
+import os
+
+def clean_up():
+    database = os.environ.get("DATABASE", "production")
+    return f"cleaning the database: {database}"
+
+print(clean_up())
+'''
+ler = """
+The program was about to clean the production database. The second argument of `get` is the value used when the variable is missing, and someone chose the most dangerous one.
+
+Here only a sentence was printed. In a real system, the first news would come from the people whose data had gone.
+"""
+conserto = '''
+import os
+
+def clean_up():
+    database = os.environ.get("DATABASE")
+    if database is None:
+        return "stopped: say which database to use"
+    if database != "test":
+        return "stopped: this task only cleans the test database"
+    return f"cleaning the database: {database}"
+
+print(clean_up())
+'''
+porque = "Without configuration, the safe default is to do nothing. The second check refuses a wrong value. And the third lock sits outside this code: the task's credential cannot reach the production database."
+
+[agora]
+pedido = "Compare what was granted to the agent with what the log shows it used. Show what is left over, to be removed, and what it tried without having it."
+dica = "The difference between sets, `-`, answers both questions, one in each direction."
+solucao = '''
+granted = {"read", "write", "export", "create_user"}
+log = ["read", "read", "write", "read", "delete"]
+used = set(log)
+
+print("left over:", sorted(granted - used))
+print("missing:", sorted(used - granted))
+'''
+explica = "Two permissions are left over, and creating users is the more serious one. The attempt to delete calls for a conversation before any change: it may be a new need, a defect or a planted text. Look at a period that covers rare tasks, such as the month-end close."
+
+[lembrar]
+resumo = "One task, one environment, few actions, a short time."
+[[lembrar.perguntas]]
+p = "Why not test the agent with a copy of the real data?"
+r = "Because the copy has the same people inside it. Use made-up data, or masked data when that will not do."
+[[lembrar.perguntas]]
+p = "What are the three causes of excessive agency, according to OWASP?"
+r = "Too many functions, too many permissions and too much autonomy."
+[[lembrar.perguntas]]
+p = "Who should refuse the forbidden action: the agent or the final system?"
+r = "The final system, through the credential. The agent can warn earlier, but the lock cannot depend on it."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM06:2025 Excessive Agency"
+url = "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+apoia = "The three causes and the recommendation to give the agent the minimum of functions and permissions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/proc.1975.9939"
+apoia = "The principles of least privilege and fail-safe defaults, where the starting point is having no permission. DOI 10.1109/proc.1975.9939."
+
+[[visuais]]
+id = "autoescola"
+secao = "imagine"
+titulo = "Closed track, second brake and a time to return the car"
+como = "Illustration. The car goes round the track and has no way out to the city."
+alt = "A yellow car on a fenced oval track; beside it, a brake pedal and a clock marking two hours"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#13251f"/><rect x="10" y="14" width="270" height="222" rx="100" fill="none" stroke="#e6edf3" stroke-width="3" stroke-dasharray="4 8"/><rect x="28" y="32" width="234" height="186" rx="84" fill="#2a3139"/><rect x="80" y="82" width="130" height="86" rx="42" fill="#13251f"/><rect x="54" y="57" width="182" height="136" rx="63" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="12 10"/><text x="145" y="131" font-size="17" text-anchor="middle" fill="#e6edf3">closed track</text><g class="pulso"><g><rect x="-17" y="-10" width="34" height="20" rx="6" fill="#facc15"/><rect x="-6" y="-8" width="12" height="16" rx="2" fill="#1f3350"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="M117 57H173A63 68 0 0 1 173 193H117A63 68 0 0 1 117 57z"/></g></g><g><path d="M318 40V80" stroke="#94a3b8" stroke-width="8"/><rect x="300" y="78" width="56" height="30" rx="5" fill="#94a3b8"/><path d="M308 86h40M308 94h40M308 102h40" stroke="#14181d" stroke-width="3"/><text x="334" y="130" font-size="17" text-anchor="middle" fill="#e6edf3">brake</text></g><circle cx="334" cy="178" r="26" fill="#efe6d0" stroke="#6aaeff" stroke-width="4"/><path d="M334 178V160M334 178l12 7" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><text x="334" y="228" font-size="17" text-anchor="middle" fill="#e6edf3">two hours</text></svg>
+'''
+
+[[visuais]]
+id = "ambientes"
+secao = "lembrar"
+titulo = "Two environments, two credentials, no path between them"
+como = "Compare the columns. What the agent can delete in test, it cannot reach in production."
+alt = "Two boxes separated by a wall: test, with made-up data and a credential that reads and deletes; production, with real data and a credential that only reads and expires in 15 minutes"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke-width="2.5"><rect x="8" y="14" width="172" height="222" rx="12" fill="#13251f" stroke="#34d399"/><rect x="220" y="14" width="172" height="222" rx="12" fill="#2b1c23" stroke="#fb8b8b"/></g><g font-size="18" font-weight="700" text-anchor="middle"><text x="94" y="42" fill="#34d399">Test</text><text x="306" y="42" fill="#fb8b8b">Production</text></g><g fill="#17202c" stroke="#64748b"><rect x="18" y="58" width="152" height="44" rx="8"/><rect x="230" y="58" width="152" height="44" rx="8"/></g><g stroke="#facc15" stroke-width="2.5" fill="#2a2614"><rect x="18" y="122" width="152" height="100" rx="8"/><rect x="230" y="122" width="152" height="100" rx="8"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="94" y="86">made-up data</text><text x="306" y="86">real data</text><text x="94" y="150" fill="#facc15" font-weight="700">credential A</text><text x="306" y="150" fill="#facc15" font-weight="700">credential B</text><text x="94" y="178">reads, deletes</text><text x="306" y="178">reads only</text><text x="94" y="206" font-size="15" fill="#cbd5e1">expires in 15 min</text><text x="306" y="206" font-size="15" fill="#cbd5e1">expires in 15 min</text></g><rect x="194" y="8" width="12" height="234" fill="#8a5a35"/><g stroke="#5e3b20" stroke-width="2"><path d="M194 32h12M194 62h12M194 92h12M194 122h12M194 152h12M194 182h12M194 212h12"/></g></svg>
+'''

@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A useful log ties four things together: the person who asked, the agent that acted, the tool used and what changed. What stitches them together is a trace code that travels with the request."
+imagine = """
+The community garden woke up flooded. The tap's log only says: "opened by the system". Everybody knew that already.
+
+In the notebook next to it, someone wrote: "at Rui's request, the automatic waterer opened the water for bed 3, from 0 to 90 minutes". Now you can talk to Rui, check whether he meant 9 minutes and fix the cause.
+"""
+
+[preveja]
+intro = "There are two logs. The agent's log knows who asked. The irrigation log knows what changed, but it only sees the technical account `svc-garden`. Both keep the same trace code. Everything here is made up."
+codigo = '''
+agent = [
+    {"trace": "a1", "person": "Rui", "tool": "open_water"},
+    {"trace": "b2", "person": "Dalva", "tool": "open_water"},
+]
+system = [
+    {"trace": "b2", "account": "svc-garden", "effect": "bed 5: 0 to 20 minutes"},
+    {"trace": "a1", "account": "svc-garden", "effect": "bed 3: 0 to 90 minutes"},
+]
+
+def who_ordered(part):
+    line = next(s for s in system if part in s["effect"])
+    request = next(a for a in agent if a["trace"] == line["trace"])
+    return line, request
+
+line, request = who_ordered("bed 3")
+print("system log says:", line["account"], "|", line["effect"])
+print("person:", request["person"], "| tool:", request["tool"])
+'''
+pergunta = "Without the agent's log, what would you find out about who flooded bed 3: Rui, Dalva or `svc-garden`?"
+resposta = "Only `svc-garden`, the account that every request uses. Rui's name appears because the code `a1` is in both logs. Without it, you would be left guessing."
+
+[rodar]
+intro = "Follow the code `a1`: it leaves from the effect and arrives at the person."
+
+[[linhas]]
+n = 1
+faz = "Starts the agent's log."
+porque = "It is the one that receives the person's request."
+[[linhas]]
+n = 2
+faz = "Keeps Rui's request, with the code `a1`."
+porque = "The code is born here, once per request."
+[[linhas]]
+n = 3
+faz = "Keeps Dalva's request, with another code."
+porque = "Both use the same tool. Only the code tells them apart."
+[[linhas]]
+n = 5
+faz = "Starts the irrigation log."
+porque = "It is another program, perhaps run by another team."
+[[linhas]]
+n = 6
+faz = "Keeps the water for bed 5."
+porque = "The order differs from the order of the requests, as happens in real life."
+[[linhas]]
+n = 7
+faz = "Keeps the water for bed 3, with before and after."
+porque = "\"0 to 90\" says more than \"changed\"."
+[[linhas]]
+n = 10
+faz = "Creates the search, which starts from the effect."
+porque = "In an incident, the damage is the first thing you know."
+[[linhas]]
+n = 11
+faz = "Finds the irrigation line that mentions that bed."
+porque = "`next` takes the first one that matches."
+[[linhas]]
+n = 12
+faz = "Finds the request with the same code."
+porque = "It is a join between two tables, done by hand."
+[[linhas]]
+n = 13
+faz = "Returns both sides."
+porque = "One without the other tells half the story."
+[[linhas]]
+n = 15
+faz = "Looks for the flooded bed."
+porque = "It is the question someone asks at seven in the morning."
+[[linhas]]
+n = 16
+faz = "Shows what the source system knows."
+porque = "A technical account and the effect."
+[[linhas]]
+n = 17
+faz = "Shows what only the agent knows."
+porque = "The person and the tool."
+
+[quebre]
+intro = "This system does not keep the trace code. Someone tried to join the logs by time."
+codigo = '''
+agent = [
+    {"time": "06:02", "person": "Dalva"},
+    {"time": "06:02", "person": "Rui"},
+]
+effect = {"time": "06:02", "effect": "bed 3: 0 to 90 minutes"}
+chosen = next(a for a in agent if a["time"] == effect["time"])
+print("who opened it?", chosen["person"])
+'''
+ler = "The program blames Dalva, who has nothing to do with it. Two requests fell in the same minute, and the first on the list won. A log that points to the wrong person is worse than one that says \"I do not know\"."
+conserto = '''
+agent = [
+    {"trace": "b2", "person": "Dalva"},
+    {"trace": "a1", "person": "Rui"},
+]
+effect = {"trace": "a1", "effect": "bed 3: 0 to 90 minutes"}
+candidates = [a["person"] for a in agent if a["trace"] == effect["trace"]]
+print("who opened it?", candidates[0] if len(candidates) == 1 else "I do not know")
+'''
+porque = "The code has to pass from the agent to the server and from the server to the final system. The W3C Trace Context standard defines a format for this, the `traceparent` field, and the MCP specification reserves a place for it in its messages. If there is more than one candidate, the program admits that it does not know."
+
+[agora]
+pedido = "Someone with access to the log can change \"90\" to \"9\". Make each entry keep a digest of the previous one, alter a line and show where the chain breaks."
+dica = "Work out `sha256(previous + content)`. To check, redo the sum from the start and compare."
+solucao = '''
+import hashlib
+
+def link(previous, content):
+    return hashlib.sha256((previous + content).encode()).hexdigest()
+
+def record(log, content):
+    previous = log[-1]["link"] if log else "start"
+    log.append({"content": content, "link": link(previous, content)})
+
+def check(log):
+    previous = "start"
+    for n, entry in enumerate(log, 1):
+        if entry["link"] != link(previous, entry["content"]):
+            return f"altered at entry {n}"
+        previous = entry["link"]
+    return "intact"
+
+log = []
+record(log, "Rui opened 90 minutes")
+record(log, "Dalva opened 20 minutes")
+print(check(log))
+log[0]["content"] = "Rui opened 9 minutes"
+print(check(log))
+'''
+explica = "The chain reveals the alteration but does not prevent it. Anyone able to rebuild every link after the change would pass the check. So keep the last link somewhere else, out of reach of whoever runs the agent."
+
+[lembrar]
+resumo = "Person, agent, tool and effect, stitched together by a code that travels with the request."
+[[lembrar.perguntas]]
+p = "Why is logging only in the app not enough?"
+r = "Because another client can call the server, and a compromised app can erase what it did. Log in the server too."
+[[lembrar.perguntas]]
+p = "Should the log keep every argument?"
+r = "Only what is needed. If there is personal data, keep the minimum, with a date for erasing it, because the log itself becomes a risk."
+[[lembrar.perguntas]]
+p = "What else should you log to explain a decision by the agent?"
+r = "The version of the model, the prompt and the tool description, and who approved it, when there was an approval."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chan and others (2024), Visibility into AI Agents"
+url = "https://doi.org/10.1145/3630106.3658948"
+apoia = "Agent identifiers, real-time monitoring and activity logging as ways to give visibility. DOI 10.1145/3630106.3658948."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schneier and Kelsey (1999), Secure audit logs to support computer forensics"
+url = "https://doi.org/10.1145/317087.317089"
+apoia = "A method that makes altering or erasing old log entries detectable. DOI 10.1145/317087.317089."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Trace Context"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "The format of the trace code that passes from one system to another."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "The notebook says what the tap does not know"
+como = "Illustration. The tap shows only the effect, the water. The notebook ties the water to a person."
+alt = "An open tap over a flooded garden bed and, beside it, a notebook with the name Rui and the note bed 3, 90 minutes"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="180" width="200" height="56" rx="6" fill="#5e4528"/><ellipse cx="114" cy="190" rx="92" ry="14" fill="#6aaeff"/><g fill="#34d399"><path d="M42 186q-14-26 2-40 14 16 4 40zM186 186q-14-26 2-40 14 16 4 40zM66 188q-10-18 2-30 10 12 4 30z"/></g><g fill="#94a3b8"><rect x="14" y="56" width="92" height="20" rx="4"/><path d="M92 56h34q18 0 18 18v22h-22V80H92z"/><rect x="58" y="34" width="10" height="24"/><rect x="40" y="26" width="46" height="11" rx="5"/></g><path class="move" d="M133 98V180" stroke="#6aaeff" stroke-width="12" stroke-linecap="round" stroke-dasharray="18 10"><animate attributeName="stroke-dashoffset" values="28;0" dur="1s" repeatCount="indefinite"/></path><rect x="236" y="40" width="150" height="180" rx="6" fill="#efe6d0"/><path d="M258 40V220" stroke="#d98686" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"><path d="M229 66h14M229 106h14M229 146h14M229 186h14"/></g><g font-size="17" fill="#3b2f14"><text x="268" y="78" font-weight="700" font-size="20">Rui</text><text x="268" y="114">bed 3</text><text x="268" y="150">0 → 90 min</text><text x="268" y="186" fill="#1f4f8f" font-weight="700">a1</text></g><circle cx="280" cy="180" r="18" fill="none" stroke="#1f4f8f" stroke-width="3"/></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "Four questions, one log entry"
+como = "Read from top to bottom. The yellow line is the trace code, the same in all four parts."
+alt = "Four bands joined by a yellow line with the code a1: person, agent, tool and effect"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke-width="2.5"><rect x="70" y="12" width="318" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="70" y="82" width="318" height="56" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="70" y="152" width="318" height="56" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="70" y="222" width="318" height="56" rx="10" fill="#173a30" stroke="#34d399"/></g><path d="M36 40V250" stroke="#facc15" stroke-width="3"/><g fill="#0f1419" stroke="#facc15" stroke-width="2.5"><circle cx="36" cy="40" r="17"/><circle cx="36" cy="110" r="17"/><circle cx="36" cy="180" r="17"/><circle cx="36" cy="250" r="17"/></g><g font-size="15" font-weight="700" fill="#facc15" text-anchor="middle"><text x="36" y="45">a1</text><text x="36" y="115">a1</text><text x="36" y="185">a1</text><text x="36" y="255">a1</text></g><g font-size="17" font-weight="700"><text x="86" y="46" fill="#f472b6">Person</text><text x="86" y="116" fill="#c084fc">Agent</text><text x="86" y="186" fill="#6aaeff">Tool</text><text x="86" y="256" fill="#34d399">Effect</text></g><g font-size="15" fill="#e6edf3" text-anchor="end"><text x="378" y="46">who asked</text><text x="378" y="116">which, and what version</text><text x="378" y="186">with which arguments</text><text x="378" y="256">before and after</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M53 40V250"/></circle></svg>
+'''

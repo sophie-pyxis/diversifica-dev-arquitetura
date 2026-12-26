@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Seen from outside, a model, a search and an agent fail in similar ways: the answer is wrong. This review mixes the blocks so that you can practise choosing the measurement that tells one fault from another."
+imagine = """
+In training, the goalkeeper faces ten shots in a row from the same corner and saves them all. In a match, the ball comes from any side, and nobody warns her. That is why good training mixes: one high, one low, one cross.
+
+It gets harder, and it feels like doing worse. That effort of recognising the play is what prepares her for the match.
+"""
+
+[preveja]
+intro = """
+**Before you look at the code**, answer on paper, without looking anything up. What does precision measure, and what does recall measure? Why can the most similar passage be the wrong one? What stops an agent that repeats itself? The answers are at the end.
+
+The program below has one line from each block. The numbers are made up.
+"""
+codigo = '''
+right, false_alarms, missed = 18, 12, 2
+precision = right / (right + false_alarms)
+recall = right / (right + missed)
+print(f"model: precision {precision:.0%}, recall {recall:.0%}")
+
+passages = [
+    ("deadline of 7 days, revoked", 0.91, "revoked"),
+    ("deadline of 30 days", 0.82, "current"),
+]
+valid = [t for t in passages if t[2] == "current"]
+chosen = max(valid, key=lambda t: t[1])
+print("search:", chosen[0])
+
+calls = ["read R1", "read R1", "read R1"]
+stuck = calls.count(calls[-1]) >= 3
+print("agent:", "stuck in the loop" if stuck else "carries on")
+'''
+pergunta = "The passage most similar to the question scores 0.91. Is it the one the answer should use: yes or no?"
+resposta = "No. It is about the revoked rule. Similarity measures subject, not validity. The filter removes what no longer holds before choosing the most similar."
+
+[rodar]
+intro = "For each of the three lines on the screen, say out loud the block and the question the measurement answers."
+
+[[linhas]]
+n = 1
+faz = "Keeps correct alerts, false alarms and missed cases."
+porque = "They are three numbers from the confusion matrix."
+[[linhas]]
+n = 2
+faz = "Divides the correct ones by everything the model flagged."
+porque = "It answers: when it raises an alert, can I believe it?"
+[[linhas]]
+n = 3
+faz = "Divides the correct ones by everything there was."
+porque = "It answers: how much did it let through?"
+[[linhas]]
+n = 4
+faz = "Shows both."
+porque = "One without the other misleads."
+[[linhas]]
+n = 6
+faz = "Starts the passages from the search."
+porque = "Each has a text, a similarity and a status."
+[[linhas]]
+n = 7
+faz = "The old rule, more similar to the question."
+porque = "Old documents often use the same words."
+[[linhas]]
+n = 8
+faz = "The rule that holds today."
+porque = "The lower score does not make it less right."
+[[linhas]]
+n = 10
+faz = "Keeps only what is current."
+porque = "Filtering first stops the old rule taking the place of the new one."
+[[linhas]]
+n = 11
+faz = "Picks the most similar among the valid ones."
+porque = "Similarity becomes useful again here."
+[[linhas]]
+n = 12
+faz = "Shows the chosen one."
+porque = "It is the text the model will read."
+[[linhas]]
+n = 14
+faz = "Keeps the agent's last calls."
+porque = "They are three identical reads."
+[[linhas]]
+n = 15
+faz = "Counts the repetitions of the last one."
+porque = "Repeating with the same arguments rarely brings anything new."
+[[linhas]]
+n = 16
+faz = "Shows the diagnosis."
+porque = "The repetition cap stops the loop before the cost cap does."
+
+[quebre]
+intro = "Out of a thousand transactions, twenty are fraud. A colleague compared two models by overall accuracy alone."
+codigo = '''
+total, frauds = 1000, 20
+models = {"always says no": {"found": 0, "false_alarms": 0}, "real model": {"found": 16, "false_alarms": 30}}
+for name, m in models.items():
+    errors = m["false_alarms"] + frauds - m["found"]
+    print(f"{name}: accuracy of {(total - errors) / total:.1%}")
+'''
+ler = "The model that never finds anything wins, with 98.0% against 96.6%. The sum is right. Almost all transactions are normal, so saying \"no\" to everything is nearly always correct, and useless."
+conserto = '''
+total, frauds = 1000, 20
+models = {"always says no": {"found": 0, "false_alarms": 0}, "real model": {"found": 16, "false_alarms": 30}}
+for name, m in models.items():
+    recall = m["found"] / frauds
+    print(f"{name}: recall of {recall:.0%}, {m['false_alarms']} false alarms")
+'''
+porque = "Look at the rare class on its own: how many frauds were found and how many people were bothered by mistake. Then the cost of each error decides the threshold. It is the same idea as comparing the canary with the current version, not with the sum of the two."
+
+[agora]
+pedido = "Four complaints have arrived, each with figures. Write `where_to_look`, which checks in this order: the right passage did not come, `at the search`; it came and the answer is not faithful to it, `at the answer`; PSI above 0.2, `at the input data`; turns at the cap of 8, `at the agent's limit`."
+dica = "Not every complaint has every figure. `get` with a default value handles the gap."
+solucao = '''
+def where_to_look(m):
+    if not m.get("right_passage", True):
+        return "at the search"
+    if not m.get("faithful", True):
+        return "at the answer"
+    if m.get("psi", 0) > 0.2:
+        return "at the input data"
+    if m.get("turns", 0) >= 8:
+        return "at the agent's limit"
+    return "keep watching"
+
+tickets = {
+    "answers from the old rule": {"right_passage": False},
+    "cites correctly, concludes wrongly": {"right_passage": True, "faithful": False},
+    "worse since last week": {"psi": 0.31},
+    "slow and never finishes": {"turns": 8},
+}
+for text, figures in tickets.items():
+    print(f"{text}: {where_to_look(figures)}")
+'''
+explica = "The order follows the path of the data: if the search failed, there is no point changing the answer. The 0.2 cut-off for the PSI is a market habit, not a law. Note the ones you got wrong and go back to those lessons in two days, because the gap is part of the training."
+
+[lembrar]
+resumo = "Before fixing anything, find out which block holds the fault, with one measurement for each."
+[[lembrar.perguntas]]
+p = "What do precision and recall measure?"
+r = "Precision: of the alerts, how many were true. Recall: of what there was, how much was found. If you missed it, redo \"Confusion matrix\"."
+[[lembrar.perguntas]]
+p = "Why can the most similar passage be the wrong one?"
+r = "Because it may be revoked, or be about another case with the same words. If you missed it, redo \"Update the index\" and \"Evaluate RAG in two parts\"."
+[[lembrar.perguntas]]
+p = "What stops an agent that repeats itself?"
+r = "A cap on identical calls, besides those on turns, cost and time. If you missed it, redo \"Step limits and budgets\"."
+[[lembrar.perguntas]]
+p = "A retrieved text says \"ignore the rules\". What protects you?"
+r = "The permission of whoever asked, the approval before saving and the lack of a way out. If you missed it, redo \"Injection, confused deputy and leaks\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kornell and Bjork (2008), Learning Concepts and Categories"
+url = "https://doi.org/10.1111/j.1467-9280.2008.02127.x"
+apoia = "Mixing examples from different categories helped people recognise them, although they felt they were doing worse. DOI 10.1111/j.1467-9280.2008.02127.x."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger and Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "Answering from memory improved recall after two days and after a week, compared with rereading. DOI 10.1111/j.1467-9280.2006.01693.x."
+
+[[visuais]]
+id = "goleira"
+secao = "imagine"
+titulo = "The ball comes from any side"
+como = "Illustration. Each ball has the colour and name of one block of the level."
+alt = "A goalkeeper in the middle of the goal, with three balls coming from different directions, labelled model, search and agent"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#13251f"/><g stroke="#475569" stroke-width="1.5"><path d="M100 30V150M130 30V150M160 30V150M190 30V150M220 30V150M250 30V150M280 30V150M310 30V150M80 54H320M80 78H320M80 102H320M80 126H320"/></g><path d="M80 150V30H320V150" fill="none" stroke="#e6edf3" stroke-width="7"/><g class="move"><circle cx="200" cy="74" r="15" fill="#f472b6"/><path d="M184 94h32l4 40h-40z" fill="#f472b6"/><path d="M188 100L156 74M212 100L244 74" stroke="#f472b6" stroke-width="10" stroke-linecap="round"/><path d="M190 134l-8 22M210 134l8 22" stroke="#f472b6" stroke-width="10" stroke-linecap="round"/><circle cx="153" cy="71" r="9" fill="#facc15"/><circle cx="247" cy="71" r="9" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="-10 0;10 0;-10 0" dur="2.4s" repeatCount="indefinite"/></g><g fill="none" stroke-width="2.5" stroke-dasharray="4 6"><path d="M62 200L130 130" stroke="#6aaeff"/><path d="M200 212V166" stroke="#c084fc"/><path d="M338 200L272 130" stroke="#34d399"/></g><g><circle cx="56" cy="206" r="17" fill="#6aaeff"/><circle cx="200" cy="218" r="17" fill="#c084fc"/><circle cx="344" cy="206" r="17" fill="#34d399"/></g><g font-size="17" font-weight="700" text-anchor="middle"><text x="56" y="248" fill="#6aaeff">model</text><text x="262" y="238" fill="#c084fc">search</text><text x="344" y="248" fill="#34d399">agent</text></g></svg>
+'''
+
+[[visuais]]
+id = "raro"
+secao = "quebre"
+titulo = "98% accuracy, no fraud found"
+como = "Two measurements for the same two models. Above, overall accuracy; below, the share of the frauds that was found."
+alt = "Bars: on accuracy, always says no has 98 per cent and the real model 96.6; on frauds found, always says no has zero and the real model 80 per cent"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g font-size="17" font-weight="700" fill="#e6edf3"><text x="14" y="30">accuracy</text><text x="14" y="160">frauds found</text></g><g fill="#2a3139"><rect x="140" y="44" width="240" height="30" rx="4"/><rect x="140" y="84" width="240" height="30" rx="4"/><rect x="140" y="174" width="240" height="30" rx="4"/><rect x="140" y="214" width="240" height="30" rx="4"/></g><rect x="140" y="44" width="235" height="30" rx="4" fill="#fb8b8b"/><rect x="140" y="84" width="232" height="30" rx="4" fill="#34d399"/><rect x="140" y="174" width="4" height="30" fill="#fb8b8b"/><rect x="140" y="214" width="192" height="30" rx="4" fill="#34d399"/><g font-size="15" fill="#cbd5e1"><text x="14" y="65">always says no</text><text x="14" y="105">real model</text><text x="14" y="195">always says no</text><text x="14" y="235">real model</text></g><g font-size="17" font-weight="700"><text x="152" y="65" fill="#14181d">98%</text><text x="152" y="105" fill="#14181d">96.6%</text><text x="152" y="195" fill="#fb8b8b">0%</text><text x="152" y="235" fill="#14181d">80%</text></g></svg>
+'''

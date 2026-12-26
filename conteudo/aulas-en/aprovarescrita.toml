@@ -1,0 +1,237 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Before the agent saves anything, a person sees the exact change: what it was and what it will be. The approval is tied to that content. If one digit changes afterwards, the approval is void."
+imagine = """
+Before doing a tattoo, the artist places the design on your skin with transfer paper. You look at the size, the position, the date, and only then say "go ahead". The needle follows that outline.
+
+Nobody would take the question "may I do a tattoo?" as approval of any design. The yes covers what was shown.
+"""
+
+[preveja]
+intro = "A fictional sports association uses an agent to update contacts. The person approves a change, and we keep a **fingerprint** of what they saw: a SHA-256 digest of the tool and its arguments. Any alteration produces another fingerprint. We use only 8 characters to fit the screen; in real life, keep the whole digest."
+codigo = '''
+import hashlib
+import json
+
+def fingerprint(tool, arguments):
+    text = json.dumps([tool, arguments], sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+proposal = {"athlete": "A7", "field": "phone", "before": "5550-1111", "after": "5550-2222"}
+approval = {"by": "Ines", "fingerprint": fingerprint("change_contact", proposal), "used": False}
+
+def run(arguments):
+    if approval["used"]:
+        return "refused: approval already used"
+    if fingerprint("change_contact", arguments) != approval["fingerprint"]:
+        return "refused: changed after approval"
+    approval["used"] = True
+    return "done"
+
+altered = proposal | {"after": "5550-9999"}
+for arguments in (altered, proposal, proposal):
+    print(arguments["after"], "->", run(arguments))
+'''
+pergunta = "There are three calls: the first with a different phone number, the next two with what was approved. How many save: one, two or three?"
+resposta = "One, the second. The first has another fingerprint. The third matches what was approved, but the approval has already been used. Each yes covers one change, once."
+
+[rodar]
+intro = "Compare the fingerprint in the approval with the one for each call. The `used` field changes only once."
+
+[[linhas]]
+n = 1
+faz = "Brings in the digest functions."
+porque = "A digest is a short text that changes when the content changes."
+[[linhas]]
+n = 2
+faz = "Brings in JSON."
+porque = "It writes the arguments in the same way every time."
+[[linhas]]
+n = 4
+faz = "Creates the fingerprint function."
+porque = "The part that shows and the part that saves use the same function."
+[[linhas]]
+n = 5
+faz = "Writes the tool and arguments as one text."
+porque = "`sort_keys` puts the keys in order, so the same change always gives the same fingerprint."
+[[linhas]]
+n = 6
+faz = "Works out the digest and cuts it to 8 characters."
+porque = "The cut is only for the screen."
+[[linhas]]
+n = 8
+faz = "Describes the change with before and after."
+porque = "This is what the person sees, not \"update contact\"."
+[[linhas]]
+n = 9
+faz = "Records who approved, what, and whether it has been used."
+porque = "In real life there would also be a short deadline."
+[[linhas]]
+n = 11
+faz = "Creates the save, which receives the arguments."
+porque = "It does not trust that they are the ones the person saw."
+[[linhas]]
+n = 12
+faz = "Checks whether the approval has been spent."
+porque = "It avoids saving twice when the agent repeats."
+[[linhas]]
+n = 13
+faz = "Refuses the repeat."
+porque = "The message gives the reason, so that nobody tries blindly."
+[[linhas]]
+n = 14
+faz = "Compares the fingerprints."
+porque = "This is the lock of the lesson."
+[[linhas]]
+n = 15
+faz = "Refuses what was altered."
+porque = "It may have been a mistake, a defect or someone with bad intentions. The lock does not need to know."
+[[linhas]]
+n = 16
+faz = "Spends the approval."
+porque = "This comes before saving, so that two calls do not get through together."
+[[linhas]]
+n = 17
+faz = "Confirms the save."
+porque = "The change in the system would go here."
+[[linhas]]
+n = 19
+faz = "Creates a version with another phone number."
+porque = "It imitates an agent that changed its mind after the yes."
+[[linhas]]
+n = 20
+faz = "Tries the altered one, the right one and the right one again."
+porque = "These are the three cases every approval test needs."
+[[linhas]]
+n = 21
+faz = "Shows the number and the decision."
+porque = "Only one line should say it was done."
+
+[arquitetura]
+decisao = "The fictional association divides its tools by effect. Reading needs no approval. Saving needs confirmation from the person who asked, with before and after. Sending something outside needs a second person. The price is the wait: about 30 notices a day go through a queue."
+validade = """
+Review this if the queue grows to the point where people approve without reading. One sign is the time between opening and approving falling to a few seconds. The answer is to reduce the volume, not to ask for more attention.
+
+Review it too if a reversible action stops being reversible, for example when a contact change starts to trigger a message.
+"""
+[[arquitetura.opcoes]]
+nome = "Approval according to the effect"
+ganha = "People's attention goes to what cannot be undone."
+custa = "Each new tool has to be classified."
+motivo = "Chosen: it separates 30 important decisions from hundreds of reads."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Approve everything"
+ganha = "A single rule to explain."
+custa = "Hundreds of clicks a day, and the habit of saying yes."
+motivo = "Turned down: approval becomes a rubber stamp."
+[[arquitetura.opcoes]]
+nome = "Approve once a day, in bulk"
+ganha = "Few interruptions."
+custa = "Nobody sees the change made to each person."
+motivo = "Turned down: the yes would not be tied to anything concrete."
+
+[quebre]
+intro = "The screen asks \"Change record A7?\" without showing the before. While the person was thinking, someone corrected the district in the same record."
+codigo = '''
+record = {"phone": "5550-1111", "district": "Centre"}
+proposal = record | {"phone": "5550-2222"}
+print("Change record A7? Y/N")
+record["district"] = "Harbour"
+record = proposal
+print("saved:", record)
+'''
+ler = """
+The new phone number went in and the district correction vanished: it is Centre again. There is no error on the screen. The agent saved the whole record, copied earlier, over someone else's work.
+
+Whoever approved had no way of noticing. The question did not say that the district would be part of the change.
+"""
+conserto = '''
+record = {"phone": "5550-1111", "district": "Centre"}
+shown = {"field": "phone", "before": "5550-1111", "after": "5550-2222"}
+print("phone:", shown["before"], "->", shown["after"], "Y/N")
+record["district"] = "Harbour"
+if record[shown["field"]] == shown["before"]:
+    record[shown["field"]] = shown["after"]
+    print("saved:", record)
+else:
+    print("stopped: the record changed, show it again")
+'''
+porque = "The change now touches a single field, and the save checks whether the value is still the one the person saw. If the phone number had changed in the meantime, the program would stop and show the new situation."
+
+[agora]
+pedido = "Write the rule by class of effect. `read_record` is free. `add_note` needs confirmation from the person who asked. `send_notice` needs another person. `delete_record` never goes through the agent. Also test Lia approving her own notice."
+dica = "The function receives the tool, who asked and who approved. Use `None` when nobody approved."
+solucao = '''
+CLASSES = {
+    "read_record": "free",
+    "add_note": "confirmed by the person who asked",
+    "send_notice": "another person approves",
+    "delete_record": "outside the agent",
+}
+
+def can_run(tool, asked, approved):
+    rule = CLASSES[tool]
+    if rule == "free":
+        return True
+    if rule == "confirmed by the person who asked":
+        return approved == asked
+    if rule == "another person approves":
+        return approved is not None and approved != asked
+    return False
+
+cases = [("read_record", None), ("add_note", "Lia"), ("send_notice", "Lia"), ("send_notice", "Ines"), ("delete_record", "Ines")]
+for tool, approved in cases:
+    print(tool, approved, "->", can_run(tool, "Lia", approved))
+'''
+explica = "The third case fails because Lia both asked and approved. In MCP, the server can ask the person using the app for confirmation, and that suits `add_note`. For `send_notice`, the second person needs another route, such as a queue with their own login. Put the rule in the server: a button in the app can be bypassed by another client."
+
+[lembrar]
+resumo = "Show before and after, tie the yes to the content and use each yes once."
+[[lembrar.perguntas]]
+p = "What does the fingerprint guarantee?"
+r = "That what is saved equals what was shown. It does not say whether the change is good; the person decides that."
+[[lembrar.perguntas]]
+p = "Why is training people to pay attention not enough on its own?"
+r = "A review of studies concluded that the bias of trusting automation is not prevented by training or instructions. Reduce the volume and show the change clearly."
+[[lembrar.perguntas]]
+p = "Why can the same person not ask for and approve an external notice?"
+r = "Because her mistake would pass both stages. Two people have to be wrong together for the problem to get out."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Recommends a person with the power to deny, and confirmation for sensitive operations."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Multi Round-Trip Requests (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr"
+apoia = "How the server asks the person for an answer and protects its state against tampering and reuse."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parasuraman and Manzey (2010), Complacency and Bias in Human Use of Automation: An Attentional Integration"
+url = "https://doi.org/10.1177/0018720810376055"
+apoia = "Trusting automation too much affects novices and experts, and training or instructions do not prevent the bias. DOI 10.1177/0018720810376055."
+
+[[visuais]]
+id = "tatuagem"
+secao = "imagine"
+titulo = "The yes covers the design on the skin"
+como = "Illustration. The blue outline is the approved design. The needle follows it."
+alt = "An arm with a leaf drawn in a dashed blue line and a tattoo machine following the outline"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><path d="M0 96Q150 62 300 92Q360 100 400 96V196Q340 204 280 194Q140 174 0 200z" fill="#a86f4a"/><path d="M110 140Q170 84 250 132Q180 188 110 140z" fill="none" stroke="#1f4f8f" stroke-width="4" stroke-dasharray="8 6"/><path d="M110 140Q180 134 250 132" fill="none" stroke="#1f4f8f" stroke-width="3" stroke-dasharray="6 6"/><path d="M110 140Q136 113 166 107" fill="none" stroke="#14181d" stroke-width="6" stroke-linecap="round"/><g class="move"><path d="M0 0l10-22" stroke="#e6edf3" stroke-width="4"/><path d="M8-20l14-32 22 10-14 32z" fill="#94a3b8"/><path d="M22-52l8-20 24 10-8 22z" fill="#f472b6"/><animateMotion dur="5s" repeatCount="indefinite" path="M110 140Q136 113 166 107"/></g><g font-size="17"><text x="262" y="138" fill="#0f1419" font-weight="700">stencil</text><text x="20" y="226" fill="#e6edf3">skin</text></g></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The fingerprint ties what was seen to what will be saved"
+como = "Read from top to bottom. The yes becomes a save only when the two fingerprints match."
+alt = "Flow: the agent proposes, the person sees the change with before and after, the fingerprint is compared; if equal, it saves once; if not, it stops and shows it again"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 50V72M200 166V190M200 236V256H100V280M200 256H300V280"/></g><g fill="#a9bdd3"><path d="M193 66h14l-7 11zM193 184h14l-7 11zM93 274h14l-7 11zM293 274h14l-7 11z"/></g><g stroke-width="2.5"><rect x="110" y="10" width="180" height="40" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="50" y="78" width="300" height="88" rx="10" fill="#17202c" stroke="#f472b6"/><rect x="100" y="196" width="200" height="40" rx="10" fill="#17202c" stroke="#facc15"/><rect x="14" y="286" width="172" height="50" rx="10" fill="#173a30" stroke="#34d399"/><rect x="202" y="286" width="190" height="50" rx="10" fill="#3f2530" stroke="#fb8b8b"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="200" y="36">Agent proposes</text><text x="200" y="102" font-weight="700" fill="#f472b6">Person sees the change</text><text x="200" y="222">Same fingerprint?</text><text x="100" y="317">Saves it once</text><text x="297" y="317" font-size="16">Stops and shows it again</text></g><g font-size="16"><text x="66" y="128" fill="#a9b7c6">What it was</text><text x="66" y="152" fill="#a9b7c6">What it will be</text><text x="196" y="128" fill="#fb8b8b">5550-1111</text><text x="196" y="152" fill="#34d399">5550-2222</text></g><g font-size="15" fill="#cbd5e1"><text x="62" y="272">yes</text><text x="310" y="272">no</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 50V256H100V284"/></circle></svg>
+'''

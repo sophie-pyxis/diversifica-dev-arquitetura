@@ -1,0 +1,212 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Quando a resposta não chega, o agente não sabe se a ação aconteceu. Para repetir sem duplicar, ele manda a mesma chave. Para voltar atrás em um plano pela metade, ele desfaz os passos na ordem inversa."
+imagine = """
+Você pede uma pizza por telefone, e a ligação cai antes do "anotado". O pedido entrou ou não? Se ligar de novo e pedir outra vez, podem chegar duas.
+
+Melhor ligar e dizer: "é a Noa, do pedido das oito, ele entrou?". O nome e a hora funcionam como chave: a pizzaria reconhece o pedido e não faz outro.
+"""
+
+[preveja]
+intro = "Um agente fictício reserva quadras. Na primeira tentativa, a reserva é gravada e a resposta se perde na rede. A **chave de idempotência** é um código do pedido: repetir com a mesma chave não cria nada novo."
+codigo = '''
+reservas = {}
+rede = iter(["cai", "funciona"])
+
+def reservar(chave, quadra):
+    reservas.setdefault(chave, quadra)
+    if next(rede) == "cai":
+        raise TimeoutError
+    return "reservada"
+
+def agente(chave, quadra):
+    for tentativa in (1, 2):
+        try:
+            return f"tentativa {tentativa}: {reservar(chave, quadra)}"
+        except TimeoutError:
+            print(f"tentativa {tentativa}: sem resposta")
+    return "parou, uma pessoa confere"
+
+print(agente("pedido-7", "quadra 1"))
+print("reservas feitas:", len(reservas))
+'''
+pergunta = "O agente tentou duas vezes. Quantas reservas existem no fim: nenhuma, uma ou duas?"
+resposta = "Uma. A primeira tentativa gravou, embora o agente não soubesse. A segunda chegou com a mesma chave, e `setdefault` manteve a reserva que já existia."
+
+[rodar]
+intro = "Veja que `reservas` já tem um item quando a tela diz \"sem resposta\"."
+
+[[linhas]]
+n = 1
+faz = "Cria o lugar das reservas, por chave."
+porque = "É a memória do servidor, e não do agente."
+[[linhas]]
+n = 2
+faz = "Prepara a rede: cai na primeira vez e funciona na segunda."
+porque = "`iter` entrega um item por vez, então a falha é sempre a mesma."
+[[linhas]]
+n = 4
+faz = "Cria a ferramenta, que recebe a chave."
+porque = "A chave faz parte do contrato da ferramenta."
+[[linhas]]
+n = 5
+faz = "Grava só se a chave ainda não existe."
+porque = "É esta linha que torna a repetição segura."
+[[linhas]]
+n = 6
+faz = "Verifica se a rede caiu."
+porque = "A gravação já aconteceu. É isso que confunde."
+[[linhas]]
+n = 7
+faz = "Imita a resposta perdida."
+porque = "Para quem chamou, parece que nada deu certo."
+[[linhas]]
+n = 8
+faz = "Devolve a confirmação."
+porque = "Desta vez ela chega."
+[[linhas]]
+n = 10
+faz = "Cria o agente, que recebe a chave pronta."
+porque = "A chave nasce uma vez por pedido, fora do laço."
+[[linhas]]
+n = 11
+faz = "Permite duas tentativas."
+porque = "Repetir sem limite transforma uma falha em muitas."
+[[linhas]]
+n = 12
+faz = "Começa o trecho que pode falhar."
+porque = "Só o que está aqui dentro é protegido."
+[[linhas]]
+n = 13
+faz = "Chama a ferramenta e devolve o resultado."
+porque = "Nas duas voltas, a chave é a mesma."
+[[linhas]]
+n = 14
+faz = "Trata só a falta de resposta."
+porque = "Outros erros pedem outra reação."
+[[linhas]]
+n = 15
+faz = "Mostra o que houve."
+porque = "O texto diz \"sem resposta\", e não \"falhou\", porque é o que se sabe."
+[[linhas]]
+n = 16
+faz = "Desiste e chama uma pessoa."
+porque = "Um agente que não conclui custa menos do que um que conclui errado."
+[[linhas]]
+n = 18
+faz = "Faz o pedido."
+porque = "O nome `pedido-7` viria do sistema que recebeu a solicitação."
+[[linhas]]
+n = 19
+faz = "Conta as reservas."
+porque = "É a prova: tentativas e efeitos são números diferentes."
+
+[quebre]
+intro = "A mesma ferramenta, sem a chave. A equipe achou que repetir resolveria."
+codigo = '''
+reservas = []
+rede = iter(["cai", "funciona"])
+
+def reservar(quadra):
+    reservas.append(quadra)
+    if next(rede) == "cai":
+        raise TimeoutError
+    return "reservada"
+
+for tentativa in (1, 2):
+    try:
+        print(f"tentativa {tentativa}: {reservar('quadra 1')}")
+    except TimeoutError:
+        print(f"tentativa {tentativa}: sem resposta")
+print("reservas feitas:", len(reservas))
+'''
+ler = "A última linha mostra 2. A tela do agente parece a mesma de antes, e a quadra foi reservada duas vezes. Se fosse um pagamento, alguém teria pago em dobro."
+conserto = '''
+reservas = {}
+rede = iter(["cai", "funciona"])
+
+def reservar(chave, quadra):
+    reservas.setdefault(chave, quadra)
+    if next(rede) == "cai":
+        raise TimeoutError
+    return "reservada"
+
+chave = "pedido-7"
+for tentativa in (1, 2):
+    try:
+        print(f"tentativa {tentativa}: {reservar(chave, 'quadra 1')}")
+    except TimeoutError:
+        print(f"tentativa {tentativa}: sem resposta")
+print("reservas feitas:", len(reservas))
+'''
+porque = "A chave é criada uma vez, antes do laço. Se ela nascesse dentro do laço, cada tentativa teria uma chave nova, e a proteção sumiria. Quando a ferramenta não aceita chave, consulte o estado antes de repetir."
+
+[agora]
+pedido = "O plano tem três passos: reservar quadra, reservar juiz e avisar os times. O segundo falha. Escreva o programa que desfaz, na ordem inversa, o que já foi feito, e não avisa ninguém."
+dica = "Guarde os passos concluídos em uma lista. `reversed` percorre a lista do fim para o começo."
+solucao = '''
+plano = [
+    ("reservar quadra", "cancelar quadra"),
+    ("reservar juiz", "cancelar juiz"),
+    ("avisar times", "enviar correção"),
+]
+falha = "reservar juiz"
+feitas = []
+
+for passo, desfazer in plano:
+    if passo == falha:
+        print("parou em:", passo)
+        for volta in reversed(feitas):
+            print("desfeito:", volta)
+        break
+    feitas.append(desfazer)
+    print("ok:", passo)
+'''
+explica = "O aviso ficou por último de propósito. Uma mensagem enviada não volta: o melhor que existe é uma correção. Por isso, deixe o passo que não se desfaz para o fim. Cancelar também pode falhar, e aí o caso vai para uma pessoa, com a lista do que ficou pendente."
+
+[lembrar]
+resumo = "Sem resposta não quer dizer que não aconteceu. Repita com a mesma chave ou pergunte antes."
+[[lembrar.perguntas]]
+p = "Quais erros o modelo pode tentar corrigir?"
+r = "Os de execução, com `isError`: valor fora do limite, regra do negócio. Ele muda o argumento e tenta de novo, com limite."
+[[lembrar.perguntas]]
+p = "Por que não deixar o modelo corrigir à vontade?"
+r = "Porque ele pode mudar o valor até passar na conferência e trocar o sentido do pedido."
+[[lembrar.perguntas]]
+p = "Uma leitura precisa de chave?"
+r = "Em geral, não. Ler duas vezes não muda nada, e repetir é seguro."
+[[lembrar.perguntas]]
+p = "O que guardar para continuar depois de uma queda?"
+r = "O plano, os passos feitos e as chaves usadas, fora do contexto do modelo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Mensagens podem ser repetidas, e a idempotência torna isso aceitável. DOI 10.1145/2160718.2160734."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "A separação entre erro de protocolo e erro de execução, e quem consegue corrigir cada um."
+
+[[visuais]]
+id = "telefone"
+secao = "imagine"
+titulo = "A ligação caiu. O pedido, talvez não"
+como = "Ilustração. O fio está partido, mas a comanda já está pregada na cozinha."
+alt = "Uma pessoa ao telefone com um fio partido no meio; do outro lado, uma comanda com uma pizza desenhada e a hora das oito"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect y="200" width="400" height="40" fill="#0f1419"/><g fill="#f472b6"><circle cx="66" cy="84" r="24"/><path d="M26 200v-50q0-38 40-38t40 38v50z"/></g><path d="M88 66q20 18 4 42" fill="none" stroke="#e6edf3" stroke-width="10" stroke-linecap="round"/><path d="M98 108Q140 150 172 122" fill="none" stroke="#a9bdd3" stroke-width="4"/><path d="M206 112Q232 96 262 112" fill="none" stroke="#a9bdd3" stroke-width="4"/><g class="move" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"><path d="M182 102l-6-14M190 100V84M198 102l8-12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="262" y="34" width="120" height="156" rx="4" fill="#efe6d0"/><circle cx="322" cy="44" r="6" fill="#b8434f"/><circle cx="322" cy="110" r="32" fill="#d9a441"/><circle cx="322" cy="110" r="25" fill="#f0c75e"/><g fill="#b8434f"><circle cx="312" cy="102" r="6"/><circle cx="332" cy="106" r="6"/><circle cx="320" cy="122" r="6"/></g><text x="322" y="74" font-size="18" font-weight="700" text-anchor="middle" fill="#3b2f14">Noa</text><text x="322" y="172" font-size="18" text-anchor="middle" fill="#3b2f14">20:00</text></svg>
+'''
+
+[[visuais]]
+id = "reacao"
+secao = "linhas"
+titulo = "Cada tipo de falha pede uma reação"
+como = "À esquerda, o que aconteceu. À direita, o que o agente faz."
+alt = "Três linhas: valor recusado leva a corrigir e tentar no máximo duas vezes; pedido malformado leva a parar e avisar; gravou ou não, sem resposta, leva a repetir com a mesma chave ou consultar antes"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke-width="2.5"><rect x="8" y="12" width="172" height="68" rx="10" fill="#3d3617" stroke="#facc15"/><rect x="8" y="96" width="172" height="68" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="8" y="180" width="172" height="68" rx="10" fill="#1f3350" stroke="#6aaeff"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M180 46H200M180 130H200M180 214H200"/></g><g fill="#a9bdd3"><path d="M196 39v14l11-7zM196 123v14l11-7zM196 207v14l11-7z"/></g><g font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="94" y="51">Valor recusado</text><text x="94" y="135">Pedido malformado</text><text x="94" y="219" font-size="15">Gravou ou não?</text></g><g font-size="15" fill="#e6edf3"><text x="212" y="40">corrigir e tentar de novo</text><text x="212" y="124">parar e avisar</text><text x="212" y="208">repetir com a mesma chave</text></g><g font-size="15" fill="#a9b7c6"><text x="212" y="62">no máximo 2 vezes</text><text x="212" y="146">repetir não conserta</text><text x="212" y="230">ou consultar antes</text></g><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M180 214H204"/></circle></svg>
+'''

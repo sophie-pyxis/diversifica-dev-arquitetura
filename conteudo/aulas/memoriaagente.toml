@@ -1,0 +1,222 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Guarde cada fato com a data em que passou a valer e a fonte de onde veio. Um fato novo fecha o antigo, que vira história em vez de sumir. Assim o agente responde \"o que vale hoje?\" e \"o que valia em maio?\"."
+imagine = """
+Na porta da geladeira há um recado: "a chave está com a Lia". Sem data e sem nome. É de hoje ou do mês passado? Quem escreveu sabia mesmo?
+
+Com "12 de março, Bento", o recado já ajuda. E quando a chave muda de mão, alguém risca o antigo e escreve o novo embaixo, sem arrancar o papel.
+"""
+
+[preveja]
+intro = "Um modelo não lembra de uma conversa para outra. O que chamamos de **memória de agente** é um arquivo ou banco que o programa lê e entrega no contexto. Este guarda o horário de uma biblioteca fictícia. As datas estão no formato ano, mês e dia, que pode ser comparado como texto."
+codigo = '''
+fatos = []
+
+def anotar(sobre, valor, desde, fonte):
+    for fato in fatos:
+        if fato["sobre"] == sobre and fato["ate"] is None:
+            fato["ate"] = desde
+    fatos.append({"sobre": sobre, "valor": valor, "desde": desde, "ate": None, "fonte": fonte})
+
+def em(sobre, dia):
+    for fato in fatos:
+        if fato["sobre"] == sobre and fato["desde"] <= dia and (fato["ate"] is None or dia < fato["ate"]):
+            return f"{fato['valor']}, segundo {fato['fonte']}"
+    return "não sei"
+
+anotar("fecha às", "18h", "2026-02-01", "cartaz da entrada")
+anotar("fecha às", "20h", "2026-09-01", "e-mail da direção")
+for dia in ("2026-12-26", "2026-05-10", "2025-12-01"):
+    print(dia, "->", em("fecha às", dia))
+'''
+pergunta = "O horário mudou em setembro. O que o agente responde sobre o dia 10 de maio: 20h, 18h ou \"não sei\"?"
+resposta = "18h, com a fonte daquela época. O fato antigo foi fechado em setembro, e não apagado. Sobre dezembro de 2025, a resposta é \"não sei\", porque ninguém anotou nada, e isso é melhor do que chutar."
+
+[rodar]
+intro = "Veja o campo `ate` do primeiro fato mudar de `None` para setembro quando o segundo entra."
+
+[[linhas]]
+n = 1
+faz = "Começa a memória vazia."
+porque = "É uma lista, e não um dicionário, para caber mais de um valor sobre o mesmo assunto."
+[[linhas]]
+n = 3
+faz = "Cria a anotação, que exige data e fonte."
+porque = "Sem os dois, o fato não pode ser conferido depois."
+[[linhas]]
+n = 4
+faz = "Percorre o que já foi anotado."
+porque = "Procura um fato que o novo vá substituir."
+[[linhas]]
+n = 5
+faz = "Acha o fato aberto do mesmo assunto."
+porque = "`None` em `ate` quer dizer \"ainda vale\"."
+[[linhas]]
+n = 6
+faz = "Fecha o antigo na data do novo."
+porque = "Ele vira história, com começo e fim."
+[[linhas]]
+n = 7
+faz = "Guarda o fato novo, aberto."
+porque = "Só um fato por assunto fica aberto."
+[[linhas]]
+n = 9
+faz = "Cria a consulta por data."
+porque = "\"Hoje\" é só uma das datas possíveis."
+[[linhas]]
+n = 10
+faz = "Percorre os fatos."
+porque = "A ordem não importa, porque os períodos não se sobrepõem."
+[[linhas]]
+n = 11
+faz = "Verifica se o dia cai dentro do período."
+porque = "O começo conta e o fim não, para o dia da troca ter um valor só."
+[[linhas]]
+n = 12
+faz = "Responde com o valor e a fonte."
+porque = "Quem lê pode ir conferir."
+[[linhas]]
+n = 13
+faz = "Admite que não sabe."
+porque = "Um buraco visível leva alguém a perguntar."
+[[linhas]]
+n = 15
+faz = "Anota o primeiro horário."
+porque = "A data é a de quando passou a valer, e não a de quando o agente leu."
+[[linhas]]
+n = 16
+faz = "Anota a mudança."
+porque = "A linha anterior continua na memória."
+[[linhas]]
+n = 17
+faz = "Pergunta sobre três dias."
+porque = "Um depois da mudança, um antes dela e um antes de tudo."
+[[linhas]]
+n = 18
+faz = "Mostra as respostas."
+porque = "Cada uma diz de onde veio."
+
+[arquitetura]
+decisao = "A biblioteca fictícia guarda fatos curtos, com data e fonte, e só uma pessoa da equipe ou uma fonte oficial pode anotar. O agente propõe fatos novos, e alguém confirma. O preço é uma revisão de dez minutos por semana."
+validade = """
+Reveja quando a memória passar de algumas centenas de fatos. Aí ela não cabe mais inteira no contexto, e será preciso buscar os fatos ligados à pergunta.
+
+Reveja também o prazo de cada tipo de dado. Um telefone de visitante não precisa durar o mesmo que um horário.
+"""
+[[arquitetura.opcoes]]
+nome = "Fatos com data, fonte e confirmação"
+ganha = "Dá para conferir, corrigir e saber o que valia antes."
+custa = "Alguém revisa toda semana."
+motivo = "Escolhida: um horário errado manda pessoas a uma porta fechada."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Guardar todas as conversas"
+ganha = "Nada se perde."
+custa = "Dados pessoais acumulados, versões que se contradizem e contexto caro."
+motivo = "Recusada: guardar tudo passa a dúvida adiante, para a hora da resposta."
+[[arquitetura.opcoes]]
+nome = "Nenhuma memória"
+ganha = "Nada para cuidar nem para vazar."
+custa = "A pessoa repete o mesmo aviso em toda conversa."
+motivo = "Recusada aqui, mas é a melhor escolha quando cada tarefa é independente."
+
+[quebre]
+intro = "Outra equipe usou um dicionário e gravou os documentos na ordem em que o agente os leu. O último lido foi um regulamento de 2024."
+codigo = '''
+documentos = [
+    ("2026-09-01", "20h", "e-mail da direção"),
+    ("2024-03-01", "17h", "regulamento antigo"),
+]
+memoria = {}
+for data, valor, fonte in documentos:
+    memoria["fecha às"] = valor
+print("hoje:", memoria["fecha às"])
+'''
+ler = "A resposta é 17h, o horário mais velho de todos. O programa confundiu \"lido por último\" com \"mais novo\". E, como a memória não guardou fonte nem data, ninguém consegue perceber o engano olhando para ela."
+conserto = '''
+documentos = [
+    ("2026-09-01", "20h", "e-mail da direção"),
+    ("2024-03-01", "17h", "regulamento antigo"),
+]
+memoria = {}
+for data, valor, fonte in documentos:
+    if "fecha às" not in memoria or data > memoria["fecha às"][0]:
+        memoria["fecha às"] = (data, valor, fonte)
+print("hoje:", memoria["fecha às"])
+'''
+porque = "Compare a data em que o fato passou a valer. A ordem de leitura é um acaso. A função da previsão tem o mesmo ponto fraco: ela supõe que os fatos chegam em ordem, então uma versão completa também recusaria um fato mais velho do que o aberto."
+
+[agora]
+pedido = "Escreva duas proteções. `anotar` recusa um fato sem fonte. `esquecer` apaga tudo sobre uma pessoa, inclusive a história, e deixa só a contagem do que saiu."
+dica = "Guarde em cada fato a pessoa a que ele se refere, ou `None`. Para esquecer, refaça a lista sem os fatos dela."
+solucao = '''
+fatos = []
+
+def anotar(sobre, valor, fonte, pessoa=None):
+    if not fonte:
+        return "recusado: sem fonte"
+    fatos.append({"sobre": sobre, "valor": valor, "fonte": fonte, "pessoa": pessoa})
+    return "anotado"
+
+def esquecer(pessoa):
+    restam = [f for f in fatos if f["pessoa"] != pessoa]
+    quantos = len(fatos) - len(restam)
+    fatos[:] = restam
+    return quantos
+
+print(anotar("horário", "20h", "e-mail da direção"))
+print(anotar("horário", "24h", ""))
+print(anotar("telefone da Lia", "5550-3333", "cadastro", "Lia"))
+print("esquecidos:", esquecer("Lia"), "| restam:", len(fatos))
+'''
+explica = "Corrigir e esquecer são coisas diferentes. Um horário antigo vira história. Um dado pessoal que não é mais necessário sai de vez, também das cópias e dos registros. Repare que a contagem não guarda o nome da Lia."
+
+[lembrar]
+resumo = "Fato, data e fonte. O novo vale, o antigo vira história, e o dado pessoal desnecessário sai."
+[[lembrar.perguntas]]
+p = "Por que não apagar o fato antigo quando ele muda?"
+r = "Para explicar uma resposta dada antes da mudança e para perceber quando uma correção estava errada."
+[[lembrar.perguntas]]
+p = "Que risco aparece quando o agente grava a própria memória?"
+r = "Um texto plantado hoje vira um \"fato\" lido em todas as conversas seguintes. Por isso a gravação pede fonte e confirmação."
+[[lembrar.perguntas]]
+p = "Duas fontes dizem coisas diferentes, com a mesma data. E agora?"
+r = "Decida antes qual tipo de fonte vale mais, por exemplo a direção antes do cartaz. Se empatar, o agente mostra as duas e pergunta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Snodgrass e Ahn (1985), A taxonomy of time databases"
+url = "https://doi.org/10.1145/318898.318921"
+apoia = "Uma classificação dos bancos de dados conforme os tipos de tempo que eles guardam. DOI 10.1145/318898.318921."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Park e outros (2023), Generative Agents: Interactive Simulacra of Human Behavior"
+url = "https://doi.org/10.1145/3586183.3606763"
+apoia = "Um agente com registro completo do que viveu, resumos ao longo do tempo e busca para planejar. DOI 10.1145/3586183.3606763."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709/2018 (LGPD), artigos 6º e 18"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Os princípios da necessidade e da qualidade dos dados, e o direito de pedir correção e eliminação nos casos da lei."
+
+[[visuais]]
+id = "geladeira"
+secao = "imagine"
+titulo = "Um recado sem data nem nome vale pouco"
+como = "Ilustração. Compare os dois papéis: só o de baixo diz quando e quem."
+alt = "Uma geladeira com dois recados; o de cima diz que a chave está com a Lia e tem um ponto de interrogação; o de baixo traz também a data 12 de março e o nome Bento"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#17202c"/><rect x="28" y="12" width="344" height="262" rx="16" fill="#94a3b8"/><path d="M28 60H372" stroke="#64748b" stroke-width="4"/><rect x="344" y="26" width="10" height="24" rx="4" fill="#475569"/><rect x="344" y="76" width="10" height="70" rx="4" fill="#475569"/><g class="move"><rect x="52" y="76" width="214" height="62" fill="#f3ead2" transform="rotate(-2 159 107)"/><text x="66" y="114" font-size="17" fill="#3b2f14" transform="rotate(-2 159 107)">a chave está com a Lia</text><animateTransform attributeName="transform" type="rotate" values="-1 159 76;1.5 159 76;-1 159 76" dur="3s" repeatCount="indefinite"/></g><circle cx="159" cy="78" r="7" fill="#b8434f"/><text x="304" y="124" font-size="44" font-weight="700" text-anchor="middle" fill="#b8434f">?</text><rect x="52" y="160" width="214" height="96" fill="#f3ead2"/><circle cx="159" cy="164" r="7" fill="#1f7a55"/><g font-size="17" fill="#3b2f14"><text x="66" y="196">a chave está com a Lia</text><text x="66" y="238" font-weight="700" fill="#1f4f8f">12 de março, Bento</text></g><path d="M66 210H252" stroke="#c9b98a" stroke-width="2"/><path d="M288 208l14 16 28-34" fill="none" stroke="#1f7a55" stroke-width="8" stroke-linecap="round"/></svg>
+'''
+
+[[visuais]]
+id = "periodos"
+secao = "linhas"
+titulo = "O fato novo fecha o antigo, sem apagar"
+como = "Linha do tempo de 2026. A linha tracejada é a pergunta sobre 10 de maio: ela sobe até o fato que valia naquele dia."
+alt = "Duas barras em uma linha do tempo: fecha às 18h, de fevereiro a setembro, marcada como história; fecha às 20h, de setembro em diante, marcada como o que vale hoje"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 196H388" stroke="#64748b" stroke-width="2"/><g stroke="#64748b" stroke-width="2"><path d="M40 190v12M250 190v12"/></g><rect x="40" y="36" width="210" height="58" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><path d="M250 112h138v58H258q-8 0-8-8v-42q0-8 8-8z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><g font-size="16" font-weight="700"><text x="52" y="60" fill="#e6edf3">Fecha às 18h</text><text x="260" y="136" fill="#34d399">Fecha às 20h</text></g><g font-size="15"><text x="52" y="82" fill="#cbd5e1">cartaz</text><text x="240" y="82" fill="#cbd5e1" text-anchor="end">história</text><text x="260" y="158" fill="#e6edf3">vale hoje</text></g><g font-size="16" fill="#a9b7c6" text-anchor="middle"><text x="40" y="224">fev.</text><text x="250" y="224">set.</text></g><path d="M138 94V190" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="138" cy="94" r="6" fill="#facc15"/><text x="138" y="224" font-size="16" fill="#facc15" text-anchor="middle">10/5</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M138 190V94"/></circle></svg>
+'''

@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada agente tem uma ficha no inventário, com dono, prazo de revisão e um nível de autonomia. Ele sobe de nível com provas e desce no mesmo dia em que algo dá errado."
+imagine = """
+Na piscina, quem está aprendendo começa com a boia, no raso, com alguém ao lado. Depois nada no raso sem boia. Só vai para o fundo quem atravessou a piscina na frente da professora.
+
+Ninguém vai para o fundo porque "parece pronto". E, se um dia engole água e se assusta, volta para o raso sem vergonha nenhuma.
+"""
+
+[preveja]
+intro = "Um abrigo de animais fictício tem três agentes. Os níveis e os limites, 90 dias sem revisão e 95% de acerto, foram inventados para a aula. Não existe um padrão oficial de níveis: cada organização escreve os seus."
+codigo = '''
+NIVEIS = ["desligado", "só lê", "propõe e uma pessoa aprova", "age sozinho no que se desfaz"]
+agentes = {
+    "resumo": {"dono": "Iara", "sem_revisao": 20, "acerto": 97, "incidente": False, "pede": 3},
+    "agenda": {"dono": "Caio", "sem_revisao": 130, "acerto": 98, "incidente": False, "pede": 2},
+    "doacoes": {"dono": None, "sem_revisao": 5, "acerto": 99, "incidente": False, "pede": 1},
+}
+
+def nivel(ficha):
+    if ficha["dono"] is None:
+        return 0
+    if ficha["incidente"] or ficha["sem_revisao"] > 90:
+        return min(ficha["pede"], 1)
+    if ficha["acerto"] < 95:
+        return min(ficha["pede"], 2)
+    return ficha["pede"]
+
+for nome, ficha in agentes.items():
+    print(f"{nome}: {NIVEIS[nivel(ficha)]}")
+'''
+pergunta = "O agente `agenda` acerta 98% e quer o nível 2. Em que nível ele fica: 0, 1 ou 2?"
+resposta = "No 1, só leitura. Ninguém revisa a ficha dele há 130 dias. O acerto pode ter sido medido com dados e ferramentas que já mudaram. O `doacoes` acerta ainda mais e fica desligado, porque não tem dono."
+
+[rodar]
+intro = "Compare o nível pedido com o concedido em cada agente."
+
+[[linhas]]
+n = 1
+faz = "Lista os níveis, do menor ao maior."
+porque = "A posição na lista é o número do nível."
+[[linhas]]
+n = 2
+faz = "Começa o inventário."
+porque = "O que não está aqui não deveria rodar."
+[[linhas]]
+n = 3
+faz = "Ficha do agente de resumo."
+porque = "Tem dono, revisão recente e bom acerto."
+[[linhas]]
+n = 4
+faz = "Ficha do agente de agenda."
+porque = "O melhor número não compensa a revisão atrasada."
+[[linhas]]
+n = 5
+faz = "Ficha do agente de doações."
+porque = "Falta a pessoa responsável."
+[[linhas]]
+n = 8
+faz = "Cria a regra que concede o nível."
+porque = "Escrita antes, ela vale igual para todo mundo."
+[[linhas]]
+n = 9
+faz = "Verifica se há dono."
+porque = "Sem alguém que responda, não há quem conserte."
+[[linhas]]
+n = 10
+faz = "Desliga."
+porque = "É a resposta mais dura, e a mais rápida de resolver: alguém assume."
+[[linhas]]
+n = 11
+faz = "Verifica incidente aberto ou revisão vencida."
+porque = "Os dois dizem que a confiança está velha."
+[[linhas]]
+n = 12
+faz = "Limita à leitura."
+porque = "`min` impede que a regra dê mais do que foi pedido."
+[[linhas]]
+n = 13
+faz = "Verifica o acerto medido."
+porque = "Só faz sentido depois das perguntas anteriores."
+[[linhas]]
+n = 14
+faz = "Limita à proposta."
+porque = "Uma pessoa segura os erros que sobram."
+[[linhas]]
+n = 15
+faz = "Concede o que foi pedido."
+porque = "Só chega aqui quem passou em tudo."
+[[linhas]]
+n = 17
+faz = "Percorre o inventário."
+porque = "Rode isto todo dia, e não uma vez por ano."
+[[linhas]]
+n = 18
+faz = "Mostra o nível de cada um."
+porque = "A lista cabe em uma reunião de cinco minutos."
+
+[arquitetura]
+decisao = "O abrigo fictício adota quatro níveis, revisão a cada 90 dias e uma pessoa responsável por agente. Nenhum agente age sozinho no que não se desfaz, como enviar mensagem a quem doou. O preço são duas horas por mês de revisão e respostas mais lentas nesses casos."
+validade = """
+Reveja os limites quando houver um incidente e quando mudar o modelo, uma ferramenta ou o tipo de dado. O que foi aprovado é o conjunto, e não só o modelo.
+
+Acompanhe também a referência. O AI RMF 1.0 do NIST é de 2023 e de uso voluntário, e a página oficial informa um rascunho de atualização publicado em 9 de dezembro de 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Níveis com prova para subir e queda automática"
+ganha = "A confiança cresce com medida, e o risco cai na hora do problema."
+custa = "Um inventário vivo e revisões com data."
+motivo = "Escolhida: com três agentes, ninguém mais lembra de cor o que cada um pode."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aprovar uma vez e deixar rodar"
+ganha = "Uma reunião só."
+custa = "A aprovação envelhece enquanto modelo, dados e ferramentas mudam."
+motivo = "Recusada: o agente de agenda mostra como isso acaba."
+[[arquitetura.opcoes]]
+nome = "Proibir agentes"
+ganha = "Nenhum risco novo registrado."
+custa = "As pessoas usam por conta própria, fora do inventário."
+motivo = "Recusada: o risco continua e deixa de ser visto."
+
+[quebre]
+intro = "Aconteceu um incidente, e a equipe mandou parar todos os agentes. O botão usa o inventário como lista."
+codigo = '''
+inventario = {"resumo", "agenda"}
+rodando = {"resumo", "agenda", "teste-antigo"}
+
+def parar_tudo():
+    for nome in inventario:
+        rodando.discard(nome)
+
+parar_tudo()
+print("continua rodando:", sorted(rodando))
+'''
+ler = "Sobrou o `teste-antigo`, que alguém ligou em uma tarde e nunca registrou. O botão disse que terminou, e o agente que ninguém conhece segue com a credencial dele. Um botão de parada que nunca foi testado costuma falhar assim."
+conserto = '''
+inventario = {"resumo", "agenda"}
+rodando = {"resumo", "agenda", "teste-antigo"}
+liberados = set(inventario)
+
+def porteiro(nome):
+    return nome in liberados
+
+liberados.clear()
+print("continua rodando:", [nome for nome in sorted(rodando) if porteiro(nome)])
+'''
+porque = "A lógica se inverte: em vez de procurar cada agente para parar, o ponto por onde passam as chamadas só atende quem está liberado. Quem não está na lista não consegue agir, conhecido ou não. Teste a parada em um dia calmo e anote quanto tempo levou."
+
+[agora]
+pedido = "O agente `resumo` teve um incidente e caiu para o nível 1. Escreva `subir`, que só devolve o nível 2 com três provas: 30 dias sem incidente, teste de injeção aprovado e 95% de acerto. Se faltar alguma, diga quais."
+dica = "Monte um dicionário com o nome da prova e o resultado dela, e junte os nomes das que deram falso."
+solucao = '''
+def subir(dias_limpos, teste_injecao, acerto):
+    provas = {
+        "30 dias sem incidente": dias_limpos >= 30,
+        "teste de injeção aprovado": teste_injecao,
+        "95% de acerto": acerto >= 95,
+    }
+    faltam = [nome for nome, ok in provas.items() if not ok]
+    return f"fica no nível 1, falta {' e '.join(faltam)}" if faltam else "sobe para o nível 2"
+
+print(subir(12, False, 97))
+print(subir(41, True, 96))
+'''
+explica = "Descer é automático e subir pede prova. A diferença é de propósito: um dia a mais no nível baixo custa trabalho manual, e um dia a mais no nível alto pode custar bem mais. A mensagem que diz o que falta evita que a decisão pareça pessoal."
+
+[lembrar]
+resumo = "Dono, revisão com data, nível por prova e um botão de parada que já foi testado."
+[[lembrar.perguntas]]
+p = "O que vai na ficha de um agente?"
+r = "Dono, finalidade, nível, modelo e versão, ferramentas e permissões, dados que toca, limites e data da última revisão."
+[[lembrar.perguntas]]
+p = "O que fazer na primeira hora de um incidente?"
+r = "Tirar o agente da lista de liberados, revogar a credencial, guardar o registro e avisar o dono. A causa vem depois."
+[[lembrar.perguntas]]
+p = "A equipe trocou uma ferramenta do agente. A aprovação continua valendo?"
+r = "Não por inteiro. Uma ferramenta nova muda o que ele alcança, então a ficha volta para revisão."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0 (NIST AI 100-1), AI RMF Core"
+url = "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+apoia = "As quatro funções, governar, mapear, medir e gerenciar, e o aviso sobre o rascunho de atualização."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST AI 600-1 (2024), Generative Artificial Intelligence Profile"
+url = "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+apoia = "Ações sugeridas para poder desativar um sistema e rever a resposta a incidentes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parasuraman, Sheridan e Wickens (2000), A model for types and levels of human interaction with automation"
+url = "https://doi.org/10.1109/3468.844354"
+apoia = "A automação pode ter níveis diferentes em cada etapa, da coleta de informação à ação. DOI 10.1109/3468.844354."
+
+[[visuais]]
+id = "piscina"
+secao = "imagine"
+titulo = "Da boia ao fundo, uma prova de cada vez"
+como = "Ilustração. A piscina fica mais funda da esquerda para a direita. A corda separa o raso do fundo."
+alt = "Corte de uma piscina que vai do raso ao fundo; no raso há uma pessoa com boia, no meio outra nadando, e uma corda com flutuadores marca o limite do fundo"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><path d="M10 84H390V226H270L150 150H10z" fill="#1f4f8f"/><path d="M10 84H390" stroke="#6aaeff" stroke-width="4"/><path d="M10 84V150H150L270 226H390V84" fill="none" stroke="#cbd5e1" stroke-width="5"/><g class="move"><g><circle cx="66" cy="62" r="14" fill="#f472b6"/><ellipse cx="66" cy="86" rx="30" ry="11" fill="none" stroke="#facc15" stroke-width="10"/></g><g><circle cx="196" cy="74" r="13" fill="#34d399"/><path d="M182 84q-28 6-50 2" stroke="#34d399" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M206 80l18-16" stroke="#34d399" stroke-width="8" stroke-linecap="round"/></g><animateTransform attributeName="transform" type="translate" values="0 -2;0 3;0 -2" dur="2.4s" repeatCount="indefinite"/></g><path d="M262 60V206" stroke="#e6edf3" stroke-width="2" stroke-dasharray="3 5"/><g fill="#fb8b8b"><circle cx="262" cy="84" r="8"/><circle cx="262" cy="116" r="6"/><circle cx="262" cy="148" r="6"/><circle cx="262" cy="180" r="6"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="66" y="40">boia</text><text x="66" y="132">raso</text><text x="330" y="162">fundo</text></g></svg>
+'''
+
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Subir pede prova; descer é automático"
+como = "Escada, da esquerda para a direita. A marca mostra onde o agente de agenda ficou."
+alt = "Escada com quatro degraus: desligado, só lê, propõe e age no que desfaz; a marca está em só lê"
+spec = '''
+{"type":"staircase","title":"","represents":"os níveis de autonomia","width":640,"steps":[{"label":"desligado"},{"label":"só lê"},{"label":"propõe"},{"label":"age no que desfaz"}],"markers":[{"at":1,"label":"agenda hoje"}]}
+'''

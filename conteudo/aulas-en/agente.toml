@@ -1,0 +1,224 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An agent is a loop. The model picks an action, the program runs it, the result goes back to the model, and it picks the next one. The model decides the path; your program must also be able to decide when to stop."
+imagine = """
+The cat has escaped. You look at the yard and see the gate open. So you knock on the neighbour's door. He says he heard a miaow on the roof, and you look up.
+
+Nobody wrote those steps down beforehand. Each discovery decided the next step. And if by nightfall there is still no cat, you stop and ask for help, instead of walking in circles.
+"""
+
+[preveja]
+intro = "A fictional bakery asks: \"can we bake bread tomorrow?\". The `model` is a fake: a function with fixed rules that plays the part of a language model. The tools are imitations too."
+codigo = '''
+tools = {
+    "check_stock": lambda: "flour: 0 kg",
+    "check_delivery": lambda: "delivery tomorrow at 7am",
+}
+
+def model(history):
+    if not history:
+        return "use", "check_stock"
+    if history[-1] == "flour: 0 kg":
+        return "use", "check_delivery"
+    return "answer", history[-1]
+
+history = []
+for turn in range(1, 6):
+    action, value = model(history)
+    print(f"turn {turn}: {action}, {value}")
+    if action == "answer":
+        break
+    history.append(tools[value]())
+else:
+    print("stopped at the limit of 5 turns")
+'''
+pergunta = "How many times is the model consulted before it answers: once, twice or three times?"
+resposta = "Three. On the first turn it asks for the stock, on the second it asks for the delivery, because it saw that there is no flour, and on the third it answers. Each turn is a paid call to the model."
+
+[rodar]
+intro = "Watch `history` grow. It is all the model knows about what has already happened."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of tools."
+porque = "The model can act only through them."
+[[linhas]]
+n = 2
+faz = "A tool that reports the stock."
+porque = "`lambda` creates a short function, which runs only when it is called."
+[[linhas]]
+n = 3
+faz = "A tool that reports the delivery."
+porque = "It will be used only if the stock calls for it."
+[[linhas]]
+n = 6
+faz = "Creates the fake model."
+porque = "It receives the whole history, as a real model receives its context."
+[[linhas]]
+n = 7
+faz = "Checks whether there is nothing yet."
+porque = "It is the start of the task."
+[[linhas]]
+n = 8
+faz = "Asks to use the stock tool."
+porque = "The model only asks. The program is what runs it."
+[[linhas]]
+n = 9
+faz = "Looks at the last result."
+porque = "The next action depends on what was seen."
+[[linhas]]
+n = 10
+faz = "Asks for the delivery."
+porque = "This step would not exist if there were flour."
+[[linhas]]
+n = 11
+faz = "Answers with what it found."
+porque = "It is the action that ends the loop."
+[[linhas]]
+n = 13
+faz = "Starts with an empty history."
+porque = "Each task has its own."
+[[linhas]]
+n = 14
+faz = "Allows up to five turns."
+porque = "The limit exists before the first turn begins."
+[[linhas]]
+n = 15
+faz = "Asks the model what to do."
+porque = "This is where an agent differs from an ordinary program: the order is not written down."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "Without this record, nobody can tell later why the agent did something."
+[[linhas]]
+n = 17
+faz = "Checks whether it wants to answer."
+porque = "It is the normal way out."
+[[linhas]]
+n = 18
+faz = "Leaves the loop."
+porque = "The work is done."
+[[linhas]]
+n = 19
+faz = "Runs the tool and keeps the result."
+porque = "Without keeping it, the model would not see the effect of its own action."
+[[linhas]]
+n = 20
+faz = "Runs only if the loop ended without `break`."
+porque = "In Python, a `for` can have an `else`."
+[[linhas]]
+n = 21
+faz = "Warns that it stopped at the limit."
+porque = "Stopping without a warning would look like success."
+
+[quebre]
+intro = "One line changed: the program runs the tool and forgets to keep the result."
+codigo = '''
+tools = {"check_stock": lambda: "flour: 30 kg"}
+
+def model(history):
+    return ("answer", history[-1]) if history else ("use", "check_stock")
+
+history = []
+for turn in range(1, 6):
+    action, value = model(history)
+    print(f"turn {turn}: {action}, {value}")
+    if action == "answer":
+        break
+    tools[value]()
+else:
+    print("stopped at the limit of 5 turns")
+'''
+ler = """
+The agent checks the stock five times and never answers. To the model, every turn looks like the first, because the history stays empty.
+
+The limit saved the bill. Without it, this program would not end.
+"""
+conserto = '''
+tools = {"check_stock": lambda: "flour: 30 kg"}
+
+def model(history):
+    return ("answer", history[-1]) if history else ("use", "check_stock")
+
+history = []
+for turn in range(1, 6):
+    action, value = model(history)
+    print(f"turn {turn}: {action}, {value}")
+    if action == "answer":
+        break
+    history.append(tools[value]())
+else:
+    print("stopped at the limit of 5 turns")
+'''
+porque = "Observing is part of the loop. The result of the tool must go back into the context, whole or summarised. Keep the limit even after the fix: a real model can repeat itself for other reasons too."
+
+[agora]
+pedido = "Turn the loop into a function `run(stock)`, which returns the answer and the number of turns. Compare a day without flour with a day with 30 kg. The model does not change."
+dica = "Create the tools inside the function, using the parameter. Give the answer back with `return` instead of `break`."
+solucao = '''
+def model(history):
+    if not history:
+        return "use", "check_stock"
+    if history[-1] == "flour: 0 kg":
+        return "use", "check_delivery"
+    return "answer", history[-1]
+
+def run(stock):
+    tools = {"check_stock": lambda: stock, "check_delivery": lambda: "delivery tomorrow at 7am"}
+    history = []
+    for turn in range(1, 6):
+        action, value = model(history)
+        if action == "answer":
+            return value, turn
+        history.append(tools[value]())
+    return "stopped at the limit of 5 turns", 5
+
+for stock in ("flour: 0 kg", "flour: 30 kg"):
+    value, turn = run(stock)
+    print(f"{stock} -> {value}, turns: {turn}")
+'''
+explica = "The same code took three turns on one day and two on the other. That is the strength of an agent, because it adapts, and also its cost: you do not know in advance how many turns you will pay for. That is why the limit counts steps, money and time."
+
+[lembrar]
+resumo = "Decide, act, observe, repeat. And stop, with an answer or at a limit."
+[[lembrar.perguntas]]
+p = "What is the difference between an agent and a fixed workflow?"
+r = "In a fixed workflow, the code writes the order of the steps. In an agent, the model picks the next step on every turn."
+[[lembrar.perguntas]]
+p = "Who runs the tool?"
+r = "The program. The model only writes the request, and that gap is where permission, approval and logging go."
+[[lembrar.perguntas]]
+p = "What did the paper that named the ReAct loop propose?"
+r = "Alternating reasoning and action: the model writes what it is thinking, acts, sees the result and carries on."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yao and others (2022), ReAct: Synergizing Reasoning and Acting in Language Models"
+url = "https://doi.org/10.48550/arxiv.2210.03629"
+apoia = "The loop in which the model alternates reasoning and action, with results from external sources. DOI 10.48550/arxiv.2210.03629."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Anthropic, Building effective agents (2024)"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+apoia = "The difference between a workflow with a written path and an agent that directs its own process."
+
+[[visuais]]
+id = "gato"
+secao = "imagine"
+titulo = "Each clue decides where to look next"
+como = "Illustration. Follow the yellow dot: from the open gate to the roof where the cat is."
+alt = "A yard with an open gate, the neighbour's house and a cat on the roof, joined by a dotted path"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="196" width="400" height="54" fill="#13251f"/><g stroke="#8a6a45" stroke-width="7"><path d="M12 196V140M36 196V140M8 154H40M8 178H40M112 196V140M136 196V140M160 196V140M108 154H164M108 178H164"/></g><g stroke="#cbd5e1" stroke-width="5" fill="none"><path d="M44 196V136L70 150V210zM44 166L70 180"/></g><path d="M224 196V116H372V196z" fill="#22303f"/><path d="M206 118L298 54 390 118z" fill="#b8434f"/><rect x="278" y="146" width="38" height="50" fill="#8a5a35"/><rect x="238" y="136" width="26" height="24" fill="#facc15"/><rect x="332" y="136" width="26" height="24" fill="#facc15"/><g fill="#e6edf3"><ellipse cx="300" cy="44" rx="20" ry="12"/><circle cx="322" cy="34" r="9"/><path d="M315 28l1-10 7 7zM323 25l8-7 0 10z"/><path d="M282 44q-16-4-12-20" fill="none" stroke="#e6edf3" stroke-width="5" stroke-linecap="round"/></g><path d="M84 176Q160 110 196 150T298 72" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M84 176Q160 110 196 150T298 72"/></circle><g font-size="17" fill="#e6edf3"><text x="58" y="232" text-anchor="middle">gate</text><text x="248" y="56" text-anchor="end">roof</text></g></svg>
+'''
+
+[[visuais]]
+id = "ciclo"
+secao = "linhas"
+titulo = "The loop turns until it answers or hits the limit"
+como = "Cycle. Start at the top and follow the arrows. The program's limit is in the centre."
+alt = "Cycle with three steps: decide, act and observe, with the limit of five turns in the centre"
+spec = '''
+{"type":"cycle","title":"","represents":"one turn of the agent","width":640,"radius":120,"center":"up to 5 turns","steps":[{"label":"Decide","sub":"use or answer?","kind":"app"},{"label":"Act","sub":"call the tool","kind":"gold"},{"label":"Observe","sub":"what came back?","kind":"env"}]}
+'''

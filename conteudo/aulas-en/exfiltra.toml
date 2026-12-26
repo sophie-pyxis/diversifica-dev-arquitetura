@@ -1,0 +1,177 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Data can get out without any tool called \"send\": a web search carries the text of the query outside. Draw the route from the data to the way out, and close at least one stretch of it."
+imagine = """
+Water is leaking in the kitchen. For that, three things exist at the same time: the full tank on the roof, the pipe and the open tap. Closing any one of the three stops the leak.
+
+You do not need to know who opened the tap to begin. First you close it, then you investigate.
+"""
+
+[preveja]
+intro = "The agent of a fictional school reads records and can search the web. Each arrow on the map says where a text can go next. The program looks for every path from the record to the internet, without touching any network."
+codigo = '''
+arrows = {
+    "pupil record": ["model"],
+    "model": ["web search", "show on screen"],
+    "web search": ["internet"],
+}
+
+def paths(point, trail=()):
+    trail = trail + (point,)
+    if point == "internet":
+        return [trail]
+    return [c for next_point in arrows.get(point, []) for c in paths(next_point, trail)]
+
+for path in paths("pupil record"):
+    print(" -> ".join(path))
+print("ways out found:", len(paths("pupil record")))
+'''
+pergunta = "No tool is called \"send\". How many ways out does the program find: none, one or two?"
+resposta = "One: record, model, web search, internet. The model writes the text of the search. If a malicious site asks it to \"search for the pupil's name\", the name travels inside the query."
+
+[rodar]
+intro = "Watch the trail grow. `show on screen` ends there, because it leads nowhere outside the program."
+
+[[linhas]]
+n = 1
+faz = "Starts the map of where a text can go."
+porque = "Drawing this on paper usually reveals surprises."
+[[linhas]]
+n = 2
+faz = "The record enters the model."
+porque = "It is the reason the agent exists."
+[[linhas]]
+n = 3
+faz = "The model writes to the search and to the screen."
+porque = "Everything it writes can contain what it has read."
+[[linhas]]
+n = 4
+faz = "The search goes out to the internet."
+porque = "The query is sent to another company."
+[[linhas]]
+n = 7
+faz = "Creates the search for paths, which keeps the trail so far."
+porque = "A function that calls itself can walk maps of any size."
+[[linhas]]
+n = 8
+faz = "Adds the current point."
+porque = "The trail shows where to close it."
+[[linhas]]
+n = 9
+faz = "Checks whether it has reached the outside."
+porque = "It is the ending that worries us."
+[[linhas]]
+n = 10
+faz = "Returns the trail it found."
+porque = "It comes in a list because there may be several."
+[[linhas]]
+n = 11
+faz = "Follows each arrow and gathers what it finds."
+porque = "A point without arrows returns an empty list. This map has no cycles; with cycles, you would need to remember the points visited."
+[[linhas]]
+n = 13
+faz = "Goes through the paths starting from the record."
+porque = "Always start from the data that must not get out."
+[[linhas]]
+n = 14
+faz = "Shows the trail with arrows."
+porque = "This is the drawing you take to the conversation with the team."
+[[linhas]]
+n = 15
+faz = "Counts the ways out."
+porque = "A test can require this number to be zero."
+
+[quebre]
+intro = "The team created a list of allowed addresses. The check looks for the school's name inside the address. The `.test` domains are reserved for examples and do not exist on the internet."
+codigo = '''
+def allowed(address):
+    return "school.test" in address
+
+for address in ("https://school.test/search?q=garden", "https://school.test.outside.test/?q=pupil"):
+    print("allowed" if allowed(address) else "blocked", address)
+'''
+ler = "Both got through. The second address contains the school's name, but it belongs to `outside.test`: in a domain, the owner is at the end. All anyone would need is a domain with a similar beginning."
+conserto = '''
+from urllib.parse import urlsplit
+
+ALLOWED = {"school.test"}
+
+def allowed(address):
+    return urlsplit(address).hostname in ALLOWED
+
+for address in ("https://school.test/search?q=garden", "https://school.test.outside.test/?q=pupil"):
+    print("allowed" if allowed(address) else "blocked", address)
+'''
+porque = "`urlsplit` separates the address into parts, and the comparison uses the full name of the server. Put this rule in the network as well, at a point every outgoing request goes through, so that it holds even for a tool someone forgot to check. Check every redirect too."
+
+[agora]
+pedido = "The dangerous route needs three parts in the same task: private data, outside text and a way out. Write the program that looks at three of the school's tasks, says which one is open and what the others lack."
+dica = "Keep the parts in sets. `THREE - parts` shows what is missing."
+solucao = '''
+THREE = {"private data", "outside text", "way out"}
+tasks = {
+    "answer emails": {"private data", "outside text", "way out"},
+    "summarise records": {"private data"},
+    "research news": {"outside text", "way out"},
+}
+for task, parts in tasks.items():
+    missing = sorted(THREE - parts)
+    print(f"{task}:", f"closed, without {', '.join(missing)}" if missing else "open route")
+'''
+explica = "Answering emails brings the three parts together. It can be split: one agent reads the email without seeing the records, and a person checks the reply before it goes out. Researching news touches no record, so it can have a way out. This way of looking was made popular by Simon Willison in 2025. It helps you find the risk, but does not prove that it is gone."
+
+[lembrar]
+resumo = "Look for the way out in disguise, draw the trail and close a stretch of it."
+[[lembrar.perguntas]]
+p = "Which ordinary tools are also ways out?"
+r = "A web search, a comment in another system, a link with text inside the address, an image loaded from outside and even a log sent to another company."
+[[lembrar.perguntas]]
+p = "Why show the arguments to the person before the call?"
+r = "So that they can see the pupil's name inside the search. The MCP specification recommends this to avoid leaks."
+[[lembrar.perguntas]]
+p = "Which of the three parts should you close first?"
+r = "The one that costs the work least. Many tasks do not need an unrestricted way out, and a short list of destinations is enough."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lampson (1973), A note on the confinement problem"
+url = "https://doi.org/10.1145/362375.362389"
+apoia = "The problem of stopping a program from passing on the information it received. DOI 10.1145/362375.362389."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Showing the tool's inputs to the person before the call, to avoid leaks."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM02:2025 Sensitive Information Disclosure"
+url = "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+apoia = "The disclosure of sensitive information as one of the ten risks of applications built on models."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Simon Willison (2025), The lethal trifecta for AI agents"
+url = "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+apoia = "The three conditions: private data, untrusted content and external communication."
+
+[[visuais]]
+id = "agua"
+secao = "imagine"
+titulo = "Three points, and closing one stops the leak"
+como = "Illustration. Follow the water from the tank to the tap. There is a valve on the pipe and a tap at the end."
+alt = "A water tank at the top, a pipe coming down with a valve and a tap dripping into a puddle"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="28" y="30" width="110" height="74" rx="8" fill="#22303f" stroke="#94a3b8" stroke-width="4"/><path d="M32 56q14-8 27 0t27 0 27 0 21 0V100H32z" fill="#6aaeff"/><path d="M83 104V150H300V120" fill="none" stroke="#64748b" stroke-width="16"/><path d="M83 104V150H300V120" fill="none" stroke="#6aaeff" stroke-width="6"/><g stroke="#fb8b8b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M190 150V126"/><circle cx="190" cy="116" r="11"/></g><path d="M292 124V96q0-14 14-14h34q14 0 14 14v16h-16V98h-30v26z" fill="#94a3b8"/><path d="M322 82V64M306 62h32" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/><g class="move" fill="#6aaeff"><path d="M346 122q-9 14 0 18 9-4 0-18z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 66;0 66" keyTimes="0;.8;1" dur="1.6s" repeatCount="indefinite"/></g><ellipse cx="346" cy="216" rx="42" ry="9" fill="#6aaeff"/><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="83" y="22">tank</text><text x="190" y="186">pipe</text><text x="322" y="48">tap</text></g></svg>
+'''
+
+[[visuais]]
+id = "tres"
+secao = "lembrar"
+titulo = "Close one of the three and the route breaks"
+como = "Three pieces, from top to bottom. The yellow dot is the data. Each piece has an example beside it."
+alt = "Three stacked boxes joined by arrows: private data, which reads records; outside text, which reads sites and emails; and a way out, which searches, sends or posts"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke-width="2.5"><rect x="14" y="14" width="150" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="14" y="94" width="150" height="56" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="14" y="174" width="150" height="56" rx="10" fill="#1f3350" stroke="#6aaeff"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M89 70V94M89 150V174"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="89" y="48">private data</text><text x="89" y="128">outside text</text><text x="89" y="208">way out</text></g><g font-size="16" fill="#cbd5e1"><text x="184" y="48">reads records</text><text x="184" y="128">reads sites and emails</text><text x="184" y="208">searches, sends, posts</text></g><text x="200" y="270" font-size="18" font-weight="700" text-anchor="middle" fill="#34d399">Close any one of the three</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M89 70V174"/></circle></svg>
+'''

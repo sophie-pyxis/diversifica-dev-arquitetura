@@ -1,0 +1,225 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The MCP message is the same in both transports. What changes is the path and the boundary: with stdio, the server is a process on your machine; with HTTP, anyone who can reach the address can knock on the door."
+imagine = """
+To talk to someone in the room next door, you slip a note under the door. To talk to someone in another city, you send a letter: envelope, address, sender, and someone at the other end who checks who wrote it.
+
+The message can be the same. The letter needs more care because it goes through the street.
+"""
+
+[preveja]
+intro = """
+**stdio** is a process's standard input and output: the client starts the server and the two exchange one message per line. **Streamable HTTP** sends each message in a POST to a single address.
+
+The code builds the same message for both paths, without starting a process or opening the network. To keep it short, we left out the `_meta` field, which a real request must have.
+"""
+codigo = '''
+import json
+
+params = {"name": "add_note", "arguments": {"text": "bread\nmilk"}}
+request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
+
+line = json.dumps(request) + "\n"
+breaks = line.count("\n")
+print("line for stdio:", breaks)
+
+headers = {
+    "MCP-Protocol-Version": "2026-07-28",
+    "Mcp-Method": request["method"],
+    "Mcp-Name": params["name"],
+}
+body = json.dumps(request)
+for name, value in headers.items():
+    print(f"{name}: {value}")
+print("same message in both:", body == line.strip())
+'''
+pergunta = "The text of the note has two lines, bread and milk. On stdio, does the message take one, two or three lines?"
+resposta = "One. Inside JSON, the line break becomes the two characters `\\n`. The only real break is the one at the end, which says \"the message is over\". That is why stdio forbids line breaks in the middle of a message."
+
+[rodar]
+intro = "Look at the three HTTP headers: they repeat data that is already in the body. A load balancer can read the header without opening the message."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON library."
+porque = "Both transports carry JSON-RPC in UTF-8."
+[[linhas]]
+n = 3
+faz = "Picks the tool and a two-line note."
+porque = "The text with a break is there to test the limit of stdio."
+[[linhas]]
+n = 4
+faz = "Builds the request."
+porque = "It does not know which way it will travel."
+[[linhas]]
+n = 6
+faz = "Writes the request on one line and adds the final break."
+porque = "On stdio, the line break separates one message from the next."
+[[linhas]]
+n = 7
+faz = "Counts the real line breaks."
+porque = "It is the evidence that the note did not split the message."
+[[linhas]]
+n = 8
+faz = "Shows the number."
+porque = "If it were 2, the server would read two meaningless pieces."
+[[linhas]]
+n = 10
+faz = "Starts the HTTP headers."
+porque = "They are required on every POST that calls a tool."
+[[linhas]]
+n = 11
+faz = "States the protocol version."
+porque = "It has to match the one in the body of a complete request."
+[[linhas]]
+n = 12
+faz = "Copies the method."
+porque = "This allows different rules for `tools/list` and `tools/call` at the edge of the network."
+[[linhas]]
+n = 13
+faz = "Copies the name of the tool."
+porque = "This allows a limit on how often this tool is called."
+[[linhas]]
+n = 15
+faz = "Writes the body of the POST."
+porque = "The body is the truth; the header is a mirror."
+[[linhas]]
+n = 16
+faz = "Goes through the headers."
+porque = "They are pairs of name and value, as in any HTTP request."
+[[linhas]]
+n = 17
+faz = "Shows each one."
+porque = "Notice that none of them carries a secret: anyone on the path can read them."
+[[linhas]]
+n = 18
+faz = "Compares the two bodies."
+porque = "Changing the transport does not change the meaning."
+
+[arquitetura]
+decisao = "A fictional cooperative has 12 shops and a server that looks up the stock of all of them. It chose Streamable HTTP, behind the gateway that already exists, with a token per person. The price is running one more service and looking after authentication, headers and call limits."
+validade = """
+This holds while several people use the same server. If the tool starts to read only files on the user's own machine, go back to stdio, which opens no port at all.
+
+Review it with each new version of the protocol: in the 2026-07-28 one, HTTP lost its session and gained required headers.
+"""
+[[arquitetura.opcoes]]
+nome = "Streamable HTTP behind the gateway, with a token"
+ganha = "One place to update, authorise and log."
+custa = "One more service, with authentication and availability to look after."
+motivo = "Chosen: the stock is shared and needs to know who looked it up."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "stdio on every computer"
+ganha = "No open port and no new service."
+custa = "Dozens of installations to update, and a stock password on each machine."
+motivo = "Turned down: the scattered password costs more than the service."
+[[arquitetura.opcoes]]
+nome = "HTTP without authentication, \"because it is the internal network\""
+ganha = "Ready in an afternoon."
+custa = "Any machine on the network can call the tools, and nobody knows who it was."
+motivo = "Turned down: being on the network does not prove who the person is."
+
+[quebre]
+intro = "A notice went into the server, through an ordinary `print`. Here two in-memory text boxes, `StringIO`, play the parts of stdout and stderr."
+codigo = '''
+import io
+import json
+
+output, log = io.StringIO(), io.StringIO()
+print("Server ready", file=output)
+print(json.dumps({"jsonrpc": "2.0", "id": 1, "result": {}}), file=output)
+read_back = json.loads(output.getvalue().splitlines()[0])
+print("client read id", read_back["id"])
+'''
+ler = """
+`JSONDecodeError: Expecting value: line 1 column 1` says that the very first character was not JSON. The client expected a message and received the notice "Server ready".
+
+This is one of the first stumbles when writing a local server: a test `print` spoils the channel.
+"""
+conserto = '''
+import io
+import json
+
+output, log = io.StringIO(), io.StringIO()
+print("Server ready", file=log)
+print(json.dumps({"jsonrpc": "2.0", "id": 1, "result": {}}), file=output)
+read_back = json.loads(output.getvalue().splitlines()[0])
+print("client read id", read_back["id"])
+'''
+porque = "On stdio, standard output is for MCP messages only. Notices go to standard error: in Python, `print(..., file=sys.stderr)`. Do not write passwords there either, because the client may keep that text."
+
+[agora]
+pedido = "Write the `gatekeeper` of the HTTP server. If there is an `Origin` and it is not on the list, answer 403. If the `Mcp-Name` header differs from the name in the body, answer 400 with error -32020. Otherwise, go ahead."
+dica = "A program that is not a browser usually sends no `Origin`. Use `get`, and treat a missing value separately from a wrong one."
+solucao = '''
+ORIGINS = {"https://panel.cooperative.test"}
+
+def gatekeeper(headers, body):
+    origin = headers.get("Origin")
+    if origin is not None and origin not in ORIGINS:
+        return "403, origin refused"
+    if headers.get("Mcp-Name") != body["params"]["name"]:
+        return "400, error -32020"
+    return "200, go ahead"
+
+body = {"params": {"name": "add_note"}}
+cases = {
+    "cooperative panel": {"Origin": "https://panel.cooperative.test", "Mcp-Name": "add_note"},
+    "unknown site": {"Origin": "https://other.test", "Mcp-Name": "add_note"},
+    "swapped header": {"Mcp-Name": "list_branches"},
+}
+for name, headers in cases.items():
+    print(f"{name}: {gatekeeper(headers, body)}")
+'''
+explica = "Checking `Origin` stops a website open in the browser from talking to a server on your machine, a trick known as DNS rebinding. Checking the header against the body stops the network applying the rule for one tool while the server runs another. The gatekeeper does not replace authentication, which comes in another lesson."
+
+[lembrar]
+resumo = "stdio for what is yours and local; HTTP with authentication for what several people share."
+[[lembrar.perguntas]]
+p = "What changes in the message when you change the transport?"
+r = "Nothing in the body. What changes is the way it is delivered, the headers and who can reach the server."
+[[lembrar.perguntas]]
+p = "Why should a local HTTP server listen only on 127.0.0.1?"
+r = "Because on 0.0.0.0 it accepts connections from other machines on the network."
+[[lembrar.perguntas]]
+p = "Is a stdio server safe because it is local?"
+r = "Not by itself. It runs with the permissions of whoever started it and can read what that person can read. Install only what has been reviewed."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, stdio (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio"
+apoia = "One message per line, stdout for messages only and notices on stderr."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Streamable HTTP (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+apoia = "The required headers, the `Origin` check and the error when header and body disagree."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jackson and others (2009), Protecting browsers from DNS rebinding attacks"
+url = "https://doi.org/10.1145/1462148.1462150"
+apoia = "How a website can use the browser to get past a firewall, and the defences. DOI 10.1145/1462148.1462150."
+
+[[visuais]]
+id = "bilhete"
+secao = "imagine"
+titulo = "The same message, under the door or through the street"
+como = "Illustration. On the left, the note goes to the room next door. On the right, the letter crosses the street and meets a locked door."
+alt = "On the left, a piece of paper slides under a door between two rooms; on the right, an envelope travels along the street to a door with a padlock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="196" width="400" height="54" fill="#0f1419"/><path d="M196 20V230" stroke="#64748b" stroke-width="2" stroke-dasharray="6 6"/><rect x="12" y="36" width="172" height="160" fill="#22303f"/><rect x="72" y="60" width="54" height="130" rx="3" fill="#8a5a35"/><circle cx="116" cy="128" r="5" fill="#facc15"/><g class="move"><rect x="38" y="190" width="40" height="8" fill="#efe6d0"/><animateTransform attributeName="transform" type="translate" values="0 0;66 0;66 0" keyTimes="0;.7;1" dur="3s" repeatCount="indefinite"/></g><path d="M204 208H392" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="14 10"/><rect x="322" y="60" width="62" height="136" rx="3" fill="#8a5a35"/><g><rect x="340" y="122" width="26" height="22" rx="4" fill="#facc15"/><path d="M345 122v-8q8-12 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/></g><g class="move"><g><rect x="212" y="138" width="54" height="36" rx="3" fill="#efe6d0"/><path d="M212 138l27 20 27-20" fill="none" stroke="#b8434f" stroke-width="3"/></g><animateTransform attributeName="transform" type="translate" values="0 0;46 0;46 0" keyTimes="0;.7;1" dur="3s" repeatCount="indefinite"/></g><g font-size="17" text-anchor="middle" fill="#e6edf3"><text x="98" y="26" font-weight="700" fill="#34d399">stdio</text><text x="298" y="26" font-weight="700" fill="#facc15">HTTP</text><text x="98" y="236">room next door</text><text x="298" y="236">street</text></g><text x="392" y="52" font-size="15" text-anchor="end" fill="#cbd5e1">locked door</text></svg>
+'''
+
+[[visuais]]
+id = "fronteira"
+secao = "lembrar"
+titulo = "With HTTP, the boundary runs through the network"
+como = "Two columns with the same core. The dashed line is the trust boundary: whatever comes from outside has to prove who it is."
+alt = "Two columns: inside the machine, with stdin and stdout, a client that starts the server and a credential from the environment; over the network, with POST to one address, an Origin check and a token per person"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke-width="2.5"><rect x="10" y="14" width="184" height="242" rx="12" fill="#13251f" stroke="#34d399"/><rect x="206" y="14" width="184" height="242" rx="12" fill="#2a2614" stroke="#facc15"/></g><g font-size="17" font-weight="700" text-anchor="middle"><text x="102" y="42" fill="#34d399">Inside the machine</text><text x="298" y="42" fill="#facc15">Over the network</text></g><g fill="#17202c" stroke="#64748b"><rect x="18" y="60" width="168" height="40" rx="8"/><rect x="18" y="136" width="168" height="40" rx="8"/><rect x="18" y="200" width="168" height="40" rx="8"/><rect x="214" y="60" width="168" height="40" rx="8"/><rect x="214" y="136" width="168" height="40" rx="8"/><rect x="214" y="200" width="168" height="40" rx="8"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="102" y="85">stdin and stdout</text><text x="102" y="161">the client starts it</text><text x="102" y="225">credential in the env</text><text x="298" y="85">POST to one address</text><text x="298" y="161">checks Origin</text><text x="298" y="225">token per person</text></g><path d="M212 118H384" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="8 5"/><text x="270" y="113" font-size="15" fill="#fb8b8b" text-anchor="middle">boundary</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M366 100V136"/></circle></svg>
+'''

@@ -1,0 +1,177 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um dado pode sair sem que exista uma ferramenta chamada \"enviar\": uma busca na web leva o texto da pergunta para fora. Desenhe o caminho do dado até a saída e feche pelo menos um trecho."
+imagine = """
+A água vaza na cozinha. Para isso, três coisas existem ao mesmo tempo: a caixa cheia no telhado, o cano e a torneira aberta. Quem fecha qualquer uma das três para o vazamento.
+
+Não é preciso saber quem abriu a torneira para começar. Primeiro se fecha, depois se investiga.
+"""
+
+[preveja]
+intro = "O agente de uma escola fictícia lê fichas e pode pesquisar na web. Cada seta do mapa diz para onde um texto pode seguir. O programa procura todos os caminhos da ficha até a internet, sem acessar rede nenhuma."
+codigo = '''
+setas = {
+    "ficha da aluna": ["modelo"],
+    "modelo": ["buscar na web", "mostrar na tela"],
+    "buscar na web": ["internet"],
+}
+
+def caminhos(ponto, trilha=()):
+    trilha = trilha + (ponto,)
+    if ponto == "internet":
+        return [trilha]
+    return [c for proximo in setas.get(ponto, []) for c in caminhos(proximo, trilha)]
+
+for caminho in caminhos("ficha da aluna"):
+    print(" -> ".join(caminho))
+print("saídas encontradas:", len(caminhos("ficha da aluna")))
+'''
+pergunta = "Nenhuma ferramenta se chama \"enviar\". Quantas saídas o programa encontra: nenhuma, uma ou duas?"
+resposta = "Uma: ficha, modelo, busca na web, internet. O modelo escreve o texto da busca. Se um site malicioso pedir \"pesquise o nome da aluna\", o nome viaja dentro da pergunta."
+
+[rodar]
+intro = "Acompanhe a trilha crescer. `mostrar na tela` termina ali, porque não leva a lugar nenhum fora do programa."
+
+[[linhas]]
+n = 1
+faz = "Começa o mapa de para onde um texto pode ir."
+porque = "Desenhar isto em papel já costuma revelar surpresas."
+[[linhas]]
+n = 2
+faz = "A ficha entra no modelo."
+porque = "É o motivo de o agente existir."
+[[linhas]]
+n = 3
+faz = "O modelo escreve para a busca e para a tela."
+porque = "Tudo o que ele escreve pode conter o que ele leu."
+[[linhas]]
+n = 4
+faz = "A busca sai para a internet."
+porque = "A pergunta é enviada a outra empresa."
+[[linhas]]
+n = 7
+faz = "Cria a procura, que guarda a trilha até aqui."
+porque = "Uma função que chama a si mesma percorre mapas de qualquer tamanho."
+[[linhas]]
+n = 8
+faz = "Acrescenta o ponto atual."
+porque = "A trilha mostra por onde fechar."
+[[linhas]]
+n = 9
+faz = "Verifica se chegou fora."
+porque = "É o fim que nos preocupa."
+[[linhas]]
+n = 10
+faz = "Devolve a trilha encontrada."
+porque = "Vem em uma lista porque pode haver várias."
+[[linhas]]
+n = 11
+faz = "Segue cada seta e junta o que achar."
+porque = "Um ponto sem seta devolve uma lista vazia. Este mapa não tem voltas; com voltas, seria preciso lembrar os pontos visitados."
+[[linhas]]
+n = 13
+faz = "Percorre os caminhos a partir da ficha."
+porque = "Comece sempre pelo dado que não pode sair."
+[[linhas]]
+n = 14
+faz = "Mostra a trilha com setas."
+porque = "É o desenho que se leva para a conversa com a equipe."
+[[linhas]]
+n = 15
+faz = "Conta as saídas."
+porque = "Um teste pode exigir que este número seja zero."
+
+[quebre]
+intro = "A equipe criou uma lista de endereços permitidos. A conferência procura o nome da escola dentro do endereço. Os domínios `.test` são reservados para exemplos e não existem na internet."
+codigo = '''
+def permitido(destino):
+    return "escola.test" in destino
+
+for destino in ("https://escola.test/busca?q=horta", "https://escola.test.fora.test/?q=aluna"):
+    print("permitido" if permitido(destino) else "bloqueado", destino)
+'''
+ler = "Os dois passaram. O segundo endereço contém o nome da escola, mas pertence a `fora.test`: em um domínio, o dono está no fim. Alguém só precisaria registrar um domínio com um começo parecido."
+conserto = '''
+from urllib.parse import urlsplit
+
+PERMITIDOS = {"escola.test"}
+
+def permitido(destino):
+    return urlsplit(destino).hostname in PERMITIDOS
+
+for destino in ("https://escola.test/busca?q=horta", "https://escola.test.fora.test/?q=aluna"):
+    print("permitido" if permitido(destino) else "bloqueado", destino)
+'''
+porque = "`urlsplit` separa o endereço em partes, e a comparação usa o nome inteiro do servidor. Ponha esta regra também na rede, em um ponto por onde toda saída passa, para valer até para uma ferramenta que alguém esqueceu de conferir. Confira também cada redirecionamento."
+
+[agora]
+pedido = "O caminho perigoso precisa de três partes na mesma tarefa: dado privado, texto de fora e saída. Escreva o programa que olha três tarefas da escola, diz qual está aberta e o que falta às outras."
+dica = "Guarde as partes em conjuntos. `TRES - partes` mostra o que falta."
+solucao = '''
+TRES = {"dado privado", "texto de fora", "saída"}
+tarefas = {
+    "responder e-mails": {"dado privado", "texto de fora", "saída"},
+    "resumir fichas": {"dado privado"},
+    "pesquisar notícias": {"texto de fora", "saída"},
+}
+for tarefa, partes in tarefas.items():
+    faltam = sorted(TRES - partes)
+    print(f"{tarefa}:", f"fechado, sem {', '.join(faltam)}" if faltam else "caminho aberto")
+'''
+explica = "Responder e-mails reúne as três partes. Dá para dividir: um agente lê o e-mail sem ver as fichas, e uma pessoa confere a resposta antes de ela sair. Pesquisar notícias não toca em ficha nenhuma, então pode ter saída. Esta forma de olhar foi popularizada por Simon Willison em 2025. Ela ajuda a achar o risco, mas não prova que ele acabou."
+
+[lembrar]
+resumo = "Procure a saída disfarçada, desenhe a trilha e feche um trecho."
+[[lembrar.perguntas]]
+p = "Que ferramentas comuns também são saídas?"
+r = "Busca na web, comentário em outro sistema, link com texto dentro do endereço, imagem carregada de fora e até um registro enviado a outra empresa."
+[[lembrar.perguntas]]
+p = "Por que mostrar os argumentos à pessoa antes da chamada?"
+r = "Para que ela veja o nome da aluna dentro da busca. A especificação do MCP recomenda isso para evitar vazamento."
+[[lembrar.perguntas]]
+p = "Qual das três partes fechar primeiro?"
+r = "A que custa menos ao trabalho. Muitas tarefas não precisam de saída livre, e uma lista curta de destinos resolve."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lampson (1973), A note on the confinement problem"
+url = "https://doi.org/10.1145/362375.362389"
+apoia = "O problema de impedir que um programa passe adiante a informação que recebeu. DOI 10.1145/362375.362389."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Model Context Protocol, Tools (2026-07-28)"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+apoia = "Mostrar as entradas da ferramenta à pessoa antes da chamada, para evitar vazamento."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM02:2025 Sensitive Information Disclosure"
+url = "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+apoia = "A exposição de informação sensível entre os dez riscos de aplicações com modelos."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Simon Willison (2025), The lethal trifecta for AI agents"
+url = "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+apoia = "As três condições: dado privado, conteúdo não confiável e comunicação para fora."
+
+[[visuais]]
+id = "agua"
+secao = "imagine"
+titulo = "Três pontos, e fechar um já para o vazamento"
+como = "Ilustração. Siga a água da caixa até a torneira. Há um registro no cano e uma torneira no fim."
+alt = "Uma caixa d'água no alto, um cano que desce com um registro e uma torneira pingando em uma poça"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="28" y="30" width="110" height="74" rx="8" fill="#22303f" stroke="#94a3b8" stroke-width="4"/><path d="M32 56q14-8 27 0t27 0 27 0 21 0V100H32z" fill="#6aaeff"/><path d="M83 104V150H300V120" fill="none" stroke="#64748b" stroke-width="16"/><path d="M83 104V150H300V120" fill="none" stroke="#6aaeff" stroke-width="6"/><g stroke="#fb8b8b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M190 150V126"/><circle cx="190" cy="116" r="11"/></g><path d="M292 124V96q0-14 14-14h34q14 0 14 14v16h-16V98h-30v26z" fill="#94a3b8"/><path d="M322 82V64M306 62h32" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/><g class="move" fill="#6aaeff"><path d="M346 122q-9 14 0 18 9-4 0-18z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 66;0 66" keyTimes="0;.8;1" dur="1.6s" repeatCount="indefinite"/></g><ellipse cx="346" cy="216" rx="42" ry="9" fill="#6aaeff"/><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="83" y="22">caixa</text><text x="190" y="186">cano</text><text x="322" y="48">torneira</text></g></svg>
+'''
+
+[[visuais]]
+id = "tres"
+secao = "lembrar"
+titulo = "Feche um dos três e o caminho se quebra"
+como = "Três peças, de cima para baixo. O ponto amarelo é o dado. Cada peça tem um exemplo ao lado."
+alt = "Três caixas empilhadas ligadas por setas: dado privado, que lê fichas; texto de fora, que lê sites e e-mails; e saída, que busca, envia ou publica"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke-width="2.5"><rect x="14" y="14" width="150" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="14" y="94" width="150" height="56" rx="10" fill="#3f2530" stroke="#fb8b8b"/><rect x="14" y="174" width="150" height="56" rx="10" fill="#1f3350" stroke="#6aaeff"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M89 70V94M89 150V174"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="89" y="48">dado privado</text><text x="89" y="128">texto de fora</text><text x="89" y="208">saída</text></g><g font-size="16" fill="#cbd5e1"><text x="184" y="48">lê fichas</text><text x="184" y="128">lê sites e e-mails</text><text x="184" y="208">busca, envia, publica</text></g><text x="200" y="270" font-size="18" font-weight="700" text-anchor="middle" fill="#34d399">Feche um dos três</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M89 70V174"/></circle></svg>
+'''

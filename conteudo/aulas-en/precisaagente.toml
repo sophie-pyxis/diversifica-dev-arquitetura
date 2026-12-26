@@ -1,0 +1,187 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Start with the plainest approach: one call to the model. If it does not reach the target, write a workflow with fixed steps. Use an agent only when the steps cannot be written beforehand and the measurements show that it pays off."
+imagine = """
+To get to the bakery on the corner, you walk. For work, every day along the same route, the bus will do. A taxi is for an address you have never seen, with the road closed and a time to be there.
+
+A taxi will take you to the bakery too. It costs more, and you do not know in advance which way it will go.
+"""
+
+[preveja]
+intro = "A fictional publisher wants to answer requests for reprints. The team tested three approaches on the same 100 cases. The target, agreed beforehand, is to get at least 90 right. The figures are made up."
+codigo = '''
+TARGET = 90
+results = [
+    ("one call", 78, 2),
+    ("fixed workflow", 94, 5),
+    ("agent", 96, 31),
+]
+for name, accuracy, pence in results:
+    passes = accuracy >= TARGET
+    print(f"{name}: {accuracy} correct, {pence} pence per case,", "will do" if passes else "falls short")
+    if passes:
+        break
+print("choice:", name)
+'''
+pergunta = "The agent gets the most right. Does the program choose one call, the fixed workflow or the agent?"
+resposta = "The fixed workflow. It is the first to reach the target, and the loop stops there, before it gets to the agent. The agent's two extra correct answers would cost six times the price and a path that changes with each case."
+
+[rodar]
+intro = "The list is in order of autonomy, from least to most. The `break` is the rule of the lesson."
+
+[[linhas]]
+n = 1
+faz = "Sets the target."
+porque = "If it came after the figures, any result would look good."
+[[linhas]]
+n = 2
+faz = "Starts the list, from least to most autonomous."
+porque = "The order is part of the rule."
+[[linhas]]
+n = 3
+faz = "One call: the code sends the request and receives the text."
+porque = "It is the most predictable and cheapest approach."
+[[linhas]]
+n = 4
+faz = "Fixed workflow: the code decides the steps, and the model helps in some."
+porque = "Each step can be tested on its own."
+[[linhas]]
+n = 5
+faz = "Agent: the model decides the steps."
+porque = "Here the cost is an average, with some cases far more expensive."
+[[linhas]]
+n = 7
+faz = "Goes through the three approaches."
+porque = "Each was measured on the same cases."
+[[linhas]]
+n = 8
+faz = "Compares with the target."
+porque = "The question is \"will it do?\", not \"is it the best?\"."
+[[linhas]]
+n = 9
+faz = "Shows accuracy, cost and conclusion."
+porque = "Whoever approves the spending needs to see all three together."
+[[linhas]]
+n = 10
+faz = "Checks whether it will do."
+porque = "It is the stopping point."
+[[linhas]]
+n = 11
+faz = "Stops at the first one that will do."
+porque = "Going one step higher would add cost without need."
+[[linhas]]
+n = 12
+faz = "Shows the choice."
+porque = "In Python, `name` keeps the last value from the loop."
+
+[arquitetura]
+decisao = "The fictional publisher uses a three-step workflow: the model extracts the title and quantity, the code checks the stock and the model writes the reply. The price is rigidity: 6 in every 100 requests fall outside the plan and go to a person."
+validade = """
+Review this if requests outside the plan pass 15 in every 100, or if they start to need lookups that nobody can list beforehand. Then it is worth measuring an agent for that part alone.
+
+Review it too when model prices change. Redo the measurement with your own cases, because the numbers in this lesson are made up.
+"""
+[[arquitetura.opcoes]]
+nome = "A fixed workflow in three steps"
+ganha = "It reaches the target, with a known cost and testable steps."
+custa = "Unusual requests go to a person."
+motivo = "Chosen: the steps can be written beforehand."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single call"
+ganha = "The cheapest and the fastest."
+custa = "It gets 22 in every 100 wrong, mostly because it does not know the stock."
+motivo = "Turned down: it does not reach the target."
+[[arquitetura.opcoes]]
+nome = "An agent"
+ganha = "It copes better with unusual requests."
+custa = "It costs six times as much and needs limits, permissions and logging."
+motivo = "Turned down: two more correct answers do not pay for the difference."
+
+[quebre]
+intro = "Another team used the same figures and chose the highest accuracy. Look at the bill for a month with 10,000 cases."
+codigo = '''
+CASES = 10_000
+results = {"one call": (78, 2), "fixed workflow": (94, 5), "agent": (96, 31)}
+choice = max(results, key=lambda name: results[name][0])
+print("choice:", choice)
+print("per month:", CASES * results[choice][1] / 100)
+'''
+ler = "It is 3,100 a month, and the fixed workflow would cost 500. The program answered the question \"which one gets the most right?\". Nobody asked \"which one will do?\". With 100 test cases, a difference of two may also be chance."
+conserto = '''
+CASES, TARGET = 10_000, 90
+results = {"one call": (78, 2), "fixed workflow": (94, 5), "agent": (96, 31)}
+good_enough = [name for name in results if results[name][0] >= TARGET]
+choice = min(good_enough, key=lambda name: results[name][1])
+print("choice:", choice)
+print("per month:", CASES * results[choice][1] / 100)
+'''
+porque = "First the target eliminates what will not do. Then, among those that will, cost decides. If none reaches the target, the way forward is to reduce the scope or improve the data, not to jump straight to an agent."
+
+[agora]
+pedido = "Write `step_for`, which asks four questions in order: is the text free-form? is one call enough? are the steps known? are limits, tests and logging ready? Test it with four cases."
+dica = "Each question can end the function with `return`. A \"no\" to the last one is also a decision: do not build it yet."
+solucao = '''
+def step_for(free_text, one_is_enough, known_steps, controls):
+    if not free_text:
+        return "code only"
+    if one_is_enough:
+        return "one call"
+    if known_steps:
+        return "fixed workflow"
+    return "agent" if controls else "do not build it yet"
+
+cases = {
+    "check balance": (False, False, True, False),
+    "summarise a note": (True, True, True, False),
+    "read receipt and open request": (True, False, True, False),
+    "investigate a mismatch in 5 systems": (True, False, False, False),
+}
+for name, answers in cases.items():
+    print(f"{name}: {step_for(*answers)}")
+'''
+explica = "The first case does not even need a model. The last one would need an agent, but the controls are not ready, and the honest answer is to wait. The asterisk in `step_for(*answers)` hands over each item as an argument."
+
+[lembrar]
+resumo = "Go up a step of autonomy only when the one below does not reach the target."
+[[lembrar.perguntas]]
+p = "What sign tells you that a fixed workflow will do?"
+r = "You can write the steps on paper before seeing the case."
+[[lembrar.perguntas]]
+p = "What does an agent need that a single call does not?"
+r = "Limits on turns and cost, permissions per tool, a log of every step and tests that include malicious text."
+[[lembrar.perguntas]]
+p = "Someone asks for \"an agent\" to produce the same monthly report every time. What do you answer?"
+r = "That the steps are known, so a fixed workflow is cheaper and can be tested. If the sources change every month, it is worth measuring again."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Anthropic, Building effective agents (2024)"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+apoia = "Starting with the simplest solution and adding complexity only when it improves the result."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xia and others (2025), Demystifying LLM-Based Software Engineering Agents"
+url = "https://doi.org/10.1145/3715754"
+apoia = "A process with three fixed phases, without letting the model choose the next steps, as an alternative to complex agents. DOI 10.1145/3715754."
+
+[[visuais]]
+id = "caminhos"
+secao = "imagine"
+titulo = "The destination decides the transport"
+como = "Illustration. The bakery is on the corner, work has a bus route and nobody knows the third address."
+alt = "Three lanes: a person on foot near a bakery, a bus on a line with stops and a taxi on a winding road leading to a question mark"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#0f1419"><rect y="66" width="400" height="16"/><rect y="156" width="400" height="16"/></g><path d="M100 246q50-40 100 0t100 0q30-24 56-18" fill="none" stroke="#475569" stroke-width="14"/><g class="move" fill="#34d399"><circle cx="124" cy="26" r="9"/><path d="M124 36v20M124 56l-9 12M124 56l10 12M124 42l-10 8M124 42l11 6" stroke="#34d399" stroke-width="6" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;54 0;0 0" dur="6s" repeatCount="indefinite"/></g><path d="M232 30h56v36h-56z" fill="#8a6a45"/><path d="M226 30h68l-8-14h-52z" fill="#facc15"/><rect x="252" y="42" width="16" height="24" fill="#0f1419"/><g fill="#94a3b8"><circle cx="210" cy="164" r="5"/><circle cx="290" cy="164" r="5"/><circle cx="370" cy="164" r="5"/></g><g class="move"><rect x="102" y="112" width="84" height="42" rx="6" fill="#6aaeff"/><g fill="#0f1419"><rect x="110" y="120" width="16" height="14"/><rect x="130" y="120" width="16" height="14"/><rect x="150" y="120" width="16" height="14"/></g><g fill="#e6edf3"><circle cx="120" cy="156" r="7"/><circle cx="168" cy="156" r="7"/></g><animateTransform attributeName="transform" type="translate" values="0 0;190 0;0 0" dur="7s" repeatCount="indefinite"/></g><g class="pulso"><g><rect x="-16" y="-9" width="32" height="17" rx="5" fill="#facc15"/><rect x="-6" y="-7" width="11" height="13" fill="#0f1419"/><animateMotion dur="6s" repeatCount="indefinite" rotate="auto" path="M100 246q50-40 100 0t100 0q30-24 56-18"/></g></g><text x="378" y="240" font-size="34" font-weight="700" fill="#fb8b8b" text-anchor="middle">?</text><g font-size="17" fill="#e6edf3"><text x="14" y="50">on foot</text><text x="14" y="140">bus</text><text x="14" y="246">taxi</text></g></svg>
+'''
+
+[[visuais]]
+id = "degraus"
+secao = "lembrar"
+titulo = "Three steps up, and the question is who writes the path"
+como = "Read from bottom to top. Each step gives the model more freedom and costs more."
+alt = "Three bands in a staircase: one call, no steps, 2 pence; fixed workflow, steps written by the code, 5 pence; agent, steps chosen by the model, 31 pence"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g stroke-width="2.5"><rect x="12" y="186" width="376" height="70" rx="10" fill="#173a30" stroke="#34d399"/><rect x="62" y="100" width="326" height="70" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="112" y="14" width="276" height="70" rx="10" fill="#3d3617" stroke="#facc15"/></g><g font-size="18" font-weight="700"><text x="28" y="216" fill="#34d399">One call</text><text x="78" y="130" fill="#6aaeff">Fixed workflow</text><text x="128" y="44" fill="#facc15">Agent</text></g><g font-size="16" fill="#cbd5e1"><text x="28" y="242">there are no steps</text><text x="78" y="156">steps: the code</text><text x="128" y="70">steps: the model</text></g><g font-size="17" fill="#e6edf3" text-anchor="end"><text x="376" y="228">2 pence</text><text x="376" y="142">5 pence</text><text x="376" y="56">31 pence</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M12 256V186H62V100H112V14"/></circle></svg>
+'''

@@ -1,0 +1,193 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Dê a cada tarefa do agente uma credencial própria: um ambiente, poucas ações e um prazo curto. Quando o agente errar, o estrago fica do tamanho da credencial."
+imagine = """
+Na autoescola, a primeira aula acontece em uma pista fechada. O carro tem um segundo pedal de freio, do lado de quem ensina, e fica com você por duas horas. Ninguém entrega a chave do carro da família e diz "treine no centro".
+
+Errar faz parte do plano. A pista, o freio e o prazo deixam o erro barato.
+"""
+
+[preveja]
+intro = "Um agente fictício resume recados. A credencial dele diz o ambiente, as ações e em que minuto vence. **Ambiente** é uma cópia separada do sistema: na de teste, os dados são inventados; na de produção, são os das pessoas."
+codigo = '''
+credencial = {"tarefa": "resumir recados", "ambiente": "teste", "acoes": {"ler"}, "vence": 15}
+
+def permite(acao, ambiente, minuto):
+    if minuto >= credencial["vence"]:
+        return "credencial vencida"
+    if ambiente != credencial["ambiente"]:
+        return "outro ambiente"
+    if acao not in credencial["acoes"]:
+        return "ação não concedida"
+    return "permitido"
+
+tentativas = [("ler", "teste", 5), ("ler", "produção", 5), ("apagar", "teste", 5), ("ler", "teste", 20)]
+for acao, ambiente, minuto in tentativas:
+    print(f"{acao} em {ambiente}, no minuto {minuto}: {permite(acao, ambiente, minuto)}")
+'''
+pergunta = "Das quatro tentativas, quantas passam: uma, duas ou três?"
+resposta = "Uma, a primeira. Cada uma das outras muda um detalhe só, e um detalhe já é suficiente para parar: outro ambiente, outra ação ou outro momento."
+
+[rodar]
+intro = "Compare cada linha com a primeira e ache o detalhe que mudou."
+
+[[linhas]]
+n = 1
+faz = "Descreve a credencial de uma tarefa."
+porque = "Ela diz para que serve, onde vale, o que faz e até quando."
+[[linhas]]
+n = 3
+faz = "Cria a conferência."
+porque = "Recebe a ação, o lugar e o momento."
+[[linhas]]
+n = 4
+faz = "Verifica o prazo."
+porque = "Uma credencial esquecida deixa de valer sozinha."
+[[linhas]]
+n = 5
+faz = "Recusa a vencida."
+porque = "O agente pede outra, e o pedido fica registrado."
+[[linhas]]
+n = 6
+faz = "Compara o ambiente."
+porque = "É o que separa um ensaio de um estrago."
+[[linhas]]
+n = 7
+faz = "Recusa o outro ambiente."
+porque = "Vale mesmo que alguém aponte o agente para o lugar errado."
+[[linhas]]
+n = 8
+faz = "Procura a ação entre as concedidas."
+porque = "O que não foi concedido é recusado, sem lista de proibições."
+[[linhas]]
+n = 9
+faz = "Recusa a ação."
+porque = "Resumir recados não pede apagar."
+[[linhas]]
+n = 10
+faz = "Permite."
+porque = "Só passa o que combina em tudo."
+[[linhas]]
+n = 12
+faz = "Monta quatro tentativas."
+porque = "Uma certa e três com um detalhe trocado."
+[[linhas]]
+n = 13
+faz = "Percorre as tentativas."
+porque = "Testar as recusas mostra que as travas funcionam."
+[[linhas]]
+n = 14
+faz = "Mostra a decisão."
+porque = "O motivo ajuda a consertar o pedido, e não a trava."
+
+[arquitetura]
+decisao = "A equipe fictícia cria uma credencial por tarefa e por ambiente, com 15 minutos de validade, emitida na hora por um serviço. O preço é operar esse serviço e esperar meio segundo no começo de cada tarefa."
+validade = """
+Reveja o prazo se as tarefas passarem a durar mais que 15 minutos. Prefira renovar durante a tarefa a dar uma validade longa.
+
+Reveja a lista de ações a cada três meses, comparando o concedido com o usado. Permissão que ninguém usa há um trimestre pode sair.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma credencial curta por tarefa e ambiente"
+ganha = "O erro fica preso a uma tarefa, em um lugar."
+custa = "Um serviço para emitir, e uma lista para manter."
+motivo = "Escolhida: o agente lê textos de fora e pode ser enganado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma credencial só, para tudo"
+ganha = "Nada para operar."
+custa = "Um engano em uma tarefa alcança todas as outras, em produção."
+motivo = "Recusada: o ganho é pequeno perto do que se arrisca."
+[[arquitetura.opcoes]]
+nome = "Usar a credencial da pessoa que programou"
+ganha = "Funciona no primeiro dia."
+custa = "O agente herda tudo o que ela pode, e o registro mostra o nome dela."
+motivo = "Recusada: mistura duas identidades e não vence quando ela sai da equipe."
+
+[quebre]
+intro = "O agente limpa a base de teste toda noite. Qual base usar vem de uma variável de ambiente. Nesta máquina, ninguém a definiu."
+codigo = '''
+import os
+
+def limpar():
+    base = os.environ.get("BASE", "produção")
+    return f"limpando a base de {base}"
+
+print(limpar())
+'''
+ler = """
+O programa ia limpar a base de produção. O segundo argumento de `get` é o valor usado quando a variável falta, e alguém escolheu o mais perigoso.
+
+Aqui só um texto foi impresso. Em um sistema real, a primeira notícia viria das pessoas sem os próprios dados.
+"""
+conserto = '''
+import os
+
+def limpar():
+    base = os.environ.get("BASE")
+    if base is None:
+        return "parou: diga qual base usar"
+    if base != "teste":
+        return "parou: esta tarefa só limpa a base de teste"
+    return f"limpando a base de {base}"
+
+print(limpar())
+'''
+porque = "Sem configuração, o padrão seguro é não fazer nada. A segunda conferência recusa um valor errado. E a terceira trava fica fora deste código: a credencial da tarefa não consegue alcançar a base de produção."
+
+[agora]
+pedido = "Compare o que foi concedido ao agente com o que o registro mostra que ele usou. Mostre o que sobra, para retirar, e o que ele tentou sem ter."
+dica = "A diferença entre conjuntos, `-`, responde às duas perguntas, uma em cada direção."
+solucao = '''
+concedidas = {"ler", "escrever", "exportar", "criar_usuario"}
+registro = ["ler", "ler", "escrever", "ler", "apagar"]
+usadas = set(registro)
+
+print("sobrou:", sorted(concedidas - usadas))
+print("faltou:", sorted(usadas - concedidas))
+'''
+explica = "Sobraram duas permissões, e criar usuário é a mais séria. A tentativa de apagar pede uma conversa antes de qualquer mudança: pode ser uma necessidade nova, um defeito ou um texto plantado. Olhe um período que cubra as tarefas raras, como o fechamento do mês."
+
+[lembrar]
+resumo = "Uma tarefa, um ambiente, poucas ações, pouco tempo."
+[[lembrar.perguntas]]
+p = "Por que não testar o agente com uma cópia dos dados reais?"
+r = "Porque a cópia tem as mesmas pessoas dentro. Use dados inventados, ou mascarados quando isso não servir."
+[[lembrar.perguntas]]
+p = "Quais são as três causas de agência excessiva, segundo a OWASP?"
+r = "Funções demais, permissões demais e autonomia demais."
+[[lembrar.perguntas]]
+p = "Quem deve recusar a ação proibida: o agente ou o sistema final?"
+r = "O sistema final, pela credencial. O agente pode avisar antes, mas a trava não pode depender dele."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP, LLM06:2025 Excessive Agency"
+url = "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+apoia = "As três causas e a recomendação de dar ao agente o mínimo de funções e permissões."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/proc.1975.9939"
+apoia = "Os princípios do menor privilégio e do padrão seguro, em que a falta de permissão é o ponto de partida. DOI 10.1109/proc.1975.9939."
+
+[[visuais]]
+id = "autoescola"
+secao = "imagine"
+titulo = "Pista fechada, segundo freio e hora para devolver"
+como = "Ilustração. O carro dá voltas na pista e não tem saída para a cidade."
+alt = "Um carro amarelo em uma pista oval cercada; ao lado, um pedal de freio e um relógio marcando duas horas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#13251f"/><rect x="10" y="14" width="270" height="222" rx="100" fill="none" stroke="#e6edf3" stroke-width="3" stroke-dasharray="4 8"/><rect x="28" y="32" width="234" height="186" rx="84" fill="#2a3139"/><rect x="80" y="82" width="130" height="86" rx="42" fill="#13251f"/><rect x="54" y="57" width="182" height="136" rx="63" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="12 10"/><text x="145" y="131" font-size="17" text-anchor="middle" fill="#e6edf3">pista fechada</text><g class="pulso"><g><rect x="-17" y="-10" width="34" height="20" rx="6" fill="#facc15"/><rect x="-6" y="-8" width="12" height="16" rx="2" fill="#1f3350"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="M117 57H173A63 68 0 0 1 173 193H117A63 68 0 0 1 117 57z"/></g></g><g><path d="M318 40V80" stroke="#94a3b8" stroke-width="8"/><rect x="300" y="78" width="56" height="30" rx="5" fill="#94a3b8"/><path d="M308 86h40M308 94h40M308 102h40" stroke="#14181d" stroke-width="3"/><text x="334" y="130" font-size="17" text-anchor="middle" fill="#e6edf3">freio</text></g><circle cx="334" cy="178" r="26" fill="#efe6d0" stroke="#6aaeff" stroke-width="4"/><path d="M334 178V160M334 178l12 7" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><text x="334" y="228" font-size="17" text-anchor="middle" fill="#e6edf3">duas horas</text></svg>
+'''
+
+[[visuais]]
+id = "ambientes"
+secao = "lembrar"
+titulo = "Dois ambientes, duas credenciais, nenhum caminho entre eles"
+como = "Compare as colunas. O que o agente pode apagar em teste, ele não alcança em produção."
+alt = "Duas caixas separadas por uma parede: teste, com dados inventados e credencial que lê e apaga; produção, com dados de verdade e credencial que só lê e vence em 15 minutos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke-width="2.5"><rect x="8" y="14" width="172" height="222" rx="12" fill="#13251f" stroke="#34d399"/><rect x="220" y="14" width="172" height="222" rx="12" fill="#2b1c23" stroke="#fb8b8b"/></g><g font-size="18" font-weight="700" text-anchor="middle"><text x="94" y="42" fill="#34d399">Teste</text><text x="306" y="42" fill="#fb8b8b">Produção</text></g><g fill="#17202c" stroke="#64748b"><rect x="18" y="58" width="152" height="44" rx="8"/><rect x="230" y="58" width="152" height="44" rx="8"/></g><g stroke="#facc15" stroke-width="2.5" fill="#2a2614"><rect x="18" y="122" width="152" height="100" rx="8"/><rect x="230" y="122" width="152" height="100" rx="8"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="94" y="86">dados inventados</text><text x="306" y="86">dados de verdade</text><text x="94" y="150" fill="#facc15" font-weight="700">credencial A</text><text x="306" y="150" fill="#facc15" font-weight="700">credencial B</text><text x="94" y="178">lê e apaga</text><text x="306" y="178">só lê</text><text x="94" y="206" font-size="15" fill="#cbd5e1">vence em 15 min</text><text x="306" y="206" font-size="15" fill="#cbd5e1">vence em 15 min</text></g><rect x="194" y="8" width="12" height="234" fill="#8a5a35"/><g stroke="#5e3b20" stroke-width="2"><path d="M194 32h12M194 62h12M194 92h12M194 122h12M194 152h12M194 182h12M194 212h12"/></g></svg>
+'''
