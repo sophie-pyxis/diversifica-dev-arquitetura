@@ -125,6 +125,16 @@ class Leitor:
 
     def formula(self, tex: str, bloco: bool = False) -> str:
         saida = convert(tex.strip(), display="block" if bloco else "inline")
+        # `1{,}3` é um número só: 1,3.
+        virgula = re.compile(
+            r"<mn>(\d+)</mn>\s*<mrow>\s*<mo>(?:,|&#x0*2C;)</mo>\s*</mrow>\s*<mn>(\d+)</mn>", re.I
+        )
+        while (novo := virgula.sub(r"<mn>\1,\2</mn>", saida)) != saida:
+            saida = novo
+        virgula2 = re.compile(
+            r"<mn>([\d,]+)</mn>\s*<mrow>\s*<mo>(?:,|&#x0*2C;)</mo>\s*</mrow>\s*<mn>(\d+)</mn>", re.I
+        )
+        saida = virgula2.sub(r"<mn>\1,\2</mn>", saida)
         return re.sub(r'\s*xmlns="[^"]+"', "", saida, count=1)
 
     def citar(self, dentro: str) -> str:
