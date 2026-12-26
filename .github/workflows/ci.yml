@@ -6,6 +6,9 @@ permissions: { contents: read }
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { grupo: [geral, '1', '2', '3'] }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -15,4 +18,11 @@ jobs:
         with: { node-version: '26.8.1' }
       - run: pip install -r requirements-dev.txt
       - run: ruff check . && ruff format --check .
+      # A chave de cada execução guardada inclui o código e as versões. Mudou algo, roda de novo.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/execucoes
+          key: execucoes-${{ matrix.grupo }}-${{ hashFiles('ferramentas/**', 'requirements-dev.txt') }}-${{ github.sha }}
+          restore-keys: execucoes-${{ matrix.grupo }}-${{ hashFiles('ferramentas/**', 'requirements-dev.txt') }}-
       - run: pytest -q -n auto
+        env: { GRUPO: '${{ matrix.grupo }}', PARTES: '3' }
