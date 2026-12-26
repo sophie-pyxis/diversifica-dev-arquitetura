@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Decisions, drawings, migration and security appear together in any real proposal. This review mixes the blocks, so that you find out what you recognise without the title as a clue."
+imagine = """
+Someone who only rehearses the first page of a piece plays the first page very well. At the concert, the conductor asks for "bar 40", and the hands do not know where to come in.
+
+Today you start in the middle. When you get stuck, note the bar: that is the lesson that deserves a second visit.
+"""
+
+[preveja]
+intro = """
+**Before looking at the code**, answer on paper, without checking. What does an ADR need besides the decision? What is missing from an arrow with no verb? When does going back in a migration stop being possible? What is the difference between the right person and the right permission?
+
+Now read the proposal from the Pauta Viva music school, which is fictional and is replacing its enrolment system. There are four sums, from four blocks.
+"""
+codigo = '''
+weights = {"going back": 3, "cost": 1}
+scores = {"waves": {"going back": 4, "cost": 2}, "single switch": {"going back": 1, "cost": 4}}
+totals = {option: sum(weights[c] * s[c] for c in weights) for option, s in scores.items()}
+print("Decision:", max(totals, key=totals.get), totals)
+
+arrows = [("screen", "enrolment", "asks for places"), ("enrolment", "notices", "")]
+print("Arrows with no verb:", [(a, b) for a, b, verb in arrows if not verb])
+
+last_good = 0
+for wave, error in [(10, 0.2), (40, 0.3), (100, 1.1)]:
+    if error > 0.5:
+        break
+    last_good = wave
+print("Stable wave:", last_good)
+
+granted, used = ["read", "write", "delete"], ["read", "write"]
+print("Remove:", [p for p in granted if p not in used])
+'''
+pergunta = "The 100% wave had 1.1% of errors, with a limit of 0.5%. At which wave does the school stay: 10, 40 or 100?"
+resposta = "At 40. `break` leaves before the bad wave is kept, and `last_good` is still the previous one. The other three answers: waves wins by 14 to 7, the arrow to notices has no verb, and the delete permission can go."
+
+[rodar]
+intro = "For each line on the screen, name the block: decision, drawing, migration or security. Then, in your head, change the weight of cost to 5 and see whether the decision changes."
+
+[[linhas]]
+n = 1
+faz = "Sets the weight of each criterion."
+porque = "The weight is what the school values, and it has to be agreed before the scores."
+[[linhas]]
+n = 2
+faz = "Gives the two options scores from 0 to 4."
+porque = "They are opinions, written down so that they can be challenged."
+[[linhas]]
+n = 3
+faz = "Adds up weight times score."
+porque = "The total organises the conversation. It does not replace the reason."
+[[linhas]]
+n = 4
+faz = "Shows the winner and the totals."
+porque = "The distance between 14 and 7 is information too."
+[[linhas]]
+n = 6
+faz = "Lists the arrows in the drawing."
+porque = "Source, target and what happens."
+[[linhas]]
+n = 7
+faz = "Finds the arrows with no verb."
+porque = "Without a verb, nobody knows whether it is a request, an event or a load."
+[[linhas]]
+n = 9
+faz = "Starts with no good wave."
+porque = "Zero means everything is on the old system."
+[[linhas]]
+n = 10
+faz = "Goes through the waves with their measured error."
+porque = "The errors are invented."
+[[linhas]]
+n = 11
+faz = "Compares with the limit."
+porque = "The limit was chosen before measuring."
+[[linhas]]
+n = 12
+faz = "Stops at the bad wave."
+porque = "The traffic goes back to the last good one."
+[[linhas]]
+n = 13
+faz = "Keeps the wave that passed."
+porque = "Only a wave that met the criterion gets here."
+[[linhas]]
+n = 14
+faz = "Shows where it stayed."
+porque = "The migration waits until the cause is found."
+[[linhas]]
+n = 16
+faz = "Lists what was granted and what was used."
+porque = "The evidence comes from the log."
+[[linhas]]
+n = 17
+faz = "Shows what to remove."
+porque = "Before that, ask about rare uses."
+
+[arquitetura]
+decisao = "Pauta Viva migrates in waves, one course at a time, with a single owner for the data in each phase, and keeps the old system receiving a copy of new enrolments until the last wave has completed a month. The price is six months with two systems and a daily check."
+validade = """
+**The weight changed.** With cost weighing 5, the picture flips: 22 for waves and 23 for the single switch. A decision that changes over one point needs more evidence.
+
+**The copy to the old system stopped.** Without it, going back loses enrolments. Fix it before the next wave.
+
+**The school became small.** With 30 students, a rehearsed switch in the holidays costs less than two systems.
+"""
+[[arquitetura.opcoes]]
+nome = "Waves by course, with a copy to the old system"
+ganha = "Going back is still possible, and an error affects one course."
+custa = "Two systems and a daily check for six months."
+motivo = "Chosen: lessons do not stop, and going back weighs 3."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single switch in the holidays"
+ganha = "One system by February."
+custa = "If it fails when term starts, it affects the whole school."
+motivo = "Turned down: it scored 1 on going back, the heaviest criterion."
+[[arquitetura.opcoes]]
+nome = "Stay on the old system"
+ganha = "No new risk."
+custa = "Enrolment stays on paper in two courses."
+motivo = "Turned down: the problem behind the project would remain."
+
+[quebre]
+intro = "In the 40% wave, a defect forced a return. The team pointed everything at the old system. It had not been receiving a copy of the new enrolments."
+codigo = '''
+old = ["Ana", "Beto"]
+new = ["Ana", "Beto"]
+new.append("Cida")
+live = old
+print("Enrolments after going back:", live)
+'''
+ler = "Cida is gone. She enrolled in the new system, and going back brought the earlier list. From the first piece of data that exists only in the new system, pointing at the old one is no longer a full return."
+conserto = '''
+old = ["Ana", "Beto"]
+new = ["Ana", "Beto"]
+
+def enrol(name):
+    new.append(name)
+    old.append(name)
+
+enrol("Cida")
+missing = [name for name in new if name not in old]
+print("Can we go back?", not missing)
+live = old
+print("Enrolments after going back:", live)
+'''
+porque = "The copy to the old system keeps the way back open, and the check proves it before the decision. Two writes in a row, as here, can fail halfway. In a real system, use an outbox or change data capture, and let a single system own the data."
+
+[agora]
+pedido = "Build your own review plan. You answered the four questions at the start. Give each block a score from 0 to 2 for what you remembered without checking. Show the order of review, from worst to best, and in how many days to revisit each: score 0 in 1 day, 1 in 3 days, 2 in 7 days."
+dica = "Use `sorted` by score and a dictionary from score to days. The intervals are this lesson's suggestion."
+solucao = '''
+scores = {"decision": 2, "drawing": 0, "migration": 1, "security": 1}
+days = {0: 1, 1: 3, 2: 7}
+for block in sorted(scores, key=scores.get):
+    print(f"{block}: revisit in {days[scores[block]]} day(s)")
+'''
+explica = "Drawing comes first. Review by answering on paper again before rereading the lesson: searching your memory teaches more than running your eyes over the text. The answers from the start: context, rejected alternatives, price and a trigger for review; what happens between the two pieces; when data appears that exists only in the new system; and an authenticated person may have no right to that object."
+
+[lembrar]
+resumo = "Answer before rereading, mix the blocks and go back to where you got stuck."
+[[lembrar.perguntas]]
+p = "A decision won by one point. What do you do?"
+r = "I test the sensitivity: I change the weights a little and see whether the result flips. If it does, I look for more evidence or choose the more reversible option."
+[[lembrar.perguntas]]
+p = "What question does an arrow in a diagram have to answer?"
+r = "What happens between the two pieces, in which direction, and whether the one asking has to wait."
+[[lembrar.perguntas]]
+p = "What proves that the way back in a migration still exists?"
+r = "A recent rehearsal, and a check that the old system has the new data."
+[[lembrar.perguntas]]
+p = "In an interview: \"summarise one of your architectures in two minutes\""
+r = "Problem and constraint, decision, what I turned down and why, the price, how I go back, and the number that would change my mind."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpicke and Roediger (2008), The Critical Importance of Retrieval for Learning"
+url = "https://doi.org/10.1126/science.1152408"
+apoia = "With foreign vocabulary, repeated testing greatly helped later recall; repeated studying did not. DOI 10.1126/science.1152408."
+[[fontes]]
+tipo = "cientifica"
+texto = "Tyree and Akerman (2005), Architecture Decisions: Demystifying Architecture"
+url = "https://doi.org/10.1109/MS.2005.27"
+apoia = "Documenting the major decisions makes the reasoning clear to everyone involved. DOI 10.1109/MS.2005.27."
+
+[[visuais]]
+id = "blocos"
+secao = "imagine"
+titulo = "Four blocks, a single proposal"
+como = "Board. Each box is a block of the level, with the question it asks. The yellow dot jumps from one to another, like the review."
+alt = "Four boxes: decide asks why this one; draw asks who talks to whom; migrate asks how do I go back; protect asks who may"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><rect x="14" y="14" width="182" height="92" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="105" y="54.95" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Decide</text><text x="105" y="76.95" font-size="15" fill="#a9b7c6" text-anchor="middle">why this one?</text><rect x="204" y="14" width="182" height="92" rx="10" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="295" y="54.95" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Draw</text><text x="295" y="76.95" font-size="15" fill="#a9b7c6" text-anchor="middle">who talks to whom?</text><rect x="14" y="118" width="182" height="92" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="105" y="158.95" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Migrate</text><text x="105" y="180.95" font-size="15" fill="#a9b7c6" text-anchor="middle">how do I go back?</text><rect x="204" y="118" width="182" height="92" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="2"/><text x="295" y="158.95" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Protect</text><text x="295" y="180.95" font-size="15" fill="#a9b7c6" text-anchor="middle">who may?</text><circle cx="200" cy="112" r="0" fill="none"/><g class="move"><circle cx="105" cy="98" r="5" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;190 0;0 104;190 104;0 0" calcMode="discrete" dur="6s" repeatCount="indefinite"/></g><text x="200" y="248" font-size="15" fill="#a9b7c6" text-anchor="middle">answer all four</text><text x="200" y="268" font-size="15" fill="#a9b7c6" text-anchor="middle">before opening the code</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "quebre"
+titulo = "Without the copy, going back loses Cida"
+como = "Comparison of two lists. The dashed box is what was missing in the old one. The yellow arrow is the copy that keeps the way back open."
+alt = "Old list with Ana and Beto and an empty space; new list with Ana, Beto and Cida; an arrow copies Cida to the old one"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="100" y="30" font-size="16" fill="#94a3b8" text-anchor="middle" font-weight="700">Old</text><text x="300" y="30" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">New</text><rect x="30" y="60" width="140" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="85.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana</text><rect x="30" y="118" width="140" height="40" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="100" y="143.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Beto</text><rect x="230" y="60" width="140" height="40" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="85.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Ana</text><rect x="230" y="118" width="140" height="40" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="143.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Beto</text><rect x="230" y="176" width="140" height="40" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="300" y="201.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Cida</text><rect x="30" y="176" width="140" height="40" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="100" y="201.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">missing here</text><path d="M230 196 L172 196" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M172 196L182.0 190.0L182.0 202.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M230 196 L172 196"/></circle><text x="200" y="246" font-size="15" fill="#facc15" text-anchor="middle">the copy keeps the way back open</text></svg>
+'''

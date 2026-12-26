@@ -1,0 +1,201 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A fast balance is a copy. It is honest when it says which entry it was worked out up to, separates what is pending and never decides a purchase alone."
+imagine = """
+At the bakery, Dona Zica's notebook has one line per purchase. In the corner of the cover, in pencil, is the total, so that nobody has to add everything up for each loaf.
+
+The pencil is quick and may be behind. So she writes "up to line 18". When someone disputes the bill, nobody looks at the cover: they add up the notebook.
+"""
+
+[preveja]
+intro = """
+**The case.** Passe da Feira is a fictional prepaid card used at street market stalls. The ledger keeps every movement with a number. A payment that was authorised and has not been completed yet stays as `pending`.
+
+The app already has a copy: a balance of 500, worked out up to entry 1.
+"""
+codigo = '''
+entries = [
+    (1, 500, "completed"),
+    (2, -80, "completed"),
+    (3, -60, "pending"),
+]
+balance = sum(amount for number, amount, state in entries if state == "completed")
+reserved = -sum(amount for number, amount, state in entries if state == "pending")
+available = balance - reserved
+last = max(number for number, amount, state in entries)
+print(f"Balance {balance}, available {available}, up to entry {last}")
+copy_balance, copy_up_to = 500, 1
+print("Copy is behind by", last - copy_up_to, "entries")
+'''
+pergunta = "How much can the person still spend: 360, 420 or 500?"
+resposta = "360. The balance is 420, and 60 is already promised to a stall. The copy says 500 and it is not wrong: it is right up to entry 1. Without that \"up to\", the screen would show an old number that looks new."
+
+[rodar]
+intro = "Compare three numbers: `balance`, `available` and `copy_balance`. Each answers a different question, and the screen has to say which one it is showing."
+
+[[linhas]]
+n = 1
+faz = "Opens the ledger."
+porque = "It is the source of truth. It only receives new rows."
+[[linhas]]
+n = 2
+faz = "A top-up of 500."
+porque = "Number 1 is its position in the account."
+[[linhas]]
+n = 3
+faz = "A completed purchase."
+porque = "It has already left the balance."
+[[linhas]]
+n = 4
+faz = "A purchase authorised and not completed."
+porque = "It may be completed or undone."
+[[linhas]]
+n = 6
+faz = "Adds up only what was completed."
+porque = "A balance is never typed in: it is a sum."
+[[linhas]]
+n = 7
+faz = "Adds up what is promised."
+porque = "The sign flips so that the amount shows as positive."
+[[linhas]]
+n = 8
+faz = "Works out what can still be spent."
+porque = "This is the answer that matters in the queue at the stall."
+[[linhas]]
+n = 9
+faz = "Finds the last number."
+porque = "It is the version of the balance."
+[[linhas]]
+n = 10
+faz = "Shows all three together."
+porque = "An amount without a version does not tell you which one is newer."
+[[linhas]]
+n = 11
+faz = "Fetches the app's copy."
+porque = "The copy keeps the pair, and not only the amount."
+[[linhas]]
+n = 12
+faz = "Measures how far behind the copy is."
+porque = "The delay becomes a number you can watch."
+
+[arquitetura]
+decisao = "Passe da Feira shows the balance from a copy that is ready to read, with its version and time. To authorise a purchase, it asks the ledger. Every night, a program compares the two. The price is keeping the same data in two shapes and accepting that the screen falls a few moments behind."
+validade = """
+**The ledger answers fast enough.** If adding up or reading the balance in the ledger itself fits the time target, the copy only adds work.
+
+**The nightly check often finds a difference.** The fault is in whatever builds the copy. Fix it before building another screen on top of it.
+
+**The person writes and then reads.** After a purchase, the screen waits for the new version or shows the purchase as pending.
+"""
+[[arquitetura.opcoes]]
+nome = "A copy to show, the ledger to decide"
+ganha = "A fast screen, and spending that is always checked."
+custa = "A copy to build, watch and rebuild."
+motivo = "Chosen: people look at the balance a hundred times for each purchase."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything straight from the ledger"
+ganha = "A single place, always current."
+custa = "The hundred looks compete with purchases at peak time."
+motivo = "Turned down for now. It would be the first choice with little traffic."
+[[arquitetura.opcoes]]
+nome = "Everything from the copy, even authorising"
+ganha = "The fastest path."
+custa = "When it is behind, it authorises money that has already gone."
+motivo = "Turned down: a negative balance costs more than a few milliseconds."
+
+[quebre]
+intro = "In the queue for sweetcorn, the system authorised the purchase by looking at the copy, which was two entries behind."
+codigo = '''
+ledger = [500, -80, -400]
+copy = 500
+purchase = 100
+if copy >= purchase:
+    ledger.append(-purchase)
+print("Balance in the ledger:", sum(ledger))
+'''
+ler = "The balance ended up at minus 80. The copy said 500, and the ledger had only 20. The mistake was using a number made for showing in a decision that moves money."
+conserto = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE account (id TEXT, available INTEGER CHECK (available >= 0))")
+with db:
+    db.execute("INSERT INTO account VALUES ('zica', 20)")
+
+def buy(amount):
+    with db:
+        changed = db.execute(
+            "UPDATE account SET available = available - ? WHERE id = 'zica' AND available >= ?",
+            (amount, amount),
+        ).rowcount
+    return "authorised" if changed else "refused"
+
+print("Purchase of 100:", buy(100))
+print("Purchase of 15:", buy(15))
+print("Available:", db.execute("SELECT available FROM account").fetchone()[0])
+'''
+porque = "Checking and deducting happen in the same command, in the database that rules. Two purchases at the same time cannot use the same money, and `CHECK` holds back a future slip. The copy is still good for showing."
+
+[agora]
+pedido = "Write the nightly check. For each account, compare the copy with the ledger **at the same version**. Show three results: matches, behind or different. Only the different one needs a person."
+dica = "Add up the ledger entries only up to the version the copy says it has. Being behind is not an arithmetic error."
+solucao = '''
+ledger = {"zica": [500, -80, -60], "bento": [200, -50], "lara": [90, 10, -30]}
+copies = {"zica": (420, 2), "bento": (150, 2), "lara": (75, 3)}
+for account, entries in ledger.items():
+    amount, version = copies[account]
+    at_version = sum(entries[:version])
+    if amount != at_version:
+        print(f"{account}: different, copy {amount}, ledger {at_version}")
+    elif version < len(entries):
+        print(f"{account}: behind by {len(entries) - version}")
+    else:
+        print(f"{account}: matches")
+'''
+explica = "Zica is one entry behind, which sorts itself out. Lara is at the last version and has 75 instead of 70: her copy has to be rebuilt from the ledger, and the cause investigated. Comparing without the version would accuse Zica by mistake."
+
+[lembrar]
+resumo = "Show the amount, what is pending and the version; decide from the ledger; check every night."
+[[lembrar.perguntas]]
+p = "Why does the balance come with a version number?"
+r = "To know which of two answers is newer and how far behind the copy is."
+[[lembrar.perguntas]]
+p = "What is the difference between balance and available?"
+r = "The balance adds up what was completed. Available also takes off what is already promised."
+[[lembrar.perguntas]]
+p = "In an interview: \"can the balance be out of date?\""
+r = "On the screen, yes, for moments, and it says up to when it is right. In authorisation, no: it reads and deducts at the source, in a single command."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Terry (2013), Replicated data consistency explained through baseball"
+url = "https://doi.org/10.1145/2500500"
+apoia = "Clients that read shared data can be offered different consistency guarantees. DOI 10.1145/2500500."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center, Materialized View pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+apoia = "The copy prepared for reading, which can be rebuilt from the source."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, CREATE TABLE"
+url = "https://www.sqlite.org/lang_createtable.html"
+apoia = "The `CHECK` constraint, tested when a row is inserted or updated."
+
+[[visuais]]
+id = "tela"
+secao = "agora"
+titulo = "The screen says how much, what is pending and up to where"
+como = "Illustration of the app. Available is in green. Pending is in yellow. At the bottom, the entry up to which the number holds."
+alt = "Phone screen with R$360 available, a balance of 420, a pending purchase of 60, one of 80, a top-up of 500 and the words up to entry 3"
+svg = '''
+<svg viewBox="0 0 400 346" font-family="system-ui"><rect width="400" height="346" fill="#0f1419"/><rect x="90" y="8" width="220" height="330" rx="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="170" y="18" width="60" height="7" rx="3.5" fill="#475569"/><text x="200" y="54" font-size="15" fill="#a9b7c6" text-anchor="middle">Available</text><text x="200" y="92" font-size="32" fill="#34d399" text-anchor="middle" font-weight="700">R$360</text><text x="200" y="122" font-size="15" fill="#a9b7c6" text-anchor="middle">balance R$420</text><path d="M106 138H294" stroke="#334155" stroke-width="2"/><text x="106" y="166" font-size="15" fill="#e6edf3" text-anchor="start">Honey stall</text><text x="294" y="166" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">-60</text><text x="106" y="186" font-size="15" fill="#facc15" text-anchor="start">pending</text><text x="106" y="222" font-size="15" fill="#e6edf3" text-anchor="start">Fruit stall</text><text x="294" y="222" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">-80</text><text x="106" y="254" font-size="15" fill="#e6edf3" text-anchor="start">Top-up</text><text x="294" y="254" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">+500</text><path d="M106 272H294" stroke="#334155" stroke-width="2"/><text x="200" y="298" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">up to entry 3</text><text x="200" y="320" font-size="15" fill="#6aaeff" text-anchor="middle">moments ago</text><circle class="move" cx="284" cy="181" r="5" fill="#facc15"><animate attributeName="cy" values="181;176;181" dur="2s" repeatCount="indefinite"/></circle></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "From what came in to what can still be spent"
+como = "Waterfall. Grey bars are totals. The others show what goes out at each step."
+alt = "Top-up of 500, purchase of 80, balance of 420, reservation of 60 and available of 360"
+spec = '''{"type": "waterfall", "title": "", "represents": "from what came in to what is available", "steps": [{"label": "Top-up", "value": 500, "total": true}, {"label": "Purchase", "value": -80}, {"label": "Balance", "value": 420, "total": true}, {"label": "Reserved", "value": -60}, {"label": "Available", "value": 360, "total": true}]}'''

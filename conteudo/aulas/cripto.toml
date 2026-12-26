@@ -1,0 +1,240 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cifrar é a parte curta. O trabalho está nas chaves: quem as guarda, como trocar sem recifrar tudo e o que acontece no dia em que uma se perde."
+imagine = """
+Um condomínio tem 200 armários. Cada armário tem sua chave, e todas as chaves ficam em um cofre com um segredo só. Trocar o segredo do cofre leva um minuto e não mexe em nenhum armário.
+
+Agora imagine duas falhas. Se alguém copiou a chave do armário 12, trocar o segredo do cofre não protege o armário 12. E se o segredo antigo foi jogado fora antes de passar as chaves para o cofre novo, sobrou uma caixa que ninguém abre.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Arquivo Municipal Ipê, fictício, guarda documentos cifrados com a biblioteca `cryptography`. Cada arquivo tem a sua **chave de dados**. Uma **chave-mestra** cifra as chaves de dados. O par arquivo cifrado e chave embrulhada se chama **envelope**.
+
+O ensaio cria tudo na memória e troca a mestra. `Fernet` cifra e também detecta alteração. Em produção, a mestra ficaria em um serviço de chaves, e não no programa.
+"""
+codigo = '''
+from cryptography.fernet import Fernet, MultiFernet
+
+def guardar(arquivo, mestra):
+    chave = Fernet.generate_key()
+    return Fernet(chave).encrypt(arquivo), mestra.encrypt(chave)
+
+def abrir(cifrado, embrulho, mestra):
+    return Fernet(mestra.decrypt(embrulho)).decrypt(cifrado)
+
+def ensaio(arquivo):
+    antiga, nova = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    cifrado, embrulho = guardar(arquivo, antiga)
+    embrulho = MultiFernet([nova, antiga]).rotate(embrulho)
+    return len(cifrado), len(embrulho), abrir(cifrado, embrulho, nova) == arquivo
+
+tamanho, reembrulhado, abriu = ensaio(b"x" * 1_000_000)
+print("Arquivo cifrado:", tamanho, "bytes")
+print("Reescrito na troca:", reembrulhado, "bytes")
+print("Abre só com a mestra nova?", abriu)
+'''
+pergunta = "Para trocar a mestra de um arquivo de 1 milhão de bytes, quanto é preciso reescrever: o arquivo todo, metade ou menos de 200 bytes?"
+resposta = "Menos de 200 bytes: 140. Só a chave embrulhada foi aberta com a mestra antiga e fechada com a nova. O arquivo cifrado não mudou, porque a chave de dados dele continua a mesma. É isso que torna a troca possível com milhões de arquivos."
+
+[rodar]
+intro = "Compare os dois tamanhos. O arquivo cifrado cresceu porque o `Fernet` escreve em texto (base64) e junta data e verificação. As chaves nunca aparecem na tela, e o seu código também não deve mostrá-las."
+
+[[linhas]]
+n = 1
+faz = "Traz a cifra e a versão com várias chaves."
+porque = "É uma biblioteca conhecida e revisada. Inventar a própria cifra é o erro que ela evita."
+[[linhas]]
+n = 3
+faz = "Define como guardar."
+porque = "Recebe o arquivo e a mestra."
+[[linhas]]
+n = 4
+faz = "Cria uma chave só para este arquivo."
+porque = "Um vazamento desta chave alcança um arquivo."
+[[linhas]]
+n = 5
+faz = "Devolve o arquivo cifrado e a chave embrulhada."
+porque = "Os dois ficam guardados juntos. A chave em claro some quando a função termina."
+[[linhas]]
+n = 7
+faz = "Define como abrir."
+porque = "Precisa dos três: arquivo, embrulho e mestra."
+[[linhas]]
+n = 8
+faz = "Abre o embrulho e depois o arquivo."
+porque = "São dois passos. Quem só tem o disco não passa do primeiro."
+[[linhas]]
+n = 10
+faz = "Define o ensaio."
+porque = "As chaves vivem dentro da função, e o programa principal não as vê."
+[[linhas]]
+n = 11
+faz = "Cria a mestra antiga e a nova."
+porque = "Durante a troca, as duas precisam existir."
+[[linhas]]
+n = 12
+faz = "Guarda com a antiga."
+porque = "É a situação de ontem."
+[[linhas]]
+n = 13
+faz = "Reembrulha com a nova."
+porque = "`rotate` abre com a chave que servir e fecha com a primeira da lista."
+[[linhas]]
+n = 14
+faz = "Mede e tenta abrir só com a nova."
+porque = "A troca só termina quando este teste passa."
+[[linhas]]
+n = 16
+faz = "Roda com um arquivo de 1 milhão de bytes."
+porque = "O conteúdo repetido serve ao teste. Ele não aparece na cifra."
+[[linhas]]
+n = 17
+faz = "Mostra o tamanho do arquivo cifrado."
+porque = "Este número não foi reescrito."
+[[linhas]]
+n = 18
+faz = "Mostra o que foi reescrito."
+porque = "É o custo da troca, por arquivo."
+[[linhas]]
+n = 19
+faz = "Confirma que abre."
+porque = "Sem esta linha, a troca é uma esperança."
+
+[arquitetura]
+decisao = "O Arquivo usa o serviço de chaves do provedor para a mestra, uma chave de dados por arquivo, troca anual da mestra e um ensaio de abertura por trimestre. O preço é depender desse serviço para abrir qualquer documento, pagar por chamada e guardar as mestras antigas enquanto houver embrulho feito com elas."
+validade = """
+**Uma chave de dados vazou.** A troca da mestra não resolve. Recifre os arquivos dela com chave nova e trate como incidente.
+
+**A lei ou o contrato exige custódia própria.** Pode ser preciso um equipamento dedicado, com gente para operar e plano para quando ele falhar.
+
+**Os documentos vivem mais que a cifra.** Um acervo de 50 anos pede revisão do algoritmo, e não só da chave.
+"""
+[[arquitetura.opcoes]]
+nome = "Mestra no serviço de chaves, envelope por arquivo"
+ganha = "Troca barata, registro de uso e vazamento limitado a um arquivo."
+custa = "Dependência do serviço e custo por chamada."
+motivo = "Escolhida: são milhões de arquivos e três pessoas na equipe."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma chave só para tudo"
+ganha = "Pouca coisa para administrar."
+custa = "Trocar obriga a recifrar o acervo. Um vazamento abre tudo."
+motivo = "Recusada: a troca levaria semanas, e por isso ninguém a faria."
+[[arquitetura.opcoes]]
+nome = "Equipamento próprio de chaves"
+ganha = "Custódia nas mãos do Arquivo."
+custa = "Compra, plantão e cópia segura das chaves em outro lugar."
+motivo = "Recusada por ora: perder o equipamento sem cópia seria perder o acervo."
+
+[quebre]
+intro = "A troca foi feita com pressa. A mestra antiga foi destruída antes de reembrulhar as chaves."
+codigo = '''
+from cryptography.fernet import Fernet
+
+def ensaio():
+    antiga, nova = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    embrulho = antiga.encrypt(Fernet.generate_key())
+    del antiga
+    return nova.decrypt(embrulho)
+
+ensaio()
+'''
+ler = "`InvalidToken` não diz \"chave errada\" nem \"dado alterado\". Diz que aquilo não abre com esta chave. Aqui a antiga não existe mais, então o arquivo está perdido. Uma cifra boa não tem porta dos fundos: perder a chave é perder o dado."
+conserto = '''
+from cryptography.fernet import Fernet, MultiFernet
+
+def ensaio():
+    antiga, nova = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    embrulhos = [antiga.encrypt(Fernet.generate_key()) for _ in range(3)]
+    novos = [MultiFernet([nova, antiga]).rotate(e) for e in embrulhos]
+    abertos = [nova.decrypt(e) for e in novos]
+    if len(abertos) == len(embrulhos):
+        del antiga
+        return "todos abrem com a nova; a antiga pode sair"
+    return "manter a antiga"
+
+print(ensaio())
+'''
+porque = "A ordem é: criar a nova, reembrulhar, provar que tudo abre e só então aposentar a antiga. Serviços de chaves costumam impor uma espera antes de apagar. Use essa espera para procurar embrulhos esquecidos, inclusive nas cópias de segurança."
+
+[agora]
+pedido = "Uma chave de dados vazou em um registro. Mostre com verdadeiro ou falso: a chave vazada ainda abre o arquivo depois da troca da mestra? E depois de recifrar o arquivo com uma chave nova? Faça tudo dentro de uma função e não imprima nenhuma chave."
+dica = "Escreva `abre(chave, cifrado)`, que tenta decifrar e devolve `False` se vier `InvalidToken`."
+solucao = '''
+from cryptography.fernet import Fernet, InvalidToken
+
+def abre(chave, cifrado):
+    try:
+        Fernet(chave).decrypt(cifrado)
+        return True
+    except InvalidToken:
+        return False
+
+def ensaio():
+    vazada, chave_nova = Fernet.generate_key(), Fernet.generate_key()
+    cifrado = Fernet(vazada).encrypt(b"planta do teatro")
+    mestra_nova = Fernet(Fernet.generate_key())
+    embrulho = mestra_nova.encrypt(vazada)
+    depois_da_troca = abre(vazada, cifrado)
+    recifrado = Fernet(chave_nova).encrypt(Fernet(vazada).decrypt(cifrado))
+    return depois_da_troca, abre(vazada, recifrado)
+
+troca, recifra = ensaio()
+print("Vazada abre depois de trocar a mestra?", troca)
+print("Vazada abre depois de recifrar?", recifra)
+'''
+explica = "Trocar a mestra não muda a chave de dados, então a vazada continua abrindo. Só recifrar protege daqui para a frente. Quem copiou o arquivo antigo junto com a chave ainda consegue ler a cópia: por isso o vazamento também é um incidente, com análise do que foi lido."
+
+[lembrar]
+resumo = "Uma chave por arquivo, uma mestra por cima, troca ensaiada e nada apagado antes da prova."
+[[lembrar.perguntas]]
+p = "Trocar a mestra resolve o vazamento de uma chave de dados?"
+r = "Não. A chave de dados é a mesma dentro do embrulho novo. É preciso recifrar os arquivos dela."
+[[lembrar.perguntas]]
+p = "Contra quem o disco cifrado não protege?"
+r = "Contra quem tem permissão para ler. Para essa pessoa, o sistema decifra. Ali o controle é o acesso."
+[[lembrar.perguntas]]
+p = "E o dado que viaja pela rede?"
+r = "Usa TLS. A versão 1.3 está descrita hoje na RFC 9846, que substituiu a RFC 8446."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o que acontece se você perder a chave-mestra?\""
+r = "Perco tudo o que depende dela. Por isso ela tem cópia em custódia separada, espera antes de apagar, alarme de exclusão e um ensaio periódico de abertura de um arquivo antigo."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), NIST SP 800-57 Part 1 Rev. 5: Recommendation for key management"
+url = "https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+apoia = "O tempo de uso de uma chave, a recuperação de chaves e o que considerar antes de decidir. DOI 10.6028/NIST.SP.800-57pt1r5."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Rotate AWS KMS keys"
+url = "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+apoia = "A troca da chave no serviço não recifra os dados nem reduz o efeito de uma chave de dados comprometida."
+[[fontes]]
+tipo = "oficial"
+texto = "cryptography, Fernet (symmetric encryption)"
+url = "https://cryptography.io/en/latest/fernet/"
+apoia = "`Fernet`, `MultiFernet` e o método `rotate`."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9846, The Transport Layer Security (TLS) Protocol Version 1.3"
+url = "https://www.rfc-editor.org/rfc/rfc9846.html"
+apoia = "A descrição vigente do TLS 1.3, que torna obsoleta a RFC 8446."
+
+[[visuais]]
+id = "envelope"
+secao = "rodar"
+titulo = "A mestra só toca na chave, nunca no arquivo"
+como = "Ilustração. A chave-mestra, no alto, fecha a chave de dados. A chave de dados fecha o arquivo. Os dois ficam no mesmo envelope."
+alt = "A chave-mestra fora do envelope cifra a chave de dados, que fica ao lado do arquivo cifrado"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="130" y="14" width="140" height="44" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="41.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Chave-mestra</text><g transform="translate(34 36) scale(1.2)"><circle cx="0" cy="0" r="9" fill="none" stroke="#facc15" stroke-width="5"/><path d="M9 0H38M30 0v9M37 0v9" stroke="#facc15" stroke-width="5" fill="none"/></g><text x="200" y="78" font-size="15" fill="#a9b7c6" text-anchor="middle">fecha e abre só a chave</text><path d="M200 86 L200 118" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 118L194.0 108.0L206.0 108.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 86 L200 118"/></circle><rect x="20" y="120" width="360" height="126" rx="14" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><path d="M20 134L200 160L380 134" stroke="#c084fc" stroke-width="2" fill="none" opacity=".5"/><rect x="32" y="168" width="134" height="62" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="99" y="194.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Chave de dados</text><text x="99" y="214.25" font-size="15" fill="#a9b7c6" text-anchor="middle">embrulhada</text><rect x="194" y="168" width="174" height="62" rx="10" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="281" y="194.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Arquivo cifrado</text><text x="281" y="214.25" font-size="15" fill="#a9b7c6" text-anchor="middle">não muda na troca</text><path d="M166 199 L192 199" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M192 199L182.0 205.0L182.0 193.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M166 199 L192 199"/></circle><text x="200" y="274" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">envelope: os dois guardados juntos</text></svg>
+'''
+[[visuais]]
+id = "vidachave"
+secao = "quebre"
+titulo = "Entre a ativa e a destruída existe uma espera"
+como = "Estados de uma chave-mestra. A passagem para destruída só acontece depois da prova."
+alt = "Uma chave ativa passa a só abrir quando chega a nova, e é destruída depois que tudo foi reembrulhado e testado"
+spec = '''{"type": "state", "title": "", "represents": "a vida de uma chave-mestra", "states": [{"id": "n", "label": "Ativa", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Só abre", "col": 1, "row": 0}, {"id": "d", "label": "Destruída", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "n", "to": "a", "label": "chega a nova"}, {"from": "a", "to": "d", "label": "tudo reembrulhado"}]}'''

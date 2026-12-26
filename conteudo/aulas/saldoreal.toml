@@ -1,0 +1,201 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um saldo rápido é uma cópia. Ele fica honesto quando diz até que lançamento foi calculado, separa o que está pendente e nunca decide sozinho um gasto."
+imagine = """
+Na padaria, a caderneta de Dona Zica tem uma linha por compra. No canto da capa, a lápis, fica o total, para ninguém somar tudo a cada pão.
+
+O lápis é rápido e pode estar atrasado. Por isso ela escreve "até a linha 18". Quando alguém discute a conta, ninguém olha a capa: soma-se a caderneta.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Passe da Feira é um cartão pré-pago fictício, usado em barracas de rua. O livro de lançamentos guarda cada movimento com um número. Um pagamento autorizado que ainda não foi concluído fica como `pendente`.
+
+O app já tem uma cópia: saldo 500, calculado até o lançamento 1.
+"""
+codigo = '''
+lancamentos = [
+    (1, 500, "concluído"),
+    (2, -80, "concluído"),
+    (3, -60, "pendente"),
+]
+saldo = sum(valor for numero, valor, estado in lancamentos if estado == "concluído")
+reservado = -sum(valor for numero, valor, estado in lancamentos if estado == "pendente")
+disponivel = saldo - reservado
+ultimo = max(numero for numero, valor, estado in lancamentos)
+print(f"Saldo {saldo}, disponível {disponivel}, até o lançamento {ultimo}")
+copia_saldo, copia_ate = 500, 1
+print("Cópia atrasada em", ultimo - copia_ate, "lançamentos")
+'''
+pergunta = "Quanto a pessoa ainda pode gastar: 360, 420 ou 500?"
+resposta = "360. O saldo é 420, e 60 já estão prometidos a uma barraca. A cópia diz 500 e não está errada: ela está certa até o lançamento 1. Sem esse \"até\", a tela mostraria um número velho com cara de novo."
+
+[rodar]
+intro = "Compare três números: `saldo`, `disponivel` e `copia_saldo`. Cada um responde a uma pergunta diferente, e a tela precisa dizer qual está mostrando."
+
+[[linhas]]
+n = 1
+faz = "Abre o livro de lançamentos."
+porque = "Ele é a fonte da verdade. Só recebe linhas novas."
+[[linhas]]
+n = 2
+faz = "Uma carga de 500."
+porque = "O número 1 é a posição dela na conta."
+[[linhas]]
+n = 3
+faz = "Uma compra concluída."
+porque = "Já saiu do saldo."
+[[linhas]]
+n = 4
+faz = "Uma compra autorizada e não concluída."
+porque = "Ela pode virar concluída ou ser desfeita."
+[[linhas]]
+n = 6
+faz = "Soma só o que foi concluído."
+porque = "O saldo nunca é digitado: ele é uma soma."
+[[linhas]]
+n = 7
+faz = "Soma o que está prometido."
+porque = "O sinal troca para o valor aparecer positivo."
+[[linhas]]
+n = 8
+faz = "Calcula o que ainda dá para gastar."
+porque = "É a resposta que interessa na fila da barraca."
+[[linhas]]
+n = 9
+faz = "Acha o último número."
+porque = "É a versão do saldo."
+[[linhas]]
+n = 10
+faz = "Mostra os três juntos."
+porque = "Valor sem versão não permite saber qual é o mais novo."
+[[linhas]]
+n = 11
+faz = "Recupera a cópia do app."
+porque = "A cópia guarda o par, e não só o valor."
+[[linhas]]
+n = 12
+faz = "Mede o atraso da cópia."
+porque = "O atraso vira um número que se pode vigiar."
+
+[arquitetura]
+decisao = "O Passe da Feira mostra o saldo a partir de uma cópia pronta para leitura, com a versão e o horário. Para autorizar uma compra, consulta o livro. Toda noite, um programa compara os dois. O preço é manter duas formas do mesmo dado e aceitar que a tela fique alguns instantes para trás."
+validade = """
+**O livro responde rápido o suficiente.** Se somar ou ler o saldo no próprio livro cabe na meta de tempo, a cópia só acrescenta trabalho.
+
+**A conferência noturna acha diferença com frequência.** O defeito está em quem monta a cópia. Corrija antes de criar outra tela em cima dela.
+
+**A pessoa grava e lê em seguida.** Depois de uma compra, a tela espera a versão nova ou mostra a compra como pendente.
+"""
+[[arquitetura.opcoes]]
+nome = "Cópia para mostrar, livro para decidir"
+ganha = "Tela rápida e gasto sempre conferido."
+custa = "Uma cópia para montar, vigiar e refazer."
+motivo = "Escolhida: são cem olhadas no saldo para cada compra."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo direto no livro"
+ganha = "Um lugar só, sempre atual."
+custa = "As cem olhadas disputam com as compras no horário de pico."
+motivo = "Recusada agora. Seria a primeira escolha com pouco movimento."
+[[arquitetura.opcoes]]
+nome = "Tudo na cópia, inclusive autorizar"
+ganha = "O caminho mais rápido."
+custa = "Com atraso, autoriza dinheiro que já saiu."
+motivo = "Recusada: um saldo negativo custa mais que alguns milissegundos."
+
+[quebre]
+intro = "Na fila da pamonha, o sistema autorizou a compra olhando a cópia, que estava dois lançamentos atrás."
+codigo = '''
+livro = [500, -80, -400]
+copia = 500
+compra = 100
+if copia >= compra:
+    livro.append(-compra)
+print("Saldo no livro:", sum(livro))
+'''
+ler = "O saldo ficou em 80 negativos. A cópia dizia 500, e o livro só tinha 20. O erro foi usar um número feito para mostrar em uma decisão que move dinheiro."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE conta (id TEXT, disponivel INTEGER CHECK (disponivel >= 0))")
+with banco:
+    banco.execute("INSERT INTO conta VALUES ('zica', 20)")
+
+def comprar(valor):
+    with banco:
+        mudou = banco.execute(
+            "UPDATE conta SET disponivel = disponivel - ? WHERE id = 'zica' AND disponivel >= ?",
+            (valor, valor),
+        ).rowcount
+    return "autorizada" if mudou else "recusada"
+
+print("Compra de 100:", comprar(100))
+print("Compra de 15:", comprar(15))
+print("Disponível:", banco.execute("SELECT disponivel FROM conta").fetchone()[0])
+'''
+porque = "Conferir e descontar acontecem no mesmo comando, no banco que manda. Duas compras ao mesmo tempo não passam pelo mesmo dinheiro, e o `CHECK` segura um engano futuro. A cópia continua boa para mostrar."
+
+[agora]
+pedido = "Escreva a conferência da noite. Para cada conta, compare a cópia com o livro **na mesma versão**. Mostre três resultados: confere, atrasada ou diferente. Só a diferente precisa de alguém."
+dica = "Some os lançamentos do livro só até a versão que a cópia diz ter. Atraso não é erro de conta."
+solucao = '''
+livro = {"zica": [500, -80, -60], "bento": [200, -50], "lara": [90, 10, -30]}
+copias = {"zica": (420, 2), "bento": (150, 2), "lara": (75, 3)}
+for conta, lancamentos in livro.items():
+    valor, versao = copias[conta]
+    na_versao = sum(lancamentos[:versao])
+    if valor != na_versao:
+        print(f"{conta}: diferente, cópia {valor}, livro {na_versao}")
+    elif versao < len(lancamentos):
+        print(f"{conta}: atrasada em {len(lancamentos) - versao}")
+    else:
+        print(f"{conta}: confere")
+'''
+explica = "Zica está atrasada em um lançamento, o que se resolve sozinho. Lara está na última versão e tem 75 em vez de 70: a cópia dela precisa ser refeita a partir do livro, e a causa, investigada. Comparar sem a versão acusaria Zica por engano."
+
+[lembrar]
+resumo = "Mostre valor, pendente e versão; decida pelo livro; confira toda noite."
+[[lembrar.perguntas]]
+p = "Por que o saldo vem com um número de versão?"
+r = "Para saber qual de duas respostas é a mais nova e quanto a cópia está atrasada."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre saldo e disponível?"
+r = "O saldo soma o que foi concluído. O disponível desconta também o que já está prometido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o saldo pode ficar desatualizado?\""
+r = "Na tela, sim, por instantes, e ela diz até quando está certa. Na autorização, não: ela lê e desconta na fonte, em um comando só."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Terry (2013), Replicated data consistency explained through baseball"
+url = "https://doi.org/10.1145/2500500"
+apoia = "Quem lê dados compartilhados pode receber garantias diferentes de consistência. DOI 10.1145/2500500."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center, Materialized View pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+apoia = "A cópia preparada para leitura, que pode ser refeita a partir da fonte."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, CREATE TABLE"
+url = "https://www.sqlite.org/lang_createtable.html"
+apoia = "A restrição `CHECK`, conferida quando a linha é inserida ou alterada."
+
+[[visuais]]
+id = "tela"
+secao = "agora"
+titulo = "A tela diz quanto, o que falta e até onde"
+como = "Ilustração do app. Em verde, o disponível. Em amarelo, o pendente. Embaixo, até que lançamento o número vale."
+alt = "Tela de celular com disponível de 360 reais, saldo 420, uma compra pendente de 60, uma de 80, uma carga de 500 e a frase até o lançamento 3"
+svg = '''
+<svg viewBox="0 0 400 346" font-family="system-ui"><rect width="400" height="346" fill="#0f1419"/><rect x="90" y="8" width="220" height="330" rx="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="170" y="18" width="60" height="7" rx="3.5" fill="#475569"/><text x="200" y="54" font-size="15" fill="#a9b7c6" text-anchor="middle">Disponível</text><text x="200" y="92" font-size="32" fill="#34d399" text-anchor="middle" font-weight="700">R$ 360</text><text x="200" y="122" font-size="15" fill="#a9b7c6" text-anchor="middle">saldo R$ 420</text><path d="M106 138H294" stroke="#334155" stroke-width="2"/><text x="106" y="166" font-size="15" fill="#e6edf3" text-anchor="start">Barraca de mel</text><text x="294" y="166" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">-60</text><text x="106" y="186" font-size="15" fill="#facc15" text-anchor="start">pendente</text><text x="106" y="222" font-size="15" fill="#e6edf3" text-anchor="start">Barraca de frutas</text><text x="294" y="222" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">-80</text><text x="106" y="254" font-size="15" fill="#e6edf3" text-anchor="start">Carga</text><text x="294" y="254" font-size="15" fill="#e6edf3" text-anchor="end" font-weight="700">+500</text><path d="M106 272H294" stroke="#334155" stroke-width="2"/><text x="200" y="298" font-size="15" fill="#6aaeff" text-anchor="middle" font-weight="700">até o lançamento 3</text><text x="200" y="320" font-size="15" fill="#6aaeff" text-anchor="middle">agora há pouco</text><circle class="move" cx="284" cy="181" r="5" fill="#facc15"><animate attributeName="cy" values="181;176;181" dur="2s" repeatCount="indefinite"/></circle></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "Do que entrou ao que ainda dá para gastar"
+como = "Cascata. Barras cinza são totais. As outras mostram o que sai em cada passo."
+alt = "Carga de 500, compra de 80, saldo de 420, reserva de 60 e disponível de 360"
+spec = '''{"type": "waterfall", "title": "", "represents": "do que entrou ao disponível", "steps": [{"label": "Carga", "value": 500, "total": true}, {"label": "Compra", "value": -80}, {"label": "Saldo", "value": 420, "total": true}, {"label": "Reserva", "value": -60}, {"label": "Disponível", "value": 360, "total": true}]}'''

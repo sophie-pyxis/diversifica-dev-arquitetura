@@ -1,0 +1,214 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Masking, tokenising and anonymising hide different things. The question that separates them is: with what is left, can someone still get back to the person?"
+imagine = """
+A theatre group wants to show photos of its workshop. In the first, it blurred the faces on the poster, and the original photo stayed in the folder. In the second, it swapped each name for a number, and the list of numbers is in the drawer. In the third, it published only "forty people, half of them beginners".
+
+The third looks safe. If the workshop had only one wheelchair user and the caption said so, the whole town would know who it was.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional street race wants to publish its registration data. The team removed names and document numbers, and left the age band and the start of the postcode. The data is invented.
+
+The program counts how many people look the same in each combination. A combination with only one person still points at someone.
+"""
+codigo = '''
+from collections import Counter
+
+runners = [
+    ("Ana", "30 to 39", "040"),
+    ("Beto", "30 to 39", "040"),
+    ("Caio", "30 to 39", "040"),
+    ("Dora", "40 to 49", "040"),
+    ("Enzo", "40 to 49", "040"),
+    ("Flora", "70 to 79", "041"),
+]
+no_names = [(band, postcode) for name, band, postcode in runners]
+groups = Counter(no_names)
+for group, people in groups.items():
+    print(group, people)
+print("Smallest group:", min(groups.values()))
+'''
+pergunta = "With no names on the list, how big is the smallest group: 1, 2 or 3?"
+resposta = "One. There is only one person aged 70 to 79 with postcode 041. Anyone who saw Flora running knows which row is hers, and everything on that row now has an owner. Removing the name did not remove the person."
+
+[rodar]
+intro = "Look at `no_names` and then at `groups`. Age band and postcode identify nobody when apart. Together, they can. Columns like these are called quasi-identifiers."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It groups equal values and counts them."
+[[linhas]]
+n = 3
+faz = "Opens the list with names."
+porque = "This is the internal data, and it is personal."
+[[linhas]]
+n = 4
+faz = "Ana."
+porque = "Three people share the same band and the same postcode."
+[[linhas]]
+n = 5
+faz = "Beto."
+porque = "Someone looking from outside cannot tell the three apart."
+[[linhas]]
+n = 6
+faz = "Caio."
+porque = "The group protects each person inside it."
+[[linhas]]
+n = 7
+faz = "Dora."
+porque = "A group of two starts here."
+[[linhas]]
+n = 8
+faz = "Enzo."
+porque = "If Dora sees the list, she already knows which row is Enzo's."
+[[linhas]]
+n = 9
+faz = "Flora."
+porque = "A person alone in her combination."
+[[linhas]]
+n = 11
+faz = "Builds the list without names."
+porque = "This is what the team wanted to publish."
+[[linhas]]
+n = 12
+faz = "Counts how many people are in each combination."
+porque = "The risk lies in the combination, and not in the column."
+[[linhas]]
+n = 13
+faz = "Goes through the groups."
+porque = "The reading is per group."
+[[linhas]]
+n = 14
+faz = "Shows each combination and its size."
+porque = "A small number calls for care."
+[[linhas]]
+n = 15
+faz = "Shows the smallest."
+porque = "The worst case decides whether the list can go out."
+
+[arquitetura]
+decisao = "The race uses three techniques for three uses. At the help desk, a mask on the screen. For internal analysis, a code in place of the document number, with the table in a separate vault, and the data is still personal. For the public, only totals of at least 10 people. The price is running the vault and publishing less detail than the press asked for."
+validade = """
+**Another data set to cross with appeared.** A results list with names and times can undo what looks anonymous today. Repeat the test at every publication.
+
+**The group became uniform.** Ten people who look the same, all with the same delicate information, expose all ten. Group size does not see that.
+
+**The code started to travel outside the analysis.** If a partner receives the same code, it can link data sets. Use different codes for each purpose.
+"""
+[[arquitetura.opcoes]]
+nome = "One technique per use"
+ganha = "Each audience gets only what it needs."
+custa = "A vault to run and three rules to explain."
+motivo = "Chosen: the help desk, the analysts and the press ask different questions."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A mask on the screen for everyone"
+ganha = "Quick to turn on."
+custa = "The API and the files still hold the full data."
+motivo = "Turned down on its own: it protects the glance, and not the copy."
+[[arquitetura.opcoes]]
+nome = "Declare it all anonymous and publish the rows"
+ganha = "The press and researchers get detail."
+custa = "A recognised row cannot be recalled."
+motivo = "Turned down: the test found a person on her own."
+
+[quebre]
+intro = "Two departments replaced the registration number with its SHA-256 digest and called the result anonymous. The program compares the two data sets."
+codigo = '''
+import hashlib
+
+def code(number):
+    return hashlib.sha256(number.encode()).hexdigest()
+
+health = {code("0412"): "asthma"}
+purchases = {code("0412"): "large T-shirt"}
+in_common = [c for c in health if c in purchases]
+print("People linked across the data sets:", len(in_common))
+'''
+ler = "The data sets linked up. The digest is always the same for the same input, so it works as a new name. And there are only 10,000 possible numbers, far too few for a digest to hide anyone. The data is still personal."
+conserto = '''
+import hashlib
+import hmac
+import secrets
+
+def rehearsal():
+    keys = {"health": secrets.token_bytes(32), "purchases": secrets.token_bytes(32)}
+    def code(number, use):
+        return hmac.new(keys[use], number.encode(), hashlib.sha256).hexdigest()
+    health = {code("0412", "health"): "asthma"}
+    purchases = {code("0412", "purchases"): "large T-shirt"}
+    in_common = [c for c in health if c in purchases]
+    return len(in_common), code("0412", "health") in health
+
+linked, finds_again = rehearsal()
+print("People linked across the data sets:", linked)
+print("Can the health team still find the record?", finds_again)
+'''
+porque = "With one secret key per purpose, the codes do not match across data sets, and each team still finds its own record. This is pseudonymising: whoever has the key can get back to the person. Under the LGPD, Brazil's data protection law, it is still personal data, and the keys are kept separately."
+
+[agora]
+pedido = "Prepare the publication. Replace the ten-year bands with two wide ones, `up to 49` and `50 or over`, drop the postcode, and publish only groups with at least 3 people. Also say how many people were left out."
+dica = "Count again with `Counter`. The people left out are the total minus the sum of the published groups."
+solucao = '''
+from collections import Counter
+
+ages = [34, 38, 31, 45, 41, 72]
+minimum = 3
+bands = Counter("up to 49" if age < 50 else "50 or over" for age in ages)
+publish = {band: n for band, n in bands.items() if n >= minimum}
+left_out = len(ages) - sum(publish.values())
+print("Publish:", publish)
+print("Left out of the table:", left_out)
+'''
+explica = "One group of five goes out. The 72-year-old is left out, and the note says so without giving the band. Be careful with the total: if the page also publishes \"6 registered\", readers find out that one person is missing. A minimum of 3 is small, chosen only to fit the lesson."
+
+[lembrar]
+resumo = "Test the combination that is left: if it points to one person, the data is still theirs."
+[[lembrar.perguntas]]
+p = "What is the difference between masking and tokenising?"
+r = "Masking hides part of the value from whoever is looking. Tokenising swaps the value for a code, and a table kept separately allows the way back."
+[[lembrar.perguntas]]
+p = "What does the LGPD say about anonymised data?"
+r = "Article 12 does not treat it as personal data, unless the process can be reversed with the holder's own means or with reasonable efforts. The text says to look at cost and time."
+[[lembrar.perguntas]]
+p = "Is a group of ten identical people protected?"
+r = "Not always. If all ten share the same delicate information, knowing that someone is in the group already reveals everything."
+[[lembrar.perguntas]]
+p = "In an interview: \"can we call this data set anonymous?\""
+r = "Only after a written re-identification test, including the other data sets someone could cross it with. Until then, I treat it as personal data and control access."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709 of 14 August 2018 (LGPD, the data protection law), articles 5, 12 and 13"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The definitions of anonymised data and of pseudonymisation, and the reasonable efforts criterion."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sweeney (2002), k-anonymity: a model for protecting privacy"
+url = "https://doi.org/10.1142/S0218488502001648"
+apoia = "The idea that each person should look the same as at least k−1 others, and the attacks that are still possible. DOI 10.1142/S0218488502001648."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rocher, Hendrickx and de Montjoye (2019), Estimating the success of re-identifications in incomplete datasets using generative models"
+url = "https://doi.org/10.1038/s41467-019-10933-3"
+apoia = "A model which estimates that 15 demographic attributes would correctly re-identify 99.98% of Americans. DOI 10.1038/s41467-019-10933-3."
+
+[[visuais]]
+id = "tecnicas"
+secao = "imagine"
+titulo = "Three techniques, three ways back"
+como = "Illustration. Read what is written on the right of each band: it is what still leads to the person."
+alt = "Three bands: a mask with part of the document visible and the original kept; code P-7f31 with a key that allows the way back; a total of 40 people with no individual row"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="200" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">the same document, three treatments</text><rect x="10" y="40" width="380" height="82" rx="12" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="68" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">Mask</text><text x="24" y="104" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">***.456.789-**</text><text x="376" y="68" font-size="15" fill="#a9b7c6" text-anchor="end">the original is still there</text><rect x="10" y="134" width="380" height="82" rx="12" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="24" y="162" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">Tokenise</text><text x="24" y="198" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">P-7f31</text><text x="376" y="162" font-size="15" fill="#a9b7c6" text-anchor="end">the table brings it back</text><rect x="10" y="228" width="380" height="82" rx="12" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="24" y="256" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">Aggregate</text><text x="24" y="292" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">40 registered</text><text x="376" y="256" font-size="15" fill="#a9b7c6" text-anchor="end">no row per person</text><rect x="304" y="76" width="52" height="38" rx="4" fill="#e6edf3"/><path d="M311 86h38M311 95h38M311 104h24" stroke="#64748b" stroke-width="3"/><g class="move"><rect x="298" y="80" width="64" height="13" rx="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18;0 0" dur="3s" repeatCount="indefinite"/></g><g transform="translate(318 190) scale(1)"><circle cx="0" cy="0" r="9" fill="none" stroke="#facc15" stroke-width="5"/><path d="M9 0H38M30 0v9M37 0v9" stroke="#facc15" stroke-width="5" fill="none"/></g><circle cx="310" cy="288" r="7" fill="#34d399"/><circle cx="330" cy="288" r="7" fill="#34d399"/><circle cx="350" cy="288" r="7" fill="#34d399"/><circle cx="320" cy="272" r="7" fill="#34d399"/><circle cx="340" cy="272" r="7" fill="#34d399"/></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "The last bar is a person"
+como = "Bar chart. Each bar is a combination of age and postcode. Its height is the number of people who look the same."
+alt = "Bars: three people aged 30 to 39 in postcode 040, two aged 40 to 49 in 040 and one aged 70 to 79 in 041"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "people per combination", "x": ["30 to 39, 040", "40 to 49, 040", "70 to 79, 041"], "series": [{"name": "People", "values": [3, 2, 1]}]}'''

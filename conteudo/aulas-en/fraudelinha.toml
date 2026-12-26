@@ -1,0 +1,208 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "A fraud score in the middle of a payment has a short deadline and can be wrong. Decide beforehand what happens when it is late, never refuse outright because of a score, and let a person review."
+imagine = """
+At the entrance to a concert, the queue moves every three seconds. The person at the door looks at the ticket and, if something does not match, calls the desk to one side. The desk has time and can listen to the story.
+
+If the ticket reader freezes, the door needs an agreed order: people with standard tickets go in with a mark to be checked later, and access to the VIP area waits. Deciding that with the queue shouting goes badly. And choosing whom to stop by how they look is wrong with or without a queue.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, assesses every outgoing payment made with Pix, Brazil's instant transfer. A model gives a score from 0 to 1 for how far the transaction departs from what is usual for that account. The bank set aside 200 milliseconds for this step.
+
+Scores, times and limits are invented. If the model does not answer in time, a rule agreed with the risk team applies.
+"""
+codigo = '''
+DEADLINE = 200
+
+def decide(amount, score, time):
+    if time > DEADLINE:
+        return "hold for a person" if amount > 300 else "approve and check later"
+    if score >= 0.9:
+        return "hold for a person"
+    if score >= 0.6:
+        return "ask for confirmation"
+    return "approve"
+
+cases = [(120, 0.20, 80), (450, 0.70, 95), (900, 0.95, 90), (5000, 0.10, 450), (80, 0.10, 450)]
+for amount, score, time in cases:
+    print(f"R${amount}, score {score}, {time} ms: {decide(amount, score, time)}")
+'''
+pergunta = "The R$5,000 payment has a low score, 0.10, but the model took 450 ms. What happens: approve, ask for confirmation or hold?"
+resposta = "It is held for a person. The answer came after the deadline, and the journey cannot count on it. Without a score, the amount decides: a high one waits, a low one goes ahead and is checked later. Notice that no path refuses on its own."
+
+[rodar]
+intro = "The last two cases have the same score and the same delay. Only the amount changes, and the decision changes with it. That line is a risk choice, signed by whoever answers for it."
+
+[[linhas]]
+n = 1
+faz = "Sets the deadline for the step, in milliseconds."
+porque = "It is a slice of the time the person waits."
+[[linhas]]
+n = 3
+faz = "Defines the decision."
+porque = "It takes the amount, the score and the time the score took."
+[[linhas]]
+n = 4
+faz = "Asks about the deadline first."
+porque = "A late score cannot be used as if it had arrived."
+[[linhas]]
+n = 5
+faz = "Chooses by the amount."
+porque = "This is degrading: less intelligence, with a limit on losses."
+[[linhas]]
+n = 6
+faz = "Looks at the highest scores."
+porque = "0.9 is a cut-off point, to be reviewed against the results."
+[[linhas]]
+n = 7
+faz = "Holds for a person."
+porque = "The system keeps the money still, and someone decides."
+[[linhas]]
+n = 8
+faz = "Looks at the middle band."
+porque = "Here the customer can settle the doubt herself."
+[[linhas]]
+n = 9
+faz = "Asks for confirmation."
+porque = "One more step for a few people, instead of a refusal."
+[[linhas]]
+n = 10
+faz = "Approves the rest."
+porque = "Most people go through without noticing anything."
+[[linhas]]
+n = 12
+faz = "Lists five cases."
+porque = "In two of them the model is late."
+[[linhas]]
+n = 13
+faz = "Goes through each one."
+porque = "One case for each path of the function."
+[[linhas]]
+n = 14
+faz = "Shows the decision."
+porque = "In production, the reason goes into the log as well."
+
+[arquitetura]
+decisao = "Alameda uses two floors. On the first, rules and a light model decide within 200 ms between approving, confirming and holding. On the second, people and heavier models analyse what was held. The rule for a late model was approved by the risk team. The price is a team on duty and the trouble caused to people who are held by mistake."
+validade = """
+**The review queue went over the deadline.** In the Pix timing manual, version 7.0, a transaction suspected of fraud has up to 30 minutes for authorisation from 8 a.m. to 8 p.m. on working days, and 60 minutes at other times, with exceptions. The person is told and can cancel.
+
+**One group of people is held far more than another.** Stop, investigate the variables and fix them before discussing the cut-off point.
+
+**Running without the model became routine.** If more than 2% of decisions come from the late rule, the problem is the service, and not fraud.
+"""
+[[arquitetura.opcoes]]
+nome = "Two floors, with a rule for delays"
+ganha = "Fast for almost everyone, with a review for the doubtful cases."
+custa = "People on duty, a rule to maintain and honest people being held."
+motivo = "Chosen: mistakes hurt in both directions, and only a person can listen to an explanation."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Refuse automatically above a score"
+ganha = "Nobody on duty."
+custa = "People refused by mistake have no way out."
+motivo = "Turned down: the score measures how unusual something is, and unusual does not mean fraudulent."
+[[arquitetura.opcoes]]
+nome = "Approve everything when the model is down"
+ganha = "The payment never stops."
+custa = "Fraudsters wait for the outage."
+motivo = "Turned down for high amounts. It applies to low ones, with a check later."
+
+[quebre]
+intro = "Someone suggested adding the neighbourhood to the model, because \"it helps to get it right\". The program measures how many **honest** people were held in each neighbourhood. The data is invented."
+codigo = '''
+honest = [
+    {"area": "North", "new_device": False}, {"area": "North", "new_device": False},
+    {"area": "North", "new_device": True}, {"area": "South", "new_device": False},
+    {"area": "South", "new_device": False}, {"area": "South", "new_device": True},
+]
+def hold(person):
+    return person["area"] == "North" or person["new_device"]
+
+for area in ["North", "South"]:
+    group = [p for p in honest if p["area"] == area]
+    print(area, sum(hold(p) for p in group), "of", len(group))
+'''
+ler = "In the North, all three honest people were held. In the South, one was. The two groups behave the same way. The model learned to distrust a place, and place often goes together with income and race. Being right more often on average does not pay for that harm."
+conserto = '''
+honest = [
+    {"area": "North", "new_device": False}, {"area": "North", "new_device": False},
+    {"area": "North", "new_device": True}, {"area": "South", "new_device": False},
+    {"area": "South", "new_device": False}, {"area": "South", "new_device": True},
+]
+def hold(person):
+    return person["new_device"]
+
+for area in ["North", "South"]:
+    group = [p for p in honest if p["area"] == area]
+    print(area, sum(hold(p) for p in group), "of", len(group))
+'''
+porque = "The decision looks at what changed **in that account**, and the neighbourhood stays only in the measurement, to find differences between groups. Removing the column does not guarantee equality, because another one can carry the same information. That is why the measurement goes on every month, with controlled access."
+
+[agora]
+pedido = "The evening brings 90 held payments an hour, and each review takes 8 minutes. Work out how many people are needed. Then work out how long the last held payment waits if there are only 10 people for an hour, and say whether it fits in 60 minutes."
+dica = "Busy people are arrivals per hour times minutes, divided by 60. What is left in the queue after an hour takes the 10 people some time to serve."
+solucao = '''
+import math
+
+per_hour, minutes = 90, 8
+needed = math.ceil(per_hour * minutes / 60)
+team = 10
+served_per_hour = team * 60 / minutes
+left_over = per_hour - served_per_hour
+wait = left_over / served_per_hour * 60
+print("People needed:", needed)
+print(f"With {team}: {left_over:.0f} left in the queue, a wait of {wait:.0f} minutes")
+print("Fits in 60?", wait + minutes <= 60)
+'''
+explica = "That is 12 people busy all the time, with no slack. With 10, the last person in the queue waits 12 minutes plus 8 of review: it fits in an hour, and the queue keeps growing in the next one. The number of people on duty limits the cut-off point. Holding more than you can review is refusing by another name."
+
+[lembrar]
+resumo = "Set the time aside, agree the plan for delays, hold instead of refusing, and measure mistakes by group."
+[[lembrar.perguntas]]
+p = "Why not use the score that arrived late?"
+r = "Because the journey already had to decide. The score still helps the second floor, which can act later."
+[[lembrar.perguntas]]
+p = "Does the LGPD, Brazil's data protection law, deal with automated decisions?"
+r = "Yes. Article 20 gives people the right to ask for a review of decisions made only by automated processing that affect their interests. Check with the legal team how it applies to your case."
+[[lembrar.perguntas]]
+p = "Why does the fraud label arrive late?"
+r = "Because only some transactions are checked, and many people complain days later. The model learns with a delay."
+[[lembrar.perguntas]]
+p = "In an interview: \"the fraud service is down. Approve or refuse?\""
+r = "Neither for everything. There is a rule by amount and risk, approved beforehand, with a limit on losses, an alarm on the volume in that mode and a queue to check later."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dal Pozzolo and others (2018), Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy"
+url = "https://doi.org/10.1109/tnnls.2017.2736643"
+apoia = "Three real difficulties: habits change, fraud is rare, and only a few transactions are checked in time. DOI 10.1109/tnnls.2017.2736643."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix (the Pix timing manual), version 7.0, section 2"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "The authorisation deadlines when fraud is suspected, the notice to the payer and the option to cancel. Read on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709 of 14 August 2018 (LGPD, the data protection law), article 20"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The right to ask for a review of an automated decision and to receive information about the criteria."
+
+[[visuais]]
+id = "orcamento"
+secao = "rodar"
+titulo = "Arriving in time decides which rule applies"
+como = "Time bar and flow. At the top, how the 200 ms are split. Below, the path of a score that came in time and of one that was late."
+alt = "Bar of 200 milliseconds: 40 for rules, 60 to fetch data, 50 for the model and 50 of slack; in time, the score applies; late, the amount applies; doubtful cases go to a person"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><text x="200" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">200 ms for the step</text><rect x="20" y="38" width="360" height="40" rx="8" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><rect x="22" y="40" width="72" height="36" fill="#34d399"/><rect x="94" y="40" width="108" height="36" fill="#6aaeff"/><rect x="202" y="40" width="90" height="36" fill="#c084fc"/><text x="58" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">40</text><text x="148" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">60</text><text x="247" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="336" y="64" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">50</text><text x="58" y="98" font-size="15" fill="#34d399" text-anchor="middle">rules</text><text x="148" y="98" font-size="15" fill="#6aaeff" text-anchor="middle">data</text><text x="247" y="98" font-size="15" fill="#c084fc" text-anchor="middle">model</text><text x="336" y="98" font-size="15" fill="#a9b7c6" text-anchor="middle">slack</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M22 78H380"/></circle><path d="M110 116 L110 150" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M110 150L104.0 140.0L116.0 140.0z" fill="#a9bdd3"/><path d="M290 116 L290 150" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 150L284.0 140.0L296.0 140.0z" fill="#fb8b8b"/><text x="120" y="138" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">in time</text><text x="280" y="138" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">late</text><rect x="20" y="152" width="180" height="64" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="110" y="179.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Score applies</text><text x="110" y="199.25" font-size="15" fill="#a9b7c6" text-anchor="middle">3 paths</text><rect x="214" y="152" width="170" height="64" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="2"/><text x="299" y="179.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Amount applies</text><text x="299" y="199.25" font-size="15" fill="#a9b7c6" text-anchor="middle">agreed rule</text><path d="M110 216 L110 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M110 246L104.0 236.0L116.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M110 216 L110 246"/></circle><path d="M298 216 L298 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M298 246L292.0 236.0L304.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M298 216 L298 246"/></circle><rect x="20" y="248" width="364" height="48" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="202" y="277.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">In doubt: a person decides</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "lembrar"
+titulo = "No branch refuses on its own"
+como = "Tree. Three paths leave the score, and the hardest one reaches a person."
+alt = "The score leads to approving, confirming with the customer or holding for a person"
+spec = '''{"type": "tree", "title": "", "represents": "the three paths of the score", "tipos": {"control": "System", "consumer": "Below 0.6", "person": "0.9 and above", "decision": "0.6 to 0.9"}, "nodes": [{"id": "r", "label": "Score in time", "kind": "control"}, {"id": "a", "label": "Approve", "parent": "r", "kind": "consumer"}, {"id": "c", "label": "Confirm", "parent": "r", "kind": "decision"}, {"id": "h", "label": "Hold", "parent": "r", "kind": "person"}]}'''

@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Todo incidente tira do dado ao menos uma de três propriedades: confidencialidade, integridade ou disponibilidade. Dizer qual se perdeu mostra o que reparar primeiro."
+imagine = """
+Uma associação de bairro guarda as atas em um armário. Se um curioso lê uma ata reservada, o papel continua lá, mas o segredo acabou. Se alguém troca uma página, a ata está lá e mente. Se a chave quebra na fechadura no dia da assembleia, a ata está certa, secreta e inútil.
+
+São três problemas com o mesmo armário. Uma fechadura melhor resolve o primeiro e pode piorar o terceiro.
+"""
+
+[preveja]
+intro = """
+**O caso.** A cooperativa de costura Ponto Firme é fictícia. Ela reviu quatro incidentes do ano e fez três perguntas em cada um: alguém viu o que não devia? Alguém mudou o que não devia? Quem precisava ficou sem?
+
+As respostas dão nome à propriedade perdida. **Confidencialidade** é só quem pode ler. **Integridade** é o dado não ser mudado nem destruído sem autorização. **Disponibilidade** é conseguir usar na hora certa.
+"""
+codigo = '''
+nomes = ["confidencialidade", "integridade", "disponibilidade"]
+incidentes = [
+    ("lista de sócias enviada ao endereço errado", True, False, False),
+    ("cota trocada de 10 para 100 sem registro", False, True, False),
+    ("sistema fora do ar na assembleia", False, False, True),
+    ("arquivos copiados e trancados por extorsão", True, True, True),
+]
+contagem = dict.fromkeys(nomes, 0)
+for fato, *respostas in incidentes:
+    perdidas = [nome for nome, perdeu in zip(nomes, respostas) if perdeu]
+    for nome in perdidas:
+        contagem[nome] += 1
+    print(f"{fato}: {len(perdidas)}")
+print(contagem)
+'''
+pergunta = "Quantas propriedades se perdem no último incidente, em que os arquivos foram copiados e depois trancados: 1, 2 ou 3?"
+resposta = "As três. A cópia expõe o conteúdo. Trancar os arquivos os modifica sem autorização e também impede o uso. Por isso restaurar a cópia de segurança resolve só uma parte: o que foi copiado continua fora."
+
+[rodar]
+intro = "Acompanhe `perdidas` em cada volta e depois `contagem`. Nenhuma propriedade se destaca neste ano: cada uma se perdeu duas vezes."
+
+[[linhas]]
+n = 1
+faz = "Dá nome às três propriedades."
+porque = "A sigla em inglês é CIA: confidentiality, integrity, availability."
+[[linhas]]
+n = 2
+faz = "Abre a lista de incidentes."
+porque = "São fatos, escritos como aconteceram."
+[[linhas]]
+n = 3
+faz = "Um envio errado: exposição."
+porque = "Não houve invasão. Erro comum também tira a confidencialidade."
+[[linhas]]
+n = 4
+faz = "Uma cota mudada: alteração."
+porque = "O sistema seguiu no ar com um número falso, e isso demora a ser notado."
+[[linhas]]
+n = 5
+faz = "Uma queda: falta de uso."
+porque = "O dado estava certo e secreto, e ninguém conseguiu votar."
+[[linhas]]
+n = 6
+faz = "Uma extorsão: as três."
+porque = "Um incidente pode tirar mais de uma propriedade."
+[[linhas]]
+n = 8
+faz = "Prepara a contagem em zero."
+porque = "O resumo do ano começa vazio."
+[[linhas]]
+n = 9
+faz = "Separa o fato das três respostas."
+porque = "`*respostas` junta em uma lista tudo o que vem depois do fato."
+[[linhas]]
+n = 10
+faz = "Guarda o nome de cada propriedade perdida."
+porque = "`zip` põe cada nome ao lado da resposta dele."
+[[linhas]]
+n = 11
+faz = "Passa pelas propriedades perdidas."
+porque = "O mesmo incidente pode contar em mais de uma."
+[[linhas]]
+n = 12
+faz = "Soma um."
+porque = "A contagem mostra tendência, e não gravidade."
+[[linhas]]
+n = 13
+faz = "Mostra quantas se perderam."
+porque = "Número alto pede mais de um tipo de reparo."
+[[linhas]]
+n = 14
+faz = "Mostra o total do ano."
+porque = "É o ponto de partida para distribuir o esforço."
+
+[arquitetura]
+decisao = "A Ponto Firme classifica cada tipo de informação nas três propriedades, com impacto de 1 a 3, e escolhe o controle pela propriedade que pesa mais. O preço é uma tabela para manter e uma conversa com a dona de cada dado, porque só ela sabe o que custa um número errado."
+validade = """
+**O uso do dado mudou.** Uma lista interna que vira página pública troca o peso das três.
+
+**Dois controles brigam.** Se a proteção do segredo passou a impedir o trabalho, a disponibilidade foi avaliada baixo demais.
+
+**A cooperativa ficou sujeita a uma regra nova.** Um contrato ou uma norma pode fixar um mínimo acima da nota que você daria.
+"""
+[[arquitetura.opcoes]]
+nome = "Nota por propriedade e por tipo de informação"
+ganha = "O esforço vai para a perda que dói naquele dado."
+custa = "Uma tabela, uma dona por dado e revisão anual."
+motivo = "Escolhida: a lista de sócias e o saldo das cotas têm riscos diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um rótulo só: público ou secreto"
+ganha = "Todo mundo entende em um minuto."
+custa = "Olha apenas a confidencialidade. A cota adulterada nem aparece."
+motivo = "Recusada: dois dos quatro incidentes do ano não expuseram nada."
+[[arquitetura.opcoes]]
+nome = "Proteção máxima em tudo"
+ganha = "Nenhuma discussão sobre peso."
+custa = "Custo alto e trabalho travado, inclusive para o cardápio do almoço."
+motivo = "Recusada: tirar o dado de quem precisa também é um incidente."
+
+[quebre]
+intro = "A cooperativa tem três tipos de informação no mesmo sistema. O programa calcula o impacto do sistema pela média das notas de integridade."
+codigo = '''
+integridade = {"cardápio": 1, "agenda de máquinas": 1, "saldo das cotas": 3}
+nota = sum(integridade.values()) / len(integridade)
+nivel = "alto" if nota >= 2.5 else "médio" if nota >= 1.5 else "baixo"
+print(f"Integridade do sistema: {nota:.2f}, {nivel}")
+'''
+ler = "O sistema saiu com 1,67, impacto médio. O saldo das cotas vale 3, e o cardápio puxou a nota para baixo. Quanto mais informação sem importância entrar no sistema, mais protegido ele parece dispensar ser."
+conserto = '''
+integridade = {"cardápio": 1, "agenda de máquinas": 1, "saldo das cotas": 3}
+nota = max(integridade.values())
+nivel = {1: "baixo", 2: "médio", 3: "alto"}[nota]
+print(f"Integridade do sistema: {nota}, {nivel}")
+'''
+porque = "O sistema herda a nota mais alta do que ele guarda. É a regra que a FIPS 199, do governo dos Estados Unidos, usa para sistemas federais. Se o preço de proteger tudo no nível alto pesar, mude o cardápio de sistema em vez de baixar a nota."
+
+[agora]
+pedido = "Escolha o primeiro controle de cada informação pela propriedade de maior impacto. Em caso de empate, mostre os dois controles: o programa não deve escolher no seu lugar."
+dica = "Ache o maior valor com `max` e depois guarde todas as propriedades que têm esse valor."
+solucao = '''
+controles = {"C": "limitar quem lê", "I": "registrar e conferir mudanças", "D": "testar a volta da cópia"}
+informacoes = {
+    "lista de sócias": {"C": 3, "I": 2, "D": 1},
+    "saldo das cotas": {"C": 2, "I": 3, "D": 3},
+    "agenda de máquinas": {"C": 1, "I": 1, "D": 2},
+}
+for nome, impacto in informacoes.items():
+    maior = max(impacto.values())
+    primeiros = [controles[letra] for letra in "CID" if impacto[letra] == maior]
+    print(f"{nome}: {' e '.join(primeiros)}")
+'''
+explica = "O saldo das cotas empata em integridade e disponibilidade, e recebe dois controles. A lista de sócias começa por limitar a leitura. Isso define a ordem do trabalho. Os outros controles continuam na fila."
+
+[lembrar]
+resumo = "Pergunte quem viu, quem mudou e quem ficou sem: a resposta escolhe o controle."
+[[lembrar.perguntas]]
+p = "O dado está certo e ninguém consegue abrir. Que propriedade se perdeu?"
+r = "A disponibilidade. O conserto passa por cópia, redundância e volta ensaiada, e não por mais senha."
+[[lembrar.perguntas]]
+p = "Cifrar o disco protege a integridade contra uma pessoa autorizada que digita o valor errado?"
+r = "Não. Para ela, o disco abre normalmente. Esse erro pede validação, registro de mudanças e conferência."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"qual das três é a mais importante?\""
+r = "Depende do dado e do dano. Em um saldo, começo por integridade. Em um prontuário, por confidencialidade, sem esquecer que no pronto-socorro a falta dele também fere. Decido com quem responde pelo dado."
+
+[[fontes]]
+tipo = "norma"
+texto = "National Institute of Standards and Technology (US) (2004), FIPS 199: Standards for security categorization of federal information and information systems"
+url = "https://doi.org/10.6028/NIST.FIPS.199"
+apoia = "As definições das três propriedades, os três níveis de impacto e a regra do valor mais alto para o sistema. DOI 10.6028/NIST.FIPS.199."
+[[fontes]]
+tipo = "cientifica"
+texto = "Clark e Wilson (1987), A Comparison of Commercial and Military Computer Security Policies"
+url = "https://doi.org/10.1109/SP.1987.10001"
+apoia = "Para quem controla bens e negócios, a integridade é a preocupação principal, e ela pede mecanismos próprios. DOI 10.1109/SP.1987.10001."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709, de 14 de agosto de 2018 (LGPD), art. 46"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "A proteção do dado pessoal inclui acesso não autorizado, destruição, perda e alteração, por acidente ou por ato ilícito."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "Um armário, três jeitos de perder"
+como = "Ilustração, da esquerda para a direita. Um olho leu, uma página foi trocada, e o cadeado não abre mais."
+alt = "Três armários: no primeiro um olho vê a folha; no segundo uma folha rosa toma o lugar da original; no terceiro um cadeado travado com um X"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="46" width="104" height="124" rx="6" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><path d="M68 46V170" stroke="#6aaeff" stroke-width="2"/><rect x="24" y="60" width="34" height="44" rx="3" fill="#e6edf3"/><path d="M30 72h22M30 81h22M30 90h14" stroke="#475569" stroke-width="3"/><g class="move"><path d="M72 104q22 -22 44 0q-22 22 -44 0z" fill="#e6edf3"/><circle cx="94" cy="104" r="8" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;-10 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="148" y="46" width="104" height="124" rx="6" fill="#3d2738" stroke="#f472b6" stroke-width="3"/><path d="M200 46V170" stroke="#f472b6" stroke-width="2"/><rect x="158" y="64" width="34" height="44" rx="3" fill="#e6edf3"/><path d="M164 76h22M164 85h22M164 94h14" stroke="#475569" stroke-width="3"/><g class="move"><rect x="206" y="84" width="34" height="44" rx="3" fill="#f9a8d4"/><path d="M212 96h22M212 105h22M212 114h14" stroke="#475569" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="280" y="46" width="104" height="124" rx="6" fill="#3a3213" stroke="#facc15" stroke-width="3"/><path d="M332 46V170" stroke="#facc15" stroke-width="2"/><g transform="translate(332 94) scale(1.5)"><path d="M-9 0v-9a9 9 0 0 1 18 0v9" fill="none" stroke="#facc15" stroke-width="4"/><rect x="-14" y="0" width="28" height="22" rx="4" fill="#facc15"/><circle cx="0" cy="10" r="3.5" fill="#0f1419"/></g><path d="M320 146l24 14M344 146l-24 14" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="68" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Segredo</text><text x="68" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">um olho viu:</text><text x="68" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">C perdida</text><text x="200" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Verdade</text><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">página trocada:</text><text x="200" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">I perdida</text><text x="332" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Uso</text><text x="332" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">ninguém abre:</text><text x="332" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">D perdida</text><text x="200" y="28" font-size="15" fill="#a9b7c6" text-anchor="middle">o mesmo armário de atas</text></svg>
+'''
+[[visuais]]
+id = "pesos"
+secao = "agora"
+titulo = "Cada informação pesa em um lugar diferente"
+como = "Mapa de calor. Cada linha é um tipo de informação. Quanto mais claro o quadro, maior o impacto da perda, de 1 a 3."
+alt = "Lista de sócias: 3 em confidencialidade; saldo das cotas: 3 em integridade e em disponibilidade; agenda de máquinas: 2 em disponibilidade"
+spec = '''{"type": "heatmap", "title": "", "represents": "impacto da perda, de 1 a 3", "rows": ["Lista de sócias", "Saldo das cotas", "Agenda"], "cols": ["Confidencial.", "Integridade", "Disponib."], "values": [[3, 2, 1], [2, 3, 3], [1, 1, 2]]}'''

@@ -1,0 +1,210 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In production, the everyday identity only reads. Writing needs another identity, with a reason, a second person and a time limit. That way a wrong command meets a locked door, and not a distracted person."
+imagine = """
+In a museum, any visitor can walk up to a painting and look for as long as they like. The conservator also comes in as a visitor when she is studying a piece.
+
+On the day she is going to touch the canvas, she signs it out, changes gloves and works with a colleague beside her. She is the same person. What changes is what she came to do.
+"""
+
+[preveja]
+intro = """
+**The case.** The collection of the Museu do Rio Claro, a fictional museum, lives in a production database. The program opens two connections to the same file: the owner's, which writes, and the enquiry one, opened with `mode=ro`, read-only.
+
+Then someone types a `DELETE` in the wrong window.
+"""
+codigo = '''
+import sqlite3
+
+owner = sqlite3.connect("collection.db")
+with owner:
+    owner.execute("CREATE TABLE works (id INTEGER, room TEXT)")
+    owner.execute("INSERT INTO works VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+enquiry = sqlite3.connect("file:collection.db?mode=ro", uri=True)
+print("Works:", enquiry.execute("SELECT count(*) FROM works").fetchone()[0])
+try:
+    enquiry.execute("DELETE FROM works")
+except sqlite3.OperationalError as error:
+    print("Blocked:", error)
+print("Works:", owner.execute("SELECT count(*) FROM works").fetchone()[0])
+'''
+pergunta = "How many works are left after the `DELETE` with no `WHERE`: 0, 2 or 3?"
+resposta = "All three. The command was wrong and complete, with no filter at all. The enquiry connection has no way to write, and the database refused. The protection did not depend on anyone rereading what they typed."
+
+[rodar]
+intro = "Compare the two connections. The file is the same and the language accepts the command. What changes is the identity that asks."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It lets you see the refusal without installing a server."
+[[linhas]]
+n = 3
+faz = "Opens the connection that can write."
+porque = "In a database server, this would be another user with another credential."
+[[linhas]]
+n = 4
+faz = "Opens a transaction."
+porque = "The setup goes in whole or not at all."
+[[linhas]]
+n = 5
+faz = "Creates the table of works."
+porque = "This is our production environment in miniature."
+[[linhas]]
+n = 6
+faz = "Adds three works."
+porque = "A known number lets us check at the end."
+[[linhas]]
+n = 7
+faz = "Opens the enquiry connection."
+porque = "`mode=ro` means read-only. Whoever uses this window cannot write."
+[[linhas]]
+n = 8
+faz = "Counts through the enquiry connection."
+porque = "Reading works, and it is what people do for most of the day."
+[[linhas]]
+n = 9
+faz = "Starts the attempt."
+porque = "The error will be caught so that the program can go on."
+[[linhas]]
+n = 10
+faz = "Tries to delete everything."
+porque = "This is the classic mistake: `DELETE` without `WHERE` in the wrong window."
+[[linhas]]
+n = 11
+faz = "Catches the database's refusal."
+porque = "The database said no. A warning on the screen could be ignored."
+[[linhas]]
+n = 12
+faz = "Shows the message."
+porque = "It explains that the database is open for reading only."
+[[linhas]]
+n = 13
+faz = "Counts again, as the owner."
+porque = "Checks from the other side that nothing changed."
+
+[arquitetura]
+decisao = "The museum separates two identities. The enquiry one is on all day, against a read copy when the question is heavy. The writing one exists only with a request, a second person and one hour of validity. The price is waiting a few minutes for an urgent correction and keeping an emergency route rehearsed."
+validade = """
+**Changes started going through the pipeline.** If every adjustment becomes reviewed code, manual writing can be kept for emergencies only.
+
+**The wait cost more than the mistake it prevented.** Measure how many minutes approval takes. If a whole night stopped for lack of a second person, set up a rota.
+
+**Reading exposes data too.** Personal data read by mistake is an incident. For those tables, reading needs a reason and a mask.
+"""
+[[arquitetura.opcoes]]
+nome = "Always enquire, write with a request and a time limit"
+ganha = "A wrong command hits a locked door, and writing leaves a trail."
+custa = "A few minutes per correction and an emergency route to maintain."
+motivo = "Chosen: the team reads all day and corrects data twice a month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single identity, used with care"
+ganha = "No waiting."
+custa = "One slip at 3 a.m. reaches the whole table."
+motivo = "Turned down: care does not show up in an audit, and it fails when people are tired."
+[[arquitetura.opcoes]]
+nome = "Nobody goes into production"
+ganha = "The lowest risk of a slip."
+custa = "Investigating a fault becomes slow or impossible."
+motivo = "Turned down for now: there are not enough logs and dashboards to investigate without querying the database."
+
+[quebre]
+intro = "A legitimate request came in: move work 3 to another room. The person used the writing identity in a hurry and forgot the `WHERE`."
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE works (id INTEGER, room TEXT)")
+with db:
+    db.execute("INSERT INTO works VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+with db:
+    db.execute("UPDATE works SET room = 'C'")
+print(db.execute("SELECT * FROM works").fetchall())
+'''
+ler = "All three works went to room C, and the commit saved it. Having approval does not protect you from a slip inside the approved request. Nobody had said beforehand how many rows should change."
+conserto = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE works (id INTEGER, room TEXT)")
+with db:
+    db.execute("INSERT INTO works VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+
+def correct(command, expected):
+    with db:
+        changed = db.execute(command).rowcount
+        if changed != expected:
+            raise ValueError(f"would change {changed}, the request said {expected}")
+
+for command in ["UPDATE works SET room = 'C'", "UPDATE works SET room = 'C' WHERE id = 3"]:
+    try:
+        correct(command, 1)
+    except ValueError as error:
+        print("Undone:", error)
+print(db.execute("SELECT * FROM works").fetchall())
+'''
+porque = "The request states the size of the change. If the number does not match, the exception leaves the `with` and the transaction is undone. The second command changed one row and was kept."
+
+[agora]
+pedido = "Write `open_writing(request, minute)`. It only grants access when the approver is a different person and fewer than 60 minutes have passed since approval. Test the three cases: correct, same person and expired."
+dica = "Start with the refusals, each with its reason, and leave the approval for the end."
+solucao = '''
+def open_writing(request, minute):
+    if request["approver"] == request["requester"]:
+        return "denied: needs another person"
+    if minute - request["approved_at"] >= 60:
+        return "denied: time limit passed"
+    return f"writing granted to {request['requester']}: {request['reason']}"
+
+request = {"requester": "Rute", "approver": "Davi", "approved_at": 0, "reason": "work 3 changed room"}
+print(open_writing(request, 10))
+print(open_writing(request | {"approver": "Rute"}, 10))
+print(open_writing(request, 75))
+'''
+explica = "The function returns the reason as well, and it goes into the log. In a real system, the clock and the identity come from the platform: if the requester gets to say who approved, the rule is worth nothing."
+
+[lembrar]
+resumo = "Read with one identity, write with another, and state the size of the change first."
+[[lembrar.perguntas]]
+p = "Why is a \"careful, production\" banner not enough?"
+r = "The banner depends on attention. The read identity refuses the command even when the person is tired."
+[[lembrar.perguntas]]
+p = "Is a read-only identity free of risk?"
+r = "No. It can expose personal data and slow the database down with a heavy query."
+[[lembrar.perguntas]]
+p = "In an interview: \"what if the second person does not answer during an incident?\""
+r = "There is an emergency access, kept sealed, with an alarm when used, a short validity and a review the next day. If it is used every week, the normal process is too slow."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Two principles used in this lesson: denying by default and requiring two keys to unlock. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), NIST SP 800-53 Rev. 5: Security and Privacy Controls"
+url = "https://doi.org/10.6028/NIST.SP.800-53r5"
+apoia = "In AC-6, people with privileged access use another account for ordinary tasks, which limits exposure. DOI 10.6028/NIST.SP.800-53r5."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Uniform Resource Identifiers"
+url = "https://www.sqlite.org/uri.html"
+apoia = "The `mode=ro` parameter, which opens the file for reading only."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Looking is normal; touching needs company"
+como = "Illustration. On the left, a person looks at the painting from behind the rope. On the right, the conservator touches the canvas with a colleague beside her."
+alt = "Two identical paintings: in front of the first, a person behind a rope; in front of the second, a person with a brush and another beside them"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M200 16V250" stroke="#334155" stroke-width="2"/><rect x="52" y="60" width="96" height="72" fill="#f3d9a4"/><rect x="59" y="67" width="82" height="58" fill="#1f4e6b"/><path d="M59 125l24-30 18 18 14-14 26 26z" fill="#34d399"/><circle cx="122" cy="82" r="8" fill="#facc15"/><rect x="252" y="60" width="96" height="72" fill="#f3d9a4"/><rect x="259" y="67" width="82" height="58" fill="#1f4e6b"/><path d="M259 125l24-30 18 18 14-14 26 26z" fill="#34d399"/><circle cx="322" cy="82" r="8" fill="#facc15"/><path d="M44 146H156" stroke="#facc15" stroke-width="4"/><path d="M50 146v24M150 146v24" stroke="#facc15" stroke-width="4"/><g transform="translate(100 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#6aaeff"/></g><path d="M84 152 L70 124 H130 L116 152z" fill="#6aaeff" opacity=".18"/><g transform="translate(272 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#c084fc"/></g><g transform="translate(334 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#34d399"/></g><g class="move"><path d="M282 186L300 128" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;6 -4;0 0" dur="2.6s" repeatCount="indefinite"/></g><text x="100" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">Reading</text><text x="300" y="34" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">Writing</text><text x="100" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">all day</text><text x="300" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">two people, 1 hour</text></svg>
+'''
+[[visuais]]
+id = "pedido"
+secao = "agora"
+titulo = "Writing exists only between approval and the end of the hour"
+como = "Sequence, from top to bottom. Rute reads without asking for anything. To write, she depends on Davi."
+alt = "Rute queries production; asks Davi for writing; Davi grants one hour on production; Rute corrects a row; production answers that one row changed"
+spec = '''{"type": "sequence", "title": "", "represents": "a request to write", "width": 640, "tipos": {"person": "Requester", "control": "Approver", "platform": "Database"}, "participants": [{"id": "r", "label": "Rute", "kind": "person"}, {"id": "d", "label": "Davi", "kind": "control"}, {"id": "p", "label": "Production", "kind": "platform"}], "messages": [{"from": "r", "to": "p", "label": "query", "kind": "sync"}, {"from": "r", "to": "d", "label": "asks to write", "kind": "sync"}, {"from": "d", "to": "p", "label": "grants 1 h", "kind": "sync"}, {"from": "r", "to": "p", "label": "corrects", "kind": "sync"}, {"from": "p", "to": "r", "label": "one row changed", "kind": "return"}]}'''

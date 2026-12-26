@@ -1,0 +1,197 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Receber um Pix são duas corridas. Até a liquidação, vale o relógio do Banco Central. Da liquidação até a tela, o relógio é seu, e o número da versão impede que uma mensagem atrasada mostre um saldo velho."
+imagine = """
+Em um revezamento, quatro pessoas levam o bastão. Se a terceira passa o bastão antes de a segunda chegar, a equipe não ganha tempo: ela erra. Quem narra a prova pelo rádio também pode receber as notícias trocadas, "cruzou a linha" antes de "pegou o bastão".
+
+A narradora que numera as passagens não se perde. Ela segura a notícia 19 até ouvir a 18.
+"""
+
+[preveja]
+intro = """
+**O caso.** Ana é cliente do Banco Alameda, fictício. Ela recebe um Pix de R$ 250 com o saldo em 100, na versão 17. O livro de lançamentos do banco grava cada mudança com um número seguido e publica um evento.
+
+Os eventos chegam ao app fora de ordem e um deles se repete. O app só mostra o saldo quando a sequência está completa.
+"""
+codigo = '''
+saldo, versao = 100, 17
+chegadas = [(19, -30), (18, 250), (18, 250), (20, 10)]
+espera = {}
+for numero, valor in chegadas:
+    if numero <= versao:
+        print(f"chegou {numero}: repetido, nada muda")
+        continue
+    espera[numero] = valor
+    while versao + 1 in espera:
+        versao += 1
+        saldo += espera.pop(versao)
+    print(f"chegou {numero}: saldo {saldo}, versão {versao}")
+'''
+pergunta = "O evento 19 chega primeiro e tira 30. Que saldo a tela mostra nesse momento: 70, 100 ou 320?"
+resposta = "100, ainda na versão 17. O app sabe que falta o 18 e guarda o 19. Quando o 18 chega, os dois entram de uma vez e o saldo vai a 320. Mostrar 70 assustaria Ana com um número que nunca foi o saldo dela."
+
+[rodar]
+intro = "Olhe `espera` encher e esvaziar. A repetição do 18 cai no primeiro `if`, porque a versão já passou dele."
+
+[[linhas]]
+n = 1
+faz = "Guarda o saldo e a versão que a tela tem."
+porque = "O par diz até que lançamento este número é verdadeiro."
+[[linhas]]
+n = 2
+faz = "Lista os eventos na ordem de chegada."
+porque = "O 19 veio antes do 18, e o 18 veio duas vezes."
+[[linhas]]
+n = 3
+faz = "Prepara o lugar de espera."
+porque = "Um evento adiantado não se perde nem se aplica."
+[[linhas]]
+n = 4
+faz = "Passa pelas chegadas."
+porque = "A ordem da rede não é a ordem dos fatos."
+[[linhas]]
+n = 5
+faz = "Compara com a versão atual."
+porque = "Número igual ou menor já foi contado."
+[[linhas]]
+n = 6
+faz = "Registra a repetição."
+porque = "Repetir é normal quando a entrega acontece ao menos uma vez."
+[[linhas]]
+n = 7
+faz = "Vai para o próximo."
+porque = "O dinheiro não é somado de novo."
+[[linhas]]
+n = 8
+faz = "Guarda o evento."
+porque = "Ele pode ser o próximo da fila ou estar adiantado."
+[[linhas]]
+n = 9
+faz = "Pergunta se o próximo número já chegou."
+porque = "`while` porque um evento pode destravar vários."
+[[linhas]]
+n = 10
+faz = "Avança a versão."
+porque = "Um passo por vez, sem pular."
+[[linhas]]
+n = 11
+faz = "Aplica o valor e tira da espera."
+porque = "`pop` devolve o valor e limpa o lugar."
+[[linhas]]
+n = 12
+faz = "Mostra o que a tela mostraria."
+porque = "O saldo muda junto com a versão."
+
+[arquitetura]
+decisao = "O Alameda credita no livro de lançamentos depois da liquidação, grava o evento na mesma transação e publica em ordem por conta. O app usa o evento para ser rápido e a consulta para ter certeza. O preço é operar o fluxo, numerar por conta e ter uma tela que às vezes espera alguns décimos de segundo."
+validade = """
+**Falta um número por mais de alguns segundos.** O app para de esperar e consulta o saldo oficial. Esperar para sempre é pior do que mostrar um pouco depois.
+
+**O percentil passou do limite.** Se o tempo de autorização no percentil 95 chegar perto de 2,3 segundos, tire trabalho desse trecho antes de acrescentar qualquer controle novo.
+
+**O Manual de Tempos mudou.** Os números desta aula são da versão 7.0, lida em 26 de dezembro de 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Livro com número, evento e consulta de apoio"
+ganha = "Rápido no caso comum e correto depois de uma queda."
+custa = "Um fluxo para operar e uma regra de espera no app."
+motivo = "Escolhida: Ana olha a tela na hora, e o número não pode mentir."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Avisar o celular antes de creditar"
+ganha = "A notificação mais rápida."
+custa = "Ana abre o app e o dinheiro não está lá."
+motivo = "Recusada: o aviso diria algo que ainda não aconteceu."
+[[arquitetura.opcoes]]
+nome = "Só consultar a cada 5 segundos"
+ganha = "Sem fluxo e sem conexão aberta."
+custa = "Muitas consultas vazias e até 5 segundos de atraso."
+motivo = "Recusada como principal. Fica como apoio quando o fluxo falha."
+
+[quebre]
+intro = "O painel do banco mostra o tempo médio que ele leva para autorizar o recebimento. Os 20 tempos são inventados. O Manual de Tempos do Pix, versão 7.0, pede 1,4 segundo no percentil 50 e 2,3 segundos no percentil 95, em apuração mensal."
+codigo = '''
+tempos = [1.0] * 18 + [4.0, 4.5]
+media = sum(tempos) / len(tempos)
+print(f"Média: {media:.2f} s. Dentro de 2,3 s? {media <= 2.3}")
+'''
+ler = "A média, de 1,32 segundo, esconde os dois recebimentos lentos. O indicador do Banco Central não olha a média. Ele olha o tempo que 95% das operações conseguem cumprir, e a cauda aparece aí."
+conserto = '''
+import math
+
+tempos = sorted([1.0] * 18 + [4.0, 4.5])
+def percentil(p):
+    return tempos[math.ceil(p / 100 * len(tempos)) - 1]
+
+for p, limite in [(50, 1.4), (95, 2.3)]:
+    valor = percentil(p)
+    print(f"P{p}: {valor} s, limite {limite} s, {'cumpre' if valor <= limite else 'NÃO cumpre'}")
+'''
+porque = "A metade rápida cumpre, e o percentil 95 dá 4 segundos. Há mais de uma forma de calcular percentil; aqui usei a posição arredondada para cima. Para o indicador oficial, siga a definição e a medição do próprio manual."
+
+[agora]
+pedido = "O celular de Ana ficou sem rede na versão 18. Escreva `retomar(ultima)`: se o registro ainda tem todos os eventos depois da última versão vista, devolve esses eventos; se não tem, devolve o saldo oficial inteiro. O registro guarda só as versões de 19 a 22."
+dica = "Os eventos são suficientes quando `ultima + 1` ainda está no registro. Senão existe um buraco."
+solucao = '''
+registro = {19: -30, 20: 10, 21: 5, 22: -5}
+oficial = (330, 22)
+
+def retomar(ultima):
+    if ultima == oficial[1]:
+        return "nada a fazer"
+    if ultima + 1 in registro:
+        return [(n, v) for n, v in registro.items() if n > ultima]
+    return f"recarregar: saldo {oficial[0]}, versão {oficial[1]}"
+
+for ultima in [22, 20, 18, 12]:
+    print(ultima, "->", retomar(ultima))
+'''
+explica = "Quem parou na 18 recebe quatro eventos, e quem parou na 12 recebe o saldo pronto. O tamanho do registro é uma escolha de custo: guardar mais tempo evita recargas e ocupa espaço. Nos dois caminhos Ana termina com 330."
+
+[lembrar]
+resumo = "Credite, numere, publique em ordem e consulte quando faltar um número."
+[[lembrar.perguntas]]
+p = "Quais limites do Manual de Tempos do Pix esta aula usou?"
+r = "Na versão 7.0: 40 segundos como máximo no canal primário, e 1,4 e 2,3 segundos nos percentis 50 e 95 para o banco de quem recebe autorizar."
+[[lembrar.perguntas]]
+p = "Por que a notificação não deve levar o saldo nem o nome completo?"
+r = "Ela aparece na tela bloqueada. Um aviso curto cumpre o papel, e o app mostra o resto depois da identificação."
+[[lembrar.perguntas]]
+p = "O que muda na nuvem para o ambiente Pix?"
+r = "Pela Resolução CMN 4.893, artigo 3º-A, as instituições alcançadas isolam o ambiente Pix e mantêm instância dedicada quando usam nuvem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o cliente recebeu o aviso e o saldo não mudou. O que você investiga?\""
+r = "Comparo três números: a versão no livro, a versão no modelo de leitura e a versão na tela. O primeiro lugar onde eles diferem mostra o trecho atrasado."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "As seções 1.1, 4.1 e 4.1.1.2: o limite de 40 segundos, os momentos medidos e os percentis de quem recebe. Lido em 26/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, de 26 de fevereiro de 2021, art. 3º-A"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "O isolamento do ambiente Pix e a conferência da integridade antes da assinatura das mensagens, para as instituições alcançadas."
+[[fontes]]
+tipo = "cientifica"
+texto = "Joia, Lorenzo e Marot (2026), Unveiling the success of PIX: a Brazilian mobile instant payment system"
+url = "https://doi.org/10.1186/s40854-026-00965-2"
+apoia = "Em um questionário com 312 participantes, a confiança aparece entre os fatores ligados à satisfação com o Pix. DOI 10.1186/s40854-026-00965-2."
+
+[[visuais]]
+id = "corridas"
+secao = "preveja"
+titulo = "Dois relógios, um depois do outro"
+como = "Linha do tempo, de cima para baixo. A chave rosa é o limite da norma. A chave amarela é uma meta inventada pelo banco da aula."
+alt = "Linha do tempo: o pagador confirma; o banco de quem recebe é consultado e autoriza em até 2,3 segundos no percentil 95; a liquidação acontece em até 40 segundos; depois vêm o crédito e a tela, com meta de 2 segundos"
+svg = '''
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><text x="200" y="20" font-size="15" fill="#a9b7c6" text-anchor="middle">um Pix recebido</text><path d="M96 44V324" stroke="#475569" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M96 44V324"/></circle><circle cx="96" cy="44" r="9" fill="#3d2738" stroke="#f472b6" stroke-width="3"/><text x="80" y="49" font-size="15" fill="#f472b6" text-anchor="end" font-weight="700">t0'</text><text x="116" y="49" font-size="15" fill="#e6edf3" text-anchor="start">pagador confirma</text><circle cx="96" cy="100" r="9" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><text x="80" y="105" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">t2</text><text x="116" y="105" font-size="15" fill="#e6edf3" text-anchor="start">chega ao banco dela</text><circle cx="96" cy="156" r="9" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><text x="80" y="161" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">t3'</text><text x="116" y="161" font-size="15" fill="#e6edf3" text-anchor="start">banco dela autoriza</text><circle cx="96" cy="212" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="80" y="217" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">t4</text><text x="116" y="217" font-size="15" fill="#e6edf3" text-anchor="start">liquidado no SPI</text><circle cx="96" cy="268" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="80" y="273" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">v18</text><text x="116" y="273" font-size="15" fill="#e6edf3" text-anchor="start">crédito e evento</text><circle cx="96" cy="324" r="9" fill="#3a3213" stroke="#facc15" stroke-width="3"/><text x="80" y="329" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">tela</text><text x="116" y="329" font-size="15" fill="#e6edf3" text-anchor="start">Ana vê o saldo</text><path d="M322 44H330V212H322" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="338" y="118" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">40 s</text><text x="338" y="138" font-size="15" fill="#f472b6" text-anchor="start">limite</text><path d="M322 220H330V324H322" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="338" y="276" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">2 s</text><text x="338" y="296" font-size="15" fill="#facc15" text-anchor="start">meta</text><text x="116" y="184" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">P95: 2,3 s entre t2 e t3'</text><text x="200" y="362" font-size="15" fill="#a9b7c6" text-anchor="middle">SPI: o sistema de liquidação do Banco Central</text></svg>
+'''
+[[visuais]]
+id = "buraco"
+secao = "agora"
+titulo = "O evento é rápido; a consulta tapa o buraco"
+como = "Sequência, de cima para baixo. O app recebe o 20 sem ter recebido o 19 e pergunta ao livro."
+alt = "O livro publica o evento 20 no fluxo; o fluxo entrega ao app; o app percebe que falta o 19 e consulta o livro; o livro devolve o saldo com a versão"
+spec = '''{"type": "sequence", "title": "", "represents": "recuperar depois da queda", "width": 640, "tipos": {"platform": "Mensagens", "gold": "Verdade", "app": "Tela"}, "participants": [{"id": "l", "label": "Livro", "kind": "gold"}, {"id": "f", "label": "Fluxo", "kind": "platform"}, {"id": "a", "label": "App", "kind": "app"}], "messages": [{"from": "l", "to": "f", "label": "evento 20", "kind": "async"}, {"from": "f", "to": "a", "label": "20, mas falta o 19", "kind": "async"}, {"from": "a", "to": "l", "label": "qual é o saldo?", "kind": "sync"}, {"from": "l", "to": "a", "label": "330, versão 22", "kind": "return"}]}'''

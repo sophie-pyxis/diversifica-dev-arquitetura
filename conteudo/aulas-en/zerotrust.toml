@@ -1,0 +1,202 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Being on the company network entitles you to nothing. Each access is decided by who asks, on what device, for which resource and for how long. That is a decision rule, and not a product."
+imagine = """
+A building houses twenty studios. In the old model, whoever gets past the front desk wanders freely, because they are "already inside". Someone who came in to deliver a pizza can reach the potter's kiln.
+
+In the new model, every door checks the badge, the time and the group. The front desk is still useful. It has only stopped being the answer for every door.
+"""
+
+[preveja]
+intro = """
+**The case.** The Tear cultural foundation is fictional. Its payroll used to be open to any computer at head office. Now every request goes through a decision.
+
+NIST calls the piece that answers yes or no the **policy decision point**, and the piece that opens and closes the path the **policy enforcement point**. Here the function `decide` plays the first role.
+"""
+codigo = '''
+roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
+
+def decide(request):
+    if not request["second_factor"]:
+        return "deny: second factor missing"
+    if request["resource"] not in roles.get(request["who"], []):
+        return "deny: outside the role"
+    if not request["device_up_to_date"]:
+        return "deny: device needs an update"
+    return "allow for 60 minutes"
+
+base = {"resource": "payroll", "second_factor": True, "device_up_to_date": True}
+print("Lia, at home:", decide(base | {"who": "Lia", "network": "home"}))
+print("Otto, at the office:", decide(base | {"who": "Otto", "network": "office"}))
+print("Lia, at the office:", decide(base | {"who": "Lia", "network": "office", "device_up_to_date": False}))
+'''
+pergunta = "Who can open the payroll: Lia at home, Otto at the office, or Lia at the office with an out-of-date device?"
+resposta = "Only Lia, at home. Otto is on the office network, and payroll is not part of his role. At the office, Lia is using a device that needs an update, and access is denied. The `network` field is in the request, and the decision does not even look at it."
+
+[rodar]
+intro = "Look for `network` inside `decide`. It is not there. The network can come in as one more signal, and on its own it grants nothing."
+
+[[linhas]]
+n = 1
+faz = "States which resource each person uses."
+porque = "This is least privilege, written by role."
+[[linhas]]
+n = 3
+faz = "Defines the decision."
+porque = "A single function, the same for every way in."
+[[linhas]]
+n = 4
+faz = "Checks the second factor."
+porque = "A stolen password stops here."
+[[linhas]]
+n = 5
+faz = "Denies with a reason."
+porque = "The reason goes into the log and helps whoever supports the person."
+[[linhas]]
+n = 6
+faz = "Checks the role."
+porque = "Someone not on the list gets an empty list: the default is to deny."
+[[linhas]]
+n = 7
+faz = "Denies what is outside the role."
+porque = "Belonging to the organisation does not entitle you to see salaries."
+[[linhas]]
+n = 8
+faz = "Checks the device."
+porque = "The right person on a compromised device is also a risk."
+[[linhas]]
+n = 9
+faz = "Denies until the device is fixed."
+porque = "The message says what to do."
+[[linhas]]
+n = 10
+faz = "Allows, with a time limit."
+porque = "The trust is for this session. After that, it asks again."
+[[linhas]]
+n = 12
+faz = "Builds a standard request."
+porque = "The three tests change only what matters."
+[[linhas]]
+n = 13
+faz = "Lia, at home, with everything in order."
+porque = "The place does not stop her."
+[[linhas]]
+n = 14
+faz = "Otto, inside the office."
+porque = "The place does not authorise him."
+[[linhas]]
+n = 15
+faz = "Lia, at the office, with an out-of-date device."
+porque = "`|` joins two dictionaries, and the second wins where they overlap."
+
+[arquitetura]
+decisao = "Tear starts with the payroll. An enforcement point sits in front of the system, asks for a decision for every 60-minute session and records the reason. The price is a little more friction every hour, an inventory of devices and an identity provider that becomes critical: if it stops, nobody gets in."
+validade = """
+**The system does not understand identity.** An old program can sit behind an intermediary that checks on its behalf. If even that is impossible, isolate it on the network and record the exception with a date.
+
+**The people coming in are the public.** NIST notes that these principles were written for work inside the organisation and with partners. The company does not control a customer's phone, so the questions are different.
+
+**Refusals get in the way more than they protect.** Measure how many of the right people were blocked each week and adjust the signals.
+"""
+[[arquitetura.opcoes]]
+nome = "A decision per session, starting with payroll"
+ganha = "Protects the most painful data first and teaches the team to operate it."
+custa = "A device inventory, friction and a highly available identity provider."
+motivo = "Chosen: it is a single resource with 12 people."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A VPN with access to the whole network"
+ganha = "Familiar and quick to turn on."
+custa = "A stolen credential reaches everything the network reaches."
+motivo = "Turned down as the criterion. The VPN can stay as transport."
+[[arquitetura.opcoes]]
+nome = "Buy a product and apply it to everything"
+ganha = "One dashboard and one supplier to hold to account."
+custa = "Months of project, and the access rule still has to be written."
+motivo = "Turned down: without roles and an inventory, the product only repeats the old permissions."
+
+[quebre]
+intro = "Someone complained about the friction, and the team created a shortcut for people at the office."
+codigo = '''
+roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
+
+def decide(request):
+    if request["network"] == "office":
+        return "allow"
+    if request["resource"] not in roles.get(request["who"], []):
+        return "deny: outside the role"
+    return "allow for 60 minutes"
+
+print(decide({"who": "visitor", "network": "office", "resource": "payroll"}))
+'''
+ler = "A visitor connected to the office network opened the payroll. The shortcut comes before the other questions and turns the place into an identity. None of the lines after it is ever read."
+conserto = '''
+roles = {"Lia": ["payroll"], "Otto": ["calendar"]}
+
+def decide(request):
+    if request["resource"] not in roles.get(request["who"], []):
+        return "deny: outside the role"
+    minutes = 240 if request["network"] == "office" else 60
+    return f"allow for {minutes} minutes"
+
+print(decide({"who": "visitor", "network": "office", "resource": "payroll"}))
+print(decide({"who": "Lia", "network": "office", "resource": "payroll"}))
+'''
+porque = "The network still helps to reduce friction: someone who has already proved their role gets a longer session at the office. It adjusts the time limit and does not replace the proof. The four hours are the team's choice, to be reviewed against the log."
+
+[agora]
+pedido = "Lia's session started well. At minute 25, the protection software reports a problem on her device. Go through the signals every 10 minutes and end the session at the first check where something fails, or at minute 60."
+dica = "Use `range(10, 61, 10)`. The problem will only be seen at the next check after minute 25."
+solucao = '''
+problem_at_minute = 25
+for minute in range(10, 61, 10):
+    if minute >= problem_at_minute:
+        print(f"minute {minute}: end it, device has a problem")
+        break
+    if minute == 60:
+        print("minute 60: ask for a new decision")
+        break
+    print(f"minute {minute}: carry on")
+print("Exposure:", minute - problem_at_minute, "minutes")
+'''
+explica = "The session ends at minute 30, with 5 minutes of exposure. The gap between checks is a decision with a price: checking every minute shrinks the exposure and increases the load. Many platforms also push the warning, without waiting for the next check."
+
+[lembrar]
+resumo = "The place does not authorise: decide by person, device, resource and time limit."
+[[lembrar.perguntas]]
+p = "In NIST's vocabulary, what decides and what enforces?"
+r = "The policy decision point answers yes or no. The policy enforcement point opens, watches and closes the path to the resource."
+[[lembrar.perguntas]]
+p = "Does zero trust do away with the VPN?"
+r = "Not necessarily. The VPN can stay as an encrypted path. It stops being the reason to grant access."
+[[lembrar.perguntas]]
+p = "In an interview: \"where would you start zero trust in an old company?\""
+r = "With one high-risk resource used by few people. I list who uses it and on what device, put an enforcement point in front, measure wrong refusals and time to revoke, and only then move to the next one."
+
+[[fontes]]
+tipo = "norma"
+texto = "Rose and others (2020), NIST SP 800-207: Zero Trust Architecture"
+url = "https://doi.org/10.6028/NIST.SP.800-207"
+apoia = "The seven tenets in section 2.1, access per session, the decision and enforcement points, and the limit for public-facing processes. DOI 10.6028/NIST.SP.800-207."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Zero Trust as a security foundation"
+url = "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview"
+apoia = "The subject as a vendor describes it, as a security strategy."
+
+[[visuais]]
+id = "porta"
+secao = "rodar"
+titulo = "Deciding and opening the door are different jobs"
+como = "Flow. The request stops at the enforcement point, which asks the decision point. Signals come in from the left. The green path exists only after a yes."
+alt = "Lia asks the enforcement point; it asks the decision point, which looks at role, device and second factor; with a yes, the path to payroll opens"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="16" y="20" width="112" height="58" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="72" y="44.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Lia</text><text x="72" y="64.25" font-size="15" fill="#a9b7c6" text-anchor="middle">device</text><path d="M128 49 L172 49" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M172 49L162.0 55.0L162.0 43.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M128 49 L172 49"/></circle><rect x="174" y="20" width="212" height="58" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="280" y="44.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Enforcement</text><text x="280" y="65.1" font-size="15" fill="#a9b7c6" text-anchor="middle">opens and closes</text><path d="M240 78 L240 132" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M240 132L234.0 122.0L246.0 122.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M240 78 L240 132"/></circle><path d="M320 132 L320 80" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M320 80L326.0 90.0L314.0 90.0z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M320 132 L320 80"/></circle><rect x="174" y="134" width="212" height="58" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="280" y="158.1" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Decision</text><text x="280" y="179.1" font-size="15" fill="#a9b7c6" text-anchor="middle">yes or no</text><text x="232" y="111" font-size="15" fill="#a9b7c6" text-anchor="end">asks</text><text x="330" y="111" font-size="15" fill="#a9b7c6" text-anchor="start">answers</text><rect x="16" y="122" width="126" height="28" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="79" y="141.25" font-size="15" fill="#e6edf3" text-anchor="middle">role</text><rect x="16" y="156" width="126" height="28" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="79" y="175.25" font-size="15" fill="#e6edf3" text-anchor="middle">device</text><rect x="16" y="190" width="126" height="28" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="79" y="209.25" font-size="15" fill="#e6edf3" text-anchor="middle">2nd factor</text><path d="M142 163 L172 163" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M172 163L162.0 169.0L162.0 157.0z" fill="#a9bdd3"/><path d="M386 49H392V262H292" stroke="#34d399" stroke-width="2.5" fill="none"/><path d="M290 262l11 -6v12z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M386 49H392V262H292"/></circle><rect x="130" y="236" width="160" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="210" y="267.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Payroll</text><text x="200" y="316" font-size="15" fill="#a9b7c6" text-anchor="middle">the source network opens nothing alone</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "agora"
+titulo = "Trust expires and is asked for again"
+como = "Cycle. Follow the arrows. The session ends at the time limit or when a signal changes."
+alt = "Cycle with four steps: ask, decide, use and check, with 60 minutes in the centre"
+spec = '''{"type": "cycle", "title": "", "represents": "one session", "width": 640, "radius": 120, "center": "60 min", "steps": [{"label": "Ask", "sub": "person", "kind": "app"}, {"label": "Decide", "sub": "signals", "kind": "env"}, {"label": "Use", "sub": "one resource", "kind": "gold"}, {"label": "Check", "sub": "every 10 min", "kind": "control"}]}'''

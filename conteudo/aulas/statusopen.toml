@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um pagamento entre instituições passa por estados. Mostre cada um com palavras de gente, diga o que fazer enquanto espera e só escreva \"pago\" quando o estado disser que o dinheiro andou."
+imagine = """
+Você levou um casaco para consertar. A atendente pode dizer "está quase". Ou pode dizer "a costureira recebeu, falta o zíper chegar, volte na quinta".
+
+As duas querem ajudar. Com a segunda, você sabe onde o casaco está, quem está com ele e quando perguntar de novo. E ninguém promete "pronto" enquanto falta o zíper.
+"""
+
+[preveja]
+intro = """
+**O caso.** O aplicativo Vizinhança, fictício, inicia um Pix a partir da conta que a pessoa tem em outro banco, pelo Open Finance Brasil. Quem guarda a conta se chama **detentora** e devolve um código de estado.
+
+Os códigos são os da API de Pagamentos, versão 4.0.0, do repositório público do Open Finance Brasil, lido em 26 de dezembro de 2026. Confirme a versão em vigor antes de usar. As frases são escolha desta aula.
+"""
+codigo = '''
+frases = {
+    "RCVD": "Seu banco recebeu o pedido",
+    "PDNG": "Seu banco está analisando. Você pode cancelar",
+    "ACCP": "Conferido, falta enviar",
+    "ACPD": "Enviado, esperando a confirmação",
+    "ACSC": "Pago",
+    "RJCT": "Não foi pago. Nada saiu da sua conta",
+    "CANC": "Você cancelou",
+}
+finais = ["ACSC", "RJCT", "CANC"]
+for estado in ["RCVD", "PDNG", "ACCP", "ACPD", "ACSC"]:
+    proximo = "fim" if estado in finais else "perguntar de novo"
+    print(f"{frases[estado]} ({proximo})")
+'''
+pergunta = "Em qual destes estados o aplicativo já pode dizer que está pago: `ACCP`, `ACPD` ou só em `ACSC`?"
+resposta = "Só em `ACSC`. `ACCP` quer dizer que as verificações terminaram. `ACPD` quer dizer que a transação foi enviada para liquidação e a confirmação não chegou. Nos dois, ainda pode vir uma recusa."
+
+[rodar]
+intro = "Siga a coluna entre parênteses. Enquanto o estado não é final, o aplicativo continua responsável por descobrir o desfecho."
+
+[[linhas]]
+n = 1
+faz = "Abre a tradução dos códigos."
+porque = "O código é para sistemas. A frase é para a pessoa."
+[[linhas]]
+n = 2
+faz = "Recebido, com validações por fazer."
+porque = "Diz quem está com o pedido."
+[[linhas]]
+n = 3
+faz = "Retido para análise."
+porque = "A frase conta que existe uma saída: cancelar."
+[[linhas]]
+n = 4
+faz = "Verificado e pronto para enviar."
+porque = "O \"accepted\" do nome em inglês engana."
+[[linhas]]
+n = 5
+faz = "Enviado, sem confirmação."
+porque = "É o estado em que mais se erra."
+[[linhas]]
+n = 6
+faz = "Efetivado."
+porque = "O único que permite escrever pago."
+[[linhas]]
+n = 7
+faz = "Rejeitado."
+porque = "A pessoa quer saber se o dinheiro saiu."
+[[linhas]]
+n = 8
+faz = "Cancelado por quem pagaria."
+porque = "É diferente de recusado."
+[[linhas]]
+n = 10
+faz = "Lista os estados finais."
+porque = "Depois deles, não há mais o que perguntar."
+[[linhas]]
+n = 11
+faz = "Percorre uma história possível."
+porque = "Nem todo pagamento passa por `PDNG`."
+[[linhas]]
+n = 12
+faz = "Decide se pergunta de novo."
+porque = "Esquecer um estado final gera consultas para sempre."
+[[linhas]]
+n = 13
+faz = "Mostra frase e próximo passo."
+porque = "É o que a tela precisa saber."
+
+[arquitetura]
+decisao = "O Vizinhança recebe avisos por webhook e consulta o estado quando o aviso não chega, com intervalos que crescem. A tela mostra o estado, a hora da última resposta e o que a pessoa pode fazer. O preço é guardar o estado de cada pagamento, manter a tabela de frases e atender quem ficou no meio do caminho."
+validade = """
+**A especificação ganhou um estado.** Um código desconhecido não pode derrubar a tela nem virar "pago". Mostre "em andamento" e avise a equipe.
+
+**As consultas viraram peso.** Se o aviso funciona quase sempre, aumente o intervalo entre as consultas.
+
+**Um estado intermediário durou mais que o combinado.** Passe para uma pessoa da equipe, com o identificador do pagamento, em vez de deixar a tela girando.
+"""
+[[arquitetura.opcoes]]
+nome = "Aviso por webhook, com consulta de apoio"
+ganha = "Tela rápida e desfecho garantido quando o aviso se perde."
+custa = "Dois caminhos para testar e um estado para guardar."
+motivo = "Escolhida: a API prevê os dois, e avisos podem falhar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só consultar, a cada segundo"
+ganha = "Um caminho só."
+custa = "A maioria das respostas repete o estado anterior."
+motivo = "Recusada: milhares de telas abertas pesariam na outra instituição."
+[[arquitetura.opcoes]]
+nome = "Mostrar \"processando\" até o fim"
+ganha = "Uma frase só para manter."
+custa = "A pessoa não sabe se espera, cancela ou paga de novo."
+motivo = "Recusada: pagar de novo é o erro mais caro desta jornada."
+
+[quebre]
+intro = "Uma versão do aplicativo tratou todo código que começa com `AC` como sucesso, porque \"accepted\" parece aprovado. Este pagamento foi recusado no fim."
+codigo = '''
+historia = ["RCVD", "ACCP", "ACPD", "RJCT"]
+for estado in historia:
+    if estado.startswith("AC"):
+        print("Pago! Pode entregar.")
+        break
+else:
+    print("Não foi pago")
+'''
+ler = "A loja entregou no `ACCP`, e o pagamento terminou em `RJCT`. O laço parou no primeiro nome que parecia bom e nunca viu o final. O prejuízo ficou com quem entregou."
+conserto = '''
+historia = ["RCVD", "ACCP", "ACPD", "RJCT"]
+desfecho = {"ACSC": "Pago. Pode entregar", "RJCT": "Não foi pago", "CANC": "Cancelado"}
+for estado in historia:
+    print(estado, "->", desfecho.get(estado, "em andamento, não entregue ainda"))
+'''
+porque = "Só três códigos têm desfecho. Todo o resto, inclusive um código que ainda não existe, cai em \"em andamento\". Errar para o lado da espera custa menos do que errar para o lado do \"pago\"."
+
+[agora]
+pedido = "Antes do pagamento, a pessoa autoriza um **consentimento**. Na versão 4.0.0 da API, ele espera autorização por até 5 minutos e, depois de autorizado, precisa ser usado em até 60 minutos. Passado o prazo, vai para `REJECTED`. Escreva `consentimento(estado, minutos)` com a frase para a tela."
+dica = "Guarde o prazo de cada estado em um dicionário. Os minutos contam desde a última mudança de estado. Deixe de fora o caso de várias pessoas autorizarem, que tem outra regra."
+solucao = '''
+prazos = {"AWAITING_AUTHORISATION": 5, "AUTHORISED": 60}
+
+def consentimento(estado, minutos):
+    if estado == "CONSUMED":
+        return "autorização já usada"
+    if estado not in prazos:
+        return "autorização encerrada, comece de novo"
+    resta = prazos[estado] - minutos
+    if resta <= 0:
+        return "o prazo acabou, comece de novo"
+    if estado == "AUTHORISED":
+        return f"autorizado, conclua em {resta} min"
+    return f"abra seu banco e autorize em {resta} min"
+
+print(consentimento("AWAITING_AUTHORISATION", 2))
+print(consentimento("AWAITING_AUTHORISATION", 6))
+print(consentimento("AUTHORISED", 15))
+print(consentimento("CONSUMED", 15))
+'''
+explica = "A tela diz quanto falta e o que fazer. O relógio do aplicativo só ajuda a explicar: quem decide se o consentimento venceu é a detentora. Por isso, antes de seguir, consulte o estado dela."
+
+[lembrar]
+resumo = "Traduza o estado, mostre o próximo passo e só diga \"pago\" no estado final certo."
+[[lembrar.perguntas]]
+p = "O que fazer com um código que o aplicativo não conhece?"
+r = "Tratar como em andamento, registrar e avisar a equipe. Nunca derrubar a tela nem supor sucesso."
+[[lembrar.perguntas]]
+p = "Por que mostrar a hora da última resposta?"
+r = "Para a pessoa saber se a informação é de agora ou se a consulta parou."
+[[lembrar.perguntas]]
+p = "O que diz a página de desempenho do Open Finance Brasil?"
+r = "Na leitura de 26 de dezembro de 2026, o percentil 95 do tempo de resposta vai até 1.500 ms nas frequências alta e média-alta, 2.000 ms na média e 4.000 ms na baixa."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"a pessoa clicou em pagar e a resposta não veio. O que a tela faz?\""
+r = "Mostra que o pedido pode ter chegado, bloqueia um segundo pagamento com a mesma chave de idempotência e consulta o estado até um final. Se demorar, dá um caminho de atendimento com o identificador."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Finance Brasil, API de Pagamentos, versão 4.0.0 (repositório público das especificações)"
+url = "https://github.com/OpenBanking-Brasil/openapi/blob/main/swagger-apis/payments/4.0.0.yml"
+apoia = "Os estados do pagamento e do consentimento e os prazos de 5 e 60 minutos. Lida em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Finance Brasil, Área do Desenvolvedor, Desempenho"
+url = "https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17891396"
+apoia = "Os limites do percentil 95 por frequência de uso. Lida em 26/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buell e Norton (2011), The Labor Illusion: How Operational Transparency Increases Perceived Value"
+url = "https://doi.org/10.1287/mnsc.1110.1376"
+apoia = "Em experimentos com viagens e encontros online, mostrar o trabalho feito durante a espera aumentou o valor percebido. Não trata de pagamentos. DOI 10.1287/mnsc.1110.1376."
+
+[[visuais]]
+id = "estados"
+secao = "rodar"
+titulo = "Três finais, e só um deles é \"pago\""
+como = "Estados do pagamento, em uma visão resumida. Siga a coluna da esquerda para o caminho feliz. Quem estava em análise pode voltar ao caminho, a rejeição pode vir antes do envio, e o agendamento ficou de fora."
+alt = "Recebido leva a em análise ou a verificado; em análise pode ser cancelado; verificado leva a enviado; enviado termina em pago ou rejeitado"
+spec = '''{"type": "state", "title": "", "represents": "os estados de um pagamento", "states": [{"id": "r", "label": "RCVD", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "PDNG", "col": 1, "row": 0}, {"id": "c", "label": "ACCP", "col": 0, "row": 1}, {"id": "n", "label": "CANC", "col": 1, "row": 1, "final": true}, {"id": "e", "label": "ACPD", "col": 0, "row": 2}, {"id": "a", "label": "ACSC", "col": 0, "row": 3, "final": true}, {"id": "x", "label": "RJCT", "col": 1, "row": 2, "final": true}], "transitions": [{"from": "r", "to": "p", "label": "retém"}, {"from": "r", "to": "c", "label": "verifica"}, {"from": "p", "to": "n", "label": "cancela"}, {"from": "c", "to": "e", "label": "envia"}, {"from": "e", "to": "a", "label": "liquida"}, {"from": "e", "to": "x", "label": "recusa"}]}'''
+[[visuais]]
+id = "tela"
+secao = "lembrar"
+titulo = "A tela diz onde está, desde quando e o que fazer"
+como = "Ilustração. O ponto amarelo é o estado atual. Embaixo, a hora da última resposta e um caminho de ajuda."
+alt = "Tela de celular com quatro passos: recebido, conferido, enviado e pago; o atual é enviado, com a frase última resposta às 14h02 e um botão de ajuda"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="80" y="8" width="240" height="318" rx="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="170" y="18" width="60" height="7" rx="3.5" fill="#475569"/><text x="200" y="54" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Seu pagamento</text><path d="M108 88V220" stroke="#475569" stroke-width="4"/><path d="M108 88V176" stroke="#34d399" stroke-width="4"/><circle cx="108" cy="88" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="128" y="93" font-size="15" fill="#e6edf3" text-anchor="start">Banco recebeu</text><circle cx="108" cy="132" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="128" y="137" font-size="15" fill="#e6edf3" text-anchor="start">Conferido</text><circle cx="108" cy="176" r="9" fill="#3a3213" stroke="#facc15" stroke-width="3"/><text x="128" y="181" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Enviado, aguarde</text><circle cx="108" cy="220" r="9" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><text x="128" y="225" font-size="15" fill="#94a3b8" text-anchor="start">Pago</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M108 88V176"/></circle><text x="200" y="254" font-size="15" fill="#a9b7c6" text-anchor="middle">última resposta: 14h02</text><rect x="106" y="270" width="188" height="38" rx="19" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="200" y="295" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Preciso de ajuda</text></svg>
+'''

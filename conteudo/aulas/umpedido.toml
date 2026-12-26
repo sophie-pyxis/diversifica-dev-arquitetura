@@ -1,0 +1,238 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um pedido passa por vários controles, e cada um segura um tipo de problema. Seguir um só pedido, com o tempo de cada trecho, mostra se a defesa tem profundidade ou se é a mesma tranca repetida."
+imagine = """
+Você vai visitar uma pessoa internada. A portaria confere seu documento, o elevador só abre com a etiqueta, a enfermagem olha se é horário de visita e a porta do quarto tem o nome dela.
+
+Cada parada leva alguns segundos. Se a portaria se distrair, a porta do quarto ainda pergunta quem você é. E se todas as paradas só olhassem a mesma etiqueta, uma etiqueta emprestada passaria por todas.
+"""
+
+[preveja]
+intro = """
+**O caso.** A biblioteca estadual Cais, fictícia, deixa renovar um empréstimo pelo celular. O pedido atravessa nove controles. O programa soma os milissegundos de cada um e diz onde o pedido parou.
+
+Os tempos são inventados para a aula. O segundo pedido tenta renovar o empréstimo de outra pessoa.
+"""
+codigo = '''
+controles = [
+    ("conexão cifrada", 18),
+    ("limite de pedidos", 2),
+    ("identidade", 6),
+    ("formato", 3),
+    ("dono do empréstimo", 9),
+    ("pedido repetido", 7),
+    ("papel mínimo no banco", 22),
+    ("saída permitida", 4),
+    ("registro", 5),
+]
+def atender(quem, falha=None):
+    tempo = 0
+    for numero, (nome, ms) in enumerate(controles, 1):
+        tempo += ms
+        if nome == falha:
+            return f"{quem}: parou no {numero}, {nome}, em {tempo} ms"
+    return f"{quem}: atendido em {tempo} ms"
+
+print(atender("Nara renova o seu"))
+print(atender("Nara tenta o de Hugo", "dono do empréstimo"))
+'''
+pergunta = "O segundo pedido tem conexão, identidade e formato corretos. Em que controle ele para: no 3, no 5 ou no 9?"
+resposta = "No 5, depois de 38 ms. Nara é ela mesma, e o pedido está bem escrito. O que está errado é o objeto: o empréstimo é de Hugo. Só o serviço que conhece os empréstimos sabe disso. A borda não tem como saber."
+
+[rodar]
+intro = "Compare os totais: 76 ms no caminho inteiro. O papel mínimo no banco leva 22 ms porque inclui a própria gravação. A ordem importa: recusar cedo custa menos."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista dos controles, na ordem."
+porque = "A ordem do programa é a ordem do caminho."
+[[linhas]]
+n = 2
+faz = "Conexão cifrada."
+porque = "Protege do olhar e da alteração no caminho, com TLS."
+[[linhas]]
+n = 3
+faz = "Limite de pedidos."
+porque = "Uma enxurrada para aqui, antes de gastar o resto."
+[[linhas]]
+n = 4
+faz = "Identidade."
+porque = "Confere o token: quem emitiu, para quem e até quando."
+[[linhas]]
+n = 5
+faz = "Formato."
+porque = "Um campo estranho não chega à regra de negócio."
+[[linhas]]
+n = 6
+faz = "Dono do empréstimo."
+porque = "Autoriza o objeto, e não só a pessoa."
+[[linhas]]
+n = 7
+faz = "Pedido repetido."
+porque = "A chave de idempotência evita renovar duas vezes."
+[[linhas]]
+n = 8
+faz = "Papel mínimo no banco."
+porque = "Se algo passar, o estrago fica no que este papel alcança."
+[[linhas]]
+n = 9
+faz = "Saída permitida."
+porque = "O serviço só conversa com destinos da lista."
+[[linhas]]
+n = 10
+faz = "Registro."
+porque = "Sem ele, ninguém descobre o que os outros oito barraram."
+[[linhas]]
+n = 12
+faz = "Define o caminho."
+porque = "A falha é escolhida para o ensaio."
+[[linhas]]
+n = 13
+faz = "Começa do zero."
+porque = "O tempo é somado trecho a trecho."
+[[linhas]]
+n = 14
+faz = "Passa pelos controles com número."
+porque = "O número ajuda a conversar: \"parou no 5\"."
+[[linhas]]
+n = 15
+faz = "Soma o tempo do trecho."
+porque = "Quem é recusado também espera."
+[[linhas]]
+n = 16
+faz = "Verifica se é aqui que falha."
+porque = "Em um sistema real, cada controle faria a sua conferência."
+[[linhas]]
+n = 17
+faz = "Devolve onde parou."
+porque = "Internamente se diz o motivo. Para quem pediu, a resposta é mais curta."
+[[linhas]]
+n = 18
+faz = "Devolve o total."
+porque = "É o preço da defesa em cada pedido bom."
+[[linhas]]
+n = 20
+faz = "O pedido legítimo."
+porque = "Passa pelos nove."
+[[linhas]]
+n = 21
+faz = "O pedido pelo objeto errado."
+porque = "Passa por quatro e para no quinto."
+
+[arquitetura]
+decisao = "A Cais distribui os nove controles: os baratos e iguais para todos ficam na borda, e os que dependem do empréstimo ficam no serviço. O registro acompanha tudo, inclusive as recusas. O preço são 76 ms por pedido, nove pontos para testar e mais de uma equipe cuidando da mesma jornada."
+validade = """
+**A jornada ficou lenta.** Meça por trecho antes de tirar um controle. O maior tempo aqui é o do banco, e não o da segurança.
+
+**Dois controles passaram a usar a mesma credencial.** Contam como um. Separe a origem da confiança.
+
+**Um controle nunca barrou nada em um ano.** Ele pode estar desligado. Teste com um pedido errado de propósito.
+"""
+[[arquitetura.opcoes]]
+nome = "Nove controles divididos entre borda e serviço"
+ganha = "A falha de um ainda encontra outro, de outro tipo."
+custa = "76 ms por pedido e nove pontos para testar."
+motivo = "Escolhida: renovar em menos de 200 ms cabe na meta da biblioteca."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo na borda"
+ganha = "Um lugar só para configurar."
+custa = "A borda não sabe de quem é o empréstimo."
+motivo = "Recusada: o pedido de Nara pelo livro de Hugo passaria."
+[[arquitetura.opcoes]]
+nome = "Os nove em cada serviço"
+ganha = "Nenhum serviço depende do vizinho."
+custa = "Código repetido, versões diferentes e tempo somado em cada salto."
+motivo = "Recusada: o time tem quatro pessoas. A borda faz o que é igual para todos."
+
+[quebre]
+intro = "A equipe quer saber quantas tentativas erradas houve hoje. O registro foi escrito como o último passo do caminho."
+codigo = '''
+trilha = []
+
+def atender(quem, dono):
+    if quem != dono:
+        return 404
+    trilha.append((quem, 200))
+    return 200
+
+for quem, dono in [("Nara", "Nara"), ("Nara", "Hugo"), ("Nara", "Iris")]:
+    atender(quem, dono)
+print("Pedidos: 3, na trilha:", len(trilha))
+'''
+ler = "A trilha guardou um pedido de três. As duas recusas saíram pelo `return` antes do registro. Justamente o que interessa investigar desapareceu, e o painel mostra um dia tranquilo."
+conserto = '''
+trilha = []
+
+def atender(quem, dono):
+    situacao = 500
+    try:
+        situacao = 200 if quem == dono else 404
+        return situacao
+    finally:
+        trilha.append((quem, situacao))
+
+for quem, dono in [("Nara", "Nara"), ("Nara", "Hugo"), ("Nara", "Iris")]:
+    atender(quem, dono)
+recusas = [s for quem, s in trilha if s != 200]
+print("Pedidos: 3, na trilha:", len(trilha), "recusas:", len(recusas))
+'''
+porque = "O `finally` roda em qualquer saída, inclusive em um erro inesperado, que ficaria como 500. O registro guarda quem, quando e o resultado. Ele não deve guardar senha, token nem o conteúdo do pedido."
+
+[agora]
+pedido = "Três controles falham às vezes, com chances inventadas: 1 em 10, 1 em 20 e 1 em 50. Calcule a chance de um pedido errado passar pelos três. Depois refaça a conta sabendo que os dois primeiros dependem da mesma credencial: quando ela vaza, os dois falham juntos, 1 vez em 10."
+dica = "Falhas independentes se multiplicam. Dois controles que caem juntos contam como um só."
+solucao = '''
+independentes = 1
+for chance in [1 / 10, 1 / 20, 1 / 50]:
+    independentes *= chance
+mesma_credencial = 1 / 10 * 1 / 50
+print(f"Independentes: 1 em {1 / independentes:.0f}")
+print(f"Com credencial comum: 1 em {1 / mesma_credencial:.0f}")
+'''
+explica = "De 1 em 10.000 para 1 em 500. A lista ainda mostra três controles, e a proteção é a de dois. Profundidade vem de mecanismos diferentes. A conta supõe que o terceiro falha sem relação com os outros, e na vida real isso precisa ser questionado."
+
+[lembrar]
+resumo = "Siga um pedido, some o tempo e pergunte se cada controle falha por um motivo diferente."
+[[lembrar.perguntas]]
+p = "Por que a autorização pelo objeto fica no serviço?"
+r = "Porque só ele sabe de quem é o empréstimo. A borda sabe quem pede e se o token vale."
+[[lembrar.perguntas]]
+p = "Por que registrar também as recusas?"
+r = "Elas mostram tentativa, defeito e regra mal ajustada. Sem elas, um ataque parado e um dia calmo parecem iguais."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"se o firewall falhar, o que acontece?\""
+r = "Mostro o próximo controle no caminho e por que ele não depende do firewall. Se eu não conseguir mostrar, achei um buraco no desenho."
+
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), NIST SP 800-53 Rev. 5: Security and Privacy Controls"
+url = "https://doi.org/10.6028/NIST.SP.800-53r5"
+apoia = "No controle PL-8, a arquitetura distribui controles em camadas, com a abordagem de defesa em profundidade. DOI 10.6028/NIST.SP.800-53r5."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP API Security Top 10 (2023), Broken Object Level Authorization"
+url = "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+apoia = "A falha de conferir a pessoa e esquecer o objeto, que o quinto controle segura."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Logging Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+apoia = "Que eventos registrar, inclusive as falhas de acesso, e que dados deixar fora do registro."
+
+[[visuais]]
+id = "nove"
+secao = "rodar"
+titulo = "Nove controles em 76 milissegundos"
+como = "Linha do tempo, de cima para baixo. Cada barra começa onde a anterior terminou. Rosa é borda, azul é serviço e amarelo é o registro."
+alt = "Nove linhas numeradas com seus tempos: conexão 18, limite 2, identidade 6, formato 3, dono 9, repetido 7, banco 22, saída 4 e registro 5, somando 76 milissegundos"
+svg = '''
+<svg viewBox="0 0 400 398" font-family="system-ui"><rect width="400" height="398" fill="#0f1419"/><text x="12" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">de cima para baixo, um pedido</text><text x="388" y="24" font-size="15" fill="#a9b7c6" text-anchor="end">ms</text><rect x="10" y="36" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="56" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">1</text><text x="50" y="56" font-size="15" fill="#e6edf3" text-anchor="start">Conexão cifrada</text><rect x="232.0" y="42" width="26.1" height="16" rx="3" fill="#f472b6"/><text x="388" y="56" font-size="15" fill="#e6edf3" text-anchor="end">18</text><rect x="10" y="72" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="92" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="50" y="92" font-size="15" fill="#e6edf3" text-anchor="start">Limite de pedidos</text><rect x="258.1" y="78" width="3.0" height="16" rx="3" fill="#f472b6"/><text x="388" y="92" font-size="15" fill="#e6edf3" text-anchor="end">2</text><rect x="10" y="108" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="50" y="128" font-size="15" fill="#e6edf3" text-anchor="start">Identidade</text><rect x="261.0" y="114" width="8.7" height="16" rx="3" fill="#f472b6"/><text x="388" y="128" font-size="15" fill="#e6edf3" text-anchor="end">6</text><rect x="10" y="144" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="164" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="50" y="164" font-size="15" fill="#e6edf3" text-anchor="start">Formato</text><rect x="269.7" y="150" width="4.3" height="16" rx="3" fill="#f472b6"/><text x="388" y="164" font-size="15" fill="#e6edf3" text-anchor="end">3</text><rect x="10" y="180" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="200" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">5</text><text x="50" y="200" font-size="15" fill="#e6edf3" text-anchor="start">Dono do empréstimo</text><rect x="274.1" y="186" width="13.0" height="16" rx="3" fill="#6aaeff"/><text x="388" y="200" font-size="15" fill="#e6edf3" text-anchor="end">9</text><rect x="10" y="216" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="236" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">6</text><text x="50" y="236" font-size="15" fill="#e6edf3" text-anchor="start">Pedido repetido</text><rect x="287.1" y="222" width="10.2" height="16" rx="3" fill="#6aaeff"/><text x="388" y="236" font-size="15" fill="#e6edf3" text-anchor="end">7</text><rect x="10" y="252" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="272" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">7</text><text x="50" y="272" font-size="15" fill="#e6edf3" text-anchor="start">Papel mínimo, banco</text><rect x="297.2" y="258" width="31.9" height="16" rx="3" fill="#6aaeff"/><text x="388" y="272" font-size="15" fill="#e6edf3" text-anchor="end">22</text><rect x="10" y="288" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="308" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">8</text><text x="50" y="308" font-size="15" fill="#e6edf3" text-anchor="start">Saída permitida</text><rect x="329.1" y="294" width="5.8" height="16" rx="3" fill="#6aaeff"/><text x="388" y="308" font-size="15" fill="#e6edf3" text-anchor="end">4</text><rect x="10" y="324" width="30" height="28" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="25" y="344" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="50" y="344" font-size="15" fill="#e6edf3" text-anchor="start">Registro</text><rect x="334.9" y="330" width="7.2" height="16" rx="3" fill="#facc15"/><text x="388" y="344" font-size="15" fill="#e6edf3" text-anchor="end">5</text><text x="12" y="384" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">1 a 4: borda</text><text x="150" y="384" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">5 a 8: serviço</text><text x="388" y="384" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">76</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4.5s" repeatCount="indefinite" path="M232 36L342 358"/></circle></svg>
+'''
+[[visuais]]
+id = "recusa"
+secao = "quebre"
+titulo = "A borda deixa passar, o serviço recusa"
+como = "Sequência do pedido errado, de cima para baixo. A resposta não conta de quem é o empréstimo."
+alt = "Nara pede a renovação do empréstimo de Hugo; a borda confere o token e repassa; o serviço responde 404; a borda devolve não encontrado"
+spec = '''{"type": "sequence", "title": "", "represents": "um pedido pelo objeto errado", "width": 640, "tipos": {"person": "Pessoa", "control": "Controles 1 a 4", "app": "Controles 5 a 9"}, "participants": [{"id": "n", "label": "Nara", "kind": "person"}, {"id": "b", "label": "Borda", "kind": "control"}, {"id": "s", "label": "Serviço", "kind": "app"}], "messages": [{"from": "n", "to": "b", "label": "renovar o de Hugo", "kind": "sync"}, {"from": "b", "to": "s", "label": "token vale, repassa", "kind": "sync"}, {"from": "s", "to": "b", "label": "404 e registro", "kind": "return"}, {"from": "b", "to": "n", "label": "não encontrado", "kind": "return"}]}'''

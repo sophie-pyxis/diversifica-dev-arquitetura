@@ -1,0 +1,238 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A request goes through several controls, and each one holds back a kind of problem. Following a single request, with the time of each stretch, shows whether the defence has depth or is the same lock repeated."
+imagine = """
+You are visiting someone in hospital. The front desk checks your ID, the lift only opens with a visitor's tag, the nurses check whether it is visiting time, and the door to the room has the patient's name.
+
+Each stop takes a few seconds. If the front desk is distracted, the door to the room still asks who you are. And if every stop only looked at the same tag, a borrowed tag would get through them all.
+"""
+
+[preveja]
+intro = """
+**The case.** The Cais state library, which is fictional, lets you renew a loan by phone. The request goes through nine controls. The program adds up the milliseconds of each one and says where the request stopped.
+
+The times are invented for the lesson. The second request tries to renew someone else's loan.
+"""
+codigo = '''
+controls = [
+    ("encrypted connection", 18),
+    ("request limit", 2),
+    ("identity", 6),
+    ("format", 3),
+    ("owner of the loan", 9),
+    ("repeated request", 7),
+    ("minimal database role", 22),
+    ("allowed exit", 4),
+    ("log", 5),
+]
+def serve(who, failure=None):
+    time = 0
+    for number, (name, ms) in enumerate(controls, 1):
+        time += ms
+        if name == failure:
+            return f"{who}: stopped at {number}, {name}, at {time} ms"
+    return f"{who}: served in {time} ms"
+
+print(serve("Nara renews her own"))
+print(serve("Nara tries Hugo's", "owner of the loan"))
+'''
+pergunta = "The second request has a correct connection, identity and format. At which control does it stop: 3, 5 or 9?"
+resposta = "At 5, after 38 ms. Nara is who she says she is, and the request is well written. What is wrong is the object: the loan is Hugo's. Only the service that knows the loans can tell. The edge has no way of knowing."
+
+[rodar]
+intro = "Compare the totals: 76 ms for the whole path. The minimal database role takes 22 ms because it includes the write itself. The order matters: refusing early costs less."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of controls, in order."
+porque = "The order in the program is the order of the path."
+[[linhas]]
+n = 2
+faz = "Encrypted connection."
+porque = "Protects against eavesdropping and tampering on the way, with TLS."
+[[linhas]]
+n = 3
+faz = "Request limit."
+porque = "A flood stops here, before using up the rest."
+[[linhas]]
+n = 4
+faz = "Identity."
+porque = "Checks the token: who issued it, for whom and until when."
+[[linhas]]
+n = 5
+faz = "Format."
+porque = "A strange field never reaches the business rule."
+[[linhas]]
+n = 6
+faz = "Owner of the loan."
+porque = "Authorises the object, and not only the person."
+[[linhas]]
+n = 7
+faz = "Repeated request."
+porque = "The idempotency key avoids renewing twice."
+[[linhas]]
+n = 8
+faz = "Minimal database role."
+porque = "If something gets through, the damage stays within what this role reaches."
+[[linhas]]
+n = 9
+faz = "Allowed exit."
+porque = "The service only talks to destinations on the list."
+[[linhas]]
+n = 10
+faz = "Log."
+porque = "Without it, nobody finds out what the other eight blocked."
+[[linhas]]
+n = 12
+faz = "Defines the path."
+porque = "The failure is chosen for the rehearsal."
+[[linhas]]
+n = 13
+faz = "Starts from zero."
+porque = "The time is added stretch by stretch."
+[[linhas]]
+n = 14
+faz = "Goes through the controls with a number."
+porque = "The number helps the conversation: \"it stopped at 5\"."
+[[linhas]]
+n = 15
+faz = "Adds the time of the stretch."
+porque = "People who are refused wait too."
+[[linhas]]
+n = 16
+faz = "Checks whether this is where it fails."
+porque = "In a real system, each control would do its own check."
+[[linhas]]
+n = 17
+faz = "Returns where it stopped."
+porque = "Internally you give the reason. The person asking gets a shorter answer."
+[[linhas]]
+n = 18
+faz = "Returns the total."
+porque = "This is the price of the defence on every good request."
+[[linhas]]
+n = 20
+faz = "The legitimate request."
+porque = "It goes through all nine."
+[[linhas]]
+n = 21
+faz = "The request for the wrong object."
+porque = "It goes through four and stops at the fifth."
+
+[arquitetura]
+decisao = "Cais spreads out the nine controls: the cheap ones that are the same for everyone sit at the edge, and the ones that depend on the loan sit in the service. The log follows everything, including refusals. The price is 76 ms per request, nine points to test and more than one team looking after the same journey."
+validade = """
+**The journey became slow.** Measure each stretch before removing a control. The longest time here belongs to the database, and not to security.
+
+**Two controls started using the same credential.** They count as one. Separate the source of trust.
+
+**A control has not blocked anything in a year.** It may be switched off. Test it with a request that is wrong on purpose.
+"""
+[[arquitetura.opcoes]]
+nome = "Nine controls split between edge and service"
+ganha = "When one fails, the request still meets another of a different kind."
+custa = "76 ms per request and nine points to test."
+motivo = "Chosen: renewing in under 200 ms fits the library's target."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything at the edge"
+ganha = "A single place to configure."
+custa = "The edge does not know whose loan it is."
+motivo = "Turned down: Nara's request for Hugo's book would get through."
+[[arquitetura.opcoes]]
+nome = "All nine in every service"
+ganha = "No service depends on its neighbour."
+custa = "Repeated code, different versions and time added at every hop."
+motivo = "Turned down: the team has four people. The edge does what is the same for all."
+
+[quebre]
+intro = "The team wants to know how many wrong attempts there were today. The log was written as the last step of the path."
+codigo = '''
+trail = []
+
+def serve(who, owner):
+    if who != owner:
+        return 404
+    trail.append((who, 200))
+    return 200
+
+for who, owner in [("Nara", "Nara"), ("Nara", "Hugo"), ("Nara", "Iris")]:
+    serve(who, owner)
+print("Requests: 3, in the trail:", len(trail))
+'''
+ler = "The trail kept one request out of three. The two refusals left through `return` before the log. The very thing worth investigating disappeared, and the dashboard shows a quiet day."
+conserto = '''
+trail = []
+
+def serve(who, owner):
+    status = 500
+    try:
+        status = 200 if who == owner else 404
+        return status
+    finally:
+        trail.append((who, status))
+
+for who, owner in [("Nara", "Nara"), ("Nara", "Hugo"), ("Nara", "Iris")]:
+    serve(who, owner)
+refusals = [s for who, s in trail if s != 200]
+print("Requests: 3, in the trail:", len(trail), "refusals:", len(refusals))
+'''
+porque = "`finally` runs on any way out, including an unexpected error, which would be kept as 500. The log keeps who, when and the outcome. It should not keep passwords, tokens or the content of the request."
+
+[agora]
+pedido = "Three controls fail sometimes, with invented chances: 1 in 10, 1 in 20 and 1 in 50. Work out the chance of a wrong request getting through all three. Then redo the sum knowing that the first two depend on the same credential: when it leaks, both fail together, 1 time in 10."
+dica = "Independent failures multiply. Two controls that fall together count as one."
+solucao = '''
+independent = 1
+for chance in [1 / 10, 1 / 20, 1 / 50]:
+    independent *= chance
+same_credential = 1 / 10 * 1 / 50
+print(f"Independent: 1 in {1 / independent:.0f}")
+print(f"With a shared credential: 1 in {1 / same_credential:.0f}")
+'''
+explica = "From 1 in 10,000 to 1 in 500. The list still shows three controls, and the protection is that of two. Depth comes from different mechanisms. The sum assumes that the third fails for unrelated reasons, and in real life that has to be questioned."
+
+[lembrar]
+resumo = "Follow one request, add up the time and ask whether each control fails for a different reason."
+[[lembrar.perguntas]]
+p = "Why does authorisation by object sit in the service?"
+r = "Because only the service knows whose loan it is. The edge knows who is asking and whether the token is valid."
+[[lembrar.perguntas]]
+p = "Why log refusals as well?"
+r = "They show attempts, defects and badly tuned rules. Without them, a blocked attack and a calm day look the same."
+[[lembrar.perguntas]]
+p = "In an interview: \"if the firewall fails, what happens?\""
+r = "I show the next control on the path and why it does not depend on the firewall. If I cannot show it, I have found a hole in the design."
+
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), NIST SP 800-53 Rev. 5: Security and Privacy Controls"
+url = "https://doi.org/10.6028/NIST.SP.800-53r5"
+apoia = "In control PL-8, the architecture allocates controls to layers, using a defence-in-depth approach. DOI 10.6028/NIST.SP.800-53r5."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP API Security Top 10 (2023), Broken Object Level Authorization"
+url = "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+apoia = "The fault of checking the person and forgetting the object, which the fifth control holds back."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Logging Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+apoia = "Which events to log, including access failures, and which data to keep out of the log."
+
+[[visuais]]
+id = "nove"
+secao = "rodar"
+titulo = "Nine controls in 76 milliseconds"
+como = "Timeline, from top to bottom. Each bar starts where the previous one ended. Pink is the edge, blue is the service and yellow is the log."
+alt = "Nine numbered rows with their times: connection 18, limit 2, identity 6, format 3, owner 9, repeated 7, database 22, exit 4 and log 5, adding up to 76 milliseconds"
+svg = '''
+<svg viewBox="0 0 400 398" font-family="system-ui"><rect width="400" height="398" fill="#0f1419"/><text x="12" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">from top to bottom, one request</text><text x="388" y="24" font-size="15" fill="#a9b7c6" text-anchor="end">ms</text><rect x="10" y="36" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="56" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">1</text><text x="50" y="56" font-size="15" fill="#e6edf3" text-anchor="start">Encrypted connection</text><rect x="232.0" y="42" width="26.1" height="16" rx="3" fill="#f472b6"/><text x="388" y="56" font-size="15" fill="#e6edf3" text-anchor="end">18</text><rect x="10" y="72" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="92" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="50" y="92" font-size="15" fill="#e6edf3" text-anchor="start">Request limit</text><rect x="258.1" y="78" width="3.0" height="16" rx="3" fill="#f472b6"/><text x="388" y="92" font-size="15" fill="#e6edf3" text-anchor="end">2</text><rect x="10" y="108" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="50" y="128" font-size="15" fill="#e6edf3" text-anchor="start">Identity</text><rect x="261.0" y="114" width="8.7" height="16" rx="3" fill="#f472b6"/><text x="388" y="128" font-size="15" fill="#e6edf3" text-anchor="end">6</text><rect x="10" y="144" width="30" height="28" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="25" y="164" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">4</text><text x="50" y="164" font-size="15" fill="#e6edf3" text-anchor="start">Format</text><rect x="269.7" y="150" width="4.3" height="16" rx="3" fill="#f472b6"/><text x="388" y="164" font-size="15" fill="#e6edf3" text-anchor="end">3</text><rect x="10" y="180" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="200" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">5</text><text x="50" y="200" font-size="15" fill="#e6edf3" text-anchor="start">Owner of the loan</text><rect x="274.1" y="186" width="13.0" height="16" rx="3" fill="#6aaeff"/><text x="388" y="200" font-size="15" fill="#e6edf3" text-anchor="end">9</text><rect x="10" y="216" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="236" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">6</text><text x="50" y="236" font-size="15" fill="#e6edf3" text-anchor="start">Repeated request</text><rect x="287.1" y="222" width="10.2" height="16" rx="3" fill="#6aaeff"/><text x="388" y="236" font-size="15" fill="#e6edf3" text-anchor="end">7</text><rect x="10" y="252" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="272" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">7</text><text x="50" y="272" font-size="15" fill="#e6edf3" text-anchor="start">Minimal DB role</text><rect x="297.2" y="258" width="31.9" height="16" rx="3" fill="#6aaeff"/><text x="388" y="272" font-size="15" fill="#e6edf3" text-anchor="end">22</text><rect x="10" y="288" width="30" height="28" rx="8" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="25" y="308" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">8</text><text x="50" y="308" font-size="15" fill="#e6edf3" text-anchor="start">Allowed exit</text><rect x="329.1" y="294" width="5.8" height="16" rx="3" fill="#6aaeff"/><text x="388" y="308" font-size="15" fill="#e6edf3" text-anchor="end">4</text><rect x="10" y="324" width="30" height="28" rx="8" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="25" y="344" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">9</text><text x="50" y="344" font-size="15" fill="#e6edf3" text-anchor="start">Log</text><rect x="334.9" y="330" width="7.2" height="16" rx="3" fill="#facc15"/><text x="388" y="344" font-size="15" fill="#e6edf3" text-anchor="end">5</text><text x="12" y="384" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">1 to 4: edge</text><text x="150" y="384" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">5 to 8: service</text><text x="388" y="384" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">76</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4.5s" repeatCount="indefinite" path="M232 36L342 358"/></circle></svg>
+'''
+[[visuais]]
+id = "recusa"
+secao = "quebre"
+titulo = "The edge lets it through, the service refuses"
+como = "Sequence of the wrong request, from top to bottom. The answer does not reveal whose loan it is."
+alt = "Nara asks to renew Hugo's loan; the edge checks the token and passes it on; the service answers 404; the edge returns not found"
+spec = '''{"type": "sequence", "title": "", "represents": "a request for the wrong object", "width": 640, "tipos": {"person": "Person", "control": "Controls 1 to 4", "app": "Controls 5 to 9"}, "participants": [{"id": "n", "label": "Nara", "kind": "person"}, {"id": "b", "label": "Edge", "kind": "control"}, {"id": "s", "label": "Service", "kind": "app"}], "messages": [{"from": "n", "to": "b", "label": "renew Hugo's", "kind": "sync"}, {"from": "b", "to": "s", "label": "token valid, pass on", "kind": "sync"}, {"from": "s", "to": "b", "label": "404 and log", "kind": "return"}, {"from": "b", "to": "n", "label": "not found", "kind": "return"}]}'''

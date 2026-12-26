@@ -1,0 +1,197 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Receiving a Pix payment, Brazil's instant transfer, is two races. Up to settlement, the central bank's clock rules. From settlement to the screen, the clock is yours, and a version number stops a late message from showing an old balance."
+imagine = """
+In a relay race, four people carry the baton. If the third runner sets off before the second arrives, the team does not gain time: it makes a mistake. Someone commentating on the radio may also get the news in the wrong order, "crossed the line" before "took the baton".
+
+A commentator who numbers the handovers does not get lost. She holds item 19 until she hears item 18.
+"""
+
+[preveja]
+intro = """
+**The case.** Ana is a customer of Banco Alameda, a fictional bank. She receives a Pix payment of R$250 when her balance is 100, at version 17. The bank's ledger saves each change with a consecutive number and publishes an event.
+
+The events reach the app out of order, and one is repeated. The app only shows the balance when the sequence is complete.
+"""
+codigo = '''
+balance, version = 100, 17
+arrivals = [(19, -30), (18, 250), (18, 250), (20, 10)]
+waiting = {}
+for number, amount in arrivals:
+    if number <= version:
+        print(f"got {number}: repeated, nothing changes")
+        continue
+    waiting[number] = amount
+    while version + 1 in waiting:
+        version += 1
+        balance += waiting.pop(version)
+    print(f"got {number}: balance {balance}, version {version}")
+'''
+pergunta = "Event 19 arrives first and takes out 30. What balance does the screen show at that moment: 70, 100 or 320?"
+resposta = "100, still at version 17. The app knows that 18 is missing and holds 19. When 18 arrives, both go in at once and the balance becomes 320. Showing 70 would alarm Ana with a number that was never her balance."
+
+[rodar]
+intro = "Watch `waiting` fill and empty. The repeated 18 is caught by the first `if`, because the version has already gone past it."
+
+[[linhas]]
+n = 1
+faz = "Keeps the balance and version the screen has."
+porque = "The pair says up to which entry this number is true."
+[[linhas]]
+n = 2
+faz = "Lists the events in order of arrival."
+porque = "19 came before 18, and 18 came twice."
+[[linhas]]
+n = 3
+faz = "Prepares the waiting place."
+porque = "An early event is neither lost nor applied."
+[[linhas]]
+n = 4
+faz = "Goes through the arrivals."
+porque = "The order of the network is not the order of the facts."
+[[linhas]]
+n = 5
+faz = "Compares with the current version."
+porque = "An equal or lower number has already been counted."
+[[linhas]]
+n = 6
+faz = "Records the repetition."
+porque = "Repeats are normal when delivery happens at least once."
+[[linhas]]
+n = 7
+faz = "Moves on to the next."
+porque = "The money is not added again."
+[[linhas]]
+n = 8
+faz = "Holds the event."
+porque = "It may be next in line, or it may be early."
+[[linhas]]
+n = 9
+faz = "Asks whether the next number has arrived."
+porque = "It is a `while` because one event can release several."
+[[linhas]]
+n = 10
+faz = "Moves the version on."
+porque = "One step at a time, with no jumps."
+[[linhas]]
+n = 11
+faz = "Applies the amount and takes it out of waiting."
+porque = "`pop` returns the amount and clears the place."
+[[linhas]]
+n = 12
+faz = "Shows what the screen would show."
+porque = "The balance changes together with the version."
+
+[arquitetura]
+decisao = "Alameda credits the ledger after settlement, saves the event in the same transaction and publishes in order per account. The app uses the event to be fast and the enquiry to be sure. The price is running the stream, numbering per account and having a screen that sometimes waits a few tenths of a second."
+validade = """
+**A number is missing for more than a few seconds.** The app stops waiting and asks for the official balance. Waiting for ever is worse than showing it slightly later.
+
+**The percentile went over the limit.** If authorisation time at the 95th percentile gets close to 2.3 seconds, take work out of that stretch before adding any new control.
+
+**The Pix timing manual changed.** The numbers in this lesson are from version 7.0, read on 26 December 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "A numbered ledger, an event and a backup enquiry"
+ganha = "Fast in the common case and correct after a failure."
+custa = "A stream to run and a waiting rule in the app."
+motivo = "Chosen: Ana looks at the screen straight away, and the number must not lie."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Notify the phone before crediting"
+ganha = "The fastest notification."
+custa = "Ana opens the app and the money is not there."
+motivo = "Turned down: the notice would claim something that has not happened yet."
+[[arquitetura.opcoes]]
+nome = "Only ask every 5 seconds"
+ganha = "No stream and no open connection."
+custa = "Many empty enquiries and a delay of up to 5 seconds."
+motivo = "Turned down as the main path. It stays as a backup when the stream fails."
+
+[quebre]
+intro = "The bank's dashboard shows the average time it takes to authorise an incoming payment. The 20 times are invented. The central bank's Pix timing manual, version 7.0, asks for 1.4 seconds at the 50th percentile and 2.3 seconds at the 95th, measured monthly."
+codigo = '''
+times = [1.0] * 18 + [4.0, 4.5]
+average = sum(times) / len(times)
+print(f"Average: {average:.2f} s. Within 2.3 s? {average <= 2.3}")
+'''
+ler = "The average, 1.32 seconds, hides the two slow payments. The central bank's indicator does not look at the average. It looks at the time that 95% of operations manage to meet, and that is where the tail shows up."
+conserto = '''
+import math
+
+times = sorted([1.0] * 18 + [4.0, 4.5])
+def percentile(p):
+    return times[math.ceil(p / 100 * len(times)) - 1]
+
+for p, limit in [(50, 1.4), (95, 2.3)]:
+    value = percentile(p)
+    print(f"P{p}: {value} s, limit {limit} s, {'meets it' if value <= limit else 'does NOT meet it'}")
+'''
+porque = "The fast half meets it, and the 95th percentile comes to 4 seconds. There is more than one way to work out a percentile; here I used the position rounded up. For the official indicator, follow the definition and measurement in the manual itself."
+
+[agora]
+pedido = "Ana's phone lost its network at version 18. Write `resume(last)`: if the log still has every event after the last version seen, it returns those events; if not, it returns the full official balance. The log only keeps versions 19 to 22."
+dica = "The events are enough when `last + 1` is still in the log. Otherwise there is a gap."
+solucao = '''
+log = {19: -30, 20: 10, 21: 5, 22: -5}
+official = (330, 22)
+
+def resume(last):
+    if last == official[1]:
+        return "nothing to do"
+    if last + 1 in log:
+        return [(n, a) for n, a in log.items() if n > last]
+    return f"reload: balance {official[0]}, version {official[1]}"
+
+for last in [22, 20, 18, 12]:
+    print(last, "->", resume(last))
+'''
+explica = "A phone that stopped at 18 gets four events, and one that stopped at 12 gets the finished balance. The size of the log is a cost decision: keeping more avoids reloads and takes up space. On both paths Ana ends up with 330."
+
+[lembrar]
+resumo = "Credit, number, publish in order and ask when a number is missing."
+[[lembrar.perguntas]]
+p = "Which limits from the Pix timing manual did this lesson use?"
+r = "In version 7.0: 40 seconds as the maximum on the primary channel, and 1.4 and 2.3 seconds at the 50th and 95th percentiles for the receiver's bank to authorise."
+[[lembrar.perguntas]]
+p = "Why should the notification leave out the balance and the full name?"
+r = "It appears on a locked screen. A short notice does the job, and the app shows the rest after the person identifies themselves."
+[[lembrar.perguntas]]
+p = "What changes in the cloud for the Pix environment?"
+r = "Under Resolução CMN 4.893, article 3-A, the institutions covered isolate the Pix environment and keep a dedicated instance when they use cloud services."
+[[lembrar.perguntas]]
+p = "In an interview: \"the customer got the notice and the balance has not changed. What do you investigate?\""
+r = "I compare three numbers: the version in the ledger, the version in the read model and the version on the screen. The first place where they differ shows the stretch that is late."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix (the Pix timing manual), version 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "Sections 1.1, 4.1 and 4.1.1.2: the 40-second limit, the moments measured and the receiver's percentiles. Read on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893 of 26 February 2021, article 3-A"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "The isolation of the Pix environment and the integrity check before messages are signed, for the institutions covered."
+[[fontes]]
+tipo = "cientifica"
+texto = "Joia, Lorenzo and Marot (2026), Unveiling the success of PIX: a Brazilian mobile instant payment system"
+url = "https://doi.org/10.1186/s40854-026-00965-2"
+apoia = "In a survey of 312 participants, trust appears among the factors linked to satisfaction with Pix. DOI 10.1186/s40854-026-00965-2."
+
+[[visuais]]
+id = "corridas"
+secao = "preveja"
+titulo = "Two clocks, one after the other"
+como = "Timeline, from top to bottom. The pink bracket is the limit in the rules. The yellow one is a target invented by the bank in this lesson."
+alt = "Timeline: the payer confirms; the receiver's bank is asked and authorises within 2.3 seconds at the 95th percentile; settlement happens within 40 seconds; then come the credit and the screen, with a 2-second target"
+svg = '''
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><text x="200" y="20" font-size="15" fill="#a9b7c6" text-anchor="middle">a Pix payment received</text><path d="M96 44V324" stroke="#475569" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M96 44V324"/></circle><circle cx="96" cy="44" r="9" fill="#3d2738" stroke="#f472b6" stroke-width="3"/><text x="80" y="49" font-size="15" fill="#f472b6" text-anchor="end" font-weight="700">t0'</text><text x="116" y="49" font-size="15" fill="#e6edf3" text-anchor="start">payer confirms</text><circle cx="96" cy="100" r="9" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><text x="80" y="105" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">t2</text><text x="116" y="105" font-size="15" fill="#e6edf3" text-anchor="start">reaches her bank</text><circle cx="96" cy="156" r="9" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><text x="80" y="161" font-size="15" fill="#6aaeff" text-anchor="end" font-weight="700">t3'</text><text x="116" y="161" font-size="15" fill="#e6edf3" text-anchor="start">her bank authorises</text><circle cx="96" cy="212" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="80" y="217" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">t4</text><text x="116" y="217" font-size="15" fill="#e6edf3" text-anchor="start">settled in the SPI</text><circle cx="96" cy="268" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="80" y="273" font-size="15" fill="#34d399" text-anchor="end" font-weight="700">v18</text><text x="116" y="273" font-size="15" fill="#e6edf3" text-anchor="start">credit and event</text><circle cx="96" cy="324" r="9" fill="#3a3213" stroke="#facc15" stroke-width="3"/><text x="80" y="329" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">screen</text><text x="116" y="329" font-size="15" fill="#e6edf3" text-anchor="start">Ana sees it</text><path d="M322 44H330V212H322" fill="none" stroke="#f472b6" stroke-width="2.5"/><text x="338" y="118" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">40 s</text><text x="338" y="138" font-size="15" fill="#f472b6" text-anchor="start">limit</text><path d="M322 220H330V324H322" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="338" y="276" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">2 s</text><text x="338" y="296" font-size="15" fill="#facc15" text-anchor="start">target</text><text x="116" y="184" font-size="15" fill="#6aaeff" text-anchor="start" font-weight="700">P95: 2.3 s from t2 to t3'</text><text x="200" y="362" font-size="15" fill="#a9b7c6" text-anchor="middle">SPI: the central bank's settlement system</text></svg>
+'''
+[[visuais]]
+id = "buraco"
+secao = "agora"
+titulo = "The event is fast; the enquiry fills the gap"
+como = "Sequence, from top to bottom. The app gets 20 without having received 19 and asks the ledger."
+alt = "The ledger publishes event 20 to the stream; the stream delivers it to the app; the app notices that 19 is missing and asks the ledger; the ledger returns the balance with its version"
+spec = '''{"type": "sequence", "title": "", "represents": "recovering after a failure", "width": 640, "tipos": {"platform": "Messages", "gold": "Truth", "app": "Screen"}, "participants": [{"id": "l", "label": "Ledger", "kind": "gold"}, {"id": "f", "label": "Stream", "kind": "platform"}, {"id": "a", "label": "App", "kind": "app"}], "messages": [{"from": "l", "to": "f", "label": "event 20", "kind": "async"}, {"from": "f", "to": "a", "label": "20, but 19 is missing", "kind": "async"}, {"from": "a", "to": "l", "label": "what is the balance?", "kind": "sync"}, {"from": "l", "to": "a", "label": "330, version 22", "kind": "return"}]}'''

@@ -1,0 +1,210 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Em produção, a identidade do dia a dia só lê. Escrever pede outra identidade, com motivo, segunda pessoa e prazo. Assim um comando errado encontra uma porta fechada, e não uma pessoa distraída."
+imagine = """
+No museu, qualquer visitante chega perto do quadro e olha pelo tempo que quiser. A restauradora também entra como visitante quando vai estudar a obra.
+
+No dia em que vai tocar na tela, ela assina a retirada, troca a luva e trabalha com uma colega ao lado. É a mesma pessoa. O que muda é o que ela veio fazer.
+"""
+
+[preveja]
+intro = """
+**O caso.** O acervo do Museu do Rio Claro, fictício, vive em um banco de produção. O programa abre duas conexões com o mesmo arquivo: a da dona, que escreve, e a de consulta, aberta com `mode=ro`, só leitura.
+
+Depois alguém digita um `DELETE` na janela errada.
+"""
+codigo = '''
+import sqlite3
+
+dona = sqlite3.connect("acervo.db")
+with dona:
+    dona.execute("CREATE TABLE obras (id INTEGER, sala TEXT)")
+    dona.execute("INSERT INTO obras VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+consulta = sqlite3.connect("file:acervo.db?mode=ro", uri=True)
+print("Obras:", consulta.execute("SELECT count(*) FROM obras").fetchone()[0])
+try:
+    consulta.execute("DELETE FROM obras")
+except sqlite3.OperationalError as erro:
+    print("Bloqueado:", erro)
+print("Obras:", dona.execute("SELECT count(*) FROM obras").fetchone()[0])
+'''
+pergunta = "Quantas obras sobram depois do `DELETE` sem `WHERE`: 0, 2 ou 3?"
+resposta = "As três. O comando estava errado e completo, sem nenhum filtro. A conexão de consulta não tem como gravar, e o banco recusou. A proteção não dependeu de ninguém reler o que digitou."
+
+[rodar]
+intro = "Compare as duas conexões. O arquivo é o mesmo e o comando é aceito pela linguagem. O que muda é a identidade que pede."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "Ele permite ver a recusa sem instalar um servidor."
+[[linhas]]
+n = 3
+faz = "Abre a conexão que pode escrever."
+porque = "Em um banco de servidor, seria outro usuário, com outra credencial."
+[[linhas]]
+n = 4
+faz = "Abre uma transação."
+porque = "O preparo entra inteiro ou não entra."
+[[linhas]]
+n = 5
+faz = "Cria a tabela de obras."
+porque = "É o nosso ambiente de produção em miniatura."
+[[linhas]]
+n = 6
+faz = "Coloca três obras."
+porque = "Um número conhecido permite conferir no fim."
+[[linhas]]
+n = 7
+faz = "Abre a conexão de consulta."
+porque = "`mode=ro` quer dizer somente leitura. Quem usa esta janela não consegue gravar."
+[[linhas]]
+n = 8
+faz = "Conta pela conexão de consulta."
+porque = "Ler funciona, e é o que se faz na maior parte do dia."
+[[linhas]]
+n = 9
+faz = "Começa a tentativa."
+porque = "O erro vai ser capturado para o programa continuar."
+[[linhas]]
+n = 10
+faz = "Tenta apagar tudo."
+porque = "É o erro clássico: `DELETE` sem `WHERE` na janela errada."
+[[linhas]]
+n = 11
+faz = "Captura a recusa do banco."
+porque = "Quem negou foi o banco. Um aviso na tela poderia ser ignorado."
+[[linhas]]
+n = 12
+faz = "Mostra a mensagem."
+porque = "Ela explica que o banco está aberto só para leitura."
+[[linhas]]
+n = 13
+faz = "Conta de novo, pela dona."
+porque = "Confere pelo outro lado que nada mudou."
+
+[arquitetura]
+decisao = "O museu separa duas identidades. A de consulta fica ligada o dia todo, em uma cópia de leitura quando a pergunta é pesada. A de escrita só existe com um pedido, uma segunda pessoa e uma hora de validade. O preço é esperar alguns minutos por uma correção urgente e manter um caminho de emergência ensaiado."
+validade = """
+**As mudanças passaram a ir pela esteira.** Se todo ajuste vira código revisado, a escrita manual pode ficar só para emergência.
+
+**A espera custou mais que o erro evitado.** Meça quantos minutos a aprovação leva. Se a noite inteira parou por falta de uma segunda pessoa, monte uma escala.
+
+**A leitura também expõe.** Dado pessoal lido por engano é incidente. Para essas tabelas, a leitura precisa de motivo e máscara.
+"""
+[[arquitetura.opcoes]]
+nome = "Consulta sempre, escrita com pedido e prazo"
+ganha = "O comando errado bate em uma porta fechada, e a escrita deixa rastro."
+custa = "Alguns minutos por correção e um caminho de emergência para manter."
+motivo = "Escolhida: a equipe lê o dia todo e corrige dado duas vezes por mês."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma identidade só, com cuidado"
+ganha = "Nenhuma espera."
+custa = "Um engano às 3h da manhã alcança a tabela inteira."
+motivo = "Recusada: cuidado não aparece na auditoria e falha com sono."
+[[arquitetura.opcoes]]
+nome = "Ninguém entra em produção"
+ganha = "O menor risco de engano."
+custa = "Investigar uma falha fica lento ou impossível."
+motivo = "Recusada por enquanto: falta registro e painel para investigar sem consultar o banco."
+
+[quebre]
+intro = "Chegou um pedido legítimo: mudar a obra 3 de sala. A pessoa usou a identidade de escrita, com pressa, e esqueceu o `WHERE`."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE obras (id INTEGER, sala TEXT)")
+with banco:
+    banco.execute("INSERT INTO obras VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+with banco:
+    banco.execute("UPDATE obras SET sala = 'C'")
+print(banco.execute("SELECT * FROM obras").fetchall())
+'''
+ler = "As três obras foram para a sala C, e a confirmação gravou. Ter aprovação não protege do engano dentro do pedido aprovado. Faltou dizer antes quantas linhas deveriam mudar."
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE obras (id INTEGER, sala TEXT)")
+with banco:
+    banco.execute("INSERT INTO obras VALUES (1, 'A'), (2, 'A'), (3, 'B')")
+
+def corrigir(comando, esperadas):
+    with banco:
+        mudou = banco.execute(comando).rowcount
+        if mudou != esperadas:
+            raise ValueError(f"mudaria {mudou}, o pedido dizia {esperadas}")
+
+for comando in ["UPDATE obras SET sala = 'C'", "UPDATE obras SET sala = 'C' WHERE id = 3"]:
+    try:
+        corrigir(comando, 1)
+    except ValueError as erro:
+        print("Desfeito:", erro)
+print(banco.execute("SELECT * FROM obras").fetchall())
+'''
+porque = "O pedido declara o tamanho da mudança. Se o número não bate, a exceção sai do `with` e a transação é desfeita. O segundo comando mudou uma linha e valeu."
+
+[agora]
+pedido = "Escreva `abrir_escrita(pedido, minuto)`. Ela só libera quando quem aprova é outra pessoa e quando passaram menos de 60 minutos da aprovação. Teste os três casos: certo, mesma pessoa e prazo vencido."
+dica = "Comece pelas recusas, cada uma com seu motivo, e deixe a liberação para o fim."
+solucao = '''
+def abrir_escrita(pedido, minuto):
+    if pedido["aprovou"] == pedido["pediu"]:
+        return "negado: precisa de outra pessoa"
+    if minuto - pedido["aprovado_em"] >= 60:
+        return "negado: prazo vencido"
+    return f"escrita liberada para {pedido['pediu']}: {pedido['motivo']}"
+
+pedido = {"pediu": "Rute", "aprovou": "Davi", "aprovado_em": 0, "motivo": "obra 3 mudou de sala"}
+print(abrir_escrita(pedido, 10))
+print(abrir_escrita(pedido | {"aprovou": "Rute"}, 10))
+print(abrir_escrita(pedido, 75))
+'''
+explica = "A função devolve o motivo junto, e ele vai para o registro. Em um sistema real, o relógio e a identidade vêm da plataforma: se a própria pessoa informa quem aprovou, a regra não vale nada."
+
+[lembrar]
+resumo = "Leia com uma identidade, escreva com outra, e declare o tamanho da mudança antes."
+[[lembrar.perguntas]]
+p = "Por que avisar \"cuidado, produção\" na tela não resolve?"
+r = "O aviso depende de atenção. A identidade de leitura recusa o comando mesmo quando a pessoa está cansada."
+[[lembrar.perguntas]]
+p = "Só leitura é uma identidade sem risco?"
+r = "Não. Ela pode expor dado pessoal e deixar o banco lento com uma consulta pesada."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"e se a segunda pessoa não atender em um incidente?\""
+r = "Há um acesso de emergência, guardado, com alarme ao ser usado, validade curta e revisão no dia seguinte. Se ele for usado toda semana, o processo normal está lento demais."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Dois princípios desta aula: negar por padrão e exigir duas chaves para abrir. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force Interagency Working Group (2020), NIST SP 800-53 Rev. 5: Security and Privacy Controls"
+url = "https://doi.org/10.6028/NIST.SP.800-53r5"
+apoia = "Em AC-6, quem tem acesso privilegiado usa outra conta para as tarefas comuns, o que limita a exposição. DOI 10.6028/NIST.SP.800-53r5."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite, Uniform Resource Identifiers"
+url = "https://www.sqlite.org/uri.html"
+apoia = "O parâmetro `mode=ro`, que abre o arquivo só para leitura."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Olhar é o normal; tocar pede companhia"
+como = "Ilustração. À esquerda, uma pessoa olha o quadro atrás da corda. À direita, a restauradora toca a tela com uma colega ao lado."
+alt = "Dois quadros iguais: diante do primeiro, uma pessoa atrás de uma corda; diante do segundo, uma pessoa com um pincel e outra ao lado"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M200 16V250" stroke="#334155" stroke-width="2"/><rect x="52" y="60" width="96" height="72" fill="#f3d9a4"/><rect x="59" y="67" width="82" height="58" fill="#1f4e6b"/><path d="M59 125l24-30 18 18 14-14 26 26z" fill="#34d399"/><circle cx="122" cy="82" r="8" fill="#facc15"/><rect x="252" y="60" width="96" height="72" fill="#f3d9a4"/><rect x="259" y="67" width="82" height="58" fill="#1f4e6b"/><path d="M259 125l24-30 18 18 14-14 26 26z" fill="#34d399"/><circle cx="322" cy="82" r="8" fill="#facc15"/><path d="M44 146H156" stroke="#facc15" stroke-width="4"/><path d="M50 146v24M150 146v24" stroke="#facc15" stroke-width="4"/><g transform="translate(100 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#6aaeff"/></g><path d="M84 152 L70 124 H130 L116 152z" fill="#6aaeff" opacity=".18"/><g transform="translate(272 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#c084fc"/></g><g transform="translate(334 176) scale(0.8)"><circle cx="0" cy="0" r="12" fill="#c98f66"/><path d="M-9 -7a11 11 0 0 1 18 0z" fill="#2b1d16"/><path d="M-17 44v-12a17 17 0 0 1 34 0v12z" fill="#34d399"/></g><g class="move"><path d="M282 186L300 128" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;6 -4;0 0" dur="2.6s" repeatCount="indefinite"/></g><text x="100" y="34" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">Leitura</text><text x="300" y="34" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">Escrita</text><text x="100" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">o dia todo</text><text x="300" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">duas pessoas, 1 hora</text></svg>
+'''
+[[visuais]]
+id = "pedido"
+secao = "agora"
+titulo = "A escrita só existe entre a aprovação e o fim da hora"
+como = "Sequência, de cima para baixo. Rute lê sem pedir nada. Para escrever, ela depende de Davi."
+alt = "Rute consulta a produção; pede escrita a Davi; Davi libera por uma hora na produção; Rute corrige uma linha; a produção responde que uma linha mudou"
+spec = '''{"type": "sequence", "title": "", "represents": "um pedido de escrita", "width": 640, "tipos": {"person": "Quem pede", "control": "Quem aprova", "platform": "Banco"}, "participants": [{"id": "r", "label": "Rute", "kind": "person"}, {"id": "d", "label": "Davi", "kind": "control"}, {"id": "p", "label": "Produção", "kind": "platform"}], "messages": [{"from": "r", "to": "p", "label": "consulta", "kind": "sync"}, {"from": "r", "to": "d", "label": "pede escrita", "kind": "sync"}, {"from": "d", "to": "p", "label": "libera por 1 h", "kind": "sync"}, {"from": "r", "to": "p", "label": "corrige", "kind": "sync"}, {"from": "p", "to": "r", "label": "uma linha mudou", "kind": "return"}]}'''

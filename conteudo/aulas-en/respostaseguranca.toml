@@ -1,0 +1,207 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A \"yes\" on a security questionnaire is a promise. It only helps the person asking when it comes with a scope, a piece of evidence, a date and someone who answers for it."
+imagine = """
+You want to buy a used car. The seller says the brakes are fine. Another seller shows you the inspection report: the garage, a date three weeks ago, the mileage and the note "rear pads close to replacement".
+
+The second car has a known fault, and you still trust it more. You know what was checked, when, and what is left to do.
+"""
+
+[preveja]
+intro = """
+**The case.** Trilho, a fictional booking company, wants to serve Banco Alameda, a bank that is also fictional. The bank sent a questionnaire. Three answers already say "yes".
+
+The program looks at the evidence for each one on 26 December 2026. The last number is how many days the evidence stays valid. Those periods are the company's choice, and not a rule.
+"""
+codigo = '''
+from datetime import date
+
+today = date(2026, 12, 26)
+answers = [
+    ("Second factor for administrators", "access report", date(2026, 12, 1), 90),
+    ("Backup restored", "rehearsal minutes", date(2025, 10, 5), 365),
+    ("Disk encrypted", None, date(2026, 11, 20), 180),
+]
+for question, evidence, made_on, valid_for in answers:
+    age = (today - made_on).days
+    if evidence is None:
+        state = "no evidence"
+    elif age > valid_for:
+        state = f"expired {age - valid_for} days ago"
+    else:
+        state = f"ready, valid for {valid_for - age} more days"
+    print(f"{question}: {state}")
+'''
+pergunta = "How many of the three \"yes\" answers can be sent today: 1, 2 or 3?"
+resposta = "One. The restore rehearsal did happen, but its evidence is more than a year old. Disk encryption may well be on, and nobody kept a way to show it. Both are still \"yes\" in the mind of whoever answered."
+
+[rodar]
+intro = "Compare `age` with `valid_for` in each round. The second piece of evidence exists and is true. Its problem is time."
+
+[[linhas]]
+n = 1
+faz = "Brings in the date type."
+porque = "The age of the evidence needs a sum, and not an impression."
+[[linhas]]
+n = 3
+faz = "Fixes today's date."
+porque = "In real use it would come from the clock. Here it is fixed so that the result repeats."
+[[linhas]]
+n = 4
+faz = "Opens the list of answers."
+porque = "Each row links a question, evidence, a date and a validity."
+[[linhas]]
+n = 5
+faz = "Recent evidence, valid for 90 days."
+porque = "Administrators change often, so the evidence does not last long."
+[[linhas]]
+n = 6
+faz = "Old evidence, valid for a year."
+porque = "The rehearsal was done in October 2025."
+[[linhas]]
+n = 7
+faz = "An answer with no evidence."
+porque = "`None` keeps the gap visible."
+[[linhas]]
+n = 9
+faz = "Goes through each answer."
+porque = "The same rule for all avoids exceptions made out of kindness."
+[[linhas]]
+n = 10
+faz = "Counts the days since the evidence."
+porque = "The difference between two dates has a `days` field."
+[[linhas]]
+n = 11
+faz = "Asks whether there is evidence."
+porque = "Without it, the date means nothing."
+[[linhas]]
+n = 12
+faz = "Marks the gap."
+porque = "The next task is to produce the evidence."
+[[linhas]]
+n = 13
+faz = "Compares age and validity."
+porque = "Old evidence describes a system that has already changed."
+[[linhas]]
+n = 14
+faz = "Says how many days ago it expired."
+porque = "The number helps to choose what to redo first."
+[[linhas]]
+n = 15
+faz = "Covers evidence that is in date."
+porque = "It is the only one that goes out today."
+[[linhas]]
+n = 16
+faz = "Says how long it is still valid."
+porque = "It works as a reminder to renew."
+[[linhas]]
+n = 17
+faz = "Shows the state of each one."
+porque = "This is the to-do list before answering the bank."
+
+[arquitetura]
+decisao = "Trilho keeps a library of evidence. Each control has evidence produced by the system, a date, a validity and an owner. A new questionnaire is linked to those controls. The price is the work of building the library and renewing it even when no customer is asking."
+validade = """
+**One questionnaire arrives a year.** With so little repetition, answering by hand costs less than keeping the library.
+
+**The customer asks for something else.** A visit to the site or an independent audit report cannot be settled with the library.
+
+**The evidence started to reveal too much.** If a document shows internal addresses, people's names or an open fault, send a summary and agree on confidentiality before sharing the rest.
+"""
+[[arquitetura.opcoes]]
+nome = "A library of evidence with dates and owners"
+ganha = "The second answer goes out in minutes and says the same as the first."
+custa = "Weeks to build and a little care every month."
+motivo = "Chosen: three customers ask almost the same thing every quarter."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Answer each questionnaire from scratch"
+ganha = "Nothing to maintain."
+custa = "Days per answer, and versions that contradict each other."
+motivo = "Turned down: two customers have already been given different times for the same backup."
+[[arquitetura.opcoes]]
+nome = "Send only a certificate"
+ganha = "One document, one answer."
+custa = "A certificate has a scope, and it may not cover the service the bank will use."
+motivo = "Turned down on its own. It goes into the library as one of the pieces of evidence."
+
+[quebre]
+intro = "Trilho has three environments. The backup was restored in two of them. The form only accepts yes or no, and someone rounded up."
+codigo = '''
+restored = {"bookings": True, "payments": True, "reports": False}
+answer = "yes" if any(restored.values()) else "no"
+print("Was the backup restored?", answer)
+'''
+ler = "`any` asks whether **some** environment passed. The bank reads \"yes\" as \"all of them\". When the reports do not come back, the company will have promised something it knew it did not have."
+conserto = '''
+restored = {"bookings": True, "payments": True, "reports": False}
+missing = [name for name, ok in restored.items() if not ok]
+if missing:
+    print(f"Partly: {len(restored) - len(missing)} of {len(restored)}")
+    print(f"Missing: {', '.join(missing)}. Rehearsal on 20 January 2027. Owner: Noemi")
+else:
+    print("Yes, in every environment")
+'''
+porque = "A partial answer has four parts: what is done, what is missing, the date and who answers for it. If the form has no room for that, use the comments field or write to whoever asked."
+
+[agora]
+pedido = "Three questions from different customers are about the same controls. Link each question to a control and show which evidence expires before the meeting on 15 February 2027, once each."
+dica = "Keep the expiry date per control. Go through the questions and note the controls already seen in a list."
+solucao = '''
+from datetime import date
+
+meeting = date(2027, 2, 15)
+expires = {"second factor": date(2027, 3, 1), "restore": date(2027, 1, 20)}
+questions = {
+    "Do you require MFA?": "second factor",
+    "When did you test the backup?": "restore",
+    "How do you recover from a disaster?": "restore",
+}
+renew = []
+for question, control in questions.items():
+    if expires[control] < meeting and control not in renew:
+        renew.append(control)
+print("Questions:", len(questions))
+print("Evidence to renew:", renew)
+'''
+explica = "Three questions become one task: redo the restore rehearsal. This is where the library pays for itself. The same evidence answers questions written in different ways."
+
+[lembrar]
+resumo = "Answer with a scope, evidence, a date and an owner; and write down what is missing."
+[[lembrar.perguntas]]
+p = "What do you do when the honest answer is \"partly\"?"
+r = "Say which parts are covered, what is missing, by when, and who to talk to."
+[[lembrar.perguntas]]
+p = "What should you never send as evidence?"
+r = "Passwords, keys, internal addresses, personal data and details of an open fault. Send a summary and agree the rest under confidentiality."
+[[lembrar.perguntas]]
+p = "In an interview: \"a big customer demands a 'yes' you do not have. What now?\""
+r = "I say I do not have it, show what lowers the risk today and propose a date. I ask the decision maker on their side to accept in writing or decline. A false \"yes\" becomes a breach of contract later."
+
+[[fontes]]
+tipo = "norma"
+texto = "Joint Task Force (2022), NIST SP 800-53A Rev. 5: Assessing security and privacy controls in information systems and organizations"
+url = "https://doi.org/10.6028/NIST.SP.800-53Ar5"
+apoia = "How to plan the assessment of a control, adapt the procedure and analyse the result. DOI 10.6028/NIST.SP.800-53Ar5."
+[[fontes]]
+tipo = "norma"
+texto = "Boyens and others (2022), NIST SP 800-161 Rev. 1: Cybersecurity supply chain risk management for systems and organizations"
+url = "https://doi.org/10.6028/NIST.SP.800-161r1"
+apoia = "Why customers ask: an organisation sees little of how the products it buys are built and run. DOI 10.6028/NIST.SP.800-161r1."
+
+[[visuais]]
+id = "laudo"
+secao = "imagine"
+titulo = "Four lines turn a promise into an answer"
+como = "Illustration. On the left, a lone yes. On the right, the same question with a scope, evidence, a date and an owner."
+alt = "Two cards about the backup: one says only yes; the other lists 2 of 3 environments, rehearsal minutes, the date 5 December and the name Noemi"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><text x="100" y="26" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">Promise</text><text x="300" y="26" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Answer</text><rect x="14" y="40" width="172" height="190" rx="10" fill="#2a3139" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="100" y="72" font-size="15" fill="#e6edf3" text-anchor="middle">Backup tested?</text><text x="100" y="146" font-size="34" fill="#fb8b8b" text-anchor="middle" font-weight="700">yes</text><text x="100" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">and nothing else</text><rect x="210" y="40" width="180" height="190" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300" y="72" font-size="15" fill="#e6edf3" text-anchor="middle">Backup tested?</text><circle cx="230" cy="99" r="8" fill="#34d399"/><path d="M226 99l3 4 6-7" stroke="#0f1419" stroke-width="2.5" fill="none"/><text x="246" y="104" font-size="15" fill="#e6edf3" text-anchor="start">2 of 3 systems</text><circle cx="230" cy="131" r="8" fill="#34d399"/><path d="M226 131l3 4 6-7" stroke="#0f1419" stroke-width="2.5" fill="none"/><text x="246" y="136" font-size="15" fill="#e6edf3" text-anchor="start">rehearsal minutes</text><circle cx="230" cy="163" r="8" fill="#34d399"/><path d="M226 163l3 4 6-7" stroke="#0f1419" stroke-width="2.5" fill="none"/><text x="246" y="168" font-size="15" fill="#e6edf3" text-anchor="start">5 Dec 2026</text><circle cx="230" cy="195" r="8" fill="#34d399"/><path d="M226 195l3 4 6-7" stroke="#0f1419" stroke-width="2.5" fill="none"/><text x="246" y="200" font-size="15" fill="#e6edf3" text-anchor="start">owner: Noemi</text><text x="200" y="264" font-size="15" fill="#facc15" text-anchor="middle">The one on the right admits a gap, and is worth more</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "agora"
+titulo = "The question changes, the evidence is the same"
+como = "Steps, from left to right. Only the first depends on the customer."
+alt = "Four steps: the customer's question, the company's control, evidence from the system, renewal date"
+spec = '''{"type": "chevrons", "title": "", "represents": "from the question to the evidence", "steps": [{"label": "Question", "sub": "customer's"}, {"label": "Control", "sub": "company's"}, {"label": "Evidence", "sub": "from system"}, {"label": "Date", "sub": "to renew"}]}'''

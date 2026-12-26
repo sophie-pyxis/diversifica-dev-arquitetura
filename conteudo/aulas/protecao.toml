@@ -1,0 +1,214 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Mascarar, tokenizar e anonimizar escondem coisas diferentes. A pergunta que separa as três é: com o que sobrou, alguém ainda chega à pessoa?"
+imagine = """
+Um grupo de teatro quer mostrar fotos da oficina. Na primeira, borrou os rostos no cartaz, e a foto original ficou na pasta. Na segunda, trocou cada nome por um número, e a lista dos números está na gaveta. Na terceira, publicou só "quarenta pessoas, metade iniciante".
+
+A terceira parece segura. Se a oficina tivesse uma única pessoa de cadeira de rodas e a legenda dissesse isso, a cidade inteira saberia quem é.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma corrida de rua fictícia quer publicar os dados das inscrições. A equipe tirou nome e documento, e deixou a faixa de idade e o começo do CEP. Os dados são inventados.
+
+O programa conta quantas pessoas ficam iguais em cada combinação. Uma combinação com uma pessoa só ainda aponta para alguém.
+"""
+codigo = '''
+from collections import Counter
+
+inscritos = [
+    ("Ana", "30 a 39", "040"),
+    ("Beto", "30 a 39", "040"),
+    ("Caio", "30 a 39", "040"),
+    ("Dora", "40 a 49", "040"),
+    ("Enzo", "40 a 49", "040"),
+    ("Flora", "70 a 79", "041"),
+]
+sem_nome = [(faixa, cep) for nome, faixa, cep in inscritos]
+grupos = Counter(sem_nome)
+for grupo, pessoas in grupos.items():
+    print(grupo, pessoas)
+print("Menor grupo:", min(grupos.values()))
+'''
+pergunta = "Sem nenhum nome na lista, qual é o tamanho do menor grupo: 1, 2 ou 3?"
+resposta = "Um. Só há uma pessoa de 70 a 79 anos com CEP 041. Quem viu Flora correndo sabe qual linha é a dela, e tudo o que estiver nessa linha passa a ter dona. Tirar o nome não tirou a pessoa."
+
+[rodar]
+intro = "Olhe `sem_nome` e depois `grupos`. Faixa de idade e CEP não identificam ninguém separados. Juntos, podem identificar. Colunas assim se chamam quase-identificadores."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Ele agrupa valores iguais e conta."
+[[linhas]]
+n = 3
+faz = "Abre a lista com os nomes."
+porque = "É a base interna, com dado pessoal."
+[[linhas]]
+n = 4
+faz = "Ana."
+porque = "Três pessoas têm a mesma faixa e o mesmo CEP."
+[[linhas]]
+n = 5
+faz = "Beto."
+porque = "Quem olha de fora não separa os três."
+[[linhas]]
+n = 6
+faz = "Caio."
+porque = "O grupo protege cada pessoa dentro dele."
+[[linhas]]
+n = 7
+faz = "Dora."
+porque = "Aqui começa um grupo de duas."
+[[linhas]]
+n = 8
+faz = "Enzo."
+porque = "Se Dora vir a lista, já sabe qual linha é a de Enzo."
+[[linhas]]
+n = 9
+faz = "Flora."
+porque = "Uma pessoa sozinha na combinação."
+[[linhas]]
+n = 11
+faz = "Monta a lista sem nome."
+porque = "É o que a equipe queria publicar."
+[[linhas]]
+n = 12
+faz = "Conta quantas pessoas há em cada combinação."
+porque = "O risco está na combinação, e não na coluna."
+[[linhas]]
+n = 13
+faz = "Passa pelos grupos."
+porque = "A leitura é por grupo."
+[[linhas]]
+n = 14
+faz = "Mostra cada combinação e o tamanho."
+porque = "Número pequeno pede cuidado."
+[[linhas]]
+n = 15
+faz = "Mostra o menor."
+porque = "O pior caso decide se a lista pode sair."
+
+[arquitetura]
+decisao = "A corrida usa três técnicas para três usos. No atendimento, máscara na tela. Na análise interna, código no lugar do documento, com a tabela em um cofre à parte, e o dado continua pessoal. Para o público, só totais com pelo menos 10 pessoas. O preço é operar o cofre e publicar menos detalhe do que a imprensa pediu."
+validade = """
+**Apareceu outra base para cruzar.** Uma lista de resultados com nome e tempo pode desfazer o que hoje parece anônimo. Refaça o teste a cada publicação.
+
+**O grupo ficou homogêneo.** Dez pessoas iguais, todas com a mesma informação delicada, expõem as dez. O tamanho do grupo não vê isso.
+
+**O código passou a circular fora da análise.** Se um parceiro recebe o mesmo código, ele consegue ligar bases. Use códigos diferentes por finalidade.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma técnica por uso"
+ganha = "Cada público recebe só o que precisa."
+custa = "Um cofre para operar e três regras para explicar."
+motivo = "Escolhida: atendimento, análise e imprensa fazem perguntas diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Máscara na tela para todo mundo"
+ganha = "Rápida de ligar."
+custa = "A API e os arquivos continuam com o dado completo."
+motivo = "Recusada sozinha: protege o olhar, e não a cópia."
+[[arquitetura.opcoes]]
+nome = "Declarar tudo anônimo e publicar as linhas"
+ganha = "A imprensa e as pesquisadoras ganham detalhe."
+custa = "Uma linha reconhecida não pode ser recolhida."
+motivo = "Recusada: o teste achou uma pessoa sozinha."
+
+[quebre]
+intro = "Dois setores trocaram o número de inscrição pelo resumo SHA-256 dele e chamaram o resultado de anônimo. O programa compara as duas bases."
+codigo = '''
+import hashlib
+
+def codigo(numero):
+    return hashlib.sha256(numero.encode()).hexdigest()
+
+saude = {codigo("0412"): "asma"}
+compras = {codigo("0412"): "camiseta G"}
+em_comum = [c for c in saude if c in compras]
+print("Pessoas ligadas entre as bases:", len(em_comum))
+'''
+ler = "As bases se ligaram. O resumo é sempre igual para a mesma entrada, então ele funciona como um nome novo. E são só 10 mil números possíveis, poucos demais para o resumo esconder alguém. O dado continua pessoal."
+conserto = '''
+import hashlib
+import hmac
+import secrets
+
+def ensaio():
+    chaves = {"saude": secrets.token_bytes(32), "compras": secrets.token_bytes(32)}
+    def codigo(numero, uso):
+        return hmac.new(chaves[uso], numero.encode(), hashlib.sha256).hexdigest()
+    saude = {codigo("0412", "saude"): "asma"}
+    compras = {codigo("0412", "compras"): "camiseta G"}
+    em_comum = [c for c in saude if c in compras]
+    return len(em_comum), codigo("0412", "saude") in saude
+
+ligadas, reencontra = ensaio()
+print("Pessoas ligadas entre as bases:", ligadas)
+print("A equipe de saúde ainda reencontra a ficha?", reencontra)
+'''
+porque = "Com uma chave secreta por finalidade, os códigos não combinam entre as bases, e cada equipe ainda encontra a sua ficha. Isso é pseudonimizar: quem tem a chave volta à pessoa. Pela LGPD, continua sendo dado pessoal, e as chaves ficam guardadas à parte."
+
+[agora]
+pedido = "Prepare a publicação. Troque a faixa de dez anos por duas faixas largas, `até 49` e `50 ou mais`, esqueça o CEP e publique só os grupos com pelo menos 3 pessoas. Diga também quantas pessoas ficaram de fora."
+dica = "Conte de novo com `Counter`. As pessoas de fora são o total menos a soma dos grupos publicados."
+solucao = '''
+from collections import Counter
+
+idades = [34, 38, 31, 45, 41, 72]
+minimo = 3
+faixas = Counter("até 49" if idade < 50 else "50 ou mais" for idade in idades)
+publicar = {faixa: n for faixa, n in faixas.items() if n >= minimo}
+fora = len(idades) - sum(publicar.values())
+print("Publicar:", publicar)
+print("Fora da tabela:", fora)
+'''
+explica = "Sai um grupo de cinco. A pessoa de 72 anos fica fora, e a nota diz isso sem dizer a faixa dela. Cuidado com o total: se a página publicar também \"6 inscritos\", quem lê descobre que falta uma pessoa. O mínimo de 3 é pequeno, bom só para caber na aula."
+
+[lembrar]
+resumo = "Teste a combinação que sobrou: se ela aponta para uma pessoa, o dado ainda é dela."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre mascarar e tokenizar?"
+r = "Mascarar esconde parte do valor para quem vê. Tokenizar troca o valor por um código, e uma tabela guardada à parte permite voltar."
+[[lembrar.perguntas]]
+p = "O que a LGPD diz sobre dado anonimizado?"
+r = "O artigo 12 não o considera dado pessoal, salvo se o processo puder ser revertido com meios próprios ou esforços razoáveis. O texto manda olhar custo e tempo."
+[[lembrar.perguntas]]
+p = "Um grupo de dez pessoas iguais está protegido?"
+r = "Nem sempre. Se as dez têm a mesma informação delicada, saber que alguém está no grupo já revela tudo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"podemos chamar esta base de anônima?\""
+r = "Só depois de um teste de reidentificação escrito, com as outras bases que alguém poderia cruzar. Até lá, trato como dado pessoal e controlo o acesso."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709, de 14 de agosto de 2018 (LGPD), arts. 5º, 12 e 13"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "As definições de dado anonimizado e de pseudonimização, e o critério dos esforços razoáveis."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sweeney (2002), k-anonymity: a model for protecting privacy"
+url = "https://doi.org/10.1142/S0218488502001648"
+apoia = "A ideia de que cada pessoa deve ficar igual a pelo menos outras k−1, e os ataques possíveis mesmo assim. DOI 10.1142/S0218488502001648."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rocher, Hendrickx e de Montjoye (2019), Estimating the success of re-identifications in incomplete datasets using generative models"
+url = "https://doi.org/10.1038/s41467-019-10933-3"
+apoia = "Um modelo que estima que 15 atributos demográficos permitiriam reidentificar corretamente 99,98% da população dos Estados Unidos. DOI 10.1038/s41467-019-10933-3."
+
+[[visuais]]
+id = "tecnicas"
+secao = "imagine"
+titulo = "Três técnicas, três caminhos de volta"
+como = "Ilustração. Leia o que está escrito à direita de cada faixa: é o que ainda permite chegar à pessoa."
+alt = "Três faixas: máscara com parte do documento visível e o original guardado; código P-7f31 com uma chave que permite voltar; total de 40 pessoas sem linha individual"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="200" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">o mesmo documento, três tratamentos</text><rect x="10" y="40" width="380" height="82" rx="12" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="68" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">Mascarar</text><text x="24" y="104" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">***.456.789-**</text><text x="376" y="68" font-size="15" fill="#a9b7c6" text-anchor="end">o original continua lá</text><rect x="10" y="134" width="380" height="82" rx="12" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="24" y="162" font-size="16" fill="#c084fc" text-anchor="start" font-weight="700">Tokenizar</text><text x="24" y="198" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">P-7f31</text><text x="376" y="162" font-size="15" fill="#a9b7c6" text-anchor="end">a tabela traz de volta</text><rect x="10" y="228" width="380" height="82" rx="12" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="24" y="256" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">Agregar</text><text x="24" y="292" font-size="20" fill="#e6edf3" text-anchor="start" font-weight="700">40 inscritos</text><text x="376" y="256" font-size="15" fill="#a9b7c6" text-anchor="end">sem linha por pessoa</text><rect x="304" y="76" width="52" height="38" rx="4" fill="#e6edf3"/><path d="M311 86h38M311 95h38M311 104h24" stroke="#64748b" stroke-width="3"/><g class="move"><rect x="298" y="80" width="64" height="13" rx="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18;0 0" dur="3s" repeatCount="indefinite"/></g><g transform="translate(318 190) scale(1)"><circle cx="0" cy="0" r="9" fill="none" stroke="#facc15" stroke-width="5"/><path d="M9 0H38M30 0v9M37 0v9" stroke="#facc15" stroke-width="5" fill="none"/></g><circle cx="310" cy="288" r="7" fill="#34d399"/><circle cx="330" cy="288" r="7" fill="#34d399"/><circle cx="350" cy="288" r="7" fill="#34d399"/><circle cx="320" cy="272" r="7" fill="#34d399"/><circle cx="340" cy="272" r="7" fill="#34d399"/></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "A última barra é uma pessoa"
+como = "Gráfico de barras. Cada barra é uma combinação de idade e CEP. A altura é o número de pessoas iguais."
+alt = "Barras: três pessoas de 30 a 39 no CEP 040, duas de 40 a 49 no CEP 040 e uma de 70 a 79 no CEP 041"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "pessoas por combinação", "x": ["30 a 39, 040", "40 a 49, 040", "70 a 79, 041"], "series": [{"name": "Pessoas", "values": [3, 2, 1]}]}'''

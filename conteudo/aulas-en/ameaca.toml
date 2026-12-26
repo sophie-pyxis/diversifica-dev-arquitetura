@@ -1,0 +1,198 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Threat modelling means walking through the system drawing with the same list of questions at every arrow, before you build. The best-known list has six letters: STRIDE."
+imagine = """
+Before a trip, you walk round the house. At every door and window you ask the same questions: is it locked? Could someone get in here? If something goes wrong, will I find out?
+
+People who trust their memory check the front door and forget the laundry window. People who use the list go past all of them, including the dull ones.
+"""
+
+[preveja]
+intro = """
+**The case.** The Boa Vista health centre is fictional. Its app tells people when a medicine is ready to collect. The request leaves the phone, goes through the API, enters a queue and reaches the stock system.
+
+The letters are **S**, pretending to be someone else (spoofing); **T**, changing the data (tampering); **R**, denying an action when there is no proof (repudiation); **I**, exposing information (information disclosure); **D**, taking the service down (denial of service); and **E**, gaining power you did not have (elevation of privilege).
+
+A **trust boundary** is the line between zones with different rules, such as the internet and the centre's own network. The program demands all six letters for every arrow that crosses a boundary.
+"""
+codigo = '''
+zones = {"app": "internet", "api": "edge", "queue": "internal", "stock": "internal"}
+arrows = [("app", "api"), ("api", "queue"), ("queue", "stock")]
+covered = {("app", "api"): "SIDE", ("api", "queue"): "STRIE"}
+for source, target in arrows:
+    if zones[source] == zones[target]:
+        print(f"{source} -> {target}: same zone, left for the second pass")
+        continue
+    has = covered.get((source, target), "")
+    missing = [letter for letter in "STRIDE" if letter not in has]
+    print(f"{source} -> {target}: no control for {missing}")
+'''
+pergunta = "How many letters still have no control on the arrow from `app` to `api`: 0, 2 or 4?"
+resposta = "Two: T and R. Nobody has decided how to notice an altered request, or how to prove who made it. On the arrow from `api` to `queue`, D is missing: a flood of requests could still stop the stock system."
+
+[rodar]
+intro = "Watch `missing` change at each arrow. The last arrow does not cross a boundary. It goes into a second pass, because staying in the same zone lowers its priority and does not prove that it is safe."
+
+[[linhas]]
+n = 1
+faz = "States which zone each piece lives in."
+porque = "The boundary shows up where the zone changes."
+[[linhas]]
+n = 2
+faz = "Lists the arrows in the drawing."
+porque = "They are the same ones as in the container diagram. An arrow forgotten here is a threat nobody looks for."
+[[linhas]]
+n = 3
+faz = "Notes the letters that already have a control."
+porque = "`SIDE` means four questions answered, and not four questions asked."
+[[linhas]]
+n = 4
+faz = "Goes through each arrow."
+porque = "The order of the drawing replaces the memory of the people in the room."
+[[linhas]]
+n = 5
+faz = "Compares the zones at both ends."
+porque = "Whoever is on the other side of a boundary does not follow your rules."
+[[linhas]]
+n = 6
+faz = "Records the arrow left for later."
+porque = "The postponement is written down, with its reason."
+[[linhas]]
+n = 7
+faz = "Moves on to the next arrow."
+porque = "The meeting's time goes to the boundaries first."
+[[linhas]]
+n = 8
+faz = "Looks up the letters covered on this arrow."
+porque = "An arrow with no note comes back empty, and all six letters appear."
+[[linhas]]
+n = 9
+faz = "Picks out the letters with no control."
+porque = "This list is the agenda for the conversation."
+[[linhas]]
+n = 10
+faz = "Shows what is missing."
+porque = "Each letter becomes a written threat with an owner."
+
+[arquitetura]
+decisao = "The health centre applies STRIDE to the arrows that cross a trust boundary, at design time, in a one-hour meeting with the people who build and the people who operate. Each threat leaves with a control, an owner and a test. The price is that hour at every change of flow, and the list does not cover everything: fraud within the rules and harm to privacy need other questions."
+validade = """
+Redo the model when one of these things happens:
+
+**The flow gained an arrow.** A new partner, an export or a support screen moves the boundaries.
+
+**An incident came in through an arrow marked as covered.** The control existed on paper, or it stopped working.
+
+**The data became more sensitive.** If the notice starts naming the medicine, the letter I changes weight.
+"""
+[[arquitetura.opcoes]]
+nome = "STRIDE on the arrows that cross a boundary"
+ganha = "The same questions for everyone, asked while changes are cheap."
+custa = "One hour per change of flow, and someone to keep the drawing up to date."
+motivo = "Chosen: there are two arrows, and the team can finish the list."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "STRIDE on every piece and every arrow"
+ganha = "It also looks inside each zone."
+custa = "Many rows, several repeated, and a risk that nobody finishes."
+motivo = "Turned down for now. It suits a flow that moves money, or the period after an internal incident."
+[[arquitetura.opcoes]]
+nome = "Only a penetration test at the end"
+ganha = "It shows real faults in a running system."
+custa = "The finding arrives when everything is built, and fixing the design costs more."
+motivo = "Turned down as the only measure. It is still useful for checking that the controls work."
+
+[quebre]
+intro = "The team took the result to the board. The program counts a threat as resolved when there is any text in the `control` field."
+codigo = '''
+threats = [
+    {"letter": "T", "control": "sign the request", "owner": "Iara", "test": "altered_request"},
+    {"letter": "R", "control": "record who asked", "owner": None, "test": None},
+    {"letter": "D", "control": "limit requests", "owner": "Tom", "test": None},
+]
+resolved = [t for t in threats if t["control"]]
+print(f"Resolved: {len(resolved)} of {len(threats)}")
+'''
+ler = "The dashboard says 3 of 3. Only one threat has a control, an owner and a test. The other two are intentions: nobody was chosen to record who asked, and nobody knows whether the request limit works."
+conserto = '''
+threats = [
+    {"letter": "T", "control": "sign the request", "owner": "Iara", "test": "altered_request"},
+    {"letter": "R", "control": "record who asked", "owner": None, "test": None},
+    {"letter": "D", "control": "limit requests", "owner": "Tom", "test": None},
+]
+required = ["control", "owner", "test"]
+for t in threats:
+    missing = [field for field in required if not t[field]]
+    print(t["letter"], "resolved" if not missing else f"open, missing {missing}")
+'''
+porque = "A control without an owner does not get built, and without a test nobody notices when it stops. The honest list shows one resolved and two open, and gives the next step for each."
+
+[agora]
+pedido = "The team can only treat two threats this month. Give each one an impact and a likelihood from 1 to 5, multiply them and choose the top two. Also show what **stays** untreated: that is the risk someone has to accept in writing."
+dica = "Use `sorted` with `reverse=True` and a function that returns impact times likelihood. Slice the list in two."
+solucao = '''
+threats = [
+    ("request altered on the way", 4, 2),
+    ("nobody can prove who asked", 3, 4),
+    ("flood of requests", 3, 3),
+    ("notice shows health data", 5, 3),
+]
+def weight(threat):
+    name, impact, likelihood = threat
+    return impact * likelihood
+
+in_order = sorted(threats, key=weight, reverse=True)
+for threat in in_order[:2]:
+    print("Treat now:", threat[0], weight(threat))
+for threat in in_order[2:]:
+    print("Accept until the review:", threat[0], weight(threat))
+'''
+explica = "The notice with health data comes first, at 15, then the lack of proof, at 12. The flood, at 9, and the altered request, at 8, remain. The scores are the team's opinion and help to order the conversation. They do not measure probability: 12 is not three times as likely as 4."
+
+[lembrar]
+resumo = "Walk the arrows, ask the six questions and leave with a control, an owner and a test."
+[[lembrar.perguntas]]
+p = "At what point in a project do you model threats?"
+r = "At design time, before building, and again when the flow changes."
+[[lembrar.perguntas]]
+p = "What is a trust boundary?"
+r = "The line between two zones with different rules. Whatever arrives from the other side has to be checked again."
+[[lembrar.perguntas]]
+p = "Does STRIDE guarantee that no threat was missed?"
+r = "No. It is a list that prompts questions. Fraud within the rules, human error and privacy need other lists."
+[[lembrar.perguntas]]
+p = "In an interview: \"how do you prioritise the threats you found?\""
+r = "I order them by impact and likelihood with people who know the business, treat the first ones, and write down which ones remain, who accepted them and when the decision comes back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xiong and Lagerström (2019), Threat modeling – A systematic literature review"
+url = "https://doi.org/10.1016/j.cose.2019.03.010"
+apoia = "A systematic review of the literature on threat modelling, for readers who want methods beyond STRIDE. DOI 10.1016/j.cose.2019.03.010."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Threat Modeling Tool: threats"
+url = "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+apoia = "The description of the six STRIDE categories."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Threat Modeling Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+apoia = "The questions that guide the process, and the idea that every threat found needs a response."
+
+[[visuais]]
+id = "limites"
+secao = "preveja"
+titulo = "The questions gather where the zone changes"
+como = "Flow, from top to bottom. The dashed yellow lines are trust boundaries. Every arrow that crosses one gets the six letters."
+alt = "The app on the internet calls the API at the edge, crossing a boundary; the API calls the internal queue, crossing another; the queue calls the stock system inside the same zone"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><text x="200" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">zone: internet</text><rect x="125" y="36" width="150" height="46" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="64.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">App</text><path d="M200 82 L200 140" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 140L194.0 130.0L206.0 130.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 82 L200 140"/></circle><path d="M14 108H386" stroke="#facc15" stroke-width="3" stroke-dasharray="9 7"/><text x="386" y="101" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">boundary</text><text x="188" y="128" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">STRIDE</text><rect x="125" y="142" width="150" height="46" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="170.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">API</text><path d="M200 188 L200 226 L105 226 L105 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M105 246L99.0 236.0L111.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 188 L200 226 L105 226 L105 246"/></circle><path d="M14 214H386" stroke="#facc15" stroke-width="3" stroke-dasharray="9 7"/><text x="386" y="207" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">boundary</text><text x="212" y="236" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">STRIDE</text><rect x="40" y="248" width="130" height="46" rx="10" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="105" y="276.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Queue</text><path d="M200 246V271" stroke="#a9bdd3" stroke-width="0"/><rect x="230" y="248" width="130" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="295" y="276.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Stock</text><path d="M170 271 L228 271" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M228 271L218.0 277.0L218.0 265.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M170 271 L228 271"/></circle><text x="200" y="318" font-size="15" fill="#a9b7c6" text-anchor="middle">internal zone: second pass</text></svg>
+'''
+[[visuais]]
+id = "letras"
+secao = "rodar"
+titulo = "Three gaps say where to work"
+como = "Table. Each row is a letter and each column an arrow. Red marks a question with no control."
+alt = "Table of the six letters by two arrows; T and R are missing on the arrow from the app to the API, and D on the arrow from the API to the queue"
+spec = '''{"type": "matrix", "title": "", "represents": "the letters with a control on each arrow", "width": 640, "labelWidth": 250, "rows": ["S: pretend to be someone", "T: change the data", "R: deny without proof", "I: expose information", "D: take it down", "E: gain power"], "cols": ["App to API", "API to queue"], "cells": {"S: pretend to be someone|App to API": "yes", "S: pretend to be someone|API to queue": "yes", "T: change the data|App to API": "no", "T: change the data|API to queue": "yes", "R: deny without proof|App to API": "no", "R: deny without proof|API to queue": "yes", "I: expose information|App to API": "yes", "I: expose information|API to queue": "yes", "D: take it down|App to API": "yes", "D: take it down|API to queue": "no", "E: gain power|App to API": "yes", "E: gain power|API to queue": "yes"}, "values": {"yes": "consumer", "no": "risk"}, "legend": {"yes": "has a control", "no": "no control"}}'''

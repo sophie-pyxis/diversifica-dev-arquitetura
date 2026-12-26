@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A payment between institutions goes through states. Show each one in plain words, say what to do while waiting, and only write \"paid\" when the state says the money has moved."
+imagine = """
+You took a coat to be mended. The assistant can say "nearly there". Or she can say "the seamstress has it, we are waiting for the zip, come back on Thursday".
+
+Both want to help. With the second answer, you know where the coat is, who has it and when to ask again. And nobody promises "ready" while the zip is missing.
+"""
+
+[preveja]
+intro = """
+**The case.** The Vizinhança app, which is fictional, starts a payment from an account the person holds at another bank, through Open Finance Brasil, the country's open banking scheme. The bank that holds the account is called the **account holder institution** and returns a state code.
+
+The codes come from the Payments API, version 4.0.0, in the public Open Finance Brasil repository, read on 26 December 2026. Confirm the version in force before using them. The sentences are this lesson's choice.
+"""
+codigo = '''
+sentences = {
+    "RCVD": "Your bank has received the request",
+    "PDNG": "Your bank is reviewing it. You can cancel",
+    "ACCP": "Checked, not sent yet",
+    "ACPD": "Sent, waiting for confirmation",
+    "ACSC": "Paid",
+    "RJCT": "Not paid. Nothing left your account",
+    "CANC": "You cancelled it",
+}
+final = ["ACSC", "RJCT", "CANC"]
+for state in ["RCVD", "PDNG", "ACCP", "ACPD", "ACSC"]:
+    next_step = "end" if state in final else "ask again"
+    print(f"{sentences[state]} ({next_step})")
+'''
+pergunta = "In which of these states can the app already say it is paid: `ACCP`, `ACPD` or only in `ACSC`?"
+resposta = "Only in `ACSC`. `ACCP` means the checks have finished. `ACPD` means the transaction was sent for settlement and the confirmation has not arrived. In both, a rejection can still come."
+
+[rodar]
+intro = "Follow the part in brackets. While the state is not final, the app is still responsible for finding out how it ends."
+
+[[linhas]]
+n = 1
+faz = "Opens the translation of the codes."
+porque = "The code is for systems. The sentence is for the person."
+[[linhas]]
+n = 2
+faz = "Received, with checks still to do."
+porque = "It says who has the request."
+[[linhas]]
+n = 3
+faz = "Held for review."
+porque = "The sentence tells them there is a way out: cancelling."
+[[linhas]]
+n = 4
+faz = "Checked and ready to send."
+porque = "The \"accepted\" in its name is misleading."
+[[linhas]]
+n = 5
+faz = "Sent, with no confirmation."
+porque = "This is the state people get wrong most often."
+[[linhas]]
+n = 6
+faz = "Completed."
+porque = "The only one that lets you write paid."
+[[linhas]]
+n = 7
+faz = "Rejected."
+porque = "The person wants to know whether the money has gone."
+[[linhas]]
+n = 8
+faz = "Cancelled by the payer."
+porque = "It is different from being refused."
+[[linhas]]
+n = 10
+faz = "Lists the final states."
+porque = "After them, there is nothing left to ask."
+[[linhas]]
+n = 11
+faz = "Goes through one possible story."
+porque = "Not every payment goes through `PDNG`."
+[[linhas]]
+n = 12
+faz = "Decides whether to ask again."
+porque = "Forgetting a final state causes enquiries that never end."
+[[linhas]]
+n = 13
+faz = "Shows the sentence and the next step."
+porque = "This is what the screen needs to know."
+
+[arquitetura]
+decisao = "Vizinhança receives notices by webhook and asks for the state when a notice does not arrive, at growing intervals. The screen shows the state, the time of the last answer and what the person can do. The price is storing the state of each payment, maintaining the table of sentences and helping people whose payment is stuck halfway."
+validade = """
+**The specification gained a state.** An unknown code must not bring the screen down or turn into "paid". Show "in progress" and tell the team.
+
+**The enquiries became a burden.** If the notice almost always works, lengthen the interval between enquiries.
+
+**An intermediate state lasted longer than agreed.** Hand it to someone on the team, with the payment identifier, instead of leaving the screen spinning.
+"""
+[[arquitetura.opcoes]]
+nome = "Webhook notices, with a backup enquiry"
+ganha = "A fast screen, and an outcome even when a notice is lost."
+custa = "Two paths to test and a state to store."
+motivo = "Chosen: the API provides for both, and notices can fail."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only ask, every second"
+ganha = "A single path."
+custa = "Most answers repeat the previous state."
+motivo = "Turned down: thousands of open screens would weigh on the other institution."
+[[arquitetura.opcoes]]
+nome = "Show \"processing\" until the end"
+ganha = "One sentence to maintain."
+custa = "The person does not know whether to wait, cancel or pay again."
+motivo = "Turned down: paying again is the most expensive mistake in this journey."
+
+[quebre]
+intro = "One version of the app treated every code starting with `AC` as success, because \"accepted\" sounds approved. This payment was rejected at the end."
+codigo = '''
+story = ["RCVD", "ACCP", "ACPD", "RJCT"]
+for state in story:
+    if state.startswith("AC"):
+        print("Paid! You can hand it over.")
+        break
+else:
+    print("Not paid")
+'''
+ler = "The shop handed the goods over at `ACCP`, and the payment ended in `RJCT`. The loop stopped at the first name that sounded good and never saw the end. The loss stayed with whoever handed the goods over."
+conserto = '''
+story = ["RCVD", "ACCP", "ACPD", "RJCT"]
+outcome = {"ACSC": "Paid. You can hand it over", "RJCT": "Not paid", "CANC": "Cancelled"}
+for state in story:
+    print(state, "->", outcome.get(state, "in progress, do not hand it over yet"))
+'''
+porque = "Only three codes have an outcome. Everything else, including a code that does not exist yet, falls into \"in progress\". Erring on the side of waiting costs less than erring on the side of \"paid\"."
+
+[agora]
+pedido = "Before the payment, the person authorises a **consent**. In version 4.0.0 of the API, it waits up to 5 minutes for authorisation and, once authorised, must be used within 60 minutes. After the deadline it goes to `REJECTED`. Write `consent(state, minutes)` with the sentence for the screen."
+dica = "Keep the deadline for each state in a dictionary. The minutes count from the last change of state. Leave out the case where several people authorise, which has another rule."
+solucao = '''
+deadlines = {"AWAITING_AUTHORISATION": 5, "AUTHORISED": 60}
+
+def consent(state, minutes):
+    if state == "CONSUMED":
+        return "authorisation already used"
+    if state not in deadlines:
+        return "authorisation closed, start again"
+    left = deadlines[state] - minutes
+    if left <= 0:
+        return "the time ran out, start again"
+    if state == "AUTHORISED":
+        return f"authorised, finish within {left} min"
+    return f"open your bank and authorise within {left} min"
+
+print(consent("AWAITING_AUTHORISATION", 2))
+print(consent("AWAITING_AUTHORISATION", 6))
+print(consent("AUTHORISED", 15))
+print(consent("CONSUMED", 15))
+'''
+explica = "The screen says how much time is left and what to do. The app's clock only helps to explain: the account holder institution decides whether the consent has expired. So, before going on, ask it for the state."
+
+[lembrar]
+resumo = "Translate the state, show the next step and only say \"paid\" in the right final state."
+[[lembrar.perguntas]]
+p = "What do you do with a code the app does not know?"
+r = "Treat it as in progress, log it and tell the team. Never bring the screen down or assume success."
+[[lembrar.perguntas]]
+p = "Why show the time of the last answer?"
+r = "So that the person knows whether the information is current or the enquiries have stopped."
+[[lembrar.perguntas]]
+p = "What does the Open Finance Brasil performance page say?"
+r = "As read on 26 December 2026, the 95th percentile of response time is at most 1,500 ms for high and medium-high frequency endpoints, 2,000 ms for medium and 4,000 ms for low."
+[[lembrar.perguntas]]
+p = "In an interview: \"the person clicked pay and no answer came. What does the screen do?\""
+r = "It says the request may have arrived, blocks a second payment with the same idempotency key and asks for the state until it is final. If it takes too long, it offers a support route with the identifier."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Finance Brasil, Payments API, version 4.0.0 (public specification repository, in Portuguese)"
+url = "https://github.com/OpenBanking-Brasil/openapi/blob/main/swagger-apis/payments/4.0.0.yml"
+apoia = "The states of the payment and of the consent, and the 5 and 60 minute deadlines. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Finance Brasil, Developer Area, Desempenho (performance, in Portuguese)"
+url = "https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17891396"
+apoia = "The 95th percentile limits by frequency of use. Read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buell and Norton (2011), The Labor Illusion: How Operational Transparency Increases Perceived Value"
+url = "https://doi.org/10.1287/mnsc.1110.1376"
+apoia = "In experiments with online travel and dating, showing the work done during a wait raised perceived value. It does not cover payments. DOI 10.1287/mnsc.1110.1376."
+
+[[visuais]]
+id = "estados"
+secao = "rodar"
+titulo = "Three endings, and only one is \"paid\""
+como = "States of the payment, in a short view. Follow the left column for the happy path. A payment under review can return to the path, rejection can come before sending, and scheduling was left out."
+alt = "Received leads to under review or to checked; under review can be cancelled; checked leads to sent; sent ends in paid or rejected"
+spec = '''{"type": "state", "title": "", "represents": "the states of a payment", "states": [{"id": "r", "label": "RCVD", "col": 0, "row": 0, "initial": true}, {"id": "p", "label": "PDNG", "col": 1, "row": 0}, {"id": "c", "label": "ACCP", "col": 0, "row": 1}, {"id": "n", "label": "CANC", "col": 1, "row": 1, "final": true}, {"id": "e", "label": "ACPD", "col": 0, "row": 2}, {"id": "a", "label": "ACSC", "col": 0, "row": 3, "final": true}, {"id": "x", "label": "RJCT", "col": 1, "row": 2, "final": true}], "transitions": [{"from": "r", "to": "p", "label": "holds"}, {"from": "r", "to": "c", "label": "checks"}, {"from": "p", "to": "n", "label": "cancels"}, {"from": "c", "to": "e", "label": "sends"}, {"from": "e", "to": "a", "label": "settles"}, {"from": "e", "to": "x", "label": "refuses"}]}'''
+[[visuais]]
+id = "tela"
+secao = "lembrar"
+titulo = "The screen says where it is, since when and what to do"
+como = "Illustration. The yellow dot is the current state. Below it, the time of the last answer and a route to help."
+alt = "Phone screen with four steps: received, checked, sent and paid; the current one is sent, with the words last answer at 14:02 and a help button"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><rect x="80" y="8" width="240" height="318" rx="26" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="170" y="18" width="60" height="7" rx="3.5" fill="#475569"/><text x="200" y="54" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Your payment</text><path d="M108 88V220" stroke="#475569" stroke-width="4"/><path d="M108 88V176" stroke="#34d399" stroke-width="4"/><circle cx="108" cy="88" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="128" y="93" font-size="15" fill="#e6edf3" text-anchor="start">Bank received it</text><circle cx="108" cy="132" r="9" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="128" y="137" font-size="15" fill="#e6edf3" text-anchor="start">Checked</text><circle cx="108" cy="176" r="9" fill="#3a3213" stroke="#facc15" stroke-width="3"/><text x="128" y="181" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Sent, please wait</text><circle cx="108" cy="220" r="9" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><text x="128" y="225" font-size="15" fill="#94a3b8" text-anchor="start">Paid</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M108 88V176"/></circle><text x="200" y="254" font-size="15" fill="#a9b7c6" text-anchor="middle">last answer: 14:02</text><rect x="106" y="270" width="188" height="38" rx="19" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="200" y="295" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">I need help</text></svg>
+'''

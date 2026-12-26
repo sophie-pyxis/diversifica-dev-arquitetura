@@ -1,0 +1,198 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Modelar ameaças é percorrer o desenho do sistema com a mesma lista de perguntas em cada seta, antes de construir. A lista mais conhecida tem seis letras: STRIDE."
+imagine = """
+Antes de viajar, você percorre a casa. Em cada porta e janela, faz as mesmas perguntas: está trancada? Alguém entra por aqui? Se der errado, eu fico sabendo?
+
+Quem confia na memória confere a porta da frente e esquece a janela da lavanderia. Quem usa a lista passa por todas, inclusive pelas que parecem sem graça.
+"""
+
+[preveja]
+intro = """
+**O caso.** O posto de saúde Boa Vista é fictício. O aplicativo dele avisa quando um remédio está pronto para retirada. O pedido sai do celular, passa pela API, entra em uma fila e chega ao estoque.
+
+As letras são **S**, fingir ser outra pessoa (spoofing); **T**, alterar o dado (tampering); **R**, negar o que fez sem deixar prova (repudiation); **I**, expor informação (information disclosure); **D**, tirar o serviço do ar (denial of service); e **E**, ganhar poder que não tinha (elevation of privilege).
+
+Um **limite de confiança** é a linha entre zonas com regras diferentes, como a internet e a rede do posto. O programa cobra as seis letras em toda seta que cruza um limite.
+"""
+codigo = '''
+zonas = {"app": "internet", "api": "borda", "fila": "interna", "estoque": "interna"}
+setas = [("app", "api"), ("api", "fila"), ("fila", "estoque")]
+cobertas = {("app", "api"): "SIDE", ("api", "fila"): "STRIE"}
+for origem, destino in setas:
+    if zonas[origem] == zonas[destino]:
+        print(f"{origem} -> {destino}: mesma zona, fica para a segunda volta")
+        continue
+    tem = cobertas.get((origem, destino), "")
+    faltam = [letra for letra in "STRIDE" if letra not in tem]
+    print(f"{origem} -> {destino}: sem controle para {faltam}")
+'''
+pergunta = "Quantas letras ainda não têm controle na seta do `app` para a `api`: 0, 2 ou 4?"
+resposta = "Duas: T e R. Ninguém decidiu como perceber um pedido alterado nem como provar quem pediu. Na seta da `api` para a `fila` falta D: uma enxurrada de pedidos ainda pode parar o estoque."
+
+[rodar]
+intro = "Veja `faltam` mudar a cada seta. A última seta não cruza limite. Ela entra em uma segunda volta, porque ficar na mesma zona diminui a prioridade e não prova que é segura."
+
+[[linhas]]
+n = 1
+faz = "Diz em que zona cada peça vive."
+porque = "O limite aparece quando a zona muda."
+[[linhas]]
+n = 2
+faz = "Lista as setas do desenho."
+porque = "São as mesmas do diagrama de contêineres. Uma seta esquecida aqui é uma ameaça que ninguém procura."
+[[linhas]]
+n = 3
+faz = "Anota as letras que já têm controle."
+porque = "`SIDE` quer dizer quatro perguntas respondidas, e não quatro perguntas feitas."
+[[linhas]]
+n = 4
+faz = "Percorre cada seta."
+porque = "A ordem do desenho substitui a memória de quem participa."
+[[linhas]]
+n = 5
+faz = "Compara as zonas das duas pontas."
+porque = "Quem está do outro lado de um limite não segue as suas regras."
+[[linhas]]
+n = 6
+faz = "Registra a seta que ficou para depois."
+porque = "O adiamento fica escrito, com motivo."
+[[linhas]]
+n = 7
+faz = "Vai para a próxima seta."
+porque = "O tempo da reunião vai primeiro para os limites."
+[[linhas]]
+n = 8
+faz = "Busca as letras cobertas nesta seta."
+porque = "Uma seta sem anotação volta vazia, e as seis letras aparecem."
+[[linhas]]
+n = 9
+faz = "Separa as letras sem controle."
+porque = "A lista é a pauta da conversa."
+[[linhas]]
+n = 10
+faz = "Mostra o que falta."
+porque = "Cada letra vira uma ameaça escrita, com dona ou dono."
+
+[arquitetura]
+decisao = "O posto percorre com STRIDE as setas que cruzam um limite de confiança, no desenho, em uma reunião de uma hora com quem constrói e quem opera. Cada ameaça sai com controle, responsável e teste. O preço é essa hora a cada mudança de fluxo, e a lista não cobre tudo: fraude dentro da regra e dano à privacidade pedem outras perguntas."
+validade = """
+Refaça o modelo quando uma destas coisas acontecer:
+
+**O fluxo ganhou uma seta.** Um parceiro novo, uma exportação ou uma tela de suporte mudam os limites.
+
+**Um incidente entrou por uma seta marcada como coberta.** O controle existia no papel ou deixou de funcionar.
+
+**O dado ficou mais sensível.** Se o aviso passar a dizer o nome do remédio, a letra I muda de peso.
+"""
+[[arquitetura.opcoes]]
+nome = "STRIDE nas setas que cruzam um limite"
+ganha = "Perguntas iguais para todo mundo, feitas enquanto mudar custa pouco."
+custa = "Uma hora por mudança de fluxo e alguém que mantenha o desenho em dia."
+motivo = "Escolhida: são duas setas, e a equipe consegue terminar a lista."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "STRIDE em toda peça e toda seta"
+ganha = "Olha também dentro de cada zona."
+custa = "Muitas linhas, várias repetidas, e o risco de ninguém terminar."
+motivo = "Recusada agora. Vale para um fluxo que move dinheiro ou depois de um incidente interno."
+[[arquitetura.opcoes]]
+nome = "Só um teste de invasão no fim"
+ganha = "Mostra falhas reais, em um sistema que roda."
+custa = "A descoberta chega com tudo pronto, e corrigir o desenho custa mais."
+motivo = "Recusada como única medida. Continua útil para conferir se os controles funcionam."
+
+[quebre]
+intro = "A equipe levou o resultado para a diretoria. O programa conta uma ameaça como resolvida quando existe um texto no campo `controle`."
+codigo = '''
+ameacas = [
+    {"letra": "T", "controle": "assinar o pedido", "responsavel": "Iara", "teste": "pedido_alterado"},
+    {"letra": "R", "controle": "registrar quem pediu", "responsavel": None, "teste": None},
+    {"letra": "D", "controle": "limitar pedidos", "responsavel": "Tom", "teste": None},
+]
+resolvidas = [a for a in ameacas if a["controle"]]
+print(f"Resolvidas: {len(resolvidas)} de {len(ameacas)}")
+'''
+ler = "O painel diz 3 de 3. Só uma ameaça tem controle, responsável e teste. As outras duas são intenções: ninguém foi escolhido para registrar quem pediu, e ninguém sabe se o limite de pedidos funciona."
+conserto = '''
+ameacas = [
+    {"letra": "T", "controle": "assinar o pedido", "responsavel": "Iara", "teste": "pedido_alterado"},
+    {"letra": "R", "controle": "registrar quem pediu", "responsavel": None, "teste": None},
+    {"letra": "D", "controle": "limitar pedidos", "responsavel": "Tom", "teste": None},
+]
+exigidos = ["controle", "responsavel", "teste"]
+for a in ameacas:
+    faltam = [campo for campo in exigidos if not a[campo]]
+    print(a["letra"], "resolvida" if not faltam else f"aberta, falta {faltam}")
+'''
+porque = "Um controle sem responsável não é construído, e sem teste ninguém percebe quando ele para. A lista honesta mostra uma resolvida e duas abertas, e diz o próximo passo de cada uma."
+
+[agora]
+pedido = "A equipe só consegue tratar duas ameaças neste mês. Dê a cada uma impacto e chance, de 1 a 5, multiplique e escolha as duas maiores. Mostre também o que **fica** sem tratamento: é o risco que alguém precisa aceitar por escrito."
+dica = "Use `sorted` com `reverse=True` e uma função que devolve impacto vezes chance. Fatie a lista em duas partes."
+solucao = '''
+ameacas = [
+    ("pedido alterado no caminho", 4, 2),
+    ("ninguém prova quem pediu", 3, 4),
+    ("enxurrada de pedidos", 3, 3),
+    ("aviso mostra dado de saúde", 5, 3),
+]
+def peso(ameaca):
+    nome, impacto, chance = ameaca
+    return impacto * chance
+
+em_ordem = sorted(ameacas, key=peso, reverse=True)
+for ameaca in em_ordem[:2]:
+    print("Tratar agora:", ameaca[0], peso(ameaca))
+for ameaca in em_ordem[2:]:
+    print("Aceitar até a revisão:", ameaca[0], peso(ameaca))
+'''
+explica = "O aviso com dado de saúde vem primeiro, com 15, e a falta de prova, com 12. Sobram a enxurrada, com 9, e o pedido alterado, com 8. As notas são opinião da equipe e servem para ordenar a conversa. Elas não medem probabilidade: 12 não é três vezes mais provável do que 4."
+
+[lembrar]
+resumo = "Percorra as setas, faça as seis perguntas e saia com controle, responsável e teste."
+[[lembrar.perguntas]]
+p = "Em que momento do projeto se modela ameaça?"
+r = "No desenho, antes de construir, e de novo quando o fluxo muda."
+[[lembrar.perguntas]]
+p = "O que é um limite de confiança?"
+r = "A linha entre duas zonas com regras diferentes. O que chega do outro lado precisa ser conferido de novo."
+[[lembrar.perguntas]]
+p = "STRIDE garante que nenhuma ameaça ficou de fora?"
+r = "Não. É uma lista para lembrar perguntas. Fraude dentro da regra, erro humano e privacidade pedem outras listas."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você prioriza as ameaças que achou?\""
+r = "Ordeno por impacto e chance, com quem conhece o negócio, trato as primeiras e escrevo quais ficaram, quem aceitou e quando a decisão volta à mesa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xiong e Lagerström (2019), Threat modeling – A systematic literature review"
+url = "https://doi.org/10.1016/j.cose.2019.03.010"
+apoia = "Uma revisão sistemática da literatura sobre modelagem de ameaças, para quem quer conhecer outros métodos além do STRIDE. DOI 10.1016/j.cose.2019.03.010."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Threat Modeling Tool: threats"
+url = "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+apoia = "A descrição das seis categorias do STRIDE."
+[[fontes]]
+tipo = "tecnica"
+texto = "OWASP, Threat Modeling Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+apoia = "As perguntas que guiam o processo e a ideia de que toda ameaça achada precisa de uma resposta."
+
+[[visuais]]
+id = "limites"
+secao = "preveja"
+titulo = "As perguntas se concentram onde a zona muda"
+como = "Fluxo, de cima para baixo. As linhas amarelas tracejadas são limites de confiança. Cada seta que cruza uma delas recebe as seis letras."
+alt = "O aplicativo na internet chama a API na borda, cruzando um limite; a API chama a fila interna, cruzando outro limite; a fila chama o estoque dentro da mesma zona"
+svg = '''
+<svg viewBox="0 0 400 334" font-family="system-ui"><rect width="400" height="334" fill="#0f1419"/><text x="200" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">zona: internet</text><rect x="125" y="36" width="150" height="46" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="64.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">App</text><path d="M200 82 L200 140" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 140L194.0 130.0L206.0 130.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 82 L200 140"/></circle><path d="M14 108H386" stroke="#facc15" stroke-width="3" stroke-dasharray="9 7"/><text x="386" y="101" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">limite</text><text x="188" y="128" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">STRIDE</text><rect x="125" y="142" width="150" height="46" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="170.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">API</text><path d="M200 188 L200 226 L105 226 L105 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M105 246L99.0 236.0L111.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 188 L200 226 L105 226 L105 246"/></circle><path d="M14 214H386" stroke="#facc15" stroke-width="3" stroke-dasharray="9 7"/><text x="386" y="207" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">limite</text><text x="212" y="236" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">STRIDE</text><rect x="40" y="248" width="130" height="46" rx="10" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="105" y="276.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Fila</text><path d="M200 246V271" stroke="#a9bdd3" stroke-width="0"/><rect x="230" y="248" width="130" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="295" y="276.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Estoque</text><path d="M170 271 L228 271" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M228 271L218.0 277.0L218.0 265.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M170 271 L228 271"/></circle><text x="200" y="318" font-size="15" fill="#a9b7c6" text-anchor="middle">zona interna: segunda volta</text></svg>
+'''
+[[visuais]]
+id = "letras"
+secao = "rodar"
+titulo = "Três espaços vazios dizem onde trabalhar"
+como = "Tabela. Cada linha é uma letra e cada coluna é uma seta. Vermelho marca a pergunta sem controle."
+alt = "Tabela das seis letras por duas setas; faltam T e R na seta do app para a API e D na seta da API para a fila"
+spec = '''{"type": "matrix", "title": "", "represents": "as letras com controle em cada seta", "width": 640, "labelWidth": 250, "rows": ["S: fingir ser outro", "T: alterar o dado", "R: negar sem prova", "I: expor informação", "D: tirar do ar", "E: ganhar poder"], "cols": ["App para API", "API para fila"], "cells": {"S: fingir ser outro|App para API": "sim", "S: fingir ser outro|API para fila": "sim", "T: alterar o dado|App para API": "não", "T: alterar o dado|API para fila": "sim", "R: negar sem prova|App para API": "não", "R: negar sem prova|API para fila": "sim", "I: expor informação|App para API": "sim", "I: expor informação|API para fila": "sim", "D: tirar do ar|App para API": "sim", "D: tirar do ar|API para fila": "não", "E: ganhar poder|App para API": "sim", "E: ganhar poder|API para fila": "sim"}, "values": {"sim": "consumer", "não": "risk"}, "legend": {"sim": "tem controle", "não": "sem controle"}}'''

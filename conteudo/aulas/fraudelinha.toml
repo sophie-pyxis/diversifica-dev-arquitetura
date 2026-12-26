@@ -1,0 +1,208 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Uma nota de fraude no meio de um pagamento tem prazo curto e pode errar. Defina antes o que acontece quando ela atrasa, nunca recuse de vez por causa de uma nota e deixe uma pessoa rever."
+imagine = """
+Na entrada de um show, a fila anda a cada três segundos. A pessoa da porta olha o ingresso e, se algo não bate, chama quem está na mesa ao lado. A mesa tem tempo e pode ouvir a história.
+
+Se o leitor de ingressos trava, a porta precisa de uma ordem combinada: quem tem ingresso comum entra com uma marca para conferir depois, e o acesso ao camarote espera. Decidir isso com a fila gritando dá errado. E escolher quem parar pela aparência é errado com ou sem fila.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, avalia cada Pix que sai. Um modelo dá uma nota de 0 a 1 para o quanto a transação foge do costume daquela conta. O banco separou 200 milissegundos para essa etapa.
+
+Notas, tempos e limites são inventados. Se o modelo não responde a tempo, vale uma regra combinada com a área de risco.
+"""
+codigo = '''
+PRAZO = 200
+
+def decidir(valor, nota, tempo):
+    if tempo > PRAZO:
+        return "reter para uma pessoa" if valor > 300 else "aprovar e conferir depois"
+    if nota >= 0.9:
+        return "reter para uma pessoa"
+    if nota >= 0.6:
+        return "pedir confirmação"
+    return "aprovar"
+
+casos = [(120, 0.20, 80), (450, 0.70, 95), (900, 0.95, 90), (5000, 0.10, 450), (80, 0.10, 450)]
+for valor, nota, tempo in casos:
+    print(f"R$ {valor}, nota {nota}, {tempo} ms: {decidir(valor, nota, tempo)}")
+'''
+pergunta = "O Pix de R$ 5.000 tem nota baixa, 0,10, só que o modelo levou 450 ms. O que acontece: aprova, pede confirmação ou retém?"
+resposta = "Retém para uma pessoa. A resposta chegou depois do prazo, e a jornada não pode contar com ela. Sem nota, o valor decide: alto espera, baixo segue com conferência depois. Repare que nenhum caminho recusa sozinho."
+
+[rodar]
+intro = "Os dois últimos casos têm a mesma nota e o mesmo atraso. Só o valor muda, e a decisão muda junto. Essa linha é uma escolha de risco, assinada por quem responde por ela."
+
+[[linhas]]
+n = 1
+faz = "Define o prazo da etapa, em milissegundos."
+porque = "É uma fatia do tempo que a pessoa espera."
+[[linhas]]
+n = 3
+faz = "Define a decisão."
+porque = "Recebe valor, nota e o tempo que a nota levou."
+[[linhas]]
+n = 4
+faz = "Pergunta primeiro pelo prazo."
+porque = "Uma nota atrasada não pode ser usada como se tivesse chegado."
+[[linhas]]
+n = 5
+faz = "Escolhe pelo valor."
+porque = "É a degradação: menos inteligência, com limite de perda."
+[[linhas]]
+n = 6
+faz = "Olha a nota mais alta."
+porque = "0,9 é um ponto de corte, a rever com os resultados."
+[[linhas]]
+n = 7
+faz = "Retém para uma pessoa."
+porque = "O sistema segura o dinheiro, e alguém decide."
+[[linhas]]
+n = 8
+faz = "Olha a faixa do meio."
+porque = "Aqui a própria cliente pode resolver a dúvida."
+[[linhas]]
+n = 9
+faz = "Pede confirmação."
+porque = "Um passo a mais para poucos, em vez de uma recusa."
+[[linhas]]
+n = 10
+faz = "Aprova o resto."
+porque = "A maioria passa sem perceber nada."
+[[linhas]]
+n = 12
+faz = "Lista cinco casos."
+porque = "Dois deles têm o modelo atrasado."
+[[linhas]]
+n = 13
+faz = "Passa por cada um."
+porque = "Um caso para cada caminho da função."
+[[linhas]]
+n = 14
+faz = "Mostra a decisão."
+porque = "Em produção, o motivo vai junto para o registro."
+
+[arquitetura]
+decisao = "O Alameda usa dois andares. No primeiro, regras e um modelo leve decidem em 200 ms entre aprovar, confirmar e reter. No segundo, pessoas e modelos mais pesados analisam o que foi retido. A regra para quando o modelo atrasa foi aprovada pela área de risco. O preço é uma equipe de plantão e o incômodo de quem é retido por engano."
+validade = """
+**A fila de análise passou do prazo.** No Manual de Tempos do Pix, versão 7.0, a transação com suspeita de fraude tem até 30 minutos para autorização das 8h às 20h em dias úteis, e 60 minutos nos demais horários, com exceções. A pessoa é avisada e pode cancelar.
+
+**Um grupo de pessoas é retido muito mais do que outro.** Pare, investigue as variáveis e corrija antes de discutir o ponto de corte.
+
+**O modo sem modelo virou rotina.** Se mais de 2% das decisões saem pela regra de atraso, o problema é o serviço, e não a fraude.
+"""
+[[arquitetura.opcoes]]
+nome = "Dois andares, com regra para o atraso"
+ganha = "Rápido para quase todos, com revisão de quem ficou na dúvida."
+custa = "Plantão humano, regra a manter e retenção de pessoas honestas."
+motivo = "Escolhida: o erro nos dois sentidos machuca, e só uma pessoa ouve a explicação."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Recusar sozinho acima de uma nota"
+ganha = "Nenhum plantão."
+custa = "Quem foi recusado por engano fica sem saída."
+motivo = "Recusada: a nota mede estranheza, e estranho não é sinônimo de fraude."
+[[arquitetura.opcoes]]
+nome = "Aprovar tudo quando o modelo cai"
+ganha = "O pagamento nunca para."
+custa = "Quem frauda espera a queda."
+motivo = "Recusada para valores altos. Vale para os baixos, com conferência depois."
+
+[quebre]
+intro = "Alguém sugeriu incluir o bairro no modelo, porque \"ajuda a acertar\". O programa mede quantas pessoas **honestas** cada bairro teve retidas. Os dados são inventados."
+codigo = '''
+honestas = [
+    {"bairro": "Norte", "aparelho_novo": False}, {"bairro": "Norte", "aparelho_novo": False},
+    {"bairro": "Norte", "aparelho_novo": True}, {"bairro": "Sul", "aparelho_novo": False},
+    {"bairro": "Sul", "aparelho_novo": False}, {"bairro": "Sul", "aparelho_novo": True},
+]
+def reter(pessoa):
+    return pessoa["bairro"] == "Norte" or pessoa["aparelho_novo"]
+
+for bairro in ["Norte", "Sul"]:
+    grupo = [p for p in honestas if p["bairro"] == bairro]
+    print(bairro, sum(reter(p) for p in grupo), "de", len(grupo))
+'''
+ler = "No Norte, as três pessoas honestas foram retidas. No Sul, uma. As duas turmas se comportam igual. O modelo aprendeu a desconfiar de um lugar, e o lugar costuma andar junto com renda e raça. Acertar mais na média não paga esse dano."
+conserto = '''
+honestas = [
+    {"bairro": "Norte", "aparelho_novo": False}, {"bairro": "Norte", "aparelho_novo": False},
+    {"bairro": "Norte", "aparelho_novo": True}, {"bairro": "Sul", "aparelho_novo": False},
+    {"bairro": "Sul", "aparelho_novo": False}, {"bairro": "Sul", "aparelho_novo": True},
+]
+def reter(pessoa):
+    return pessoa["aparelho_novo"]
+
+for bairro in ["Norte", "Sul"]:
+    grupo = [p for p in honestas if p["bairro"] == bairro]
+    print(bairro, sum(reter(p) for p in grupo), "de", len(grupo))
+'''
+porque = "A decisão olha o que mudou **naquela conta**, e o bairro fica só na medição, para achar diferença entre grupos. Tirar a coluna não garante igualdade, porque outra pode carregar a mesma informação. Por isso a medição continua todo mês, com acesso controlado."
+
+[agora]
+pedido = "A noite traz 90 retenções por hora, e cada análise leva 8 minutos. Calcule quantas pessoas são necessárias. Depois calcule quanto a espera da última retenção cresce se houver só 10 pessoas durante uma hora, e diga se cabe em 60 minutos."
+dica = "Pessoas ocupadas são chegadas por hora vezes minutos, dividido por 60. O que sobra na fila depois de uma hora leva um tempo para ser atendido pelas 10."
+solucao = '''
+import math
+
+por_hora, minutos = 90, 8
+precisa = math.ceil(por_hora * minutos / 60)
+equipe = 10
+atende_por_hora = equipe * 60 / minutos
+sobra = por_hora - atende_por_hora
+espera = sobra / atende_por_hora * 60
+print("Pessoas necessárias:", precisa)
+print(f"Com {equipe}: sobram {sobra:.0f} na fila, espera de {espera:.0f} minutos")
+print("Cabe em 60?", espera + minutos <= 60)
+'''
+explica = "São 12 pessoas ocupadas o tempo todo, sem folga. Com 10, a última pessoa da fila espera 12 minutos e mais 8 de análise: cabe em uma hora, e a fila continua crescendo na hora seguinte. O número de pessoas no plantão limita o ponto de corte. Reter mais do que se consegue analisar é recusar com outro nome."
+
+[lembrar]
+resumo = "Separe o tempo, combine o plano para o atraso, retenha em vez de recusar e meça o erro por grupo."
+[[lembrar.perguntas]]
+p = "Por que não usar a nota que chegou atrasada?"
+r = "Porque a jornada já precisou decidir. A nota ainda serve ao segundo andar, que pode agir depois."
+[[lembrar.perguntas]]
+p = "A LGPD fala de decisão automática?"
+r = "Sim. O artigo 20 dá à pessoa o direito de pedir revisão de decisões tomadas só por tratamento automatizado que afetem seus interesses. Confirme com o jurídico como isso se aplica ao seu caso."
+[[lembrar.perguntas]]
+p = "Por que o rótulo de fraude chega tarde?"
+r = "Porque só uma parte das transações é conferida, e muitas pessoas reclamam dias depois. O modelo aprende com atraso."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"o serviço de fraude caiu. Aprova ou nega?\""
+r = "Nenhum dos dois para tudo. Há uma regra por valor e risco, aprovada antes, com limite de perda, alarme no volume desse modo e fila de conferência depois."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dal Pozzolo e outros (2018), Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy"
+url = "https://doi.org/10.1109/tnnls.2017.2736643"
+apoia = "Três dificuldades reais: o costume muda, a fraude é rara, e só poucas transações são conferidas a tempo. DOI 10.1109/tnnls.2017.2736643."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0, seção 2"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "Os prazos de autorização com suspeita de fraude, o aviso ao pagador e a opção de cancelar. Lido em 26/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei nº 13.709, de 14 de agosto de 2018 (LGPD), art. 20"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O direito de pedir revisão de decisão automatizada e de receber informações sobre os critérios."
+
+[[visuais]]
+id = "orcamento"
+secao = "rodar"
+titulo = "Chegar a tempo decide qual regra vale"
+como = "Barra de tempo e fluxo. Em cima, como os 200 ms se dividem. Embaixo, o caminho de quem chegou no prazo e o de quem atrasou."
+alt = "Barra de 200 milissegundos: 40 para regras, 60 para buscar dados, 50 para o modelo e 50 de folga; no prazo, vale a nota; atrasou, vale o valor; os casos em dúvida vão para uma pessoa"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><text x="200" y="24" font-size="15" fill="#a9b7c6" text-anchor="middle">200 ms para a etapa</text><rect x="20" y="38" width="360" height="40" rx="8" fill="#17202c" stroke="#94a3b8" stroke-width="2"/><rect x="22" y="40" width="72" height="36" fill="#34d399"/><rect x="94" y="40" width="108" height="36" fill="#6aaeff"/><rect x="202" y="40" width="90" height="36" fill="#c084fc"/><text x="58" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">40</text><text x="148" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">60</text><text x="247" y="64" font-size="16" fill="#0f1419" text-anchor="middle" font-weight="700">50</text><text x="336" y="64" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">50</text><text x="58" y="98" font-size="15" fill="#34d399" text-anchor="middle">regras</text><text x="148" y="98" font-size="15" fill="#6aaeff" text-anchor="middle">dados</text><text x="247" y="98" font-size="15" fill="#c084fc" text-anchor="middle">modelo</text><text x="336" y="98" font-size="15" fill="#a9b7c6" text-anchor="middle">folga</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M22 78H380"/></circle><path d="M110 116 L110 150" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M110 150L104.0 140.0L116.0 140.0z" fill="#a9bdd3"/><path d="M290 116 L290 150" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M290 150L284.0 140.0L296.0 140.0z" fill="#fb8b8b"/><text x="120" y="138" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">no prazo</text><text x="280" y="138" font-size="15" fill="#fb8b8b" text-anchor="end" font-weight="700">atrasou</text><rect x="20" y="152" width="180" height="64" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="110" y="179.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Vale a nota</text><text x="110" y="199.25" font-size="15" fill="#a9b7c6" text-anchor="middle">3 caminhos</text><rect x="214" y="152" width="170" height="64" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="2"/><text x="299" y="179.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Vale o valor</text><text x="299" y="199.25" font-size="15" fill="#a9b7c6" text-anchor="middle">regra combinada</text><path d="M110 216 L110 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M110 246L104.0 236.0L116.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M110 216 L110 246"/></circle><path d="M298 216 L298 246" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M298 246L292.0 236.0L304.0 236.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M298 216 L298 246"/></circle><rect x="20" y="248" width="364" height="48" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="202" y="277.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Dúvida: uma pessoa decide</text></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "lembrar"
+titulo = "Nenhum galho recusa sozinho"
+como = "Árvore. Da nota saem três caminhos, e o mais duro chega a uma pessoa."
+alt = "A nota leva a aprovar, a confirmar com a cliente ou a reter para uma pessoa"
+spec = '''{"type": "tree", "title": "", "represents": "os três caminhos da nota", "tipos": {"control": "Sistema", "consumer": "Abaixo de 0,6", "person": "De 0,9 em diante", "decision": "De 0,6 a 0,9"}, "nodes": [{"id": "r", "label": "Nota no prazo", "kind": "control"}, {"id": "a", "label": "Aprovar", "parent": "r", "kind": "consumer"}, {"id": "c", "label": "Confirmar", "parent": "r", "kind": "decision"}, {"id": "h", "label": "Reter", "parent": "r", "kind": "person"}]}'''

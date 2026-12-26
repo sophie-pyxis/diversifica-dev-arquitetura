@@ -1,0 +1,194 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Every incident takes at least one of three properties away from data: confidentiality, integrity or availability. Naming the one you lost shows what to repair first."
+imagine = """
+A residents' association keeps its minutes in a cupboard. If a curious visitor reads a private page, the paper is still there, but the secret is gone. If someone swaps a page, the minutes are there and they lie. If the key snaps in the lock on the day of the meeting, the minutes are correct, secret and useless.
+
+Those are three problems with the same cupboard. A better lock solves the first and can make the third worse.
+"""
+
+[preveja]
+intro = """
+**The case.** The Ponto Firme sewing co-operative is fictional. It reviewed four incidents from the year and asked three questions about each: did someone see what they should not? Did someone change what they should not? Did someone who needed it go without?
+
+The answers name the lost property. **Confidentiality** means only the right people can read. **Integrity** means the data is not changed or destroyed without authorisation. **Availability** means being able to use it when needed.
+"""
+codigo = '''
+names = ["confidentiality", "integrity", "availability"]
+incidents = [
+    ("member list sent to the wrong address", True, False, False),
+    ("share changed from 10 to 100 with no record", False, True, False),
+    ("system down during the general meeting", False, False, True),
+    ("files copied and locked for extortion", True, True, True),
+]
+totals = dict.fromkeys(names, 0)
+for fact, *answers in incidents:
+    lost = [name for name, was_lost in zip(names, answers) if was_lost]
+    for name in lost:
+        totals[name] += 1
+    print(f"{fact}: {len(lost)}")
+print(totals)
+'''
+pergunta = "How many properties are lost in the last incident, where files were copied and then locked: 1, 2 or 3?"
+resposta = "All three. Copying exposes the content. Locking the files changes them without authorisation and also prevents their use. That is why restoring the backup solves only part of it: what was copied is still out there."
+
+[rodar]
+intro = "Follow `lost` in each round and then `totals`. No property stands out this year: each was lost twice."
+
+[[linhas]]
+n = 1
+faz = "Names the three properties."
+porque = "The initials give the acronym CIA."
+[[linhas]]
+n = 2
+faz = "Opens the list of incidents."
+porque = "They are facts, written as they happened."
+[[linhas]]
+n = 3
+faz = "A message sent to the wrong place: exposure."
+porque = "Nobody broke in. An ordinary mistake also takes confidentiality away."
+[[linhas]]
+n = 4
+faz = "A changed share: alteration."
+porque = "The system stayed up with a false number, and that takes time to notice."
+[[linhas]]
+n = 5
+faz = "An outage: no use."
+porque = "The data was correct and secret, and nobody could vote."
+[[linhas]]
+n = 6
+faz = "Extortion: all three."
+porque = "One incident can take away more than one property."
+[[linhas]]
+n = 8
+faz = "Prepares the totals at zero."
+porque = "The year's summary starts empty."
+[[linhas]]
+n = 9
+faz = "Separates the fact from the three answers."
+porque = "`*answers` gathers everything after the fact into a list."
+[[linhas]]
+n = 10
+faz = "Keeps the name of each lost property."
+porque = "`zip` puts each name next to its answer."
+[[linhas]]
+n = 11
+faz = "Goes through the lost properties."
+porque = "The same incident can count towards more than one."
+[[linhas]]
+n = 12
+faz = "Adds one."
+porque = "The total shows a trend, and not severity."
+[[linhas]]
+n = 13
+faz = "Shows how many were lost."
+porque = "A high number calls for more than one kind of repair."
+[[linhas]]
+n = 14
+faz = "Shows the year's total."
+porque = "It is the starting point for sharing out the effort."
+
+[arquitetura]
+decisao = "Ponto Firme rates each type of information on the three properties, with an impact from 1 to 3, and chooses the control by the property that weighs most. The price is a table to maintain and a conversation with the owner of each piece of data, because only they know what a wrong number costs."
+validade = """
+**The use of the data changed.** An internal list that becomes a public page shifts the weight of all three.
+
+**Two controls are fighting.** If protecting the secret has started to block the work, availability was rated too low.
+
+**A new rule applies to the co-operative.** A contract or a regulation may set a minimum above the rating you would give.
+"""
+[[arquitetura.opcoes]]
+nome = "A rating per property and per type of information"
+ganha = "Effort goes to the loss that hurts for that data."
+custa = "A table, an owner per type of data and a yearly review."
+motivo = "Chosen: the member list and the share balances carry different risks."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single label: public or secret"
+ganha = "Everyone understands it in a minute."
+custa = "It looks at confidentiality only. The altered share does not even appear."
+motivo = "Turned down: two of the year's four incidents exposed nothing."
+[[arquitetura.opcoes]]
+nome = "Maximum protection for everything"
+ganha = "No debate about weight."
+custa = "High cost and blocked work, even for the lunch menu."
+motivo = "Turned down: taking data away from people who need it is also an incident."
+
+[quebre]
+intro = "The co-operative keeps three types of information in the same system. The program works out the system's impact from the average of the integrity ratings."
+codigo = '''
+integrity = {"lunch menu": 1, "machine schedule": 1, "share balances": 3}
+rating = sum(integrity.values()) / len(integrity)
+level = "high" if rating >= 2.5 else "medium" if rating >= 1.5 else "low"
+print(f"System integrity: {rating:.2f}, {level}")
+'''
+ler = "The system came out at 1.67, medium impact. The share balances are worth 3, and the lunch menu pulled the rating down. The more unimportant information goes into the system, the less protection it seems to need."
+conserto = '''
+integrity = {"lunch menu": 1, "machine schedule": 1, "share balances": 3}
+rating = max(integrity.values())
+level = {1: "low", 2: "medium", 3: "high"}[rating]
+print(f"System integrity: {rating}, {level}")
+'''
+porque = "The system inherits the highest rating of anything it holds. This is the rule that FIPS 199, a United States government standard, uses for federal systems. If protecting everything at the high level costs too much, move the menu to another system instead of lowering the rating."
+
+[agora]
+pedido = "Choose the first control for each type of information by the property with the highest impact. If there is a tie, show both controls: the program should not choose on your behalf."
+dica = "Find the highest value with `max`, then keep every property that has that value."
+solucao = '''
+controls = {"C": "limit who reads", "I": "record and check changes", "A": "test restoring the backup"}
+information = {
+    "member list": {"C": 3, "I": 2, "A": 1},
+    "share balances": {"C": 2, "I": 3, "A": 3},
+    "machine schedule": {"C": 1, "I": 1, "A": 2},
+}
+for name, impact in information.items():
+    highest = max(impact.values())
+    first = [controls[letter] for letter in "CIA" if impact[letter] == highest]
+    print(f"{name}: {' and '.join(first)}")
+'''
+explica = "The share balances tie on integrity and availability, and get two controls. The member list starts by limiting who reads it. This sets the order of the work. The other controls stay in the queue."
+
+[lembrar]
+resumo = "Ask who saw it, who changed it and who went without: the answer chooses the control."
+[[lembrar.perguntas]]
+p = "The data is correct and nobody can open it. Which property was lost?"
+r = "Availability. The repair involves copies, redundancy and a rehearsed recovery, and not more passwords."
+[[lembrar.perguntas]]
+p = "Does encrypting the disk protect integrity against an authorised person who types the wrong value?"
+r = "No. For them the disk opens as usual. That mistake calls for validation, a change log and checks."
+[[lembrar.perguntas]]
+p = "In an interview: \"which of the three matters most?\""
+r = "It depends on the data and the harm. For a balance, I start with integrity. For a medical record, with confidentiality, remembering that in an emergency room its absence also hurts. I decide with the person who answers for the data."
+
+[[fontes]]
+tipo = "norma"
+texto = "National Institute of Standards and Technology (US) (2004), FIPS 199: Standards for security categorization of federal information and information systems"
+url = "https://doi.org/10.6028/NIST.FIPS.199"
+apoia = "The definitions of the three properties, the three impact levels and the highest-value rule for a system. DOI 10.6028/NIST.FIPS.199."
+[[fontes]]
+tipo = "cientifica"
+texto = "Clark and Wilson (1987), A Comparison of Commercial and Military Computer Security Policies"
+url = "https://doi.org/10.1109/SP.1987.10001"
+apoia = "For those who control assets and business operations, integrity is the main concern, and it needs mechanisms of its own. DOI 10.1109/SP.1987.10001."
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709 of 14 August 2018 (LGPD, the data protection law), article 46"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Protecting personal data covers unauthorised access, destruction, loss and alteration, whether accidental or unlawful."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "One cupboard, three ways to lose"
+como = "Illustration, from left to right. An eye has read, a page was swapped, and the padlock no longer opens."
+alt = "Three cupboards: in the first an eye sees the sheet; in the second a pink sheet takes the place of the original; in the third a jammed padlock with a cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="46" width="104" height="124" rx="6" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><path d="M68 46V170" stroke="#6aaeff" stroke-width="2"/><rect x="24" y="60" width="34" height="44" rx="3" fill="#e6edf3"/><path d="M30 72h22M30 81h22M30 90h14" stroke="#475569" stroke-width="3"/><g class="move"><path d="M72 104q22 -22 44 0q-22 22 -44 0z" fill="#e6edf3"/><circle cx="94" cy="104" r="8" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;-10 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="148" y="46" width="104" height="124" rx="6" fill="#3d2738" stroke="#f472b6" stroke-width="3"/><path d="M200 46V170" stroke="#f472b6" stroke-width="2"/><rect x="158" y="64" width="34" height="44" rx="3" fill="#e6edf3"/><path d="M164 76h22M164 85h22M164 94h14" stroke="#475569" stroke-width="3"/><g class="move"><rect x="206" y="84" width="34" height="44" rx="3" fill="#f9a8d4"/><path d="M212 96h22M212 105h22M212 114h14" stroke="#475569" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="280" y="46" width="104" height="124" rx="6" fill="#3a3213" stroke="#facc15" stroke-width="3"/><path d="M332 46V170" stroke="#facc15" stroke-width="2"/><g transform="translate(332 94) scale(1.5)"><path d="M-9 0v-9a9 9 0 0 1 18 0v9" fill="none" stroke="#facc15" stroke-width="4"/><rect x="-14" y="0" width="28" height="22" rx="4" fill="#facc15"/><circle cx="0" cy="10" r="3.5" fill="#0f1419"/></g><path d="M320 146l24 14M344 146l-24 14" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="68" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Secret</text><text x="68" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">an eye saw it:</text><text x="68" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">C is lost</text><text x="200" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Truth</text><text x="200" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">a page changed:</text><text x="200" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">I is lost</text><text x="332" y="196" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Use</text><text x="332" y="218" font-size="15" fill="#a9b7c6" text-anchor="middle">no one can open:</text><text x="332" y="238" font-size="15" fill="#a9b7c6" text-anchor="middle">A is lost</text><text x="200" y="28" font-size="15" fill="#a9b7c6" text-anchor="middle">the same cupboard of minutes</text></svg>
+'''
+[[visuais]]
+id = "pesos"
+secao = "agora"
+titulo = "Each type of information weighs in a different place"
+como = "Heat map. Each row is a type of information. The lighter the square, the greater the impact of the loss, from 1 to 3."
+alt = "Member list: 3 on confidentiality; share balances: 3 on integrity and on availability; machine schedule: 2 on availability"
+spec = '''{"type": "heatmap", "title": "", "represents": "impact of the loss, from 1 to 3", "rows": ["Member list", "Share balances", "Schedule"], "cols": ["Confidential.", "Integrity", "Availability"], "values": [[3, 2, 1], [2, 3, 3], [1, 1, 2]]}'''

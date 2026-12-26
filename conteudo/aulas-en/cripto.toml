@@ -1,0 +1,240 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Encrypting is the short part. The work is in the keys: who keeps them, how to change them without re-encrypting everything, and what happens on the day one is lost."
+imagine = """
+A block of flats has 200 lockers. Each locker has its own key, and all the keys sit in a safe with a single code. Changing the safe's code takes a minute and touches no locker.
+
+Now picture two failures. If someone copied the key to locker 12, changing the safe's code does not protect locker 12. And if the old code was thrown away before the keys were moved to the new safe, what is left is a box nobody can open.
+"""
+
+[preveja]
+intro = """
+**The case.** The Ipê City Archive, which is fictional, keeps documents encrypted with the `cryptography` library. Each file has its own **data key**. A **master key** encrypts the data keys. The pair of encrypted file and wrapped key is called an **envelope**.
+
+The rehearsal creates everything in memory and changes the master. `Fernet` encrypts and also detects tampering. In production, the master would live in a key service, and not in the program.
+"""
+codigo = '''
+from cryptography.fernet import Fernet, MultiFernet
+
+def store(file, master):
+    key = Fernet.generate_key()
+    return Fernet(key).encrypt(file), master.encrypt(key)
+
+def open_file(encrypted, wrapped, master):
+    return Fernet(master.decrypt(wrapped)).decrypt(encrypted)
+
+def rehearsal(file):
+    old, new = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    encrypted, wrapped = store(file, old)
+    wrapped = MultiFernet([new, old]).rotate(wrapped)
+    return len(encrypted), len(wrapped), open_file(encrypted, wrapped, new) == file
+
+size, rewrapped, opened = rehearsal(b"x" * 1_000_000)
+print("Encrypted file:", size, "bytes")
+print("Rewritten in the change:", rewrapped, "bytes")
+print("Opens with the new master alone?", opened)
+'''
+pergunta = "To change the master of a file of 1 million bytes, how much has to be rewritten: the whole file, half of it, or less than 200 bytes?"
+resposta = "Less than 200 bytes: 140. Only the wrapped key was opened with the old master and closed with the new one. The encrypted file did not change, because its data key is still the same. That is what makes the change possible with millions of files."
+
+[rodar]
+intro = "Compare the two sizes. The encrypted file grew because `Fernet` writes as text (base64) and adds a date and a check. The keys never appear on the screen, and your code should not show them either."
+
+[[linhas]]
+n = 1
+faz = "Brings in the cipher and the version with several keys."
+porque = "It is a well-known, reviewed library. Inventing your own cipher is the mistake it prevents."
+[[linhas]]
+n = 3
+faz = "Defines how to store."
+porque = "It takes the file and the master."
+[[linhas]]
+n = 4
+faz = "Creates a key for this file only."
+porque = "A leak of this key reaches one file."
+[[linhas]]
+n = 5
+faz = "Returns the encrypted file and the wrapped key."
+porque = "The two are kept together. The plain key disappears when the function ends."
+[[linhas]]
+n = 7
+faz = "Defines how to open."
+porque = "It needs all three: file, wrapped key and master."
+[[linhas]]
+n = 8
+faz = "Opens the wrapping and then the file."
+porque = "These are two steps. Someone who only has the disk does not get past the first."
+[[linhas]]
+n = 10
+faz = "Defines the rehearsal."
+porque = "The keys live inside the function, and the main program does not see them."
+[[linhas]]
+n = 11
+faz = "Creates the old master and the new one."
+porque = "During the change, both have to exist."
+[[linhas]]
+n = 12
+faz = "Stores with the old one."
+porque = "This is yesterday's situation."
+[[linhas]]
+n = 13
+faz = "Rewraps with the new one."
+porque = "`rotate` opens with whichever key fits and closes with the first on the list."
+[[linhas]]
+n = 14
+faz = "Measures, and tries to open with the new one alone."
+porque = "The change is only finished when this test passes."
+[[linhas]]
+n = 16
+faz = "Runs with a file of 1 million bytes."
+porque = "The repeated content is fine for a test. It does not show in the encrypted output."
+[[linhas]]
+n = 17
+faz = "Shows the size of the encrypted file."
+porque = "This amount was not rewritten."
+[[linhas]]
+n = 18
+faz = "Shows what was rewritten."
+porque = "This is the cost of the change, per file."
+[[linhas]]
+n = 19
+faz = "Confirms that it opens."
+porque = "Without this line, the change is only a hope."
+
+[arquitetura]
+decisao = "The Archive uses its provider's key service for the master, one data key per file, a yearly change of master and an opening rehearsal every quarter. The price is depending on that service to open any document, paying per call and keeping the old masters for as long as something is still wrapped with them."
+validade = """
+**A data key leaked.** Changing the master does not solve it. Re-encrypt its files with a new key and treat it as an incident.
+
+**A law or contract requires your own custody.** You may need dedicated equipment, people to run it and a plan for when it fails.
+
+**The documents outlive the cipher.** A 50-year collection needs a review of the algorithm, and not only of the key.
+"""
+[[arquitetura.opcoes]]
+nome = "Master in the key service, one envelope per file"
+ganha = "A cheap change, a log of use and a leak limited to one file."
+custa = "Dependence on the service and a cost per call."
+motivo = "Chosen: there are millions of files and three people on the team."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single key for everything"
+ganha = "Little to manage."
+custa = "Changing it means re-encrypting the collection. One leak opens everything."
+motivo = "Turned down: the change would take weeks, so nobody would do it."
+[[arquitetura.opcoes]]
+nome = "Your own key equipment"
+ganha = "Custody in the Archive's hands."
+custa = "A purchase, on-call staff and a safe copy of the keys elsewhere."
+motivo = "Turned down for now: losing the equipment without a copy would mean losing the collection."
+
+[quebre]
+intro = "The change was done in a hurry. The old master was destroyed before the keys were rewrapped."
+codigo = '''
+from cryptography.fernet import Fernet
+
+def rehearsal():
+    old, new = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    wrapped = old.encrypt(Fernet.generate_key())
+    del old
+    return new.decrypt(wrapped)
+
+rehearsal()
+'''
+ler = "`InvalidToken` does not say \"wrong key\" or \"altered data\". It says this does not open with this key. Here the old one no longer exists, so the file is lost. A good cipher has no back door: losing the key means losing the data."
+conserto = '''
+from cryptography.fernet import Fernet, MultiFernet
+
+def rehearsal():
+    old, new = Fernet(Fernet.generate_key()), Fernet(Fernet.generate_key())
+    wrapped = [old.encrypt(Fernet.generate_key()) for _ in range(3)]
+    rewrapped = [MultiFernet([new, old]).rotate(w) for w in wrapped]
+    opened = [new.decrypt(w) for w in rewrapped]
+    if len(opened) == len(wrapped):
+        del old
+        return "all open with the new one; the old one can go"
+    return "keep the old one"
+
+print(rehearsal())
+'''
+porque = "The order is: create the new one, rewrap, prove that everything opens and only then retire the old one. Key services usually impose a wait before deletion. Use that wait to look for forgotten wrapped keys, including in backups."
+
+[agora]
+pedido = "A data key leaked into a log. Show with true or false: does the leaked key still open the file after the master changes? And after re-encrypting the file with a new key? Do it all inside a function and do not print any key."
+dica = "Write `opens(key, encrypted)`, which tries to decrypt and returns `False` if `InvalidToken` comes up."
+solucao = '''
+from cryptography.fernet import Fernet, InvalidToken
+
+def opens(key, encrypted):
+    try:
+        Fernet(key).decrypt(encrypted)
+        return True
+    except InvalidToken:
+        return False
+
+def rehearsal():
+    leaked, new_key = Fernet.generate_key(), Fernet.generate_key()
+    encrypted = Fernet(leaked).encrypt(b"theatre floor plan")
+    new_master = Fernet(Fernet.generate_key())
+    wrapped = new_master.encrypt(leaked)
+    after_change = opens(leaked, encrypted)
+    re_encrypted = Fernet(new_key).encrypt(Fernet(leaked).decrypt(encrypted))
+    return after_change, opens(leaked, re_encrypted)
+
+change, re_encrypt = rehearsal()
+print("Leaked key opens after changing the master?", change)
+print("Leaked key opens after re-encrypting?", re_encrypt)
+'''
+explica = "Changing the master does not change the data key, so the leaked one still opens the file. Only re-encrypting protects from now on. Whoever copied the old file together with the key can still read that copy: so the leak is also an incident, with an analysis of what was read."
+
+[lembrar]
+resumo = "One key per file, a master on top, a rehearsed change and nothing deleted before the proof."
+[[lembrar.perguntas]]
+p = "Does changing the master solve the leak of a data key?"
+r = "No. The data key is the same inside the new wrapping. Its files have to be re-encrypted."
+[[lembrar.perguntas]]
+p = "Who does an encrypted disk not protect you from?"
+r = "Someone who has permission to read. For that person, the system decrypts. The control there is access."
+[[lembrar.perguntas]]
+p = "What about data travelling over the network?"
+r = "It uses TLS. Version 1.3 is now described in RFC 9846, which replaced RFC 8446."
+[[lembrar.perguntas]]
+p = "In an interview: \"what happens if you lose the master key?\""
+r = "I lose everything that depends on it. So it has a copy in separate custody, a wait before deletion, an alarm on deletion and a regular rehearsal that opens an old file."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), NIST SP 800-57 Part 1 Rev. 5: Recommendation for key management"
+url = "https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+apoia = "How long a key should be used, key recovery and what to consider before deciding. DOI 10.6028/NIST.SP.800-57pt1r5."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Rotate AWS KMS keys"
+url = "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+apoia = "Rotating the key in the service does not re-encrypt the data or lessen the effect of a compromised data key."
+[[fontes]]
+tipo = "oficial"
+texto = "cryptography, Fernet (symmetric encryption)"
+url = "https://cryptography.io/en/latest/fernet/"
+apoia = "`Fernet`, `MultiFernet` and the `rotate` method."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9846, The Transport Layer Security (TLS) Protocol Version 1.3"
+url = "https://www.rfc-editor.org/rfc/rfc9846.html"
+apoia = "The current description of TLS 1.3, which makes RFC 8446 obsolete."
+
+[[visuais]]
+id = "envelope"
+secao = "rodar"
+titulo = "The master only touches the key, never the file"
+como = "Illustration. The master key, at the top, closes the data key. The data key closes the file. Both stay in the same envelope."
+alt = "The master key outside the envelope encrypts the data key, which sits next to the encrypted file"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="130" y="14" width="140" height="44" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="200" y="41.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Master key</text><g transform="translate(34 36) scale(1.2)"><circle cx="0" cy="0" r="9" fill="none" stroke="#facc15" stroke-width="5"/><path d="M9 0H38M30 0v9M37 0v9" stroke="#facc15" stroke-width="5" fill="none"/></g><text x="200" y="78" font-size="15" fill="#a9b7c6" text-anchor="middle">closes and opens only the key</text><path d="M200 86 L200 118" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 118L194.0 108.0L206.0 108.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 86 L200 118"/></circle><rect x="20" y="120" width="360" height="126" rx="14" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><path d="M20 134L200 160L380 134" stroke="#c084fc" stroke-width="2" fill="none" opacity=".5"/><rect x="32" y="168" width="134" height="62" rx="10" fill="#3a3213" stroke="#facc15" stroke-width="2"/><text x="99" y="194.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Data key</text><text x="99" y="214.25" font-size="15" fill="#a9b7c6" text-anchor="middle">wrapped</text><rect x="194" y="168" width="174" height="62" rx="10" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="281" y="194.25" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Encrypted file</text><text x="281" y="214.25" font-size="15" fill="#a9b7c6" text-anchor="middle">stays the same</text><path d="M166 199 L192 199" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M192 199L182.0 205.0L182.0 193.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M166 199 L192 199"/></circle><text x="200" y="274" font-size="15" fill="#c084fc" text-anchor="middle" font-weight="700">envelope: both are kept together</text></svg>
+'''
+[[visuais]]
+id = "vidachave"
+secao = "quebre"
+titulo = "There is a wait between active and destroyed"
+como = "States of a master key. It only moves to destroyed after the proof."
+alt = "An active key moves to opens only when the new one arrives, and is destroyed after everything has been rewrapped and tested"
+spec = '''{"type": "state", "title": "", "represents": "the life of a master key", "states": [{"id": "n", "label": "Active", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Opens only", "col": 1, "row": 0}, {"id": "d", "label": "Destroyed", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "n", "to": "a", "label": "new one arrives"}, {"from": "a", "to": "d", "label": "all rewrapped"}]}'''
