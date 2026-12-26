@@ -1,6 +1,7 @@
 """Percorre todas as aulas. Uma aula só conta como pronta se passar por aqui."""
 
 import ast
+import difflib
 import html
 import json
 import re
@@ -155,8 +156,14 @@ def test_diagramas_em_dia():
 
 
 def test_paginas_em_dia():
-    velhas = [p.name for p, t in gerar.paginas().items() if p.read_text(encoding="utf-8") != t]
-    assert not velhas, f"rode ferramentas/gerar.py: {velhas}"
+    velhas, mudou = [], []
+    for p, t in gerar.paginas().items():
+        antes = p.read_text(encoding="utf-8")
+        if antes != t:
+            velhas.append(p.name)
+            linhas = difflib.unified_diff(antes.splitlines(), t.splitlines(), lineterm="", n=0)
+            mudou += [x[:300] for x in list(linhas)[2:12]]
+    assert not velhas, f"rode ferramentas/gerar.py: {velhas}\n" + "\n".join(mudou[:30])
 
 
 def test_mapa():

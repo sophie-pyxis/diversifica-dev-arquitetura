@@ -300,7 +300,7 @@ A tentação é escrever uma interface só e decidir depois onde ela roda. Waldo
 ## O serviço que telefona para si mesmo
 A opção "chamar a própria rota HTTP" foi recusada na decisão da aula por custo. Há um motivo pior: ela pode travar.
 
-Um servidor atende com um número fixo de atendentes, que são threads ou processos. O relatório ocupa um atendente e pede o total pela rota do mesmo servidor. Esse segundo pedido precisa de outro atendente. O programa imita a situação com um grupo de threads. Cada relatório pede um total ao próprio grupo e só desocupa a vaga depois da resposta. Contamos quantos totais saem em meio segundo.
+Um servidor atende com um número fixo de atendentes, que são threads ou processos. O relatório ocupa um atendente e pede o total pela rota do mesmo servidor. Esse segundo pedido precisa de outro atendente. O programa imita a situação com um grupo de threads. Cada relatório pede um total ao próprio grupo e só desocupa a vaga depois da resposta. Contamos quantos totais saem em três segundos.
 
 ```python rodar
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -321,7 +321,7 @@ def respondidos(atendentes, relatorios):
         fila.submit(relatorio)
     for _ in range(relatorios):
         pediram.acquire()
-    prontos = len(wait(totais, timeout=0.5).done)
+    prontos = len(wait(totais, timeout=3).done)
     liberar.set()
     fila.shutdown()
     return prontos
