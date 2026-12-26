@@ -24,7 +24,7 @@ As aulas são páginas HTML. Elas também abrem sem internet: baixe o repositór
 
 ## Como rodar e testar
 
-Use Python 3.13.
+Use Python 3.13 e Node 26.8.1, as versões que geraram as páginas.
 
 ```sh
 pip install -r requirements-dev.txt

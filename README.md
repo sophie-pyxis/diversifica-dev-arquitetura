@@ -24,7 +24,7 @@ Lessons are HTML pages. They also open offline: download the repository and open
 
 ## Run and test
 
-Use Python 3.13 and Node 24 or later.
+Use Python 3.13 and Node 26.8.1, the versions the pages were built with.
 
 ```sh
 pip install -r requirements-dev.txt
