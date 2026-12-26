@@ -1,0 +1,598 @@
+# ideia
+## A forum exists when a choice does not fit inside one team
+A team that decides and lives with the consequences needs no forum. The trouble starts when the people who choose and the people who pay are different. Five areas can create five customer records, each one reasonable to those who made it, and the bill lands on whoever serves the customer who has moved house. Economists call this effect on third parties an **externality**. The forum is one way of putting those who choose and those who feel it in the same room.
+
+::: definicao Architecture forum
+A group with a known membership and with **authority** to decide a declared class of technical choices that go beyond one team. It is described by seven fields: what it takes, how far its authority goes, what a request must bring, who takes part, which rule closes the decision, how soon it answers and with what exits. An eighth field, the **appeal**, says where disagreement is taken.
+:::
+
+This definition by fields belongs to the lesson. It gathers what the literature tends to keep apart. Oliver and colleagues, in a review of committee work, note that "committee" and "board" have similar meanings: people appointed for a particular function or business [@oliver2018, p. 2]. Kotusev and colleagues describe architecture governance bodies as groups of architects who make significant planning decisions and grant approvals [@kotusev2023]. Reiter, in a dissertation on four German companies, puts the weight elsewhere: the architecture board represents the stakeholders and looks after consistency between the parts, reuse, compliance and openness about reasons [@reiter2019, p. 60].
+
+The three descriptions do not contradict one another, and the difference between them is practical. If the forum is made of specialists, it tends to decide well about technique and badly about who loses. If it is made of representatives, the reverse happens. Membership is already an architecture decision.
+
+| Common name | What sets it apart | Question that reveals the confusion |
+|---|---|---|
+| Architecture forum | Decides a class of choices that crosses teams | Who can say no, and with what effect? |
+| Community of practice | Learns and proposes, with voluntary membership | What happens if nobody follows the proposal? |
+| Portfolio committee | Decides what to spend on and in what order | Does it discuss the design or the budget? |
+| Change committee | Releases deliveries to production | Does it see the choice or only the finished package? |
+| Advisory group | Gives an opinion to whoever decides | Whose name is on the decision? |
+
+All four companies studied by Reiter had an architecture board and an executive board; three had a community of practice; three, a product portfolio board; two, a centre of excellence [@reiter2019, p. 62]. Forums hardly ever live alone. Much of the delay comes from a request that visits three of them while nobody knows which one closes the matter.
+
+TOGAF gives the architecture board a chapter of its own, in the volume on capability and governance. The official text asks for registration before reading, and it did not open for us in this research. This lesson therefore attributes to TOGAF no rule about membership or quorum. The points of the cycle where the forum appears are in [aula:prelim], [aula:faseg] and [aula:faseh].
+
+## The signature can sit with the forum and the choice with someone else
+In 1997 Philippe Aghion and Jean Tirole separated two things that the organisation chart blends. **Formal authority** is the right to decide. **Real authority** is effective control over the decision. The second depends on who holds the information [@aghion1997, pp. 1-2].
+
+The reasoning fits into one scene. The chair of the forum may refuse any proposal. The day before the meeting, however, eleven proposals of twenty pages arrived. She did not read nine of them. Faced with a proposal she does not understand, refusing at random would be worse than accepting the suggestion of those who studied the case. So she approves. Aghion and Tirole show that this is rational: a poorly informed principal rubber-stamps the subordinate's proposal for fear of picking something worse, and with too many activities under her formal authority she loses control and unwillingly endorses many poor projects [@aghion1997, p. 3].
+
+```svg alt="Two situations with the same signature. When the forum has read and understood, the forum chooses. When it had no time to read, the forum signs and the team was the one that chose" legenda="Compare the filled boxes. The signature is the same in both rows, and the choice has moved. Formal authority is signing; real authority is choosing."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="16" width="380" height="100" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="42" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">The forum read and understood</text><rect x="24" y="56" width="140" height="44" rx="8" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><text x="94" y="83" font-size="15" fill="#e6edf3" text-anchor="middle">forum signs</text><path d="M168 78L213.0 78.0" stroke="#6aaeff" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(213.0 78.0) rotate(0)"/><rect x="226" y="56" width="150" height="44" rx="8" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="301" y="83" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">forum chooses</text><rect x="10" y="134" width="380" height="100" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="24" y="160" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">The forum had no time to read</text><rect x="24" y="174" width="140" height="44" rx="8" fill="#0f1419" stroke="#facc15" stroke-width="2"/><text x="94" y="201" font-size="15" fill="#e6edf3" text-anchor="middle">forum signs</text><path d="M168 196L213.0 196.0" stroke="#facc15" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(213.0 196.0) rotate(0)"/><rect x="226" y="174" width="150" height="44" rx="8" fill="#facc15" stroke="none" stroke-width="2"/><text x="301" y="201" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">team chooses</text></svg>
+```
+
+The consequence runs against common sense. Those who want more control usually lengthen the list of what must pass through the forum. In the model, a longer list divides the same attention among more items, and real control **shrinks**. The forum that decides everything is the one that chooses least.
+
+The authors point to other factors that move real authority to the proposer even when formal authority stays above: urgency, a reputation for not interfering in what matters little, good performance measurement and several superiors who must agree before they intervene [@aghion1997, p. 3]. Each has an everyday version in a forum. The request that arrives with a deadline of tomorrow has already been decided by whoever brought it.
+
+::: exemplo A case documented outside companies
+Sharma, Savarimuthu and Stanger studied twenty years of messages from the community that decides changes to the Python language. The project leader had the final word and could go against everyone. In most proposals, the authors report, he ratified a position the community had already reached; in a single recorded case, he decided against the majority [@sharma2021]. Formal authority belonged to one person. Real authority belonged, almost always, to those in the discussion.
+:::
+
+A rubber stamp therefore has two readings. It can be neglect: nobody read. It can be trust: the discussion took place earlier, in everyone's sight, and the forum confirmed it. In one of the companies studied by Reiter, the architecture board decided nothing in the meeting, because principles and decisions came ready from the communities [@reiter2019, p. 64]. A high approval rate does not tell the two apart. What does is whether an earlier discussion was recorded.
+
+## Authority belongs where information and interest point the same way
+The limit of authority answers the question "who decides what without asking anyone". Aghion and Tirole's model helps you to choose it, because it shows what is won and what is lost.
+
+Delegating for real, with no power to reverse, raises **initiative**: people who know they will not be overruled invest more in studying the problem. The cost is **loss of control**: they will pick what they prefer, which is not always what the organisation would have preferred [@aghion1997, p. 3]. The weight of each side depends on **congruence**, the chance that the team's best option is also good for the whole.
+
+| The request | Who knows more | Interests aligned? | Where to put authority |
+|---|---|---|---|
+| Internal library of one service | The team | Yes | With the team |
+| Format of a message read by eight teams | Shared out | In part | With the forum, including the readers |
+| Supplier on a five-year contract | Shared out | Little: the cost of leaving falls on someone else | With the forum, plus finance and legal |
+| A change that touches personal data | Those who know the rule | Possible conflict with the deadline | Outside the team and outside the forum |
+
+The last row deserves attention. There are choices in which not even the forum has authority: it receives the opinion of whoever answers for the risk and lives with it. The division between those who operate, those who challenge and those who audit is in [aula:tresLinhas], and how far each choice can be undone is in [aula:reversivel].
+
+Cost, such a common criterion, is a crude substitute. Tamborim's single customer record cost 30,000, less than the 50,000 limit, and still had to go to the forum, because it crossed five areas. Money measures the size of the expense for whoever asked. What matters is the size of the effect on those who did not ask. The "Line by line" part below shows how to draw a money limit from an explicit sum, and how much it moves when the forum is slow.
+
+## A meeting can decide a great deal and resolve little
+In 1972 Cohen, March and Olsen proposed looking at some organisations as **organised anarchies**: ill-defined preferences, processes that even the members do not understand and participation that changes from one week to the next. They used universities as their example and said that the description fits any organisation in part, part of the time [@cohen1972, p. 1].
+
+The image that became famous is the garbage can. Each opportunity to decide is a can into which people throw problems and solutions as they turn up. A problem looks for a meeting where it fits; a solution looks for a problem to justify it; a person looks for a decision to take part in. The model describes three ways in which a decision comes out [@cohen1972, p. 8]:
+
+- **By resolution:** the group works on the problem until it has enough energy to solve it.
+- **By oversight:** the decision comes out quickly, without anyone noticing the problems attached to it.
+- **By flight:** the problems leave that decision and attach themselves to another; now it can be made, and nothing has been solved.
+
+In the article's simulations, 12.3 of the 20 problems on average ended unsolved, although almost every choice was made [@cohen1972, p. 9]. Of the choices made, 40% solved problems; under light load it was 55%, and under moderate load, 30% [@cohen1972, p. 9]. Deciding and solving are separate accounts.
+
+::: debate Has the model stood the test of time?
+The 1972 program drew harsh criticism. Bendor, Moe and Shotts noted, among other points, that in the original code problems and people moved in blocks, so that the text described one mechanism and the program ran another. Fioretti and Lomi report this critique and rebuilt the model with independent agents. Of the eight original conclusions, five were confirmed, among them that most decisions come out by oversight; three did not hold [@fioretti2008].
+
+What remains is a plausible mechanism, reproduced in a second implementation. What is missing is direct measurement: both works are simulations, and neither observed an architecture forum.
+:::
+
+Translate this into the minutes. "Let us look deeper" is a flight: the problem leaves this meeting and looks for another. "Approved", when nobody has mentioned the four areas affected, is an oversight. The three lines on the tag, what, who and when, are there to stop either of them from passing for a resolution.
+
+## Deciding and advising are different services
+A forum can be **deliberative**, when the decision is its own, or **consultative**, when it gives an opinion and someone else decides. Mixing the two is the most common source of the question "but was that approved or not?".
+
+There is Brazilian evidence on this. In a 2018 dissertation at the Catholic University of Brasília, Adriana Salgueiro read the founding acts of 24 technology committees in ministries and other bodies of the federal administration. Half declared themselves deliberative. Another 12.5% were consultative, and 8.3% called themselves steering and consultative at once. In 29.2% of the cases, seven committees, the act did not say what their nature was [@salgueiro2018, p. 114].
+
+The omission had a legal effect. The same dissertation quotes a 2014 federal rule on technology procurement under which, if the committee was not deliberative, approvals fell to the highest authority of the body [@salgueiro2018, p. 88]. Those who left the word out could not tell whose signature was needed. We did not check whether that rule is still in force; it appears here as history.
+
+Being consultative is not being lesser. In a study with fifteen architects in a European software company, 53% of the teams said they decided in a **consultative** style: one person decides after hearing the others. The reason given was to avoid deadlock and decide in time without losing the team's opinion. In the same study, most saw the architecture steering groups in a good light, and consulting them was largely voluntary [@dasanayake2017]. It is one company and fifteen interviews. The clue is still a good one: a forum that helps to reduce the complexity of the problem gets sought out.
+
+# imagine
+## The workshop gets the tag right and hides whoever is not at the counter
+The comparison is right about the essential point: whoever leaves the bicycle wants to go home with an answer they can use. It misleads in three ways.
+
+**At the workshop there is only one owner.** The bicycle belongs to the person who brought it, and the repair does not disturb the neighbour. In the forum, one team's request changes other people's lives, and many of them do not even know the bicycle has come in. A complete tag would have a fourth line: who loses from this decision, and whether that person was heard.
+
+**The workshop knows bicycles.** The person repairing knows more than the person asking. In the forum it is often the other way round: the team studied the case for three weeks and the group has twenty minutes. The forum's job is to bring what the team had no way of knowing, such as the change another area is planning for March.
+
+**The workshop does not fight over who goes first.** On an agenda, order is power. Further down we will see a case in which the order of the votes picks the winner, with the same people and the same preferences.
+
+# preveja
+## Meetings tend to repeat what everyone already knows
+Imagine that the forum has all the information it needs, only scattered. Three facts are known to everyone and favour option A. Three others, which together show that B is better, each sit in one person's head. Social psychologists call this situation a **hidden profile**. What do you think happens in the conversation?
+
+```svg alt="Three people in the meeting. All three know facts A, B and C. Each one knows a further fact that the others do not have" legenda="Count the blue ones: three facts repeated nine times. The yellow ones are three facts, and each depends on one person speaking."
+<svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><rect x="12" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="72" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Sales</text><rect x="22" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="37" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="57" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="72" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="92" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="107" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="72" cy="114" r="20" fill="#facc15"/><text x="72" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><rect x="140" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Data</text><rect x="150" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="165" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="185" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="200" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="220" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="235" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="200" cy="114" r="20" fill="#facc15"/><text x="200" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><rect x="268" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="328" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Risk</text><rect x="278" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="293" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="313" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="328" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="348" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="363" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="328" cy="114" r="20" fill="#facc15"/><text x="328" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><rect x="12" y="170" width="16" height="16" rx="3" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="36" y="184" font-size="15" fill="#e6edf3" text-anchor="start">what all three already know</text><circle cx="20" cy="208" r="8" fill="#facc15"/><text x="36" y="213" font-size="15" fill="#e6edf3" text-anchor="start">what only one of them knows</text></svg>
+```
+
+The common prediction is that discussion will bring the facts out. The typical result is different. Groups discuss what was already shared more than what only one person knows, and so confirm the worse option [@nicholson2021, p. 2]. A meta-analysis by Lu, Yuan and McLeod gathered 65 studies carried out over 25 years. As Nicholson and colleagues report it, the share of exclusive information that was actually pooled had a correlation of 0.56 with the quality of the decision [@nicholson2021, p. 2]. That is a large correlation for the field. These are, however, laboratory tasks built to have a right answer, which a real forum rarely has.
+
+The same article reports an experiment that changes one small rule. When participants knew their colleagues' preferences before the discussion, 28% found the best option; without that information, 61% did. In face-to-face groups, those who exchanged facts first and preferences afterwards got it right 40% of the time, against 7% for those who did the reverse [@nicholson2021, pp. 3-4].
+
+::: exemplo An agenda rule that follows from this
+On the request page, the first part holds facts only, and each area adds in writing one fact that the others probably do not know. The recommendation comes in the last section. In the meeting, the most senior person speaks last. This is the lesson's application. The studies tested the order of facts and preferences, and not this form.
+:::
+
+## Specialists disagree more than they expect
+Another optimistic prediction: two experienced reviewers, with the same proposal and the same instructions, will arrive at similar scores. Pier and colleagues reproduced the project review process of the National Institutes of Health in the United States. There were 43 reviewers and 25 real applications. The coefficient that measures agreement between scores came out at zero, with a 95% interval from 0 to 0.14 [@pier2018]. Two scores for the same application were as alike as scores for different applications.
+
+Take care when carrying the number over. The sample held only applications of good quality, all of them funded sooner or later, and the authors themselves say that agreement might be higher with more varied ones. Health research is not architecture either. The lesson that survives is about method: if your forum has never asked two people to assess the same request separately, it does not know whether the result depends on the request or on who was in the room.
+
+## "The forum gets harsher near lunchtime" is a story to distrust
+One of the most retold studies on decisions in series analysed 1,112 rulings on requests linked to parole in Israel, made by eight judges. The share of favourable answers fell from about 65% to almost zero during each session and returned to 65% after the break [@danziger2011]. It became a conference anecdote: decisions would depend on how hungry the decider is.
+
+In 2016 Andreas Glöckner simulated a perfectly rational judge, neither hungry nor tired. Favourable rulings took longer, 7.4 minutes against 5.2. A judge who avoids starting a long case shortly before the break leaves the favourable ones for the next session. With five minutes left, 12% of the favourable cases would still fit, against 46% of the unfavourable ones. The simulation produced a drop similar in size to the one observed [@glockner2016]. The article concludes that the effect was overestimated, and not that it is zero.
+
+For a forum, the corrected version is more useful than the original. The end of the agenda differs from the beginning because **the items left for the end are different**. Before blaming fatigue, look at who sets the order and which requests always wait for next time.
+
+## More approval looks like more safety
+The fourth prediction is the most expensive. After an incident, the usual reaction is to add an approval. The 2019 DORA report separated two processes for releasing changes: one light and clear, the other heavy, with approval by a committee or by a senior manager outside the team. People working with the heavy process were 2.6 times more likely to be in the group with the worst delivery performance, and the research found no evidence of fewer failures [@dora2019, p. 50]. Those who clearly understood how to get a change approved were 1.8 times more likely to be in the elite group [@dora2019, p. 52].
+
+The result is about releasing code, and not about choosing architecture. Its limits are in the "Break it on purpose" part.
+
+# rodar
+## Requiring more votes trades one error for the other
+A forum makes mistakes in two ways: it approves a bad proposal or refuses a good one. In 1984 Raaj Sah and Joseph Stiglitz proposed that the way people are organised changes how individual errors add up, even when each person's ability stays the same [@sah1984]. In 1988 they included committees and asked what the best size and level of consensus would be [@sah1988].
+
+The idea can be rebuilt with a sum. Suppose that each person, alone, approves a good proposal with chance $p_b$ and a bad one with chance $p_r$, and that nobody copies anyone else. If the forum has $n$ people and requires $k$ votes, the chance of approval is
+
+$$ A(n,k,p) = \sum_{j=k}^{n} \binom{n}{j} p^{j} (1-p)^{n-j} $$
+
+The sum goes through every way of having at least $k$ votes in favour. The code uses five people, $p_b = 0.8$ and $p_r = 0.3$. The numbers are invented.
+
+```python rodar
+from math import comb
+
+
+def approves(n, k, p):
+    """Chance that at least k of n people say yes."""
+    return sum(comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
+
+
+print("votes  good passes  bad passes")
+for k in range(1, 6):
+    good, bad = approves(5, k, 0.8), approves(5, k, 0.3)
+    print(f"{k} of 5 {good:12.1%} {bad:11.1%}")
+
+print("\nexpected loss per proposal (60% are good)")
+cases = {"bad costs 5x": (20, 100), "good worth 5x": (100, 20)}
+for name, (lose_good, lose_bad) in cases.items():
+    costs = [
+        0.6 * (1 - approves(5, k, 0.8)) * lose_good + 0.4 * approves(5, k, 0.3) * lose_bad
+        for k in range(1, 6)
+    ]
+    best = costs.index(min(costs)) + 1
+    print(name, [round(c, 1) for c in costs], "best:", best)
+```
+
+```svg alt="Bars for five voting rules. From 1 to 5 votes required, good ideas refused rise from zero to 67 per cent and bad ideas approved fall from 83 to zero" legenda="Read from left to right. Requiring more votes trades one error for the other. No rule brings both to zero."
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">errors in %</text><rect x="34" y="195.9535" width="24" height="0.0465" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="62" y="67.03999999999999" width="24" height="128.96" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="60" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">1/5</text><rect x="106" y="194.915" width="24" height="1.085" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="134" y="122.83999999999999" width="24" height="73.16000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="132" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">2/5</text><rect x="178" y="187.01" width="24" height="8.99" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="206" y="170.735" width="24" height="25.265" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="204" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">3/5</text><rect x="250" y="155.235" width="24" height="40.765" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="278" y="191.195" width="24" height="4.805000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="276" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4/5</text><rect x="322" y="91.83999999999999" width="24" height="104.16000000000001" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="350" y="195.69" width="24" height="0.31000000000000005" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="348" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">5/5</text><path d="M20 196H388" stroke="#a9b7c6" stroke-width="2"/><rect x="150" y="30" width="14" height="14" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="170" y="43" font-size="15" fill="#e6edf3" text-anchor="start">good idea refused</text><rect x="150" y="54" width="14" height="14" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="170" y="67" font-size="15" fill="#e6edf3" text-anchor="start">bad idea approved</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">votes required to approve</text></svg>
+```
+
+Notice three things. A simple majority, 3 of 5, does better than one person alone **on both errors**: it approves 94.2% of the good ones, against 80%, and 16.3% of the bad ones, against 30%. Unanimity almost removes the bad proposal and refuses two out of every three good ones. And the best rule depends on what hurts more: with a bad proposal costing five times as much, 4 of 5; with a good proposal worth five times as much, 2 of 5.
+
+The theory has support in the field, in another trade. Felipe Csaszar examined more than 150,000 stock-buying decisions in 609 funds. Raising the consensus required for approval came with more good opportunities missed, fewer bad choices and fewer projects approved [@csaszar2012]. In 2026 he and John Eklund took the sum to the appetite for risk: a group that requires unanimity behaves as if it were more averse to risk than its members; one in which a single person can approve, as if it liked risk more [@csaszar2026].
+
+::: teorema A single rule is wasteful
+If a forum receives two types of proposal, one in which the costly error is approving and another in which the costly error is refusing, then a single voting rule cannot be the best for both, except when the best rules coincide.
+:::
+
+::: demonstracao With the lesson's numbers
+Call $L_k$ the expected loss with $k$ votes. In the first case the smallest value is $L_4 = 4.4$; in the second, $L_2 = 4.2$. Both minima are unique. If the rule is $k = 4$ for everyone, the second type loses $16.0$ instead of $4.2$. If it is $k = 2$, the first loses $19.0$ instead of $4.4$. If it is $k = 3$, both sit above the minimum, with $7.2$ and $4.8$. So no single $k$ reaches the smallest value for both types. The general statement follows from the same argument: a common rule reaches both minima only if it belongs to both sets of best rules. $\blacksquare$
+:::
+
+The statement is the lesson's own, prompted by the authors' question about the best level of consensus. The application is direct. Signing a supplier for five years calls for more people to be convinced. Letting a team try an idea for three weeks calls for one person willing to say yes.
+
+## The sum depends on people thinking separately
+The gain from a majority comes from **independence**. Marie-Jean de Condorcet had already seen it in 1785: if each person is right more often than wrong, and if votes are independent, the majority is right more often than one person alone, and it improves as the group grows. The Stanford philosophy encyclopedia, in explaining the theorem, warns that these conditions are highly idealised [@list2022].
+
+Suppose that, with chance $c$, the whole group follows the first voice, and with chance $1-c$ each person thinks alone. The chance of approval becomes
+
+$$ A_c = c\,p + (1-c)\,A(n,k,p) $$
+
+With $c = 0.5$, the forum of five approves 87.1% of the good ones instead of 94.2%, and 23.2% of the bad ones instead of 16.3%. Half the gain has gone, and five people's hours are still being paid for. Inviting more people does not fix it: with $c = 1$, a full auditorium is worth one person.
+
+That is why a written vote or opinion **before** the conversation is more than paperwork. It buys independence. In the review by Oliver and colleagues, formal consensus methods generally did better than informal conversation, and the likely reasons include individual judgements made in confidence [@oliver2018, p. 7]. The authors warn that the exact reason is not known.
+
+## An overloaded forum loses the choice and may even gain from it
+Now the model by Aghion and Tirole, with plain forms for the costs. The forum puts in effort $E$ to understand the proposal; the team puts in effort $e$ to find a good one. The forum's gain from its favourite option is $B$, and $\alpha$ is congruence: the part of that gain it receives when the team's favourite goes ahead. With the forum in charge, each side chooses the effort that balances gain and cost [@aghion1997, pp. 8-10]:
+
+$$ (1-\alpha e)\,B = c_F\,E \qquad (1-E)\,b = e $$
+
+The first equation says that the forum reads less when it trusts the team. The second says that the team studies less when it expects to be overruled. The symbol $c_F$ is the cost of reading: it rises as the agenda swells. The quadratic cost is the lesson's choice, so that the sum fits into a few lines.
+
+```python rodar
+B, b, beta = 1.0, 0.8, 0.6  # gains and the team's congruence
+
+
+def keep(alpha, cost):
+    """The forum keeps the final word."""
+    x, y = B / cost, b
+    e = y * (1 - x) / (1 - alpha * x * y)
+    E = x * (1 - alpha * e)
+    gain = E * B + (1 - E) * e * alpha * B - cost * E * E / 2
+    return E, e, gain
+
+
+def delegate(alpha, cost):
+    """The team has the final word; the forum only suggests."""
+    x, y = B / cost, b
+    E = x * (1 - y) / (1 - beta * x * y)
+    e = y * (1 - beta * E)
+    return e * alpha * B + (1 - e) * E * B - cost * E * E / 2
+
+
+print("alpha cost | forum reads  team proposes  stamp | best")
+for alpha in (0.2, 0.6):
+    for cost in (1.5, 3, 9):
+        E, e, g = keep(alpha, cost)
+        d = delegate(alpha, cost)
+        who = "keep" if g > d else "delegate"
+        print(
+            f"{alpha:5} {cost:4} | {E:11.2f} {e:14.2f}"
+            f" {(1 - E) * e:6.2f} | {who} ({g:.2f} v {d:.2f})"
+        )
+```
+
+The middle column is the chance of a rubber stamp: the team found an option and the forum signed without understanding it. When reading becomes six times as expensive, it goes from 0.11 to 0.66 in the first block. The last column shows what that means. With low congruence, 0.2, keeping the final word pays better, even with a full forum. With congruence of 0.6, delegating pays better in every row, and the difference is small.
+
+There is one detail that common sense does not predict. In the second block, the forum that keeps the decision ends up **better off** when reading becomes expensive: from 0.43 to 0.47. Overload stops it from interfering, and the team starts to study more. Aghion and Tirole call the effect of overload ambiguous [@aghion1997, p. 11]. Anyone who improves "because there was no time" is receiving a message: that authority should belong to the team, in writing.
+
+::: limite What the model leaves out
+One proposal at a time, one principal, one team, known gains and nobody outside who is harmed. If the team's choice hurts a third area, the forum's $\alpha$ has to include that harm, and it does so only if the area is represented. The model helps you to ask the question. It does not calculate your organisation's limit of authority.
+:::
+
+## The calendar charges before the meeting begins
+Many forums are slow without being busy. If a forum meets every $T$ working days and requests arrive on any day with equal chance, the average wait for the next meeting is $T/2$. If a share $q$ of the requests is sent back at the meeting for lack of information and returns at the next one, each return costs another $T$. The average number of returns is $q/(1-q)$, so
+
+$$ W = \frac{T}{2} + \frac{q}{1-q}\,T $$
+
+With a fortnightly meeting, $T = 10$ working days, and 40% of returns, the average wait is $5 + 6.7 = 11.7$ days. Meeting every week brings it down to 5.8. Keeping the fortnight and doing triage the same day, so that nobody is sent back at the meeting, brings it down to 5.0. Daily triage beats the weekly meeting and takes fewer hours from the whole group. The sum assumes that triage removes the returns and that the agenda has room for every request. When it does not, a queue forms, and the subject becomes that of [aula:little]. The deadline for each type of decision is in [aula:relogiodecisao].
+
+# linhas
+## A Brazilian decree has already written down what a forum's charter needs
+People who set up a forum usually start with the invitations. Brazil's federal administration was made to start somewhere else. Decree no. 12,002, of 22 April 2024, has a whole chapter on *colegiados*, the legal name for committees, commissions and councils. It applies to the federal government, and not to companies. Read as a checklist, it serves any forum, because each item was born of a known defect.
+
+**Before creating one.** The file has to say why the matter calls for a collegiate body rather than a single authority; why it should be permanent, if it has no end date; and which existing bodies already deal with similar matters (art. 37, I to III). The text also rejects a very common reason: the mere need for occasional meetings to debate or coordinate does not justify creating a body (art. 38, § 1) [@decreto12002].
+
+**On creating it.** The act states powers; membership and who chairs; **the quorum for meeting and the quorum for approval**; frequency and how to call an extraordinary meeting; whether members may join by video; who runs the secretariat; standing orders, where applicable; reports; and the closing date, if temporary (art. 38) [@decreto12002].
+
+**While waiting.** Once consent is requested from a body that will take part or be affected, fifteen working days of silence count as agreement (art. 36, § 6) [@decreto12002]. It is a **default option** with a deadline, written into law.
+
+**When it stops.** A permanent body with no recorded meeting for a year must be closed or, if it is essential, brought back to work through the necessary measures (art. 44) [@decreto12002]. The rule foresees its own uselessness.
+
+The decree separates purposes: to advise, coordinate, monitor, draft proposals, regulate internal matters and deliberate (art. 34). And it makes clear that, if the body was created to propose, the result is received as a suggestion (art. 38, § 2) [@decreto12002]. That is the distinction between advice and decision that was missing from seven of Salgueiro's 24 committees.
+
+## The banking regulator asks for records and independence
+For the risk committee of financial institutions, Resolution CMN no. 4,557, of 2017, from Brazil's National Monetary Council, makes demands of another kind. The committee has to keep records of its deliberations and decisions (art. 45, § 1, VI) and have at least three members (§ 2), and its standing orders must state the maximum number of members, the working rules, the minimum frequency, how it accounts for itself and the length of the mandate, where there is one (§ 3). Most members may not have been employees of the institution in the previous six months, nor take part in executive decisions (§ 5) [@cmn4557].
+
+An architecture forum is not a risk committee, and these rules do not apply to it. The contrast teaches two things. The regulator wants a declared **maximum**, something hardly any forum states. And it cares about people with no direct interest in the result, which a forum made only of team leaders will never have.
+
+## Seven fields, one page
+With the two rules and the evidence from the earlier parts, Tamborim's charter looks like this. The values are invented.
+
+| Field | What Tamborim wrote | Where the demand comes from |
+|---|---|---|
+| Purpose | Decide choices that affect more than one area or tie the company down for more than a year. It does not discuss priorities or budget | Decree, arts. 34 and 38, I |
+| Authority | Up to one area and 50,000 pounds, the team decides and records. Personal data or a sector rule: opinion from whoever answers for the risk, beforehand | Real authority; three lines |
+| Input | One page: facts, two options compared, who is affected, cost of waiting. Recommendation last | Hidden profile |
+| Membership | Six seats: three teams, data, operations and customer service. Ceiling of eight. One-year mandate, half replaced every six months | Committee review; decree; resolution |
+| Decision rule | Consensus by objection. Failing that, the chair decides and writes down why. Contract longer than a year: 5 of 6 | Votes and errors |
+| Deadline | Triage within 1 working day. Decision within 5. Once the deadline passes, the team's proposal stands, unless it touches a rule | Default option |
+| Exit | Approved, approved with a condition, refused with an alternative or returned with a clear request. Always with a person responsible and a review date | Minutes that can be carried out |
+| Appeal and end | Disagreement goes to the technology director, once, in writing. With no meeting for six months, the forum closes | Decree, art. 44 |
+
+```svg alt="The one-page request enters triage, which answers within one working day. From triage it goes back with what is missing, stays with the team or moves on to a decision within five working days, and leaves with what, who and when" legenda="Follow the yellow dot. There are three ways out, and each has a deadline. No box is called under review."
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="10" y="14" width="170" height="56" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="95" y="38" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Request</text><text x="95" y="59" font-size="15" fill="#a9b7c6" text-anchor="middle">one page</text><rect x="10" y="104" width="170" height="56" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="95" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Triage</text><text x="95" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle">within 1 day</text><rect x="10" y="194" width="170" height="56" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="95" y="218" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Decision</text><text x="95" y="239" font-size="15" fill="#a9b7c6" text-anchor="middle">within 5 days</text><path d="M95 72L95.0 93.0" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#a9b7c6" transform="translate(95.0 93.0) rotate(90)"/><path d="M95 162L95.0 183.0" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#a9b7c6" transform="translate(95.0 183.0) rotate(90)"/><rect x="236" y="14" width="154" height="56" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="313" y="38" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Returned</text><text x="313" y="59" font-size="15" fill="#a9b7c6" text-anchor="middle">says what is missing</text><rect x="236" y="104" width="154" height="56" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="313" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Stays with team</text><text x="313" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle">and is recorded</text><rect x="236" y="194" width="154" height="56" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="313" y="218" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Leaves with 3 lines</text><text x="313" y="239" font-size="15" fill="#a9b7c6" text-anchor="middle">what, who, when</text><path d="M182 122L228.1 68.8" stroke="#fb8b8b" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(228.1 68.8) rotate(-49)"/><path d="M182 136L225.0 136.0" stroke="#34d399" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(225.0 136.0) rotate(0)"/><path d="M182 222L225.0 222.0" stroke="#c084fc" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(225.0 222.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M95 72V222H234"/></circle></svg>
+```
+
+**Six seats, and not twenty.** The review by Oliver and colleagues indicates that groups of six to twelve people tend to do better than smaller or larger ones. Below six, reliability falls quickly; above ten or twelve, the gain from each extra person shrinks [@oliver2018, p. 6]. The same review recommends choosing the chair for facilitation skills and a general background rather than for specialist knowledge [@oliver2018, p. 1], and admits that there is little rigorous evidence on what makes an effective chair [@oliver2018, p. 7]. The evidence comes from health, companies and psychology. In this search we found no study that tests the best size for an architecture forum.
+
+**Once the deadline passes, the team's proposal stands.** This line is the most debated. It moves real authority, on purpose, to whoever is ready. The exception for rules exists because silence cannot approve what the law requires someone to assess.
+
+## Consensus is the absence of an unanswered objection
+"We decided by consensus" can mean three different rules: everyone prefers the option; nobody has a serious objection; nobody could stand to go on arguing. The group that defines the internet's standards, the IETF, wrote a document to separate them, RFC 7282.
+
+The text proposes changing the question. Instead of "does everyone agree with A?", which collects preferences, the chair asks who **cannot live** with A, and why. An objection has to be examined on its merits. It does not have to be accommodated: the group may understand the problem and conclude that the cost is worth paying. This is **rough consensus** [@rfc7282]. Counting heads, the text warns, can make an important minority point disappear.
+
+The document names two false kinds of consensus. In **capitulation**, the person with a real technical objection gives up out of fatigue. In **horse-trading**, two people withdraw objections to each other's proposals and leave with two problems instead of one [@rfc7282]. Both appear in the minutes as unanimity.
+
+::: exemplo A well-recorded objection
+*Request 27, change the messaging supplier.* Objection from Noor, operations: the new option keeps messages for no more than seven days, and a fraud investigation has already needed thirty. Answer: upheld. Condition of approval: a daily copy in our own storage before the change, responsible Davi, by 30 April 2027. Noor agrees that the condition solves it. A fictional case.
+:::
+
+## Whoever sets the order may choose the result
+When there are three or more options and the forum votes on them two at a time, order stops being a detail. Three people assess three designs for the customer record:
+
+| Person | 1st choice | 2nd | 3rd |
+|---|---|---|---|
+| Lia | A | B | C |
+| Davi | B | C | A |
+| Noor | C | A | B |
+
+A beats B by 2 to 1, with Lia and Noor. B beats C, with Lia and Davi. C beats A, with Davi and Noor. The majority goes round in a circle, although each person is perfectly coherent. This is **Condorcet's paradox** [@list2022].
+
+```svg alt="Three options in a triangle. A beats B, B beats C and C beats A, each time by two votes to one" legenda="Follow the arrows: they return to the start. There is no option the group prefers, and whoever sets the order of the agenda chooses where the circle stops."
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M224 72L292.4 157.0" stroke="#6aaeff" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(292.4 157.0) rotate(51)"/><path d="M286 200L127.0 200.0" stroke="#facc15" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(127.0 200.0) rotate(180)"/><path d="M102 164L170.4 79.0" stroke="#34d399" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(170.4 79.0) rotate(-51)"/><circle cx="200" cy="46" r="30" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="200" y="53" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><circle cx="318" cy="190" r="30" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="318" y="197" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><circle cx="82" cy="190" r="30" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="82" y="197" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><text x="278" y="112" font-size="15" fill="#6aaeff" text-anchor="start">beats</text><text x="204" y="226" font-size="15" fill="#facc15" text-anchor="middle">beats</text><text x="122" y="112" font-size="15" fill="#34d399" text-anchor="end">beats</text><text x="200" y="140" font-size="15" fill="#a9b7c6" text-anchor="middle">always 2 to 1</text></svg>
+```
+
+::: teorema In the circle, whoever enters last wins
+Take three options in a majority cycle. If two are put to the vote first and the winner meets the third, then the third option always wins.
+:::
+
+::: demonstracao In three steps
+Call $X$ and $Y$ the two options in the first vote and $Z$ the third. Because there is a cycle, one of the two beats the other; name the winner $X$, so that $X$ beats $Y$. In a cycle of three, each option beats exactly one of the others and loses to exactly one. $X$ has already beaten $Y$, so it loses to $Z$. The second vote is between $X$ and $Z$, and $Z$ wins. As the choice of $Z$ was free, whoever sets the order can make any of the three win. $\blacksquare$
+:::
+
+The proof is the lesson's own, and the phenomenon is old. It does not say that cycles are frequent, nor that every vote is manipulated. It says that, if a forum votes on three options in pairs, the chair holds a power that the charter does not mention. Two defences cost little: publish the order in advance, with the reason, and ask each person to write down the full list of preferences. With the lists in hand the cycle becomes visible, and the group finds out that it needs one more criterion rather than one more vote.
+
+## The money limit comes from a sum that moves with delay
+Where did Tamborim's 50,000 come from? Almost always, from habit. It is possible to estimate a value and, above all, to see what moves it.
+
+Taking a request to the forum costs waiting and meeting hours. In return, it avoids part of the errors. Let $S$ be the size of the decision in pounds, $C$ the cost of a week of waiting, $w$ the weeks, $H$ the cost of the meeting and $g$ the fraction of the value that the forum saves by making fewer mistakes. The forum pays for itself when
+
+$$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
+
+Use the 3-of-5 majority from the "Watch it run" part: approval of good proposals goes from 80% to 94.2%, and of bad ones falls from 30% to 16.3%. Suppose that approving a bad one loses the whole value, that refusing a good one loses half, that 60% of proposals are good, that a week of waiting costs 1,500 pounds and the meeting, 600.
+
+```python rodar
+def cut_off(wait, week_cost, meeting, copying=0.0):
+    """Size from which the forum pays for itself."""
+    fewer_bad = 0.4 * (0.30 - 0.16308)  # loses 1 x size
+    more_good = 0.6 * (0.94208 - 0.80) * 0.5  # loses 0.5 x
+    gain = (fewer_bad + more_good) * (1 - copying)
+    return (wait * week_cost + meeting) / gain
+
+
+print("fortnightly forum:", round(cut_off(2, 1500, 600)))
+print("answer in 1 week:", round(cut_off(1, 1500, 600)))
+print("fortnightly, copying:", round(cut_off(2, 1500, 600, 0.5)))
+```
+
+The first result says that, with these numbers, only what exceeds 37,000 pounds is worth taking to the fortnightly forum. The second brings the less expected part: **the faster the forum, the lower the limit can be**, because consulting it costs less. The slow forum ought to receive fewer things, and in practice it tends to receive more. The third shows the price of a group that copies the first voice: the cut-off doubles.
+
+Read the formula as a ruler for comparing rules. The values of $g$ and $C$ are fragile estimates, the sum ignores harm to other areas, and it treats a decision that is undone in a day the same as one that lasts five years. Reach and reversibility still come before money.
+
+## People take a no better when they were able to speak
+The charter has fields for result, person responsible and date. It remains to explain why "refused with an alternative" is worth more than "refused". Research on **justice in organisations** separates the fairness of the result, called distributive, from the fairness of the process, called procedural. In the pioneering studies on disputes, people were willing to give up the decision as long as they kept control over presenting their own case, with time to do it. This is the **voice effect**, one of the most replicated results in the field [@colquitt2001, p. 426].
+
+Colquitt and colleagues gathered 183 studies. Fairness of process had a correlation of 0.40 with satisfaction with the result, 0.48 with commitment to the organisation and 0.56 with the assessment of whoever decided. Fairness of result was more closely linked to satisfaction with the result itself: 0.52 [@colquitt2001, p. 434]. In other words, whoever loses remains unhappy about what was lost, and may still trust the person who decided.
+
+These are correlations between perceptions, nearly always measured by questionnaire. They do not prove that listening makes people comply. There is an ethical risk too: pretending to listen so that the "no" hurts less. Voice is honest only when it could have changed the decision. That is why the charter asks the minutes to record the objection and the answer, and not merely that "everyone was heard".
+
+## The alternative without a vote: whoever asked decides, after consulting
+There is a proposal more radical than lowering the limit. In the **advice process**, described by Andrew Harmel-Law in 2021, anyone may take an architecture decision, on one condition: beforehand, they must consult those who will be meaningfully affected and those who know the subject. The advice is not binding, and it has to be recorded, including what was turned down and why. The forum still exists, weekly and open, only nobody votes in it: people advise and point out who else should be heard [@harmellaw2021].
+
+Read with this lesson's models, the design makes three bets. It hands formal authority to those who already had the real one. It swaps the vote, which needs independence, for the search for exclusive information, which is where groups fail. And it keeps the voice of those affected without giving them a veto.
+
+The author himself lists how it fails. The most treacherous case is apparent success, in which a small group of the usual people decides and advises while the rest watch. Another is the decision that never went through advice or into a record [@harmellaw2021]. The text is an account of professional experience: it claims to have seen better and faster decisions, and offers no measurement or comparison group. Tamborim could use advice for everything that is reversible and keep forum decisions for long contracts and exceptions. Both forms fit into the same charter, as long as it says which applies to what.
+
+# quebre
+## Four diseases of forums, each with its sign
+| Disease | What you see | What lies beneath | First test |
+|---|---|---|---|
+| Bottleneck | Long waits, teams going round it | Limit too low or meetings too far apart | How many requests affected a single area? |
+| Rubber stamp | Almost everything approved unchanged | Nobody reads, or the discussion has already taken place | Ask someone to explain the request without looking at the page |
+| Registry of exceptions | Waivers that never expire | Approving is cheaper than reviewing | Age of the oldest exception |
+| Distant forum | Correct decisions that nobody can carry out | Those who decide do not live with the result | Who in the meeting will operate this? |
+
+The table is the lesson's own arrangement. The cases that follow show the diseases in places with a public record.
+
+## Three thousand exceptions, and a third with no review in ten years
+In February 2003 the space shuttle Columbia broke up on re-entry, and the seven people on board died. The board that investigated the accident gave a chapter to its organisational causes. Much of it speaks of technical governance in terms that any forum will recognise.
+
+NASA kept a list of critical items. Of the 4,222 components in the gravest category, whose failure could cost the vehicle and the crew, 3,233 were flying with a **waiver**, an authorisation to proceed despite not meeting the requirement. More than 36% of those waivers had not been reviewed for ten years [@caib2003, p. 189]. A 1988 report, quoted by the board, already called the process subjective, with few formal and consistent criteria for approval or rejection [@caib2003, p. 188].
+
+Each waiver, on the day it was given, may have been reasonable. Nobody was looking at the whole set. The same happens to architecture exceptions without a date: they stop being exceptions and become the true standard, the one nobody wrote.
+
+The board pointed to the structural cause. The same programme answered for schedule, cost, safety, technical requirements and waivers to those requirements [@caib2003, p. 192]. The safety area, with no analytical capacity of its own, was left between rubber-stamping the engineering analyses and trying to win a meeting in which the other side almost always had more information [@caib2003, p. 187]. This is the real authority of Aghion and Tirole, described by people investigating a disaster. The recommendation was to create an independent technical authority, the only one with the power to grant waivers [@caib2003, p. 193].
+
+::: limite What cannot be concluded from Columbia
+The case shows that unreviewed exceptions coexisted with a grave accident, and the board described them as the symptom of a weak process. It does not prove that the waivers caused the loss of the vehicle, whose physical cause was a piece of insulating foam striking the wing. Nor does it prove that every organisation needs a central body. Hardly any information system has the combination of danger, cost and impossibility of testing beforehand that justifies that design.
+:::
+
+## The Brazilian study that found an effect, and the repeat that was not independent
+What has been measured about technology committees? In Brazil, two works answer with the same design.
+
+Gelson Heindrickson and Carlos Denner Santos Jr. heard 189 people from 57 federal organisations and measured perceptions of the work of the IT committee, of solution managers and of the portfolio process. The committee's **direct** effect on the effectiveness of governance was small, 0.07, and not significant. The effect that passes through the portfolio process was 0.08, and the total, 0.15 [@heindrickson2014, p. 312]. The authors' reading: improving the committee pays only when there is a process that turns the decision into investment.
+
+Two years later, Leonel Santos's dissertation at the University of Brasília reached a similar picture with 137 civil servants. Direct effect of the committee on effectiveness: −0.03, with a p-value of 0.98. From the committee to the portfolio: 0.26. From the portfolio to effectiveness: 0.39. The indirect path gives $0.256 \times 0.393 \approx 0.10$ [@santos2016, pp. 48-49].
+
+It looks like a confirmation, and in part it is. Except that the dissertation's supervisor is a co-author of the first article, the questionnaire measures perception in both cases, and everything was asked of the same people at the same moment. Those who like the governance tend to give high marks to the committee, the portfolio and the result, and that alone creates correlation. Heindrickson and Santos Jr. write that the results should not be read as cause [@heindrickson2014, p. 316]. The sample had many people from a single body, the federal audit court; they repeated the analysis without that group and obtained similar results [@heindrickson2014, p. 313].
+
+What remains is a good hypothesis, cheap to test in your own company: **the forum is worth what happens after it**. If the decision changes no priority, budget or code, the quality of the meeting shows up nowhere. Keeping the record of decisions alive is the subject of [aula:archops].
+
+## The number most quoted against committees is about something else
+The result in the 2019 DORA report appears in many presentations as "architecture committees make delivery worse". The report does not say that. It measures processes for **approving changes** to software that is ready to go live [@dora2019, pp. 48-52].
+
+| Question of method | The report's own answer |
+|---|---|
+| Who answered? | Almost 1,000 people, recruited through lists, networks and referrals, by snowball |
+| Does the sample represent the industry? | Probably only organisations already familiar with DevOps, the authors say |
+| Is it causal? | Cross-sectional design: everything was measured at the same moment |
+| How was it measured? | Agreement scales answered by the person concerned |
+| How firm is the relationship? | The one between approval and delivery performance is among those with $p < 0.05$; most of the others have $p < 0.001$ |
+
+The answers are on pages 7, 77 and 78 of the report [@dora2019]. There is also the reverse direction. Companies that suffer failures create committees, and then the committee would be a consequence of poor performance. The data do not separate the two stories.
+
+Nor do the authors ask for the end of the committee. They write that it still has a role in coordinating teams, helping to improve the process and weighing business trade-offs that call for a decision at a higher level [@dora2019, p. 51]. That is almost the definition of a good architecture forum.
+
+## Almost half the time for a hundredth of the result
+The British government has the best measured case of a money limit that we found. From 2010, departments had to ask for central authorisation to spend on technology, and the assessment fell to the Government Digital Service, GDS. Digital spending above 100,000 pounds came under the control. The service reported having avoided 1.3 billion pounds over five years [@nao2017, p. 10].
+
+The country's audit body, the National Audit Office, opened the accounts. Requests of up to 1 million pounds took 47% of the time of the team that assessed them and produced 1% of the savings claimed in 2015-16. In an earlier assessment, less than half the savings, 41%, looked sustainable over the longer term. And 40% of the programmes arriving at the full business case stage had never been seen by GDS before: the request came when the decision had already been taken [@nao2017, p. 36].
+
+The three numbers tell three diseases at once. The low limit created the **bottleneck**. The late request turned the assessment into a **rubber stamp**, or into a fight. And the savings claimed measured what the forum wanted to show, rather than what lasted.
+
+There is another side, which the same report records. The controls helped to make spending more visible and to bring more flexibility to long contracts with few suppliers. The way out being tested in 2017 was to change the unit of analysis: to look at each department's 18-month plan rather than at each purchase, and to make more use of review between departments [@nao2017, p. 36]. Notice that the proposal was not to abolish the forum. It was to have it look at fewer things, earlier.
+
+::: limite What the 1% figure does not prove
+It measures claimed savings, and a control also exists to avoid risk, which does not show up in pounds. Part of the value may lie in the request nobody made because they knew it would be refused. The auditor had no way of measuring that. Even so, the sum it did is within any forum's reach: minutes spent and effect obtained, by size band.
+:::
+
+## Medicine assessed its own forum, and the result was modest
+Hospitals have a cousin of the architecture forum. In a **tumour board**, specialists from several fields discuss cancer cases and recommend treatment. The practice is so well accepted that the accreditation of cancer programmes in the United States requires it. Nancy Keating and colleagues asked what hardly anyone asks: do patients do better where one exists?
+
+They surveyed 138 medical centres in the veterans' health system and matched the existence of a board with 27 measures of care, use and survival. Three out of four centres had at least one. The presence of a board was associated with seven of the 27 measures, some in the direction opposite to the one expected. After the statistical correction for so many comparisons, **one** was left [@keating2012].
+
+The authors' reading is careful: there may be no effect, or the effect may depend on how the board works and who takes part. The study measured existence, not quality; and centres with a board may differ from the others in ways nobody recorded. For us, the lesson is humility. If a forum with decades of tradition, in a field used to measuring, shows so little for merely existing, the sentence "we have an architecture forum" does not describe a result. What is done in it is what needs proof.
+
+## The request starts being decided in the corridor
+Paul Milgrom and John Roberts, economists, studied a cost that no minutes record. Wherever an authority can decide in someone's favour, people spend time and ingenuity trying to influence it. These are **influence costs**. They appear in three forms: the effort of persuading; the worse decisions, taken with hidden or distorted information; and the rigid rules an organisation creates to protect itself, which would be unnecessary if nobody tried to influence it [@milgrom1990, pp. 80-83].
+
+This changes how several scenes read. The slide with one good option and two ridiculous ones is influence. The conversation with the chair on the eve of the meeting may be consultation or influence, and those outside cannot tell which. The answer "let us require a twelve-page form" is the third cost: the defence that charges everyone for the abuse of a few.
+
+The authors note that limiting communication with whoever decides reduces influence, and that the price is losing useful information [@milgrom1990, pp. 82-83]. There is no point without a cost. What Tamborim's charter tries is cheap: prior consultation is allowed and **recorded on the request page**, with name and date. Talking beforehand stops being suspicious, and stops being secret.
+
+In Brazil, Yves Netto followed for four months the meetings of a strategic technology committee in a public organisation in the state of Rio Grande do Sul. His conclusion is that the power of areas inside the organisation may moderate the link between what the IT policy sets out and the alignment the committee manages to produce [@netto2017]. We read the abstract of the work. It is a single case, and the author proposes hypotheses for testing. It helps us to remember that the charter hands out votes, while budget, information and urgency hand out something else.
+
+## Decentralising has a bill to pay as well
+The case most often cited in favour of decentralising is a financial company that adopted Spotify's model of teams. Salameh and Bass found one architect serving every team. He himself said that too many responsibilities were delaying decisions. The change shared the role among technical leads and created a small virtual group for cases that crossed teams. People reported more autonomy and more exchange of knowledge [@salameh2020].
+
+The study is honest about its own size: one team, two technical groups, nine weeks of observation and six interviews, with the researchers taking part in the change. It also records the cost. Priorities were now set before anyone looked at the effect on the architecture, because screening the requests was not part of the new process [@salameh2020]. Decentralising cleared the queue and opened a blind spot.
+
+Notice what the two cases have in common. On Columbia, somebody with independent power was missing. In the financial company, there was too much dependence on one person. "Centralise or decentralise" is an incomplete question; it still has to say **which decision**, with **what possible harm** and with **what chance of going back**.
+
+## Who loses from a forum
+Forums hand out power, and that rarely appears in the charter.
+
+**Those who speak less.** In small groups, members with higher status have more influence, and participation is uneven, the review by Oliver and colleagues reports [@oliver2018, p. 8]. In the study by Dasanayake and colleagues, some people attend architecture meetings and never give an opinion, and some try to impose their own way [@dasanayake2017]. An agenda that accepts only the live voice favours those who improvise well in the language of the meeting. A written opinion, with time to prepare it, is an adjustment that helps the whole group.
+
+**Those who do the work without the title.** In a survey of 54 professionals published in 2026, 38 of the teams had no formal architect, and 21 respondents said that an architect frequently took part in decisions, although only 16 had someone with the title [@borowa2026]. Informal architects exist. A forum that invites job titles only leaves out those who know the system, and sometimes uses that person's work without saying the name.
+
+**Those who receive the verdict from afar.** Reiter asked three groups whether they would recommend the work of enterprise architecture. The index, which runs from −100 to 100, was 100 among managers, 91 among the enterprise architects themselves and −29 among the teams [@reiter2019, p. 141]. There are 21 people in all, in four companies, so the exact number is worth little. The direction is worth a question: if you assess your forum by asking the people who sit on it, you already know the answer.
+
+**Those who spend hours on paper.** An Australian research group asked for authorisation for the same study, on samples already in the archive, from the ethics committees and research offices of several hospitals. The number of documents required ranged from 5 to 22, and the answer took from 9 to 136 days [@desmit2016]. The risk to the people studied was the same. What varied was the committee. When two forums in the same company ask for different forms, the difference is measuring the company, and not the request.
+
+# agora
+## On Monday: the forum seen through ten requests
+Before writing a new charter, look at the last ten requests of the forum you have. One person can do this in an afternoon.
+
+1. For each request, note how many areas it affected, when it came in, when it left and with what result.
+2. Mark those that had a person responsible and a review date. Divide by the total. This is the **rate of decisions that can be carried out**.
+3. Mark those that affected a single area. They are candidates for leaving the agenda.
+4. Split the wait into two parts: before the first answer and after it. The first is triage; the second, decision.
+5. List the exceptions granted and the expiry date of each. Any without a date joins the next agenda.
+6. Ask two people whose requests were refused what they did afterwards.
+
+Step 6 is usually the most revealing. If the answer is "we did it anyway", the forum's authority is formal and nothing more.
+
+**When not to have a forum.** With one or two teams that talk every day, a recorded conversation decides better. If nobody can make the decisions stick, start by getting that support; a forum without it becomes theatre. If almost every request repeats the same question, write the rule and test it automatically, as in [aula:fitness]. And if the point is to hear opinions, a written consultation will do: see [aula:assincrono].
+
+## Exercises
+
+::: exercicio 1. Whose decision is it?
+Use Tamborim's charter. Give the path of each request: (a) changing a service's test library, at no cost; (b) signing a maps service used by one team for three years, 40,000 pounds; (c) changing the format of a message read by six teams, costing 5,000; (d) keeping customers' exact location for two years, costing 2,000.
+:::
+
+::: solucao
+(a) It stays with the team, which records it. (b) It goes to the forum: it fits the money and a single area, but it ties the company down for more than a year, which is the purpose written in the charter. (c) It goes to the forum: six teams feel the effect, and the low price does not change that. (d) Before the forum, it needs an opinion from whoever answers for personal data; the forum has no authority to waive the law. If the opinion is negative, there is nothing to vote on.
+:::
+
+::: exercicio 2. The calendar's bill
+A forum meets every 20 working days and sends back half the requests for lack of information. Work out the average wait before the decision. Compare two changes: meeting every 10 days, or keeping the 20 and doing daily triage that removes the returns.
+:::
+
+::: solucao
+Today: $W = 20/2 + \frac{0.5}{0.5} \times 20 = 10 + 20 = 30$ working days. With a meeting every 10 days: $5 + 10 = 15$. With daily triage and a meeting every 20: $10 + 0 = 10$. Triage wins, and it uses one person for a few minutes a day instead of doubling the group's meetings. The caveat: triage removes the returns only if whoever does it can say what is missing, and if there is a published criterion.
+:::
+
+::: exercicio 3. The right rule for each type
+With the table in the "Watch it run" part, how many votes out of five would you ask for in (a) a three-week, reversible experiment, in which losing a good idea costs 100 and approving a bad one costs 20; (b) a five-year contract, with the costs swapped? Then work out the loss if both use 3 of 5.
+:::
+
+::: solucao
+(a) 2 of 5, with an expected loss of 4.2. (b) 4 of 5, with 4.4. With 3 of 5 for everything, the losses are 4.8 and 7.2. The experiment hardly suffers: 0.6 more. The contract suffers more: 2.8 more. If the forum wants a single rule for the sake of simplicity, 3 of 5 is an acceptable middle ground, and the exception most worth writing is the one for long contracts.
+:::
+
+::: exercicio 4. The power of whoever sets the agenda
+Four options, voted on two at a time in sequence, with the winner meeting the next one. By majority, A beats B, B beats C, C beats A, and D loses to all of them. Can the chair make D win? And B?
+:::
+
+::: solucao
+D does not win: at some point it meets an option, and it loses to any of them. B wins if it never meets A, that is, if A has already gone. A loses only to C. One possible order: A against C (C wins), C against B (B wins), B against D (B wins). Order works no miracles, because an option that loses to all of them goes on losing. It chooses **among those in the circle**. An honest way out: withdraw D, which nobody defends against the others, show the group the cycle and ask for a criterion to decide between A, B and C.
+:::
+
+::: exercicio 5. The money limit
+Repeat the sum for the limit supposing that the forum answers in half a week, that a week of waiting costs 4,000 and that the meeting costs 600. Then suppose that half the time the group follows the first voice.
+:::
+
+::: solucao
+The fraction saved is $g = 0.4 \times 0.13692 + 0.5 \times 0.6 \times 0.14208 = 0.0974$. The cost of taking it there is $4,000 \times 0.5 + 600 = 2,600$. So $S^{*} \approx 26,700$ pounds. With half copying, $g$ falls by half and the cut-off doubles: about 53,400. The same forum ought to decide half as many things if it cannot get people to think before they hear the first opinion.
+:::
+
+::: exercicio 6. The British government's limit
+Use the National Audit Office figures: digital spending above 100,000 pounds is assessed; requests of up to 1 million take 47% of the time and bring 1% of the savings. A colleague proposes raising the limit to 1 million. How much time does the team gain? What would you ask before accepting? What would you change if you could not touch the limit?
+:::
+
+::: solucao
+The team frees 47% of its time and gives up 1% of the claimed savings. Per hour of assessment, large requests yield $\frac{99/53}{1/47} \approx 88$ times as much. The sum favours the change by a wide margin. Questions before accepting: did any small request create a long-term dependence or touch personal data? How many never existed because the control did? Will someone split a 3 million project into four of 750,000? That last one calls for an adding-up rule: requests with the same goal within twelve months count together. Without touching the limit, prior assessment of the small ones can give way to recording and sampling: all are recorded, and 5% are examined afterwards.
+:::
+
+::: exercicio 7. A qualifying question
+The credit co-operative Aroeira do Vale, fictional, has 14 teams and a fortnightly forum of eleven people. Data for one half-year, invented: 60 requests; 52 approved, of which 45 unchanged; median wait of 9 working days and ninth decile of 41; 31 requests affected a single area. An internal survey says that 8 out of 10 forum members consider it "essential"; among the teams, 3 out of 10. There were two serious incidents in the half-year. One came from a local decision that did not go through the forum. The other, from an exception approved three years ago and never reviewed. The technology director wants to abolish the forum. The risk director wants everything to go through it. Write a recommendation of up to two pages, with what you know, what you do not know and how you would find out.
+:::
+
+::: solucao
+**There is no single answer.** A strong one separates the facts from the readings.
+
+*What the data show.* 31 of 60 requests, 52%, did not need to be there. Approval without change is 45 out of 60, or 75%, and that fits two stories: nobody read, or the discussion took place earlier. The tail, 41 days, is a different problem from the median. The two surveys measure the satisfaction of audiences with opposite interests.
+
+*What the incidents do not show.* One case on each side proves nothing about which rule is safer. The first incident suggests that the "single area" criterion failed for that request or did not exist. The second is about exceptions without a date, and neither abolishing nor enlarging the forum would have prevented it.
+
+*Defensible recommendation A.* Keep the forum with a new charter: authority by reach and reversibility, triage within a day, six to eight seats, exceptions with an expiry date and a review of the old ones within 90 days. Stopping criterion: if in six months fewer than a quarter of the requests leave different from how they came in, the forum becomes consultative.
+
+*Defensible recommendation B.* Replace the forum with decisions by the team, with compulsory consultation of those affected, plus a small body only for long contracts and exceptions. It requires the 14 teams to know how to find out who is affected, and the first incident shows that perhaps they do not.
+
+*To find out more.* Draw 15 requests approved unchanged at random and ask those who took part what was discussed beforehand. Have two people reclassify the 60 separately and measure agreement. List every live exception, with its age.
+
+*Marking criteria (10 points).* Tell data from interpretation (2). Explain both readings of the high approval rate (2). Treat the incidents without generalising (2). Propose a rule by type of decision, with a reason (2). Say what would change your mind and by when (1). Name who loses from the proposal (1). Marks are lost for using the DORA report as proof that the forum should close.
+:::
+
+## A research project that fits into one semester
+**Question.** Does asking for facts and individual assessments in writing, before the meeting, change what the forum decides?
+
+**Method.** In an organisation with at least 40 requests a half-year, assign each request at random to one of two procedures: the current one, or a new one in which each person records two facts and a score before seeing anyone else's. The draw is by request, so that the same group goes through both.
+
+**Data.** How many facts quoted in the minutes were not in the request; the spread of individual scores; whether the request left different from how it came in; total time spent; and, six months later, whether the decision still stood.
+
+**Threats to validity.** The group learns and carries the new habit into requests under the old procedure, which hides the effect. Forty requests detect only large differences. "Left different" does not mean "left better". And there is the ethical question: people need to know that they are in a study, and the individual score cannot turn into a performance assessment.
+
+# lembrar
+## What is firm, what is reasonable and what is still unknown
+| Claim | Support | How far to trust it |
+|---|---|---|
+| Voting rules trade one type of error for another | Mathematical deduction and a test with 609 funds | High, if votes are independent |
+| Groups spend too long on what they already know | 65 experiments gathered in a meta-analysis | High in the laboratory, likely in meetings |
+| An overloaded forum becomes a rubber stamp | Economic model and case reports | Medium: the mechanism is clear, measurement is rare |
+| Heavy external approval makes software delivery worse | Cross-sectional questionnaire survey | Medium as association, low as cause |
+| An IT committee improves governance | Two Brazilian studies of perception, with one author in common | Low to medium, and only with the portfolio in between |
+| An architecture forum improves the architecture | We found no study that measures this; its medical cousin, once measured, showed little | Open |
+
+The last row is uncomfortable, and it is the most important. The practice of keeping a forum rests on good analogies, with commissions, councils and teams, and on accounts of experience. Say so when you propose one.
+
+::: debate One central authority, or decisions close to the work?
+**In favour of the centre**, the Columbia board asked for a single technical authority over requirements and waivers, independent of schedule and cost [@caib2003, p. 193]. The argument holds when the error is irreversible, hits people who did not choose it and builds up without anyone seeing.
+
+**In favour of the edge**, Salameh and Bass report that dependence on one architect became a bottleneck and reduced the teams' autonomy [@salameh2020]. Reiter describes enterprise architects moving from directing and controlling to supporting and enabling, and a limit that no reorganisation solved by itself: too few people to serve every team [@reiter2019, p. 140].
+
+**Where both sides agree.** Both criticise the same figure, a body that answers for everything and has neither the time nor the information for anything. Columbia had mixed authority. The financial company had concentrated authority. This lesson's position: centralise the **rule** and the record of exceptions; distribute the **decision** as far as reach and reversibility allow. It is our synthesis, and it may fail where teams have no way of seeing who is affected.
+:::
+
+## Open problems
+::: aberto Which forum structure works, and where?
+From 96 interviews in 47 organisations in Australia and New Zealand, Kotusev and colleagues built a theory of how enterprise architecture functions are organised. The governance bodies were left out of scope, by declared choice [@kotusev2023]. The path suggested here is to use the same kind of collection to link a company's properties to its type of forum. **Data:** charters, agendas and minutes, and not the memories of those who take part. **Threat:** companies willing to show their minutes are the ones proud of them. **What would change this lesson's conclusion:** performance depending on the type of forum, and little on authority, deadline and exits.
+:::
+
+::: aberto Does training the deciders work better than redesigning the meeting?
+Borowa, Almeida and Wiese ran an experiment with 16 students and 20 professionals discussing their own systems. A workshop on reducing bias significantly lowered anchoring, which is holding on to the first idea, and optimism. Professionals showed more bias than students, and gained more from the workshop [@borowa2025]. The authors suppose that attachment to one's own system explains part of this. It is still unknown how long the effect lasts and whether it survives a real forum, with hierarchy and deadlines. **Method:** assign forums at random to receive the workshop, the facts-first agenda or both, and compare over two quarters.
+:::
+
+::: aberto Is an AI assistant at the table one more vote?
+Csaszar and Eklund propose studying the role given to AI in the decision structure: gatekeeper, when its no blocks the proposal, or spotter, when its yes carries it forward [@csaszar2026]. This lesson's sum already warns of the main risk. If five people consult the same assistant before voting, independence falls, and the fifth vote comes to be worth little. **A question that fits a master's degree:** does the spread of individual scores shrink when everyone consults the same tool, and does accuracy follow? **Threat:** choosing cases with a known answer, which may already be in the data the model was trained on.
+:::
+
+## Three questions to take to the next forum
+**Who has read it?** If nobody apart from the author can explain the request, the real decision has already been taken somewhere else.
+
+**Who is not here and will feel it?** The forum exists because of that person. If they have not spoken, its reason for being has not been met.
+
+**Which of last year's decisions has changed something?** The two Brazilian studies, with all their limits, point the same way: the committee is worth the path that comes after it. A decision that never reached the budget, the plan or the code was a good conversation.

@@ -1,0 +1,598 @@
+# ideia
+## Um fórum existe quando uma escolha não cabe em um time só
+Um time que decide e sofre as consequências não precisa de fórum. O problema aparece quando quem escolhe e quem paga são pessoas diferentes. Cinco áreas podem criar cinco cadastros de clientes, cada um razoável para quem o criou, e a conta cair no colo de quem atende a cliente que mudou de endereço. Economistas chamam esse efeito sobre terceiros de **externalidade**. O fórum é uma das formas de pôr na mesma sala quem escolhe e quem sente.
+
+::: definicao Fórum de arquitetura
+Um grupo com composição conhecida e com **autoridade** para decidir uma classe declarada de escolhas técnicas que ultrapassam um time. Ele fica descrito por sete campos: o que recebe, até onde vai a alçada, o que o pedido precisa trazer, quem participa, qual regra fecha a decisão, em que prazo responde e com que saídas. Um oitavo campo, o **recurso**, diz a quem se leva a discordância.
+:::
+
+Esta definição em campos é da aula. Ela junta o que a literatura costuma separar. Oliver e colegas, em uma revisão sobre trabalho de comitês, observam que "comitê" e "conselho" têm significados parecidos: pessoas designadas para uma função ou um assunto em particular [@oliver2018, p. 2]. Kotusev e colegas descrevem os corpos de governança de arquitetura como grupos de arquitetas e arquitetos que tomam decisões de planejamento importantes e concedem aprovações [@kotusev2023]. Reiter, em dissertação sobre quatro empresas alemãs, põe a ênfase em outro lugar: o conselho de arquitetura representa as partes interessadas e cuida da coerência entre as partes, do reuso, da conformidade e da transparência dos motivos [@reiter2019, p. 60].
+
+As três descrições não se contradizem, e a diferença entre elas é prática. Se o fórum é feito de especialistas, ele tende a decidir bem sobre técnica e mal sobre quem perde. Se é feito de representantes, acontece o inverso. A composição já é uma decisão de arquitetura.
+
+| Nome que se usa | O que o distingue | Pergunta que revela a confusão |
+|---|---|---|
+| Fórum de arquitetura | Decide uma classe de escolhas que cruza times | Quem pode dizer não, e com que efeito? |
+| Comunidade de prática | Aprende e propõe, com participação voluntária | O que acontece se ninguém seguir a proposta? |
+| Comitê de portfólio | Decide em que gastar e em que ordem | Ele discute o desenho ou o orçamento? |
+| Comitê de mudanças | Libera entregas para produção | Ele vê a escolha ou só o pacote pronto? |
+| Grupo consultivo | Dá parecer a quem decide | De quem é o nome na decisão? |
+
+Nas quatro empresas estudadas por Reiter havia conselho de arquitetura e diretoria executiva; em três, comunidade de prática; em três, conselho de portfólio de produtos; em duas, centro de excelência [@reiter2019, p. 62]. Fóruns quase nunca vivem sozinhos. Boa parte da demora nasce do pedido que visita três deles sem que ninguém saiba qual encerra o assunto.
+
+O TOGAF dedica um capítulo ao conselho de arquitetura, no volume sobre capacidade e governança. O texto oficial pede cadastro para leitura, e nesta pesquisa ele não abriu para nós. Por isso esta aula não atribui ao TOGAF nenhuma regra de composição ou de quórum. Os lugares do ciclo em que o fórum aparece estão em [aula:prelim], [aula:faseg] e [aula:faseh].
+
+## A assinatura pode estar com o fórum e a escolha com outra pessoa
+Em 1997, Philippe Aghion e Jean Tirole separaram duas coisas que o organograma mistura. **Autoridade formal** é o direito de decidir. **Autoridade real** é o controle efetivo sobre a decisão. A segunda depende de quem tem a informação [@aghion1997, p. 1-2].
+
+O raciocínio cabe em uma cena. A presidente do fórum pode recusar qualquer proposta. Na véspera, porém, chegaram onze propostas de vinte páginas. Ela não leu nove. Diante de uma proposta que não entende, recusar por sorteio seria pior do que aceitar a sugestão de quem estudou o caso. Então ela aprova. Aghion e Tirole mostram que isso é racional: uma chefia mal informada carimba a proposta do subordinado por receio de escolher algo pior, e com excesso de atividades sob sua autoridade formal ela perde o controle e endossa, sem querer, muitos projetos ruins [@aghion1997, p. 3].
+
+```svg alt="Duas situações com a mesma assinatura. Quando o fórum leu e entendeu, quem escolhe é o fórum. Quando não teve tempo de ler, o fórum assina e quem escolheu foi o time" legenda="Compare as caixas cheias. A assinatura é igual nas duas linhas, e a escolha mudou de lugar. Autoridade formal é assinar; autoridade real é escolher."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="16" width="380" height="100" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="42" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">O fórum leu e entendeu</text><rect x="24" y="56" width="140" height="44" rx="8" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><text x="94" y="83" font-size="15" fill="#e6edf3" text-anchor="middle">fórum assina</text><path d="M168 78L213.0 78.0" stroke="#6aaeff" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(213.0 78.0) rotate(0)"/><rect x="226" y="56" width="150" height="44" rx="8" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="301" y="83" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">fórum escolhe</text><rect x="10" y="134" width="380" height="100" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="24" y="160" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">O fórum não teve tempo de ler</text><rect x="24" y="174" width="140" height="44" rx="8" fill="#0f1419" stroke="#facc15" stroke-width="2"/><text x="94" y="201" font-size="15" fill="#e6edf3" text-anchor="middle">fórum assina</text><path d="M168 196L213.0 196.0" stroke="#facc15" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(213.0 196.0) rotate(0)"/><rect x="226" y="174" width="150" height="44" rx="8" fill="#facc15" stroke="none" stroke-width="2"/><text x="301" y="201" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">time escolhe</text></svg>
+```
+
+A consequência contraria o senso comum. Quem quer mais controle costuma ampliar a lista do que passa pelo fórum. No modelo, a lista maior divide a mesma atenção por mais itens, e o controle real **diminui**. O fórum que decide tudo é o que menos escolhe.
+
+Os autores apontam outros fatores que passam autoridade real a quem propõe, mesmo quando a formal fica em cima: urgência, reputação de não interferir no que importa pouco, boa medição de desempenho e várias chefias que precisam concordar para intervir [@aghion1997, p. 3]. Cada um tem versão no dia a dia de um fórum. O pedido que chega com prazo para amanhã já foi decidido por quem o trouxe.
+
+::: exemplo Um caso documentado fora das empresas
+Sharma, Savarimuthu e Stanger estudaram vinte anos de mensagens da comunidade que decide as mudanças da linguagem Python. O líder do projeto tinha a palavra final e podia contrariar todos. Na maioria das propostas, contam os autores, ele ratificou uma posição a que a comunidade já tinha chegado; em um único caso registrado, decidiu contra a maioria [@sharma2021]. A autoridade formal era de uma pessoa. A real, quase sempre, de quem discutia.
+:::
+
+Carimbar, portanto, tem duas leituras. Pode ser abandono: ninguém leu. Pode ser confiança: a discussão aconteceu antes, à vista de todos, e o fórum confirmou. Em uma das empresas estudadas por Reiter, o conselho de arquitetura não decidia nada na reunião, porque princípios e decisões vinham prontos das comunidades [@reiter2019, p. 64]. Uma taxa de aprovação alta não distingue as duas situações. O que distingue é a existência de discussão registrada antes.
+
+## A alçada fica onde a informação e o interesse apontam para o mesmo lado
+Alçada é a resposta à pergunta "quem decide o quê sem perguntar a ninguém". O modelo de Aghion e Tirole ajuda a escolher, porque mostra o que se ganha e o que se perde.
+
+Delegar de verdade, sem poder de voltar atrás, aumenta a **iniciativa**: quem sabe que não será atropelado investe mais em estudar o problema. O custo é a **perda de controle**: a pessoa vai escolher o que prefere, e nem sempre é o que a organização preferiria [@aghion1997, p. 3]. O peso de cada lado depende da **congruência**, a chance de que a melhor opção para o time seja também boa para o todo.
+
+| O pedido | Quem sabe mais | Interesses alinhados? | Onde pôr a alçada |
+|---|---|---|---|
+| Biblioteca interna de um serviço | O time | Sim | No time |
+| Formato de uma mensagem que oito times leem | Repartido | Em parte | No fórum, com quem lê |
+| Fornecedor com contrato de cinco anos | Repartido | Pouco: o custo de sair é de outra pessoa | No fórum, com finanças e jurídico |
+| Mudança que toca dado pessoal | Quem conhece a norma | Conflito possível com o prazo | Fora do time e fora do fórum |
+
+A última linha merece atenção. Há escolhas em que nem o fórum tem alçada: ele recebe o parecer de quem responde pelo risco e convive com ele. A divisão entre quem opera, quem questiona e quem audita está em [aula:tresLinhas], e a volta possível de cada escolha, em [aula:reversivel].
+
+O critério do custo, tão comum, é um substituto grosseiro. O cadastro único da Tamborim custava 30 mil, menos que o limite de 50 mil, e mesmo assim precisava ir ao fórum, porque cruzava cinco áreas. Dinheiro mede o tamanho da despesa de quem pediu. O que interessa é o tamanho do efeito em quem não pediu. A parte "Linha a linha", mais abaixo, mostra como tirar um limite em dinheiro de uma conta explícita, e quanto ele muda quando o fórum demora.
+
+## Uma reunião pode decidir muito e resolver pouco
+Em 1972, Cohen, March e Olsen propuseram olhar algumas organizações como **anarquias organizadas**: preferências mal definidas, processos que nem os membros entendem e participação que muda de uma semana para outra. Eles usaram universidades como exemplo e disseram que a descrição serve a qualquer organização, em parte e em parte do tempo [@cohen1972, p. 1].
+
+A imagem que ficou famosa é a da lata de lixo. Cada oportunidade de decidir é uma lata em que as pessoas jogam problemas e soluções conforme aparecem. Um problema procura uma reunião onde caiba; uma solução procura um problema que a justifique; uma pessoa procura uma decisão em que participar. O modelo descreve três formas de uma decisão sair [@cohen1972, p. 8]:
+
+- **Por resolução:** o grupo trabalha no problema até ter energia bastante para resolvê-lo.
+- **Por descuido** (*oversight*): a decisão sai depressa, sem que ninguém note os problemas ligados a ela.
+- **Por fuga** (*flight*): os problemas abandonam aquela decisão e vão se prender a outra; agora dá para decidir, e nada foi resolvido.
+
+Nas simulações do artigo, em média, 12,3 dos 20 problemas terminavam sem solução, embora quase todas as escolhas fossem feitas [@cohen1972, p. 9]. Das escolhas feitas, 40% resolviam problemas; com carga leve eram 55%, e com carga moderada, 30% [@cohen1972, p. 9]. Decidir e resolver são contas separadas.
+
+::: debate O modelo resistiu ao tempo?
+O programa de 1972 recebeu críticas duras. Bendor, Moe e Shotts notaram, entre outros pontos, que no código original problemas e pessoas se moviam em bloco, de modo que o texto descrevia um mecanismo e o programa executava outro. Fioretti e Lomi relatam essa crítica e refizeram o modelo com agentes independentes. Das oito conclusões originais, cinco se confirmaram, entre elas a de que a maioria das decisões sai por descuido; três não se sustentaram [@fioretti2008].
+
+O que fica é um mecanismo plausível, reproduzido em outra implementação. O que falta é medida direta: os dois trabalhos são simulações, e nenhum deles observou um fórum de arquitetura.
+:::
+
+Traduza para a ata. "Vamos aprofundar" é uma fuga: o problema sai desta reunião e procura outra. "Aprovado", sem que ninguém tenha citado as quatro áreas afetadas, é um descuido. As três linhas da etiqueta, o quê, quem e quando, servem para impedir que as duas saídas pareçam uma resolução.
+
+## Decidir e aconselhar são serviços diferentes
+Um fórum pode ser **deliberativo**, quando a decisão é dele, ou **consultivo**, quando ele dá parecer e outra pessoa decide. Misturar os dois é a origem mais comum da pergunta "mas isso foi aprovado ou não?".
+
+Há dado brasileiro sobre isso. Em dissertação de 2018 na Universidade Católica de Brasília, Adriana Salgueiro leu os atos de criação de 24 comitês de tecnologia de ministérios e órgãos da administração direta. Metade se declarava deliberativa. Outros 12,5% eram consultivos e 8,3% se diziam diretivos e consultivos ao mesmo tempo. Em 29,2% dos casos, sete comitês, o ato não dizia qual era a natureza [@salgueiro2018, p. 114].
+
+A omissão tinha efeito jurídico. A mesma dissertação cita uma instrução normativa federal de 2014, sobre contratações de tecnologia, segundo a qual, se o comitê não fosse deliberativo, as aprovações caberiam à autoridade máxima do órgão [@salgueiro2018, p. 88]. Quem não escrevia a palavra ficava sem saber de quem era a assinatura. Não conferimos se aquela instrução segue em vigor; ela entra aqui como história.
+
+Ser consultivo não é ser menor. Em um estudo com quinze arquitetas e arquitetos de uma empresa europeia de software, 53% dos times diziam decidir no estilo **consultivo**: uma pessoa decide depois de ouvir as outras. O motivo dado era evitar impasse e decidir a tempo, sem perder a opinião do time. No mesmo estudo, a maioria via com bons olhos os grupos de direção de arquitetura, e a consulta a eles era em geral voluntária [@dasanayake2017]. É uma empresa e são quinze entrevistas. A pista, mesmo assim, é boa: um fórum que ajuda a reduzir a complexidade do problema é procurado.
+
+# imagine
+## A oficina acerta na etiqueta e esconde quem não está no balcão
+A comparação acerta no essencial: quem deixa a bicicleta quer sair com uma resposta que possa usar. Ela engana em três pontos.
+
+**Na oficina, só há uma dona.** A bicicleta é de quem a levou, e o conserto não atrapalha a vizinha. No fórum, o pedido de um time mexe na vida de outros, e muitos deles nem sabem que a bicicleta entrou. Uma etiqueta completa teria uma quarta linha: quem perde com esta decisão, e se essa pessoa foi ouvida.
+
+**A oficina conhece bicicletas.** Quem conserta sabe mais do que quem pede. No fórum é comum ser o contrário: o time estudou o caso por três semanas e o grupo tem vinte minutos. O papel do fórum é trazer o que o time não tinha como saber, como a mudança que outra área planeja para março.
+
+**A oficina não disputa quem passa primeiro.** Na pauta, a ordem é poder. Veremos mais abaixo um caso em que a ordem das votações escolhe o vencedor, com as mesmas pessoas e as mesmas preferências.
+
+# preveja
+## A reunião tende a repetir o que todas as pessoas já sabem
+Imagine que o fórum tem todas as informações de que precisa, só que espalhadas. Três fatos são conhecidos por todo mundo e favorecem a opção A. Outros três, que juntos mostram que B é melhor, estão cada um na cabeça de uma pessoa. Psicólogas sociais chamam essa situação de **perfil oculto**. O que você acha que acontece na conversa?
+
+```svg alt="Três pessoas na reunião. As três conhecem os fatos A, B e C. Cada uma conhece mais um fato que as outras não têm" legenda="Conte os azuis: são três fatos repetidos nove vezes. Os amarelos são três fatos, e cada um depende de uma pessoa falar."
+<svg viewBox="0 0 400 228" font-family="system-ui"><rect width="400" height="228" fill="#0f1419"/><rect x="12" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="72" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Vendas</text><rect x="22" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="37" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="57" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="72" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="92" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="107" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="72" cy="114" r="20" fill="#facc15"/><text x="72" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">1</text><rect x="140" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Dados</text><rect x="150" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="165" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="185" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="200" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="220" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="235" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="200" cy="114" r="20" fill="#facc15"/><text x="200" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">2</text><rect x="268" y="12" width="120" height="140" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="328" y="34" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Risco</text><rect x="278" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="293" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">A</text><rect x="313" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="328" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">B</text><rect x="348" y="46" width="30" height="30" rx="5" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="363" y="67" font-size="15" fill="#0f1419" text-anchor="middle" font-weight="700">C</text><circle cx="328" cy="114" r="20" fill="#facc15"/><text x="328" y="120" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">3</text><rect x="12" y="170" width="16" height="16" rx="3" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="36" y="184" font-size="15" fill="#e6edf3" text-anchor="start">o que as três pessoas já sabem</text><circle cx="20" cy="208" r="8" fill="#facc15"/><text x="36" y="213" font-size="15" fill="#e6edf3" text-anchor="start">o que só uma delas sabe</text></svg>
+```
+
+A previsão comum é que a discussão faça os fatos aparecerem. O resultado típico é outro. Grupos discutem mais o que já era compartilhado do que o que só uma pessoa sabe, e com isso confirmam a opção pior [@nicholson2021, p. 2]. Uma metanálise de Lu, Yuan e McLeod reuniu 65 estudos feitos em 25 anos. Segundo o relato de Nicholson e colegas, a parcela da informação exclusiva que chegou a ser posta em comum teve correlação de 0,56 com a qualidade da decisão [@nicholson2021, p. 2]. É uma correlação grande para a área. São, porém, tarefas de laboratório construídas para ter uma resposta certa, o que um fórum real raramente tem.
+
+O mesmo artigo relata um experimento que muda uma regra pequena. Quando os participantes conheciam a preferência dos colegas antes de discutir, 28% achavam a melhor opção; sem essa informação, 61%. Em grupos presenciais, quem trocava primeiro os fatos e só depois as preferências acertava em 40% das vezes, contra 7% de quem fazia o inverso [@nicholson2021, p. 3-4].
+
+::: exemplo Uma regra de pauta que nasce daí
+Na página do pedido, a primeira parte tem só fatos, e cada área acrescenta por escrito um fato que as outras provavelmente não conhecem. A recomendação vem na última seção. Na reunião, a pessoa mais antiga fala por último. É uma aplicação da aula. Os estudos testaram a ordem entre fatos e preferências, e não este formulário.
+:::
+
+## Especialistas discordam mais do que elas mesmas esperam
+Outra previsão otimista: duas revisoras experientes, com a mesma proposta e as mesmas instruções, chegarão a notas parecidas. Pier e colegas reproduziram o processo de avaliação de projetos dos institutos nacionais de saúde dos Estados Unidos. Foram 43 pessoas revisoras e 25 projetos reais. O coeficiente que mede a concordância entre as notas deu zero, com intervalo de 95% de 0 a 0,14 [@pier2018]. Duas notas do mesmo projeto eram tão parecidas quanto notas de projetos diferentes.
+
+Cuidado ao transportar o número. A amostra só tinha projetos de boa qualidade, todos financiados cedo ou tarde, e os próprios autores dizem que a concordância poderia ser maior com projetos mais variados. Pesquisa em saúde também não é arquitetura. A lição que sobrevive é de método: se o seu fórum nunca pediu a duas pessoas que avaliassem o mesmo pedido em separado, ele não sabe se o resultado depende do pedido ou de quem estava na sala.
+
+## "O fórum fica mais duro perto do almoço" é uma história que vale desconfiar
+Um dos estudos mais contados sobre decisões em série analisou 1.112 julgamentos de pedidos ligados à liberdade condicional em Israel, feitos por oito juízes. A parcela de respostas favoráveis caía de cerca de 65% para quase zero ao longo de cada sessão e voltava a 65% depois do intervalo [@danziger2011]. Virou exemplo de palestra: decisões dependeriam da fome de quem decide.
+
+Em 2016, Andreas Glöckner simulou um juiz perfeitamente racional, sem fome nem cansaço. Decisões favoráveis levavam mais tempo, 7,4 minutos contra 5,2. Um juiz que evita começar um caso longo pouco antes da pausa deixa os casos favoráveis para a sessão seguinte. Com cinco minutos restantes, 12% dos casos favoráveis ainda caberiam, contra 46% dos desfavoráveis. A simulação produziu uma queda de tamanho parecido com a observada [@glockner2016]. A conclusão do artigo é que o efeito foi superestimado, e não que ele é zero.
+
+Para um fórum, a versão corrigida é mais útil do que a original. O fim da pauta é diferente do começo porque **os itens que sobram para o fim são diferentes**. Antes de culpar o cansaço, olhe quem monta a ordem e quais pedidos sempre ficam para a próxima.
+
+## Mais aprovação parece mais segurança
+A quarta previsão é a mais cara. Depois de um incidente, a reação comum é acrescentar uma aprovação. O relatório DORA de 2019 separou dois processos de liberação de mudanças: um leve e claro, outro pesado, com aprovação de um comitê ou de uma gerente sênior de fora do time. Quem trabalhava com o processo pesado tinha 2,6 vezes mais chance de estar no grupo de pior desempenho de entrega, e a pesquisa não encontrou indício de menos falhas [@dora2019, p. 50]. Quem entendia com clareza o caminho para aprovar uma mudança tinha 1,8 vez mais chance de estar no grupo de elite [@dora2019, p. 52].
+
+O resultado é sobre liberar código, e não sobre escolher arquitetura. Os limites dele estão na parte "Quebre de propósito".
+
+# rodar
+## Exigir mais votos troca um erro por outro
+Um fórum erra de dois jeitos: aprova uma proposta ruim ou recusa uma boa. Em 1984, Raaj Sah e Joseph Stiglitz propuseram que a forma como as pessoas são organizadas muda o modo como os erros individuais se somam, ainda que a capacidade de cada uma seja a mesma [@sah1984]. Em 1988, incluíram os comitês e perguntaram qual é o tamanho e o grau de consenso ideais [@sah1988].
+
+Dá para refazer a ideia com uma conta. Suponha que cada pessoa, sozinha, aprove uma proposta boa com chance $p_b$ e uma ruim com chance $p_r$, e que todas julguem sem copiar as outras. Se o fórum tem $n$ pessoas e exige $k$ votos, a chance de aprovar é
+
+$$ A(n,k,p) = \sum_{j=k}^{n} \binom{n}{j} p^{j} (1-p)^{n-j} $$
+
+A soma percorre todas as formas de ter pelo menos $k$ votos favoráveis. O código usa cinco pessoas, $p_b = 0{,}8$ e $p_r = 0{,}3$. Os números são inventados.
+
+```python rodar
+from math import comb
+
+
+def aprova(n, k, p):
+    """Chance de pelo menos k de n pessoas dizerem sim."""
+    return sum(comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
+
+
+print("votos  boa passa  ruim passa")
+for k in range(1, 6):
+    boa, ruim = aprova(5, k, 0.8), aprova(5, k, 0.3)
+    print(f"{k} de 5 {boa:10.1%} {ruim:11.1%}")
+
+print("\nperda esperada por proposta (60% são boas)")
+casos = {"ruim custa 5x": (20, 100), "boa vale 5x": (100, 20)}
+for nome, (perde_boa, perde_ruim) in casos.items():
+    custos = [
+        0.6 * (1 - aprova(5, k, 0.8)) * perde_boa + 0.4 * aprova(5, k, 0.3) * perde_ruim
+        for k in range(1, 6)
+    ]
+    melhor = custos.index(min(custos)) + 1
+    print(nome, [round(c, 1) for c in custos], "melhor:", melhor)
+```
+
+```svg alt="Barras para cinco regras de votação. De 1 a 5 votos exigidos, a boa ideia recusada sobe de zero para 67 por cento e a má ideia aprovada cai de 83 para zero" legenda="Leia da esquerda para a direita. Exigir mais votos troca um erro pelo outro. Nenhuma regra zera os dois."
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="14" y="24" font-size="15" fill="#a9b7c6" text-anchor="start">erros em %</text><rect x="34" y="195.9535" width="24" height="0.0465" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="62" y="67.03999999999999" width="24" height="128.96" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="60" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">1/5</text><rect x="106" y="194.915" width="24" height="1.085" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="134" y="122.83999999999999" width="24" height="73.16000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="132" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">2/5</text><rect x="178" y="187.01" width="24" height="8.99" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="206" y="170.735" width="24" height="25.265" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="204" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">3/5</text><rect x="250" y="155.235" width="24" height="40.765" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="278" y="191.195" width="24" height="4.805000000000001" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="276" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">4/5</text><rect x="322" y="91.83999999999999" width="24" height="104.16000000000001" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><rect x="350" y="195.69" width="24" height="0.31000000000000005" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="348" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">5/5</text><path d="M20 196H388" stroke="#a9b7c6" stroke-width="2"/><rect x="150" y="30" width="14" height="14" rx="2" fill="#6aaeff" stroke="none" stroke-width="0"/><text x="170" y="43" font-size="15" fill="#e6edf3" text-anchor="start">boa ideia recusada</text><rect x="150" y="54" width="14" height="14" rx="2" fill="#fb8b8b" stroke="none" stroke-width="0"/><text x="170" y="67" font-size="15" fill="#e6edf3" text-anchor="start">má ideia aprovada</text><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">votos exigidos para aprovar</text></svg>
+```
+
+Repare em três coisas. A maioria simples, 3 de 5, é melhor do que uma pessoa sozinha **nos dois erros**: aprova 94,2% das boas, contra 80%, e 16,3% das ruins, contra 30%. A unanimidade quase elimina a proposta ruim e recusa duas de cada três boas. E a melhor regra depende do que dói mais: com proposta ruim cinco vezes mais cara, 4 de 5; com proposta boa cinco vezes mais valiosa, 2 de 5.
+
+A teoria tem apoio em campo, em outro ramo. Felipe Csaszar examinou mais de 150 mil decisões de compra de ações em 609 fundos. Elevar o consenso exigido para aprovar veio junto com mais oportunidades boas perdidas, menos escolhas ruins e menos projetos aprovados [@csaszar2012]. Em 2026, ele e John Eklund levaram a conta para o apetite por risco: um grupo que exige unanimidade se comporta como se fosse mais avesso ao risco do que os membros; um em que uma pessoa pode aprovar sozinha, como se gostasse mais de risco [@csaszar2026].
+
+::: teorema A regra única desperdiça
+Se um fórum recebe propostas de dois tipos, um em que o erro caro é aprovar e outro em que o erro caro é recusar, então uma regra de votação única não pode ser a melhor para os dois, exceto quando as regras ótimas coincidem.
+:::
+
+::: demonstracao Com os números da aula
+Chame de $L_k$ a perda esperada com $k$ votos. No primeiro caso o menor valor é $L_4 = 4{,}4$; no segundo, $L_2 = 4{,}2$. Os mínimos são únicos nos dois casos. Se a regra for $k = 4$ para todos, o segundo tipo perde $16{,}0$ em vez de $4{,}2$. Se for $k = 2$, o primeiro perde $19{,}0$ em vez de $4{,}4$. Se for $k = 3$, os dois ficam acima do mínimo, com $7{,}2$ e $4{,}8$. Logo, nenhum $k$ único alcança o menor valor nos dois tipos. O enunciado geral segue do mesmo argumento: uma regra comum só alcança os dois mínimos se pertencer aos dois conjuntos de regras ótimas. $\blacksquare$
+:::
+
+O enunciado é da aula, inspirado na pergunta dos autores sobre o consenso ótimo. A aplicação é direta. Contratar um fornecedor por cinco anos pede mais gente convencida. Deixar um time testar uma ideia por três semanas pede uma pessoa disposta a dizer sim.
+
+## A conta depende de as pessoas pensarem separadas
+O ganho da maioria vem da **independência**. Marie-Jean de Condorcet já tinha visto isso em 1785: se cada pessoa acerta mais do que erra, e se os votos são independentes, a maioria acerta mais do que uma pessoa só, e o acerto cresce com o tamanho do grupo. A enciclopédia de filosofia de Stanford, ao explicar o teorema, avisa que essas condições são muito idealizadas [@list2022].
+
+Suponha que, com chance $c$, todo o grupo siga a primeira voz, e que com chance $1-c$ cada pessoa pense por si. A chance de aprovar vira
+
+$$ A_c = c\,p + (1-c)\,A(n,k,p) $$
+
+Com $c = 0{,}5$, o fórum de cinco pessoas aprova 87,1% das boas, em vez de 94,2%, e 23,2% das ruins, em vez de 16,3%. Metade do ganho sumiu, e as cinco horas de trabalho continuam sendo pagas. Convidar mais gente não corrige: com $c = 1$, um auditório vale uma pessoa.
+
+É por isso que voto ou parecer escrito **antes** da conversa não é burocracia. Ele compra independência. Na revisão de Oliver e colegas, métodos formais de consenso se saíram, em geral, melhor do que a conversa informal, e entre os motivos prováveis está o julgamento individual feito em sigilo [@oliver2018, p. 7]. As autoras avisam que o motivo exato não é conhecido.
+
+## Um fórum sobrecarregado perde a escolha e pode até ganhar com isso
+Agora o modelo de Aghion e Tirole, com formas simples de custo. O fórum se esforça $E$ para entender a proposta; o time se esforça $e$ para achar uma boa. O ganho do fórum com a sua opção preferida é $B$, e $\alpha$ é a congruência: a parte desse ganho que ele recebe quando vale a preferida do time. Com o fórum no comando, cada lado escolhe o esforço que equilibra o ganho e o custo [@aghion1997, p. 8-10]:
+
+$$ (1-\alpha e)\,B = c_F\,E \qquad (1-E)\,b = e $$
+
+A primeira equação diz que o fórum lê menos quando confia no time. A segunda diz que o time estuda menos quando espera ser atropelado. O símbolo $c_F$ é o custo de ler: sobe quando a pauta incha. O custo quadrático é escolha da aula, para que a conta caiba em poucas linhas.
+
+```python rodar
+B, b, beta = 1.0, 0.8, 0.6  # ganhos e congruência do time
+
+
+def guarda(alfa, custo):
+    """O fórum guarda a palavra final."""
+    x, y = B / custo, b
+    e = y * (1 - x) / (1 - alfa * x * y)
+    E = x * (1 - alfa * e)
+    ganho = E * B + (1 - E) * e * alfa * B - custo * E * E / 2
+    return E, e, ganho
+
+
+def delega(alfa, custo):
+    """O time tem a palavra final; o fórum só sugere."""
+    x, y = B / custo, b
+    E = x * (1 - y) / (1 - beta * x * y)
+    e = y * (1 - beta * E)
+    return e * alfa * B + (1 - e) * E * B - custo * E * E / 2
+
+
+print("alfa custo | fórum lê  time propõe  carimbo | melhor")
+for alfa in (0.2, 0.6):
+    for custo in (1.5, 3, 9):
+        E, e, g = guarda(alfa, custo)
+        d = delega(alfa, custo)
+        quem = "guardar" if g > d else "delegar"
+        print(
+            f"{alfa:4} {custo:5} | {E:8.2f} {e:12.2f}"
+            f" {(1 - E) * e:8.2f} | {quem} ({g:.2f} x {d:.2f})"
+        )
+```
+
+A coluna do meio é a chance de carimbo: o time achou uma opção e o fórum assinou sem entender. Quando ler fica seis vezes mais caro, ela sai de 0,11 para 0,66 no primeiro bloco. A última coluna mostra o que isso significa. Com pouca congruência, 0,2, guardar a palavra final rende mais, mesmo com o fórum cheio. Com congruência de 0,6, delegar rende mais em todas as linhas, e a diferença é pequena.
+
+Há um detalhe que o senso comum não prevê. No segundo bloco, o fórum que guarda a decisão fica **melhor** quando ler encarece: de 0,43 para 0,47. A sobrecarga o impede de interferir, e o time passa a estudar mais. É o que Aghion e Tirole chamam de efeito ambíguo da sobrecarga [@aghion1997, p. 11]. Quem melhora "por estar sem tempo" está recebendo um recado: aquela alçada deveria ser do time, por escrito.
+
+::: limite O que o modelo deixa de fora
+Uma proposta por vez, uma chefia, um time, ganhos conhecidos e ninguém de fora prejudicado. Se a escolha do time causa dano a uma terceira área, o termo $\alpha$ do fórum precisa incluir esse dano, e isso só acontece se a área estiver representada. O modelo ajuda a fazer a pergunta. Ele não calcula a alçada da sua organização.
+:::
+
+## O calendário cobra antes de a reunião começar
+Muito fórum demora sem estar ocupado. Se ele se reúne a cada $T$ dias úteis e os pedidos chegam em qualquer dia com a mesma chance, a espera média até a próxima reunião é $T/2$. Se uma fração $q$ dos pedidos é devolvida na reunião por falta de informação e volta na seguinte, cada devolução custa mais $T$. O número médio de devoluções é $q/(1-q)$, então
+
+$$ W = \frac{T}{2} + \frac{q}{1-q}\,T $$
+
+Com reunião quinzenal, $T = 10$ dias úteis, e 40% de devoluções, a espera média é $5 + 6{,}7 = 11{,}7$ dias. Reunir-se toda semana baixa para 5,8. Manter a quinzena e fazer a triagem no mesmo dia, de modo que ninguém seja devolvido na reunião, baixa para 5,0. A triagem diária ganha da reunião semanal e custa menos horas do grupo inteiro. A conta supõe que a triagem elimina as devoluções e que a pauta comporta todos os pedidos. Quando não comporta, forma-se fila, e o assunto passa a ser o de [aula:little]. O prazo por tipo de decisão está em [aula:relogiodecisao].
+
+# linhas
+## Um decreto brasileiro já escreveu o que uma carta de fórum precisa ter
+Quem monta um fórum costuma começar pelos convites. A administração pública federal foi obrigada a começar por outro lugar. O Decreto nº 12.002, de 22 de abril de 2024, tem um capítulo inteiro sobre **colegiados**, o nome jurídico para comitês, comissões e conselhos. Ele vale para o governo federal, e não para empresas. Lido como lista de verificação, serve a qualquer fórum, porque cada item nasceu de um defeito conhecido.
+
+**Antes de criar.** O processo precisa indicar por que a questão pede um colegiado, e não uma autoridade singular; por que ele deve ser permanente, se não tiver data para acabar; e quais colegiados já tratam de matéria parecida (art. 37, I a III). O texto ainda recusa um motivo muito comum: a mera necessidade de reuniões eventuais para debate ou articulação não justifica criar um colegiado (art. 38, § 1º) [@decreto12002].
+
+**Ao criar.** O ato indica competências; composição e quem preside; **quórum de reunião e quórum de aprovação**; periodicidade e forma de convocar reunião extraordinária; possibilidade de participar por vídeo; quem faz a secretaria; regimento, quando for o caso; relatórios; e a data de encerramento, se for temporário (art. 38) [@decreto12002].
+
+**Enquanto espera.** Pedida a anuência de um órgão que vai participar ou ser afetado, o silêncio por quinze dias úteis conta como concordância (art. 36, § 6º) [@decreto12002]. É uma **opção padrão** com prazo, prevista em norma.
+
+**Quando para.** Um colegiado permanente sem registro de reunião por um ano deve ser extinto ou retomado, com as medidas necessárias, se for essencial (art. 44) [@decreto12002]. A norma prevê a própria inutilidade.
+
+O decreto separa finalidades: assessorar, articular, monitorar, formular propostas, normatizar assuntos internos e deliberar (art. 34). E esclarece que, se o colegiado foi criado para propor, o resultado é recebido como sugestão (art. 38, § 2º) [@decreto12002]. É a distinção entre conselho e decisão que faltava em sete dos 24 comitês de Salgueiro.
+
+## O regulador de bancos pede registro e independência
+Para o comitê de riscos de instituições financeiras, a Resolução CMN nº 4.557, de 2017, traz exigências de outro tipo. O comitê precisa manter registros de suas deliberações e decisões (art. 45, § 1º, VI), ter pelo menos três integrantes (§ 2º), e o regimento deve dizer o número máximo de integrantes, as regras de funcionamento, a periodicidade mínima, a forma de prestar contas e o prazo de mandato, quando houver (§ 3º). A maioria não pode ter sido empregada da instituição nos últimos seis meses nem participar das decisões executivas (§ 5º) [@cmn4557].
+
+Um fórum de arquitetura não é um comitê de riscos, e essas regras não se aplicam a ele. O contraste ensina duas coisas. O regulador fixa um **máximo** a ser declarado, coisa que quase nenhum fórum faz. E ele se preocupa com quem não tem interesse direto no resultado, o que um fórum formado só por quem lidera times nunca terá.
+
+## Sete campos, uma página
+Com as duas normas e a evidência das seções anteriores, a carta da Tamborim fica assim. Os valores são inventados.
+
+| Campo | O que a Tamborim escreveu | De onde vem a exigência |
+|---|---|---|
+| Finalidade | Decidir escolhas que atingem mais de uma área ou prendem a empresa por mais de um ano. Não discute prioridade nem orçamento | Decreto, arts. 34 e 38, I |
+| Alçada | Até uma área e 50 mil reais, o time decide e registra. Dado pessoal ou norma do setor: parecer de quem responde pelo risco, antes | Autoridade real; três linhas |
+| Entrada | Uma página: fatos, duas opções comparadas, quem é afetado, custo da espera. Recomendação por último | Perfil oculto |
+| Composição | Seis cadeiras: três times, dados, operação e atendimento. Teto de oito. Mandato de um ano, com metade trocada a cada semestre | Revisão de comitês; decreto; resolução |
+| Regra de decisão | Consenso por objeção. Sem ele, quem preside decide e escreve por quê. Contrato acima de um ano: 5 de 6 | Votos e erros |
+| Prazo | Triagem em 1 dia útil. Decisão em até 5. Vencido o prazo, vale a proposta do time, salvo se tocar norma | Opção padrão |
+| Saída | Aprovado, aprovado com condição, recusado com alternativa ou devolvido com pedido claro. Sempre com responsável e data de revisão | Ata que se cumpre |
+| Recurso e fim | Discordância vai à diretoria de tecnologia, uma vez, por escrito. Sem reunião por seis meses, o fórum acaba | Decreto, art. 44 |
+
+```svg alt="O pedido de uma página entra na triagem, que responde em até um dia útil. Da triagem ele volta com o que falta, fica no time ou segue para decisão em até cinco dias úteis, de onde sai com o quê, quem e quando" legenda="Siga o ponto amarelo. Há três saídas, e cada uma tem prazo. Não existe uma caixa chamada em análise."
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="10" y="14" width="170" height="56" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="95" y="38" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Pedido</text><text x="95" y="59" font-size="15" fill="#a9b7c6" text-anchor="middle">uma página</text><rect x="10" y="104" width="170" height="56" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="95" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Triagem</text><text x="95" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle">até 1 dia útil</text><rect x="10" y="194" width="170" height="56" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="95" y="218" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Decisão</text><text x="95" y="239" font-size="15" fill="#a9b7c6" text-anchor="middle">até 5 dias úteis</text><path d="M95 72L95.0 93.0" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#a9b7c6" transform="translate(95.0 93.0) rotate(90)"/><path d="M95 162L95.0 183.0" stroke="#a9b7c6" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#a9b7c6" transform="translate(95.0 183.0) rotate(90)"/><rect x="236" y="14" width="154" height="56" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="313" y="38" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Volta</text><text x="313" y="59" font-size="15" fill="#a9b7c6" text-anchor="middle">diz o que falta</text><rect x="236" y="104" width="154" height="56" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="313" y="128" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Fica no time</text><text x="313" y="149" font-size="15" fill="#a9b7c6" text-anchor="middle">e é registrado</text><rect x="236" y="194" width="154" height="56" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="313" y="218" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Sai com 3 linhas</text><text x="313" y="239" font-size="15" fill="#a9b7c6" text-anchor="middle">o quê, quem, quando</text><path d="M182 122L228.1 68.8" stroke="#fb8b8b" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#fb8b8b" transform="translate(228.1 68.8) rotate(-49)"/><path d="M182 136L225.0 136.0" stroke="#34d399" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(225.0 136.0) rotate(0)"/><path d="M182 222L225.0 222.0" stroke="#c084fc" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#c084fc" transform="translate(225.0 222.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M95 72V222H234"/></circle></svg>
+```
+
+**Seis cadeiras, e não vinte.** A revisão de Oliver e colegas indica que grupos de seis a doze pessoas tendem a se sair melhor do que os menores ou maiores. Abaixo de seis, a confiabilidade cai depressa; acima de dez ou doze, o ganho de cada pessoa a mais diminui [@oliver2018, p. 6]. A mesma revisão recomenda escolher quem preside pela habilidade de facilitar e pela visão geral, mais do que pelo conhecimento especializado [@oliver2018, p. 1], e reconhece que há pouca evidência rigorosa sobre as competências de quem preside [@oliver2018, p. 7]. A evidência vem de saúde, empresas e psicologia. Não encontramos, nesta busca, estudo que teste o tamanho ideal de um fórum de arquitetura.
+
+**Prazo vencido vale a proposta do time.** Esta linha é a mais discutida. Ela transfere autoridade real, de propósito, para quem está pronto. A exceção para norma existe porque o silêncio não pode aprovar o que a lei exige avaliar.
+
+## Consenso é ausência de objeção sem resposta
+"Decidimos por consenso" pode significar três regras diferentes: todas as pessoas preferem a opção; ninguém tem objeção grave; ninguém aguentou continuar discutindo. O grupo que define os padrões da internet, a IETF, escreveu um documento só para separar isso, a RFC 7282.
+
+O texto propõe trocar a pergunta. Em vez de "todo mundo concorda com A?", que colhe preferências, quem preside pergunta quem **não consegue conviver** com A, e por quê. Uma objeção precisa ser examinada pelo mérito. Ela não precisa ser atendida: o grupo pode entender o problema e concluir que o custo vale a pena. É o **consenso aproximado** [@rfc7282]. Contar cabeças, avisa o texto, pode fazer sumir um ponto minoritário importante.
+
+O documento nomeia dois falsos consensos. Na **capitulação**, a pessoa com uma objeção técnica real desiste por cansaço. Na **troca de favores**, duas pessoas retiram objeções uma à outra e saem com dois problemas em vez de um [@rfc7282]. Os dois aparecem na ata como unanimidade.
+
+::: exemplo A objeção bem registrada
+*Pedido 27, trocar o fornecedor de mensagens.* Objeção de Noor, operação: a nova opção não guarda as mensagens por mais de sete dias, e a investigação de fraude já precisou de trinta. Resposta: procede. Condição da aprovação: cópia diária em armazenamento próprio antes da troca, responsável Davi, até 30/04/2027. Noor concorda que a condição resolve. Caso fictício.
+:::
+
+## Quem monta a ordem pode escolher o resultado
+Quando há três ou mais opções e o fórum vota duas a duas, a ordem deixa de ser detalhe. Três pessoas avaliam três desenhos para o cadastro:
+
+| Pessoa | 1ª escolha | 2ª | 3ª |
+|---|---|---|---|
+| Lia | A | B | C |
+| Davi | B | C | A |
+| Noor | C | A | B |
+
+A vence B por 2 a 1, com Lia e Noor. B vence C, com Lia e Davi. C vence A, com Davi e Noor. A maioria anda em círculo, embora cada pessoa seja perfeitamente coerente. É o **paradoxo de Condorcet** [@list2022].
+
+```svg alt="Três opções em triângulo. A vence B, B vence C e C vence A, cada vez por dois votos a um" legenda="Siga as setas: elas voltam ao começo. Não existe a opção preferida do grupo, e quem monta a ordem da pauta escolhe onde o círculo para."
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M224 72L292.4 157.0" stroke="#6aaeff" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#6aaeff" transform="translate(292.4 157.0) rotate(51)"/><path d="M286 200L127.0 200.0" stroke="#facc15" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#facc15" transform="translate(127.0 200.0) rotate(180)"/><path d="M102 164L170.4 79.0" stroke="#34d399" stroke-width="2.5" fill="none"/><path d="M0 -6L10 0L0 6z" fill="#34d399" transform="translate(170.4 79.0) rotate(-51)"/><circle cx="200" cy="46" r="30" fill="#17202c" stroke="#6aaeff" stroke-width="3"/><text x="200" y="53" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">A</text><circle cx="318" cy="190" r="30" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="318" y="197" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">B</text><circle cx="82" cy="190" r="30" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="82" y="197" font-size="22" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><text x="278" y="112" font-size="15" fill="#6aaeff" text-anchor="start">vence</text><text x="204" y="226" font-size="15" fill="#facc15" text-anchor="middle">vence</text><text x="122" y="112" font-size="15" fill="#34d399" text-anchor="end">vence</text><text x="200" y="140" font-size="15" fill="#a9b7c6" text-anchor="middle">sempre por 2 a 1</text></svg>
+```
+
+::: teorema No círculo, ganha quem entra por último
+Sejam três opções em ciclo pela maioria. Se duas são votadas primeiro e a vencedora enfrenta a terceira, então a terceira opção sempre vence.
+:::
+
+::: demonstracao Em três passos
+Chame de $X$ e $Y$ as duas opções da primeira votação e de $Z$ a terceira. Como há ciclo, uma das duas vence a outra; dê o nome $X$ à vencedora, de modo que $X$ vence $Y$. Em um ciclo de três, cada opção vence exatamente uma das outras e perde para exatamente uma. $X$ já venceu $Y$, logo perde para $Z$. A segunda votação é entre $X$ e $Z$, e $Z$ vence. Como a escolha de $Z$ foi livre, quem define a ordem pode fazer vencer qualquer uma das três. $\blacksquare$
+:::
+
+A prova é da aula, e o fenômeno é antigo. Ela não diz que ciclos são frequentes, e nem que toda votação é manipulada. Diz que, se um fórum vota três opções aos pares, quem preside tem um poder que a carta não menciona. Duas defesas custam pouco: publicar a ordem antes, com o motivo, e pedir que cada pessoa escreva a lista completa de preferências. Com as listas na mão, o ciclo aparece, e o grupo descobre que precisa de um critério a mais em vez de mais uma votação.
+
+## O limite em dinheiro sai de uma conta que muda com a demora
+De onde veio o número 50 mil da Tamborim? Quase sempre, do costume. Dá para estimar um valor e, principalmente, ver o que o move.
+
+Levar um pedido ao fórum custa espera e horas de reunião. Em troca, evita parte dos erros. Seja $S$ o tamanho da decisão em reais, $C$ o custo da semana de espera, $w$ as semanas, $H$ o custo da reunião e $g$ a fração do valor que o fórum salva por errar menos. O fórum compensa quando
+
+$$ g\,S > C\,w + H \quad\Longrightarrow\quad S^{*} = \frac{C\,w + H}{g} $$
+
+Use a maioria de 3 em 5 da parte "Veja rodar": as boas passam de 80% para 94,2% de aprovação, e as ruins caem de 30% para 16,3%. Suponha que aprovar uma ruim perde o valor inteiro, que recusar uma boa perde metade, que 60% das propostas são boas, que a semana de espera custa 1.500 reais e a reunião, 600.
+
+```python rodar
+def corte(espera, custo_semana, reuniao, copia=0.0):
+    """Tamanho a partir do qual o fórum se paga."""
+    ruim_a_menos = 0.4 * (0.30 - 0.16308)  # perde 1 x tamanho
+    boa_a_mais = 0.6 * (0.94208 - 0.80) * 0.5  # perde 0,5 x
+    ganho = (ruim_a_menos + boa_a_mais) * (1 - copia)
+    return (espera * custo_semana + reuniao) / ganho
+
+
+print("fórum quinzenal:", round(corte(2, 1500, 600)))
+print("resposta em 1 semana:", round(corte(1, 1500, 600)))
+print("quinzenal, metade copia:", round(corte(2, 1500, 600, 0.5)))
+```
+
+O primeiro resultado diz que, com esses números, só vale levar ao fórum quinzenal o que passa de 37 mil reais. O segundo traz a parte menos esperada: **quanto mais rápido o fórum, mais baixo pode ser o limite**, porque a consulta custa menos. O fórum lento deveria receber menos coisas, e na prática costuma receber mais. O terceiro mostra o preço de um grupo que copia a primeira voz: o corte dobra.
+
+Leia a fórmula como uma régua para comparar regras. Os valores de $g$ e de $C$ são estimativas frágeis, a conta ignora o dano em outras áreas e trata como igual uma decisão que se desfaz em um dia e outra que dura cinco anos. O alcance e a reversibilidade continuam vindo antes do dinheiro.
+
+## Quem recebe um não aceita melhor a decisão quando pôde falar
+A carta tem campos para resultado, responsável e data. Falta explicar por que "recusado com alternativa" vale mais do que "recusado". A pesquisa sobre **justiça nas organizações** separa a justiça do resultado, chamada distributiva, da justiça do processo, chamada procedimental. Nos estudos pioneiros sobre disputas, as pessoas aceitavam abrir mão de decidir desde que mantivessem controle sobre a apresentação do próprio caso, com tempo para isso. É o **efeito da voz**, um dos resultados mais repetidos da área [@colquitt2001, p. 426].
+
+Colquitt e colegas reuniram 183 estudos. A justiça do processo teve correlação de 0,40 com a satisfação com o resultado, 0,48 com o compromisso com a organização e 0,56 com a avaliação de quem decidiu. A justiça do resultado se ligou mais à satisfação com o próprio resultado: 0,52 [@colquitt2001, p. 434]. Em outras palavras, quem perde continua insatisfeito com o que perdeu, e ainda assim pode confiar em quem decidiu.
+
+São correlações entre percepções, quase sempre medidas por questionário. Elas não provam que ouvir faz obedecer. Há também um risco ético: fingir que se ouve para que o "não" doa menos. A voz só é honesta quando podia mudar a decisão. Por isso a carta pede que a ata registre a objeção e a resposta, e não apenas que "todas as pessoas foram ouvidas".
+
+## A alternativa sem voto: quem decide é quem pediu, depois de consultar
+Existe uma proposta mais radical do que baixar a alçada. No **processo de aconselhamento**, descrito por Andrew Harmel-Law em 2021, qualquer pessoa pode tomar uma decisão de arquitetura, com uma condição: antes, precisa consultar quem será afetado de modo relevante e quem entende do assunto. O conselho não obriga, e precisa ser registrado, inclusive o que foi recusado e por quê. O fórum continua existindo, semanal e aberto, só que nele ninguém vota: as pessoas aconselham e lembram quem mais deveria ser ouvido [@harmellaw2021].
+
+Lido com os modelos desta aula, o desenho faz três apostas. Entrega a autoridade formal a quem já tinha a real. Troca a votação, que exige independência, pela busca de informação exclusiva, que é onde os grupos falham. E mantém a voz de quem é afetado sem lhe dar poder de veto.
+
+O próprio autor lista como isso falha. O caso mais traiçoeiro é o do sucesso aparente, em que um grupo pequeno e de sempre decide e aconselha, enquanto o resto assiste. Outro é a decisão que nunca passou por conselho nem por registro [@harmellaw2021]. O texto é relato de experiência profissional: ele afirma ter visto decisões melhores e mais rápidas, e não apresenta medida nem grupo de comparação. A Tamborim poderia usar aconselhamento para tudo o que é reversível e manter decisão do fórum para contrato longo e exceção. As duas formas cabem na mesma carta, desde que ela diga qual vale para quê.
+
+# quebre
+## Quatro doenças de fórum, com o sinal de cada uma
+| Doença | O que se vê | O que está por baixo | Primeiro teste |
+|---|---|---|---|
+| Gargalo | Espera longa, times que contornam | Alçada baixa demais ou calendário espaçado | Quantos pedidos atingiam uma área só? |
+| Carimbo | Quase tudo aprovado sem mudança | Falta de leitura, ou discussão que já aconteceu antes | Peça a uma pessoa que explique o pedido sem olhar a página |
+| Cartório de exceções | Dispensas que nunca vencem | Aprovar é mais barato do que rever | Idade da exceção mais antiga |
+| Fórum distante | Decisões corretas que ninguém consegue cumprir | Quem decide não convive com o resultado | Quem da reunião vai operar isto? |
+
+A tabela é uma organização da aula. Os casos a seguir mostram as doenças em lugares com registro público.
+
+## Três mil exceções, e um terço sem revisão em dez anos
+Em fevereiro de 2003, o ônibus espacial Columbia se desintegrou na reentrada, e morreram as sete pessoas a bordo. A comissão que investigou o acidente dedicou um capítulo às causas organizacionais. Boa parte dele fala de governança técnica em termos que qualquer fórum reconhece.
+
+A NASA mantinha uma lista de itens críticos. Dos 4.222 componentes na categoria mais grave, cuja falha poderia custar a nave e a tripulação, 3.233 voavam com **dispensa**, uma autorização para seguir apesar de não cumprir o requisito. Mais de 36% dessas dispensas não eram revistas havia dez anos [@caib2003, p. 189]. Um relatório de 1988, citado pela comissão, já chamava o processo de subjetivo, com poucos critérios formais e consistentes para aprovar ou recusar [@caib2003, p. 188].
+
+Cada dispensa, no dia em que foi dada, pode ter sido razoável. O conjunto não era visto por ninguém. É o que acontece com exceções de arquitetura sem data: elas deixam de ser exceção e viram o padrão verdadeiro, que ninguém escreveu.
+
+A comissão apontou a causa estrutural. O mesmo programa respondia por prazo, custo, segurança, requisitos técnicos e dispensas desses requisitos [@caib2003, p. 192]. A área de segurança, sem capacidade própria de análise, ficava entre carimbar as análises da engenharia ou tentar vencer uma reunião em que o outro lado quase sempre tinha mais informação [@caib2003, p. 187]. É a autoridade real de Aghion e Tirole, descrita por quem investigou um desastre. A recomendação foi criar uma autoridade técnica independente, a única com poder de conceder dispensas [@caib2003, p. 193].
+
+::: limite O que não se pode concluir do Columbia
+O caso mostra que exceções sem revisão coexistiram com um acidente grave, e a comissão as descreveu como sintoma de um processo fraco. Ele não prova que as dispensas causaram a perda da nave, cuja causa física foi o impacto de um pedaço de espuma isolante na asa. Também não prova que toda organização precise de um órgão central. Quase nenhum sistema de informação tem a combinação de perigo, custo e impossibilidade de testar antes que justifica aquele desenho.
+:::
+
+## O estudo brasileiro que achou efeito, e a repetição que não era independente
+O que se sabe de medida sobre comitês de tecnologia? No Brasil, dois trabalhos respondem com o mesmo desenho.
+
+Gelson Heindrickson e Carlos Denner Santos Jr. ouviram 189 pessoas de 57 organizações federais e mediram a percepção sobre a atuação do comitê de TI, dos gestores da solução e do processo de portfólio. O efeito **direto** do comitê sobre a efetividade da governança foi pequeno, 0,07, e não significativo. O efeito que passa pelo processo de portfólio foi 0,08, e o total, 0,15 [@heindrickson2014, p. 312]. A leitura dos autores: melhorar o comitê só rende quando existe um processo que transforma a decisão em investimento.
+
+Dois anos depois, a dissertação de Leonel Santos, na UnB, chegou a um retrato parecido com 137 servidores. Efeito direto do comitê sobre a efetividade: −0,03, com valor-p de 0,98. Do comitê para o portfólio: 0,26. Do portfólio para a efetividade: 0,39. O caminho indireto dá $0{,}256 \times 0{,}393 \approx 0{,}10$ [@santos2016, p. 48-49].
+
+Parece uma confirmação, e em parte é. Só que o orientador da dissertação é coautor do primeiro artigo, o questionário mede percepção nos dois casos, e tudo foi perguntado às mesmas pessoas no mesmo momento. Quem gosta da governança tende a dar nota alta ao comitê, ao portfólio e ao resultado, e isso sozinho cria correlação. Heindrickson e Santos Jr. escrevem que os resultados não devem ser lidos como causa [@heindrickson2014, p. 316]. A amostra concentrou muita gente de um único órgão, o Tribunal de Contas da União; eles refizeram a análise sem esse grupo e obtiveram resultados semelhantes [@heindrickson2014, p. 313].
+
+O que sobra é uma hipótese boa e barata de testar na sua empresa: **o fórum vale pelo que acontece depois dele**. Se a decisão não altera prioridade, orçamento ou código, a qualidade da reunião não aparece em lugar nenhum. O registro vivo das decisões é o assunto de [aula:archops].
+
+## O número mais citado contra comitês fala de outra coisa
+O resultado do relatório DORA de 2019 aparece em muitas apresentações como "comitês de arquitetura pioram a entrega". O relatório não diz isso. Ele mede processos de **aprovação de mudanças** em software pronto para ir ao ar [@dora2019, p. 48-52].
+
+| Pergunta de método | Resposta do próprio relatório |
+|---|---|
+| Quem respondeu? | Quase 1.000 pessoas, recrutadas por listas, redes e indicação, em bola de neve |
+| A amostra representa o setor? | Provavelmente só organizações já familiarizadas com DevOps, dizem os autores |
+| É causal? | Desenho transversal: tudo foi medido no mesmo momento |
+| Como se mediu? | Escalas de concordância respondidas pela própria pessoa |
+| Quão firme é a relação? | A relação entre aprovação e desempenho de entrega está entre as de $p < 0{,}05$; a maioria das outras tem $p < 0{,}001$ |
+
+As respostas estão nas páginas 7, 77 e 78 do relatório [@dora2019]. Há ainda a direção inversa. Empresas que sofrem com falhas criam comitês, e então o comitê seria consequência do mau desempenho. Os dados não separam as duas histórias.
+
+Os autores também não pedem o fim do comitê. Escrevem que ele continua útil para coordenar times, ajudar a melhorar o processo e pesar escolhas de negócio que pedem decisão em nível mais alto [@dora2019, p. 51]. É quase a definição de um bom fórum de arquitetura.
+
+## Quase metade do tempo para um centésimo do resultado
+O governo britânico tem o caso mais bem medido que encontramos de um limite em dinheiro. A partir de 2010, os ministérios passaram a pedir autorização central para gastar com tecnologia, e a análise ficou com o serviço digital do governo, o GDS. Gastos digitais acima de 100 mil libras entravam no controle. O serviço informou ter evitado 1,3 bilhão de libras em cinco anos [@nao2017, p. 10].
+
+O tribunal de contas do país, o National Audit Office, abriu a conta. Os pedidos de até 1 milhão de libras consumiam 47% do tempo da equipe que analisava e respondiam por 1% da economia declarada em 2015-16. Em uma avaliação anterior, menos da metade das economias, 41%, parecia sustentável no longo prazo. E 40% dos programas que chegavam na etapa do plano completo nunca tinham sido vistos antes pelo GDS: o pedido vinha quando a decisão já estava tomada [@nao2017, p. 36].
+
+Os três números contam as três doenças de uma vez. O limite baixo criou o **gargalo**. O pedido tardio fez da análise um **carimbo**, ou uma briga. E a economia declarada mediu o que o fórum queria mostrar, e não o que durou.
+
+Há também o outro lado, que o mesmo relatório registra. Os controles ajudaram a tornar o gasto mais visível e a dar mais flexibilidade a contratos longos com poucos fornecedores. A saída testada em 2017 foi mudar a unidade de análise: olhar o plano de 18 meses de cada ministério, em vez de cada compra, e usar mais a revisão entre os próprios ministérios [@nao2017, p. 36]. Repare que a proposta não foi acabar com o fórum. Foi fazê-lo olhar menos coisas, mais cedo.
+
+::: limite O que o número de 1% não prova
+Ele mede economia declarada, e um controle também serve para evitar risco, o que não aparece em libras. Parte do valor pode estar no pedido que ninguém fez porque sabia que seria recusado. O auditor não teve como medir isso. Mesmo assim, a conta que ele fez está ao alcance de qualquer fórum: minutos gastos e efeito obtido, por faixa de tamanho.
+:::
+
+## A medicina avaliou o próprio fórum, e o resultado foi modesto
+Hospitais têm um primo do fórum de arquitetura. No **comitê de tumores**, especialistas de várias áreas discutem casos de câncer e recomendam o tratamento. A prática é tão aceita que a acreditação de programas de câncer nos Estados Unidos a exige. Nancy Keating e colegas perguntaram o que quase ninguém pergunta: o paciente fica melhor onde existe um?
+
+Eles ouviram 138 centros médicos do sistema de veteranos de guerra e cruzaram a existência do comitê com 27 medidas de cuidado, uso e sobrevivência. Três em cada quatro centros tinham pelo menos um. A presença do comitê se associou a sete das 27 medidas, algumas na direção contrária da esperada. Depois da correção estatística para tantas comparações, sobrou **uma** [@keating2012].
+
+A leitura dos autores é cuidadosa: pode não haver efeito, ou o efeito pode depender de como o comitê funciona e de quem participa. O estudo mediu a existência, e não a qualidade; e os centros com comitê podem diferir dos outros em coisas que ninguém registrou. Para nós, a lição é de humildade. Se um fórum com décadas de tradição, em uma área acostumada a medir, mostra tão pouco pela simples existência, a frase "temos um fórum de arquitetura" não descreve um resultado. O que se faz nele é que precisa de prova.
+
+## O pedido começa a ser decidido no corredor
+Paul Milgrom e John Roberts, economistas, estudaram um custo que nenhuma ata registra. Onde existe uma autoridade que pode decidir a favor de alguém, as pessoas gastam tempo e engenho tentando influenciá-la. São os **custos de influência**. Eles aparecem de três formas: o esforço de convencer; as decisões piores, tomadas com informação escondida ou distorcida; e as regras rígidas que a organização cria para se proteger, que seriam desnecessárias se ninguém tentasse influenciar [@milgrom1990, p. 80-83].
+
+Isso muda a leitura de várias cenas. O slide com uma opção boa e duas ridículas é influência. A conversa com a presidente do fórum na véspera pode ser consulta ou influência, e quem está de fora não sabe qual foi. A saída "vamos exigir um formulário de doze páginas" é o terceiro custo: a defesa que cobra de todos o abuso de alguns.
+
+Os autores observam que limitar a comunicação com quem decide reduz a influência, e que o preço é perder informação útil [@milgrom1990, p. 82-83]. Não há ponto sem custo. O que a carta da Tamborim tenta é barato: a consulta prévia é permitida e **registrada na página do pedido**, com nome e data. Conversar antes deixa de ser suspeito, e deixa de ser secreto.
+
+No Brasil, Yves Netto acompanhou por quatro meses as reuniões de um comitê estratégico de tecnologia em uma organização pública do Rio Grande do Sul. A conclusão dele é que o poder das áreas dentro da organização pode moderar a relação entre o que a política de TI estabelece e o alinhamento que o comitê consegue produzir [@netto2017]. Do trabalho lemos o resumo. É um caso só, e o autor propõe hipóteses a testar. Ele ajuda a lembrar que a carta distribui votos, enquanto o orçamento, a informação e a urgência distribuem outra coisa.
+
+## Descentralizar também tem conta a pagar
+O caso mais citado a favor da descentralização é o de uma empresa financeira que adotou o modelo de times do Spotify. Salameh e Bass encontraram uma pessoa arquiteta atendendo todos os times. Ela mesma contou que o excesso de responsabilidades atrasava as decisões. A mudança distribuiu o papel entre líderes técnicos e criou um pequeno grupo virtual para os casos que cruzavam times. As pessoas relataram mais autonomia e mais troca de conhecimento [@salameh2020].
+
+O estudo é honesto sobre o próprio tamanho: um time, dois grupos técnicos, nove semanas de observação e seis entrevistas, com quem pesquisava participando da mudança. Ele também registra o custo. As prioridades passaram a ser definidas antes de alguém olhar o efeito na arquitetura, porque a triagem dos pedidos não fazia parte do novo processo [@salameh2020]. A descentralização resolveu a fila e abriu um ponto cego.
+
+Repare no que os dois casos têm em comum. No Columbia faltava alguém com poder independente. Na empresa financeira sobrava dependência de uma pessoa. "Centralizar ou descentralizar" é uma pergunta incompleta; falta dizer **qual decisão**, com **que dano possível** e com **que chance de voltar atrás**.
+
+## Quem perde com um fórum
+Fóruns distribuem poder, e isso raramente aparece na carta.
+
+**Quem fala menos.** Em grupos pequenos, membros com mais status influenciam mais, e a participação é desigual, relata a revisão de Oliver e colegas [@oliver2018, p. 8]. No estudo de Dasanayake e colegas, há quem compareça às reuniões de arquitetura e nunca dê opinião, e há quem tente impor o seu jeito [@dasanayake2017]. Uma pauta que só aceita voz ao vivo favorece quem improvisa bem no idioma da reunião. Parecer por escrito, com tempo, é um ajuste que ajuda o grupo inteiro.
+
+**Quem trabalha sem o título.** Em pesquisa com 54 profissionais, publicada em 2026, 38 dos times não tinham uma pessoa arquiteta formal, e 21 respondentes disseram que uma arquiteta ou um arquiteto participava das decisões com frequência, embora só 16 tivessem alguém com o cargo [@borowa2026]. Existem arquitetas informais. Um fórum que só convida cargos deixa de fora quem conhece o sistema, e às vezes usa o trabalho dessa pessoa sem dizer o nome.
+
+**Quem recebe o veredito de longe.** Reiter perguntou a três grupos se recomendariam o trabalho de arquitetura corporativa. O índice, que vai de −100 a 100, foi 100 entre gestores, 91 entre as próprias arquitetas e arquitetos corporativos e −29 entre os times [@reiter2019, p. 141]. São 21 pessoas ao todo, em quatro empresas, então o número exato vale pouco. A direção vale uma pergunta: se você avalia o seu fórum perguntando a quem senta nele, já sabe a resposta.
+
+**Quem gasta horas em papel.** Um grupo de pesquisa australiano pediu autorização para o mesmo estudo, com amostras já arquivadas, a comitês de ética e escritórios de pesquisa de vários hospitais. O número de documentos exigidos variou de 5 a 22, e a resposta demorou de 9 a 136 dias [@desmit2016]. O risco para as pessoas estudadas era o mesmo. O que variava era o comitê. Quando dois fóruns da mesma empresa pedem formulários diferentes, a diferença está medindo a empresa, e não o pedido.
+
+# agora
+## Na segunda-feira: o fórum visto por dez pedidos
+Antes de escrever uma carta nova, olhe os últimos dez pedidos do fórum que você tem. Uma pessoa faz isto em uma tarde.
+
+1. Para cada pedido, anote quantas áreas ele atingia, quando entrou, quando saiu e com que resultado.
+2. Marque os que tinham responsável e data de revisão. Divida pelo total. É a **taxa de decisões cumpríveis**.
+3. Marque os que atingiam uma área só. São candidatos a sair da pauta.
+4. Separe a espera em duas partes: antes da primeira resposta e depois dela. A primeira é triagem; a segunda, decisão.
+5. Liste as exceções concedidas e a data de validade de cada uma. A que não tem data entra na próxima pauta.
+6. Pergunte a duas pessoas que tiveram pedidos recusados o que elas fizeram depois.
+
+O passo 6 costuma ser o mais revelador. Se a resposta for "fizemos assim mesmo", a autoridade do fórum é formal e só.
+
+**Quando não ter um fórum.** Com um ou dois times que se falam todo dia, uma conversa registrada decide melhor. Se ninguém puder fazer valer as decisões, comece por conseguir esse apoio; um fórum sem ele vira teatro. Se quase todos os pedidos repetem a mesma pergunta, escreva a regra e teste-a de forma automática, como em [aula:fitness]. E se o assunto é ouvir opiniões, uma consulta por escrito resolve: veja [aula:assincrono].
+
+## Exercícios
+
+::: exercicio 1. De quem é a decisão?
+Use a carta da Tamborim. Diga o caminho de cada pedido: (a) trocar a biblioteca de testes de um serviço, custo zero; (b) contratar por três anos um serviço de mapas usado por um time, 40 mil reais; (c) mudar o formato de uma mensagem lida por seis times, custo de 5 mil; (d) guardar a localização exata de clientes por dois anos, custo de 2 mil.
+:::
+
+::: solucao
+(a) Fica no time, que registra. (b) Vai ao fórum: cabe no dinheiro e em uma área, mas prende a empresa por mais de um ano, que é a finalidade escrita na carta. (c) Vai ao fórum: seis times sentem o efeito, e o preço baixo não muda isso. (d) Antes do fórum, recebe parecer de quem responde por dados pessoais; o fórum não tem alçada para dispensar a lei. Se o parecer for negativo, não há o que votar.
+:::
+
+::: exercicio 2. A conta do calendário
+Um fórum se reúne a cada 20 dias úteis e devolve metade dos pedidos por falta de informação. Calcule a espera média antes da decisão. Compare duas mudanças: reunir-se a cada 10 dias, ou manter os 20 e fazer triagem diária que elimine as devoluções.
+:::
+
+::: solucao
+Hoje: $W = 20/2 + \frac{0{,}5}{0{,}5} \times 20 = 10 + 20 = 30$ dias úteis. Com reunião a cada 10 dias: $5 + 10 = 15$. Com triagem diária e reunião a cada 20: $10 + 0 = 10$. A triagem ganha, e usa uma pessoa por alguns minutos ao dia em vez de dobrar as reuniões do grupo. A ressalva: a triagem só elimina as devoluções se quem faz souber dizer o que falta, e se houver critério publicado.
+:::
+
+::: exercicio 3. A regra certa para cada tipo
+Com a tabela da parte "Veja rodar", quantos votos de cinco você pediria para (a) um experimento de três semanas, reversível, em que perder uma boa ideia custa 100 e aprovar uma ruim custa 20; (b) um contrato de cinco anos, com os custos trocados? Depois, calcule a perda se as duas usarem 3 de 5.
+:::
+
+::: solucao
+(a) 2 de 5, com perda esperada de 4,2. (b) 4 de 5, com 4,4. Com 3 de 5 para tudo, as perdas são 4,8 e 7,2. O experimento quase não sofre: 0,6 a mais. O contrato sofre mais: 2,8 a mais. Se o fórum quiser uma regra só, por simplicidade, 3 de 5 é um meio-termo aceitável, e a exceção que mais vale a pena escrever é a dos contratos longos.
+:::
+
+::: exercicio 4. O poder de quem monta a pauta
+Quatro opções, votadas duas a duas em sequência, com a vencedora enfrentando a próxima. Pela maioria, A vence B, B vence C, C vence A, e D perde para todas. Quem preside pode fazer D vencer? E B?
+:::
+
+::: solucao
+D não vence: em algum momento enfrenta uma opção, e perde para qualquer uma. B vence se nunca enfrentar A, ou seja, se A já tiver saído. A só perde para C. Uma ordem possível: A contra C (C vence), C contra B (B vence), B contra D (B vence). A ordem não faz milagre, porque uma opção que perde de todas continua perdendo. Ela escolhe **entre as que estão no círculo**. Uma saída honesta: retirar D, que ninguém defende contra as outras, mostrar o ciclo ao grupo e pedir um critério para decidir entre A, B e C.
+:::
+
+::: exercicio 5. O limite em dinheiro
+Repita a conta do limite supondo que o fórum responde em meia semana, que a semana de espera custa 4.000 e que a reunião custa 600. Depois suponha que metade das vezes o grupo segue a primeira voz.
+:::
+
+::: solucao
+A fração salva é $g = 0{,}4 \times 0{,}13692 + 0{,}5 \times 0{,}6 \times 0{,}14208 = 0{,}0974$. O custo de levar é $4.000 \times 0{,}5 + 600 = 2.600$. Então $S^{*} \approx 26.700$ reais. Com metade de cópia, $g$ cai pela metade e o corte dobra: cerca de 53.400. O mesmo fórum deveria decidir metade das coisas se não conseguir que as pessoas pensem antes de ouvir a primeira opinião.
+:::
+
+::: exercicio 6. O limite do governo britânico
+Use os números do National Audit Office: gastos digitais acima de 100 mil libras são analisados; pedidos de até 1 milhão tomam 47% do tempo e dão 1% da economia. Uma colega propõe subir o limite para 1 milhão. Quanto tempo a equipe ganha? O que você perguntaria antes de aceitar? Que mudança faria se não pudesse mexer no limite?
+:::
+
+::: solucao
+A equipe libera 47% do tempo e abre mão de 1% da economia declarada. Por hora de análise, os pedidos grandes rendem $\frac{99/53}{1/47} \approx 88$ vezes mais. A conta favorece a mudança com folga. Perguntas antes de aceitar: algum pedido pequeno criou dependência de longo prazo ou tocou dado pessoal? Quantos deixaram de existir porque o controle existia? Haverá quem divida um projeto de 3 milhões em quatro de 750 mil? Essa última pede uma regra de soma: contam juntos os pedidos com o mesmo objetivo em doze meses. Sem mexer no limite, dá para trocar a análise prévia dos pequenos por registro e sorteio: todos registram, e 5% são examinados depois.
+:::
+
+::: exercicio 7. Questão de qualificação
+A cooperativa de crédito Aroeira do Vale, fictícia, tem 14 times e um fórum quinzenal de onze pessoas. Dados de um semestre, inventados: 60 pedidos; 52 aprovados, dos quais 45 sem mudança; mediana de espera de 9 dias úteis e nono decil de 41; 31 pedidos atingiam uma área só. Uma pesquisa interna diz que 8 em cada 10 membros do fórum o consideram "essencial"; entre os times, 3 em cada 10. Houve dois incidentes graves no semestre. Um veio de uma decisão local que não passou pelo fórum. O outro, de uma exceção aprovada há três anos e nunca revista. A diretora de tecnologia quer extinguir o fórum. A diretora de riscos quer que tudo passe por ele. Escreva uma recomendação de até duas páginas, com o que você sabe, o que não sabe e como saberia.
+:::
+
+::: solucao
+**Não há resposta única.** Uma resposta forte separa os fatos das leituras.
+
+*O que os dados mostram.* 31 de 60 pedidos, 52%, não precisavam estar ali. A aprovação sem mudança é de 45 em 60, ou 75%, e isso cabe em duas histórias: ninguém leu, ou a discussão aconteceu antes. A cauda, 41 dias, é um problema diferente da mediana. As duas pesquisas medem satisfação de públicos com interesses opostos.
+
+*O que os incidentes não mostram.* Um caso de cada lado não prova nada sobre qual regra é mais segura. O primeiro incidente sugere que o critério de "uma área só" falhou naquele pedido ou não existia. O segundo é sobre exceções sem data, e nem extinguir nem ampliar o fórum o teria evitado.
+
+*Recomendação defensável A.* Manter o fórum com carta nova: alçada por alcance e reversibilidade, triagem em um dia, seis a oito cadeiras, exceções com validade e revisão das antigas em 90 dias. Critério de parada: se em seis meses menos de um quarto dos pedidos sair diferente de como entrou, o fórum passa a consultivo.
+
+*Recomendação defensável B.* Trocar o fórum por decisão do time com consulta obrigatória a quem é afetado, mais uma instância pequena só para contratos longos e exceções. Exige que os 14 times saibam descobrir quem é afetado, e o primeiro incidente mostra que talvez não saibam.
+
+*Para saber mais.* Sortear 15 pedidos aprovados sem mudança e perguntar a quem participou o que foi discutido antes. Reclassificar os 60 com duas pessoas em separado e medir a concordância. Listar todas as exceções vivas, com idade.
+
+*Critérios de correção (10 pontos).* Distinguir dado de interpretação (2). Explicar as duas leituras da aprovação alta (2). Tratar os incidentes sem generalizar (2). Propor regra por tipo de decisão, com motivo (2). Dizer o que faria mudar de ideia e em que prazo (1). Nomear quem perde com a proposta (1). Perde pontos quem usa o relatório DORA como prova de que o fórum deve acabar.
+:::
+
+## Um projeto de pesquisa que cabe em um semestre
+**Pergunta.** Pedir os fatos e a avaliação individual por escrito, antes da reunião, muda o que o fórum decide?
+
+**Método.** Em uma organização com pelo menos 40 pedidos por semestre, sorteie cada pedido para um de dois ritos: o atual, ou o novo, em que cada pessoa registra dois fatos e uma nota antes de ver as notas das outras. O sorteio é por pedido, para que o mesmo grupo passe pelos dois.
+
+**Dados.** Quantos fatos citados na ata não estavam no pedido; dispersão das notas individuais; se o pedido saiu diferente de como entrou; tempo total gasto; e, seis meses depois, se a decisão foi mantida.
+
+**Ameaças à validade.** O grupo aprende e leva o hábito novo para os pedidos do rito antigo, o que esconde o efeito. Quarenta pedidos só detectam diferenças grandes. "Saiu diferente" não quer dizer "saiu melhor". E há a questão ética: as pessoas precisam saber que participam de um estudo, e a nota individual não pode virar avaliação de desempenho.
+
+# lembrar
+## O que está firme, o que é razoável e o que falta saber
+| Afirmação | Apoio | Quanto confiar |
+|---|---|---|
+| Regras de votação trocam um tipo de erro por outro | Dedução matemática e teste com 609 fundos | Alto, se os votos forem independentes |
+| Grupos discutem demais o que já sabem | 65 experimentos reunidos em metanálise | Alto em laboratório, provável em reuniões |
+| Fórum sobrecarregado vira carimbo | Modelo econômico e relatos de caso | Médio: o mecanismo é claro, a medida é rara |
+| Aprovação externa pesada piora a entrega de software | Pesquisa por questionário, transversal | Médio como associação, baixo como causa |
+| Comitê de TI melhora a governança | Dois estudos brasileiros de percepção, com um autor em comum | Baixo a médio, e só com o portfólio no meio |
+| Fórum de arquitetura melhora a arquitetura | Não encontramos estudo que meça isso; o primo médico dele, medido, mostrou pouco | Em aberto |
+
+A última linha incomoda, e é a mais importante. A prática de manter um fórum se apoia em analogias boas, com comissões, conselhos e equipes, e em relatos. Diga isso quando propuser um.
+
+::: debate Uma autoridade central ou a decisão perto do trabalho?
+**A favor do centro**, a comissão do Columbia pediu uma autoridade técnica única para requisitos e dispensas, independente de prazo e custo [@caib2003, p. 193]. O argumento vale quando o erro é irreversível, atinge quem não escolheu e se acumula sem ninguém ver.
+
+**A favor da borda**, Salameh e Bass relatam que a dependência de uma pessoa arquiteta virou gargalo e reduziu a autonomia dos times [@salameh2020]. Reiter descreve arquitetas corporativas passando de dirigir e controlar para apoiar e habilitar, e um limite que nenhuma reorganização resolveu sozinha: falta de gente para atender a todos os times [@reiter2019, p. 140].
+
+**Onde os dois lados concordam.** Ambos criticam a mesma figura, uma instância que responde por tudo e não tem tempo nem informação para nada. O Columbia tinha autoridade misturada. A empresa financeira tinha autoridade concentrada. A posição desta aula: centralize a **regra** e o registro das exceções; distribua a **decisão** até onde alcance e reversibilidade permitirem. É uma síntese nossa, e ela pode falhar onde os times não têm como enxergar quem é afetado.
+:::
+
+## Problemas em aberto
+::: aberto Que estrutura de fórum funciona, e onde?
+Kotusev e colegas construíram, com 96 entrevistas em 47 organizações da Austrália e da Nova Zelândia, uma teoria sobre como as áreas de arquitetura corporativa se organizam. Os corpos de governança ficaram, por escolha declarada, fora do escopo [@kotusev2023]. O caminho sugerido aqui é usar a mesma coleta para ligar propriedades da empresa ao tipo de fórum. **Dado:** cartas, pautas e atas, e não a lembrança de quem participa. **Ameaça:** empresas que aceitam mostrar atas são as que se orgulham delas. **O que mudaria a conclusão da aula:** se o desempenho dependesse do tipo de fórum, e pouco de alçada, prazo e saída.
+:::
+
+::: aberto Treinar quem decide funciona melhor do que redesenhar a reunião?
+Borowa, Almeida e Wiese fizeram um experimento com 16 estudantes e 20 profissionais discutindo sistemas próprios. Uma oficina de redução de vieses diminuiu de forma significativa a ancoragem, que é prender-se à primeira ideia, e o otimismo. Profissionais mostraram mais vieses do que estudantes, e ganharam mais com a oficina [@borowa2025]. Os autores supõem que o apego ao próprio sistema explique parte disso. Falta saber quanto dura o efeito e se ele resiste a um fórum de verdade, com hierarquia e prazo. **Método:** sortear fóruns para receber a oficina, a pauta com fatos primeiro ou as duas coisas, e comparar por dois trimestres.
+:::
+
+::: aberto Um assistente de IA na mesa é mais um voto?
+Csaszar e Eklund propõem estudar o papel que se dá à IA na estrutura de decisão: porteira, quando o não dela barra a proposta, ou olheira, quando o sim dela a leva adiante [@csaszar2026]. A conta desta aula já avisa do risco principal. Se cinco pessoas consultam o mesmo assistente antes de votar, a independência cai, e o quinto voto passa a valer pouco. **Pergunta que cabe em um mestrado:** a dispersão das notas individuais diminui quando todas consultam a mesma ferramenta, e o acerto acompanha? **Ameaça:** escolher casos com resposta conhecida, que talvez já estejam nos dados em que o modelo foi treinado.
+:::
+
+## Três perguntas para levar ao próximo fórum
+**Quem leu?** Se ninguém além de quem escreveu souber explicar o pedido, a decisão real já foi tomada em outro lugar.
+
+**Quem não está aqui e vai sentir?** O fórum existe por causa dessa pessoa. Se ela não falou, a razão de ser dele não foi cumprida.
+
+**Que decisão nossa do ano passado já mudou alguma coisa?** Os dois estudos brasileiros, com todos os limites que têm, apontam para o mesmo ponto: o comitê vale pelo caminho que vem depois dele. Uma decisão que não chegou ao orçamento, ao plano ou ao código foi uma boa conversa.
