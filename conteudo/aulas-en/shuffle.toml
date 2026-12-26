@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "To group by a key, all of its rows have to meet. The shuffle arranges that meeting: it writes to disk, sends over the network and reads on the other side."
+imagine = """
+After a winter coat appeal, every neighbourhood has a mixed pile. To find out how many coats there are in each size, the volunteers in each neighbourhood first count their own. Then they add labels, "S goes to table 1, M to table 2", and the bags travel.
+
+Counting before travelling changes everything: instead of a hundred coats, what travels is a slip saying "S: 40, M: 60".
+"""
+
+[preveja]
+intro = "A model of the shuffle in Python. There are two source tasks, which Spark calls map tasks, and two target tasks, the reduce tasks. There is no network or disk here."
+codigo = '''
+from collections import Counter
+from zlib import crc32
+
+maps = [["Leeds", "Leeds", "York", "Leeds"], ["York", "Leeds", "York", "York"]]
+blocks = []
+for rows in maps:
+    for city, partial in Counter(rows).items():
+        blocks.append((crc32(city.encode()) % 2, city, partial))
+for target in (0, 1):
+    total = Counter()
+    for goal, city, partial in blocks:
+        if goal == target:
+            total[city] += partial
+    print(f"reduce {target}: {dict(total)}")
+print(f"{sum(map(len, maps))} rows became {len(blocks)} records in the exchange")
+'''
+pergunta = "There are 8 source rows. How many records go through the exchange: 8, 4 or 2?"
+resposta = "4. Each source counts its own rows first and sends one record per city: two sources times two cities. In PySpark 4.3.0, 8 rows of two cities in 2 partitions also wrote 4 shuffle records."
+
+[rodar]
+intro = "Look at the `blocks` list. The first number in each item is the target. Leeds always has the same target, wherever it comes from."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Counter`, which counts repeats."
+porque = "It does the partial count at each source."
+[[linhas]]
+n = 2
+faz = "Brings in `crc32`, which turns bytes into a number."
+porque = "The same text gives the same number on any machine. Spark uses another function with that same property."
+[[linhas]]
+n = 4
+faz = "Creates two source partitions with the cities mixed up."
+porque = "This is the normal situation: nobody stored the data already separated by city."
+[[linhas]]
+n = 5
+faz = "Creates the list of blocks for the exchange."
+porque = "In Spark, the blocks go into files on each executor's local disk."
+[[linhas]]
+n = 6
+faz = "Goes through the sources."
+porque = "Each source is a task that runs without knowing about the others."
+[[linhas]]
+n = 7
+faz = "Counts the cities at that source."
+porque = "This is **partial aggregation**, the `partial_count` in the plan. It reduces what will travel."
+[[linhas]]
+n = 8
+faz = "Works out the target and keeps the record."
+porque = "The remainder of dividing by 2 gives target 0 or 1. Same city, same target."
+[[linhas]]
+n = 9
+faz = "Goes through the two targets."
+porque = "These are the tasks of the second stage. They start only when the sources finish."
+[[linhas]]
+n = 10
+faz = "Starts the target's count empty."
+porque = "Each target adds up only what it receives."
+[[linhas]]
+n = 11
+faz = "Goes through all the blocks."
+porque = "Each target has to fetch from **every** source. With 600 sources and 1,000 targets, that is up to 600,000 blocks."
+[[linhas]]
+n = 12
+faz = "Keeps only the blocks for this target."
+porque = "In Spark, an index alongside the file says where each target's part begins."
+[[linhas]]
+n = 13
+faz = "Adds the partial count."
+porque = "Leeds arrives with 3 from one source and 1 from the other."
+[[linhas]]
+n = 14
+faz = "Shows the target's result."
+porque = "Each city appears at a single target, with the complete total: 4 and 4."
+[[linhas]]
+n = 15
+faz = "Compares the source rows with the records sent."
+porque = "With a million rows per source, it would still be 4 records. The gain disappears if almost every key is unique."
+
+[quebre]
+intro = "Each source picks the target by the order in which the city appeared, with no agreement between them."
+codigo = '''
+from collections import Counter
+
+maps = [["Leeds", "Leeds", "York", "Leeds"], ["York", "Leeds", "York", "York"]]
+targets = [Counter(), Counter()]
+for rows in maps:
+    for order, (city, partial) in enumerate(Counter(rows).items()):
+        targets[order][city] += partial
+print([sorted(t.items()) for t in targets])
+'''
+ler = """
+Leeds appears at both targets, with 3 at one and 1 at the other. So does York. Neither target has the total.
+
+The final result would have four rows for two cities. Nobody got an error.
+"""
+conserto = '''
+from collections import Counter
+from zlib import crc32
+
+maps = [["Leeds", "Leeds", "York", "Leeds"], ["York", "Leeds", "York", "York"]]
+targets = [Counter(), Counter()]
+for rows in maps:
+    for city, partial in Counter(rows).items():
+        targets[crc32(city.encode()) % 2][city] += partial
+print([sorted(t.items()) for t in targets])
+'''
+porque = "The target must depend only on the key, with the same sum on every machine. Don't use Python's `hash()` function for this: for text, it changes from one process to another."
+
+[agora]
+pedido = "When memory can't hold all the keys, Spark writes a sorted piece to disk and carries on. This is called a **spill**. Model it with room for 2 cities in memory and join the pieces at the end."
+dica = "Before accepting a new city with memory full, keep `sorted(memory.items())` in a list and empty the memory. `heapq.merge` joins lists that are already sorted."
+solucao = '''
+from heapq import merge
+
+rows = ["Hull", "Bath", "Leeds", "Hull", "Derby", "Bath", "Leeds"]
+memory, disk = {}, []
+for city in rows:
+    if city not in memory and len(memory) == 2:
+        disk.append(sorted(memory.items()))
+        memory = {}
+    memory[city] = memory.get(city, 0) + 1
+print("pieces on disk:", disk)
+total = {}
+for city, partial in merge(*disk, sorted(memory.items())):
+    total[city] = total.get(city, 0) + partial
+print(total)
+'''
+explica = "The result is right, with 3 trips to disk. Spilling saves the job and costs time. The Spark UI shows two numbers for the same spill: in a test of ours on PySpark 4.3.0, with 6 million rows in a single partition, they were about 319 MB measured in memory and 61 MB on disk, where the data is stored in compact form."
+
+[lab]
+pasta = "shuffle"
+arquivo = "exchange.py"
+nao_reproduz = "The model has no network, disk or failure. `python exchange_spark.py`, in the same folder, does the count in PySpark with 2 partitions and shows the plan with `partial_count` and `Exchange`. It needs Java 17 or later. On a single computer the shuffle files exist, but nothing crosses a network: the real time on a cluster is different."
+
+[lembrar]
+resumo = "Count first, send each key to a single target, add up afterwards."
+[[lembrar.perguntas]]
+p = "Which resources does a shuffle use?"
+r = "Disk, processor time to convert and compress the data, and network. And memory, to organise the groups."
+[[lembrar.perguntas]]
+p = "`filter`, `groupBy`, `distinct` and `select`: which usually need a shuffle?"
+r = "`groupBy` and `distinct`. Filtering and picking columns happen inside the partition itself."
+[[lembrar.perguntas]]
+p = "How do you shrink a shuffle you can't avoid?"
+r = "Filter rows and columns first, let partial aggregation do its work and don't group twice by different keys without a need."
+[[lembrar.perguntas]]
+p = "An executor goes down after writing its blocks. What is lost?"
+r = "The blocks were on its local disk. Spark redoes the lost source tasks before it carries on."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: RDD guide, shuffle operations"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "The shuffle as an all-to-all exchange, with disk, serialisation and network costs, sorting by target and spilling."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: web UI"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "The difference between a spill measured in memory and on disk."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhang and others (2018), Riffle: optimized shuffle service for large-scale data analytics"
+url = "https://doi.org/10.1145/3190508.3190534"
+apoia = "The shuffle as a bottleneck when there are many small tasks, because disk requests grow faster than the data. DOI 10.1145/3190508.3190534."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Ghemawat (2008), MapReduce: simplified data processing on large clusters"
+url = "https://doi.org/10.1145/1327452.1327492"
+apoia = "The map and reduce model that named the two ends of the shuffle. DOI 10.1145/1327452.1327492."
+
+[[visuais]]
+id = "sacolas"
+secao = "imagine"
+titulo = "Each source sends a bag to each target"
+como = "Illustration. On the left, the sources have already counted. The lines are the blocks that travel. On the right, each target receives a whole city."
+alt = "Two sources on the left, with Leeds 3 and York 1, and Leeds 1 and York 3, linked by four lines to two targets: Leeds 4 and York 4"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g font-size="15" fill="#a9b7c6"><text x="20" y="28">source</text><text x="380" y="28" text-anchor="end">target</text></g><g fill="none" stroke-width="3"><path d="M142 66H256M142 180C200 180 200 84 256 84" stroke="#6aaeff"/><path d="M142 96C200 96 200 194 256 194M142 210H256" stroke="#facc15" stroke-dasharray="8 5"/></g><g fill="#17202c" stroke="#64748b" stroke-width="3"><rect x="18" y="40" width="124" height="76" rx="10"/><rect x="18" y="156" width="124" height="76" rx="10"/></g><g font-size="17" font-weight="700"><g fill="#6aaeff"><text x="30" y="72">Leeds</text><text x="128" y="72" text-anchor="end">3</text><text x="30" y="188">Leeds</text><text x="128" y="188" text-anchor="end">1</text></g><g fill="#facc15"><text x="30" y="102">York</text><text x="128" y="102" text-anchor="end">1</text><text x="30" y="218">York</text><text x="128" y="218" text-anchor="end">3</text></g></g><rect x="258" y="46" width="124" height="56" rx="10" fill="#1b3a5c" stroke="#6aaeff" stroke-width="3"/><rect x="258" y="174" width="124" height="56" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="3"/><g font-size="18" font-weight="700" fill="#e6edf3"><text x="270" y="81">Leeds</text><text x="370" y="81" text-anchor="end">4</text><text x="270" y="209">York</text><text x="370" y="209" text-anchor="end">4</text></g><circle class="pulso" r="6" fill="#6aaeff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 180C200 180 200 84 256 84"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 96C200 96 200 194 256 194"/></circle></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Between the two stages, the data goes through disk"
+como = "Flow. Start at Source and follow the arrows. The dot moves in the direction of the data."
+alt = "Flow: the source task counts and writes to local disk; the target task fetches the blocks and adds them up"
+spec = '''{"title":"","represents":"the path of a block","layout":"flow","tipos":{"app":"Task","gold":"Local file"},"nodes":[{"id":"o","label":"Source","sub":"counts and sorts","kind":"app","col":0,"icon":false},{"id":"d","label":"Disk","sub":"one block per target","kind":"gold","col":1,"focus":true,"icon":false},{"id":"r","label":"Target","sub":"adds the parts","kind":"app","col":1,"row":1,"icon":false}],"edges":[{"from":"o","to":"d","label":"writes"},{"from":"d","to":"r","label":"sends"}]}'''

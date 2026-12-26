@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Antes de tocar no dado, o Spark trata a consulta como uma árvore e troca pedaços dela por outros que dão o mesmo resultado com menos trabalho."
+imagine = """
+Uma editora recebe um texto e aplica regras: "subir para cima" vira "subir", uma frase repetida some. Cada regra é pequena. Ela relê até que nenhuma regra mude mais nada. O sentido precisa ficar igual; só a leitura fica mais curta.
+
+O **Catalyst**, o otimizador do Spark, faz isso com consultas. Primeiro confere nomes e tipos. Depois aplica regras. Então escolhe como executar e, por fim, escreve código para rodar.
+"""
+
+[preveja]
+intro = "Um modelo pequeno de otimizador. Cada conta é uma tupla: operação, lado esquerdo e lado direito."
+codigo = '''
+def simplificar(no):
+    if not isinstance(no, tuple):
+        return no
+    operacao, esquerda, direita = no
+    esquerda, direita = simplificar(esquerda), simplificar(direita)
+    if isinstance(esquerda, int) and isinstance(direita, int):
+        return esquerda * direita if operacao == "*" else esquerda + direita
+    if operacao == "*" and direita == 1:
+        return esquerda
+    return (operacao, esquerda, direita)
+
+
+print(simplificar(("+", "valor", ("*", 2, 5))))
+print(simplificar(("*", "valor", 1)))
+'''
+pergunta = "Na segunda conta, `valor * 1`, o que sobra: a multiplicação inteira, só `valor` ou o número 1?"
+resposta = "Só `valor`. Multiplicar por 1 não muda nada, então a operação some. Na primeira conta, `2 * 5` vira 10 uma vez, em vez de ser refeito em cada linha da tabela."
+
+[rodar]
+intro = "Olhe as duas saídas. Os parênteses da tupla que resta mostram quantas operações ainda serão feitas por linha."
+
+[[linhas]]
+n = 1
+faz = "Define a função que recebe um nó da árvore."
+porque = "Um nó é uma operação ou uma folha, como o nome de uma coluna."
+[[linhas]]
+n = 2
+faz = "Testa se o nó é uma folha."
+porque = "Folha não tem filhos. É o caso que encerra a recursão."
+[[linhas]]
+n = 3
+faz = "Devolve a folha sem mexer."
+porque = "Não há o que simplificar em `valor` ou em `5`."
+[[linhas]]
+n = 4
+faz = "Separa a operação e os dois lados."
+porque = "Dar nomes às partes deixa as regras legíveis."
+[[linhas]]
+n = 5
+faz = "Simplifica os lados antes do nó atual."
+porque = "O lado direito `2 * 5` precisa virar 10 para que o nó de cima veja um número."
+[[linhas]]
+n = 6
+faz = "Regra 1: os dois lados são números fixos?"
+porque = "Uma conta sem coluna dá o mesmo valor em toda linha."
+[[linhas]]
+n = 7
+faz = "Faz a conta agora."
+porque = "Isso se chama **dobra de constantes**. Um bilhão de linhas deixa de repetir a mesma multiplicação."
+[[linhas]]
+n = 8
+faz = "Regra 2: é uma multiplicação por 1?"
+porque = "Ela aparece muito em código gerado por ferramentas."
+[[linhas]]
+n = 9
+faz = "Devolve só o lado esquerdo."
+porque = "O resultado é idêntico, inclusive quando a coluna é nula."
+[[linhas]]
+n = 10
+faz = "Se nenhuma regra serviu, devolve o nó com os lados já simplificados."
+porque = "A árvore nova pode ser menor mesmo que a raiz continue igual."
+[[linhas]]
+n = 13
+faz = "Simplifica `valor + 2 * 5`."
+porque = "Sai `('+', 'valor', 10)`. No PySpark 4.3.0, o plano otimizado da mesma conta mostra `(valor + 10)`."
+[[linhas]]
+n = 14
+faz = "Simplifica `valor * 1`."
+porque = "Sai `valor`. O plano do PySpark 4.3.0 faz a mesma troca."
+
+[quebre]
+intro = "Alguém propõe mais uma regra: `valor * 0` é sempre 0. Uma das linhas tem valor nulo."
+codigo = '''
+linhas = [10, None, 30]
+
+
+def vezes_zero(valor):
+    return 0
+
+
+resultado = [vezes_zero(valor) for valor in linhas]
+print("preenchidos:", sum(valor is not None for valor in resultado))
+'''
+ler = """
+A regra devolveu 3 valores preenchidos. O certo é 2.
+
+Em SQL, nulo quer dizer "não sei", e "não sei" vezes zero continua nulo. A troca parecia matemática óbvia, mas mudou o resultado de uma contagem.
+"""
+conserto = '''
+linhas = [10, None, 30]
+
+
+def vezes_zero(valor):
+    return None if valor is None else valor * 0
+
+
+resultado = [vezes_zero(valor) for valor in linhas]
+print("preenchidos:", sum(valor is not None for valor in resultado))
+'''
+porque = "Uma regra só serve se der o mesmo resultado para todo dado possível. No teste com o PySpark 4.3.0, o plano otimizado manteve `(valor * 0)` e só simplificou as outras duas contas. Se você reescrever uma consulta à mão, faça a mesma pergunta: e se for nulo?"
+
+[agora]
+pedido = "Depois de escolher o plano, o Spark escreve código. Crie `codigo(no)`, que transforma a árvore em um texto como `(valor + 10)`. Mostre o texto antes e depois de simplificar."
+dica = "É a mesma forma recursiva: folha vira `str(no)`; operação vira os dois lados com o sinal no meio."
+solucao = '''
+def codigo(no):
+    if not isinstance(no, tuple):
+        return str(no)
+    operacao, esquerda, direita = no
+    return f"({codigo(esquerda)} {operacao} {codigo(direita)})"
+
+
+antes = ("*", ("+", "valor", ("*", 2, 5)), 1)
+depois = ("+", "valor", 10)
+print("antes: ", codigo(antes))
+print("depois:", codigo(depois))
+'''
+explica = "De três operações por linha sobra uma. O Spark real gera Java e junta várias etapas em uma função só: em um plano já executado, o sinal `*(1)` marca as etapas que ficaram na mesma função. A memória também conta. O projeto **Tungsten** guarda as linhas em bytes compactos, em vez de um objeto por valor, para gastar menos espaço e dar menos trabalho ao coletor de lixo."
+
+[lembrar]
+resumo = "Conferir nomes, aplicar regras seguras, escolher a execução, gerar código."
+[[lembrar.perguntas]]
+p = "Quais são as quatro fases, na ordem?"
+r = "Análise de nomes e tipos, otimização lógica, plano físico e geração de código."
+[[lembrar.perguntas]]
+p = "Por que SQL e DataFrame costumam ter o mesmo desempenho?"
+r = "Os dois viram a mesma árvore e passam pelo mesmo otimizador."
+[[lembrar.perguntas]]
+p = "Por que uma função Python sua escapa das regras?"
+r = "O otimizador não vê o que há dentro dela. Sem entender a conta, ele não pode trocá-la nem levar o filtro para a leitura."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2015), Spark SQL: Relational Data Processing in Spark"
+url = "https://doi.org/10.1145/2723372.2742797"
+apoia = "O Catalyst: um otimizador extensível, com regras que se combinam e controle da geração de código. DOI 10.1145/2723372.2742797."
+[[fontes]]
+tipo = "cientifica"
+texto = "Neumann (2011), Efficiently compiling efficient query plans for modern hardware"
+url = "https://doi.org/10.14778/2002938.2002940"
+apoia = "A ideia de compilar a consulta em código compacto, no lugar de pedir linha por linha entre operadores. DOI 10.14778/2002938.2002940."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: EXPLAIN"
+url = "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html"
+apoia = "Como ver os planos lógico, otimizado e físico e o código gerado."
+
+[[visuais]]
+id = "poda"
+secao = "imagine"
+titulo = "A árvore encolhe e o resultado fica igual"
+como = "Ilustração. À esquerda, a conta original. O pedaço tracejado é trocado por um número só. À direita, a árvore depois da regra."
+alt = "Árvore de valor mais dois vezes cinco; o ramo dois vezes cinco está tracejado e uma seta leva à árvore valor mais dez"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g stroke="#64748b" stroke-width="3"><path d="M92 58L46 118M92 58L142 118M142 118L112 188M142 118L172 188M312 78L272 148M312 78L352 148"/></g><rect x="86" y="94" width="112" height="122" rx="12" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><g fill="#1b3a5c" stroke="#6aaeff" stroke-width="3"><circle cx="92" cy="54" r="22"/><circle cx="312" cy="74" r="22"/></g><g fill="#123a2e" stroke="#34d399" stroke-width="3"><rect x="14" y="102" width="62" height="34" rx="8"/><rect x="240" y="134" width="62" height="34" rx="8"/></g><circle cx="142" cy="118" r="20" fill="#4a1f38" stroke="#f472b6" stroke-width="3"/><g fill="#f3ead2"><rect x="96" y="172" width="32" height="34" rx="6"/><rect x="156" y="172" width="32" height="34" rx="6"/><rect x="332" y="134" width="42" height="34" rx="6"/></g><g text-anchor="middle" font-weight="700"><g font-size="22" fill="#e6edf3"><text x="92" y="62">+</text><text x="142" y="127">×</text><text x="312" y="82">+</text></g><g font-size="16" fill="#e6edf3"><text x="45" y="125">valor</text><text x="271" y="157">valor</text></g><g font-size="18" fill="#1d2630"><text x="112" y="196">2</text><text x="172" y="196">5</text><text x="353" y="157">10</text></g></g><path d="M202 100h34" stroke="#facc15" stroke-width="4"/><path d="M234 91l15 9-15 9z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M202 100h42"/></circle><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="96" y="244">2 contas por linha</text><text x="312" y="244">1 conta por linha</text></g></svg>
+'''
+[[visuais]]
+id = "fases"
+secao = "agora"
+titulo = "A consulta passa por quatro fases antes de rodar"
+como = "Etapas da esquerda para a direita. Embaixo de cada uma, o que ela decide."
+alt = "Quatro etapas: análise de nomes e tipos, lógica com regras, física com a escolha do algoritmo, código com a função gerada"
+spec = '''{"type":"chevrons","title":"","represents":"fases do otimizador do Spark","steps":[{"label":"Análise","sub":"nomes e tipos"},{"label":"Lógica","sub":"regras"},{"label":"Física","sub":"como fazer"},{"label":"Código","sub":"função Java"}]}'''

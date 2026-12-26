@@ -1,0 +1,176 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O plano de execução é a lista do que o Spark vai fazer. Leia de baixo para cima e procure quatro coisas: leitura, filtro, troca e junção."
+imagine = """
+Um manual de montar estante às vezes traz a foto pronta na primeira página e os parafusos na última. Para montar, você começa pelo fim: separa as peças, encaixa as laterais e só então chega à foto.
+
+O plano do Spark é assim. O resultado aparece em cima, e os arquivos ficam embaixo. Cada recuo para a direita é uma etapa que vem antes.
+"""
+
+[preveja]
+intro = "Este plano saiu do PySpark 4.3.0 para uma soma por cidade. Eu o encurtei: saíram os códigos que mudam a cada execução e detalhes como a checagem de nulos. O programa vira o texto de cabeça para baixo e conta as trocas."
+codigo = '''
+plano = """
+HashAggregate(keys=[cidade], functions=[sum(valor)])
++- Exchange hashpartitioning(cidade, 200)
+   +- HashAggregate(keys=[cidade], functions=[partial_sum(valor)])
+      +- Filter (valor > 20)
+         +- FileScan parquet [cidade,valor] PushedFilters: [GreaterThan(valor,20)]
+"""
+passos = [linha.strip(" +-") for linha in plano.strip().splitlines()]
+for ordem, passo in enumerate(reversed(passos), 1):
+    print(ordem, passo.split("(")[0].split()[0])
+trocas = sum(passo.startswith("Exchange") for passo in passos)
+print(f"trocas: {trocas}, estágios: {trocas + 1}")
+'''
+pergunta = "O que o Spark faz primeiro: `HashAggregate`, `Exchange` ou `FileScan`?"
+resposta = "`FileScan`, a linha de baixo. A ordem é ler, filtrar, somar uma parte, trocar dados entre partições e somar o final. Há 1 troca, então são 2 estágios."
+
+[rodar]
+intro = "Compare a ordem numerada da saída com a ordem do texto do plano. Uma é o inverso da outra."
+
+[[linhas]]
+n = 1
+faz = "Abre um texto de várias linhas com o plano."
+porque = "No PySpark, `resultado.explain()` mostra esse texto na tela."
+[[linhas]]
+n = 2
+faz = "A última operação: soma final por cidade."
+porque = "`sum` junta as somas parciais que chegaram de várias tarefas."
+[[linhas]]
+n = 3
+faz = "A troca: manda cada cidade para uma de 200 partições."
+porque = "`Exchange` é o **shuffle**, a troca de dados entre partições. Costuma ser o trecho mais caro. 200 é o padrão do Spark."
+[[linhas]]
+n = 4
+faz = "Uma soma parcial, feita dentro de cada partição."
+porque = "`partial_sum` reduz o que precisa viajar. Mil vendas de Belém viram um número só."
+[[linhas]]
+n = 5
+faz = "O filtro de vendas acima de 20."
+porque = "Está perto da leitura, como deve ser. Filtrar cedo diminui o trabalho de todas as etapas de cima."
+[[linhas]]
+n = 6
+faz = "A leitura do arquivo Parquet."
+porque = "Mostra duas colunas lidas e o filtro empurrado para o leitor em `PushedFilters`. O leitor pode pular blocos em que nenhum valor passa de 20."
+[[linhas]]
+n = 7
+faz = "Fecha o texto."
+porque = "Tudo entre as aspas triplas é um valor só."
+[[linhas]]
+n = 8
+faz = "Separa as linhas e tira os recuos e os sinais `+-`."
+porque = "`strip(\" +-\")` remove esses caracteres das pontas."
+[[linhas]]
+n = 9
+faz = "Percorre os passos do último para o primeiro."
+porque = "A execução começa nas folhas da árvore, que estão embaixo."
+[[linhas]]
+n = 10
+faz = "Mostra a ordem e o nome da operação."
+porque = "O nome é a primeira palavra antes do parêntese."
+[[linhas]]
+n = 11
+faz = "Conta as linhas que começam com `Exchange`."
+porque = "`True` vale 1 na soma. Cada troca é um ponto em que o Spark precisa esperar."
+[[linhas]]
+n = 12
+faz = "Mostra as trocas e o número de estágios."
+porque = "**Estágio** é um grupo de etapas que roda sem trocar dados. Em um plano em linha reta como este, há um estágio a mais que o número de trocas."
+
+[quebre]
+intro = "Uma pessoa quer saber se o filtro chegou à leitura e procura a palavra `Filter` no plano. Este plano tem uma função própria em Python no filtro."
+codigo = '''
+plano = """
+Filter (pythonUDF0 = alta)
++- ArrowEvalPython [faixa(minuto)], [pythonUDF0]
+   +- FileScan parquet [id,minuto] PushedFilters: []
+"""
+empurrado = "Filter" in plano
+print(f"filtro chegou à leitura: {empurrado}")
+'''
+ler = """
+A resposta `True` está errada. Existe um passo `Filter`, mas ele roda **depois** de ler tudo e chamar a função Python.
+
+O sinal certo está na linha da leitura: `PushedFilters: []`, uma lista vazia. Nada foi empurrado.
+"""
+conserto = '''
+plano = """
+Filter (pythonUDF0 = alta)
++- ArrowEvalPython [faixa(minuto)], [pythonUDF0]
+   +- FileScan parquet [id,minuto] PushedFilters: []
+"""
+empurrado = "PushedFilters: []" not in plano
+print(f"filtro chegou à leitura: {empurrado}")
+'''
+porque = "Leia a linha do `FileScan`: colunas lidas e `PushedFilters`. Ver `Filter` acima da leitura é normal mesmo quando o filtro foi empurrado, porque o leitor pula blocos inteiros e alguém ainda confere linha por linha."
+
+[agora]
+pedido = "Este é o plano de uma junção entre duas tabelas. Conte leituras, trocas e ordenações, e diga quantos estágios há."
+dica = "Junte as linhas que começam com cada nome. Aqui também há um estágio a mais que o número de trocas."
+solucao = '''
+plano = """
+SortMergeJoin [loja], [loja], Inner
+:- Sort [loja ASC NULLS FIRST], false, 0
+:  +- Exchange hashpartitioning(loja, 200)
+:     +- FileScan parquet [id,loja]
++- Sort [loja ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(loja, 200)
+      +- FileScan parquet [loja,nome]
+"""
+passos = [linha.strip(" :+-").split()[0] for linha in plano.strip().splitlines()]
+for nome in ("FileScan", "Exchange", "Sort", "SortMergeJoin"):
+    print(nome, passos.count(nome))
+print("estágios:", passos.count("Exchange") + 1)
+'''
+explica = "São 2 leituras, 2 trocas, 2 ordenações e 1 junção, em 3 estágios: um para preparar cada tabela e um para juntar. Os dois pontos `:` ligam o primeiro ramo à junção. A conta de estágios muda quando o plano reaproveita uma troca ou envia uma tabela pequena inteira, com `BroadcastExchange`."
+
+[lab]
+pasta = "plano"
+arquivo = "plano.py"
+nao_reproduz = "Este arquivo lê um plano já copiado. Para gerar um de verdade, rode `python plano_spark.py`, na mesma pasta: ele cria um Parquet, faz a soma por cidade e mostra o plano antes e depois da execução. Pede Java 17 ou mais novo. Os nomes ganham números, como `valor#12`, que mudam a cada vez, e o Spark pode trocar o plano durante a execução."
+
+[lembrar]
+resumo = "De baixo para cima: o que leu, o que filtrou, onde trocou, como juntou."
+[[lembrar.perguntas]]
+p = "Onde você olha para saber quais colunas foram lidas?"
+r = "Na linha do `FileScan`, na lista entre colchetes e em `ReadSchema`."
+[[lembrar.perguntas]]
+p = "O que um `Exchange` diz sobre custo?"
+r = "Que os dados vão ser regravados e enviados entre partições. É o primeiro lugar a investigar."
+[[lembrar.perguntas]]
+p = "O plano mostra `AdaptiveSparkPlan isFinalPlan=false`. O que isso avisa?"
+r = "Que é o plano inicial. O Spark ainda pode mudá-lo com os tamanhos reais. Depois da ação, o mesmo `explain()` mostra o plano final."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: EXPLAIN"
+url = "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html"
+apoia = "As formas de pedir o plano e um exemplo com soma parcial, `Exchange` e soma final."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: interface web"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "O significado das medidas de cada operador, como os bytes gravados em um `Exchange`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Graefe (1993), Query evaluation techniques for large databases"
+url = "https://doi.org/10.1145/152610.152611"
+apoia = "Panorama clássico da execução de planos em bancos de dados: planos complexos, ordenação, hash e execução paralela. DOI 10.1145/152610.152611."
+
+[[visuais]]
+id = "manual"
+secao = "imagine"
+titulo = "O texto desce; a execução sobe"
+como = "Ilustração. Siga o ponto amarelo: ele sai da leitura, embaixo, e sobe até o resultado. A faixa rosa é a troca, que separa os dois estágios."
+alt = "Cinco degraus empilhados. De baixo para cima: ler, filtrar, soma parcial, troca em destaque e soma final; uma seta sobe pela esquerda"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><g stroke-width="2"><rect x="70" y="16" width="210" height="42" rx="6" fill="#123a2e" stroke="#34d399"/><rect x="82" y="66" width="210" height="42" rx="6" fill="#4a1f38" stroke="#f472b6"/><rect x="94" y="116" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/><rect x="106" y="166" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/><rect x="118" y="216" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="84" y="43">5 soma final</text><text x="96" y="93">4 troca (Exchange)</text><text x="108" y="143">3 soma parcial</text><text x="120" y="193">2 filtrar</text><text x="132" y="243">1 ler (FileScan)</text></g><path d="M36 250V30" stroke="#facc15" stroke-width="4"/><path d="M28 34l8-16 8 16z" fill="#facc15"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M36 250V34"/></circle><g font-size="15" fill="#a9b7c6"><text x="338" y="194">estágio</text><text x="362" y="214">1</text><text x="312" y="40">estágio 2</text></g><path d="M334 120v134" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/></svg>
+'''
+[[visuais]]
+id = "juncao"
+secao = "agora"
+titulo = "Dois ramos preparam o dado; a junção fica no alto"
+como = "Árvore. Cada linha liga uma etapa ao que ela precisa receber. A execução começa nas leituras, embaixo, e termina na junção."
+alt = "Árvore com SortMergeJoin no alto e dois ramos iguais: troca por loja e, abaixo, a leitura de vendas e a leitura de lojas"
+spec = '''{"type":"tree","title":"","represents":"plano de uma junção","tipos":{"app":"Junção","platform":"Troca","silver":"Leitura"},"nodes":[{"id":"j","label":"SortMergeJoin","kind":"app"},{"id":"a","label":"Exchange A","parent":"j","kind":"platform"},{"id":"b","label":"Exchange B","parent":"j","kind":"platform"},{"id":"v","label":"vendas","parent":"a","kind":"silver"},{"id":"l","label":"lojas","parent":"b","kind":"silver"}]}'''

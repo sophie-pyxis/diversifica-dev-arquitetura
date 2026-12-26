@@ -1,0 +1,167 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The Spark UI shows where the time went. Go from the job to the longest stage and, inside it, compare the worst task with the others."
+imagine = """
+A three-hour coach journey took five. Before blaming the engine, the conductor looks at the logbook: the road was normal, and a single stop lasted two hours. Swapping the coach for a more powerful one wouldn't change that stop.
+
+The Spark UI is the logbook. It opens at `http://localhost:4040` while the program runs on your computer, and shows jobs, stages and tasks with their start and end times.
+"""
+
+[preveja]
+intro = "The durations, in seconds and invented, copy each stage's page. The 75th percentile is the value that three quarters of the tasks don't go over."
+codigo = '''
+from statistics import median, quantiles
+
+stages = {
+    "read": [40, 42, 39, 41, 44, 40, 43, 41],
+    "join": [90, 95, 88, 92, 97, 91, 94, 3720],
+    "write": [12, 14, 11, 13, 12, 15, 13, 12],
+}
+for name, seconds in stages.items():
+    p75 = quantiles(seconds, n=4)[2]
+    longest = max(seconds)
+    sign = "uneven" if longest >= 1.5 * p75 else "even"
+    print(f"{name}: median {median(seconds)}, p75 {p75}, maximum {longest}: {sign}")
+'''
+pergunta = "In the join, the median is about 90 seconds. How long does the stage last, at the very least: 90 seconds, 9 minutes or 62 minutes?"
+resposta = "62 minutes. The stage ends with its last task, the one of 3,720 seconds. The other seven finished in under 2 minutes and left their cores waiting."
+
+[rodar]
+intro = "Compare the maximum with the p75 on each line of output. It is the same comparison you will make in the Summary Metrics table."
+
+[[linhas]]
+n = 1
+faz = "Brings in the median and the quantiles."
+porque = "The average misleads when there is one huge value among the others."
+[[linhas]]
+n = 3
+faz = "Opens a dictionary with the stages."
+porque = "Each name points to the durations of its tasks."
+[[linhas]]
+n = 4
+faz = "Records the read: eight tasks of about 40 seconds."
+porque = "Similar tasks are a sign of evenly split data."
+[[linhas]]
+n = 5
+faz = "Records the join: seven short tasks and one of 3,720 seconds."
+porque = "This is the classic shape of a heavy key."
+[[linhas]]
+n = 6
+faz = "Records the write."
+porque = "Short and even: the time isn't here."
+[[linhas]]
+n = 8
+faz = "Goes through the stages."
+porque = "In the UI, start with the longest. Here we look at all three to compare."
+[[linhas]]
+n = 9
+faz = "Works out the 75th percentile."
+porque = "`quantiles(..., n=4)` returns three cut points. The third separates the slowest quarter."
+[[linhas]]
+n = 10
+faz = "Takes the longest task."
+porque = "It decides when the stage ends."
+[[linhas]]
+n = 11
+faz = "Marks the stage as uneven if the maximum is 50% or more above the p75."
+porque = "This is the rule of thumb in the Databricks guide. It is a sign to investigate, not proof."
+[[linhas]]
+n = 12
+faz = "Shows the summary of the stage."
+porque = "Only the join raises the alarm."
+
+[quebre]
+intro = "Someone used the average of the tasks and concluded that the whole stage is slow."
+codigo = '''
+from statistics import mean
+
+join = [90, 95, 88, 92, 97, 91, 94, 3720]
+average = mean(join)
+print(f"average of {average:.0f} s")
+print("action:", "more machines" if average > 300 else "investigate the worst task")
+'''
+ler = """
+The average came to 546 seconds, and no task lasted anywhere near that. The conclusion leads to buying machines.
+
+A task runs on one core. With twice the machines, the 62-minute task still takes 62 minutes.
+"""
+conserto = '''
+from statistics import median
+
+join = [90, 95, 88, 92, 97, 91, 94, 3720]
+slow = [s for s in join if s > 5 * median(join)]
+print(f"{len(slow)} of {len(join)} tasks far above the median")
+print("action:", "investigate the worst task" if len(slow) == 1 else "look at the whole stage")
+'''
+porque = "Look at the distribution before you decide. If one task stands out, see how many bytes it read and which key it received. If they are all slow, the cause is something else: large partitions, a custom function or the read."
+
+[agora]
+pedido = "Write `cause(tasks, p75, longest, spilled_gb)`, which returns the most likely cause: heavy key, partitions too large, tasks too small or nothing odd. Apply it to four stages."
+dica = "Test for unevenness first: it also causes a spill, but in a single task."
+solucao = '''
+def cause(tasks, p75, longest, spilled_gb):
+    if longest >= 1.5 * p75 and longest > 60:
+        return "heavy key"
+    if spilled_gb > 0:
+        return "partitions too large"
+    if tasks > 1000 and p75 < 1:
+        return "tasks too small"
+    return "nothing odd"
+
+
+print(cause(200, 97, 3720, 28))
+print(cause(200, 400, 430, 350))
+print(cause(4000, 0.4, 0.9, 0))
+print(cause(8000, 41, 45, 0))
+'''
+explica = "The limits belong to the lesson, to organise the search. The second stage spills in every task: use more partitions or fewer columns. The third asks you to merge files or partitions. The fourth is long because there is a lot of data, and it is healthy: only more cores or less reading would change the time."
+
+[lembrar]
+resumo = "Timeline, longest stage, worst task against the others, and only then the configuration."
+[[lembrar.perguntas]]
+p = "In what order does the Databricks guide tell you to look?"
+r = "Jobs timeline, longest stage, skew or spill, limits on reading and writing and, last, other causes."
+[[lembrar.perguntas]]
+p = "The UI shows a spill of 319 MB in memory and 61 MB on disk. Are those two problems?"
+r = "No. It is the same data measured in two formats: unpacked in memory and compact on disk."
+[[lembrar.perguntas]]
+p = "There are one-minute gaps between jobs, with no tasks at all. Where do you look?"
+r = "At the driver. It may be planning, fetching data with `collect` or running Python that doesn't use the cluster."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: web UI"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "The tabs, the summary of tasks by quantile and the definition of each metric."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks documentation: diagnose with the Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/"
+apoia = "The order of the five diagnostic steps."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks documentation: skew and spill in the Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page"
+apoia = "The rule of comparing the maximum with the 75th percentile."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ousterhout and others (2015), Making Sense of Performance in Data Analytics Frameworks"
+url = "https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout"
+apoia = "When Spark was measured, the processor was the bottleneck more often than the disk, a better network helped little and the cause of most slow tasks could be identified. It covered three workloads, in 2015."
+
+[[visuais]]
+id = "diario"
+secao = "imagine"
+titulo = "Seven short bars and one that holds everything up"
+como = "Timeline of one stage. Each bar is a task. The empty part is a core that is paid for and idle."
+alt = "Eight horizontal strips; seven have a short bar on the left and the sixth has a bar that fills the whole strip"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="16" y="28" font-size="16" font-weight="700" fill="#e6edf3">tasks in the join stage</text><g fill="#17202c"><rect x="16" y="42" width="368" height="18"/><rect x="16" y="64" width="368" height="18"/><rect x="16" y="86" width="368" height="18"/><rect x="16" y="108" width="368" height="18"/><rect x="16" y="130" width="368" height="18"/><rect x="16" y="152" width="368" height="18"/><rect x="16" y="174" width="368" height="18"/><rect x="16" y="196" width="368" height="18"/></g><g fill="#6aaeff"><rect x="16" y="42" width="12" height="18"/><rect x="16" y="64" width="13" height="18"/><rect x="16" y="86" width="11" height="18"/><rect x="16" y="108" width="12" height="18"/><rect x="16" y="130" width="13" height="18"/><rect x="16" y="174" width="12" height="18"/><rect x="16" y="196" width="12" height="18"/></g><rect x="16" y="152" width="368" height="18" fill="#fb8b8b"/><text x="200" y="167" text-anchor="middle" font-size="15" font-weight="700" fill="#14181d">one task: 62 min</text><text x="210" y="100" text-anchor="middle" font-size="15" fill="#a9b7c6">idle cores</text><path d="M16 224H384" stroke="#64748b" stroke-width="2"/><g font-size="15" fill="#a9b7c6"><text x="16" y="246">0</text><text x="384" y="246" text-anchor="end">62 min</text></g><path class="move" d="M16 38v182" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="0 0;368 0;368 0" keyTimes="0;.9;1" dur="5s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "The investigation goes from the general down to the task"
+como = "Steps from left to right. Move to the next only after answering the current one."
+alt = "Four steps: jobs, with gaps and failures; stage, the longest; tasks, worst against p75; cause, key or size"
+spec = '''{"type":"chevrons","title":"","represents":"order of the diagnosis","steps":[{"label":"Jobs","sub":"any gaps?"},{"label":"Stage","sub":"the longest"},{"label":"Tasks","sub":"worst and p75"},{"label":"Cause","sub":"key or size"}]}'''

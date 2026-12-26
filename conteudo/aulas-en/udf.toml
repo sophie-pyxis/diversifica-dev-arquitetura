@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A function of your own (a UDF) is a closed box to the optimiser. It has to call the function row by row, and the data leaves the engine and comes back."
+imagine = """
+A restaurant kitchen knows how to chop, boil and roast. If the recipe uses those verbs, the chef reorders the steps and makes good use of the oven. Now imagine a step that says "send each potato to Aunt Ruth and wait for it to come back".
+
+Nobody in the kitchen knows what Aunt Ruth does. They can't start early, combine or skip potatoes. All of them go, one by one, and the journey counts for more than her work.
+"""
+
+[preveja]
+intro = "DuckDB also accepts custom functions in Python. We count how many times it has to call ours for the same filter. The `minute` goes from 0 to 1,439, and night starts at 1,080."
+codigo = '''
+import duckdb
+
+calls = []
+
+
+def band(minute):
+    calls.append(minute)
+    return "night" if minute >= 1080 else "day"
+
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales AS SELECT range % 1440 AS minute FROM range(10000)")
+con.create_function("band", band, ["BIGINT"], "VARCHAR")
+for condition in ("band(minute) = 'night'", "minute >= 1080"):
+    calls.clear()
+    total = con.execute(f"SELECT count(*) FROM sales WHERE {condition}").fetchall()[0][0]
+    print(f"{condition}: {total} sales, {len(calls)} calls")
+'''
+pergunta = "Only 2,440 of the 10,000 sales are at night. How many times is the function called: 2,440, 10,000 or once?"
+resposta = "10,000. The engine doesn't know what is inside it, so it asks about every sale. The built-in filter gives the same total with zero calls."
+
+[rodar]
+intro = "Compare the ends of the two output lines: same total, different costs."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It has the same division as Spark: functions the engine knows and functions you register."
+[[linhas]]
+n = 3
+faz = "Creates a list to record the calls."
+porque = "Counting is steadier than timing, and gives the same number on any computer."
+[[linhas]]
+n = 6
+faz = "Defines the custom function."
+porque = "The usual name is *user-defined function*, or **UDF**."
+[[linhas]]
+n = 7
+faz = "Notes each call."
+porque = "This is our measure of cost."
+[[linhas]]
+n = 8
+faz = "Classifies the minute."
+porque = "The rule is a comparison. The engine could do it alone, if it could see it."
+[[linhas]]
+n = 11
+faz = "Opens an in-memory database."
+porque = "Nothing is stored after the example."
+[[linhas]]
+n = 12
+faz = "Creates 10,000 sales with the minute of the day."
+porque = "The remainder of dividing by 1,440 repeats the minutes of each day."
+[[linhas]]
+n = 13
+faz = "Registers the function in the database, with its input and output types."
+porque = "In PySpark: `band = F.udf(band, \"string\")`. The type is all the optimiser finds out."
+[[linhas]]
+n = 14
+faz = "Goes through two filters that say the same thing."
+porque = "One hides the rule; the other shows it."
+[[linhas]]
+n = 15
+faz = "Resets the count."
+porque = "Each filter is measured separately."
+[[linhas]]
+n = 16
+faz = "Counts the sales that pass the filter."
+porque = "The filter text is fixed in the program. Never build SQL like this with text that comes from outside."
+[[linhas]]
+n = 17
+faz = "Shows the filter, the total and the calls."
+porque = "10,000 calls against zero, for the same answer."
+
+[arquitetura]
+decisao = "Invented case: a nightly job cleans 800 million document numbers with a UDF and takes 45 minutes, with 30 allowed. Rewrite it with built-in functions, such as `regexp_replace` and `length`, and compare the results on a sample before switching."
+validade = "Review it if the rule starts to need a Python library, such as a trained model. In that case, use a function that receives batches."
+[[arquitetura.opcoes]]
+nome = "Built-in functions"
+ganha = "The optimiser can see the rule and nothing leaves the engine."
+custa = "Time to rewrite and to prove the result is the same, nulls included."
+motivo = "Chosen: the rule is only text cleaning."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pandas UDF, in batches"
+ganha = "Accepts Python libraries and spreads the cost of the journey over thousands of rows."
+custa = "Still closed to the optimiser, and takes memory outside the JVM."
+motivo = "Turned down here. It is the choice for applying a model."
+[[arquitetura.opcoes]]
+nome = "More machines for the UDF"
+ganha = "No change to the code."
+custa = "Pays for the same waste every night."
+motivo = "Turned down: it buys time without dealing with the cause."
+
+[quebre]
+intro = "A sale arrived with no time. The function receives `None`. In DuckDB, `null_handling=\"special\"` makes the function receive nulls, as happens in PySpark."
+codigo = '''
+import duckdb
+
+
+def band(minute):
+    return "night" if minute >= 1080 else "day"
+
+
+con = duckdb.connect()
+con.create_function("band", band, ["BIGINT"], "VARCHAR", null_handling="special")
+print(con.execute("SELECT band(m) FROM (VALUES (1200), (NULL)) t(m)").fetchall())
+'''
+ler = """
+The message carries Python's error inside the engine's error: `'>=' not supported between instances of 'NoneType' and 'int'`. Python doesn't compare `None` with a number.
+
+In PySpark 4.3.0 the same function fails with the same `TypeError`, wrapped in a `PythonException`, and brings down the whole job because of one row.
+"""
+conserto = '''
+import duckdb
+
+con = duckdb.connect()
+rule = """
+CASE WHEN m >= 1080 THEN 'night'
+     WHEN m < 1080 THEN 'day' END
+"""
+print(con.execute(f"SELECT {rule} FROM (VALUES (1200), (NULL)) t(m)").fetchall())
+'''
+porque = "The built-in rule returns null for the unknown time. But take care: with `ELSE 'day'`, the sale with no time would become `day`, without a warning. We tested it in PySpark: `F.when(...).otherwise(...)` does exactly that. Write both conditions."
+
+[agora]
+pedido = "Replace the function with a built-in expression and prove that both classify everything the same way. Show how many rows differ."
+dica = "Compare the two in a `WHERE ... IS DISTINCT FROM ...`, which treats null as a value you can compare."
+solucao = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales AS SELECT range % 1440 AS minute FROM range(10000)")
+con.create_function("band", lambda m: "night" if m >= 1080 else "day", ["BIGINT"], "VARCHAR")
+built_in = "CASE WHEN minute >= 1080 THEN 'night' WHEN minute < 1080 THEN 'day' END"
+query = f"SELECT count(*) FROM sales WHERE band(minute) IS DISTINCT FROM {built_in}"
+print("different:", con.execute(query).fetchall()[0][0])
+'''
+explica = "Zero differences: now the switch is safe for this data. How much does it save? We measured it in PySpark 4.3.0, on one computer, with 5 million rows: 0.11 s for the built-in expression, 0.51 s for the UDF with Arrow and 0.69 s for the row-by-row UDF. The ratio changes with the rule and the machine; measure your own."
+
+[lembrar]
+resumo = "Built-in first, batches next, row by row last."
+[[lembrar.perguntas]]
+p = "What does the plan show when there is a Python UDF in the filter?"
+r = "An `ArrowEvalPython` or `BatchEvalPython` step and, at the scan, an empty `PushedFilters`."
+[[lembrar.perguntas]]
+p = "What changed for Python UDFs from Spark 4.2 onwards?"
+r = "They now use Arrow by default to move the data in blocks. Without PyArrow and pandas installed, Spark warns you and goes back to the old way."
+[[lembrar.perguntas]]
+p = "When is a UDF the right choice?"
+r = "When no built-in function covers the rule, such as applying a model. Then prefer the version that receives batches."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PySpark 4.3.0 documentation: Apache Arrow in PySpark"
+url = "https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html"
+apoia = "The types of Pandas UDF, the batch size and the use of Arrow by default in regular UDFs since Spark 4.2."
+[[fontes]]
+tipo = "cientifica"
+texto = "Raasveldt and Mühleisen (2016), Vectorized UDFs in Column-Stores"
+url = "https://doi.org/10.1145/2949689.2949703"
+apoia = "Gains of orders of magnitude when the Python function receives whole columns, in the MonetDB database. DOI 10.1145/2949689.2949703."
+
+[[visuais]]
+id = "viagem"
+secao = "imagine"
+titulo = "Every potato makes the round trip"
+como = "Illustration. On the left, the engine. On the right, the Python process. The dots are rows going and coming back. Below, the built-in rule, with no journey."
+alt = "A box for the engine and a closed box with a question mark linked by two arrows with dots; below, a single box with the rule in view"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g font-size="16" font-weight="700"><text x="16" y="26" fill="#fb8b8b">custom function</text><text x="16" y="178" fill="#34d399">built-in rule</text></g><rect x="16" y="38" width="112" height="96" rx="10" fill="#1b3a5c" stroke="#6aaeff" stroke-width="3"/><text x="72" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">engine</text><rect x="272" y="38" width="112" height="96" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="328" y="84" text-anchor="middle" font-size="32" font-weight="700" fill="#fb8b8b">?</text><text x="328" y="118" text-anchor="middle" font-size="15" fill="#e6edf3">Python</text><g stroke="#facc15" stroke-width="3"><path d="M134 66h124M266 106H142"/></g><path d="M256 59l12 7-12 7zM144 99l-12 7 12 7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M134 66h124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M266 106H142"/></circle><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="200" y="56">10,000 there</text><text x="200" y="128">10,000 back</text></g><path d="M16 152H384" stroke="#334155" stroke-width="2"/><rect x="16" y="190" width="240" height="52" rx="10" fill="#123a2e" stroke="#34d399" stroke-width="3"/><text x="136" y="222" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">minute &gt;= 1080</text><text x="272" y="213" font-size="15" fill="#a9b7c6">all inside</text><text x="272" y="233" font-size="15" fill="#a9b7c6">the engine</text></svg>
+'''
+[[visuais]]
+id = "medida"
+secao = "agora"
+titulo = "The same rule, three costs"
+como = "Bars. Milliseconds for 5 million rows, PySpark 4.3.0, two cores of one computer, median of three runs."
+alt = "Three bars: built-in function 110 milliseconds, UDF with Arrow 510 and row-by-row UDF 690"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milliseconds, one local measurement","x":["Built-in","Arrow UDF","Row-by-row UDF"],"series":[{"name":"ms","values":[110,510,690]}]}'''

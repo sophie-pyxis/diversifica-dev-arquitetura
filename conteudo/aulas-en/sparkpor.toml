@@ -1,0 +1,166 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Splitting work between machines cuts the calculation time and creates coordination work. It pays only when the first gain covers the second cost."
+imagine = """
+One person peels 20 potatoes in a few minutes. Calling in fifteen more makes it slower: someone has to ring round, find peelers, share out the pile and gather everything at the end. The soup is late.
+
+With 2,000 potatoes the sum turns round. The same fifteen people still need organising, but now each of them takes a huge load off the others. What decides it is the size of the pile, not how much you would like some help.
+"""
+
+[preveja]
+intro = "A model of time with numbers invented for the lesson. One machine processes 10 GB a minute. With more than one, there is a cost for coordinating."
+codigo = '''
+def minutes(gb, machines):
+    work = gb / 10 / machines
+    coordinate = 0 if machines == 1 else 2 + machines / 4
+    return work + coordinate
+
+
+for gb in (20, 2000):
+    for machines in (1, 4, 16):
+        print(f"{gb} GB on {machines}: {minutes(gb, machines):.1f} min")
+'''
+pergunta = "For the 20 GB, which finishes first: 1, 4 or 16 machines?"
+resposta = "One machine: 2.0 minutes, against 3.5 with four and 6.1 with sixteen. With 2,000 GB the order flips: 200.0 minutes on one, 53.0 on four and 18.5 on sixteen."
+
+[rodar]
+intro = "Compare the first three lines with the last three. The function is the same; only the size of the data changes."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that estimates the time for a volume and a number of machines."
+porque = "Writing the sum down opens the decision to challenge. Anyone who disagrees can change a number."
+[[linhas]]
+n = 2
+faz = "Divides the volume by the speed of one machine and by the number of machines."
+porque = "This is the part that improves with more help. The model assumes a perfect split, the most optimistic case."
+[[linhas]]
+n = 3
+faz = "Adds zero for one machine, or a fixed cost plus a cost per machine."
+porque = "Starting the cluster, handing out tasks and moving data over the network all take time. A **cluster** is a group of machines that works as one."
+[[linhas]]
+n = 4
+faz = "Returns the sum of the two parts."
+porque = "One part shrinks as machines are added and the other grows. The sum has a lowest point."
+[[linhas]]
+n = 7
+faz = "Tries a small volume and one a hundred times larger."
+porque = "The same question has different answers depending on size."
+[[linhas]]
+n = 8
+faz = "Tries one, four and sixteen machines."
+porque = "Including the one-machine option stops you comparing clusters only with clusters."
+[[linhas]]
+n = 9
+faz = "Shows the time to one decimal place."
+porque = "At 20 GB, splitting makes it worse. At 2,000 GB, splitting cuts the time from 200.0 to 18.5 minutes."
+
+[arquitetura]
+decisao = "Start with the smallest option that meets the deadline. In the invented case, a report reads 60 GB a night and has 60 minutes. One machine takes about 6 minutes in the lesson's model. Stay with it and measure every month."
+validade = "Review it when the measured time passes half the deadline, when the data no longer fits in one machine's memory or disk, or when the team already runs a cluster for another reason."
+[[arquitetura.opcoes]]
+nome = "One machine with DuckDB"
+ganha = "Nothing to coordinate. £1 an hour, an invented figure."
+custa = "It has a ceiling: that machine's memory, disk and cores."
+motivo = "Chosen. It meets the deadline with room to spare, and anyone on the team can run it on their own computer."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Spark cluster of 8 machines"
+ganha = "Grows with the data and redoes the lost part if a machine fails."
+custa = "£8 an hour, an invented figure, plus the time of whoever configures and watches it."
+motivo = "Turned down for now: it would cost eight times more an hour to lift a limit that isn't there yet."
+[[arquitetura.opcoes]]
+nome = "One much larger machine"
+ganha = "The program stays the same."
+custa = "The price goes up and there is still a ceiling."
+motivo = "Turned down today, but it is the next step before thinking about a cluster."
+
+[quebre]
+intro = "Someone promises a deadline by dividing the time by the number of machines."
+codigo = '''
+on_one = 200
+machines = 100
+forecast = on_one / machines
+print(f"With {machines} machines: {forecast:.1f} min")
+'''
+ler = """
+No error appears, and the result promises 2.0 minutes. The sum assumes that **everything** splits.
+
+Almost no job is like that. Starting the cluster, listing files and writing the final result usually happen in a queue. That part does not shrink with more machines.
+"""
+conserto = '''
+on_one = 200
+in_queue = 20
+machines = 100
+forecast = in_queue + (on_one - in_queue) / machines
+print(f"With {machines} machines: {forecast:.1f} min")
+'''
+porque = "With 20 minutes that don't split, a hundred machines take 21.8 minutes. Even a thousand machines would not get below 20. This limit is known as Amdahl's law, after the 1967 paper. Measure the queued part before you promise."
+
+[agora]
+pedido = "For the 2,000 GB, try 1, 2, 4, 8, 16, 32 and 64 machines. Show the time for each and say which number is fastest in the model."
+dica = "`min(options, key=...)` picks the option with the lowest time. The `key` receives the number of machines."
+solucao = '''
+def minutes(gb, machines):
+    work = gb / 10 / machines
+    coordinate = 0 if machines == 1 else 2 + machines / 4
+    return work + coordinate
+
+
+options = [1, 2, 4, 8, 16, 32, 64]
+for machines in options:
+    print(f"{machines:>2} machines: {minutes(2000, machines):.1f} min")
+best = min(options, key=lambda machines: minutes(2000, machines))
+print(f"Fastest: {best}")
+'''
+explica = "The best is 32, at 16.2 minutes. With 64 the time climbs back to 21.1. And the fastest is not the cheapest: going from 16 to 32 machines doubles the cluster to save 2.3 minutes."
+
+[lembrar]
+resumo = "Measure on one machine first; distribute when the data or the deadline doesn't fit on it."
+[[lembrar.perguntas]]
+p = "Why can more machines make a small job slower?"
+r = "Because coordinating has a cost, and a small job has too little to split to cover it."
+[[lembrar.perguntas]]
+p = "A job has 10 minutes that don't split. What is the shortest possible time on any cluster?"
+r = "10 minutes. The queued part is a floor."
+[[lembrar.perguntas]]
+p = "Which two signs justify leaving a single machine?"
+r = "The data doesn't fit in its memory and on its disk, or the measured time misses the deadline even after the program has been tuned."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rowstron and others (2012), Nobody ever got fired for using Hadoop on a cluster"
+url = "https://doi.org/10.1145/2169090.2169092"
+apoia = "Many jobs of this kind read less than 14 GB, and one machine with plenty of memory may be the better option for most of them. The figure is from 2012. DOI 10.1145/2169090.2169092."
+[[fontes]]
+tipo = "cientifica"
+texto = "McSherry, Isard and Murray (2015), Scalability! But at what COST?"
+url = "https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry"
+apoia = "Compares distributed systems with a single-threaded program. Many needed hundreds of cores to win, or never did."
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "The paper behind the limit set by the part that doesn't split. DOI 10.1145/1465482.1465560."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: cluster mode overview"
+url = "https://spark.apache.org/docs/latest/cluster-overview.html"
+apoia = "A Spark application runs as several processes on a cluster, coordinated by the main program."
+
+[[visuais]]
+id = "batatas"
+secao = "imagine"
+titulo = "A small pile doesn't pay for the meeting"
+como = "Illustration. At the top, one person and a small pile. Below, a large pile shared between four people; the dashed lines are the organising."
+alt = "At the top, one person beside three potatoes. Below, a large pile of potatoes linked by dashed lines to four people"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><path d="M16 112H384" stroke="#334155" stroke-width="2"/><g fill="#d9a65b" stroke="#8a5a35" stroke-width="2"><ellipse cx="56" cy="78" rx="17" ry="12"/><ellipse cx="90" cy="78" rx="17" ry="12"/><ellipse cx="73" cy="58" rx="17" ry="12"/></g><g fill="#34d399"><circle cx="160" cy="48" r="13"/><path d="M138 92q0-28 22-28t22 28z"/></g><text x="204" y="60" font-size="17" font-weight="700" fill="#e6edf3">20 GB: one is enough</text><text x="204" y="84" font-size="15" fill="#a9b7c6">nothing to organise</text><g fill="#d9a65b" stroke="#8a5a35" stroke-width="2"><ellipse cx="38" cy="224" rx="17" ry="12"/><ellipse cx="72" cy="224" rx="17" ry="12"/><ellipse cx="106" cy="224" rx="17" ry="12"/><ellipse cx="55" cy="204" rx="17" ry="12"/><ellipse cx="89" cy="204" rx="17" ry="12"/><ellipse cx="38" cy="184" rx="17" ry="12"/><ellipse cx="72" cy="184" rx="17" ry="12"/><ellipse cx="106" cy="184" rx="17" ry="12"/><ellipse cx="55" cy="164" rx="17" ry="12"/><ellipse cx="89" cy="164" rx="17" ry="12"/></g><g fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 5"><path d="M130 190Q160 150 190 170M130 190Q200 130 250 170M130 190Q240 120 310 170M130 190Q280 110 368 168"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M130 190Q240 120 310 170"/></circle><g fill="#6aaeff"><circle cx="190" cy="184" r="12"/><path d="M170 226q0-27 20-27t20 27z"/><circle cx="250" cy="184" r="12"/><path d="M230 226q0-27 20-27t20 27z"/><circle cx="310" cy="184" r="12"/><path d="M290 226q0-27 20-27t20 27z"/><circle cx="368" cy="184" r="12"/><path d="M348 226q0-27 20-27t20 27z"/></g><text x="200" y="256" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">2,000 GB: worth sharing out</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "Time falls, stops falling and climbs again"
+como = "Line. Read from left to right: more machines. The lowest point is 32."
+alt = "Line of the time for 2,000 GB: 200 minutes on one machine, 53 on four, 18.5 on sixteen, 16.2 on thirty-two and 21 on sixty-four"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"minutes by number of machines, lesson model","x":["1","2","4","8","16","32","64"],"series":[{"name":"minutes","values":[200,102.5,53,29,18.5,16.2,21.1]}]}'''

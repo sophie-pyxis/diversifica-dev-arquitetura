@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O plano nasce de estimativas. A execução adaptativa (AQE) espera cada shuffle terminar, olha os tamanhos reais e refaz o resto do plano."
+imagine = """
+Uma excursão reservou oito vans pela lista de interessados. No ponto de encontro, a guia conta quem veio de verdade: várias vans levariam duas pessoas. Ela junta grupos vizinhos e manda três vans.
+
+Ela só consegue fazer isso no ponto de encontro, com as pessoas ali. Antes, só havia a lista. E não adianta nada se o problema era a estrada até o ponto.
+"""
+
+[preveja]
+intro = "Um modelo da primeira correção da AQE: juntar partições pequenas depois do shuffle. Os tamanhos são em MB, inventados."
+codigo = '''
+tamanhos = [12, 8, 30, 10, 20, 6, 40, 3]
+ALVO = 64
+
+tarefas = [[]]
+for mb in tamanhos:
+    if sum(tarefas[-1]) + mb > ALVO:
+        tarefas.append([])
+    tarefas[-1].append(mb)
+print(f"tarefas planejadas: {len(tamanhos)}")
+print(f"tarefas depois de medir: {len(tarefas)}")
+print([sum(t) for t in tarefas])
+'''
+pergunta = "Há 8 partições que somam 129 MB, e o alvo é 64 MB. Sobram quantas tarefas: 8, 3 ou 2?"
+resposta = "3, com 60, 26 e 43 MB. Duas não bastariam, porque 129 passa de 128. E só partições vizinhas podem se juntar, na ordem em que estão."
+
+[rodar]
+intro = "Olhe a lista `tarefas`. Uma tarefa nova só abre quando a partição seguinte não cabe na atual."
+
+[[linhas]]
+n = 1
+faz = "Cria os tamanhos reais das oito partições."
+porque = "Esses números só existem depois que o estágio anterior gravou o shuffle. Antes, eram estimativa."
+[[linhas]]
+n = 2
+faz = "Define o alvo de 64 MB por tarefa."
+porque = "É o padrão de `advisoryPartitionSizeInBytes`."
+[[linhas]]
+n = 4
+faz = "Começa com uma tarefa vazia."
+porque = "As partições vão entrando nela até encher."
+[[linhas]]
+n = 5
+faz = "Percorre as partições em ordem."
+porque = "Juntar vizinhas permite ler um trecho contínuo de cada arquivo de shuffle."
+[[linhas]]
+n = 6
+faz = "Testa se a próxima passaria do alvo."
+porque = "O alvo é um guia para não criar tarefas grandes demais."
+[[linhas]]
+n = 7
+faz = "Abre uma tarefa nova."
+porque = "Acontece duas vezes: antes do 20 e antes do 40."
+[[linhas]]
+n = 8
+faz = "Coloca a partição na tarefa atual."
+porque = "Nenhum dado é trocado de novo. Muda só quem lê o quê."
+[[linhas]]
+n = 9
+faz = "Mostra o número planejado."
+porque = "O Spark planeja 200 por padrão, sem saber o tamanho do seu dado."
+[[linhas]]
+n = 10
+faz = "Mostra o número depois da medição."
+porque = "Menos tarefas miúdas, menos tempo gasto em iniciar cada uma."
+[[linhas]]
+n = 11
+faz = "Mostra quantos MB cada tarefa leria."
+porque = "Ficam desiguais. O objetivo é evitar tarefas minúsculas, não igualar tudo."
+
+[quebre]
+intro = "Uma partição é 18 vezes maior que a mediana. O time conta com a divisão automática da AQE e usa só o fator 5 para prever."
+codigo = '''
+from statistics import median
+
+tamanhos = [200, 10, 12, 9, 11]
+limite = 5 * median(tamanhos)
+pesadas = [mb for mb in tamanhos if mb > limite]
+print("a AQE vai dividir:", pesadas)
+'''
+ler = """
+O programa promete que a partição de 200 MB será dividida. No Spark com os padrões, ela não será.
+
+São **duas** condições ao mesmo tempo: passar de 5 vezes a mediana e passar de 256 MB. Esta cumpre a primeira e falha na segunda.
+"""
+conserto = '''
+from statistics import median
+
+tamanhos = [200, 10, 12, 9, 11]
+limite = max(5 * median(tamanhos), 256)
+pesadas = [mb for mb in tamanhos if mb > limite]
+print("a AQE vai dividir:", pesadas)
+'''
+porque = "Vimos isso no PySpark 4.3.0. Em uma junção com 70% das linhas em uma chave, o limite padrão deixou uma tarefa com 1.466.110 linhas. Com `skewedPartitionThresholdInBytes` em 4 MB e alvo de 2 MB, a mesma partição virou 8 tarefas de cerca de 183 mil linhas. Isso vale para junções; em um agrupamento, a chave pesada continua inteira."
+
+[agora]
+pedido = "A segunda correção troca a junção quando o tamanho real é pequeno. Para três tabelas, com tamanho estimado e real em MB, mostre a estratégia antes e depois. Regra: até 10 MB, difundir. Uma difusão já planejada não volta atrás."
+dica = "A segunda decisão só precisa ser refeita quando a primeira foi `ordenar e juntar`."
+solucao = '''
+def estrategia(mb):
+    return "difundir" if mb <= 10 else "ordenar e juntar"
+
+
+tabelas = [("clientes ativos", 900, 6), ("vendas", 5000, 4000), ("cadastro", 8, 700)]
+for nome, estimado, real in tabelas:
+    antes = estrategia(estimado)
+    depois = antes if antes == "difundir" else estrategia(real)
+    print(f"{nome}: {antes} -> {depois}")
+'''
+explica = "Clientes ativos melhora. Cadastro é o caso perigoso: a estimativa dizia 8 MB, vieram 700, e a difusão já estava decidida. A AQE conserta a estimativa alta demais, não a baixa demais. Mantenha as estatísticas em dia. E, mesmo no caso bom, o shuffle dos dois lados já foi pago; ganha-se a ordenação e parte da leitura pela rede."
+
+[lembrar]
+resumo = "A AQE age nas fronteiras de estágio, com tamanhos medidos."
+[[lembrar.perguntas]]
+p = "Quais são as três correções mais usadas?"
+r = "Juntar partições pequenas, trocar a estratégia de junção e dividir partições pesadas em junções."
+[[lembrar.perguntas]]
+p = "O que ela não resolve?"
+r = "A leitura do primeiro estágio, arquivos pequenos na origem, a ordem das junções e uma chave pesada em um agrupamento."
+[[lembrar.perguntas]]
+p = "Onde ver o que ela mudou?"
+r = "No `explain()` depois da ação: `isFinalPlan=true`, com o plano final e o inicial lado a lado."
+[[lembrar.perguntas]]
+p = "Com a AQE ligada, por que o Spark às vezes não respeita os 64 MB?"
+r = "Por padrão, `parallelismFirst` é verdadeiro: ele prefere manter mais tarefas e só garante 1 MB por partição."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: ajuste de desempenho"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "A AQE ligada por padrão desde a versão 3.2.0, as correções, o fator 5, os 256 MB e o `parallelismFirst`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Databricks: execução adaptativa"
+url = "https://docs.databricks.com/aws/en/optimizations/aqe"
+apoia = "As duas condições para dividir uma partição, os tipos de junção em que isso vale e o aviso de que a AQE não reordena junções."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xue e outros (2024), Adaptive and Robust Query Execution for Lakehouses at Scale"
+url = "https://doi.org/10.14778/3685800.3685818"
+apoia = "O desenho da AQE pelo time que a construiu: medir nas pausas naturais do plano e refazer o resto. DOI 10.14778/3685800.3685818."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kabra e DeWitt (1998), Efficient mid-query re-optimization of sub-optimal query execution plans"
+url = "https://doi.org/10.1145/276305.276315"
+apoia = "A ideia de corrigir o plano no meio da consulta, com medidas da própria execução, bem antes do Spark. DOI 10.1145/276305.276315."
+
+[[visuais]]
+id = "vans"
+secao = "imagine"
+titulo = "A contagem no ponto de encontro muda o número de vans"
+como = "Ilustração. Em cima, as oito partições planejadas. Embaixo, as três tarefas depois da contagem, com a soma em MB."
+alt = "Oito caixas pequenas com 12, 8, 30, 10, 20, 6, 40 e 3 descem para três vans com 60, 26 e 43"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><text x="16" y="26" font-size="16" font-weight="700" fill="#a9b7c6">planejadas: 8</text><g fill="#1b3a5c" stroke="#6aaeff" stroke-width="2"><rect x="16" y="38" width="40" height="34" rx="5"/><rect x="62" y="38" width="40" height="34" rx="5"/><rect x="108" y="38" width="40" height="34" rx="5"/><rect x="154" y="38" width="40" height="34" rx="5"/></g><g fill="#3b3413" stroke="#facc15" stroke-width="2"><rect x="206" y="38" width="40" height="34" rx="5"/><rect x="252" y="38" width="40" height="34" rx="5"/></g><g fill="#3a2145" stroke="#c084fc" stroke-width="2"><rect x="304" y="38" width="40" height="34" rx="5"/><rect x="350" y="38" width="40" height="34" rx="5"/></g><g font-size="16" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="36" y="61">12</text><text x="82" y="61">8</text><text x="128" y="61">30</text><text x="174" y="61">10</text><text x="226" y="61">20</text><text x="272" y="61">6</text><text x="324" y="61">40</text><text x="370" y="61">3</text></g><g fill="none" stroke-width="3"><path d="M36 78L90 134M82 78L98 134M128 78L108 134M174 78L118 134" stroke="#6aaeff"/><path d="M226 78L238 134M272 78L252 134" stroke="#facc15"/><path d="M324 78L334 134M370 78L350 134" stroke="#c084fc"/></g><g><path d="M46 140h100q14 0 16 20v30H46z" fill="#6aaeff"/><path d="M204 140h64q14 0 16 20v30h-80z" fill="#facc15"/><path d="M304 140h60q14 0 16 20v30h-76z" fill="#c084fc"/></g><g fill="#0f1419" stroke="#e6edf3" stroke-width="3"><circle cx="70" cy="192" r="10"/><circle cx="138" cy="192" r="10"/><circle cx="222" cy="192" r="10"/><circle cx="266" cy="192" r="10"/><circle cx="322" cy="192" r="10"/><circle cx="362" cy="192" r="10"/></g><g font-size="20" font-weight="700" text-anchor="middle" fill="#14181d"><text x="100" y="172">60</text><text x="240" y="172">26</text><text x="338" y="172">43</text></g><text x="16" y="232" font-size="16" font-weight="700" fill="#34d399">depois de medir: 3 tarefas</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.2s" repeatCount="indefinite" path="M128 78L108 134"/></circle></svg>
+'''
+[[visuais]]
+id = "alcance"
+secao = "lembrar"
+titulo = "A AQE cobre o que vem depois de um shuffle"
+como = "Matriz. Leia por linha: o problema e se a AQE costuma resolver sozinha."
+alt = "Matriz: partições pequenas de shuffle e junção superestimada são cobertas; chave pesada é coberta só em junção; arquivos pequenos na origem e ordem das junções não são cobertos"
+spec = '''{"type":"matrix","title":"","represents":"alcance da execução adaptativa","width":640,"labelWidth":250,"rows":["Partições miúdas","Junção superestimada","Chave pesada em junção","Chave pesada em grupo","Arquivos pequenos"],"cols":["Resolve","Com limite","Não resolve"],"cells":{"Partições miúdas|Resolve":"sim","Junção superestimada|Resolve":"sim","Chave pesada em junção|Com limite":"talvez","Chave pesada em grupo|Não resolve":"não","Arquivos pequenos|Não resolve":"não"},"values":{"sim":"consumer","talvez":"gold","não":"risk"},"legend":{"sim":"age sozinha","talvez":"5x e 256 MB","não":"é com você"}}'''

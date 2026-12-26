@@ -1,0 +1,176 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Dimensionar é uma conta: quantas tarefas, quanto dura cada uma, qual é o prazo. O número de máquinas sai dela, e o custo também."
+imagine = """
+Uma escola precisa lavar 400 cadeiras antes da festa. Cada pessoa leva 3 minutos por cadeira, e há uma hora. A conta diz 20 pessoas. Ninguém precisa adivinhar, e quem duvida pode medir de novo os 3 minutos.
+
+A conta também mostra o limite: se uma arquibancada só exige duas horas de uma pessoa, convidar a cidade inteira não faz a festa começar no horário.
+"""
+
+[preveja]
+intro = "O preço e a duração são inventados. Na vida real, a duração vem de um teste com uma amostra do seu dado."
+codigo = '''
+from math import ceil
+
+GB, MB_POR_TAREFA, SEGUNDOS = 512, 128, 30
+PRAZO_MIN, NUCLEOS, PRECO_HORA = 20, 8, 6
+
+tarefas = ceil(GB * 1024 / MB_POR_TAREFA)
+nucleos = ceil(tarefas * SEGUNDOS / (PRAZO_MIN * 60))
+maquinas = ceil(nucleos / NUCLEOS)
+ondas = ceil(tarefas / (maquinas * NUCLEOS))
+minutos = ondas * SEGUNDOS / 60
+print(f"{tarefas} tarefas, {nucleos} núcleos, {maquinas} máquinas")
+print(f"{ondas} ondas de {SEGUNDOS} s: {minutos} min")
+print(f"custo: R$ {maquinas * PRECO_HORA * minutos / 60:.2f}")
+'''
+pergunta = "Cada máquina tem 8 núcleos. Quantas são precisas para terminar em 20 minutos: 4, 13 ou 103?"
+resposta = "13. São 4.096 tarefas de 30 segundos, o que pede 103 núcleos. Com 13 máquinas há 104, e as tarefas passam em 40 ondas: 20 minutos, sem folga, por R$ 26,00."
+
+[rodar]
+intro = "Siga a cadeia de variáveis: cada linha usa a anterior. Se uma premissa mudar, tudo abaixo muda."
+
+[[linhas]]
+n = 1
+faz = "Traz `ceil`, que arredonda para cima."
+porque = "Não existe meia máquina, e arredondar para baixo perde o prazo."
+[[linhas]]
+n = 3
+faz = "Declara o volume, o tamanho de cada tarefa e a duração dela."
+porque = "128 MB é o padrão de leitura do Spark por partição. Os 30 segundos precisam ser medidos."
+[[linhas]]
+n = 4
+faz = "Declara o prazo, os núcleos de cada máquina e o preço por hora."
+porque = "Premissas no alto, com nome, podem ser discutidas."
+[[linhas]]
+n = 6
+faz = "Calcula o número de tarefas."
+porque = "512 GB em pedaços de 128 MB."
+[[linhas]]
+n = 7
+faz = "Calcula os núcleos: trabalho total dividido pelo prazo."
+porque = "São 122.880 segundos de trabalho para 1.200 segundos de relógio."
+[[linhas]]
+n = 8
+faz = "Converte núcleos em máquinas."
+porque = "Você aluga máquinas inteiras."
+[[linhas]]
+n = 9
+faz = "Calcula quantas rodadas de tarefas serão feitas."
+porque = "Cada núcleo faz uma tarefa por vez. Com 104 núcleos, rodam 104 juntas."
+[[linhas]]
+n = 10
+faz = "Converte as ondas em minutos."
+porque = "É uma estimativa otimista: supõe tarefas iguais e nenhuma falha."
+[[linhas]]
+n = 11
+faz = "Mostra tarefas, núcleos e máquinas."
+porque = "Quem revisa vê de onde veio o 13."
+[[linhas]]
+n = 12
+faz = "Mostra as ondas e o tempo."
+porque = "20.0 minutos, exatamente o prazo. Qualquer atraso estoura."
+[[linhas]]
+n = 13
+faz = "Mostra o custo."
+porque = "13 máquinas, R$ 6 por hora, um terço de hora."
+
+[arquitetura]
+decisao = "Peça 16 máquinas, não 13. O modelo dá 32 ondas, 16 minutos e R$ 25,60, quase o mesmo custo, com 4 minutos de folga para o cluster ligar e para uma tarefa atrasada. Confirme com três execuções reais antes de fixar."
+validade = "Refaça a conta quando o volume mudar 20%, quando a mediana das tarefas sair da faixa de 25 a 35 segundos ou quando o prazo mudar."
+[[arquitetura.opcoes]]
+nome = "16 máquinas"
+ganha = "Folga de 4 minutos pelo mesmo dinheiro."
+custa = "Mais máquinas para conseguir na hora do pico."
+motivo = "Escolhida: o custo é máquina vezes tempo, e os dois quase se compensam."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "13 máquinas"
+ganha = "O menor cluster que fecha a conta."
+custa = "Nenhuma folga: uma falha perde o prazo."
+motivo = "Recusada: economiza máquina, não economiza dinheiro."
+[[arquitetura.opcoes]]
+nome = "Crescer sozinho conforme a carga"
+ganha = "Acompanha dias maiores sem refazer a conta."
+custa = "Demora para subir, e um trabalho de 16 minutos pode acabar antes."
+motivo = "Recusada para este trabalho curto. Boa para cargas longas e irregulares."
+
+[quebre]
+intro = "O trabalho estourou o prazo, e alguém dobrou o cluster. Uma das tarefas demora 25 minutos por causa de uma chave pesada."
+codigo = '''
+tarefas, segundos, maior_tarefa_min = 4096, 30, 25
+for nucleos in (104, 208):
+    minutos = tarefas * segundos / nucleos / 60
+    print(f"{nucleos} núcleos: {minutos:.1f} min")
+'''
+ler = """
+A conta promete 9,8 minutos com o dobro de núcleos. A variável `maior_tarefa_min` está ali, e ninguém a usou.
+
+Dividir o trabalho total pelos núcleos só vale se as tarefas forem parecidas.
+"""
+conserto = '''
+tarefas, segundos, maior_tarefa_min = 4096, 30, 25
+for nucleos in (104, 208):
+    minutos = max(tarefas * segundos / nucleos / 60, maior_tarefa_min)
+    print(f"{nucleos} núcleos: {minutos:.1f} min")
+'''
+porque = "A maior tarefa é um piso: 25 minutos com qualquer cluster. Dobrar os núcleos dobra o preço por hora e não muda o relógio. Primeiro conserte a chave pesada; depois dimensione."
+
+[agora]
+pedido = "Some 2 minutos para o cluster ligar, pagos em todas as máquinas. Compare tempo e custo com 4, 8, 16, 32 e 64 máquinas."
+dica = "Minutos totais são 2 mais as ondas vezes meio minuto. O custo usa os minutos totais."
+solucao = '''
+from math import ceil
+
+for maquinas in (4, 8, 16, 32, 64):
+    ondas = ceil(4096 / (maquinas * 8))
+    minutos = 2 + ondas * 30 / 60
+    custo = maquinas * 6 * minutos / 60
+    print(f"{maquinas:>2} máquinas: {minutos:.0f} min, R$ {custo:.2f}")
+'''
+explica = "De 4 para 16 máquinas, o tempo cai de 66 para 18 minutos, e a conta sobe pouco: de R$ 26,40 para R$ 28,80. De 32 para 64, você ganha 4 minutos e paga R$ 6,40 a mais: o tempo de ligar passou a pesar. O menor custo e o menor tempo ficam em pontas diferentes; o prazo escolhe entre eles."
+
+[lembrar]
+resumo = "Tarefas vezes duração, dividido pelo prazo; depois folga, custo e uma medição para conferir."
+[[lembrar.perguntas]]
+p = "São 6.000 tarefas de 30 segundos e o prazo é 20 minutos. Quantos núcleos, sem folga?"
+r = "150: 180.000 segundos de trabalho divididos por 1.200 segundos de prazo."
+[[lembrar.perguntas]]
+p = "O que você verifica antes de acreditar na conta?"
+r = "Se a tarefa mais longa fica perto da mediana e se não há derramamento em disco. Sem isso, a duração média não representa o trabalho."
+[[lembrar.perguntas]]
+p = "Um executor PySpark morre por passar da memória do contêiner, com a memória da JVM folgada. O que olhar?"
+r = "A memória fora da JVM, `spark.executor.memoryOverhead`. É dela que vivem os processos Python. O padrão é 10% da memória do executor, ou 40% em trabalhos Python no Kubernetes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia de ajuste"
+url = "https://spark.apache.org/docs/latest/tuning.html"
+apoia = "O paralelismo de 2 a 3 tarefas por núcleo e a divisão da memória do executor."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: configuração"
+url = "https://spark.apache.org/docs/latest/configuration.html"
+apoia = "Os padrões de memória extra do executor e a alocação dinâmica, desligada por padrão."
+[[fontes]]
+tipo = "cientifica"
+texto = "Venkataraman e outros (2016), Ernest: Efficient Performance Prediction for Large-Scale Advanced Analytics"
+url = "https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/venkataraman"
+apoia = "Prever o tempo de um trabalho grande a partir de execuções curtas em amostras, para escolher a configuração."
+
+[[visuais]]
+id = "cadeiras"
+secao = "imagine"
+titulo = "O prazo diz quantas mãos são precisas"
+como = "Ilustração da conta. Leia de cima para baixo: trabalho total, dividido pelo prazo, dá as pessoas."
+alt = "400 cadeiras vezes 3 minutos dá 1.200 minutos de trabalho; dividido por 60 minutos de prazo, dá 20 pessoas"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g stroke="#d9a65b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 26v58M34 56h34v28"/></g><text x="86" y="50" font-size="18" font-weight="700" fill="#e6edf3">400 cadeiras</text><text x="86" y="74" font-size="16" fill="#a9b7c6">3 minutos cada</text><path d="M226 56h24" stroke="#facc15" stroke-width="4"/><path d="M248 48l14 8-14 8z" fill="#facc15"/><text x="274" y="50" font-size="20" font-weight="700" fill="#facc15">1.200 min</text><text x="274" y="74" font-size="15" fill="#a9b7c6">de trabalho</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M226 56h34"/></circle><path d="M20 104H380" stroke="#334155" stroke-width="2"/><circle cx="50" cy="142" r="24" fill="#f3ead2" stroke="#6aaeff" stroke-width="4"/><path d="M50 126v16h12" stroke="#1d2630" stroke-width="4" fill="none" stroke-linecap="round"/><text x="86" y="138" font-size="18" font-weight="700" fill="#e6edf3">prazo: 60 min</text><text x="86" y="162" font-size="16" fill="#a9b7c6">1.200 dividido por 60</text><path d="M20 182H380" stroke="#334155" stroke-width="2"/><g fill="#34d399"><circle cx="34" cy="206" r="7"/><circle cx="56" cy="206" r="7"/><circle cx="78" cy="206" r="7"/><circle cx="100" cy="206" r="7"/><circle cx="122" cy="206" r="7"/><circle cx="144" cy="206" r="7"/><circle cx="166" cy="206" r="7"/><circle cx="188" cy="206" r="7"/><circle cx="210" cy="206" r="7"/><circle cx="232" cy="206" r="7"/><circle cx="34" cy="232" r="7"/><circle cx="56" cy="232" r="7"/><circle cx="78" cy="232" r="7"/><circle cx="100" cy="232" r="7"/><circle cx="122" cy="232" r="7"/><circle cx="144" cy="232" r="7"/><circle cx="166" cy="232" r="7"/><circle cx="188" cy="232" r="7"/><circle cx="210" cy="232" r="7"/><circle cx="232" cy="232" r="7"/></g><text x="256" y="226" font-size="20" font-weight="700" fill="#34d399">20 pessoas</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "agora"
+titulo = "O tempo cai cada vez menos; o custo sobe cada vez mais"
+como = "Linhas. Leia da esquerda para a direita: mais máquinas. Uma linha é o tempo em minutos, a outra é o custo em reais."
+alt = "Tempo: 66, 34, 18, 10 e 6 minutos. Custo: 26,4, 27,2, 28,8, 32 e 38,4 reais, para 4, 8, 16, 32 e 64 máquinas"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"tempo e custo por número de máquinas, modelo da aula","x":["4","8","16","32","64"],"series":[{"name":"minutos","values":[66,34,18,10,6]},{"name":"reais","values":[26.4,27.2,28.8,32,38.4]}]}'''

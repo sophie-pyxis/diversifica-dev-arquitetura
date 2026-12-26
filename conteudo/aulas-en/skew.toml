@@ -1,0 +1,192 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Every row of a key goes to the same task. If one key holds most of the data, one task holds most of the work, and more machines don't help."
+imagine = """
+At a vaccination drive, each table serves one letter of the surname. The S table has a queue going round the corner. The others finish in half an hour and wait. Opening more tables for new letters doesn't shorten the S queue.
+
+What works is splitting **that** queue: S1, S2, S3, each with its own list of names.
+"""
+
+[preveja]
+intro = "There are 1,000 orders. In 700 of them nobody gave the customer, and the system stored the text `no account`."
+codigo = '''
+from collections import Counter
+from zlib import crc32
+
+orders = ["no account"] * 700 + [f"customer {n}" for n in range(300)]
+
+
+def largest_task(keys, partitions):
+    return max(Counter(crc32(k.encode()) % partitions for k in keys).values())
+
+
+def salt(keys):
+    return [f"{k}#{n % 8}" if k == "no account" else k for n, k in enumerate(keys)]
+
+
+for partitions in (4, 8, 16):
+    print(f"{partitions} partitions: largest task has {largest_task(orders, partitions)} rows")
+print(f"16 partitions with salt: {largest_task(salt(orders), 16)} rows")
+'''
+pergunta = "Going from 4 to 16 partitions, does the largest task fall to a quarter, fall to a half or hardly change?"
+resposta = "It hardly changes: 775, 739 and 720 rows. The 700 identical ones always go together. With salt, the largest falls to 107."
+
+[rodar]
+intro = "Look at the numbers in the four lines of output. The largest task decides when the stage finishes."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Counter`."
+porque = "It counts how many rows land in each partition."
+[[linhas]]
+n = 2
+faz = "Brings in `crc32`."
+porque = "It always gives the same target for the same text, as Spark needs."
+[[linhas]]
+n = 4
+faz = "Creates 700 orders with the same text and 300 from different customers."
+porque = "A default value, a null and a giant customer are the most common causes. This uneven spread is called **skew**."
+[[linhas]]
+n = 7
+faz = "Defines the measure: the size of the largest task."
+porque = "The average would hide the problem. The stage waits for the last task."
+[[linhas]]
+n = 8
+faz = "Sends each key to a partition and takes the highest count."
+porque = "This is the same target sum as in the shuffle."
+[[linhas]]
+n = 11
+faz = "Defines the function that salts the heavy key."
+porque = "**Salt** is a number added to the key so that it stops being a single one."
+[[linhas]]
+n = 12
+faz = "Adds a number from 0 to 7 only to the key `no account`."
+porque = "One key becomes eight. The number comes from the row's position, so repeating the task gives the same result."
+[[linhas]]
+n = 15
+faz = "Tries 4, 8 and 16 partitions."
+porque = "This is almost everyone's first idea: split more."
+[[linhas]]
+n = 16
+faz = "Shows the largest task in each test."
+porque = "Only the 300 scattered rows divide better. The block of 700 can't be split by key."
+[[linhas]]
+n = 17
+faz = "Measures again with salt."
+porque = "The 700 rows spread over up to eight partitions. The largest task becomes almost 7 times smaller."
+
+[arquitetura]
+decisao = "Invented case: a join of orders with customers takes 70 minutes and has to fit in 30. One task reads 200 times the median, and the key is `no account`. Separate those orders before the join and union the two results at the end: they have no customer to find."
+validade = "Review it if the heavy key becomes a real customer. Then it needs the join, and the way forward is adaptive execution or salt."
+[[arquitetura.opcoes]]
+nome = "Separate the no-account key"
+ganha = "Takes 70% of the rows out of the shuffle and makes clear what they are."
+custa = "One more union and a rule written in the code."
+motivo = "Chosen: it deals with the cause in the data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Rely on adaptive execution alone"
+ganha = "Not a single line of code."
+custa = "Acts only in joins, above 256 MB and 5 times the median, and still moves the useless rows."
+motivo = "Turned down as the only solution. It stays on as a safety net."
+[[arquitetura.opcoes]]
+nome = "Double the cluster"
+ganha = "Quick to ask for."
+custa = "Twice the price per hour, with almost every core idle while it waits for one task."
+motivo = "Turned down: a task runs on a single core."
+
+[quebre]
+intro = "Someone salted the sales and forgot the other table in the join."
+codigo = '''
+sales = [("A", 10), ("A", 20), ("A", 5), ("B", 7)]
+shops = {"A": "Centre", "B": "North"}
+salted = [(f"{shop}#{n % 2}", amount) for n, (shop, amount) in enumerate(sales)]
+joined = [(shops[key], amount) for key, amount in salted if key in shops]
+print(f"{len(joined)} of {len(sales)} sales found their shop")
+'''
+ler = """
+No sale found its shop. The key is now `A#0`, and the table of shops knows only `A`.
+
+An inner join silently drops whatever has no match. The job became fast because it became empty.
+"""
+conserto = '''
+sales = [("A", 10), ("A", 20), ("A", 5), ("B", 7)]
+shops = {"A": "Centre", "B": "North"}
+salted = [(f"{shop}#{n % 2}", amount) for n, (shop, amount) in enumerate(sales)]
+repeated = {f"{shop}#{salt}": name for shop, name in shops.items() for salt in range(2)}
+joined = [(repeated[key], amount) for key, amount in salted if key in repeated]
+print(f"{len(joined)} of {len(sales)} sales found their shop")
+'''
+porque = "The small side needs one copy per salt value. That is the price: with a salt of 8, the small table becomes 8 times larger, unless you salt only the heavy keys. Always compare the row count before and after."
+
+[agora]
+pedido = "In a count, salt works in two steps: count by key and salt, then add up by key. Do this with the 1,000 orders and prove that the result equals the direct count."
+dica = "In the second step, `key.split(\"#\")[0]` recovers the original key. Compare two `Counter` objects with `==`."
+solucao = '''
+from collections import Counter
+
+orders = ["no account"] * 700 + [f"customer {n}" for n in range(300)]
+
+
+def by_key_and_salt(keys):
+    return Counter(f"{k}#{n % 8}" for n, k in enumerate(keys))
+
+
+def by_key(partial):
+    final = Counter()
+    for key, how_many in partial.items():
+        final[key.split("#")[0]] += how_many
+    return final
+
+
+partial = by_key_and_salt(orders)
+final = by_key(partial)
+print("largest partial:", max(partial.values()))
+print("same as direct:", final == Counter(orders), final["no account"])
+'''
+explica = "The largest partial has 88 rows, and the final sum is identical. For `count` and `sum`, Spark already does a partial sum at each source, and salt is rarely needed. It helps when the calculation needs all the rows together, such as a list per key."
+
+[lembrar]
+resumo = "Look for the maximum, not the average; split the heavy key, not the cluster."
+[[lembrar.perguntas]]
+p = "How do you recognise skew without seeing the code?"
+r = "On the stage page, the longest task goes far beyond the 75th percentile, and it reads many more bytes than the others."
+[[lembrar.perguntas]]
+p = "In what order should you try the fixes?"
+r = "Deal with nulls and default values, let adaptive execution act, broadcast the small side, separate the heavy keys and, last of all, salt."
+[[lembrar.perguntas]]
+p = "Why prefer a salt worked out from a column over a random one?"
+r = "A task may run again. With a random draw, a row can land somewhere else the second time, and the result loses or repeats rows."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks documentation: skew and spill in the Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page"
+apoia = "The sign of a maximum 50% above the 75th percentile and the fixes, among them salting in two stages."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: performance tuning"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "The automatic splitting of heavy partitions in joins, with a factor of 5 and a 256 MB threshold."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kwon and others (2012), SkewTune: mitigating skew in MapReduce applications"
+url = "https://doi.org/10.1145/2213836.2213840"
+apoia = "Splitting the input of the slowest task again at run time cuts the total time when there is skew. DOI 10.1145/2213836.2213840."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "One queue holds up the whole drive"
+como = "Illustration. Each dot is a person. On the left, one table per letter. On the right, the same S queue split into three."
+alt = "On the left, three tables: A and B with two people and S with nine. On the right, S1, S2 and S3 with three people each"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20v210" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="98" y="28" fill="#fb8b8b">one giant queue</text><text x="302" y="28" fill="#34d399">the S queue split</text></g><g fill="#8a5a35"><rect x="18" y="204" width="44" height="14" rx="3"/><rect x="76" y="204" width="44" height="14" rx="3"/><rect x="134" y="204" width="44" height="14" rx="3"/><rect x="222" y="204" width="44" height="14" rx="3"/><rect x="280" y="204" width="44" height="14" rx="3"/><rect x="338" y="204" width="44" height="14" rx="3"/></g><g fill="#6aaeff"><circle cx="40" cy="190" r="8"/><circle cx="40" cy="172" r="8"/><circle cx="98" cy="190" r="8"/><circle cx="98" cy="172" r="8"/></g><g fill="#fb8b8b"><circle cx="156" cy="190" r="8"/><circle cx="156" cy="172" r="8"/><circle cx="156" cy="154" r="8"/><circle cx="156" cy="136" r="8"/><circle cx="156" cy="118" r="8"/><circle cx="156" cy="100" r="8"/><circle cx="156" cy="82" r="8"/><circle cx="156" cy="64" r="8"/><circle cx="156" cy="46" r="8"/></g><g fill="#34d399"><circle cx="244" cy="190" r="8"/><circle cx="244" cy="172" r="8"/><circle cx="244" cy="154" r="8"/><circle cx="302" cy="190" r="8"/><circle cx="302" cy="172" r="8"/><circle cx="302" cy="154" r="8"/><circle cx="360" cy="190" r="8"/><circle cx="360" cy="172" r="8"/><circle cx="360" cy="154" r="8"/></g><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="40" y="240">A</text><text x="98" y="240">B</text><text x="156" y="240">S</text><text x="244" y="240">S1</text><text x="302" y="240">S2</text><text x="360" y="240">S3</text></g><text x="69" y="130" font-size="15" text-anchor="middle" fill="#a9b7c6">waiting</text></svg>
+'''
+[[visuais]]
+id = "teste"
+secao = "rodar"
+titulo = "More partitions don't shorten the largest task"
+como = "Bars. Compare the height: rows in the largest task of each test."
+alt = "Four bars: 775 rows with 4 partitions, 739 with 8, 720 with 16 and 107 with 16 partitions and salt"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"rows in the largest task, lesson model","x":["4","8","16","16 with salt"],"series":[{"name":"rows","values":[775,739,720,107]}]}'''

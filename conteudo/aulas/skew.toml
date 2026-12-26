@@ -1,0 +1,192 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Todas as linhas de uma chave vão para a mesma tarefa. Se uma chave concentra o dado, uma tarefa concentra o trabalho, e mais máquinas não ajudam."
+imagine = """
+Em um mutirão de vacinação, cada mesa atende uma letra do sobrenome. A mesa do S tem uma fila que dobra a esquina. As outras acabam em meia hora e esperam. Abrir mais mesas para letras novas não encurta a fila do S.
+
+O que resolve é dividir **aquela** fila: S1, S2, S3, cada uma com a sua lista de nomes.
+"""
+
+[preveja]
+intro = "São 1.000 pedidos. Em 700 deles ninguém informou o cliente, e o sistema gravou o texto `sem cadastro`."
+codigo = '''
+from collections import Counter
+from zlib import crc32
+
+pedidos = ["sem cadastro"] * 700 + [f"cliente {n}" for n in range(300)]
+
+
+def maior_tarefa(chaves, particoes):
+    return max(Counter(crc32(c.encode()) % particoes for c in chaves).values())
+
+
+def salgar(chaves):
+    return [f"{c}#{n % 8}" if c == "sem cadastro" else c for n, c in enumerate(chaves)]
+
+
+for particoes in (4, 8, 16):
+    print(f"{particoes} partições: maior tarefa com {maior_tarefa(pedidos, particoes)} linhas")
+print(f"16 partições com sal: {maior_tarefa(salgar(pedidos), 16)} linhas")
+'''
+pergunta = "Passando de 4 para 16 partições, a maior tarefa cai para um quarto, para a metade ou quase não muda?"
+resposta = "Quase não muda: 775, 737 e 719 linhas. As 700 iguais vão sempre juntas. Com o sal, a maior cai para 108."
+
+[rodar]
+intro = "Olhe os números das quatro linhas da saída. A maior tarefa decide quando o estágio termina."
+
+[[linhas]]
+n = 1
+faz = "Traz `Counter`."
+porque = "Conta quantas linhas caem em cada partição."
+[[linhas]]
+n = 2
+faz = "Traz `crc32`."
+porque = "Dá sempre o mesmo destino para o mesmo texto, como o Spark precisa."
+[[linhas]]
+n = 4
+faz = "Cria 700 pedidos com o mesmo texto e 300 de clientes diferentes."
+porque = "Valor padrão, nulo e cliente gigante são as causas mais comuns de concentração. O nome em inglês é **skew**."
+[[linhas]]
+n = 7
+faz = "Define a medida: o tamanho da maior tarefa."
+porque = "A média esconderia o problema. O estágio espera a última tarefa."
+[[linhas]]
+n = 8
+faz = "Manda cada chave para uma partição e pega a contagem máxima."
+porque = "É o mesmo cálculo de destino do shuffle."
+[[linhas]]
+n = 11
+faz = "Define a função que salga a chave pesada."
+porque = "**Sal** (salting) é um número acrescentado à chave para que ela deixe de ser uma só."
+[[linhas]]
+n = 12
+faz = "Acrescenta um número de 0 a 7 só na chave `sem cadastro`."
+porque = "Uma chave vira oito. O número vem da posição da linha, então repetir a tarefa dá o mesmo resultado."
+[[linhas]]
+n = 15
+faz = "Testa 4, 8 e 16 partições."
+porque = "É a primeira ideia de quase todo mundo: dividir mais."
+[[linhas]]
+n = 16
+faz = "Mostra a maior tarefa de cada teste."
+porque = "Só as 300 linhas espalhadas se dividem melhor. O bloco de 700 é indivisível por chave."
+[[linhas]]
+n = 17
+faz = "Mede de novo com o sal."
+porque = "As 700 linhas se espalham por até oito partições. A maior tarefa fica quase 7 vezes menor."
+
+[arquitetura]
+decisao = "Caso inventado: uma junção de pedidos com clientes leva 70 minutos e precisa caber em 30. Uma tarefa lê 200 vezes a mediana, e a chave é `sem cadastro`. Separe esses pedidos antes da junção e una os dois resultados no fim: eles não têm cliente para encontrar."
+validade = "Reveja se a chave pesada passar a ser um cliente de verdade. Aí ela precisa da junção, e o caminho é o ajuste adaptativo ou o sal."
+[[arquitetura.opcoes]]
+nome = "Separar a chave sem cadastro"
+ganha = "Tira 70% das linhas do shuffle e deixa claro o que elas são."
+custa = "Uma união a mais e uma regra escrita no código."
+motivo = "Escolhida: trata a causa no dado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Contar só com o ajuste adaptativo"
+ganha = "Nenhuma linha de código."
+custa = "Só age em junções, acima de 256 MB e de 5 vezes a mediana, e ainda move as linhas inúteis."
+motivo = "Recusada como solução única. Fica ligada como rede de segurança."
+[[arquitetura.opcoes]]
+nome = "Dobrar o cluster"
+ganha = "Rápido de pedir."
+custa = "O dobro por hora, com quase todos os núcleos parados à espera de uma tarefa."
+motivo = "Recusada: uma tarefa roda em um núcleo só."
+
+[quebre]
+intro = "Alguém pôs sal nas vendas e esqueceu a outra tabela da junção."
+codigo = '''
+vendas = [("A", 10), ("A", 20), ("A", 5), ("B", 7)]
+lojas = {"A": "Centro", "B": "Norte"}
+salgadas = [(f"{loja}#{n % 2}", valor) for n, (loja, valor) in enumerate(vendas)]
+juntas = [(lojas[chave], valor) for chave, valor in salgadas if chave in lojas]
+print(f"{len(juntas)} de {len(vendas)} vendas encontraram a loja")
+'''
+ler = """
+Nenhuma venda encontrou a loja. A chave agora é `A#0`, e a tabela de lojas só conhece `A`.
+
+Uma junção interna descarta em silêncio o que não tem par. O trabalho ficou rápido porque ficou vazio.
+"""
+conserto = '''
+vendas = [("A", 10), ("A", 20), ("A", 5), ("B", 7)]
+lojas = {"A": "Centro", "B": "Norte"}
+salgadas = [(f"{loja}#{n % 2}", valor) for n, (loja, valor) in enumerate(vendas)]
+repetidas = {f"{loja}#{sal}": nome for loja, nome in lojas.items() for sal in range(2)}
+juntas = [(repetidas[chave], valor) for chave, valor in salgadas if chave in repetidas]
+print(f"{len(juntas)} de {len(vendas)} vendas encontraram a loja")
+'''
+porque = "O lado pequeno precisa de uma cópia por valor de sal. Esse é o preço: com sal 8, a tabela pequena fica 8 vezes maior, a não ser que você salgue só as chaves pesadas. Compare sempre a contagem de linhas antes e depois."
+
+[agora]
+pedido = "Em uma contagem, o sal funciona em duas etapas: conte por chave e sal, depois some por chave. Faça isso com os 1.000 pedidos e prove que o resultado é igual à contagem direta."
+dica = "Na segunda etapa, `chave.split(\"#\")[0]` recupera a chave original. Compare dois `Counter` com `==`."
+solucao = '''
+from collections import Counter
+
+pedidos = ["sem cadastro"] * 700 + [f"cliente {n}" for n in range(300)]
+
+
+def por_chave_e_sal(chaves):
+    return Counter(f"{c}#{n % 8}" for n, c in enumerate(chaves))
+
+
+def por_chave(parcial):
+    final = Counter()
+    for chave, quantas in parcial.items():
+        final[chave.split("#")[0]] += quantas
+    return final
+
+
+parcial = por_chave_e_sal(pedidos)
+final = por_chave(parcial)
+print("maior parcial:", max(parcial.values()))
+print("igual à direta:", final == Counter(pedidos), final["sem cadastro"])
+'''
+explica = "A maior parcial tem 88 linhas, e a soma final é idêntica. Para `count` e `sum`, o Spark já faz uma soma parcial em cada origem, e o sal quase nunca é preciso. Ele ajuda quando a conta exige todas as linhas juntas, como uma lista por chave."
+
+[lembrar]
+resumo = "Procure o máximo, não a média; divida a chave pesada, não o cluster."
+[[lembrar.perguntas]]
+p = "Como reconhecer a concentração sem ver o código?"
+r = "Na página do estágio, a tarefa mais longa passa muito do percentil 75, e ela lê muito mais bytes que as outras."
+[[lembrar.perguntas]]
+p = "Em que ordem tentar as correções?"
+r = "Tratar nulos e valores padrão, deixar o ajuste adaptativo agir, difundir o lado pequeno, separar as chaves pesadas e, por último, o sal."
+[[lembrar.perguntas]]
+p = "Por que preferir um sal calculado a partir de uma coluna, e não um sorteio?"
+r = "Uma tarefa pode rodar de novo. Com sorteio, a linha pode cair em outro lugar na segunda vez, e o resultado perde ou repete linhas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Databricks: skew e spill na Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page"
+apoia = "O sinal de máximo 50% acima do percentil 75 e as correções, entre elas o sal em duas etapas."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: ajuste de desempenho"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "A divisão automática de partições pesadas em junções, com fator 5 e limite de 256 MB."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kwon e outros (2012), SkewTune: mitigating skew in MapReduce applications"
+url = "https://doi.org/10.1145/2213836.2213840"
+apoia = "Repartir em tempo de execução a entrada da tarefa mais atrasada reduz o tempo total quando há concentração. DOI 10.1145/2213836.2213840."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "Uma fila segura o mutirão inteiro"
+como = "Ilustração. Cada ponto é uma pessoa. À esquerda, uma mesa por letra. À direita, a mesma fila do S dividida em três."
+alt = "À esquerda, três mesas: A e B com duas pessoas e S com nove. À direita, S1, S2 e S3 com três pessoas cada"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20v210" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="98" y="28" fill="#fb8b8b">uma fila gigante</text><text x="302" y="28" fill="#34d399">fila do S dividida</text></g><g fill="#8a5a35"><rect x="18" y="204" width="44" height="14" rx="3"/><rect x="76" y="204" width="44" height="14" rx="3"/><rect x="134" y="204" width="44" height="14" rx="3"/><rect x="222" y="204" width="44" height="14" rx="3"/><rect x="280" y="204" width="44" height="14" rx="3"/><rect x="338" y="204" width="44" height="14" rx="3"/></g><g fill="#6aaeff"><circle cx="40" cy="190" r="8"/><circle cx="40" cy="172" r="8"/><circle cx="98" cy="190" r="8"/><circle cx="98" cy="172" r="8"/></g><g fill="#fb8b8b"><circle cx="156" cy="190" r="8"/><circle cx="156" cy="172" r="8"/><circle cx="156" cy="154" r="8"/><circle cx="156" cy="136" r="8"/><circle cx="156" cy="118" r="8"/><circle cx="156" cy="100" r="8"/><circle cx="156" cy="82" r="8"/><circle cx="156" cy="64" r="8"/><circle cx="156" cy="46" r="8"/></g><g fill="#34d399"><circle cx="244" cy="190" r="8"/><circle cx="244" cy="172" r="8"/><circle cx="244" cy="154" r="8"/><circle cx="302" cy="190" r="8"/><circle cx="302" cy="172" r="8"/><circle cx="302" cy="154" r="8"/><circle cx="360" cy="190" r="8"/><circle cx="360" cy="172" r="8"/><circle cx="360" cy="154" r="8"/></g><g font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="40" y="240">A</text><text x="98" y="240">B</text><text x="156" y="240">S</text><text x="244" y="240">S1</text><text x="302" y="240">S2</text><text x="360" y="240">S3</text></g><text x="69" y="130" font-size="15" text-anchor="middle" fill="#a9b7c6">esperando</text></svg>
+'''
+[[visuais]]
+id = "teste"
+secao = "rodar"
+titulo = "Mais partições não encurtam a maior tarefa"
+como = "Barras. Compare a altura: linhas na maior tarefa de cada teste."
+alt = "Quatro barras: 775 linhas com 4 partições, 737 com 8, 719 com 16 e 108 com 16 partições e sal"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"linhas na maior tarefa, modelo da aula","x":["4","8","16","16 e sal"],"series":[{"name":"linhas","values":[775,737,719,108]}]}'''

@@ -1,0 +1,179 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "No Spark, transformar só anota o que fazer. O trabalho começa quando você pede um resultado, e cada pedido refaz o caminho inteiro."
+imagine = """
+Em uma pizzaria, anotar "sem cebola, borda fina, meia calabresa" não acende o forno. A comanda pode crescer e mudar. O forno só trabalha quando alguém diz "pode mandar".
+
+Anotar é uma **transformação**: `filter`, `select`, `groupBy`. Mandar fazer é uma **ação**: `count`, `collect`, `write`. Com a comanda completa, a cozinha escolhe a melhor ordem antes de começar.
+"""
+
+[preveja]
+intro = "Um modelo com geradores do Python, que também só trabalham quando alguém pede o próximo valor."
+codigo = '''
+def ler():
+    for valor in (5, 12, 30):
+        print(f"  lendo {valor}")
+        yield valor
+
+
+def filtrar(linhas):
+    for valor in linhas:
+        if valor > 10:
+            yield valor
+
+
+grandes = filtrar(ler())
+print("plano pronto")
+print("soma:", sum(grandes))
+'''
+pergunta = "Qual é a primeira linha da tela: `lendo 5`, `plano pronto` ou `soma: 42`?"
+resposta = "`plano pronto`. A linha 13 monta o caminho sem ler nada. As três leituras só acontecem dentro de `sum`, que é a ação deste modelo. Por último sai `soma: 42`."
+
+[rodar]
+intro = "Passe pela linha 13 e olhe a tela: nada foi lido. Depois avance até a 15."
+
+[[linhas]]
+n = 1
+faz = "Define a leitura."
+porque = "Faz o papel de `spark.read`. Chamar a função cria um gerador, sem executar o corpo."
+[[linhas]]
+n = 2
+faz = "Percorre três valores."
+porque = "São as linhas de um arquivo de exemplo."
+[[linhas]]
+n = 3
+faz = "Avisa que um valor está sendo lido."
+porque = "O aviso revela o momento exato em que o trabalho acontece."
+[[linhas]]
+n = 4
+faz = "Entrega o valor e pausa."
+porque = "`yield` devolve um item por vez, só quando alguém pede."
+[[linhas]]
+n = 7
+faz = "Define o filtro."
+porque = "É a transformação: recebe linhas e devolve outras linhas."
+[[linhas]]
+n = 8
+faz = "Pede uma linha de cada vez à etapa anterior."
+porque = "Leitura e filtro andam juntos, linha a linha, sem guardar a tabela inteira no meio."
+[[linhas]]
+n = 9
+faz = "Testa se o valor passa de 10."
+porque = "O 5 é lido e descartado."
+[[linhas]]
+n = 10
+faz = "Entrega o valor aprovado."
+porque = "Só o 12 e o 30 seguem adiante."
+[[linhas]]
+n = 13
+faz = "Liga a leitura ao filtro."
+porque = "`grandes` é um caminho, não um resultado. No Spark, seria um DataFrame com um plano dentro."
+[[linhas]]
+n = 14
+faz = "Avisa que o caminho está montado."
+porque = "Aparece antes de qualquer leitura. Uma célula que termina em um instante pode não ter feito nada ainda."
+[[linhas]]
+n = 15
+faz = "Soma os valores e mostra."
+porque = "`sum` precisa dos números, então puxa a cadeia inteira. É o que `count` ou `write` fazem no Spark."
+
+[quebre]
+intro = "Alguém protegeu a conversão com `try`. O texto `doze` não é número."
+codigo = '''
+def converter(textos):
+    for texto in textos:
+        yield int(texto)
+
+
+try:
+    numeros = converter(["10", "doze"])
+except ValueError:
+    numeros = [0]
+print("plano pronto")
+print(sum(numeros))
+'''
+ler = """
+A tela mostra `plano pronto` e só depois vem o `ValueError`. A mensagem aponta para `sum`, longe do `try`.
+
+Dentro do `try` nada foi convertido, então não havia erro para pegar. No PySpark 4.3.0 acontece igual: `cast("int")` sobre `doze` passa em silêncio, e o erro `CAST_INVALID_INPUT` surge na ação.
+"""
+conserto = '''
+def converter(textos):
+    for texto in textos:
+        yield int(texto) if texto.isdigit() else None
+
+
+numeros = list(converter(["10", "doze"]))
+validos = [n for n in numeros if n is not None]
+print(f"soma {sum(validos)}, recusados {len(numeros) - len(validos)}")
+'''
+porque = "Trate o dado ruim dentro da transformação e conte o que foi recusado. No Spark, `F.col(\"t\").try_cast(\"int\")` devolve nulo no lugar do erro. Nem todo erro espera: um nome de coluna que não existe é recusado na hora, porque o Spark confere os nomes ao montar o plano."
+
+[agora]
+pedido = "No Spark, um DataFrame pode ser usado em várias ações, e cada uma recomeça da leitura. Modele isso: guarde uma função que monta o caminho, peça a soma e depois o maior valor, e conte quantas leituras houve."
+dica = "Escreva `grandes = lambda: filtrar(ler())`. Cada `grandes()` monta um caminho novo. Conte com uma lista ou um contador."
+solucao = '''
+leituras = []
+
+
+def ler():
+    for valor in (5, 12, 30):
+        leituras.append(valor)
+        yield valor
+
+
+def filtrar(linhas):
+    return (valor for valor in linhas if valor > 10)
+
+
+grandes = lambda: filtrar(ler())
+print("soma:", sum(grandes()))
+print("maior:", max(grandes()))
+print("leituras:", len(leituras))
+'''
+explica = "Foram 6 leituras para 3 valores: cada ação refez o caminho. Medimos o mesmo no PySpark 4.3.0: três ações sobre um arquivo de 1.000.000 de linhas leram 3.000.000. Aqui o gerador e o DataFrame se separam: um gerador se esgota no primeiro uso; o DataFrame é uma receita que pode ser refeita."
+
+[lembrar]
+resumo = "Transformação aumenta a receita; ação cozinha a receita desde o começo."
+[[lembrar.perguntas]]
+p = "`filter`, `count`, `select` e `write`: quais disparam trabalho?"
+r = "`count` e `write`. São ações: pedem um número ou um arquivo."
+[[lembrar.perguntas]]
+p = "O que o motor ganha por esperar?"
+r = "Ele vê a receita inteira antes de começar. Pode ler só as colunas usadas e filtrar mais cedo."
+[[lembrar.perguntas]]
+p = "Você mede o tempo de uma linha com `groupBy` e dá quase zero. O que mediu?"
+r = "O tempo de anotar o plano. O custo aparece na ação que vier depois."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia de programação com RDD"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "Transformações são preguiçosas, só são calculadas quando uma ação pede um resultado e podem ser refeitas a cada ação."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zaharia e outros (2016), Apache Spark: a unified engine for big data processing"
+url = "https://doi.org/10.1145/2934664"
+apoia = "Apresentação geral do Spark como motor único para lote, fluxo e consulta interativa. DOI 10.1145/2934664."
+[[fontes]]
+tipo = "oficial"
+texto = "Referência de Python: expressões yield"
+url = "https://docs.python.org/pt-br/3/reference/expressions.html"
+apoia = "Chamar uma função geradora devolve um iterador, e o corpo só roda quando o próximo valor é pedido."
+
+[[visuais]]
+id = "comanda"
+secao = "imagine"
+titulo = "A comanda cresce com o forno apagado"
+como = "Ilustração. À esquerda, três anotações: as transformações. O sino é a ação. Só depois dele o forno acende."
+alt = "Uma comanda com ler, filtrar e somar, um sino com a palavra ação e um forno aceso à direita"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M20 24h118v178l-10-9-10 9-10-9-10 9-10-9-10 9-10-9-10 9-10-9-10 9-10-9-8 9z" fill="#f3ead2"/><g font-size="17" fill="#1d2630"><text x="32" y="52" font-weight="700">comanda</text><text x="32" y="86">1 ler</text><text x="32" y="116">2 filtrar</text><text x="32" y="146">3 selecionar</text></g><path d="M32 60h92" stroke="#8a6d3b" stroke-width="2"/><path d="M148 122h36" stroke="#facc15" stroke-width="3"/><path d="M182 115l12 7-12 7z" fill="#facc15"/><g fill="#facc15"><path d="M200 138q0-34 26-34t26 34z"/><circle cx="226" cy="100" r="5"/><rect x="194" y="140" width="64" height="8" rx="4"/></g><text x="226" y="172" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">ação</text><path d="M264 122h14" stroke="#facc15" stroke-width="3"/><path d="M276 115l12 7-12 7z" fill="#facc15"/><rect x="292" y="52" width="94" height="142" rx="10" fill="#5b3a2a" stroke="#8a5a35" stroke-width="4"/><path d="M306 160v-40q0-32 33-32t33 32v40z" fill="#14100e"/><g class="move"><path d="M318 158q-4-22 10-34 2 14 10 8 0-14 6-20 2 18 14 26 4 10-2 20z" fill="#fb8b3c"/><path d="M328 158q0-12 8-18 4 8 10 8 4 6 0 10z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M148 122h140"/></circle><text x="80" y="230" text-anchor="middle" font-size="15" fill="#a9b7c6">só anotação</text><text x="338" y="230" text-anchor="middle" font-size="15" fill="#a9b7c6">trabalho</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Só a ação tira o DataFrame do papel"
+como = "Estados. Comece no plano. Transformar mantém você nele; uma ação leva ao cálculo. Outra ação percorre o mesmo caminho desde o plano."
+alt = "Do estado Plano, uma ação leva a Calculando, que entrega o Resultado"
+spec = '''{"type":"state","title":"","represents":"a vida de um DataFrame sem cache","states":[{"id":"p","label":"Plano","col":0,"row":0,"initial":true},{"id":"c","label":"Calculando","col":1,"row":0},{"id":"r","label":"Resultado","col":1,"row":1,"final":true}],"transitions":[{"from":"p","to":"c","label":"ação"},{"from":"c","to":"r","label":"entrega"}]}'''

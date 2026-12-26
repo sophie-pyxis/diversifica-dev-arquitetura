@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Structured Streaming treats a stream as a table that never stops growing. It calculates in small batches, closes windows by the watermark and notes in the checkpoint how far it got."
+imagine = """
+A team counts birds passing a lookout, in ten-minute bands. The slips arrive by radio, sometimes late. With each bundle of slips, they update the board. Once ten minutes have gone by past the end of a band, they close its line and accept no more slips for that time.
+
+If the person at the board is replaced, the notebook says which bundle was counted last. Without the notebook, someone starts again and counts everything twice.
+"""
+
+[preveja]
+intro = "Each number is the minute when the event **happened**. Each list is a batch, in the order it arrived. The windows last 10 minutes, and we accept 10 minutes of delay."
+codigo = '''
+counts, mark = {}, 0
+for batch in ([2, 8], [14, 5], [22], [25], [3, 31]):
+    for minute in batch:
+        start = minute // 10 * 10
+        if start + 10 <= mark:
+            print(f"minute {minute}: too late")
+        else:
+            counts[start] = counts.get(start, 0) + 1
+    for start in [s for s in counts if s + 10 <= mark]:
+        print(f"window {start} to {start + 10}: {counts.pop(start)}")
+    mark = max(mark, max(batch) - 10)
+print("still open:", counts)
+'''
+pergunta = "The events of minutes 5 and 3 arrive out of order. Which ones are counted: both, only the 5 or neither?"
+resposta = "Only the 5. When it arrived, the mark was at 0 and the window from 0 to 10 was open. When the 3 arrived, the mark was already 15. The window closed with 3 events. The same batches in PySpark 4.3.0, one file per batch, also gave 3 and dropped one event."
+
+[rodar]
+intro = "Follow `mark` batch by batch: 0, 4, 12, 15 and 21. A window closes in the batch after the one that pushed the mark past its end."
+
+[[linhas]]
+n = 1
+faz = "Creates the state, with the open windows, and the watermark at 0."
+porque = "**State** is what the engine has to remember between one batch and the next."
+[[linhas]]
+n = 2
+faz = "Goes through five batches."
+porque = "Spark does the same: it gathers what has arrived and runs a small job, the micro-batch."
+[[linhas]]
+n = 3
+faz = "Goes through the events in the batch."
+porque = "Inside a batch, order doesn't matter."
+[[linhas]]
+n = 4
+faz = "Finds the start of the event's window."
+porque = "What counts is when it happened, not when it arrived."
+[[linhas]]
+n = 5
+faz = "Checks whether this event's window is already behind the mark."
+porque = "If the window ended before the mark, its result has already gone out."
+[[linhas]]
+n = 6
+faz = "Announces that the event was left out."
+porque = "It happens to minute 3. Spark counts these rows in a metric of their own."
+[[linhas]]
+n = 7
+faz = "Moves on to the case where the window is open."
+porque = "Late isn't the same as lost: the 5 comes in here."
+[[linhas]]
+n = 8
+faz = "Adds 1 to the window."
+porque = "The engine doesn't keep the events, only the partial count."
+[[linhas]]
+n = 9
+faz = "Looks for the windows that end by the mark."
+porque = "The list is built before removing, so the dictionary isn't changed during the loop."
+[[linhas]]
+n = 10
+faz = "Publishes the total and removes the window from the state."
+porque = "This is `append` mode: each result goes out once and doesn't change again. And the memory is released."
+[[linhas]]
+n = 11
+faz = "Updates the mark: the latest minute seen minus 10."
+porque = "It never goes back. In PySpark: `withWatermark(\"happened_at\", \"10 minutes\")`."
+[[linhas]]
+n = 12
+faz = "Shows what is left in the state."
+porque = "These windows are waiting for the mark to move on."
+
+[quebre]
+intro = "The program went down after the third event and was started again. Nobody set up a checkpoint."
+codigo = '''
+events = [10, 20, 30, 40]
+output = []
+
+
+def run(until):
+    output.extend(events[:until])
+
+
+run(3)
+run(4)
+print("total:", sum(output))
+'''
+ler = """
+The total came to 160, and the right sum is 100. The first three events were written twice.
+
+With no note of where it stopped, the only option is to start from the beginning.
+"""
+conserto = '''
+import json
+from pathlib import Path
+
+events = [10, 20, 30, 40]
+output = []
+point = Path("point.json")
+
+
+def run(until):
+    start = json.loads(point.read_text()) if point.exists() else 0
+    output.extend(events[start:until])
+    point.write_text(json.dumps(until))
+
+
+run(3)
+run(4)
+print("total:", sum(output))
+'''
+porque = "In Spark it is `option(\"checkpointLocation\", folder)`, one durable folder per query, with offsets, committed results and state. We tested it in PySpark 4.3.0: starting again with the same checkpoint repeated nothing; with a new folder, every window came out twice."
+
+[agora]
+pedido = "One gap remains: the program can go down **after** writing the output and **before** noting the point. Model that and repair it by storing the output by batch number, so that repeating a batch replaces the value instead of adding to it."
+dica = "Use a dictionary `output[number] = total`. Run batch 1 twice, as if the note had been lost."
+solucao = '''
+batches = {0: [10, 20], 1: [30], 2: [40]}
+adding, by_batch = [], {}
+
+
+def write(number):
+    total = sum(batches[number])
+    adding.append(total)
+    by_batch[number] = total
+
+
+for number in (0, 1, 1, 2):
+    write(number)
+print("appending:", sum(adding))
+print("replacing by batch:", sum(by_batch.values()))
+'''
+explica = "Appending gives 130; replacing by batch number gives 100. The checkpoint alone doesn't guarantee a single effect: the source has to be readable again, and the target has to cope with repeats. In Spark, `foreachBatch` hands you the batch number so that you can do this."
+
+[lembrar]
+resumo = "The watermark limits the wait and the state; the checkpoint records how far it got; a target that copes with repeats completes the picture."
+[[lembrar.perguntas]]
+p = "What does it cost to raise the accepted delay from 10 minutes to 2 hours?"
+r = "Each window's result comes out 2 hours later, and the state holds more windows at the same time."
+[[lembrar.perguntas]]
+p = "Is an event later than the limit always dropped?"
+r = "No. Spark promises only not to drop what is within the limit. Anything beyond it may or may not be counted, depending on the batch it arrives in."
+[[lembrar.perguntas]]
+p = "Do I need a cluster running all day?"
+r = "No. The `availableNow=True` trigger processes what is new and stops. You keep the checkpoint and pay only for the runs."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: Structured Streaming guide"
+url = "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html"
+apoia = "Windows by event time, watermarks, output modes, triggers, checkpoints and the limit of what is guaranteed for late data."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2018), Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark"
+url = "https://doi.org/10.1145/3183713.3190664"
+apoia = "The idea of writing an ordinary query and letting the engine make it incremental. DOI 10.1145/3183713.3190664."
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Separating event time from processing time and balancing correctness, delay and cost. DOI 10.14778/2824032.2824076."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "The mark moves forward and the windows close behind it"
+como = "Illustration. The axis is event time. The yellow line is the mark. The red window has closed, and the event of minute 3 is left at the door."
+alt = "Axis from 0 to 40 minutes with four windows; the first is closed with 3 events, the mark is at 15, and a dot at minute 3 stays outside"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g stroke-width="3"><rect x="24" y="86" width="84" height="84" rx="6" fill="#3a2226" stroke="#fb8b8b"/><rect x="112" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/><rect x="200" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/><rect x="288" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/></g><g font-size="15" font-weight="700" text-anchor="middle"><text x="66" y="112" fill="#fb8b8b">closed: 3</text><text x="154" y="112" fill="#34d399">open</text><text x="242" y="112" fill="#34d399">open</text><text x="330" y="112" fill="#34d399">open</text></g><g fill="#6aaeff"><circle cx="42" cy="142" r="7"/><circle cx="66" cy="142" r="7"/><circle cx="92" cy="142" r="7"/><circle cx="146" cy="142" r="7"/><circle cx="218" cy="142" r="7"/><circle cx="244" cy="142" r="7"/><circle cx="298" cy="142" r="7"/></g><g><path d="M156 62v32M156 120v72" stroke="#facc15" stroke-width="4"/><path d="M148 58l8 12 8-12z" fill="#facc15"/><text x="156" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">mark: 15</text></g><path d="M24 196H376" stroke="#64748b" stroke-width="2"/><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="24" y="216">0</text><text x="110" y="216">10</text><text x="198" y="216">20</text><text x="286" y="216">30</text><text x="372" y="216">40</text></g><circle cx="50" cy="40" r="7" fill="#fb8b8b"/><path d="M50 50v26" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 4"/><path d="M42 74h16" stroke="#fb8b8b" stroke-width="4"/><text x="50" y="24" text-anchor="middle" font-size="15" fill="#fb8b8b">minute 3</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2s" repeatCount="indefinite" path="M50 40v32"/></circle><text x="200" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">time the event happened</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "agora"
+titulo = "Every batch goes round the same loop"
+como = "Cycle. Start at the top and follow the arrows."
+alt = "Cycle with four steps: note the offsets, calculate with the state, write to the target, commit the batch"
+spec = '''{"type":"cycle","title":"","represents":"one micro-batch","width":640,"radius":120,"center":"one batch","steps":[{"label":"Notes offsets","sub":"checkpoint","kind":"env"},{"label":"Calculates","sub":"with the state","kind":"app"},{"label":"Writes","sub":"to the target","kind":"gold"},{"label":"Commits","sub":"checkpoint","kind":"env"}]}'''

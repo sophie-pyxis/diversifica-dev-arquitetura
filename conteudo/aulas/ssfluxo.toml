@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O Structured Streaming trata o fluxo como uma tabela que não para de crescer. Ele calcula em lotes pequenos, fecha janelas pela marca d'água e anota no checkpoint até onde foi."
+imagine = """
+Uma equipe conta aves que passam por um mirante, por faixa de dez minutos. As fichas chegam pelo rádio, às vezes atrasadas. A cada maço de fichas, ela atualiza o quadro. Quando já se passaram dez minutos além do fim de uma faixa, ela fecha a linha e não aceita mais fichas daquele horário.
+
+Se a pessoa do quadro for trocada, o caderno diz qual foi o último maço contado. Sem o caderno, alguém recomeça e conta tudo duas vezes.
+"""
+
+[preveja]
+intro = "Cada número é o minuto em que o evento **aconteceu**. Cada lista é um lote, na ordem em que chegou. As janelas têm 10 minutos, e aceitamos 10 minutos de atraso."
+codigo = '''
+contagem, marca = {}, 0
+for lote in ([2, 8], [14, 5], [22], [25], [3, 31]):
+    for minuto in lote:
+        inicio = minuto // 10 * 10
+        if inicio + 10 <= marca:
+            print(f"minuto {minuto}: atrasado demais")
+        else:
+            contagem[inicio] = contagem.get(inicio, 0) + 1
+    for inicio in [i for i in contagem if i + 10 <= marca]:
+        print(f"janela {inicio} a {inicio + 10}: {contagem.pop(inicio)}")
+    marca = max(marca, max(lote) - 10)
+print("ainda abertas:", contagem)
+'''
+pergunta = "Os eventos dos minutos 5 e 3 chegam fora de ordem. Quais entram na conta: os dois, só o 5 ou nenhum?"
+resposta = "Só o 5. Quando ele chegou, a marca estava em 0 e a janela 0 a 10 estava aberta. Quando o 3 chegou, a marca já era 15. A janela fechou com 3 eventos. Os mesmos lotes no PySpark 4.3.0, um arquivo por lote, também deram 3 e descartaram um evento."
+
+[rodar]
+intro = "Acompanhe `marca` lote a lote: 0, 4, 12, 15 e 21. Uma janela fecha no lote seguinte ao que fez a marca passar do fim dela."
+
+[[linhas]]
+n = 1
+faz = "Cria o estado, com as janelas abertas, e a marca d'água em 0."
+porque = "**Estado** é o que o motor precisa lembrar entre um lote e outro."
+[[linhas]]
+n = 2
+faz = "Percorre cinco lotes."
+porque = "O Spark faz o mesmo: junta o que chegou e roda um trabalho pequeno, o micro-batch."
+[[linhas]]
+n = 3
+faz = "Percorre os eventos do lote."
+porque = "Dentro de um lote, a ordem não importa."
+[[linhas]]
+n = 4
+faz = "Acha o começo da janela do evento."
+porque = "Vale a hora em que aconteceu, não a hora em que chegou."
+[[linhas]]
+n = 5
+faz = "Testa se a janela desse evento já passou da marca."
+porque = "Se a janela terminou antes da marca, o resultado dela já saiu."
+[[linhas]]
+n = 6
+faz = "Avisa que o evento ficou de fora."
+porque = "Acontece com o minuto 3. O Spark conta essas linhas em uma medida própria."
+[[linhas]]
+n = 7
+faz = "Segue para o caso em que a janela está aberta."
+porque = "Atrasado não é o mesmo que perdido: o 5 entra por aqui."
+[[linhas]]
+n = 8
+faz = "Soma 1 à janela."
+porque = "O motor não guarda os eventos, só a contagem parcial."
+[[linhas]]
+n = 9
+faz = "Procura as janelas que terminam até a marca."
+porque = "A lista é feita antes de remover, para não mexer no dicionário durante o laço."
+[[linhas]]
+n = 10
+faz = "Publica o total e tira a janela do estado."
+porque = "É o modo `append`: cada resultado sai uma vez e não muda mais. E a memória é liberada."
+[[linhas]]
+n = 11
+faz = "Atualiza a marca: maior minuto visto menos 10."
+porque = "Ela nunca volta atrás. No PySpark: `withWatermark(\"quando\", \"10 minutes\")`."
+[[linhas]]
+n = 12
+faz = "Mostra o que sobrou no estado."
+porque = "Essas janelas esperam a marca avançar."
+
+[quebre]
+intro = "O programa caiu depois do terceiro evento e foi ligado de novo. Ninguém configurou um checkpoint."
+codigo = '''
+eventos = [10, 20, 30, 40]
+saida = []
+
+
+def rodar(ate):
+    saida.extend(eventos[:ate])
+
+
+rodar(3)
+rodar(4)
+print("total:", sum(saida))
+'''
+ler = """
+O total deu 160, e a soma certa é 100. Os três primeiros eventos foram gravados duas vezes.
+
+Sem anotação de onde parou, a única opção é recomeçar do início.
+"""
+conserto = '''
+import json
+from pathlib import Path
+
+eventos = [10, 20, 30, 40]
+saida = []
+ponto = Path("ponto.json")
+
+
+def rodar(ate):
+    inicio = json.loads(ponto.read_text()) if ponto.exists() else 0
+    saida.extend(eventos[inicio:ate])
+    ponto.write_text(json.dumps(ate))
+
+
+rodar(3)
+rodar(4)
+print("total:", sum(saida))
+'''
+porque = "No Spark, é `option(\"checkpointLocation\", pasta)`, uma pasta durável por consulta, com posições, resultados confirmados e estado. Testamos no PySpark 4.3.0: ligar de novo com o mesmo checkpoint não repetiu nada; com uma pasta nova, cada janela saiu duplicada."
+
+[agora]
+pedido = "Falta um buraco: o programa pode cair **depois** de gravar a saída e **antes** de anotar o ponto. Modele isso e conserte guardando a saída por número de lote, para que repetir um lote troque o valor em vez de somar."
+dica = "Use um dicionário `saida[numero] = total`. Rode o lote 1 duas vezes, como se a anotação tivesse se perdido."
+solucao = '''
+lotes = {0: [10, 20], 1: [30], 2: [40]}
+somando, por_lote = [], {}
+
+
+def gravar(numero):
+    total = sum(lotes[numero])
+    somando.append(total)
+    por_lote[numero] = total
+
+
+for numero in (0, 1, 1, 2):
+    gravar(numero)
+print("acrescentando:", sum(somando))
+print("trocando por lote:", sum(por_lote.values()))
+'''
+explica = "Acrescentar dá 130; trocar pelo número do lote dá 100. O checkpoint sozinho não garante efeito único: a origem precisa poder ser relida, e o destino precisa aguentar repetição. No Spark, `foreachBatch` entrega o número do lote para você fazer isso."
+
+[lembrar]
+resumo = "Marca d'água limita a espera e o estado; checkpoint guarda até onde foi; destino que aguenta repetição fecha a conta."
+[[lembrar.perguntas]]
+p = "Aumentar o atraso tolerado de 10 minutos para 2 horas custa o quê?"
+r = "O resultado de cada janela sai 2 horas depois, e o estado guarda mais janelas ao mesmo tempo."
+[[lembrar.perguntas]]
+p = "Um evento mais atrasado que o limite é sempre descartado?"
+r = "Não. O Spark só promete não descartar o que está dentro do limite. O que passou pode entrar ou não, conforme o lote em que chega."
+[[lembrar.perguntas]]
+p = "Preciso de um cluster ligado o dia todo?"
+r = "Não. O gatilho `availableNow=True` processa o que há de novo e para. Você mantém o checkpoint e paga só pelas execuções."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia do Structured Streaming"
+url = "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html"
+apoia = "Janelas por hora do evento, marca d'água, modos de saída, gatilhos, checkpoint e o limite do que é garantido para dados atrasados."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2018), Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark"
+url = "https://doi.org/10.1145/3183713.3190664"
+apoia = "A ideia de escrever uma consulta comum e deixar o motor torná-la incremental. DOI 10.1145/3183713.3190664."
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau e outros (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Separar a hora do evento da hora do processamento e equilibrar correção, demora e custo. DOI 10.14778/2824032.2824076."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "A marca avança e as janelas fecham atrás dela"
+como = "Ilustração. O eixo é a hora do evento. A linha amarela é a marca. A janela vermelha já fechou, e o evento do minuto 3 bate na porta."
+alt = "Eixo de 0 a 40 minutos com quatro janelas; a primeira está fechada com 3 eventos, a marca está em 15, e um ponto no minuto 3 fica de fora"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g stroke-width="3"><rect x="24" y="86" width="84" height="84" rx="6" fill="#3a2226" stroke="#fb8b8b"/><rect x="112" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/><rect x="200" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/><rect x="288" y="86" width="84" height="84" rx="6" fill="#173a30" stroke="#34d399"/></g><g font-size="15" font-weight="700" text-anchor="middle"><text x="66" y="112" fill="#fb8b8b">fechada: 3</text><text x="154" y="112" fill="#34d399">aberta</text><text x="242" y="112" fill="#34d399">aberta</text><text x="330" y="112" fill="#34d399">aberta</text></g><g fill="#6aaeff"><circle cx="42" cy="142" r="7"/><circle cx="66" cy="142" r="7"/><circle cx="92" cy="142" r="7"/><circle cx="146" cy="142" r="7"/><circle cx="218" cy="142" r="7"/><circle cx="244" cy="142" r="7"/><circle cx="298" cy="142" r="7"/></g><g><path d="M156 62v32M156 120v72" stroke="#facc15" stroke-width="4"/><path d="M148 58l8 12 8-12z" fill="#facc15"/><text x="156" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">marca: 15</text></g><path d="M24 196H376" stroke="#64748b" stroke-width="2"/><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="24" y="216">0</text><text x="110" y="216">10</text><text x="198" y="216">20</text><text x="286" y="216">30</text><text x="372" y="216">40</text></g><circle cx="50" cy="40" r="7" fill="#fb8b8b"/><path d="M50 50v26" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 4"/><path d="M42 74h16" stroke="#fb8b8b" stroke-width="4"/><text x="50" y="24" text-anchor="middle" font-size="15" fill="#fb8b8b">minuto 3</text><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2s" repeatCount="indefinite" path="M50 40v32"/></circle><text x="200" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">hora em que o evento aconteceu</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "agora"
+titulo = "Cada lote dá a mesma volta"
+como = "Ciclo. Comece no alto e siga as setas."
+alt = "Ciclo com quatro passos: anotar posições, calcular com o estado, gravar no destino, confirmar o lote"
+spec = '''{"type":"cycle","title":"","represents":"um micro-batch","width":640,"radius":120,"center":"um lote","steps":[{"label":"Anota posições","sub":"checkpoint","kind":"env"},{"label":"Calcula","sub":"com o estado","kind":"app"},{"label":"Grava","sub":"no destino","kind":"gold"},{"label":"Confirma","sub":"checkpoint","kind":"env"}]}'''

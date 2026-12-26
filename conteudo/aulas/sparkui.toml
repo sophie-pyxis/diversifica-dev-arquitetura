@@ -1,0 +1,167 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A Spark UI mostra onde o tempo foi gasto. Vá do trabalho ao estágio mais longo e, dentro dele, compare a pior tarefa com as outras."
+imagine = """
+Uma viagem de ônibus de três horas levou cinco. Antes de culpar o motor, a cobradora olha o diário: a estrada foi normal, e uma parada sozinha durou duas horas. Trocar o ônibus por um mais potente não mudaria aquela parada.
+
+A Spark UI é o diário. Ela abre em `http://localhost:4040` enquanto o programa roda no seu computador, e mostra trabalhos, estágios e tarefas com hora de início e de fim.
+"""
+
+[preveja]
+intro = "As durações, em segundos e inventadas, imitam a página de cada estágio. O percentil 75 é o valor que três quartos das tarefas não passam."
+codigo = '''
+from statistics import median, quantiles
+
+estagios = {
+    "leitura": [40, 42, 39, 41, 44, 40, 43, 41],
+    "junção": [90, 95, 88, 92, 97, 91, 94, 3720],
+    "gravação": [12, 14, 11, 13, 12, 15, 13, 12],
+}
+for nome, segundos in estagios.items():
+    p75 = quantiles(segundos, n=4)[2]
+    maior = max(segundos)
+    sinal = "desequilíbrio" if maior >= 1.5 * p75 else "uniforme"
+    print(f"{nome}: mediana {median(segundos)}, p75 {p75}, máximo {maior}: {sinal}")
+'''
+pergunta = "Na junção, a mediana é perto de 90 segundos. Quanto dura o estágio, no mínimo: 90 segundos, 9 minutos ou 62 minutos?"
+resposta = "62 minutos. O estágio termina com a última tarefa, a de 3.720 segundos. As outras sete acabaram em menos de 2 minutos e deixaram os núcleos esperando."
+
+[rodar]
+intro = "Compare o máximo com o p75 em cada linha da saída. É a mesma comparação que você fará na tabela Summary Metrics."
+
+[[linhas]]
+n = 1
+faz = "Traz a mediana e os quantis."
+porque = "A média engana quando há um valor enorme no meio."
+[[linhas]]
+n = 3
+faz = "Abre um dicionário com os estágios."
+porque = "Cada nome aponta para a duração das suas tarefas."
+[[linhas]]
+n = 4
+faz = "Registra a leitura: oito tarefas perto de 40 segundos."
+porque = "Tarefas parecidas são sinal de dado bem repartido."
+[[linhas]]
+n = 5
+faz = "Registra a junção: sete tarefas curtas e uma de 3.720 segundos."
+porque = "É o desenho clássico de uma chave pesada."
+[[linhas]]
+n = 6
+faz = "Registra a gravação."
+porque = "Curta e uniforme: não é aqui que está o tempo."
+[[linhas]]
+n = 8
+faz = "Percorre os estágios."
+porque = "Na interface, comece pelo mais longo. Aqui vemos os três para comparar."
+[[linhas]]
+n = 9
+faz = "Calcula o percentil 75."
+porque = "`quantiles(..., n=4)` devolve três cortes. O terceiro separa o quarto mais lento."
+[[linhas]]
+n = 10
+faz = "Pega a tarefa mais longa."
+porque = "É ela que decide quando o estágio acaba."
+[[linhas]]
+n = 11
+faz = "Marca desequilíbrio se o máximo passa do p75 em 50% ou mais."
+porque = "É a regra prática do guia da Databricks. É um sinal para investigar, não uma prova."
+[[linhas]]
+n = 12
+faz = "Mostra o resumo do estágio."
+porque = "Só a junção acende o alerta."
+
+[quebre]
+intro = "Alguém usou a média das tarefas e concluiu que o estágio inteiro está lento."
+codigo = '''
+from statistics import mean
+
+juncao = [90, 95, 88, 92, 97, 91, 94, 3720]
+media = mean(juncao)
+print(f"média de {media:.0f} s")
+print("ação:", "mais máquinas" if media > 300 else "investigar a pior tarefa")
+'''
+ler = """
+A média deu 546 segundos, e nenhuma tarefa durou perto disso. A conclusão leva a comprar máquinas.
+
+Uma tarefa roda em um núcleo. Com o dobro de máquinas, a tarefa de 62 minutos continua com 62 minutos.
+"""
+conserto = '''
+from statistics import median
+
+juncao = [90, 95, 88, 92, 97, 91, 94, 3720]
+lentas = [s for s in juncao if s > 5 * median(juncao)]
+print(f"{len(lentas)} de {len(juncao)} tarefas muito acima da mediana")
+print("ação:", "investigar a pior tarefa" if len(lentas) == 1 else "ver o estágio todo")
+'''
+porque = "Olhe a distribuição antes de decidir. Se uma tarefa destoa, veja quantos bytes ela leu e qual chave ela recebeu. Se todas são lentas, a causa é outra: partições grandes, uma função própria ou a leitura."
+
+[agora]
+pedido = "Escreva `causa(tarefas, p75, maior, derramado_gb)`, que devolve a causa mais provável: chave pesada, partição grande demais, tarefas miúdas demais ou nada estranho. Aplique a quatro estágios."
+dica = "Teste o desequilíbrio primeiro: ele também causa derramamento, mas em uma tarefa só."
+solucao = '''
+def causa(tarefas, p75, maior, derramado_gb):
+    if maior >= 1.5 * p75 and maior > 60:
+        return "chave pesada"
+    if derramado_gb > 0:
+        return "partição grande demais"
+    if tarefas > 1000 and p75 < 1:
+        return "tarefas miúdas demais"
+    return "nada estranho"
+
+
+print(causa(200, 97, 3720, 28))
+print(causa(200, 400, 430, 350))
+print(causa(4000, 0.4, 0.9, 0))
+print(causa(8000, 41, 45, 0))
+'''
+explica = "Os limites são da aula, para organizar a busca. O segundo estágio derrama em todas as tarefas: mais partições ou menos colunas. O terceiro pede juntar arquivos ou partições. O quarto é longo porque há muito dado, e está saudável: só mais núcleos ou menos leitura mudariam o tempo."
+
+[lembrar]
+resumo = "Linha do tempo, estágio mais longo, pior tarefa contra as outras, e só então a configuração."
+[[lembrar.perguntas]]
+p = "Em que ordem o guia da Databricks manda olhar?"
+r = "Linha do tempo dos trabalhos, estágio mais longo, desequilíbrio ou derramamento, limite de leitura e gravação e, por fim, outras causas."
+[[lembrar.perguntas]]
+p = "A interface mostra derramamento de 319 MB em memória e 61 MB em disco. São dois problemas?"
+r = "Não. É o mesmo dado medido em dois formatos: aberto na memória e compacto no disco."
+[[lembrar.perguntas]]
+p = "Há lacunas de um minuto entre os trabalhos, sem tarefa nenhuma. Onde olhar?"
+r = "No driver. Ele pode estar planejando, trazendo dado com `collect` ou rodando Python que não usa o cluster."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: interface web"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "As abas, o resumo por quantis das tarefas e a definição de cada medida."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Databricks: diagnosticar pela Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/"
+apoia = "A ordem dos cinco passos do diagnóstico."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Databricks: skew e spill na Spark UI"
+url = "https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page"
+apoia = "A regra de comparar o máximo com o percentil 75."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ousterhout e outros (2015), Making Sense of Performance in Data Analytics Frameworks"
+url = "https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout"
+apoia = "Ao medir o Spark, o processador foi o gargalo com mais frequência que o disco, melhorar a rede ajudou pouco e a causa da maioria das tarefas atrasadas pôde ser identificada. Foram três cargas, em 2015."
+
+[[visuais]]
+id = "diario"
+secao = "imagine"
+titulo = "Sete barras curtas e uma que segura tudo"
+como = "Linha do tempo de um estágio. Cada barra é uma tarefa. A parte vazia é núcleo pago e parado."
+alt = "Oito faixas horizontais; sete têm uma barra curta à esquerda e a sexta tem uma barra que ocupa a faixa inteira"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="16" y="28" font-size="16" font-weight="700" fill="#e6edf3">tarefas do estágio de junção</text><g fill="#17202c"><rect x="16" y="42" width="368" height="18"/><rect x="16" y="64" width="368" height="18"/><rect x="16" y="86" width="368" height="18"/><rect x="16" y="108" width="368" height="18"/><rect x="16" y="130" width="368" height="18"/><rect x="16" y="152" width="368" height="18"/><rect x="16" y="174" width="368" height="18"/><rect x="16" y="196" width="368" height="18"/></g><g fill="#6aaeff"><rect x="16" y="42" width="12" height="18"/><rect x="16" y="64" width="13" height="18"/><rect x="16" y="86" width="11" height="18"/><rect x="16" y="108" width="12" height="18"/><rect x="16" y="130" width="13" height="18"/><rect x="16" y="174" width="12" height="18"/><rect x="16" y="196" width="12" height="18"/></g><rect x="16" y="152" width="368" height="18" fill="#fb8b8b"/><text x="200" y="167" text-anchor="middle" font-size="15" font-weight="700" fill="#14181d">uma tarefa: 62 min</text><text x="210" y="100" text-anchor="middle" font-size="15" fill="#a9b7c6">núcleos parados</text><path d="M16 224H384" stroke="#64748b" stroke-width="2"/><g font-size="15" fill="#a9b7c6"><text x="16" y="246">0</text><text x="384" y="246" text-anchor="end">62 min</text></g><path class="move" d="M16 38v182" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="0 0;368 0;368 0" keyTimes="0;.9;1" dur="5s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "A investigação desce do geral para a tarefa"
+como = "Etapas da esquerda para a direita. Só passe à seguinte depois de responder à atual."
+alt = "Quatro etapas: trabalhos, com lacunas e falhas; estágio, o mais longo; tarefas, pior contra p75; causa, chave, tamanho ou código"
+spec = '''{"type":"chevrons","title":"","represents":"ordem do diagnóstico","steps":[{"label":"Trabalhos","sub":"há lacunas?"},{"label":"Estágio","sub":"o mais longo"},{"label":"Tarefas","sub":"pior e p75"},{"label":"Causa","sub":"chave ou tamanho"}]}'''

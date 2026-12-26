@@ -1,0 +1,176 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The execution plan lists what Spark is going to do. Read it from the bottom up and look for four things: scan, filter, exchange and join."
+imagine = """
+Some flat-pack instructions put the photo of the finished bookcase on the first page and the screws on the last. To build it you start from the end: sort the pieces, fit the sides, and only then arrive at the photo.
+
+Spark's plan is like that. The result appears at the top, and the files sit at the bottom. Each step to the right is something that happens earlier.
+"""
+
+[preveja]
+intro = "This plan came from PySpark 4.3.0 for a sum per city. I shortened it: the codes that change on every run are gone, and so are details such as the null check. The program turns the text upside down and counts the exchanges."
+codigo = '''
+plan = """
+HashAggregate(keys=[city], functions=[sum(amount)])
++- Exchange hashpartitioning(city, 200)
+   +- HashAggregate(keys=[city], functions=[partial_sum(amount)])
+      +- Filter (amount > 20)
+         +- FileScan parquet [city,amount] PushedFilters: [GreaterThan(amount,20)]
+"""
+steps = [line.strip(" +-") for line in plan.strip().splitlines()]
+for order, step in enumerate(reversed(steps), 1):
+    print(order, step.split("(")[0].split()[0])
+exchanges = sum(step.startswith("Exchange") for step in steps)
+print(f"exchanges: {exchanges}, stages: {exchanges + 1}")
+'''
+pergunta = "What does Spark do first: `HashAggregate`, `Exchange` or `FileScan`?"
+resposta = "`FileScan`, the bottom line. The order is read, filter, add up a part, swap data between partitions and add up the final sum. There is 1 exchange, so there are 2 stages."
+
+[rodar]
+intro = "Compare the numbered order in the output with the order of the plan's text. One is the reverse of the other."
+
+[[linhas]]
+n = 1
+faz = "Opens a multi-line text with the plan."
+porque = "In PySpark, `result.explain()` prints this text on the screen."
+[[linhas]]
+n = 2
+faz = "The last operation: the final sum per city."
+porque = "`sum` joins the partial sums that arrived from several tasks."
+[[linhas]]
+n = 3
+faz = "The exchange: sends each city to one of 200 partitions."
+porque = "`Exchange` is the **shuffle**, the swap of data between partitions. It is usually the most expensive stretch. 200 is Spark's default."
+[[linhas]]
+n = 4
+faz = "A partial sum, done inside each partition."
+porque = "`partial_sum` reduces what has to travel. A thousand sales in Leeds become a single number."
+[[linhas]]
+n = 5
+faz = "The filter for sales above 20."
+porque = "It sits next to the read, as it should. Filtering early reduces the work of every step above."
+[[linhas]]
+n = 6
+faz = "The read of the Parquet file."
+porque = "It shows two columns being read and the filter pushed down to the reader in `PushedFilters`. The reader can skip blocks where no value is above 20."
+[[linhas]]
+n = 7
+faz = "Closes the text."
+porque = "Everything between the triple quotes is one value."
+[[linhas]]
+n = 8
+faz = "Splits the lines and removes the indents and the `+-` signs."
+porque = "`strip(\" +-\")` removes those characters from both ends."
+[[linhas]]
+n = 9
+faz = "Goes through the steps from last to first."
+porque = "Execution starts at the leaves of the tree, which are at the bottom."
+[[linhas]]
+n = 10
+faz = "Shows the order and the name of the operation."
+porque = "The name is the first word before the bracket."
+[[linhas]]
+n = 11
+faz = "Counts the lines that start with `Exchange`."
+porque = "`True` counts as 1 in the sum. Each exchange is a point where Spark has to wait."
+[[linhas]]
+n = 12
+faz = "Shows the exchanges and the number of stages."
+porque = "A **stage** is a group of steps that runs without swapping data. In a straight-line plan like this one, there is one more stage than there are exchanges."
+
+[quebre]
+intro = "Someone wants to know whether the filter reached the scan and looks for the word `Filter` in the plan. This plan has a custom Python function in the filter."
+codigo = '''
+plan = """
+Filter (pythonUDF0 = high)
++- ArrowEvalPython [band(minute)], [pythonUDF0]
+   +- FileScan parquet [id,minute] PushedFilters: []
+"""
+pushed = "Filter" in plan
+print(f"filter reached the scan: {pushed}")
+'''
+ler = """
+The answer `True` is wrong. There is a `Filter` step, but it runs **after** reading everything and calling the Python function.
+
+The right sign is on the scan line: `PushedFilters: []`, an empty list. Nothing was pushed down.
+"""
+conserto = '''
+plan = """
+Filter (pythonUDF0 = high)
++- ArrowEvalPython [band(minute)], [pythonUDF0]
+   +- FileScan parquet [id,minute] PushedFilters: []
+"""
+pushed = "PushedFilters: []" not in plan
+print(f"filter reached the scan: {pushed}")
+'''
+porque = "Read the `FileScan` line: the columns read and `PushedFilters`. Seeing `Filter` above the scan is normal even when the filter was pushed down, because the reader skips whole blocks and something still has to check row by row."
+
+[agora]
+pedido = "This is the plan of a join between two tables. Count the scans, exchanges and sorts, and say how many stages there are."
+dica = "Count the lines that start with each name. Here too there is one more stage than there are exchanges."
+solucao = '''
+plan = """
+SortMergeJoin [shop], [shop], Inner
+:- Sort [shop ASC NULLS FIRST], false, 0
+:  +- Exchange hashpartitioning(shop, 200)
+:     +- FileScan parquet [id,shop]
++- Sort [shop ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(shop, 200)
+      +- FileScan parquet [shop,name]
+"""
+steps = [line.strip(" :+-").split()[0] for line in plan.strip().splitlines()]
+for name in ("FileScan", "Exchange", "Sort", "SortMergeJoin"):
+    print(name, steps.count(name))
+print("stages:", steps.count("Exchange") + 1)
+'''
+explica = "There are 2 scans, 2 exchanges, 2 sorts and 1 join, in 3 stages: one to prepare each table and one to join them. The colon `:` links the first branch to the join. The stage count changes when the plan reuses an exchange, or sends a small table whole with `BroadcastExchange`."
+
+[lab]
+pasta = "plano"
+arquivo = "plan.py"
+nao_reproduz = "This file reads a plan that was already copied. To produce a real one, run `python plan_spark.py`, in the same folder: it creates a Parquet file, works out the sum per city and shows the plan before and after execution. It needs Java 17 or later. Names gain numbers, such as `amount#12`, which change each time, and Spark can change the plan while it runs."
+
+[lembrar]
+resumo = "From the bottom up: what it read, what it filtered, where it swapped, how it joined."
+[[lembrar.perguntas]]
+p = "Where do you look to find out which columns were read?"
+r = "On the `FileScan` line, in the list between square brackets and in `ReadSchema`."
+[[lembrar.perguntas]]
+p = "What does an `Exchange` tell you about cost?"
+r = "That the data will be written again and sent between partitions. It is the first place to investigate."
+[[lembrar.perguntas]]
+p = "The plan shows `AdaptiveSparkPlan isFinalPlan=false`. What is that warning you about?"
+r = "That this is the initial plan. Spark can still change it using the real sizes. After the action, the same `explain()` shows the final plan."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: EXPLAIN"
+url = "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html"
+apoia = "The ways to ask for the plan and an example with a partial sum, `Exchange` and a final sum."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: web UI"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "The meaning of each operator's metrics, such as the bytes written in an `Exchange`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Graefe (1993), Query evaluation techniques for large databases"
+url = "https://doi.org/10.1145/152610.152611"
+apoia = "A classic survey of how databases execute plans: complex plans, sorting, hashing and parallel execution. DOI 10.1145/152610.152611."
+
+[[visuais]]
+id = "manual"
+secao = "imagine"
+titulo = "The text goes down; the execution goes up"
+como = "Illustration. Follow the yellow dot: it leaves the scan, at the bottom, and climbs to the result. The pink band is the exchange, which separates the two stages."
+alt = "Five stacked steps. From the bottom up: read, filter, partial sum, a highlighted swap and final sum; an arrow climbs on the left"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><g stroke-width="2"><rect x="70" y="16" width="210" height="42" rx="6" fill="#123a2e" stroke="#34d399"/><rect x="82" y="66" width="210" height="42" rx="6" fill="#4a1f38" stroke="#f472b6"/><rect x="94" y="116" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/><rect x="106" y="166" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/><rect x="118" y="216" width="210" height="42" rx="6" fill="#1b3a5c" stroke="#6aaeff"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="84" y="43">5 final sum</text><text x="96" y="93">4 swap (Exchange)</text><text x="108" y="143">3 partial sum</text><text x="120" y="193">2 filter</text><text x="132" y="243">1 read (FileScan)</text></g><path d="M36 250V30" stroke="#facc15" stroke-width="4"/><path d="M28 34l8-16 8 16z" fill="#facc15"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M36 250V34"/></circle><g font-size="15" fill="#a9b7c6"><text x="338" y="194">stage</text><text x="362" y="214">1</text><text x="312" y="40">stage 2</text></g><path d="M334 120v134" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/></svg>
+'''
+[[visuais]]
+id = "juncao"
+secao = "agora"
+titulo = "Two branches prepare the data; the join sits at the top"
+como = "Tree. Each line links a step to what it needs to receive. Execution starts at the scans, at the bottom, and ends at the join."
+alt = "Tree with SortMergeJoin at the top and two matching branches: an exchange by shop and, below, the scan of sales and the scan of shops"
+spec = '''{"type":"tree","title":"","represents":"the plan of a join","tipos":{"app":"Join","platform":"Swap","silver":"Read"},"nodes":[{"id":"j","label":"SortMergeJoin","kind":"app"},{"id":"a","label":"Exchange A","parent":"j","kind":"platform"},{"id":"b","label":"Exchange B","parent":"j","kind":"platform"},{"id":"v","label":"sales","parent":"a","kind":"silver"},{"id":"l","label":"shops","parent":"b","kind":"silver"}]}'''

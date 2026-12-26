@@ -1,0 +1,176 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Sizing is a calculation: how many tasks, how long each one takes, what the deadline is. The number of machines comes out of it, and so does the cost."
+imagine = """
+A school has to wash 400 chairs before the summer fair. Each person takes 3 minutes per chair, and there is one hour. The sum says 20 people. Nobody has to guess, and anyone who doubts it can time the 3 minutes again.
+
+The sum also shows the limit: if a single stand needs two hours of one person's work, inviting the whole town won't open the fair on time.
+"""
+
+[preveja]
+intro = "The price and the duration are invented. In real life, the duration comes from a test on a sample of your own data."
+codigo = '''
+from math import ceil
+
+GB, MB_PER_TASK, SECONDS = 512, 128, 30
+DEADLINE_MIN, CORES, PRICE_HOUR = 20, 8, 6
+
+tasks = ceil(GB * 1024 / MB_PER_TASK)
+cores = ceil(tasks * SECONDS / (DEADLINE_MIN * 60))
+machines = ceil(cores / CORES)
+waves = ceil(tasks / (machines * CORES))
+minutes = waves * SECONDS / 60
+print(f"{tasks} tasks, {cores} cores, {machines} machines")
+print(f"{waves} waves of {SECONDS} s: {minutes} min")
+print(f"cost: £{machines * PRICE_HOUR * minutes / 60:.2f}")
+'''
+pergunta = "Each machine has 8 cores. How many do you need to finish in 20 minutes: 4, 13 or 103?"
+resposta = "13. There are 4,096 tasks of 30 seconds, which calls for 103 cores. With 13 machines there are 104, and the tasks go through in 40 waves: 20 minutes, with nothing to spare, for £26.00."
+
+[rodar]
+intro = "Follow the chain of variables: each line uses the one before. If one assumption changes, everything below it changes."
+
+[[linhas]]
+n = 1
+faz = "Brings in `ceil`, which rounds up."
+porque = "There is no such thing as half a machine, and rounding down misses the deadline."
+[[linhas]]
+n = 3
+faz = "States the volume, the size of each task and how long it takes."
+porque = "128 MB is Spark's default for reading, per partition. The 30 seconds have to be measured."
+[[linhas]]
+n = 4
+faz = "States the deadline, the cores in each machine and the price per hour."
+porque = "Assumptions at the top, with names, can be discussed."
+[[linhas]]
+n = 6
+faz = "Works out the number of tasks."
+porque = "512 GB in pieces of 128 MB."
+[[linhas]]
+n = 7
+faz = "Works out the cores: total work divided by the deadline."
+porque = "That is 122,880 seconds of work for 1,200 seconds on the clock."
+[[linhas]]
+n = 8
+faz = "Converts cores into machines."
+porque = "You hire whole machines."
+[[linhas]]
+n = 9
+faz = "Works out how many rounds of tasks there will be."
+porque = "Each core does one task at a time. With 104 cores, 104 run together."
+[[linhas]]
+n = 10
+faz = "Converts the waves into minutes."
+porque = "It is an optimistic estimate: it assumes equal tasks and no failures."
+[[linhas]]
+n = 11
+faz = "Shows tasks, cores and machines."
+porque = "A reviewer can see where the 13 came from."
+[[linhas]]
+n = 12
+faz = "Shows the waves and the time."
+porque = "20.0 minutes, exactly the deadline. Any delay goes over it."
+[[linhas]]
+n = 13
+faz = "Shows the cost."
+porque = "13 machines, £6 an hour, a third of an hour."
+
+[arquitetura]
+decisao = "Ask for 16 machines, not 13. The model gives 32 waves, 16 minutes and £25.60, almost the same cost, with 4 minutes to spare for the cluster to start and for a slow task. Confirm it with three real runs before you settle on it."
+validade = "Redo the sum when the volume changes by 20%, when the median task leaves the range of 25 to 35 seconds or when the deadline changes."
+[[arquitetura.opcoes]]
+nome = "16 machines"
+ganha = "4 minutes to spare for the same money."
+custa = "More machines to find at peak time."
+motivo = "Chosen: cost is machines times time, and the two almost cancel out."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "13 machines"
+ganha = "The smallest cluster that makes the sum work."
+custa = "Nothing to spare: one failure misses the deadline."
+motivo = "Turned down: it saves machines, not money."
+[[arquitetura.opcoes]]
+nome = "Grow automatically with the load"
+ganha = "Keeps up with busier days without redoing the sum."
+custa = "Takes time to scale up, and a 16-minute job may finish first."
+motivo = "Turned down for this short job. Good for long, irregular loads."
+
+[quebre]
+intro = "The job went over the deadline, and someone doubled the cluster. One of the tasks takes 25 minutes because of a heavy key."
+codigo = '''
+tasks, seconds, longest_task_min = 4096, 30, 25
+for cores in (104, 208):
+    minutes = tasks * seconds / cores / 60
+    print(f"{cores} cores: {minutes:.1f} min")
+'''
+ler = """
+The sum promises 9.8 minutes with twice the cores. The variable `longest_task_min` is right there, and nobody used it.
+
+Dividing the total work by the cores is valid only if the tasks are similar.
+"""
+conserto = '''
+tasks, seconds, longest_task_min = 4096, 30, 25
+for cores in (104, 208):
+    minutes = max(tasks * seconds / cores / 60, longest_task_min)
+    print(f"{cores} cores: {minutes:.1f} min")
+'''
+porque = "The longest task is a floor: 25 minutes on any cluster. Doubling the cores doubles the hourly price and doesn't move the clock. Repair the heavy key first; size the cluster afterwards."
+
+[agora]
+pedido = "Add 2 minutes for the cluster to start, paid for on every machine. Compare time and cost with 4, 8, 16, 32 and 64 machines."
+dica = "Total minutes are 2 plus the waves times half a minute. The cost uses the total minutes."
+solucao = '''
+from math import ceil
+
+for machines in (4, 8, 16, 32, 64):
+    waves = ceil(4096 / (machines * 8))
+    minutes = 2 + waves * 30 / 60
+    cost = machines * 6 * minutes / 60
+    print(f"{machines:>2} machines: {minutes:.0f} min, £{cost:.2f}")
+'''
+explica = "From 4 to 16 machines, the time falls from 66 to 18 minutes, and the bill rises a little: from £26.40 to £28.80. From 32 to 64, you gain 4 minutes and pay £6.40 more: the start-up time has begun to weigh. The lowest cost and the shortest time are at opposite ends; the deadline chooses between them."
+
+[lembrar]
+resumo = "Tasks times duration, divided by the deadline; then some slack, the cost and a measurement to check."
+[[lembrar.perguntas]]
+p = "There are 6,000 tasks of 30 seconds and the deadline is 20 minutes. How many cores, with nothing to spare?"
+r = "150: 180,000 seconds of work divided by a deadline of 1,200 seconds."
+[[lembrar.perguntas]]
+p = "What do you check before you believe the sum?"
+r = "Whether the longest task is close to the median and whether anything spills to disk. Otherwise, the average duration doesn't represent the job."
+[[lembrar.perguntas]]
+p = "A PySpark executor dies for going over the container's memory, with JVM memory to spare. What do you look at?"
+r = "The memory outside the JVM, `spark.executor.memoryOverhead`. That is where the Python processes live. The default is 10% of the executor's memory, or 40% for Python jobs on Kubernetes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: tuning guide"
+url = "https://spark.apache.org/docs/latest/tuning.html"
+apoia = "Parallelism of 2 to 3 tasks per core and how an executor's memory is divided."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: configuration"
+url = "https://spark.apache.org/docs/latest/configuration.html"
+apoia = "The defaults for the executor's extra memory and for dynamic allocation, which is off by default."
+[[fontes]]
+tipo = "cientifica"
+texto = "Venkataraman and others (2016), Ernest: Efficient Performance Prediction for Large-Scale Advanced Analytics"
+url = "https://www.usenix.org/conference/nsdi16/technical-sessions/presentation/venkataraman"
+apoia = "Predicting how long a large job takes from short runs on samples, in order to choose the configuration."
+
+[[visuais]]
+id = "cadeiras"
+secao = "imagine"
+titulo = "The deadline says how many hands you need"
+como = "Illustration of the sum. Read from top to bottom: total work, divided by the deadline, gives the people."
+alt = "400 chairs times 3 minutes is 1,200 minutes of work; divided by a 60-minute deadline, that is 20 people"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g stroke="#d9a65b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 26v58M34 56h34v28"/></g><text x="86" y="50" font-size="18" font-weight="700" fill="#e6edf3">400 chairs</text><text x="86" y="74" font-size="16" fill="#a9b7c6">3 minutes each</text><path d="M226 56h24" stroke="#facc15" stroke-width="4"/><path d="M248 48l14 8-14 8z" fill="#facc15"/><text x="274" y="50" font-size="20" font-weight="700" fill="#facc15">1,200 min</text><text x="274" y="74" font-size="15" fill="#a9b7c6">of work</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M226 56h34"/></circle><path d="M20 104H380" stroke="#334155" stroke-width="2"/><circle cx="50" cy="142" r="24" fill="#f3ead2" stroke="#6aaeff" stroke-width="4"/><path d="M50 126v16h12" stroke="#1d2630" stroke-width="4" fill="none" stroke-linecap="round"/><text x="86" y="138" font-size="18" font-weight="700" fill="#e6edf3">deadline: 60 min</text><text x="86" y="162" font-size="16" fill="#a9b7c6">1,200 divided by 60</text><path d="M20 182H380" stroke="#334155" stroke-width="2"/><g fill="#34d399"><circle cx="34" cy="206" r="7"/><circle cx="56" cy="206" r="7"/><circle cx="78" cy="206" r="7"/><circle cx="100" cy="206" r="7"/><circle cx="122" cy="206" r="7"/><circle cx="144" cy="206" r="7"/><circle cx="166" cy="206" r="7"/><circle cx="188" cy="206" r="7"/><circle cx="210" cy="206" r="7"/><circle cx="232" cy="206" r="7"/><circle cx="34" cy="232" r="7"/><circle cx="56" cy="232" r="7"/><circle cx="78" cy="232" r="7"/><circle cx="100" cy="232" r="7"/><circle cx="122" cy="232" r="7"/><circle cx="144" cy="232" r="7"/><circle cx="166" cy="232" r="7"/><circle cx="188" cy="232" r="7"/><circle cx="210" cy="232" r="7"/><circle cx="232" cy="232" r="7"/></g><text x="256" y="226" font-size="20" font-weight="700" fill="#34d399">20 people</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "agora"
+titulo = "Time falls less and less; cost climbs more and more"
+como = "Lines. Read from left to right: more machines. One line is the time in minutes, the other is the cost in pounds."
+alt = "Time: 66, 34, 18, 10 and 6 minutes. Cost: 26.4, 27.2, 28.8, 32 and 38.4 pounds, for 4, 8, 16, 32 and 64 machines"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"time and cost by number of machines, lesson model","x":["4","8","16","32","64"],"series":[{"name":"minutes","values":[66,34,18,10,6]},{"name":"pounds","values":[26.4,27.2,28.8,32,38.4]}]}'''

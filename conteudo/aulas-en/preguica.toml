@@ -1,0 +1,179 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In Spark, transforming only writes down what to do. The work starts when you ask for a result, and each request goes through the whole path again."
+imagine = """
+In a pizzeria, writing "no onion, thin base, half pepperoni" doesn't light the oven. The order slip can grow and change. The oven works only when someone calls "send it through".
+
+Writing on the slip is a **transformation**: `filter`, `select`, `groupBy`. Sending it through is an **action**: `count`, `collect`, `write`. With the full slip in hand, the kitchen picks the best order before it starts.
+"""
+
+[preveja]
+intro = "A model with Python generators, which also work only when someone asks for the next value."
+codigo = '''
+def read():
+    for value in (5, 12, 30):
+        print(f"  reading {value}")
+        yield value
+
+
+def keep_large(rows):
+    for value in rows:
+        if value > 10:
+            yield value
+
+
+large = keep_large(read())
+print("plan ready")
+print("sum:", sum(large))
+'''
+pergunta = "What is the first line on the screen: `reading 5`, `plan ready` or `sum: 42`?"
+resposta = "`plan ready`. Line 13 builds the path without reading anything. The three reads happen only inside `sum`, which is the action in this model. `sum: 42` comes last."
+
+[rodar]
+intro = "Step past line 13 and look at the screen: nothing has been read. Then move on to line 15."
+
+[[linhas]]
+n = 1
+faz = "Defines the read."
+porque = "It plays the part of `spark.read`. Calling the function creates a generator without running the body."
+[[linhas]]
+n = 2
+faz = "Goes through three values."
+porque = "They are the rows of an example file."
+[[linhas]]
+n = 3
+faz = "Announces that a value is being read."
+porque = "The message reveals the exact moment the work happens."
+[[linhas]]
+n = 4
+faz = "Hands over the value and pauses."
+porque = "`yield` returns one item at a time, only when someone asks."
+[[linhas]]
+n = 7
+faz = "Defines the filter."
+porque = "This is the transformation: it receives rows and returns other rows."
+[[linhas]]
+n = 8
+faz = "Asks the previous step for one row at a time."
+porque = "Reading and filtering move together, row by row, without storing the whole table in between."
+[[linhas]]
+n = 9
+faz = "Checks whether the value is over 10."
+porque = "The 5 is read and dropped."
+[[linhas]]
+n = 10
+faz = "Hands over the approved value."
+porque = "Only 12 and 30 carry on."
+[[linhas]]
+n = 13
+faz = "Connects the read to the filter."
+porque = "`large` is a path, not a result. In Spark it would be a DataFrame with a plan inside."
+[[linhas]]
+n = 14
+faz = "Announces that the path is in place."
+porque = "It appears before any read. A cell that finishes in an instant may not have done anything yet."
+[[linhas]]
+n = 15
+faz = "Adds up the values and shows the sum."
+porque = "`sum` needs the numbers, so it pulls the whole chain. That is what `count` or `write` do in Spark."
+
+[quebre]
+intro = "Someone protected the conversion with `try`. The text `twelve` is not a number."
+codigo = '''
+def convert(texts):
+    for text in texts:
+        yield int(text)
+
+
+try:
+    numbers = convert(["10", "twelve"])
+except ValueError:
+    numbers = [0]
+print("plan ready")
+print(sum(numbers))
+'''
+ler = """
+The screen shows `plan ready`, and only then comes the `ValueError`. The message points at `sum`, far from the `try`.
+
+Nothing was converted inside the `try`, so there was no error to catch. PySpark 4.3.0 behaves the same way: `cast("int")` on a word passes in silence, and the `CAST_INVALID_INPUT` error appears at the action.
+"""
+conserto = '''
+def convert(texts):
+    for text in texts:
+        yield int(text) if text.isdigit() else None
+
+
+numbers = list(convert(["10", "twelve"]))
+valid = [n for n in numbers if n is not None]
+print(f"sum {sum(valid)}, rejected {len(numbers) - len(valid)}")
+'''
+porque = "Deal with bad data inside the transformation and count what was rejected. In Spark, `F.col(\"t\").try_cast(\"int\")` returns null instead of the error. Not every error waits: a column name that doesn't exist is rejected at once, because Spark checks the names when it builds the plan."
+
+[agora]
+pedido = "In Spark, a DataFrame can be used in several actions, and each one starts again from the read. Model that: keep a function that builds the path, ask for the sum and then the largest value, and count how many reads there were."
+dica = "Write `large = lambda: keep_large(read())`. Each `large()` builds a new path. Count with a list or a counter."
+solucao = '''
+reads = []
+
+
+def read():
+    for value in (5, 12, 30):
+        reads.append(value)
+        yield value
+
+
+def keep_large(rows):
+    return (value for value in rows if value > 10)
+
+
+large = lambda: keep_large(read())
+print("sum:", sum(large()))
+print("largest:", max(large()))
+print("reads:", len(reads))
+'''
+explica = "There were 6 reads for 3 values: each action went through the path again. We measured the same in PySpark 4.3.0: three actions on a file of 1,000,000 rows read 3,000,000. This is where a generator and a DataFrame part ways: a generator is used up the first time; a DataFrame is a recipe that can be made again."
+
+[lembrar]
+resumo = "A transformation adds to the recipe; an action cooks it from the beginning."
+[[lembrar.perguntas]]
+p = "`filter`, `count`, `select` and `write`: which ones start the work?"
+r = "`count` and `write`. They are actions: they ask for a number or a file."
+[[lembrar.perguntas]]
+p = "What does the engine gain by waiting?"
+r = "It sees the whole recipe before it starts. It can read only the columns in use and filter earlier."
+[[lembrar.perguntas]]
+p = "You time a line with `groupBy` and get almost zero. What did you measure?"
+r = "The time to write down the plan. The cost shows up in the action that comes later."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: RDD programming guide"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "Transformations are lazy, are calculated only when an action asks for a result, and may be redone for each action."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zaharia and others (2016), Apache Spark: a unified engine for big data processing"
+url = "https://doi.org/10.1145/2934664"
+apoia = "A general introduction to Spark as one engine for batch, streaming and interactive queries. DOI 10.1145/2934664."
+[[fontes]]
+tipo = "oficial"
+texto = "Python reference: yield expressions"
+url = "https://docs.python.org/3/reference/expressions.html"
+apoia = "Calling a generator function returns an iterator, and the body runs only when the next value is requested."
+
+[[visuais]]
+id = "comanda"
+secao = "imagine"
+titulo = "The order slip grows while the oven is off"
+como = "Illustration. On the left, three notes: the transformations. The bell is the action. Only after it does the oven light up."
+alt = "An order slip with read, filter and select, a bell with the word action, and a lit oven on the right"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M20 24h118v178l-10-9-10 9-10-9-10 9-10-9-10 9-10-9-10 9-10-9-10 9-10-9-8 9z" fill="#f3ead2"/><g font-size="17" fill="#1d2630"><text x="32" y="52" font-weight="700">order</text><text x="32" y="86">1 read</text><text x="32" y="116">2 filter</text><text x="32" y="146">3 select</text></g><path d="M32 60h92" stroke="#8a6d3b" stroke-width="2"/><path d="M148 122h36" stroke="#facc15" stroke-width="3"/><path d="M182 115l12 7-12 7z" fill="#facc15"/><g fill="#facc15"><path d="M200 138q0-34 26-34t26 34z"/><circle cx="226" cy="100" r="5"/><rect x="194" y="140" width="64" height="8" rx="4"/></g><text x="226" y="172" text-anchor="middle" font-size="17" font-weight="700" fill="#facc15">action</text><path d="M264 122h14" stroke="#facc15" stroke-width="3"/><path d="M276 115l12 7-12 7z" fill="#facc15"/><rect x="292" y="52" width="94" height="142" rx="10" fill="#5b3a2a" stroke="#8a5a35" stroke-width="4"/><path d="M306 160v-40q0-32 33-32t33 32v40z" fill="#14100e"/><g class="move"><path d="M318 158q-4-22 10-34 2 14 10 8 0-14 6-20 2 18 14 26 4 10-2 20z" fill="#fb8b3c"/><path d="M328 158q0-12 8-18 4 8 10 8 4 6 0 10z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M148 122h140"/></circle><text x="80" y="230" text-anchor="middle" font-size="15" fill="#a9b7c6">only notes</text><text x="338" y="230" text-anchor="middle" font-size="15" fill="#a9b7c6">work</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Only an action takes the DataFrame off the page"
+como = "States. Start at the plan. Transforming keeps you there; an action moves on to the calculation. Another action takes the same path from the plan again."
+alt = "From the Plan state, an action leads to Calculating, which delivers the Result"
+spec = '''{"type":"state","title":"","represents":"the life of a DataFrame without a cache","states":[{"id":"p","label":"Plan","col":0,"row":0,"initial":true},{"id":"c","label":"Calculating","col":1,"row":0},{"id":"r","label":"Result","col":1,"row":1,"final":true}],"transitions":[{"from":"p","to":"c","label":"action"},{"from":"c","to":"r","label":"delivers"}]}'''

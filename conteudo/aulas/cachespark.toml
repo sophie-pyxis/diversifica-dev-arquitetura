@@ -1,0 +1,187 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Guardar um resultado em memória só compensa quando ele é caro de refazer, vai ser usado de novo e continua valendo."
+imagine = """
+Quem vende caldo na feira pode fazer um fundo de legumes para cada tigela, do zero, ou deixar uma panela grande pronta. A panela compensa se vierem muitos pedidos. Para um cliente só, foi gás gasto à toa.
+
+E a panela envelhece. Se a receita mudar às dez da manhã, a panela das oito continua com o gosto antigo até alguém esvaziar.
+"""
+
+[preveja]
+intro = "Preparar a base custa 20 minutos, e guardar custa mais 2. São números inventados. Três relatórios usam a mesma base."
+codigo = '''
+preparos = []
+
+
+def preparar():
+    preparos.append(20)
+    return [valor * 2 for valor in (10, 20, 30)]
+
+
+for relatorio in (sum, max, len):
+    print(relatorio.__name__, relatorio(preparar()))
+print("sem cache:", sum(preparos), "min")
+preparos.clear()
+guardado = preparar()
+for relatorio in (sum, max, len):
+    relatorio(guardado)
+print("com cache:", sum(preparos) + 2, "min")
+'''
+pergunta = "Quanto tempo de preparo se gasta sem cache, nos três relatórios: 20, 22 ou 60 minutos?"
+resposta = "60. Cada relatório refaz a base. Com cache, são 22: um preparo de 20 e 2 para guardar."
+
+[rodar]
+intro = "Olhe a lista `preparos`: ela ganha um item a cada vez que a base é refeita."
+
+[[linhas]]
+n = 1
+faz = "Cria a lista que registra cada preparo."
+porque = "Ela faz o papel do relógio e dá o mesmo valor em qualquer computador."
+[[linhas]]
+n = 4
+faz = "Define o preparo da base."
+porque = "Representa leituras, junções e limpezas que o plano do Spark descreve."
+[[linhas]]
+n = 5
+faz = "Anota 20 minutos."
+porque = "Toda vez que a função roda, o custo é pago inteiro."
+[[linhas]]
+n = 6
+faz = "Devolve a base pronta."
+porque = "O conteúdo é pequeno; o que importa é quantas vezes foi feito."
+[[linhas]]
+n = 9
+faz = "Percorre três relatórios: soma, maior valor e contagem."
+porque = "Em Python, funções são valores e cabem em uma tupla."
+[[linhas]]
+n = 10
+faz = "Chama o relatório com uma base recém-preparada."
+porque = "É o que o Spark faz sem cache: cada ação recomeça do plano."
+[[linhas]]
+n = 11
+faz = "Mostra o tempo total de preparo."
+porque = "Três vezes 20."
+[[linhas]]
+n = 12
+faz = "Zera o registro."
+porque = "Assim a segunda medida começa limpa."
+[[linhas]]
+n = 13
+faz = "Prepara uma vez e guarda."
+porque = "No Spark seria `base.cache()`. Lá, o `cache` também é preguiçoso: só guarda na primeira ação."
+[[linhas]]
+n = 14
+faz = "Percorre os mesmos relatórios."
+porque = "O trabalho próprio de cada um continua o mesmo."
+[[linhas]]
+n = 15
+faz = "Usa a base guardada."
+porque = "Nenhum preparo novo é anotado."
+[[linhas]]
+n = 16
+faz = "Mostra o tempo com cache, somando 2 minutos para guardar."
+porque = "Guardar não é de graça: ocupa memória e leva tempo."
+
+[arquitetura]
+decisao = "Caso inventado: um programa noturno prepara uma base em 20 minutos e gera quatro relatórios em seguida. A base ocupa 30 GB, e os executores têm 100 GB livres. Use `cache()` depois dos filtros e `unpersist()` no fim."
+validade = "Reveja quando outro programa precisar da mesma base, quando ela não couber mais na memória, ou quando sobrar um relatório só."
+[[arquitetura.opcoes]]
+nome = "cache no mesmo programa"
+ganha = "Três preparos a menos, sem criar nada para manter."
+custa = "30 GB de memória, que somem se o programa cair."
+motivo = "Escolhida: quem usa a base está todo no mesmo programa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Gravar uma tabela intermediária"
+ganha = "Sobrevive à queda, e outros programas podem ler."
+custa = "Escrita, dono, qualidade e limpeza de mais uma tabela."
+motivo = "Recusada hoje. Passa a ser a melhor no dia em que surgir o segundo programa."
+[[arquitetura.opcoes]]
+nome = "Refazer a cada relatório"
+ganha = "Nada guardado, sempre o dado mais novo."
+custa = "Uma hora a mais por noite."
+motivo = "Recusada: a base não muda durante a madrugada."
+
+[quebre]
+intro = "Chegou um arquivo novo depois que a base foi guardada."
+codigo = '''
+pasta = [10, 20]
+guardado = [valor * 2 for valor in pasta]
+print("antes:", sum(guardado))
+pasta.append(100)
+print("depois:", sum(guardado))
+'''
+ler = """
+O total continua 60, sem os 100 que chegaram. Nada avisa que o número envelheceu.
+
+O cache guarda o resultado de um momento. Ele não vigia a origem.
+"""
+conserto = '''
+pasta = [10, 20]
+guardado = [valor * 2 for valor in pasta]
+print("antes:", sum(guardado))
+pasta.append(100)
+guardado = [valor * 2 for valor in pasta]
+print("depois:", sum(guardado))
+'''
+porque = "Testamos no PySpark 4.3.0, com um arquivo CSV novo posto na pasta por fora do Spark. A base em cache continuou em 60, e até uma leitura nova com a mesma conta recebeu o valor guardado. O arquivo novo só entrou depois de `unpersist()` **e** de ler a pasta outra vez. Guarde por pouco tempo e libere quando terminar."
+
+[agora]
+pedido = "Escreva `compensa(usos, refazer, guardar)`, que compara os minutos com e sem cache. Teste com 1 uso, 4 usos de uma base de 20 minutos e 4 usos de uma base de meio minuto. Guardar custa 2 minutos em todos."
+dica = "Sem cache: `usos * refazer`. Com cache: `refazer + guardar`."
+solucao = '''
+def compensa(usos, refazer, guardar):
+    sem = usos * refazer
+    com = refazer + guardar
+    return "cache" if com < sem else "não guardar", sem, com
+
+
+for usos, refazer in ((1, 20), (4, 20), (4, 0.5)):
+    print(usos, refazer, compensa(usos, refazer, 2))
+'''
+explica = "Só o caso do meio compensa: 22 minutos contra 80. Com um uso, o cache só acrescenta. Com uma base barata, refazer ganha: 2 contra 2,5. Ler um Parquet com poucas colunas muitas vezes já é barato assim."
+
+[lembrar]
+resumo = "Caro, repetido e ainda válido: com os três, guarde; sem um deles, não."
+[[lembrar.perguntas]]
+p = "Você chamou `cache()` e nada apareceu na aba Storage. Por quê?"
+r = "Faltou uma ação. O `cache` só marca; o dado é guardado quando é calculado pela primeira vez."
+[[lembrar.perguntas]]
+p = "O que acontece com o que não cabe na memória?"
+r = "Em DataFrames, o nível padrão usa memória e disco: a sobra vai para o disco local. Ler de lá é mais lento."
+[[lembrar.perguntas]]
+p = "Por que guardar depois do filtro, e não antes?"
+r = "Antes, você ocupa memória com linhas que ninguém vai usar."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: ajuste de desempenho"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "O cache por colunas em memória, como liberar e o fato de a aba Storage só mostrar o dado depois de uma ação."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia de RDD, persistência"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "Os níveis de armazenamento e o conselho de só usar disco quando refazer é caro."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yu e outros (2017), LRC: Dependency-aware cache management for data analytics clusters"
+url = "https://doi.org/10.1109/infocom.2017.8057007"
+apoia = "Regras de cache que ignoram o plano adivinham o que será reutilizado; contar os usos futuros melhora o acerto no Spark. DOI 10.1109/infocom.2017.8057007."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "A panela se paga a partir da segunda tigela"
+como = "Ilustração. À esquerda, um fogo aceso para cada tigela. À direita, um fogo só para as três."
+alt = "À esquerda, três panelas pequenas sobre três chamas, uma para cada tigela. À direita, uma panela grande sobre uma chama serve três tigelas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20v220" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="30" fill="#fb8b8b">sem cache: 60 min</text><text x="302" y="30" fill="#34d399">com cache: 22 min</text></g><g fill="#64748b" stroke="#a9b7c6" stroke-width="2"><rect x="18" y="66" width="46" height="34" rx="5"/><rect x="77" y="66" width="46" height="34" rx="5"/><rect x="136" y="66" width="46" height="34" rx="5"/><rect x="238" y="52" width="128" height="56" rx="8"/></g><g stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"><path d="M14 64h54M73 64h54M132 64h54M232 50h140"/></g><g class="move" fill="#fb8b3c"><path d="M41 104q12 12 0 24-12-12 0-24zM100 104q12 12 0 24-12-12 0-24zM159 104q12 12 0 24-12-12 0-24zM302 112q14 13 0 26-14-13 0-26z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="1.4s" repeatCount="indefinite"/></g><g stroke="#64748b" stroke-width="2"><path d="M41 136v34M100 136v34M159 136v34M302 146L244 170M302 146v24M302 146L360 170"/></g><g fill="#f3ead2" stroke="#8a5a35" stroke-width="3"><path d="M18 178h46q-3 26-23 26t-23-26zM77 178h46q-3 26-23 26t-23-26zM136 178h46q-3 26-23 26t-23-26zM221 178h46q-3 26-23 26t-23-26zM279 178h46q-3 26-23 26t-23-26zM337 178h46q-3 26-23 26t-23-26z"/></g><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="100" y="236">3 preparos</text><text x="302" y="236">1 preparo</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M302 146L360 170"/></circle></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "Duas perguntas antes de guardar"
+como = 'Árvore. Comece no alto. Se a primeira resposta for "não", pare ali.'
+alt = "Árvore: se será usado de novo e é caro de refazer, a pergunta é quem usa: o mesmo programa pede cache, outros programas pedem tabela; se não, refazer"
+spec = '''{"type":"tree","title":"","represents":"guardar ou refazer","tipos":{"decision":"Pergunta","gold":"Guarde","app":"Não guarde"},"nodes":[{"id":"q","label":"Caro e repetido?","kind":"decision"},{"id":"n","label":"Refazer","sub":"não","parent":"q","kind":"app"},{"id":"w","label":"Quem vai usar?","sub":"sim","parent":"q","kind":"decision"},{"id":"c","label":"cache()","sub":"só este programa","parent":"w","kind":"gold"},{"id":"t","label":"Tabela","sub":"outros também","parent":"w","kind":"gold"}]}'''

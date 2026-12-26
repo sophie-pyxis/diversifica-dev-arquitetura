@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A plan starts from estimates. Adaptive query execution (AQE) waits for each shuffle to finish, looks at the real sizes and redoes the rest of the plan."
+imagine = """
+A day trip booked eight minibuses from the list of people interested. At the meeting point, the guide counts who turned up: several minibuses would carry two people. She joins neighbouring groups and sends three.
+
+She can do this only at the meeting point, with the people there. Before that, all she had was the list. And it is no help at all if the problem was the road to the meeting point.
+"""
+
+[preveja]
+intro = "A model of AQE's first correction: joining small partitions after a shuffle. The sizes are in MB, and invented."
+codigo = '''
+sizes = [12, 8, 30, 10, 20, 6, 40, 3]
+TARGET = 64
+
+tasks = [[]]
+for mb in sizes:
+    if sum(tasks[-1]) + mb > TARGET:
+        tasks.append([])
+    tasks[-1].append(mb)
+print(f"planned tasks: {len(sizes)}")
+print(f"tasks after measuring: {len(tasks)}")
+print([sum(t) for t in tasks])
+'''
+pergunta = "There are 8 partitions adding up to 129 MB, and the target is 64 MB. How many tasks are left: 8, 3 or 2?"
+resposta = "3, with 60, 26 and 43 MB. Two would not be enough, because 129 is over 128. And only neighbouring partitions can be joined, in the order they are in."
+
+[rodar]
+intro = "Watch the `tasks` list. A new task opens only when the next partition doesn't fit in the current one."
+
+[[linhas]]
+n = 1
+faz = "Creates the real sizes of the eight partitions."
+porque = "These numbers exist only after the previous stage has written the shuffle. Before that, they were estimates."
+[[linhas]]
+n = 2
+faz = "Sets the target of 64 MB per task."
+porque = "It is the default of `advisoryPartitionSizeInBytes`."
+[[linhas]]
+n = 4
+faz = "Starts with one empty task."
+porque = "The partitions go into it until it is full."
+[[linhas]]
+n = 5
+faz = "Goes through the partitions in order."
+porque = "Joining neighbours lets a task read one continuous stretch of each shuffle file."
+[[linhas]]
+n = 6
+faz = "Checks whether the next one would go over the target."
+porque = "The target is a guide that avoids tasks that are too large."
+[[linhas]]
+n = 7
+faz = "Opens a new task."
+porque = "It happens twice: before the 20 and before the 40."
+[[linhas]]
+n = 8
+faz = "Puts the partition in the current task."
+porque = "No data is moved again. Only who reads what changes."
+[[linhas]]
+n = 9
+faz = "Shows the planned number."
+porque = "Spark plans 200 by default, without knowing the size of your data."
+[[linhas]]
+n = 10
+faz = "Shows the number after measuring."
+porque = "Fewer tiny tasks, less time spent starting each one."
+[[linhas]]
+n = 11
+faz = "Shows how many MB each task would read."
+porque = "They are uneven. The aim is to avoid tiny tasks, not to make everything equal."
+
+[quebre]
+intro = "One partition is 18 times larger than the median. The team is counting on AQE's automatic split and uses only the factor of 5 to predict it."
+codigo = '''
+from statistics import median
+
+sizes = [200, 10, 12, 9, 11]
+threshold = 5 * median(sizes)
+heavy = [mb for mb in sizes if mb > threshold]
+print("AQE will split:", heavy)
+'''
+ler = """
+The program promises that the 200 MB partition will be split. In Spark with the defaults, it won't be.
+
+There are **two** conditions at once: over 5 times the median and over 256 MB. This one meets the first and fails the second.
+"""
+conserto = '''
+from statistics import median
+
+sizes = [200, 10, 12, 9, 11]
+threshold = max(5 * median(sizes), 256)
+heavy = [mb for mb in sizes if mb > threshold]
+print("AQE will split:", heavy)
+'''
+porque = "We saw this in PySpark 4.3.0. In a join with 70% of the rows in one key, the default threshold left one task with 1,466,110 rows. With `skewedPartitionThresholdInBytes` at 4 MB and a 2 MB target, the same partition became 8 tasks of about 183,000 rows. This applies to joins; in a group by, the heavy key stays whole."
+
+[agora]
+pedido = "The second correction changes the join when the real size is small. For three tables, with estimated and real sizes in MB, show the strategy before and after. Rule: up to 10 MB, broadcast. A broadcast that has been planned doesn't go back."
+dica = "The second decision needs to be made again only when the first was `sort and join`."
+solucao = '''
+def strategy(mb):
+    return "broadcast" if mb <= 10 else "sort and join"
+
+
+tables = [("active customers", 900, 6), ("sales", 5000, 4000), ("register", 8, 700)]
+for name, estimated, real in tables:
+    before = strategy(estimated)
+    after = before if before == "broadcast" else strategy(real)
+    print(f"{name}: {before} -> {after}")
+'''
+explica = "Active customers improves. Register is the dangerous case: the estimate said 8 MB, 700 arrived, and the broadcast had already been decided. AQE repairs an estimate that is too high, not one that is too low. Keep your statistics up to date. And even in the good case, the shuffle of both sides has already been paid for; what you save is the sorting and part of the network reads."
+
+[lembrar]
+resumo = "AQE acts at stage boundaries, with measured sizes."
+[[lembrar.perguntas]]
+p = "What are the three corrections used most?"
+r = "Joining small partitions, changing the join strategy and splitting heavy partitions in joins."
+[[lembrar.perguntas]]
+p = "What doesn't it solve?"
+r = "The read in the first stage, small files at the source, the order of the joins and a heavy key in a group by."
+[[lembrar.perguntas]]
+p = "Where do you see what it changed?"
+r = "In `explain()` after the action: `isFinalPlan=true`, with the final and initial plans together."
+[[lembrar.perguntas]]
+p = "With AQE on, why does Spark sometimes ignore the 64 MB?"
+r = "By default, `parallelismFirst` is true: it prefers to keep more tasks and guarantees only 1 MB per partition."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: performance tuning"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "AQE on by default since version 3.2.0, the corrections, the factor of 5, the 256 MB and `parallelismFirst`."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks documentation: adaptive query execution"
+url = "https://docs.databricks.com/aws/en/optimizations/aqe"
+apoia = "The two conditions for splitting a partition, the join types where it applies and the note that AQE doesn't reorder joins."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xue and others (2024), Adaptive and Robust Query Execution for Lakehouses at Scale"
+url = "https://doi.org/10.14778/3685800.3685818"
+apoia = "The design of AQE by the team that built it: measure at the plan's natural pauses and redo the rest. DOI 10.14778/3685800.3685818."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kabra and DeWitt (1998), Efficient mid-query re-optimization of sub-optimal query execution plans"
+url = "https://doi.org/10.1145/276305.276315"
+apoia = "The idea of correcting the plan in the middle of a query, using measurements from the run itself, long before Spark. DOI 10.1145/276305.276315."
+
+[[visuais]]
+id = "vans"
+secao = "imagine"
+titulo = "The count at the meeting point changes the number of minibuses"
+como = "Illustration. At the top, the eight planned partitions. Below, the three tasks after the count, with the sum in MB."
+alt = "Eight small boxes with 12, 8, 30, 10, 20, 6, 40 and 3 lead down to three minibuses with 60, 26 and 43"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><text x="16" y="26" font-size="16" font-weight="700" fill="#a9b7c6">planned: 8</text><g fill="#1b3a5c" stroke="#6aaeff" stroke-width="2"><rect x="16" y="38" width="40" height="34" rx="5"/><rect x="62" y="38" width="40" height="34" rx="5"/><rect x="108" y="38" width="40" height="34" rx="5"/><rect x="154" y="38" width="40" height="34" rx="5"/></g><g fill="#3b3413" stroke="#facc15" stroke-width="2"><rect x="206" y="38" width="40" height="34" rx="5"/><rect x="252" y="38" width="40" height="34" rx="5"/></g><g fill="#3a2145" stroke="#c084fc" stroke-width="2"><rect x="304" y="38" width="40" height="34" rx="5"/><rect x="350" y="38" width="40" height="34" rx="5"/></g><g font-size="16" font-weight="700" text-anchor="middle" fill="#e6edf3"><text x="36" y="61">12</text><text x="82" y="61">8</text><text x="128" y="61">30</text><text x="174" y="61">10</text><text x="226" y="61">20</text><text x="272" y="61">6</text><text x="324" y="61">40</text><text x="370" y="61">3</text></g><g fill="none" stroke-width="3"><path d="M36 78L90 134M82 78L98 134M128 78L108 134M174 78L118 134" stroke="#6aaeff"/><path d="M226 78L238 134M272 78L252 134" stroke="#facc15"/><path d="M324 78L334 134M370 78L350 134" stroke="#c084fc"/></g><g><path d="M46 140h100q14 0 16 20v30H46z" fill="#6aaeff"/><path d="M204 140h64q14 0 16 20v30h-80z" fill="#facc15"/><path d="M304 140h60q14 0 16 20v30h-76z" fill="#c084fc"/></g><g fill="#0f1419" stroke="#e6edf3" stroke-width="3"><circle cx="70" cy="192" r="10"/><circle cx="138" cy="192" r="10"/><circle cx="222" cy="192" r="10"/><circle cx="266" cy="192" r="10"/><circle cx="322" cy="192" r="10"/><circle cx="362" cy="192" r="10"/></g><g font-size="20" font-weight="700" text-anchor="middle" fill="#14181d"><text x="100" y="172">60</text><text x="240" y="172">26</text><text x="338" y="172">43</text></g><text x="16" y="232" font-size="16" font-weight="700" fill="#34d399">after measuring: 3 tasks</text><circle class="pulso" r="5" fill="#6aaeff"><animateMotion dur="2.2s" repeatCount="indefinite" path="M128 78L108 134"/></circle></svg>
+'''
+[[visuais]]
+id = "alcance"
+secao = "lembrar"
+titulo = "AQE covers what comes after a shuffle"
+como = "Matrix. Read by row: the problem and whether AQE usually solves it by itself."
+alt = "Matrix: tiny shuffle partitions and an overestimated join are covered; a heavy key is covered only in a join; small source files and a heavy key in a group are not covered"
+spec = '''{"type":"matrix","title":"","represents":"reach of adaptive execution","width":640,"labelWidth":250,"rows":["Tiny partitions","Overestimated join","Heavy key in a join","Heavy key in a group","Small source files"],"cols":["Solves","With a limit","Doesn't solve"],"cells":{"Tiny partitions|Solves":"yes","Overestimated join|Solves":"yes","Heavy key in a join|With a limit":"maybe","Heavy key in a group|Doesn't solve":"no","Small source files|Doesn't solve":"no"},"values":{"yes":"consumer","maybe":"gold","no":"risk"},"legend":{"yes":"acts by itself","maybe":"5x and 256 MB","no":"up to you"}}'''

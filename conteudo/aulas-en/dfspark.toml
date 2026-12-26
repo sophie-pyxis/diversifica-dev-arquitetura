@@ -1,0 +1,155 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A Spark DataFrame is a table described by its columns and split into pieces. You say what you want from each column; the engine decides how to go through the rows."
+imagine = """
+At a community library, you hand a note to the front desk: "loans over 20 days, how many per district". You don't say which shelf to start from or who should fetch the cards. The team shares out the work and returns the finished table.
+
+The DataFrame is the note. Because it uses column names and known operations, the team understands the request and picks the best route.
+"""
+
+[preveja]
+intro = "The page has no Java, so PySpark doesn't run here. We use DuckDB, with the same three steps: read, transform and write. The matching PySpark file is in the lab."
+codigo = '''
+from pathlib import Path
+
+import duckdb
+
+Path("sales.csv").write_text("city,amount\nLeeds,40\nCardiff,15\nLeeds,100\nCardiff,30\n")
+sales = duckdb.read_csv("sales.csv")
+print(sales.columns, sales.types)
+large = sales.filter("amount >= 20")
+summary = large.aggregate("city, sum(amount)::BIGINT AS total", "city")
+summary.order("city").write_parquet("summary.parquet")
+print(duckdb.read_parquet("summary.parquet").fetchall())
+'''
+pergunta = "Cardiff had sales of 15 and 30. Which total comes out for Cardiff: 45, 30 or 15?"
+resposta = "30. The filter comes before the sum and removes the sale of 15. The result is `[('Cardiff', 30), ('Leeds', 140)]`. In PySpark 4.3.0, the lab file returns the same numbers."
+
+[rodar]
+intro = "Look at the first line of the output. The reader worked out by itself that `amount` is a number (`BIGINT`)."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Path`, to write a test file."
+porque = "The example creates its own data and runs in any folder."
+[[linhas]]
+n = 3
+faz = "Brings in DuckDB."
+porque = "It offers tables with `filter` and `aggregate`, much like PySpark's, inside a single process."
+[[linhas]]
+n = 5
+faz = "Writes a CSV with four sales."
+porque = "CSV is text: the file doesn't say which column is a number."
+[[linhas]]
+n = 6
+faz = "Opens the CSV as a table."
+porque = "In PySpark: `spark.read.csv(\"sales.csv\", header=True, inferSchema=True)`. There, without `inferSchema` or a schema, every column becomes text."
+[[linhas]]
+n = 7
+faz = "Shows the column names and types."
+porque = "Checking the schema is the first step after reading. In PySpark, use `sales.printSchema()`."
+[[linhas]]
+n = 8
+faz = "Describes a table with only the sales of 20 or more."
+porque = "`sales` doesn't change. Each operation returns a new table, in DuckDB and in Spark."
+[[linhas]]
+n = 9
+faz = "Describes the sum per city, kept as a whole number."
+porque = "In PySpark: `large.groupBy(\"city\")` followed by `.agg(F.sum(\"amount\").alias(\"total\"))`."
+[[linhas]]
+n = 10
+faz = "Sorts and writes to Parquet."
+porque = "DuckDB writes one file. Spark writes a **folder** with one file per partition, because several tasks write at the same time."
+[[linhas]]
+n = 11
+faz = "Reads back what was written and shows the rows."
+porque = "Reading it back confirms the file is complete. Parquet stores the types, so there is no guessing on the way back."
+
+[quebre]
+intro = "Someone read the CSV with every column as text, which is what PySpark does when you don't ask for types."
+codigo = '''
+from pathlib import Path
+
+import duckdb
+
+Path("sales.csv").write_text("city,amount\nLeeds,40\nCardiff,15\nLeeds,100\nCardiff,30\n")
+sales = duckdb.read_csv("sales.csv", all_varchar=True)
+print("largest sale:", sales.max("amount").fetchall()[0][0])
+'''
+ler = """
+The largest sale came out as 40, and there is one of 100. The program didn't complain.
+
+With text, the comparison goes letter by letter: "4" comes after "1", so "40" beats "100". PySpark 4.3.0 returns the same `'40'` for these values when no schema is given.
+"""
+conserto = '''
+from pathlib import Path
+
+import duckdb
+
+Path("sales.csv").write_text("city,amount\nLeeds,40\nCardiff,15\nLeeds,100\nCardiff,30\n")
+types = {"city": "VARCHAR", "amount": "INTEGER"}
+sales = duckdb.read_csv("sales.csv", columns=types)
+print("largest sale:", sales.max("amount").fetchall()[0][0])
+'''
+porque = "Declare the schema in any job that runs every day. In PySpark: `spark.read.schema(\"city string, amount int\").csv(...)`. Working out the types makes Spark read the file one extra time, and the guess can change if an odd value arrives tomorrow."
+
+[agora]
+pedido = "Show, per city, the largest sale and the number of sales, but only for cities whose total is over 100. Think about which filter goes before the aggregation and which goes after."
+dica = "A second `filter` can use a name created in `aggregate`, such as `total`."
+solucao = '''
+from pathlib import Path
+
+import duckdb
+
+Path("sales.csv").write_text("city,amount\nLeeds,40\nCardiff,15\nLeeds,100\nCardiff,30\n")
+sales = duckdb.read_csv("sales.csv")
+sums = "city, max(amount) AS largest, count(*) AS how_many, sum(amount) AS total"
+summary = sales.aggregate(sums, "city")
+print(summary.filter("total > 100").fetchall())
+'''
+explica = "Only Leeds passes: a total of 140, a largest sale of 100, two sales. The filter on the total has to come afterwards, because the total exists only after the sum. In PySpark the order is the same: `.agg(...)` and then `.filter(\"total > 100\")`."
+
+[lab]
+pasta = "dfspark"
+arquivo = "sales.py"
+nao_reproduz = "This file uses DuckDB, in a single process: there is no driver, no executors and no partitions. In the same folder, `sales_spark.py` does the sum in real PySpark, on your own computer. It needs Java 17 or later and `python -m pip install -r requirements-spark.txt`. Even so, one machine doesn't show the network, permissions or the loss of an executor."
+
+[lembrar]
+resumo = "Read with declared types, describe the transformation by columns and write to a format that keeps the schema."
+[[lembrar.perguntas]]
+p = "Why is Spark's `summary` a folder and not a file?"
+r = "Each task writes its own partition to a separate file. The folder gathers the files of the result."
+[[lembrar.perguntas]]
+p = "What happens if you write to the same path again with `write.parquet`?"
+r = "You get a `PATH_ALREADY_EXISTS` error. The default protects the old data; to replace it, ask for `mode(\"overwrite\")`."
+[[lembrar.perguntas]]
+p = "Why does describing the work by columns help the engine?"
+r = "It sees which columns and filters were asked for and can read less. A function of your own, written row by row, hides that information."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2015), Spark SQL: Relational Data Processing in Spark"
+url = "https://doi.org/10.1145/2723372.2742797"
+apoia = "The paper that introduced Spark's DataFrame API, declarative and tied to an optimiser. DOI 10.1145/2723372.2742797."
+[[fontes]]
+tipo = "oficial"
+texto = "PySpark 4.3.0 documentation: installation"
+url = "https://spark.apache.org/docs/latest/api/python/getting_started/install.html"
+apoia = "PySpark needs Java 17 or later."
+
+[[visuais]]
+id = "bilhete"
+secao = "imagine"
+titulo = "You describe the result; the engine picks the route"
+como = "Illustration. The note goes in at the desk and the finished table comes out. What happens behind the desk is the engine's decision."
+alt = "A note with the request goes to a desk; behind it are shelves; on the other side comes a table with Cardiff 30 and Leeds 140"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g fill="#24384a" stroke="#475569" stroke-width="2"><rect x="150" y="22" width="100" height="112" rx="4"/></g><g><path d="M156 58h88M156 94h88M156 130h88" stroke="#8a5a35" stroke-width="5"/><g fill="#6aaeff"><rect x="162" y="32" width="9" height="24"/><rect x="190" y="32" width="9" height="24"/><rect x="176" y="68" width="9" height="24"/><rect x="218" y="104" width="9" height="24"/></g><g fill="#f472b6"><rect x="174" y="32" width="9" height="24"/><rect x="204" y="68" width="9" height="24"/><rect x="164" y="104" width="9" height="24"/></g><g fill="#34d399"><rect x="216" y="32" width="9" height="24"/><rect x="190" y="68" width="9" height="24"/><rect x="190" y="104" width="9" height="24"/></g></g><rect x="136" y="142" width="128" height="50" rx="5" fill="#8a5a35"/><text x="200" y="173" text-anchor="middle" font-size="17" font-weight="700" fill="#fff7e6">engine</text><g transform="rotate(-4 64 120)"><rect x="12" y="66" width="108" height="100" fill="#f3ead2"/><g font-size="15" fill="#1d2630"><text x="20" y="90" font-weight="700">request</text><text x="20" y="113">amounts of</text><text x="20" y="133">20 or more,</text><text x="20" y="153">sum per city</text></g></g><path d="M112 196q12 16 40 4" fill="none" stroke="#facc15" stroke-width="3"/><path d="M148 194l12 3-8 10z" fill="#facc15"/><path d="M250 202q16 12 36-2" fill="none" stroke="#facc15" stroke-width="3"/><path d="M282 194l12 0-5 11z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 196q12 16 40 4"/></circle><rect x="280" y="66" width="108" height="100" rx="6" fill="#173a30" stroke="#34d399" stroke-width="3"/><g font-size="16" fill="#e6edf3"><text x="292" y="92" font-weight="700" fill="#34d399">result</text><text x="292" y="122">Cardiff</text><text x="378" y="122" text-anchor="end">30</text><text x="292" y="148">Leeds</text><text x="378" y="148" text-anchor="end">140</text></g><text x="200" y="240" text-anchor="middle" font-size="15" fill="#a9b7c6">the note says what, it doesn't say how</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Each step returns a smaller table"
+como = "Steps from left to right. Each one returns a new table and leaves the previous one alone."
+alt = "Four steps in a row: read the CSV with 4 rows, filter down to 3, group into 2, write to Parquet"
+spec = '''{"type":"chevrons","title":"","represents":"rows left after each step","steps":[{"label":"Read","sub":"4 rows"},{"label":"Filter","sub":"3 rows"},{"label":"Group","sub":"2 rows"},{"label":"Write","sub":"Parquet"}]}'''

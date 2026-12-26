@@ -1,0 +1,190 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma função própria (UDF) é uma caixa fechada para o otimizador. Ele precisa chamá-la linha a linha, e o dado sai do motor e volta."
+imagine = """
+Uma cozinha de restaurante sabe picar, ferver e assar. Se a receita usa esses verbos, a chef reorganiza as etapas e aproveita o forno. Agora imagine um passo que diz "mande cada batata para a tia Rute e espere voltar".
+
+Ninguém na cozinha sabe o que a tia faz. Não dá para adiantar, juntar nem pular batatas. Todas vão, uma a uma, e o caminho conta mais que o trabalho dela.
+"""
+
+[preveja]
+intro = "O DuckDB também aceita funções próprias em Python. Contamos quantas vezes ele precisa chamar a nossa para o mesmo filtro. O `minuto` vai de 0 a 1.439, e a noite começa no 1.080."
+codigo = '''
+import duckdb
+
+chamadas = []
+
+
+def faixa(minuto):
+    chamadas.append(minuto)
+    return "noite" if minuto >= 1080 else "dia"
+
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas AS SELECT range % 1440 AS minuto FROM range(10000)")
+con.create_function("faixa", faixa, ["BIGINT"], "VARCHAR")
+for filtro in ("faixa(minuto) = 'noite'", "minuto >= 1080"):
+    chamadas.clear()
+    total = con.execute(f"SELECT count(*) FROM vendas WHERE {filtro}").fetchall()[0][0]
+    print(f"{filtro}: {total} vendas, {len(chamadas)} chamadas")
+'''
+pergunta = "Só 2.440 das 10.000 vendas são da noite. Quantas vezes a função é chamada: 2.440, 10.000 ou uma?"
+resposta = "10.000. O motor não sabe o que há dentro dela, então pergunta sobre cada venda. O filtro nativo dá o mesmo total com zero chamadas."
+
+[rodar]
+intro = "Compare o fim das duas linhas da saída: mesmo total, custos diferentes."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele tem a mesma divisão do Spark: funções que o motor conhece e funções que você registra."
+[[linhas]]
+n = 3
+faz = "Cria uma lista para registrar as chamadas."
+porque = "Contar é mais estável que cronometrar, e dá o mesmo número em qualquer computador."
+[[linhas]]
+n = 6
+faz = "Define a função própria."
+porque = "Em inglês, *user-defined function*, ou **UDF**."
+[[linhas]]
+n = 7
+faz = "Anota cada chamada."
+porque = "É a nossa medida de custo."
+[[linhas]]
+n = 8
+faz = "Classifica o minuto."
+porque = "A regra é uma comparação. O motor saberia fazer isso sozinho, se pudesse ver."
+[[linhas]]
+n = 11
+faz = "Abre um banco na memória."
+porque = "Nada fica gravado depois do exemplo."
+[[linhas]]
+n = 12
+faz = "Cria 10.000 vendas com o minuto do dia."
+porque = "O resto da divisão por 1.440 repete os minutos de cada dia."
+[[linhas]]
+n = 13
+faz = "Registra a função no banco, com os tipos de entrada e saída."
+porque = "No PySpark: `faixa = F.udf(faixa, \"string\")`. O tipo é tudo o que o otimizador fica sabendo."
+[[linhas]]
+n = 14
+faz = "Percorre dois filtros que dizem a mesma coisa."
+porque = "Um esconde a regra; o outro mostra."
+[[linhas]]
+n = 15
+faz = "Zera a contagem."
+porque = "Cada filtro é medido em separado."
+[[linhas]]
+n = 16
+faz = "Conta as vendas que passam no filtro."
+porque = "O texto do filtro é fixo no programa. Nunca monte SQL assim com texto que vem de fora."
+[[linhas]]
+n = 17
+faz = "Mostra o filtro, o total e as chamadas."
+porque = "10.000 chamadas contra zero, para a mesma resposta."
+
+[arquitetura]
+decisao = "Caso inventado: um trabalho noturno limpa 800 milhões de documentos com uma UDF e leva 45 minutos, com 30 de prazo. Reescreva com funções nativas, como `regexp_replace` e `length`, e compare os resultados em uma amostra antes de trocar."
+validade = "Reveja se a regra passar a precisar de uma biblioteca Python, como um modelo treinado. Nesse caso, use uma função que recebe lotes."
+[[arquitetura.opcoes]]
+nome = "Funções nativas"
+ganha = "O otimizador enxerga a regra e nada sai do motor."
+custa = "Tempo para reescrever e provar que dá igual, inclusive com nulos."
+motivo = "Escolhida: a regra é só limpeza de texto."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pandas UDF, em lotes"
+ganha = "Aceita bibliotecas Python e divide o custo da viagem por milhares de linhas."
+custa = "Continua fechada para o otimizador e ocupa memória fora da JVM."
+motivo = "Recusada aqui. É a escolha para aplicar um modelo."
+[[arquitetura.opcoes]]
+nome = "Mais máquinas para a UDF"
+ganha = "Nenhuma mudança de código."
+custa = "Paga toda noite pelo mesmo desperdício."
+motivo = "Recusada: compra tempo sem tratar a causa."
+
+[quebre]
+intro = "Chegou uma venda sem horário. A função recebe `None`. No DuckDB, `null_handling=\"special\"` faz a função receber os nulos, como acontece no PySpark."
+codigo = '''
+import duckdb
+
+
+def faixa(minuto):
+    return "noite" if minuto >= 1080 else "dia"
+
+
+con = duckdb.connect()
+con.create_function("faixa", faixa, ["BIGINT"], "VARCHAR", null_handling="special")
+print(con.execute("SELECT faixa(m) FROM (VALUES (1200), (NULL)) t(m)").fetchall())
+'''
+ler = """
+A mensagem traz o erro do Python dentro do erro do motor: `'>=' not supported between instances of 'NoneType' and 'int'`. O Python não compara `None` com número.
+
+No PySpark 4.3.0, a mesma função falha com o mesmo `TypeError`, embrulhado em `PythonException`, e derruba o trabalho inteiro por causa de uma linha.
+"""
+conserto = '''
+import duckdb
+
+con = duckdb.connect()
+regra = """
+CASE WHEN m >= 1080 THEN 'noite'
+     WHEN m < 1080 THEN 'dia' END
+"""
+print(con.execute(f"SELECT {regra} FROM (VALUES (1200), (NULL)) t(m)").fetchall())
+'''
+porque = "A regra nativa devolve nulo para o horário desconhecido. Mas cuidado: com `ELSE 'dia'`, a venda sem horário viraria `dia`, sem aviso. Testamos no PySpark: `F.when(...).otherwise(...)` faz exatamente isso. Escreva as duas condições."
+
+[agora]
+pedido = "Troque a função por uma expressão nativa e prove que as duas classificam tudo igual. Mostre quantas linhas divergem."
+dica = "Compare as duas em um `WHERE ... IS DISTINCT FROM ...`, que trata nulo como um valor comparável."
+solucao = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas AS SELECT range % 1440 AS minuto FROM range(10000)")
+con.create_function("faixa", lambda m: "noite" if m >= 1080 else "dia", ["BIGINT"], "VARCHAR")
+nativa = "CASE WHEN minuto >= 1080 THEN 'noite' WHEN minuto < 1080 THEN 'dia' END"
+consulta = f"SELECT count(*) FROM vendas WHERE faixa(minuto) IS DISTINCT FROM {nativa}"
+print("divergentes:", con.execute(consulta).fetchall()[0][0])
+'''
+explica = "Zero divergentes: agora a troca é segura para estes dados. Quanto ela rende? Medimos no PySpark 4.3.0, em um computador, com 5 milhões de linhas: 0,11 s na expressão nativa, 0,51 s na UDF com Arrow e 0,69 s na UDF linha a linha. A proporção muda com a regra e a máquina; meça a sua."
+
+[lembrar]
+resumo = "Nativa primeiro, em lotes depois, linha a linha por último."
+[[lembrar.perguntas]]
+p = "O que o plano mostra quando há uma UDF Python no filtro?"
+r = "Um passo `ArrowEvalPython` ou `BatchEvalPython` e, na leitura, `PushedFilters` vazio."
+[[lembrar.perguntas]]
+p = "O que mudou nas UDFs Python a partir do Spark 4.2?"
+r = "Elas passaram a usar o Arrow por padrão para mover o dado em blocos. Sem PyArrow e pandas instalados, o Spark avisa e volta ao modo antigo."
+[[lembrar.perguntas]]
+p = "Quando uma UDF é a escolha certa?"
+r = "Quando a regra não existe em função nativa, como aplicar um modelo. Aí prefira a versão que recebe lotes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PySpark 4.3.0: Apache Arrow no PySpark"
+url = "https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html"
+apoia = "Os tipos de Pandas UDF, o tamanho dos lotes e o uso de Arrow por padrão nas UDFs comuns desde o Spark 4.2."
+[[fontes]]
+tipo = "cientifica"
+texto = "Raasveldt e Mühleisen (2016), Vectorized UDFs in Column-Stores"
+url = "https://doi.org/10.1145/2949689.2949703"
+apoia = "Ganhos de ordens de grandeza quando a função Python recebe colunas inteiras, no banco MonetDB. DOI 10.1145/2949689.2949703."
+
+[[visuais]]
+id = "viagem"
+secao = "imagine"
+titulo = "Cada batata faz a viagem de ida e volta"
+como = "Ilustração. À esquerda, o motor. À direita, o processo Python. Os pontos são linhas indo e voltando. Embaixo, a regra nativa, sem viagem."
+alt = "Uma caixa do motor e uma caixa fechada com interrogação ligadas por duas setas com pontos; embaixo, uma caixa só com a regra visível"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g font-size="16" font-weight="700"><text x="16" y="26" fill="#fb8b8b">função própria</text><text x="16" y="178" fill="#34d399">regra nativa</text></g><rect x="16" y="38" width="112" height="96" rx="10" fill="#1b3a5c" stroke="#6aaeff" stroke-width="3"/><text x="72" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">motor</text><rect x="272" y="38" width="112" height="96" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="328" y="84" text-anchor="middle" font-size="32" font-weight="700" fill="#fb8b8b">?</text><text x="328" y="118" text-anchor="middle" font-size="15" fill="#e6edf3">Python</text><g stroke="#facc15" stroke-width="3"><path d="M134 66h124M266 106H142"/></g><path d="M256 59l12 7-12 7zM144 99l-12 7 12 7z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M134 66h124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M266 106H142"/></circle><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="200" y="56">10.000 idas</text><text x="200" y="128">10.000 voltas</text></g><path d="M16 152H384" stroke="#334155" stroke-width="2"/><rect x="16" y="190" width="240" height="52" rx="10" fill="#123a2e" stroke="#34d399" stroke-width="3"/><text x="136" y="222" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">minuto &gt;= 1080</text><text x="272" y="213" font-size="15" fill="#a9b7c6">tudo dentro</text><text x="272" y="233" font-size="15" fill="#a9b7c6">do motor</text></svg>
+'''
+[[visuais]]
+id = "medida"
+secao = "agora"
+titulo = "A mesma regra, três custos"
+como = "Barras. Milissegundos para 5 milhões de linhas, PySpark 4.3.0, dois núcleos de um computador, mediana de três execuções."
+alt = "Três barras: função nativa 110 milissegundos, UDF com Arrow 510 e UDF linha a linha 690"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"milissegundos, uma medição local","x":["Nativa","UDF Arrow","UDF por linha"],"series":[{"name":"ms","values":[110,510,690]}]}'''

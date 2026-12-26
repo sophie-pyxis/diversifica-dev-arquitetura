@@ -1,0 +1,204 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "To join two partitioned tables, either the small one travels whole to the large one, or both are split again by the key. The size of the smaller side decides."
+imagine = """
+A choir rehearses in three rooms and everyone needs the words of the song. If the words fit on one sheet, someone makes three copies and takes one to each room. Nobody leaves their place.
+
+If the material were an encyclopaedia, copying all of it three times would be absurd. Better to agree: anyone looking for A to M goes to room 1, along with volumes A to M, and so on. The people and the books both move.
+"""
+
+[preveja]
+intro = "A model with three executors. Each one holds 40 sales, and the table of shops has 2 rows."
+codigo = '''
+sales = [[(1, 40), (2, 15)] * 20 for _ in range(3)]
+shops = {1: "Centre", 2: "North"}
+
+copied = 0
+joined = []
+for on_executor in sales:
+    copy = dict(shops)
+    copied += len(copy)
+    joined += [(copy[shop], amount) for shop, amount in on_executor]
+swapped = sum(map(len, sales)) + len(shops)
+print(len(joined), "sales with a name, for example", joined[:2])
+print(f"copy the small one: {copied} rows on the network")
+print(f"split both again: up to {swapped} rows on the network")
+'''
+pergunta = "Copying the table of shops to the three executors moves how many rows: 2, 6 or 122?"
+resposta = "6: two shops times three executors. Splitting both tables again by the key would move up to 122 rows. The 120 sales stayed where they were."
+
+[rodar]
+intro = "Watch `copied` grow in steps of 2, and compare it with `swapped`."
+
+[[linhas]]
+n = 1
+faz = "Creates three lists with 40 sales each."
+porque = "Each list stands for what is already on one executor. The first number in a sale is the shop's code."
+[[linhas]]
+n = 2
+faz = "Creates the small table."
+porque = "In analytics, a dimension table is usually much smaller than the fact table."
+[[linhas]]
+n = 4
+faz = "Sets the count of copied rows to zero."
+porque = "This is the model's measure of network use."
+[[linhas]]
+n = 5
+faz = "Creates the list for the result."
+porque = "It will hold the shop's name next to each amount."
+[[linhas]]
+n = 6
+faz = "Visits each executor."
+porque = "In Spark this happens at the same time."
+[[linhas]]
+n = 7
+faz = "Hands over a copy of the small table."
+porque = "This is the **broadcast**. In Spark, the table goes through the driver before it reaches everyone."
+[[linhas]]
+n = 8
+faz = "Counts the rows that travelled."
+porque = "It grows with the number of executors, not with the number of sales."
+[[linhas]]
+n = 9
+faz = "Finds each shop's name in the local dictionary."
+porque = "Looking up by key is direct. That is why it is called `BroadcastHashJoin`: the copy becomes a hash table."
+[[linhas]]
+n = 10
+faz = "Works out how many rows would travel if both tables were split again."
+porque = "This is the worst case: on a cluster, some rows are already on the right executor and don't cross the network."
+[[linhas]]
+n = 11
+faz = "Shows how many sales gained a name, and two of them."
+porque = "The result is the same with both strategies. The cost is what changes."
+[[linhas]]
+n = 12
+faz = "Shows the cost of copying."
+porque = "6 rows."
+[[linhas]]
+n = 13
+faz = "Shows the cost of splitting again."
+porque = "122 rows. With billions of sales, the difference decides how long the job takes."
+
+[arquitetura]
+decisao = "Invented case: 800 GB of sales are joined to branches (3 MB) and customers (2 GB after the filter). Let Spark broadcast only branches, and join customers by sorting. The job has a 1-hour deadline and executors with 16 GB."
+validade = "Review it if customers, after the filter, falls to a few tens of MB, or if branches grows past the limit. Look at the plan whenever the volume changes."
+[[arquitetura.opcoes]]
+nome = "Broadcast only branches"
+ganha = "The sales don't move in the first join. The second one can cope with growth."
+custa = "One large shuffle with customers."
+motivo = "Chosen: each join uses the strategy that fits its size."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Raise the limit and broadcast both"
+ganha = "No shuffle of the sales."
+custa = "2 GB go through the driver and take up memory on every executor. Once unpacked, they are larger still."
+motivo = "Turned down: it works in testing and falls over the day customers grows."
+[[arquitetura.opcoes]]
+nome = "Sort and join for both"
+ganha = "One behaviour that doesn't depend on a small table."
+custa = "Moves 800 GB to find the names of a few branches."
+motivo = "Turned down: a high price for a table that fits in a pocket."
+
+[quebre]
+intro = "Each sale needs the shift it fell in, and the condition is a range of minutes. There is no equality between columns."
+codigo = '''
+shifts = [(hour * 60, hour * 60 + 60) for hour in range(24)]
+
+
+def join(sales):
+    found = comparisons = 0
+    for minute in sales:
+        for start, end in shifts:
+            comparisons += 1
+            found += start <= minute < end
+    return found, comparisons
+
+
+found, comparisons = join(range(0, 1440, 2))
+print(f"{found} found with {comparisons} comparisons")
+'''
+ler = """
+The result is right, but it took 17,280 comparisons for 720 sales: each sale was compared with every shift.
+
+Without an equality there is no key to split by or to look up. In PySpark 4.3.0, this join appears in the plan as `BroadcastNestedLoopJoin`. With billions of rows, the cost becomes prohibitive.
+"""
+conserto = '''
+shifts = {hour: (hour * 60, hour * 60 + 60) for hour in range(24)}
+
+
+def join(sales):
+    found = comparisons = 0
+    for minute in sales:
+        start, end = shifts[minute // 60]
+        comparisons += 1
+        found += start <= minute < end
+    return found, comparisons
+
+
+found, comparisons = join(range(0, 1440, 2))
+print(f"{found} found with {comparisons} comparisons")
+'''
+porque = "Create an equality key, such as the hour, and check the range afterwards. In the same test, joining on `minute div 60` turned the plan into a `BroadcastHashJoin`. If a range crosses two hours, repeat its row in each hour."
+
+[agora]
+pedido = "Write `choose(a_mb, b_mb, equality)`, which copies Spark's default choice: loop over every pair if there is no equality; broadcast if the smaller side is up to 10 MB; otherwise, sort and join. Test it with four cases."
+dica = "Start with the question that rules out most options: is there an equality?"
+solucao = '''
+def choose(a_mb, b_mb, equality):
+    if not equality:
+        return "loop over the pairs"
+    if min(a_mb, b_mb) <= 10:
+        return "broadcast the smaller"
+    return "sort and join"
+
+
+cases = [(800_000, 3, True), (800_000, 2_000, True), (800_000, 3, False), (8, 9, True)]
+for a_mb, b_mb, equality in cases:
+    print(a_mb, b_mb, equality, "->", choose(a_mb, b_mb, equality))
+'''
+explica = "This is a short version of the real rule. The 10 MB limit comes from `spark.sql.autoBroadcastJoinThreshold`. The type of join matters too: in a full outer join, PySpark 4.3.0 used `SortMergeJoin` even with `F.broadcast(shops)`. A hint asks; it doesn't force."
+
+[lab]
+pasta = "joinspark"
+arquivo = "join.py"
+nao_reproduz = "There is no network here and memory never fills up. `python join_spark.py`, in the same folder, runs the joins in PySpark and shows the name of the strategy in the plan: broadcast, sort and loop. It needs Java 17 or later. The tables are tiny; the lab shows the choice, not how long each one takes."
+
+[lembrar]
+resumo = "Is there an equality? Is the smaller side truly small? The two answers give you the strategy."
+[[lembrar.perguntas]]
+p = "Why does a broadcast avoid shuffling the large table?"
+r = "Each executor receives the small one whole. Every sale finds its match without moving."
+[[lembrar.perguntas]]
+p = "A table of 9 MB in Parquet grew to 40 MB and the join became slow. What may have changed?"
+r = "It went over the broadcast limit. The plan should show `SortMergeJoin` with two `Exchange` steps."
+[[lembrar.perguntas]]
+p = "What is the risk of raising the limit to hundreds of MB?"
+r = "The broadcast table takes up memory on the driver and on every executor. If it grows, it brings the job down."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: performance tuning"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "The 10 MB limit, the join hints, their order of priority and the warning that a hint may not be followed."
+[[fontes]]
+tipo = "cientifica"
+texto = "Blanas and others (2010), A comparison of join algorithms for log processing in MapReduce"
+url = "https://doi.org/10.1145/1807167.1807273"
+apoia = "Compares join strategies on a 100-node cluster and advises when to use each one. DOI 10.1145/1807167.1807273."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "The sheet travels; the people stay"
+como = "Illustration. The small sheet leaves the centre and reaches each room. The sales, in blue, don't move."
+alt = "A small sheet at the top, with lines to three full rooms; in each room there is a copy of the sheet"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g fill="none" stroke="#facc15" stroke-width="3"><path d="M176 66Q90 76 74 116M200 72V116M224 66Q310 76 326 116"/></g><rect x="172" y="14" width="56" height="58" rx="4" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><path d="M182 30h36M182 42h36M182 54h24" stroke="#8a6d3b" stroke-width="3"/><text x="240" y="38" font-size="16" font-weight="700" fill="#facc15">shops</text><text x="240" y="58" font-size="15" fill="#a9b7c6">2 rows</text><g fill="#17202c" stroke="#6aaeff" stroke-width="3"><rect x="14" y="120" width="118" height="104" rx="10"/><rect x="141" y="120" width="118" height="104" rx="10"/><rect x="268" y="120" width="118" height="104" rx="10"/></g><g fill="#f3ead2" stroke="#facc15" stroke-width="2"><rect x="24" y="130" width="28" height="30" rx="3"/><rect x="151" y="130" width="28" height="30" rx="3"/><rect x="278" y="130" width="28" height="30" rx="3"/></g><g fill="#6aaeff"><rect x="24" y="172" width="98" height="8"/><rect x="24" y="186" width="98" height="8"/><rect x="24" y="200" width="98" height="8"/><rect x="151" y="172" width="98" height="8"/><rect x="151" y="186" width="98" height="8"/><rect x="151" y="200" width="98" height="8"/><rect x="278" y="172" width="98" height="8"/><rect x="278" y="186" width="98" height="8"/><rect x="278" y="200" width="98" height="8"/></g><g font-size="15" fill="#e6edf3"><text x="60" y="151">40</text><text x="187" y="151">40</text><text x="314" y="151">40</text></g><text x="200" y="248" text-anchor="middle" font-size="15" fill="#a9b7c6">40 sales stay put on each executor</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 66Q90 76 74 116"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 72V116"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 66Q310 76 326 116"/></circle></svg>
+'''
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "Two questions separate the three strategies"
+como = "Tree. Go down by the answer. The name in the box is what you look for in the plan."
+alt = "Tree: no equality leads to the loop; with equality, a small side leads to a broadcast and large sides lead to sort and join"
+spec = '''{"type":"tree","title":"","represents":"simplified join choice","tipos":{"decision":"Question","gold":"In the plan","risk":"Avoid"},"nodes":[{"id":"q","label":"Any equality?","kind":"decision"},{"id":"n","label":"NestedLoop","sub":"no: every pair","parent":"q","kind":"risk"},{"id":"t","label":"A side under 10 MB?","sub":"yes","parent":"q","kind":"decision"},{"id":"b","label":"BroadcastHash","sub":"yes: broadcast","parent":"t","kind":"gold"},{"id":"s","label":"SortMerge","sub":"no: repartition","parent":"t","kind":"gold"}]}'''

@@ -1,0 +1,166 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Dividir o trabalho entre máquinas corta o tempo de cálculo e cria trabalho de coordenação. Só vale quando o primeiro ganho paga o segundo custo."
+imagine = """
+Uma pessoa descasca 20 batatas em poucos minutos. Chamar outras quinze para ajudar dá mais trabalho: é preciso avisar, achar facas, repartir a pilha e juntar tudo no fim. A sopa atrasa.
+
+Com 2.000 batatas, a conta vira. As mesmas quinze pessoas ainda precisam de combinados, mas agora cada uma tira um peso enorme das outras. O que decide é o tamanho da pilha, não a vontade de ter ajuda.
+"""
+
+[preveja]
+intro = "Um modelo de tempo com números inventados para a aula. Uma máquina processa 10 GB por minuto. Com mais de uma, há um custo de coordenar."
+codigo = '''
+def minutos(gb, maquinas):
+    trabalho = gb / 10 / maquinas
+    coordenar = 0 if maquinas == 1 else 2 + maquinas / 4
+    return trabalho + coordenar
+
+
+for gb in (20, 2000):
+    for maquinas in (1, 4, 16):
+        print(f"{gb} GB em {maquinas}: {minutos(gb, maquinas):.1f} min")
+'''
+pergunta = "Para os 20 GB, o que termina antes: 1, 4 ou 16 máquinas?"
+resposta = "Uma máquina: 2,0 minutos, contra 3,5 com quatro e 6,1 com dezesseis. Com 2.000 GB a ordem se inverte: 200,0 minutos em uma, 53,0 em quatro e 18,5 em dezesseis."
+
+[rodar]
+intro = "Compare as três primeiras linhas com as três últimas. A função é a mesma; muda o tamanho do dado."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que estima o tempo para um volume e um número de máquinas."
+porque = "Escrever a conta deixa a decisão aberta a crítica. Quem discorda pode mudar um número."
+[[linhas]]
+n = 2
+faz = "Divide o volume pela velocidade de uma máquina e pelo número de máquinas."
+porque = "É a parte que melhora com mais gente. O modelo supõe divisão perfeita, o caso mais otimista."
+[[linhas]]
+n = 3
+faz = "Soma zero para uma máquina, ou um custo fixo mais um custo por máquina."
+porque = "Ligar o cluster, repartir tarefas e trocar dados pela rede leva tempo. **Cluster** é um grupo de máquinas que trabalha como uma só."
+[[linhas]]
+n = 4
+faz = "Devolve a soma das duas partes."
+porque = "Uma parte diminui com as máquinas e a outra aumenta. A soma tem um ponto mais baixo."
+[[linhas]]
+n = 7
+faz = "Testa um volume pequeno e um cem vezes maior."
+porque = "A mesma pergunta tem respostas diferentes conforme o tamanho."
+[[linhas]]
+n = 8
+faz = "Testa uma, quatro e dezesseis máquinas."
+porque = "Incluir a opção de uma máquina evita comparar cluster só com cluster."
+[[linhas]]
+n = 9
+faz = "Mostra o tempo com uma casa decimal."
+porque = "Em 20 GB, dividir piora. Em 2.000 GB, dividir corta o tempo de 200,0 para 18,5 minutos."
+
+[arquitetura]
+decisao = "Comece pela menor opção que cumpre o prazo. No caso inventado, um relatório lê 60 GB por noite e tem 60 minutos. Uma máquina leva cerca de 6 minutos no modelo da aula. Fique com ela e meça todo mês."
+validade = "Reveja quando a medição passar de metade do prazo, quando o dado não couber na memória nem no disco de uma máquina, ou quando o time já mantiver um cluster por outro motivo."
+[[arquitetura.opcoes]]
+nome = "Uma máquina com DuckDB"
+ganha = "Nada para coordenar. R$ 4 por hora, número inventado."
+custa = "Tem um teto: a memória, o disco e os núcleos daquela máquina."
+motivo = "Escolhida. Cumpre o prazo com folga e qualquer pessoa do time roda no próprio computador."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cluster Spark de 8 máquinas"
+ganha = "Cresce com o dado e refaz a parte perdida se uma máquina cair."
+custa = "R$ 32 por hora, número inventado, mais o tempo de quem configura e observa."
+motivo = "Recusada por enquanto: pagaria oito vezes mais por hora para resolver um limite que ainda não existe."
+[[arquitetura.opcoes]]
+nome = "Uma máquina bem maior"
+ganha = "Mantém o programa igual."
+custa = "O preço sobe e o teto continua existindo."
+motivo = "Recusada agora, mas é o próximo passo antes de pensar em cluster."
+
+[quebre]
+intro = "Uma pessoa promete um prazo dividindo o tempo pelo número de máquinas."
+codigo = '''
+em_uma = 200
+maquinas = 100
+previsao = em_uma / maquinas
+print(f"Com {maquinas} máquinas: {previsao:.1f} min")
+'''
+ler = """
+Nenhum erro aparece, e o resultado promete 2,0 minutos. A conta supõe que **tudo** se divide.
+
+Quase nenhum trabalho é assim. Ligar o cluster, listar arquivos e gravar o resultado final costumam andar em fila. Essa parte não encolhe com mais máquinas.
+"""
+conserto = '''
+em_uma = 200
+em_fila = 20
+maquinas = 100
+previsao = em_fila + (em_uma - em_fila) / maquinas
+print(f"Com {maquinas} máquinas: {previsao:.1f} min")
+'''
+porque = "Com 20 minutos que não se dividem, cem máquinas levam 21,8 minutos. Nem mil máquinas passariam dos 20. Esse limite é conhecido como lei de Amdahl, do artigo de 1967. Meça a parte em fila antes de prometer."
+
+[agora]
+pedido = "Para os 2.000 GB, teste 1, 2, 4, 8, 16, 32 e 64 máquinas. Mostre o tempo de cada uma e diga qual número é o mais rápido no modelo."
+dica = "`min(opcoes, key=...)` escolhe a opção com o menor tempo. A `key` recebe o número de máquinas."
+solucao = '''
+def minutos(gb, maquinas):
+    trabalho = gb / 10 / maquinas
+    coordenar = 0 if maquinas == 1 else 2 + maquinas / 4
+    return trabalho + coordenar
+
+
+opcoes = [1, 2, 4, 8, 16, 32, 64]
+for maquinas in opcoes:
+    print(f"{maquinas:>2} máquinas: {minutos(2000, maquinas):.1f} min")
+melhor = min(opcoes, key=lambda maquinas: minutos(2000, maquinas))
+print(f"Mais rápido: {melhor}")
+'''
+explica = "O melhor é 32, com 16,2 minutos. Com 64, o tempo volta a subir para 21,1. E o mais rápido não é o mais barato: de 16 para 32 máquinas você dobra o cluster para ganhar 2,3 minutos."
+
+[lembrar]
+resumo = "Primeiro meça em uma máquina; distribua quando o dado ou o prazo não couber nela."
+[[lembrar.perguntas]]
+p = "Por que mais máquinas podem deixar um trabalho pequeno mais lento?"
+r = "Porque coordenar tem custo, e o trabalho pequeno não tem o que dividir para pagar esse custo."
+[[lembrar.perguntas]]
+p = "Um trabalho tem 10 minutos que não se dividem. Qual é o menor tempo possível com qualquer cluster?"
+r = "10 minutos. A parte em fila é um piso."
+[[lembrar.perguntas]]
+p = "Que dois sinais justificam sair de uma máquina?"
+r = "O dado não cabe na memória e no disco dela, ou o tempo medido não cumpre o prazo, mesmo com o programa já ajustado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rowstron e outros (2012), Nobody ever got fired for using Hadoop on a cluster"
+url = "https://doi.org/10.1145/2169090.2169092"
+apoia = "Muitos trabalhos desse tipo leem menos de 14 GB, e uma máquina com muita memória pode ser a melhor opção para a maioria. O número é de 2012. DOI 10.1145/2169090.2169092."
+[[fontes]]
+tipo = "cientifica"
+texto = "McSherry, Isard e Murray (2015), Scalability! But at what COST?"
+url = "https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry"
+apoia = "Compara sistemas distribuídos com um programa de uma linha de execução. Muitos precisavam de centenas de núcleos para ganhar, ou não ganhavam."
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "O artigo de onde vem o limite dado pela parte que não se divide. DOI 10.1145/1465482.1465560."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: visão geral do modo cluster"
+url = "https://spark.apache.org/docs/latest/cluster-overview.html"
+apoia = "Uma aplicação Spark roda como vários processos em um cluster, coordenados pelo programa principal."
+
+[[visuais]]
+id = "batatas"
+secao = "imagine"
+titulo = "Pilha pequena não paga a reunião"
+como = "Ilustração. Em cima, uma pessoa e uma pilha pequena. Embaixo, uma pilha grande repartida entre quatro pessoas; as linhas tracejadas são os combinados."
+alt = "Em cima, uma pessoa ao lado de três batatas. Embaixo, uma pilha grande de batatas ligada por linhas tracejadas a quatro pessoas"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><path d="M16 112H384" stroke="#334155" stroke-width="2"/><g fill="#d9a65b" stroke="#8a5a35" stroke-width="2"><ellipse cx="56" cy="78" rx="17" ry="12"/><ellipse cx="90" cy="78" rx="17" ry="12"/><ellipse cx="73" cy="58" rx="17" ry="12"/></g><g fill="#34d399"><circle cx="160" cy="48" r="13"/><path d="M138 92q0-28 22-28t22 28z"/></g><text x="204" y="60" font-size="17" font-weight="700" fill="#e6edf3">20 GB: uma resolve</text><text x="204" y="84" font-size="15" fill="#a9b7c6">nada para combinar</text><g fill="#d9a65b" stroke="#8a5a35" stroke-width="2"><ellipse cx="38" cy="224" rx="17" ry="12"/><ellipse cx="72" cy="224" rx="17" ry="12"/><ellipse cx="106" cy="224" rx="17" ry="12"/><ellipse cx="55" cy="204" rx="17" ry="12"/><ellipse cx="89" cy="204" rx="17" ry="12"/><ellipse cx="38" cy="184" rx="17" ry="12"/><ellipse cx="72" cy="184" rx="17" ry="12"/><ellipse cx="106" cy="184" rx="17" ry="12"/><ellipse cx="55" cy="164" rx="17" ry="12"/><ellipse cx="89" cy="164" rx="17" ry="12"/></g><g fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 5"><path d="M130 190Q160 150 190 170M130 190Q200 130 250 170M130 190Q240 120 310 170M130 190Q280 110 368 168"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M130 190Q240 120 310 170"/></circle><g fill="#6aaeff"><circle cx="190" cy="184" r="12"/><path d="M170 226q0-27 20-27t20 27z"/><circle cx="250" cy="184" r="12"/><path d="M230 226q0-27 20-27t20 27z"/><circle cx="310" cy="184" r="12"/><path d="M290 226q0-27 20-27t20 27z"/><circle cx="368" cy="184" r="12"/><path d="M348 226q0-27 20-27t20 27z"/></g><text x="200" y="256" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">2.000 GB: vale dividir e combinar</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "O tempo cai, para de cair e volta a subir"
+como = "Linha. Leia da esquerda para a direita: mais máquinas. O ponto mais baixo é 32."
+alt = "Linha do tempo para 2.000 GB: 200 minutos em uma máquina, 53 em quatro, 18,5 em dezesseis, 16,2 em trinta e duas e 21 em sessenta e quatro"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"minutos por número de máquinas, modelo da aula","x":["1","2","4","8","16","32","64"],"series":[{"name":"minutos","values":[200,102.5,53,29,18.5,16.2,21.1]}]}'''

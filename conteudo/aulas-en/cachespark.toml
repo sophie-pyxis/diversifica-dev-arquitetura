@@ -1,0 +1,187 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Storing a result in memory pays off only when it is costly to redo, will be used again and is still valid."
+imagine = """
+Someone selling soup at a market can make a vegetable stock from scratch for every bowl, or keep one large pot ready. The pot pays off if plenty of orders come in. For a single customer, it was gas burned for nothing.
+
+And the pot gets old. If the recipe changes at ten in the morning, the pot from eight still has the old taste until someone empties it.
+"""
+
+[preveja]
+intro = "Preparing the base costs 20 minutes, and storing it costs 2 more. The figures are invented. Three reports use the same base."
+codigo = '''
+preparations = []
+
+
+def prepare():
+    preparations.append(20)
+    return [value * 2 for value in (10, 20, 30)]
+
+
+for report in (sum, max, len):
+    print(report.__name__, report(prepare()))
+print("no cache:", sum(preparations), "min")
+preparations.clear()
+stored = prepare()
+for report in (sum, max, len):
+    report(stored)
+print("with cache:", sum(preparations) + 2, "min")
+'''
+pergunta = "How much preparation time is spent without a cache, across the three reports: 20, 22 or 60 minutes?"
+resposta = "60. Each report redoes the base. With a cache it is 22: one preparation of 20 and 2 to store it."
+
+[rodar]
+intro = "Watch the `preparations` list: it gains an item every time the base is redone."
+
+[[linhas]]
+n = 1
+faz = "Creates the list that records each preparation."
+porque = "It plays the part of the clock and gives the same value on any computer."
+[[linhas]]
+n = 4
+faz = "Defines the preparation of the base."
+porque = "It stands for the reads, joins and cleaning that a Spark plan describes."
+[[linhas]]
+n = 5
+faz = "Notes 20 minutes."
+porque = "Every time the function runs, the full cost is paid."
+[[linhas]]
+n = 6
+faz = "Returns the finished base."
+porque = "The content is small; what matters is how many times it was made."
+[[linhas]]
+n = 9
+faz = "Goes through three reports: sum, largest value and count."
+porque = "In Python, functions are values and fit in a tuple."
+[[linhas]]
+n = 10
+faz = "Calls the report with a freshly prepared base."
+porque = "This is what Spark does without a cache: each action starts again from the plan."
+[[linhas]]
+n = 11
+faz = "Shows the total preparation time."
+porque = "Three times 20."
+[[linhas]]
+n = 12
+faz = "Clears the record."
+porque = "That way the second measurement starts clean."
+[[linhas]]
+n = 13
+faz = "Prepares once and stores it."
+porque = "In Spark it would be `base.cache()`. There, `cache` is lazy too: it stores only on the first action."
+[[linhas]]
+n = 14
+faz = "Goes through the same reports."
+porque = "The work each one does for itself stays the same."
+[[linhas]]
+n = 15
+faz = "Uses the stored base."
+porque = "No new preparation is noted."
+[[linhas]]
+n = 16
+faz = "Shows the time with a cache, adding 2 minutes for storing."
+porque = "Storing isn't free: it takes up memory and time."
+
+[arquitetura]
+decisao = "Invented case: a nightly program prepares a base in 20 minutes and then produces four reports. The base takes 30 GB, and the executors have 100 GB free. Use `cache()` after the filters and `unpersist()` at the end."
+validade = "Review it when another program needs the same base, when it no longer fits in memory, or when only one report is left."
+[[arquitetura.opcoes]]
+nome = "Cache in the same program"
+ganha = "Three fewer preparations, with nothing new to maintain."
+custa = "30 GB of memory, which vanish if the program goes down."
+motivo = "Chosen: everything that uses the base is in the same program."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Write an intermediate table"
+ganha = "Survives a crash, and other programs can read it."
+custa = "Writing, ownership, quality checks and clean-up of one more table."
+motivo = "Turned down today. It becomes the better option the day a second program appears."
+[[arquitetura.opcoes]]
+nome = "Redo it for every report"
+ganha = "Nothing stored, always the newest data."
+custa = "One extra hour every night."
+motivo = "Turned down: the base doesn't change overnight."
+
+[quebre]
+intro = "A new file arrived after the base was stored."
+codigo = '''
+folder = [10, 20]
+stored = [value * 2 for value in folder]
+print("before:", sum(stored))
+folder.append(100)
+print("after:", sum(stored))
+'''
+ler = """
+The total is still 60, without the 100 that arrived. Nothing warns you that the number has gone stale.
+
+A cache keeps the result from one moment. It doesn't watch the source.
+"""
+conserto = '''
+folder = [10, 20]
+stored = [value * 2 for value in folder]
+print("before:", sum(stored))
+folder.append(100)
+stored = [value * 2 for value in folder]
+print("after:", sum(stored))
+'''
+porque = "We tested it in PySpark 4.3.0, with a new CSV file placed in the folder from outside Spark. The cached base stayed at 60, and even a new read with the same calculation got the stored value. The new file was included only after `unpersist()` **and** reading the folder again. Store for a short time and release it when you finish."
+
+[agora]
+pedido = "Write `worth_it(uses, redo, store)`, which compares the minutes with and without a cache. Test it with 1 use, 4 uses of a 20-minute base and 4 uses of a half-minute base. Storing costs 2 minutes in all of them."
+dica = "Without a cache: `uses * redo`. With a cache: `redo + store`."
+solucao = '''
+def worth_it(uses, redo, store):
+    without = uses * redo
+    cached = redo + store
+    return "cache" if cached < without else "don't store", without, cached
+
+
+for uses, redo in ((1, 20), (4, 20), (4, 0.5)):
+    print(uses, redo, worth_it(uses, redo, 2))
+'''
+explica = "Only the middle case pays off: 22 minutes against 80. With a single use, the cache only adds time. With a cheap base, redoing wins: 2 against 2.5. Reading a few columns from Parquet is often that cheap already."
+
+[lembrar]
+resumo = "Costly, reused and still valid: with all three, store it; without any one of them, don't."
+[[lembrar.perguntas]]
+p = "You called `cache()` and nothing appeared in the Storage tab. Why?"
+r = "An action was missing. `cache` only marks it; the data is stored when it is calculated for the first time."
+[[lembrar.perguntas]]
+p = "What happens to the part that doesn't fit in memory?"
+r = "For DataFrames, the default level uses memory and disk: the rest goes to local disk. Reading from there is slower."
+[[lembrar.perguntas]]
+p = "Why store after the filter and not before?"
+r = "Before it, you fill memory with rows nobody is going to use."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: performance tuning"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "The in-memory columnar cache, how to release it and the fact that the Storage tab shows the data only after an action."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: RDD guide, persistence"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "The storage levels and the advice to use disk only when redoing the work is expensive."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yu and others (2017), LRC: Dependency-aware cache management for data analytics clusters"
+url = "https://doi.org/10.1109/infocom.2017.8057007"
+apoia = "Cache rules that ignore the plan guess what will be reused; counting future uses improves the hit rate in Spark. DOI 10.1109/infocom.2017.8057007."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "The pot pays for itself from the second bowl"
+como = "Illustration. On the left, a flame lit for each bowl. On the right, a single flame for all three."
+alt = "On the left, three small pots over three flames, one for each bowl. On the right, one large pot over one flame serves three bowls"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20v220" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="30" fill="#fb8b8b">no cache: 60 min</text><text x="302" y="30" fill="#34d399">cached: 22 min</text></g><g fill="#64748b" stroke="#a9b7c6" stroke-width="2"><rect x="18" y="66" width="46" height="34" rx="5"/><rect x="77" y="66" width="46" height="34" rx="5"/><rect x="136" y="66" width="46" height="34" rx="5"/><rect x="238" y="52" width="128" height="56" rx="8"/></g><g stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"><path d="M14 64h54M73 64h54M132 64h54M232 50h140"/></g><g class="move" fill="#fb8b3c"><path d="M41 104q12 12 0 24-12-12 0-24zM100 104q12 12 0 24-12-12 0-24zM159 104q12 12 0 24-12-12 0-24zM302 112q14 13 0 26-14-13 0-26z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="1.4s" repeatCount="indefinite"/></g><g stroke="#64748b" stroke-width="2"><path d="M41 136v34M100 136v34M159 136v34M302 146L244 170M302 146v24M302 146L360 170"/></g><g fill="#f3ead2" stroke="#8a5a35" stroke-width="3"><path d="M18 178h46q-3 26-23 26t-23-26zM77 178h46q-3 26-23 26t-23-26zM136 178h46q-3 26-23 26t-23-26zM221 178h46q-3 26-23 26t-23-26zM279 178h46q-3 26-23 26t-23-26zM337 178h46q-3 26-23 26t-23-26z"/></g><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="100" y="236">made 3 times</text><text x="302" y="236">made once</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M302 146L360 170"/></circle></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "Two questions before you store"
+como = 'Tree. Start at the top. If the first answer is "no", stop there.'
+alt = "Tree: if it is costly to redo and will be reused, the question is who uses it: the same program asks for a cache, other programs ask for a table; if not, redo it"
+spec = '''{"type":"tree","title":"","represents":"store or redo","tipos":{"decision":"Question","gold":"Store it","app":"Don't store"},"nodes":[{"id":"q","label":"Costly and reused?","kind":"decision"},{"id":"n","label":"Redo it","sub":"no","parent":"q","kind":"app"},{"id":"w","label":"Who will use it?","sub":"yes","parent":"q","kind":"decision"},{"id":"c","label":"cache()","sub":"only this program","parent":"w","kind":"gold"},{"id":"t","label":"Table","sub":"others too","parent":"w","kind":"gold"}]}'''

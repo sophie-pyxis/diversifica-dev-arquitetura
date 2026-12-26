@@ -45,6 +45,10 @@ def test_codigo_da_aula(caminho):
     if a["linguagem"] == "html":
         assert a["quebre"]["codigo"].strip() != a["quebre"]["conserto"].strip()
         return
+    for parte in ("_rodada", "_quebra", "_conserto", "_solucao"):
+        assert "passos demais" not in str(a[parte]["erro"]), (
+            f"{parte}: laço longo no nível principal"
+        )
     assert a["_rodada"]["erro"] is None, a["_rodada"]["erro"]
     assert a["_conserto"]["erro"] is None, a["_conserto"]["erro"]
     assert a["_solucao"]["erro"] is None, a["_solucao"]["erro"]

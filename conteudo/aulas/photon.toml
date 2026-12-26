@@ -1,0 +1,144 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um motor vetorizado calcula um lote de valores por vez. O Photon é o motor desse tipo da Databricks: só compensa quando corta o tempo mais do que aumenta o preço por hora."
+imagine = """
+Em uma papelaria, carimbar convites um a um exige pegar, carimbar e devolver cada folha. Com uma prensa que marca mil de uma vez, quase todo o vaivém some. Mas a prensa é alugada por hora, e mais cara que o carimbo.
+
+Para mil convites iguais, ela se paga. Para convites escritos à mão, cada um diferente, a prensa fica parada e o aluguel continua correndo.
+"""
+
+[preveja]
+intro = "Os preços e as velocidades são inventados para a aula. A conta tem duas partes: a tarifa da plataforma, que a Databricks mede em DBU, e o aluguel das máquinas. Supomos que o Photon dobra a primeira."
+codigo = '''
+def custo(horas, plataforma, maquinas):
+    return horas * (plataforma + maquinas)
+
+
+print(f"sem Photon: R$ {custo(1, 4, 3):.2f}")
+for nome, aceleracao in (("SQL longo", 2.5), ("quase tudo em função própria", 1.25)):
+    com = custo(1 / aceleracao, 4 * 2, 3)
+    print(f"{nome}: R$ {com:.2f}")
+'''
+pergunta = "O segundo trabalho fica 1,25 vez mais rápido. A conta dele cai, fica igual ou sobe em relação aos R$ 7,00?"
+resposta = "Sobe para R$ 8,80. Ele termina antes, mas a hora ficou mais cara do que o tempo ganho. O SQL longo cai para R$ 4,40."
+
+[rodar]
+intro = "Compare os três valores. O trabalho ficou mais rápido nos dois casos com Photon."
+
+[[linhas]]
+n = 1
+faz = "Define o custo a partir das horas e das duas tarifas por hora."
+porque = "Separar plataforma e máquinas importa: o Photon muda a primeira tarifa, e o tempo afeta as duas."
+[[linhas]]
+n = 2
+faz = "Multiplica as horas pela soma das tarifas."
+porque = "Reduzir horas também economiza máquina. É daí que vem o ganho."
+[[linhas]]
+n = 5
+faz = "Mostra o custo de referência."
+porque = "Uma hora a 4 mais 3 dá 7. Sem um ponto de partida, nenhum número diz se valeu."
+[[linhas]]
+n = 6
+faz = "Percorre dois trabalhos com acelerações diferentes."
+porque = "O mesmo recurso ajuda muito um e quase nada o outro."
+[[linhas]]
+n = 7
+faz = "Recalcula com menos horas e com a tarifa da plataforma em dobro."
+porque = "O dobro é suposição da aula. A documentação diz só que a taxa é diferente e manda ver a página de preços."
+[[linhas]]
+n = 8
+faz = "Mostra o custo de cada trabalho."
+porque = "O empate fica em 11 dividido por 7, perto de 1,57. Abaixo disso, com estas tarifas, a conta sobe."
+
+[arquitetura]
+decisao = "Ligue o Photon por trabalho, depois de medir. Caso inventado: uma carga noturna de SQL sobre 2 TB, com prazo de 2 horas. Rode uma semana com e uma sem, com os mesmos dados, e compare o custo por TB processado."
+validade = "Reveja se a tarifa mudar, se o trabalho ganhar muitas funções próprias ou se a carga passar para um serviço em que o Photon já vem ligado, como os SQL warehouses."
+[[arquitetura.opcoes]]
+nome = "Medir e ligar por trabalho"
+ganha = "Paga a tarifa maior só onde há retorno."
+custa = "Uma semana de comparação e um painel de custo por trabalho."
+motivo = "Escolhida: o ganho depende do que cada trabalho faz."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ligar em tudo"
+ganha = "Uma regra só, sem análise."
+custa = "Trabalhos com função própria, curtos ou de fluxo com estado pagam mais e ganham pouco."
+motivo = "Recusada: na conta da aula, um deles sairia 26% mais caro."
+[[arquitetura.opcoes]]
+nome = "Nunca ligar"
+ganha = "Conta previsível e código que roda igual no Spark aberto."
+custa = "Deixa passar economia em SQL pesado."
+motivo = "Recusada, mas vale para quem quer evitar um componente proprietário."
+
+[quebre]
+intro = "Um relatório comemora o ganho de tempo e recomenda ligar o Photon."
+codigo = '''
+antes, depois = 60, 48
+ganho = 1 - depois / antes
+if depois < antes:
+    print(f"ligar: {ganho:.0%} mais rápido")
+'''
+ler = """
+O número está certo: o tempo caiu 20%. A decisão está errada, porque ninguém olhou a tarifa.
+
+Quem paga a conta não compra minutos, compra o trabalho pronto.
+"""
+conserto = '''
+antes, depois = 60, 48
+custo_antes = antes / 60 * (4 + 3)
+custo_depois = depois / 60 * (4 * 2 + 3)
+print(f"antes R$ {custo_antes:.2f}, depois R$ {custo_depois:.2f}")
+print("ligar" if custo_depois < custo_antes else "não ligar por custo")
+'''
+porque = "Compare custo por trabalho pronto. Pode haver motivo para pagar mais, como um prazo apertado, mas aí a decisão é comprar tempo, dita com todas as letras."
+
+[agora]
+pedido = "Um trabalho de 60 minutos gasta 70% em uma função Python e 30% em SQL. O Photon deixa só a parte SQL 3 vezes mais rápida. Calcule a aceleração total e o custo. Depois refaça supondo que a função virou SQL, no mesmo tempo de antes."
+dica = "Novo tempo: parte que não muda mais parte SQL dividida por 3. Aceleração é 1 dividido por esse tempo."
+solucao = '''
+for nome, parte_sql in (("com função Python", 0.3), ("tudo em SQL", 1.0)):
+    tempo = (1 - parte_sql) + parte_sql / 3
+    custo = tempo * (4 * 2 + 3)
+    print(f"{nome}: {1 / tempo:.2f} vez(es), R$ {custo:.2f}")
+'''
+explica = "Com a função, a aceleração é 1,25 e a conta sobe para R$ 8,80. Sem ela, são 3 vezes e R$ 3,67. A documentação diz que o Photon não executa funções próprias: esse trecho volta ao Spark comum. Reescrever a função vem antes de ligar o motor."
+
+[lembrar]
+resumo = "Lotes aceleram o que o motor sabe fazer; a tarifa vale para o trabalho inteiro."
+[[lembrar.perguntas]]
+p = "O Photon substitui o otimizador do Spark?"
+r = "Não. Segundo a documentação, o Catalyst continua a planejar. O Photon troca a parte que executa."
+[[lembrar.perguntas]]
+p = "O que a documentação diz que não ganha com ele?"
+r = "Funções próprias, RDD, Dataset e fluxo com estado não são suportados. Consultas que já levam menos de dois segundos não melhoram."
+[[lembrar.perguntas]]
+p = "Posso usar o Photon no Spark do meu computador?"
+r = "Não. Ele é parte proprietária da Databricks. O Spark aberto gera código Java no lugar dele."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da Databricks: o que é o Photon"
+url = "https://docs.databricks.com/aws/en/compute/photon"
+apoia = "Motor em C++ que calcula em lotes por coluna, com limites, onde vem ligado e a cobrança em taxa diferente. Página atualizada em 23/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Behm e outros (2022), Photon: A Fast Query Engine for Lakehouse Systems"
+url = "https://doi.org/10.1145/3514221.3526054"
+apoia = "Os motivos do desenho e os testes. O time da Databricks mediu 4 vezes em média sobre o próprio motor anterior, no TPC-H. É medição de quem vende o produto. DOI 10.1145/3514221.3526054."
+
+[[visuais]]
+id = "prensa"
+secao = "imagine"
+titulo = "O lote elimina o vaivém entre uma linha e outra"
+como = "Ilustração. Em cima, um valor por vez entra na conta. Embaixo, uma coluna inteira entra junta."
+alt = "Em cima, um carimbo marca uma folha enquanto quatro esperam na fila. Embaixo, uma prensa larga marca cinco folhas de uma vez"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><path d="M14 132H386" stroke="#334155" stroke-width="2"/><text x="20" y="30" font-size="16" font-weight="700" fill="#6aaeff">linha a linha</text><g fill="#f3ead2"><rect x="30" y="82" width="38" height="34"/><rect x="76" y="82" width="38" height="34"/><rect x="122" y="82" width="38" height="34"/><rect x="168" y="82" width="38" height="34"/><rect x="258" y="82" width="38" height="34"/></g><g class="move"><rect x="260" y="50" width="34" height="14" rx="3" fill="#fb8b8b"/><rect x="271" y="30" width="12" height="22" rx="4" fill="#8a5a35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 16;0 0" dur="1.2s" repeatCount="indefinite"/></g><path d="M212 100h34" stroke="#64748b" stroke-width="3"/><path d="M244 93l12 7-12 7z" fill="#64748b"/><text x="310" y="104" font-size="15" fill="#a9b7c6">1 por vez</text><text x="20" y="160" font-size="16" font-weight="700" fill="#34d399">em lote</text><g fill="#f3ead2"><rect x="84" y="222" width="38" height="34"/><rect x="130" y="222" width="38" height="34"/><rect x="176" y="222" width="38" height="34"/><rect x="222" y="222" width="38" height="34"/><rect x="268" y="222" width="38" height="34"/></g><g class="move"><rect x="78" y="186" width="234" height="18" rx="4" fill="#34d399"/><rect x="186" y="158" width="18" height="30" fill="#8a5a35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 16;0 0" dur="1.8s" repeatCount="indefinite"/></g><text x="318" y="244" font-size="15" fill="#a9b7c6">5 de vez</text></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "rodar"
+titulo = "Mais rápido nos dois casos, mais barato em um"
+como = "Barras. A primeira é a referência. Compare a altura das outras duas com ela. Valores inventados."
+alt = "Três barras em reais: sem Photon 7,0; SQL longo com Photon 4,4; função própria com Photon 8,8"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"reais por trabalho pronto, números inventados","x":["Sem Photon","SQL longo","Função própria"],"series":[{"name":"reais","values":[7,4.4,8.8]}]}'''

@@ -1,0 +1,204 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Para juntar duas tabelas repartidas, ou a pequena viaja inteira até a grande, ou as duas se repartem pela chave. O tamanho do lado menor decide."
+imagine = """
+Um coral ensaia em três salas e cada pessoa precisa da letra da música. Se a letra cabe em uma folha, alguém tira três cópias e leva uma a cada sala. Ninguém sai do lugar.
+
+Se o material fosse uma enciclopédia, copiar tudo três vezes seria absurdo. Melhor combinar: quem procura de A a M vai à sala 1, com os volumes de A a M, e assim por diante. As pessoas e os livros se movem.
+"""
+
+[preveja]
+intro = "Um modelo com três executores. Cada um guarda 40 vendas, e a tabela de lojas tem 2 linhas."
+codigo = '''
+vendas = [[(1, 40), (2, 15)] * 20 for _ in range(3)]
+lojas = {1: "Centro", 2: "Norte"}
+
+copiadas = 0
+juntas = []
+for no_executor in vendas:
+    copia = dict(lojas)
+    copiadas += len(copia)
+    juntas += [(copia[loja], valor) for loja, valor in no_executor]
+trocadas = sum(map(len, vendas)) + len(lojas)
+print(len(juntas), "vendas com nome, por exemplo", juntas[:2])
+print(f"copiar a pequena: {copiadas} linhas na rede")
+print(f"repartir as duas: até {trocadas} linhas na rede")
+'''
+pergunta = "Copiar a tabela de lojas para os três executores move quantas linhas: 2, 6 ou 122?"
+resposta = "6: duas lojas vezes três executores. Repartir as duas tabelas pela chave moveria até 122 linhas. As 120 vendas ficaram onde estavam."
+
+[rodar]
+intro = "Olhe `copiadas` crescer de 2 em 2, e compare com `trocadas`."
+
+[[linhas]]
+n = 1
+faz = "Cria três listas com 40 vendas cada."
+porque = "Cada lista faz o papel do que já está em um executor. O primeiro número da venda é o código da loja."
+[[linhas]]
+n = 2
+faz = "Cria a tabela pequena."
+porque = "Em análise, uma tabela de dimensão costuma ser muito menor que a de fatos."
+[[linhas]]
+n = 4
+faz = "Zera a contagem de linhas copiadas."
+porque = "É a medida de rede deste modelo."
+[[linhas]]
+n = 5
+faz = "Cria a lista do resultado."
+porque = "Vai guardar o nome da loja ao lado de cada valor."
+[[linhas]]
+n = 6
+faz = "Visita cada executor."
+porque = "No Spark isso acontece ao mesmo tempo."
+[[linhas]]
+n = 7
+faz = "Entrega uma cópia da tabela pequena."
+porque = "É o **broadcast**, a difusão. No Spark, a tabela passa pelo driver antes de chegar a todos."
+[[linhas]]
+n = 8
+faz = "Conta as linhas que viajaram."
+porque = "Cresce com o número de executores, não com o número de vendas."
+[[linhas]]
+n = 9
+faz = "Acha o nome de cada loja no dicionário local."
+porque = "A busca por chave é direta. Por isso se chama `BroadcastHashJoin`: a cópia vira uma tabela de hash."
+[[linhas]]
+n = 10
+faz = "Calcula quantas linhas viajariam se as duas tabelas fossem repartidas."
+porque = "É o pior caso: em um cluster, uma parte já está no executor certo e não atravessa a rede."
+[[linhas]]
+n = 11
+faz = "Mostra quantas vendas ganharam nome e duas delas."
+porque = "O resultado é o mesmo nas duas estratégias. Muda o custo."
+[[linhas]]
+n = 12
+faz = "Mostra o custo da cópia."
+porque = "6 linhas."
+[[linhas]]
+n = 13
+faz = "Mostra o custo de repartir."
+porque = "122 linhas. Com bilhões de vendas, a diferença decide o tempo do trabalho."
+
+[arquitetura]
+decisao = "Caso inventado: 800 GB de vendas se juntam a agências (3 MB) e a clientes (2 GB depois do filtro). Deixe o Spark difundir só agências e juntar clientes por ordenação. O trabalho tem 1 hora de prazo e executores de 16 GB."
+validade = "Reveja se clientes, depois do filtro, cair para poucas dezenas de MB, ou se agências crescer além do limite. Olhe o plano a cada mudança de volume."
+[[arquitetura.opcoes]]
+nome = "Difundir só agências"
+ganha = "As vendas não se movem na primeira junção. A segunda aguenta crescer."
+custa = "Um shuffle grande com clientes."
+motivo = "Escolhida: cada junção usa a estratégia do tamanho dela."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Subir o limite e difundir as duas"
+ganha = "Nenhum shuffle das vendas."
+custa = "2 GB passam pelo driver e ocupam memória em todos os executores. Desserializados, são maiores ainda."
+motivo = "Recusada: funciona no teste e cai no dia em que clientes crescer."
+[[arquitetura.opcoes]]
+nome = "Ordenar e juntar nas duas"
+ganha = "Um comportamento só, que não depende de tabela pequena."
+custa = "Move 800 GB para achar o nome de poucas agências."
+motivo = "Recusada: paga caro por uma tabela que cabe em um bolso."
+
+[quebre]
+intro = "Cada venda precisa do turno em que caiu, e a condição é um intervalo de minutos. Não há igualdade entre colunas."
+codigo = '''
+turnos = [(hora * 60, hora * 60 + 60) for hora in range(24)]
+
+
+def juntar(vendas):
+    achadas = comparacoes = 0
+    for minuto in vendas:
+        for inicio, fim in turnos:
+            comparacoes += 1
+            achadas += inicio <= minuto < fim
+    return achadas, comparacoes
+
+
+achadas, comparacoes = juntar(range(0, 1440, 2))
+print(f"{achadas} achadas com {comparacoes} comparações")
+'''
+ler = """
+O resultado está certo, mas custou 17.280 comparações para 720 vendas: cada venda foi comparada com todos os turnos.
+
+Sem igualdade não há chave para repartir nem para procurar. No PySpark 4.3.0, essa junção aparece no plano como `BroadcastNestedLoopJoin`. Com bilhões de linhas, o custo fica proibitivo.
+"""
+conserto = '''
+turnos = {hora: (hora * 60, hora * 60 + 60) for hora in range(24)}
+
+
+def juntar(vendas):
+    achadas = comparacoes = 0
+    for minuto in vendas:
+        inicio, fim = turnos[minuto // 60]
+        comparacoes += 1
+        achadas += inicio <= minuto < fim
+    return achadas, comparacoes
+
+
+achadas, comparacoes = juntar(range(0, 1440, 2))
+print(f"{achadas} achadas com {comparacoes} comparações")
+'''
+porque = "Crie uma chave de igualdade, como a hora, e confira o intervalo depois. No mesmo teste, juntar por `minuto div 60` fez o plano virar `BroadcastHashJoin`. Se um intervalo cruza duas horas, repita a linha dele em cada hora."
+
+[agora]
+pedido = "Escreva `escolher(a_mb, b_mb, igualdade)`, que imita a escolha padrão do Spark: laço sobre todos os pares se não há igualdade; difundir se o menor lado tem até 10 MB; senão, ordenar e juntar. Teste com quatro casos."
+dica = "Comece pela pergunta que elimina mais opções: existe igualdade?"
+solucao = '''
+def escolher(a_mb, b_mb, igualdade):
+    if not igualdade:
+        return "laço sobre os pares"
+    if min(a_mb, b_mb) <= 10:
+        return "difundir a menor"
+    return "ordenar e juntar"
+
+
+casos = [(800_000, 3, True), (800_000, 2_000, True), (800_000, 3, False), (8, 9, True)]
+for a_mb, b_mb, igualdade in casos:
+    print(a_mb, b_mb, igualdade, "->", escolher(a_mb, b_mb, igualdade))
+'''
+explica = "É uma versão curta da regra real. O limite de 10 MB vem de `spark.sql.autoBroadcastJoinThreshold`. O tipo de junção também conta: em uma junção completa dos dois lados (full outer), o PySpark 4.3.0 usou `SortMergeJoin` mesmo com `F.broadcast(lojas)`. A dica pede; ela não obriga."
+
+[lab]
+pasta = "joinspark"
+arquivo = "juntar.py"
+nao_reproduz = "Aqui não há rede nem memória cheia. `python juntar_spark.py`, na mesma pasta, faz três junções no PySpark e mostra o nome da estratégia no plano: difusão, ordenação e laço. Pede Java 17 ou mais novo. As tabelas são minúsculas; o laboratório mostra a escolha, não o tempo de cada uma."
+
+[lembrar]
+resumo = "Há igualdade? O menor lado é pequeno de verdade? As duas respostas dão a estratégia."
+[[lembrar.perguntas]]
+p = "Por que a difusão evita o shuffle da tabela grande?"
+r = "Cada executor recebe a pequena inteira. Toda venda acha o par sem sair do lugar."
+[[lembrar.perguntas]]
+p = "Uma tabela de 9 MB em Parquet passou a 40 MB e a junção ficou lenta. O que pode ter mudado?"
+r = "Ela passou do limite de difusão. O plano deve mostrar `SortMergeJoin` com dois `Exchange`."
+[[lembrar.perguntas]]
+p = "Qual é o risco de aumentar o limite para centenas de MB?"
+r = "A tabela difundida ocupa memória no driver e em cada executor. Se crescer, derruba o trabalho."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: ajuste de desempenho"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "O limite de 10 MB, as dicas de junção, a prioridade entre elas e o aviso de que a dica pode não ser seguida."
+[[fontes]]
+tipo = "cientifica"
+texto = "Blanas e outros (2010), A comparison of join algorithms for log processing in MapReduce"
+url = "https://doi.org/10.1145/1807167.1807273"
+apoia = "Compara estratégias de junção em um cluster de 100 nós e orienta quando usar cada uma. DOI 10.1145/1807167.1807273."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "A folha viaja; as pessoas ficam"
+como = "Ilustração. A folha pequena sai do centro e chega a cada sala. As vendas, em azul, não se movem."
+alt = "Uma folha pequena no alto, com linhas para três salas cheias; em cada sala há uma cópia da folha"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g fill="none" stroke="#facc15" stroke-width="3"><path d="M176 66Q90 76 74 116M200 72V116M224 66Q310 76 326 116"/></g><rect x="172" y="14" width="56" height="58" rx="4" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><path d="M182 30h36M182 42h36M182 54h24" stroke="#8a6d3b" stroke-width="3"/><text x="240" y="38" font-size="16" font-weight="700" fill="#facc15">lojas</text><text x="240" y="58" font-size="15" fill="#a9b7c6">2 linhas</text><g fill="#17202c" stroke="#6aaeff" stroke-width="3"><rect x="14" y="120" width="118" height="104" rx="10"/><rect x="141" y="120" width="118" height="104" rx="10"/><rect x="268" y="120" width="118" height="104" rx="10"/></g><g fill="#f3ead2" stroke="#facc15" stroke-width="2"><rect x="24" y="130" width="28" height="30" rx="3"/><rect x="151" y="130" width="28" height="30" rx="3"/><rect x="278" y="130" width="28" height="30" rx="3"/></g><g fill="#6aaeff"><rect x="24" y="172" width="98" height="8"/><rect x="24" y="186" width="98" height="8"/><rect x="24" y="200" width="98" height="8"/><rect x="151" y="172" width="98" height="8"/><rect x="151" y="186" width="98" height="8"/><rect x="151" y="200" width="98" height="8"/><rect x="278" y="172" width="98" height="8"/><rect x="278" y="186" width="98" height="8"/><rect x="278" y="200" width="98" height="8"/></g><g font-size="15" fill="#e6edf3"><text x="60" y="151">40</text><text x="187" y="151">40</text><text x="314" y="151">40</text></g><text x="200" y="248" text-anchor="middle" font-size="15" fill="#a9b7c6">40 vendas paradas em cada executor</text><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 66Q90 76 74 116"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 72V116"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 66Q310 76 326 116"/></circle></svg>
+'''
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "Duas perguntas separam as três estratégias"
+como = "Árvore. Desça pela resposta. O nome embaixo é o que você procura no plano."
+alt = "Árvore: sem igualdade leva ao laço; com igualdade, lado pequeno leva à difusão e lados grandes levam a ordenar e juntar"
+spec = '''{"type":"tree","title":"","represents":"escolha simplificada da junção","tipos":{"decision":"Pergunta","gold":"No plano","risk":"Evite"},"nodes":[{"id":"q","label":"Há igualdade?","kind":"decision"},{"id":"n","label":"NestedLoop","sub":"não: todos os pares","parent":"q","kind":"risk"},{"id":"t","label":"Um lado até 10 MB?","sub":"sim","parent":"q","kind":"decision"},{"id":"b","label":"BroadcastHash","sub":"sim: difunde","parent":"t","kind":"gold"},{"id":"s","label":"SortMerge","sub":"não: reparte","parent":"t","kind":"gold"}]}'''

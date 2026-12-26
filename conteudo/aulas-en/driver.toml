@@ -1,0 +1,173 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In Spark, one program plans and many processes calculate. The driver splits the request into tasks, one per piece of data, and gathers only the results."
+imagine = """
+At a students' union election count, the returning officer doesn't count every vote. They hand one ballot box to each table. Each table counts its own box and sends back a slip with two numbers. The returning officer adds up the slips.
+
+In Spark, the returning officer is the **driver**: the process that runs your main program. The tables are **executors**: processes that calculate and hold data. Each ballot box is a **partition**, a piece of the table. Counting one box is a **task**.
+"""
+
+[preveja]
+intro = "This is a model in Python, with everything in a single process. It copies who does what; there is no network and nothing runs in parallel."
+codigo = '''
+values = [10, 20, 30, 40, 50, 60, 70]
+partitions = [values[0:3], values[3:6], values[6:7]]
+
+
+def task(partition):
+    return sum(partition), len(partition)
+
+
+partials = []
+for number, partition in enumerate(partitions):
+    partials.append(task(partition))
+    print(f"executor {number % 2 + 1} ran task {number}: {partials[-1]}")
+total = sum(s for s, n in partials)
+rows = sum(n for s, n in partials)
+print(f"driver: average {total / rows}")
+'''
+pergunta = "If each partition had a million rows, how many numbers would reach the driver: three million, six or one?"
+resposta = "Six: one pair (sum, count) for each of the three tasks. What reaches the driver depends on the number of partitions, not on the number of rows. The average comes out as 40.0."
+
+[rodar]
+intro = "Watch the `partials` box grow. It is everything the driver receives."
+
+[[linhas]]
+n = 1
+faz = "Creates seven values."
+porque = "They stand for one column of a large table."
+[[linhas]]
+n = 2
+faz = "Cuts the list into three partitions of sizes 3, 3 and 1."
+porque = "Partitions are rarely the same size. The last one is often smaller."
+[[linhas]]
+n = 5
+faz = "Defines the work of one task."
+porque = "Every task in the same step runs the same code, each on its own partition."
+[[linhas]]
+n = 6
+faz = "Returns the sum and the count for that partition."
+porque = "Two numbers are enough to build the average later. The rows stay where they are."
+[[linhas]]
+n = 9
+faz = "Creates the list of partial results."
+porque = "It is the driver's memory in this model."
+[[linhas]]
+n = 10
+faz = "Goes through the partitions with each one's number."
+porque = "The driver creates one task per partition: three partitions, three tasks."
+[[linhas]]
+n = 11
+faz = "Runs the task and keeps the pair it returns."
+porque = "On a cluster, tasks 0 and 1 would run at the same time on different executors."
+[[linhas]]
+n = 12
+faz = "Shows which executor ran the task and what it returned."
+porque = "There are two executors for three tasks, so executor 1 gets two."
+[[linhas]]
+n = 13
+faz = "Adds up the partial sums."
+porque = "This is the final step, done with a handful of numbers."
+[[linhas]]
+n = 14
+faz = "Adds up the partial counts."
+porque = "Without the counts, the average can't be rebuilt."
+[[linhas]]
+n = 15
+faz = "Divides and shows the average."
+porque = "280 divided by 7 is 40.0, the same as working it out on a single list."
+
+[quebre]
+intro = "Someone took a short cut: each task returns its own average, and the driver averages the averages."
+codigo = '''
+partitions = [[10, 20, 30], [40, 50, 60], [70]]
+averages = []
+for partition in partitions:
+    averages.append(sum(partition) / len(partition))
+print(f"driver: average {sum(averages) / len(averages):.2f}")
+'''
+ler = """
+It printed 46.67, and the right average is 40.0. There is no error message.
+
+The partition with a single value weighed as much as the ones with three. If Spark splits the data differently tomorrow, the number changes by itself.
+"""
+conserto = '''
+partitions = [[10, 20, 30], [40, 50, 60], [70]]
+total = rows = 0
+for partition in partitions:
+    total = total + sum(partition)
+    rows = rows + len(partition)
+print(f"driver: average {total / rows:.2f}")
+'''
+porque = "A task should return parts that can be added in any order. Spark's `avg` function already does that: in PySpark 4.3.0 its plan shows `partial_avg` in the tasks and `avg` at the end. The care is yours when you write the sum by hand, or when you average averages that were already saved."
+
+[agora]
+pedido = "Simulate losing an executor: on the first attempt, task 1 fails with `ConnectionError`. Make the driver repeat **only** that task and show the final sum."
+dica = "Use a `for attempt in range(1, 5)` inside the task loop, with `try`, `except` and `break` when it works."
+solucao = '''
+partitions = [[10, 20, 30], [40, 50, 60], [70]]
+
+
+def task(number, attempt):
+    if number == 1 and attempt == 1:
+        raise ConnectionError("executor lost")
+    return sum(partitions[number])
+
+
+total = 0
+for number in range(len(partitions)):
+    for attempt in range(1, 5):
+        try:
+            total = total + task(number, attempt)
+            print(f"task {number}: done on attempt {attempt}")
+            break
+        except ConnectionError as error:
+            print(f"task {number}: {error}")
+print(f"total {total}")
+'''
+explica = "Tasks 0 and 2 ran once. In Spark on a cluster, the job is abandoned when the same task fails four times in a row (`spark.task.maxFailures`, 4 by default in version 4.3.0). Since a task may run again, it shouldn't send e-mails or charge a card. And if the driver goes down, the whole application goes with it."
+
+[lembrar]
+resumo = "The driver plans and gathers; executors calculate; each task looks after one partition."
+[[lembrar.perguntas]]
+p = "A step reads a table with 40 partitions. How many tasks does the driver create?"
+r = "40, one per partition. The number of cores decides how many run at the same time."
+[[lembrar.perguntas]]
+p = "Why does `collect()` on a large table bring the job down?"
+r = "It brings every row to the driver, a single process. Spark aborts the job if the result goes over `spark.driver.maxResultSize`, 1 GB by default."
+[[lembrar.perguntas]]
+p = "What is the difference between losing an executor and losing the driver?"
+r = "Without one executor, the driver has the lost tasks redone. Without the driver, nobody holds the plan and the application ends."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: cluster mode overview"
+url = "https://spark.apache.org/docs/latest/cluster-overview.html"
+apoia = "The definitions of driver, executor, task, stage and cluster manager."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: configuration"
+url = "https://spark.apache.org/docs/latest/configuration.html"
+apoia = "The defaults for `spark.task.maxFailures` (4) and `spark.driver.maxResultSize` (1 GB)."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zaharia and others (2012), Resilient Distributed Datasets"
+url = "https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia"
+apoia = "The paper that introduced Spark's partitioned collection, which tolerates failures because it knows how to redo the lost pieces."
+
+[[visuais]]
+id = "apuracao"
+secao = "imagine"
+titulo = "The votes stay at the table; only the slip travels"
+como = "Illustration. Each table has a ballot box. The yellow dots are the slips with sum and count on their way to the returning officer."
+alt = "Three tables with ballot boxes each send a small slip to one person in charge at the top"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#facc15"><circle cx="200" cy="34" r="15"/><path d="M174 82q0-32 26-32t26 32z"/></g><text x="238" y="50" font-size="17" font-weight="700" fill="#facc15">driver</text><text x="238" y="72" font-size="15" fill="#a9b7c6">adds up 3 slips</text><g fill="none" stroke="#64748b" stroke-width="2"><path d="M72 156L176 92M200 156V92M328 156L224 92"/></g><g fill="#f3ead2" stroke="#facc15" stroke-width="2"><rect x="96" y="112" width="58" height="24" rx="3"/><rect x="171" y="112" width="58" height="24" rx="3"/><rect x="246" y="112" width="58" height="24" rx="3"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#1d2630"><text x="125" y="130">60, 3</text><text x="200" y="130">150, 3</text><text x="275" y="130">70, 1</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M72 156L176 92"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M328 156L224 92"/></circle><g fill="#24507d" stroke="#6aaeff" stroke-width="3"><rect x="32" y="162" width="80" height="54" rx="5"/><rect x="160" y="162" width="80" height="54" rx="5"/><rect x="288" y="162" width="80" height="54" rx="5"/></g><g stroke="#0f1419" stroke-width="5" stroke-linecap="round"><path d="M56 172h32M184 172h32M312 172h32"/></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="72" y="202">10 20 30</text><text x="200" y="202">40 50 60</text><text x="328" y="202">70</text></g><path d="M20 220H380" stroke="#8a5a35" stroke-width="7"/><g font-size="15" text-anchor="middle" fill="#a9b7c6"><text x="72" y="248">partition 0</text><text x="200" y="248">partition 1</text><text x="328" y="248">partition 2</text></g></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "rodar"
+titulo = "The driver sends code and receives partials"
+como = "Sequence. Read from top to bottom. Solid arrows are requests; dashed ones are replies."
+alt = "The driver sends task 0 to executor 1 and task 1 to executor 2, receives both partials, sends task 2 and receives the last one"
+spec = '''{"type":"sequence","title":"","represents":"a calculation with three tasks","width":640,"tipos":{"app":"Plans","platform":"Calculates"},"participants":[{"id":"e1","label":"Executor 1","kind":"platform"},{"id":"d","label":"Driver","kind":"app"},{"id":"e2","label":"Executor 2","kind":"platform"}],"messages":[{"from":"d","to":"e1","label":"task 0","kind":"sync"},{"from":"d","to":"e2","label":"task 1","kind":"sync"},{"from":"e1","to":"d","label":"(60, 3)","kind":"return"},{"from":"d","to":"e1","label":"task 2","kind":"sync"},{"from":"e2","to":"d","label":"(150, 3)","kind":"return"},{"from":"e1","to":"d","label":"(70, 1)","kind":"return"}]}'''

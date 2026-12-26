@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "`coalesce` joins neighbouring pieces without scattering the data. `repartition` scatters everything again, evenly, and pays for a shuffle to do it."
+imagine = """
+Four queues at a supermarket: one with 450 people and three almost empty. If you only close two tills and send each queue to the one next door, nobody walks far, but one queue is still huge. If you ask everyone to step out and line up again, the queues become equal, and the whole shop floor moves.
+
+The first way is cheap and lopsided. The second is costly and balanced.
+"""
+
+[preveja]
+intro = "A model with lists. Each list is a partition, and its length is the number of rows."
+codigo = '''
+partitions = [["v"] * n for n in (450, 10, 15, 25)]
+
+
+def coalesce(parts, n):
+    new = [[] for _ in range(n)]
+    for i, part in enumerate(parts):
+        new[i * n // len(parts)].extend(part)
+    return new
+
+
+def repartition(parts, n):
+    rows = [row for part in parts for row in part]
+    return [rows[i::n] for i in range(n)]
+
+
+print("coalesce:", [len(p) for p in coalesce(partitions, 2)])
+print("repartition:", [len(p) for p in repartition(partitions, 2)])
+'''
+pergunta = "From four partitions to two: does `coalesce` leave [250, 250], [460, 40] or [450, 50]?"
+resposta = "[460, 40]. It joins neighbours, 450 with 10 and 15 with 25, without looking at size. `repartition` gives [250, 250]. With the same sizes, PySpark 4.3.0 gave [460, 40] and [251, 249]."
+
+[rodar]
+intro = "Compare the last two lines. The total is 500 in both cases; what changes is who got what."
+
+[[linhas]]
+n = 1
+faz = "Creates four partitions of very different sizes."
+porque = "This is common after a filter: some partitions lose almost everything and others lose nothing."
+[[linhas]]
+n = 4
+faz = "Defines the model of `coalesce`."
+porque = "The name is the same as Spark's function, to make comparing simpler."
+[[linhas]]
+n = 5
+faz = "Creates `n` new, empty partitions."
+porque = "There will be fewer than before. A DataFrame's `coalesce` only reduces the number of partitions."
+[[linhas]]
+n = 6
+faz = "Goes through the old partitions with each one's position."
+porque = "The choice uses the position, not the size."
+[[linhas]]
+n = 7
+faz = "Hands the whole partition to one of the new groups."
+porque = "`i * n // len(parts)` puts positions 0 and 1 in group 0, and positions 2 and 3 in group 1. Nobody opens the partition to separate rows."
+[[linhas]]
+n = 8
+faz = "Returns the groups."
+porque = "In Spark this doesn't create a new stage."
+[[linhas]]
+n = 11
+faz = "Defines the model of `repartition`."
+porque = "Here every row can move."
+[[linhas]]
+n = 12
+faz = "Gathers all the rows into one list."
+porque = "This is a short cut in the model. In Spark, the rows go through a shuffle: disk and network."
+[[linhas]]
+n = 13
+faz = "Deals one row to each partition in turn."
+porque = "`rows[i::n]` takes one in every `n`. The result is balanced, whatever the starting point."
+[[linhas]]
+n = 16
+faz = "Shows the sizes after `coalesce`."
+porque = "The largest partition still has 460 rows and holds up the end of the stage."
+[[linhas]]
+n = 17
+faz = "Shows the sizes after `repartition`."
+porque = "Two tasks with the same work finish together."
+
+[arquitetura]
+decisao = "Invented case: a heavy calculation runs every night in 200 partitions and writes 1 GB. Left alone it produces 200 files of 5 MB. The team aims for about 128 MB per file. Use `repartition(8)` right before writing."
+validade = "Review it when the volume changes: 8 suits 1 GB. If the table starts compacting files by itself, remove the step."
+[[arquitetura.opcoes]]
+nome = "repartition(8) before writing"
+ganha = "Eight similar files, and the calculation keeps its 200 tasks."
+custa = "One extra shuffle of 1 GB."
+motivo = "Chosen: 1 GB is little to move, and the calculation is the expensive part."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "coalesce(8) before writing"
+ganha = "No extra shuffle."
+custa = "The calculation in the same stage drops to 8 tasks, and the files come out uneven."
+motivo = "Turned down here. It would be the choice if only a light filter came before the write."
+[[arquitetura.opcoes]]
+nome = "Leave 200 files"
+ganha = "Nothing to maintain."
+custa = "In a year, that is 73,000 small files to open on every full read."
+motivo = "Turned down: it pushes the cost onto whoever reads."
+
+[quebre]
+intro = "Someone wanted a single file and put `coalesce(1)` before the heavy calculation. In the model, the stage takes as long as its largest task."
+codigo = '''
+rows = [100] * 8
+joined = [sum(rows)]
+print("tasks in the calculation:", len(joined))
+print("time for the calculation:", max(joined))
+'''
+ler = """
+The result comes out right, but the calculation runs as a single task and takes 800. The other cores stand idle.
+
+`coalesce` doesn't open a new stage. So the reduction applies to everything in the same stage, including what comes before it.
+"""
+conserto = '''
+rows = [100] * 8
+print("tasks in the calculation:", len(rows))
+print("time for the calculation:", max(rows))
+joined = [sum(rows)]
+print("files at the end:", len(joined))
+'''
+porque = "Do the calculation with many tasks and join afterwards, with `repartition(1)`. We measured it in PySpark 4.3.0 with 4 partitions: `coalesce(1)` ran 1 task in total; `repartition(1)` ran 4 for the calculation and 1 for the write. The `coalesce` documentation carries this same warning."
+
+[agora]
+pedido = "Work out how many shuffle partitions to use for 0.5 GB, 96 GB and 2,000 GB, aiming for 64 MB per partition and at least 2 tasks per core on a 64-core cluster. Also show how many MB each would have with the default of 200."
+dica = "`math.ceil(gb * 1024 / 64)` gives the number by size. Use `max` with the floor of `2 * 64`."
+solucao = '''
+from math import ceil
+
+CORES, TARGET_MB = 64, 64
+for gb in (0.5, 96, 2000):
+    by_size = ceil(gb * 1024 / TARGET_MB)
+    parts = max(by_size, 2 * CORES)
+    print(f"{gb} GB: {parts} partitions; with 200 it would be {gb * 1024 / 200:.0f} MB each")
+'''
+explica = "At 96 GB, 200 partitions would hold 492 MB each, with a risk of spilling to disk; 1,536 partitions hold 64 MB. At 0.5 GB the floor decides, and 128 tasks of 4 MB are tiny: fewer cores would make sense there. The default of 200 is neither right nor wrong; it doesn't know your data. The targets are starting points; confirm by measuring."
+
+[lembrar]
+resumo = "Joining neighbours is cheap and uneven; scattering again is costly and balanced."
+[[lembrar.perguntas]]
+p = "You have 10 partitions and want 40. Which function do you use?"
+r = "`repartition(40)`. `coalesce` only reduces; asking it for 40 would leave you with 10."
+[[lembrar.perguntas]]
+p = "What do you get from a line of code with `coalesce(1)` before `write`?"
+r = "One file and, if there is a heavy calculation in the same stage, a single task doing all of it."
+[[lembrar.perguntas]]
+p = "Are read, shuffle and output partitions the same thing?"
+r = "No. Read partitions come from the size of the files, shuffle partitions from `spark.sql.shuffle.partitions`, and output partitions decide how many files are created."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PySpark 4.3.0 documentation: DataFrame.coalesce"
+url = "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html"
+apoia = "`coalesce` doesn't shuffle, doesn't increase partitions and can concentrate the calculation on a few nodes."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: performance tuning"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "The defaults: 200 shuffle partitions, reads of up to 128 MB per partition and a 64 MB target in adaptive execution."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark 4.3.0 documentation: tuning guide"
+url = "https://spark.apache.org/docs/latest/tuning.html"
+apoia = "The general recommendation of 2 to 3 tasks per core."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ousterhout and others (2013), The Case for Tiny Tasks in Compute Clusters"
+url = "https://www.usenix.org/conference/hotos13/session/ousterhout"
+apoia = "Small tasks spread the work better, and the cost of launching each one limits how far it is worth splitting."
+
+[[visuais]]
+id = "filas"
+secao = "imagine"
+titulo = "Joining queues doesn't even them out"
+como = "Illustration. At the top, the four partitions. In the middle, `coalesce`: neighbours joined. At the bottom, `repartition`: everything shared out again."
+alt = "Horizontal bars: four partitions of 450, 10, 15 and 25; then two of 460 and 40; then two equal ones of 250"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g font-size="16" font-weight="700"><text x="16" y="26" fill="#a9b7c6">before: 4 partitions</text><text x="16" y="122" fill="#facc15">coalesce(2)</text><text x="16" y="202" fill="#34d399">repartition(2)</text></g><g fill="#6aaeff"><rect x="16" y="34" width="306" height="13"/><rect x="16" y="51" width="7" height="13"/></g><g fill="#c084fc"><rect x="16" y="68" width="10" height="13"/><rect x="16" y="85" width="17" height="13"/></g><g font-size="15" fill="#e6edf3"><text x="330" y="46">450</text><text x="32" y="63">10</text><text x="36" y="80">15</text><text x="42" y="98">25</text></g><rect x="16" y="130" width="306" height="18" fill="#6aaeff"/><rect x="322" y="130" width="7" height="18" fill="#6aaeff"/><rect x="16" y="153" width="27" height="18" fill="#c084fc"/><g font-size="16" font-weight="700" fill="#e6edf3"><text x="338" y="145">460</text><text x="52" y="168">40</text></g><g><rect x="16" y="210" width="153" height="18" fill="#6aaeff"/><rect x="169" y="210" width="17" height="18" fill="#c084fc"/><rect x="16" y="233" width="153" height="18" fill="#6aaeff"/><rect x="169" y="233" width="17" height="18" fill="#c084fc"/></g><g font-size="16" font-weight="700" fill="#e6edf3"><text x="196" y="225">250</text><text x="196" y="248">250</text></g><g fill="none" stroke="#34d399" stroke-width="3"><path d="M250 214q36 14 0 30"/></g><path d="M254 238l-12 7 13 6z" fill="#34d399"/><text x="284" y="236" font-size="15" fill="#a9b7c6">everyone moves</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2s" repeatCount="indefinite" path="M250 214q36 14 0 30"/></circle></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Two questions lead to the right function"
+como = "Tree. Start at the top and go down by the answer that fits your case."
+alt = "Decision tree: if you want more partitions, repartition; if you want fewer and the calculation before is light, coalesce; if it is heavy, repartition"
+spec = '''{"type":"tree","title":"","represents":"how to choose","tipos":{"decision":"Question","gold":"Use"},"nodes":[{"id":"q","label":"More or fewer?","kind":"decision"},{"id":"m","label":"repartition(n)","sub":"I want more","parent":"q","kind":"gold"},{"id":"p","label":"Heavy sum before?","sub":"I want fewer","parent":"q","kind":"decision"},{"id":"s","label":"repartition","sub":"yes","parent":"p","kind":"gold"},{"id":"c","label":"coalesce","sub":"no","parent":"p","kind":"gold"}]}'''

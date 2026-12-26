@@ -1,0 +1,186 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "`coalesce` junta pedaços vizinhos sem espalhar o dado. `repartition` espalha tudo de novo, por igual, e paga um shuffle por isso."
+imagine = """
+Quatro filas no mercado: uma com 450 pessoas e três quase vazias. Se você só fecha dois caixas e manda cada fila para a vizinha, ninguém anda muito, mas uma fila continua enorme. Se pede para todo mundo sair e se dividir de novo, as filas ficam iguais, e o saguão inteiro se mexe.
+
+A primeira saída é barata e torta. A segunda é cara e equilibrada.
+"""
+
+[preveja]
+intro = "Um modelo com listas. Cada lista é uma partição, e o tamanho dela é o número de linhas."
+codigo = '''
+particoes = [["v"] * n for n in (450, 10, 15, 25)]
+
+
+def coalesce(partes, n):
+    novas = [[] for _ in range(n)]
+    for i, parte in enumerate(partes):
+        novas[i * n // len(partes)].extend(parte)
+    return novas
+
+
+def repartition(partes, n):
+    linhas = [linha for parte in partes for linha in parte]
+    return [linhas[i::n] for i in range(n)]
+
+
+print("coalesce:", [len(p) for p in coalesce(particoes, 2)])
+print("repartition:", [len(p) for p in repartition(particoes, 2)])
+'''
+pergunta = "De quatro partições para duas: `coalesce` deixa [250, 250], [460, 40] ou [450, 50]?"
+resposta = "[460, 40]. Ele junta as vizinhas, 450 com 10 e 15 com 25, sem olhar o tamanho. O `repartition` dá [250, 250]. Com os mesmos tamanhos, o PySpark 4.3.0 deu [460, 40] e [251, 249]."
+
+[rodar]
+intro = "Compare as duas últimas linhas. O total é 500 nos dois casos; muda quem ficou com o quê."
+
+[[linhas]]
+n = 1
+faz = "Cria quatro partições de tamanhos bem diferentes."
+porque = "É comum depois de um filtro: umas partições perdem quase tudo e outras não perdem nada."
+[[linhas]]
+n = 4
+faz = "Define o modelo de `coalesce`."
+porque = "O nome é o mesmo da função do Spark, para facilitar a comparação."
+[[linhas]]
+n = 5
+faz = "Cria `n` partições novas e vazias."
+porque = "Serão menos do que antes. O `coalesce` de um DataFrame só diminui o número de partições."
+[[linhas]]
+n = 6
+faz = "Percorre as partições antigas com a posição de cada uma."
+porque = "A escolha usa a posição, não o tamanho."
+[[linhas]]
+n = 7
+faz = "Entrega a partição inteira a um dos novos grupos."
+porque = "`i * n // len(partes)` põe as posições 0 e 1 no grupo 0, e as posições 2 e 3 no grupo 1. Ninguém abre a partição para separar linhas."
+[[linhas]]
+n = 8
+faz = "Devolve os grupos."
+porque = "No Spark isso não cria um estágio novo."
+[[linhas]]
+n = 11
+faz = "Define o modelo de `repartition`."
+porque = "Aqui cada linha pode mudar de lugar."
+[[linhas]]
+n = 12
+faz = "Junta todas as linhas em uma lista."
+porque = "É um atalho do modelo. No Spark, as linhas passam por um shuffle: disco e rede."
+[[linhas]]
+n = 13
+faz = "Distribui uma linha para cada partição, em rodízio."
+porque = "`linhas[i::n]` pega uma a cada `n`. O resultado fica equilibrado, qualquer que seja a origem."
+[[linhas]]
+n = 16
+faz = "Mostra os tamanhos depois de `coalesce`."
+porque = "A maior partição ainda tem 460 linhas e segura o fim do estágio."
+[[linhas]]
+n = 17
+faz = "Mostra os tamanhos depois de `repartition`."
+porque = "Duas tarefas com o mesmo trabalho terminam juntas."
+
+[arquitetura]
+decisao = "Caso inventado: um cálculo pesado roda toda noite em 200 partições e grava 1 GB. Sem ajuste saem 200 arquivos de 5 MB. A meta do time é perto de 128 MB por arquivo. Use `repartition(8)` logo antes de gravar."
+validade = "Reveja quando o volume mudar: 8 é bom para 1 GB. Se a tabela passar a compactar arquivos sozinha, retire o passo."
+[[arquitetura.opcoes]]
+nome = "repartition(8) antes de gravar"
+ganha = "Oito arquivos parecidos, e o cálculo continua com 200 tarefas."
+custa = "Um shuffle de 1 GB a mais."
+motivo = "Escolhida: 1 GB é pouco para trocar, e o cálculo é a parte cara."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "coalesce(8) antes de gravar"
+ganha = "Nenhum shuffle a mais."
+custa = "O cálculo do mesmo estágio passa a rodar com 8 tarefas, e os arquivos saem desiguais."
+motivo = "Recusada aqui. Seria a escolha se antes da gravação houvesse só um filtro leve."
+[[arquitetura.opcoes]]
+nome = "Deixar 200 arquivos"
+ganha = "Nada para manter."
+custa = "Em um ano são 73 mil arquivos pequenos para abrir em cada leitura completa."
+motivo = "Recusada: empurra o custo para quem lê."
+
+[quebre]
+intro = "Alguém queria um arquivo só e pôs `coalesce(1)` antes da conta pesada. No modelo, o tempo do estágio é o da maior tarefa."
+codigo = '''
+linhas = [100] * 8
+juntas = [sum(linhas)]
+print("tarefas na conta:", len(juntas))
+print("tempo da conta:", max(juntas))
+'''
+ler = """
+O resultado sai certo, mas a conta roda com uma tarefa só e leva 800. Os outros núcleos ficam parados.
+
+`coalesce` não abre um estágio novo. Por isso a redução vale para tudo o que está no mesmo estágio, inclusive o que vem antes dela.
+"""
+conserto = '''
+linhas = [100] * 8
+print("tarefas na conta:", len(linhas))
+print("tempo da conta:", max(linhas))
+juntas = [sum(linhas)]
+print("arquivos no fim:", len(juntas))
+'''
+porque = "Faça a conta com muitas tarefas e junte depois, com `repartition(1)`. Medimos no PySpark 4.3.0 com 4 partições: `coalesce(1)` rodou 1 tarefa no total; `repartition(1)` rodou 4 na conta e 1 na gravação. A documentação do `coalesce` traz esse mesmo aviso."
+
+[agora]
+pedido = "Calcule quantas partições de shuffle usar para 0,5 GB, 96 GB e 2.000 GB, com alvo de 64 MB por partição e pelo menos 2 tarefas por núcleo em um cluster de 64 núcleos. Mostre também quantos MB cada uma teria com o padrão de 200."
+dica = "`math.ceil(gb * 1024 / 64)` dá o número pelo tamanho. Use `max` com o piso de `2 * 64`."
+solucao = '''
+from math import ceil
+
+NUCLEOS, ALVO_MB = 64, 64
+for gb in (0.5, 96, 2000):
+    por_tamanho = ceil(gb * 1024 / ALVO_MB)
+    partes = max(por_tamanho, 2 * NUCLEOS)
+    print(f"{gb} GB: {partes} partições; com 200 seriam {gb * 1024 / 200:.0f} MB cada")
+'''
+explica = "Em 96 GB, 200 partições teriam 492 MB cada, com risco de derramar em disco; 1.536 ficam em 64 MB. Em 0,5 GB o piso manda, e 128 tarefas de 4 MB são miúdas: ali, menos núcleos fariam sentido. O padrão 200 não é errado nem certo, ele só não conhece o seu dado. Os alvos são pontos de partida; confirme medindo."
+
+[lembrar]
+resumo = "Juntar vizinhos é barato e desigual; espalhar de novo é caro e equilibrado."
+[[lembrar.perguntas]]
+p = "Você tem 10 partições e quer 40. Qual função usa?"
+r = "`repartition(40)`. O `coalesce` só diminui; pedir 40 deixaria as 10."
+[[lembrar.perguntas]]
+p = "O que sobra de uma linha de código com `coalesce(1)` antes de `write`?"
+r = "Um arquivo e, se houver conta pesada no mesmo estágio, uma tarefa só fazendo tudo."
+[[lembrar.perguntas]]
+p = "Partição de leitura, de shuffle e de saída são a mesma coisa?"
+r = "Não. A de leitura vem do tamanho dos arquivos, a de shuffle vem de `spark.sql.shuffle.partitions` e a de saída decide quantos arquivos nascem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do PySpark 4.3.0: DataFrame.coalesce"
+url = "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html"
+apoia = "O `coalesce` não faz shuffle, não aumenta partições e pode concentrar o cálculo em poucos nós."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: ajuste de desempenho"
+url = "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+apoia = "Os padrões: 200 partições de shuffle, leitura de até 128 MB por partição e alvo de 64 MB no ajuste adaptativo."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia de ajuste"
+url = "https://spark.apache.org/docs/latest/tuning.html"
+apoia = "A recomendação geral de 2 a 3 tarefas por núcleo."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ousterhout e outros (2013), The Case for Tiny Tasks in Compute Clusters"
+url = "https://www.usenix.org/conference/hotos13/session/ousterhout"
+apoia = "Tarefas pequenas espalham melhor o trabalho, e o custo de iniciar cada uma limita até onde vale dividir."
+
+[[visuais]]
+id = "filas"
+secao = "imagine"
+titulo = "Juntar filas não iguala filas"
+como = "Ilustração. Em cima, as quatro partições. No meio, `coalesce`: vizinhas unidas. Embaixo, `repartition`: tudo redistribuído."
+alt = "Barras horizontais: quatro partições de 450, 10, 15 e 25; depois duas de 460 e 40; depois duas iguais de 250"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g font-size="16" font-weight="700"><text x="16" y="26" fill="#a9b7c6">antes: 4 partições</text><text x="16" y="122" fill="#facc15">coalesce(2)</text><text x="16" y="202" fill="#34d399">repartition(2)</text></g><g fill="#6aaeff"><rect x="16" y="34" width="306" height="13"/><rect x="16" y="51" width="7" height="13"/></g><g fill="#c084fc"><rect x="16" y="68" width="10" height="13"/><rect x="16" y="85" width="17" height="13"/></g><g font-size="15" fill="#e6edf3"><text x="330" y="46">450</text><text x="32" y="63">10</text><text x="36" y="80">15</text><text x="42" y="98">25</text></g><rect x="16" y="130" width="306" height="18" fill="#6aaeff"/><rect x="322" y="130" width="7" height="18" fill="#6aaeff"/><rect x="16" y="153" width="27" height="18" fill="#c084fc"/><g font-size="16" font-weight="700" fill="#e6edf3"><text x="338" y="145">460</text><text x="52" y="168">40</text></g><g><rect x="16" y="210" width="153" height="18" fill="#6aaeff"/><rect x="169" y="210" width="17" height="18" fill="#c084fc"/><rect x="16" y="233" width="153" height="18" fill="#6aaeff"/><rect x="169" y="233" width="17" height="18" fill="#c084fc"/></g><g font-size="16" font-weight="700" fill="#e6edf3"><text x="196" y="225">250</text><text x="196" y="248">250</text></g><g fill="none" stroke="#34d399" stroke-width="3"><path d="M250 214q36 14 0 30"/></g><path d="M254 238l-12 7 13 6z" fill="#34d399"/><text x="284" y="236" font-size="15" fill="#a9b7c6">todos andam</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2s" repeatCount="indefinite" path="M250 214q36 14 0 30"/></circle></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Duas perguntas levam à função certa"
+como = "Árvore. Comece no alto e desça pela resposta que serve ao seu caso."
+alt = "Árvore de decisão: se quer mais partições, repartition; se quer menos e a conta antes é leve, coalesce; se é pesada, repartition"
+spec = '''{"type":"tree","title":"","represents":"como escolher","tipos":{"decision":"Pergunta","gold":"Use"},"nodes":[{"id":"q","label":"Mais ou menos?","kind":"decision"},{"id":"m","label":"repartition(n)","sub":"quero mais","parent":"q","kind":"gold"},{"id":"p","label":"Conta pesada antes?","sub":"quero menos","parent":"q","kind":"decision"},{"id":"s","label":"repartition","sub":"sim","parent":"p","kind":"gold"},{"id":"c","label":"coalesce","sub":"não","parent":"p","kind":"gold"}]}'''

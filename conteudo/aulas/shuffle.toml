@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Para agrupar por uma chave, todas as linhas dela precisam se encontrar. O shuffle faz esse encontro: grava em disco, manda pela rede e lê do outro lado."
+imagine = """
+Depois de uma campanha de agasalhos, cada bairro tem uma pilha misturada. Para saber quantos casacos há de cada tamanho, os voluntários de cada bairro primeiro contam os seus. Depois põem etiquetas, "P vai para a mesa 1, M para a mesa 2", e as sacolas viajam.
+
+Contar antes de viajar muda tudo: em vez de cem casacos, viaja um papel que diz "P: 40, M: 60".
+"""
+
+[preveja]
+intro = "Um modelo do shuffle em Python. Há duas tarefas de origem, que o Spark chama de mapa, e duas de destino, as de redução. Não há rede nem disco aqui."
+codigo = '''
+from collections import Counter
+from zlib import crc32
+
+mapas = [["Belém", "Belém", "Cuiabá", "Belém"], ["Cuiabá", "Belém", "Cuiabá", "Cuiabá"]]
+blocos = []
+for linhas in mapas:
+    for cidade, parcial in Counter(linhas).items():
+        blocos.append((crc32(cidade.encode()) % 2, cidade, parcial))
+for destino in (0, 1):
+    total = Counter()
+    for alvo, cidade, parcial in blocos:
+        if alvo == destino:
+            total[cidade] += parcial
+    print(f"redução {destino}: {dict(total)}")
+print(f"{sum(map(len, mapas))} linhas viraram {len(blocos)} registros na troca")
+'''
+pergunta = "São 8 linhas de origem. Quantos registros passam pela troca: 8, 4 ou 2?"
+resposta = "4. Cada origem conta primeiro as suas linhas e manda um registro por cidade: duas origens vezes duas cidades. No PySpark 4.3.0, as mesmas 8 linhas em 2 partições também gravaram 4 registros de shuffle."
+
+[rodar]
+intro = "Olhe a lista `blocos`. O primeiro número de cada item é o destino. Belém tem sempre o mesmo destino, venha de onde vier."
+
+[[linhas]]
+n = 1
+faz = "Traz `Counter`, que conta repetições."
+porque = "Ele faz a contagem parcial de cada origem."
+[[linhas]]
+n = 2
+faz = "Traz `crc32`, que transforma bytes em um número."
+porque = "O mesmo texto dá o mesmo número em qualquer máquina. O Spark usa outra função com essa mesma propriedade."
+[[linhas]]
+n = 4
+faz = "Cria duas partições de origem com cidades misturadas."
+porque = "É a situação normal: ninguém guardou o dado já separado por cidade."
+[[linhas]]
+n = 5
+faz = "Cria a lista de blocos da troca."
+porque = "No Spark, os blocos vão para arquivos no disco local de cada executor."
+[[linhas]]
+n = 6
+faz = "Percorre as origens."
+porque = "Cada origem é uma tarefa que roda sem conhecer as outras."
+[[linhas]]
+n = 7
+faz = "Conta as cidades daquela origem."
+porque = "É a **agregação parcial**, o `partial_count` do plano. Diminui o que vai viajar."
+[[linhas]]
+n = 8
+faz = "Calcula o destino e guarda o registro."
+porque = "O resto da divisão por 2 dá o destino 0 ou 1. Mesma cidade, mesmo destino."
+[[linhas]]
+n = 9
+faz = "Percorre os dois destinos."
+porque = "São as tarefas do segundo estágio. Elas só começam quando as origens terminam."
+[[linhas]]
+n = 10
+faz = "Começa a contagem do destino vazia."
+porque = "Cada destino soma apenas o que recebe."
+[[linhas]]
+n = 11
+faz = "Passa por todos os blocos."
+porque = "Cada destino precisa buscar em **todas** as origens. Com 600 origens e 1.000 destinos, são até 600.000 blocos."
+[[linhas]]
+n = 12
+faz = "Fica só com os blocos deste destino."
+porque = "No Spark, um índice no arquivo diz onde começa a parte de cada destino."
+[[linhas]]
+n = 13
+faz = "Soma a contagem parcial."
+porque = "Belém chega com 3 de uma origem e 1 da outra."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado do destino."
+porque = "Cada cidade aparece em um destino só, com o total completo: 4 e 4."
+[[linhas]]
+n = 15
+faz = "Compara as linhas de origem com os registros enviados."
+porque = "Com um milhão de linhas por origem, seriam os mesmos 4 registros. O ganho some se quase toda chave for única."
+
+[quebre]
+intro = "Cada origem escolhe o destino pela ordem em que a cidade apareceu, sem um acordo entre elas."
+codigo = '''
+from collections import Counter
+
+mapas = [["Belém", "Belém", "Cuiabá", "Belém"], ["Cuiabá", "Belém", "Cuiabá", "Cuiabá"]]
+destinos = [Counter(), Counter()]
+for linhas in mapas:
+    for ordem, (cidade, parcial) in enumerate(Counter(linhas).items()):
+        destinos[ordem][cidade] += parcial
+print([sorted(d.items()) for d in destinos])
+'''
+ler = """
+Belém aparece nos dois destinos, com 3 em um e 1 no outro. Cuiabá também. Nenhum dos dois tem o total.
+
+O resultado final teria quatro linhas para duas cidades. Ninguém recebeu erro.
+"""
+conserto = '''
+from collections import Counter
+from zlib import crc32
+
+mapas = [["Belém", "Belém", "Cuiabá", "Belém"], ["Cuiabá", "Belém", "Cuiabá", "Cuiabá"]]
+destinos = [Counter(), Counter()]
+for linhas in mapas:
+    for cidade, parcial in Counter(linhas).items():
+        destinos[crc32(cidade.encode()) % 2][cidade] += parcial
+print([sorted(d.items()) for d in destinos])
+'''
+porque = "O destino precisa depender só da chave, com a mesma conta em toda máquina. Não use a função `hash()` do Python para isso: para textos, ela muda de um processo para outro."
+
+[agora]
+pedido = "Quando a memória não comporta todas as chaves, o Spark grava um pedaço ordenado em disco e continua. Isso é o **derramamento** (spill). Modele com espaço para 2 cidades na memória e junte os pedaços no fim."
+dica = "Antes de aceitar uma cidade nova com a memória cheia, guarde `sorted(memoria.items())` em uma lista e esvazie. `heapq.merge` junta listas já ordenadas."
+solucao = '''
+from heapq import merge
+
+linhas = ["Natal", "Belém", "Recife", "Natal", "Olinda", "Belém", "Recife"]
+memoria, disco = {}, []
+for cidade in linhas:
+    if cidade not in memoria and len(memoria) == 2:
+        disco.append(sorted(memoria.items()))
+        memoria = {}
+    memoria[cidade] = memoria.get(cidade, 0) + 1
+print("pedaços em disco:", disco)
+total = {}
+for cidade, parcial in merge(*disco, sorted(memoria.items())):
+    total[cidade] = total.get(cidade, 0) + parcial
+print(total)
+'''
+explica = "O resultado está certo, com 3 idas ao disco. Derramar salva o trabalho e custa tempo. A interface do Spark mostra dois números para o mesmo derramamento: em um teste nosso no PySpark 4.3.0, com 6 milhões de linhas em uma partição só, foram perto de 319 MB medidos na memória e 61 MB no disco, onde o dado vai compactado."
+
+[lab]
+pasta = "shuffle"
+arquivo = "troca.py"
+nao_reproduz = "O modelo não tem rede, disco nem falha. `python troca_spark.py`, na mesma pasta, faz a contagem no PySpark com 2 partições e mostra o plano com `partial_count` e `Exchange`. Pede Java 17 ou mais novo. Em um computador só, os arquivos do shuffle existem, mas nada atravessa uma rede: o tempo real de um cluster é outro."
+
+[lembrar]
+resumo = "Contar antes, mandar cada chave para um destino só, somar depois."
+[[lembrar.perguntas]]
+p = "Quais recursos o shuffle consome?"
+r = "Disco, processador para converter e compactar os dados, e rede. E memória, para organizar os grupos."
+[[lembrar.perguntas]]
+p = "`filter`, `groupBy`, `distinct` e `select`: quais costumam exigir shuffle?"
+r = "`groupBy` e `distinct`. Filtrar e escolher colunas acontece dentro da própria partição."
+[[lembrar.perguntas]]
+p = "Como diminuir um shuffle que não dá para evitar?"
+r = "Filtre linhas e colunas antes, deixe a agregação parcial agir e não agrupe duas vezes por chaves diferentes sem necessidade."
+[[lembrar.perguntas]]
+p = "Um executor cai depois de gravar os blocos dele. O que se perde?"
+r = "Os blocos estavam no disco local dele. O Spark refaz as tarefas de origem perdidas antes de continuar."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: guia de RDD, operações de shuffle"
+url = "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+apoia = "O shuffle como troca de todos para todos, com custo de disco, serialização e rede, ordenação por destino e derramamento."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Spark 4.3.0: interface web"
+url = "https://spark.apache.org/docs/latest/web-ui.html"
+apoia = "A diferença entre o derramamento medido em memória e em disco."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhang e outros (2018), Riffle: optimized shuffle service for large-scale data analytics"
+url = "https://doi.org/10.1145/3190508.3190534"
+apoia = "O shuffle como gargalo quando há muitas tarefas pequenas, porque os acessos ao disco crescem mais que o dado. DOI 10.1145/3190508.3190534."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Ghemawat (2008), MapReduce: simplified data processing on large clusters"
+url = "https://doi.org/10.1145/1327452.1327492"
+apoia = "O modelo de mapa e redução que deu nome às duas pontas do shuffle. DOI 10.1145/1327452.1327492."
+
+[[visuais]]
+id = "sacolas"
+secao = "imagine"
+titulo = "Cada origem manda uma sacola para cada destino"
+como = "Ilustração. À esquerda, as origens já contaram. As linhas são os blocos que viajam. À direita, cada destino recebe uma cidade inteira."
+alt = "Duas origens à esquerda, com Belém 3 e Cuiabá 1, e Belém 1 e Cuiabá 3, ligadas por quatro linhas a dois destinos: Belém 4 e Cuiabá 4"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><g font-size="15" fill="#a9b7c6"><text x="20" y="28">origem</text><text x="380" y="28" text-anchor="end">destino</text></g><g fill="none" stroke-width="3"><path d="M142 66H256M142 180C200 180 200 84 256 84" stroke="#6aaeff"/><path d="M142 96C200 96 200 194 256 194M142 210H256" stroke="#facc15" stroke-dasharray="8 5"/></g><g fill="#17202c" stroke="#64748b" stroke-width="3"><rect x="18" y="40" width="124" height="76" rx="10"/><rect x="18" y="156" width="124" height="76" rx="10"/></g><g font-size="17" font-weight="700"><g fill="#6aaeff"><text x="30" y="72">Belém</text><text x="128" y="72" text-anchor="end">3</text><text x="30" y="188">Belém</text><text x="128" y="188" text-anchor="end">1</text></g><g fill="#facc15"><text x="30" y="102">Cuiabá</text><text x="128" y="102" text-anchor="end">1</text><text x="30" y="218">Cuiabá</text><text x="128" y="218" text-anchor="end">3</text></g></g><rect x="258" y="46" width="124" height="56" rx="10" fill="#1b3a5c" stroke="#6aaeff" stroke-width="3"/><rect x="258" y="174" width="124" height="56" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="3"/><g font-size="18" font-weight="700" fill="#e6edf3"><text x="270" y="81">Belém</text><text x="370" y="81" text-anchor="end">4</text><text x="270" y="209">Cuiabá</text><text x="370" y="209" text-anchor="end">4</text></g><circle class="pulso" r="6" fill="#6aaeff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 180C200 180 200 84 256 84"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M142 96C200 96 200 194 256 194"/></circle></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "linhas"
+titulo = "Entre os dois estágios, o dado passa pelo disco"
+como = "Fluxo. Comece em Origem e siga as setas. O ponto anda no sentido dos dados."
+alt = "Fluxo: a tarefa de origem conta e grava no disco local; a tarefa de destino busca os blocos e soma"
+spec = '''{"title":"","represents":"o caminho de um bloco","layout":"flow","tipos":{"app":"Tarefa","gold":"Arquivo local"},"nodes":[{"id":"o","label":"Origem","sub":"conta e ordena","kind":"app","col":0,"icon":false},{"id":"d","label":"Disco","sub":"um bloco por destino","kind":"gold","col":1,"focus":true,"icon":false},{"id":"r","label":"Destino","sub":"soma as partes","kind":"app","col":1,"row":1,"icon":false}],"edges":[{"from":"o","to":"d","label":"grava"},{"from":"d","to":"r","label":"envia"}]}'''
