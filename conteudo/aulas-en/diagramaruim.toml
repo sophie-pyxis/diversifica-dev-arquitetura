@@ -1,0 +1,200 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "You fix a bad diagram with questions you can repeat: is every box on the same level, and does every arrow say what happens?"
+imagine = """
+Think of a park map where some signs show whole towns, others show single benches, and the paths have no names. Each drawing is right on its own. Together they help nobody get anywhere.
+
+A diagram fails in the same way when it mixes town zoom with bench zoom, or when it joins two boxes without saying why.
+"""
+
+[preveja]
+intro = """
+**The case.** Nova Trilha is a fictional recycling co-operative. It books pickups through an app. A new partner asked for the diagram and came back with ten questions. The team has two hours to fix the drawing before the meeting.
+
+The diagram became data: each box with its C4 level and each arrow with its text. The program looks for two defects.
+"""
+codigo = '''
+boxes = {"Pickup app": "container", "Schedule": "container", "plan_route()": "code", "Database": "container"}
+arrows = [("Pickup app", "Schedule", "books a slot"), ("Schedule", "Database", ""), ("Schedule", "plan_route()", "uses")]
+vague = ["", "uses", "calls", "data"]
+focus = "container"
+problems = []
+for name, level in boxes.items():
+    if level != focus:
+        problems.append(f"{name}: level {level}")
+for source, target, verb in arrows:
+    if verb in vague:
+        problems.append(f"{source} > {target}: arrow with no intent")
+print(len(problems))
+print(*problems, sep="\n")
+'''
+pergunta = "How many problems does the program find: 1, 2 or 3?"
+resposta = "It finds 3. A function sits among containers, one arrow has no text, and another says only `uses`, which would fit any arrow."
+
+[rodar]
+intro = "Watch the `problems` list grow. The first loop checks the boxes; the second checks the arrows."
+
+[[linhas]]
+n = 1
+faz = "Describes each box and its level."
+porque = "Once the level is written down, mixing levels stops being a matter of taste."
+[[linhas]]
+n = 2
+faz = "Describes each arrow: where it starts, where it ends and what it says."
+porque = "The arrow carries the part of the story that the boxes do not tell."
+[[linhas]]
+n = 3
+faz = "Collects vague texts, including the empty one."
+porque = "“Uses” does not say whether something is read, saved or announced."
+[[linhas]]
+n = 4
+faz = "Chooses the level of this diagram."
+porque = "The level comes from the question. Here it is: what runs and what stores data?"
+[[linhas]]
+n = 5
+faz = "Starts the list of findings."
+porque = "A list becomes tasks; an impression becomes an argument."
+[[linhas]]
+n = 6
+faz = "Goes through the boxes."
+porque = "They all meet the same rule."
+[[linhas]]
+n = 7
+faz = "Compares the box's level with the chosen one."
+porque = "A function belongs in another drawing, at another zoom."
+[[linhas]]
+n = 8
+faz = "Notes the box that is off level."
+porque = "The name shows where to work."
+[[linhas]]
+n = 9
+faz = "Goes through the arrows."
+porque = "A wrong arrow changes the reading more than a crooked box does."
+[[linhas]]
+n = 10
+faz = "Looks for the arrow's text among the vague ones."
+porque = "The team owns the list of vague texts, and it grows with each review."
+[[linhas]]
+n = 11
+faz = "Notes the arrow with no intent."
+porque = "Someone who knows the system can supply the verb in seconds."
+[[linhas]]
+n = 12
+faz = "Shows the total."
+porque = "The number lets you compare before and after."
+[[linhas]]
+n = 13
+faz = "Shows one finding per line."
+porque = "Each line is one small fix."
+
+[arquitetura]
+decisao = "The team chose to fix the diagram it already has, with a short list of rules run on every change and an outsider reading the result. The price is keeping the drawing described as data and reviewing the list of vague texts."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The system has changed more than the drawing.** If half the boxes no longer exist, drawing again from what is running costs less.
+
+**The rule passes and the question remains.** If readers keep asking the same thing, a rule is missing or another view is needed.
+"""
+[[arquitetura.opcoes]]
+nome = "Fix it with rules and an outside reader"
+ganha = "The same findings for anyone, and fixes in minutes."
+custa = "Keeping the description as data and the list of rules."
+motivo = "Chosen: it fits in two hours and keeps the defect from coming back."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Redraw everything in another tool"
+ganha = "A fresh, consistent look."
+custa = "Days of work, with the same verbs missing."
+motivo = "Turned down: the problem is in the content, not in the tool."
+[[arquitetura.opcoes]]
+nome = "Generate the diagram from the code"
+ganha = "It matches the code with no manual effort."
+custa = "It shows everything at code level and does not know the intent of each arrow."
+motivo = "Turned down for this meeting. It suits the team that works on the code."
+
+[quebre]
+intro = "**The loose rule.** To pass the review, someone changed the rule to “every arrow has some text” and wrote “uses” everywhere."
+codigo = '''
+arrows = [("Pickup app", "Schedule", "uses"), ("Schedule", "Database", "uses")]
+problems = [s for s in arrows if not s[2]]
+print("Problems:", len(problems))
+'''
+ler = """
+The program shows 0 problems and no error message. Yet the drawing still says nothing: both arrows carry the same word, and nobody knows which one saves data.
+
+The rule measured whether text exists. The question was about meaning.
+"""
+conserto = '''
+arrows = [("Pickup app", "Schedule", "uses"), ("Schedule", "Database", "saves the visit")]
+vague = ["", "uses", "calls", "data"]
+problems = [s for s in arrows if s[2] in vague]
+print("Problems:", len(problems))
+print(problems[0][:2])
+'''
+porque = "The list of vague texts rejects the word that fits everything. It does not guarantee a good verb, which is why a human reader is still needed."
+
+[agora]
+pedido = """
+Look for two more defects: a loose box, with no arrow at all, and an arrow that points to a box missing from the drawing.
+
+Use the boxes Pickup app, Schedule and Scales, and the arrows Pickup app to Schedule and Schedule to Alerts.
+"""
+dica = "Gather every name the arrows mention in a set. The difference between two sets, with `-`, shows what is left on each side."
+solucao = '''
+boxes = {"Pickup app", "Schedule", "Scales"}
+arrows = [("Pickup app", "Schedule", "books a slot"), ("Schedule", "Alerts", "sends a reminder")]
+linked = {name for source, target, _ in arrows for name in (source, target)}
+loose = sorted(boxes - linked)
+ghosts = sorted(linked - boxes)
+print("Loose boxes:", loose)
+print("Arrows to nowhere:", ghosts)
+'''
+explica = "The Scales box is loose: either an arrow is missing or the box does not belong in this figure. Alerts is mentioned but was never drawn. The two differences answer opposite questions, so the order of the subtraction matters."
+
+[lembrar]
+resumo = "One level per drawing, one verb per arrow, and an outsider to read it."
+[[lembrar.perguntas]]
+p = "Why is “uses” a poor text for an arrow?"
+r = "Because it fits any relationship. “Saves the visit” says what happens and in which direction."
+[[lembrar.perguntas]]
+p = "What do you do with a function that turned up in a container diagram?"
+r = "Take it out. If it matters, it goes into a component or code drawing, at another zoom."
+[[lembrar.perguntas]]
+p = "In an interview: how do you review a diagram that someone hands you?"
+r = "I read the title and the key, check that there is one level only, read each arrow aloud as a sentence and look for loose boxes. Then I ask an outsider to explain the drawing."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Simon Brown, C4 model: diagram review checklist"
+url = "https://c4model.com/diagrams/checklist"
+apoia = "The review questions about title, key, type of each element and intent of each arrow."
+[[fontes]]
+tipo = "tecnica"
+texto = "Simon Brown, C4 model: notation"
+url = "https://c4model.com/diagrams/notation"
+apoia = "Every line labelled in line with its direction, avoiding single words such as “uses”."
+[[fontes]]
+tipo = "cientifica"
+texto = "Heiser and Tversky (2006), Arrows in Comprehending and Producing Mechanical Diagrams"
+url = "https://doi.org/10.1207/s15516709cog0000_70"
+apoia = "In drawings of mechanical systems, people read figures without arrows as structure and figures with arrows as function. The lesson applies the idea to software by analogy. DOI 10.1207/s15516709cog0000_70."
+
+[[visuais]]
+id = "antes"
+secao = "preveja"
+titulo = "The drawing that raised ten questions"
+como = "A bad example on purpose. Follow the arrows and try to read each one as a sentence. The dashed box is a function, sitting among pieces that run."
+alt = "Pickup app points to Schedule with the text books a slot; Schedule points to Database with no text and to the function plan_route with the text uses"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="120" y="12" width="160" height="44" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="40" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pickup app</text><path d="M200 56L200 112" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 112L194.0 101.0L206.0 101.0z" fill="#a9bdd3"/><text x="212" y="90" font-size="15" fill="#a9b7c6" text-anchor="start">books a slot</text><rect x="120" y="116" width="160" height="44" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="144" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Schedule</text><path d="M150 160L95 206" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M95 206L99.6 194.3L107.3 203.5z" fill="#a9bdd3"/><path d="M250 160L300 206" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M300 206L287.8 203.0L296.0 194.1z" fill="#a9bdd3"/><text x="88" y="186" font-size="24" fill="#fb8b8b" text-anchor="middle" font-weight="700">?</text><text x="292" y="184" font-size="16" fill="#fb8b8b" text-anchor="start">uses</text><path d="M35 217V251A65.0 9 0 0 0 165 251V217" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="100.0" cy="217" rx="65.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100.0" y="245.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Database</text><rect x="225" y="210" width="150" height="46" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="300" y="239" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">plan_route()</text></svg>
+'''
+[[visuais]]
+id = "depois"
+secao = "quebre"
+titulo = "One level only, and each arrow becomes a sentence"
+como = "Read from top to bottom: the app books a slot, and the Schedule saves the visit. The function left for another drawing."
+alt = "Pickup app books a slot with Schedule, which saves the visit in the Database; the key says a rectangle runs and a cylinder stores"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><rect x="110" y="12" width="180" height="50" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="43" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pickup app</text><path d="M200 62L200 112" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 112L194.0 101.0L206.0 101.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 62L200 112"/></circle><text x="212" y="92" font-size="16" fill="#e6edf3" text-anchor="start">books a slot</text><rect x="110" y="116" width="180" height="50" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="147" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Schedule</text><path d="M200 166L200 214" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 214L194.0 203.0L206.0 203.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 166L200 214"/></circle><text x="212" y="196" font-size="16" fill="#e6edf3" text-anchor="start">saves the visit</text><path d="M125 225V263A75.0 9 0 0 0 275 263V225" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="200.0" cy="225" rx="75.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="255.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Database</text><rect x="40" y="290" width="22" height="16" rx="3" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="70" y="304" font-size="15" fill="#a9b7c6" text-anchor="start">runs</text><path d="M220 294v10a10 4 0 0 0 20 0v-10" fill="none" stroke="#a9b7c6" stroke-width="2"/><ellipse cx="230" cy="294" rx="10" ry="4" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="250" y="304" font-size="15" fill="#a9b7c6" text-anchor="start">stores</text></svg>
+'''

@@ -1,0 +1,211 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "When you tidy a diagram, remove the crossed arrows first. Only then deal with bends and, last of all, symmetry."
+imagine = """
+Untangle the cables behind a set of speakers before you tape them down. If the tape comes first, the cables are lined up but still twisted, and finding the end of each one stays hard.
+
+In a diagram, each crossing is a place where the eye can switch cables.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional bus station has three screens and three services. The drawing hangs on a 2-metre wall, and the team can change only the order of the boxes, because the links are real.
+
+Two arrows cross when the order on the left is the reverse of the order on the right. The program counts those pairs and tries every order of the right-hand column.
+"""
+codigo = '''
+from itertools import combinations, permutations
+
+left = ["App", "Kiosk", "Display"]
+links = [("App", "Fares"), ("App", "Alerts"), ("Kiosk", "Fares"), ("Display", "Routes")]
+
+def crossings(right):
+    total = 0
+    for (a, x), (b, y) in combinations(links, 2):
+        above = left.index(a) - left.index(b)
+        total += above * (right.index(x) - right.index(y)) < 0
+    return total
+
+current = ("Routes", "Fares", "Alerts")
+best = min(permutations(current), key=crossings)
+print("Before:", crossings(current))
+print("After:", crossings(best), best)
+'''
+pergunta = "By changing only the order of the boxes, how many crossings does the drawing end with: 0, 1 or 2?"
+resposta = "It ends with 0. It started with 4. No link changed: Alerts moved up, because only the App, at the top, talks to it."
+
+[rodar]
+intro = "Compare the two final numbers. The rest of the program proves that nobody had to delete an arrow."
+
+[[linhas]]
+n = 1
+faz = "Brings in two tools: pairs and possible orders."
+porque = "Three boxes have 6 orders, so we can try them all."
+[[linhas]]
+n = 3
+faz = "Fixes the order of the screens."
+porque = "Moving one side at a time keeps the effect visible."
+[[linhas]]
+n = 4
+faz = "Lists the four real links."
+porque = "The drawing may change; these relationships may not."
+[[linhas]]
+n = 6
+faz = "Creates the function that measures one order of the right-hand column."
+porque = "The same ruler serves the before and the after."
+[[linhas]]
+n = 7
+faz = "Starts the count at zero."
+porque = "Each order is measured from scratch."
+[[linhas]]
+n = 8
+faz = "Takes the arrows two at a time."
+porque = "A crossing always involves a pair."
+[[linhas]]
+n = 9
+faz = "Checks which arrow starts higher up."
+porque = "A negative number means `a` is above `b`."
+[[linhas]]
+n = 10
+faz = "Adds 1 when the arrival reverses the order of the departure."
+porque = "Opposite signs give a negative product. If the two arrows share a box, the product is zero and there is no crossing."
+[[linhas]]
+n = 11
+faz = "Returns the total."
+porque = "This is the number to reduce first."
+[[linhas]]
+n = 13
+faz = "Keeps the order on the wall."
+porque = "Without measuring the starting point, you cannot show an improvement."
+[[linhas]]
+n = 14
+faz = "Tries every order and keeps the one with fewest crossings."
+porque = "With 10 boxes there would be more than 3 million orders. Drawing tools use shortcuts that come close to the best."
+[[linhas]]
+n = 15
+faz = "Shows the old measurement."
+porque = "Four places where the eye could switch arrows."
+[[linhas]]
+n = 16
+faz = "Shows the new measurement and the new order."
+porque = "The team only swaps boxes around."
+
+[arquitetura]
+decisao = "The team decided to tidy in a fixed order: crossings, bends, symmetry. The price is a drawing that is sometimes less balanced, with boxes out of the order the team uses in conversation."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Position carries meaning.** In a timeline or in layers, moving a box would change the meaning. Then accept the crossing and mark where one line passes over another.
+
+**The crossings will not go away.** Some networks cannot lie flat without crossing. The way out is to split the figure.
+"""
+[[arquitetura.opcoes]]
+nome = "Crossings, then bends, then symmetry"
+ganha = "Tackles first the defect most likely to swap one path for another."
+custa = "The result may look less elegant."
+motivo = "Chosen: at the wall, people trace paths with a finger."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Align and centre first"
+ganha = "A tidy look within minutes."
+custa = "The crossings remain, now neatly aligned."
+motivo = "Turned down: it improves the look and not the path."
+[[arquitetura.opcoes]]
+nome = "Colour every arrow"
+ganha = "Helps to separate lines that cross."
+custa = "Fails in grey print and for people who cannot tell the colours apart."
+motivo = "Turned down as the main fix. It works as reinforcement."
+
+[quebre]
+intro = "**The wrong order.** Two drafts have been measured. The team asked for the “prettiest” and put asymmetry first in the comparison."
+codigo = '''
+drawings = {
+    "symmetrical": {"crossings": 4, "bends": 0, "asymmetry": 0},
+    "uneven": {"crossings": 0, "bends": 1, "asymmetry": 2},
+}
+order = ["asymmetry", "bends", "crossings"]
+chosen = min(drawings, key=lambda d: [drawings[d][m] for m in order])
+print("Chosen:", chosen, drawings[chosen])
+'''
+ler = """
+The program runs and picks the symmetrical drawing, with 4 crossings. The lists are compared item by item, and the first item decides.
+
+The result looks good from a distance. Up close, four points in the figure leave you unsure which arrow to follow.
+"""
+conserto = '''
+drawings = {
+    "symmetrical": {"crossings": 4, "bends": 0, "asymmetry": 0},
+    "uneven": {"crossings": 0, "bends": 1, "asymmetry": 2},
+}
+order = ["crossings", "bends", "asymmetry"]
+chosen = min(drawings, key=lambda d: [drawings[d][m] for m in order])
+print("Chosen:", chosen, drawings[chosen])
+'''
+porque = "Only the order of the criteria changed. Bends and symmetry now break ties instead of leading. The draft measurements are invented for the lesson."
+
+[agora]
+pedido = """
+What if every screen talks to every service? That is 3 times 3, or 9 links. The `networkx` package has a function that says whether a network can lie flat with no crossing at all, with the boxes placed anywhere.
+
+Test the network with all nine links, and then without one of them.
+"""
+dica = "`nx.Graph(pairs)` builds the network from pairs. `nx.check_planarity(network)` returns two values, and the first says whether it is possible."
+solucao = '''
+import networkx as nx
+
+screens = ["App", "Kiosk", "Display"]
+services = ["Routes", "Fares", "Alerts"]
+pairs = [(t, s) for t in screens for s in services]
+complete, _ = nx.check_planarity(nx.Graph(pairs))
+minus_one, _ = nx.check_planarity(nx.Graph(pairs[1:]))
+print("Nine links:", complete)
+print("Without one link:", minus_one)
+'''
+explica = "With nine links the answer is `False`: no arrangement removes every crossing. It is time to stop moving boxes and split the figure, or group the services into one box. Without one link, a clean drawing already exists."
+
+[lembrar]
+resumo = "Crossings first, bends next, symmetry last."
+[[lembrar.perguntas]]
+p = "Why do crossings come before symmetry?"
+r = "Because at a crossing the reader can follow the wrong arrow and reach the wrong box. Symmetry affects comfort more than the path."
+[[lembrar.perguntas]]
+p = "What do you do when the crossings cannot be removed?"
+r = "Split the figure by question, group boxes that behave alike, or mark where one line passes over another."
+[[lembrar.perguntas]]
+p = "In an interview: is there evidence for this order, or is it taste?"
+r = "Experiments with graphs point to crossings and continuity among the factors that weigh most when people follow paths. They used abstract graphs, so I treat the order as a starting point and test it with the people who will read the drawing."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Purchase (1997), Which aesthetic has the greatest effect on human understanding?"
+url = "https://doi.org/10.1007/3-540-63938-1_67"
+apoia = "The abstract reports that reducing crossings was by far the criterion that most helped people understand the graphs in the experiment; fewer bends and more symmetry had a lesser effect. DOI 10.1007/3-540-63938-1_67."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ware and others (2002), Cognitive Measurements of Graph Aesthetics"
+url = "https://doi.org/10.1057/palgrave.ivs.9500013"
+apoia = "When people looked for shortest paths, continuity and crossings were the two most important factors after path length. DOI 10.1057/palgrave.ivs.9500013."
+[[fontes]]
+tipo = "oficial"
+texto = "NetworkX documentation: planarity"
+url = "https://networkx.org/documentation/stable/reference/algorithms/planarity.html"
+apoia = "The `check_planarity` function and what it returns."
+
+[[visuais]]
+id = "quatro"
+secao = "preveja"
+titulo = "Four crossings with four arrows"
+como = "A bad example on purpose. Trace the arrow that leaves Display. Each red circle marks a crossing, and three of them fall in almost the same place."
+alt = "Three screens on the left and three services on the right in the order Routes, Fares, Alerts; the four arrows cross at four points"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M132 32L266 114" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M266 114L253.5 113.4L259.7 103.1z" fill="#6aaeff"/><path d="M132 50L266 205" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M266 205L254.3 200.6L263.3 192.8z" fill="#6aaeff"/><path d="M132 123L266 132" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M266 132L254.6 137.2L255.4 125.3z" fill="#c084fc"/><path d="M132 205L266 41" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M266 41L263.7 53.3L254.4 45.7z" fill="#f472b6"/><circle cx="226" cy="90" r="8" fill="none" stroke="#fb8b8b" stroke-width="3"/><circle cx="199" cy="128" r="8" fill="none" stroke="#fb8b8b" stroke-width="3"/><circle cx="197" cy="125" r="8" fill="none" stroke="#fb8b8b" stroke-width="3"/><circle cx="196" cy="127" r="8" fill="none" stroke="#fb8b8b" stroke-width="3"/><rect x="14" y="16" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="47" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">App</text><rect x="14" y="98" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="129" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Kiosk</text><rect x="14" y="180" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="211" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Display</text><rect x="268" y="16" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="47" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Routes</text><rect x="268" y="98" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="129" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Fares</text><rect x="268" y="180" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="211" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Alerts</text></svg>
+'''
+[[visuais]]
+id = "limpo"
+secao = "rodar"
+titulo = "The same four arrows, no crossings"
+como = "Compare it with the previous drawing. Only the order of the right-hand column changed."
+alt = "The same screens, with the services in the order Alerts, Fares, Routes; the four arrows arrive without crossing"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M132 50L266 114" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M266 114L253.5 114.7L258.7 103.8z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M132 50L266 114"/></circle><path d="M132 32L266 41" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M266 41L254.6 46.2L255.4 34.3z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M132 32L266 41"/></circle><path d="M132 123L266 132" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M266 132L254.6 137.2L255.4 125.3z" fill="#c084fc"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M132 123L266 132"/></circle><path d="M132 205L266 205" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M266 205L255.0 211.0L255.0 199.0z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.7999999999999998s" repeatCount="indefinite" path="M132 205L266 205"/></circle><rect x="14" y="16" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="47" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">App</text><rect x="14" y="98" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="129" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Kiosk</text><rect x="14" y="180" width="118" height="50" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="73" y="211" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Display</text><rect x="268" y="16" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="47" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Alerts</text><rect x="268" y="98" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="129" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Fares</text><rect x="268" y="180" width="118" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="327" y="211" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Routes</text></svg>
+'''

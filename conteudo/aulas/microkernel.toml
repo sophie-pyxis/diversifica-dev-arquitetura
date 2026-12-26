@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "No microkernel, um núcleo pequeno faz o que é comum a todos, e cada variação entra como plug-in que cumpre um contrato."
+imagine = """
+Uma furadeira tem um motor e um encaixe. Broca, lixa e escova são peças separadas. Quem inventa uma ponta nova não abre o motor: respeita o tamanho do encaixe.
+
+O encaixe é a parte mais difícil de projetar. Se ele mudar, todas as pontas da casa deixam de servir.
+"""
+
+[preveja]
+intro = """
+**O caso.** Um laboratório fictício recebe resultados de aparelhos de marcas diferentes. Chega um modelo novo a cada dois meses, e o programa principal passou por uma validação longa: mexer nele custa semanas.
+
+O núcleo chama o plug-in do aparelho e confere o contrato: todo resultado tem `amostra` e `valor`, e nada mais.
+"""
+codigo = '''
+def aparelho_a(linha):
+    amostra, valor = linha.split(";")
+    return {"amostra": amostra, "valor": float(valor)}
+
+def aparelho_b(linha):
+    valor, amostra = linha.split("|")
+    return {"amostra": amostra, "valor": float(valor)}
+
+plugins = {"A": aparelho_a, "B": aparelho_b}
+
+def nucleo(aparelho, linha):
+    resultado = plugins[aparelho](linha)
+    if sorted(resultado) != ["amostra", "valor"]:
+        raise ValueError("contrato quebrado")
+    return resultado
+
+print(nucleo("A", "S1;4.2"))
+print(nucleo("B", "5.1|S2"))
+'''
+pergunta = "O aparelho B manda o número antes da amostra. O que o núcleo mostra em `amostra` para ele: `5.1` ou `S2`?"
+resposta = "Mostra `S2`. O plug-in B conhece a ordem estranha e a desfaz. O núcleo recebe os dois resultados no mesmo formato e não sabe que existe diferença."
+
+[rodar]
+intro = "Procure no núcleo o nome de alguma marca ou separador. Não há. Essa ausência é o estilo."
+
+[[linhas]]
+n = 1
+faz = "Cria o plug-in do aparelho A."
+porque = "Ele guarda tudo o que é próprio dessa marca."
+[[linhas]]
+n = 2
+faz = "Separa a linha no ponto e vírgula."
+porque = "Se o formato da marca mudar, só esta função muda."
+[[linhas]]
+n = 3
+faz = "Devolve o resultado no formato do contrato."
+porque = "É aqui que a diferença termina."
+[[linhas]]
+n = 5
+faz = "Cria o plug-in do aparelho B."
+porque = "Ele não conhece o A. Plug-ins não dependem uns dos outros."
+[[linhas]]
+n = 6
+faz = "Lê o valor antes da amostra."
+porque = "A marca B escreve ao contrário."
+[[linhas]]
+n = 7
+faz = "Devolve no mesmo formato do A."
+porque = "Quem usa o resultado não precisa saber de onde veio."
+[[linhas]]
+n = 9
+faz = "Registra os plug-ins disponíveis."
+porque = "Incluir uma marca é acrescentar uma entrada aqui."
+[[linhas]]
+n = 11
+faz = "Começa o núcleo."
+porque = "É a parte validada, que deve mudar pouco."
+[[linhas]]
+n = 12
+faz = "Acha o plug-in e o chama."
+porque = "O núcleo sabe chamar, e não sabe como a leitura é feita."
+[[linhas]]
+n = 13
+faz = "Confere os campos recebidos."
+porque = "Contrato que ninguém confere vira costume."
+[[linhas]]
+n = 14
+faz = "Recusa quem não cumpre."
+porque = "Melhor parar aqui do que gravar um exame errado."
+[[linhas]]
+n = 15
+faz = "Devolve o resultado aceito."
+porque = "Daqui em diante o caminho é igual para todas as marcas."
+[[linhas]]
+n = 17
+faz = "Processa uma linha do aparelho A."
+porque = "A ordem já é a esperada."
+[[linhas]]
+n = 18
+faz = "Processa uma linha do aparelho B."
+porque = "A ordem invertida foi resolvida no plug-in."
+
+[arquitetura]
+decisao = "O laboratório fixou um núcleo pequeno, com contrato de dois campos, e um plug-in por aparelho, testado sozinho. O preço é cuidar da versão do contrato e tratar falha de plug-in sem parar os outros."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As variações pararam.** Com dois aparelhos que nunca mudam, uma condição no código custa menos.
+
+**Os plug-ins precisam conversar.** Se um depende do resultado do outro, o isolamento acabou e o problema pede outro desenho.
+"""
+[[arquitetura.opcoes]]
+nome = "Núcleo e plug-ins com contrato"
+ganha = "Aparelho novo sem mexer na parte validada."
+custa = "Contrato difícil de mudar depois de publicado."
+motivo = "Escolhida: há novidade a cada dois meses e validação cara."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Condições no programa principal"
+ganha = "Direto e sem peças novas."
+custa = "Cada aparelho mexe no núcleo e repete a validação."
+motivo = "Recusada: seriam seis validações por ano."
+[[arquitetura.opcoes]]
+nome = "Um programa separado por aparelho"
+ganha = "Isolamento total."
+custa = "Conferência e gravação repetidas em cada programa."
+motivo = "Recusada: a parte comum é maior do que a diferença."
+
+[quebre]
+intro = "**Um plug-in derruba o lote.** O aparelho C usa vírgula decimal. Ele é o segundo de três na fila."
+codigo = '''
+def aparelho_a(linha):
+    amostra, valor = linha.split(";")
+    return {"amostra": amostra, "valor": float(valor)}
+
+plugins = {"A": aparelho_a, "C": aparelho_a}
+chegada = [("A", "S1;4.2"), ("C", "S2;7,3"), ("A", "S3;3.9")]
+for aparelho, linha in chegada:
+    print(plugins[aparelho](linha))
+'''
+ler = """
+A primeira amostra sai. Na segunda, `ValueError: could not convert string to float: '7,3'` encerra o programa. A amostra S3, que estava certa, nunca foi lida.
+
+O texto diz qual valor falhou. O problema de desenho é outro: o plug-in roda no mesmo processo do núcleo, e a falha dele virou falha de todos.
+"""
+conserto = '''
+def aparelho_a(linha):
+    amostra, valor = linha.split(";")
+    return {"amostra": amostra, "valor": float(valor)}
+
+plugins = {"A": aparelho_a, "C": aparelho_a}
+chegada = [("A", "S1;4.2"), ("C", "S2;7,3"), ("A", "S3;3.9")]
+prontos, recusados = [], []
+for aparelho, linha in chegada:
+    try:
+        prontos.append(plugins[aparelho](linha)["amostra"])
+    except ValueError as erro:
+        recusados.append((aparelho, str(erro)))
+print("Prontos:", prontos)
+print("Recusados:", recusados)
+'''
+porque = "O núcleo cerca cada chamada, guarda o motivo e segue. Isso protege de exceções, e não de um plug-in que trava ou consome toda a memória. Para código de terceiros, use um processo separado."
+
+[agora]
+pedido = """
+O contrato vai ganhar um campo novo na versão 3. O núcleo ainda aceita só as versões 1 e 2.
+
+Cada plug-in candidato declara a versão que usa: A usa 1, B usa 2 e o leitor novo usa 3. Ative os aceitos e recuse os outros na hora de carregar, antes de chegar qualquer exame.
+"""
+dica = "Compare a versão declarada com uma lista de versões aceitas. Guarde os ativos em outra lista."
+solucao = '''
+aceitos = [1, 2]
+candidatos = {"A": 1, "B": 2, "leitor_novo": 3}
+ativos = []
+for nome, versao in candidatos.items():
+    if versao in aceitos:
+        ativos.append(nome)
+        print(nome, "ativo")
+    else:
+        print(nome, "recusado: contrato", versao)
+print(ativos)
+'''
+explica = "O leitor novo é recusado na carga, com um motivo claro. Aceitar duas versões ao mesmo tempo dá prazo para atualizar os plug-ins antigos. Em Python, pacotes instalados podem anunciar plug-ins por pontos de entrada, que o núcleo descobre com `importlib.metadata`."
+
+[lembrar]
+resumo = "Núcleo pequeno, contrato conferido, variação do lado de fora."
+[[lembrar.perguntas]]
+p = "O que deve ficar no núcleo?"
+r = "O que é igual para todos: chamar, conferir, gravar e registrar falhas."
+[[lembrar.perguntas]]
+p = "Por que o contrato é a parte mais cara?"
+r = "Porque muitos plug-ins dependem dele, e alguns são de outras equipes. Mudar exige conviver com duas versões."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quando você não usaria microkernel?"
+r = "Quando há poucas variações estáveis ou quando elas precisam se coordenar. Um contrato de extensão sem quem estenda é custo puro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Birsan (2005), On Plug-ins and Extensible Architectures"
+url = "https://doi.org/10.1145/1053331.1053345"
+apoia = "Como arquiteturas de plug-in passaram de acréscimo a base das próprias aplicações. DOI 10.1145/1053331.1053345."
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1979), Designing Software for Ease of Extension and Contraction"
+url = "https://doi.org/10.1109/TSE.1979.234169"
+apoia = "Projetar software em um conjunto mínimo e extensões pequenas, com atenção a quem usa quem. DOI 10.1109/TSE.1979.234169."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: importlib.metadata"
+url = "https://docs.python.org/pt-br/3/library/importlib.metadata.html"
+apoia = "Como um programa descobre pontos de entrada anunciados por pacotes instalados."
+
+[[visuais]]
+id = "encaixe"
+secao = "rodar"
+titulo = "O encaixe é igual; o que está fora muda"
+como = "O núcleo fica em cima. Cada plug-in encaixa pelo mesmo conector de dois campos. O tracejado é o aparelho que ainda vai chegar."
+alt = "Núcleo com três encaixes iguais; plug-in A e plug-in B ligados e um encaixe livre para o próximo aparelho"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="14" width="360" height="92" rx="14" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="46" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">Núcleo</text><text x="200" y="72" font-size="15" fill="#c9d5e2" text-anchor="middle">confere, grava, registra falhas</text><path d="M49 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M65 113v9M85 113v9" stroke="#facc15" stroke-width="4"/><path d="M174 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M190 113v9M210 113v9" stroke="#facc15" stroke-width="4"/><path d="M299 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M315 113v9M335 113v9" stroke="#facc15" stroke-width="4"/><path d="M75 176V134" stroke="#6aaeff" stroke-width="3"/><path d="M200 176V134" stroke="#34d399" stroke-width="3"/><path d="M325 176V134" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 5"/><rect x="20" y="178" width="110" height="58" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Plug-in A</text><text x="75" y="223" font-size="15" fill="#c9d5e2" text-anchor="middle">ponto e vírg.</text><rect x="145" y="178" width="110" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Plug-in B</text><text x="200" y="223" font-size="15" fill="#c9d5e2" text-anchor="middle">barra</text><rect x="270" y="178" width="110" height="58" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><text x="325" y="213" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">próximo</text><text x="200" y="272" font-size="16" fill="#facc15" text-anchor="middle">contrato: amostra e valor</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M75 176V130"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 176V130"/></circle></svg>
+'''
+[[visuais]]
+id = "carga"
+secao = "agora"
+titulo = "O plug-in passa por conferência antes de receber trabalho"
+como = "Estados. Comece no ponto claro. Só um plug-in com contrato aceito fica ativo."
+alt = "Plug-in achado vira ativo se a versão for aceita, ou recusado se não for; ativo vira isolado se falhar"
+spec = '''{"title": "", "type": "state", "width": 540, "represents": "a vida de um plug-in", "states": [{"id": "a", "label": "Achado", "col": 0, "row": 0, "initial": true}, {"id": "b", "label": "Ativo", "col": 1, "row": 0}, {"id": "c", "label": "Recusado", "col": 0, "row": 1, "final": true}, {"id": "d", "label": "Isolado", "col": 1, "row": 1}], "transitions": [{"from": "a", "to": "b", "label": "versão 1 ou 2"}, {"from": "a", "to": "c", "label": "versão 3"}, {"from": "b", "to": "d", "label": "falha"}]}'''

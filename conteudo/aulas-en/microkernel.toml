@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In a microkernel, a small core does what everyone shares, and each variation comes in as a plug-in that honours a contract."
+imagine = """
+A drill has a motor and a chuck. The bit, the sander and the brush are separate pieces. Someone who invents a new attachment does not open the motor: they respect the size of the chuck.
+
+The chuck is the hardest part to design. If it changes, every attachment in the house stops fitting.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional laboratory receives results from devices of different brands. A new model arrives every two months, and the main program went through a long validation: touching it costs weeks.
+
+The core calls the device's plug-in and checks the contract: every result has `sample` and `value`, and nothing else.
+"""
+codigo = '''
+def device_a(line):
+    sample, value = line.split(";")
+    return {"sample": sample, "value": float(value)}
+
+def device_b(line):
+    value, sample = line.split("|")
+    return {"sample": sample, "value": float(value)}
+
+plugins = {"A": device_a, "B": device_b}
+
+def core(device, line):
+    result = plugins[device](line)
+    if sorted(result) != ["sample", "value"]:
+        raise ValueError("broken contract")
+    return result
+
+print(core("A", "S1;4.2"))
+print(core("B", "5.1|S2"))
+'''
+pergunta = "Device B sends the number before the sample. What does the core show in `sample` for it: `5.1` or `S2`?"
+resposta = "It shows `S2`. Plug-in B knows the odd order and undoes it. The core receives both results in the same shape and does not know there is a difference."
+
+[rodar]
+intro = "Look in the core for the name of a brand or a separator. There is none. That absence is the style."
+
+[[linhas]]
+n = 1
+faz = "Creates the plug-in for device A."
+porque = "It holds everything specific to that brand."
+[[linhas]]
+n = 2
+faz = "Splits the line at the semicolon."
+porque = "If the brand's format changes, only this function changes."
+[[linhas]]
+n = 3
+faz = "Returns the result in the contract's shape."
+porque = "This is where the difference ends."
+[[linhas]]
+n = 5
+faz = "Creates the plug-in for device B."
+porque = "It does not know about A. Plug-ins do not depend on each other."
+[[linhas]]
+n = 6
+faz = "Reads the value before the sample."
+porque = "Brand B writes them the other way round."
+[[linhas]]
+n = 7
+faz = "Returns the same shape as A."
+porque = "Whoever uses the result need not know where it came from."
+[[linhas]]
+n = 9
+faz = "Registers the available plug-ins."
+porque = "Adding a brand means adding an entry here."
+[[linhas]]
+n = 11
+faz = "Starts the core."
+porque = "It is the validated part, which should seldom change."
+[[linhas]]
+n = 12
+faz = "Finds the plug-in and calls it."
+porque = "The core knows how to call it, not how the reading is done."
+[[linhas]]
+n = 13
+faz = "Checks the fields received."
+porque = "A contract nobody checks becomes a habit."
+[[linhas]]
+n = 14
+faz = "Refuses one that does not comply."
+porque = "Better to stop here than to save a wrong test result."
+[[linhas]]
+n = 15
+faz = "Returns the accepted result."
+porque = "From here on, the path is the same for every brand."
+[[linhas]]
+n = 17
+faz = "Processes a line from device A."
+porque = "The order is already the expected one."
+[[linhas]]
+n = 18
+faz = "Processes a line from device B."
+porque = "The reversed order was solved in the plug-in."
+
+[arquitetura]
+decisao = "The laboratory settled on a small core with a two-field contract, and one plug-in per device, tested on its own. The price is looking after the contract's version and handling a failing plug-in without stopping the others."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The variations have stopped.** With two devices that never change, a condition in the code costs less.
+
+**Plug-ins need to talk to each other.** If one depends on another's result, isolation is over and the problem calls for another design.
+"""
+[[arquitetura.opcoes]]
+nome = "Core and plug-ins with a contract"
+ganha = "A new device without touching the validated part."
+custa = "A contract that is hard to change once published."
+motivo = "Chosen: there is something new every two months and validation is costly."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Conditions in the main program"
+ganha = "Direct, with no new pieces."
+custa = "Each device touches the core and repeats the validation."
+motivo = "Turned down: that would mean six validations a year."
+[[arquitetura.opcoes]]
+nome = "A separate program per device"
+ganha = "Total isolation."
+custa = "Checking and saving repeated in every program."
+motivo = "Turned down: the shared part is bigger than the difference."
+
+[quebre]
+intro = "**One plug-in brings down the batch.** Device C uses a decimal comma. It is second of three in the queue."
+codigo = '''
+def device_a(line):
+    sample, value = line.split(";")
+    return {"sample": sample, "value": float(value)}
+
+plugins = {"A": device_a, "C": device_a}
+arrivals = [("A", "S1;4.2"), ("C", "S2;7,3"), ("A", "S3;3.9")]
+for device, line in arrivals:
+    print(plugins[device](line))
+'''
+ler = """
+The first sample comes out. On the second, `ValueError: could not convert string to float: '7,3'` ends the program. Sample S3, which was fine, was never read.
+
+The text says which value failed. The design problem is another one: the plug-in runs in the same process as the core, and its failure became everyone's failure.
+"""
+conserto = '''
+def device_a(line):
+    sample, value = line.split(";")
+    return {"sample": sample, "value": float(value)}
+
+plugins = {"A": device_a, "C": device_a}
+arrivals = [("A", "S1;4.2"), ("C", "S2;7,3"), ("A", "S3;3.9")]
+done, rejected = [], []
+for device, line in arrivals:
+    try:
+        done.append(plugins[device](line)["sample"])
+    except ValueError as erro:
+        rejected.append((device, str(erro)))
+print("Done:", done)
+print("Rejected:", rejected)
+'''
+porque = "The core fences each call, keeps the reason and moves on. This protects against exceptions, not against a plug-in that hangs or eats all the memory. For third-party code, use a separate process."
+
+[agora]
+pedido = """
+The contract will gain a new field in version 3. The core still accepts only versions 1 and 2.
+
+Each candidate plug-in declares the version it uses: A uses 1, B uses 2 and the new reader uses 3. Activate the accepted ones and refuse the others at load time, before any test result arrives.
+"""
+dica = "Compare the declared version with a list of accepted versions. Keep the active ones in another list."
+solucao = '''
+accepted = [1, 2]
+candidates = {"A": 1, "B": 2, "new_reader": 3}
+active = []
+for name, version in candidates.items():
+    if version in accepted:
+        active.append(name)
+        print(name, "active")
+    else:
+        print(name, "rejected: contract", version)
+print(active)
+'''
+explica = "The new reader is refused at load time, with a clear reason. Accepting two versions at once gives people time to update the old plug-ins. In Python, installed packages can announce plug-ins through entry points, which the core discovers with `importlib.metadata`."
+
+[lembrar]
+resumo = "Small core, checked contract, variation on the outside."
+[[lembrar.perguntas]]
+p = "What should stay in the core?"
+r = "What is the same for everyone: calling, checking, saving and recording failures."
+[[lembrar.perguntas]]
+p = "Why is the contract the most expensive part?"
+r = "Because many plug-ins depend on it, and some belong to other teams. Changing it means living with two versions."
+[[lembrar.perguntas]]
+p = "In an interview: when would you not use a microkernel?"
+r = "When there are few, stable variations or when they need to coordinate. An extension contract with nobody extending it is pure cost."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Birsan (2005), On Plug-ins and Extensible Architectures"
+url = "https://doi.org/10.1145/1053331.1053345"
+apoia = "How plug-in architectures went from an add-on to the foundation of applications themselves. DOI 10.1145/1053331.1053345."
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1979), Designing Software for Ease of Extension and Contraction"
+url = "https://doi.org/10.1109/TSE.1979.234169"
+apoia = "Designing software as a minimal subset and small extensions, with attention to what uses what. DOI 10.1109/TSE.1979.234169."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: importlib.metadata"
+url = "https://docs.python.org/3/library/importlib.metadata.html"
+apoia = "How a program discovers entry points announced by installed packages."
+
+[[visuais]]
+id = "encaixe"
+secao = "rodar"
+titulo = "The socket is the same; what is outside changes"
+como = "The core sits at the top. Each plug-in fits through the same two-field connector. The dashed one is the device yet to arrive."
+alt = "Core with three identical sockets; plug-in A and plug-in B connected and one free socket for the next device"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="14" width="360" height="92" rx="14" fill="#322a46" stroke="#c084fc" stroke-width="3"/><text x="200" y="46" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="700">Core</text><text x="200" y="72" font-size="15" fill="#c9d5e2" text-anchor="middle">checks, saves, records failures</text><path d="M49 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M65 113v9M85 113v9" stroke="#facc15" stroke-width="4"/><path d="M174 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M190 113v9M210 113v9" stroke="#facc15" stroke-width="4"/><path d="M299 106v22h52v-22" fill="#0f1419" stroke="#facc15" stroke-width="3"/><path d="M315 113v9M335 113v9" stroke="#facc15" stroke-width="4"/><path d="M75 176V134" stroke="#6aaeff" stroke-width="3"/><path d="M200 176V134" stroke="#34d399" stroke-width="3"/><path d="M325 176V134" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 5"/><rect x="20" y="178" width="110" height="58" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="75" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Plug-in A</text><text x="75" y="223" font-size="15" fill="#c9d5e2" text-anchor="middle">semicolon</text><rect x="145" y="178" width="110" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Plug-in B</text><text x="200" y="223" font-size="15" fill="#c9d5e2" text-anchor="middle">bar</text><rect x="270" y="178" width="110" height="58" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><text x="325" y="213" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">next</text><text x="200" y="272" font-size="16" fill="#facc15" text-anchor="middle">contract: sample and value</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M75 176V130"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 176V130"/></circle></svg>
+'''
+[[visuais]]
+id = "carga"
+secao = "agora"
+titulo = "A plug-in is checked before it receives any work"
+como = "States. Start at the light dot. Only a plug-in with an accepted contract becomes active."
+alt = "A found plug-in becomes active if the version is accepted, or refused if not; an active one becomes isolated if it fails"
+spec = '''{"title": "", "type": "state", "width": 540, "represents": "the life of a plug-in", "states": [{"id": "a", "label": "Found", "col": 0, "row": 0, "initial": true}, {"id": "b", "label": "Active", "col": 1, "row": 0}, {"id": "c", "label": "Refused", "col": 0, "row": 1, "final": true}, {"id": "d", "label": "Isolated", "col": 1, "row": 1}], "transitions": [{"from": "a", "to": "b", "label": "version 1 or 2"}, {"from": "a", "to": "c", "label": "version 3"}, {"from": "b", "to": "d", "label": "fails"}]}'''

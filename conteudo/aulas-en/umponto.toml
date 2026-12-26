@@ -1,0 +1,192 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Write the figure's conclusion before you draw. Then keep only the boxes that prove that sentence."
+imagine = """
+Someone photographing a cake for a menu decides first what the photo should say: “it has three layers”. So they cut a slice, turn it towards the camera, and take the patterned cloth, the jug and the phone off the table.
+
+An architecture figure asks for the same cut. The sentence comes first, and the rest of the table goes.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional health centre wants funding for a second records server. The manager has one figure and one minute. The current drawing shows all eight pieces of the centre, and nobody can find the problem.
+
+The chosen sentence is: “without Records, the service stops”. The program walks the dependencies and separates the pieces that prove the sentence.
+"""
+codigo = '''
+dependencies = {"Kiosk": ["Ticket"], "Screen": ["Ticket"], "Ticket": ["Records"], "Records": [],
+                "Stock": ["Orders"], "Orders": [], "Payroll": ["Timesheet"], "Timesheet": []}
+target = "Records"
+kept = [target]
+for _ in dependencies:
+    for piece, uses in dependencies.items():
+        if piece not in kept and any(u in kept for u in uses):
+            kept.append(piece)
+print(f"Title: without {target}, pieces stopped: {len(kept) - 1}")
+print(f"Boxes in the drawing: {len(kept)} of {len(dependencies)}")
+print(", ".join(sorted(kept)))
+'''
+pergunta = "How many boxes stay in the drawing: 2, 4 or 8?"
+resposta = "It keeps 4: Records, Ticket, which depends on it, and Kiosk and Screen, which depend on Ticket. The other four pieces exist, but they do not prove the sentence."
+
+[rodar]
+intro = "Watch the `kept` list. It starts with one piece and grows until it finds nobody else that depends on it."
+
+[[linhas]]
+n = 1
+faz = "Describes what each piece depends on."
+porque = "The figure's cut comes from the model, not from the taste of the person drawing."
+[[linhas]]
+n = 2
+faz = "Completes the model with the support pieces."
+porque = "They are real and important, only for another figure."
+[[linhas]]
+n = 3
+faz = "Chooses the piece in the sentence."
+porque = "The conclusion is about Records, so the figure starts there."
+[[linhas]]
+n = 4
+faz = "Starts with that single piece."
+porque = "Every extra box has to earn its place."
+[[linhas]]
+n = 5
+faz = "Repeats the search once per piece in the model."
+porque = "That is enough to follow the longest possible chain."
+[[linhas]]
+n = 6
+faz = "Looks at each piece and what it uses."
+porque = "We are looking for who depends on the target, not for what the target depends on."
+[[linhas]]
+n = 7
+faz = "Checks whether the piece is still out and uses one that was kept."
+porque = "This brings out the indirect effect: Kiosk depends on Ticket, which depends on Records."
+[[linhas]]
+n = 8
+faz = "Keeps the affected piece."
+porque = "It counts from the next check on, and the chain moves forward."
+[[linhas]]
+n = 9
+faz = "Writes the title with the measured number."
+porque = "The title states the conclusion, and the figure must support the same number."
+[[linhas]]
+n = 10
+faz = "Shows the size of the cut."
+porque = "Half the boxes went, and the proof is intact."
+[[linhas]]
+n = 11
+faz = "Lists the boxes in alphabetical order."
+porque = "A fixed order helps you compare two versions of the figure."
+
+[arquitetura]
+decisao = "The centre chose one figure per conclusion, with the title written first and the cut taken from the model. The price is keeping several small figures and accepting that none of them shows the whole centre."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The question is “what exists here?”.** An inventory needs the full list, and a table usually serves better.
+
+**The conclusion has changed.** If Records gains a second server, the title becomes false and the whole figure has to be redone.
+"""
+[[arquitetura.opcoes]]
+nome = "One figure per conclusion"
+ganha = "The reader finds the message in the title and the proof right below."
+custa = "More figures to keep up to date."
+motivo = "Chosen: there is one minute and one decision to make."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One complete drawing with a coloured highlight"
+ganha = "Shows where the problem sits in the whole."
+custa = "Eight boxes compete for attention with the four that matter."
+motivo = "Turned down for the funding request. It goes in the appendix."
+[[arquitetura.opcoes]]
+nome = "Text only, no figure"
+ganha = "Quick to write and to correct."
+custa = "Readers have to assemble the chain of dependencies in their heads."
+motivo = "Turned down: the indirect chain is the surprising part."
+
+[quebre]
+intro = "**A title the figure does not prove.** In a hurry, someone counted only the pieces that depend on Records directly and put that number in the title."
+codigo = '''
+dependencies = {"Kiosk": ["Ticket"], "Screen": ["Ticket"], "Ticket": ["Records"], "Records": []}
+direct = [p for p, uses in dependencies.items() if "Records" in uses]
+print(f"Title: without Records, pieces stopped: {len(direct)}")
+'''
+ler = """
+The program runs and the title says 1 piece stopped. On the day of the failure, three stop: Ticket, Kiosk and Screen.
+
+A conclusion written before the drawing is a hypothesis. It has to be checked against the model, or the figure persuades people of something wrong.
+"""
+conserto = '''
+dependencies = {"Kiosk": ["Ticket"], "Screen": ["Ticket"], "Ticket": ["Records"], "Records": []}
+all_hit = {"Records"}
+for _ in dependencies:
+    all_hit |= {p for p, uses in dependencies.items() if all_hit & set(uses)}
+print(f"Title: without Records, pieces stopped: {len(all_hit) - 1}")
+'''
+porque = "Here `all_hit` is a set, and the `|=` operator adds whoever depends on something already in it. Repeating it follows the chain to the end, and the title now says what really happens."
+
+[agora]
+pedido = """
+The centre has another conclusion to show: “without Orders, Stock stops”. Write a function that takes the target and returns the pieces in the figure.
+
+Use it for both conclusions. Do the figures share any box?
+"""
+dica = "Turn the target into a parameter. To find the boxes two sets share, use `&`."
+solucao = '''
+dependencies = {"Kiosk": ["Ticket"], "Screen": ["Ticket"], "Ticket": ["Records"], "Records": [],
+                "Stock": ["Orders"], "Orders": [], "Payroll": ["Timesheet"], "Timesheet": []}
+def figure(target):
+    kept = {target}
+    for _ in dependencies:
+        kept |= {p for p, uses in dependencies.items() if kept & set(uses)}
+    return kept
+
+for target in ["Records", "Orders"]:
+    print(f"Figure {target}: {sorted(figure(target))}")
+print(len(figure("Records") & figure("Orders")))
+'''
+explica = "The figures share no box. Putting both in one image would send the reader looking for a relationship that does not exist. When two conclusions share no boxes, they call for two figures."
+
+[lembrar]
+resumo = "First the sentence, then the cut, then the drawing."
+[[lembrar.perguntas]]
+p = "Which title is better: “Health centre architecture” or “Without Records, the service stops”?"
+r = "The second. It states the conclusion and lets the reader check the proof in the figure."
+[[lembrar.perguntas]]
+p = "What do you do with a true box that does not help to prove the sentence?"
+r = "Leave it out of this figure. It may be the central piece of another."
+[[lembrar.perguntas]]
+p = "In an interview: someone asks for “one drawing with everything”. What do you answer?"
+r = "I ask which decision the drawing supports. I deliver one figure for that decision and put the full inventory in an appendix, with a date."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Borkin and others (2016), Beyond Memorability: Visualization Recognition and Recall"
+url = "https://doi.org/10.1109/TVCG.2015.2467732"
+apoia = "In this study of data visualisations, titles and supporting text that state the message helped people to recognise and recall. Applying the finding to diagrams is our own extension. DOI 10.1109/TVCG.2015.2467732."
+[[fontes]]
+tipo = "cientifica"
+texto = "Störrle (2016), Diagram Size vs. Layout Flaws: Understanding Quality Factors of UML Diagrams"
+url = "https://doi.org/10.1145/2961111.2962609"
+apoia = "Measured how size and layout flaws affect the understanding of UML diagrams. DOI 10.1145/2961111.2962609."
+[[fontes]]
+tipo = "cientifica"
+texto = "Franconeri and others (2021), The Science of Visual Data Communication: What Works"
+url = "https://doi.org/10.1177/15291006211051956"
+apoia = "Good figures guide attention and avoid overloading working memory. DOI 10.1177/15291006211051956."
+
+[[visuais]]
+id = "figura"
+secao = "rodar"
+titulo = "Without Records, three pieces stop"
+como = "Follow the arrows from the red piece. They show the path of the failure: whatever is below stops too."
+alt = "Records, marked with an X, stops Ticket; Ticket stops Kiosk and Screen"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="110" y="14" width="180" height="54" rx="10" fill="#43242a" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="47" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">✕ Records</text><path d="M200 68L200 116" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M200 116L194.0 105.0L206.0 105.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 68L200 116"/></circle><text x="212" y="98" font-size="16" fill="#fb8b8b" text-anchor="start">stops</text><rect x="110" y="120" width="180" height="50" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="151" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Ticket</text><path d="M200 170L200 196L105 196L105 226" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M105 226L99.0 215.0L111.0 215.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 170L200 196L105 196L105 226"/></circle><path d="M200 170L200 196L295 196L295 226" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M295 226L289.0 215.0L301.0 215.0z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M200 170L200 196L295 196L295 226"/></circle><rect x="25" y="230" width="160" height="46" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="105" y="259" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Kiosk</text><rect x="215" y="230" width="160" height="46" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="295" y="259" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Screen</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "agora"
+titulo = "The sentence comes before the box"
+como = "Read from left to right. If the check fails, go back to the sentence, not to the drawing."
+alt = "Four steps in sequence: write the sentence, check it against the model, cut the boxes and draw"
+spec = '''{"title": "", "type": "chevrons", "represents": "the order of work for a figure", "steps": [{"label": "Sentence", "sub": "the conclusion"}, {"label": "Check", "sub": "in the model"}, {"label": "Cut", "sub": "what is extra"}, {"label": "Draw", "sub": "only the proof"}]}'''

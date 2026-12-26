@@ -1,0 +1,232 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um monólito é um sistema entregue como uma peça só. Para uma equipe pequena com um assunto ainda em mudança, isso costuma ser força, e não atraso."
+imagine = """
+Uma padaria de bairro faz massa, forno e balcão no mesmo cômodo. Quem percebe que o pão acabou fala com quem está no forno, e a conta fecha na hora. Ninguém abriria três prédios para isso.
+
+Quando a padaria vende para trinta mercados, o cômodo aperta. O problema então é o tamanho, e não o fato de ter sido um cômodo só.
+"""
+
+[preveja]
+intro = """
+**O caso.** A padaria fictícia Grão da Serra tem quatro pessoas na tecnologia e aceita encomendas pelo site. A regra: um pedido só vale se houver pão no estoque.
+
+No monólito, pedido e estoque moram no mesmo banco. O programa grava os dois em uma **transação**: ou tudo vale, ou nada vale.
+"""
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE estoque (item TEXT, qtd INT CHECK (qtd >= 0))")
+banco.execute("CREATE TABLE pedido (item TEXT, qtd INT)")
+banco.execute("INSERT INTO estoque VALUES ('pão', 5)")
+for qtd in [3, 4]:
+    try:
+        with banco:
+            banco.execute("INSERT INTO pedido VALUES ('pão', ?)", (qtd,))
+            banco.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
+        print(qtd, "gravado")
+    except sqlite3.IntegrityError:
+        print(qtd, "nada gravado")
+print("Pedidos:", banco.execute("SELECT count(*) FROM pedido").fetchone()[0])
+'''
+pergunta = "São 5 pães e dois pedidos, de 3 e de 4. Quantos pedidos ficam no banco: 0, 1 ou 2?"
+resposta = "Fica 1. O segundo pedido chegou a ser escrito, mas o estoque ficaria negativo, a regra `CHECK` recusou, e o banco desfez as duas escritas juntas."
+
+[rodar]
+intro = "Olhe a segunda volta do laço. O `INSERT` funciona e mesmo assim o pedido some, porque o passo seguinte falhou."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite, um banco que vem com o Python."
+porque = "O exemplo usa um banco de verdade, na memória."
+[[linhas]]
+n = 3
+faz = "Abre um só banco para tudo."
+porque = "É esta escolha que torna a transação possível."
+[[linhas]]
+n = 4
+faz = "Cria o estoque, que nunca fica negativo."
+porque = "A regra mora no banco e vale para qualquer parte do programa."
+[[linhas]]
+n = 5
+faz = "Cria a tabela de pedidos."
+porque = "Ela é de outro módulo, na mesma casa."
+[[linhas]]
+n = 6
+faz = "Começa o dia com 5 pães."
+porque = "Dá para atender só um dos dois pedidos."
+[[linhas]]
+n = 7
+faz = "Recebe um pedido de 3 e outro de 4."
+porque = "O segundo é o caso que interessa."
+[[linhas]]
+n = 8
+faz = "Prepara-se para uma recusa do banco."
+porque = "Faltar pão é uma situação esperada, e não um defeito."
+[[linhas]]
+n = 9
+faz = "Abre a transação."
+porque = "Com `with`, o banco confirma no fim ou desfaz se houver erro."
+[[linhas]]
+n = 10
+faz = "Escreve o pedido."
+porque = "Até o fim do bloco, a escrita é provisória."
+[[linhas]]
+n = 11
+faz = "Baixa o estoque."
+porque = "Se esta linha falhar, a anterior também não vale."
+[[linhas]]
+n = 12
+faz = "Informa que valeu."
+porque = "Só chega aqui quem passou pelas duas escritas."
+[[linhas]]
+n = 13
+faz = "Recebe a recusa da regra."
+porque = "O `CHECK` do estoque gera `IntegrityError`."
+[[linhas]]
+n = 14
+faz = "Informa que nada ficou."
+porque = "Quem atende pode oferecer outra quantidade."
+[[linhas]]
+n = 15
+faz = "Conta os pedidos que ficaram."
+porque = "O número bate com o pão que saiu, sem código de compensação."
+
+[arquitetura]
+decisao = "A padaria ficou com um monólito dividido em módulos, um banco e uma entrega. O preço é entregar tudo junto e manter disciplina: um módulo não lê a tabela do outro sem passar pela função dele."
+validade = """
+Reveja a decisão se uma destas condições for medida:
+
+**A esteira vira fila.** Equipes esperam umas pelas outras para entregar, toda semana.
+
+**Uma parte precisa de outra escala ou de outro risco.** Por exemplo, o site recebe cem vezes mais acesso do que a produção.
+
+**A fronteira ficou estável.** Um módulo com limite provado custa menos para sair.
+"""
+[[arquitetura.opcoes]]
+nome = "Monólito com módulos"
+ganha = "Uma transação, uma entrega, um lugar para procurar defeito."
+custa = "Tudo sai junto, e a fronteira depende de disciplina e de teste."
+motivo = "Escolhida: quatro pessoas e um cardápio que muda toda semana."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Serviços separados desde o começo"
+ganha = "Cada parte com entrega própria."
+custa = "Rede, dois bancos e código para desfazer pedido sem estoque."
+motivo = "Recusada: a fronteira entre pedido e produção ainda muda."
+[[arquitetura.opcoes]]
+nome = "Monólito sem divisão interna"
+ganha = "O começo mais rápido."
+custa = "Em meses, qualquer mudança mexe em tudo."
+motivo = "Recusada: sairia caro separar depois."
+
+[quebre]
+intro = "**Dividir cedo demais.** A equipe pôs pedido e estoque em dois bancos, um por serviço, e manteve o mesmo raciocínio."
+codigo = '''
+import sqlite3
+
+pedidos_db = sqlite3.connect(":memory:")
+estoque_db = sqlite3.connect(":memory:")
+pedidos_db.execute("CREATE TABLE pedido (qtd INT)")
+estoque_db.execute("CREATE TABLE estoque (qtd INT CHECK (qtd >= 0))")
+estoque_db.execute("INSERT INTO estoque VALUES (5)")
+for qtd in [3, 4]:
+    with pedidos_db:
+        pedidos_db.execute("INSERT INTO pedido VALUES (?)", (qtd,))
+    try:
+        with estoque_db:
+            estoque_db.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
+    except sqlite3.IntegrityError:
+        pass
+print("Pedidos gravados:", pedidos_db.execute("SELECT count(*) FROM pedido").fetchone()[0])
+print("Sobra:", estoque_db.execute("SELECT qtd FROM estoque").fetchone()[0])
+'''
+ler = """
+Agora são 2 pedidos gravados e sobram 2 pães. O segundo cliente tem confirmação de um pão que não existe.
+
+Cada banco cumpriu a sua transação. Nenhuma delas cobre os dois. Uma saga resolveria, com um passo para desfazer o pedido, e isso é mais código, mais estados e mais teste.
+"""
+conserto = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pedido (qtd INT)")
+banco.execute("CREATE TABLE estoque (qtd INT CHECK (qtd >= 0))")
+banco.execute("INSERT INTO estoque VALUES (5)")
+for qtd in [3, 4]:
+    try:
+        with banco:
+            banco.execute("INSERT INTO pedido VALUES (?)", (qtd,))
+            banco.execute("UPDATE estoque SET qtd = qtd - ?", (qtd,))
+    except sqlite3.IntegrityError:
+        pass
+print("Pedidos gravados:", banco.execute("SELECT count(*) FROM pedido").fetchone()[0])
+print("Sobra:", banco.execute("SELECT qtd FROM estoque").fetchone()[0])
+'''
+porque = "Com um banco, volta a existir uma só transação: 1 pedido e 2 pães. Para quatro pessoas, juntar de novo foi mais barato do que construir a compensação."
+
+[agora]
+pedido = """
+Quando o monólito deixa de servir? Uma pista é a fila da esteira. Cada entrega ocupa a esteira por 40 minutos, cada equipe entrega 2 vezes por dia, e o dia tem 480 minutos.
+
+Calcule quantos minutos 2, 4, 6 e 8 equipes ocupam e diga quando não cabe mais.
+"""
+dica = "Multiplique equipes por 2 e por 40. Compare com 480."
+solucao = '''
+dia = 480
+for equipes in [2, 4, 6, 8]:
+    fila = equipes * 2 * 40
+    print(equipes, "|", fila, "minutos de esteira,", "cabe" if fila <= dia else "não cabe")
+'''
+explica = "Com 6 equipes a esteira fica cheia, sem folga para um erro, e com 8 faltam 160 minutos por dia. Antes de dividir o sistema, vale encurtar a esteira ou juntar entregas. Se nada disso resolver, a divisão passa a ter um motivo medido."
+
+[lembrar]
+resumo = "Uma peça só é uma boa escolha enquanto ela couber na equipe e o assunto ainda mudar."
+[[lembrar.perguntas]]
+p = "Monólito quer dizer código bagunçado?"
+r = "Não. Quer dizer uma unidade de entrega. Por dentro, ele pode ter módulos com fronteiras claras."
+[[lembrar.perguntas]]
+p = "O que se perde ao separar pedido e estoque em dois bancos?"
+r = "A transação que valia para os dois. No lugar dela entram mensagens, compensação e um tempo em que os dados discordam."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a empresa voltou de microsserviços para um monólito. Fracassou?"
+r = "Não necessariamente. Há casos publicados com motivos como custo, complexidade e desempenho. Eu perguntaria que medida mudou e se a fronteira antiga tinha dono."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Monolith First"
+url = "https://martinfowler.com/bliki/MonolithFirst.html"
+apoia = "Por que começar por um monólito: fronteiras boas são difíceis de acertar cedo, e a separação cobra um custo. É a experiência do autor, não um experimento."
+[[fontes]]
+tipo = "cientifica"
+texto = "Su, Li e Taibi (2024), From Microservice to Monolith: A Multivocal Literature Review"
+url = "https://doi.org/10.3390/electronics13081452"
+apoia = "Quatro casos de volta de microsserviços para monólito e cinco motivos: custo, complexidade, escala, desempenho e organização. DOI 10.3390/electronics13081452."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mendonca e outros (2021), The Monolith Strikes Back: Why Istio Migrated From Microservices to a Monolithic Architecture"
+url = "https://doi.org/10.1109/ms.2021.3080335"
+apoia = "O caso do Istio, que trocou microsserviços por uma arquitetura monolítica. DOI 10.1109/ms.2021.3080335."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: sqlite3"
+url = "https://docs.python.org/pt-br/3/library/sqlite3.html"
+apoia = "O uso da conexão com `with` para confirmar ou desfazer uma transação."
+
+[[visuais]]
+id = "peca"
+secao = "preveja"
+titulo = "Uma peça, dois módulos, uma transação"
+como = "A moldura é a entrega. A faixa amarela é a transação: ela abraça as duas escritas, que valem juntas ou caem juntas."
+alt = "Uma moldura com os módulos pedidos e estoque; cada um escreve em sua tabela do mesmo banco, e uma faixa amarela envolve as duas escritas"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="34" width="376" height="254" rx="14" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="200" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">uma entrega</text><rect x="36" y="54" width="144" height="54" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="108" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">pedidos</text><rect x="220" y="54" width="144" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="292" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">estoque</text><rect x="26" y="122" width="348" height="44" rx="22" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="150" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">uma transação</text><path d="M60 108L60 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60 196L54.0 185.0L66.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 108L60 196"/></circle><path d="M340 108L340 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M340 196L334.0 185.0L346.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M340 108L340 196"/></circle><path d="M36 209V267A164.0 9 0 0 0 364 267V209" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="200.0" cy="209" rx="164.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="241.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">um banco</text><text x="200.0" y="261.0" font-size="15" fill="#e6edf3" text-anchor="middle">tabela pedido · tabela estoque</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "agora"
+titulo = "Dividir é o último degrau, com motivo medido"
+como = "Escada. Suba da esquerda para a direita. A marca mostra onde a padaria está hoje. Ninguém é obrigado a subir tudo."
+alt = "Escada com três degraus: uma peça, peça com módulos e serviços; a marca está no segundo"
+spec = '''{"title": "", "type": "staircase", "represents": "do monólito aos serviços", "width": 520, "steps": [{"label": "Uma peça"}, {"label": "Com módulos"}, {"label": "Serviços"}], "markers": [{"at": 1, "label": "padaria hoje"}]}'''

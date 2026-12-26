@@ -1,0 +1,181 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Three questions classify a fitness function: does it look at one characteristic or several together, when does it run, and is its limit fixed or does it follow the context?"
+imagine = """
+A car gets several kinds of care. Checking a tyre looks at one part. A road test looks at the whole. The dashboard light watches all the time, and the service has a date, even if the car stays in the garage.
+
+None of them replaces the others. The useful question is which one catches the defect you fear.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional community radio streams over the internet. The certificate that protects the connection expires on day 40. In some months the team hardly touches the code, and nobody is on call at night.
+
+The same check, “is the certificate still valid?”, can run at three moments: when someone changes the code, every 15 days, or every day.
+"""
+codigo = '''
+expiry = 40
+moments = {
+    "triggered": [3, 10, 55],
+    "temporal": [15, 30, 45, 60],
+    "continuous": range(1, 61),
+}
+for name, days in moments.items():
+    finds = next(day for day in days if day >= expiry)
+    delay = finds - expiry
+    print(f"{name}: on day {finds} (delay of {delay} days)")
+'''
+pergunta = "How many days late does the check triggered by a change find the problem: 0, 5 or 15?"
+resposta = "It finds it 15 days late. Nobody changed the code between days 10 and 55, and the check slept too. A certificate expires by the calendar, so its rule has to run by the calendar or all the time."
+
+[rodar]
+intro = "Compare `finds` in the three passes. The defect is the same; only the moment of the check changes."
+
+[[linhas]]
+n = 1
+faz = "Sets the day the certificate expires."
+porque = "This defect comes from time, not from a change."
+[[linhas]]
+n = 2
+faz = "Starts the table of moments."
+porque = "Each list holds the days on which the check runs."
+[[linhas]]
+n = 3
+faz = "The triggered one runs on days with a code change."
+porque = "It is ideal for defects that a change creates, such as a banned import."
+[[linhas]]
+n = 4
+faz = "The temporal one runs on set dates."
+porque = "It suits things that age: certificates, licences, dependencies."
+[[linhas]]
+n = 5
+faz = "The continuous one runs every day."
+porque = "It suits what varies in production. It costs machine time and attention."
+[[linhas]]
+n = 7
+faz = "Goes through the three moments."
+porque = "The rule is the same, so the comparison is fair."
+[[linhas]]
+n = 8
+faz = "Finds the first run on or after the expiry."
+porque = "Until then, the radio is off the air and the check does not know."
+[[linhas]]
+n = 9
+faz = "Counts the days lost."
+porque = "This number helps to choose the moment."
+[[linhas]]
+n = 10
+faz = "Shows the result for each moment."
+porque = "The name of the type matters only because it changes this delay."
+
+[arquitetura]
+decisao = "The radio decided to choose the type from the defect: code rules run on the change, the certificate runs on a calendar 30 days ahead, and the listening journey is measured all the time. The price is having rules in three places, with the same care in each."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The rule is always alarming.** A fixed limit may have aged as the audience grew.
+
+**The defect got away.** If listeners found out before the check did, the moment or the scope is wrong.
+"""
+[[arquitetura.opcoes]]
+nome = "Each defect with its own type"
+ganha = "The warning arrives close to the cause."
+custa = "Three places to maintain: pipeline, schedule and monitoring."
+motivo = "Chosen: each of the radio's defects has a different cause."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything in the code pipeline"
+ganha = "One place, with the history next to the code."
+custa = "It sleeps when nobody changes the code."
+motivo = "Turned down: it produced the 15-day delay in the example."
+[[arquitetura.opcoes]]
+nome = "Everything continuous in production"
+ganha = "It sees what the listener sees."
+custa = "It finds the defect after it is already in, and pays for machine time all month."
+motivo = "Turned down for code rules, which can be stopped earlier."
+
+[quebre]
+intro = "**Green parts, red journey.** Each service has an atomic rule: answer within 200 ms. Playing a programme goes through all three in sequence, and the agreement is 400 ms at most."
+codigo = '''
+legs = {"cache": 150, "catalogue": 180, "audio": 190}
+limit = 200
+slowest = max(legs.values())
+print("Atomic:", "pass" if slowest <= limit else "fail")
+'''
+ler = """
+The program shows “pass”, because the slowest part takes 190 ms. The listener waits 520 ms.
+
+An atomic check looks at one characteristic at one point. It does not see what appears when the parts add up.
+"""
+conserto = '''
+legs = {"cache": 150, "catalogue": 180, "audio": 190}
+limit, journey_limit = 200, 400
+slowest = max(legs.values())
+journey = sum(legs.values())
+print("Atomic:", "pass" if slowest <= limit else "fail")
+print("Journey:", journey, "ms,", "pass" if journey <= journey_limit else "fail")
+'''
+porque = "The second rule is holistic: it measures the parts together. Both stay. The holistic one says there is a problem, and the atomic ones help to find where. Adding works because the calls run in sequence."
+
+[agora]
+pedido = """
+The third question is still open: a fixed limit, or one that follows the context? The radio uses 2, 4 and 9 servers at 8:00, 12:00 and 20:00, for 200, 400 and 700 listeners.
+
+Compare two rules: “at most 5 servers” and “at least 100 listeners per server”. At what times does each one raise an alert?
+"""
+dica = "Go through the three lists with `zip`. Divide listeners by servers for the second rule."
+solucao = '''
+listeners = [200, 400, 700]
+servers = [2, 4, 9]
+for hour, o, s in zip(["08:00", "12:00", "20:00"], listeners, servers):
+    fixed = "alert" if s > 5 else "steady"
+    per_server = o / s
+    dynamic = "alert" if per_server < 100 else "steady"
+    print(hour, "|", fixed, "|", dynamic, "|", round(per_server), "per server")
+'''
+explica = "Both raise an alert at 20:00, for different reasons. The fixed one would do so on any busy night, even with good use. The one that follows the context says what is wrong: 78 listeners per server is too much slack. With 900 listeners and 9 servers, only the fixed one would raise an alert."
+
+[lembrar]
+resumo = "Scope, moment and limit: choose all three from the defect you fear."
+[[lembrar.perguntas]]
+p = "What is the difference between atomic and holistic?"
+r = "An atomic one checks one characteristic at one point. A holistic one checks characteristics combined, such as the whole journey under real use."
+[[lembrar.perguntas]]
+p = "When does a rule triggered by a change not work?"
+r = "When the defect appears without a change: an expiry, a growing audience, a third party failing."
+[[lembrar.perguntas]]
+p = "In an interview: give an example of each moment."
+r = "Triggered: the domain does not import the database, on commit. Continuous: response time in production. Temporal: the certificate checked on a calendar, ahead of time."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Ford, Parsons, Kua and Sadalage, companion site of Building Evolutionary Architectures"
+url = "https://evolutionaryarchitecture.com/"
+apoia = "The book's site gathers its material on fitness functions. The classification by scope and cadence comes from it; we did not read the full text for this lesson."
+[[fontes]]
+tipo = "tecnica"
+texto = "Thoughtworks Technology Radar: architectural fitness function (2017 and 2018)"
+url = "https://www.thoughtworks.com/radar/techniques/architectural-fitness-function"
+apoia = "A fitness function can reuse tests, metrics and monitors, automatically and continually."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zech and Pekaric (2026), Sustaining Research Software: A Fitness Function Approach"
+url = "https://doi.org/10.24251/hicss.2026.876"
+apoia = "A set of continuously evaluated fitness functions, designed for research software. DOI 10.24251/hicss.2026.876."
+
+[[visuais]]
+id = "mapa"
+secao = "imagine"
+titulo = "Each check has its place on the map"
+como = "Quadrant. Further right, the check runs more often. Further up, it looks at more parts together."
+alt = "Banned import is at the bottom left; load test at the top left; certificate at the bottom centre; live journey at the top right"
+spec = '''{"title": "", "type": "quadrant", "tipos": {"app": "Check"}, "represents": "scope and moment of the checks", "width": 520, "x": {"label": "Moment", "low": "on a change", "high": "always"}, "y": {"label": "Scope", "low": "one part", "high": "the whole"}, "points": [{"label": "Banned import", "kind": "app", "x": 0.1, "y": 0.15}, {"label": "Load test", "kind": "app", "x": 0.14, "y": 0.82}, {"label": "Certificate", "kind": "app", "x": 0.55, "y": 0.25}, {"label": "Live journey", "kind": "app", "x": 0.7, "y": 0.88}]}'''
+[[visuais]]
+id = "dormiu"
+secao = "rodar"
+titulo = "Between two changes, the triggered check sleeps"
+como = "Three 60-day timelines. Each dot is a run. The red line is the expiry, and the large circle is the day each type finds out."
+alt = "Triggered line with dots on days 3, 10 and 55; temporal line on days 15, 30, 45 and 60; continuous line with dots every day; expiry on day 40; found on days 55, 45 and 40"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="20" y="48" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">triggered</text><path d="M20 70H380" stroke="#4b5b6b" stroke-width="2"/><circle cx="38" cy="70" r="5" fill="#6aaeff"/><circle cx="80" cy="70" r="5" fill="#6aaeff"/><circle cx="350" cy="70" r="5" fill="#6aaeff"/><circle cx="350" cy="70" r="11" fill="none" stroke="#facc15" stroke-width="3"/><text x="350" y="98" font-size="15" fill="#facc15" text-anchor="middle">day 55</text><text x="20" y="122" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">temporal</text><path d="M20 144H380" stroke="#4b5b6b" stroke-width="2"/><circle cx="110" cy="144" r="5" fill="#c084fc"/><circle cx="200" cy="144" r="5" fill="#c084fc"/><circle cx="290" cy="144" r="5" fill="#c084fc"/><circle cx="380" cy="144" r="5" fill="#c084fc"/><circle cx="290" cy="144" r="11" fill="none" stroke="#facc15" stroke-width="3"/><text x="290" y="172" font-size="15" fill="#facc15" text-anchor="middle">day 45</text><text x="20" y="196" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">continuous</text><path d="M20 218H380" stroke="#4b5b6b" stroke-width="2"/><circle cx="26" cy="218" r="2.5" fill="#34d399"/><circle cx="32" cy="218" r="2.5" fill="#34d399"/><circle cx="38" cy="218" r="2.5" fill="#34d399"/><circle cx="44" cy="218" r="2.5" fill="#34d399"/><circle cx="50" cy="218" r="2.5" fill="#34d399"/><circle cx="56" cy="218" r="2.5" fill="#34d399"/><circle cx="62" cy="218" r="2.5" fill="#34d399"/><circle cx="68" cy="218" r="2.5" fill="#34d399"/><circle cx="74" cy="218" r="2.5" fill="#34d399"/><circle cx="80" cy="218" r="2.5" fill="#34d399"/><circle cx="86" cy="218" r="2.5" fill="#34d399"/><circle cx="92" cy="218" r="2.5" fill="#34d399"/><circle cx="98" cy="218" r="2.5" fill="#34d399"/><circle cx="104" cy="218" r="2.5" fill="#34d399"/><circle cx="110" cy="218" r="2.5" fill="#34d399"/><circle cx="116" cy="218" r="2.5" fill="#34d399"/><circle cx="122" cy="218" r="2.5" fill="#34d399"/><circle cx="128" cy="218" r="2.5" fill="#34d399"/><circle cx="134" cy="218" r="2.5" fill="#34d399"/><circle cx="140" cy="218" r="2.5" fill="#34d399"/><circle cx="146" cy="218" r="2.5" fill="#34d399"/><circle cx="152" cy="218" r="2.5" fill="#34d399"/><circle cx="158" cy="218" r="2.5" fill="#34d399"/><circle cx="164" cy="218" r="2.5" fill="#34d399"/><circle cx="170" cy="218" r="2.5" fill="#34d399"/><circle cx="176" cy="218" r="2.5" fill="#34d399"/><circle cx="182" cy="218" r="2.5" fill="#34d399"/><circle cx="188" cy="218" r="2.5" fill="#34d399"/><circle cx="194" cy="218" r="2.5" fill="#34d399"/><circle cx="200" cy="218" r="2.5" fill="#34d399"/><circle cx="206" cy="218" r="2.5" fill="#34d399"/><circle cx="212" cy="218" r="2.5" fill="#34d399"/><circle cx="218" cy="218" r="2.5" fill="#34d399"/><circle cx="224" cy="218" r="2.5" fill="#34d399"/><circle cx="230" cy="218" r="2.5" fill="#34d399"/><circle cx="236" cy="218" r="2.5" fill="#34d399"/><circle cx="242" cy="218" r="2.5" fill="#34d399"/><circle cx="248" cy="218" r="2.5" fill="#34d399"/><circle cx="254" cy="218" r="2.5" fill="#34d399"/><circle cx="260" cy="218" r="2.5" fill="#34d399"/><circle cx="266" cy="218" r="2.5" fill="#34d399"/><circle cx="272" cy="218" r="2.5" fill="#34d399"/><circle cx="278" cy="218" r="2.5" fill="#34d399"/><circle cx="284" cy="218" r="2.5" fill="#34d399"/><circle cx="290" cy="218" r="2.5" fill="#34d399"/><circle cx="296" cy="218" r="2.5" fill="#34d399"/><circle cx="302" cy="218" r="2.5" fill="#34d399"/><circle cx="308" cy="218" r="2.5" fill="#34d399"/><circle cx="314" cy="218" r="2.5" fill="#34d399"/><circle cx="320" cy="218" r="2.5" fill="#34d399"/><circle cx="326" cy="218" r="2.5" fill="#34d399"/><circle cx="332" cy="218" r="2.5" fill="#34d399"/><circle cx="338" cy="218" r="2.5" fill="#34d399"/><circle cx="344" cy="218" r="2.5" fill="#34d399"/><circle cx="350" cy="218" r="2.5" fill="#34d399"/><circle cx="356" cy="218" r="2.5" fill="#34d399"/><circle cx="362" cy="218" r="2.5" fill="#34d399"/><circle cx="368" cy="218" r="2.5" fill="#34d399"/><circle cx="374" cy="218" r="2.5" fill="#34d399"/><circle cx="380" cy="218" r="2.5" fill="#34d399"/><circle cx="260" cy="218" r="11" fill="none" stroke="#facc15" stroke-width="3"/><text x="260" y="246" font-size="15" fill="#facc15" text-anchor="middle">day 40</text><path d="M260 34V232" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><text x="260" y="24" font-size="15" fill="#fb8b8b" text-anchor="middle">expires on day 40</text></svg>
+'''

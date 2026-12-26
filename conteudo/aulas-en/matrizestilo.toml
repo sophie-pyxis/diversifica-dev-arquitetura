@@ -1,0 +1,194 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A matrix adds up weighted scores and organises the conversation about styles. Before trusting it, move the weights and see whether the choice changes."
+imagine = """
+You are choosing between two flats and score price, distance and quiet. The first wins by one point. Then you notice that, if quiet counts slightly more, the other wins.
+
+The spreadsheet did not decide for you. It showed which question is still open: how much is quiet worth?
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional pharmacy chain Ipê is rebuilding its ordering system. There are three teams, operations are still basic, and management wants to release changes faster. Scores from 0 to 4 and weights were agreed in a meeting, and are invented for the lesson.
+
+The three styles are: modular monolith, services, and services connected by events. The program redoes the sum with three weights for `release`.
+"""
+codigo = '''
+scores = {
+    "modules": {"release": 2, "operation": 4, "speed": 4},
+    "services": {"release": 4, "operation": 1, "speed": 3},
+    "events": {"release": 3, "operation": 1, "speed": 2},
+}
+
+def total(style, weights):
+    return sum(scores[style][c] * p for c, p in weights.items())
+
+for weight in [4, 5, 6]:
+    weights = {"release": weight, "operation": 3, "speed": 2}
+    totals = {e: total(e, weights) for e in scores}
+    winner = max(totals, key=totals.get)
+    print(weight, winner, totals)
+'''
+pergunta = "With weight 5 for `release`, modules win. With weight 6, who wins: modules, services or events?"
+resposta = "Services win, 33 to 32. One point of weight changed the architecture. The matrix is not wrong: it warns that the decision depends on how much fast release is really worth."
+
+[rodar]
+intro = "Compare the totals on the three lines. The scores stay the same; only one weight changes."
+
+[[linhas]]
+n = 1
+faz = "Starts the table of scores."
+porque = "A score with no written reason becomes the opinion of whoever spoke last."
+[[linhas]]
+n = 2
+faz = "Modules: light to run, hard to release separately."
+porque = "The three teams share one release."
+[[linhas]]
+n = 3
+faz = "Services: each team releases, and running them is heavy."
+porque = "The score of 1 reflects today's basic operations."
+[[linhas]]
+n = 4
+faz = "Events: good decoupling, more pieces and a slower response."
+porque = "It loses here and could win with many consumers."
+[[linhas]]
+n = 7
+faz = "Creates the function that adds up one style."
+porque = "A single function guarantees the same sum for all."
+[[linhas]]
+n = 8
+faz = "Multiplies score by weight and adds up."
+porque = "All scores use the same scale, and higher is better."
+[[linhas]]
+n = 10
+faz = "Tries three weights for release."
+porque = "One less and one more than agreed."
+[[linhas]]
+n = 11
+faz = "Builds the weights for this round."
+porque = "The others stay still, to isolate the effect."
+[[linhas]]
+n = 12
+faz = "Works out each style's total."
+porque = "Keeping them all shows the distance, not only the winner."
+[[linhas]]
+n = 13
+faz = "Finds the highest total."
+porque = "In a tie, `max` keeps the first, so a tie needs attention."
+[[linhas]]
+n = 14
+faz = "Shows the weight, the winner and the totals."
+porque = "This is the line to take to management."
+
+[arquitetura]
+decisao = "The chain chose modules for now, with the weight of 5 approved by management, and agreed to measure how many days a change waits for another team. The price is keeping a shared release for at least six months."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The measured waiting has passed 5 days per change.** The release weight goes up, and the matrix has already shown that services move ahead.
+
+**Operations have matured.** With a score of 2 for operation, services win even at the current weight.
+
+**A new constraint has appeared.** A requirement that rules an option out counts for more than any score.
+"""
+[[arquitetura.opcoes]]
+nome = "Modular monolith"
+ganha = "Operations the team already knows and a fast response."
+custa = "A shared release for three teams."
+motivo = "Chosen by one point, with a measurement to confirm it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Services"
+ganha = "Each team releases at its own pace."
+custa = "A pipeline, monitoring and on-call that do not exist yet."
+motivo = "Turned down for now. It wins if release weighs 6 or more."
+[[arquitetura.opcoes]]
+nome = "Services connected by events"
+ganha = "New consumers join without touching the source."
+custa = "More pieces and a slower answer to the order."
+motivo = "Turned down: it came last at every weight tried."
+
+[quebre]
+intro = "**The impossible option that wins.** Management raised the release weight to 6. Nobody remembered that services require night on-call, and the chain has none."
+codigo = '''
+totals = {"modules": 32, "services": 33}
+needs_on_call = {"modules": False, "services": True}
+has_on_call = False
+print("Chosen:", max(totals, key=totals.get))
+'''
+ler = """
+The program chooses services. The on-call information was right there and never entered the sum.
+
+A sum lets any defect be offset by another quality. A constraint cannot be offset: with no on-call, a failure at 3 a.m. lasts until 8.
+"""
+conserto = '''
+totals = {"modules": 32, "services": 33}
+needs_on_call = {"modules": False, "services": True}
+has_on_call = False
+possible = [e for e in totals if has_on_call or not needs_on_call[e]]
+print("Chosen:", max(possible, key=totals.get))
+'''
+porque = "First, the options that break a constraint are removed; then the sum compares what is left. If management wants services, the right conversation is about creating the on-call rota, with a cost and a date."
+
+[agora]
+pedido = """
+The scores are uncertain too. At weight 5, take 1 point off each of the modules' criteria, one at a time, and see whether they still beat services.
+
+In how many of the three criteria does that small error change the winner?
+"""
+dica = "Taking 1 point off a score lowers the total by that criterion's weight."
+solucao = '''
+scores = {
+    "modules": {"release": 2, "operation": 4, "speed": 4},
+    "services": {"release": 4, "operation": 1, "speed": 3},
+    "events": {"release": 3, "operation": 1, "speed": 2},
+}
+
+def total(style, weights):
+    return sum(scores[style][c] * p for c, p in weights.items())
+
+weights = {"release": 5, "operation": 3, "speed": 2}
+base, runner_up = total("modules", weights), total("services", weights)
+flips = [c for c, weight in weights.items() if base - weight < runner_up]
+print(base, runner_up)
+print("Criteria that flip the result:", len(flips), "of", len(weights))
+'''
+explica = "In all three. The lead is 1 point, and the smallest weight is already 2. Such a choice is a near tie: decide by what is cheaper to undo, and agree on the measurement that will break the tie."
+
+[lembrar]
+resumo = "Constraints eliminate, weights organise, sensitivity says whether you can trust the result."
+[[lembrar.perguntas]]
+p = "What is sensitivity analysis for?"
+r = "To find out whether the choice survives small changes in weights and scores."
+[[lembrar.perguntas]]
+p = "Why should a constraint not become a weighted criterion?"
+r = "Because a high score elsewhere would offset something that must not be missing."
+[[lembrar.perguntas]]
+p = "In an interview: your matrix gave a tie. What now?"
+r = "I say it is a tie. I choose the option that is cheaper to undo, record what I would measure and set a review date. I do not adjust weights until I get the result I wanted."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Triantaphyllou and Sánchez (1997), A Sensitivity Analysis Approach for Some Deterministic Multi-Criteria Decision-Making Methods"
+url = "https://doi.org/10.1111/j.1540-5915.1997.tb01306.x"
+apoia = "A method for measuring how far weights and scores can change before the choice does, applied to the weighted sum among others. DOI 10.1111/j.1540-5915.1997.tb01306.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Falessi and others (2011), Decision-making techniques for software architecture design: A comparative survey"
+url = "https://doi.org/10.1145/1978802.1978812"
+apoia = "A comparison of techniques for deciding on architecture: none is best, and the choice depends on the difficulty you want to avoid. DOI 10.1145/1978802.1978812."
+
+[[visuais]]
+id = "matriz"
+secao = "rodar"
+titulo = "With weight 5 for release, modules win by one point"
+como = "Matrix. Each circle is a score from 0 to 4: the fuller, the better. The weight is next to the criterion, and the last row is the sum."
+alt = "Matrix with modules 30, services 29 and events 22; modules is marked as chosen"
+spec = '''{"title": "", "type": "decision", "width": 560, "represents": "scores from 0 to 4 and weights", "criteria": [{"name": "Release", "weight": 5}, {"name": "Operation", "weight": 3}, {"name": "Speed", "weight": 2}], "options": [{"name": "Modules", "scores": [2, 4, 4], "chosen": true}, {"name": "Services", "scores": [4, 1, 3]}, {"name": "Events", "scores": [3, 1, 2]}]}'''
+[[visuais]]
+id = "virada"
+secao = "agora"
+titulo = "The choice flips between weights 5 and 6"
+como = "Lines. Further right, release weighs more. Where the lines cross, the winner changes."
+alt = "Modules: 26, 28, 30, 32 and 34; services: 21, 25, 29, 33 and 37, for weights from 3 to 7"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "total by release weight", "width": 520, "x": ["weight 3", "weight 4", "weight 5", "weight 6", "weight 7"], "series": [{"name": "Modules", "values": [26, 28, 30, 32, 34]}, {"name": "Services", "values": [21, 25, 29, 33, 37]}]}'''

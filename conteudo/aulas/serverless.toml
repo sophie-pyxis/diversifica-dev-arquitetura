@@ -1,0 +1,193 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Em serverless, a plataforma liga o seu código quando chega um pedido e desliga quando não há nenhum. Você deixa de cuidar de máquinas e passa a cuidar de limites, partida a frio e dependência."
+imagine = """
+Uma sala de ensaio cobrada por hora é ótima para quem toca uma vez por semana. Ninguém paga aluguel do mês. Em troca, há o tempo de ligar o equipamento, um máximo de horas por reserva e as regras da casa.
+
+Uma banda que ensaia oito horas por dia faz outra conta.
+"""
+
+[preveja]
+intro = """
+**O caso.** Um observatório de aves fictício recebe fotos de voluntários, em horas imprevisíveis. Há madrugadas sem nenhuma e manhãs cheias. Não há ninguém para cuidar de servidor.
+
+Quando o ambiente fica parado, a plataforma o desliga, e o próximo pedido espera a **partida a frio**. O programa conta essas partidas, supondo 15 minutos até desligar. Esse tempo é inventado: a plataforma não promete um valor.
+"""
+codigo = '''
+chegadas = [0, 2, 3, 40, 41, 90]
+ocioso = 15
+ultimo = None
+frias = 0
+for minuto in chegadas:
+    fria = ultimo is None or minuto - ultimo > ocioso
+    frias += fria
+    print(minuto, "fria" if fria else "quente")
+    ultimo = minuto
+print("Partidas a frio:", frias)
+'''
+pergunta = "Das 6 fotos, quantas esperam uma partida a frio: 1, 3 ou 6?"
+resposta = "Esperam 3: a primeira, a do minuto 40 e a do minuto 90, que chegaram depois de uma pausa longa. As outras encontram o ambiente ligado."
+
+[rodar]
+intro = "Olhe a diferença entre `minuto` e `ultimo` em cada volta. É a pausa que decide, e não a quantidade de fotos."
+
+[[linhas]]
+n = 1
+faz = "Lista o minuto em que cada foto chegou."
+porque = "Há grupos e silêncios, como no uso real."
+[[linhas]]
+n = 2
+faz = "Supõe 15 minutos parado até desligar."
+porque = "O valor real varia e pode mudar sem aviso, então não projete contando com ele."
+[[linhas]]
+n = 3
+faz = "Ainda não houve nenhum pedido."
+porque = "Antes do primeiro, não existe ambiente ligado, nem custo de execução."
+[[linhas]]
+n = 4
+faz = "Começa a contagem."
+porque = "Cada partida é uma espera que alguém sente."
+[[linhas]]
+n = 5
+faz = "Percorre as chegadas em ordem."
+porque = "O modelo supõe um pedido por vez. Pedidos juntos ligariam mais ambientes."
+[[linhas]]
+n = 6
+faz = "Decide se o ambiente está desligado."
+porque = "Vale para o primeiro pedido ou depois de uma pausa longa."
+[[linhas]]
+n = 7
+faz = "Soma 1 quando for fria."
+porque = "Em uma soma, verdadeiro conta 1 e falso conta 0."
+[[linhas]]
+n = 8
+faz = "Mostra o minuto e o estado."
+porque = "Em uma foto de ave, a espera extra não incomoda. Em um pagamento, talvez."
+[[linhas]]
+n = 9
+faz = "Guarda o minuto deste pedido."
+porque = "O relógio da pausa recomeça."
+[[linhas]]
+n = 10
+faz = "Mostra o total."
+porque = "Metade dos pedidos esperou, com pouco movimento."
+
+[arquitetura]
+decisao = "O observatório processa as fotos com funções, com limite de execuções ao mesmo tempo e uma fila na frente. O preço é a partida a frio, os limites da plataforma e um código que conversa com serviços de um fornecedor."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O uso ficou constante.** Com volume alto o dia todo, uma máquina ligada costuma sair mais barata.
+
+**O trabalho não cabe no limite.** Em 26/12/2026, a AWS documenta até 1.800 segundos por execução comum no Lambda e 1 MB por pedido assíncrono. Esses números mudam: confira a página.
+
+**A espera virou problema.** Se cada partida a frio atrapalha alguém, pague por ambientes já ligados ou troque de estilo.
+"""
+[[arquitetura.opcoes]]
+nome = "Funções com fila e limite"
+ganha = "Custo perto de zero nas madrugadas e nenhum servidor."
+custa = "Partida a frio, limites e dependência do fornecedor."
+motivo = "Escolhida: chegada imprevisível e ninguém para operar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma máquina sempre ligada"
+ganha = "Sem partida a frio e sem limite de tempo por tarefa."
+custa = "Paga também as madrugadas e pede atualização."
+motivo = "Recusada: ficaria parada na maior parte do mês."
+[[arquitetura.opcoes]]
+nome = "Lote uma vez por dia"
+ganha = "Previsível e sem pico."
+custa = "A voluntária espera até o dia seguinte."
+motivo = "Recusada: a resposta rápida é o que mantém as pessoas enviando."
+
+[quebre]
+intro = "**A escala que derruba o vizinho.** Em um dia de migração chegam 5.000 fotos juntas. A função escala; o banco aceita 100 conexões. Usamos 1.000 execuções ao mesmo tempo, o padrão que a AWS documenta por região (contas novas começam com menos)."
+codigo = '''
+fotos, limite_conta, conexoes = 5000, 1000, 100
+juntas = min(fotos, limite_conta)
+recusadas = max(0, juntas - conexoes)
+print("Recusadas pelo banco:", recusadas)
+'''
+ler = """
+Na primeira leva, 900 conexões são recusadas. A função não falhou: ela fez o que promete e passou o pico para a peça seguinte.
+
+Escalar uma parte sem olhar as outras muda o gargalo de lugar.
+"""
+conserto = '''
+import math
+
+fotos, limite_conta, conexoes = 5000, 1000, 100
+reserva = 80
+juntas = min(fotos, limite_conta, reserva)
+recusadas = max(0, juntas - conexoes)
+print("Recusadas pelo banco:", recusadas)
+print("Rodadas:", math.ceil(fotos / juntas))
+'''
+porque = "Com no máximo 80 execuções ao mesmo tempo, o banco recebe o que aguenta, e a fila guarda o resto por 63 rodadas. As pessoas esperam mais, e nenhuma foto é recusada. O limite fica abaixo de 100 para deixar conexões a outros usos."
+
+[agora]
+pedido = """
+Quando a máquina fixa fica mais barata? Use preços inventados: 0,00002 por execução e 60 por mês para a máquina.
+
+Compare 100 mil, 1 milhão e 5 milhões de execuções por mês. Depois calcule o volume em que os dois empatam.
+"""
+dica = "O custo da função é o volume vezes o preço. O empate é o preço da máquina dividido pelo preço por execução."
+solucao = '''
+por_execucao, maquina = 0.00002, 60
+for execucoes in [100_000, 1_000_000, 5_000_000]:
+    funcao = execucoes * por_execucao
+    menor = "função" if funcao < maquina else "máquina"
+    print(f"{execucoes:,} | {funcao:.0f} | mais barata: {menor}")
+print(f"{maquina / por_execucao:,.0f}")
+'''
+explica = "A função custa 2, 20 e 100. O empate fica em 3 milhões de execuções por mês. A conta deixou de fora o tempo de pessoas para cuidar da máquina, que muitas vezes decide o caso, e serviços cobrados à parte."
+
+[lembrar]
+resumo = "Pague pelo uso, conheça os limites e proteja a peça que vem depois."
+[[lembrar.perguntas]]
+p = "Serverless quer dizer que não há servidor?"
+r = "Há servidores, cuidados pela plataforma. Você cuida do código, da configuração, dos dados e dos limites."
+[[lembrar.perguntas]]
+p = "Por que limitar uma função que sabe escalar?"
+r = "Para não passar o pico a um banco ou parceiro que não escala do mesmo jeito."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você usaria serverless para autorizar pagamentos?"
+r = "Depende da latência exigida e do volume. Com carga alta e constante, eu tenderia a contêineres ligados. Usaria funções nas bordas, como tratar arquivos e avisos, e mostraria a conta e o plano de saída."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jonas e outros (2019), Cloud Programming Simplified: A Berkeley View on Serverless Computing"
+url = "https://doi.org/10.48550/arXiv.1902.03383"
+apoia = "O que serverless tira das mãos de quem programa e os obstáculos vistos em 2019. É um relatório sem revisão formal por pares. DOI 10.48550/arXiv.1902.03383."
+[[fontes]]
+tipo = "cientifica"
+texto = "Shahrad e outros (2020), Serverless in the Wild: Characterizing and Optimizing the Serverless Workload at a Large Cloud Provider"
+url = "https://doi.org/10.48550/arXiv.2003.03423"
+apoia = "Em dados de produção do Azure Functions, a maioria das funções era chamada muito raramente, o que torna a partida a frio relevante. DOI 10.48550/arXiv.2003.03423."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: quotas do Lambda"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+apoia = "Os limites do Lambda citados na aula, lidos em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: ciclo de vida do ambiente de execução do Lambda"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+apoia = "As fases de um ambiente de execução e a partida a frio."
+
+[[visuais]]
+id = "pausas"
+secao = "rodar"
+titulo = "Depois de uma pausa longa, a próxima foto espera"
+como = "Linha de 0 a 90 minutos. A faixa verde é o ambiente ligado. O floco azul marca uma partida a frio."
+alt = "Faixas ligadas dos minutos 0 a 18, 40 a 56 e a partir de 90; flocos nos minutos 0, 40 e 90; fotos nos minutos 0, 2, 3, 40, 41 e 90"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="30" y="92" width="65" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="174" y="92" width="58" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="354" y="92" width="25" height="44" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M20 136H386" stroke="#94a3b8" stroke-width="2"/><g stroke="#6aaeff" stroke-width="3"><path d="M36 42V74M22 50L50 66M22 66L50 50"/></g><text x="36" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 0</text><g stroke="#6aaeff" stroke-width="3"><path d="M174 42V74M160 50L188 66M160 66L188 50"/></g><text x="174" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 40</text><g stroke="#6aaeff" stroke-width="3"><path d="M354 42V74M340 50L368 66M340 66L368 50"/></g><text x="354" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">min 90</text><circle cx="36" cy="114" r="5" fill="#facc15"/><circle cx="39" cy="114" r="5" fill="#facc15"/><circle cx="47" cy="114" r="5" fill="#facc15"/><circle cx="180" cy="114" r="5" fill="#facc15"/><circle cx="183" cy="114" r="5" fill="#facc15"/><circle cx="358" cy="114" r="5" fill="#facc15"/><text x="108" y="30" font-size="16" fill="#6aaeff" text-anchor="middle">partida a frio</text><text x="290" y="120" font-size="16" fill="#a9b7c6" text-anchor="middle">desligado</text><circle cx="106" cy="191" r="5" fill="#facc15"/><text x="118" y="196" font-size="15" fill="#a9b7c6" text-anchor="start">foto</text><rect x="196" y="182" width="24" height="16" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="228" y="196" font-size="15" fill="#a9b7c6" text-anchor="start">ligado</text></svg>
+'''
+[[visuais]]
+id = "empate"
+secao = "agora"
+titulo = "Acima de 3 milhões por mês, a máquina fixa custa menos"
+como = "Linhas de custo por mês. A função sobe com o uso; a máquina custa o mesmo sempre. Preços inventados para a aula."
+alt = "Função: 0, 20, 40, 60, 80 e 100 para 0 a 5 milhões de execuções; máquina constante em 60"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "custo por mês e milhões de execuções", "width": 520, "x": ["0", "1 mi", "2 mi", "3 mi", "4 mi", "5 mi"], "series": [{"name": "Função", "values": [0, 20, 40, 60, 80, 100]}, {"name": "Máquina", "values": [60, 60, 60, 60, 60, 60]}]}'''

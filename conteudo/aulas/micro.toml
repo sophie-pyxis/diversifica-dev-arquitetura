@@ -1,0 +1,169 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Cada microsserviço cobra um custo fixo por mês: esteira, monitoramento, segurança e plantão. Separe só quando a espera entre equipes custar mais do que isso."
+imagine = """
+Uma família que mora em uma casa paga uma conta de luz, uma de água e um conserto de telhado. Se cada pessoa for para um apartamento, ninguém mais disputa o banheiro, e passam a existir quatro contas de cada.
+
+A mudança vale a pena quando a disputa atrapalha a vida. Com duas pessoas que se entendem, ela só multiplica boletos.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma rede fictícia de clínicas odontológicas tem 6 pessoas na tecnologia, com 120 horas úteis por mês cada. Alguém propôs separar o sistema em 12 microsserviços.
+
+O programa calcula duas coisas para 1, 4 e 12 serviços: a parte da equipe que vai só para operar, com 14 horas por serviço, e a disponibilidade quando um atendimento depende de todos. Os números são inventados.
+"""
+codigo = '''
+pessoas, horas_mes = 6, 120
+por_servico = 14
+for servicos in [1, 4, 12]:
+    operar = servicos * por_servico
+    parte = operar / (pessoas * horas_mes)
+    no_ar = 0.999 ** servicos
+    print(f"{servicos}: {operar} h, {parte:.0%} da equipe, {no_ar:.1%} no ar")
+'''
+pergunta = "Com 12 serviços, que parte da equipe vai só para operar: perto de 2%, 12% ou 23%?"
+resposta = "Vai 23%: 168 das 720 horas, mais do que uma pessoa inteira, antes de qualquer função nova. E a cadeia de 12 serviços, cada um com 99,9%, fica no ar 98,8% do tempo."
+
+[rodar]
+intro = "Compare as três linhas. O custo cresce em linha reta com o número de serviços, mesmo que nenhum paciente novo apareça."
+
+[[linhas]]
+n = 1
+faz = "Guarda o tamanho da equipe e as horas de cada pessoa."
+porque = "A equipe é o orçamento que não cresce quando os serviços crescem."
+[[linhas]]
+n = 2
+faz = "Define o custo fixo por serviço."
+porque = "Inclui esteira, alertas, certificados, atualizações e plantão. Troque pelo número medido na sua equipe."
+[[linhas]]
+n = 3
+faz = "Compara três divisões."
+porque = "O caso do meio costuma ser esquecido na conversa."
+[[linhas]]
+n = 4
+faz = "Multiplica serviços pelo custo fixo."
+porque = "Com uma boa plataforma interna, o custo por serviço cai, e a conta muda."
+[[linhas]]
+n = 5
+faz = "Calcula a parte da equipe."
+porque = "Uma fração diz mais à direção do que horas soltas."
+[[linhas]]
+n = 6
+faz = "Multiplica as disponibilidades."
+porque = "Vale para uma cadeia em que todos precisam responder, com falhas independentes."
+[[linhas]]
+n = 7
+faz = "Mostra as três medidas."
+porque = "O que o serviço ganha em autonomia precisa ser posto ao lado destes preços."
+
+[arquitetura]
+decisao = "A rede ficou com um monólito em módulos e separou só o envio de avisos, que tem outro ritmo e pode falhar sem parar o atendimento. O preço é conviver com uma entrega comum e rever a conta quando chegar outra equipe."
+validade = """
+Reveja a decisão se uma destas condições for medida:
+
+**A espera passou do custo.** Horas perdidas por equipes esperando umas às outras superam as horas para operar mais um serviço.
+
+**A plataforma amadureceu.** Se criar um serviço custar 3 horas por mês em vez de 14, a fronteira muda de lugar.
+
+**Uma parte precisa de outra escala** ou de outro nível de proteção, e a fronteira dela está estável.
+"""
+[[arquitetura.opcoes]]
+nome = "Monólito em módulos e um serviço de avisos"
+ganha = "28 horas de operação e uma falha isolada."
+custa = "Quase tudo ainda é entregue junto."
+motivo = "Escolhida: 6 pessoas trabalham bem em uma entrega."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Doze microsserviços"
+ganha = "Cada função muda sozinha."
+custa = "168 horas por mês e uma cadeia mais frágil."
+motivo = "Recusada: não existem doze equipes para doze donos."
+[[arquitetura.opcoes]]
+nome = "Comprar um produto pronto"
+ganha = "Nenhuma operação própria."
+custa = "As clínicas mudam a rotina para caber no produto."
+motivo = "Recusada para a agenda. Aceita para a folha de pagamento."
+
+[quebre]
+intro = "**Contar serviços como sucesso.** Outra equipe já dividiu o sistema e comemora 4 serviços e 5 entregas no mês."
+codigo = '''
+servicos = ["agenda", "cobranca", "fichas", "avisos"]
+mudancas = [["agenda", "cobranca"], ["agenda", "fichas"], ["avisos"],
+            ["agenda", "cobranca", "fichas"], ["cobranca", "agenda"]]
+print("Serviços:", len(servicos))
+print("Entregas:", len(mudancas))
+'''
+ler = """
+Os dois números são verdadeiros e não respondem à pergunta. Olhe a lista: quase toda mudança mexe em `agenda` junto com outro serviço.
+
+Serviços que só mudam juntos formam um **monólito distribuído**: o custo de operar vários e a espera de quem tem um.
+"""
+conserto = '''
+mudancas = [["agenda", "cobranca"], ["agenda", "fichas"], ["avisos"],
+            ["agenda", "cobranca", "fichas"], ["cobranca", "agenda"]]
+juntas = [m for m in mudancas if len(m) > 1]
+print("Mudanças que tocam mais de um serviço:", len(juntas), "de", len(mudancas))
+'''
+porque = "Quatro de cinco mudanças atravessam serviços. A medida aponta a saída: juntar agenda, cobrança e fichas de novo, e manter avisos separado, que mudou sozinho."
+
+[agora]
+pedido = """
+Quando dividir compensa? Suponha que, em uma entrega única, cada par de equipes perca 10 horas por mês combinando mudanças. Separadas, cada equipe cuida de 2 serviços, a 14 horas cada.
+
+Calcule os dois custos para 2, 4, 6 e 8 equipes. Em que ponto a divisão passa a custar menos?
+"""
+dica = "O número de pares é `n * (n - 1) // 2`: a espera cresce por pares, e a operação cresce por equipe."
+solucao = '''
+for equipes in [2, 4, 6, 8]:
+    pares = equipes * (equipes - 1) // 2
+    espera = pares * 10
+    operacao = equipes * 2 * 14
+    print(equipes, "|", espera, "h |", operacao, "h |", "dividir" if operacao < espera else "juntos")
+'''
+explica = "Com 6 equipes ainda sai mais barato ficar junto, por pouco: 150 horas contra 168. Com 8, a divisão ganha: 224 contra 280. O ponto exato depende de números inventados. O formato se mantém: um custo cresce por pares e o outro, por equipe."
+
+[lembrar]
+resumo = "Conte o preço de operar antes de separar, e meça se as mudanças ficaram mesmo separadas."
+[[lembrar.perguntas]]
+p = "O que define um microsserviço, além do tamanho?"
+r = "Entrega independente e dados próprios, em torno de uma capacidade do negócio."
+[[lembrar.perguntas]]
+p = "Como reconhecer um monólito distribuído?"
+r = "Serviços entregues sempre juntos, mudanças que atravessam vários e banco compartilhado."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quando você não usaria microsserviços?"
+r = "Com equipe pequena, fronteira incerta, operação imatura ou transação forte entre as partes. Eu mostraria a conta de operação e o sinal que me faria mudar de ideia."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "James Lewis e Martin Fowler, Microservices (2014)"
+url = "https://martinfowler.com/articles/microservices.html"
+apoia = "As características do estilo: serviços em torno de capacidades de negócio, com entrega independente e dados descentralizados."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Microservice Premium"
+url = "https://martinfowler.com/bliki/MicroservicePremium.html"
+apoia = "A ideia de um custo próprio dos microsserviços, que só compensa em sistemas mais complexos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Di Francesco, Lago e Malavolta (2018), Migrating Towards Microservice Architectures: An Industrial Survey"
+url = "https://doi.org/10.1109/ICSA.2018.00012"
+apoia = "Um levantamento com profissionais que migraram para microsserviços: atividades feitas e desafios técnicos e de organização. DOI 10.1109/ICSA.2018.00012."
+
+[[visuais]]
+id = "junto"
+secao = "quebre"
+titulo = "Três serviços que mudam juntos são uma peça só"
+como = "Cada linha é uma mudança do mês. Os pontos mostram os serviços que ela mexeu. A moldura junta o que nunca mudou sozinho."
+alt = "Tabela de cinco mudanças por quatro serviços: agenda, cobrança e fichas aparecem juntos em quatro mudanças; avisos muda sozinho em uma"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="105" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">agenda</text><text x="190" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">cobrança</text><text x="270" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">fichas</text><text x="350" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">avisos</text><rect x="62" y="42" width="248" height="214" rx="12" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="28" y="72" font-size="16" fill="#a9b7c6" text-anchor="middle">1</text><path d="M105 66H190" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="66" r="10" fill="#facc15"/><circle cx="190" cy="66" r="10" fill="#facc15"/><text x="28" y="112" font-size="16" fill="#a9b7c6" text-anchor="middle">2</text><path d="M105 106H270" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="106" r="10" fill="#facc15"/><circle cx="270" cy="106" r="10" fill="#facc15"/><text x="28" y="152" font-size="16" fill="#a9b7c6" text-anchor="middle">3</text><path d="M350 146H350" stroke="#facc15" stroke-width="4"/><circle cx="350" cy="146" r="10" fill="#34d399"/><text x="28" y="192" font-size="16" fill="#a9b7c6" text-anchor="middle">4</text><path d="M105 186H270" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="186" r="10" fill="#facc15"/><circle cx="190" cy="186" r="10" fill="#facc15"/><circle cx="270" cy="186" r="10" fill="#facc15"/><text x="28" y="232" font-size="16" fill="#a9b7c6" text-anchor="middle">5</text><path d="M105 226H190" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="226" r="10" fill="#facc15"/><circle cx="190" cy="226" r="10" fill="#facc15"/><text x="186" y="284" font-size="16" fill="#fb8b8b" text-anchor="middle">monólito distribuído</text></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "agora"
+titulo = "A espera cresce por pares; a operação, por equipe"
+como = "Linhas em horas por mês. Onde elas se cruzam, dividir passa a custar menos. Números inventados para a aula."
+alt = "Espera: 10, 60, 150 e 280 horas; operação: 56, 112, 168 e 224 horas, para 2, 4, 6 e 8 equipes"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "horas por mês para esperar ou operar", "width": 520, "x": ["2 equipes", "4 equipes", "6 equipes", "8 equipes"], "series": [{"name": "Espera", "values": [10, 60, 150, 280]}, {"name": "Operação", "values": [56, 112, 168, 224]}]}'''

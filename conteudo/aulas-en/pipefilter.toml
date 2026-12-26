@@ -1,0 +1,218 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In pipe and filter, the work becomes a sequence of independent filters. Each one receives a stream, transforms it and passes it on, without knowing who comes before or after."
+imagine = """
+In a laundry, clothes go through sorting, washing, drying and folding. Whoever folds does not need to know which machine washed. You can replace the dryer without retraining whoever sorts.
+
+If the dryer is slow, the pile grows in front of it, and buying another washing machine does not help.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional museum transcribes old letters. The text read by the machine arrives with extra spaces and empty lines. New volunteers join every month, so each step has to be understood and tested on its own.
+
+Each filter is a generator: it receives lines and gives back lines. The program fits three filters together in sequence.
+"""
+codigo = '''
+def clean(lines):
+    for line in lines:
+        yield line.strip()
+
+def drop_empty(lines):
+    for line in lines:
+        if line:
+            yield line
+
+def number(lines):
+    for n, line in enumerate(lines, 1):
+        yield f"{n}. {line}"
+
+letters = ["  Dear Ana ", "   ", "Back in May  "]
+stream = letters
+for step in [clean, drop_empty, number]:
+    stream = step(stream)
+print(*stream, sep="\n")
+'''
+pergunta = "What number does “Back in May” get: 2 or 3?"
+resposta = "It gets 2. The empty line left before the numbering. If `number` came first, it would be 3, and no line would be empty for the other filter to drop. The filters are independent, but their order is part of the design."
+
+[rodar]
+intro = "Look at the list of filters near the end. Swapping, removing or adding a step means changing only that line."
+
+[[linhas]]
+n = 1
+faz = "Creates the filter that cleans."
+porque = "It receives any stream of lines."
+[[linhas]]
+n = 2
+faz = "Takes one line at a time."
+porque = "The whole file need not fit in memory."
+[[linhas]]
+n = 3
+faz = "Hands on the line without spaces at the ends."
+porque = "`yield` passes it on and waits for the next request."
+[[linhas]]
+n = 5
+faz = "Creates the filter that drops empty lines."
+porque = "It does one thing only, so its test is short."
+[[linhas]]
+n = 6
+faz = "Goes through what it received."
+porque = "It does not matter whether it came from a list or another filter."
+[[linhas]]
+n = 7
+faz = "Tests whether any text is left."
+porque = "A line of spaces has already arrived clean, as empty text."
+[[linhas]]
+n = 8
+faz = "Passes on only those with text."
+porque = "A filter may give back less than it received."
+[[linhas]]
+n = 10
+faz = "Creates the filter that numbers."
+porque = "It is the only one that cares about position."
+[[linhas]]
+n = 11
+faz = "Counts from 1."
+porque = "It counts what gets here, not what existed at the start."
+[[linhas]]
+n = 12
+faz = "Hands on the numbered line."
+porque = "The agreed format is still text."
+[[linhas]]
+n = 14
+faz = "Keeps three example lines."
+porque = "The second looks empty and contains spaces."
+[[linhas]]
+n = 15
+faz = "The stream starts as the list."
+porque = "The source could also be a file."
+[[linhas]]
+n = 16
+faz = "Goes through the filters in the chosen order."
+porque = "This line is the drawing of the architecture."
+[[linhas]]
+n = 17
+faz = "Connects one's output to the next one's input."
+porque = "Nothing has been processed yet: it has only been connected."
+[[linhas]]
+n = 18
+faz = "Asks for the lines and shows them."
+porque = "This is where the stream starts to flow."
+
+[arquitetura]
+decisao = "The museum chose small filters in sequence, with lines of text as the shared format. The price is looking after that format as a contract and adding up each step's time."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A person has to respond in the middle.** An interactive screen goes back and forth, and a one-way stream gets in the way.
+
+**Two steps must count together.** If one may happen only with the other, they need a transaction, not a pipe between them.
+"""
+[[arquitetura.opcoes]]
+nome = "Independent filters in sequence"
+ganha = "Each step is tested and replaced on its own."
+custa = "A shared format to maintain and added time."
+motivo = "Chosen: new volunteers look after one step at a time."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One big function that does everything"
+ganha = "Fewer pieces and no intermediate format."
+custa = "Changing the cleaning can break the numbering."
+motivo = "Turned down: no newcomer dares to touch it."
+[[arquitetura.opcoes]]
+nome = "One service per step, with queues"
+ganha = "Each step scales on its own machines."
+custa = "Queues, retries and monitoring for four pieces."
+motivo = "Turned down for now: there are 200 letters a week."
+
+[quebre]
+intro = "**The filter that drinks the stream.** Someone wanted to count the lines halfway through and used `list`."
+codigo = '''
+def clean(lines):
+    for line in lines:
+        yield line.strip()
+
+stream = clean(["  Dear Ana ", "Back in May  "])
+print("Total:", len(list(stream)))
+print("Stream:", list(stream))
+'''
+ler = """
+The total comes out as 2, and the stream as `[]`. A generator hands over each item once. The count consumed everything, and the next step received an empty pipe.
+
+There is no error message. In production, the symptom is a final file with zero lines and every step “successful”.
+"""
+conserto = '''
+def clean(lines):
+    for line in lines:
+        yield line.strip()
+
+def tally(lines, seen):
+    for line in lines:
+        seen.append(1)
+        yield line
+
+seen = []
+stream = tally(clean(["  Dear Ana ", "Back in May  "]), seen)
+print("Stream:", list(stream))
+print("Total:", len(seen))
+'''
+porque = "Counting became a filter: it notes and passes on. The total is right only after the stream ends, so it is read last. Measuring every step this way shows where lines disappear."
+
+[agora]
+pedido = """
+The museum wants more speed. The steps handle, per minute: scan 50 pages, read handwriting 8 and review 30 (invented numbers). They all work at the same time, on different pages.
+
+What is the throughput of the sequence? What happens if scanning doubles? And if reading doubles?
+"""
+dica = "The sequence cannot go faster than its slowest step. `min(steps, key=steps.get)` says which one it is."
+solucao = '''
+steps = {"scan": 50, "read handwriting": 8, "review": 30}
+for doubled in ["nothing", "scan", "read handwriting"]:
+    count = {e: v * (2 if e == doubled else 1) for e, v in steps.items()}
+    limit = min(count, key=count.get)
+    print("Double", doubled, "|", count[limit], "per minute, limited by:", limit)
+seconds = sum(60 / v for v in steps.values())
+print("Time for one page:", round(seconds, 1), "s")
+'''
+explica = "The throughput is 8 per minute. Doubling the scanning changes nothing; doubling the reading takes it to 16, and reading is still the limit. A single page takes 10.7 seconds, because the steps' times add up. Throughput and delay are different measurements."
+
+[lembrar]
+resumo = "Independent filters, a shared format, and the slowest step sets the throughput."
+[[lembrar.perguntas]]
+p = "What does a filter know about its neighbours?"
+r = "Nothing beyond the format of what it receives and what it hands on."
+[[lembrar.perguntas]]
+p = "Why does the order of the filters matter if they are independent?"
+r = "Because each one works on the previous one's result. Numbering before dropping the empty lines gives another result."
+[[lembrar.perguntas]]
+p = "In an interview: a step failed halfway. What do you design?"
+r = "I store each step's output or the position reached, and make each filter safe to repeat without duplicating its effect. I measure input and output per step to know where to resume."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garlan and Shaw (1993), An Introduction to Software Architecture"
+url = "https://doi.org/10.1142/9789812798039_0001"
+apoia = "The definition of the style: filters that share no state and do not know their neighbours, with the benefits of reuse and replacement, and the difficulty with interactive applications. DOI 10.1142/9789812798039_0001."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe and Woolf, Pipes and Filters, in Enterprise Integration Patterns"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html"
+apoia = "The pattern applied to messages: dividing a large task into independent steps connected by channels."
+
+[[visuais]]
+id = "canos"
+secao = "rodar"
+titulo = "Three lines go in, two come out numbered"
+como = "Follow the dots from top to bottom. The number next to each pipe says how many lines pass through it."
+alt = "Letters enter clean with 3 lines; 3 lines go on to drop empty; 2 lines go on to number; 2 lines come out"
+svg = '''
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><rect x="192" y="10" width="16" height="40" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="36.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">3 lines</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.0s" repeatCount="indefinite" path="M200 10V50"/></circle><rect x="192" y="100" width="16" height="36" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="124.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">3 lines</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite" path="M200 100V136"/></circle><rect x="192" y="186" width="16" height="36" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="210.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">2 lines</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="M200 186V222"/></circle><rect x="192" y="272" width="16" height="40" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="298.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">2 numbered lines</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-1.2000000000000002s" repeatCount="indefinite" path="M200 272V312"/></circle><path d="M90 50H310L280 100H120z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="81" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">clean</text><path d="M90 136H310L280 186H120z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="167" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">drop empty</text><path d="M90 222H310L280 272H120z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="253" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">number</text></svg>
+'''
+[[visuais]]
+id = "vazao"
+secao = "agora"
+titulo = "Reading handwriting holds back every other step"
+como = "Bars. The height is how many pages each step handles per minute. The lowest bar is the throughput of the sequence. Numbers invented for the lesson."
+alt = "Bars: scan 50, read handwriting 8, review 30 pages per minute"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "pages per minute in each step", "width": 480, "x": ["Scan", "Read", "Review"], "series": [{"name": "Pages", "values": [50, 8, 30]}]}'''

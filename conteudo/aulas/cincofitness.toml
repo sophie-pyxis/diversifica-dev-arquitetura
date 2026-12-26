@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Cinco regras cobrem boa parte dos desvios: camada, tempo, custo, segurança e dado. Cada uma precisa de medida, limite, dono e uma resposta combinada."
+imagine = """
+Antes de abrir, a cozinha de uma escola confere cinco coisas: geladeira na temperatura certa, validade dos produtos, gás fechado, gasto da semana e a lista de alergias assinada. A lista cabe em um cartão.
+
+Se o gás vaza, ninguém abre porque “quatro de cinco estão boas”. Algumas regras param tudo.
+"""
+
+[preveja]
+intro = """
+**O caso.** Um hemocentro fictício tem um sistema de doações e uma equipe de três pessoas. Elas têm um dia para criar verificações, então escolheram uma de cada tipo.
+
+As medidas chegam prontas, com números inventados para a aula. O programa aplica as cinco regras.
+"""
+codigo = '''
+imports = {"dominio": ["datetime"], "web": ["fastapi", "sqlite3"]}
+tempos = sorted([180] * 17 + [240, 900, 1200])
+custo, doacoes = 410, 32_000
+portas = [443]
+tabelas = {"doacoes": "Equipe Dados", "estoque": ""}
+regras = {
+    "camada": "sqlite3" not in imports["dominio"],
+    "tempo": tempos[18] <= 1000,
+    "custo": custo / doacoes <= 0.012,
+    "seguranca": portas == [443],
+    "dado": all(tabelas.values()),
+}
+for nome, ok in regras.items():
+    print(nome, "passa" if ok else "falha")
+'''
+pergunta = "Quantas das cinco regras falham: 1, 2 ou 3?"
+resposta = "Falham 2. O custo por doação é 410 dividido por 32.000, perto de 0,0128, acima de 0,012. E a tabela `estoque` está sem dono. O tempo passa: o valor de 95% das medidas é 900 ms."
+
+[rodar]
+intro = "Olhe o dicionário `regras`: cada regra virou uma comparação que dá verdadeiro ou falso. O resto é medida."
+
+[[linhas]]
+n = 1
+faz = "Lista o que cada parte do código importa."
+porque = "Vem de uma leitura do código, como a feita com `ast`."
+[[linhas]]
+n = 2
+faz = "Ordena 20 tempos de resposta, em milissegundos."
+porque = "A maioria leva 180 ms. As lentas ficam no fim, onde a regra vai olhar."
+[[linhas]]
+n = 3
+faz = "Guarda o gasto do mês e o número de doações."
+porque = "O total sozinho sobe quando o serviço cresce. A divisão separa crescimento de desperdício."
+[[linhas]]
+n = 4
+faz = "Lista as portas abertas para a internet."
+porque = "Vem da configuração da rede."
+[[linhas]]
+n = 5
+faz = "Liga cada tabela ao seu dono."
+porque = "Texto vazio quer dizer que ninguém responde por ela."
+[[linhas]]
+n = 6
+faz = "Começa as cinco regras."
+porque = "Uma por tipo de desvio, para caber em um dia."
+[[linhas]]
+n = 7
+faz = "Camada: o domínio não importa o banco."
+porque = "A parte `web` pode importar; a regra não olha para ela."
+[[linhas]]
+n = 8
+faz = "Tempo: a 19ª de 20 medidas fica em até 1.000 ms."
+porque = "É o percentil 95. A média esconderia as lentas."
+[[linhas]]
+n = 9
+faz = "Custo: gasto por doação até 0,012."
+porque = "O limite vem do orçamento combinado com a direção."
+[[linhas]]
+n = 10
+faz = "Segurança: só a porta 443 aberta."
+porque = "Uma porta a mais é um caminho a mais para quem ataca."
+[[linhas]]
+n = 11
+faz = "Dado: toda tabela tem dono."
+porque = "`all` dá falso se houver algum texto vazio."
+[[linhas]]
+n = 13
+faz = "Percorre as regras."
+porque = "O relatório tem sempre a mesma ordem."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado de cada uma."
+porque = "Quem é dono da regra que falhou sabe o que fazer."
+
+[arquitetura]
+decisao = "A equipe adotou cinco regras, uma por tipo, e marcou segurança e camada como críticas: se falham, a entrega para. As outras abrem uma tarefa com prazo. O preço é uma hora por semana para cuidar das medidas e uma entrega parada de vez em quando."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Uma regra nunca falhou em um ano.** Teste-a com um erro de propósito. Ela pode estar cega.
+
+**O limite virou meta.** Se a equipe preenche o dono com “a definir” para passar, a regra mede formulário, e não responsabilidade.
+"""
+[[arquitetura.opcoes]]
+nome = "Cinco regras, duas delas críticas"
+ganha = "Cobre desvios diferentes e cabe em um dia."
+custa = "Manter medidas e aceitar entregas paradas."
+motivo = "Escolhida: três pessoas conseguem responder a cinco avisos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trinta regras de um catálogo pronto"
+ganha = "Cobertura ampla desde o começo."
+custa = "Dezenas de avisos sem dono na primeira semana."
+motivo = "Recusada: a equipe aprenderia a ignorar o relatório."
+[[arquitetura.opcoes]]
+nome = "Só a nota média de conformidade"
+ganha = "Um número para a direção acompanhar."
+custa = "Uma falha grave some no meio das que passam."
+motivo = "Recusada como critério de entrega. Serve para ver tendência."
+
+[quebre]
+intro = "**A média que libera o perigo.** Alguém resumiu tudo em uma regra: “libera com 80% ou mais”."
+codigo = '''
+regras = {"camada": True, "tempo": True, "custo": True, "seguranca": False, "dado": True}
+taxa = sum(regras.values()) / len(regras)
+print(f"{taxa:.0%}", "libera" if taxa >= 0.8 else "bloqueia")
+'''
+ler = """
+O programa mostra 80% e libera. A regra que falhou é a de segurança: há uma porta aberta para a internet em um sistema com dados de doadoras.
+
+A média trata todas as regras como se custassem o mesmo. Elas não custam.
+"""
+conserto = '''
+regras = {"camada": True, "tempo": True, "custo": True, "seguranca": False, "dado": True}
+criticas = ["camada", "seguranca"]
+falham = [nome for nome, ok in regras.items() if not ok]
+paradas = [nome for nome in falham if nome in criticas]
+print("bloqueia" if paradas else "libera", paradas)
+'''
+porque = "As críticas não entram em média: uma falha para a entrega. As demais seguem com tarefa e prazo. Decidir quais são críticas é uma escolha de arquitetura, feita antes da falha."
+
+[agora]
+pedido = """
+Uma regra de tempo também pode olhar para a frente. O combinado é 99,9% de sucesso em 30 dias, com 4 milhões de operações previstas. Em 10 dias já houve 2.100 falhas.
+
+Calcule o orçamento de erro, projete as falhas para 30 dias e diga quanto do orçamento será usado.
+"""
+dica = "O orçamento é 0,1% das operações. A projeção é o ritmo por dia vezes 30."
+solucao = '''
+operacoes = 4_000_000
+orcamento = operacoes // 1000
+falhas, dias = 2100, 10
+projecao = falhas / dias * 30
+print("Orçamento:", orcamento)
+print("Projeção:", round(projecao))
+print(f"{projecao / orcamento:.0%} do orçamento")
+'''
+explica = "O orçamento é de 4.000 falhas e a projeção chega a 6.300, ou 158%. A regra alerta no dia 10, com 1.900 falhas ainda disponíveis, em vez de alertar quando o combinado já foi quebrado. A projeção supõe que o ritmo continue igual."
+
+[lembrar]
+resumo = "Meça, compare com um limite, tenha um dono e saiba o que para tudo."
+[[lembrar.perguntas]]
+p = "Quais são os cinco tipos de regra desta aula?"
+r = "Camada, tempo, custo, segurança e dado."
+[[lembrar.perguntas]]
+p = "Como uma regra que passa pode enganar?"
+r = "A média esconde as respostas lentas, o dono pode ser “a definir”, e a análise do código não vê duas partes ligadas pela mesma tabela."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a regra crítica falhou na véspera do lançamento. E agora?"
+r = "A entrega para. Se o negócio decidir seguir, isso vira uma exceção escrita, com quem aprovou, o risco aceito e a data para corrigir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Knodel e Popescu (2007), A Comparison of Static Architecture Compliance Checking Approaches"
+url = "https://doi.org/10.1109/wicsa.2007.1"
+apoia = "Compara três formas estáticas de conferir a conformidade da arquitetura, entre elas regras de relação entre partes. DOI 10.1109/wicsa.2007.1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Caracciolo, Lungu e Nierstrasz (2015), A Unified Approach to Architecture Conformance Checking"
+url = "https://doi.org/10.1109/wicsa.2015.11"
+apoia = "Regras escritas em uma linguagem legível para quem não programa, que várias ferramentas podem conferir. DOI 10.1109/wicsa.2015.11."
+[[fontes]]
+tipo = "tecnica"
+texto = "Thoughtworks Technology Radar: architectural fitness function (2017 e 2018)"
+url = "https://www.thoughtworks.com/radar/techniques/architectural-fitness-function"
+apoia = "Uma fitness function pode reunir testes, métricas e monitores já existentes."
+
+[[visuais]]
+id = "cartao"
+secao = "rodar"
+titulo = "Duas das cinco regras falham"
+como = "Leia uma linha por vez: o que é medido, o valor de hoje e o resultado. O cadeado marca as regras críticas."
+alt = "Cartão com cinco linhas: camada passa e é crítica; tempo 900 de 1000 ms passa; custo 0,0128 acima de 0,012 falha; segurança, só a porta 443, passa e é crítica; dado, uma tabela sem dono, falha"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="10" y="10" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><rect x="22" y="31" width="18" height="15" rx="3" fill="#facc15"/><path d="M25.5 31v-5a5.5 5.5 0 0 1 11 0v5" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="50" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">camada</text><text x="158" y="40" font-size="15" fill="#c9d5e2" text-anchor="start">0 import proibido</text><path d="M352 34l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="66" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="50" y="96" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">tempo</text><text x="158" y="96" font-size="15" fill="#c9d5e2" text-anchor="start">900 de 1.000 ms</text><path d="M352 90l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="122" width="380" height="48" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="50" y="152" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">custo</text><text x="158" y="152" font-size="15" fill="#c9d5e2" text-anchor="start">0,0128, limite 0,012</text><path d="M355 137l18 18M373 137l-18 18" stroke="#fb8b8b" stroke-width="4"/><rect x="10" y="178" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><rect x="22" y="199" width="18" height="15" rx="3" fill="#facc15"/><path d="M25.5 199v-5a5.5 5.5 0 0 1 11 0v5" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="50" y="208" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">segurança</text><text x="158" y="208" font-size="15" fill="#c9d5e2" text-anchor="start">só a porta 443</text><path d="M352 202l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="234" width="380" height="48" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="50" y="264" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">dado</text><text x="158" y="264" font-size="15" fill="#c9d5e2" text-anchor="start">1 tabela sem dono</text><path d="M355 249l18 18M373 249l-18 18" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''
+[[visuais]]
+id = "orcamento"
+secao = "agora"
+titulo = "No ritmo de hoje, o orçamento acaba antes do dia 20"
+como = "Linhas. A que sobe é a soma das falhas, medida até o dia 10 e projetada depois. A reta é o orçamento de 4.000 falhas."
+alt = "Falhas somadas: 0, 2100, 4200 e 6300 nos dias 0, 10, 20 e 30; orçamento constante de 4000"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "falhas somadas e orçamento de erro", "width": 560, "x": ["dia 0", "dia 10", "dia 20", "dia 30"], "series": [{"name": "Falhas", "values": [0, 2100, 4200, 6300]}, {"name": "Orçamento", "values": [4000, 4000, 4000, 4000]}]}'''

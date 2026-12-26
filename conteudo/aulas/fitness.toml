@@ -1,0 +1,232 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma fitness function é uma regra de arquitetura que um programa confere a cada mudança. Ela avisa no dia do desvio, e não na próxima reunião."
+imagine = """
+Um time combina que ninguém entra em campo com chuteira de trava de metal. Escrito no mural, o combinado dura duas rodadas. Com alguém olhando as solas na porta do vestiário, ele dura o campeonato.
+
+A regra de arquitetura no documento é o mural. A fitness function é quem olha as solas.
+"""
+
+[preveja]
+intro = """
+**O caso.** Um clube de futebol fictício vende ingressos. A decisão registrada diz: as regras do ingresso, na pasta `dominio`, não conhecem o banco de dados. A equipe tem quatro pessoas e nenhuma sobra para revisar isso à mão.
+
+O programa lê o código sem executá-lo. O módulo `ast`, do Python, transforma o texto em uma árvore, e cada `import` é um nó dela.
+"""
+codigo = '''
+import ast
+
+arquivos = {
+    "dominio/ingresso.py": "import datetime\nimport sqlite3",
+    "banco/vendas.py": "import sqlite3",
+}
+proibidos = ["sqlite3", "requests"]
+violacoes = []
+for caminho, texto in arquivos.items():
+    if caminho.startswith("dominio/"):
+        for no in ast.walk(ast.parse(texto)):
+            if isinstance(no, ast.Import):
+                for item in no.names:
+                    if item.name in proibidos:
+                        violacoes.append(f"{caminho} importa {item.name}")
+print(*violacoes, sep="\n")
+print("falha" if violacoes else "passa")
+'''
+pergunta = "Os dois arquivos importam `sqlite3`. Quantas violações aparecem: 0, 1 ou 2?"
+resposta = "Aparece 1. O arquivo da pasta `banco` existe para falar com o banco e pode importar `sqlite3`. A regra vale só para `dominio`, onde o mesmo import quebra a decisão."
+
+[rodar]
+intro = "Olhe `caminho` e `violacoes`. O segundo arquivo passa direto pela condição da pasta."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de código do Python."
+porque = "Ele entende a sintaxe. Uma busca por texto acharia também um comentário com a palavra `sqlite3`."
+[[linhas]]
+n = 3
+faz = "Começa os arquivos do exemplo."
+porque = "Em um projeto real, eles viriam do disco."
+[[linhas]]
+n = 4
+faz = "A regra do ingresso importa o banco."
+porque = "É o desvio que queremos achar."
+[[linhas]]
+n = 5
+faz = "O código de vendas também importa o banco."
+porque = "Aqui é permitido, pois esta pasta guarda os dados."
+[[linhas]]
+n = 7
+faz = "Lista o que o domínio não pode importar."
+porque = "A lista vem da decisão registrada, com dono e motivo."
+[[linhas]]
+n = 8
+faz = "Começa sem violações."
+porque = "O resultado será objetivo: a lista fica vazia ou não."
+[[linhas]]
+n = 9
+faz = "Percorre os arquivos."
+porque = "Nenhum fica de fora por esquecimento."
+[[linhas]]
+n = 10
+faz = "Escolhe só a pasta do domínio."
+porque = "Uma regra sem limite claro acusa código correto e perde a confiança da equipe."
+[[linhas]]
+n = 11
+faz = "Monta a árvore e visita cada nó."
+porque = "Assim acha imports em qualquer lugar do arquivo, até dentro de uma função."
+[[linhas]]
+n = 12
+faz = "Separa os nós de `import`."
+porque = "Os outros nós não interessam a esta regra."
+[[linhas]]
+n = 13
+faz = "Olha cada nome importado."
+porque = "Uma linha pode importar vários módulos."
+[[linhas]]
+n = 14
+faz = "Compara com a lista proibida."
+porque = "Esta comparação é a decisão de arquitetura em código."
+[[linhas]]
+n = 15
+faz = "Guarda o arquivo e o import."
+porque = "A mensagem diz onde consertar."
+[[linhas]]
+n = 16
+faz = "Mostra as violações."
+porque = "Quem mudou o código lê isto na própria mudança."
+[[linhas]]
+n = 17
+faz = "Diz se a mudança passa."
+porque = "Na esteira, a falha impede a entrega até alguém agir."
+
+[arquitetura]
+decisao = "O clube automatizou uma regra, a que mais dói quando quebra, e a roda em cada mudança. O preço é manter o verificador, tratar exceções com prazo e responder quando ele falha."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A regra falha e ninguém age.** Conserte, mude ou apague a regra. Um alarme ignorado ensina a ignorar os outros.
+
+**O acoplamento mudou de lugar.** Duas partes podem depender da mesma tabela sem nenhum import. A análise de código não vê isso.
+"""
+[[arquitetura.opcoes]]
+nome = "Regra automática a cada mudança"
+ganha = "O desvio aparece em minutos, para quem o criou."
+custa = "Escrever e manter o verificador."
+motivo = "Escolhida: quatro pessoas não conseguem revisar tudo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Revisão de arquitetura a cada três meses"
+ganha = "Vê problemas que nenhuma regra previu."
+custa = "O desvio já tem três meses e outros códigos em cima."
+motivo = "Recusada como único controle. Continua para o que não cabe em regra."
+[[arquitetura.opcoes]]
+nome = "Confiar no documento e no bom senso"
+ganha = "Nenhum custo agora."
+custa = "A regra depende de quem lembra dela."
+motivo = "Recusada: a equipe troca de pessoas todo ano."
+
+[quebre]
+intro = "**O verde falso.** O verificador só procura `import x`. Alguém escreveu o mesmo import de outro jeito."
+codigo = '''
+import ast
+
+texto = "from sqlite3 import connect"
+nomes = []
+for no in ast.walk(ast.parse(texto)):
+    if isinstance(no, ast.Import):
+        nomes += [item.name for item in no.names]
+print("Resultado:", "falha" if "sqlite3" in nomes else "passa")
+'''
+ler = """
+O resultado é “passa”, com a violação ali na linha. Em `ast`, `import x` e `from x import y` são nós diferentes: `Import` e `ImportFrom`.
+
+Um verificador precisa ser testado com um caso que deveria falhar. Sem esse teste, ninguém distingue “está certo” de “não olhou”.
+"""
+conserto = '''
+import ast
+
+texto = "from sqlite3 import connect"
+nomes = []
+for no in ast.walk(ast.parse(texto)):
+    if isinstance(no, ast.Import):
+        nomes += [item.name for item in no.names]
+    elif isinstance(no, ast.ImportFrom):
+        nomes.append(no.module)
+print("Resultado:", "falha" if "sqlite3" in nomes else "passa")
+'''
+porque = "Agora as duas formas contam. Ainda há brechas, como um import montado durante a execução, e vale escrevê-las junto da regra."
+
+[agora]
+pedido = """
+O clube tem código antigo que quebra a regra e será corrigido até uma data. Crie exceções com vencimento.
+
+Há duas violações, em `dominio/ingresso.py` e `dominio/preco.py`. Só a primeira tem exceção, até 2026-06-30. Use 2026-07-01 como hoje e diga a situação de cada uma.
+"""
+dica = "Guarde as exceções em um dicionário de arquivo para `date`. `get` devolve `None` para quem não tem exceção."
+solucao = '''
+from datetime import date
+
+achadas = ["dominio/ingresso.py", "dominio/preco.py"]
+excecoes = {"dominio/ingresso.py": date(2026, 6, 30)}
+hoje = date(2026, 7, 1)
+for caminho in achadas:
+    vence = excecoes.get(caminho)
+    if vence is None:
+        situacao = "falha: sem exceção"
+    elif hoje > vence:
+        situacao = "falha: exceção vencida"
+    else:
+        situacao = f"liberada até {vence}"
+    print(caminho, "|", situacao)
+'''
+explica = "As duas falham, por motivos diferentes. A exceção venceu ontem, então a promessa volta a ser cobrada sem ninguém precisar lembrar. Uma exceção sem data seria uma mudança de regra escondida."
+
+[lembrar]
+resumo = "Decisão registrada, regra que roda, alguém que age."
+[[lembrar.perguntas]]
+p = "Fitness function é o mesmo que teste unitário?"
+r = "Não. O teste unitário confere o comportamento de uma parte. A fitness function confere uma característica da arquitetura e pode usar testes, métricas ou monitores para isso."
+[[lembrar.perguntas]]
+p = "Como saber se o verificador funciona?"
+r = "Dê a ele um código errado de propósito e veja se ele falha."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por qual regra você começaria?"
+r = "Pela decisão mais cara de desfazer que já foi quebrada uma vez. Uma regra com dono e consequência vale mais do que trinta que ninguém lê."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Thoughtworks Technology Radar: architectural fitness function (2017 e 2018)"
+url = "https://www.thoughtworks.com/radar/techniques/architectural-fitness-function"
+apoia = "A definição: uma avaliação objetiva da integridade de características da arquitetura, que pode reunir testes, métricas e monitores."
+[[fontes]]
+tipo = "tecnica"
+texto = "Ford, Parsons, Kua e Sadalage, página do livro Building Evolutionary Architectures"
+url = "https://evolutionaryarchitecture.com/"
+apoia = "O livro que levou o termo para a arquitetura de software. A aula usa a página do livro, não o texto completo."
+[[fontes]]
+tipo = "cientifica"
+texto = "Passos e outros (2010), Static Architecture-Conformance Checking: An Illustrative Overview"
+url = "https://doi.org/10.1109/MS.2009.117"
+apoia = "Compara três técnicas estáticas para conferir se o código segue a arquitetura. DOI 10.1109/MS.2009.117."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: ast"
+url = "https://docs.python.org/pt-br/3/library/ast.html"
+apoia = "As funções `parse` e `walk` e os nós `Import` e `ImportFrom`."
+
+[[visuais]]
+id = "portao"
+secao = "rodar"
+titulo = "O domínio pode ser usado pelo banco, e nunca o contrário"
+como = "A seta verde é um import permitido. A vermelha, cortada pelo X, é o que a regra barra."
+alt = "Duas pastas: banco importa domínio, com seta verde; domínio importa banco aparece em vermelho, com um X e a palavra barrado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 46h52l12 14h84v66H20z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><path d="M232 46h52l12 14h84v66H232z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="94" y="98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">dominio</text><text x="306" y="98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">banco</text><path d="M232 78L170 78" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M170 78L181.0 72.0L181.0 84.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M232 78L170 78"/></circle><text x="201" y="66" font-size="15" fill="#34d399" text-anchor="middle">pode</text><path d="M94 126L94 190L306 190L306 130" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M306 130L312.0 141.0L300.0 141.0z" fill="#fb8b8b"/><circle cx="200" cy="190" r="20" fill="#43242a" stroke="#fb8b8b" stroke-width="3"/><path d="M192 182l16 16M208 182l-16 16" stroke="#fb8b8b" stroke-width="4"/><text x="200" y="236" font-size="16" fill="#fb8b8b" text-anchor="middle">barrado na mudança</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Toda violação tem saída, e a exceção vence"
+como = "Estados. Siga as setas a partir do ponto claro. Quando a data passa, a exceção é cobrada de novo."
+alt = "Violação leva a corrigida quando alguém conserta, ou a exceção quando há prazo; exceção vencida é cobrada e termina corrigida"
+spec = '''{"title": "", "type": "state", "width": 540, "represents": "a vida de uma violação", "states": [{"id": "v", "label": "Violação", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Corrigida", "col": 1, "row": 0, "final": true}, {"id": "e", "label": "Exceção", "col": 0, "row": 1}, {"id": "n", "label": "Cobrada", "col": 1, "row": 1}], "transitions": [{"from": "v", "to": "c", "label": "conserta"}, {"from": "v", "to": "e", "label": "ganha prazo"}, {"from": "e", "to": "n", "label": "vence"}, {"from": "n", "to": "c", "label": "conserta"}]}'''

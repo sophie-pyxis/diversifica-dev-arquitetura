@@ -1,0 +1,218 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Em pipe-and-filter, o trabalho vira uma sequência de filtros independentes. Cada um recebe um fluxo, transforma e passa adiante, sem saber quem vem antes ou depois."
+imagine = """
+Em uma lavanderia, a roupa passa por separar, lavar, secar e dobrar. Quem dobra não precisa saber qual máquina lavou. Dá para trocar a secadora sem treinar de novo quem separa.
+
+Se a secadora é lenta, a pilha cresce antes dela, e comprar outra lavadora não ajuda.
+"""
+
+[preveja]
+intro = """
+**O caso.** Um museu fictício transcreve cartas antigas. O texto lido pela máquina chega com espaços sobrando e linhas vazias. Voluntárias novas entram todo mês, então cada etapa precisa ser entendida e testada sozinha.
+
+Cada filtro é um gerador: recebe linhas e devolve linhas. O programa encaixa três filtros em sequência.
+"""
+codigo = '''
+def limpar(linhas):
+    for linha in linhas:
+        yield linha.strip()
+
+def sem_vazias(linhas):
+    for linha in linhas:
+        if linha:
+            yield linha
+
+def numerar(linhas):
+    for n, linha in enumerate(linhas, 1):
+        yield f"{n}. {linha}"
+
+cartas = ["  Querida Ana ", "   ", "Volto em maio  "]
+fluxo = cartas
+for filtro in [limpar, sem_vazias, numerar]:
+    fluxo = filtro(fluxo)
+print(*fluxo, sep="\n")
+'''
+pergunta = "Que número recebe “Volto em maio”: 2 ou 3?"
+resposta = "Recebe 2. A linha vazia saiu antes da numeração. Se `numerar` viesse primeiro, seria 3, e nenhuma linha estaria vazia para o outro filtro tirar. Os filtros são independentes, mas a ordem deles faz parte do desenho."
+
+[rodar]
+intro = "Olhe a lista de filtros perto do fim. Trocar, tirar ou incluir uma etapa é mexer só ali."
+
+[[linhas]]
+n = 1
+faz = "Cria o filtro que limpa."
+porque = "Recebe um fluxo qualquer de linhas."
+[[linhas]]
+n = 2
+faz = "Pega uma linha por vez."
+porque = "O arquivo inteiro não precisa caber na memória."
+[[linhas]]
+n = 3
+faz = "Entrega a linha sem espaços nas pontas."
+porque = "`yield` passa adiante e espera o próximo pedido."
+[[linhas]]
+n = 5
+faz = "Cria o filtro que tira as vazias."
+porque = "Ele faz uma coisa só, e por isso é curto de testar."
+[[linhas]]
+n = 6
+faz = "Percorre o que recebeu."
+porque = "Não importa se veio de uma lista ou de outro filtro."
+[[linhas]]
+n = 7
+faz = "Testa se sobrou texto."
+porque = "Uma linha só de espaços já chegou limpa, como texto vazio."
+[[linhas]]
+n = 8
+faz = "Passa adiante só as que têm texto."
+porque = "O filtro pode devolver menos do que recebeu."
+[[linhas]]
+n = 10
+faz = "Cria o filtro que numera."
+porque = "É o único que se importa com posição."
+[[linhas]]
+n = 11
+faz = "Conta a partir de 1."
+porque = "Conta o que chega aqui, e não o que existia no início."
+[[linhas]]
+n = 12
+faz = "Entrega a linha com número."
+porque = "O formato combinado continua sendo texto."
+[[linhas]]
+n = 14
+faz = "Guarda três linhas de exemplo."
+porque = "A segunda parece vazia e tem espaços."
+[[linhas]]
+n = 15
+faz = "O fluxo começa como a lista."
+porque = "A fonte também poderia ser um arquivo."
+[[linhas]]
+n = 16
+faz = "Percorre os filtros na ordem escolhida."
+porque = "Esta linha é o desenho da arquitetura."
+[[linhas]]
+n = 17
+faz = "Liga a saída de um à entrada do próximo."
+porque = "Nada foi processado ainda: só foi encaixado."
+[[linhas]]
+n = 18
+faz = "Pede as linhas e mostra."
+porque = "É aqui que o fluxo começa a correr."
+
+[arquitetura]
+decisao = "O museu escolheu filtros pequenos em sequência, com linhas de texto como formato comum. O preço é cuidar desse formato como um contrato e somar o tempo de cada etapa."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A pessoa precisa responder no meio.** Uma tela interativa vai e volta, e um fluxo de mão única atrapalha.
+
+**Duas etapas precisam valer juntas.** Se uma só pode acontecer com a outra, elas pedem uma transação, e não um cano entre elas.
+"""
+[[arquitetura.opcoes]]
+nome = "Filtros independentes em sequência"
+ganha = "Cada etapa se testa e se troca sozinha."
+custa = "Formato comum para manter e tempo somado."
+motivo = "Escolhida: voluntárias novas cuidam de uma etapa por vez."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma função grande que faz tudo"
+ganha = "Menos peças e nenhum formato intermediário."
+custa = "Mudar a limpeza pode quebrar a numeração."
+motivo = "Recusada: ninguém novo se arrisca a mexer nela."
+[[arquitetura.opcoes]]
+nome = "Um serviço por etapa, com filas"
+ganha = "Cada etapa cresce sozinha em máquinas próprias."
+custa = "Filas, repetição e monitoramento de quatro peças."
+motivo = "Recusada por ora: são 200 cartas por semana."
+
+[quebre]
+intro = "**O filtro que bebe o fluxo.** Alguém quis contar as linhas no meio do caminho e usou `list`."
+codigo = '''
+def limpar(linhas):
+    for linha in linhas:
+        yield linha.strip()
+
+fluxo = limpar(["  Querida Ana ", "Volto em maio  "])
+print("Total:", len(list(fluxo)))
+print("Fluxo:", list(fluxo))
+'''
+ler = """
+O total sai 2, e o fluxo sai `[]`. Um gerador entrega cada item uma vez. A contagem consumiu tudo, e a etapa seguinte recebeu um cano vazio.
+
+Não há mensagem de erro. Em produção, o sintoma é um arquivo final com zero linhas e todas as etapas “com sucesso”.
+"""
+conserto = '''
+def limpar(linhas):
+    for linha in linhas:
+        yield linha.strip()
+
+def contar(linhas, vistas):
+    for linha in linhas:
+        vistas.append(1)
+        yield linha
+
+vistas = []
+fluxo = contar(limpar(["  Querida Ana ", "Volto em maio  "]), vistas)
+print("Fluxo:", list(fluxo))
+print("Total:", len(vistas))
+'''
+porque = "Contar virou um filtro: anota e passa adiante. O total só fica certo depois que o fluxo termina, por isso ele é lido no fim. Medir assim cada etapa mostra onde linhas somem."
+
+[agora]
+pedido = """
+O museu quer mais velocidade. As etapas fazem, por minuto: digitalizar 50 páginas, ler letra 8 e revisar 30 (números inventados). Todas trabalham ao mesmo tempo, em páginas diferentes.
+
+Qual é a vazão da sequência? O que acontece se a digitalização dobrar? E se a leitura dobrar?
+"""
+dica = "A sequência não passa mais rápido do que a etapa mais lenta. `min(etapas, key=etapas.get)` diz qual é."
+solucao = '''
+etapas = {"digitalizar": 50, "ler letra": 8, "revisar": 30}
+for dobra in ["nada", "digitalizar", "ler letra"]:
+    conta = {e: v * (2 if e == dobra else 1) for e, v in etapas.items()}
+    limite = min(conta, key=conta.get)
+    print("Dobrar", dobra, "|", conta[limite], "por minuto, limite:", limite)
+segundos = sum(60 / v for v in etapas.values())
+print("Tempo de uma página:", round(segundos, 1), "s")
+'''
+explica = "A vazão é 8 por minuto. Dobrar a digitalização não muda nada; dobrar a leitura leva a 16, e ela continua sendo o limite. Uma página sozinha leva 10,7 segundos, porque os tempos das etapas se somam. Vazão e demora são medidas diferentes."
+
+[lembrar]
+resumo = "Filtros independentes, formato comum, e a etapa mais lenta manda na vazão."
+[[lembrar.perguntas]]
+p = "O que um filtro sabe sobre os vizinhos?"
+r = "Nada além do formato do que recebe e do que entrega."
+[[lembrar.perguntas]]
+p = "Por que a ordem dos filtros importa se eles são independentes?"
+r = "Porque cada um trabalha sobre o resultado do anterior. Numerar antes de tirar as vazias dá outro resultado."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: uma etapa falhou no meio. O que você projeta?"
+r = "Guardo a saída de cada etapa ou a posição alcançada, e faço cada filtro poder repetir sem duplicar efeito. Meço entrada e saída por etapa para saber onde retomar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garlan e Shaw (1993), An Introduction to Software Architecture"
+url = "https://doi.org/10.1142/9789812798039_0001"
+apoia = "A definição do estilo: filtros que não compartilham estado nem conhecem os vizinhos, com vantagens de reúso e troca, e a dificuldade com aplicações interativas. DOI 10.1142/9789812798039_0001."
+[[fontes]]
+tipo = "tecnica"
+texto = "Hohpe e Woolf, Pipes and Filters, em Enterprise Integration Patterns"
+url = "https://www.enterpriseintegrationpatterns.com/patterns/messaging/PipesAndFilters.html"
+apoia = "O padrão aplicado a mensagens: dividir um processamento grande em passos independentes ligados por canais."
+
+[[visuais]]
+id = "canos"
+secao = "rodar"
+titulo = "Três linhas entram, duas saem numeradas"
+como = "Siga os pontos de cima para baixo. O número ao lado de cada cano diz quantas linhas passam por ele."
+alt = "Cartas entram com 3 linhas em limpar; 3 linhas seguem para tirar vazias; 2 linhas seguem para numerar; saem 2 linhas"
+svg = '''
+<svg viewBox="0 0 400 340" font-family="system-ui"><rect width="400" height="340" fill="#0f1419"/><rect x="192" y="10" width="16" height="40" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="36.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">3 linhas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.0s" repeatCount="indefinite" path="M200 10V50"/></circle><rect x="192" y="100" width="16" height="36" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="124.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">3 linhas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite" path="M200 100V136"/></circle><rect x="192" y="186" width="16" height="36" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="210.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">2 linhas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="M200 186V222"/></circle><rect x="192" y="272" width="16" height="40" fill="#26303c" stroke="#94a3b8" stroke-width="2"/><text x="222" y="298.0" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">2 linhas numeradas</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-1.2000000000000002s" repeatCount="indefinite" path="M200 272V312"/></circle><path d="M90 50H310L280 100H120z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="81" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">limpar</text><path d="M90 136H310L280 186H120z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="167" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">tirar vazias</text><path d="M90 222H310L280 272H120z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="253" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">numerar</text></svg>
+'''
+[[visuais]]
+id = "vazao"
+secao = "agora"
+titulo = "A leitura da letra segura todas as outras etapas"
+como = "Barras. A altura é quantas páginas cada etapa faz por minuto. A menor barra é a vazão da sequência. Números inventados para a aula."
+alt = "Barras: digitalizar 50, ler letra 8, revisar 30 páginas por minuto"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "páginas por minuto em cada etapa", "width": 480, "x": ["Digitalizar", "Ler letra", "Revisar"], "series": [{"name": "Páginas", "values": [50, 8, 30]}]}'''

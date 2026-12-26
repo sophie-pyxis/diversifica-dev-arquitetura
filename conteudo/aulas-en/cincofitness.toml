@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Five rules cover a good share of the drift: layer, time, cost, security and data. Each one needs a measurement, a limit, an owner and an agreed response."
+imagine = """
+Before opening, a school kitchen checks five things: fridge temperature, use-by dates, gas turned off, the week's spending and a signed allergy list. The list fits on a card.
+
+If the gas is leaking, nobody opens because “four out of five are fine”. Some rules stop everything.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional blood centre has a donation system and a team of three. They have one day to create checks, so they chose one of each kind.
+
+The measurements arrive ready, with numbers invented for the lesson. The program applies the five rules.
+"""
+codigo = '''
+imports = {"domain": ["datetime"], "web": ["fastapi", "sqlite3"]}
+times = sorted([180] * 17 + [240, 900, 1200])
+cost, donations = 410, 32_000
+ports = [443]
+tables = {"donations": "Data Team", "stock": ""}
+rules = {
+    "layer": "sqlite3" not in imports["domain"],
+    "time": times[18] <= 1000,
+    "cost": cost / donations <= 0.012,
+    "security": ports == [443],
+    "data": all(tables.values()),
+}
+for name, ok in rules.items():
+    print(name, "pass" if ok else "fail")
+'''
+pergunta = "How many of the five rules fail: 1, 2 or 3?"
+resposta = "It fails 2. The cost per donation is 410 divided by 32,000, about 0.0128, above 0.012. And the `stock` table has no owner. Time passes: the 95th percentile of the measurements is 900 ms."
+
+[rodar]
+intro = "Look at the `rules` dictionary: each rule became a comparison that gives true or false. The rest is measurement."
+
+[[linhas]]
+n = 1
+faz = "Lists what each part of the code imports."
+porque = "It comes from reading the code, as we did with `ast`."
+[[linhas]]
+n = 2
+faz = "Sorts 20 response times, in milliseconds."
+porque = "Most take 180 ms. The slow ones sit at the end, where the rule will look."
+[[linhas]]
+n = 3
+faz = "Keeps the month's spending and the number of donations."
+porque = "The total alone rises when the service grows. The division separates growth from waste."
+[[linhas]]
+n = 4
+faz = "Lists the ports open to the internet."
+porque = "It comes from the network configuration."
+[[linhas]]
+n = 5
+faz = "Links each table to its owner."
+porque = "Empty text means nobody answers for it."
+[[linhas]]
+n = 6
+faz = "Starts the five rules."
+porque = "One per kind of drift, to fit into a day."
+[[linhas]]
+n = 7
+faz = "Layer: the domain does not import the database."
+porque = "The `web` part may import it; the rule does not look there."
+[[linhas]]
+n = 8
+faz = "Time: the 19th of 20 measurements is at most 1,000 ms."
+porque = "This is the 95th percentile. The average would hide the slow ones."
+[[linhas]]
+n = 9
+faz = "Cost: spending per donation up to 0.012."
+porque = "The limit comes from the budget agreed with management."
+[[linhas]]
+n = 10
+faz = "Security: only port 443 open."
+porque = "One more port is one more path for an attacker."
+[[linhas]]
+n = 11
+faz = "Data: every table has an owner."
+porque = "`all` gives false if any text is empty."
+[[linhas]]
+n = 13
+faz = "Goes through the rules."
+porque = "The report always has the same order."
+[[linhas]]
+n = 14
+faz = "Shows the result of each one."
+porque = "The owner of a failed rule knows what to do."
+
+[arquitetura]
+decisao = "The team adopted five rules, one of each kind, and marked security and layer as critical: if they fail, the release stops. The others open a task with a deadline. The price is an hour a week looking after the measurements, and a blocked release now and then."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A rule has never failed in a year.** Test it with a deliberate error. It may be blind.
+
+**The limit has become the goal.** If the team fills in the owner as “to be defined” to pass, the rule measures form-filling, not responsibility.
+"""
+[[arquitetura.opcoes]]
+nome = "Five rules, two of them critical"
+ganha = "Covers different kinds of drift and fits into a day."
+custa = "Maintaining measurements and accepting blocked releases."
+motivo = "Chosen: three people can respond to five warnings."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Thirty rules from a ready-made catalogue"
+ganha = "Wide coverage from the start."
+custa = "Dozens of warnings with no owner in the first week."
+motivo = "Turned down: the team would learn to ignore the report."
+[[arquitetura.opcoes]]
+nome = "Only an average compliance score"
+ganha = "One number for management to follow."
+custa = "A serious failure disappears among the passes."
+motivo = "Turned down as a release criterion. It works for watching a trend."
+
+[quebre]
+intro = "**The average that lets danger through.** Someone summed it all up in one rule: “release at 80% or more”."
+codigo = '''
+rules = {"layer": True, "time": True, "cost": True, "security": False, "data": True}
+rate = sum(rules.values()) / len(rules)
+print(f"{rate:.0%}", "release" if rate >= 0.8 else "block")
+'''
+ler = """
+The program shows 80% and releases. The rule that failed is security: a port is open to the internet in a system holding donors' data.
+
+The average treats all rules as if they cost the same. They do not.
+"""
+conserto = '''
+rules = {"layer": True, "time": True, "cost": True, "security": False, "data": True}
+critical = ["layer", "security"]
+failing = [name for name, ok in rules.items() if not ok]
+blocking = [name for name in failing if name in critical]
+print("block" if blocking else "release", blocking)
+'''
+porque = "Critical rules are not averaged: one failure stops the release. The others go ahead with a task and a deadline. Deciding which ones are critical is an architecture choice, made before the failure."
+
+[agora]
+pedido = """
+A time rule can also look ahead. The agreement is 99.9% success over 30 days, with 4 million operations expected. In 10 days there have already been 2,100 failures.
+
+Work out the error budget, project the failures to 30 days and say how much of the budget will be used.
+"""
+dica = "The budget is 0.1% of the operations. The projection is the daily rate times 30."
+solucao = '''
+operations = 4_000_000
+budget = operations // 1000
+failures, days = 2100, 10
+projection = failures / days * 30
+print("Budget:", budget)
+print("Projection:", round(projection))
+print(f"{projection / budget:.0%} of the budget")
+'''
+explica = "The budget is 4,000 failures and the projection reaches 6,300, or 158%. The rule raises an alert on day 10, with 1,900 failures still available, instead of when the agreement has already been broken. The projection assumes the rate stays the same."
+
+[lembrar]
+resumo = "Measure, compare with a limit, have an owner and know what stops everything."
+[[lembrar.perguntas]]
+p = "What are the five kinds of rule in this lesson?"
+r = "Layer, time, cost, security and data."
+[[lembrar.perguntas]]
+p = "How can a passing rule mislead you?"
+r = "An average hides slow responses, the owner may be “to be defined”, and code analysis does not see two parts joined by the same table."
+[[lembrar.perguntas]]
+p = "In an interview: the critical rule failed the night before launch. What now?"
+r = "The release stops. If the business decides to go ahead, that becomes a written exception, with who approved it, the risk accepted and the date for the fix."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Knodel and Popescu (2007), A Comparison of Static Architecture Compliance Checking Approaches"
+url = "https://doi.org/10.1109/wicsa.2007.1"
+apoia = "Compares three static ways of checking architecture compliance, including rules about relations between parts. DOI 10.1109/wicsa.2007.1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Caracciolo, Lungu and Nierstrasz (2015), A Unified Approach to Architecture Conformance Checking"
+url = "https://doi.org/10.1109/wicsa.2015.11"
+apoia = "Rules written in a language that non-programmers can read, and that several tools can check. DOI 10.1109/wicsa.2015.11."
+[[fontes]]
+tipo = "tecnica"
+texto = "Thoughtworks Technology Radar: architectural fitness function (2017 and 2018)"
+url = "https://www.thoughtworks.com/radar/techniques/architectural-fitness-function"
+apoia = "A fitness function may bring together existing tests, metrics and monitors."
+
+[[visuais]]
+id = "cartao"
+secao = "rodar"
+titulo = "Two of the five rules fail"
+como = "Read one row at a time: what is measured, today's value and the result. The padlock marks the critical rules."
+alt = "Card with five rows: layer passes and is critical; time 900 of 1000 ms passes; cost 0.0128 above 0.012 fails; security, port 443 only, passes and is critical; data, one table with no owner, fails"
+svg = '''
+<svg viewBox="0 0 400 292" font-family="system-ui"><rect width="400" height="292" fill="#0f1419"/><rect x="10" y="10" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><rect x="22" y="31" width="18" height="15" rx="3" fill="#facc15"/><path d="M25.5 31v-5a5.5 5.5 0 0 1 11 0v5" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="50" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">layer</text><text x="158" y="40" font-size="15" fill="#c9d5e2" text-anchor="start">0 banned imports</text><path d="M352 34l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="66" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="50" y="96" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">time</text><text x="158" y="96" font-size="15" fill="#c9d5e2" text-anchor="start">900 of 1,000 ms</text><path d="M352 90l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="122" width="380" height="48" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="50" y="152" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">cost</text><text x="158" y="152" font-size="15" fill="#c9d5e2" text-anchor="start">0.0128, limit 0.012</text><path d="M355 137l18 18M373 137l-18 18" stroke="#fb8b8b" stroke-width="4"/><rect x="10" y="178" width="380" height="48" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2"/><rect x="22" y="199" width="18" height="15" rx="3" fill="#facc15"/><path d="M25.5 199v-5a5.5 5.5 0 0 1 11 0v5" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="50" y="208" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">security</text><text x="158" y="208" font-size="15" fill="#c9d5e2" text-anchor="start">port 443 only</text><path d="M352 202l8 9 16-18" fill="none" stroke="#34d399" stroke-width="4"/><rect x="10" y="234" width="380" height="48" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="50" y="264" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">data</text><text x="158" y="264" font-size="15" fill="#c9d5e2" text-anchor="start">1 table, no owner</text><path d="M355 249l18 18M373 249l-18 18" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''
+[[visuais]]
+id = "orcamento"
+secao = "agora"
+titulo = "At today's rate, the budget runs out before day 20"
+como = "Lines. The rising one is the running total of failures, measured up to day 10 and projected afterwards. The flat one is the budget of 4,000 failures."
+alt = "Total failures: 0, 2100, 4200 and 6300 on days 0, 10, 20 and 30; constant budget of 4000"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "total failures and error budget", "width": 560, "x": ["day 0", "day 10", "day 20", "day 30"], "series": [{"name": "Failures", "values": [0, 2100, 4200, 6300]}, {"name": "Budget", "values": [4000, 4000, 4000, 4000]}]}'''

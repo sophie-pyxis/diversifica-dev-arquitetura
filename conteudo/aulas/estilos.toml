@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um estilo de arquitetura diz em quantas partes o sistema é entregue e como elas conversam. Leia cada estilo pela força, pelo custo e pelo contexto em que ele compensa."
+imagine = """
+Uma receita pode ser servida em prato feito, em rodízio ou em bufê. A comida é parecida. Mudam quantas pessoas trabalham, quanto se espera e o que acontece se um fogão quebra.
+
+Perguntar “qual é o melhor?” não leva longe. A pergunta que ajuda é: para quantas pessoas, com que equipe, em que horário?
+"""
+
+[preveja]
+intro = """
+**O caso.** A editora fictícia Folha Miúda vende livros pela internet, com três pessoas na equipe técnica. Uma compra passa por quatro módulos. A dúvida é em quantas unidades entregar o sistema.
+
+O programa mede três cortes: quantas unidades existem, quantas vezes a compra atravessa a rede e a chance de tudo estar no ar. Supomos que cada unidade funcione 99,9% do tempo, com falhas independentes.
+"""
+codigo = '''
+jornada = ["catálogo", "pedido", "pagamento", "envio"]
+estilos = {
+    "monólito": [["catálogo", "pedido", "pagamento", "envio"]],
+    "dois serviços": [["catálogo", "pedido"], ["pagamento", "envio"]],
+    "quatro serviços": [["catálogo"], ["pedido"], ["pagamento"], ["envio"]],
+}
+for nome, unidades in estilos.items():
+    dono = {m: i for i, u in enumerate(unidades) for m in u}
+    saltos = sum(dono[a] != dono[b] for a, b in zip(jornada, jornada[1:]))
+    no_ar = 0.999 ** len(unidades)
+    print(f"{nome}: {len(unidades)}, {saltos} saltos, {no_ar:.2%}")
+'''
+pergunta = "Com quatro serviços, quantas vezes a compra atravessa a rede: 0, 3 ou 4?"
+resposta = "Atravessa 3 vezes, uma entre cada par de módulos vizinhos. A chance de tudo estar no ar cai de 99,90% para 99,60%. Em troca, cada módulo pode ser entregue sozinho."
+
+[rodar]
+intro = "Compare as três linhas da saída. O trabalho feito é igual; muda onde ficam as fronteiras."
+
+[[linhas]]
+n = 1
+faz = "Lista os módulos na ordem da compra."
+porque = "O estilo é avaliado em uma jornada real, e não no abstrato."
+[[linhas]]
+n = 2
+faz = "Começa o catálogo de cortes."
+porque = "Cada lista interna é uma unidade que se entrega inteira."
+[[linhas]]
+n = 3
+faz = "No monólito, os quatro módulos ficam juntos."
+porque = "As chamadas são de função, dentro do mesmo processo."
+[[linhas]]
+n = 4
+faz = "Dois serviços: vender e cumprir a venda."
+porque = "O corte segue um limite do negócio."
+[[linhas]]
+n = 5
+faz = "Quatro serviços: um por módulo."
+porque = "Máxima independência de entrega, máximo de fronteiras."
+[[linhas]]
+n = 7
+faz = "Percorre os cortes."
+porque = "Todos são medidos pela mesma régua."
+[[linhas]]
+n = 8
+faz = "Anota em qual unidade cada módulo mora."
+porque = "É o mapa que diz se uma chamada fica em casa ou sai."
+[[linhas]]
+n = 9
+faz = "Conta os vizinhos que moram em unidades diferentes."
+porque = "Cada salto traz espera, limite de tempo e chance de falha."
+[[linhas]]
+n = 10
+faz = "Multiplica a disponibilidade das unidades."
+porque = "A compra precisa de todas ao mesmo tempo."
+[[linhas]]
+n = 11
+faz = "Mostra unidades, saltos e chance de estar no ar."
+porque = "São custos. O ganho de independência não aparece nesta conta e precisa entrar na conversa."
+
+[arquitetura]
+decisao = "A editora ficou com dois serviços, no limite entre vender e cumprir a venda, porque a parte de pagamento e envio muda por exigência de parceiros. O preço é um salto de rede e duas unidades para três pessoas cuidarem."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As duas unidades mudam sempre juntas.** O corte não separou nada, e juntá-las sai mais barato.
+
+**Outra equipe chegou.** Com seis pessoas ou mais, um terceiro corte pode ter dono de verdade.
+"""
+[[arquitetura.opcoes]]
+nome = "Dois serviços"
+ganha = "Pagamento e envio mudam sem mexer na loja."
+custa = "Um salto de rede e duas entregas para operar."
+motivo = "Escolhida: os parceiros mudam as regras de envio todo mês."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Monólito"
+ganha = "Nenhum salto e uma unidade só."
+custa = "Toda mudança de parceiro entrega a loja inteira de novo."
+motivo = "Recusada por pouco. Seria a escolha se os parceiros mudassem pouco."
+[[arquitetura.opcoes]]
+nome = "Quatro serviços"
+ganha = "Cada módulo com seu ritmo."
+custa = "Três saltos e quatro unidades para três pessoas."
+motivo = "Recusada: não há quem cuide de quatro unidades."
+
+[quebre]
+intro = "**Escolher por uma força só.** A equipe pediu “o estilo com mais independência” e deixou o contexto de fora."
+codigo = '''
+estilos = {"monólito": 1, "dois serviços": 2, "quatro serviços": 4}
+pessoas = 3
+escolhido = max(estilos, key=estilos.get)
+print("Escolhido:", escolhido, "para", pessoas, "pessoas")
+'''
+ler = """
+O programa escolhe quatro serviços para três pessoas. A variável `pessoas` foi escrita e só aparece no texto: ela não participa da escolha.
+
+É assim que um catálogo engana. A força de cada estilo está na primeira linha da ficha, e o custo fica na segunda, que ninguém leu.
+"""
+conserto = '''
+estilos = {"monólito": 1, "dois serviços": 2, "quatro serviços": 4}
+pessoas = 3
+cabem = {nome: n for nome, n in estilos.items() if n <= pessoas}
+escolhido = max(cabem, key=cabem.get)
+print("Escolhido:", escolhido, "para", pessoas, "pessoas")
+'''
+porque = "O contexto entra primeiro, como filtro, e só depois a força decide. Uma unidade por pessoa é uma regra inventada para este caso: meça quantas a sua equipe consegue atender de madrugada."
+
+[agora]
+pedido = """
+O envio não precisa acontecer na hora da compra. Imagine os quatro serviços com o envio avisado por evento: a compra espera só pelos outros três.
+
+Compare a chance de concluir uma compra nos dois desenhos, com 99,9% por serviço. O que a conta deixou de fora?
+"""
+dica = "Só entram na multiplicação os serviços pelos quais a compra espera."
+solucao = '''
+tudo = 0.999 ** 4
+espera = ["catálogo", "pedido", "pagamento"]
+com_evento = 0.999 ** len(espera)
+print(f"Tudo na hora: {tudo:.2%}")
+print(f"Envio depois: {com_evento:.2%}")
+'''
+explica = "A chance sobe de 99,60% para 99,70%. A conta deixou de fora a peça que transporta o evento, que também pode falhar, e o trabalho de tratar um envio atrasado ou repetido. O estilo mudou o custo de lugar."
+
+[lembrar]
+resumo = "Para cada estilo: que força ele dá, quanto custa e em que contexto compensa."
+[[lembrar.perguntas]]
+p = "O que define um estilo de arquitetura?"
+r = "Os tipos de peça, o jeito de elas se ligarem e as regras dessa ligação."
+[[lembrar.perguntas]]
+p = "Um sistema usa um estilo só?"
+r = "Raramente. Estilos se combinam, desde que fique claro onde cada um começa e termina."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: qual é o melhor estilo?"
+r = "Pergunto primeiro quantos times, que maturidade de operação, que exigência regulatória e que latência. Depois digo o estilo, o preço dele e o que me faria trocar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garlan e Shaw (1993), An Introduction to Software Architecture"
+url = "https://doi.org/10.1142/9789812798039_0001"
+apoia = "Uma introdução aos estilos comuns de arquitetura e a como eles se combinam em um mesmo projeto. DOI 10.1142/9789812798039_0001."
+[[fontes]]
+tipo = "tecnica"
+texto = "Richards e Ford, página do livro Fundamentals of Software Architecture"
+url = "https://fundamentalsofsoftwarearchitecture.com/"
+apoia = "A página do livro descreve um catálogo de estilos de arquitetura com comparações. A aula não reproduz as notas do livro."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Microservice Premium"
+url = "https://martinfowler.com/bliki/MicroservicePremium.html"
+apoia = "A escolha de estilo depende da complexidade do sistema, e microsserviços cobram um custo próprio."
+
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "Os mesmos quatro módulos, três cortes"
+como = "Cada moldura é uma unidade de entrega. As setas grossas entre molduras são saltos de rede; os traços finos, chamadas internas."
+alt = "Monólito com quatro módulos em uma moldura e nenhum salto; dois serviços com um salto; quatro serviços com três saltos"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="14" y="22" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">monólito</text><text x="386" y="22" font-size="15" fill="#facc15" text-anchor="end">0 saltos</text><rect x="14" y="34" width="372" height="62" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="54" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="248" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">G</text><circle cx="345" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">E</text><path d="M76 65H129" stroke="#94a3b8" stroke-width="2"/><path d="M173 65H226" stroke="#94a3b8" stroke-width="2"/><path d="M270 65H323" stroke="#94a3b8" stroke-width="2"/><text x="14" y="124" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">dois serviços</text><text x="386" y="124" font-size="15" fill="#facc15" text-anchor="end">1 salto</text><rect x="14" y="136" width="176" height="62" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><rect x="210" y="136" width="176" height="62" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="54" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="248" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">G</text><circle cx="345" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">E</text><path d="M76 167H129" stroke="#94a3b8" stroke-width="2"/><path d="M174 167L224 167" fill="none" stroke="#facc15" stroke-width="4"/><path d="M224 167L213.0 173.0L213.0 161.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite" path="M174 167L224 167"/></circle><path d="M270 167H323" stroke="#94a3b8" stroke-width="2"/><text x="14" y="226" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">quatro serviços</text><text x="386" y="226" font-size="15" fill="#facc15" text-anchor="end">3 saltos</text><rect x="24" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="121" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="218" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="315" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><circle cx="54" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="248" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">G</text><circle cx="345" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">E</text><path d="M77 269L127 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M127 269L116.0 275.0L116.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M77 269L127 269"/></circle><path d="M174 269L224 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M224 269L213.0 275.0L213.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite" path="M174 269L224 269"/></circle><path d="M271 269L321 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M321 269L310.0 275.0L310.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.4s" repeatCount="indefinite" path="M271 269L321 269"/></circle><text x="200" y="322" font-size="15" fill="#a9b7c6" text-anchor="middle">C catálogo · P pedido · G pagamento · E envio</text></svg>
+'''
+[[visuais]]
+id = "parado"
+secao = "agora"
+titulo = "Mais unidades em série, mais minutos fora do ar"
+como = "Barras. A altura é o tempo esperado fora do ar em 30 dias, se cada unidade funciona 99,9% e a compra depende de todas."
+alt = "Barras: monólito 43 minutos, dois serviços 86, quatro serviços 173"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "minutos fora do ar em 30 dias", "width": 480, "x": ["Monólito", "Dois serviços", "Quatro serviços"], "series": [{"name": "Minutos", "values": [43, 86, 173]}]}'''

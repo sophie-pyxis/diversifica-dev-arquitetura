@@ -1,0 +1,169 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Every microservice charges a fixed monthly cost: pipeline, monitoring, security and on-call. Split only when the waiting between teams costs more than that."
+imagine = """
+A family in one house pays one electricity bill, one water bill and one roof repair. If each person moves to a flat, nobody fights over the bathroom any more, and there are now four of every bill.
+
+The move pays off when the fighting gets in the way of life. With two people who get along, it only multiplies the bills.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional chain of dental clinics has 6 people in technology, with 120 working hours a month each. Someone proposed splitting the system into 12 microservices.
+
+The program works out two things for 1, 4 and 12 services: the share of the team that goes only on running them, at 14 hours per service, and the availability when an appointment depends on all of them. The numbers are invented.
+"""
+codigo = '''
+people, hours_month = 6, 120
+per_service = 14
+for services in [1, 4, 12]:
+    running = services * per_service
+    share = running / (people * hours_month)
+    up = 0.999 ** services
+    print(f"{services}: {running} h, {share:.0%} of the team, {up:.1%} up")
+'''
+pergunta = "With 12 services, what share of the team goes only on running them: about 2%, 12% or 23%?"
+resposta = "It takes 23%: 168 of the 720 hours, more than one whole person, before any new feature. And the chain of 12 services, each at 99.9%, is up 98.8% of the time."
+
+[rodar]
+intro = "Compare the three lines. The cost grows in a straight line with the number of services, even if no new patient turns up."
+
+[[linhas]]
+n = 1
+faz = "Keeps the size of the team and each person's hours."
+porque = "The team is the budget that does not grow when the services do."
+[[linhas]]
+n = 2
+faz = "Sets the fixed cost per service."
+porque = "It includes pipeline, alerts, certificates, updates and on-call. Replace it with the number measured in your team."
+[[linhas]]
+n = 3
+faz = "Compares three ways of splitting."
+porque = "The middle case is often forgotten in the discussion."
+[[linhas]]
+n = 4
+faz = "Multiplies services by the fixed cost."
+porque = "With a good internal platform, the cost per service falls, and the sum changes."
+[[linhas]]
+n = 5
+faz = "Works out the share of the team."
+porque = "A fraction tells management more than loose hours do."
+[[linhas]]
+n = 6
+faz = "Multiplies the availabilities."
+porque = "It applies to a chain in which all must respond, with independent failures."
+[[linhas]]
+n = 7
+faz = "Shows the three measurements."
+porque = "What a service gains in autonomy has to be set beside these prices."
+
+[arquitetura]
+decisao = "The chain kept a modular monolith and split off only the sending of alerts, which has another pace and can fail without stopping appointments. The price is living with a shared release and reviewing the sum when another team arrives."
+validade = """
+Review the decision if you measure one of these conditions:
+
+**The waiting has passed the cost.** Hours lost by teams waiting for each other exceed the hours needed to run one more service.
+
+**The platform has matured.** If a service costs 3 hours a month instead of 14, the dividing line moves.
+
+**One part needs a different scale** or level of protection, and its boundary is stable.
+"""
+[[arquitetura.opcoes]]
+nome = "Modular monolith plus one alerts service"
+ganha = "28 hours of running cost and one isolated failure."
+custa = "Almost everything is still released together."
+motivo = "Chosen: 6 people work well with one release."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Twelve microservices"
+ganha = "Each function changes on its own."
+custa = "168 hours a month and a more fragile chain."
+motivo = "Turned down: there are not twelve teams for twelve owners."
+[[arquitetura.opcoes]]
+nome = "Buy a ready-made product"
+ganha = "Nothing to run in-house."
+custa = "The clinics change their routine to fit the product."
+motivo = "Turned down for booking. Accepted for payroll."
+
+[quebre]
+intro = "**Counting services as success.** Another team has already split its system and celebrates 4 services and 5 releases this month."
+codigo = '''
+services = ["booking", "billing", "records", "alerts"]
+changes = [["booking", "billing"], ["booking", "records"], ["alerts"],
+            ["booking", "billing", "records"], ["billing", "booking"]]
+print("Services:", len(services))
+print("Releases:", len(changes))
+'''
+ler = """
+Both numbers are true, and neither answers the question. Look at the list: almost every change touches `booking` along with another service.
+
+Services that change only together form a **distributed monolith**: the cost of running several and the waiting of having one.
+"""
+conserto = '''
+changes = [["booking", "billing"], ["booking", "records"], ["alerts"],
+            ["booking", "billing", "records"], ["billing", "booking"]]
+joint = [m for m in changes if len(m) > 1]
+print("Changes touching more than one service:", len(joint), "of", len(changes))
+'''
+porque = "Four of five changes cross services. The measurement points to the way out: join booking, billing and records again, and keep alerts separate, since it changed on its own."
+
+[agora]
+pedido = """
+When does splitting pay off? Suppose that, with a single release, each pair of teams loses 10 hours a month coordinating changes. Split up, each team looks after 2 services, at 14 hours each.
+
+Work out both costs for 2, 4, 6 and 8 teams. At what point does splitting cost less?
+"""
+dica = "The number of pairs is `n * (n - 1) // 2`: waiting grows by pairs, and running cost grows by team."
+solucao = '''
+for teams in [2, 4, 6, 8]:
+    pairs = teams * (teams - 1) // 2
+    waiting = pairs * 10
+    operation = teams * 2 * 14
+    print(teams, "|", waiting, "h |", operation, "h |", "split" if operation < waiting else "stay together")
+'''
+explica = "With 6 teams staying together is still cheaper, narrowly: 150 hours against 168. With 8, splitting wins: 224 against 280. The exact point depends on invented numbers. The shape holds: one cost grows by pairs and the other by team."
+
+[lembrar]
+resumo = "Count the running cost before splitting, and measure whether the changes really became separate."
+[[lembrar.perguntas]]
+p = "What defines a microservice, beyond its size?"
+r = "Independent release and its own data, built around a business capability."
+[[lembrar.perguntas]]
+p = "How do you recognise a distributed monolith?"
+r = "Services always released together, changes that cross several of them and a shared database."
+[[lembrar.perguntas]]
+p = "In an interview: when would you not use microservices?"
+r = "With a small team, uncertain boundaries, immature operations or a strong transaction between the parts. I would show the running cost and the signal that would change my mind."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "James Lewis and Martin Fowler, Microservices (2014)"
+url = "https://martinfowler.com/articles/microservices.html"
+apoia = "The characteristics of the style: services built around business capabilities, independently deployable, with decentralised data."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Microservice Premium"
+url = "https://martinfowler.com/bliki/MicroservicePremium.html"
+apoia = "The idea that microservices carry a cost of their own, which pays off only in more complex systems."
+[[fontes]]
+tipo = "cientifica"
+texto = "Di Francesco, Lago and Malavolta (2018), Migrating Towards Microservice Architectures: An Industrial Survey"
+url = "https://doi.org/10.1109/ICSA.2018.00012"
+apoia = "A survey of practitioners who moved to microservices: the activities carried out and the technical and organisational challenges. DOI 10.1109/ICSA.2018.00012."
+
+[[visuais]]
+id = "junto"
+secao = "quebre"
+titulo = "Three services that change together are a single unit"
+como = "Each row is one change this month. The dots show the services it touched. The frame groups what never changed alone."
+alt = "Table of five changes by four services: booking, billing and records appear together in four changes; alerts changes alone in one"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="105" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">booking</text><text x="190" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">billing</text><text x="270" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">records</text><text x="350" y="28" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">alerts</text><rect x="62" y="42" width="248" height="214" rx="12" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="28" y="72" font-size="16" fill="#a9b7c6" text-anchor="middle">1</text><path d="M105 66H190" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="66" r="10" fill="#facc15"/><circle cx="190" cy="66" r="10" fill="#facc15"/><text x="28" y="112" font-size="16" fill="#a9b7c6" text-anchor="middle">2</text><path d="M105 106H270" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="106" r="10" fill="#facc15"/><circle cx="270" cy="106" r="10" fill="#facc15"/><text x="28" y="152" font-size="16" fill="#a9b7c6" text-anchor="middle">3</text><path d="M350 146H350" stroke="#facc15" stroke-width="4"/><circle cx="350" cy="146" r="10" fill="#34d399"/><text x="28" y="192" font-size="16" fill="#a9b7c6" text-anchor="middle">4</text><path d="M105 186H270" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="186" r="10" fill="#facc15"/><circle cx="190" cy="186" r="10" fill="#facc15"/><circle cx="270" cy="186" r="10" fill="#facc15"/><text x="28" y="232" font-size="16" fill="#a9b7c6" text-anchor="middle">5</text><path d="M105 226H190" stroke="#facc15" stroke-width="4"/><circle cx="105" cy="226" r="10" fill="#facc15"/><circle cx="190" cy="226" r="10" fill="#facc15"/><text x="186" y="284" font-size="16" fill="#fb8b8b" text-anchor="middle">distributed monolith</text></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "agora"
+titulo = "Waiting grows by pairs; running cost grows by team"
+como = "Lines in hours per month. Where they cross, splitting starts to cost less. Numbers invented for the lesson."
+alt = "Waiting: 10, 60, 150 and 280 hours; running: 56, 112, 168 and 224 hours, for 2, 4, 6 and 8 teams"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "hours per month spent waiting or running", "width": 520, "x": ["2 teams", "4 teams", "6 teams", "8 teams"], "series": [{"name": "Waiting", "values": [10, 60, 150, 280]}, {"name": "Running", "values": [56, 112, 168, 224]}]}'''

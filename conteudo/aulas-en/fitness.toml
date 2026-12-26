@@ -1,0 +1,232 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fitness function is an architecture rule that a program checks on every change. It warns you on the day of the drift, not at the next meeting."
+imagine = """
+A team agrees that nobody plays in metal-studded boots. Written on the notice board, the agreement lasts two matches. With someone checking soles at the changing-room door, it lasts the season.
+
+An architecture rule in a document is the notice board. A fitness function is the person checking the soles.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional football club sells tickets. The recorded decision says: the ticket rules, in the `domain` folder, know nothing about the database. The team has four people and nobody to spare for checking this by hand.
+
+The program reads the code without running it. Python's `ast` module turns the text into a tree, and each `import` is a node in it.
+"""
+codigo = '''
+import ast
+
+files = {
+    "domain/ticket.py": "import datetime\nimport sqlite3",
+    "storage/sales.py": "import sqlite3",
+}
+banned = ["sqlite3", "requests"]
+violations = []
+for path, text in files.items():
+    if path.startswith("domain/"):
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Import):
+                for item in node.names:
+                    if item.name in banned:
+                        violations.append(f"{path} imports {item.name}")
+print(*violations, sep="\n")
+print("fail" if violations else "pass")
+'''
+pergunta = "Both files import `sqlite3`. How many violations appear: 0, 1 or 2?"
+resposta = "There is 1. The file in the `storage` folder exists to talk to the database and may import `sqlite3`. The rule applies only to `domain`, where the same import breaks the decision."
+
+[rodar]
+intro = "Watch `path` and `violations`. The second file goes straight past the folder condition."
+
+[[linhas]]
+n = 1
+faz = "Brings in Python's code reader."
+porque = "It understands the syntax. A text search would also match a comment containing the word `sqlite3`."
+[[linhas]]
+n = 3
+faz = "Starts the example files."
+porque = "In a real project they would come from disk."
+[[linhas]]
+n = 4
+faz = "The ticket rule imports the database."
+porque = "This is the drift we want to find."
+[[linhas]]
+n = 5
+faz = "The sales code also imports the database."
+porque = "It is allowed here, because this folder stores the data."
+[[linhas]]
+n = 7
+faz = "Lists what the domain may not import."
+porque = "The list comes from the recorded decision, with an owner and a reason."
+[[linhas]]
+n = 8
+faz = "Starts with no violations."
+porque = "The result will be objective: the list stays empty or it does not."
+[[linhas]]
+n = 9
+faz = "Goes through the files."
+porque = "None is left out by accident."
+[[linhas]]
+n = 10
+faz = "Chooses the domain folder only."
+porque = "A rule with no clear limit reports correct code and loses the team's trust."
+[[linhas]]
+n = 11
+faz = "Builds the tree and visits each node."
+porque = "This finds imports anywhere in the file, even inside a function."
+[[linhas]]
+n = 12
+faz = "Picks out the `import` nodes."
+porque = "The other nodes do not matter to this rule."
+[[linhas]]
+n = 13
+faz = "Looks at each imported name."
+porque = "One line can import several modules."
+[[linhas]]
+n = 14
+faz = "Compares it with the banned list."
+porque = "This comparison is the architecture decision, in code."
+[[linhas]]
+n = 15
+faz = "Keeps the file and the import."
+porque = "The message says where to fix it."
+[[linhas]]
+n = 16
+faz = "Shows the violations."
+porque = "Whoever changed the code reads this in their own change."
+[[linhas]]
+n = 17
+faz = "Says whether the change passes."
+porque = "In the pipeline, a failure blocks the release until someone acts."
+
+[arquitetura]
+decisao = "The club automated one rule, the one that hurts most when broken, and runs it on every change. The price is maintaining the checker, handling exceptions with a deadline and responding when it fails."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The rule fails and nobody acts.** Fix it, change it or delete it. An ignored alarm teaches people to ignore the others.
+
+**The coupling has moved.** Two parts can depend on the same table with no import at all. Code analysis does not see that.
+"""
+[[arquitetura.opcoes]]
+nome = "Automatic rule on every change"
+ganha = "The drift shows up in minutes, to the person who caused it."
+custa = "Writing and maintaining the checker."
+motivo = "Chosen: four people cannot review everything."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Architecture review every three months"
+ganha = "Sees problems that no rule foresaw."
+custa = "The drift is three months old, with other code built on top."
+motivo = "Turned down as the only control. It stays for what no rule can cover."
+[[arquitetura.opcoes]]
+nome = "Trust the document and good sense"
+ganha = "No cost now."
+custa = "The rule depends on who remembers it."
+motivo = "Turned down: the team changes every year."
+
+[quebre]
+intro = "**The false green.** The checker looks only for `import x`. Someone wrote the same import in another way."
+codigo = '''
+import ast
+
+text = "from sqlite3 import connect"
+names = []
+for node in ast.walk(ast.parse(text)):
+    if isinstance(node, ast.Import):
+        names += [item.name for item in node.names]
+print("Result:", "fail" if "sqlite3" in names else "pass")
+'''
+ler = """
+The result is “pass”, with the violation right there in the line. In `ast`, `import x` and `from x import y` are different nodes: `Import` and `ImportFrom`.
+
+A checker has to be tested with a case that should fail. Without that test, nobody can tell “it is right” from “it did not look”.
+"""
+conserto = '''
+import ast
+
+text = "from sqlite3 import connect"
+names = []
+for node in ast.walk(ast.parse(text)):
+    if isinstance(node, ast.Import):
+        names += [item.name for item in node.names]
+    elif isinstance(node, ast.ImportFrom):
+        names.append(node.module)
+print("Result:", "fail" if "sqlite3" in names else "pass")
+'''
+porque = "Both forms now count. Gaps remain, such as an import built at run time, and they are worth writing down next to the rule."
+
+[agora]
+pedido = """
+The club has old code that breaks the rule and will be fixed by a certain date. Create exceptions that expire.
+
+There are two violations, in `domain/ticket.py` and `domain/price.py`. Only the first has an exception, until 2026-06-30. Use 2026-07-01 as today and give the status of each one.
+"""
+dica = "Keep the exceptions in a dictionary from file to `date`. `get` returns `None` for a file with no exception."
+solucao = '''
+from datetime import date
+
+found = ["domain/ticket.py", "domain/price.py"]
+exceptions = {"domain/ticket.py": date(2026, 6, 30)}
+today = date(2026, 7, 1)
+for path in found:
+    expires = exceptions.get(path)
+    if expires is None:
+        status = "fail: no exception"
+    elif today > expires:
+        status = "fail: exception expired"
+    else:
+        status = f"allowed until {expires}"
+    print(path, "|", status)
+'''
+explica = "Both fail, for different reasons. The exception expired yesterday, so the promise comes due again without anyone having to remember. An exception with no date would be a hidden change of rule."
+
+[lembrar]
+resumo = "A recorded decision, a rule that runs, someone who acts."
+[[lembrar.perguntas]]
+p = "Is a fitness function the same as a unit test?"
+r = "No. A unit test checks how one part behaves. A fitness function checks a characteristic of the architecture, and can use tests, metrics or monitors to do so."
+[[lembrar.perguntas]]
+p = "How do you know the checker works?"
+r = "Give it code that is wrong on purpose and see whether it fails."
+[[lembrar.perguntas]]
+p = "In an interview: which rule would you start with?"
+r = "With the decision that is costliest to undo and has already been broken once. One rule with an owner and a consequence is worth more than thirty that nobody reads."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Thoughtworks Technology Radar: architectural fitness function (2017 and 2018)"
+url = "https://www.thoughtworks.com/radar/techniques/architectural-fitness-function"
+apoia = "The definition: an objective assessment of the integrity of architectural characteristics, which may bring together tests, metrics and monitors."
+[[fontes]]
+tipo = "tecnica"
+texto = "Ford, Parsons, Kua and Sadalage, companion site of Building Evolutionary Architectures"
+url = "https://evolutionaryarchitecture.com/"
+apoia = "The book that brought the term into software architecture. The lesson uses the book's site, not its full text."
+[[fontes]]
+tipo = "cientifica"
+texto = "Passos and others (2010), Static Architecture-Conformance Checking: An Illustrative Overview"
+url = "https://doi.org/10.1109/MS.2009.117"
+apoia = "Compares three static techniques for checking whether code follows the architecture. DOI 10.1109/MS.2009.117."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: ast"
+url = "https://docs.python.org/3/library/ast.html"
+apoia = "The `parse` and `walk` functions and the `Import` and `ImportFrom` nodes."
+
+[[visuais]]
+id = "portao"
+secao = "rodar"
+titulo = "Storage may use the domain, never the other way round"
+como = "The green arrow is an allowed import. The red one, cut by the X, is what the rule blocks."
+alt = "Two folders: storage imports domain, with a green arrow; domain imports storage appears in red, with an X and the word blocked"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 46h52l12 14h84v66H20z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><path d="M232 46h52l12 14h84v66H232z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="94" y="98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">domain</text><text x="306" y="98" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">storage</text><path d="M232 78L170 78" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M170 78L181.0 72.0L181.0 84.0z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M232 78L170 78"/></circle><text x="201" y="66" font-size="15" fill="#34d399" text-anchor="middle">allowed</text><path d="M94 126L94 190L306 190L306 130" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M306 130L312.0 141.0L300.0 141.0z" fill="#fb8b8b"/><circle cx="200" cy="190" r="20" fill="#43242a" stroke="#fb8b8b" stroke-width="3"/><path d="M192 182l16 16M208 182l-16 16" stroke="#fb8b8b" stroke-width="4"/><text x="200" y="236" font-size="16" fill="#fb8b8b" text-anchor="middle">blocked in the change</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Every violation has a way out, and exceptions expire"
+como = "States. Follow the arrows from the light dot. When its date passes, the exception is due again."
+alt = "Violation leads to fixed when someone repairs it, or to exception when there is a deadline; an expired exception is due again and ends up fixed"
+spec = '''{"title": "", "type": "state", "width": 540, "represents": "the life of a violation", "states": [{"id": "v", "label": "Violation", "col": 0, "row": 0, "initial": true}, {"id": "c", "label": "Fixed", "col": 1, "row": 0, "final": true}, {"id": "e", "label": "Exception", "col": 0, "row": 1}, {"id": "n", "label": "Due again", "col": 1, "row": 1}], "transitions": [{"from": "v", "to": "c", "label": "repair"}, {"from": "v", "to": "e", "label": "gets a deadline"}, {"from": "e", "to": "n", "label": "expires"}, {"from": "n", "to": "c", "label": "repair"}]}'''

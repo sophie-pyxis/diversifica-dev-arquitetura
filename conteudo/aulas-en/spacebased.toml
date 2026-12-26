@@ -1,0 +1,191 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In the space-based style, hot data stays in the memory of several nodes and the database is updated later. It withstands peaks and opens a window in which a crash can lose data."
+imagine = """
+After a concert, the cloakroom attendant jots numbers on a slip of paper and copies them into the book ten at a time. The queue moves fast. If the slip falls in the rain, the last notes are gone, and the book is still right up to where it got.
+
+The size of the loss has a known limit: whatever had not yet reached the book.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional street race opens 12,000 entries at noon, and almost all of them arrive within minutes. The database cannot take one write per entry at that rate.
+
+The node answers from memory and saves to the database every 30 entries. The program crashes the node at entry 80.
+"""
+codigo = '''
+memory, database = 0, 0
+for entry in range(1, 101):
+    memory += 1
+    if entry % 30 == 0:
+        database = memory
+    if entry == 80:
+        break
+print("In memory:", memory)
+print("In the database:", database)
+print("Lost:", memory - database)
+'''
+pergunta = "The node crashed at entry 80. How many are lost: 0, 20 or 80?"
+resposta = "It loses 20. The database received 30 and then 60. Entries 61 to 80 were confirmed to people and existed only in the memory of the node that crashed."
+
+[rodar]
+intro = "Watch `memory` and `database` drift apart and meet every 30. The distance between them is the risk at that instant."
+
+[[linhas]]
+n = 1
+faz = "Starts with memory and database at zero."
+porque = "They are two versions of the truth, and one runs late."
+[[linhas]]
+n = 2
+faz = "Receives up to 100 entries."
+porque = "It is a sample of the peak."
+[[linhas]]
+n = 3
+faz = "Counts in memory and answers at once."
+porque = "There is no trip to the database on the request's path."
+[[linhas]]
+n = 4
+faz = "Checks whether a batch of 30 is complete."
+porque = "The batch size is a decision about risk, not only about performance."
+[[linhas]]
+n = 5
+faz = "Saves the total to the database."
+porque = "Up to this point, a crash loses nothing."
+[[linhas]]
+n = 6
+faz = "Reaches entry 80."
+porque = "We chose a point between two saves, the usual case."
+[[linhas]]
+n = 7
+faz = "The node crashes."
+porque = "Its memory goes with it."
+[[linhas]]
+n = 8
+faz = "Shows what people saw."
+porque = "That is 80 screens saying “entry confirmed”."
+[[linhas]]
+n = 9
+faz = "Shows what was kept."
+porque = "It is what the new node will read when it starts."
+[[linhas]]
+n = 10
+faz = "Shows the difference."
+porque = "The worst case is 29: one less than the batch."
+
+[arquitetura]
+decisao = "The organisers used memory with a copy on a second node before confirming, and a database save every 30. The price is double the memory, one more technology and a plan for when both nodes crash together."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The peak fitted in the database.** Measure first: with the right index or a queue, the database may cope with far less work.
+
+**The data does not fit in memory.** The style assumes that the hot set is small.
+
+**No loss is acceptable.** Money and health call for a durable save before the answer.
+"""
+[[arquitetura.opcoes]]
+nome = "Memory on two nodes and batched saves"
+ganha = "Withstands the peak and survives the loss of one node."
+custa = "Double the memory and specialist operations."
+motivo = "Chosen: the peak lasts minutes, and 12,000 places fit in memory."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One database write per entry"
+ganha = "Nothing confirmed is lost."
+custa = "The queue grows, and people see errors at the peak."
+motivo = "Turned down: in the invented load test, the database stopped at 2,000 a minute."
+[[arquitetura.opcoes]]
+nome = "A waiting queue at the entrance"
+ganha = "Protects the database with few new pieces."
+custa = "People wait without knowing whether a place is left."
+motivo = "Turned down narrowly. It is the first alternative if memory proves too much work."
+
+[quebre]
+intro = "**Two nodes sell the same place.** One place is left. Each node has a copy of that number and answers alone."
+codigo = '''
+copies = {"n1": 1, "n2": 1}
+sold = 0
+for node in ["n1", "n2"]:
+    if copies[node] > 0:
+        copies[node] -= 1
+        sold += 1
+print("Sold:", sold, "of 1 place")
+'''
+ler = """
+There are 2 sales for 1 place. Each node looked at its own copy and was right about what it knew.
+
+Copying to read faster works well. Letting both copies decide about the same item creates a conflict that shows up only later, at the starting line.
+"""
+conserto = '''
+owner_of = {"place": "n1"}
+copies = {"n1": 1}
+sold = 0
+for node in ["n1", "n2"]:
+    destino = owner_of["place"]
+    if copies[destino] > 0:
+        copies[destino] -= 1
+        sold += 1
+print("Sold:", sold, "of 1 place")
+'''
+porque = "Each place now has an owner node, and every request for it goes there. The second request finds zero and is refused at once. The peak is still shared, because different places have different owners."
+
+[agora]
+pedido = """
+The batch size trades database load for risk. There are 6,000 entries a minute.
+
+For batches of 1, 30 and 300, work out the writes per minute to the database and the maximum number of entries at risk if a node with no copy crashes.
+"""
+dica = "The writes are the total divided by the batch. The worst case is crashing right before a save: one less than the batch."
+solucao = '''
+per_minute = 6000
+for batch in [1, 30, 300]:
+    writes = per_minute // batch
+    at_risk = batch - 1
+    print(batch, "|", writes, "writes per minute, up to", at_risk, "at risk")
+'''
+explica = "A batch of 30 cuts the load from 6,000 to 200 writes and puts up to 29 entries at risk. Going to 300 saves little more, 180 writes, and multiplies the risk by ten. The right point depends on how much it costs to redo a lost entry."
+
+[lembrar]
+resumo = "Memory withstands the peak; whatever has not been saved is your risk."
+[[lembrar.perguntas]]
+p = "Why is the database not on the request's path?"
+r = "Because it is the bottleneck at the peak. The nodes answer from memory, and the saving happens later."
+[[lembrar.perguntas]]
+p = "How do you avoid selling the same place twice?"
+r = "By giving each item an owner node, the only one that decides about it."
+[[lembrar.perguntas]]
+p = "In an interview: how much data are you willing to lose?"
+r = "That answer belongs to the business, as a number. I show the save interval, the worst case in records and the cost of a copy on another node, and record who decided."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gelernter (1985), Generative communication in Linda"
+url = "https://doi.org/10.1145/2363.2433"
+apoia = "The idea of a shared space of tuples, where processes leave and pick up data without knowing each other. The lesson links this idea to the name of the style. DOI 10.1145/2363.2433."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and others (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "Letting any copy be updated anywhere becomes unstable as the load grows; giving each item a master copy reduces the problem. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "tecnica"
+texto = "Richards and Ford, companion site of Fundamentals of Software Architecture"
+url = "https://fundamentalsofsoftwarearchitecture.com/"
+apoia = "The site of the book that brings together the catalogue of styles. The lesson does not use its ratings or numbers."
+
+[[visuais]]
+id = "nos"
+secao = "preveja"
+titulo = "The request stops at memory; the database hears later"
+como = "Solid arrow: answered at once. Dashed arrow: batched save, later. The two boxes in the middle hold the same copy."
+alt = "Entries reach node 1, which copies to node 2 and saves to the database every 30, with a dashed arrow"
+svg = '''
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="20" y="14" width="170" height="48" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="105" y="44" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Entries</text><path d="M105 62L105 116" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M105 116L99.0 105.0L111.0 105.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0s" repeatCount="indefinite" path="M105 62L105 116"/></circle><text x="116" y="95" font-size="15" fill="#e6edf3" text-anchor="start">at once</text><rect x="20" y="120" width="170" height="66" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="105" y="148" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Node 1</text><text x="105" y="171" font-size="15" fill="#c9d5e2" text-anchor="middle">memory</text><rect x="250" y="120" width="136" height="66" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="318" y="148" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Node 2</text><text x="318" y="171" font-size="15" fill="#c9d5e2" text-anchor="middle">copy</text><path d="M190 153L246 153" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 153L235.0 159.0L235.0 147.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0s" repeatCount="indefinite" path="M190 153L246 153"/></circle><path d="M105 186L105 236" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M105 236L99.0 225.0L111.0 225.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M105 186L105 236"/></circle><text x="116" y="217" font-size="15" fill="#e6edf3" text-anchor="start">every 30</text><path d="M30 249V289A75.0 9 0 0 0 180 289V249" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="105.0" cy="249" rx="75.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="105.0" y="280.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Database</text></svg>
+'''
+[[visuais]]
+id = "distancia"
+secao = "rodar"
+titulo = "The gap between the lines is what a crash loses"
+como = "Lines. The one that keeps rising is memory. The other rises in steps, with each save. At entry 80, the gap is 20."
+alt = "Memory rises from 0 to 80; database stays at 0 until 30, at 30 until 60 and at 60 until 80"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "entries in memory and in the database", "width": 520, "x": ["0", "10", "20", "30", "40", "50", "60", "70", "80"], "series": [{"name": "Memory", "values": [0, 10, 20, 30, 40, 50, 60, 70, 80]}, {"name": "Database", "values": [0, 0, 0, 30, 30, 30, 60, 60, 60]}]}'''

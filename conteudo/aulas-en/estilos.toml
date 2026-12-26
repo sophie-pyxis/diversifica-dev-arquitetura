@@ -1,0 +1,183 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An architectural style says how many parts a system is delivered in and how they talk. Read each style through its strength, its cost and the context where it pays off."
+imagine = """
+The same recipes can be served as a set plate, at a carvery or as a buffet. The food is similar. What changes is how many people work, how long guests wait and what happens when a hob breaks.
+
+Asking “which is best?” does not get you far. The helpful question is: for how many guests, with what staff, at what time of day?
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional publisher Folha Miúda sells books online, with three people on the technical team. A purchase goes through four modules. The question is how many units to deliver the system in.
+
+The program measures three cuts: how many units there are, how many times a purchase crosses the network, and the chance of everything being up. We assume each unit works 99.9% of the time, with independent failures.
+"""
+codigo = '''
+journey = ["catalogue", "order", "payment", "shipping"]
+styles = {
+    "monolith": [["catalogue", "order", "payment", "shipping"]],
+    "two services": [["catalogue", "order"], ["payment", "shipping"]],
+    "four services": [["catalogue"], ["order"], ["payment"], ["shipping"]],
+}
+for name, units in styles.items():
+    home = {m: i for i, u in enumerate(units) for m in u}
+    hops = sum(home[a] != home[b] for a, b in zip(journey, journey[1:]))
+    up = 0.999 ** len(units)
+    print(f"{name}: {len(units)}, {hops} hops, {up:.2%}")
+'''
+pergunta = "With four services, how many times does the purchase cross the network: 0, 3 or 4?"
+resposta = "It crosses 3 times, once between each pair of neighbouring modules. The chance of everything being up falls from 99.90% to 99.60%. In exchange, each module can be delivered on its own."
+
+[rodar]
+intro = "Compare the three lines of output. The work done is the same; what changes is where the boundaries are."
+
+[[linhas]]
+n = 1
+faz = "Lists the modules in purchase order."
+porque = "The style is judged on a real journey, not in the abstract."
+[[linhas]]
+n = 2
+faz = "Starts the catalogue of cuts."
+porque = "Each inner list is a unit delivered as a whole."
+[[linhas]]
+n = 3
+faz = "In the monolith, all four modules are together."
+porque = "Calls are function calls inside the same process."
+[[linhas]]
+n = 4
+faz = "Two services: selling and fulfilling the sale."
+porque = "The cut follows a business boundary."
+[[linhas]]
+n = 5
+faz = "Four services: one per module."
+porque = "Maximum independence of delivery, maximum number of boundaries."
+[[linhas]]
+n = 7
+faz = "Goes through the cuts."
+porque = "They are all measured with the same ruler."
+[[linhas]]
+n = 8
+faz = "Notes which unit each module lives in."
+porque = "It is the map that says whether a call stays home or leaves."
+[[linhas]]
+n = 9
+faz = "Counts neighbours that live in different units."
+porque = "Each hop brings waiting, a time limit and a chance of failure."
+[[linhas]]
+n = 10
+faz = "Multiplies the availability of the units."
+porque = "The purchase needs all of them at the same time."
+[[linhas]]
+n = 11
+faz = "Shows units, hops and the chance of being up."
+porque = "These are costs. The gain in independence does not appear in this sum and has to be part of the conversation."
+
+[arquitetura]
+decisao = "The publisher settled on two services, split between selling and fulfilling, because payment and shipping change when partners require it. The price is one network hop and two units for three people to look after."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The two units always change together.** The cut separated nothing, and joining them costs less.
+
+**Another team has arrived.** With six people or more, a third cut may have a real owner.
+"""
+[[arquitetura.opcoes]]
+nome = "Two services"
+ganha = "Payment and shipping change without touching the shop."
+custa = "One network hop and two deliveries to operate."
+motivo = "Chosen: partners change the shipping rules every month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Monolith"
+ganha = "No hops and a single unit."
+custa = "Every partner change redelivers the whole shop."
+motivo = "Turned down narrowly. It would be the choice if partners seldom changed."
+[[arquitetura.opcoes]]
+nome = "Four services"
+ganha = "Each module at its own pace."
+custa = "Three hops and four units for three people."
+motivo = "Turned down: there is nobody to look after four units."
+
+[quebre]
+intro = "**Choosing by one strength alone.** The team asked for “the style with most independence” and left the context out."
+codigo = '''
+styles = {"monolith": 1, "two services": 2, "four services": 4}
+people = 3
+chosen = max(styles, key=styles.get)
+print("Chosen:", chosen, "for", people, "people")
+'''
+ler = """
+The program chooses four services for three people. The `people` variable was written and appears only in the text: it takes no part in the choice.
+
+This is how a catalogue misleads. Each style's strength is on the first line of its card, and its cost is on the second, which nobody read.
+"""
+conserto = '''
+styles = {"monolith": 1, "two services": 2, "four services": 4}
+people = 3
+fitting = {name: n for name, n in styles.items() if n <= people}
+chosen = max(fitting, key=fitting.get)
+print("Chosen:", chosen, "for", people, "people")
+'''
+porque = "The context comes in first, as a filter, and only then does the strength decide. One unit per person is a rule invented for this case: measure how many your team can support in the middle of the night."
+
+[agora]
+pedido = """
+Shipping does not have to happen at the moment of purchase. Imagine the four services with shipping told by an event: the purchase waits only for the other three.
+
+Compare the chance of completing a purchase in both designs, at 99.9% per service. What did the sum leave out?
+"""
+dica = "Only the services the purchase waits for go into the multiplication."
+solucao = '''
+all_sync = 0.999 ** 4
+waits = ["catalogue", "order", "payment"]
+with_event = 0.999 ** len(waits)
+print(f"All at once: {all_sync:.2%}")
+print(f"Shipping later: {with_event:.2%}")
+'''
+explica = "The chance rises from 99.60% to 99.70%. The sum left out the piece that carries the event, which can also fail, and the work of handling a late or repeated shipment. The style moved the cost somewhere else."
+
+[lembrar]
+resumo = "For each style: what strength it gives, what it costs and in what context it pays off."
+[[lembrar.perguntas]]
+p = "What defines an architectural style?"
+r = "The kinds of piece, the way they connect and the rules of that connection."
+[[lembrar.perguntas]]
+p = "Does a system use only one style?"
+r = "Rarely. Styles combine, as long as it is clear where each one begins and ends."
+[[lembrar.perguntas]]
+p = "In an interview: which is the best style?"
+r = "First I ask how many teams, how mature the operations are, what regulation applies and what latency is needed. Then I name the style, its price and what would make me change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garlan and Shaw (1993), An Introduction to Software Architecture"
+url = "https://doi.org/10.1142/9789812798039_0001"
+apoia = "An introduction to common architectural styles and how they combine in one design. DOI 10.1142/9789812798039_0001."
+[[fontes]]
+tipo = "tecnica"
+texto = "Richards and Ford, companion site of Fundamentals of Software Architecture"
+url = "https://fundamentalsofsoftwarearchitecture.com/"
+apoia = "The book's site describes a catalogue of architecture styles with comparisons. The lesson does not reproduce the book's ratings."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Microservice Premium"
+url = "https://martinfowler.com/bliki/MicroservicePremium.html"
+apoia = "The choice of style depends on the system's complexity, and microservices charge a cost of their own."
+
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "The same four modules, three cuts"
+como = "Each frame is a unit of delivery. The thick arrows between frames are network hops; the thin lines are internal calls."
+alt = "Monolith with four modules in one frame and no hops; two services with one hop; four services with three hops"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><text x="14" y="22" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">monolith</text><text x="386" y="22" font-size="15" fill="#facc15" text-anchor="end">0 hops</text><rect x="14" y="34" width="372" height="62" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="54" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">O</text><circle cx="248" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="345" cy="65" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="71" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">S</text><path d="M76 65H129" stroke="#94a3b8" stroke-width="2"/><path d="M173 65H226" stroke="#94a3b8" stroke-width="2"/><path d="M270 65H323" stroke="#94a3b8" stroke-width="2"/><text x="14" y="124" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">two services</text><text x="386" y="124" font-size="15" fill="#facc15" text-anchor="end">1 hop</text><rect x="14" y="136" width="176" height="62" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><rect x="210" y="136" width="176" height="62" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><circle cx="54" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">O</text><circle cx="248" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="345" cy="167" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="173" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">S</text><path d="M76 167H129" stroke="#94a3b8" stroke-width="2"/><path d="M174 167L224 167" fill="none" stroke="#facc15" stroke-width="4"/><path d="M224 167L213.0 173.0L213.0 161.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite" path="M174 167L224 167"/></circle><path d="M270 167H323" stroke="#94a3b8" stroke-width="2"/><text x="14" y="226" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">four services</text><text x="386" y="226" font-size="15" fill="#facc15" text-anchor="end">3 hops</text><rect x="24" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="121" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="218" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="315" y="238" width="60" height="62" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><circle cx="54" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="54" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">C</text><circle cx="151" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="151" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">O</text><circle cx="248" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="248" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">P</text><circle cx="345" cy="269" r="20" fill="#0f1419" stroke="#94a3b8" stroke-width="2"/><text x="345" y="275" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">S</text><path d="M77 269L127 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M127 269L116.0 275.0L116.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M77 269L127 269"/></circle><path d="M174 269L224 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M224 269L213.0 275.0L213.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite" path="M174 269L224 269"/></circle><path d="M271 269L321 269" fill="none" stroke="#facc15" stroke-width="4"/><path d="M321 269L310.0 275.0L310.0 263.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.4s" repeatCount="indefinite" path="M271 269L321 269"/></circle><text x="200" y="322" font-size="15" fill="#a9b7c6" text-anchor="middle">C catalogue · O order · P payment · S shipping</text></svg>
+'''
+[[visuais]]
+id = "parado"
+secao = "agora"
+titulo = "More units in a row, more minutes of downtime"
+como = "Bars. The height is the expected downtime in 30 days, if each unit works 99.9% of the time and the purchase depends on all of them."
+alt = "Bars: monolith 43 minutes, two services 86, four services 173"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "minutes of downtime in 30 days", "width": 480, "x": ["Monolith", "Two services", "Four services"], "series": [{"name": "Minutes", "values": [43, 86, 173]}]}'''

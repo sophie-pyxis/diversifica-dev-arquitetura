@@ -1,0 +1,191 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "No estilo space-based, os dados quentes ficam na memória de vários nós e o banco é atualizado depois. Isso aguenta picos e cria um intervalo em que uma queda pode perder dados."
+imagine = """
+Na saída de um show, quem cuida do guarda-volumes anota os números em um papel e passa para o caderno de dez em dez. A fila anda rápido. Se o papel cair na chuva, somem as últimas anotações, e o caderno continua certo até onde foi.
+
+O tamanho do prejuízo tem um limite conhecido: o que ainda não tinha ido para o caderno.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma corrida de rua fictícia abre 12.000 inscrições ao meio-dia, e quase todas chegam em poucos minutos. O banco não aguenta uma escrita por inscrição nesse ritmo.
+
+O nó responde da memória e grava no banco a cada 30 inscrições. O programa derruba o nó na inscrição 80.
+"""
+codigo = '''
+memoria, banco = 0, 0
+for inscricao in range(1, 101):
+    memoria += 1
+    if inscricao % 30 == 0:
+        banco = memoria
+    if inscricao == 80:
+        break
+print("Na memória:", memoria)
+print("No banco:", banco)
+print("Perdidas:", memoria - banco)
+'''
+pergunta = "O nó caiu na inscrição 80. Quantas somem: 0, 20 ou 80?"
+resposta = "Somem 20. O banco recebeu 30 e depois 60. As inscrições 61 a 80 foram confirmadas para as pessoas e só existiam na memória do nó que caiu."
+
+[rodar]
+intro = "Veja `memoria` e `banco` se afastarem e se encontrarem a cada 30. A distância entre eles é o risco naquele instante."
+
+[[linhas]]
+n = 1
+faz = "Começa com memória e banco em zero."
+porque = "São duas verdades, e uma delas anda atrasada."
+[[linhas]]
+n = 2
+faz = "Recebe até 100 inscrições."
+porque = "É uma amostra do pico."
+[[linhas]]
+n = 3
+faz = "Conta na memória e responde na hora."
+porque = "Não há ida ao banco no caminho do pedido."
+[[linhas]]
+n = 4
+faz = "Verifica se completou um lote de 30."
+porque = "O tamanho do lote é uma decisão de risco, e não só de desempenho."
+[[linhas]]
+n = 5
+faz = "Grava o total no banco."
+porque = "Até aqui, uma queda não perde nada."
+[[linhas]]
+n = 6
+faz = "Chega à inscrição 80."
+porque = "Escolhemos um ponto entre duas gravações, o caso comum."
+[[linhas]]
+n = 7
+faz = "O nó cai."
+porque = "A memória dele vai junto."
+[[linhas]]
+n = 8
+faz = "Mostra o que as pessoas viram."
+porque = "São 80 telas com “inscrição confirmada”."
+[[linhas]]
+n = 9
+faz = "Mostra o que ficou guardado."
+porque = "É o que o nó novo vai ler ao subir."
+[[linhas]]
+n = 10
+faz = "Mostra a diferença."
+porque = "O pior caso é 29: um a menos que o lote."
+
+[arquitetura]
+decisao = "A organização usou memória com cópia em um segundo nó antes de confirmar, e gravação no banco a cada 30. O preço é memória em dobro, uma tecnologia a mais e um plano para quando os dois nós caírem juntos."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O pico coube no banco.** Meça antes: com um índice certo ou uma fila, o banco pode dar conta com muito menos trabalho.
+
+**Os dados não cabem na memória.** O estilo supõe que o conjunto quente é pequeno.
+
+**Nenhuma perda é aceitável.** Dinheiro e saúde pedem gravação durável antes da resposta.
+"""
+[[arquitetura.opcoes]]
+nome = "Memória em dois nós e gravação em lote"
+ganha = "Aguenta o pico e sobrevive à queda de um nó."
+custa = "Memória em dobro e operação especializada."
+motivo = "Escolhida: são poucos minutos de pico, e 12.000 vagas cabem na memória."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma escrita no banco por inscrição"
+ganha = "Nada confirmado se perde."
+custa = "A fila cresce, e as pessoas veem erro no pico."
+motivo = "Recusada: no teste de carga inventado, o banco parou em 2.000 por minuto."
+[[arquitetura.opcoes]]
+nome = "Fila de espera na entrada"
+ganha = "Protege o banco com pouca peça nova."
+custa = "A pessoa espera sem saber se há vaga."
+motivo = "Recusada por pouco. É a primeira alternativa se a memória der trabalho."
+
+[quebre]
+intro = "**Dois nós vendem a mesma vaga.** Resta uma vaga. Cada nó tem uma cópia desse número e responde sozinho."
+codigo = '''
+copias = {"n1": 1, "n2": 1}
+vendidas = 0
+for no in ["n1", "n2"]:
+    if copias[no] > 0:
+        copias[no] -= 1
+        vendidas += 1
+print("Vendidas:", vendidas, "de 1 vaga")
+'''
+ler = """
+Saem 2 vendas para 1 vaga. Cada nó olhou a própria cópia e estava certo com o que sabia.
+
+Copiar para ler mais rápido funciona bem. Deixar as duas cópias decidirem sobre o mesmo item cria um conflito que só aparece depois, na linha de largada.
+"""
+conserto = '''
+dona = {"vaga": "n1"}
+copias = {"n1": 1}
+vendidas = 0
+for no in ["n1", "n2"]:
+    destino = dona["vaga"]
+    if copias[destino] > 0:
+        copias[destino] -= 1
+        vendidas += 1
+print("Vendidas:", vendidas, "de 1 vaga")
+'''
+porque = "Cada vaga passa a ter um nó dono, e todos os pedidos dela vão para ele. O segundo pedido encontra zero e é recusado na hora. O pico continua dividido, porque vagas diferentes têm donos diferentes."
+
+[agora]
+pedido = """
+O tamanho do lote troca carga no banco por risco. Chegam 6.000 inscrições por minuto.
+
+Para lotes de 1, 30 e 300, calcule as escritas por minuto no banco e o máximo de inscrições em risco se um nó sem cópia cair.
+"""
+dica = "As escritas são o total dividido pelo lote. O pior caso é cair logo antes de gravar: um a menos que o lote."
+solucao = '''
+por_minuto = 6000
+for lote in [1, 30, 300]:
+    escritas = por_minuto // lote
+    risco = lote - 1
+    print(lote, "|", escritas, "escritas por minuto, até", risco, "em risco")
+'''
+explica = "O lote de 30 reduz a carga de 6.000 para 200 escritas e põe até 29 inscrições em risco. Ir a 300 poupa pouco a mais, 180 escritas, e multiplica o risco por dez. O ponto certo depende de quanto custa refazer uma inscrição perdida."
+
+[lembrar]
+resumo = "Memória aguenta o pico; o que ainda não foi gravado é o seu risco."
+[[lembrar.perguntas]]
+p = "Por que o banco não fica no caminho do pedido?"
+r = "Porque ele é o gargalo no pico. Os nós respondem da memória, e a gravação acontece depois."
+[[lembrar.perguntas]]
+p = "Como evitar vender a mesma vaga duas vezes?"
+r = "Dando a cada item um nó dono, que é o único a decidir sobre ele."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quanto dado você aceita perder?"
+r = "Essa resposta é do negócio, em número. Eu mostro o intervalo de gravação, o pior caso em registros e o custo de uma cópia em outro nó, e registro quem decidiu."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gelernter (1985), Generative communication in Linda"
+url = "https://doi.org/10.1145/2363.2433"
+apoia = "A ideia de um espaço compartilhado de tuplas, em que processos deixam e retiram dados sem se conhecerem. A aula liga essa ideia ao nome do estilo. DOI 10.1145/2363.2433."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e outros (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "Deixar qualquer cópia ser alterada em qualquer lugar fica instável quando a carga cresce; dar uma cópia mestra a cada item reduz o problema. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "tecnica"
+texto = "Richards e Ford, página do livro Fundamentals of Software Architecture"
+url = "https://fundamentalsofsoftwarearchitecture.com/"
+apoia = "A página do livro que reúne o catálogo de estilos. A aula não usa as notas nem os números dele."
+
+[[visuais]]
+id = "nos"
+secao = "preveja"
+titulo = "O pedido para na memória; o banco recebe depois"
+como = "Seta cheia: resposta na hora. Seta tracejada: gravação em lote, mais tarde. As duas caixas do meio guardam a mesma cópia."
+alt = "Inscrições chegam ao nó 1, que copia para o nó 2 e grava no banco a cada 30, com seta tracejada"
+svg = '''
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><rect x="20" y="14" width="170" height="48" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="105" y="44" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Inscrições</text><path d="M105 62L105 116" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M105 116L99.0 105.0L111.0 105.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0s" repeatCount="indefinite" path="M105 62L105 116"/></circle><text x="116" y="95" font-size="15" fill="#e6edf3" text-anchor="start">na hora</text><rect x="20" y="120" width="170" height="66" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="105" y="148" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Nó 1</text><text x="105" y="171" font-size="15" fill="#c9d5e2" text-anchor="middle">memória</text><rect x="250" y="120" width="136" height="66" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="318" y="148" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Nó 2</text><text x="318" y="171" font-size="15" fill="#c9d5e2" text-anchor="middle">cópia</text><path d="M190 153L246 153" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 153L235.0 159.0L235.0 147.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" begin="-0s" repeatCount="indefinite" path="M190 153L246 153"/></circle><path d="M105 186L105 236" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M105 236L99.0 225.0L111.0 225.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M105 186L105 236"/></circle><text x="116" y="217" font-size="15" fill="#e6edf3" text-anchor="start">a cada 30</text><path d="M30 249V289A75.0 9 0 0 0 180 289V249" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="105.0" cy="249" rx="75.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="105.0" y="280.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Banco</text></svg>
+'''
+[[visuais]]
+id = "distancia"
+secao = "rodar"
+titulo = "A distância entre as linhas é o que se perde em uma queda"
+como = "Linhas. A que sobe sem parar é a memória. A outra sobe em degraus, a cada gravação. Na inscrição 80, a distância é 20."
+alt = "Memória sobe de 0 a 80; banco fica em 0 até 30, em 30 até 60 e em 60 até 80"
+spec = '''{"title": "", "type": "chart", "mode": "line", "represents": "inscrições na memória e no banco", "width": 520, "x": ["0", "10", "20", "30", "40", "50", "60", "70", "80"], "series": [{"name": "Memória", "values": [0, 10, 20, 30, 40, 50, 60, 70, 80]}, {"name": "Banco", "values": [0, 0, 0, 30, 30, 30, 60, 60, 60]}]}'''

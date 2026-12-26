@@ -1,0 +1,223 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "“Orientado a eventos” junta mensagens diferentes. A notificação avisa, a transferência de estado leva os dados junto, e o comando pede que alguém faça algo."
+imagine = """
+Um bilhete na porta da geladeira pode dizer três coisas. “O leite acabou” avisa, e cada pessoa decide o que fazer. “O leite acabou, a marca é tal, custa tanto” poupa uma pergunta. “Rui, compre leite hoje” tem destinatário e espera uma ação.
+
+Quando alguém escreve o primeiro querendo dizer o terceiro, ninguém compra leite.
+"""
+
+[preveja]
+intro = """
+**O caso.** Uma escola de música fictícia tem três sistemas: secretaria, biblioteca de partituras e financeiro. Uma aluna mudou de endereço. A secretaria não pode ficar lenta respondendo a perguntas de todos, e essa é a restrição.
+
+O programa recebe três mensagens e reconhece o tipo pelo conteúdo, e não pelo nome.
+"""
+codigo = '''
+mensagens = [
+    {"nome": "EnderecoMudou", "id": 7},
+    {"nome": "EnderecoMudou", "id": 7, "dados": {"rua": "Ipê"}},
+    {"nome": "TrocarCracha", "id": 7, "para": "secretaria"},
+]
+consultas = 0
+for m in mensagens:
+    if "para" in m:
+        tipo = "comando"
+    elif "dados" in m:
+        tipo = "transferência de estado"
+    else:
+        tipo = "notificação"
+        consultas += 1
+    print(m["nome"], "|", tipo)
+print("Consultas à origem:", consultas)
+'''
+pergunta = "Quantas dessas mensagens obrigam quem recebe a perguntar algo de volta à secretaria: 1, 2 ou 3?"
+resposta = "Só 1. A notificação diz que o endereço mudou, mas não diz para qual, então quem precisa dele volta à origem. A segunda leva a rua junto, e a terceira traz um pedido completo para um destinatário."
+
+[rodar]
+intro = "Compare as duas primeiras mensagens. Elas têm o mesmo nome e criam trabalhos diferentes para quem recebe."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de mensagens."
+porque = "As três falam da mesma aluna."
+[[linhas]]
+n = 2
+faz = "Traz só o nome do fato e o número da aluna."
+porque = "É curta e expõe pouco dado pessoal."
+[[linhas]]
+n = 3
+faz = "Traz também o endereço novo."
+porque = "Quem recebe guarda uma cópia e trabalha mesmo com a secretaria fora do ar."
+[[linhas]]
+n = 4
+faz = "Traz um destinatário e uma ação."
+porque = "Quem envia espera que aquilo aconteça."
+[[linhas]]
+n = 6
+faz = "Começa a contar as consultas."
+porque = "Cada consulta é carga na secretaria."
+[[linhas]]
+n = 7
+faz = "Percorre as mensagens."
+porque = "Um consumidor real faz esta leitura a cada chegada."
+[[linhas]]
+n = 8
+faz = "Procura um destinatário."
+porque = "Fato não tem destinatário; pedido tem."
+[[linhas]]
+n = 9
+faz = "Classifica como comando."
+porque = "Um comando pode ser recusado, e alguém precisa saber disso."
+[[linhas]]
+n = 10
+faz = "Procura os dados da mudança."
+porque = "A presença deles muda o acoplamento."
+[[linhas]]
+n = 11
+faz = "Classifica como transferência de estado."
+porque = "O preço é ter cópias que podem ficar atrasadas."
+[[linhas]]
+n = 12
+faz = "Trata o que sobrou."
+porque = "Só há o aviso."
+[[linhas]]
+n = 13
+faz = "Classifica como notificação."
+porque = "Ela desacopla bem quando poucos precisam do detalhe."
+[[linhas]]
+n = 14
+faz = "Conta uma volta à origem."
+porque = "Com dez consumidores, um aviso pode virar dez perguntas."
+[[linhas]]
+n = 15
+faz = "Mostra nome e tipo."
+porque = "O nome sozinho não diferencia as duas primeiras."
+[[linhas]]
+n = 16
+faz = "Mostra as consultas criadas."
+porque = "É o número que a secretaria quer pequeno."
+
+[arquitetura]
+decisao = "A escola usa transferência de estado para o endereço, porque vários sistemas precisam dele, e comando quando espera uma ação de alguém. O preço é ter cópias de dado pessoal em outros sistemas, com prazo de apagar, e aceitar alguns segundos de atraso entre elas."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A resposta é necessária na hora.** Se a tela espera o resultado, uma chamada direta explica melhor o fluxo.
+
+**O dado ficou sensível demais para copiar.** Volte à notificação com consulta controlada.
+
+**Ninguém consegue desenhar o fluxo inteiro.** Muitos eventos em cadeia escondem o processo. Avalie um orquestrador.
+"""
+[[arquitetura.opcoes]]
+nome = "Evento com os dados para o endereço"
+ganha = "Consumidores não dependem da secretaria no ar."
+custa = "Cópias para proteger e atualizar."
+motivo = "Escolhida: três sistemas usam o endereço todos os dias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Notificação curta para tudo"
+ganha = "Pouco dado viaja."
+custa = "Uma consulta por consumidor a cada mudança."
+motivo = "Recusada para o endereço. Fica para fatos raros ou sensíveis."
+[[arquitetura.opcoes]]
+nome = "Chamada direta aos três sistemas"
+ganha = "Resposta na hora e fluxo visível."
+custa = "A secretaria precisa conhecer cada um e esperar por eles."
+motivo = "Recusada: um quarto sistema obrigaria a mexer na secretaria."
+
+[quebre]
+intro = "**O comando disfarçado de evento.** A secretaria quer um violino de volta e publica um “evento”. Ninguém assinou."
+codigo = '''
+assinantes = {"EnderecoMudou": ["biblioteca", "financeiro"]}
+
+def publicar(evento):
+    reagiram = assinantes.get(evento, [])
+    return reagiram
+
+print("Quem agiu:", publicar("ViolinoPrecisaVoltar"))
+'''
+ler = """
+A lista sai vazia, e nenhum erro aparece. Para um evento, zero assinantes é normal: o fato foi publicado e quem quiser reage.
+
+Aqui, a secretaria esperava uma ação. O nome no passado ou em tom de fato escondeu um pedido, e o violino continua fora.
+"""
+conserto = '''
+responsaveis = {}
+
+def comandar(acao):
+    if acao not in responsaveis:
+        raise LookupError(f"{acao}: sem responsável")
+    return responsaveis[acao]
+
+try:
+    print("Quem agiu:", comandar("BuscarViolino"))
+except LookupError as erro:
+    print(erro)
+'''
+porque = "O comando exige um responsável, e a falta dele vira um aviso na hora, para quem pediu. A escola descobre o buraco antes de perder o violino."
+
+[agora]
+pedido = """
+Com transferência de estado, mensagens podem chegar fora de ordem. A biblioteca recebe primeiro a versão 3 do endereço, “Jatobá”, e depois a versão 2, “Ipê”, que atrasou.
+
+Atualize a cópia só quando a versão recebida for mais nova. Mostre o que foi feito com cada mensagem.
+"""
+dica = "Guarde a versão junto da cópia e compare antes de escrever."
+solucao = '''
+copia = {"versao": 1, "rua": "Rua A"}
+chegada = [{"versao": 3, "rua": "Jatobá"}, {"versao": 2, "rua": "Ipê"}]
+for m in chegada:
+    if m["versao"] > copia["versao"]:
+        copia = m
+        print(m["versao"], "aplicada")
+    else:
+        print(m["versao"], "ignorada")
+print("Cópia final:", copia["rua"])
+'''
+explica = "A versão 2 é ignorada, e a cópia fica com o endereço atual. Sem a comparação, a mensagem atrasada apagaria a mais nova. A mesma regra protege contra a mensagem repetida."
+
+[lembrar]
+resumo = "Avisar, levar os dados ou pedir uma ação: escolha antes de dar nome à mensagem."
+[[lembrar.perguntas]]
+p = "Como diferenciar um evento de um comando?"
+r = "O evento conta um fato que já aconteceu e não espera nada. O comando tem um destinatário, pede uma ação e pode ser recusado."
+[[lembrar.perguntas]]
+p = "O que a transferência de estado troca?"
+r = "Troca consultas à origem por cópias locais, que podem estar atrasadas e precisam de proteção."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: que perguntas você faz quando ouve “arquitetura orientada a eventos”?"
+r = "Qual dos padrões: aviso, estado junto, eventos como fonte da verdade ou modelos separados de leitura e escrita. Depois pergunto quem enxerga o fluxo inteiro e o que acontece com mensagem repetida ou atrasada."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, What do you mean by “Event-Driven”? (2017)"
+url = "https://martinfowler.com/articles/201701-event-driven.html"
+apoia = "Os padrões que o termo reúne e o alerta sobre o evento usado como comando disfarçado."
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster e outros (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Publicar e assinar desacopla as partes no espaço, no tempo e na sincronização. DOI 10.1145/857076.857078."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner e outros (2026), An Empirical Study on Challenges of Event Management in Microservice Architectures"
+url = "https://doi.org/10.1145/3776581"
+apoia = "Dificuldades reais com eventos, tiradas de mais de 8.000 perguntas de profissionais: tamanho das mensagens, esquema, ordem e investigação de fluxos. DOI 10.1145/3776581."
+
+[[visuais]]
+id = "bilhetes"
+secao = "rodar"
+titulo = "Três mensagens, três expectativas"
+como = "Leia cada envelope. A linha amarela diz o que quem enviou espera de quem recebe."
+alt = "Três envelopes: notificação com aluna 7 mudou, sem expectativa; estado com aluna 7 e rua Ipê, para guardar a cópia; comando para a secretaria trocar o crachá, com ação esperada"
+svg = '''
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="12" y="8" width="376" height="92" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M12 14L46 42L80 14" fill="none" stroke="#6aaeff" stroke-width="2"/><text x="94" y="36" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Notificação</text><text x="94" y="60" font-size="15" fill="#c9d5e2" text-anchor="start">aluna 7 mudou de endereço</text><text x="94" y="84" font-size="15" fill="#facc15" text-anchor="start">espera: nada</text><rect x="12" y="112" width="376" height="92" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M12 118L46 146L80 118" fill="none" stroke="#34d399" stroke-width="2"/><text x="94" y="140" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Transferência de estado</text><text x="94" y="164" font-size="15" fill="#c9d5e2" text-anchor="start">aluna 7, rua Ipê, versão 2</text><text x="94" y="188" font-size="15" fill="#facc15" text-anchor="start">espera: guarde a cópia</text><rect x="12" y="216" width="376" height="92" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><path d="M12 222L46 250L80 222" fill="none" stroke="#f472b6" stroke-width="2"/><text x="94" y="244" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Comando</text><text x="94" y="268" font-size="15" fill="#c9d5e2" text-anchor="start">secretaria: troque o crachá 7</text><text x="94" y="292" font-size="15" fill="#facc15" text-anchor="start">espera: ação ou recusa</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "preveja"
+titulo = "A notificação curta traz uma pergunta de volta"
+como = "Sequência. Leia de cima para baixo. As duas últimas setas somem quando os dados viajam no evento."
+alt = "Secretaria avisa a biblioteca que a aluna 7 mudou; a biblioteca pergunta o endereço; a secretaria responde rua Ipê"
+spec = '''{"title": "", "type": "sequence", "width": 460, "represents": "uma notificação e a consulta que ela gera", "tipos": {"app": "Origem", "platform": "Consumidor"}, "participants": [{"id": "s", "label": "Secretaria", "kind": "app"}, {"id": "b", "label": "Partituras", "kind": "platform"}], "messages": [{"from": "s", "to": "b", "label": "aluna 7 mudou", "kind": "async"}, {"from": "b", "to": "s", "label": "qual endereço?", "kind": "sync"}, {"from": "s", "to": "b", "label": "rua Ipê", "kind": "return"}]}'''

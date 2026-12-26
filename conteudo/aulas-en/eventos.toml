@@ -1,0 +1,223 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "“Event-driven” covers different messages. A notification tells, a state transfer brings the data along, and a command asks someone to do something."
+imagine = """
+A note on the fridge can say three things. “We are out of milk” tells, and each person decides what to do. “We are out of milk, it is this brand, it costs this much” saves a question. “Rui, buy milk today” has a recipient and expects an action.
+
+When someone writes the first and means the third, nobody buys milk.
+"""
+
+[preveja]
+intro = """
+**The case.** A fictional music school has three systems: office, sheet-music library and finance. A student changed address. The office must not slow down answering everyone's questions, and that is the constraint.
+
+The program receives three messages and recognises the kind by the content, not by the name.
+"""
+codigo = '''
+messages = [
+    {"name": "AddressChanged", "id": 7},
+    {"name": "AddressChanged", "id": 7, "data": {"street": "Oak Lane"}},
+    {"name": "ReplaceBadge", "id": 7, "to": "office"},
+]
+lookups = 0
+for m in messages:
+    if "to" in m:
+        kind = "command"
+    elif "data" in m:
+        kind = "state transfer"
+    else:
+        kind = "notification"
+        lookups += 1
+    print(m["name"], "|", kind)
+print("Lookups at the source:", lookups)
+'''
+pergunta = "How many of these messages force the receiver to ask the office something back: 1, 2 or 3?"
+resposta = "Only 1. The notification says the address changed but not to what, so whoever needs it goes back to the source. The second brings the street along, and the third carries a complete request for one recipient."
+
+[rodar]
+intro = "Compare the first two messages. They have the same name and create different work for the receiver."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of messages."
+porque = "All three are about the same student."
+[[linhas]]
+n = 2
+faz = "Carries only the name of the fact and the student's number."
+porque = "It is short and exposes little personal data."
+[[linhas]]
+n = 3
+faz = "Also carries the new address."
+porque = "The receiver keeps a copy and works even when the office is down."
+[[linhas]]
+n = 4
+faz = "Carries a recipient and an action."
+porque = "The sender expects it to happen."
+[[linhas]]
+n = 6
+faz = "Starts counting lookups."
+porque = "Each lookup is load on the office."
+[[linhas]]
+n = 7
+faz = "Goes through the messages."
+porque = "A real consumer does this on every arrival."
+[[linhas]]
+n = 8
+faz = "Looks for a recipient."
+porque = "A fact has no recipient; a request does."
+[[linhas]]
+n = 9
+faz = "Classifies it as a command."
+porque = "A command can be refused, and someone needs to know."
+[[linhas]]
+n = 10
+faz = "Looks for the data of the change."
+porque = "Their presence changes the coupling."
+[[linhas]]
+n = 11
+faz = "Classifies it as a state transfer."
+porque = "The price is having copies that may be out of date."
+[[linhas]]
+n = 12
+faz = "Handles what is left."
+porque = "There is only the notice."
+[[linhas]]
+n = 13
+faz = "Classifies it as a notification."
+porque = "It decouples well when few receivers need the detail."
+[[linhas]]
+n = 14
+faz = "Counts one trip back to the source."
+porque = "With ten consumers, one notice can become ten questions."
+[[linhas]]
+n = 15
+faz = "Shows name and kind."
+porque = "The name alone does not tell the first two apart."
+[[linhas]]
+n = 16
+faz = "Shows the lookups created."
+porque = "It is the number the office wants to keep small."
+
+[arquitetura]
+decisao = "The school uses state transfer for the address, because several systems need it, and a command when it expects an action from someone. The price is having copies of personal data in other systems, with a deletion deadline, and accepting a few seconds of delay between them."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The answer is needed at once.** If the screen waits for the result, a direct call explains the flow better.
+
+**The data has become too sensitive to copy.** Go back to a notification with a controlled lookup.
+
+**Nobody can draw the whole flow.** Many events in a chain hide the process. Consider an orchestrator.
+"""
+[[arquitetura.opcoes]]
+nome = "Event with the data for the address"
+ganha = "Consumers do not depend on the office being up."
+custa = "Copies to protect and update."
+motivo = "Chosen: three systems use the address every day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Short notification for everything"
+ganha = "Little data travels."
+custa = "One lookup per consumer on every change."
+motivo = "Turned down for the address. It stays for rare or sensitive facts."
+[[arquitetura.opcoes]]
+nome = "Direct calls to the three systems"
+ganha = "An immediate answer and a visible flow."
+custa = "The office has to know each one and wait for them."
+motivo = "Turned down: a fourth system would mean changing the office."
+
+[quebre]
+intro = "**The command disguised as an event.** The office wants a violin back and publishes an “event”. Nobody has subscribed."
+codigo = '''
+subscribers = {"AddressChanged": ["biblioteca", "financeiro"]}
+
+def publish(event):
+    reacted = subscribers.get(event, [])
+    return reacted
+
+print("Who acted:", publish("ViolinMustComeBack"))
+'''
+ler = """
+The list comes out empty, and no error appears. For an event, zero subscribers is normal: the fact was published, and anyone who wants to can react.
+
+Here the office expected an action. Wording it as a fact hid a request, and the violin is still out.
+"""
+conserto = '''
+handlers = {}
+
+def send_command(action):
+    if action not in handlers:
+        raise LookupError(f"{action}: no handler")
+    return handlers[action]
+
+try:
+    print("Who acted:", send_command("CollectViolin"))
+except LookupError as error:
+    print(error)
+'''
+porque = "The command requires a handler, and the lack of one becomes an immediate warning to whoever asked. The school finds the gap before losing the violin."
+
+[agora]
+pedido = """
+With state transfer, messages can arrive out of order. The library first receives version 3 of the address, “Elm Road”, and then version 2, “Oak Lane”, which was delayed.
+
+Update the copy only when the version received is newer. Show what was done with each message.
+"""
+dica = "Keep the version next to the copy and compare before writing."
+solucao = '''
+copy = {"version": 1, "street": "Rua A"}
+arrivals = [{"version": 3, "street": "Elm Road"}, {"version": 2, "street": "Oak Lane"}]
+for m in arrivals:
+    if m["version"] > copy["version"]:
+        copy = m
+        print(m["version"], "applied")
+    else:
+        print(m["version"], "ignored")
+print("Final copy:", copy["street"])
+'''
+explica = "Version 2 is ignored, and the copy keeps the current address. Without the comparison, the delayed message would overwrite the newer one. The same rule protects against a repeated message."
+
+[lembrar]
+resumo = "Tell, bring the data or ask for an action: choose before naming the message."
+[[lembrar.perguntas]]
+p = "How do you tell an event from a command?"
+r = "An event reports a fact that has already happened and expects nothing. A command has a recipient, asks for an action and can be refused."
+[[lembrar.perguntas]]
+p = "What does state transfer trade?"
+r = "It trades lookups at the source for local copies, which may be out of date and need protection."
+[[lembrar.perguntas]]
+p = "In an interview: what do you ask when you hear “event-driven architecture”?"
+r = "Which of the patterns: notification, state carried along, events as the source of truth, or separate read and write models. Then I ask who can see the whole flow and what happens to a repeated or late message."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, What do you mean by “Event-Driven”? (2017)"
+url = "https://martinfowler.com/articles/201701-event-driven.html"
+apoia = "The patterns the term covers and the warning about an event used as a command in disguise."
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster and others (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Publish and subscribe decouples the parties in space, time and synchronisation. DOI 10.1145/857076.857078."
+[[fontes]]
+tipo = "cientifica"
+texto = "Laigner and others (2026), An Empirical Study on Challenges of Event Management in Microservice Architectures"
+url = "https://doi.org/10.1145/3776581"
+apoia = "Real difficulties with events, drawn from more than 8,000 questions by practitioners: message size, schema, ordering and debugging flows. DOI 10.1145/3776581."
+
+[[visuais]]
+id = "bilhetes"
+secao = "rodar"
+titulo = "Three messages, three expectations"
+como = "Read each envelope. The yellow line says what the sender expects from the receiver."
+alt = "Three envelopes: notification saying student 7 moved, expecting nothing; state with student 7 and Oak Lane, to keep a copy; command for the office to replace the badge, expecting an action"
+svg = '''
+<svg viewBox="0 0 400 318" font-family="system-ui"><rect width="400" height="318" fill="#0f1419"/><rect x="12" y="8" width="376" height="92" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M12 14L46 42L80 14" fill="none" stroke="#6aaeff" stroke-width="2"/><text x="94" y="36" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Notification</text><text x="94" y="60" font-size="15" fill="#c9d5e2" text-anchor="start">student 7 changed address</text><text x="94" y="84" font-size="15" fill="#facc15" text-anchor="start">expects: nothing</text><rect x="12" y="112" width="376" height="92" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M12 118L46 146L80 118" fill="none" stroke="#34d399" stroke-width="2"/><text x="94" y="140" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">State transfer</text><text x="94" y="164" font-size="15" fill="#c9d5e2" text-anchor="start">student 7, Oak Lane, version 2</text><text x="94" y="188" font-size="15" fill="#facc15" text-anchor="start">expects: keep a copy</text><rect x="12" y="216" width="376" height="92" rx="8" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><path d="M12 222L46 250L80 222" fill="none" stroke="#f472b6" stroke-width="2"/><text x="94" y="244" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Command</text><text x="94" y="268" font-size="15" fill="#c9d5e2" text-anchor="start">office: replace badge 7</text><text x="94" y="292" font-size="15" fill="#facc15" text-anchor="start">expects: action or refusal</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "preveja"
+titulo = "A short notification brings a question back"
+como = "Sequence. Read from top to bottom. The last two arrows disappear when the data travels in the event."
+alt = "Office tells the library that student 7 changed address; the library asks for the address; the office answers Oak Lane"
+spec = '''{"title": "", "type": "sequence", "width": 460, "represents": "a notification and the lookup it creates", "tipos": {"app": "Source", "platform": "Consumer"}, "participants": [{"id": "s", "label": "Office", "kind": "app"}, {"id": "b", "label": "Sheet music", "kind": "platform"}], "messages": [{"from": "s", "to": "b", "label": "student 7 moved", "kind": "async"}, {"from": "b", "to": "s", "label": "what address?", "kind": "sync"}, {"from": "s", "to": "b", "label": "Oak Lane", "kind": "return"}]}'''

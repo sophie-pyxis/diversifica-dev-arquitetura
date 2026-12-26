@@ -1,0 +1,218 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The board and the team need different drawings, taken from the same model. The words and the detail change; the relationships stay true in both."
+imagine = """
+The conductor reads a score with every instrument. The audience gets a programme with the names of the pieces and the time of the interval. Both describe the same concert.
+
+If the programme announces a piece that was dropped from the score, the audience notices at once. That is the risk of having two papers: one changes and the other is left behind.
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional co-operative Serra Clara collects milk from 300 farms. The team talks about queues and services. The board talks about collecting and paying. Both meetings are on the same morning, and one person looks after both drawings.
+
+For each technical piece, the model keeps the name the business uses. The program merges the pieces that share a name and redraws the arrows.
+"""
+codigo = '''
+model = {
+    "routes-api": "Plan the pickup", "routes-db": "Plan the pickup",
+    "gps-queue": "Track the lorry", "gps-worker": "Track the lorry",
+    "milk-bi": "Pay the producer",
+}
+arrows = [("routes-api", "routes-db"), ("routes-api", "gps-queue"),
+         ("gps-queue", "gps-worker"), ("gps-worker", "milk-bi")]
+board = []
+for source, target in arrows:
+    pair = (model[source], model[target])
+    if pair[0] != pair[1] and pair not in board:
+        board.append(pair)
+print(f"Team: {len(model)} boxes, {len(arrows)} arrows")
+print(f"Board: {len(set(model.values()))} boxes, {len(board)} arrows")
+for a, b in board:
+    print(a, "->", b)
+'''
+pergunta = "The team sees 4 arrows. How many does the board see: 1, 2 or 4?"
+resposta = "The board sees 2 arrows between 3 boxes. The other two join pieces of the same capability, such as the routes API and its database, and become internal detail."
+
+[rodar]
+intro = "Compare each technical pair with the business pair it produces. When both names are the same, the arrow disappears."
+
+[[linhas]]
+n = 1
+faz = "Starts the model, the source of both drawings."
+porque = "One place to change keeps the drawings from contradicting each other."
+[[linhas]]
+n = 2
+faz = "Two pieces serve to plan the pickup."
+porque = "To the board, they are one thing."
+[[linhas]]
+n = 3
+faz = "Two pieces track the lorry."
+porque = "The queue is a technical choice. Tracking is what the business recognises."
+[[linhas]]
+n = 4
+faz = "One piece helps to pay the producer."
+porque = "It is the part the board follows in money."
+[[linhas]]
+n = 6
+faz = "Lists the technical arrows."
+porque = "There is only one record of the relationships."
+[[linhas]]
+n = 7
+faz = "Completes the list of arrows."
+porque = "The last one links the lorry to the payment."
+[[linhas]]
+n = 8
+faz = "Starts the board's drawing empty."
+porque = "It will be calculated, not redrawn by hand."
+[[linhas]]
+n = 9
+faz = "Goes through the technical arrows."
+porque = "Each one may become a business arrow or disappear."
+[[linhas]]
+n = 10
+faz = "Swaps the technical names for the business ones."
+porque = "This is the translation, always done the same way."
+[[linhas]]
+n = 11
+faz = "Discards internal and repeated arrows."
+porque = "The board does not decide what happens inside the box."
+[[linhas]]
+n = 12
+faz = "Keeps the business arrow."
+porque = "It exists because there is a technical arrow behind it."
+[[linhas]]
+n = 13
+faz = "Shows the size of the team's drawing."
+porque = "The team needs every piece to operate the system."
+[[linhas]]
+n = 14
+faz = "Shows the size of the board's drawing."
+porque = "Fewer boxes leave room for money, deadlines and risk."
+[[linhas]]
+n = 15
+faz = "Goes through the business arrows."
+porque = "Each arrow should become a sentence in the meeting."
+[[linhas]]
+n = 16
+faz = "Shows where it starts and ends."
+porque = "The board reads it and confirms whether that is how the co-operative works."
+
+[arquitetura]
+decisao = "The co-operative keeps one model and takes two drawings from it. The price is giving each new piece a business name before publishing it, and reviewing those names with the board."
+validade = """
+Review the decision if one of these conditions appears:
+
+**One piece serves two capabilities.** A model with one name per piece no longer works: use a list of names, or split the piece.
+
+**The board keeps asking for detail.** The subject of its decision has changed, and the drawing has to follow.
+"""
+[[arquitetura.opcoes]]
+nome = "One model, two drawings"
+ganha = "Each audience reads in its own vocabulary, with no contradiction."
+custa = "Maintaining the table of names."
+motivo = "Chosen: one person looks after both and cannot afford a slip mid-morning."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The technical drawing for everybody"
+ganha = "No extra work."
+custa = "The board spends the meeting asking what a queue is."
+motivo = "Turned down: the day's decision is about money and deadlines."
+[[arquitetura.opcoes]]
+nome = "Two separate drawings made by hand"
+ganha = "Freedom for each audience."
+custa = "Within weeks, one of them is wrong."
+motivo = "Turned down: nobody notices the difference until the meeting."
+
+[quebre]
+intro = "**The piece with no name.** The team created `payment-api` and added the arrow, but forgot the table of names."
+codigo = '''
+model = {"gps-worker": "Track the lorry", "milk-bi": "Pay the producer"}
+arrows = [("gps-worker", "milk-bi"), ("milk-bi", "payment-api")]
+for source, target in arrows:
+    print(model[source], "->", model[target])
+'''
+ler = """
+The first arrow comes out right, and the second stops with `KeyError`, followed by the name of the piece missing from the table. The message is telling you: this piece has no business name yet.
+
+It is a good error. It would be worse to draw the box with its technical name in the middle of the board meeting.
+"""
+conserto = '''
+model = {"gps-worker": "Track the lorry", "milk-bi": "Pay the producer"}
+arrows = [("gps-worker", "milk-bi"), ("milk-bi", "payment-api")]
+pieces = sorted({p for pair in arrows for p in pair})
+print("No business name:", [p for p in pieces if p not in model])
+'''
+porque = "The check runs before drawing and lists everything that is missing at once. Choosing the name is a conversation with someone who knows the business, so it has to happen before the meeting."
+
+[agora]
+pedido = """
+The board asks: “if the GPS queue stops, what can I no longer do?”. Use the model and the arrows from the start.
+
+Find the pieces that come after the queue and answer with the business names, without repeats.
+"""
+dica = "Go through the arrows in order: if the source has been hit, so has the target. `dict.fromkeys(items)` removes repeats and keeps the order."
+solucao = '''
+model = {
+    "routes-api": "Plan the pickup", "routes-db": "Plan the pickup",
+    "gps-queue": "Track the lorry", "gps-worker": "Track the lorry",
+    "milk-bi": "Pay the producer",
+}
+arrows = [("routes-api", "routes-db"), ("routes-api", "gps-queue"),
+         ("gps-queue", "gps-worker"), ("gps-worker", "milk-bi")]
+
+hit = ["gps-queue"]
+for source, target in arrows:
+    if source in hit:
+        hit.append(target)
+names = dict.fromkeys(model[p] for p in hit)
+print("These fail:", ", ".join(names))
+'''
+explica = "The answer comes as two things the board recognises: tracking the lorry and paying the producer. The team still has the technical list to act on. One pass is enough because the arrows are in flow order."
+
+[lembrar]
+resumo = "One model, two vocabularies, no contradiction."
+[[lembrar.perguntas]]
+p = "What changes and what stays the same between the two drawings?"
+r = "The words, the detail and the emphasis change. The relationships do not: if an arrow exists in the higher drawing, at least one lies behind it."
+[[lembrar.perguntas]]
+p = "Why not send the technical drawing with an explanation?"
+r = "Because the explanation takes up the time for the decision, and whoever was not in the room never gets it."
+[[lembrar.perguntas]]
+p = "In an interview: how do you present the same architecture to the board?"
+r = "I start with the decision it has to make, using capabilities, money, deadlines and risk. I bring the technical drawing as an appendix and can point to the pieces behind each box."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Star and Griesemer (1989), Institutional Ecology, ‘Translations’ and Boundary Objects: Amateurs and Professionals in Berkeley's Museum of Vertebrate Zoology, 1907-39"
+url = "https://doi.org/10.1177/030631289019003001"
+apoia = "Boundary objects adapt to different viewpoints and keep their identity across them. The lesson uses the idea for one model read by two audiences. DOI 10.1177/030631289019003001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Franconeri and others (2021), The Science of Visual Data Communication: What Works"
+url = "https://doi.org/10.1177/15291006211051956"
+apoia = "Visual communication works when the designer tailors the figure to the audience. DOI 10.1177/15291006211051956."
+[[fontes]]
+tipo = "tecnica"
+texto = "Simon Brown, C4 model: diagrams"
+url = "https://c4model.com/diagrams"
+apoia = "Diagrams at different levels of detail to tell stories to different audiences."
+
+[[visuais]]
+id = "diretoria"
+secao = "preveja"
+titulo = "For the board: three capabilities"
+como = "Read each arrow as a sentence. There are no technology names."
+alt = "Plan the pickup sends the route to Track the lorry, which reports the litres to Pay the producer"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="90" y="16" width="220" height="56" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="50" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Plan the pickup</text><path d="M200 72L200 120" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 120L194.0 109.0L206.0 109.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M200 72L200 120"/></circle><text x="212" y="102" font-size="16" fill="#e6edf3" text-anchor="start">hands over the route</text><rect x="80" y="124" width="240" height="56" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="158" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Track the lorry</text><path d="M200 180L200 228" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 228L194.0 217.0L206.0 217.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 180L200 228"/></circle><text x="212" y="210" font-size="16" fill="#e6edf3" text-anchor="start">reports the litres</text><rect x="90" y="232" width="220" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="266" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">Pay the producer</text></svg>
+'''
+[[visuais]]
+id = "equipe"
+secao = "rodar"
+titulo = "For the team: the pieces behind the same capabilities"
+como = "Each band carries the name and colour of a box in the previous drawing. Only an arrow that changes band appears to the board."
+alt = "Planning band: routes-api saves in routes-db and publishes to gps-queue; tracking band: gps-queue delivers to gps-worker; payment band: gps-worker feeds milk-bi"
+svg = '''
+<svg viewBox="0 0 400 394" font-family="system-ui"><rect width="400" height="394" fill="#0f1419"/><rect x="8" y="8" width="384" height="106" rx="12" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 5"/><text x="22" y="31" font-size="15" fill="#f472b6" text-anchor="start" font-weight="700">plan the pickup</text><rect x="8" y="142" width="384" height="106" rx="12" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="3 5"/><text x="378" y="165" font-size="15" fill="#facc15" text-anchor="end" font-weight="700">track the lorry</text><rect x="8" y="276" width="384" height="106" rx="12" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="3 5"/><text x="22" y="299" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">pay the producer</text><rect x="24" y="44" width="140" height="54" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="94" y="77" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">routes-api</text><path d="M248 49V91A64.0 9 0 0 0 376 91V49" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><ellipse cx="312.0" cy="49" rx="64.0" ry="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="312.0" y="81.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">routes-db</text><path d="M164 70L246 70" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 70L235.0 76.0L235.0 64.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M164 70L246 70"/></circle><text x="205" y="60" font-size="15" fill="#a9b7c6" text-anchor="middle">saves</text><path d="M94 98L94 176" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M94 176L88.0 165.0L100.0 165.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M94 98L94 176"/></circle><rect x="100" y="118" width="80" height="21" fill="#0f1419"/><text x="104" y="133" font-size="15" fill="#a9b7c6" text-anchor="start">publishes</text><rect x="24" y="180" width="140" height="54" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="94" y="213" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">gps-queue</text><rect x="240" y="180" width="140" height="54" rx="10" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="310" y="213" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">gps-worker</text><path d="M164 207L238 207" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M238 207L227.0 213.0L227.0 201.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M164 207L238 207"/></circle><text x="200" y="197" font-size="15" fill="#a9b7c6" text-anchor="middle">delivers</text><path d="M310 234L310 310" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M310 310L304.0 299.0L316.0 299.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M310 234L310 310"/></circle><rect x="185" y="252" width="119" height="21" fill="#0f1419"/><text x="300" y="267" font-size="15" fill="#a9b7c6" text-anchor="end">adds up litres</text><rect x="240" y="314" width="140" height="54" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="310" y="347" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">milk-bi</text></svg>
+'''

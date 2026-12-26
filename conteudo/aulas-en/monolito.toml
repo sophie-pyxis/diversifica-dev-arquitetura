@@ -1,0 +1,232 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A monolith is a system delivered as a single unit. For a small team whose subject is still changing, that is often a strength, not a sign of being behind."
+imagine = """
+A neighbourhood bakery mixes, bakes and sells in the same room. Whoever notices the bread has run out talks to the person at the oven, and the count is settled on the spot. Nobody would open three buildings for that.
+
+When the bakery supplies thirty shops, the room gets tight. The problem then is size, not the fact that it was once a single room.
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional bakery Grão da Serra has four people in technology and takes orders through its website. The rule: an order counts only if there is bread in stock.
+
+In the monolith, orders and stock live in the same database. The program saves both in one **transaction**: either everything counts or nothing does.
+"""
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE stock (item TEXT, qty INT CHECK (qty >= 0))")
+db.execute("CREATE TABLE orders (item TEXT, qty INT)")
+db.execute("INSERT INTO stock VALUES ('bread', 5)")
+for qty in [3, 4]:
+    try:
+        with db:
+            db.execute("INSERT INTO orders VALUES ('bread', ?)", (qty,))
+            db.execute("UPDATE stock SET qty = qty - ?", (qty,))
+        print(qty, "saved")
+    except sqlite3.IntegrityError:
+        print(qty, "nothing saved")
+print("Orders:", db.execute("SELECT count(*) FROM orders").fetchone()[0])
+'''
+pergunta = "There are 5 loaves and two orders, for 3 and 4. How many orders stay in the database: 0, 1 or 2?"
+resposta = "There is 1. The second order was written, but stock would have gone negative, the `CHECK` rule refused, and the database undid both writes together."
+
+[rodar]
+intro = "Watch the second pass of the loop. The `INSERT` works, and the order still disappears, because the next step failed."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite, a database that comes with Python."
+porque = "The example uses a real database, in memory."
+[[linhas]]
+n = 3
+faz = "Opens a single database for everything."
+porque = "This choice is what makes the transaction possible."
+[[linhas]]
+n = 4
+faz = "Creates the stock table, which never goes negative."
+porque = "The rule lives in the database and applies to every part of the program."
+[[linhas]]
+n = 5
+faz = "Creates the orders table."
+porque = "It belongs to another module, under the same roof."
+[[linhas]]
+n = 6
+faz = "Starts the day with 5 loaves."
+porque = "It is enough for only one of the two orders."
+[[linhas]]
+n = 7
+faz = "Receives one order for 3 and another for 4."
+porque = "The second is the case that matters."
+[[linhas]]
+n = 8
+faz = "Gets ready for a refusal from the database."
+porque = "Running out of bread is an expected situation, not a defect."
+[[linhas]]
+n = 9
+faz = "Opens the transaction."
+porque = "With `with`, the database commits at the end or rolls back on an error."
+[[linhas]]
+n = 10
+faz = "Writes the order."
+porque = "Until the end of the block, the write is provisional."
+[[linhas]]
+n = 11
+faz = "Takes the loaves out of stock."
+porque = "If this line fails, the previous one does not count either."
+[[linhas]]
+n = 12
+faz = "Reports that it counted."
+porque = "Only an order that passed both writes gets here."
+[[linhas]]
+n = 13
+faz = "Receives the rule's refusal."
+porque = "The stock `CHECK` raises `IntegrityError`."
+[[linhas]]
+n = 14
+faz = "Reports that nothing stayed."
+porque = "Whoever is serving can offer another quantity."
+[[linhas]]
+n = 15
+faz = "Counts the orders that stayed."
+porque = "The number matches the bread that left, with no compensation code."
+
+[arquitetura]
+decisao = "The bakery stayed with a monolith divided into modules, one database and one release. The price is releasing everything together and keeping discipline: one module does not read another's table without going through its function."
+validade = """
+Review the decision if you measure one of these conditions:
+
+**The pipeline has become a queue.** Teams wait for each other to release, every week.
+
+**One part needs a different scale or risk.** For example, the website gets a hundred times more traffic than production planning.
+
+**The boundary has settled.** A module with a proven boundary costs less to move out.
+"""
+[[arquitetura.opcoes]]
+nome = "Monolith with modules"
+ganha = "One transaction, one release, one place to look for a defect."
+custa = "Everything ships together, and the boundary depends on discipline and tests."
+motivo = "Chosen: four people and a menu that changes every week."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Separate services from the start"
+ganha = "Each part with its own release."
+custa = "A network, two databases and code to undo an order with no stock."
+motivo = "Turned down: the boundary between orders and production still moves."
+[[arquitetura.opcoes]]
+nome = "Monolith with no internal division"
+ganha = "The fastest start."
+custa = "Within months, any change touches everything."
+motivo = "Turned down: separating later would be expensive."
+
+[quebre]
+intro = "**Splitting too early.** The team put orders and stock in two databases, one per service, and kept the same reasoning."
+codigo = '''
+import sqlite3
+
+orders_db = sqlite3.connect(":memory:")
+stock_db = sqlite3.connect(":memory:")
+orders_db.execute("CREATE TABLE orders (qty INT)")
+stock_db.execute("CREATE TABLE stock (qty INT CHECK (qty >= 0))")
+stock_db.execute("INSERT INTO stock VALUES (5)")
+for qty in [3, 4]:
+    with orders_db:
+        orders_db.execute("INSERT INTO orders VALUES (?)", (qty,))
+    try:
+        with stock_db:
+            stock_db.execute("UPDATE stock SET qty = qty - ?", (qty,))
+    except sqlite3.IntegrityError:
+        pass
+print("Orders saved:", orders_db.execute("SELECT count(*) FROM orders").fetchone()[0])
+print("Left:", stock_db.execute("SELECT qty FROM stock").fetchone()[0])
+'''
+ler = """
+Now 2 orders are saved and 2 loaves are left. The second customer has confirmation of bread that does not exist.
+
+Each database kept its own transaction. Neither covers both. A saga would solve it, with a step to undo the order, and that means more code, more states and more tests.
+"""
+conserto = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (qty INT)")
+db.execute("CREATE TABLE stock (qty INT CHECK (qty >= 0))")
+db.execute("INSERT INTO stock VALUES (5)")
+for qty in [3, 4]:
+    try:
+        with db:
+            db.execute("INSERT INTO orders VALUES (?)", (qty,))
+            db.execute("UPDATE stock SET qty = qty - ?", (qty,))
+    except sqlite3.IntegrityError:
+        pass
+print("Orders saved:", db.execute("SELECT count(*) FROM orders").fetchone()[0])
+print("Left:", db.execute("SELECT qty FROM stock").fetchone()[0])
+'''
+porque = "With one database, there is a single transaction again: 1 order and 2 loaves. For four people, joining them back was cheaper than building the compensation."
+
+[agora]
+pedido = """
+When does the monolith stop working? One clue is the pipeline queue. Each release holds the pipeline for 40 minutes, each team releases twice a day, and the day has 480 minutes.
+
+Work out how many minutes 2, 4, 6 and 8 teams use, and say when it no longer fits.
+"""
+dica = "Multiply teams by 2 and by 40. Compare with 480."
+solucao = '''
+day = 480
+for teams in [2, 4, 6, 8]:
+    queue = teams * 2 * 40
+    print(teams, "|", queue, "pipeline minutes,", "fits" if queue <= day else "does not fit")
+'''
+explica = "With 6 teams the pipeline is full, with no slack for a mistake, and with 8 it is 160 minutes short each day. Before splitting the system, it is worth shortening the pipeline or grouping releases. If none of that works, the split has a measured reason."
+
+[lembrar]
+resumo = "A single unit is a good choice while it fits the team and the subject is still changing."
+[[lembrar.perguntas]]
+p = "Does monolith mean messy code?"
+r = "No. It means one unit of delivery. Inside, it can have modules with clear boundaries."
+[[lembrar.perguntas]]
+p = "What do you lose by splitting orders and stock into two databases?"
+r = "The transaction that covered both. In its place come messages, compensation and a period when the data disagrees."
+[[lembrar.perguntas]]
+p = "In an interview: a company went back from microservices to a monolith. Did it fail?"
+r = "Not necessarily. There are published cases with reasons such as cost, complexity and performance. I would ask which measurement changed and whether the old boundary had an owner."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Monolith First"
+url = "https://martinfowler.com/bliki/MonolithFirst.html"
+apoia = "Why start with a monolith: good boundaries are hard to get right early, and splitting has a cost. It is the author's experience, not an experiment."
+[[fontes]]
+tipo = "cientifica"
+texto = "Su, Li and Taibi (2024), From Microservice to Monolith: A Multivocal Literature Review"
+url = "https://doi.org/10.3390/electronics13081452"
+apoia = "Four cases of moving back from microservices to a monolith and five reasons: cost, complexity, scalability, performance and organisation. DOI 10.3390/electronics13081452."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mendonca and others (2021), The Monolith Strikes Back: Why Istio Migrated From Microservices to a Monolithic Architecture"
+url = "https://doi.org/10.1109/ms.2021.3080335"
+apoia = "The case of Istio, which moved from microservices to a monolithic architecture. DOI 10.1109/ms.2021.3080335."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: sqlite3"
+url = "https://docs.python.org/3/library/sqlite3.html"
+apoia = "Using the connection with `with` to commit or roll back a transaction."
+
+[[visuais]]
+id = "peca"
+secao = "preveja"
+titulo = "One unit, two modules, one transaction"
+como = "The frame is the release. The yellow band is the transaction: it wraps both writes, which count together or fall together."
+alt = "A frame with the orders and stock modules; each writes to its table in the same database, and a yellow band wraps both writes"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="12" y="34" width="376" height="254" rx="14" fill="#17202c" stroke="#34d399" stroke-width="3"/><text x="200" y="24" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">one release</text><rect x="36" y="54" width="144" height="54" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="108" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">orders</text><rect x="220" y="54" width="144" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="292" y="87" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">stock</text><rect x="26" y="122" width="348" height="44" rx="22" fill="#3a3312" stroke="#facc15" stroke-width="2"/><text x="200" y="150" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">one transaction</text><path d="M60 108L60 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M60 196L54.0 185.0L66.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M60 108L60 196"/></circle><path d="M340 108L340 196" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M340 196L334.0 185.0L346.0 185.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M340 108L340 196"/></circle><path d="M36 209V267A164.0 9 0 0 0 364 267V209" fill="#173a30" stroke="#34d399" stroke-width="2"/><ellipse cx="200.0" cy="209" rx="164.0" ry="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="241.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">one database</text><text x="200.0" y="261.0" font-size="15" fill="#e6edf3" text-anchor="middle">orders table · stock table</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "agora"
+titulo = "Splitting is the last step, with a measured reason"
+como = "Staircase. Climb from left to right. The marker shows where the bakery is today. Nobody has to climb all the way."
+alt = "Staircase with three steps: one unit, unit with modules and services; the marker is on the second"
+spec = '''{"title": "", "type": "staircase", "represents": "from monolith to services", "width": 520, "steps": [{"label": "One unit"}, {"label": "With modules"}, {"label": "Services"}], "markers": [{"at": 1, "label": "bakery today"}]}'''
