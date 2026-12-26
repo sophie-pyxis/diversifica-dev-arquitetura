@@ -1,0 +1,169 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "You cannot add up money from different dates directly. Net present value, NPV, brings each amount back to today using a rate and then adds them. The rate is a choice, and it can change the answer."
+imagine = """
+A friend asks you for 500 pounds and offers to give back 600, in three instalments of 200, one a year. On paper you gain 100. But that money would also have earned something in a savings account. And three years is long enough for a lot to change.
+
+For a fair comparison, you ask what each future instalment is worth today. The further away it is, the less it is worth.
+"""
+
+[preveja]
+intro = """
+**The case.** The Aurora bus company is fictional. A new ticketing system costs 500 thousand pounds today and should bring in 200 thousand a year for three years. The amounts are invented.
+
+The **discount rate** is the minimum return the company requires for a similar risk. The finance team sets it.
+"""
+codigo = '''
+flows = [-500, 200, 200, 200]
+print(f"Sum without discounting: {sum(flows)}")
+for rate in [0.05, 0.08, 0.10, 0.12]:
+    npv = 0
+    for year, amount in enumerate(flows):
+        npv += amount / (1 + rate) ** year
+    print(f"Rate of {rate:.0%}: NPV of {npv:.1f}")
+'''
+pergunta = "The plain sum gives a gain of 100. At a rate of 10% a year, is the NPV positive or negative?"
+resposta = "Negative, by 2.6. The three instalments of 200 are worth 181.8, 165.3 and 150.3 today, or 497.4 in total. That is 2.6 short of the 500."
+
+[rodar]
+intro = "The flows never change. Only the rate does, and the sign of the result flips between 8% and 10%."
+
+[[linhas]]
+n = 1
+faz = "Keeps today's spending, negative, and the three receipts."
+porque = "The position in the list is the year: position 0 is today."
+[[linhas]]
+n = 2
+faz = "Shows the sum without discounting."
+porque = "This sum ignores time. It is there for comparison."
+[[linhas]]
+n = 3
+faz = "Tries four rates."
+porque = "A single rate would hide that the decision depends on it."
+[[linhas]]
+n = 4
+faz = "Resets the NPV for each rate."
+porque = "Without this, one result would be added to the next."
+[[linhas]]
+n = 5
+faz = "Goes through each amount with its year."
+porque = "`enumerate` starts at 0, and today needs no discount."
+[[linhas]]
+n = 6
+faz = "Divides by the accumulated rate and adds."
+porque = "Dividing by 1.10 once for each year undoes the return required over that time."
+[[linhas]]
+n = 7
+faz = "Shows the rate and the result."
+porque = "An NPV above zero means that the project earns more than the required minimum, if the flows turn out as planned."
+
+[arquitetura]
+decisao = "Aurora uses the rate set by finance, 10% in this example, and shows the range from 5% to 12% beside it. At 10%, the project does not pass. The team goes back to the table to cut the initial cost, instead of asking for a lower rate."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The initial cost has fallen.** At 480 instead of 500, the NPV at 10% turns positive.
+
+**The risk is of another kind.** A project required by regulation is not decided by NPV. You look for the lowest cost of complying.
+
+**The rate has changed.** Finance reviews the rate as interest and risk move. An old study needs to be redone.
+"""
+[[arquitetura.opcoes]]
+nome = "Use finance's rate and show the range"
+ganha = "Every project is measured with the same ruler."
+custa = "A favourite project may be turned down."
+motivo = "Chosen: the decision is the same for every department."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Add up the flows without discounting"
+ganha = "A short sum that anyone can check."
+custa = "Treats money from year 3 as today's money."
+motivo = "Turned down: it would show a gain of 100 on a project that does not cover the rate."
+[[arquitetura.opcoes]]
+nome = "Pick the rate that approves the project"
+ganha = "The project moves ahead."
+custa = "The sum loses its power to warn."
+motivo = "Turned down: the rate comes before the project, not after."
+
+[quebre]
+intro = "**Mixing two rulers.** The instalments of 200 already include the forecast inflation of 4% a year. The spreadsheet used a **real** rate of 5%, which leaves inflation out."
+codigo = '''
+real_rate = 0.05
+flows = [-500, 200, 200, 200]
+npv = 0
+for year, amount in enumerate(flows):
+    npv += amount / (1 + real_rate) ** year
+print(f"NPV: {npv:.1f}")
+'''
+ler = "The program shows 44.6 and no warning. The problem is in the units: flows with inflation divided by a rate without inflation. It is like measuring in metres and dividing in feet."
+conserto = '''
+real_rate, inflation = 0.05, 0.04
+flows = [-500, 200, 200, 200]
+npv = 0
+for year, amount in enumerate(flows):
+    without_inflation = amount / (1 + inflation) ** year
+    npv += without_inflation / (1 + real_rate) ** year
+print(f"NPV: {npv:.1f}")
+'''
+porque = "The NPV falls to 4.5. First take inflation out of the flows, then apply the real rate. The Green Book, the UK government's guide, asks for this order and warns that adding the two rates together gives an incorrect result."
+
+[agora]
+pedido = "Between 8% and 10%, the NPV passes through zero. The rate at that point is called the **internal rate of return**, or IRR. Find it by halving the interval many times."
+dica = "Start with 0.08 and 0.10. If the NPV in the middle is positive, the IRR is above the middle. If it is negative, it is below."
+solucao = '''
+def npv(rate, flows):
+    return sum(v / (1 + rate) ** year for year, v in enumerate(flows))
+
+flows = [-500, 200, 200, 200]
+low, high = 0.08, 0.10
+for _ in range(30):
+    middle = (low + high) / 2
+    if npv(middle, flows) > 0:
+        low = middle
+    else:
+        high = middle
+print(f"IRR: {middle:.2%}. Required: 10%. Does it pass? {middle >= 0.10}")
+'''
+explica = "The IRR is 9.70%, a little below the required 10%. Here NPV and IRR agree. The next lesson shows two cases where looking only at the IRR misleads."
+
+[lembrar]
+resumo = "Bring each amount back to today with finance's rate, add them up and show the result at more than one rate."
+[[lembrar.perguntas]]
+p = "What does an NPV of zero mean?"
+r = "That the project earns exactly the required rate. It is neither a loss nor a surplus against it."
+[[lembrar.perguntas]]
+p = "Who chooses the rate?"
+r = "The finance team, according to the risk and the company's policy. The technical team provides the flows with their dates."
+[[lembrar.perguntas]]
+p = "In an interview: which rate would you use?"
+r = "The one finance sets for that risk. I show the NPV at three or four rates and the rate that brings it to zero. If the project only works at the lowest rate, I say so out loud."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Graham and Harvey (2001), The theory and practice of corporate finance: evidence from the field"
+url = "https://doi.org/10.1016/s0304-405x(01)00044-7"
+apoia = "In a survey of 392 finance directors, large firms rely heavily on present value, and most apply one company-wide rate even to a project in a new industry. DOI 10.1016/s0304-405x(01)00044-7."
+[[fontes]]
+tipo = "oficial"
+texto = "HM Treasury (2026), The Green Book, updated on 28 October 2026"
+url = "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026"
+apoia = "Why to discount and why not to mix a real rate with amounts that include inflation. The guide's rate, 3% real for the first 30 years, is a social one for the UK government, not for a company."
+
+[[visuais]]
+id = "moedas"
+secao = "imagine"
+titulo = "The same instalment shrinks the further away it is"
+como = "Illustration. Each coin is an amount of 200 at a rate of 10%, seen from today."
+alt = "Four coins, each smaller than the last: 200 today, 181.8 from year 1, 165.3 from year 2 and 150.3 from year 3"
+svg = '''
+<svg viewBox="0 0 400 234" font-family="system-ui"><rect width="400" height="234" fill="#0f1419"/><text x="200" y="26" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">200 on different dates</text><circle cx="54" cy="100" r="40" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="54" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">200</text><text x="54" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">today</text><circle cx="152" cy="100" r="36.4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="152" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">181.8</text><text x="152" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">year 1</text><path d="M0 0" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="100" r="33" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="250" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">165.3</text><text x="250" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">year 2</text><path d="M0 0" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="100" r="30" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="348" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150.3</text><text x="348" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">year 3</text><path d="M310 190H64M72 184l-9 6 9 6" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="218" font-size="15" text-anchor="middle" fill="#34d399">brought back to today, at 10% a year</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "The higher the rate, the lower the NPV"
+como = "Line. The rate is across; the NPV in thousands of pounds is up and down. The grey line is zero: below it, the project does not pay the rate."
+alt = "A falling curve: 44.6 at 5%, 15.4 at 8%, minus 2.6 at 10% and minus 19.6 at 12%"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><path d="M50 120H380" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.0 32.0L58.8 36.2L67.5 40.3L76.2 44.5L85.0 48.6L93.8 52.6L102.5 56.7L111.2 60.7L120.0 64.6L128.8 68.6L137.5 72.5L146.2 76.4L155.0 80.2L163.8 84.0L172.5 87.8L181.2 91.6L190.0 95.3L198.8 99.0L207.5 102.7L216.2 106.4L225.0 110.0L233.8 113.6L242.5 117.1L251.2 120.7L260.0 124.2L268.8 127.7L277.5 131.2L286.2 134.6L295.0 138.0L303.8 141.4L312.5 144.8L321.2 148.1L330.0 151.4" fill="none" stroke="#6aaeff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="85" cy="49" r="6" fill="#34d399"/><text x="93" y="39" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">44.6</text><text x="85" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">5%</text><circle cx="190" cy="95" r="6" fill="#34d399"/><text x="198" y="85" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">15.4</text><text x="190" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">8%</text><circle cx="260" cy="124" r="6" fill="#fb8b8b"/><text x="268" y="114" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">−2.6</text><text x="260" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">10%</text><circle cx="330" cy="151" r="6" fill="#fb8b8b"/><text x="338" y="141" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">−19.6</text><text x="330" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">12%</text><text x="376" y="34" font-size="15" text-anchor="end" fill="#e6edf3">above zero: it passes</text><text x="206" y="226" font-size="15" text-anchor="middle" fill="#a9b7c6">discount rate</text><text x="46" y="125" font-size="15" text-anchor="end" fill="#a9b7c6">0</text></svg>
+'''

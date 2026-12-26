@@ -1,0 +1,166 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em uma assinatura, o dinheiro para trazer cada cliente sai antes, e a margem volta aos poucos. Receita recorrente, cancelamento e custo de aquisição só fazem sentido juntos."
+imagine = """
+Uma escola de natação gasta com panfletos e aula grátis para cada pessoa que se matricula. A mensalidade devolve esse gasto aos poucos. Quem sai no segundo mês deixou prejuízo; quem fica dois anos pagou por si e ajudou a manter a piscina aquecida.
+
+Contar só as matrículas novas esconde a pergunta principal: quanto tempo as pessoas ficam?
+"""
+
+[preveja]
+intro = """
+**O caso.** O Pauta é um aplicativo fictício de partituras para corais, vendido por assinatura. Os números são inventados. No começo do mês, havia 200 assinantes pagando 50 reais. A **margem** de 60% é o que sobra da receita depois do custo de atender.
+
+Duas siglas aparecem muito. **LTV** é a margem que um cliente deixa enquanto fica. **CAC** é o gasto de vendas e divulgação para trazer um cliente novo. Não existe norma para elas, então cada empresa escreve a sua definição.
+"""
+codigo = '''
+clientes, preco, margem = 200, 50, 0.60
+saidas, novos, gasto_vendas = 10, 15, 5400
+cancelamento = saidas / clientes
+cac = gasto_vendas / novos
+ltv = preco * margem / cancelamento
+print(f"Receita recorrente: {clientes * preco} por mês")
+print(f"Cancelamento de {cancelamento:.0%}: fica {1 / cancelamento:.0f} meses em média")
+print(f"Deixa {ltv:.0f} e custou {cac:.0f}")
+print(f"Recupera em {cac / (preco * margem):.0f} meses")
+'''
+pergunta = "Cada assinante deixa 30 reais de margem por mês e custou 360 para chegar. Quantos meses leva para recuperar: 7, 12 ou 20?"
+resposta = "São 12 meses. Dividir 360 pelos 50 da mensalidade daria cerca de 7, mas só 30 sobram. E 20 é o tempo médio que a pessoa fica. A folga é de 8 meses."
+
+[rodar]
+intro = "Compare dois tempos: 12 meses para recuperar e 20 meses de permanência média."
+
+[[linhas]]
+n = 1
+faz = "Guarda assinantes, preço e margem."
+porque = "A margem separa o que entra do que sobra."
+[[linhas]]
+n = 2
+faz = "Guarda saídas, chegadas e gasto de vendas do mês."
+porque = "Os três precisam ser do mesmo período."
+[[linhas]]
+n = 3
+faz = "Divide as saídas pelos assinantes do começo do mês."
+porque = "São 5%. Quem entrou durante o mês fica fora da base, para não diluir a taxa."
+[[linhas]]
+n = 4
+faz = "Divide o gasto pelos clientes novos: 360."
+porque = "Inclui salários de vendas, e não só os anúncios. Deixar isso de fora melhora o número e não a empresa."
+[[linhas]]
+n = 5
+faz = "Divide a margem mensal pelo cancelamento: 600."
+porque = "A conta supõe que a taxa de 5% nunca muda. É uma suposição forte, que o desafio testa."
+[[linhas]]
+n = 6
+faz = "Mostra a receita recorrente do mês."
+porque = "Ela diz o tamanho. Não diz se o negócio se sustenta."
+[[linhas]]
+n = 7
+faz = "Mostra o cancelamento e a permanência média."
+porque = "Com taxa constante, a média é 1 dividido pela taxa: 20 meses."
+[[linhas]]
+n = 8
+faz = "Mostra o que o cliente deixa e o que custou."
+porque = "600 contra 360. Há ganho, sem contar os custos fixos."
+[[linhas]]
+n = 9
+faz = "Mostra os meses para recuperar."
+porque = "Até lá, cada cliente novo consome caixa. Crescer rápido pode apertar as contas."
+
+[arquitetura]
+decisao = "O Pauta usa os próximos 1.500 reais por mês para ajudar corais novos na primeira semana, e não em mais anúncios. A aposta é baixar o cancelamento de 5% para 4%, o que levaria o LTV de 600 para 750. Com 15 clientes novos por mês, seriam 2.250 reais a mais de margem futura por mês."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O cancelamento não caiu em três meses.** Então o motivo da saída é outro. Pergunte a quem saiu.
+
+**O gasto por cliente novo despencou.** Uma parceria com uma federação de corais pode mudar a conta a favor da divulgação.
+
+**O caixa ficou curto.** Com 12 meses para recuperar, crescer menos pode ser mais seguro.
+"""
+[[arquitetura.opcoes]]
+nome = "Cuidar da chegada"
+ganha = "Aumenta a margem de todos os clientes que vierem."
+custa = "O efeito demora meses para aparecer."
+motivo = "Escolhida: muita gente sai cedo, antes de cobrir o que custou."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Dobrar os anúncios"
+ganha = "Mais assinantes neste mês."
+custa = "Traz mais gente para sair do mesmo jeito, e o custo por cliente tende a subir."
+motivo = "Recusada por enquanto: primeiro a permanência."
+[[arquitetura.opcoes]]
+nome = "Subir o preço para 60"
+ganha = "Mais receita imediata."
+custa = "Pode aumentar as saídas, e ninguém mediu quanto."
+motivo = "Recusada: cabe testar só com clientes novos."
+
+[quebre]
+intro = "**Receita no lugar de margem.** O Pauta quer comprar anúncios em uma revista. Cada cliente vindo de lá custaria 700. Alguém calculou o valor do cliente e aprovou."
+codigo = '''
+preco, margem, cancelamento, cac = 50, 0.60, 0.05, 700
+ltv = preco / cancelamento
+print(f"Deixa {ltv:.0f}, custa {cac}. Vale a pena? {ltv > cac}")
+'''
+ler = "O programa diz 1000 contra 700 e aprova. A variável `margem` está na primeira linha e nunca é usada. Os 1000 são receita, e 400 deles pagam servidor, suporte e taxa de cartão."
+conserto = '''
+preco, margem, cancelamento, cac = 50, 0.60, 0.05, 700
+ltv = preco * margem / cancelamento
+print(f"Deixa {ltv:.0f}, custa {cac}. Vale a pena? {ltv > cac}")
+'''
+porque = "O cliente deixa 600 e custa 700. Cada assinatura vinda da revista perderia 100. Quanto mais o anúncio funcionasse, maior seria o prejuízo."
+
+[agora]
+pedido = "A taxa de 5% é uma média. Metade dos assinantes são corais, com 2% de cancelamento ao mês. A outra metade são pessoas sozinhas, com 8%. Sem contar clientes novos, quantos dos 200 restam depois de 12 meses? Compare a conta pela média com a conta por grupo."
+dica = "Quem resta depois de 12 meses é o número inicial vezes (1 menos a taxa) elevado a 12. Faça uma vez com 5% e depois uma vez para cada grupo."
+solucao = '''
+pela_media = 200 * 0.95 ** 12
+corais, pessoas = 100 * 0.98 ** 12, 100 * 0.92 ** 12
+print(f"Pela média: {pela_media:.0f}")
+print(f"Por grupo: {corais:.0f} corais e {pessoas:.0f} pessoas, total de {corais + pessoas:.0f}")
+taxa = (corais * 0.02 + pessoas * 0.08) / (corais + pessoas)
+print(f"Cancelamento no mês seguinte: {taxa:.1%}")
+'''
+explica = "Por grupo restam 115, e não 108. Quem sai muito vai embora primeiro, e a taxa do conjunto cai para 3,9% sem que ninguém tenha mudado de comportamento. Olhe a taxa por grupo antes de comemorar uma melhora."
+
+[lembrar]
+resumo = "Compare o tempo para recuperar o gasto com o tempo que o cliente fica, sempre com margem e por grupo."
+[[lembrar.perguntas]]
+p = "Por que o LTV usa margem e não receita?"
+r = "Porque parte da receita paga o atendimento do próprio cliente. Só a sobra pode cobrir o custo de trazê-lo."
+[[lembrar.perguntas]]
+p = "O que a conta com cancelamento constante erra?"
+r = "Trata todos os clientes como iguais. Fader e Hardie mostram que, com clientes diferentes entre si, uma taxa única subestima o valor de quem já ficou."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como a arquitetura mexe nessas métricas?"
+r = "O custo de atender muda a margem. Falhas e lentidão influenciam as saídas. Uma integração demorada atrasa o começo do uso. Eu ligaria cada melhoria técnica a uma dessas linhas e mediria antes e depois."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fader e Hardie (2010), Customer-Base Valuation in a Contractual Setting: The Perils of Ignoring Heterogeneity"
+url = "https://doi.org/10.1287/mksc.1080.0482"
+apoia = "Usar uma taxa única de retenção ignora que ela costuma subir com o tempo em um mesmo grupo, e subestima o valor da base de clientes. DOI 10.1287/mksc.1080.0482."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fader e Hardie (2007), How to project customer retention"
+url = "https://doi.org/10.1002/dir.20074"
+apoia = "Um modelo de probabilidade para projetar a permanência de um grupo de clientes, que pode ser montado em planilha. DOI 10.1002/dir.20074."
+
+[[visuais]]
+id = "casa"
+secao = "rodar"
+titulo = "Entra gente por um lado e sai por outro"
+como = "Ilustração. A casa é a base de assinantes no começo do mês. A seta verde são as chegadas; a vermelha, as saídas."
+alt = "Casa com 200 assinantes, 15 chegando e 10 saindo; o mês termina com 205"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="110" y="58" width="180" height="112" rx="8" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M100 60L200 14L300 60" fill="#1b2f4a" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="108" font-size="30" text-anchor="middle" fill="#e6edf3" font-weight="700">200</text><text x="200" y="136" font-size="16" text-anchor="middle" fill="#e6edf3">assinantes</text><path d="M14 146H98M86 136l12 10-12 10" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="56" y="122" font-size="22" text-anchor="middle" fill="#34d399" font-weight="700">+15</text><text x="56" y="182" font-size="15" text-anchor="middle" fill="#34d399">chegam</text><path d="M302 146H386M374 136l12 10-12 10" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="344" y="122" font-size="22" text-anchor="middle" fill="#fb8b8b" font-weight="700">−10</text><text x="344" y="182" font-size="15" text-anchor="middle" fill="#fb8b8b">saem</text><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2s" repeatCount="indefinite" path="M14 146H98"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="3s" repeatCount="indefinite" path="M302 146H386"/></circle><text x="200" y="206" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">fim do mês: 205</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "rodar"
+titulo = "O cliente médio só dá lucro depois do mês 12"
+como = "Linha com o saldo de um cliente médio, mês a mês. Começa no que ele custou e sobe 30 por mês. O ponto amarelo é quando o gasto volta."
+alt = "Saldo começa em −360, chega a zero no mês 12 e a +240 no mês 20"
+svg = '''
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect width="400" height="264" fill="#0f1419"/><path d="M50 118H380" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 204L370 60" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="242" cy="118" r="8" fill="#facc15"/><text x="232" y="104" font-size="16" text-anchor="end" fill="#facc15" font-weight="700">gasto recuperado</text><circle cx="370" cy="60" r="7" fill="#34d399"/><text x="358" y="58" font-size="18" text-anchor="end" fill="#34d399" font-weight="700">+240</text><text x="358" y="38" font-size="15" text-anchor="end" fill="#34d399">sai, em média</text><text x="66" y="210" font-size="18" text-anchor="start" fill="#fb8b8b" font-weight="700">−360</text><text x="124" y="210" font-size="15" text-anchor="start" fill="#fb8b8b">para trazer</text><text x="42" y="123" font-size="15" text-anchor="end" fill="#a9b7c6">0</text><text x="50" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="146" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><text x="242" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">12</text><text x="370" y="232" font-size="15" text-anchor="middle" fill="#a9b7c6">20</text><text x="214" y="254" font-size="15" text-anchor="middle" fill="#a9b7c6">meses como cliente</text></svg>
+'''

@@ -1,0 +1,169 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Dinheiro de datas diferentes não se soma direto. O valor presente líquido, VPL, traz cada quantia para hoje usando uma taxa e depois soma. A taxa é uma escolha, e pode mudar a resposta."
+imagine = """
+Uma amiga pede 500 reais e oferece devolver 600, em três parcelas de 200, uma por ano. No papel, você ganha 100. Mas, se esse dinheiro ficasse aplicado, também renderia. E três anos é tempo para muita coisa mudar.
+
+Para comparar com justiça, você pergunta quanto cada parcela futura vale hoje. Quanto mais longe a parcela, menor o valor.
+"""
+
+[preveja]
+intro = """
+**O caso.** A viação Aurora é fictícia. Um novo sistema de bilhetes custa 500 mil reais hoje e deve render 200 mil por ano, por três anos. Os valores são inventados.
+
+A **taxa de desconto** é o retorno mínimo que a empresa exige para um risco parecido. Quem define é a área de finanças.
+"""
+codigo = '''
+fluxos = [-500, 200, 200, 200]
+print(f"Soma sem desconto: {sum(fluxos)}")
+for taxa in [0.05, 0.08, 0.10, 0.12]:
+    vpl = 0
+    for ano, valor in enumerate(fluxos):
+        vpl += valor / (1 + taxa) ** ano
+    print(f"Taxa de {taxa:.0%}: VPL de {vpl:.1f}")
+'''
+pergunta = "A soma simples dá 100 de ganho. Com taxa de 10% ao ano, o VPL fica positivo ou negativo?"
+resposta = "Negativo, em 2,6. As três parcelas de 200 valem 181,8, 165,3 e 150,3 hoje, ou 497,4 no total. Faltam 2,6 para cobrir os 500."
+
+[rodar]
+intro = "Os fluxos nunca mudam. Só a taxa muda, e o sinal do resultado vira entre 8% e 10%."
+
+[[linhas]]
+n = 1
+faz = "Guarda o gasto de hoje, negativo, e as três entradas."
+porque = "A posição na lista é o ano: a posição 0 é hoje."
+[[linhas]]
+n = 2
+faz = "Mostra a soma sem desconto."
+porque = "É a conta que ignora o tempo. Serve de comparação."
+[[linhas]]
+n = 3
+faz = "Testa quatro taxas."
+porque = "Uma taxa só esconderia que a decisão depende dela."
+[[linhas]]
+n = 4
+faz = "Zera o VPL para cada taxa."
+porque = "Sem isso, um resultado se somaria ao outro."
+[[linhas]]
+n = 5
+faz = "Percorre cada valor com o seu ano."
+porque = "`enumerate` começa em 0, e hoje não precisa de desconto."
+[[linhas]]
+n = 6
+faz = "Divide pela taxa acumulada e soma."
+porque = "Dividir por 1,10 uma vez para cada ano desfaz o rendimento exigido naquele tempo."
+[[linhas]]
+n = 7
+faz = "Mostra a taxa e o resultado."
+porque = "VPL acima de zero quer dizer que o projeto rende mais do que o mínimo exigido, se os fluxos se confirmarem."
+
+[arquitetura]
+decisao = "A Aurora usa a taxa definida por finanças, 10% neste exemplo, e apresenta a faixa de 5% a 12% ao lado. Com 10%, o projeto não passa. A equipe volta à mesa para reduzir o custo inicial, em vez de pedir uma taxa menor."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O custo inicial caiu.** Com 480 em vez de 500, o VPL a 10% fica positivo.
+
+**O risco é outro.** Um projeto obrigatório por norma não se decide por VPL. Procura-se o menor custo para cumprir.
+
+**A taxa mudou.** Finanças revisa a taxa com juros e risco. Um estudo antigo precisa ser refeito.
+"""
+[[arquitetura.opcoes]]
+nome = "Usar a taxa de finanças e mostrar a faixa"
+ganha = "Todos os projetos passam pela mesma régua."
+custa = "Um projeto querido pode ser recusado."
+motivo = "Escolhida: a decisão fica igual para todas as áreas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Somar os fluxos sem desconto"
+ganha = "Conta curta, que qualquer pessoa confere."
+custa = "Trata dinheiro do ano 3 como dinheiro de hoje."
+motivo = "Recusada: mostraria 100 de ganho em um projeto que não cobre a taxa."
+[[arquitetura.opcoes]]
+nome = "Escolher a taxa que aprova o projeto"
+ganha = "O projeto anda."
+custa = "A conta perde a função de avisar."
+motivo = "Recusada: a taxa vem antes do projeto, não depois."
+
+[quebre]
+intro = "**Misturar duas réguas.** As parcelas de 200 já incluem a inflação prevista de 4% ao ano. A planilha usou uma taxa **real**, de 5%, que não conta a inflação."
+codigo = '''
+taxa_real = 0.05
+fluxos = [-500, 200, 200, 200]
+vpl = 0
+for ano, valor in enumerate(fluxos):
+    vpl += valor / (1 + taxa_real) ** ano
+print(f"VPL: {vpl:.1f}")
+'''
+ler = "O programa mostra 44,6 e nenhum aviso. O problema está nas unidades: fluxos com inflação divididos por uma taxa sem inflação. É como medir em metros e dividir em pés."
+conserto = '''
+taxa_real, inflacao = 0.05, 0.04
+fluxos = [-500, 200, 200, 200]
+vpl = 0
+for ano, valor in enumerate(fluxos):
+    sem_inflacao = valor / (1 + inflacao) ** ano
+    vpl += sem_inflacao / (1 + taxa_real) ** ano
+print(f"VPL: {vpl:.1f}")
+'''
+porque = "O VPL cai para 4,5. Primeiro tira-se a inflação dos fluxos, depois aplica-se a taxa real. O Green Book, guia do governo britânico, pede essa ordem e avisa que somar as duas taxas dá um resultado incorreto."
+
+[agora]
+pedido = "Entre 8% e 10%, o VPL passa por zero. A taxa desse ponto se chama **taxa interna de retorno**, a TIR. Encontre-a dividindo o intervalo ao meio várias vezes."
+dica = "Comece com 0,08 e 0,10. Se o VPL no meio for positivo, a TIR está acima do meio. Se for negativo, está abaixo."
+solucao = '''
+def vpl(taxa, fluxos):
+    return sum(v / (1 + taxa) ** ano for ano, v in enumerate(fluxos))
+
+fluxos = [-500, 200, 200, 200]
+baixo, alto = 0.08, 0.10
+for _ in range(30):
+    meio = (baixo + alto) / 2
+    if vpl(meio, fluxos) > 0:
+        baixo = meio
+    else:
+        alto = meio
+print(f"TIR: {meio:.2%}. Exigida: 10%. Passa? {meio >= 0.10}")
+'''
+explica = "A TIR é 9,70%, um pouco abaixo dos 10% exigidos. Aqui VPL e TIR concordam. A próxima aula mostra dois casos em que olhar só a TIR engana."
+
+[lembrar]
+resumo = "Traga cada valor para hoje com a taxa de finanças, some e mostre o resultado em mais de uma taxa."
+[[lembrar.perguntas]]
+p = "O que quer dizer VPL igual a zero?"
+r = "Que o projeto rende exatamente a taxa exigida. Não é prejuízo nem sobra em relação a ela."
+[[lembrar.perguntas]]
+p = "Quem escolhe a taxa?"
+r = "A área de finanças, conforme o risco e a política da empresa. A equipe técnica entrega os fluxos com data."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: qual taxa você usaria?"
+r = "A que finanças definir para aquele risco. Eu mostro o VPL em três ou quatro taxas e a taxa que o zera. Se o projeto só fecha com a taxa mais baixa, digo isso em voz alta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Graham e Harvey (2001), The theory and practice of corporate finance: evidence from the field"
+url = "https://doi.org/10.1016/s0304-405x(01)00044-7"
+apoia = "Em uma pesquisa com 392 diretores financeiros, empresas grandes usam muito o valor presente, e a maioria aplica uma taxa única da empresa até em projeto de setor novo. DOI 10.1016/s0304-405x(01)00044-7."
+[[fontes]]
+tipo = "oficial"
+texto = "HM Treasury (2026), The Green Book, edição atualizada em 28/10/2026"
+url = "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026"
+apoia = "Por que descontar e por que não misturar taxa real com valores que incluem inflação. A taxa do guia, 3% reais nos primeiros 30 anos, é social e vale para o governo britânico, não para uma empresa."
+
+[[visuais]]
+id = "moedas"
+secao = "imagine"
+titulo = "A mesma parcela encolhe quanto mais longe está"
+como = "Ilustração. Cada moeda é uma quantia de 200 com taxa de 10%, vista de hoje."
+alt = "Quatro moedas cada vez menores: 200 hoje, 181,8 do ano 1, 165,3 do ano 2 e 150,3 do ano 3"
+svg = '''
+<svg viewBox="0 0 400 234" font-family="system-ui"><rect width="400" height="234" fill="#0f1419"/><text x="200" y="26" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">200 em datas diferentes</text><circle cx="54" cy="100" r="40" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="54" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">200</text><text x="54" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">hoje</text><circle cx="152" cy="100" r="36.4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="152" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">181,8</text><text x="152" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">ano 1</text><path d="M0 0" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="100" r="33" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="250" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">165,3</text><text x="250" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">ano 2</text><path d="M0 0" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="100" r="30" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="348" y="106" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150,3</text><text x="348" y="166" font-size="15" text-anchor="middle" fill="#a9b7c6">ano 3</text><path d="M310 190H64M72 184l-9 6 9 6" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="218" font-size="15" text-anchor="middle" fill="#34d399">trazer para hoje, a 10% ao ano</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "Quanto maior a taxa, menor o VPL"
+como = "Linha. Na horizontal, a taxa; na vertical, o VPL em milhares de reais. A linha cinza é o zero: abaixo dela, o projeto não paga a taxa."
+alt = "Curva que desce: 44,6 a 5%, 15,4 a 8%, menos 2,6 a 10% e menos 19,6 a 12%"
+svg = '''
+<svg viewBox="0 0 400 238" font-family="system-ui"><rect width="400" height="238" fill="#0f1419"/><path d="M50 120H380" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.0 32.0L58.8 36.2L67.5 40.3L76.2 44.5L85.0 48.6L93.8 52.6L102.5 56.7L111.2 60.7L120.0 64.6L128.8 68.6L137.5 72.5L146.2 76.4L155.0 80.2L163.8 84.0L172.5 87.8L181.2 91.6L190.0 95.3L198.8 99.0L207.5 102.7L216.2 106.4L225.0 110.0L233.8 113.6L242.5 117.1L251.2 120.7L260.0 124.2L268.8 127.7L277.5 131.2L286.2 134.6L295.0 138.0L303.8 141.4L312.5 144.8L321.2 148.1L330.0 151.4" fill="none" stroke="#6aaeff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="85" cy="49" r="6" fill="#34d399"/><text x="93" y="39" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">44,6</text><text x="85" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">5%</text><circle cx="190" cy="95" r="6" fill="#34d399"/><text x="198" y="85" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">15,4</text><text x="190" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">8%</text><circle cx="260" cy="124" r="6" fill="#fb8b8b"/><text x="268" y="114" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">−2,6</text><text x="260" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">10%</text><circle cx="330" cy="151" r="6" fill="#fb8b8b"/><text x="338" y="141" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">−19,6</text><text x="330" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">12%</text><text x="376" y="34" font-size="15" text-anchor="end" fill="#e6edf3">acima de zero: passa</text><text x="206" y="226" font-size="15" text-anchor="middle" fill="#a9b7c6">taxa de desconto</text><text x="46" y="125" font-size="15" text-anchor="end" fill="#a9b7c6">0</text></svg>
+'''

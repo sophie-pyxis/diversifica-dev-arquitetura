@@ -1,0 +1,178 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "An honest estimate brings three things: a range, the source of each assumption and which one moves the result most. A single number hides all three."
+imagine = """
+Someone asks how long it takes to get to the coach station. “Twenty minutes” is a short answer. “Between fifteen and forty; it depends on the bridge, and I check the traffic before leaving” helps far more.
+
+The second answer gives the range, the assumption in charge and when it will be checked. Whoever hears it knows what time to leave.
+"""
+
+[preveja]
+intro = """
+**The case.** The Museu do Vale is a fictional museum that wants to digitise its photo collection. The cost is the number of photos times the time for each one times the hourly rate. The numbers are invented.
+
+Each assumption has three values: low, most likely and high. The photos came from a sample count, the minutes are the team's guess and the hourly rate comes from a contract.
+"""
+codigo = '''
+assumptions = {"photos": (8000, 10000, 12000), "minutes": (2, 3, 5), "pounds per hour": (30, 36, 40)}
+
+def cost(photos, minutes, hourly):
+    return photos * minutes / 60 * hourly
+
+likely = [values[1] for values in assumptions.values()]
+print(f"Most likely: {cost(*likely):.0f}")
+for i, (name, (low, _, high)) in enumerate(assumptions.items()):
+    smaller, larger = likely.copy(), likely.copy()
+    smaller[i], larger[i] = low, high
+    print(f"{name}: from {cost(*smaller):.0f} to {cost(*larger):.0f}")
+'''
+pergunta = "One assumption changes at a time. Which one opens the widest range of cost: the photos, the minutes per photo or the hourly rate?"
+resposta = "The minutes: the cost goes from 12 thousand to 30 thousand. The photos go from 14.4 to 21.6 thousand, and the hourly rate from 15 to 20 thousand. The assumption that weighs most is the very one that came from a guess."
+
+[rodar]
+intro = "Compare the distance between the two numbers on each line. The widest one shows what to measure first."
+
+[[linhas]]
+n = 1
+faz = "Keeps the three assumptions, with low, likely and high."
+porque = "Writing down the low and the high makes you think about what could go wrong."
+[[linhas]]
+n = 3
+faz = "Creates the cost sum."
+porque = "The formula is an assumption too. Here it leaves out equipment and checking."
+[[linhas]]
+n = 4
+faz = "Multiplies photos, hours per photo and hourly rate."
+porque = "Dividing by 60 turns minutes into hours."
+[[linhas]]
+n = 6
+faz = "Picks out the most likely values."
+porque = "They are the starting point for every comparison."
+[[linhas]]
+n = 7
+faz = "Shows the most likely cost: 18 thousand."
+porque = "It is the number everyone will remember. That is why it cannot go out alone."
+[[linhas]]
+n = 8
+faz = "Goes through the assumptions, with the position of each one."
+porque = "The underscore marks the middle value, which is not used here."
+[[linhas]]
+n = 9
+faz = "Makes two copies of the likely values."
+porque = "Without `copy`, changing one list would change the original."
+[[linhas]]
+n = 10
+faz = "Swaps one assumption for its low and its high value."
+porque = "The other two stay still. That way, the difference comes from a single cause."
+[[linhas]]
+n = 11
+faz = "Shows the range it opens."
+porque = "It is the sensitivity of the cost to that assumption."
+
+[arquitetura]
+decisao = "The museum does not approve the 18 thousand. It approves 1,500 to digitise 500 varied photos and time the work. With the minutes measured, it redoes the range and asks for the rest."
+validade = """
+Review the decision if one of these conditions appears:
+
+**An assumption left its range.** Redo the whole sum, not only that line.
+
+**The sample does not represent the collection.** If the 500 photos are the best preserved, the measured time will be optimistic.
+
+**The scope changed.** Restoring damaged photos is a different job and needs a different estimate.
+"""
+[[arquitetura.opcoes]]
+nome = "Measure with 500 photos first"
+ganha = "Swaps a guess for a measurement in the assumption that weighs most."
+custa = "A few weeks and 1,500 pounds."
+motivo = "Chosen: the minutes alone open a gap of 18 thousand."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask for 18 thousand"
+ganha = "A quick approval."
+custa = "In this lesson's simulation, it is exceeded 60% of the time."
+motivo = "Turned down: it becomes a promise that nobody made."
+[[arquitetura.opcoes]]
+nome = "Ask for 40 thousand, with everything at its high value"
+ganha = "Almost no risk of running out."
+custa = "The museum may give up, or the money may sit idle."
+motivo = "Turned down: all three worst cases together are rare."
+
+[quebre]
+intro = "**The most likely value as the budget.** The board asked for “one number”. The team handed over the middle one."
+codigo = '''
+photos, minutes, hourly = 10000, 3, 36
+budget = photos * minutes / 60 * hourly
+print(f"Budget: {budget:.0f}")
+'''
+ler = "The program shows 18000, and the sum is right. What is missing is the chance of going over. Look at the minutes: they can fall by 1 or rise by 2. The risk leans upwards, and the middle number does not show it."
+conserto = '''
+import random
+
+def simulate(times):
+    s = random.Random(18)
+    t = s.triangular
+    return sorted(t(8000, 12000, 10000) * t(2, 5, 3) / 60 * t(30, 40, 36) for _ in range(times))
+
+costs = simulate(2000)
+print(f"8 in every 10 fall between {costs[200]:.0f} and {costs[1800]:.0f}")
+print(f"Above 18000: {sum(c > 18000 for c in costs) / 2000:.0%}")
+'''
+porque = "The simulation draws the three assumptions 2,000 times. In 60% of them, the cost goes above 18 thousand. It takes for granted that the assumptions do not depend on each other, that the extremes are right and that the chances form a triangle, a practical and approximate choice. Because people tend to give ranges that are too narrow, treat the result as the least doubt you should have."
+
+[agora]
+pedido = "The test with 500 photos is over. Create a record of assumptions with range, source and measured value, and show which ones left their range. Measured: 10,400 photos in the collection, 5.5 minutes per photo and 36 pounds an hour. Then redo the cost."
+dica = "For each assumption, check whether the measured value falls between the low and the high."
+solucao = '''
+record = [
+    ("photos", 8000, 12000, "sample", 10400),
+    ("minutes", 2, 5, "guess", 5.5),
+    ("pounds per hour", 30, 40, "contract", 36),
+]
+for name, low, high, source, measured in record:
+    status = "ok" if low <= measured <= high else "OUT OF RANGE"
+    print(f"{name} ({source}): {measured}, {status}")
+print(f"New cost: {10400 * 5.5 / 60 * 36:.0f}")
+'''
+explica = "The minutes went past the high value, and the cost moved to 34,320. The news is bad and it came early, with 500 photos done and not 10 thousand. Now the museum can decide: digitise fewer, change the method or ask for more money."
+
+[lembrar]
+resumo = "Hand over the range, the source of each assumption, the one that weighs most and the date when it will be measured."
+[[lembrar.perguntas]]
+p = "Is there a formula to turn the three values into one?"
+r = "There are several. The best known, called PERT, adds the low, four times the likely and the high, and divides by 6. Keefer and Bodily compared approximations like this and found large differences in accuracy; PERT was among the weak ones."
+[[lembrar.perguntas]]
+p = "Does hiding some slack in each item solve it?"
+r = "No. The slack vanishes inside the items and nobody can discuss it. Keep a single, visible reserve, tied to the written risks."
+[[lembrar.perguntas]]
+p = "In an interview: how much will it cost and when will it be ready?"
+r = "Between 15 and 25 thousand in most cases, if the assumptions hold. The biggest doubt is the time per photo. In three weeks I will have measured it and will come back with a narrower range."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jørgensen, Teigen and Moløkken (2004), Better sure than safe? Over-confidence in judgement based software development effort prediction intervals"
+url = "https://doi.org/10.1016/s0164-1212(02)00160-7"
+apoia = "Effort ranges given by experts in real software projects were, in general, too narrow for the confidence they stated. DOI 10.1016/s0164-1212(02)00160-7."
+[[fontes]]
+tipo = "cientifica"
+texto = "Keefer and Bodily (1983), Three-Point Approximations for Continuous Random Variables"
+url = "https://doi.org/10.1287/mnsc.29.5.595"
+apoia = "It compares ways of summing up uncertainty in three points. The PERT and triangular approximations did poorly in the tests. DOI 10.1287/mnsc.29.5.595."
+
+[[visuais]]
+id = "tornado"
+secao = "rodar"
+titulo = "The assumption that came from a guess weighs most"
+como = "Tornado diagram. Each bar is the range of cost, in thousands of pounds, when only that assumption changes. The dashed line is the most likely value."
+alt = "Minutes from 12 to 30 thousand, photos from 14.4 to 21.6 thousand and hourly rate from 15 to 20 thousand, around 18 thousand"
+svg = '''
+<svg viewBox="0 0 400 198" font-family="system-ui"><rect width="400" height="198" fill="#0f1419"/><text x="10" y="66" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">minutes per photo</text><rect x="152" y="44" width="218" height="32" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="160" y="66" font-size="15" text-anchor="start" fill="#e6edf3">12</text><text x="362" y="66" font-size="15" text-anchor="end" fill="#e6edf3">30</text><text x="10" y="114" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">photos</text><rect x="181" y="92" width="87" height="32" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="189" y="114" font-size="15" text-anchor="start" fill="#e6edf3">14.4</text><text x="275" y="114" font-size="15" text-anchor="start" fill="#e6edf3">21.6</text><text x="10" y="162" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">hourly rate</text><rect x="188" y="140" width="61" height="32" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="196" y="162" font-size="15" text-anchor="start" fill="#e6edf3">15</text><text x="256" y="162" font-size="15" text-anchor="start" fill="#e6edf3">20</text><path d="M225 32V186" fill="none" stroke="#e6edf3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="225" y="24" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">18 thousand</text></svg>
+'''
+[[visuais]]
+id = "sorteios"
+secao = "quebre"
+titulo = "The most likely value is exceeded in 6 of every 10 draws"
+como = "Histogram with 2,000 draws. Each column counts how many costs fell in that range. The yellow ones are over budget."
+alt = "Columns gathered between 12 and 27 thousand, with 60% to the right of 18 thousand"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="22" y="207" width="36" height="5" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="62" y="144" width="36" height="68" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="101" y="52" width="36" height="160" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="141" y="60" width="36" height="152" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="180" y="105" width="36" height="107" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="220" y="151" width="36" height="61" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="260" y="190" width="36" height="22" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="299" y="206" width="36" height="6" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="339" y="210" width="36" height="2" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><path d="M14 212H386" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M139 34V212" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="131" y="30" font-size="16" text-anchor="end" fill="#e6edf3" font-weight="700">budget: 18</text><text x="197" y="62" font-size="18" text-anchor="start" fill="#facc15" font-weight="700">60% go over</text><text x="197" y="84" font-size="15" text-anchor="start" fill="#facc15">the budget</text><text x="20" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">9</text><text x="139" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">18</text><text x="258" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">27</text><text x="376" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">36</text><text x="200" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">cost, in thousands of pounds</text></svg>
+'''

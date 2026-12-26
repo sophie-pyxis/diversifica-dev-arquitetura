@@ -1,0 +1,178 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Uma estimativa honesta traz três coisas: uma faixa, a origem de cada premissa e qual delas mais mexe no resultado. Um número sozinho esconde as três."
+imagine = """
+Alguém pergunta quanto tempo leva até a rodoviária. “Vinte minutos” é uma resposta curta. “Entre quinze e quarenta; depende da ponte, e eu olho o trânsito antes de sair” ajuda muito mais.
+
+A segunda resposta diz a faixa, a premissa que manda e quando ela será conferida. Quem ouve sabe a que horas sair.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Museu do Vale é fictício e quer digitalizar o seu acervo de fotos. O custo é o número de fotos vezes o tempo de cada uma vezes o valor da hora. Os números são inventados.
+
+Cada premissa traz três valores: baixo, mais provável e alto. As fotos vieram de uma contagem por amostra, os minutos são palpite da equipe e o valor da hora vem de um contrato.
+"""
+codigo = '''
+premissas = {"fotos": (8000, 10000, 12000), "minutos": (2, 3, 5), "reais por hora": (30, 36, 40)}
+
+def custo(fotos, minutos, hora):
+    return fotos * minutos / 60 * hora
+
+provavel = [valores[1] for valores in premissas.values()]
+print(f"Mais provável: {custo(*provavel):.0f}")
+for i, (nome, (baixo, _, alto)) in enumerate(premissas.items()):
+    menor, maior = provavel.copy(), provavel.copy()
+    menor[i], maior[i] = baixo, alto
+    print(f"{nome}: de {custo(*menor):.0f} a {custo(*maior):.0f}")
+'''
+pergunta = "Uma premissa varia por vez. Qual delas abre a maior faixa de custo: as fotos, os minutos por foto ou o valor da hora?"
+resposta = "Os minutos: o custo vai de 12 mil a 30 mil. As fotos vão de 14,4 mil a 21,6 mil, e a hora, de 15 mil a 20 mil. A premissa que mais pesa é justamente a que veio de palpite."
+
+[rodar]
+intro = "Compare a distância entre os dois números de cada linha. A maior mostra o que medir primeiro."
+
+[[linhas]]
+n = 1
+faz = "Guarda as três premissas, com baixo, provável e alto."
+porque = "Escrever o baixo e o alto obriga a pensar no que pode dar errado."
+[[linhas]]
+n = 3
+faz = "Cria a conta do custo."
+porque = "A fórmula também é uma premissa. Aqui ela esquece equipamento e revisão."
+[[linhas]]
+n = 4
+faz = "Multiplica fotos, horas por foto e valor da hora."
+porque = "Dividir por 60 passa minutos para horas."
+[[linhas]]
+n = 6
+faz = "Separa os valores mais prováveis."
+porque = "São o ponto de partida de todas as comparações."
+[[linhas]]
+n = 7
+faz = "Mostra o custo mais provável: 18 mil."
+porque = "É o número que todo mundo vai lembrar. Por isso ele não pode sair sozinho."
+[[linhas]]
+n = 8
+faz = "Percorre as premissas, com a posição de cada uma."
+porque = "O sublinhado marca o valor do meio, que não será usado aqui."
+[[linhas]]
+n = 9
+faz = "Faz duas cópias dos valores prováveis."
+porque = "Sem `copy`, mudar uma lista mudaria a original."
+[[linhas]]
+n = 10
+faz = "Troca uma premissa pelo valor baixo e pelo alto."
+porque = "As outras duas ficam paradas. Assim, a diferença vem de uma causa só."
+[[linhas]]
+n = 11
+faz = "Mostra a faixa que ela abre."
+porque = "É a sensibilidade do custo a essa premissa."
+
+[arquitetura]
+decisao = "O museu não aprova os 18 mil. Aprova 1.500 para digitalizar 500 fotos variadas e cronometrar. Com os minutos medidos, refaz a faixa e pede o resto."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Uma premissa saiu da faixa.** Refaça a conta inteira, e não só aquela linha.
+
+**A amostra não representa o acervo.** Se as 500 fotos forem as mais bem guardadas, o tempo medido será otimista.
+
+**O escopo mudou.** Restaurar fotos danificadas é outro trabalho e pede outra estimativa.
+"""
+[[arquitetura.opcoes]]
+nome = "Medir com 500 fotos primeiro"
+ganha = "Troca palpite por medida na premissa que mais pesa."
+custa = "Algumas semanas e 1.500 reais."
+motivo = "Escolhida: os minutos sozinhos abrem 18 mil de diferença."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pedir 18 mil"
+ganha = "Uma aprovação rápida."
+custa = "Na simulação desta aula, estoura em 60% das vezes."
+motivo = "Recusada: vira promessa sem que ninguém tenha prometido."
+[[arquitetura.opcoes]]
+nome = "Pedir 40 mil, com tudo no valor alto"
+ganha = "Quase nenhum risco de faltar."
+custa = "O museu pode desistir, ou o dinheiro ficar parado."
+motivo = "Recusada: os três piores casos juntos são raros."
+
+[quebre]
+intro = "**O mais provável como orçamento.** A diretoria pediu “um número”. A equipe entregou o do meio."
+codigo = '''
+fotos, minutos, hora = 10000, 3, 36
+orcamento = fotos * minutos / 60 * hora
+print(f"Orçamento: {orcamento:.0f}")
+'''
+ler = "O programa mostra 18000, e a conta está certa. O que falta é a chance de estourar. Repare nos minutos: podem cair 1 ou subir 2. O risco pende para cima, e o número do meio não mostra isso."
+conserto = '''
+import random
+
+def simular(vezes):
+    s = random.Random(18)
+    t = s.triangular
+    return sorted(t(8000, 12000, 10000) * t(2, 5, 3) / 60 * t(30, 40, 36) for _ in range(vezes))
+
+custos = simular(2000)
+print(f"8 em cada 10 ficam entre {custos[200]:.0f} e {custos[1800]:.0f}")
+print(f"Passam de 18000: {sum(c > 18000 for c in custos) / 2000:.0%}")
+'''
+porque = "A simulação sorteia as três premissas 2.000 vezes. Em 60% delas, o custo passa de 18 mil. Ela supõe que as premissas não dependem uma da outra, que os extremos estão certos e que a chance tem forma de triângulo, uma escolha prática e aproximada. Como as pessoas costumam dar faixas estreitas demais, trate o resultado como piso da dúvida."
+
+[agora]
+pedido = "O teste com 500 fotos terminou. Crie um registro de premissas com faixa, fonte e valor medido, e mostre quais saíram da faixa. Medidos: 10.400 fotos no acervo, 5,5 minutos por foto e 36 reais por hora. Depois refaça o custo."
+dica = "Para cada premissa, verifique se o valor medido fica entre o baixo e o alto."
+solucao = '''
+registro = [
+    ("fotos", 8000, 12000, "amostra", 10400),
+    ("minutos", 2, 5, "palpite", 5.5),
+    ("reais por hora", 30, 40, "contrato", 36),
+]
+for nome, baixo, alto, fonte, medido in registro:
+    situacao = "ok" if baixo <= medido <= alto else "FORA DA FAIXA"
+    print(f"{nome} ({fonte}): {medido}, {situacao}")
+print(f"Novo custo: {10400 * 5.5 / 60 * 36:.0f}")
+'''
+explica = "Os minutos passaram do valor alto, e o custo foi para 34.320. A notícia é ruim e chegou cedo, com 500 fotos feitas e não 10 mil. Agora o museu pode decidir: digitalizar menos, mudar o método ou pedir mais dinheiro."
+
+[lembrar]
+resumo = "Entregue a faixa, a origem de cada premissa, a que mais pesa e a data em que ela será medida."
+[[lembrar.perguntas]]
+p = "Existe uma fórmula para juntar os três valores em um só?"
+r = "Existem várias. A mais conhecida, chamada PERT, soma o baixo, quatro vezes o provável e o alto, e divide por 6. Keefer e Bodily compararam aproximações assim e acharam grandes diferenças de precisão; a PERT ficou entre as fracas."
+[[lembrar.perguntas]]
+p = "Pôr uma folga escondida em cada item resolve?"
+r = "Não. A folga some dentro dos itens e ninguém consegue discuti-la. Deixe uma reserva única e visível, ligada aos riscos escritos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quanto custa e quando fica pronto?"
+r = "Entre 15 e 25 mil na maioria dos casos, se as premissas valerem. A maior dúvida é o tempo por foto. Em três semanas eu meço e volto com uma faixa menor."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jørgensen, Teigen e Moløkken (2004), Better sure than safe? Over-confidence in judgement based software development effort prediction intervals"
+url = "https://doi.org/10.1016/s0164-1212(02)00160-7"
+apoia = "Faixas de esforço dadas por especialistas em projetos reais de software foram, em geral, estreitas demais para a confiança declarada. DOI 10.1016/s0164-1212(02)00160-7."
+[[fontes]]
+tipo = "cientifica"
+texto = "Keefer e Bodily (1983), Three-Point Approximations for Continuous Random Variables"
+url = "https://doi.org/10.1287/mnsc.29.5.595"
+apoia = "Compara modos de resumir uma incerteza em três pontos. As aproximações PERT e triangular foram mal nos testes. DOI 10.1287/mnsc.29.5.595."
+
+[[visuais]]
+id = "tornado"
+secao = "rodar"
+titulo = "A premissa que veio de palpite é a que mais pesa"
+como = "Diagrama de tornado. Cada barra é a faixa de custo, em milhares de reais, quando só aquela premissa varia. A linha tracejada é o valor mais provável."
+alt = "Minutos de 12 a 30 mil, fotos de 14,4 a 21,6 mil e valor da hora de 15 a 20 mil, em torno de 18 mil"
+svg = '''
+<svg viewBox="0 0 400 198" font-family="system-ui"><rect width="400" height="198" fill="#0f1419"/><text x="10" y="66" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">minutos por foto</text><rect x="152" y="44" width="218" height="32" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="160" y="66" font-size="15" text-anchor="start" fill="#e6edf3">12</text><text x="362" y="66" font-size="15" text-anchor="end" fill="#e6edf3">30</text><text x="10" y="114" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">fotos</text><rect x="181" y="92" width="87" height="32" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="189" y="114" font-size="15" text-anchor="start" fill="#e6edf3">14,4</text><text x="275" y="114" font-size="15" text-anchor="start" fill="#e6edf3">21,6</text><text x="10" y="162" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">valor da hora</text><rect x="188" y="140" width="61" height="32" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="196" y="162" font-size="15" text-anchor="start" fill="#e6edf3">15</text><text x="256" y="162" font-size="15" text-anchor="start" fill="#e6edf3">20</text><path d="M225 32V186" fill="none" stroke="#e6edf3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="225" y="24" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">18 mil</text></svg>
+'''
+[[visuais]]
+id = "sorteios"
+secao = "quebre"
+titulo = "O valor mais provável estoura em 6 de cada 10 sorteios"
+como = "Histograma com 2.000 sorteios. Cada coluna conta quantos custos caíram naquela faixa. As amarelas passam do orçamento."
+alt = "Colunas concentradas entre 12 e 27 mil, com 60% à direita de 18 mil"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="22" y="207" width="36" height="5" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="62" y="144" width="36" height="68" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="101" y="52" width="36" height="160" rx="3" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="141" y="60" width="36" height="152" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="180" y="105" width="36" height="107" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="220" y="151" width="36" height="61" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="260" y="190" width="36" height="22" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="299" y="206" width="36" height="6" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="339" y="210" width="36" height="2" rx="3" fill="#3a3216" stroke="#facc15" stroke-width="2"/><path d="M14 212H386" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M139 34V212" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="131" y="30" font-size="16" text-anchor="end" fill="#e6edf3" font-weight="700">orçamento: 18</text><text x="197" y="62" font-size="18" text-anchor="start" fill="#facc15" font-weight="700">60% passam</text><text x="197" y="84" font-size="15" text-anchor="start" fill="#facc15">do orçamento</text><text x="20" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">9</text><text x="139" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">18</text><text x="258" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">27</text><text x="376" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">36</text><text x="200" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">custo, em milhares de reais</text></svg>
+'''
