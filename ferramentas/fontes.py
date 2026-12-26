@@ -33,13 +33,13 @@ RECUSADAS = ("wikipedia.", "wikimedia.", "medium.com", "stackoverflow.", "stacke
 
 
 @contextmanager
-def fila():
-    """Uma consulta por vez entre todos os processos, com intervalo, para respeitar o serviço."""
+def fila(nome: str, pausa: float = 0.0):
+    """Uma consulta por vez a cada site, entre todos os processos. O banco tem a própria fila."""
     TRAVA.parent.mkdir(exist_ok=True)
-    with TRAVA.open("a+") as trava:
+    with TRAVA.with_suffix(f".{nome}").open("a+") as trava:
         fcntl.flock(trava, fcntl.LOCK_EX)
         yield
-        time.sleep(0.4)
+        time.sleep(pausa)
 
 
 def abrir(url: str) -> tuple[str, bytes]:
@@ -68,11 +68,12 @@ def banco() -> dict:
 
 
 def guardar(chave: str, ficha: dict) -> None:
-    dados = banco() | {chave: ficha | {"conferida": date.today().isoformat()}}
-    texto = json.dumps(dict(sorted(dados.items())), ensure_ascii=False, indent=1) + "\n"
-    novo = BANCO.with_suffix(".novo")
-    novo.write_text(texto, encoding="utf-8")
-    novo.replace(BANCO)
+    with fila("banco"):
+        dados = banco() | {chave: ficha | {"conferida": date.today().isoformat()}}
+        texto = json.dumps(dict(sorted(dados.items())), ensure_ascii=False, indent=1) + "\n"
+        novo = BANCO.with_suffix(".novo")
+        novo.write_text(texto, encoding="utf-8")
+        novo.replace(BANCO)
 
 
 def _ficha(obra: dict) -> dict:
@@ -97,7 +98,7 @@ def conferir_doi(doi: str) -> dict:
     doi = doi.lower()
     if f"https://doi.org/{doi}" in banco():
         return banco()[f"https://doi.org/{doi}"]
-    with fila():
+    with fila("api", 0.3):
         try:
             obra = json.loads(abrir(f"{API}/{urllib.parse.quote(doi)}")[1])["message"]
             ficha = _ficha(obra)
@@ -123,7 +124,7 @@ def conferir_url(url: str) -> dict:
         raise SystemExit("Fonte recusada: use artigo, tese, norma ou documentação oficial.")
     if url in banco():
         return banco()[url]
-    with fila():
+    with fila(urllib.parse.urlsplit(url).netloc, 0.5):
         final, corpo = abrir(url)
         texto = corpo.decode("utf-8", "replace")
         achado = re.search(r"<title[^>]*>(.*?)</title>", texto, re.S | re.I)
@@ -142,7 +143,7 @@ def buscar(texto: str) -> None:
         "rows": 6, "query.bibliographic": texto,
         "select": "DOI,title,author,issued,container-title,type,publisher",
     })  # fmt: skip
-    with fila():
+    with fila("api", 0.3):
         itens = json.loads(abrir(f"{API}?{pergunta}")[1])["message"]["items"]
     for obra in itens:
         f = _ficha(obra)

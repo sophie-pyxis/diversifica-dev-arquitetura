@@ -93,7 +93,7 @@ def prosa(texto: str) -> str:
     texto = re.sub(r"(?s)\$\$.*?\$\$", " ", texto)
     texto = re.sub(r"\$[^$\n]+\$", " ", texto)
     texto = re.sub(r"`[^`\n]*`", " ", texto)
-    texto = re.sub(r"\[@[^\]]+\]", " ", texto)
+    texto = re.sub(r"\[(?:@|aula:)[^\]]+\]", " ", texto)
     texto = re.sub(r"\]\(https?://[^)]*\)", "]", texto)
     return re.sub(r"(?m)^:::[ \t]*\w*", " ", texto)
 
@@ -105,9 +105,10 @@ def palavras(texto: str) -> int:
 class Leitor:
     """Transforma o texto de uma aula em HTML. Guarda a ordem das citações e dos subtítulos."""
 
-    def __init__(self, chave: str, idioma: str, executar, colorir, terminal):
+    def __init__(self, chave: str, idioma: str, executar, colorir, terminal, aula):
         self.chave, self.idioma = chave, idioma
         self.executar, self.colorir, self.terminal = executar, colorir, terminal
+        self.aula = aula
         self.refs = referencias(chave)
         self.ordem: list[str] = []
         self.voltas: dict[str, int] = {}
@@ -141,6 +142,10 @@ class Leitor:
             itens.append(f'<a href="#ref-{n}" id="cit-{n}-{self.voltas[nome]}">{n}</a>{local}')
         return f'<span class="cita">[{"; ".join(itens)}]</span>'
 
+    def ligar(self, chave: str) -> str:
+        arquivo, titulo = self.aula(chave)
+        return f'<a href="{arquivo}">{html.escape(titulo)}</a>'
+
     def linha(self, texto: str) -> str:
         guardados: list[str] = []
 
@@ -152,6 +157,7 @@ class Leitor:
         texto = texto.replace(r"\$", "\x01")
         texto = re.sub(r"\$([^$]+)\$", lambda m: guardar(self.formula(m[1])), texto)
         texto = re.sub(r"\[(@[^\]]+)\]", lambda m: guardar(self.citar(m[1])), texto)
+        texto = re.sub(r"\[aula:(\w+)\]", lambda m: guardar(self.ligar(m[1])), texto)
         texto = html.escape(texto, quote=False).replace("\x01", "$")
         texto = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', texto)
         texto = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", texto)
