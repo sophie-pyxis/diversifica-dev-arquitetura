@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A CSV is a table written as text: one line per record and a separator between the columns. Let the `csv` module handle the separator, and remember that every value you read arrives as text."
+imagine = """
+On the scoreboard of a neighbourhood league, each row is a team and each column is a detail. At the top are the headings: team, goals. A vertical line separates one column from the next.
+
+In a CSV, the line becomes a sign: a comma or a semicolon. The first line usually holds the headings and is called the **header**. Whoever reads it needs to know which sign was used.
+"""
+
+[preveja]
+intro = "The chosen separator is `;`. Notice that the name of the first team also has a `;` inside it."
+codigo = '''
+import csv
+
+with open("games.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.writer(file, delimiter=";")
+    writer.writerow(["team", "goals"])
+    writer.writerow(["Aurora; junior", 3])
+    writer.writerow(["Star", 2])
+goals = 0
+with open("games.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file, delimiter=";"):
+        goals = goals + int(row["goals"])
+        print(row["team"])
+print(f"Goals: {goals}")
+'''
+pergunta = "What appears on the first line of the screen: `Aurora` or `Aurora; junior`?"
+resposta = "`Aurora; junior` appears. When writing, the module put quotes around that name. When reading, the quotes signalled that this `;` is part of the data."
+
+[rodar]
+intro = "Watch the `row` box: it is a dictionary, with the headings as keys. Notice too that the 3 came back as `'3'`, a piece of text."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `csv` module."
+porque = "It comes with Python and knows the rules for quotes and separators."
+[[linhas]]
+n = 3
+faz = "Opens the file for writing."
+porque = "`newline=\"\"` lets the `csv` module take care of line breaks. Without it, on Windows, a blank line may appear between records."
+[[linhas]]
+n = 4
+faz = "Creates the writer, with `;` as the separator."
+porque = "Without `delimiter`, the separator is a comma. In many countries, Brazil among them, `;` is common because the comma already marks the decimals."
+[[linhas]]
+n = 5
+faz = "Writes the header."
+porque = "The headings say what each column is. The reading will use them as keys."
+[[linhas]]
+n = 6
+faz = "Writes the first team."
+porque = "The name contains the separator, so the module writes `\"Aurora; junior\";3`, with quotes."
+[[linhas]]
+n = 7
+faz = "Writes the second team."
+porque = "This name does not contain the separator, so it goes out without quotes."
+[[linhas]]
+n = 8
+faz = "Creates the goal total."
+porque = "It has to exist before the loop."
+[[linhas]]
+n = 9
+faz = "Opens the file for reading."
+porque = "The previous block has ended and the file has been closed, with everything written."
+[[linhas]]
+n = 10
+faz = "Reads one line at a time, already as a dictionary."
+porque = "`DictReader` uses the first line as keys. The separator must match the one used for writing."
+[[linhas]]
+n = 11
+faz = "Turns the goals into a number and adds them."
+porque = "A CSV does not store types. Everything comes back as text, and adding text to a number would cause an error."
+[[linhas]]
+n = 12
+faz = "Shows the name of the team."
+porque = "The key is the column heading. If someone changes the order of the columns, this line is still right."
+[[linhas]]
+n = 13
+faz = "Shows the sum."
+porque = "3 + 2, after going through both rows."
+
+[quebre]
+intro = "The file uses `;`, but whoever wrote the reading code did not tell Python."
+codigo = '''
+import csv
+
+with open("games.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("team;goals\nStar;2\n")
+
+with open("games.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        print(list(row))
+        print(row["goals"])
+'''
+ler = """
+The message says `KeyError: 'goals'`, yet the column exists in the file. To investigate, line 8 shows the keys the reader found. Run it on your computer and look: there is only one key, `team;goals`.
+
+The reader looked for commas, found none and treated the whole line as one column.
+"""
+conserto = '''
+import csv
+
+with open("games.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("team;goals\nStar;2\n")
+
+with open("games.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file, delimiter=";"):
+        print(list(row))
+        print(row["goals"])
+'''
+porque = "State the separator, and both keys appear. Before writing code to read a CSV you did not create, open the file in a text editor and look at the first lines: separator, header and accented letters."
+
+[agora]
+pedido = "Read a CSV with three teams and write **another** file, `winners.csv`, only with those that scored 3 goals or more. Keep the header. At the end, show the text of the new file."
+dica = "`csv.DictWriter(file, fieldnames=[...], delimiter=\";\")` writes dictionaries. Call `writeheader()` once, before the rows."
+solucao = '''
+import csv
+
+with open("games.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("team;goals\nAurora;3\nStar;2\nTide;10\n")
+
+with open("games.csv", encoding="utf-8", newline="") as file:
+    teams = list(csv.DictReader(file, delimiter=";"))
+best = [t for t in teams if int(t["goals"]) >= 3]
+
+with open("winners.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["team", "goals"], delimiter=";")
+    writer.writeheader()
+    for team in best:
+        writer.writerow(team)
+
+with open("winners.csv", encoding="utf-8") as file:
+    print(file.read().strip())
+'''
+explica = "`list(...)` reads every row before the file closes. The `int` is needed in the filter: compared as text, `\"10\"` comes before `\"3\"`, because the first character decides."
+
+[lembrar]
+resumo = "Check the separator and the header; convert the numbers after reading."
+[[lembrar.perguntas]]
+p = "Why not use `line.split(\";\")` to read a CSV?"
+r = "Because a value may contain the separator inside quotes, or even a line break. `split` would cut the data in the middle."
+[[lembrar.perguntas]]
+p = "Why does `row[\"goals\"] + 1` cause an error straight after reading?"
+r = "Because the value is text. A CSV does not state the type of its columns; whoever reads it has to convert."
+[[lembrar.perguntas]]
+p = "What is the advantage of `DictReader` over reading by position?"
+r = "The code uses the name of the column. If the order of the columns changes, the program is still right."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4180, Common format and MIME type for CSV files"
+url = "https://www.rfc-editor.org/rfc/rfc4180"
+apoia = "The common format of CSV: an optional header, the same number of fields per line and quotes around special fields. The document describes the comma; the semicolon is a variation."
+[[fontes]]
+tipo = "cientifica"
+texto = "van den Burg, Nazábal and Sutton (2019), Wrangling messy CSV files by detecting row and type patterns"
+url = "https://doi.org/10.1007/s10618-019-00646-y"
+apoia = "CSV is a popular format, and finding out how each file was written is a problem that researchers study. DOI 10.1007/s10618-019-00646-y."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: csv"
+url = "https://docs.python.org/3/library/csv.html"
+apoia = "`writer`, `DictReader`, `DictWriter`, `delimiter` and the reason for `newline=''`."
+
+[[visuais]]
+id = "placar"
+secao = "imagine"
+titulo = "The scoreboard and the file say the same thing"
+como = "Illustration. On the left, the scoreboard with lines between the columns. On the right, the same content as text, with `;` instead of the lines."
+alt = "A wooden scoreboard with the columns team and goals and the rows Aurora 3 and Star 2, next to a sheet with the text separated by semicolons"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><path d="M42 180v46M176 180v46" stroke="#8a5a35" stroke-width="10"/><rect x="14" y="30" width="190" height="154" rx="8" fill="#14532d" stroke="#8a5a35" stroke-width="8"/><path d="M128 40v134M24 80h170M24 128h170" stroke="#e6edf3" stroke-width="2"/><g font-size="19" fill="#fff"><text x="34" y="66" font-weight="700" fill="#facc15">team</text><text x="138" y="66" font-weight="700" fill="#facc15">goals</text><text x="34" y="110">Aurora</text><text x="154" y="110">3</text><text x="34" y="158">Star</text><text x="154" y="158">2</text></g><path d="M214 106h18" stroke="#a9bdd3" stroke-width="3"/><path d="M230 99l12 7-12 7z" fill="#a9bdd3"/><path d="M250 30h112l24 24v154H250z" fill="#f3ead2"/><path d="M362 30v24h24z" fill="#cbb98a"/><g font-family="monospace" font-size="18" fill="#1d2630"><text x="262" y="84" font-weight="700">team;goals</text><text x="262" y="118">Aurora;3</text><text x="262" y="152">Star;2</text></g><text x="318" y="194" text-anchor="middle" font-size="15" fill="#6b5a35">games.csv</text></svg>
+'''
+[[visuais]]
+id = "aspas"
+secao = "linhas"
+titulo = "Quotes protect a separator that is part of the data"
+como = "Read from top to bottom: the line written in the file and the two columns it produces. The `;` inside the quotes is data; the one outside is the separator."
+alt = "The line with Aurora semicolon junior in quotes, a semicolon and 3 splits into two columns: team with Aurora; junior and goals with the text 3"
+svg = '''
+<svg viewBox="0 0 400 230"><rect width="400" height="230" fill="#0f1419"/><rect x="24" y="38" width="352" height="50" rx="8" fill="#17202c" stroke="#64748b" stroke-width="2"/><g font-family="monospace" font-size="24" font-weight="700" text-anchor="middle"><text x="164" y="71" fill="#34d399">"Aurora; junior"</text><text x="300" y="71" fill="#facc15">;</text><text x="338" y="71" fill="#6aaeff">3</text></g><g font-family="system-ui" font-size="15"><text x="24" y="26" fill="#a9b7c6">in the file</text><text x="376" y="26" text-anchor="end" fill="#facc15">separator</text></g><path d="M300 32v16" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M153 88v44M338 88v44"/></g><path d="M146 128h14l-7 12zM331 128h14l-7 12z" fill="#a9bdd3"/><rect x="24" y="144" width="258" height="66" rx="8" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="300" y="144" width="76" height="66" rx="8" fill="#14263d" stroke="#6aaeff" stroke-width="2"/><g font-family="system-ui" font-size="15" text-anchor="middle"><text x="153" y="166" fill="#34d399">team</text><text x="338" y="166" fill="#6aaeff">goals</text></g><g font-family="monospace" font-size="19" text-anchor="middle" fill="#e6edf3"><text x="153" y="194">Aurora; junior</text><text x="338" y="194">'3'</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M153 88V136"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M338 88V136"/></circle></svg>
+'''
+[[visuais]]
+id = "antes"
+secao = "lembrar"
+titulo = "Four checks before adding up"
+como = "Steps, from left to right. Look at the file before you write the code."
+alt = "Four steps: accents, separator, header and types"
+spec = '''{"type":"chevrons","title":"","represents":"what to check in a CSV","steps":[{"label":"Accents","sub":"is it utf-8?"},{"label":"Separator","sub":"which sign?"},{"label":"Header","sub":"any headings?"},{"label":"Types","sub":"convert"}]}'''

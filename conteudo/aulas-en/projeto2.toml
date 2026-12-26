@@ -1,0 +1,231 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An address book that lasts needs four steps: read the file, find the person, change the list in memory and write everything back."
+imagine = """
+In the school office there is a box of paper cards, one for each person in the class. When a phone number changes, nobody writes a second card with the same name. Someone finds the card, corrects the number and puts it back in the box.
+
+In this project, the box is the file `contacts.json`, the cards are dictionaries, and the desk where they lie while you work is the program's memory.
+"""
+
+[preveja]
+intro = "This is the heart of the project. `read_text` and `write_text`, from `Path`, open the file, read or write the whole text and close it. The phone numbers are made up."
+codigo = '''
+import json
+from pathlib import Path
+
+path = Path("contacts.json")
+contacts = []
+if path.exists():
+    contacts = json.loads(path.read_text(encoding="utf-8"))
+new = [("Iara", "5550-21"), ("Davi", "5550-34"), ("Iara", "5550-55")]
+for name, phone in new:
+    found = [c for c in contacts if c["name"] == name]
+    if found:
+        found[0]["phone"] = phone
+    else:
+        contacts.append({"name": name, "phone": phone})
+path.write_text(json.dumps(contacts, ensure_ascii=False), encoding="utf-8")
+print(path.read_text(encoding="utf-8"))
+'''
+pergunta = "`new` has three items, and Iara appears twice. Does the file end up with 2 or 3 people?"
+resposta = "It ends up with 2. On the third turn, Iara's card already exists, so the program changes the phone number to `5550-55` instead of creating another card."
+
+[rodar]
+intro = "Watch `found` and `contacts` on the third turn. When the card inside `found` changes, `contacts` changes too: both lists point to the same dictionary."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `json` module."
+porque = "It turns the list into text and the text into a list."
+[[linhas]]
+n = 2
+faz = "Brings in `Path`."
+porque = "It will say whether the file exists, and read and write it."
+[[linhas]]
+n = 4
+faz = "Stores the path of the file."
+porque = "The name appears in one place only. If it changes, you correct one line."
+[[linhas]]
+n = 5
+faz = "Starts with an empty address book."
+porque = "The first time the program runs, there is no file yet."
+[[linhas]]
+n = 6
+faz = "Asks whether the file already exists."
+porque = "Reading a file that does not exist would stop the program. Here the folder is empty, so line 7 is skipped."
+[[linhas]]
+n = 7
+faz = "Reads the file and builds the list."
+porque = "The second time you run it on your computer, this line brings back the people already stored."
+[[linhas]]
+n = 8
+faz = "Creates the requests: three tuples of name and phone number."
+porque = "A fixed list stands in for someone typing, so that the result is always the same."
+[[linhas]]
+n = 9
+faz = "Goes through the requests, separating name and phone number."
+porque = "Each tuple is unpacked into two names."
+[[linhas]]
+n = 10
+faz = "Searches the address book for someone with that name."
+porque = "The result is a list: empty if nobody was found, with the card if someone was."
+[[linhas]]
+n = 11
+faz = "Decides whether the person is already in the book."
+porque = "An empty list counts as false."
+[[linhas]]
+n = 12
+faz = "Changes the phone number on the card it found."
+porque = "`found[0]` is the same dictionary that sits in the address book, not a copy."
+[[linhas]]
+n = 13
+faz = "Handles someone who is not there yet."
+porque = "Having both paths avoids duplicate cards."
+[[linhas]]
+n = 14
+faz = "Adds a new card."
+porque = "Every card has the same keys, so that the search works on all of them."
+[[linhas]]
+n = 15
+faz = "Turns the address book into text and writes it."
+porque = "Until now, the changes were only in memory. `write_text` replaces the whole of the old contents."
+[[linhas]]
+n = 16
+faz = "Reads the file and shows it."
+porque = "Checking the file, not the variable, proves that the writing took place."
+
+[quebre]
+intro = "To update the file, someone opened it with `\"w\"` and tried to read it before writing."
+codigo = '''
+import json
+
+with open("contacts.json", "w", encoding="utf-8") as file:
+    json.dump([{"name": "Iara"}], file)
+
+with open("contacts.json", "w", encoding="utf-8") as file:
+    contacts = json.load(file)
+print(contacts)
+'''
+ler = """
+`UnsupportedOperation: not readable` warns that the file was opened only for writing and cannot be read.
+
+The message does not mention the worst part. Mode `w` erased the contents on opening, before the error. The old address book is no longer in the file, and running the program again does not bring it back.
+"""
+conserto = '''
+import json
+
+with open("contacts.json", "w", encoding="utf-8") as file:
+    json.dump([{"name": "Iara"}], file)
+
+with open("contacts.json", encoding="utf-8") as file:
+    contacts = json.load(file)
+contacts.append({"name": "Davi"})
+with open("contacts.json", "w", encoding="utf-8") as file:
+    json.dump(contacts, file)
+print(contacts)
+'''
+porque = "First read and close. Then make the change in memory. Only then open the file for writing. Before testing a program that alters an important file, make a copy of it."
+
+[agora]
+pedido = """
+Build the complete program. It takes commands such as `add Iara 5550-21`, `change Iara 5550-55`, `find Iara`, `remove Davi` and `quit`. At the end, it saves the address book as JSON and shows how many people are left.
+
+Adding someone who already exists, or changing, finding or removing someone who does not, should show a warning without stopping the program. Here the commands come from a list. On your computer, replace the line that reads the list with `parts = input(\"> \").split()`.
+"""
+dica = "Use `while True`, and `break` on the command `quit`. On each turn, look for the person first; then an `if` with several `elif` decides what to do. The `else` takes care of the warnings."
+solucao = '''
+import json
+from pathlib import Path
+
+path = Path("contacts.json")
+contacts = []
+if path.exists():
+    contacts = json.loads(path.read_text(encoding="utf-8"))
+
+commands = [
+    "add Iara 5550-21",
+    "add Davi 5550-34",
+    "change Iara 5550-55",
+    "find Iara",
+    "remove Davi",
+    "find Davi",
+    "quit",
+]
+while True:
+    parts = commands.pop(0).split()
+    action = parts[0]
+    if action == "quit":
+        break
+    name = parts[1]
+    found = [c for c in contacts if c["name"] == name]
+    if action == "add" and not found:
+        contacts.append({"name": name, "phone": parts[2]})
+    elif action == "change" and found:
+        found[0]["phone"] = parts[2]
+    elif action == "find" and found:
+        print(f"{name}: {found[0]['phone']}")
+    elif action == "remove" and found:
+        contacts.remove(found[0])
+    else:
+        print(f"Could not {action}: {name}")
+
+text = json.dumps(contacts, ensure_ascii=False, indent=2)
+path.write_text(text, encoding="utf-8")
+print(f"People in the address book: {len(contacts)}")
+'''
+explica = "The warning appears because Davi was removed before the search. The program has known limits: names with spaces break apart in `split`, an incomplete command causes an `IndexError`, and only `quit` saves. Choose one of them and improve it."
+
+[lembrar]
+resumo = "Read, find, change in memory, write."
+[[lembrar.perguntas]]
+p = "What is lost if the program stops with an error before writing?"
+r = "Every change made in that run, because they were only in memory. Writing after each change reduces the loss, at the cost of writing the file more often."
+[[lembrar.perguntas]]
+p = "Why search before adding?"
+r = "So as not to create two cards for the same person. With two, an update would change only the first, and the other would be wrong."
+[[lembrar.perguntas]]
+p = "When is a JSON file no longer enough?"
+r = "When several people write at the same time, because the last write erases the others, or when the data grows too large to read in full every time. A database handles these cases; it comes later in the course."
+[[lembrar.perguntas]]
+p = "The address book holds names and phone numbers. What care does that require?"
+r = "They are personal data. Store only what the purpose needs, tell people what it is for and do not publish the file along with the code."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018, Lei Geral de Proteção de Dados Pessoais (Brazil's general data protection law, in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-publicacaooriginal-156212-pl.html"
+apoia = "Article 6 sets out the principles of purpose and necessity, which limits use to the minimum data. The text is the original publication; the law has been amended since."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: json"
+url = "https://docs.python.org/3/library/json.html"
+apoia = "Converting the list of dictionaries into text and back."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: pathlib"
+url = "https://docs.python.org/3/library/pathlib.html"
+apoia = "`exists`, `read_text` and `write_text`, which replaces a file of the same name."
+
+[[visuais]]
+id = "fichario"
+secao = "imagine"
+titulo = "Correct the card that exists; do not create another"
+como = "Illustration. The box is the file. The raised card was found by its name and had its phone number changed."
+alt = "A box of cards labelled contacts.json; Iara's card is raised, with the old phone number crossed out and the new one written below"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><path d="M70 150l24-22h232l-24 22z" fill="#5b3f27"/><rect x="170" y="84" width="134" height="110" rx="5" fill="#cfe3ff"/><text x="257" y="110" font-size="17" font-weight="700" fill="#1d2630">Davi</text><g class="move"><rect x="76" y="30" width="172" height="130" rx="6" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="92" y="60" font-size="20" font-weight="700" fill="#1d2630">Iara</text><path d="M92 70h140" stroke="#d98686" stroke-width="2"/><text x="92" y="98" font-size="18" fill="#766a4c">5550-21</text><path d="M88 92h76" stroke="#b91c1c" stroke-width="3"/><text x="92" y="126" font-size="20" font-weight="700" fill="#15803d">5550-55</text></g><path d="M62 150h248v106H62z" fill="#8a5a35" stroke="#e0a86a" stroke-width="3"/><path d="M310 150l24-22v104l-24 24z" fill="#6b4425" stroke="#e0a86a" stroke-width="3"/><rect x="112" y="178" width="148" height="40" rx="4" fill="#f3ead2"/><text x="186" y="204" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#1d2630">contacts.json</text><path d="M172 236h28" stroke="#facc15" stroke-width="7" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "The file is read once and written once"
+como = "Sequence. Read from top to bottom. Each arrow is a request or a reply; the dashed ones are replies."
+alt = "Sequence between a person, the program and contacts.json: the program reads the file and receives the list, the person asks for a change, the program writes and replies"
+spec = '''{"type":"sequence","title":"","represents":"a change to the address book","width":640,"tipos":{"person":"User","app":"In memory","gold":"On disk"},"participants":[{"id":"p","label":"Person","kind":"person"},{"id":"c","label":"Program","kind":"app"},{"id":"a","label":"contacts.json","kind":"gold"}],"messages":[{"from":"c","to":"a","label":"reads","kind":"sync"},{"from":"a","to":"c","label":"list","kind":"return"},{"from":"p","to":"c","label":"change Iara","kind":"sync"},{"from":"c","to":"a","label":"writes it all","kind":"sync"},{"from":"c","to":"p","label":"done","kind":"return"}]}'''
+[[visuais]]
+id = "decisao"
+secao = "agora"
+titulo = "Search first, then decide"
+como = "Table. Choose the row by the command and the column by the result of the search."
+alt = "Table of commands: add warns if found and acts if not found; change, find and remove act if found and warn if not found"
+spec = '''{"type":"matrix","title":"","represents":"what each command does","width":640,"labelWidth":170,"rows":["add","change","find","remove"],"cols":["Found","Not found"],"cells":{"add|Found":"warns","add|Not found":"acts","change|Found":"acts","change|Not found":"warns","find|Found":"acts","find|Not found":"warns","remove|Found":"acts","remove|Not found":"warns"},"values":{"acts":"consumer","warns":"risk"},"legend":{"acts":"carries it out","warns":"shows a warning"}}'''

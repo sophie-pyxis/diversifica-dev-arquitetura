@@ -1,0 +1,231 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma agenda que dura precisa de quatro passos: ler o arquivo, procurar a pessoa, mudar a lista na memória e gravar tudo de novo."
+imagine = """
+Na secretaria da escola há uma caixa com fichas de papel, uma por pessoa da turma. Quando um telefone muda, ninguém escreve uma segunda ficha com o mesmo nome. Alguém procura a ficha, corrige o número e a devolve à caixa.
+
+No projeto, a caixa é o arquivo `agenda.json`, as fichas são dicionários, e a mesa onde elas ficam enquanto você trabalha é a memória do programa.
+"""
+
+[preveja]
+intro = "Este é o coração do projeto. `read_text` e `write_text`, do `Path`, abrem o arquivo, leem ou gravam o texto inteiro e fecham. Os telefones são inventados."
+codigo = '''
+import json
+from pathlib import Path
+
+caminho = Path("agenda.json")
+agenda = []
+if caminho.exists():
+    agenda = json.loads(caminho.read_text(encoding="utf-8"))
+novos = [("Iara", "5550-21"), ("Davi", "5550-34"), ("Iara", "5550-55")]
+for nome, fone in novos:
+    achados = [p for p in agenda if p["nome"] == nome]
+    if achados:
+        achados[0]["fone"] = fone
+    else:
+        agenda.append({"nome": nome, "fone": fone})
+caminho.write_text(json.dumps(agenda, ensure_ascii=False), encoding="utf-8")
+print(caminho.read_text(encoding="utf-8"))
+'''
+pergunta = "`novos` tem três itens, e Iara aparece duas vezes. O arquivo termina com 2 ou 3 pessoas?"
+resposta = "Termina com 2. Na terceira volta, a ficha de Iara já existe, e o programa troca o telefone para `5550-55` em vez de criar outra."
+
+[rodar]
+intro = "Olhe `achados` e `agenda` na terceira volta. Ao mudar a ficha dentro de `achados`, a `agenda` muda também: as duas listas apontam para o mesmo dicionário."
+
+[[linhas]]
+n = 1
+faz = "Traz o módulo `json`."
+porque = "Ele transforma a lista em texto e o texto em lista."
+[[linhas]]
+n = 2
+faz = "Traz `Path`."
+porque = "Vai dizer se o arquivo existe, ler e gravar."
+[[linhas]]
+n = 4
+faz = "Guarda o caminho do arquivo."
+porque = "O nome aparece em um lugar só. Se mudar, você corrige uma linha."
+[[linhas]]
+n = 5
+faz = "Começa com uma agenda vazia."
+porque = "Na primeira vez que o programa roda, ainda não há arquivo."
+[[linhas]]
+n = 6
+faz = "Pergunta se o arquivo já existe."
+porque = "Ler um arquivo que não existe pararia o programa. Aqui a pasta está vazia, então a linha 7 é pulada."
+[[linhas]]
+n = 7
+faz = "Lê o arquivo e monta a lista."
+porque = "Na segunda vez que você rodar no seu computador, esta linha traz as pessoas já guardadas."
+[[linhas]]
+n = 8
+faz = "Cria os pedidos: três tuplas de nome e telefone."
+porque = "Uma lista fixa faz o papel de quem digita, para o resultado ser sempre o mesmo."
+[[linhas]]
+n = 9
+faz = "Percorre os pedidos, separando nome e telefone."
+porque = "Cada tupla é desempacotada em dois nomes."
+[[linhas]]
+n = 10
+faz = "Procura na agenda quem tem esse nome."
+porque = "O resultado é uma lista: vazia se ninguém foi achado, com a ficha se alguém foi."
+[[linhas]]
+n = 11
+faz = "Decide se a pessoa já está na agenda."
+porque = "Uma lista vazia vale como falso."
+[[linhas]]
+n = 12
+faz = "Troca o telefone na ficha encontrada."
+porque = "`achados[0]` é o mesmo dicionário que está na agenda, e não uma cópia."
+[[linhas]]
+n = 13
+faz = "Trata o caso de quem ainda não está."
+porque = "Os dois caminhos evitam fichas repetidas."
+[[linhas]]
+n = 14
+faz = "Acrescenta uma ficha nova."
+porque = "Todas as fichas têm as mesmas chaves, para a busca funcionar em todas."
+[[linhas]]
+n = 15
+faz = "Transforma a agenda em texto e grava."
+porque = "Até aqui as mudanças estavam só na memória. O `write_text` substitui o conteúdo antigo inteiro."
+[[linhas]]
+n = 16
+faz = "Lê o arquivo e mostra."
+porque = "Conferir o arquivo, e não a variável, prova que a gravação aconteceu."
+
+[quebre]
+intro = "Para atualizar o arquivo, alguém o abriu com `\"w\"` e tentou ler antes de gravar."
+codigo = '''
+import json
+
+with open("agenda.json", "w", encoding="utf-8") as arquivo:
+    json.dump([{"nome": "Iara"}], arquivo)
+
+with open("agenda.json", "w", encoding="utf-8") as arquivo:
+    agenda = json.load(arquivo)
+print(agenda)
+'''
+ler = """
+`UnsupportedOperation: not readable` avisa que o arquivo foi aberto só para escrita e não pode ser lido.
+
+A mensagem não conta a pior parte. O modo `w` apagou o conteúdo ao abrir, antes do erro. A agenda antiga já não existe no arquivo, e rodar de novo não a traz de volta.
+"""
+conserto = '''
+import json
+
+with open("agenda.json", "w", encoding="utf-8") as arquivo:
+    json.dump([{"nome": "Iara"}], arquivo)
+
+with open("agenda.json", encoding="utf-8") as arquivo:
+    agenda = json.load(arquivo)
+agenda.append({"nome": "Davi"})
+with open("agenda.json", "w", encoding="utf-8") as arquivo:
+    json.dump(agenda, arquivo)
+print(agenda)
+'''
+porque = "Primeiro leia e feche. Depois mude na memória. Só então abra para gravar. Antes de testar um programa que altera um arquivo importante, faça uma cópia dele."
+
+[agora]
+pedido = """
+Monte o programa completo. Ele recebe comandos como `adicionar Iara 5550-21`, `mudar Iara 5550-55`, `buscar Iara`, `remover Davi` e `sair`. No fim, grava a agenda em JSON e mostra quantas pessoas ficaram.
+
+Adicionar quem já existe, ou mudar, buscar e remover quem não existe, deve mostrar um aviso, sem parar o programa. Aqui os comandos vêm de uma lista. No seu computador, troque a linha que lê a lista por `partes = input(\"> \").split()`.
+"""
+dica = "Use `while True` e `break` no comando `sair`. Em cada volta, procure a pessoa primeiro; depois um `if` com vários `elif` decide o que fazer. O `else` cuida dos avisos."
+solucao = '''
+import json
+from pathlib import Path
+
+caminho = Path("agenda.json")
+agenda = []
+if caminho.exists():
+    agenda = json.loads(caminho.read_text(encoding="utf-8"))
+
+comandos = [
+    "adicionar Iara 5550-21",
+    "adicionar Davi 5550-34",
+    "mudar Iara 5550-55",
+    "buscar Iara",
+    "remover Davi",
+    "buscar Davi",
+    "sair",
+]
+while True:
+    partes = comandos.pop(0).split()
+    acao = partes[0]
+    if acao == "sair":
+        break
+    nome = partes[1]
+    achados = [p for p in agenda if p["nome"] == nome]
+    if acao == "adicionar" and not achados:
+        agenda.append({"nome": nome, "fone": partes[2]})
+    elif acao == "mudar" and achados:
+        achados[0]["fone"] = partes[2]
+    elif acao == "buscar" and achados:
+        print(f"{nome}: {achados[0]['fone']}")
+    elif acao == "remover" and achados:
+        agenda.remove(achados[0])
+    else:
+        print(f"Não deu para {acao}: {nome}")
+
+texto = json.dumps(agenda, ensure_ascii=False, indent=2)
+caminho.write_text(texto, encoding="utf-8")
+print(f"Pessoas na agenda: {len(agenda)}")
+'''
+explica = "O aviso aparece porque Davi foi removido antes da busca. O programa tem limites conhecidos: nomes com espaço se quebram no `split`, um comando incompleto causa `IndexError`, e só o `sair` grava. Escolha um deles e melhore."
+
+[lembrar]
+resumo = "Ler, procurar, mudar na memória, gravar."
+[[lembrar.perguntas]]
+p = "O que se perde se o programa parar com erro antes da gravação?"
+r = "Todas as mudanças daquela execução, porque estavam só na memória. Gravar após cada mudança reduz a perda, com o custo de escrever o arquivo mais vezes."
+[[lembrar.perguntas]]
+p = "Por que procurar antes de acrescentar?"
+r = "Para não criar duas fichas da mesma pessoa. Com duas, uma atualização mudaria só a primeira, e a outra ficaria errada."
+[[lembrar.perguntas]]
+p = "Quando um arquivo JSON deixa de ser suficiente?"
+r = "Quando várias pessoas gravam ao mesmo tempo, porque a última gravação apaga a das outras, ou quando os dados crescem demais para ler tudo a cada uso. Um banco de dados cuida desses casos; ele vem mais adiante no curso."
+[[lembrar.perguntas]]
+p = "A agenda guarda nome e telefone. Que cuidado isso pede?"
+r = "São dados pessoais. Guarde só o necessário para o objetivo, diga às pessoas para que serve e não publique o arquivo junto com o código."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018, Lei Geral de Proteção de Dados Pessoais"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-publicacaooriginal-156212-pl.html"
+apoia = "O artigo 6º traz os princípios da finalidade e da necessidade, que limita o uso ao mínimo de dados. O texto é o da publicação original; a lei teve alterações depois."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca de Python: json"
+url = "https://docs.python.org/pt-br/3/library/json.html"
+apoia = "A conversão da lista de dicionários em texto e de volta."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca de Python: pathlib"
+url = "https://docs.python.org/pt-br/3/library/pathlib.html"
+apoia = "`exists`, `read_text` e `write_text`, que substitui um arquivo de mesmo nome."
+
+[[visuais]]
+id = "fichario"
+secao = "imagine"
+titulo = "Corrige-se a ficha que existe; não se cria outra"
+como = "Ilustração. A caixa é o arquivo. A ficha que subiu foi achada pelo nome e teve o telefone trocado."
+alt = "Uma caixa de fichas com a etiqueta agenda.json; a ficha de Iara está levantada, com o telefone antigo riscado e o novo escrito embaixo"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><path d="M70 150l24-22h232l-24 22z" fill="#5b3f27"/><rect x="170" y="84" width="134" height="110" rx="5" fill="#cfe3ff"/><text x="257" y="110" font-size="17" font-weight="700" fill="#1d2630">Davi</text><g class="move"><rect x="76" y="30" width="172" height="130" rx="6" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="92" y="60" font-size="20" font-weight="700" fill="#1d2630">Iara</text><path d="M92 70h140" stroke="#d98686" stroke-width="2"/><text x="92" y="98" font-size="18" fill="#766a4c">5550-21</text><path d="M88 92h76" stroke="#b91c1c" stroke-width="3"/><text x="92" y="126" font-size="20" font-weight="700" fill="#15803d">5550-55</text></g><path d="M62 150h248v106H62z" fill="#8a5a35" stroke="#e0a86a" stroke-width="3"/><path d="M310 150l24-22v104l-24 24z" fill="#6b4425" stroke="#e0a86a" stroke-width="3"/><rect x="112" y="178" width="148" height="40" rx="4" fill="#f3ead2"/><text x="186" y="204" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#1d2630">agenda.json</text><path d="M172 236h28" stroke="#facc15" stroke-width="7" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "linhas"
+titulo = "O arquivo é lido uma vez e gravado uma vez"
+como = "Sequência. Leia de cima para baixo. Cada seta é um pedido ou uma resposta; as tracejadas são respostas."
+alt = "Sequência entre pessoa, programa e agenda.json: o programa lê o arquivo, recebe a lista, a pessoa pede uma mudança, o programa grava e responde"
+spec = '''{"type":"sequence","title":"","represents":"uma mudança na agenda","width":640,"tipos":{"person":"Quem usa","app":"Na memória","gold":"No disco"},"participants":[{"id":"p","label":"Pessoa","kind":"person"},{"id":"c","label":"Programa","kind":"app"},{"id":"a","label":"agenda.json","kind":"gold"}],"messages":[{"from":"c","to":"a","label":"lê","kind":"sync"},{"from":"a","to":"c","label":"lista","kind":"return"},{"from":"p","to":"c","label":"muda Iara","kind":"sync"},{"from":"c","to":"a","label":"grava tudo","kind":"sync"},{"from":"c","to":"p","label":"pronto","kind":"return"}]}'''
+[[visuais]]
+id = "decisao"
+secao = "agora"
+titulo = "Primeiro procurar, depois decidir"
+como = "Tabela. Escolha a linha pelo comando e a coluna pelo resultado da busca."
+alt = "Tabela de comandos: adicionar avisa se achou e faz se não achou; mudar, buscar e remover fazem se acharam e avisam se não acharam"
+spec = '''{"type":"matrix","title":"","represents":"o que cada comando faz","width":640,"labelWidth":170,"rows":["adicionar","mudar","buscar","remover"],"cols":["Achou","Não achou"],"cells":{"adicionar|Achou":"avisa","adicionar|Não achou":"faz","mudar|Achou":"faz","mudar|Não achou":"avisa","buscar|Achou":"faz","buscar|Não achou":"avisa","remover|Achou":"faz","remover|Não achou":"avisa"},"values":{"faz":"consumer","avisa":"risk"},"legend":{"faz":"cumpre o pedido","avisa":"mostra um aviso"}}'''

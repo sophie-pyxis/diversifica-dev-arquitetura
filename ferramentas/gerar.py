@@ -150,7 +150,11 @@ def navegador(codigo: str, altura: int = 220) -> str:
 def resultado(aula: dict, codigo: str, rodada: dict, rotulo: str = "") -> str:
     if aula["linguagem"] == "html":
         return navegador(codigo, aula.get("altura", 220))
-    return terminal(rodada["erro"]["texto"] if rodada["erro"] else rodada["saida"], rotulo)
+    if not rodada["erro"]:
+        return terminal(rodada["saida"], rotulo)
+    # Como no terminal de verdade, o que saiu antes do erro continua na tela.
+    antes = rodada["saida"] if aula["linguagem"] in ("python", "sql") else ""
+    return terminal(antes + rodada["erro"]["texto"], rotulo)
 
 
 def visual(aula: dict, v: dict) -> str:

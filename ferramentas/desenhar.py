@@ -71,6 +71,7 @@ def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
     # O título e a legenda ficam no HTML da página, perto do desenho.
     svg = motor.figure_svg(motor.load({"lang": idioma, "width": 640, "icons": False, **spec}))
     svg = re.search(r"<svg.*</svg>", svg, re.S).group(0)
+    svg = svg.replace(">fluxo de dados<", ">segue para<").replace(">data flow<", ">leads to<")
     svg = re.sub(r"\bah-", f"{nome}-", svg).replace("udp-", "")
     pulsos = []
     for i, d in enumerate(re.findall(r'<path class="(?:e|tr)[^"]*"[^>]*? d="([^"]+)"', svg)):

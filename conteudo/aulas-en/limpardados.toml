@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Real data arrives with extra spaces, mixed formats and missing values. Standardise each field before you calculate, and treat a missing value as missing, never as zero."
+imagine = """
+Before cooking dried beans, someone spreads them on the table and sorts them. They pick out the small stones, set aside the spoilt beans and gather the good ones. If a stone goes into the pot, the problem shows up at dinner, when it is too late.
+
+Data is similar. A messy value can stop the program. It is worse when it slips through without a warning and the result comes out wrong.
+"""
+
+[preveja]
+intro = "A community kitchen wrote down donations in kilos. Four people typed them in, each in their own way. `n/a` means not available."
+codigo = '''
+lines = [" Ana ;12.50kg", "BIA;n/a", "caio; 8 ", "davi;"]
+total = 0
+known = 0
+for line in lines:
+    name, value = line.split(";")
+    name = name.strip().title()
+    value = value.strip().replace("kg", "")
+    if value in ("", "n/a"):
+        print(f"{name}: no value")
+        continue
+    total = total + float(value)
+    known = known + 1
+print(f"Average: {total / known} kg")
+'''
+pergunta = "The known donations add up to 20.5 kilos. Is the average shown 10.25 or 5.125?"
+resposta = "It shows 10.25: 20.5 divided by 2, because only two people have a known value. Dividing by 4 would say that Bia and Davi gave zero, and nobody knows that."
+
+[rodar]
+intro = "Watch the `value` box: it changes twice per turn, first with the original text and then with the clean text. In `name`, the spaces and capitals are fixed too."
+
+[[linhas]]
+n = 1
+faz = "Stores the four lines as they arrived."
+porque = "The original stays intact. If a cleaning rule turns out to be wrong, you can go back to it."
+[[linhas]]
+n = 2
+faz = "Creates the sum with zero."
+porque = "It will receive only the known values."
+[[linhas]]
+n = 3
+faz = "Creates the count of known values."
+porque = "The average divides by this count, not by the total number of lines."
+[[linhas]]
+n = 4
+faz = "Goes through the lines."
+porque = "They all go through the same rules, in the same order."
+[[linhas]]
+n = 5
+faz = "Splits the line into two texts."
+porque = "No name here contains a `;`. For a real file, use the `csv` module."
+[[linhas]]
+n = 6
+faz = "Removes the spaces and fixes the capitals in the name."
+porque = "Without this, ` Ana ` and `Ana` would count as two people. Beware: `title` turns `McDonald` into `Mcdonald`."
+[[linhas]]
+n = 7
+faz = "Removes the spaces from the value and takes out the unit."
+porque = "Python's `float` expects only the number. `12.50kg` would cause an error."
+[[linhas]]
+n = 8
+faz = "Checks whether the value is one of the signs of absence."
+porque = "Each source marks missing values differently. Look at the data and write the list: empty, `n/a`, a dash."
+[[linhas]]
+n = 9
+faz = "Reports who has no value."
+porque = "Dropping them silently hides the problem. The message shows how much data was missing."
+[[linhas]]
+n = 10
+faz = "Moves on to the next line."
+porque = "This way, the conversion never receives text that is not a number."
+[[linhas]]
+n = 11
+faz = "Turns the value into a number and adds it."
+porque = "Only clean text gets this far."
+[[linhas]]
+n = 12
+faz = "Counts one more known value."
+porque = "The sum and the count grow together, over the same lines."
+[[linhas]]
+n = 13
+faz = "Shows the average."
+porque = "It describes the 2 known donations out of 4 lines. Say so to whoever reads the number."
+
+[quebre]
+intro = "To stop the program from failing, someone replaced every missing value with zero."
+codigo = '''
+values = ["12.50", "n/a", "8", ""]
+total = 0
+for value in values:
+    if value in ("", "n/a"):
+        value = "0"
+    total = total + float(value)
+print(f"Average: {total / len(values)} kg")
+'''
+ler = """
+The program runs, and the average comes out as 5.125, half of the right one. No message warns you.
+
+Zero is a measurement: the person gave nothing. Absence is something else: nobody wrote it down. By mixing the two, the program invented two donations of zero kilos.
+"""
+conserto = '''
+values = ["12.50", "n/a", "8", ""]
+total = 0
+known = 0
+for value in values:
+    if value not in ("", "n/a"):
+        total = total + float(value)
+        known = known + 1
+print(f"Average: {total / known} kg, from {known} of {len(values)} values")
+'''
+porque = "Leave the missing values out of the sum and show how many values went in. If no value is known, division by zero stops the program; with real data, check `known` before dividing."
+
+[agora]
+pedido = "Now with a file. Create `donations.csv` with the header `name;kilos` and the lines ` sun market ;1,250.5`, `ANA;n/a` and `caio; 8`. Read it, clean it and build a list of dictionaries, with `None` where the value is missing. Show the list and the sum."
+dica = "In `1,250.5`, the comma separates the thousands. Remove the commas before converting."
+solucao = '''
+import csv
+
+with open("donations.csv", "w", encoding="utf-8") as file:
+    file.write("name;kilos\n sun market ;1,250.5\nANA;n/a\ncaio; 8\n")
+
+clean = []
+with open("donations.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file, delimiter=";"):
+        text = row["kilos"].strip().replace(",", "")
+        kilos = None
+        if text not in ("", "n/a"):
+            kilos = float(text)
+        clean.append({"name": row["name"].strip().title(), "kilos": kilos})
+
+for item in clean:
+    print(item)
+known = [i["kilos"] for i in clean if i["kilos"] is not None]
+print(f"Sum: {sum(known)} kg, from {len(known)} of {len(clean)} values")
+'''
+explica = "`None` records the absence without pretending to be a number. The filter uses `is not None`, because `if kilos` would also drop a genuine zero. The rule of removing commas holds for this file; in a file from Brazil, where `12,5` means twelve and a half, it would produce 125."
+
+[lembrar]
+resumo = "Look, standardise, set aside what is missing and only then calculate."
+[[lembrar.perguntas]]
+p = "Why not replace a missing value with zero?"
+r = "Because zero is a measurement and goes into the sum. The average and the total per person would then include something nobody reported."
+[[lembrar.perguntas]]
+p = "Is the text `1.250` one thousand two hundred and fifty, or one point two five?"
+r = "It depends on who wrote it. Find out the format of the source before converting; the text alone cannot tell you."
+[[lembrar.perguntas]]
+p = "Why keep the original file unchanged?"
+r = "So that you can redo the cleaning if a rule is wrong, and so that someone else can check what was altered."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ziemann, Eren and El-Osta (2016), Gene name errors are widespread in the scientific literature"
+url = "https://doi.org/10.1186/s13059-016-1044-7"
+apoia = "About one fifth of the genomics papers examined that had gene lists in Excel contained names converted by mistake into dates or numbers. DOI 10.1186/s13059-016-1044-7."
+[[fontes]]
+tipo = "cientifica"
+texto = "Broman and Woo (2018), Data organization in spreadsheets"
+url = "https://doi.org/10.1080/00031305.2017.1375989"
+apoia = "The advice to be consistent, leave no cell empty and make copies of the data. DOI 10.1080/00031305.2017.1375989."
+[[fontes]]
+tipo = "oficial"
+texto = "Python library: the float function"
+url = "https://docs.python.org/3/library/functions.html"
+apoia = "Which texts `float` accepts and the error it raises for the others."
+
+[[visuais]]
+id = "graos"
+secao = "imagine"
+titulo = "Sort before you cook"
+como = "Illustration. At the top, everything is mixed. The sieve separates: the good beans go into the pot and the stones stay out."
+alt = "Beans and stones mixed above a sieve; the beans fall into a pot on the left and the stones go to a plate on the right"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#c2703d"><ellipse cx="136" cy="46" rx="12" ry="7" transform="rotate(20 136 46)"/><ellipse cx="172" cy="34" rx="12" ry="7" transform="rotate(-25 172 34)"/><ellipse cx="208" cy="50" rx="12" ry="7"/><ellipse cx="246" cy="38" rx="12" ry="7" transform="rotate(30 246 38)"/><ellipse cx="160" cy="64" rx="12" ry="7" transform="rotate(-10 160 64)"/><ellipse cx="238" cy="66" rx="12" ry="7" transform="rotate(-30 238 66)"/></g><g fill="#94a3b8" stroke="#e6edf3" stroke-width="2"><path d="M184 58l12-6 8 10-9 9-13-3zM262 58l11-5 9 9-9 9-12-4z"/></g><path d="M110 84h180l-22 34H132z" fill="#5b3f27" stroke="#e0a86a" stroke-width="4"/><path d="M130 96h140M138 107h124" stroke="#e0a86a" stroke-width="2" stroke-dasharray="5 5"/><path d="M150 124L112 164M250 124L300 176" stroke="#a9bdd3" stroke-width="3"/><path d="M106 158l0 14 13-5zM293 176l14 6-3-15z" fill="#a9bdd3"/><path d="M36 184h128v28q0 24-24 24H60q-24 0-24-24z" fill="#475569" stroke="#94a3b8" stroke-width="3"/><path d="M22 194h14M164 194h14" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><ellipse cx="100" cy="184" rx="64" ry="11" fill="#1f2937" stroke="#94a3b8" stroke-width="3"/><g fill="#c2703d"><ellipse cx="74" cy="183" rx="11" ry="6"/><ellipse cx="100" cy="186" rx="11" ry="6"/><ellipse cx="126" cy="182" rx="11" ry="6"/></g><ellipse cx="308" cy="216" rx="58" ry="14" fill="#cbd5e1"/><g fill="#94a3b8" stroke="#334155" stroke-width="2"><path d="M282 210l14-8 9 11-10 8-14-3zM312 208l13-5 9 10-10 9-13-4z"/></g><g font-size="16" text-anchor="middle"><text x="100" y="260" fill="#34d399">goes into the sum</text><text x="308" y="260" fill="#fb8b8b">left out</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 124L112 164"/></circle></svg>
+'''
+[[visuais]]
+id = "antes"
+secao = "linhas"
+titulo = "Each field goes through a rule"
+como = "Table. Read each row from left to right: how it arrived and how it ended up. The raised dots mark spaces."
+alt = "Before and after table: Ana with spaces and 12.50kg becomes Ana and 12.50; BIA and n/a becomes Bia with no value; caio and 8 with spaces becomes Caio and 8; empty davi becomes Davi with no value"
+svg = '''
+<svg viewBox="0 0 400 246"><rect width="400" height="246" fill="#0f1419"/><g font-family="system-ui" font-size="17" font-weight="700" text-anchor="middle"><text x="96" y="30" fill="#fb8b8b">arrived</text><text x="296" y="30" fill="#34d399">cleaned</text></g><g fill="#2c1d22"><rect x="14" y="44" width="164" height="40" rx="6"/><rect x="14" y="92" width="164" height="40" rx="6"/><rect x="14" y="140" width="164" height="40" rx="6"/><rect x="14" y="188" width="164" height="40" rx="6"/></g><g fill="#173a30"><rect x="208" y="44" width="178" height="40" rx="6"/><rect x="208" y="92" width="178" height="40" rx="6"/><rect x="208" y="140" width="178" height="40" rx="6"/><rect x="208" y="188" width="178" height="40" rx="6"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M182 64h14M182 112h14M182 160h14M182 208h14"/></g><path d="M195 58l10 6-10 6zM195 106l10 6-10 6zM195 154l10 6-10 6zM195 202l10 6-10 6z" fill="#a9bdd3"/><g font-family="monospace" font-size="18" fill="#e6edf3"><text x="26" y="70">·Ana·;12.50kg</text><text x="26" y="118">BIA;n/a</text><text x="26" y="166">caio;·8·</text><text x="26" y="214">davi;</text><text x="220" y="70">Ana</text><text x="220" y="118">Bia</text><text x="220" y="166">Caio</text><text x="220" y="214">Davi</text></g><g font-family="monospace" font-size="18" text-anchor="end" fill="#34d399"><text x="376" y="70">12.50</text><text x="376" y="166">8</text></g><g font-family="system-ui" font-size="15" text-anchor="end" fill="#facc15"><text x="376" y="117">no value</text><text x="376" y="213">no value</text></g></svg>
+'''
+[[visuais]]
+id = "media"
+secao = "quebre"
+titulo = "The invented zero cuts the average in half"
+como = "Bars. Both use the same data; what changes is what was done with the missing values."
+alt = "Two bars: an average of 10.25 kilos without the missing values and 5.125 kilos with the missing values replaced by zero"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M20 24V206" stroke="#64748b" stroke-width="2"/><rect x="20" y="58" width="328" height="42" fill="#34d399"/><rect x="20" y="150" width="164" height="42" fill="#fb8b8b"/><path d="M184 150h164v42h-164z" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g font-size="16" fill="#e6edf3"><text x="30" y="46">missing left out: 20.5 ÷ 2</text><text x="30" y="138">missing as zero: 20.5 ÷ 4</text></g><g font-size="20" font-weight="700" fill="#14181d"><text x="32" y="86">10.25 kg</text><text x="32" y="178">5.125 kg</text></g><text x="266" y="177" font-size="16" text-anchor="middle" fill="#fb8b8b">lost</text></svg>
+'''

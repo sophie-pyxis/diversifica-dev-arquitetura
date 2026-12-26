@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Dados reais chegam com espaços, formatos misturados e valores que faltam. Padronize cada campo antes de calcular, e trate a falta como falta, nunca como zero."
+imagine = """
+Antes de cozinhar feijão, alguém espalha os grãos na mesa e escolhe. Tira as pedrinhas, separa os grãos estragados, junta os bons. Se uma pedra for para a panela, o problema aparece na hora de comer, quando é tarde.
+
+Com dados é parecido. Um valor sujo pode parar o programa. Pior é quando ele passa sem aviso e o resultado sai errado.
+"""
+
+[preveja]
+intro = "Uma cozinha comunitária anotou doações em quilos. Quatro pessoas digitaram, cada uma do seu jeito. `n/d` quer dizer não disponível."
+codigo = '''
+linhas = [" Ana ;12,50", "BIA;n/d", "caio; 8 ", "davi;"]
+soma = 0
+validos = 0
+for linha in linhas:
+    nome, valor = linha.split(";")
+    nome = nome.strip().title()
+    valor = valor.strip().replace(",", ".")
+    if valor in ("", "n/d"):
+        print(f"{nome}: sem valor")
+        continue
+    soma = soma + float(valor)
+    validos = validos + 1
+print(f"Média: {soma / validos} kg")
+'''
+pergunta = "As doações conhecidas somam 20,5 quilos. A média que aparece é 10.25 ou 5.125?"
+resposta = "Aparece 10.25: 20,5 dividido por 2, porque só duas pessoas têm um valor conhecido. Dividir por 4 diria que Bia e Davi doaram zero, e ninguém sabe isso."
+
+[rodar]
+intro = "Olhe a caixa `valor`: ela muda duas vezes por volta, primeiro com o texto original e depois com o texto limpo. Em `nome`, os espaços e as maiúsculas também se ajustam."
+
+[[linhas]]
+n = 1
+faz = "Guarda as quatro linhas como chegaram."
+porque = "O original fica intacto. Se uma regra de limpeza estiver errada, você pode voltar a ele."
+[[linhas]]
+n = 2
+faz = "Cria a soma com zero."
+porque = "Vai receber só os valores conhecidos."
+[[linhas]]
+n = 3
+faz = "Cria a contagem de valores conhecidos."
+porque = "A média divide por essa contagem, e não pelo total de linhas."
+[[linhas]]
+n = 4
+faz = "Percorre as linhas."
+porque = "Todas passam pelas mesmas regras, na mesma ordem."
+[[linhas]]
+n = 5
+faz = "Separa a linha em dois textos."
+porque = "Aqui nenhum nome contém `;`. Em um arquivo de verdade, use o módulo `csv`."
+[[linhas]]
+n = 6
+faz = "Tira os espaços e ajusta as maiúsculas do nome."
+porque = "Sem isso, ` Ana ` e `Ana` seriam contadas como duas pessoas. Atenção: `title` transforma `da Silva` em `Da Silva`."
+[[linhas]]
+n = 7
+faz = "Tira os espaços do valor e troca a vírgula por ponto."
+porque = "O `float` do Python espera ponto. `12,50` causaria um erro."
+[[linhas]]
+n = 8
+faz = "Verifica se o valor é um dos sinais de ausência."
+porque = "Cada fonte marca a falta de um jeito. Olhe os dados e escreva a lista: vazio, `n/d`, traço."
+[[linhas]]
+n = 9
+faz = "Avisa quem ficou sem valor."
+porque = "Descartar em silêncio esconde o problema. O aviso mostra quantos dados faltaram."
+[[linhas]]
+n = 10
+faz = "Pula para a próxima linha."
+porque = "Assim a conversão não recebe um texto que não é número."
+[[linhas]]
+n = 11
+faz = "Converte o valor em número e soma."
+porque = "Só chega aqui um texto já limpo."
+[[linhas]]
+n = 12
+faz = "Conta mais um valor conhecido."
+porque = "A soma e a contagem crescem juntas, sobre as mesmas linhas."
+[[linhas]]
+n = 13
+faz = "Mostra a média."
+porque = "Ela descreve as 2 doações conhecidas, das 4 linhas. Diga isso a quem for ler o número."
+
+[quebre]
+intro = "Para o programa não parar, alguém trocou todo valor ausente por zero."
+codigo = '''
+valores = ["12.50", "n/d", "8", ""]
+soma = 0
+for valor in valores:
+    if valor in ("", "n/d"):
+        valor = "0"
+    soma = soma + float(valor)
+print(f"Média: {soma / len(valores)} kg")
+'''
+ler = """
+O programa roda, e a média sai 5.125, a metade da certa. Nenhuma mensagem avisa.
+
+Zero é uma medida: a pessoa doou nada. Ausência é outra coisa: ninguém anotou. Ao misturar as duas, o programa inventou duas doações de zero quilo.
+"""
+conserto = '''
+valores = ["12.50", "n/d", "8", ""]
+soma = 0
+conhecidos = 0
+for valor in valores:
+    if valor not in ("", "n/d"):
+        soma = soma + float(valor)
+        conhecidos = conhecidos + 1
+print(f"Média: {soma / conhecidos} kg, com {conhecidos} de {len(valores)} valores")
+'''
+porque = "Deixe a ausência fora da conta e mostre quantos valores entraram. Se nenhum valor for conhecido, a divisão por zero para o programa; em dados reais, confira `conhecidos` antes de dividir."
+
+[agora]
+pedido = "Agora em arquivo. Crie `doacoes.csv` com o cabeçalho `nome;quilos` e as linhas ` mercado sol ;1.250,5`, `ANA;n/d` e `caio; 8`. Leia, limpe e monte uma lista de dicionários, com `None` onde o valor falta. Mostre a lista e a soma."
+dica = "Em `1.250,5`, o ponto separa os milhares. Tire os pontos primeiro e só depois troque a vírgula por ponto."
+solucao = '''
+import csv
+
+with open("doacoes.csv", "w", encoding="utf-8") as arquivo:
+    arquivo.write("nome;quilos\n mercado sol ;1.250,5\nANA;n/d\ncaio; 8\n")
+
+limpos = []
+with open("doacoes.csv", encoding="utf-8", newline="") as arquivo:
+    for linha in csv.DictReader(arquivo, delimiter=";"):
+        texto = linha["quilos"].strip().replace(".", "").replace(",", ".")
+        quilos = None
+        if texto not in ("", "n/d"):
+            quilos = float(texto)
+        limpos.append({"nome": linha["nome"].strip().title(), "quilos": quilos})
+
+for item in limpos:
+    print(item)
+conhecidos = [i["quilos"] for i in limpos if i["quilos"] is not None]
+print(f"Soma: {sum(conhecidos)} kg, com {len(conhecidos)} de {len(limpos)} valores")
+'''
+explica = "`None` guarda a ausência sem fingir que é número. O filtro usa `is not None`, porque `if quilos` também descartaria um zero verdadeiro. A regra de tirar pontos vale para este arquivo; em um arquivo com `12.5`, ela produziria 125."
+
+[lembrar]
+resumo = "Olhe, padronize, separe o que falta e só então calcule."
+[[lembrar.perguntas]]
+p = "Por que não trocar um valor ausente por zero?"
+r = "Porque zero é uma medida e entra na conta. A média e a soma por pessoa passam a contar algo que ninguém informou."
+[[lembrar.perguntas]]
+p = "O texto `1.250` é mil duzentos e cinquenta ou um vírgula vinte e cinco?"
+r = "Depende de quem escreveu. Descubra o formato da fonte antes de converter; o texto sozinho não responde."
+[[lembrar.perguntas]]
+p = "Por que manter o arquivo original sem mudanças?"
+r = "Para refazer a limpeza se uma regra estiver errada e para outra pessoa conferir o que foi alterado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ziemann, Eren e El-Osta (2016), Gene name errors are widespread in the scientific literature"
+url = "https://doi.org/10.1186/s13059-016-1044-7"
+apoia = "Cerca de um quinto dos artigos de genômica analisados com listas de genes em Excel tinha nomes convertidos por engano, em datas ou números. DOI 10.1186/s13059-016-1044-7."
+[[fontes]]
+tipo = "cientifica"
+texto = "Broman e Woo (2018), Data organization in spreadsheets"
+url = "https://doi.org/10.1080/00031305.2017.1375989"
+apoia = "As recomendações de manter um padrão, não deixar células vazias e fazer cópias dos dados. DOI 10.1080/00031305.2017.1375989."
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca de Python: função float"
+url = "https://docs.python.org/pt-br/3/library/functions.html"
+apoia = "Quais textos o `float` aceita e o erro que ele causa com os outros."
+
+[[visuais]]
+id = "graos"
+secao = "imagine"
+titulo = "Escolher antes de cozinhar"
+como = "Ilustração. No alto, tudo misturado. A peneira separa: os grãos bons vão para a panela e as pedras ficam de fora."
+alt = "Grãos e pedras misturados sobre uma peneira; os grãos caem em uma panela à esquerda e as pedras vão para um prato à direita"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#c2703d"><ellipse cx="136" cy="46" rx="12" ry="7" transform="rotate(20 136 46)"/><ellipse cx="172" cy="34" rx="12" ry="7" transform="rotate(-25 172 34)"/><ellipse cx="208" cy="50" rx="12" ry="7"/><ellipse cx="246" cy="38" rx="12" ry="7" transform="rotate(30 246 38)"/><ellipse cx="160" cy="64" rx="12" ry="7" transform="rotate(-10 160 64)"/><ellipse cx="238" cy="66" rx="12" ry="7" transform="rotate(-30 238 66)"/></g><g fill="#94a3b8" stroke="#e6edf3" stroke-width="2"><path d="M184 58l12-6 8 10-9 9-13-3zM262 58l11-5 9 9-9 9-12-4z"/></g><path d="M110 84h180l-22 34H132z" fill="#5b3f27" stroke="#e0a86a" stroke-width="4"/><path d="M130 96h140M138 107h124" stroke="#e0a86a" stroke-width="2" stroke-dasharray="5 5"/><path d="M150 124L112 164M250 124L300 176" stroke="#a9bdd3" stroke-width="3"/><path d="M106 158l0 14 13-5zM293 176l14 6-3-15z" fill="#a9bdd3"/><path d="M36 184h128v28q0 24-24 24H60q-24 0-24-24z" fill="#475569" stroke="#94a3b8" stroke-width="3"/><path d="M22 194h14M164 194h14" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><ellipse cx="100" cy="184" rx="64" ry="11" fill="#1f2937" stroke="#94a3b8" stroke-width="3"/><g fill="#c2703d"><ellipse cx="74" cy="183" rx="11" ry="6"/><ellipse cx="100" cy="186" rx="11" ry="6"/><ellipse cx="126" cy="182" rx="11" ry="6"/></g><ellipse cx="308" cy="216" rx="58" ry="14" fill="#cbd5e1"/><g fill="#94a3b8" stroke="#334155" stroke-width="2"><path d="M282 210l14-8 9 11-10 8-14-3zM312 208l13-5 9 10-10 9-13-4z"/></g><g font-size="16" text-anchor="middle"><text x="100" y="260" fill="#34d399">entra na conta</text><text x="308" y="260" fill="#fb8b8b">fica de fora</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 124L112 164"/></circle></svg>
+'''
+[[visuais]]
+id = "antes"
+secao = "linhas"
+titulo = "Cada campo passa por uma regra"
+como = "Tabela. Leia cada linha da esquerda para a direita: como chegou e como ficou. Os pontos no meio da palavra marcam espaços."
+alt = "Tabela de antes e depois: Ana com espaços e 12,50 vira Ana e 12.50; BIA e n/d vira Bia sem valor; caio e 8 com espaços vira Caio e 8; davi vazio vira Davi sem valor"
+svg = '''
+<svg viewBox="0 0 400 246"><rect width="400" height="246" fill="#0f1419"/><g font-family="system-ui" font-size="17" font-weight="700" text-anchor="middle"><text x="96" y="30" fill="#fb8b8b">chegou</text><text x="296" y="30" fill="#34d399">ficou</text></g><g fill="#2c1d22"><rect x="14" y="44" width="164" height="40" rx="6"/><rect x="14" y="92" width="164" height="40" rx="6"/><rect x="14" y="140" width="164" height="40" rx="6"/><rect x="14" y="188" width="164" height="40" rx="6"/></g><g fill="#173a30"><rect x="208" y="44" width="178" height="40" rx="6"/><rect x="208" y="92" width="178" height="40" rx="6"/><rect x="208" y="140" width="178" height="40" rx="6"/><rect x="208" y="188" width="178" height="40" rx="6"/></g><g stroke="#a9bdd3" stroke-width="2.5"><path d="M182 64h14M182 112h14M182 160h14M182 208h14"/></g><path d="M195 58l10 6-10 6zM195 106l10 6-10 6zM195 154l10 6-10 6zM195 202l10 6-10 6z" fill="#a9bdd3"/><g font-family="monospace" font-size="18" fill="#e6edf3"><text x="26" y="70">·Ana·;12,50</text><text x="26" y="118">BIA;n/d</text><text x="26" y="166">caio;·8·</text><text x="26" y="214">davi;</text><text x="220" y="70">Ana</text><text x="220" y="118">Bia</text><text x="220" y="166">Caio</text><text x="220" y="214">Davi</text></g><g font-family="monospace" font-size="18" text-anchor="end" fill="#34d399"><text x="376" y="70">12.50</text><text x="376" y="166">8</text></g><g font-family="system-ui" font-size="15" text-anchor="end" fill="#facc15"><text x="376" y="117">sem valor</text><text x="376" y="213">sem valor</text></g></svg>
+'''
+[[visuais]]
+id = "media"
+secao = "quebre"
+titulo = "O zero inventado corta a média pela metade"
+como = "Barras. As duas usam os mesmos dados; muda o que foi feito com os valores ausentes."
+alt = "Duas barras: média de 10,25 quilos sem os ausentes e 5,125 quilos com os ausentes trocados por zero"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M20 24V206" stroke="#64748b" stroke-width="2"/><rect x="20" y="58" width="328" height="42" fill="#34d399"/><rect x="20" y="150" width="164" height="42" fill="#fb8b8b"/><path d="M184 150h164v42h-164z" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><g font-size="16" fill="#e6edf3"><text x="30" y="46">ausente fica fora: 20,5 ÷ 2</text><text x="30" y="138">ausente vira zero: 20,5 ÷ 4</text></g><g font-size="20" font-weight="700" fill="#14181d"><text x="32" y="86">10,25 kg</text><text x="32" y="178">5,125 kg</text></g><text x="266" y="177" font-size="16" text-anchor="middle" fill="#fb8b8b">sumiu</text></svg>
+'''
