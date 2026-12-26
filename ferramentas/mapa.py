@@ -22,6 +22,7 @@ class Aula:
     nivel: int
     bloco: str
     numero: int = 0
+    tipo: str = ""
     pre: list[str] = field(default_factory=list)
 
     @property
@@ -52,10 +53,11 @@ def carregar() -> list[Nivel]:
     total = 0
     for caminho in sorted(CURRICULO.glob("[0-9][0-9].txt")):
         nivel = Nivel(int(caminho.stem), "", "")
-        bloco, ultima = "", None
+        bloco, tipo, ultima = "", "", None
         for linha in caminho.read_text(encoding="utf-8").splitlines():
             if linha.startswith("## "):
-                bloco, ultima = linha[3:].split("|")[0].strip(), None
+                bloco, tipo = (p.strip() for p in linha[3:].split("|"))
+                ultima = None
             elif linha.startswith("# "):
                 nivel.titulo = linha[2:].strip()
             elif linha.startswith("> "):
@@ -66,7 +68,7 @@ def carregar() -> list[Nivel]:
                 total += 1
                 aula = Aula(
                     chave, titulo, objetivo, _lista(secoes),
-                    [int(n) for n in _lista(artigos)], nivel.numero, bloco, total,
+                    [int(n) for n in _lista(artigos)], nivel.numero, bloco, total, tipo,
                 )  # fmt: skip
                 if ultima:
                     anterior[chave] = ultima

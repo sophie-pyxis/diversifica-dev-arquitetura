@@ -11,16 +11,14 @@ import io
 import json
 import keyword
 import re
-import subprocess
 import sys
-import tempfile
 import tokenize
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import mapa
-from isolar import ambiente
+from executar import executar
 
 RAIZ = mapa.RAIZ
 SECOES = [
@@ -64,8 +62,38 @@ def linha_rica(texto: str) -> str:
     return rico(texto).removeprefix("<p>").removesuffix("</p>")
 
 
-def colorir(codigo: str) -> list[str]:
+PALAVRAS = {
+    "sql": r"\b(?:select|from|where|group|by|order|having|join|left|right|full|inner|outer|cross|on|using|as|and|or|not|in|is|null|case|when|then|else|end|with|insert|into|values|update|set|delete|create|table|view|index|primary|key|foreign|references|unique|check|default|over|partition|rows|between|limit|distinct|union|all|exists|begin|commit|rollback|explain|desc|asc|if|qualify)\b",
+    "js": r"\b(?:const|let|var|function|return|if|else|for|of|in|while|new|class|extends|import|export|from|async|await|try|catch|finally|throw|switch|case|break|continue|typeof|null|undefined|true|false|this)\b",
+    "shell": r"\b(?:cd|mkdir|ls|cat|echo|rm|cp|mv|git|python|pip|if|then|fi|for|do|done|export|grep|touch|pwd)\b",
+}
+COMENTARIO = {"sql": r"--.*", "js": r"//.*", "shell": r"(?:^|(?<=\s))#.*"}
+
+
+def colorir_outra(codigo: str, linguagem: str) -> list[str]:
+    """Cores para o que não é Python. O texto nunca muda, só ganha destaque."""
+    if linguagem == "html":
+        padrao = re.compile(r"(?P<c><!--.*?-->)|(?P<s>\"[^\"]*\")|(?P<k></?[a-zA-Z][\w-]*|/?>)")
+    else:
+        aspas = r"'[^']*'" if linguagem == "sql" else r"\"[^\"]*\"|'[^']*'|`[^`]*`"
+        padrao = re.compile(
+            f"(?P<c>{COMENTARIO[linguagem]})|(?P<s>{aspas})|(?P<k>{PALAVRAS[linguagem]})|(?P<n>\\b\\d[\\d._]*\\b)",
+            re.I if linguagem == "sql" else 0,
+        )
+    prontas = []
+    for linha in codigo.rstrip("\n").split("\n"):
+        texto, fim = "", 0
+        for m in padrao.finditer(linha):
+            texto += e(linha[fim : m.start()]) + f'<span class="{m.lastgroup}">{e(m[0])}</span>'
+            fim = m.end()
+        prontas.append(texto + e(linha[fim:]))
+    return prontas
+
+
+def colorir(codigo: str, linguagem: str = "python") -> list[str]:
     """Uma string HTML por linha. Código que não compila volta sem cor."""
+    if linguagem != "python":
+        return colorir_outra(codigo, linguagem)
     linhas = codigo.rstrip("\n").split("\n")
     marcas: list[list[tuple[int, int, str]]] = [[] for _ in linhas]
     try:
@@ -90,10 +118,12 @@ def colorir(codigo: str) -> list[str]:
     return prontas
 
 
-def bloco_codigo(codigo: str, rotulo: str = "Código", par: str = "") -> str:
+def bloco_codigo(
+    codigo: str, rotulo: str = "Código", par: str = "", linguagem: str = "python"
+) -> str:
     itens = "".join(
         f'<li data-linha="{i}"{f" data-par={par}" if par else ""}><code>{t or " "}</code></li>'
-        for i, t in enumerate(colorir(codigo), 1)
+        for i, t in enumerate(colorir(codigo, linguagem), 1)
     )
     return f'<ol class="codigo" aria-label="{e(rotulo)}" tabindex="0">{itens}</ol>'
 
@@ -109,16 +139,23 @@ def esconder(botao: str, corpo: str) -> str:
     return f'<details class="esconde"><summary>{linha_rica(botao)}</summary><div>{corpo}</div></details>'
 
 
-def rastrear(codigo: str) -> dict:
-    with tempfile.TemporaryDirectory() as casa:
-        r = subprocess.run(
-            [sys.executable, "-W", "ignore", str(RAIZ / "ferramentas" / "rastrear_stdin.py")],
-            input=codigo, capture_output=True, text=True, timeout=60, check=False,
-            env=ambiente(casa),
-        )  # fmt: skip
-    if r.returncode:
-        raise RuntimeError(r.stderr)
-    return json.loads(r.stdout)
+def navegador(codigo: str, rotulo: str = "Navegador", altura: int = 220) -> str:
+    """A página da aula rodando de verdade, sem acesso ao site nem à internet."""
+    base = (
+        '<!doctype html><html lang="pt-BR"><meta http-equiv="Content-Security-Policy" content="default-src '
+        "'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:\">"
+        "<style>:root{color-scheme:dark}body{font:16px system-ui;margin:14px}</style>"
+    )
+    return (
+        f'<div class="navegador"><span class="rotulo">{e(rotulo)}</span><iframe sandbox="allow-scripts" '
+        f'loading="lazy" title="{e(rotulo)}" height="{altura}" srcdoc="{e(base + codigo)}"></iframe></div>'
+    )
+
+
+def resultado(aula: dict, codigo: str, rodada: dict, rotulo: str = "Tela") -> str:
+    if aula["linguagem"] == "html":
+        return navegador(codigo, "Navegador", aula.get("altura", 220))
+    return terminal(rodada["erro"]["texto"] if rodada["erro"] else rodada["saida"], rotulo)
 
 
 def visual(aula: dict, v: dict) -> str:
@@ -141,18 +178,28 @@ def visual(aula: dict, v: dict) -> str:
 def carregar_aula(caminho: Path) -> dict:
     aula = tomllib.loads(caminho.read_text(encoding="utf-8"))
     aula["chave"] = caminho.stem
-    codigo = aula["preveja"]["codigo"]
-    with ThreadPoolExecutor(4) as fila:
-        rodada = fila.submit(rastrear, codigo)
-        quebra = fila.submit(rastrear, aula["quebre"]["codigo"])
-        conserto = fila.submit(rastrear, aula["quebre"]["conserto"])
-        solucao = fila.submit(rastrear, aula["agora"]["solucao"])
-    aula["_rodada"], aula["_quebra"] = rodada.result(), quebra.result()
-    aula["_conserto"], aula["_solucao"] = conserto.result(), solucao.result()
+    lingua = aula.setdefault("linguagem", "python")
+    preparo = aula.get("preparo", "")
+    partes = {
+        "_rodada": aula["preveja"]["codigo"],
+        "_quebra": aula["quebre"]["codigo"],
+        "_conserto": aula["quebre"]["conserto"],
+        "_solucao": aula["agora"]["solucao"],
+    }
+    for nome, codigo in partes.items():
+        aula[nome] = executar(codigo, lingua, preparo)
     return aula
 
 
 def secao_rodar(aula: dict, figuras: str) -> str:
+    codigo, lingua = aula["preveja"]["codigo"], aula["linguagem"]
+    if not aula["_rodada"]["passos"]:
+        return (
+            rico(aula["rodar"]["intro"])
+            + figuras
+            + f'<div class="duas"><div>{bloco_codigo(codigo, "Código executado", "", lingua)}</div>'
+            + f"<div>{resultado(aula, codigo, aula['_rodada'])}</div></div>"
+        )
     dados = json.dumps(aula["_rodada"]["passos"], ensure_ascii=False).replace("</", "<\\/")
     arquivos = any("arquivos" in p for p in aula["_rodada"]["passos"])
     disco = (
@@ -165,8 +212,8 @@ def secao_rodar(aula: dict, figuras: str) -> str:
 <button type="button" data-acao="tocar" class="principal">▶ Tocar</button>
 <button type="button" data-acao="proximo">Próximo ▶</button>
 <input type="range" min="0" value="0" aria-label="Passo da execução"><output>passo 0</output></div>
-<div class="duas"><div>{bloco_codigo(aula["preveja"]["codigo"], "Código em execução")}</div>
-<div class="lado"><div class="memoria"><span class="rotulo">Memória</span><dl></dl></div>{disco}
+<div class="duas"><div>{bloco_codigo(codigo, "Código em execução", "", lingua)}</div>
+<div class="lado"><div class="memoria"><span class="rotulo">{"Tabelas" if lingua == "sql" else "Memória"}</span><dl></dl></div>{disco}
 <div class="tela"><span class="rotulo">Tela</span><pre tabindex="0"> </pre></div></div></div>
 <p class="agora" aria-live="polite"></p>
 <script type="application/json">{dados}</script></div>"""
@@ -186,31 +233,39 @@ def pagina_aula(
         for x in aula["linhas"]
     )
     q, a = aula["quebre"], aula["agora"]
-    erro = aula["_quebra"]["erro"]
-    visto = (
-        terminal(erro["texto"], "Mensagem do Python")
-        if erro
-        else terminal(aula["_quebra"]["saida"])
+    lingua, codigo = aula["linguagem"], aula["preveja"]["codigo"]
+    quem = {"python": "Python", "sql": "banco", "js": "JavaScript", "shell": "terminal"}.get(lingua)
+    visto = resultado(
+        aula,
+        q["codigo"],
+        aula["_quebra"],
+        f"Mensagem do {quem}" if aula["_quebra"]["erro"] else "Tela",
     )
+    dados = (
+        esconder("Ver os dados usados", bloco_codigo(aula["preparo"], "Preparação", "", lingua))
+        if aula.get("preparo")
+        else ""
+    )
+    bloco = lambda c, r="Código", par="": bloco_codigo(c, r, par, lingua)  # noqa: E731
     corpo = {
         "ideia": f'<div class="lema">{rico(aula["ideia"])}</div>' + fig("ideia"),
         "imagine": rico(aula["imagine"]) + fig("imagine"),
         "preveja": rico(aula["preveja"].get("intro", "Leia o código e responda antes de clicar."))
-        + bloco_codigo(aula["preveja"]["codigo"])
+        + dados + bloco(codigo)
         + f'<div class="pergunta">{rico(aula["preveja"]["pergunta"])}</div>'
         + fig("preveja")
-        + esconder("Ver a resposta", terminal(aula["_rodada"]["saida"]) + rico(aula["preveja"]["resposta"])),
+        + esconder("Ver a resposta", resultado(aula, codigo, aula["_rodada"]) + rico(aula["preveja"]["resposta"])),
         "rodar": secao_rodar(aula, fig("rodar")),
-        "linhas": f'<div class="duas pares">{bloco_codigo(aula["preveja"]["codigo"], "Código", "1")}'
+        "linhas": f'<div class="duas pares">{bloco(codigo, "Código", "1")}'
         f'<ol class="explica">{explica}</ol></div>' + fig("linhas"),
-        "quebre": rico(q["intro"]) + bloco_codigo(q["codigo"], "Código com erro") + visto
+        "quebre": rico(q["intro"]) + bloco(q["codigo"], "Código com erro") + visto
         + fig("quebre") + "<h3>Como ler</h3>" + rico(q["ler"]) + "<h3>Como consertar</h3>"
-        + bloco_codigo(q["conserto"], "Código consertado") + terminal(aula["_conserto"]["saida"])
+        + bloco(q["conserto"], "Código consertado") + resultado(aula, q["conserto"], aula["_conserto"])
         + rico(q["porque"]),
         "agora": rico(a["pedido"]) + fig("agora") + esconder("Ver uma dica", rico(a["dica"]))
         + esconder(
             "Ver uma solução",
-            bloco_codigo(a["solucao"], "Solução") + terminal(aula["_solucao"]["saida"]) + rico(a["explica"]),
+            bloco(a["solucao"], "Solução") + resultado(aula, a["solucao"], aula["_solucao"]) + rico(a["explica"]),
         ),
         "lembrar": f'<div class="lema">{rico(aula["lembrar"]["resumo"])}</div>' + fig("lembrar")
         + "".join(esconder(p["p"], rico(p["r"])) for p in aula["lembrar"]["perguntas"]),
@@ -433,7 +488,7 @@ TODAS = mapa.todas(NIVEIS)
 
 def paginas() -> dict[Path, str]:
     arquivos = sorted((RAIZ / "conteudo" / "aulas").glob("*.toml"))
-    with ThreadPoolExecutor(4) as fila:
+    with ThreadPoolExecutor(8) as fila:
         aulas = {a["chave"]: a for a in fila.map(carregar_aula, arquivos)}
     ordem = [f for f in TODAS.values() if f.chave in aulas]
     prontas = {f.chave: f for f in ordem}

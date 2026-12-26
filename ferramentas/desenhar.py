@@ -28,8 +28,10 @@ def impressao(spec: dict) -> str:
     return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def specs():
+def specs(pedidas: set[str] | None = None):
     for caminho in sorted((RAIZ / "conteudo" / "aulas").glob("*.toml")):
+        if pedidas and caminho.stem not in pedidas:
+            continue
         for visual in tomllib.loads(caminho.read_text(encoding="utf-8")).get("visuais", []):
             if "spec" in visual:
                 yield f"{caminho.stem}-{visual['id']}", json.loads(visual["spec"])
@@ -37,7 +39,7 @@ def specs():
 
 def desenhar(motor, nome: str, spec: dict) -> str:
     # O título e a legenda ficam no HTML da página, perto do desenho.
-    svg = motor.figure_svg(motor.load({"lang": "pt", **spec}))
+    svg = motor.figure_svg(motor.load({"lang": "pt", "width": 640, "icons": False, **spec}))
     svg = re.search(r"<svg.*</svg>", svg, re.S).group(0)
     svg = re.sub(r"\bah-", f"{nome}-", svg).replace("udp-", "")
     pulsos = []
@@ -66,7 +68,8 @@ def main() -> None:
     motor.KIND_PT.update(NOMES)
     motor.add_key = lambda svg, *_, **__: svg  # a legenda fica no HTML da página
     DESTINO.mkdir(parents=True, exist_ok=True)
-    for nome, spec in specs():
+    pedidas = set(sys.argv[1:])
+    for nome, spec in specs(pedidas):
         (DESTINO / f"{nome}.svg").write_text(desenhar(motor, nome, spec), encoding="utf-8")
         print("desenhado", nome)
 

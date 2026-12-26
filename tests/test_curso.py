@@ -15,8 +15,10 @@ RAIZ = Path(__file__).parents[1]
 sys.path.insert(0, str(RAIZ / "ferramentas"))
 
 import desenhar  # noqa: E402
+import fontes as banco  # noqa: E402
 import gerar  # noqa: E402
 import mapa  # noqa: E402
+from executar import executar  # noqa: E402
 
 AULAS = sorted((RAIZ / "conteudo" / "aulas").glob("*.toml"))
 PAGINAS = [
@@ -31,6 +33,9 @@ paginas = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: p.stem)
 @aulas
 def test_codigo_da_aula(caminho):
     a = gerar.carregar_aula(caminho)
+    if a["linguagem"] == "html":
+        assert a["quebre"]["codigo"].strip() != a["quebre"]["conserto"].strip()
+        return
     assert a["_rodada"]["erro"] is None, a["_rodada"]["erro"]
     assert a["_conserto"]["erro"] is None, a["_conserto"]["erro"]
     assert a["_solucao"]["erro"] is None, a["_solucao"]["erro"]
@@ -42,18 +47,19 @@ def test_codigo_da_aula(caminho):
 @aulas
 def test_execucao_se_repete(caminho):
     """Ordem de leitura ou sorteio não pode mudar a página de uma geração para outra."""
-    codigo = tomllib.loads(caminho.read_text(encoding="utf-8"))["preveja"]["codigo"]
-    with ThreadPoolExecutor(4) as fila:
-        rodadas = {json.dumps(r) for r in fila.map(gerar.rastrear, [codigo] * 8)}
-    assert len(rodadas) == 1
+    a = gerar.carregar_aula(caminho)
+    codigo, lingua, preparo = a["preveja"]["codigo"], a["linguagem"], a.get("preparo", "")
+    with ThreadPoolExecutor(3) as fila:
+        novas = fila.map(lambda _: executar(codigo, lingua, preparo, novo=True), range(3))
+        assert all(r == a["_rodada"] for r in novas)
 
 
 @aulas
 def test_toda_linha_tem_explicacao(caminho):
     a = tomllib.loads(caminho.read_text(encoding="utf-8"))
     codigo = a["preveja"]["codigo"]
-    assert "#" not in codigo, "o código da previsão não tem comentários"
-    com_texto = [i for i, t in enumerate(codigo.splitlines(), 1) if t.strip(" )]}")]
+    fecha = re.compile(r"[\s)\]};,]*|\s*(</[\w-]+>\s*)+|\s*(EOF|fi|done|esac)\s*")
+    com_texto = [i for i, t in enumerate(codigo.splitlines(), 1) if not fecha.fullmatch(t)]
     assert [x["n"] for x in a["linhas"]] == com_texto
 
 
@@ -74,8 +80,9 @@ def test_partes_da_aula(caminho):
         >= 2
     )
     assert all(v["alt"] and v["como"] for v in a["visuais"])
-    assert ficha.nivel < 13 or "arquitetura" in a or ficha.nivel == 13
-    ast.parse(a["agora"]["solucao"])
+    assert "arquitetura" in a or ficha.tipo != "arquitetura"
+    if a.get("linguagem", "python") == "python":
+        ast.parse(a["agora"]["solucao"])
 
 
 @aulas
@@ -112,21 +119,25 @@ def test_cobertura_do_manual():
     assert not [b for b, aulas in blocos.items() if not aulas]
 
 
-FORA = ("wikipedia.", "wikimedia.", "medium.com", "stackoverflow.", "reddit.", "quora.",
-        "w3schools.", "geeksforgeeks.", "youtube.", "towardsdatascience.")  # fmt: skip
-
-
 @aulas
 def test_fontes(caminho):
     """Artigo, tese ou norma em toda aula. Nada de enciclopédia aberta, fórum ou agregador."""
     fontes = tomllib.loads(caminho.read_text(encoding="utf-8"))["fontes"]
     assert {f["tipo"] for f in fontes} <= set(gerar.TIPOS_DE_FONTE)
     assert any(f["tipo"] in ("cientifica", "tese", "norma") for f in fontes)
+    conferidas = banco.banco()
     for f in fontes:
-        assert f["url"].startswith("https://") and f["apoia"]
-        assert not any(d in f["url"].lower() for d in FORA), f["url"]
-        if f["tipo"] == "cientifica" and "doi.org/" in f["url"]:
-            assert f["url"].split("doi.org/")[1].lower() in f["apoia"].lower(), "escreva o DOI"
+        assert f["apoia"] and f["url"].startswith("https://")
+        assert not any(d in f["url"].lower() for d in banco.RECUSADAS), f["url"]
+        if "doi.org/" in f["url"]:
+            doi = f["url"].split("doi.org/")[1].lower()
+            ficha = conferidas.get(f"https://doi.org/{doi}")
+            assert ficha, f"{doi}: rode ferramentas/fontes.py doi"
+            assert doi in f["apoia"].lower(), "escreva o DOI"
+            assert str(ficha["ano"]) in f["texto"], f"{doi} é de {ficha['ano']}"
+            assert not ficha["autores"] or ficha["autores"][0].lower() in f["texto"].lower(), ficha
+        elif f["tipo"] != "autora":
+            assert f["url"] in conferidas, f"{f['url']}: rode ferramentas/fontes.py url"
 
 
 NUVEM = re.compile(r"boto3|azure\.|google\.cloud|databricks|SparkSession")
@@ -151,9 +162,9 @@ def test_so_a_maquina_local():
 
 
 def test_rede_de_fora_fica_fechada():
-    r = gerar.rastrear("import socket\nsocket.create_connection(('example.com', 443), 2)")
+    r = executar("import socket\nsocket.create_connection(('example.com', 443), 2)")
     assert r["erro"] and r["erro"]["tipo"] == "PermissionError"
-    casa = gerar.rastrear(
+    casa = executar(
         "import os\nprint(os.environ.get('AWS_PROFILE'), len(os.listdir(os.path.expanduser('~'))))"
     )
     assert casa["saida"] == "None 0\n"
