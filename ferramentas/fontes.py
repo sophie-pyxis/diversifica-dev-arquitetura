@@ -57,7 +57,9 @@ def abrir(url: str) -> tuple[str, bytes]:
             if "CERTIFICATE" not in str(erro):
                 raise
             r = subprocess.run(["curl", "-sfL", "--max-time", "40", "-w", "\n%{url_effective}", url],
-                               capture_output=True, check=True)  # fmt: skip
+                               capture_output=True, check=False)  # fmt: skip
+            if r.returncode:
+                raise RuntimeError(f"não abriu, nem pelo curl: {url}") from erro
             corpo, _, final = r.stdout.rpartition(b"\n")
             return final.decode(), corpo[:400_000]
     raise RuntimeError("o serviço pediu para esperar; tente mais tarde")
