@@ -1,0 +1,181 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Quando o modelo prevê um número ou uma ordem, \"acertou ou errou\" não serve. A medida certa imita o jeito como o erro pesa na vida real."
+imagine = """
+Uma padaria comunitária prevê quantos pães assar. Errar por 5 todo dia é um pequeno desperdício constante. Acertar três dias e errar por 20 no quarto deixa uma fila sem pão. A média dos erros pode ser igual nas duas histórias, e a consequência não.
+
+Já em uma busca de receitas, ninguém liga para o número calculado. O que importa é a boa receita aparecer em cima.
+"""
+
+[preveja]
+intro = "Vendas inventadas. **MAE** é a média dos erros, sem sinal. **RMSE** eleva cada erro ao quadrado antes da média e tira a raiz no fim. **MASE** divide o MAE pelo erro de uma previsão ingênua, aqui \"repetir o dia anterior\"."
+codigo = '''
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error
+
+historico = [90, 120, 95, 115, 90]
+repetir_ontem = mean_absolute_error(historico[1:], historico[:-1])
+real = [100, 120, 80, 110]
+previsoes = {"regular": [105, 115, 85, 105], "com susto": [100, 120, 80, 90]}
+for nome, previsao in previsoes.items():
+    mae = mean_absolute_error(real, previsao)
+    rmse = root_mean_squared_error(real, previsao)
+    mase = mae / repetir_ontem
+    print(f"{nome}: MAE {mae:.0f}, RMSE {rmse:.0f}, MASE {mase:.2f}")
+'''
+pergunta = "As duas previsões erram 20 pães no total de quatro dias. Qual medida mostra a diferença entre elas: MAE, RMSE ou MASE?"
+resposta = "O RMSE: 5 contra 10. O MAE é 5 nas duas, e o MASE, 0,20. O quadrado faz um erro de 20 pesar mais que quatro erros de 5."
+
+[rodar]
+intro = "Pare na linha 5 e veja `repetir_ontem`: 25. Uma previsão só vale o esforço se erra menos do que essa saída de graça."
+
+[[linhas]]
+n = 1
+faz = "Traz duas medidas de erro."
+porque = "As duas falam na unidade do dado: pães."
+[[linhas]]
+n = 3
+faz = "Guarda as vendas de cinco dias passados."
+porque = "Servem para medir a previsão ingênua."
+[[linhas]]
+n = 4
+faz = "Mede o erro de repetir o dia anterior."
+porque = "`[1:]` começa no segundo dia, e `[:-1]` para no penúltimo. Assim, cada dia é comparado com o anterior."
+[[linhas]]
+n = 5
+faz = "Guarda as vendas dos quatro dias seguintes."
+porque = "É a verdade para as duas previsões."
+[[linhas]]
+n = 6
+faz = "Guarda as duas previsões."
+porque = "Uma erra 5 todo dia. A outra acerta três dias e erra 20 no último."
+[[linhas]]
+n = 7
+faz = "Percorre as previsões."
+porque = "As mesmas medidas valem para as duas."
+[[linhas]]
+n = 8
+faz = "Calcula a média dos erros sem sinal."
+porque = "Bom quando cada pão errado custa o mesmo."
+[[linhas]]
+n = 9
+faz = "Calcula a raiz da média dos quadrados."
+porque = "Bom quando um erro grande custa mais que vários pequenos."
+[[linhas]]
+n = 10
+faz = "Divide pelo erro ingênuo."
+porque = "Abaixo de 1, a previsão ganha de repetir ontem. Como não tem unidade, serve para comparar produtos diferentes."
+[[linhas]]
+n = 11
+faz = "Mostra as três medidas."
+porque = "Nenhuma delas é \"a certa\": cada uma responde a uma pergunta."
+
+[arquitetura]
+decisao = "A padaria acompanha o MAE para o desperdício e usa o RMSE para escolher entre modelos, porque uma fila sem pão custa mais que sobras pequenas. O MASE decide se vale a pena manter um modelo. O preço é explicar três números em vez de um."
+validade = """
+Reveja se o custo mudar de forma: se faltar pão custar mais do que sobrar, nenhuma destas medidas separa os dois lados, e a conta precisa de um preço para cada lado.
+
+Para ordenação, como a busca de receitas, troque por nDCG.
+"""
+[[arquitetura.opcoes]]
+nome = "RMSE para escolher, MAE para acompanhar"
+ganha = "Evita sustos e mantém um número que todo mundo entende."
+custa = "Duas medidas para manter."
+motivo = "Escolhida: um erro de 20 deixa gente sem pão."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só MAE"
+ganha = "Um número, na unidade do dia a dia."
+custa = "Não separa as duas previsões."
+motivo = "Recusada para a escolha; continua no acompanhamento."
+[[arquitetura.opcoes]]
+nome = "Erro percentual (MAPE)"
+ganha = "Fala em porcentagem."
+custa = "Não funciona em dia com venda zero."
+motivo = "Recusada: a padaria fecha em alguns dias."
+
+[quebre]
+intro = "A gerência pediu o erro em porcentagem. Em um dos dias, a padaria não abriu e a venda foi zero."
+codigo = '''
+from sklearn.metrics import mean_absolute_percentage_error
+
+real = [100, 120, 0, 110]
+previsao = [105, 115, 5, 105]
+mape = mean_absolute_percentage_error(real, previsao)
+print(f"Erro percentual médio: {mape:.0%}")
+'''
+ler = """
+O resultado é um número com 18 algarismos e sinal de porcentagem. O erro do dia parado foi dividido por zero. Para não travar, o scikit-learn troca o zero por um número minúsculo, e a divisão explode.
+
+Um valor absurdo é até sorte. Com uma venda de 1 pão, aquele dia somaria 500%, a média iria a 128% e poderia passar por verdade.
+"""
+conserto = '''
+from sklearn.metrics import mean_absolute_error
+
+real = [100, 120, 0, 110]
+previsao = [105, 115, 5, 105]
+mae = mean_absolute_error(real, previsao)
+print(f"Erro médio: {mae:.0f} pães por dia")
+print(f"MASE: {mae / 25:.2f}")
+'''
+porque = "Use o MAE na unidade do dado ou o MASE, que divide por um erro médio e não por cada dia. O 25 é o erro ingênuo medido antes."
+
+[agora]
+pedido = "Agora é ordenação. Quatro receitas têm relevância 3, 2, 1 e 0. Cada busca dá uma nota a cada receita, e a maior nota aparece primeiro. Calcule o **nDCG** das duas buscas com `ndcg_score`. Qual é melhor?"
+dica = "O nDCG soma a relevância, descontando as posições de baixo, e divide pela soma da ordem ideal. Passe a relevância primeiro e as notas depois."
+solucao = '''
+from sklearn.metrics import ndcg_score
+
+relevancia = [[3, 2, 1, 0]]
+busca_a = [[4, 3, 1, 2]]
+busca_b = [[1, 4, 3, 2]]
+print(f"Busca A: {ndcg_score(relevancia, busca_a):.3f}")
+print(f"Busca B: {ndcg_score(relevancia, busca_b):.3f}")
+'''
+explica = "A busca A faz 0,985 e a B, 0,824. A B joga a melhor receita para o último lugar. O valor 1 é a ordem ideal. O nDCG não diz se havia receitas boas no acervo: ele julga só a ordem do que foi mostrado."
+
+[lembrar]
+resumo = "MAE para o erro típico, RMSE para o susto, MASE contra o ingênuo, nDCG para a ordem."
+[[lembrar.perguntas]]
+p = "O RMSE pode ser menor que o MAE?"
+r = "Não. Ele é igual quando todos os erros têm o mesmo tamanho e maior nos outros casos."
+[[lembrar.perguntas]]
+p = "O que quer dizer MASE de 1,3?"
+r = "Que o modelo erra 30% mais do que repetir o valor anterior no histórico."
+[[lembrar.perguntas]]
+p = "Quando usar nDCG?"
+r = "Quando a saída é uma lista ordenada e a relevância tem graus, com mais peso para o topo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hyndman e Koehler (2006), Another look at measures of forecast accuracy"
+url = "https://doi.org/10.1016/j.ijforecast.2006.03.001"
+apoia = "A crítica às medidas percentuais e a proposta do erro escalado pelo método ingênuo. DOI 10.1016/j.ijforecast.2006.03.001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Järvelin e Kekäläinen (2002), Cumulated gain-based evaluation of IR techniques"
+url = "https://doi.org/10.1145/582415.582418"
+apoia = "A medida de ganho acumulado com desconto por posição e relativa à ordem ideal. DOI 10.1145/582415.582418."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: avaliação de modelos"
+url = "https://scikit-learn.org/stable/modules/model_evaluation.html"
+apoia = "As funções de erro, a de nDCG e o aviso sobre o erro percentual com valores perto de zero."
+
+[[visuais]]
+id = "erros"
+secao = "rodar"
+titulo = "O mesmo total de erro, dois sustos diferentes"
+como = "Barras com o erro de cada dia, em pães. A soma é 20 nos dois lados."
+alt = "À esquerda quatro erros de 5; à direita três dias certos e um erro de 20"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="103" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Regular</text><path d="M20 190H186" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="28" y="157.5" width="30" height="32.5" fill="#6aaeff"/><text x="43" y="151.5" font-size="16" fill="#e6edf3" text-anchor="middle">5</text><rect x="68" y="157.5" width="30" height="32.5" fill="#6aaeff"/><text x="83" y="151.5" font-size="16" fill="#e6edf3" text-anchor="middle">5</text><rect x="108" y="157.5" width="30" height="32.5" fill="#6aaeff"/><text x="123" y="151.5" font-size="16" fill="#e6edf3" text-anchor="middle">5</text><rect x="148" y="157.5" width="30" height="32.5" fill="#6aaeff"/><text x="163" y="151.5" font-size="16" fill="#e6edf3" text-anchor="middle">5</text><text x="103" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">MAE = 5</text><text x="103" y="236" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">RMSE = 5</text><text x="297" y="28" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Com susto</text><path d="M214 190H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><rect x="222" y="188" width="30" height="2" fill="#f472b6"/><text x="237" y="184.0" font-size="16" fill="#e6edf3" text-anchor="middle">0</text><rect x="262" y="188" width="30" height="2" fill="#f472b6"/><text x="277" y="184.0" font-size="16" fill="#e6edf3" text-anchor="middle">0</text><rect x="302" y="188" width="30" height="2" fill="#f472b6"/><text x="317" y="184.0" font-size="16" fill="#e6edf3" text-anchor="middle">0</text><rect x="342" y="60.0" width="30" height="130.0" fill="#f472b6"/><text x="357" y="54.0" font-size="16" fill="#e6edf3" text-anchor="middle">20</text><text x="297" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">MAE = 5</text><text x="297" y="236" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">RMSE = 10</text></svg>
+'''
+[[visuais]]
+id = "busca"
+secao = "agora"
+titulo = "O topo da lista pesa mais"
+como = "Duas listas. As estrelas são a relevância da receita em cada posição. Na B, a melhor está no fim."
+alt = "Busca A mostra 3, 2, 0 e 1 estrelas; busca B mostra 2, 1, 0 e 3"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="110" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Busca A</text><text x="300" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Busca B</text><text x="32" y="64" font-size="15" fill="#a9b7c6" text-anchor="middle">1.</text><rect x="54" y="40" width="136" height="36" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="122.0" y="64" font-size="16" fill="#e6edf3" text-anchor="middle">★★★</text><text x="32" y="108" font-size="15" fill="#a9b7c6" text-anchor="middle">2.</text><rect x="54" y="84" width="136" height="36" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="122.0" y="108" font-size="16" fill="#e6edf3" text-anchor="middle">★★</text><text x="32" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">3.</text><rect x="54" y="128" width="136" height="36" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2"/><text x="122.0" y="152" font-size="16" fill="#e6edf3" text-anchor="middle">nada</text><text x="32" y="196" font-size="15" fill="#a9b7c6" text-anchor="middle">4.</text><rect x="54" y="172" width="136" height="36" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="122.0" y="196" font-size="16" fill="#e6edf3" text-anchor="middle">★</text><text x="222" y="64" font-size="15" fill="#a9b7c6" text-anchor="middle">1.</text><rect x="244" y="40" width="136" height="36" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="312.0" y="64" font-size="16" fill="#e6edf3" text-anchor="middle">★★</text><text x="222" y="108" font-size="15" fill="#a9b7c6" text-anchor="middle">2.</text><rect x="244" y="84" width="136" height="36" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="312.0" y="108" font-size="16" fill="#e6edf3" text-anchor="middle">★</text><text x="222" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">3.</text><rect x="244" y="128" width="136" height="36" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2"/><text x="312.0" y="152" font-size="16" fill="#e6edf3" text-anchor="middle">nada</text><text x="222" y="196" font-size="15" fill="#a9b7c6" text-anchor="middle">4.</text><rect x="244" y="172" width="136" height="36" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="312.0" y="196" font-size="16" fill="#e6edf3" text-anchor="middle">★★★</text><text x="110" y="236" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">nDCG 0,985</text><text x="300" y="236" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">nDCG 0,824</text></svg>
+'''

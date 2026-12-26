@@ -1,0 +1,167 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "KS and Gini say whether a credit score separates those who paid from those who defaulted. They measure separation, not whether the predicted probability is right or the cut-off makes money."
+imagine = """
+In a road race, each runner starts with a predicted time. If the prediction is good, those who finish first were near the top of the list. You check by walking down the list and counting: how many of the fast runners have appeared so far, and how many of the slow ones?
+
+Credit works the same way. You go down the list from the highest risk to the lowest. The more the defaults gather at the start, the better the score separates.
+"""
+
+[preveja]
+intro = "One thousand invented contracts in five bands, from the riskiest (1) to the least risky (5). In credit jargon, a \"bad\" is a contract that went into arrears beyond the agreed limit, and a \"good\" is one that did not. The words describe the contract, not the person."
+codigo = '''
+import numpy as np
+
+bad = np.array([50, 30, 12, 6, 2])
+good = np.array([50, 120, 188, 244, 298])
+bad_cum = bad.cumsum() / bad.sum()
+good_cum = good.cumsum() / good.sum()
+gap = bad_cum - good_cum
+for band in range(5):
+    print(f"Band {band + 1}: {bad_cum[band]:.0%} of the bad, {good_cum[band]:.0%} of the good")
+print(f"KS: {gap.max():.1%} in band {gap.argmax() + 1}")
+area = np.trapezoid(np.append(0, bad_cum), np.append(0, good_cum))
+print(f"Gini: {2 * area - 1:.2f}")
+'''
+pergunta = "KS is the largest gap between the two cumulative percentages. In which band does it appear: 1, 2 or 5?"
+resposta = "In band 2: by then 80% of the bads and 19% of the goods have appeared, a gap of 61.1%. In band 5, both reach 100% and the gap is zero."
+
+[rodar]
+intro = "Read the five lines from top to bottom and do the subtraction in your head. KS looks at a single point; Gini sums up the whole path."
+
+[[linhas]]
+n = 1
+faz = "Brings in NumPy."
+porque = "It adds up whole lists in one go."
+[[linhas]]
+n = 3
+faz = "Keeps how many contracts defaulted in each band."
+porque = "Half of the 100 defaults are in the riskiest band."
+[[linhas]]
+n = 4
+faz = "Keeps how many did not default."
+porque = "They are 900 in total."
+[[linhas]]
+n = 5
+faz = "Accumulates the bads and divides by their total."
+porque = "`cumsum` adds each band to the ones before it."
+[[linhas]]
+n = 6
+faz = "Does the same with the goods."
+porque = "Each group is divided by its own total, so the size of the groups carries no weight."
+[[linhas]]
+n = 7
+faz = "Subtracts one line from the other."
+porque = "This is the gap in each band."
+[[linhas]]
+n = 8
+faz = "Goes through the bands."
+porque = "`range(5)` runs from 0 to 4."
+[[linhas]]
+n = 9
+faz = "Shows the two percentages."
+porque = "It is the table a risk team usually reads."
+[[linhas]]
+n = 10
+faz = "Shows the largest gap and where it is."
+porque = "`argmax` returns the position of the largest value, counting from 0."
+[[linhas]]
+n = 11
+faz = "Works out the area under the curve that joins the two percentages."
+porque = "It estimates the chance that a randomly drawn bad has a higher risk than a randomly drawn good. The zero at the start closes the curve."
+[[linhas]]
+n = 12
+faz = "Turns the area into Gini: twice the area, minus 1."
+porque = "0 means no separation; 1 means perfect separation."
+
+[quebre]
+intro = "The team used the library with a score in which **more points is better**, from 0 to 1,000."
+codigo = '''
+from sklearn.metrics import roc_auc_score
+
+score = [820, 700, 640, 560, 430, 390]
+defaulted = [0, 0, 0, 1, 0, 1]
+gini = 2 * roc_auc_score(defaulted, score) - 1
+print(f"Gini: {gini:.2f}")
+'''
+ler = """
+The Gini came out as −0.75. A negative Gini means that the order is the opposite of what the function expects.
+
+`roc_auc_score` assumes that a higher number points to the event, here the default. But in this score a higher number points to safety. The score may be good; the calculation was read back to front.
+"""
+conserto = '''
+from sklearn.metrics import roc_auc_score
+
+score = [820, 700, 640, 560, 430, 390]
+defaulted = [0, 0, 0, 1, 0, 1]
+risk = [-point for point in score]
+gini = 2 * roc_auc_score(defaulted, risk) - 1
+print(f"Gini: {gini:.2f}")
+'''
+porque = "Change the sign of the score, so that the highest value is the highest risk. Do not delete the minus sign in the report: a negative Gini may also be a model that really got worse."
+
+[agora]
+pedido = "A report says that the Gini fell after credit was granted. Simulate 1,000 applications, approve those with a score above 540 and work out the Gini for everyone and for the approved ones only. Did the score get worse?"
+dica = "Use `score[approved]` to filter. Remember to change the sign of the score."
+solucao = '''
+import numpy as np
+from sklearn.metrics import roc_auc_score
+
+rng = np.random.default_rng(3)
+score = np.append(rng.normal(600, 80, 800), rng.normal(500, 80, 200))
+defaulted = np.array([0] * 800 + [1] * 200)
+approved = score > 540
+everyone = 2 * roc_auc_score(defaulted, -score) - 1
+part = 2 * roc_auc_score(defaulted[approved], -score[approved]) - 1
+print(f"Gini on all applications: {everyone:.2f}")
+print(f"Gini on approved only: {part:.2f}")
+'''
+explica = "The Gini fell from 0.61 to 0.41 with the same score. Among the approved, the clearest cases have already gone, and those left look alike. Compare two values only if the population and the definition of default are the same."
+
+[lembrar]
+resumo = "KS is the largest gap; Gini sums up the whole ranking. Neither measures the level of the probability."
+[[lembrar.perguntas]]
+p = "What does KS measure?"
+r = "The largest gap between the cumulative percentage of bads and of goods as you go through the score."
+[[lembrar.perguntas]]
+p = "How is Gini linked to the area under the ROC curve?"
+r = "Gini is twice the area, minus 1."
+[[lembrar.perguntas]]
+p = "Is there one good KS value for every product?"
+r = "There is no universal limit with a solid source. Compare with the current score, on the same population and period."
+[[lembrar.perguntas]]
+p = "Does a high Gini guarantee that provisions are right?"
+r = "No. If every probability is halved, the ranking and the Gini stay the same, and provisions fall by half."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hand and Henley (1997), Statistical classification methods in consumer credit scoring: a review"
+url = "https://doi.org/10.1111/j.1467-985X.1997.00078.x"
+apoia = "A review of the methods used to separate risks in consumer credit. DOI 10.1111/j.1467-985X.1997.00078.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hanley and McNeil (1982), The meaning and use of the area under a receiver operating characteristic (ROC) curve"
+url = "https://doi.org/10.1148/radiology.143.1.7063747"
+apoia = "The area under the curve is the chance that a randomly drawn positive case gets a higher value than a negative one. DOI 10.1148/radiology.143.1.7063747."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hand (2009), Measuring classifier performance: a coherent alternative to the area under the ROC curve"
+url = "https://doi.org/10.1007/s10994-009-5119-5"
+apoia = "A criticism of the area under the curve as the only measure, because it treats error costs differently for each model. DOI 10.1007/s10994-009-5119-5."
+
+[[visuais]]
+id = "curvas"
+secao = "rodar"
+titulo = "KS is the widest gap between the two lines"
+como = "Cumulative lines. The red one rises with the bads and the blue one with the goods, from band 1 to 5. The yellow stroke marks the widest gap."
+alt = "Two lines that start at 0 and reach 100%; the widest gap, 61%, is in band 2"
+svg = '''
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect width="400" height="264" fill="#0f1419"/><path d="M50 40V206H372" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M50 206L112 126L174 78L236 59L298 49L360 46" fill="none" stroke="#fb8b8b" stroke-width="3"/><circle cx="50" cy="206" r="4" fill="#fb8b8b"/><circle cx="112" cy="126" r="4" fill="#fb8b8b"/><circle cx="174" cy="78" r="4" fill="#fb8b8b"/><circle cx="236" cy="59" r="4" fill="#fb8b8b"/><circle cx="298" cy="49" r="4" fill="#fb8b8b"/><circle cx="360" cy="46" r="4" fill="#fb8b8b"/><path d="M50 206L112 197L174 176L236 142L298 99L360 46" fill="none" stroke="#6aaeff" stroke-width="3"/><circle cx="50" cy="206" r="4" fill="#6aaeff"/><circle cx="112" cy="197" r="4" fill="#6aaeff"/><circle cx="174" cy="176" r="4" fill="#6aaeff"/><circle cx="236" cy="142" r="4" fill="#6aaeff"/><circle cx="298" cy="99" r="4" fill="#6aaeff"/><circle cx="360" cy="46" r="4" fill="#6aaeff"/><path d="M174 83V171" fill="none" stroke="#facc15" stroke-width="4"/><text x="182" y="110.0" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">KS = 61%</text><text x="106" y="106.8" font-size="16" fill="#fb8b8b" text-anchor="middle">bads</text><text x="316" y="138.8" font-size="16" fill="#6aaeff" text-anchor="middle">goods</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M174 176V78"/></circle><text x="50" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="112" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><text x="174" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><text x="236" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><text x="298" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="360" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="211" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">bands, from most to least risky</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "linhas"
+titulo = "The share of defaults falls in every band"
+como = "Bars. Each one is the percentage of the band's contracts that defaulted. If a bar rose in the middle, the ranking would have a defect."
+alt = "Bars with 50%, 20%, 6%, 2.4% and 0.7% of defaults in bands 1 to 5"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"contracts in default in each band, in %","width":600,"x":["1","2","3","4","5"],"series":[{"name":"Default","values":[50,20,6,2.4,0.7]}]}'''

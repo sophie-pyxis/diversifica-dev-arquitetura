@@ -1,0 +1,178 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um teste de distribuição responde se a diferença pode ser só acaso. Ele não responde se a diferença é grande. Com muitos dados, quase toda diferença deixa de ser acaso, mesmo a que não importa."
+imagine = """
+Uma balança de cozinha não percebe um grão de sal. Uma balança de laboratório percebe. O grão pesa o mesmo nas duas; mudou a precisão do aparelho.
+
+Mais dados funcionam como uma balança melhor. O teste passa a perceber diferenças minúsculas. Decidir se um grão a mais estraga a receita continua sendo trabalho de quem cozinha.
+"""
+
+[preveja]
+intro = """
+Um site compara a forma de contato escolhida pelas pessoas: aplicativo, telefone ou balcão. A referência é 60%, 30% e 10%. Hoje deu 59%, 30,5% e 10,5%. O **qui-quadrado** compara contagens em categorias. O código usa as mesmas proporções com 1.000 e com 100.000 pessoas.
+
+O **valor-p** é a chance de ver uma diferença deste tamanho ou maior se nada tivesse mudado.
+"""
+codigo = '''
+from scipy.stats import chisquare
+
+referencia = [0.60, 0.30, 0.10]
+hoje = [0.59, 0.305, 0.105]
+for pessoas in [1000, 100000]:
+    vistos = [round(p * pessoas) for p in hoje]
+    esperados = [p * pessoas for p in referencia]
+    teste = chisquare(vistos, esperados)
+    maior = max(abs(h - r) for h, r in zip(hoje, referencia))
+    print(f"{pessoas}: p = {teste.pvalue:.4f}, maior = {maior:.3f}")
+'''
+pergunta = "As proporções são iguais nas duas voltas. O valor-p fica igual, sobe ou cai quando há 100 vezes mais pessoas?"
+resposta = "Cai, de 0,7788 para um número tão pequeno que aparece como 0,0000. A maior diferença continua em 1 ponto percentual. Mudou a certeza de que ela existe, não o tamanho dela."
+
+[rodar]
+intro = "Compare as duas colunas da saída. `p` depende da quantidade de dados. `maior` não depende."
+
+[[linhas]]
+n = 1
+faz = "Traz o teste do qui-quadrado da biblioteca SciPy."
+porque = "Ele serve para categorias, como forma de contato."
+
+[[linhas]]
+n = 3
+faz = "Guarda as proporções de referência."
+porque = "É o que se esperaria se nada tivesse mudado."
+
+[[linhas]]
+n = 4
+faz = "Guarda as proporções de hoje."
+porque = "A mudança é de no máximo 1 ponto percentual."
+
+[[linhas]]
+n = 5
+faz = "Repete com duas quantidades de pessoas."
+porque = "É a única coisa que muda entre as voltas."
+
+[[linhas]]
+n = 6
+faz = "Transforma as proporções de hoje em contagens."
+porque = "O teste trabalha com contagens, não com porcentagens."
+
+[[linhas]]
+n = 7
+faz = "Calcula as contagens esperadas."
+porque = "Vistos e esperados precisam somar o mesmo total."
+
+[[linhas]]
+n = 8
+faz = "Faz o teste."
+porque = "Ele soma, em cada categoria, a diferença ao quadrado dividida pelo esperado."
+
+[[linhas]]
+n = 9
+faz = "Calcula a maior diferença entre as proporções."
+porque = "É uma medida de tamanho, também chamada de efeito."
+
+[[linhas]]
+n = 10
+faz = "Mostra as duas respostas."
+porque = "`0.0000` é arredondamento. O valor-p é muito pequeno, mas não é zero."
+
+[quebre]
+intro = "O alerta automático usa uma regra só: valor-p abaixo de 0,05 manda retreinar. O site tem 100 mil visitas por dia."
+codigo = '''
+from scipy.stats import chisquare
+
+valor_p = chisquare([59000, 30500, 10500], [60000, 30000, 10000]).pvalue
+print("retreinar" if valor_p < 0.05 else "manter")
+'''
+ler = 'O programa manda retreinar por causa de 1 ponto percentual. Com esse volume, quase todo dia terá uma diferença "significativa". A palavra, em estatística, quer dizer "difícil de explicar só pelo acaso". Não quer dizer importante.'
+conserto = '''
+from scipy.stats import chisquare
+
+valor_p = chisquare([59000, 30500, 10500], [60000, 30000, 10000]).pvalue
+efeito, minimo = 0.01, 0.05
+if valor_p < 0.05 and efeito >= minimo:
+    print("investigar")
+else:
+    print("pequena, só registrar")
+'''
+porque = "A regra nova pede as duas coisas: que não seja acaso e que seja grande o bastante para importar. O mínimo de 5 pontos é uma escolha do negócio, feita antes. Mesmo quando as duas valem, o primeiro passo é investigar, não retreinar."
+
+[agora]
+pedido = "Para números contínuos, como tempo de espera, use o teste de **Kolmogorov-Smirnov** (KS). Ele devolve `D`, a maior distância entre as duas curvas acumuladas, de 0 a 1. Gere duas amostras de 50 mil valores com deslocamento de 0,03 e outras duas com 0,5. Compare `D` e o valor-p."
+dica = "`ks_2samp(antes, depois)` devolve `statistic`, que é o `D`, e `pvalue`. Use `np.random.default_rng(3)` para repetir o sorteio."
+solucao = '''
+import numpy as np
+from scipy.stats import ks_2samp
+
+for desvio in [0.03, 0.5]:
+    gerador = np.random.default_rng(3)
+    antes = gerador.normal(0, 1, 50000)
+    depois = gerador.normal(desvio, 1, 50000)
+    teste = ks_2samp(antes, depois)
+    print(f"{desvio}: D = {teste.statistic:.2f}, p < 0.05? {teste.pvalue < 0.05}")
+'''
+explica = "Os dois casos ficam abaixo de 0,05, mas `D` é 0,01 em um e 0,19 no outro. O valor-p não os separa; o tamanho separa. O KS supõe números contínuos. Com muitos valores repetidos, ou com categorias, prefira o qui-quadrado."
+
+[lembrar]
+resumo = 'O valor-p pergunta "existe?"; o efeito pergunta "importa?". O alerta precisa das duas respostas.'
+[[lembrar.perguntas]]
+p = "O valor-p é a chance de não ter havido mudança?"
+r = "Não. É a chance de ver uma diferença assim, ou maior, supondo que nada mudou."
+[[lembrar.perguntas]]
+p = "Qual teste usar para categorias e qual para números contínuos?"
+r = "Qui-quadrado para contagens em categorias; KS para números contínuos."
+[[lembrar.perguntas]]
+p = "Com poucos dados, um valor-p alto prova que nada mudou?"
+r = "Não. Pode faltar dado para perceber a mudança."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lin, Lucas e Shmueli (2013), Too Big to Fail: Large Samples and the p-Value Problem"
+url = "https://doi.org/10.1287/isre.2013.0480"
+apoia = "Em amostras muito grandes, o valor-p vai rápido para zero, e confiar só nele leva a afirmar efeitos sem importância prática. DOI 10.1287/isre.2013.0480."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wasserstein e Lazar (2016), The ASA Statement on p-Values: Context, Process, and Purpose"
+url = "https://doi.org/10.1080/00031305.2016.1154108"
+apoia = "A posição da associação americana de estatística sobre o uso correto do valor-p. DOI 10.1080/00031305.2016.1154108."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SciPy: ks_2samp (em inglês)"
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html"
+apoia = "O teste compara duas amostras de distribuições contínuas e devolve a estatística e o valor-p."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SciPy: chisquare (em inglês)"
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html"
+apoia = "O teste recebe frequências observadas e esperadas, por categoria."
+
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "O grão é o mesmo; a balança é que percebe mais"
+como = "Ilustração. À esquerda, poucos dados: a balança marca zero. À direita, muitos dados: ela percebe o grão."
+alt = "Duas balanças com um grão de sal: a de cozinha mostra 0 grama e a de laboratório mostra 0,0001 grama"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect y="196" width="400" height="10" fill="#8a6d3b"/><rect x="40" y="118" width="120" height="10" rx="5" fill="#cbd5e1"/><path d="M92 128h16v14H92z" fill="#94a3b8"/><path d="M46 142h108l12 54H34z" fill="#6aaeff"/><rect x="66" y="154" width="68" height="28" rx="4" fill="#0f1419"/><rect x="240" y="70" width="122" height="126" rx="8" fill="none" stroke="#a9b7c6" stroke-width="3"/><rect x="252" y="118" width="98" height="8" rx="4" fill="#cbd5e1"/><path d="M294 126h14v16h-14z" fill="#94a3b8"/><rect x="240" y="142" width="122" height="54" rx="6" fill="#34d399"/><rect x="252" y="154" width="98" height="28" rx="4" fill="#0f1419"/><g class="move" fill="#fff"><rect x="97" y="110" width="7" height="7"/><rect x="298" y="110" width="7" height="7"/></g><g font-family="monospace" font-size="18" font-weight="700" fill="#facc15" text-anchor="middle"><text x="100" y="174">0 g</text><text x="301" y="174">0,0001 g</text></g><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="100" y="228">poucos dados</text><text x="301" y="228">muitos dados</text></g></svg>
+'''
+
+[[visuais]]
+id = "quadrante"
+secao = "quebre"
+titulo = "Só um canto do mapa pede investigação"
+como = "Quadrante. Para a direita, a certeza de que não é acaso; para cima, o tamanho da diferença."
+alt = "O site da aula fica embaixo à direita: certo e pequeno. No alto à direita fica o caso que pede investigação, no alto à esquerda falta dado"
+spec = '''{"type":"quadrant","tipos":{"risk":"Caso"},"title":"","represents":"certeza e tamanho da diferença","x":{"label":"Certeza","low":"pode ser acaso","high":"não é acaso"},"y":{"label":"Tamanho","low":"pequena","high":"grande"},"points":[{"label":"Site da aula","x":0.72,"y":0.18},{"label":"Investigar","x":0.72,"y":0.82},{"label":"Juntar dados","x":0.15,"y":0.82}]}'''
+
+[[visuais]]
+id = "curvas"
+secao = "agora"
+titulo = "D é a maior distância vertical entre as curvas"
+como = "Duas curvas acumuladas. Cada uma sobe de 0 a 100% dos valores. A barra amarela é o D do teste KS."
+alt = "Duas curvas em forma de S, uma deslocada para a direita, com uma barra vertical no ponto em que mais se separam"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M46 20V200H384" fill="none" stroke="#64748b" stroke-width="2"/><path d="M50 198C140 196 150 40 260 34L380 32" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M50 199C190 198 200 44 310 36L380 33" fill="none" stroke="#f472b6" stroke-width="4" stroke-dasharray="9 5"/><g class="move"><path d="M180 76V133" stroke="#facc15" stroke-width="6"/><path d="M172 76h16M172 133h16" stroke="#facc15" stroke-width="3"/></g><text x="172" y="64" font-size="20" font-weight="700" fill="#facc15" text-anchor="end">D</text><g font-size="16" font-weight="700"><text x="66" y="70" fill="#6aaeff">antes</text><text x="268" y="130" fill="#f472b6">depois</text></g><g font-size="15" fill="#a9b7c6"><text x="2" y="34">100%</text><text x="22" y="204">0</text><text x="214" y="224" text-anchor="middle">valor medido</text></g></svg>
+'''

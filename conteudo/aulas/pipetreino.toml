@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um pipeline de treino roda sempre os mesmos passos e tem duas portas: uma confere o dado antes de treinar, a outra compara o candidato com o modelo em uso."
+imagine = """
+Uma oficina de bicicletas tem uma folha presa na parede: receber, medir, trocar, testar, devolver. Quem chega novo segue a folha e faz igual. E há duas paradas obrigatórias: sem a ficha completa, a bicicleta não entra; sem passar no teste de freio, ela não sai.
+
+O notebook é ótimo para descobrir o que fazer. A folha na parede serve para repetir sem depender de quem descobriu.
+"""
+
+[preveja]
+intro = "O modelo diz se está na hora de trocar a corrente, pela quilometragem em milhares. Todo mês chega uma carga nova, e o pipeline treina de novo. O modelo em uso, `m1`, tem nota 75% em uma prova fixa. Dados inventados e pequenos."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+prova = ([[2], [4], [6], [8]], [0, 0, 1, 1])
+nota_em_uso, versao = 0.75, "m1"
+cargas = {"junho": ([[1], [3], [7], [9]], [0, 0, 1, 1]),
+          "julho": ([[1], [9]], [0, 1]),
+          "agosto": ([[1], [3], [7], [9]], [0, 1, 1, 1])}
+for mes, (km, trocou) in cargas.items():
+    if len(km) < 4:
+        print(f"{mes}: dado incompleto, fica {versao}")
+        continue
+    nota = DecisionTreeClassifier(random_state=0).fit(km, trocou).score(*prova)
+    if nota > nota_em_uso:
+        nota_em_uso, versao = nota, mes
+    print(f"{mes}: nota {nota:.0%}, fica {versao}")
+'''
+pergunta = "Chegam três cargas. Que versão está em uso no fim: `m1`, `junho` ou `agosto`?"
+resposta = "A de `junho`. Ela tirou 100% e passou o `m1`. Julho veio incompleto e nem treinou. Agosto treinou, tirou 75% e não passou na comparação."
+
+[rodar]
+intro = "Siga `versao`. Ela muda uma vez em três meses, e isso é bom: retreinar não é o mesmo que publicar."
+
+[[linhas]]
+n = 1
+faz = "Traz a árvore de decisão."
+porque = "É o passo de treino."
+[[linhas]]
+n = 3
+faz = "Guarda uma prova fixa, com perguntas e respostas."
+porque = "Todas as versões são julgadas pela mesma régua."
+[[linhas]]
+n = 4
+faz = "Guarda a nota e o nome do modelo em uso."
+porque = "É o adversário que cada candidato precisa vencer."
+[[linhas]]
+n = 5
+faz = "Guarda a carga de junho: quilometragem e se a corrente foi trocada."
+porque = "Quatro exemplos coerentes."
+[[linhas]]
+n = 6
+faz = "Guarda a de julho."
+porque = "Só dois exemplos: o envio falhou no meio."
+[[linhas]]
+n = 7
+faz = "Guarda a de agosto."
+porque = "Veio inteira, mas com um rótulo diferente."
+[[linhas]]
+n = 8
+faz = "Roda os mesmos passos para cada mês."
+porque = "Ninguém precisa lembrar a ordem."
+[[linhas]]
+n = 9
+faz = "Primeira porta: há exemplos suficientes?"
+porque = "Conferir antes evita gastar treino com dado ruim."
+[[linhas]]
+n = 10
+faz = "Registra a recusa."
+porque = "Uma parada em silêncio pareceria sucesso."
+[[linhas]]
+n = 11
+faz = "Passa para o próximo mês."
+porque = "O modelo antigo continua atendendo."
+[[linhas]]
+n = 12
+faz = "Treina e mede na prova."
+porque = "`*prova` entrega perguntas e respostas ao `score`."
+[[linhas]]
+n = 13
+faz = "Segunda porta: o candidato é melhor?"
+porque = "Um modelo novo não é melhor só por ser novo."
+[[linhas]]
+n = 14
+faz = "Troca a versão em uso."
+porque = "É o único lugar do programa que faz isso."
+[[linhas]]
+n = 15
+faz = "Mostra a nota e quem ficou."
+porque = "Este registro conta a história a quem for revisar."
+
+[quebre]
+intro = "A equipe automatizou o treino e esqueceu as portas. Toda versão nova vai para o ar."
+codigo = '''
+notas = {"junho": 1.0, "julho": 1.0, "agosto": 0.75}
+for mes, nota in notas.items():
+    versao = mes
+print(f"Em uso: {versao}, nota {notas[versao]:.0%}")
+'''
+ler = """
+No fim está em uso a versão de agosto, com 75%. A de junho tinha 100% e foi substituída.
+
+O programa roda todo mês, sem erro e sem ninguém. A automação sem comparação só faz o erro chegar mais cedo e com mais frequência.
+"""
+conserto = '''
+notas = {"junho": 1.0, "julho": 1.0, "agosto": 0.75}
+versao = "junho"
+for mes, nota in notas.items():
+    if nota > notas[versao]:
+        versao = mes
+print(f"Em uso: {versao}, nota {notas[versao]:.0%}")
+'''
+porque = "A troca só acontece dentro do `if`. Se houver empate, fica o que já está em uso: trocar tem risco e precisa de um motivo."
+
+[agora]
+pedido = "Um candidato tem média melhor, mas a oficina atende bicicletas comuns e elétricas. Recuse o candidato se algum tipo piorar mais de 2 pontos, mesmo com média maior."
+dica = "Faça uma lista com os tipos em que o candidato ficou abaixo do atual menos 0,02. Uma lista vazia conta como falso no `if`."
+solucao = '''
+em_uso = {"comuns": 0.80, "elétricas": 0.78}
+candidato = {"comuns": 0.98, "elétricas": 0.61}
+media_atual = sum(em_uso.values()) / 2
+media_nova = sum(candidato.values()) / 2
+print(f"Média: {media_atual:.3f} para {media_nova:.3f}")
+pioraram = [tipo for tipo in em_uso if candidato[tipo] < em_uso[tipo] - 0.02]
+print(f"Pioraram: {pioraram}")
+print("Decisão:", "recusar" if pioraram or media_nova <= media_atual else "promover")
+'''
+explica = "O candidato é recusado. As elétricas caíram de 78% para 61%, e a média subiu porque as comuns melhoraram. O guia do Google Cloud também pede que o desempenho seja consistente entre partes dos dados."
+
+[lembrar]
+resumo = "Passos fixos, dado conferido antes e candidato comparado depois."
+[[lembrar.perguntas]]
+p = "Quais são as duas portas de um pipeline de treino?"
+r = "A validação do dado, antes de treinar, e a validação do modelo contra o que está em uso, antes de promover."
+[[lembrar.perguntas]]
+p = "O que acontece com quem usa o sistema quando uma porta fecha?"
+r = "Nada de imediato: o modelo anterior continua atendendo, e a equipe recebe o aviso."
+[[lembrar.perguntas]]
+p = "Um pipeline agendado garante modelo novo todo mês?"
+r = "Não, e não deveria. Ele garante uma tentativa registrada todo mês."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Baylor e outros (2017), TFX: a TensorFlow-based production-scale machine learning platform"
+url = "https://doi.org/10.1145/3097983.3098021"
+apoia = "Uma plataforma que junta treino, análise e validação de dados e de modelos no lugar de scripts soltos. DOI 10.1145/3097983.3098021."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: entrega contínua e automação de pipelines de ML"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "A validação do dado e a do modelo como decisões automáticas do pipeline de nível 1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck e outros (2017), The ML test score: a rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "Testes de dados, modelo, infraestrutura e monitoramento para uso em produção. DOI 10.1109/BigData.2017.8258038."
+
+[[visuais]]
+id = "portas"
+secao = "rodar"
+titulo = "Duas portas separam treinar de publicar"
+como = "Fluxo de cima para baixo. As caixas amarelas são portas. Se uma fecha, o modelo antigo fica."
+alt = "Fluxo: carga, porta do dado, treino, porta do modelo e publicação; cada porta tem uma saída que mantém o modelo atual"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><rect x="20" y="12" width="190" height="38" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="37" font-size="16" fill="#e6edf3" text-anchor="middle">Carga do mês</text><path d="M115 50L115 64" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 64L119.8 54.1L110.2 54.1z" fill="#a9b7c6"/><rect x="20" y="64" width="190" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="115.0" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">Dado completo?</text><path d="M115 102L115 116" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 116L119.8 106.1L110.2 106.1z" fill="#a9b7c6"/><path d="M210 83L250 83" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 83L240.1 78.2L240.1 87.8z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M210 83L250 83"/></circle><rect x="254" y="61" width="132" height="44" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="320.0" y="79" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">se não</text><text x="320.0" y="99" font-size="15" fill="#e6edf3" text-anchor="middle">fica o atual</text><rect x="20" y="116" width="190" height="38" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="141" font-size="16" fill="#e6edf3" text-anchor="middle">Treino</text><path d="M115 154L115 168" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 168L119.8 158.1L110.2 158.1z" fill="#a9b7c6"/><rect x="20" y="168" width="190" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="115.0" y="193" font-size="16" fill="#e6edf3" text-anchor="middle">Melhor que o atual?</text><path d="M115 206L115 220" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 220L119.8 210.1L110.2 210.1z" fill="#a9b7c6"/><path d="M210 187L250 187" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 187L240.1 182.2L240.1 191.8z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M210 187L250 187"/></circle><rect x="254" y="165" width="132" height="44" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="320.0" y="183" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">se não</text><text x="320.0" y="203" font-size="15" fill="#e6edf3" text-anchor="middle">fica o atual</text><rect x="20" y="220" width="190" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="115.0" y="245" font-size="16" fill="#e6edf3" text-anchor="middle">Em uso</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M115 50V220"/></circle></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "Um candidato só tem dois fins possíveis"
+como = "Estados. Siga as setas a partir do candidato: ou é promovido, ou é recusado e guardado para estudo."
+alt = "Estados: candidato vai para em uso ou recusado; em uso vai para aposentado"
+spec = '''{"title":"","type":"state","represents":"a vida de uma versão","width":460,"states":[{"id":"c","label":"Candidato","col":0,"row":0,"initial":true},{"id":"u","label":"Em uso","col":1,"row":0},{"id":"r","label":"Recusado","col":0,"row":1,"final":true},{"id":"a","label":"Aposentado","col":1,"row":1,"final":true}],"transitions":[{"from":"c","to":"u","label":"vence"},{"from":"c","to":"r","label":"perde"},{"from":"u","to":"a","label":"é trocado"}]}'''

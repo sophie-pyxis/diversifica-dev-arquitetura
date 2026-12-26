@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A model can answer in batch, on demand or as a stream. The choice comes from the decision it supports: who is waiting, how long the answer stays valid and what triggers the calculation."
+imagine = """
+A kitchen can work in three ways. On Sunday, it cooks the lunch boxes for the whole week. At lunchtime, it makes each dish when someone orders. At a street party, the grill stays lit and each skewer goes on as soon as it arrives.
+
+The lunch box costs less per meal, but it was made before anyone knew how hungry the day would be. Cooking to order needs someone at the stove all the time, even with no customers.
+"""
+
+[preveja]
+intro = "Three decisions at an invented credit union. For each one, the code chooses a way to serve the model and counts the hours a machine is switched on each day. The hours are invented too."
+codigo = '''
+cases = [
+    ("weekly visit list", False, False),
+    ("limit requested in the app", True, False),
+    ("vault sensor", False, True),
+]
+for name, someone_waits, from_event in cases:
+    if someone_waits:
+        mode, hours = "on demand", 24
+    elif from_event:
+        mode, hours = "stream", 24
+    else:
+        mode, hours = "batch", 0.5
+    print(f"{name}: {mode}, {hours} h switched on per day")
+'''
+pergunta = "How many of the three decisions need a machine switched on all day: 1, 2 or 3?"
+resposta = "Two. The request in the app has a person waiting, and the sensor sends readings at any time. The visit list can be calculated overnight and stored."
+
+[rodar]
+intro = "Follow `mode` and `hours` on each turn. The complexity of the model plays no part in the choice: it depends on who uses the answer."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of decisions."
+porque = "The study starts from the decision, not from the model."
+
+[[linhas]]
+n = 2
+faz = "The visit list has nobody waiting and no event."
+porque = "The visiting team uses the same list all week."
+
+[[linhas]]
+n = 3
+faz = "The limit has a person standing at the screen."
+porque = "A slow calculation becomes a slow experience for that person."
+
+[[linhas]]
+n = 4
+faz = "The sensor has nobody waiting, but it produces events."
+porque = "A suspicious reading loses value if someone looks at it only tomorrow."
+
+[[linhas]]
+n = 6
+faz = "Goes through the cases and unpacks the three fields."
+porque = "Each case answers the same two questions."
+
+[[linhas]]
+n = 7
+faz = "Asks first whether someone is waiting."
+porque = "This condition is the strictest, so it comes first."
+
+[[linhas]]
+n = 8
+faz = "Chooses on demand, with a machine on for 24 hours."
+porque = "Someone may ask at 3 in the morning, and the machine must be ready."
+
+[[linhas]]
+n = 9
+faz = "If nobody waits, asks whether the input arrives as an event."
+porque = "An event is a fact that happens at no fixed time."
+
+[[linhas]]
+n = 10
+faz = "Chooses a stream, also with 24 hours."
+porque = "The program takes each event as it arrives and keeps state between events."
+
+[[linhas]]
+n = 11
+faz = "Handles the remaining case."
+porque = "With nobody waiting and no event, the calculation can have a fixed time."
+
+[[linhas]]
+n = 12
+faz = "Chooses batch, with half an hour of machine time."
+porque = "The machine starts, calculates everything, stores it and switches off."
+
+[[linhas]]
+n = 13
+faz = "Shows the choice and the hours."
+porque = "The hours switched on are a large part of the bill when you rent machines."
+
+[arquitetura]
+decisao = "For the limit requested in the app, the credit union chose on demand, with an answer within 1 second and an interim rule if the model goes down. The price is keeping at least two machines on, even overnight, so that losing one does not stop the service."
+validade = "Review it if the person stops waiting at the screen. If limits come to be reviewed once a month and sent by message, batch solves it with lower cost and fewer pieces that can fail."
+[[arquitetura.opcoes]]
+nome = "On demand"
+ganha = "Uses the data as it is now and serves people who joined today."
+custa = "Machines on all day, and a model failure reaches the person at once."
+motivo = "Chosen: someone is waiting, and the income they entered has changed a moment ago."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Overnight batch"
+ganha = "Cheap, and the result can be checked before use."
+custa = "The answer ages until the next night."
+motivo = "Turned down for the limit: it does not know anyone who joined today. It is still right for the visit list."
+[[arquitetura.opcoes]]
+nome = "Stream"
+ganha = "Reacts to each event and sees sequences."
+custa = "State, order and repeated events to look after."
+motivo = "Turned down: a single request needs no memory between events."
+
+[quebre]
+intro = "The limit was moved to batch to save money. Nina joined this morning."
+codigo = '''
+scores_from_last_night = {"Caio": 0.82, "Rosa": 0.64}
+for person in ["Rosa", "Nina"]:
+    print(person, scores_from_last_night[person])
+'''
+ler = """
+Rosa gets her score. Then comes `KeyError: 'Nina'`: last night's table does not have this person.
+
+The fault is not in the model. The table was calculated before Nina existed in the system, and her decision is now.
+"""
+conserto = '''
+scores_from_last_night = {"Caio": 0.82, "Rosa": 0.64}
+for person in ["Rosa", "Nina"]:
+    score = scores_from_last_night.get(person)
+    source = "nightly model" if score is not None else "interim rule"
+    print(person, score, source)
+'''
+porque = 'The fix gives a route to people who are not in the table and says which route was used. The interim rule, written beforehand, can be "send it to a person". If many people end up there, batch is the wrong way to serve this decision.'
+
+[agora]
+pedido = """
+The on-demand service receives 500 requests a second, and each one takes 0.05 seconds. One machine handles 8 requests at a time, and you want to use only 60% of it to cope with peaks.
+
+Work out how many requests are in progress at the same time and how many machines you need. Add one spare.
+"""
+dica = "Requests in progress = arrivals per second × seconds each one takes. This is Little's law, and it uses averages. `math.ceil` rounds up."
+solucao = '''
+import math
+
+arriving = 500
+seconds = 0.05
+per_machine = 8
+target_use = 0.6
+in_progress = arriving * seconds
+machines = math.ceil(in_progress / (per_machine * target_use)) + 1
+print(f"Requests in progress: {in_progress:.0f}")
+print(f"Machines: {machines}")
+'''
+explica = "There are 25 requests in progress. With the headroom, each machine handles 4.8, so you need 6, plus 1 spare. The sum uses averages. Measure the slowest requests too, because that is where people give up."
+
+[lembrar]
+resumo = "Ask who is waiting and what triggers the calculation before asking which service to use."
+[[lembrar.perguntas]]
+p = "Does a heavy model always have to run in batch?"
+r = "No. Its weight affects the cost, but the use decides. If someone is waiting, shrink the model, get a bigger machine or change the journey."
+[[lembrar.perguntas]]
+p = "What risk belongs to batch?"
+r = "The answer ages between runs and does not cover anyone who arrived later."
+[[lembrar.perguntas]]
+p = "What do you do if the on-demand model goes down?"
+r = "Follow an interim rule agreed beforehand and record that it was used."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google for Developers: static versus dynamic inference"
+url = "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference"
+apoia = "The difference between calculating ahead and storing, and calculating when someone asks."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: endpoints for inference"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints"
+apoia = "Online endpoints for real-time answers and batch endpoints for long-running jobs."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Paleyes, Urma and Lawrence (2022), Challenges in Deploying Machine Learning: A Survey of Case Studies"
+url = "https://doi.org/10.1145/3533378"
+apoia = "Published reports show difficulties at every stage of putting a model into production. DOI 10.1145/3533378."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Three kitchens, three ways to answer"
+como = "Illustration. On the left, food made ahead and stored; in the centre, one dish per order; on the right, a grill that is always lit."
+alt = "A stack of lunch boxes, a plate next to a bell and a grill with skewers over a flame"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="10" y="176" width="380" height="8" fill="#8a6d3b"/><g stroke="#0f1419" stroke-width="2"><rect x="26" y="142" width="94" height="34" rx="6" fill="#6aaeff"/><rect x="26" y="106" width="94" height="34" rx="6" fill="#34d399"/><rect x="26" y="70" width="94" height="34" rx="6" fill="#c084fc"/></g><g fill="#0f1419"><rect x="62" y="82" width="22" height="7" rx="3"/><rect x="62" y="118" width="22" height="7" rx="3"/><rect x="62" y="154" width="22" height="7" rx="3"/></g><ellipse cx="184" cy="166" rx="40" ry="10" fill="#e6edf3"/><path d="M156 162q28-34 56 0z" fill="#fb8b8b"/><path d="M160 108q2-12 0-22M184 108q3-12 0-24M208 108q2-12 0-22" stroke="#a9b7c6" stroke-width="3" fill="none"/><path d="M226 174q0-24 18-24t18 24z" fill="#facc15"/><circle cx="244" cy="146" r="4" fill="#facc15"/><rect x="286" y="130" width="96" height="12" rx="3" fill="#94a3b8"/><path d="M294 142v34M374 142v34" stroke="#94a3b8" stroke-width="5"/><g fill="#fb923c"><path d="M314 174q-10-16 2-28 10 14 4 28zM336 174q-10-16 2-28 10 14 4 28zM358 174q-10-16 2-28 10 14 4 28z"/></g><g class="move"><path d="M294 118h80" stroke="#d6b98c" stroke-width="4"/><g fill="#f472b6"><rect x="306" y="110" width="14" height="16" rx="3"/><rect x="328" y="110" width="14" height="16" rx="3"/><rect x="350" y="110" width="14" height="16" rx="3"/></g></g><g fill="#e6edf3" font-size="17" font-weight="700" text-anchor="middle"><text x="73" y="212">batch</text><text x="204" y="212">on demand</text><text x="334" y="212">stream</text></g></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "linhas"
+titulo = "Two questions lead to the way of serving"
+como = "Decision tree. Start at the top and follow the answer that fits your decision."
+alt = "First question: is someone waiting? Yes leads to on demand. No leads to the second: does it arrive as an event? Yes leads to stream, no leads to batch"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M130 62V170"/><path d="M130 100H288V112"/><path d="M288 154V162H200V196"/><path d="M288 162H330V196"/></g><g fill="#a9bdd3"><path d="M123 164h14l-7 12zM281 106h14l-7 12zM193 190h14l-7 12zM323 190h14l-7 12z"/></g><g stroke-width="2"><rect x="30" y="18" width="200" height="44" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="196" y="118" width="184" height="40" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="24" y="178" width="124" height="48" rx="10" fill="#1d3450" stroke="#6aaeff"/><rect x="156" y="204" width="96" height="48" rx="10" fill="#4a3f16" stroke="#facc15"/><rect x="282" y="204" width="96" height="48" rx="10" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="130" y="46">Is someone waiting?</text><text x="288" y="144">Arrives as an event?</text><g font-weight="700"><text x="86" y="208">On demand</text><text x="204" y="234">Stream</text><text x="330" y="234">Batch</text></g></g><g fill="#a9b7c6" font-size="15"><text x="92" y="144" text-anchor="end">yes</text><text x="238" y="92">no</text><text x="190" y="186" text-anchor="end">yes</text><text x="342" y="184">no</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M130 62V100H288V162H330V200"/></circle></svg>
+'''
+
+[[visuais]]
+id = "horas"
+secao = "lembrar"
+titulo = "When nobody waits, the machine can switch off"
+como = "Bars with the hours a machine is on each day in each case of the lesson. The numbers are invented."
+alt = "Bars: batch half an hour, on demand 24 hours, stream 24 hours"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"hours on per day","x":["Batch","On demand","Stream"],"series":[{"name":"Hours","values":[0.5,24,24]}]}'''

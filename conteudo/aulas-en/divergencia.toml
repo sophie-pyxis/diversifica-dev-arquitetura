@@ -1,0 +1,175 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A divergence sums up in one number how much two distributions differ. Kullback-Leibler (**KL**) depends on the direction and can be infinite. Jensen-Shannon (**JS**) is the same both ways and has a ceiling."
+imagine = """
+You pack for a trip based on the weather forecast. Someone who expected sun and met snow suffers a lot. Someone who expected snow and met sun carried extra weight, but took the coat off. The mistake between the same two places has different sizes, depending on what you expected.
+
+KL measures that surprise: which distribution you expected and which one you found.
+"""
+
+[preveja]
+intro = "A music school compares demand for three instruments: guitar, piano and drums. `p` is last year's proportion and `q` is this year's. The numbers are invented. `log` is the natural logarithm, which turns \"how many times larger\" into a number you can add up."
+codigo = '''
+from math import log
+
+p = [0.5, 0.3, 0.2]
+q = [0.3, 0.3, 0.4]
+
+def kl(a, b):
+    return sum(x * log(x / y) for x, y in zip(a, b) if x > 0)
+
+middle = [(x + y) / 2 for x, y in zip(p, q)]
+js = (kl(p, middle) + kl(q, middle)) / 2
+print(f"KL from p to q: {kl(p, q):.4f}")
+print(f"KL from q to p: {kl(q, p):.4f}")
+print(f"JS: {js:.4f}")
+'''
+pergunta = "Both KL values use the same numbers, in swapped order. Do they come out equal or different?"
+resposta = "Different: 0.1168 and 0.1240. KL weights each difference by the first distribution, so the order matters. JS, 0.0296, would be the same if you swapped `p` and `q`."
+
+[rodar]
+intro = "Look at the `middle` box before JS. It is the average of the two demands, and each side is compared with that middle ground."
+
+[[linhas]]
+n = 1
+faz = "Brings in the natural logarithm."
+porque = 'With it, "double" and "half" have the same size and opposite signs.'
+
+[[linhas]]
+n = 3
+faz = "Keeps last year's demand."
+porque = "It is the reference. The three parts add up to 1."
+
+[[linhas]]
+n = 4
+faz = "Keeps this year's demand."
+porque = "Piano stayed the same; guitar fell and drums rose."
+
+[[linhas]]
+n = 6
+faz = "Defines KL for `a` relative to `b`."
+porque = "Giving the sum a name stops you swapping the order without noticing."
+
+[[linhas]]
+n = 7
+faz = "Adds up, for each category, `x` times the logarithm of `x / y`, skipping `x` equal to zero."
+porque = "A category that does not occur in `a` causes `a` no surprise."
+
+[[linhas]]
+n = 9
+faz = "Works out the average of the two lists, item by item."
+porque = "The middle is never zero where one of the sides has something."
+
+[[linhas]]
+n = 10
+faz = "Averages the KL from each side to the middle."
+porque = "This is the definition of JS. Both sides enter equally, so the order disappears."
+
+[[linhas]]
+n = 11
+faz = "Shows KL in one direction."
+porque = "The unit is called a nat, because of the natural logarithm."
+
+[[linhas]]
+n = 12
+faz = "Shows KL in the other direction."
+porque = "Same pair, another number. Always say which one is the reference."
+
+[[linhas]]
+n = 13
+faz = "Shows JS."
+porque = "Its ceiling, in nats, is `log(2)`, about 0.693."
+
+[quebre]
+intro = "This year the school started ukulele lessons. Last year, that category did not exist."
+codigo = '''
+from math import log
+
+p = [0.6, 0.4, 0.0]
+q = [0.5, 0.3, 0.2]
+print(sum(x * log(x / y) for x, y in zip(q, p) if x > 0))
+'''
+ler = "The last line says `ZeroDivisionError`: in the third category, `y` is zero. Python stopped because of the division. In mathematics, KL here is infinite: something the reference considered impossible has happened."
+conserto = '''
+from math import log
+
+p = [0.6, 0.4, 0.0]
+q = [0.5, 0.3, 0.2]
+middle = [(x + y) / 2 for x, y in zip(p, q)]
+js = 0
+for a in (p, q):
+    js += sum(x * log(x / m) for x, m in zip(a, middle) if x > 0) / 2
+print(f"JS: {js:.4f}")
+'''
+porque = "JS compares each side with the middle, which is 0.1 in the third category. The result is finite. Replacing the zero with a very small number also avoids the error, but then the answer depends on the number you chose."
+
+[agora]
+pedido = "The SciPy library has a `jensenshannon` function. Compare its value with your JS for `p = [0.7, 0.3]` and `q = [0.5, 0.5]`, with `base=2`. Test the extreme case too, `[1, 0]` against `[0, 1]`."
+dica = "The function returns the **distance**, which is the square root of the divergence. Square it to get back to the divergence."
+solucao = '''
+from scipy.spatial.distance import jensenshannon
+
+distance = jensenshannon([0.7, 0.3], [0.5, 0.5], base=2)
+print(f"Distance: {distance:.4f}")
+print(f"Divergence in bits: {distance ** 2:.4f}")
+print(f"Maximum: {jensenshannon([1, 0], [0, 1], base=2):.1f}")
+'''
+explica = "The distance, 0.174, is almost six times the divergence, 0.0303. A threshold of 0.1 would fire with one and not with the other. Before you copy a threshold, find out whether the tool uses the divergence or its square root, and in which base."
+
+[lembrar]
+resumo = "KL has a direction and can blow up; JS is symmetrical and has a ceiling. Always check the square root and the base."
+[[lembrar.perguntas]]
+p = "Why is KL not a distance?"
+r = "Because the value from `p` to `q` can differ from the value from `q` to `p`."
+[[lembrar.perguntas]]
+p = "When is JS more practical than KL?"
+r = "When new or rare categories turn up, and when you want a known ceiling."
+[[lembrar.perguntas]]
+p = "Does a high JS say that the model got worse?"
+r = "No. It says that the distributions differ. The effect on the model is measured with outcomes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lin (1991), Divergence measures based on the Shannon entropy"
+url = "https://doi.org/10.1109/18.61115"
+apoia = "The Jensen-Shannon divergence, finite and bounded, which does not require both distributions to share the same possible categories. DOI 10.1109/18.61115."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Endres and Schindelin (2003), A new metric for probability distributions"
+url = "https://doi.org/10.1109/TIT.2003.813506"
+apoia = "A bounded measure, a close relative of Jensen-Shannon, that follows the rules of a distance. DOI 10.1109/TIT.2003.813506."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SciPy: jensenshannon"
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html"
+apoia = "The function returns the distance, that is, the square root of the divergence, and accepts the base of the logarithm."
+
+[[visuais]]
+id = "mala"
+secao = "imagine"
+titulo = "The size of the surprise depends on what you expected"
+como = "Illustration. On the left, a beach bag in the snow. On the right, a winter bag on the beach. It is the same pair of places, with different mistakes."
+alt = "A suitcase with sunglasses under snowflakes and a suitcase with a scarf under a strong sun"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="200" height="240" fill="#1e3a5f"/><rect x="200" width="200" height="240" fill="#5b4a1a"/><path d="M0 190q50-18 100 0t100 0v50H0z" fill="#e6edf3"/><path d="M200 190q50-14 100 0t100 0v50H200z" fill="#d6b36a"/><g class="move" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M40 40v20M30 50h20M33 43l14 14M47 43L33 57M150 30v20M140 40h20M143 33l14 14M157 33l-14 14M96 64v16M88 72h16"/></g><circle cx="350" cy="50" r="24" fill="#facc15"/><g stroke="#facc15" stroke-width="4" stroke-linecap="round"><path d="M350 14v-8M314 50h-8M324 24l-6-6M324 76l-6 6M350 86v8M386 50h8M376 24l6-6M376 76l6 6"/></g><g stroke="#0f1419" stroke-width="2"><path d="M84 112v-14h32v14" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="48" y="112" width="104" height="78" rx="8" fill="#f472b6"/><path d="M284 112v-14h32v14" fill="none" stroke="#a9b7c6" stroke-width="5"/><rect x="248" y="112" width="104" height="78" rx="8" fill="#6aaeff"/></g><g fill="#14181d"><circle cx="84" cy="148" r="13"/><circle cx="116" cy="148" r="13"/><path d="M84 145h32" stroke="#14181d" stroke-width="4"/></g><path d="M272 140q28 18 56 0v12q-28 18-56 0zM314 152l8 28h-14l-6-26z" fill="#ef4444"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="220" fill="#14181d">expected sun</text><text x="300" y="220" fill="#14181d">expected snow</text></g></svg>
+'''
+
+[[visuais]]
+id = "procura"
+secao = "rodar"
+titulo = "Guitar fell, drums rose, piano stayed"
+como = "Bars in pairs. Blue is last year and yellow is this year. The white line marks the middle used by JS."
+alt = "Guitar from 50 to 30 per cent, piano 30 in both years, drums from 20 to 40 per cent"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 204H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="40" y="54" width="42" height="150"/><rect x="164" y="114" width="42" height="90"/><rect x="288" y="144" width="42" height="60"/></g><g fill="#facc15"><rect x="86" y="114" width="42" height="90"/><rect x="210" y="114" width="42" height="90"/><rect x="334" y="84" width="42" height="120"/></g><g stroke="#fff" stroke-width="3" stroke-dasharray="6 4"><path d="M36 84h96M160 114h96M284 114h96"/></g><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="61" y="46">50%</text><text x="107" y="106">30%</text><text x="185" y="106">30%</text><text x="231" y="106">30%</text><text x="309" y="136">20%</text><text x="355" y="76">40%</text></g><g font-size="16" fill="#a9b7c6" text-anchor="middle"><text x="84" y="228">guitar</text><text x="208" y="228">piano</text><text x="332" y="228">drums</text></g><g font-size="15" fill="#e6edf3"><rect x="150" y="14" width="14" height="14" fill="#6aaeff"/><text x="170" y="27">last year</text><rect x="276" y="14" width="14" height="14" fill="#facc15"/><text x="296" y="27">this year</text></g></svg>
+'''
+
+[[visuais]]
+id = "escolher"
+secao = "lembrar"
+titulo = "The choice depends on zeros and direction"
+como = "Two cards. Read the properties of each measure before choosing one for your alert."
+alt = "JS: same value both ways, accepts a new category, has a ceiling. KL: has a direction, infinite with a zero in the reference, no ceiling"
+spec = '''{"type":"options","title":"","represents":"two measures","options":[{"title":"JS for alerts","points":["Same both ways","Accepts new categories","Has a ceiling"],"recommended":true},{"title":"KL with care","points":["Has a direction","Infinite with a zero","No ceiling"]}]}'''

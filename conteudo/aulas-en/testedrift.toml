@@ -1,0 +1,178 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A distribution test answers whether the difference could be chance alone. It does not answer whether the difference is large. With a lot of data, almost every difference stops being chance, even one that does not matter."
+imagine = """
+A kitchen scale does not notice a grain of salt. A laboratory scale does. The grain weighs the same on both; what changed is the precision of the instrument.
+
+More data works like a better scale. The test starts to notice tiny differences. Deciding whether one more grain spoils the recipe is still the cook's job.
+"""
+
+[preveja]
+intro = """
+A website compares how people choose to get in touch: app, phone or front desk. The reference is 60%, 30% and 10%. Today it was 59%, 30.5% and 10.5%. The **chi-squared** test compares counts in categories. The code uses the same proportions with 1,000 and with 100,000 people.
+
+The **p-value** is the chance of seeing a difference this size or larger if nothing had changed.
+"""
+codigo = '''
+from scipy.stats import chisquare
+
+reference = [0.60, 0.30, 0.10]
+today = [0.59, 0.305, 0.105]
+for people in [1000, 100000]:
+    observed = [round(p * people) for p in today]
+    expected = [p * people for p in reference]
+    test = chisquare(observed, expected)
+    largest = max(abs(h - r) for h, r in zip(today, reference))
+    print(f"{people}: p = {test.pvalue:.4f}, largest = {largest:.3f}")
+'''
+pergunta = "The proportions are the same on both turns. Does the p-value stay the same, rise or fall when there are 100 times more people?"
+resposta = "It falls, from 0.7788 to a number so small that it shows as 0.0000. The largest difference is still 1 percentage point. What changed is the certainty that it exists, not its size."
+
+[rodar]
+intro = "Compare the two columns of output. `p` depends on the amount of data. `largest` does not."
+
+[[linhas]]
+n = 1
+faz = "Brings in the chi-squared test from the SciPy library."
+porque = "It is for categories, such as the way of getting in touch."
+
+[[linhas]]
+n = 3
+faz = "Keeps the reference proportions."
+porque = "This is what you would expect if nothing had changed."
+
+[[linhas]]
+n = 4
+faz = "Keeps today's proportions."
+porque = "The change is 1 percentage point at most."
+
+[[linhas]]
+n = 5
+faz = "Repeats with two numbers of people."
+porque = "It is the only thing that changes between the turns."
+
+[[linhas]]
+n = 6
+faz = "Turns today's proportions into counts."
+porque = "The test works with counts, not with percentages."
+
+[[linhas]]
+n = 7
+faz = "Works out the expected counts."
+porque = "Observed and expected must add up to the same total."
+
+[[linhas]]
+n = 8
+faz = "Runs the test."
+porque = "For each category, it adds the squared difference divided by the expected count."
+
+[[linhas]]
+n = 9
+faz = "Works out the largest difference between the proportions."
+porque = "It is a measure of size, also called the effect."
+
+[[linhas]]
+n = 10
+faz = "Shows both answers."
+porque = "`0.0000` is rounding. The p-value is very small, but it is not zero."
+
+[quebre]
+intro = "The automatic alert uses a single rule: a p-value below 0.05 triggers retraining. The website has 100,000 visits a day."
+codigo = '''
+from scipy.stats import chisquare
+
+p_value = chisquare([59000, 30500, 10500], [60000, 30000, 10000]).pvalue
+print("retrain" if p_value < 0.05 else "keep")
+'''
+ler = 'The program says to retrain because of 1 percentage point. With this volume, almost every day will have a "significant" difference. In statistics, the word means "hard to explain by chance alone". It does not mean important.'
+conserto = '''
+from scipy.stats import chisquare
+
+p_value = chisquare([59000, 30500, 10500], [60000, 30000, 10000]).pvalue
+effect, minimum = 0.01, 0.05
+if p_value < 0.05 and effect >= minimum:
+    print("investigate")
+else:
+    print("small, record it only")
+'''
+porque = "The new rule asks for both: that it is not chance and that it is large enough to matter. The 5-point minimum is a business choice, made beforehand. Even when both hold, the first step is to investigate, not to retrain."
+
+[agora]
+pedido = "For continuous numbers, such as waiting time, use the **Kolmogorov-Smirnov** (KS) test. It returns `D`, the largest distance between the two cumulative curves, from 0 to 1. Generate two samples of 50,000 values with a shift of 0.03 and another two with 0.5. Compare `D` and the p-value."
+dica = "`ks_2samp(before, after)` returns `statistic`, which is `D`, and `pvalue`. Use `np.random.default_rng(3)` to repeat the draw."
+solucao = '''
+import numpy as np
+from scipy.stats import ks_2samp
+
+for shift in [0.03, 0.5]:
+    generator = np.random.default_rng(3)
+    before = generator.normal(0, 1, 50000)
+    after = generator.normal(shift, 1, 50000)
+    test = ks_2samp(before, after)
+    print(f"{shift}: D = {test.statistic:.2f}, p < 0.05? {test.pvalue < 0.05}")
+'''
+explica = "Both cases are below 0.05, but `D` is 0.01 in one and 0.19 in the other. The p-value does not tell them apart; the size does. KS assumes continuous numbers. With many repeated values, or with categories, prefer chi-squared."
+
+[lembrar]
+resumo = 'The p-value asks "is it there?"; the effect asks "does it matter?". The alert needs both answers.'
+[[lembrar.perguntas]]
+p = "Is the p-value the chance that nothing changed?"
+r = "No. It is the chance of seeing a difference like this, or larger, assuming that nothing changed."
+[[lembrar.perguntas]]
+p = "Which test do you use for categories and which for continuous numbers?"
+r = "Chi-squared for counts in categories; KS for continuous numbers."
+[[lembrar.perguntas]]
+p = "With little data, does a high p-value prove that nothing changed?"
+r = "No. There may be too little data to notice the change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lin, Lucas and Shmueli (2013), Too Big to Fail: Large Samples and the p-Value Problem"
+url = "https://doi.org/10.1287/isre.2013.0480"
+apoia = "In very large samples, p-values go quickly to zero, and relying on them alone leads to claims with no practical importance. DOI 10.1287/isre.2013.0480."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wasserstein and Lazar (2016), The ASA Statement on p-Values: Context, Process, and Purpose"
+url = "https://doi.org/10.1080/00031305.2016.1154108"
+apoia = "The position of the American Statistical Association on the proper use of p-values. DOI 10.1080/00031305.2016.1154108."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SciPy: ks_2samp"
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html"
+apoia = "The test compares two samples from continuous distributions and returns the statistic and the p-value."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SciPy: chisquare"
+url = "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html"
+apoia = "The test takes observed and expected frequencies, by category."
+
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "The grain is the same; the scale notices more"
+como = "Illustration. On the left, little data: the scale reads zero. On the right, a lot of data: it notices the grain."
+alt = "Two scales with a grain of salt: the kitchen one shows 0 grams and the laboratory one shows 0.0001 grams"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect y="196" width="400" height="10" fill="#8a6d3b"/><rect x="40" y="118" width="120" height="10" rx="5" fill="#cbd5e1"/><path d="M92 128h16v14H92z" fill="#94a3b8"/><path d="M46 142h108l12 54H34z" fill="#6aaeff"/><rect x="66" y="154" width="68" height="28" rx="4" fill="#0f1419"/><rect x="240" y="70" width="122" height="126" rx="8" fill="none" stroke="#a9b7c6" stroke-width="3"/><rect x="252" y="118" width="98" height="8" rx="4" fill="#cbd5e1"/><path d="M294 126h14v16h-14z" fill="#94a3b8"/><rect x="240" y="142" width="122" height="54" rx="6" fill="#34d399"/><rect x="252" y="154" width="98" height="28" rx="4" fill="#0f1419"/><g class="move" fill="#fff"><rect x="97" y="110" width="7" height="7"/><rect x="298" y="110" width="7" height="7"/></g><g font-family="monospace" font-size="18" font-weight="700" fill="#facc15" text-anchor="middle"><text x="100" y="174">0 g</text><text x="301" y="174">0.0001 g</text></g><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="100" y="228">little data</text><text x="301" y="228">a lot of data</text></g></svg>
+'''
+
+[[visuais]]
+id = "quadrante"
+secao = "quebre"
+titulo = "Only one corner of the map calls for investigation"
+como = "Quadrant. To the right, the certainty that it is not chance; upwards, the size of the difference."
+alt = "The lesson's website sits at the bottom right: certain and small. The top right holds the case that needs investigation, the top left lacks data"
+spec = '''{"type":"quadrant","tipos":{"risk":"Case"},"title":"","represents":"certainty and size of the difference","x":{"label":"Certainty","low":"may be chance","high":"not chance"},"y":{"label":"Size","low":"small","high":"large"},"points":[{"label":"Lesson site","x":0.72,"y":0.18},{"label":"Investigate","x":0.72,"y":0.82},{"label":"Gather data","x":0.15,"y":0.82}]}'''
+
+[[visuais]]
+id = "curvas"
+secao = "agora"
+titulo = "D is the largest vertical distance between the curves"
+como = "Two cumulative curves. Each one rises from 0 to 100% of the values. The yellow bar is the D of the KS test."
+alt = "Two S-shaped curves, one shifted to the right, with a vertical bar where they are furthest apart"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M46 20V200H384" fill="none" stroke="#64748b" stroke-width="2"/><path d="M50 198C140 196 150 40 260 34L380 32" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M50 199C190 198 200 44 310 36L380 33" fill="none" stroke="#f472b6" stroke-width="4" stroke-dasharray="9 5"/><g class="move"><path d="M180 76V133" stroke="#facc15" stroke-width="6"/><path d="M172 76h16M172 133h16" stroke="#facc15" stroke-width="3"/></g><text x="172" y="64" font-size="20" font-weight="700" fill="#facc15" text-anchor="end">D</text><g font-size="16" font-weight="700"><text x="66" y="70" fill="#6aaeff">before</text><text x="268" y="130" fill="#f472b6">after</text></g><g font-size="15" fill="#a9b7c6"><text x="2" y="34">100%</text><text x="22" y="204">0</text><text x="214" y="224" text-anchor="middle">measured value</text></g></svg>
+'''

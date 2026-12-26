@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A model is judged on examples it has never seen. If any information from those examples gets into training, the score no longer means anything."
+imagine = """
+People preparing for a driving theory test work through many mock papers. If the official test repeats the mock questions, the score shows memory, not whether the person knows the rules. The test works only when the questions are new.
+
+Data plays three roles. The **training set** teaches. The **validation set** helps you choose between models, like a mock paper. The **test set** is the official test, used once.
+"""
+
+[preveja]
+intro = "Here the answers are **drawn at random**, like heads or tails. There is no pattern to learn. The best honest result on new examples is close to 50%."
+codigo = '''
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+readings = np.random.default_rng(1).normal(size=(400, 10))
+answers = np.random.default_rng(3).integers(0, 2, size=400)
+parts = train_test_split(readings, answers, test_size=0.5, random_state=0)
+train, test, y_train, y_test = parts
+model = DecisionTreeClassifier(random_state=0).fit(train, y_train)
+print(f"Correct on training: {model.score(train, y_train):.0%}")
+print(f"Correct on test: {model.score(test, y_test):.0%}")
+'''
+pergunta = "The model learned from random answers. What score does it show on the training set: about 50%, about 75% or 100%?"
+resposta = "100% on the training set and 52% on the test set. The tree grew until it had memorised every example. On the test set it is guessing, and the number is close to half."
+
+[rodar]
+intro = "Compare the last two lines. The same tree looks perfect or useless. What changes is who asks the question."
+
+[[linhas]]
+n = 1
+faz = "Brings in NumPy, which creates tables of numbers."
+porque = "We are going to make data with no pattern."
+[[linhas]]
+n = 2
+faz = "Brings in the function that splits the data."
+porque = "A random split stops the order of the file from deciding what goes into the test set."
+[[linhas]]
+n = 3
+faz = "Brings in the decision tree."
+porque = "With no size limit, it is able to memorise."
+[[linhas]]
+n = 5
+faz = "Makes 400 examples with 10 readings each."
+porque = "The readings are noise. The number in `default_rng` is the seed: with it, the draw comes out the same on every run."
+[[linhas]]
+n = 6
+faz = "Draws the answer for each example, 0 or 1."
+porque = "It is a coin toss: nobody can predict it."
+[[linhas]]
+n = 7
+faz = "Splits the data, half for training and half for testing."
+porque = "The split happens before any learning."
+[[linhas]]
+n = 8
+faz = "Names each part."
+porque = "The answers stay with their examples."
+[[linhas]]
+n = 9
+faz = "Trains on the training part only."
+porque = "The test set stays put away."
+[[linhas]]
+n = 10
+faz = "Measures the score on examples the model has already seen."
+porque = "This score measures memory."
+[[linhas]]
+n = 11
+faz = "Measures the score on new examples."
+porque = "This score estimates what happens in real use."
+
+[quebre]
+intro = "The answers are still random. Before splitting, the team chose the 20 readings \"most related to the answer\" out of 5,000, looking at **all** the examples."
+codigo = '''
+import numpy as np
+from sklearn.feature_selection import SelectKBest
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+rng = np.random.default_rng(5)
+readings = rng.normal(size=(200, 5000))
+answers = rng.integers(0, 2, size=200)
+best = SelectKBest(k=20).fit_transform(readings, answers)
+train, test, y_train, y_test = train_test_split(best, answers, random_state=0)
+model = KNeighborsClassifier().fit(train, y_train)
+print(f"Correct on test: {model.score(test, y_test):.0%}")
+'''
+ler = """
+The score was 78% with random answers. That cannot hold: there is nothing to learn.
+
+Choosing the readings used the answers in the test set. Among 5,000 columns of noise, some match the answers by chance, and those are the ones that were kept. This is called **leakage**: information that would not exist when the model is used got into its construction.
+"""
+conserto = '''
+import numpy as np
+from sklearn.feature_selection import SelectKBest
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+rng = np.random.default_rng(5)
+readings = rng.normal(size=(200, 5000))
+answers = rng.integers(0, 2, size=200)
+train, test, y_train, y_test = train_test_split(readings, answers, random_state=0)
+selector = SelectKBest(k=20).fit(train, y_train)
+model = KNeighborsClassifier().fit(selector.transform(train), y_train)
+print(f"Correct on test: {model.score(selector.transform(test), y_test):.0%}")
+'''
+porque = "Split first. Then choose readings, calculate averages and train with the training part only. The score fell to 50%, what you expect from guessing. The `Pipeline` class in scikit-learn helps you keep this order."
+
+[agora]
+pedido = "Now there is a pattern, with 20% of the answers swapped on purpose. Try trees of size 1, 3 and 9, choose by **validation**, and only then look at the test set."
+dica = "Use rows 0 to 299 for training, 300 to 449 for validation and 450 to 599 for testing."
+solucao = '''
+import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+rng = np.random.default_rng(1)
+x = rng.normal(size=(600, 3))
+y = (x[:, 0] > 0) ^ (rng.random(600) < 0.2)
+scores = {}
+for size in [1, 3, 9]:
+    model = DecisionTreeClassifier(max_depth=size, random_state=0).fit(x[:300], y[:300])
+    scores[size] = model.score(x[300:450], y[300:450])
+    print(f"Size {size}: train {model.score(x[:300], y[:300]):.0%}, validation {scores[size]:.0%}")
+best = max(scores, key=scores.get)
+final = DecisionTreeClassifier(max_depth=best, random_state=0).fit(x[:300], y[:300])
+print(f"Chosen: {best}. Test, once only: {final.score(x[450:], y[450:]):.0%}")
+'''
+explica = "The size 9 tree wins on training and loses on validation: it memorised the swapped answers. The choice uses the validation set, and the test set appears once, at the end. With 20% of answers swapped, no model gets far above 80%."
+
+[lembrar]
+resumo = "Split before anything else, choose by validation and open the test set once."
+[[lembrar.perguntas]]
+p = "Why not choose the model by its test score?"
+r = "Because the choice then depends on the test set. After many attempts, the best score includes luck."
+[[lembrar.perguntas]]
+p = "Give an example of leakage that is hard to notice."
+r = "Calculating a column's average over all the data before splitting, or having the same person in both the training and the test set."
+[[lembrar.perguntas]]
+p = "Does a random split always work?"
+r = "No. If the model will predict the future, the test set must come after the training set. If there are several rows per person, the whole person stays on one side."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kaufman and others (2012), Leakage in data mining"
+url = "https://doi.org/10.1145/2382577.2382579"
+apoia = "The definition of leakage as information about the target that would not be legitimately available. DOI 10.1145/2382577.2382579."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kapoor and Narayanan (2023), Leakage and the reproducibility crisis in machine-learning-based science"
+url = "https://doi.org/10.1016/j.patter.2023.100804"
+apoia = "The survey of 294 papers in 17 fields affected by leakage. DOI 10.1016/j.patter.2023.100804."
+[[fontes]]
+tipo = "oficial"
+texto = "scikit-learn documentation: common pitfalls"
+url = "https://scikit-learn.org/stable/common_pitfalls.html"
+apoia = "The rule of splitting before preparing the data, and the example with random features."
+
+[[visuais]]
+id = "partes"
+secao = "imagine"
+titulo = "Each part of the data has a job"
+como = "Three blocks. Training and validation feed the building of the model. The dashed line from the test set is used only at the end."
+alt = "Three blocks: training teaches, validation chooses and testing gives the final score of the model"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="200" y="26" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">One data set, three roles</text><rect x="20" y="48" width="180" height="58" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="110.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Training</text><text x="110.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">teaches</text><text x="110.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">many times</text><rect x="210" y="48" width="80" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="250.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Validation</text><text x="250.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">chooses</text><text x="250.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">a few</text><rect x="300" y="48" width="80" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Test</text><text x="340.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">gives score</text><text x="340.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">once</text><rect x="110" y="196" width="180" height="44" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="224" font-size="16" fill="#e6edf3" text-anchor="middle">Final model</text><path d="M130 160L170 192" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M170 192L165.3 182.1L159.3 189.5z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M130 160L170 192"/></circle><path d="M250 160L232 192" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 192L241.0 185.7L232.7 181.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 160L232 192"/></circle><path d="M340 160V218H296" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">The dashed line counts only at the end.</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "The gap between the scores shows how much was memorised"
+como = "Bars. Compare the score on examples already seen with the score on new ones."
+alt = "Bars with 100% on training and a value close to 50% on the test set"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"the tree's score with random answers, in %","width":560,"x":["Training","Test"],"series":[{"name":"Correct","values":[100,52]}]}'''

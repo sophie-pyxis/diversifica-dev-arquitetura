@@ -1,0 +1,165 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A avaliação offline usa o passado para descartar modelos ruins. Só a avaliação online, com pessoas e um grupo de comparação, mostra se a decisão do modelo muda alguma coisa."
+imagine = """
+Um teatro manda lembretes para vender ingressos. Se mandar para quem já ia de qualquer jeito, quase todos os avisados aparecem, e o lembrete parece ótimo. Mas o salão enche igual. O lembrete valioso é o que chega a quem ia esquecer.
+
+**Offline** quer dizer medir com dados guardados. **Online** quer dizer medir com o sistema funcionando, para pessoas de verdade.
+"""
+
+[preveja]
+intro = "Cada modelo escolhe 100 pessoas para avisar. Para cada grupo, o primeiro número é a parte que compra sem lembrete, e o segundo, com lembrete. No histórico só se vê quem recebeu e comprou. Tudo inventado."
+codigo = '''
+grupos = {"público fiel": (0.90, 0.90), "gente em dúvida": (0.20, 0.50)}
+escolhas = {"modelo novo": "público fiel", "modelo em uso": "gente em dúvida"}
+for modelo, grupo in escolhas.items():
+    sem_lembrete, com_lembrete = grupos[grupo]
+    nota_no_papel = com_lembrete
+    vendas_a_mais = 100 * (com_lembrete - sem_lembrete)
+    print(f"{modelo}: avisa {grupo}")
+    print(f"  no papel {nota_no_papel:.0%}, na prática {vendas_a_mais:.0f} ingressos a mais")
+'''
+pergunta = "No histórico, 90% dos avisados pelo modelo novo compraram, contra 50% do modelo em uso. Quantos ingressos a mais o modelo novo vende: 90, 40 ou 0?"
+resposta = "Zero. O público fiel compra 90% com ou sem lembrete. O modelo em uso tem nota pior no papel e vende 30 ingressos a mais, porque avisa quem estava em dúvida."
+
+[rodar]
+intro = "Olhe `sem_lembrete`. É o número que o histórico não mostra, e sem ele a nota no papel não diz nada sobre o efeito."
+
+[[linhas]]
+n = 1
+faz = "Guarda a parte que compra sem e com lembrete em cada grupo."
+porque = "Na vida real, o primeiro número só aparece se alguém ficar sem aviso de propósito."
+[[linhas]]
+n = 2
+faz = "Diz que grupo cada modelo prefere."
+porque = "O novo aprendeu a achar quem compra, e não quem muda de ideia."
+[[linhas]]
+n = 3
+faz = "Percorre os dois modelos."
+porque = "Cada um avisa 100 pessoas."
+[[linhas]]
+n = 4
+faz = "Pega os dois números do grupo."
+porque = "A diferença entre eles é o efeito do lembrete."
+[[linhas]]
+n = 5
+faz = "Calcula a nota no papel."
+porque = "É a parte dos avisados que comprou."
+[[linhas]]
+n = 6
+faz = "Calcula as vendas a mais."
+porque = "É a pergunta do teatro: o que o lembrete mudou?"
+[[linhas]]
+n = 7
+faz = "Mostra quem o modelo avisa."
+porque = "Explica o resultado."
+[[linhas]]
+n = 8
+faz = "Mostra as duas medidas."
+porque = "Elas ordenam os modelos ao contrário."
+
+[arquitetura]
+decisao = "O teatro usa a avaliação offline como filtro e só troca de modelo depois de um teste online com sorteio: metade das pessoas com o modelo atual, metade com o novo. O preço é esperar cerca de 8 dias e deixar parte do público com a versão que talvez seja a pior."
+validade = """
+Reveja o prazo se o efeito esperado ou o número de pessoas mudar. Pare antes se uma medida de proteção, como reclamações, passar do limite combinado.
+
+Em decisões com risco à saúde ou a direitos, sortear pessoas pode não ser aceitável. Nesse caso, compare em **sombra**, em que o modelo novo responde sem agir, e peça revisão de especialistas.
+"""
+[[arquitetura.opcoes]]
+nome = "Filtro offline e depois teste online"
+ganha = "Pouca gente exposta a modelo ruim e uma resposta sobre o efeito."
+custa = "Dias de espera e um sorteio bem feito."
+motivo = "Escolhida: um lembrete errado causa pouco dano."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só offline"
+ganha = "Resposta em minutos, sem afetar ninguém."
+custa = "Não enxerga quem compraria de qualquer jeito."
+motivo = "Recusada: escolheria o modelo que não vende nada a mais."
+[[arquitetura.opcoes]]
+nome = "Trocar para todos e observar"
+ganha = "Começa hoje."
+custa = "Mistura o efeito do modelo com feriado, estreia e clima."
+motivo = "Recusada: é o erro da próxima seção."
+
+[quebre]
+intro = "O teatro trocou de modelo para todo mundo na segunda-feira e comparou com a semana anterior."
+codigo = '''
+antes, depois = 1000, 1120
+ganho = depois / antes - 1
+print(f"O modelo novo aumentou as vendas em {ganho:.0%}")
+'''
+ler = """
+12% parece um grande resultado. Mas na mesma semana estreou uma peça nova, e as vendas teriam subido de qualquer forma.
+
+Comparar antes e depois mistura tudo o que mudou no período. O programa calcula certo uma pergunta errada.
+"""
+conserto = '''
+com_modelo_novo = {"pessoas": 5000, "vendas": 560}
+com_modelo_atual = {"pessoas": 5000, "vendas": 558}
+taxa_nova = com_modelo_novo["vendas"] / com_modelo_novo["pessoas"]
+taxa_atual = com_modelo_atual["vendas"] / com_modelo_atual["pessoas"]
+print(f"Novo {taxa_nova:.1%}, atual {taxa_atual:.1%}, na mesma semana")
+'''
+porque = "Com sorteio e na mesma semana, os dois grupos vivem a mesma estreia. As taxas são 11,2% e 11,2%: não há sinal de efeito. O sorteio é por pessoa, e cada uma fica no mesmo grupo até o fim."
+
+[agora]
+pedido = "Quanto tempo dura o teste? Para uma taxa de 5%, uma conta aproximada diz que cada grupo precisa de 16 × taxa × (1 − taxa) ÷ aumento². Com 2.000 pessoas por dia, calcule os dias para ver um aumento de 1 ponto e de meio ponto."
+dica = "Metade das pessoas vai para cada grupo. Um ponto é 0,01."
+solucao = '''
+taxa = 0.05
+pessoas_por_dia = 2000
+for aumento in [0.01, 0.005]:
+    por_grupo = 16 * taxa * (1 - taxa) / aumento ** 2
+    dias = por_grupo / (pessoas_por_dia / 2)
+    print(f"Ver {aumento:.1%} a mais: {por_grupo:.0f} por grupo, {dias:.0f} dias")
+'''
+explica = "São 8 dias para 1 ponto e 30 para meio ponto: metade do efeito pede quatro vezes mais gente. A conta mira 80% de chance de ver o efeito, com 5% de alarme falso. Fixe o prazo antes. Parar no primeiro dia bom aumenta a chance de comemorar um acaso."
+
+[lembrar]
+resumo = "O offline filtra; o online, com sorteio, decide."
+[[lembrar.perguntas]]
+p = "Por que um ganho offline pode sumir online?"
+r = "Porque o histórico não mostra o que aconteceria sem a ação, foi gerado pela decisão antiga e pode medir algo que o negócio não quer."
+[[lembrar.perguntas]]
+p = "Para que serve o grupo de comparação?"
+r = "Para mostrar o que aconteceria no mesmo período sem a mudança."
+[[lembrar.perguntas]]
+p = "O offline perde a utilidade?"
+r = "Não. Ele descarta em minutos modelos ruins, sem expor ninguém."
+[[lembrar.perguntas]]
+p = "Por que fixar a duração antes do teste?"
+r = "Porque olhar todo dia e parar quando parece bom faz o acaso passar por resultado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bernardi e outros (2019), 150 successful machine learning models: 6 lessons learned at Booking.com"
+url = "https://doi.org/10.1145/3292500.3330744"
+apoia = "Uma análise de cerca de 150 aplicações avaliadas com experimentos sorteados em uma empresa de viagens. DOI 10.1145/3292500.3330744."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kohavi e outros (2008), Controlled experiments on the web: survey and practical guide"
+url = "https://doi.org/10.1007/s10618-008-0114-1"
+apoia = "Um guia de experimentos controlados, com sorteio, tamanho de amostra e limitações. DOI 10.1007/s10618-008-0114-1."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: validação offline e online do modelo"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "A validação offline antes da promoção e a online, com liberação parcial ou teste A/B."
+
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "O que vale é a distância entre as duas barras"
+como = "Barras por grupo. A cinza é quem compra sem lembrete; a colorida, com lembrete. A diferença é o efeito."
+alt = "Público fiel: 90 sem e 90 com lembrete; gente em dúvida: 20 sem e 50 com lembrete"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><text x="16" y="34" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Público fiel</text><text x="16" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">sem lembrete</text><rect x="140" y="46" width="190" height="22" fill="#26303b"/><rect x="140" y="46" width="171" height="22" fill="#a9b7c6"/><text x="338" y="63" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">90</text><text x="16" y="92" font-size="15" fill="#a9b7c6" text-anchor="start">com lembrete</text><rect x="140" y="76" width="190" height="22" fill="#26303b"/><rect x="140" y="76" width="171" height="22" fill="#6aaeff"/><text x="338" y="93" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">90</text><text x="16" y="150" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Gente em dúvida</text><text x="16" y="178" font-size="15" fill="#a9b7c6" text-anchor="start">sem lembrete</text><rect x="140" y="162" width="190" height="22" fill="#26303b"/><rect x="140" y="162" width="38" height="22" fill="#a9b7c6"/><text x="338" y="179" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">20</text><text x="16" y="208" font-size="15" fill="#a9b7c6" text-anchor="start">com lembrete</text><rect x="140" y="192" width="190" height="22" fill="#26303b"/><rect x="140" y="192" width="95" height="22" fill="#34d399"/><text x="338" y="209" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">50</text><text x="384" y="112" font-size="15" fill="#6aaeff" text-anchor="end">efeito: 0</text><text x="384" y="228" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">efeito: +30</text></svg>
+'''
+[[visuais]]
+id = "filtro"
+secao = "lembrar"
+titulo = "Cada etapa expõe um pouco mais de gente"
+como = "Escada. Suba só depois de passar no degrau anterior."
+alt = "Escada com três degraus: offline, teste com sorteio e todas as pessoas"
+spec = '''{"title":"","type":"staircase","represents":"o caminho de um modelo novo","width":520,"steps":[{"label":"Offline"},{"label":"Sorteio"},{"label":"Todo mundo"}],"markers":[{"at":1,"label":"aqui se decide"}]}'''

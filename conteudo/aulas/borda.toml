@@ -1,0 +1,196 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um modelo na **borda** roda no próprio aparelho, perto de onde o dado nasce. Você ganha tempo e independência da rede, e assume o trabalho de atualizar muitos aparelhos."
+imagine = """
+Um grupo faz uma trilha longe da cidade. Alguém torce o pé. Ligar para o hospital pode dar certo, se houver sinal. Quem leva uma mochila de primeiros socorros e sabe usá-la age na hora.
+
+A mochila é pequena, então leva menos do que o hospital. E o manual dentro dela só muda quando alguém troca o papel.
+"""
+
+[preveja]
+intro = "Uma cooperativa separa tomates em uma esteira. Uma câmera precisa decidir em até 100 milissegundos, antes de a fruta passar pelo braço que a desvia. O modelo grande, na nuvem, calcula em 15 ms, mas depende da rede. O pequeno, no aparelho, leva 60 ms. Os tempos são inventados."
+codigo = '''
+prazo = 100
+redes = [30, 80, 240, None]
+aparelho = 60
+for rede in redes:
+    if rede is None:
+        nuvem = "sem resposta"
+    elif rede + 15 <= prazo:
+        nuvem = "no prazo"
+    else:
+        nuvem = "atrasou"
+    print(f"Rede {rede}: nuvem {nuvem}, aparelho {aparelho} ms")
+'''
+pergunta = "Em quantas das quatro situações de rede a nuvem responde dentro do prazo: 1, 2 ou 3?"
+resposta = "Em duas, com a rede em 30 e em 80 ms. Com 240 ms a resposta chega depois da fruta, e sem rede não chega. O aparelho leva 60 ms nas quatro."
+
+[rodar]
+intro = "Compare as quatro linhas da saída. O tempo da nuvem muda com a rede. O do aparelho não muda, porque nenhum dado viaja."
+
+[[linhas]]
+n = 1
+faz = "Define o prazo em milissegundos."
+porque = "Ele vem da velocidade da esteira, não da vontade da equipe."
+
+[[linhas]]
+n = 2
+faz = "Lista quatro situações da rede; `None` é rede fora do ar."
+porque = "Testar só a rede boa esconde o dia de chuva."
+
+[[linhas]]
+n = 3
+faz = "Guarda o tempo do modelo pequeno no aparelho."
+porque = "Ele é mais lento para calcular, mas não paga a viagem."
+
+[[linhas]]
+n = 4
+faz = "Percorre as situações."
+porque = "O mesmo desenho é julgado em todas elas."
+
+[[linhas]]
+n = 5
+faz = "Verifica se não há rede."
+porque = "É preciso perguntar antes de somar, porque `None + 15` causa erro."
+
+[[linhas]]
+n = 6
+faz = "Marca que a nuvem não responde."
+porque = "Na esteira, silêncio também é um resultado ruim."
+
+[[linhas]]
+n = 7
+faz = "Soma a viagem com os 15 ms de cálculo e compara."
+porque = "Quem espera sente o caminho inteiro, não só a conta."
+
+[[linhas]]
+n = 8
+faz = "Marca que chegou a tempo."
+porque = "Só vale quando a rede ajuda."
+
+[[linhas]]
+n = 9
+faz = "Trata o que sobrou."
+porque = "A resposta existe, mas chegou tarde."
+
+[[linhas]]
+n = 10
+faz = "Marca o atraso."
+porque = "Uma resposta certa fora do prazo não desvia a fruta."
+
+[[linhas]]
+n = 11
+faz = "Mostra os dois caminhos lado a lado."
+porque = "A comparação usa a mesma situação para os dois."
+
+[arquitetura]
+decisao = "A cooperativa pôs o modelo pequeno nas 12 câmeras e envia para a central só a contagem do dia e uma amostra de imagens. O preço é uma perda de 2 pontos de acerto em relação ao modelo grande e um processo de atualização para 12 aparelhos. Os números são inventados."
+validade = "Reveja se o prazo crescer, se a rede ficar estável com medida de meses, ou se o modelo precisar mudar toda semana. Com muitas atualizações, o custo de cuidar dos aparelhos pode passar o ganho."
+[[arquitetura.opcoes]]
+nome = "Modelo no aparelho"
+ganha = "Resposta no prazo mesmo sem rede, e as imagens não saem do galpão."
+custa = "Modelo menor e uma frota para atualizar e proteger."
+motivo = "Escolhida: a rede do galpão cai, e a esteira não espera."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Modelo na nuvem"
+ganha = "Modelo maior e uma só cópia para atualizar."
+custa = "Depende da rede e transmite todas as imagens."
+motivo = "Recusada: passou do prazo em uma das situações medidas e não respondeu em outra."
+[[arquitetura.opcoes]]
+nome = "Servidor dentro do galpão"
+ganha = "Sem internet no caminho e uma só máquina para atualizar."
+custa = "Comprar, refrigerar e consertar uma máquina."
+motivo = "Recusada por ora: vale a pena se o número de câmeras crescer."
+
+[quebre]
+intro = "A versão 2 trocou a ordem das respostas. A central já usa a tabela nova, mas uma câmera ainda está na versão 1. O programa roda. Veja a contagem."
+codigo = '''
+rotulos = {0: "boa", 1: "passada"}
+leituras = [("câmera 1", 2, 0), ("câmera 2", 1, 0)]
+for nome, versao, codigo in leituras:
+    print(nome, rotulos[codigo])
+'''
+ler = """
+Não há mensagem de erro. As duas câmeras enviaram o código 0, e a central leu "boa" para as duas.
+
+Só que, na versão 1, o código 0 queria dizer "passada". A câmera 2 está jogando fruta passada na caixa das boas, e o painel mostra tudo normal.
+"""
+conserto = '''
+rotulos_por_versao = {
+    1: {0: "passada", 1: "boa"},
+    2: {0: "boa", 1: "passada"},
+}
+leituras = [("câmera 1", 2, 0), ("câmera 2", 1, 0)]
+for nome, versao, codigo in leituras:
+    print(nome, rotulos_por_versao[versao][codigo])
+'''
+porque = "Em uma frota, versões diferentes convivem por um tempo: um aparelho estava desligado, outro sem sinal. Cada leitura precisa levar a versão que a produziu, e quem recebe usa a tabela daquela versão."
+
+[agora]
+pedido = "Para caber no aparelho, cada peso do modelo passa de 4 bytes para 1. Essa troca se chama **quantização**. Transforme os pesos em inteiros de -127 a 127, desfaça a conta e mostre o maior erro. Mostre também o tamanho de um modelo com 2 milhões de pesos antes e depois."
+dica = "A escala é o maior valor absoluto dividido por 127. Divida cada peso pela escala e arredonde. Para voltar, multiplique."
+solucao = '''
+pesos = [0.8, -0.31, 0.057, -1.27]
+escala = max(abs(p) for p in pesos) / 127
+pequenos = [round(p / escala) for p in pesos]
+volta = [n * escala for n in pequenos]
+maior_erro = max(abs(p - v) for p, v in zip(pesos, volta))
+numeros = 2_000_000
+print(pequenos)
+print(f"Maior erro: {maior_erro:.3f}")
+print(f"Antes: {numeros * 4 / 1_000_000:.0f} MB. Depois: {numeros / 1_000_000:.0f} MB")
+'''
+explica = "O modelo fica quatro vezes menor, e o maior erro de um peso foi 0,003. Esse erro não diz quanto o acerto muda. Meça o modelo pequeno nos mesmos casos do grande antes de instalar."
+
+[lembrar]
+resumo = "Leve o modelo até o dado quando a rede não garante o prazo, e planeje a atualização antes da instalação."
+[[lembrar.perguntas]]
+p = "Quais três motivos levam um modelo para a borda?"
+r = "Prazo curto, funcionamento sem rede e menos dado saindo do local."
+[[lembrar.perguntas]]
+p = "Rodar no aparelho garante a privacidade?"
+r = "Não. Reduz o que viaja, mas o aparelho pode guardar imagens, ser roubado ou enviar registros. Isso também precisa de regra."
+[[lembrar.perguntas]]
+p = "Por que gravar a versão em cada leitura?"
+r = "Porque versões diferentes convivem na frota, e o mesmo código pode significar coisas diferentes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Murshed e outros (2021), Machine Learning at the Network Edge: A Survey"
+url = "https://doi.org/10.1145/3469029"
+apoia = "Enviar dados para longe aumenta atraso, custo de comunicação e preocupação com privacidade; a revisão reúne técnicas de compressão e casos na borda. DOI 10.1145/3469029."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shi e outros (2016), Edge Computing: Vision and Challenges"
+url = "https://doi.org/10.1109/JIOT.2016.2579198"
+apoia = "A ideia geral de processar perto da origem do dado e os desafios que isso traz. DOI 10.1109/JIOT.2016.2579198."
+
+[[visuais]]
+id = "esteira"
+secao = "imagine"
+titulo = "A câmera decide antes de a fruta passar"
+como = "Ilustração do caso da aula. A luz da câmera olha a fruta, e o braço rosa desvia a que passou do ponto."
+alt = "Uma esteira com tomates, uma câmera em cima com um pequeno chip e um braço que desvia uma fruta para uma caixa"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="156" width="290" height="22" rx="11" fill="#475569"/><g fill="#94a3b8"><circle cx="28" cy="167" r="8"/><circle cx="96" cy="167" r="8"/><circle cx="164" cy="167" r="8"/><circle cx="232" cy="167" r="8"/><circle cx="290" cy="167" r="8"/></g><path d="M130 74L92 154h76z" fill="#facc15" opacity=".22"/><rect x="92" y="28" width="76" height="46" rx="8" fill="#334155" stroke="#6aaeff" stroke-width="2"/><circle cx="130" cy="62" r="13" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><rect x="104" y="35" width="52" height="10" rx="2" fill="#34d399"/><text x="180" y="48" font-size="16" fill="#e6edf3">modelo no aparelho</text><text x="180" y="68" font-size="15" fill="#a9b7c6">60 ms</text><g><circle cx="52" cy="140" r="16" fill="#ef4444"/><circle cx="130" cy="140" r="16" fill="#ef4444"/><circle cx="208" cy="140" r="16" fill="#7f1d1d"/></g><g fill="#34d399"><path d="M44 126l8-5 8 5-8 3zM122 126l8-5 8 5-8 3zM200 126l8-5 8 5-8 3z"/></g><path d="M262 112l-34 34" stroke="#f472b6" stroke-width="10" stroke-linecap="round"/><circle cx="264" cy="110" r="9" fill="#f472b6"/><rect x="306" y="190" width="82" height="44" rx="4" fill="#8a6d3b"/><text x="347" y="218" text-anchor="middle" font-size="15" fill="#14181d" font-weight="700">passada</text><path d="M224 140C290 116 340 136 347 184" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><g class="move"><circle r="11" fill="#7f1d1d" stroke="#fb8b8b" stroke-width="2"><animateMotion dur="2.8s" repeatCount="indefinite" path="M224 140C290 116 340 136 347 184"/></circle></g><text x="20" y="214" font-size="15" fill="#a9b7c6">prazo: 100 ms</text></svg>
+'''
+
+[[visuais]]
+id = "tempos"
+secao = "rodar"
+titulo = "O aparelho é estável; a nuvem depende do dia"
+como = "Barras em milissegundos. A linha tracejada é o prazo de 100. Barra que cruza a linha chegou tarde."
+alt = "Barras horizontais: aparelho 60, nuvem com rede boa 45, nuvem com rede média 95, nuvem com rede ruim 255, que passa da linha de prazo em 100"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" fill="#e6edf3"><text x="14" y="54">aparelho</text><text x="14" y="98">nuvem, rede boa</text><text x="14" y="142">nuvem, rede média</text><text x="14" y="186">nuvem, rede ruim</text></g><rect x="150" y="36" width="54" height="26" fill="#34d399"/><g fill="#6aaeff"><rect x="150" y="80" width="40" height="26"/><rect x="150" y="124" width="85" height="26"/></g><rect x="150" y="168" width="229" height="26" fill="#fb8b8b"/><path d="M240 22V212" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g font-size="16" font-weight="700" fill="#e6edf3"><text x="210" y="55">60</text><text x="196" y="99">45</text><text x="246" y="143">95</text></g><text x="372" y="187" text-anchor="end" font-size="16" font-weight="700" fill="#14181d">255</text><text x="240" y="234" text-anchor="middle" font-size="15" fill="#facc15">prazo 100 ms</text></svg>
+'''
+
+[[visuais]]
+id = "frota"
+secao = "quebre"
+titulo = "A frota nunca muda toda no mesmo instante"
+como = "Árvore. A central publica a versão 2. Leia a versão em cada aparelho."
+alt = "A central publica a versão 2 para duas câmeras: a primeira já usa a versão 2, a segunda ainda usa a versão 1"
+spec = '''{"type":"tree","title":"","represents":"versões em campo","tipos":{"platform":"Publica","gold":"Atualizada","risk":"Ficou para trás"},"nodes":[{"id":"c","label":"Central: versão 2","kind":"platform"},{"id":"a","label":"Câmera 1: v2","parent":"c","kind":"gold"},{"id":"b","label":"Câmera 2: v1","parent":"c","kind":"risk"}]}'''

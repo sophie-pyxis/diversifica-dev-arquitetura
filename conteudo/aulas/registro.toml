@@ -1,0 +1,233 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O registro guarda cada versão do modelo com a prova do que ela faz e de quem a aprovou. Um **apelido** aponta para a versão em uso, e promover é mover esse apelido."
+imagine = """
+O arquivista de um coral guarda todas as edições de uma partitura, numeradas. Uma etiqueta "em uso" fica presa em uma delas. Quem chega ao ensaio procura a etiqueta, não o número.
+
+Quando surge uma edição nova, a regente confere e assina. Só então a etiqueta muda de lugar. A edição antiga continua na estante, pronta para voltar se algo soar errado.
+"""
+
+[preveja]
+intro = "Um modelo sugere quais pedidos de reembolso uma pessoa deve olhar primeiro. A versão 7 está em uso. A versão 8 acertou mais no teste. **Cobertura** é a parte dos casos importantes que o modelo encontra. O registro aqui é um dicionário, uma simulação de um serviço como o MLflow Model Registry. Os números são inventados para a aula."
+codigo = '''
+registro = {
+    7: {"cobertura": 0.71, "treinou": "Bia", "aprovou": "Davi"},
+    8: {"cobertura": 0.76, "treinou": "Bia", "aprovou": "Bia"},
+}
+apelidos = {"campeao": 7}
+
+def promover(versao):
+    ficha = registro[versao]
+    if ficha["aprovou"] in (None, ficha["treinou"]):
+        return f"Versão {versao} recusada: falta outra pessoa aprovar"
+    apelidos["anterior"] = apelidos["campeao"]
+    apelidos["campeao"] = versao
+    return f"Versão {versao} promovida"
+
+print(promover(8))
+registro[8]["aprovou"] = "Davi"
+print(promover(8))
+print(apelidos)
+'''
+pergunta = "A versão 8 tem cobertura maior. A primeira chamada de `promover(8)` promove ou recusa?"
+resposta = "Recusa. A nota é melhor, mas Bia treinou e aprovou a própria versão. Depois que Davi aprova, a mesma chamada promove a 8, e o apelido `anterior` guarda a 7."
+
+[rodar]
+intro = "Olhe a última linha da saída: os dois apelidos. Nenhum arquivo de modelo foi copiado nem apagado. Mudou para onde cada nome aponta."
+
+[[linhas]]
+n = 1
+faz = "Começa o registro, com uma entrada por versão."
+porque = "O número da versão nunca é reaproveitado, então ele sempre aponta para o mesmo modelo."
+
+[[linhas]]
+n = 2
+faz = "Guarda a versão 7 com a medida, quem treinou e quem aprovou."
+porque = "A prova fica ao lado da versão, não em uma conversa que se perde."
+
+[[linhas]]
+n = 3
+faz = "Guarda a versão 8, treinada e aprovada pela mesma pessoa."
+porque = "Esse é o defeito que a promoção precisa perceber."
+
+[[linhas]]
+n = 5
+faz = "Cria o apelido `campeao`, que aponta para a versão 7."
+porque = 'Quem usa o modelo pede "o campeão" e não precisa saber o número.'
+
+[[linhas]]
+n = 7
+faz = "Define a função que promove uma versão."
+porque = "Existe um só caminho para mudar o que está em uso."
+
+[[linhas]]
+n = 8
+faz = "Busca a ficha da versão pedida."
+porque = "Uma versão que não está no registro causa erro aqui, antes de qualquer mudança."
+
+[[linhas]]
+n = 9
+faz = "Verifica se falta aprovação ou se quem aprovou é quem treinou."
+porque = "Quem treinou tende a ver o que espera. Outra pessoa procura o que falhou."
+
+[[linhas]]
+n = 10
+faz = "Devolve a recusa com o motivo."
+porque = "A função para aqui e o apelido continua onde estava."
+
+[[linhas]]
+n = 11
+faz = "Guarda a versão atual no apelido `anterior`."
+porque = "É o caminho de volta, anotado antes da troca."
+
+[[linhas]]
+n = 12
+faz = "Aponta `campeao` para a versão nova."
+porque = "Promover é esta linha: mudar um ponteiro."
+
+[[linhas]]
+n = 13
+faz = "Devolve a confirmação."
+porque = "A mensagem diz qual versão entrou."
+
+[[linhas]]
+n = 15
+faz = "Tenta promover a versão 8."
+porque = "A nota melhor não substitui a aprovação."
+
+[[linhas]]
+n = 16
+faz = "Registra que Davi aprovou a versão 8."
+porque = "Em um registro real, a pessoa, a data e o relatório ficariam gravados."
+
+[[linhas]]
+n = 17
+faz = "Tenta promover de novo."
+porque = "Agora a condição da recusa é falsa."
+
+[[linhas]]
+n = 18
+faz = "Mostra os dois apelidos."
+porque = "Eles respondem na hora qual versão está em uso e para qual voltar."
+
+[arquitetura]
+decisao = "A equipe tem três pessoas e um modelo que muda uma vez por mês. Decidiu usar um registro com versões, apelidos e aprovação por alguém que não treinou o modelo. O preço é esperar a segunda pessoa, cerca de um dia por versão nesta equipe inventada."
+validade = "Reveja a decisão se as versões passarem a sair todo dia. Nesse ritmo, a segunda pessoa vira fila. Um caminho é automatizar as conferências e pedir aprovação humana só quando o risco ou o formato de entrada mudar."
+[[arquitetura.opcoes]]
+nome = "Registro com apelido e aprovação"
+ganha = 'Resposta única para "o que está em uso", volta rápida e trilha.'
+custa = "Mais uma peça para manter e a espera da aprovação."
+motivo = "Escolhida: o modelo afeta dinheiro de clientes, e a equipe precisa mostrar quem aprovou."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trocar o arquivo na pasta do servidor"
+ganha = "Nenhuma ferramenta nova."
+custa = "A versão anterior some e ninguém sabe quem trocou."
+motivo = "Recusada: não há volta segura nem prova."
+[[arquitetura.opcoes]]
+nome = "Promover sozinho quando a nota sobe"
+ganha = "Rapidez."
+custa = "Uma nota pode subir por erro no teste ou piorar um grupo pequeno."
+motivo = "Recusada por enquanto: a equipe ainda não confia no próprio teste a esse ponto."
+
+[quebre]
+intro = "A versão nova usa uma coluna que os programas ainda não enviam. Ninguém comparou as entradas antes de mover o apelido."
+codigo = '''
+colunas = {7: ["valor", "prazo"], 8: ["valor", "prazo", "renda"]}
+apelidos = {"campeao": 7}
+pedido = {"valor": 120, "prazo": 3}
+
+apelidos["campeao"] = 8
+print([pedido[c] for c in colunas[apelidos["campeao"]]])
+'''
+ler = """
+A última linha diz `KeyError: 'renda'`: o pedido não tem essa chave. O erro aparece quando alguém usa o modelo, não quando o apelido mudou.
+
+Este caso ainda teve sorte. Se o programa trocasse a falta por zero, não haveria mensagem, e o modelo responderia com um dado falso.
+"""
+conserto = '''
+colunas = {7: ["valor", "prazo"], 8: ["valor", "prazo", "renda"]}
+apelidos = {"campeao": 7}
+pedido = {"valor": 120, "prazo": 3}
+
+faltam = set(colunas[8]) - set(colunas[7])
+if not faltam:
+    apelidos["campeao"] = 8
+print(apelidos, sorted(faltam))
+print([pedido[c] for c in colunas[apelidos["campeao"]]])
+'''
+porque = "A lista de entradas e saídas do modelo se chama **assinatura**. Compare a assinatura nova com a atual antes de promover. Se há coluna nova, primeiro os programas passam a enviá-la, e só depois o apelido muda."
+
+[agora]
+pedido = "A versão 8 está em uso e o erro subiu. Escreva `voltar(pessoa, motivo)`: ela troca `campeao` pela versão `anterior` e anota em uma lista quem voltou, de qual versão, para qual e por quê."
+dica = "O Python troca dois valores em uma linha: `a, b = b, a`. Anote a mudança depois da troca, com os dois números."
+solucao = '''
+apelidos = {"campeao": 8, "anterior": 7}
+historico = []
+
+def voltar(pessoa, motivo):
+    de, para = apelidos["campeao"], apelidos["anterior"]
+    apelidos["campeao"], apelidos["anterior"] = para, de
+    historico.append({"pessoa": pessoa, "de": de, "para": para, "motivo": motivo})
+
+voltar("Iara", "erro subiu na loja 3")
+print(apelidos)
+print(historico[0])
+'''
+explica = "A volta não treina nada e não copia nada. Ela só funciona porque a versão 7 continua guardada. Em um registro real, confira se mover o apelido deixa rastro. Se não deixar, grave você a pessoa e o motivo, por exemplo em etiquetas da versão."
+
+[lembrar]
+resumo = "A versão não muda; o apelido muda, com prova e com caminho de volta."
+[[lembrar.perguntas]]
+p = "O que o registro guarda além do arquivo do modelo?"
+r = "Versão, medidas, quem treinou, quem aprovou, a assinatura e o apelido que diz o que está em uso."
+[[lembrar.perguntas]]
+p = "O apelido `campeao` prova que o modelo foi aprovado?"
+r = "Não. Ele diz onde o modelo está. A aprovação é outro registro, com pessoa, data e evidência."
+[[lembrar.perguntas]]
+p = "Por que não apagar a versão antiga depois da troca?"
+r = "Ela é o caminho de volta e a prova do que decidiu os casos passados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow, Model Registry Workflows"
+url = "https://mlflow.org/docs/latest/ml/model-registry/workflow/"
+apoia = "Apelidos que apontam para uma versão e etiquetas com o estado da validação. A página avisa que os antigos estágios estão descontinuados desde a versão 2.9.0."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vartak e outros (2016), ModelDB: a system for machine learning model management"
+url = "https://doi.org/10.1145/2939502.2939516"
+apoia = "O problema de responder, de memória, qual modelo foi feito com quais dados, e um sistema que registra isso. DOI 10.1145/2939502.2939516."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schlegel e Sattler (2023), Management of Machine Learning Lifecycle Artifacts"
+url = "https://doi.org/10.1145/3582302.3582306"
+apoia = "Uma revisão de mais de 60 sistemas que guardam modelos, dados e medidas para comparar e rastrear. DOI 10.1145/3582302.3582306."
+
+[[visuais]]
+id = "estante"
+secao = "imagine"
+titulo = "A etiqueta muda de lugar; as versões ficam"
+como = "Ilustração. Cada pasta é uma versão do modelo. A etiqueta amarela é o apelido que diz qual está em uso."
+alt = "Estante com três pastas numeradas 6, 7 e 8. Uma etiqueta amarela com a palavra campeão sai da pasta 7 e chega à pasta 8"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="24" y="196" width="352" height="14" rx="3" fill="#8a6d3b"/><rect x="34" y="210" width="14" height="30" fill="#6b5430"/><rect x="352" y="210" width="14" height="30" fill="#6b5430"/><g stroke="#0f1419" stroke-width="2"><rect x="52" y="82" width="80" height="114" rx="5" fill="#475569"/><rect x="160" y="82" width="80" height="114" rx="5" fill="#3b6ea8"/><rect x="268" y="82" width="80" height="114" rx="5" fill="#2f8f6b"/></g><g fill="#0f1419" opacity=".35"><rect x="62" y="150" width="60" height="6"/><rect x="62" y="164" width="44" height="6"/><rect x="170" y="150" width="60" height="6"/><rect x="170" y="164" width="44" height="6"/><rect x="278" y="150" width="60" height="6"/><rect x="278" y="164" width="44" height="6"/></g><g fill="#fff" font-size="34" font-weight="700" text-anchor="middle"><text x="92" y="132">6</text><text x="200" y="132">7</text><text x="308" y="132">8</text></g><path d="M200 34C230 10 278 10 302 32" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M296 24l14 13-18 3z" fill="#a9b7c6"/><rect x="154" y="40" width="92" height="28" rx="6" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="60" text-anchor="middle" font-size="15" fill="#facc15">antes</text><g class="move"><path d="M308 68v14" stroke="#facc15" stroke-width="3"/><rect x="258" y="40" width="100" height="28" rx="6" fill="#facc15"/><text x="308" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#14181d">campeão</text></g></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "quebre"
+titulo = "Uma versão só chega a campeã depois de três conferências"
+como = "Etapas, da esquerda para a direita. Se uma falha, a versão fica registrada, mas o apelido não muda."
+alt = "Três etapas em sequência: assinatura, medida e outra pessoa"
+spec = '''{"type":"chevrons","title":"","represents":"conferências antes de promover","steps":[{"label":"Assinatura","sub":"mesmas colunas?"},{"label":"Medida","sub":"melhor no teste?"},{"label":"Outra pessoa","sub":"aprovou com data?"}]}'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "Aprovada e em uso são estados diferentes"
+como = "Estados de uma versão. Siga as setas a partir da bola branca. A anterior continua guardada, para o caso de voltar."
+alt = "Estados: registrada passa a aprovada, aprovada passa a campeã, campeã passa a anterior"
+spec = '''{"type":"state","title":"","represents":"a vida de uma versão","states":[{"id":"r","label":"Registrada","col":0,"row":0,"initial":true},{"id":"a","label":"Aprovada","col":1,"row":0},{"id":"c","label":"Campeã","col":1,"row":1},{"id":"p","label":"Anterior","col":0,"row":1}],"transitions":[{"from":"r","to":"a","label":"confere"},{"from":"a","to":"c","label":"promove"},{"from":"c","to":"p","label":"troca"}]}'''

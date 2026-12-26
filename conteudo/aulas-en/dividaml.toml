@@ -1,0 +1,142 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Three debts appear in almost every system with a model: data that changes without warning, output that comes back as training, and code that exists only to fit one piece into another."
+imagine = """
+The library puts the most borrowed book of the month on display. People come in, see the display and take that book. The next month it is the most borrowed again. After a year, nobody knows whether the book is the favourite or only the most visible.
+
+When a system's output becomes its own input, there is a **feedback loop**.
+"""
+
+[preveja]
+intro = "Two books, with the **same** interest: when featured, each one gets 10 clicks. The only difference is the start, 3 against 2. The feature goes to whichever has more clicks. It is a small simulation with invented numbers."
+codigo = '''
+interest = {"book A": 10, "book B": 10}
+clicks = {"book A": 3, "book B": 2}
+for round_number in range(1, 6):
+    featured = max(clicks, key=clicks.get)
+    clicks[featured] += interest[featured]
+    print(f"Round {round_number}: featured: {featured}")
+share = clicks["book A"] / sum(clicks.values())
+print(f"Clicks: {clicks}. Book A has {share:.0%}")
+'''
+pergunta = "Readers like the two books equally. After five rounds, what share of the clicks does book A end with: about 50%, 60% or 96%?"
+resposta = "96%: 53 clicks against 2. Book B was never shown, so it never had the chance to prove anything. One click of advantage at the start became a \"truth\" in the data."
+
+[rodar]
+intro = "Follow `clicks` in each round. Only one number grows. A model trained on this data would learn that nobody is interested in book B."
+
+[[linhas]]
+n = 1
+faz = "Keeps the real interest, equal for both."
+porque = "In real life nobody sees this number. Here it shows the distance between taste and data."
+[[linhas]]
+n = 2
+faz = "Keeps the clicks at the start."
+porque = "The difference of 1 may be pure chance."
+[[linhas]]
+n = 3
+faz = "Repeats for five rounds."
+porque = "Each round is a new version of the display, made with the data from the previous one."
+[[linhas]]
+n = 4
+faz = "Picks the book with the most clicks."
+porque = "It is the shortest possible \"model\", and it already creates the loop."
+[[linhas]]
+n = 5
+faz = "Adds clicks only for the one that was shown."
+porque = "The other book's data does not mean zero interest: it means no chance."
+[[linhas]]
+n = 6
+faz = "Shows the featured book of the round."
+porque = "It never changes."
+[[linhas]]
+n = 7
+faz = "Works out book A's share of the total."
+porque = "It is what a report would show."
+[[linhas]]
+n = 8
+faz = "Shows the result."
+porque = "The number is exact, and the conclusion drawn from it is wrong."
+
+[quebre]
+intro = "The model team changed the score from 0 to 1 into one from 0 to 100. The display was adjusted. The buying system also read the score, but nobody knew."
+codigo = '''
+scores = {"book A": 96, "book B": 4}
+buying_cut_off = 0.7
+to_buy = [book for book, score in scores.items() if score > buying_cut_off]
+print(f"Buy more copies: {to_buy}")
+'''
+ler = """
+The system says to buy both books, even the one that scores 4 out of 100. There is no error on the screen, because 4 is greater than 0.7.
+
+The buying department was an **undeclared consumer**: it used the model's output without the team knowing. The debt showed up only on the day of the change.
+"""
+conserto = '''
+contract = {"version": 2, "minimum": 0, "maximum": 100, "used_by": ["display", "buying"]}
+scores = {"book A": 96, "book B": 4}
+buying_cut_off = 0.7 * contract["maximum"]
+to_buy = [book for book, score in scores.items() if score > buying_cut_off]
+print(f"Tell before changing: {contract['used_by']}")
+print(f"Buy more copies: {to_buy}")
+'''
+porque = "The contract states the scale, the version and who uses the output. The sum that adapts 0.7 to the new scale is **glue code**: it exists only to fit pieces together. Some of it is unavoidable; keep it in one place and tested."
+
+[agora]
+pedido = "Break the loop: every three rounds, show the book in second place. Run six rounds and compare the clicks **per display**, not the total."
+dica = "Keep how many times each book was shown, starting at 1. `round_number % 3 == 0` is true in rounds 3 and 6."
+solucao = '''
+interest = {"book A": 10, "book B": 10}
+clicks = {"book A": 3, "book B": 2}
+displays = {"book A": 1, "book B": 1}
+for round_number in range(1, 7):
+    ranking = sorted(clicks, key=clicks.get, reverse=True)
+    featured = ranking[1] if round_number % 3 == 0 else ranking[0]
+    clicks[featured] += interest[featured]
+    displays[featured] += 1
+for book in clicks:
+    rate = clicks[book] / displays[book]
+    print(f"{book}: {clicks[book]} clicks, {rate:.1f} per display")
+'''
+explica = "The total still favours A, because it was shown more. Per display, the two are close: 8.6 and 7.3, and the difference comes from the start. Setting aside a share of the displays to explore costs some clicks today and buys useful data for tomorrow."
+
+[lembrar]
+resumo = "Declare who uses the output, be suspicious of data the system itself created, and keep the glue in one place."
+[[lembrar.perguntas]]
+p = "What is a feedback loop?"
+r = "The system's output influences the data that will train it later."
+[[lembrar.perguntas]]
+p = "What is an undeclared consumer?"
+r = "A system that uses the model's output without being registered. It breaks when the model changes."
+[[lembrar.perguntas]]
+p = "Why is a data dependency more dangerous than a code dependency?"
+r = "Because a code dependency shows up in tools, such as the compiler and the package list. A data dependency is often silent: the column is still there, with another meaning."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Sculley e outros (2015), Hidden technical debt in machine learning systems"
+url = "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html"
+apoia = "Feedback loops, undeclared consumers, glue code and unstable data dependencies."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaney, Stewart and Engelhardt (2018), How algorithmic confounding in recommendation systems increases homogeneity and decreases utility"
+url = "https://doi.org/10.1145/3240323.3240370"
+apoia = "Simulations showing how training on data influenced by the recommendation itself makes consumption more uniform, with no gain in utility. DOI 10.1145/3240323.3240370."
+
+[[visuais]]
+id = "laco"
+secao = "rodar"
+titulo = "Today's output is tomorrow's training"
+como = "Cycle. Start at the model and follow the arrows. With no way out to explore, the cycle confirms itself."
+alt = "Cycle between model, display, clicks and training data, which returns to the model"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><rect x="130" y="16" width="140" height="48" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="46" font-size="16" fill="#e6edf3" text-anchor="middle">Model</text><rect x="256" y="100" width="130" height="48" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="321.0" y="130" font-size="16" fill="#e6edf3" text-anchor="middle">Display</text><rect x="130" y="184" width="140" height="48" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="214" font-size="16" fill="#e6edf3" text-anchor="middle">Clicks</text><rect x="14" y="100" width="130" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="79.0" y="130" font-size="16" fill="#e6edf3" text-anchor="middle">Training</text><path d="M270 48L318 96" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M318 96L314.4 85.6L307.6 92.4z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M270 48L318 96"/></circle><path d="M318 150L272 196" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M272 196L282.4 192.4L275.6 185.6z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M318 150L272 196"/></circle><path d="M130 200L82 152" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M82 152L85.6 162.4L92.4 155.6z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M130 200L82 152"/></circle><path d="M82 98L128 50" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M128 50L117.7 53.8L124.6 60.5z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M82 98L128 50"/></circle><text x="200" y="122" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">feedback</text><text x="200" y="142" font-size="15" fill="#fb8b8b" text-anchor="middle">loop</text></svg>
+'''
+[[visuais]]
+id = "cliques"
+secao = "lembrar"
+titulo = "The interest is equal; the data says it is not"
+como = "Bars with the clicks after five rounds. The difference came from the display, not from the readers."
+alt = "Book A with 53 clicks and book B with 2, although the interest is equal"
+svg = '''
+<svg viewBox="0 0 400 196" font-family="system-ui"><rect width="400" height="196" fill="#0f1419"/><text x="200" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Clicks after 5 rounds</text><text x="16" y="72" font-size="16" fill="#e6edf3" text-anchor="start">Book A</text><rect x="96" y="44" width="232" height="42" fill="#26303b"/><rect x="96" y="44" width="222.60000000000002" height="42" fill="#6aaeff"/><text x="340" y="72" font-size="22" fill="#6aaeff" text-anchor="start" font-weight="700">53</text><text x="16" y="136" font-size="16" fill="#e6edf3" text-anchor="start">Book B</text><rect x="96" y="108" width="232" height="42" fill="#26303b"/><rect x="96" y="108" width="8.4" height="42" fill="#f472b6"/><text x="340" y="136" font-size="22" fill="#f472b6" text-anchor="start" font-weight="700">2</text><text x="200" y="180" font-size="15" fill="#a9b7c6" text-anchor="middle">Real interest: 10 and 10</text></svg>
+'''

@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A training pipeline always runs the same steps and has two gates: one checks the data before training, the other compares the candidate with the model in use."
+imagine = """
+A bicycle workshop has a sheet pinned to the wall: receive, measure, replace, test, return. Newcomers follow the sheet and do the same. And there are two compulsory stops: without a complete form, the bicycle does not come in; without passing the brake test, it does not go out.
+
+A notebook is great for finding out what to do. The sheet on the wall is for repeating it without depending on whoever found out.
+"""
+
+[preveja]
+intro = "The model says whether it is time to replace the chain, based on the distance in thousands of kilometres. A new load arrives every month, and the pipeline trains again. The model in use, `m1`, scores 75% on a fixed exam. The data is small and invented."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+exam = ([[2], [4], [6], [8]], [0, 0, 1, 1])
+score_in_use, version = 0.75, "m1"
+loads = {"June": ([[1], [3], [7], [9]], [0, 0, 1, 1]),
+          "July": ([[1], [9]], [0, 1]),
+          "August": ([[1], [3], [7], [9]], [0, 1, 1, 1])}
+for month, (km, replaced) in loads.items():
+    if len(km) < 4:
+        print(f"{month}: incomplete data, keeps {version}")
+        continue
+    score = DecisionTreeClassifier(random_state=0).fit(km, replaced).score(*exam)
+    if score > score_in_use:
+        score_in_use, version = score, month
+    print(f"{month}: score {score:.0%}, keeps {version}")
+'''
+pergunta = "Three loads arrive. Which version is in use at the end: `m1`, `June` or `August`?"
+resposta = "The `June` one. It scored 100% and beat `m1`. July arrived incomplete and was not even trained. August was trained, scored 75% and did not pass the comparison."
+
+[rodar]
+intro = "Follow `version`. It changes once in three months, and that is good: retraining is not the same as releasing."
+
+[[linhas]]
+n = 1
+faz = "Brings in the decision tree."
+porque = "It is the training step."
+[[linhas]]
+n = 3
+faz = "Keeps a fixed exam, with questions and answers."
+porque = "Every version is judged by the same yardstick."
+[[linhas]]
+n = 4
+faz = "Keeps the score and the name of the model in use."
+porque = "It is the opponent each candidate has to beat."
+[[linhas]]
+n = 5
+faz = "Keeps the June load: distance and whether the chain was replaced."
+porque = "Four consistent examples."
+[[linhas]]
+n = 6
+faz = "Keeps the July one."
+porque = "Only two examples: the transfer failed halfway."
+[[linhas]]
+n = 7
+faz = "Keeps the August one."
+porque = "It arrived whole, but with one different label."
+[[linhas]]
+n = 8
+faz = "Runs the same steps for each month."
+porque = "Nobody has to remember the order."
+[[linhas]]
+n = 9
+faz = "First gate: are there enough examples?"
+porque = "Checking first avoids spending training on bad data."
+[[linhas]]
+n = 10
+faz = "Records the refusal."
+porque = "Stopping in silence would look like success."
+[[linhas]]
+n = 11
+faz = "Moves to the next month."
+porque = "The old model keeps serving."
+[[linhas]]
+n = 12
+faz = "Trains and measures on the exam."
+porque = "`*exam` hands the questions and answers to `score`."
+[[linhas]]
+n = 13
+faz = "Second gate: is the candidate better?"
+porque = "A new model is not better only because it is new."
+[[linhas]]
+n = 14
+faz = "Changes the version in use."
+porque = "It is the only place in the program that does so."
+[[linhas]]
+n = 15
+faz = "Shows the score and which version stayed."
+porque = "This record tells the story to whoever reviews it."
+
+[quebre]
+intro = "The team automated the training and forgot the gates. Every new version goes live."
+codigo = '''
+scores = {"June": 1.0, "July": 1.0, "August": 0.75}
+for month, score in scores.items():
+    version = month
+print(f"In use: {version}, score {scores[version]:.0%}")
+'''
+ler = """
+At the end, the August version is in use, with 75%. The June one had 100% and was replaced.
+
+The program runs every month, with no error and nobody watching. Automation without comparison only makes the mistake arrive sooner and more often.
+"""
+conserto = '''
+scores = {"June": 1.0, "July": 1.0, "August": 0.75}
+version = "June"
+for month, score in scores.items():
+    if score > scores[version]:
+        version = month
+print(f"In use: {version}, score {scores[version]:.0%}")
+'''
+porque = "The change happens only inside the `if`. If there is a tie, the one in use stays: changing carries a risk and needs a reason."
+
+[agora]
+pedido = "A candidate has a better mean, but the workshop serves ordinary and electric bicycles. Reject the candidate if any kind gets worse by more than 2 points, even with a higher mean."
+dica = "Make a list of the kinds where the candidate is below the current one minus 0.02. An empty list counts as false in the `if`."
+solucao = '''
+in_use = {"ordinary": 0.80, "electric": 0.78}
+candidate = {"ordinary": 0.98, "electric": 0.61}
+current_mean = sum(in_use.values()) / 2
+new_mean = sum(candidate.values()) / 2
+print(f"Mean: {current_mean:.3f} to {new_mean:.3f}")
+got_worse = [kind for kind in in_use if candidate[kind] < in_use[kind] - 0.02]
+print(f"Got worse: {got_worse}")
+print("Decision:", "reject" if got_worse or new_mean <= current_mean else "promote")
+'''
+explica = "The candidate is rejected. Electric bicycles fell from 78% to 61%, and the mean rose because the ordinary ones improved. The Google Cloud guide also asks for performance to be consistent across parts of the data."
+
+[lembrar]
+resumo = "Fixed steps, data checked before and candidate compared after."
+[[lembrar.perguntas]]
+p = "What are the two gates of a training pipeline?"
+r = "Data validation, before training, and model validation against the one in use, before promotion."
+[[lembrar.perguntas]]
+p = "What happens to the people using the system when a gate closes?"
+r = "Nothing right away: the previous model keeps serving, and the team gets the alert."
+[[lembrar.perguntas]]
+p = "Does a scheduled pipeline guarantee a new model every month?"
+r = "No, and it should not. It guarantees one recorded attempt every month."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Baylor and others (2017), TFX: a TensorFlow-based production-scale machine learning platform"
+url = "https://doi.org/10.1145/3097983.3098021"
+apoia = "A platform that brings together training, analysis and validation of data and models in place of loose scripts. DOI 10.1145/3097983.3098021."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: continuous delivery and automation pipelines in ML"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "Data validation and model validation as automatic decisions in the level 1 pipeline."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck and others (2017), The ML test score: a rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "Tests of data, model, infrastructure and monitoring for production use. DOI 10.1109/BigData.2017.8258038."
+
+[[visuais]]
+id = "portas"
+secao = "rodar"
+titulo = "Two gates separate training from releasing"
+como = "Flow from top to bottom. The yellow boxes are gates. If one closes, the old model stays."
+alt = "Flow: load, data gate, training, model gate and release; each gate has an exit that keeps the current model"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><rect x="20" y="12" width="190" height="38" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="37" font-size="16" fill="#e6edf3" text-anchor="middle">Monthly load</text><path d="M115 50L115 64" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 64L119.8 54.1L110.2 54.1z" fill="#a9b7c6"/><rect x="20" y="64" width="190" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="115.0" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">Data complete?</text><path d="M115 102L115 116" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 116L119.8 106.1L110.2 106.1z" fill="#a9b7c6"/><path d="M210 83L250 83" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 83L240.1 78.2L240.1 87.8z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M210 83L250 83"/></circle><rect x="254" y="61" width="132" height="44" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="320.0" y="79" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">if not</text><text x="320.0" y="99" font-size="15" fill="#e6edf3" text-anchor="middle">keep current</text><rect x="20" y="116" width="190" height="38" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="141" font-size="16" fill="#e6edf3" text-anchor="middle">Training</text><path d="M115 154L115 168" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 168L119.8 158.1L110.2 158.1z" fill="#a9b7c6"/><rect x="20" y="168" width="190" height="38" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="115.0" y="193" font-size="16" fill="#e6edf3" text-anchor="middle">Better than current?</text><path d="M115 206L115 220" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M115 220L119.8 210.1L110.2 210.1z" fill="#a9b7c6"/><path d="M210 187L250 187" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M250 187L240.1 182.2L240.1 191.8z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M210 187L250 187"/></circle><rect x="254" y="165" width="132" height="44" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="320.0" y="183" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">if not</text><text x="320.0" y="203" font-size="15" fill="#e6edf3" text-anchor="middle">keep current</text><rect x="20" y="220" width="190" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="115.0" y="245" font-size="16" fill="#e6edf3" text-anchor="middle">In use</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M115 50V220"/></circle></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "A candidate has only two possible outcomes"
+como = "States. Follow the arrows from the candidate: it is either promoted, or rejected and kept for study."
+alt = "States: candidate goes to in use or rejected; in use goes to retired"
+spec = '''{"title":"","type":"state","represents":"the life of a version","width":460,"states":[{"id":"c","label":"Candidate","col":0,"row":0,"initial":true},{"id":"u","label":"In use","col":1,"row":0},{"id":"r","label":"Rejected","col":0,"row":1,"final":true},{"id":"a","label":"Retired","col":1,"row":1,"final":true}],"transitions":[{"from":"c","to":"u","label":"wins"},{"from":"c","to":"r","label":"loses"},{"from":"u","to":"a","label":"is replaced"}]}'''

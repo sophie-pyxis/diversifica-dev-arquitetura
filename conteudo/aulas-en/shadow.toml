@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Shadow, canary and A/B testing are three ways of putting a new model in front of the real world. Each one answers a different question and exposes a different number of people."
+imagine = """
+An understudy is learning a play. First she rehearses in the wings, repeating the lines during the show: the audience does not see her. Then she goes on for one short scene. Finally, the two actors alternate on nights chosen by lot, and the theatre compares the reactions.
+
+Rehearsing in the wings shows whether she knows the lines. It does not show whether the audience likes her.
+"""
+
+[preveja]
+intro = "A shop uses a model to send large purchases for a human check. The current model sends anything above 500 pounds; the new one, above 300. The variable `share` says what percentage of the orders gets the new model's answer. At zero, it runs in **shadow**: it calculates, records and does not answer."
+codigo = '''
+orders = [(10, 100), (40, 400), (70, 800), (90, 350)]
+for share in [0, 50]:
+    differ, changed = 0, 0
+    for order, amount in orders:
+        current, new = amount > 500, amount > 300
+        answer = new if order % 100 < share else current
+        differ += new != current
+        changed += answer != current
+    print(f"Share {share}%: {differ} disagreements, {changed} changed answers")
+'''
+pergunta = "With `share` at 0, the two models disagree on some orders. How many people get a different answer: 0, 1 or 2?"
+resposta = "None. There are 2 recorded disagreements, but every answer comes from the current model. At 50%, one answer changes: the one for order 40."
+
+[rodar]
+intro = "Compare `differ` and `changed`. The first shows what the new model would do. The second shows who felt the difference."
+
+[[linhas]]
+n = 1
+faz = "Keeps four orders, each with a number and an amount."
+porque = "The same orders go through both modes, so the comparison is fair."
+
+[[linhas]]
+n = 2
+faz = "Goes through two shares of the traffic: 0 and 50%."
+porque = "Moving from 0 to 50 is changing one configuration number."
+
+[[linhas]]
+n = 3
+faz = "Resets both counters."
+porque = "Each mode has its own count."
+
+[[linhas]]
+n = 4
+faz = "Goes through the orders."
+porque = "Both models see exactly the same input."
+
+[[linhas]]
+n = 5
+faz = "Calculates the current model's answer and the new one's."
+porque = "In shadow, the new one uses machine time too. That is the price of the rehearsal."
+
+[[linhas]]
+n = 6
+faz = "Chooses which answer goes out, from the remainder of the order number divided by 100."
+porque = "The same number always falls on the same side. Without this, a person would see different answers on each attempt."
+
+[[linhas]]
+n = 7
+faz = "Adds 1 when the models disagree."
+porque = "`True` counts as 1 in the sum. This is the material the team studies."
+
+[[linhas]]
+n = 8
+faz = "Adds 1 when the answer sent is not the current model's."
+porque = "It measures the size of the exposure."
+
+[[linhas]]
+n = 9
+faz = "Shows both numbers."
+porque = "Shadow gives you the first and keeps the second at zero."
+
+[arquitetura]
+decisao = "The shop settled the order: one week in shadow, then a 5% canary with an error limit written beforehand, and an A/B test only if it has to measure the effect on sales. The price is paying for both models at once and waiting a few weeks."
+validade = "Skip a stage only with a written reason. If the new model only swaps a library and returns the same numbers, shadow already answers the question. If the decision affects someone's rights, such as credit or work, splitting people into groups needs a legal and ethical review first."
+[[arquitetura.opcoes]]
+nome = "Shadow, then canary"
+ganha = "Operational errors show up before they reach many people."
+custa = "Two models running and more time until full use."
+motivo = "Chosen: the shop cannot undo a purchase that was blocked by mistake."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Straight to an A/B test"
+ganha = "Measures the effect on sales from the first day."
+custa = "Half the people meet a possible fault."
+motivo = "Turned down as a starting point: the first question is whether the model works, not whether it sells more."
+[[arquitetura.opcoes]]
+nome = "Switch everything at once"
+ganha = "A single model to pay for."
+custa = "Any fault reaches 100% of the orders."
+motivo = "Turned down: saving a week does not cover one day of blocked purchases."
+
+[quebre]
+intro = "The canary has seen 60 orders and no errors. The agreed limit is 0.5% of errors. The program runs and says to go ahead."
+codigo = '''
+errors, seen, limit = 0, 60, 0.005
+print("go ahead" if errors / seen <= limit else "go back")
+'''
+ler = 'The program answers "go ahead", because zero is below the limit. But zero out of 60 says little. A model that fails 1% of the time would get through 60 orders with no error in more than half of the attempts.'
+conserto = '''
+errors, seen, limit = 0, 60, 0.005
+ceiling = 1 - 0.05 ** (1 / seen)
+print(f"The error could be as high as {ceiling:.1%}")
+print("go ahead" if ceiling <= limit else "wait for more orders")
+'''
+porque = "The ceiling is the highest error rate still compatible with zero errors in 60, at 95% confidence. The formula works only for zero errors. The 4.9% ceiling is far above 0.5%, so the right move is to wait. With zero errors, you would need about 600 orders."
+
+[agora]
+pedido = "Write `decide(errors, seen)` with three outcomes. Work out the rate and a 95% margin. If even the lowest value is above 0.5%, go back. If even the highest is below it, go ahead. Otherwise, extend the canary. Test it with 324, 198 and 100 errors in 36,000 orders."
+dica = "The margin is `1.96 * (rate * (1 - rate) / seen) ** 0.5`. It works for many orders and some errors, not for the case of zero errors."
+solucao = '''
+def decide(errors, seen, limit=0.005):
+    rate = errors / seen
+    margin = 1.96 * (rate * (1 - rate) / seen) ** 0.5
+    if rate - margin > limit:
+        return "go back"
+    if rate + margin < limit:
+        return "go ahead"
+    return "extend"
+
+for errors in [324, 198, 100]:
+    print(f"{errors / 36000:.2%}: {decide(errors, 36000)}")
+'''
+explica = "At 0.55%, the rate is over the limit, but the margin still contains it: you cannot conclude anything yet. Agree on a maximum duration too. Looking at the result many times and stopping at the first good one raises the risk of a mistake."
+
+[lembrar]
+resumo = 'Shadow asks "does it work?", canary asks "is it safe?" and the A/B test asks "does it make a difference?".'
+[[lembrar.perguntas]]
+p = "Does shadow prove that the new model is better for people?"
+r = "No. Nobody receives its answer, so there is no reaction to measure. It shows errors, time and disagreements."
+[[lembrar.perguntas]]
+p = "When do you write the canary's stopping rule?"
+r = "Before turning the canary on. After the result, any number looks acceptable."
+[[lembrar.perguntas]]
+p = "Why does the split use a fixed number from the person or the order?"
+r = "So that the same person always falls on the same side and does not see the system change its mind."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE Workbook: canarying releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "Canarying as partial, time-limited exposure followed by an evaluation that decides whether the release continues."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: safe rollout for online endpoints"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-safely-rollout-online-endpoints"
+apoia = "A service that offers mirrored traffic for the new model and a split by percentage."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kohavi and others (2008), Controlled experiments on the web: survey and practical guide"
+url = "https://doi.org/10.1007/s10618-008-0114-1"
+apoia = "Random assignment, sample size and the limits of A/B tests. DOI 10.1007/s10618-008-0114-1."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "In the wings, she rehearses without changing the show"
+como = "Illustration. The actor on stage is the current model. The figure in the shadow says the same lines, but the audience does not see her."
+alt = "A stage with a red curtain, an actor under the spotlight, another in the half-light at the side and the audience in silhouette"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 0H400V26H0z" fill="#7f1d1d"/><path d="M0 26H40Q30 110 36 186H0zM250 26H300Q286 110 292 186H256Q262 110 250 26z" fill="#b91c1c"/><path d="M12 26v160M26 26v160M268 26v160M282 26v160" stroke="#7f1d1d" stroke-width="3"/><path d="M150 26L92 188H208z" fill="#facc15" opacity=".2"/><rect x="0" y="186" width="400" height="16" fill="#8a6d3b"/><g fill="#f472b6"><circle cx="150" cy="92" r="17" fill="#d6a27c"/><path d="M132 88q18-32 36 0-4-10-18-10t-18 10z" fill="#1f2937"/><path d="M150 110l-30 76h60z"/><path d="M136 126l-28 18M164 126l28-14" stroke="#d6a27c" stroke-width="8" stroke-linecap="round"/></g><g opacity=".75"><circle cx="344" cy="96" r="16" fill="#64748b"/><path d="M344 113l-28 73h56z" fill="#475569"/><path d="M330 128l-22 14" stroke="#64748b" stroke-width="7" stroke-linecap="round"/><rect x="292" y="132" width="20" height="26" rx="2" fill="#a9b7c6"/></g><g class="move" fill="#a9b7c6"><circle cx="312" cy="72" r="3"/><circle cx="302" cy="64" r="4"/></g><g fill="#1e293b"><circle cx="40" cy="244" r="20"/><circle cx="100" cy="248" r="20"/><circle cx="160" cy="244" r="20"/><circle cx="220" cy="248" r="20"/><circle cx="280" cy="244" r="20"/><circle cx="340" cy="248" r="20"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="150" y="50" fill="#facc15">current</text><text x="344" y="54" fill="#cbd5e1">shadow</text></g></svg>
+'''
+
+[[visuais]]
+id = "exposicao"
+secao = "rodar"
+titulo = "Each stage shows the new model to more people"
+como = "Staircase. Climb only when the question of that stage has an answer."
+alt = "Staircase with four steps: shadow 0 per cent, canary 5 per cent, A/B test 50 per cent and full use 100 per cent"
+spec = '''{"type":"staircase","title":"","represents":"people who receive the new model's answer","width":640,"steps":[{"label":"Shadow 0%"},{"label":"Canary 5%"},{"label":"A/B 50%"},{"label":"Full 100%"}]}'''
+
+[[visuais]]
+id = "margens"
+secao = "agora"
+titulo = "The margin decides together with the rate"
+como = "Each bar goes from the lowest to the highest value compatible with the data. The yellow line is the 0.5% limit."
+alt = "Three intervals: 324 errors sits entirely above 0.5 per cent, 198 errors crosses the line and 100 errors sits entirely below"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M230 24V196" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g stroke-width="8" stroke-linecap="round"><path d="M322 60H384" stroke="#fb8b8b"/><path d="M221 116H271" stroke="#6aaeff"/><path d="M147 172H175" stroke="#34d399"/></g><g fill="#e6edf3"><circle cx="353" cy="60" r="8"/><circle cx="246" cy="116" r="8"/><circle cx="161" cy="172" r="8"/></g><g font-size="16" fill="#e6edf3"><text x="14" y="58">324 errors</text><text x="14" y="114">198 errors</text><text x="14" y="170">100 errors</text></g><g font-size="16" font-weight="700"><text x="14" y="78" fill="#fb8b8b">go back</text><text x="14" y="134" fill="#6aaeff">extend</text><text x="14" y="190" fill="#34d399">go ahead</text></g><text x="230" y="222" text-anchor="middle" font-size="15" fill="#facc15">0.5% limit</text></svg>
+'''

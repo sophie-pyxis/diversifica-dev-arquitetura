@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A feature store calculates each feature once, with a single definition, and delivers it in two places: the history for training and the current value for use."
+imagine = """
+Two kitchens in the same chain make "seasoned rice". One puts salt in the water; the other adds it at the end. The dish has the same name and tastes different. The chain solves it with a central pantry: the seasoning comes ready-made, the same for both.
+
+A model's feature is that seasoning. If training and use calculate it in different ways, the model receives something it has never tasted. This is called **training-serving skew**.
+"""
+
+[preveja]
+intro = "A fictional water cooperative measures litres per week. In the second week, the meter failed and there is no reading: `None`. The code imitates a feature store in memory, with one definition and two uses."
+codigo = '''
+readings = [("03-01", 20), ("03-08", None), ("03-15", 40)]
+
+def mean_use(until):
+    values = [litres for day, litres in readings if day <= until and litres is not None]
+    return sum(values) / len(values)
+
+history = {day: mean_use(day) for day, _ in readings}
+now = history["03-15"]
+print("Training, decision on 03-08:", history["03-08"])
+print("Serving, today's request:", now)
+'''
+pergunta = "What mean does training receive for the 8 March decision, the week with no reading: 10, 20 or 30?"
+resposta = "20. The definition skips the missing reading and looks only up to that day. The 10 would come from counting the failure as zero, and the 30 would use the 15 March reading, which did not exist yet."
+
+[rodar]
+intro = "Notice that `history` and `now` come from the same function. That is the whole idea."
+
+[[linhas]]
+n = 1
+faz = "Keeps three readings with their dates."
+porque = "The middle one failed, as happens in the field."
+[[linhas]]
+n = 3
+faz = "Creates the only definition of the feature."
+porque = "Whoever needs it calls this function instead of writing another."
+[[linhas]]
+n = 4
+faz = "Picks the readings up to the date and skips the missing ones."
+porque = "Here are the two rules that usually diverge: time and missing values."
+[[linhas]]
+n = 5
+faz = "Works out the mean."
+porque = "The sum is the same for every use."
+[[linhas]]
+n = 7
+faz = "Calculates the feature on each date."
+porque = "This is the **offline** part: it keeps everything and serves training."
+[[linhas]]
+n = 8
+faz = "Keeps only the latest value."
+porque = "This is the **online** part: it answers a request quickly."
+[[linhas]]
+n = 9
+faz = "Shows the value for a past decision."
+porque = "It is correct in time, as in the previous lesson."
+[[linhas]]
+n = 10
+faz = "Shows the value for a request made now."
+porque = "It came from the same definition."
+
+[arquitetura]
+decisao = "The cooperative has one model and one team. It puts the definition in a shared library and keeps the history in a dated table. The price is looking after the refresh of the current value by hand."
+validade = """
+Review it when several models use the same features or when requests need an answer in milliseconds. A ready-made feature store then starts to save work.
+
+If the model runs only in batch, once a day, the online part is not needed.
+"""
+[[arquitetura.opcoes]]
+nome = "Shared library and dated table"
+ganha = "One definition, with no new service to operate."
+custa = "Refreshing and reuse depend on discipline."
+motivo = "Chosen: there is one model and few requests an hour."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Managed feature store"
+ganha = "History, current value and catalogue ready to use."
+custa = "Two stores to pay for and one more piece to learn."
+motivo = "Turned down for now: the gain appears with many models."
+[[arquitetura.opcoes]]
+nome = "Each team calculates its own"
+ganha = "It starts today, with nothing to agree."
+custa = "The skew appears without warning."
+motivo = "Turned down: it is the defect the next section shows."
+
+[quebre]
+intro = "One person wrote the training code and another wrote the serving code. Both thought that \"mean of the readings\" needed no explanation."
+codigo = '''
+readings = [20, None, 40]
+known = [litres for litres in readings if litres is not None]
+in_training = sum(known) / len(known)
+in_serving = sum(litres or 0 for litres in readings) / len(readings)
+print(f"Training: {in_training}, serving: {in_serving}")
+print("High use alert (above 25):", in_training > 25, in_serving > 25)
+'''
+ler = """
+Training calculated 30 and serving 20, from the same readings. The second sum treated the failure as zero litres.
+
+The alert the model learned to give does not fire. No test failed, because each piece of code is right according to whoever wrote it.
+"""
+conserto = '''
+def mean_use(readings):
+    known = [litres for litres in readings if litres is not None]
+    return sum(known) / len(known)
+
+readings = [20, None, 40]
+in_training = mean_use(readings)
+in_serving = mean_use(readings)
+print(f"Training: {in_training}, serving: {in_serving}")
+print("High use alert (above 25):", in_training > 25, in_serving > 25)
+'''
+porque = "One function, called by both sides. In large systems, training and serving may be in different languages; in that case, compare the two results on the same inputs in an automated test."
+
+[agora]
+pedido = "The current value can go stale if the refresh is late. Write a read function that refuses values older than 24 hours and says how old they are. Test it with one house refreshed 2 hours ago and another 40 hours ago."
+dica = "Next to the value, keep the hour when it was written. The age is the current hour minus that hour."
+solucao = '''
+def read(house, stored, current_hour, max_age):
+    value, written = stored[house]
+    age = current_hour - written
+    if age > max_age:
+        return f"{house}: no value, the last one is {age} h old"
+    return f"{house}: {value} litres, from {age} h ago"
+
+stored = {"house 7": (30.0, 98), "house 9": (22.0, 60)}
+for house in stored:
+    print(read(house, stored, current_hour=100, max_age=24))
+'''
+explica = "House 9 has no value, and the caller has to decide: use a basic rule, ask for a review or wait. That is better than handing over an old number as if it were current. The 24-hour limit is a choice made for each feature."
+
+[lembrar]
+resumo = "One definition, two uses: history for training, current value for deciding."
+[[lembrar.perguntas]]
+p = "What is training-serving skew?"
+r = "The same feature calculated in different ways in training and in use. The model does well in the test and badly in practice."
+[[lembrar.perguntas]]
+p = "What is the difference between the offline and the online part?"
+r = "The offline part keeps the whole history, for training and batch work. The online part keeps the latest value for each case, for quick reads."
+[[lembrar.perguntas]]
+p = "Does every project need a feature store?"
+r = "No. The Google Cloud guide treats it as an optional component of level 1. It pays off with many models, plenty of reuse or immediate answers."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orr and others (2021), Managing ML pipelines: feature stores and the coming wave of embedding ecosystems"
+url = "https://doi.org/10.14778/3476311.3476402"
+apoia = "The role of feature stores in the ML life cycle and their limits with learned representations. DOI 10.14778/3476311.3476402."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: the feature store in the ML pipeline"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "The central, optional feature store that helps avoid training-serving skew."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: SageMaker Feature Store"
+url = "https://docs.aws.amazon.com/sagemaker/latest/dg/feature-store.html"
+apoia = "The separation between the online store, with the recent value, and the offline store, with the history."
+
+[[visuais]]
+id = "loja"
+secao = "rodar"
+titulo = "One definition feeds both sides"
+como = "Flow from top to bottom. On the left, the history that goes to training. On the right, the current value that goes to serving."
+alt = "One definition splits into history for training and current value for serving"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="100" y="14" width="200" height="52" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200.0" y="36" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">One definition</text><text x="200.0" y="56" font-size="15" fill="#e6edf3" text-anchor="middle">mean litres</text><path d="M150 66L95 112" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M95 112L105.7 109.3L99.5 102.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 66L95 112"/></circle><path d="M250 66L305 112" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M305 112L300.5 102.0L294.3 109.3z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M250 66L305 112"/></circle><rect x="14" y="116" width="160" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="94.0" y="140" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">History</text><text x="94.0" y="160" font-size="15" fill="#e6edf3" text-anchor="middle">every date</text><rect x="226" y="116" width="160" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="306.0" y="140" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Current value</text><text x="306.0" y="160" font-size="15" fill="#e6edf3" text-anchor="middle">latest only</text><path d="M94 172L94 212" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M94 212L98.8 202.1L89.2 202.1z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M94 172L94 212"/></circle><path d="M306 172L306 212" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M306 212L310.8 202.1L301.2 202.1z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M306 172L306 212"/></circle><rect x="14" y="216" width="160" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="94.0" y="243" font-size="16" fill="#e6edf3" text-anchor="middle">Training</text><rect x="226" y="216" width="160" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="306.0" y="243" font-size="16" fill="#e6edf3" text-anchor="middle">Request</text></svg>
+'''
+[[visuais]]
+id = "desvio"
+secao = "quebre"
+titulo = "Two versions of the same sum disagree"
+como = "Bars. The readings are the same; the alert line is at 25 litres, between the two."
+alt = "Bars: training 30 litres and serving 20 litres"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"the same mean in two pieces of code, in litres","width":480,"x":["In training","In serving"],"series":[{"name":"Litres","values":[30,20]}]}'''

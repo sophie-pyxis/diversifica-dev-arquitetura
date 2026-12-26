@@ -1,0 +1,179 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fairness metric compares what the model does to each group. There are several, they measure different things and, when groups have different repayment rates, you usually cannot meet them all at once."
+imagine = """
+A library has few study rooms and wants to share them fairly between two shifts. Is it fair to give each shift the same number of rooms? Or to give the same chance to those who will really use the room? Both rules sound good. If one shift has more people who do not turn up, they give different results.
+
+The sum helps you see the difference. It does not choose the rule.
+"""
+
+[preveja]
+intro = "A fictional credit union has two invented groups of 100 people, unrelated to any real group. The score is **calibrated** in both: with a high score, 80% repay; with a low score, 20% repay. Only the high score is approved. In the pairs, the first number is how many people have a high score."
+codigo = '''
+groups = {"group 1": (50, 50), "group 2": (20, 80)}
+for group, (high_score, low_score) in groups.items():
+    repay = 0.8 * high_score + 0.2 * low_score
+    good_approved = 0.8 * high_score
+    bad_approved = high_score - good_approved
+    print(f"{group}: approves {high_score} of 100")
+    print(f"  of those approved, repaying {good_approved / high_score:.0%}")
+    print(f"  of those who would repay, approved {good_approved / repay:.0%}")
+    print(f"  of those who would default, approved {bad_approved / (100 - repay):.0%}")
+'''
+pergunta = "The rule is the same for both groups, and the score means the same thing in both. Of the people who would repay, does the credit union approve the same share in each group?"
+resposta = "No. In group 1 it approves 80% of those who would repay; in group 2, 50%. Half of the good payers in group 2 get a no, even though 80% of those approved repay in both groups."
+
+[rodar]
+intro = "Compare the three percentages between the groups. The first is the same, the other two are different. Each is a known fairness criterion."
+
+[[linhas]]
+n = 1
+faz = "Keeps how many people in each group have a high and a low score."
+porque = "The only difference between the groups is here."
+[[linhas]]
+n = 2
+faz = "Goes through the two groups."
+porque = "The same rule and the same sums apply to both."
+[[linhas]]
+n = 3
+faz = "Works out how many people would repay in the whole group."
+porque = "It gives 50 in group 1 and 32 in group 2. This is the **base rate**, the source of the conflict."
+[[linhas]]
+n = 4
+faz = "Counts those approved who repay."
+porque = "Only the high score is approved, and 80% of it repays."
+[[linhas]]
+n = 5
+faz = "Counts those approved who default."
+porque = "It is the error that costs the credit union, and also the person left in debt."
+[[linhas]]
+n = 6
+faz = "Shows the share approved: 50 and 20."
+porque = "Making this number equal is called **demographic parity**."
+[[linhas]]
+n = 7
+faz = "Shows how many of those approved repay."
+porque = "Making this equal is called predictive parity. Here it holds: 80% in both."
+[[linhas]]
+n = 8
+faz = "Shows the share approved among those who would repay."
+porque = "Making this equal is called **equal opportunity**. Here it fails: 80% and 50%."
+[[linhas]]
+n = 9
+faz = "Shows the share approved among those who would default."
+porque = "It gives 20% and 6%. Making this one and the previous one equal together is called equalised odds."
+
+[arquitetura]
+decisao = "The credit union chooses to track equal opportunity, with an alert when the gap between groups goes over 10 points, and publishes the other criteria next to it. The choice was made by a committee with people from both groups, customer service, risk and legal. The price is accepting that the criteria will not all be equal, and investigating each alert by hand."
+validade = """
+Review it when the base rate changes, when there is a new group or when the legal rule changes.
+
+The choice does not carry over to another decision. In health triage, the cost of a wrong no is different. And an equal indicator between groups does not prove that the process is fair: the data may carry old injustices, and small groups call for a confidence interval.
+"""
+[[arquitetura.opcoes]]
+nome = "Equal opportunity, with the other criteria visible"
+ganha = "It looks at who was turned down without reason."
+custa = "It requires knowing who would repay, and those turned down never show that result."
+motivo = "Chosen: the main harm here is refusing credit to someone who would repay."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Demographic parity"
+ganha = "It can be measured the same day, without waiting for repayment."
+custa = "It ignores whether the person could repay."
+motivo = "Turned down as the only target; it stays as a warning sign."
+[[arquitetura.opcoes]]
+nome = "Only the repayment rate among those approved"
+ganha = "It is already 80% in both groups."
+custa = "It hides the 50% turned down in group 2."
+motivo = "Turned down: it passes the system without looking at who was left out."
+
+[quebre]
+intro = "The monthly report shows only the total, with the two groups added together."
+codigo = '''
+approved = 50 + 20
+good_approved = 0.8 * approved
+repay = (0.8 * 50 + 0.2 * 50) + (0.8 * 20 + 0.2 * 80)
+print(f"Of those approved, repaying {good_approved / approved:.0%}")
+print(f"Of those who would repay, approved {good_approved / repay:.0%}")
+'''
+ler = """
+Nothing looks wrong: 80% of those approved repay, and 68% of those who would repay are approved. The program runs and the report is true.
+
+But 68% describes nobody: it is 80% in one group and 50% in the other. The average erased the difference the credit union needed to see.
+"""
+conserto = '''
+for group, high, low in [("group 1", 50, 50), ("group 2", 20, 80)]:
+    repay = 0.8 * high + 0.2 * low
+    print(f"{group}: of those who would repay, approved {0.8 * high / repay:.0%} of {repay:.0f}")
+'''
+porque = "Work out each measure by group and show the size of the group next to it. Removing the group column from the data does not solve it: other columns, such as the neighbourhood, may carry the same information, and without the column nobody can measure."
+
+[agora]
+pedido = "The credit union wants group 2 to have 80% approval among those who would repay as well. To do that, it approves people with a low score, where 20% repay. How many more? And what happens to the repayment rate among those approved?"
+dica = "Good payers are missing: 80% of 32 minus the 16 already approved. Of every 5 people with a low score, 1 repays."
+solucao = '''
+repay = 0.8 * 20 + 0.2 * 80
+missing = 0.8 * repay - 0.8 * 20
+extra = missing / 0.2
+good = 0.8 * 20 + 0.2 * extra
+approved = 20 + extra
+print(f"Approve {extra:.0f} more people with a low score")
+print(f"Of those who would repay, approved {good / repay:.0%}")
+print(f"Of those approved, repaying {good / approved:.0%}")
+'''
+explica = "It takes 48 more people. Opportunity becomes equal, 80%, but repayment among those approved in group 2 falls to 38%, against 80% in group 1. More people end up in debt they cannot repay. One criterion improved at the expense of the other, as the theory predicts."
+
+[lembrar]
+resumo = "Choose the criterion by the harm you want to avoid, measure by group and say what was left out."
+[[lembrar.perguntas]]
+p = "What do Kleinberg and colleagues (2016) and Chouldechova (2017) show?"
+r = "That, with different base rates, a score that is calibrated or has equal repayment among those approved cannot also have the same error rates in the groups, except in special cases such as perfect prediction."
+[[lembrar.perguntas]]
+p = "Does an equal metric between groups prove that the system is fair?"
+r = "No. It measures one aspect. It does not assess whether the data is fair, whether the process is respectful or whether there is a way to appeal."
+[[lembrar.perguntas]]
+p = "Who chooses the criterion?"
+r = "The organisation, together with those affected and with legal support. The technical team shows the consequences of each option."
+[[lembrar.perguntas]]
+p = "What does Brazilian law say about automated decisions?"
+r = "The LGPD, in article 20, gives people the right to ask for a review of decisions made solely by automated processing, and it mentions credit. Article 6 forbids use for unlawful or abusive discrimination. The law does not define a metric."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kleinberg, Mullainathan and Raghavan (2016), Inherent trade-offs in the fair determination of risk scores"
+url = "https://doi.org/10.48550/arxiv.1609.05807"
+apoia = "The proof that three fairness conditions do not fit together, except in special cases. DOI 10.48550/arxiv.1609.05807."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chouldechova (2017), Fair prediction with disparate impact: a study of bias in recidivism prediction instruments"
+url = "https://doi.org/10.1089/big.2016.0047"
+apoia = "When how often the event happens differs between groups, the criteria studied cannot all be met at the same time. DOI 10.1089/big.2016.0047."
+[[fontes]]
+tipo = "oficial"
+texto = "Fairlearn user guide: fairness in machine learning"
+url = "https://fairlearn.org/main/user_guide/fairness_in_machine_learning.html"
+apoia = "The definitions of the criteria and the warning that the choice depends on the context, not on mathematics."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD, the Brazilian data protection law), updated text in Portuguese"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The principle of non-discrimination (article 6, IX) and the review of automated decisions (article 20)."
+
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "The same repayment rate hides different opportunities"
+como = "Bars by group. The green one is the same in both. The yellow one shows who would repay and was approved: the gap is the problem."
+alt = "In both groups 80% of those approved repay, but among those who would repay, 80% are approved in group 1 and 50% in group 2"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Same rule, different result</text><text x="16" y="60" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">Group 1</text><text x="16" y="86" font-size="15" fill="#a9b7c6" text-anchor="start">approved who repay</text><rect x="196" y="70" width="150" height="20" fill="#26303b"/><rect x="196" y="70" width="120.0" height="20" fill="#34d399"/><text x="352" y="86" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="114" font-size="15" fill="#a9b7c6" text-anchor="start">would repay, approved</text><rect x="196" y="98" width="150" height="20" fill="#26303b"/><rect x="196" y="98" width="120.0" height="20" fill="#facc15"/><text x="352" y="114" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="160" font-size="16" fill="#f472b6" text-anchor="start" font-weight="700">Group 2</text><text x="16" y="186" font-size="15" fill="#a9b7c6" text-anchor="start">approved who repay</text><rect x="196" y="170" width="150" height="20" fill="#26303b"/><rect x="196" y="170" width="120.0" height="20" fill="#34d399"/><text x="352" y="186" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="214" font-size="15" fill="#a9b7c6" text-anchor="start">would repay, approved</text><rect x="196" y="198" width="150" height="20" fill="#26303b"/><rect x="196" y="198" width="75.0" height="20" fill="#facc15"/><text x="352" y="214" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">50%</text><text x="200" y="248" font-size="15" fill="#a9b7c6" text-anchor="middle">Invented data, 100 people in each group</text></svg>
+'''
+[[visuais]]
+id = "conflito"
+secao = "agora"
+titulo = "With different base rates, making one side equal undoes another"
+como = "Triangle. Each corner is a criterion. The dot goes round all three, and no place satisfies them all."
+alt = "Triangle linking three criteria: demographic parity, equal opportunity and predictive parity"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><path d="M200 72L92 176" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><path d="M200 72L308 176" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><path d="M164 206H236" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><rect x="100" y="24" width="200" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="54" font-size="16" fill="#e6edf3" text-anchor="middle">Same approval rate</text><rect x="14" y="178" width="150" height="56" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="89.0" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Same chance</text><text x="89.0" y="222" font-size="15" fill="#e6edf3" text-anchor="middle">for good payers</text><rect x="236" y="178" width="150" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="311.0" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Same repayment</text><text x="311.0" y="222" font-size="15" fill="#e6edf3" text-anchor="middle">if approved</text><text x="200" y="146" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">they do not</text><text x="200" y="167" font-size="15" fill="#fb8b8b" text-anchor="middle">all fit together</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="-0s" repeatCount="indefinite" path="M200 72L92 178L308 178Z"/></circle></svg>
+'''

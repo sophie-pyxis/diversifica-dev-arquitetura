@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Três mudanças recebem o nome de drift: mudam as entradas (**covariável**), muda a proporção de respostas (**rótulo**) ou muda a regra que liga uma à outra (**conceito**). Cada uma pede uma ação diferente."
+imagine = """
+Uma feirante escolhe mangas pelo cheiro e pela cor. Em um mês, o caminhão passa a trazer mais mangas de outra fazenda. Em outro, choveu demais e há mais fruta estragada, com os mesmos sinais de sempre. Em outro, chega uma variedade que fica verde mesmo madura.
+
+No primeiro caso, ela precisa conhecer melhor a outra fazenda. No segundo, precisa ficar mais desconfiada. No terceiro, precisa aprender um sinal novo.
+"""
+
+[preveja]
+intro = "Uma cooperativa prevê quais entregas atrasam. A entrada é o tipo de rota, `nova` ou `antiga`. Cada par conta entregas que atrasaram e que não atrasaram, com números inventados. O código calcula quatro proporções de cada mês."
+codigo = '''
+meses = {
+    "base": ((30, 40), (10, 120)),
+    "mais rotas novas": ((60, 80), (5, 60)),
+    "semana de festas": ((60, 30), (20, 90)),
+    "obra na ponte": ((50, 20), (10, 120)),
+}
+for nome, (nova, antiga) in meses.items():
+    total = sum(nova) + sum(antiga)
+    atrasos = nova[0] + antiga[0]
+    x = sum(nova) / total
+    y = atrasos / total
+    x_se_y = nova[0] / atrasos
+    y_se_x = nova[0] / sum(nova)
+    print(f"{nome}: X {x:.2f} Y {y:.2f} X|Y {x_se_y:.2f} Y|X {y_se_x:.2f}")
+'''
+pergunta = '`Y|X` é a parte das rotas novas que atrasa. Na base, ela é 0,43. Em qual mês ela continua em 0,43: "mais rotas novas", "semana de festas" ou "obra na ponte"?'
+resposta = 'Em "mais rotas novas". Há mais rotas novas, mas cada uma atrasa como antes. Na semana de festas e na obra, `Y|X` muda para 0,67 e 0,71, por motivos diferentes.'
+
+[rodar]
+intro = 'Leia cada linha da saída contra a base. Em "mais rotas novas", `Y|X` fica parado. Na semana de festas, é `X|Y` que fica parado em 0,75. Na obra, as duas mudam.'
+
+[[linhas]]
+n = 1
+faz = "Abre os quatro meses."
+porque = "Com o resultado real em mãos, dá para separar os três tipos. Sem ele, só se veem as entradas."
+
+[[linhas]]
+n = 2
+faz = "Guarda a base: 30 de 70 rotas novas atrasam, e 10 de 130 antigas."
+porque = "É o mundo que o modelo conheceu."
+
+[[linhas]]
+n = 3
+faz = "Guarda o mês com o dobro de rotas novas e metade das antigas."
+porque = "As proporções dentro de cada tipo são as mesmas. É a covariável."
+
+[[linhas]]
+n = 4
+faz = "Guarda a semana de festas, com o dobro de atrasos."
+porque = "Entre os atrasos, a parte de rotas novas é a mesma de antes. É o rótulo."
+
+[[linhas]]
+n = 5
+faz = "Guarda o mês da obra: 50 de 70 rotas novas atrasam."
+porque = "As entradas são iguais às da base, e o resultado não. É o conceito."
+
+[[linhas]]
+n = 7
+faz = "Percorre os meses."
+porque = "As mesmas quatro contas valem para todos."
+
+[[linhas]]
+n = 8
+faz = "Soma todas as entregas."
+porque = "É o divisor das duas primeiras proporções."
+
+[[linhas]]
+n = 9
+faz = "Soma os atrasos dos dois tipos."
+porque = "O primeiro número de cada par é o de atrasos."
+
+[[linhas]]
+n = 10
+faz = "Calcula `X`, a parte de rotas novas."
+porque = "Só usa a entrada, por isso está pronta no mesmo dia."
+
+[[linhas]]
+n = 11
+faz = "Calcula `Y`, a parte de atrasos."
+porque = "Precisa do resultado real."
+
+[[linhas]]
+n = 12
+faz = "Calcula `X|Y`: entre os atrasos, quantos são de rota nova."
+porque = "Se ela fica parada enquanto `Y` muda, o sinal é de mudança de rótulo."
+
+[[linhas]]
+n = 13
+faz = "Calcula `Y|X`: entre as rotas novas, quantas atrasam."
+porque = "É o que o modelo tenta aprender."
+
+[[linhas]]
+n = 14
+faz = "Mostra as quatro proporções."
+porque = "O tipo aparece no que ficou parado, não só no que mudou."
+
+[quebre]
+intro = "Uma equipe escreveu uma regra curta: se `Y|X` mudou, é conceito, e conceito pede retreino. Veja a semana de festas."
+codigo = '''
+antes = {"X|Y": 0.75, "Y|X": 0.43}
+agora = {"X|Y": 0.75, "Y|X": 0.67}
+regra_mudou = antes["Y|X"] != agora["Y|X"]
+print("conceito: retreinar" if regra_mudou else "base")
+'''
+ler = "O programa manda retreinar por causa de uma semana de festas. Quando a proporção de atrasos sobe em tudo, `Y|X` também sobe, mesmo que os sinais do atraso sejam os de sempre. Olhar só `Y|X` confunde rótulo com conceito."
+conserto = '''
+antes = {"X|Y": 0.75, "Y|X": 0.43}
+agora = {"X|Y": 0.75, "Y|X": 0.67}
+if antes["Y|X"] == agora["Y|X"]:
+    print("base")
+elif antes["X|Y"] == agora["X|Y"]:
+    print("rótulo: ajustar a proporção")
+else:
+    print("conceito: retreinar")
+'''
+porque = "A segunda pergunta separa os casos: entre os atrasos, a mistura de rotas continua igual? Com dados reais, os números nunca ficam idênticos. Troque o `==` por uma tolerância escolhida pelo tamanho da amostra. E olhe também quem não atrasou."
+
+[agora]
+pedido = "Na semana de festas, a proporção de atrasos foi de 0,2 para 0,4, e os sinais não mudaram. O modelo antigo dá chance de 0,43 para uma rota nova. Corrija a chance sem retreinar."
+dica = "Transforme a chance em razão: `p / (1 - p)`. Multiplique pela razão nova da proporção dividida pela antiga. Volte com `r / (1 + r)`."
+solucao = '''
+chance, antes, agora = 30 / 70, 0.2, 0.4
+razao = chance / (1 - chance)
+razao = razao * (agora / (1 - agora)) / (antes / (1 - antes))
+nova_chance = razao / (1 + razao)
+print(f"Chance corrigida: {nova_chance:.2f}")
+'''
+explica = "A conta chega a 0,67, o valor que apareceu na semana de festas, sem retreinar nada. Ela só vale se a mudança for mesmo de rótulo e se a chance do modelo for calibrada. Em mudança de conceito, essa correção esconde o problema."
+
+[lembrar]
+resumo = "Descubra o que ficou parado antes de escolher a ação."
+[[lembrar.perguntas]]
+p = "Que ação cada tipo sugere primeiro?"
+r = "Covariável: ver se o treino cobre as novas entradas. Rótulo: ajustar a proporção e o corte. Conceito: retreinar com dados recentes e rever as entradas usadas."
+[[lembrar.perguntas]]
+p = "O PSI das entradas enxerga qual tipo?"
+r = "A mudança nas entradas, `X`. Uma mudança só de conceito pode deixar esse número em zero."
+[[lembrar.perguntas]]
+p = "Os três tipos sempre aparecem separados?"
+r = "Não. No mundo real costumam vir juntos. A separação organiza a investigação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Moreno-Torres e outros (2012), A unifying view on dataset shift in classification"
+url = "https://doi.org/10.1016/j.patcog.2011.06.019"
+apoia = "Uma proposta de nomes comuns para as mudanças entre os dados de treino e os de uso. DOI 10.1016/j.patcog.2011.06.019."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lipton, Wang e Smola (2018), Detecting and Correcting for Label Shift with Black Box Predictors"
+url = "https://doi.org/10.48550/arXiv.1802.03916"
+apoia = "No drift de rótulo muda a proporção das respostas e fica igual a distribuição das entradas em cada resposta; dá para estimar e corrigir sem os rótulos novos. DOI 10.48550/arXiv.1802.03916."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lu e outros (2018), Learning under Concept Drift: A Review"
+url = "https://doi.org/10.1109/TKDE.2018.2876857"
+apoia = "Entender a mudança é uma etapa própria, entre detectar o drift e adaptar o modelo. DOI 10.1109/TKDE.2018.2876857."
+
+[[visuais]]
+id = "mangas"
+secao = "imagine"
+titulo = "Três caixas de manga, três mudanças"
+como = "Ilustração. Amarela é a fruta comum, laranja é a de outra fazenda e a marcada com um X está estragada."
+alt = "Três caixas: a primeira com mais frutas laranja, a segunda com mais frutas marcadas com X, a terceira com frutas verdes e uma placa de madura"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><g fill="#8a6d3b"><rect x="14" y="130" width="112" height="60" rx="4"/><rect x="144" y="130" width="112" height="60" rx="4"/><rect x="274" y="130" width="112" height="60" rx="4"/></g><g stroke="#5b4526" stroke-width="3"><path d="M14 150h112M14 170h112M144 150h112M144 170h112M274 150h112M274 170h112"/></g><g><ellipse cx="36" cy="116" rx="17" ry="21" fill="#fb923c"/><ellipse cx="70" cy="112" rx="17" ry="21" fill="#fb923c"/><ellipse cx="104" cy="116" rx="17" ry="21" fill="#facc15"/><ellipse cx="53" cy="82" rx="17" ry="21" fill="#fb923c"/><ellipse cx="87" cy="82" rx="17" ry="21" fill="#facc15"/><ellipse cx="166" cy="116" rx="17" ry="21" fill="#facc15"/><ellipse cx="200" cy="112" rx="17" ry="21" fill="#a16207"/><ellipse cx="234" cy="116" rx="17" ry="21" fill="#a16207"/><ellipse cx="183" cy="82" rx="17" ry="21" fill="#a16207"/><ellipse cx="217" cy="82" rx="17" ry="21" fill="#facc15"/><g fill="#22c55e"><ellipse cx="296" cy="116" rx="17" ry="21"/><ellipse cx="330" cy="112" rx="17" ry="21"/><ellipse cx="364" cy="116" rx="17" ry="21"/><ellipse cx="313" cy="82" rx="17" ry="21"/><ellipse cx="347" cy="82" rx="17" ry="21"/></g></g><g stroke="#fff" stroke-width="3"><path d="M194 106l12 12M206 106l-12 12M228 110l12 12M240 110l-12 12M177 76l12 12M189 76l-12 12"/></g><g class="move"><rect x="292" y="28" width="76" height="28" rx="5" fill="#e6edf3"/><path d="M330 56v8" stroke="#e6edf3" stroke-width="3"/><text x="330" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">madura</text></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="70" y="216">covariável</text><text x="200" y="216">rótulo</text><text x="330" y="216">conceito</text></g></svg>
+'''
+
+[[visuais]]
+id = "acoes"
+secao = "lembrar"
+titulo = "Cada tipo aponta para um primeiro passo"
+como = "Árvore. Comece pelo que mudou e desça até a primeira ação a considerar."
+alt = "Covariável leva a conferir a cobertura do treino, rótulo leva a ajustar proporção e corte, conceito leva a retreinar com dados recentes"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M160 48H202M160 134H202M160 220H202"/></g><g fill="#a9bdd3"><path d="M200 41l12 7-12 7zM200 127l12 7-12 7zM200 213l12 7-12 7z"/></g><g stroke-width="2"><rect x="14" y="20" width="146" height="56" rx="10" fill="#1d3450" stroke="#6aaeff"/><rect x="14" y="106" width="146" height="56" rx="10" fill="#4a3f16" stroke="#facc15"/><rect x="14" y="192" width="146" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><g fill="#17202c" stroke="#94a3b8"><rect x="214" y="20" width="172" height="56" rx="10"/><rect x="214" y="106" width="172" height="56" rx="10"/><rect x="214" y="192" width="172" height="56" rx="10"/></g></g><g text-anchor="middle"><g font-size="17" font-weight="700" fill="#e6edf3"><text x="87" y="44">Covariável</text><text x="87" y="130">Rótulo</text><text x="87" y="216">Conceito</text></g><g font-size="15" fill="#a9b7c6"><text x="87" y="65">outras entradas</text><text x="87" y="151">outra proporção</text><text x="87" y="237">outra regra</text></g><g font-size="16" fill="#e6edf3"><text x="300" y="44">o treino cobre</text><text x="300" y="64">esse grupo?</text><text x="300" y="130">ajustar proporção</text><text x="300" y="150">e corte</text><text x="300" y="216">retreinar com</text><text x="300" y="236">dados recentes</text></g></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 48H206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-.7s" repeatCount="indefinite" path="M160 134H206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-1.4s" repeatCount="indefinite" path="M160 220H206"/></circle></svg>
+'''
+
+[[visuais]]
+id = "calor"
+secao = "linhas"
+titulo = "O que ficou perto de zero identifica o tipo"
+como = "Mapa de calor com a mudança de cada proporção em relação à base, em pontos percentuais. Zero quer dizer que ficou parado."
+alt = "Mais rotas novas muda X 33, Y 12, X dado Y 17 e Y dado X 0. Semana de festas muda 10, 20, 0 e 24. Obra na ponte muda 0, 10, 8 e 29"
+spec = '''{"type":"heatmap","title":"","represents":"mudança contra a base, em pontos","rows":["Mais rotas","Festas","Obra"],"cols":["X","Y","X|Y","Y|X"],"values":[[33,12,17,0],[10,20,0,24],[0,10,8,29]]}'''

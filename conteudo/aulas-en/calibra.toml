@@ -1,0 +1,156 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A forecast is calibrated when \"a 60% chance\" happens about 60% of the time. A model can rank cases well and still get the size of the probability wrong."
+imagine = "A choir is going to sing outdoors and asks two people for a weather forecast. Both know which days are riskier. But one says \"90% chance of rain\" for days when it rains 60% of the time. To find out which day is worse, it makes no difference. To decide how many marquees to hire, the difference costs money."
+
+[preveja]
+intro = "Twenty invented days. The **ranking** is the chance that a rainy day got a higher forecast than a dry one; the technical name is the area under the ROC curve. The **Brier score** is the average of the squared distance between the forecast and what happened (1 or 0). Lower is better."
+codigo = '''
+from sklearn.metrics import brier_score_loss, roc_auc_score
+
+rained = [1] * 6 + [0] * 4 + [1] * 1 + [0] * 9
+overstated = [0.9] * 10 + [0.1] * 10
+honest = [0.6] * 10 + [0.1] * 10
+for name, forecast in [("Overstated", overstated), ("Honest", honest)]:
+    ranking = roc_auc_score(rained, forecast)
+    brier = brier_score_loss(rained, forecast)
+    print(f"{name}: ranking {ranking:.3f}, Brier {brier:.3f}")
+    print(f"  rainy days expected: {sum(forecast):.0f}")
+print(f"Rainy days that happened: {sum(rained)}")
+'''
+pergunta = "The two forecasts separate the same days. Which measure changes between them: only the ranking, only the Brier score, or both?"
+resposta = "Only the Brier score: 0.210 against 0.165. The ranking stays at 0.775 for both, because swapping 0.9 for 0.6 does not move any day. The overstated one expects 10 rainy days; it rained on 7."
+
+[rodar]
+intro = "Compare the lines for each forecast. The ranking is identical, which is why it cannot find this defect."
+
+[[linhas]]
+n = 1
+faz = "Brings in the two measures."
+porque = "One measures ranking; the other also responds to the size of the probability."
+[[linhas]]
+n = 3
+faz = "Keeps what happened: 6 rainy days in the first 10 and 1 in the last 10."
+porque = "This is the real frequency the forecast is trying to match."
+[[linhas]]
+n = 4
+faz = "Creates the forecast that says 90% and 10%."
+porque = "On the 90% days, it rained 60% of the time. It promises too much."
+[[linhas]]
+n = 5
+faz = "Creates the forecast that says 60% and 10%."
+porque = "Both probabilities match what was seen on these days."
+[[linhas]]
+n = 6
+faz = "Goes through the two forecasts."
+porque = "The days and the rain are the same."
+[[linhas]]
+n = 7
+faz = "Measures the ranking."
+porque = "0.5 would be guessing, and 1 would be a perfect ranking."
+[[linhas]]
+n = 8
+faz = "Measures the Brier score."
+porque = "Being wrong with great certainty weighs more: 0.9 on a dry day adds 0.81."
+[[linhas]]
+n = 9
+faz = "Shows both measures."
+porque = "Side by side, you can see what each one notices."
+[[linhas]]
+n = 10
+faz = "Adds up the probabilities."
+porque = "The sum of the probabilities is the number of rainy days the forecast expects."
+[[linhas]]
+n = 11
+faz = "Shows how many days it really rained."
+porque = "It is the shortest calibration check: expected against actual."
+
+[quebre]
+intro = "The team concluded: \"the lowest Brier score is always the best calibrated\". Over 100 new days, they compared a fixed 30% forecast with a sharper one."
+codigo = '''
+from sklearn.metrics import brier_score_loss
+
+rained = [1] * 28 + [0] * 12 + [1] * 2 + [0] * 58
+fixed = [0.3] * 100
+sharp = [0.9] * 40 + [0.1] * 60
+options = {"fixed": fixed, "sharp": sharp}
+best = min(options, key=lambda name: brier_score_loss(rained, options[name]))
+print(f"Lowest Brier: {best}")
+print(f"Marquees for {sum(options[best]):.0f} days; it rained on {sum(rained)}")
+'''
+ler = """
+The sharp one does have the lowest Brier score, and it separates the days well. But the sum of its probabilities asks for marquees on 42 days, and it rained on 30.
+
+The fixed 30% forecast is calibrated overall and does not help you choose any day. The Brier score mixes the two qualities in one number, so it does not prove calibration on its own.
+"""
+conserto = '''
+rained = [1] * 28 + [0] * 12 + [1] * 2 + [0] * 58
+sharp = [0.9] * 40 + [0.1] * 60
+frequency = {0.9: 0.69, 0.1: 0.04}
+corrected = [frequency[p] for p in sharp]
+print(f"Marquees for {sum(corrected):.0f} days; it rained on {sum(rained)}")
+'''
+porque = "Keep the forecast that separates the days better and correct its probabilities. The `frequency` table says what happened last season (invented) when it said 90% and 10%. The correction must come from data other than the training data; scikit-learn does this with `CalibratedClassifierCV`."
+
+[agora]
+pedido = "Measure calibration by bands. In each band, compare the predicted probability with the frequency seen, and add up the distances, giving more weight to bands with more cases. The bands are: 100 cases (10% predicted, 12% seen), 60 cases (40% and 30%) and 40 cases (80% and 60%)."
+dica = "The weight of each band is its number of cases divided by 200. Use `abs` for the distance."
+solucao = '''
+bands = [(100, 0.10, 0.12), (60, 0.40, 0.30), (40, 0.80, 0.60)]
+total = sum(n for n, _, _ in bands)
+error = 0
+for n, predicted, seen in bands:
+    part = n / total * abs(predicted - seen)
+    error += part
+    print(f"Predicted {predicted:.0%}, seen {seen:.0%}: adds {part:.3f}")
+print(f"Calibration error: {error:.3f}")
+'''
+explica = "The result, 0.080, is known as the expected calibration error (ECE). The 80% band makes up half of the total, even with few cases. The value changes with the bands you choose, so state which ones you used."
+
+[lembrar]
+resumo = "A good ranking does not guarantee the right probability: compare the forecast with what happened."
+[[lembrar.perguntas]]
+p = "What does \"calibrated\" mean?"
+r = "Among the cases with a predicted probability of 60%, about 60% happen."
+[[lembrar.perguntas]]
+p = "Why does calibration matter for the previous lesson's cut-off?"
+r = "Because the cost formula uses the probability as a number. If 90% means 60%, the cut-off comes out wrong."
+[[lembrar.perguntas]]
+p = "Does a lower Brier score prove better calibration?"
+r = "No. It also improves when the model separates the cases better. Look at the comparison by bands as well."
+[[lembrar.perguntas]]
+p = "When does calibration not matter?"
+r = "When only the ranking is used, for example to deal with the 50 highest-risk cases first."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Niculescu-Mizil and Caruana (2005), Predicting good probabilities with supervised learning"
+url = "https://doi.org/10.1145/1102351.1102430"
+apoia = "Some methods distort probabilities, and calibrating afterwards improves several of them. DOI 10.1145/1102351.1102430."
+[[fontes]]
+tipo = "cientifica"
+texto = "Brier (1950), Verification of forecasts expressed in terms of probability"
+url = "https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2"
+apoia = "The paper that proposed the score for forecasts given as probabilities. DOI 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2."
+[[fontes]]
+tipo = "oficial"
+texto = "scikit-learn documentation: probability calibration"
+url = "https://scikit-learn.org/stable/modules/calibration.html"
+apoia = "A lower Brier score does not necessarily mean better calibration; calibration needs separate data."
+
+[[visuais]]
+id = "diagrama"
+secao = "rodar"
+titulo = "Calibrating means moving the point to the diagonal"
+como = "Reliability diagram. Across, the predicted probability; up, the frequency seen. On the green line, the two are equal."
+alt = "Chart with the ideal diagonal: the overstated forecast's point, at 90% predicted and 60% seen, moves to 60% and 60%"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><path d="M70 40V210H360" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M70 210L360 40" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="368" y="30" font-size="15" fill="#34d399" text-anchor="end">ideal line</text><text x="70" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">0%</text><text x="62" y="215" font-size="15" fill="#a9b7c6" text-anchor="end">0%</text><text x="215.0" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">50%</text><text x="62" y="130.0" font-size="15" fill="#a9b7c6" text-anchor="end">50%</text><text x="360" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">100%</text><text x="62" y="45" font-size="15" fill="#a9b7c6" text-anchor="end">100%</text><path d="M99.0 193.0L331.0 108.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="99.0" cy="193.0" r="7" fill="#fb8b8b"/><circle cx="331.0" cy="108.0" r="7" fill="#fb8b8b"/><circle cx="244.0" cy="108.0" r="7" fill="#6aaeff"/><path d="M319.0 108.0L256.0 108.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M256.0 108.0L265.9 112.8L265.9 103.2z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M319.0 108.0L256.0 108.0"/></circle><text x="327.0" y="134.0" font-size="15" fill="#fb8b8b" text-anchor="middle">says 90%</text><text x="232.0" y="94.0" font-size="15" fill="#6aaeff" text-anchor="end">says 60%</text><text x="215" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">predicted probability (seen: vertical)</text></svg>
+'''
+[[visuais]]
+id = "contagem"
+secao = "lembrar"
+titulo = "The sum of the probabilities should come close to what happened"
+como = "Bars. Compare the days each forecast expects with the days when it rained."
+alt = "Bars: overstated expects 10 days, honest expects 7, 7 happened"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"rainy days expected and actual","width":560,"x":["Overstated","Honest","Happened"],"series":[{"name":"Days","values":[10,7,7]}]}'''

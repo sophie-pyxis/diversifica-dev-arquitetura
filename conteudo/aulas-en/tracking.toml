@@ -1,0 +1,183 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Recording a run means keeping everything needed to repeat it: data, code, parameters, seed and result. Without that, two scores cannot be compared."
+imagine = """
+Anyone who bakes at home knows the phrase "last Sunday's loaf was better". But which flour was it? How long in the oven? Without notes, the good loaf never comes back. With a notebook, you change one thing at a time and find out what made the difference.
+
+**MLflow** is a notebook like that, for models. Each training session is a **run**, and a group of runs on the same subject is an **experiment**.
+"""
+
+[preveja]
+intro = "This code **imitates** the notebook with a dictionary, to show what needs to be kept. MLflow is not installed here. At the end of the lesson you see its functions that do the same. The `data` field is a digest of four letters and numbers calculated from the content: when the data changes, the digest changes."
+codigo = '''
+import hashlib
+from sklearn.tree import DecisionTreeClassifier
+
+exam_x, exam_y = [[2], [4], [6], [8]], [0, 0, 1, 1]
+
+def train(labels, size, seed):
+    model = DecisionTreeClassifier(max_depth=size, random_state=seed)
+    model.fit([[1], [3], [7], [9]], labels)
+    digest = hashlib.sha256(repr(labels).encode()).hexdigest()[:4]
+    score = model.score(exam_x, exam_y)
+    return {"data": digest, "size": size, "seed": seed, "score": score}
+
+march = train([0, 0, 1, 1], size=1, seed=0)
+april = train([0, 1, 1, 1], size=1, seed=0)
+print(march, april, sep="\n")
+print("March repeats:", train([0, 0, 1, 1], size=1, seed=0) == march)
+'''
+pergunta = "The two runs use the same size and the same seed, but have different scores. Which field explains it: `data`, `size` or `seed`?"
+resposta = "The `data` field. One label changed between March and April, and the score went from 1.0 to 0.75. The last line shows `True`: with everything the same, the March training repeats."
+
+[rodar]
+intro = "Compare the two dictionaries field by field. Only two fields change, and one of them is the consequence of the other."
+
+[[linhas]]
+n = 1
+faz = "Brings in the library that calculates digests."
+porque = "A digest identifies the content without copying the data into the notebook."
+[[linhas]]
+n = 2
+faz = "Brings in the decision tree."
+porque = "The model is small on purpose."
+[[linhas]]
+n = 4
+faz = "Keeps a fixed exam."
+porque = "Scores can be compared only if the exam is the same."
+[[linhas]]
+n = 6
+faz = "Creates the function that trains and records."
+porque = "Whoever trains does not have to remember to take notes."
+[[linhas]]
+n = 7
+faz = "Creates the model with the parameters received."
+porque = "They come in through the function, so they go into the record."
+[[linhas]]
+n = 8
+faz = "Trains on the labels received."
+porque = "This is the part that changes from one month to the next."
+[[linhas]]
+n = 9
+faz = "Calculates the digest of the labels."
+porque = "`repr` turns it into text, `encode` into bytes, and `[:4]` keeps the beginning. Real use keeps the whole digest and covers the whole data set."
+[[linhas]]
+n = 10
+faz = "Calculates the score on the exam."
+porque = "It is the run's metric."
+[[linhas]]
+n = 11
+faz = "Returns the full record."
+porque = "Inputs and result stay together."
+[[linhas]]
+n = 13
+faz = "Trains on the March data."
+porque = "The first record."
+[[linhas]]
+n = 14
+faz = "Trains on the April data."
+porque = "Same parameters, different data."
+[[linhas]]
+n = 15
+faz = "Shows the two records, one per line."
+porque = "`sep` puts the line break between them."
+[[linhas]]
+n = 16
+faz = "Repeats March and compares."
+porque = "Reproducing means reaching the same result, not a similar one."
+
+[quebre]
+intro = "The team's notebook keeps only the parameters and the score. Someone asks why the second run got worse."
+codigo = '''
+runs = [
+    {"size": 1, "seed": 0, "score": 1.0},
+    {"size": 1, "seed": 0, "score": 0.75},
+]
+first, second = runs
+same = [field for field in first if first[field] == second[field]]
+print(f"Same: {same}")
+print(f"Difference in score: {first['score'] - second['score']}. Cause: unknown")
+'''
+ler = """
+The program runs and answers "unknown". All the fields that were kept are the same, except the score.
+
+The cause exists, but it was left out of the record. Months later it cannot be recovered, because the data file has already been replaced.
+"""
+conserto = '''
+runs = [
+    {"data": "march-v1", "code": "c12", "size": 1, "seed": 0, "score": 1.0},
+    {"data": "april-v1", "code": "c12", "size": 1, "seed": 0, "score": 0.75},
+]
+first, second = runs
+changed = [field for field in first if first[field] != second[field]]
+print(f"Changed: {changed}")
+'''
+porque = "Always record the version of the data and of the code. MLflow's automatic logging (`mlflow.autolog()`) keeps parameters and metrics from several libraries; the version of your data and the filters you applied beforehand have to be written down by you."
+
+[agora]
+pedido = "A single score may be luck. Train trees of size 2 and 3 with ten seeds each and show the mean, the lowest and the highest score. Can you say that one is better?"
+dica = "Keep the scores in a list inside the loop over sizes. `max_features=2` makes the seed have an effect."
+solucao = '''
+import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+rng = np.random.default_rng(4)
+x = rng.normal(size=(300, 6))
+y = (x[:, 0] + x[:, 1] + rng.normal(size=300)) > 0
+for size in [2, 3]:
+    scores = []
+    for seed in range(10):
+        model = DecisionTreeClassifier(max_depth=size, max_features=2, random_state=seed)
+        scores.append(model.fit(x[:200], y[:200]).score(x[200:], y[200:]))
+    print(f"Size {size}: mean {np.mean(scores):.2f}, from {min(scores):.2f} to {max(scores):.2f}")
+'''
+explica = """
+The means are 0.62 and 0.64. The difference is 0.02, and changing only the seed moves the score by about 0.3. With this data, you cannot say that size 3 is better.
+
+In MLflow, each turn would be a `with mlflow.start_run():` with `mlflow.log_param("size", size)` and `mlflow.log_metric("score", score)`, inside an experiment chosen with `mlflow.set_experiment`. To run it on your own computer, install the package in a virtual environment and follow the official guide in the list of sources. Do not record personal data in the attached files.
+"""
+
+[lembrar]
+resumo = "Data, code, parameters, seed and score: if one is missing, the run cannot be repeated."
+[[lembrar.perguntas]]
+p = "What is a run and what is an experiment?"
+r = "A run is one recorded training session. An experiment is the group of runs for the same task."
+[[lembrar.perguntas]]
+p = "Why keep a digest of the data, and not only the file name?"
+r = "Because the content can change without the name changing."
+[[lembrar.perguntas]]
+p = "Two runs differ by 0.01 in score. What do you ask before celebrating?"
+r = "Whether the exam is the same, and how much the score varies when only the seed changes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow documentation: experiment tracking"
+url = "https://mlflow.org/docs/latest/ml/tracking/"
+apoia = "What a run records, what an experiment is and where metadata and files are kept."
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow documentation: tracking functions"
+url = "https://mlflow.org/docs/latest/ml/tracking/tracking-api/"
+apoia = "The functions for opening a run and recording parameters and metrics."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen and others (2020), Developments in MLflow"
+url = "https://doi.org/10.1145/3399579.3399867"
+apoia = "How MLflow evolved from user feedback, with a model registry and experiment analysis. DOI 10.1145/3399579.3399867."
+
+[[visuais]]
+id = "fichas"
+secao = "rodar"
+titulo = "Two records side by side show the cause"
+como = "Two records from the notebook. The fields in red are the ones that changed."
+alt = "March record with a 100% score and April with 75%; same size and seed, different data"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="20" width="180" height="196" rx="8" fill="#f3ead2"/><rect x="14" y="20" width="180" height="34" fill="#6aaeff"/><text x="104" y="43" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">March</text><text x="26" y="84" font-size="15" fill="#1d2630" text-anchor="start">data</text><text x="182" y="84" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">6471</text><path d="M24 95H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="120" font-size="15" fill="#1d2630" text-anchor="start">size</text><text x="182" y="120" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">1</text><path d="M24 131H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="156" font-size="15" fill="#1d2630" text-anchor="start">seed</text><text x="182" y="156" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">0</text><path d="M24 167H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="192" font-size="15" fill="#1d2630" text-anchor="start">score</text><text x="182" y="192" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">100%</text><path d="M24 203H184" fill="none" stroke="#c9b98d" stroke-width="1"/><rect x="206" y="20" width="180" height="196" rx="8" fill="#f3ead2"/><rect x="206" y="20" width="180" height="34" fill="#f472b6"/><text x="296" y="43" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">April</text><text x="218" y="84" font-size="15" fill="#1d2630" text-anchor="start">data</text><text x="374" y="84" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">c580</text><path d="M216 95H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="120" font-size="15" fill="#1d2630" text-anchor="start">size</text><text x="374" y="120" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">1</text><path d="M216 131H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="156" font-size="15" fill="#1d2630" text-anchor="start">seed</text><text x="374" y="156" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">0</text><path d="M216 167H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="192" font-size="15" fill="#1d2630" text-anchor="start">score</text><text x="374" y="192" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">75%</text><path d="M216 203H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">In red, what changed</text></svg>
+'''
+[[visuais]]
+id = "caderno"
+secao = "lembrar"
+titulo = "A run keeps inputs and outputs"
+como = "Tree. The experiment contains runs. Each run keeps what went in and what came out."
+alt = "Tree: experiment, run, and inside it inputs and outputs"
+spec = '''{"title":"","type":"tree","represents":"what goes in the notebook","width":640,"tipos":{"platform":"Group","app":"One training","source":"What went in","gold":"What came out"},"nodes":[{"id":"x","label":"Experiment","kind":"platform"},{"id":"r","label":"Run","parent":"x","kind":"app"},{"id":"a","label":"Data and settings","parent":"r","kind":"source"},{"id":"c","label":"Score and model","parent":"r","kind":"gold"}]}'''

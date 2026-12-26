@@ -1,0 +1,183 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Registrar uma execução é guardar tudo o que é preciso para refazê-la: dado, código, parâmetros, semente e resultado. Sem isso, duas notas não podem ser comparadas."
+imagine = """
+Quem faz pão em casa conhece a frase "aquele de domingo ficou melhor". Mas qual era a farinha? Quanto tempo no forno? Sem anotar, o pão bom nunca volta. Com um caderno, você muda uma coisa por vez e descobre o que fez diferença.
+
+O **MLflow** é um caderno assim, para modelos. Cada treino é uma **execução** (*run*), e um grupo de execuções do mesmo assunto é um **experimento**.
+"""
+
+[preveja]
+intro = "Este código **imita** o caderno com um dicionário, para mostrar o que precisa ser guardado. O MLflow não está instalado aqui. No fim da aula você vê as funções dele que fazem o mesmo. O campo `dado` é um resumo de quatro letras e números calculado do conteúdo: mudou o dado, muda o resumo."
+codigo = '''
+import hashlib
+from sklearn.tree import DecisionTreeClassifier
+
+prova_x, prova_y = [[2], [4], [6], [8]], [0, 0, 1, 1]
+
+def treinar(rotulos, tamanho, semente):
+    modelo = DecisionTreeClassifier(max_depth=tamanho, random_state=semente)
+    modelo.fit([[1], [3], [7], [9]], rotulos)
+    resumo = hashlib.sha256(repr(rotulos).encode()).hexdigest()[:4]
+    nota = modelo.score(prova_x, prova_y)
+    return {"dado": resumo, "tamanho": tamanho, "semente": semente, "nota": nota}
+
+marco = treinar([0, 0, 1, 1], tamanho=1, semente=0)
+abril = treinar([0, 1, 1, 1], tamanho=1, semente=0)
+print(marco, abril, sep="\n")
+print("Março se repete:", treinar([0, 0, 1, 1], tamanho=1, semente=0) == marco)
+'''
+pergunta = "As duas execuções usam o mesmo tamanho e a mesma semente, mas têm notas diferentes. Qual campo explica: `dado`, `tamanho` ou `semente`?"
+resposta = "O campo `dado`. Um rótulo mudou entre março e abril, e a nota foi de 1.0 para 0.75. A última linha mostra `True`: com tudo igual, o treino de março se repete."
+
+[rodar]
+intro = "Compare os dois dicionários campo a campo. Só dois campos mudam, e um deles é a consequência do outro."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca que calcula resumos."
+porque = "Um resumo identifica o conteúdo sem copiar o dado para o caderno."
+[[linhas]]
+n = 2
+faz = "Traz a árvore de decisão."
+porque = "O modelo é pequeno de propósito."
+[[linhas]]
+n = 4
+faz = "Guarda uma prova fixa."
+porque = "Notas só se comparam se a prova for a mesma."
+[[linhas]]
+n = 6
+faz = "Cria a função que treina e registra."
+porque = "Quem treina não precisa lembrar de anotar."
+[[linhas]]
+n = 7
+faz = "Cria o modelo com os parâmetros recebidos."
+porque = "Eles entram pela função, então vão para o registro."
+[[linhas]]
+n = 8
+faz = "Treina com os rótulos recebidos."
+porque = "É a parte que muda de um mês para outro."
+[[linhas]]
+n = 9
+faz = "Calcula o resumo dos rótulos."
+porque = "`repr` vira texto, `encode` vira bytes e `[:4]` fica com o começo. Um uso real guarda o resumo inteiro e cobre o conjunto todo."
+[[linhas]]
+n = 10
+faz = "Calcula a nota na prova."
+porque = "É a métrica da execução."
+[[linhas]]
+n = 11
+faz = "Devolve a ficha completa."
+porque = "Entradas e resultado ficam juntos."
+[[linhas]]
+n = 13
+faz = "Treina com o dado de março."
+porque = "Primeira ficha."
+[[linhas]]
+n = 14
+faz = "Treina com o dado de abril."
+porque = "Mesmos parâmetros, dado diferente."
+[[linhas]]
+n = 15
+faz = "Mostra as duas fichas, uma por linha."
+porque = "`sep` põe a quebra de linha entre elas."
+[[linhas]]
+n = 16
+faz = "Refaz março e compara."
+porque = "Reproduzir quer dizer chegar ao mesmo resultado, e não a um parecido."
+
+[quebre]
+intro = "O caderno da equipe guarda só os parâmetros e a nota. Alguém pergunta por que a segunda execução piorou."
+codigo = '''
+execucoes = [
+    {"tamanho": 1, "semente": 0, "nota": 1.0},
+    {"tamanho": 1, "semente": 0, "nota": 0.75},
+]
+primeira, segunda = execucoes
+iguais = [campo for campo in primeira if primeira[campo] == segunda[campo]]
+print(f"Iguais: {iguais}")
+print(f"Diferença de nota: {primeira['nota'] - segunda['nota']}. Causa: desconhecida")
+'''
+ler = """
+O programa roda e responde "desconhecida". Todos os campos guardados são iguais, menos a nota.
+
+A causa existe, mas ficou fora do registro. Meses depois, ela não pode ser recuperada, porque o arquivo de dados já foi substituído.
+"""
+conserto = '''
+execucoes = [
+    {"dado": "marco-v1", "codigo": "c12", "tamanho": 1, "semente": 0, "nota": 1.0},
+    {"dado": "abril-v1", "codigo": "c12", "tamanho": 1, "semente": 0, "nota": 0.75},
+]
+primeira, segunda = execucoes
+mudou = [campo for campo in primeira if primeira[campo] != segunda[campo]]
+print(f"Mudou: {mudou}")
+'''
+porque = "Registre sempre a versão do dado e a do código. O registro automático do MLflow (`mlflow.autolog()`) guarda parâmetros e métricas de várias bibliotecas; a versão do seu dado e os filtros que você aplicou antes precisam ser anotados por você."
+
+[agora]
+pedido = "Uma nota sozinha pode ser sorte. Treine árvores de tamanho 2 e 3 com dez sementes cada e mostre a média, a menor e a maior nota. Dá para dizer que uma é melhor?"
+dica = "Guarde as notas em uma lista dentro do laço de tamanhos. `max_features=2` faz a semente ter efeito."
+solucao = '''
+import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+sorteio = np.random.default_rng(4)
+x = sorteio.normal(size=(300, 6))
+y = (x[:, 0] + x[:, 1] + sorteio.normal(size=300)) > 0
+for tamanho in [2, 3]:
+    notas = []
+    for semente in range(10):
+        modelo = DecisionTreeClassifier(max_depth=tamanho, max_features=2, random_state=semente)
+        notas.append(modelo.fit(x[:200], y[:200]).score(x[200:], y[200:]))
+    print(f"Tamanho {tamanho}: média {np.mean(notas):.2f}, de {min(notas):.2f} a {max(notas):.2f}")
+'''
+explica = """
+As médias são 0,62 e 0,64. A diferença é de 0,02, e só trocar a semente move a nota em cerca de 0,3. Com estes dados, não dá para dizer que o tamanho 3 é melhor.
+
+No MLflow, cada volta seria um `with mlflow.start_run():` com `mlflow.log_param("tamanho", tamanho)` e `mlflow.log_metric("nota", nota)`, dentro de um experimento escolhido com `mlflow.set_experiment`. Para rodar no seu computador, instale o pacote em um ambiente virtual e siga o guia oficial da lista de fontes. Não registre dado pessoal nos arquivos anexados.
+"""
+
+[lembrar]
+resumo = "Dado, código, parâmetros, semente e nota: se um falta, a execução não se repete."
+[[lembrar.perguntas]]
+p = "O que é uma execução e o que é um experimento?"
+r = "Execução é um treino registrado. Experimento é o grupo de execuções da mesma tarefa."
+[[lembrar.perguntas]]
+p = "Por que guardar um resumo do dado, e não só o nome do arquivo?"
+r = "Porque o conteúdo pode mudar sem o nome mudar."
+[[lembrar.perguntas]]
+p = "Duas execuções diferem em 0,01 de nota. O que você pergunta antes de comemorar?"
+r = "Se a prova é a mesma e quanto a nota varia só com a troca de semente."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do MLflow: registro de experimentos"
+url = "https://mlflow.org/docs/latest/ml/tracking/"
+apoia = "O que uma execução registra, o que é um experimento e onde ficam metadados e arquivos."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do MLflow: funções de registro"
+url = "https://mlflow.org/docs/latest/ml/tracking/tracking-api/"
+apoia = "As funções para abrir uma execução e registrar parâmetros e métricas."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chen e outros (2020), Developments in MLflow"
+url = "https://doi.org/10.1145/3399579.3399867"
+apoia = "A evolução do MLflow a partir do retorno de quem o usa, com registro de modelos e análise de experimentos. DOI 10.1145/3399579.3399867."
+
+[[visuais]]
+id = "fichas"
+secao = "rodar"
+titulo = "Duas fichas lado a lado mostram a causa"
+como = "Duas fichas do caderno. Os campos em vermelho são os que mudaram."
+alt = "Ficha de março com nota 100% e de abril com 75%; tamanho e semente iguais, dado diferente"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="20" width="180" height="196" rx="8" fill="#f3ead2"/><rect x="14" y="20" width="180" height="34" fill="#6aaeff"/><text x="104" y="43" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Março</text><text x="26" y="84" font-size="15" fill="#1d2630" text-anchor="start">dado</text><text x="182" y="84" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">6471</text><path d="M24 95H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="120" font-size="15" fill="#1d2630" text-anchor="start">tamanho</text><text x="182" y="120" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">1</text><path d="M24 131H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="156" font-size="15" fill="#1d2630" text-anchor="start">semente</text><text x="182" y="156" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">0</text><path d="M24 167H184" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="26" y="192" font-size="15" fill="#1d2630" text-anchor="start">nota</text><text x="182" y="192" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">100%</text><path d="M24 203H184" fill="none" stroke="#c9b98d" stroke-width="1"/><rect x="206" y="20" width="180" height="196" rx="8" fill="#f3ead2"/><rect x="206" y="20" width="180" height="34" fill="#f472b6"/><text x="296" y="43" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">Abril</text><text x="218" y="84" font-size="15" fill="#1d2630" text-anchor="start">dado</text><text x="374" y="84" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">c580</text><path d="M216 95H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="120" font-size="15" fill="#1d2630" text-anchor="start">tamanho</text><text x="374" y="120" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">1</text><path d="M216 131H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="156" font-size="15" fill="#1d2630" text-anchor="start">semente</text><text x="374" y="156" font-size="16" fill="#1d2630" text-anchor="end" font-weight="700">0</text><path d="M216 167H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="218" y="192" font-size="15" fill="#1d2630" text-anchor="start">nota</text><text x="374" y="192" font-size="16" fill="#8a1c3c" text-anchor="end" font-weight="700">75%</text><path d="M216 203H376" fill="none" stroke="#c9b98d" stroke-width="1"/><text x="200" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">Em vermelho, o que mudou</text></svg>
+'''
+[[visuais]]
+id = "caderno"
+secao = "lembrar"
+titulo = "Uma execução guarda entradas e saídas"
+como = "Árvore. O experimento contém execuções. Cada execução guarda o que entrou e o que saiu."
+alt = "Árvore: experimento, execução, e dentro dela entradas e saídas"
+spec = '''{"title":"","type":"tree","represents":"o que fica no caderno","width":640,"tipos":{"platform":"Grupo","app":"Um treino","source":"O que entrou","gold":"O que saiu"},"nodes":[{"id":"x","label":"Experimento","kind":"platform"},{"id":"r","label":"Execução","parent":"x","kind":"app"},{"id":"a","label":"Dado e parâmetros","parent":"r","kind":"source"},{"id":"c","label":"Nota e modelo","parent":"r","kind":"gold"}]}'''

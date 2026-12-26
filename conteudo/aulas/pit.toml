@@ -1,0 +1,164 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada exemplo de treino só pode usar o que já se sabia no dia da decisão. Buscar o valor daquele dia, e não o de hoje, impede que o futuro entre no treino."
+imagine = """
+Um filme mostra uma detetive resolvendo o caso com uma carta. A carta foi escrita uma semana depois do crime. A plateia ri: ela não podia ter lido aquilo.
+
+Um conjunto de dados comete o mesmo erro sem ninguém rir. Ele junta a decisão de abril com a ficha de setembro, e o modelo "adivinha" o que já estava escrito.
+"""
+
+[preveja]
+intro = "Uma biblioteca quer prever, em 1º de abril, se uma pessoa vai atrasar a devolução. A **medida** (*feature*) é o número de atrasos nos últimos 90 dias. Davi atrasou no dia 10 de abril. A pessoa e os números são inventados."
+codigo = '''
+import pandas as pd
+
+decisoes = pd.DataFrame({"leitor": ["Davi"], "data": pd.to_datetime(["2026-04-01"])})
+medidas = pd.DataFrame({
+    "leitor": ["Davi"] * 4,
+    "data": pd.to_datetime(["2026-03-25", "2026-04-01", "2026-04-10", "2026-09-30"]),
+    "atrasos_90d": [0, 0, 1, 3],
+})
+treino = pd.merge_asof(decisoes, medidas, on="data", by="leitor")
+print("Valor usado no treino:", treino["atrasos_90d"].iloc[0])
+print("Valor mais recente:", medidas["atrasos_90d"].iloc[-1])
+'''
+pergunta = "A tabela tem quatro valores para Davi: 0, 0, 1 e 3. Qual deles pode entrar no treino da decisão de 1º de abril: 0, 1 ou 3?"
+resposta = "0, o valor do próprio 1º de abril. O 1 já inclui o atraso que queremos prever, e o 3 só existe em setembro."
+
+[rodar]
+intro = "Na linha 9, `merge_asof` procura para trás a partir da data da decisão. Compare o valor dela com o mais recente, na última linha."
+
+[[linhas]]
+n = 1
+faz = "Traz o pandas."
+porque = "Ele tem uma junção feita para datas."
+[[linhas]]
+n = 3
+faz = "Guarda a decisão e o dia em que ela foi tomada."
+porque = "A data é tão importante quanto a pessoa."
+[[linhas]]
+n = 4
+faz = "Abre a tabela de medidas."
+porque = "Ela guarda a história, com uma linha por data."
+[[linhas]]
+n = 5
+faz = "Diz que as quatro linhas são do mesmo leitor."
+porque = "A junção vai separar por pessoa."
+[[linhas]]
+n = 6
+faz = "Guarda a data de cada medida."
+porque = "As datas precisam estar em ordem para esta junção."
+[[linhas]]
+n = 7
+faz = "Guarda o número de atrasos em cada data."
+porque = "De 1 em diante, os valores já contam o atraso de abril."
+[[linhas]]
+n = 9
+faz = "Junta cada decisão com a última medida até aquele dia."
+porque = "`on` é a data e `by` é a pessoa. Isso se chama **junção no ponto do tempo**."
+[[linhas]]
+n = 10
+faz = "Mostra o valor escolhido."
+porque = "É o que o modelo teria visto na hora."
+[[linhas]]
+n = 11
+faz = "Mostra o último valor da tabela."
+porque = "É o que uma junção comum, só pelo nome, costuma trazer."
+
+[quebre]
+intro = "A equipe juntou as decisões com a ficha de **hoje**, só pelo nome do leitor."
+codigo = '''
+import pandas as pd
+
+decisoes = pd.DataFrame({"leitor": ["Davi", "Rosa"], "atrasou": [1, 0]})
+hoje = pd.DataFrame({"leitor": ["Davi", "Rosa"], "atrasos_90d": [3, 0]})
+treino = decisoes.merge(hoje, on="leitor")
+previsto = (treino["atrasos_90d"] > 0).astype(int)
+print(f"Acerto no papel: {(previsto == treino['atrasou']).mean():.0%}")
+'''
+ler = """
+Acerto de 100% com uma regra de uma linha. Um resultado perfeito é motivo para desconfiar.
+
+A ficha de hoje conta os atrasos que aconteceram depois da decisão. A pergunta era "vai atrasar?", e a tabela já trazia a resposta. No uso real, em 1º de abril, os dois teriam 0.
+"""
+conserto = '''
+import pandas as pd
+
+dia = pd.to_datetime(["2026-04-01", "2026-04-01"])
+decisoes = pd.DataFrame({"leitor": ["Davi", "Rosa"], "data": dia, "atrasou": [1, 0]})
+naquele_dia = pd.DataFrame({"leitor": ["Davi", "Rosa"], "data": dia, "atrasos_90d": [0, 0]})
+treino = pd.merge_asof(decisoes, naquele_dia, on="data", by="leitor")
+previsto = (treino["atrasos_90d"] > 0).astype(int)
+print(f"Acerto honesto: {(previsto == treino['atrasou']).mean():.0%}")
+'''
+porque = "Com os valores daquele dia, o acerto cai para 50%, e essa medida sozinha não separa os dois casos. É uma notícia ruim e verdadeira. A outra só seria descoberta depois da publicação."
+
+[agora]
+pedido = "Um funcionário corrigiu a ficha: a medida de 9 de março foi **gravada** só no dia 15. A decisão foi em 10 de março. Mostre o valor escolhido só pela data e o escolhido também pela data de gravação. Qual a biblioteca conhecia no dia?"
+dica = "Antes da junção, fique só com as linhas em que `gravado_em` não passa da data da decisão."
+solucao = '''
+import pandas as pd
+
+decisao = pd.DataFrame({"leitor": ["Davi"], "data": pd.to_datetime(["2026-03-10"])})
+medidas = pd.DataFrame({
+    "leitor": ["Davi", "Davi"],
+    "data": pd.to_datetime(["2026-03-08", "2026-03-09"]),
+    "gravado_em": pd.to_datetime(["2026-03-08", "2026-03-15"]),
+    "atrasos_90d": [1, 2],
+})
+conhecidas = medidas[medidas["gravado_em"] <= decisao["data"].iloc[0]]
+for nome, tabela in [("só pela data", medidas), ("e pela gravação", conhecidas)]:
+    linha = pd.merge_asof(decisao, tabela, on="data", by="leitor")
+    print(f"{nome}: {linha['atrasos_90d'].iloc[0]}")
+'''
+explica = "Só pela data vem 2, e com a gravação vem 1. No dia 10, ninguém sabia do 2. Guardar as duas datas evita esse vazamento. Com muitas decisões, o filtro precisa ser feito para cada uma; o Feast tem a opção `filter_by_created_timestamp` para isso."
+
+[lembrar]
+resumo = "Para cada decisão, o último valor conhecido até aquele momento, e nunca depois."
+[[lembrar.perguntas]]
+p = "O que é uma junção no ponto do tempo?"
+r = "A que traz, para cada linha, o valor mais recente até a data dela."
+[[lembrar.perguntas]]
+p = "Por que guardar também a data de gravação?"
+r = "Porque um valor pode se referir ao passado e ter sido corrigido depois. Na hora da decisão, ele não existia."
+[[lembrar.perguntas]]
+p = "Essa junção acaba com todo vazamento?"
+r = "Não. Continuam possíveis a repetição da mesma pessoa em treino e teste, a preparação feita com todos os dados e uma coluna que é a resposta com outro nome."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kaufman e outros (2012), Leakage in data mining"
+url = "https://doi.org/10.1145/2382577.2382579"
+apoia = "A exigência de usar só o que estaria disponível de forma legítima na hora da previsão. DOI 10.1145/2382577.2382579."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kapoor e Narayanan (2023), Leakage and the reproducibility crisis in machine-learning-based science"
+url = "https://doi.org/10.1016/j.patter.2023.100804"
+apoia = "Uma classificação de oito tipos de vazamento, com o temporal entre eles. DOI 10.1016/j.patter.2023.100804."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do pandas: merge_asof"
+url = "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html"
+apoia = "A junção pela chave mais próxima, que por padrão procura para trás."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Feast: junção no ponto do tempo"
+url = "https://docs.feast.dev/getting-started/concepts/point-in-time-joins"
+apoia = "A busca para trás a partir da data de cada linha, o prazo de validade e o filtro pela data de criação."
+
+[[visuais]]
+id = "linha"
+secao = "rodar"
+titulo = "A decisão só enxerga o lado esquerdo da linha"
+como = "Linha do tempo. O número em cada círculo é o valor da medida naquela data. À direita da linha tracejada, tudo ainda é futuro."
+alt = "Linha do tempo com valores 0 em 25 de março, 0 em 1 de abril, 1 em 10 de abril e 3 em 30 de setembro; a decisão usa o segundo"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><path d="M20 130H384" fill="none" stroke="#a9b7c6" stroke-width="3"/><circle cx="50" cy="130" r="17" fill="#26303b" stroke="#a9b7c6" stroke-width="3"/><text x="50" y="136" font-size="18" fill="#a9b7c6" text-anchor="middle" font-weight="700">0</text><text x="50" y="168" font-size="15" fill="#a9b7c6" text-anchor="middle">25/3</text><circle cx="130" cy="130" r="17" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="130" y="136" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">0</text><text x="130" y="168" font-size="15" fill="#a9b7c6" text-anchor="middle">1/4</text><circle cx="200" cy="130" r="17" fill="#432529" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="136" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">1</text><text x="200" y="168" font-size="15" fill="#a9b7c6" text-anchor="middle">10/4</text><circle cx="350" cy="130" r="17" fill="#432529" stroke="#fb8b8b" stroke-width="3"/><text x="350" y="136" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">3</text><text x="350" y="168" font-size="15" fill="#a9b7c6" text-anchor="middle">30/9</text><path d="M130 70V108" fill="none" stroke="#facc15" stroke-width="3"/><text x="130" y="58" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">decisão</text><path d="M130 212L130 180" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M130 180L125.2 189.9L134.8 189.9z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M130 212L130 180"/></circle><text x="130" y="232" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">certo: 0</text><path d="M350 212L350 180" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M350 180L345.2 189.9L354.8 189.9z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M350 212L350 180"/></circle><text x="384" y="232" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">errado: 3</text><path d="M165 40V190" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><text x="180" y="30" font-size="15" fill="#a9b7c6" text-anchor="start">futuro</text><text x="200" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">Medida: atrasos em 90 dias</text></svg>
+'''
+[[visuais]]
+id = "acerto"
+secao = "quebre"
+titulo = "O acerto perfeito vinha do futuro"
+como = "Barras. As duas usam a mesma regra; o que muda é a data do valor."
+alt = "Barras: 100% com a ficha de hoje e 50% com a ficha do dia"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"acerto da mesma regra, em %","width":480,"x":["Ficha de hoje","Ficha do dia"],"series":[{"name":"Acerto","values":[100,50]}]}'''

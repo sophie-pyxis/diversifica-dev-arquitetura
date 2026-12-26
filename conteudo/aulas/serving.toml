@@ -1,0 +1,211 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um modelo pode responder em lote, sob demanda ou em fluxo. A escolha vem da decisão que ele apoia: quem espera, por quanto tempo a resposta continua válida e o que dispara a conta."
+imagine = """
+Uma cozinha pode trabalhar de três jeitos. No domingo, prepara as marmitas da semana. No almoço, faz cada prato quando alguém pede. Na festa da rua, a chapa fica acesa e cada espeto entra assim que chega.
+
+A marmita custa menos por prato, mas foi feita antes de saber a fome do dia. O prato na hora exige alguém no fogão o tempo todo, mesmo sem cliente.
+"""
+
+[preveja]
+intro = "Três decisões de uma cooperativa de crédito inventada. Para cada uma, o código escolhe um jeito de servir o modelo e conta as horas de máquina ligada por dia. As horas também são inventadas."
+codigo = '''
+casos = [
+    ("lista de visitas da semana", False, False),
+    ("limite pedido no aplicativo", True, False),
+    ("sensor do cofre", False, True),
+]
+for nome, alguem_espera, vem_de_evento in casos:
+    if alguem_espera:
+        modo, horas = "sob demanda", 24
+    elif vem_de_evento:
+        modo, horas = "fluxo", 24
+    else:
+        modo, horas = "lote", 0.5
+    print(f"{nome}: {modo}, {horas} h ligada por dia")
+'''
+pergunta = "Quantas das três decisões precisam de uma máquina ligada o dia todo: 1, 2 ou 3?"
+resposta = "Duas. O pedido no aplicativo tem uma pessoa esperando, e o sensor manda leituras a qualquer hora. A lista de visitas pode ser calculada de madrugada e ficar guardada."
+
+[rodar]
+intro = "Acompanhe `modo` e `horas` a cada volta. A complexidade do modelo não aparece na escolha: ela depende de quem usa a resposta."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de decisões."
+porque = "A análise começa pela decisão, não pelo modelo."
+
+[[linhas]]
+n = 2
+faz = "A lista de visitas não tem ninguém esperando nem evento."
+porque = "Quem visita usa a mesma lista a semana inteira."
+
+[[linhas]]
+n = 3
+faz = "O limite tem uma pessoa parada na tela."
+porque = "O atraso da conta vira atraso da pessoa."
+
+[[linhas]]
+n = 4
+faz = "O sensor não tem pessoa esperando, mas gera eventos."
+porque = "Uma leitura suspeita perde valor se for olhada só amanhã."
+
+[[linhas]]
+n = 6
+faz = "Percorre os casos e separa os três campos."
+porque = "Cada caso responde às mesmas duas perguntas."
+
+[[linhas]]
+n = 7
+faz = "Pergunta primeiro se alguém espera."
+porque = "Essa condição é a mais rígida, por isso vem antes."
+
+[[linhas]]
+n = 8
+faz = "Escolhe resposta sob demanda, com máquina ligada 24 horas."
+porque = "Alguém pode pedir às 3 da manhã, e a máquina precisa estar pronta."
+
+[[linhas]]
+n = 9
+faz = "Se ninguém espera, pergunta se a entrada chega como evento."
+porque = "Evento é um fato que acontece sem hora marcada."
+
+[[linhas]]
+n = 10
+faz = "Escolhe fluxo, também com 24 horas."
+porque = "O programa consome cada evento na ordem em que chega e guarda estado entre eles."
+
+[[linhas]]
+n = 11
+faz = "Trata o caso que sobra."
+porque = "Sem espera e sem evento, a conta pode ter hora marcada."
+
+[[linhas]]
+n = 12
+faz = "Escolhe lote, com meia hora de máquina."
+porque = "A máquina liga, calcula tudo, grava e desliga."
+
+[[linhas]]
+n = 13
+faz = "Mostra a escolha e as horas."
+porque = "As horas ligadas são boa parte da conta de quem aluga máquina."
+
+[arquitetura]
+decisao = "Para o limite pedido no aplicativo, a cooperativa escolheu sob demanda, com resposta em até 1 segundo e uma regra provisória se o modelo cair. O preço é manter ao menos duas máquinas ligadas, inclusive de madrugada, para que a queda de uma não pare o serviço."
+validade = "Reveja se a pessoa deixar de esperar na tela. Se o limite passar a ser revisto uma vez por mês e avisado por mensagem, o lote resolve com menos custo e menos peças que podem falhar."
+[[arquitetura.opcoes]]
+nome = "Sob demanda"
+ganha = "Usa o dado de agora e atende quem chegou hoje."
+custa = "Máquinas ligadas o dia todo, e a queda do modelo afeta a pessoa na hora."
+motivo = "Escolhida: existe alguém esperando, e a renda informada acabou de mudar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Lote de madrugada"
+ganha = "Barato, e dá para conferir o resultado antes do uso."
+custa = "A resposta envelhece até a noite seguinte."
+motivo = "Recusada para o limite: não conhece quem se cadastrou hoje. Continua boa para a lista de visitas."
+[[arquitetura.opcoes]]
+nome = "Fluxo"
+ganha = "Reage a cada evento e enxerga sequências."
+custa = "Estado, ordem e repetição de eventos para cuidar."
+motivo = "Recusada: um pedido isolado não precisa de memória entre eventos."
+
+[quebre]
+intro = "O limite foi colocado em lote para economizar. Nina se cadastrou hoje de manhã."
+codigo = '''
+notas_da_noite = {"Caio": 0.82, "Rosa": 0.64}
+for pessoa in ["Rosa", "Nina"]:
+    print(pessoa, notas_da_noite[pessoa])
+'''
+ler = """
+Rosa recebe a nota. Depois vem `KeyError: 'Nina'`: a tabela da noite não tem essa pessoa.
+
+O defeito não está no modelo. A tabela foi calculada antes de Nina existir para o sistema, e a decisão dela é agora.
+"""
+conserto = '''
+notas_da_noite = {"Caio": 0.82, "Rosa": 0.64}
+for pessoa in ["Rosa", "Nina"]:
+    nota = notas_da_noite.get(pessoa)
+    origem = "modelo da noite" if nota is not None else "regra provisória"
+    print(pessoa, nota, origem)
+'''
+porque = 'O conserto dá um caminho a quem não está na tabela e diz qual caminho foi usado. A regra provisória, escrita antes, pode ser "enviar para uma pessoa". Se muita gente cair nela, o lote é o jeito errado de servir esta decisão.'
+
+[agora]
+pedido = """
+O serviço sob demanda recebe 500 pedidos por segundo e cada um leva 0,05 segundo. Uma máquina cuida de 8 pedidos ao mesmo tempo, e você quer usar só 60% dela para aguentar picos.
+
+Calcule quantos pedidos estão em andamento ao mesmo tempo e quantas máquinas são necessárias. Some uma de reserva.
+"""
+dica = "Pedidos em andamento = chegada por segundo × segundos de cada um. Essa conta se chama lei de Little e usa médias. `math.ceil` arredonda para cima."
+solucao = '''
+import math
+
+chegam = 500
+segundos = 0.05
+por_maquina = 8
+folga = 0.6
+ao_mesmo_tempo = chegam * segundos
+maquinas = math.ceil(ao_mesmo_tempo / (por_maquina * folga)) + 1
+print(f"Pedidos ao mesmo tempo: {ao_mesmo_tempo:.0f}")
+print(f"Máquinas: {maquinas}")
+'''
+explica = "São 25 pedidos em andamento. Cada máquina cuida de 4,8 com a folga, então são 6, mais 1 de reserva. A conta usa a média. Meça também o tempo dos pedidos mais lentos, porque é ali que as pessoas desistem."
+
+[lembrar]
+resumo = "Pergunte quem espera e o que dispara a conta antes de perguntar qual serviço usar."
+[[lembrar.perguntas]]
+p = "Um modelo pesado sempre precisa ficar em lote?"
+r = "Não. O peso influencia o custo, mas quem decide é o uso. Se alguém espera, reduza o modelo, aumente a máquina ou mude a jornada."
+[[lembrar.perguntas]]
+p = "Qual é o risco próprio do lote?"
+r = "A resposta envelhece entre uma execução e outra e não cobre quem chegou depois."
+[[lembrar.perguntas]]
+p = "O que fazer se o modelo sob demanda cair?"
+r = "Seguir uma regra provisória combinada antes e registrar que ela foi usada."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google para desenvolvedores: inferência estática e dinâmica (em inglês)"
+url = "https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference"
+apoia = "A diferença entre calcular antes e guardar e calcular quando alguém pede."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: endpoints para inferência (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints"
+apoia = "Endpoints online para resposta imediata e endpoints de lote para trabalhos longos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Paleyes, Urma e Lawrence (2022), Challenges in Deploying Machine Learning: A Survey of Case Studies"
+url = "https://doi.org/10.1145/3533378"
+apoia = "Relatos publicados mostram dificuldades em todas as etapas de pôr um modelo em produção. DOI 10.1145/3533378."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Três cozinhas, três jeitos de responder"
+como = "Ilustração. À esquerda, comida pronta e guardada; no centro, um prato por pedido; à direita, a chapa sempre acesa."
+alt = "Uma pilha de marmitas, um prato com sineta e uma chapa com espetos sobre fogo"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="10" y="176" width="380" height="8" fill="#8a6d3b"/><g stroke="#0f1419" stroke-width="2"><rect x="26" y="142" width="94" height="34" rx="6" fill="#6aaeff"/><rect x="26" y="106" width="94" height="34" rx="6" fill="#34d399"/><rect x="26" y="70" width="94" height="34" rx="6" fill="#c084fc"/></g><g fill="#0f1419"><rect x="62" y="82" width="22" height="7" rx="3"/><rect x="62" y="118" width="22" height="7" rx="3"/><rect x="62" y="154" width="22" height="7" rx="3"/></g><ellipse cx="184" cy="166" rx="40" ry="10" fill="#e6edf3"/><path d="M156 162q28-34 56 0z" fill="#fb8b8b"/><path d="M160 108q2-12 0-22M184 108q3-12 0-24M208 108q2-12 0-22" stroke="#a9b7c6" stroke-width="3" fill="none"/><path d="M226 174q0-24 18-24t18 24z" fill="#facc15"/><circle cx="244" cy="146" r="4" fill="#facc15"/><rect x="286" y="130" width="96" height="12" rx="3" fill="#94a3b8"/><path d="M294 142v34M374 142v34" stroke="#94a3b8" stroke-width="5"/><g fill="#fb923c"><path d="M314 174q-10-16 2-28 10 14 4 28zM336 174q-10-16 2-28 10 14 4 28zM358 174q-10-16 2-28 10 14 4 28z"/></g><g class="move"><path d="M294 118h80" stroke="#d6b98c" stroke-width="4"/><g fill="#f472b6"><rect x="306" y="110" width="14" height="16" rx="3"/><rect x="328" y="110" width="14" height="16" rx="3"/><rect x="350" y="110" width="14" height="16" rx="3"/></g></g><g fill="#e6edf3" font-size="17" font-weight="700" text-anchor="middle"><text x="73" y="212">lote</text><text x="204" y="212">sob demanda</text><text x="334" y="212">fluxo</text></g></svg>
+'''
+
+[[visuais]]
+id = "escolha"
+secao = "linhas"
+titulo = "Duas perguntas levam ao modo de servir"
+como = "Árvore de decisão. Comece no alto e siga a resposta que vale para a sua decisão."
+alt = "Primeira pergunta: alguém espera? Sim leva a sob demanda. Não leva à segunda: chega como evento? Sim leva a fluxo, não leva a lote"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M130 62V170"/><path d="M130 100H288V112"/><path d="M288 154V162H200V196"/><path d="M288 162H330V196"/></g><g fill="#a9bdd3"><path d="M123 164h14l-7 12zM281 106h14l-7 12zM193 190h14l-7 12zM323 190h14l-7 12z"/></g><g stroke-width="2"><rect x="30" y="18" width="200" height="44" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="196" y="118" width="184" height="40" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="24" y="178" width="124" height="48" rx="10" fill="#1d3450" stroke="#6aaeff"/><rect x="156" y="204" width="96" height="48" rx="10" fill="#4a3f16" stroke="#facc15"/><rect x="282" y="204" width="96" height="48" rx="10" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="130" y="46">Alguém espera?</text><text x="288" y="144">Chega como evento?</text><g font-weight="700"><text x="86" y="208">Sob demanda</text><text x="204" y="234">Fluxo</text><text x="330" y="234">Lote</text></g></g><g fill="#a9b7c6" font-size="15"><text x="92" y="144" text-anchor="end">sim</text><text x="238" y="92">não</text><text x="190" y="186" text-anchor="end">sim</text><text x="342" y="184">não</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M130 62V100H288V162H330V200"/></circle></svg>
+'''
+
+[[visuais]]
+id = "horas"
+secao = "lembrar"
+titulo = "Quem não espera pode desligar a máquina"
+como = "Barras com as horas de máquina ligada por dia em cada caso da aula. São números inventados."
+alt = "Barras: lote meia hora, sob demanda 24 horas, fluxo 24 horas"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"horas ligadas por dia","x":["Lote","Sob demanda","Fluxo"],"series":[{"name":"Horas","values":[0.5,24,24]}]}'''

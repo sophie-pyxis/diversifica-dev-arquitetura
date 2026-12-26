@@ -1,0 +1,200 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Retraining creates a candidate, not a replacement. Decide beforehand what triggers retraining, how the candidate will be compared with the current model and how to go back if it disappoints."
+imagine = """
+You go back to the optician because you keep misreading street signs. She measures again and proposes a lens. Before making the glasses, she asks "better with this one or this one?", always with the same letters on the wall.
+
+If the new lens does not help, you keep the old one. And even when you change, you leave the old glasses in a drawer for a while.
+"""
+
+[preveja]
+intro = "A model predicts demand for shared bicycles. Every month the team notes two things: how many points accuracy has fallen since launch and, if there was retraining, the accuracy of the current model and of the candidate **on the same recent data**. A switch needs a gain of at least 1 point. The numbers are invented."
+codigo = '''
+def decide(drop, current, candidate):
+    if drop < 3:
+        return "watch"
+    if candidate < current + 1:
+        return "keep the current one"
+    return "switch and keep the previous one"
+
+months = {
+    "April": (1, 88, 90),
+    "May": (4, 85, 85),
+    "June": (6, 83, 87),
+}
+for month, (drop, current, candidate) in months.items():
+    print(f"{month}: {decide(drop, current, candidate)}")
+'''
+pergunta = "In May accuracy fell by 4 points and the model was retrained. Is the model switched in May?"
+resposta = "No. The trigger fired, but the candidate tied with the current model: 85 against 85. Switching would bring risk with no gain. The switch happens only in June, with 4 points more."
+
+[rodar]
+intro = "Follow the three months. Each one stops at a different exit from the function: watch, keep and switch."
+
+[[linhas]]
+n = 1
+faz = "Defines the decision with three measurements."
+porque = "The rule is written before anyone sees the month's result."
+
+[[linhas]]
+n = 2
+faz = "Checks the trigger: a fall of 3 points or more."
+porque = "Smaller falls fit the normal ups and downs of this service."
+
+[[linhas]]
+n = 3
+faz = 'Returns "watch".'
+porque = "In April the candidate would even be better, but nobody had a reason to train it."
+
+[[linhas]]
+n = 4
+faz = "Requires the candidate to win by at least 1 point."
+porque = "A tie does not pay for the risk of switching."
+
+[[linhas]]
+n = 5
+faz = "Keeps the current one."
+porque = "If retraining did not help, the cause may lie elsewhere, such as broken data."
+
+[[linhas]]
+n = 6
+faz = "Switches and keeps the previous one."
+porque = "Without the previous one stored, there is no quick way back."
+
+[[linhas]]
+n = 8
+faz = "Opens the months."
+porque = "Each one holds the fall and both accuracies."
+
+[[linhas]]
+n = 9
+faz = "Keeps April: a fall of 1 point."
+porque = "It is below the trigger."
+
+[[linhas]]
+n = 10
+faz = "Keeps May: a fall of 4 and a tie."
+porque = "The trigger fires, the comparison holds it back."
+
+[[linhas]]
+n = 11
+faz = "Keeps June: a fall of 6 and a gain of 4."
+porque = "It passes both questions."
+
+[[linhas]]
+n = 13
+faz = "Goes through the months."
+porque = "The same rule applies to all of them."
+
+[[linhas]]
+n = 14
+faz = "Shows the month's decision."
+porque = "Recording the months with no switch shows that the rule was followed."
+
+[arquitetura]
+decisao = "The team chose a performance trigger, because the real outcome arrives the next day: the bicycle was used or it was not. The price is keeping the daily measurement and accepting that the model gets up to 3 points worse before anyone acts."
+validade = "If the outcome takes months, as with a loan, this trigger comes too late. In that case, combine a fixed date with drift measurements on the inputs, and confirm performance when the outcome arrives."
+[[arquitetura.opcoes]]
+nome = "Performance trigger"
+ganha = "Acts when there is measured damage."
+custa = "It needs the real outcome quickly."
+motivo = "Chosen: the outcome arrives in a day, and each retraining takes two people three days."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Retrain every month"
+ganha = "Predictable and convenient to schedule."
+custa = "Work even when nothing changed, and delay if something changes on day 2."
+motivo = "Turned down: it would spend six days of work a month without knowing whether it helps."
+[[arquitetura.opcoes]]
+nome = "Switch every time you retrain"
+ganha = "No comparison to maintain."
+custa = "A worse candidate goes into production on its own."
+motivo = "Turned down: May shows a candidate that gained nothing."
+
+[quebre]
+intro = "The candidate was measured on June data. For the current model, someone reused the score from launch day, measured in January. The program runs."
+codigo = '''
+current_old = 89
+candidate_recent = 87
+print("switch" if candidate_recent >= current_old + 1 else "keep")
+'''
+ler = 'The program says "keep", because 87 is lower than 89. But the numbers come from different tests. January was a more predictable month. On June data, the current model scores 83, so the team has turned down a gain of 4 points.'
+conserto = '''
+current_recent = 83
+candidate_recent = 87
+print("switch" if candidate_recent >= current_recent + 1 else "keep")
+'''
+porque = "Measure both models on the same cases, and on cases that neither saw in training. It is the optician's wall of letters: only the lens changes. Check small groups too, because the average can go up while one of them gets worse."
+
+[agora]
+pedido = "Retraining costs 8,000 pounds, including validation. The current model makes the company lose 3,000 a week compared with what an up-to-date model would deliver. Show the accumulated loss and the first week in which it goes above the cost."
+dica = "Use `while` for as long as the loss is less than or equal to the cost."
+solucao = '''
+cost = 8000
+loss_per_week = 3000
+week, loss = 0, 0
+while loss <= cost:
+    week += 1
+    loss += loss_per_week
+    print(f"Loss by week {week}: {loss}")
+print(f"{week}: retraining now pays off")
+'''
+explica = "The loss reaches 9,000 in week 3. The sum assumes that retraining recovers the whole loss, which does not always happen. Use the gain measured on the candidate and discount what it does not cover."
+
+[lembrar]
+resumo = "A trigger written beforehand, the same test for both and the previous model kept."
+[[lembrar.perguntas]]
+p = "What are the three common triggers?"
+r = "A fixed date, a measured change in the inputs and a fall in performance."
+[[lembrar.perguntas]]
+p = "Does retraining solve every drift?"
+r = "No. If the cause is broken data or a new business rule, retraining learns the fault."
+[[lembrar.perguntas]]
+p = "Why can a model contaminate its own retraining?"
+r = "It influences what happens. If it shows only certain bicycles, it learns only from them. Record what came from the model's decisions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Žliobaitė, Budka and Stahl (2015), Towards cost-sensitive adaptation: When is it worth updating your predictive model?"
+url = "https://doi.org/10.1016/j.neucom.2014.05.084"
+apoia = "The question of when updating a model is worth it, seen through its cost. DOI 10.1016/j.neucom.2014.05.084."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gama and others (2014), A survey on concept drift adaptation"
+url = "https://doi.org/10.1145/2523813"
+apoia = "Strategies for adapting the model when the learnt relation changes. DOI 10.1145/2523813."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: continuous delivery and automation pipelines in machine learning"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "Retraining triggers and comparing the new model with the current one before promoting it."
+
+[[visuais]]
+id = "lentes"
+secao = "imagine"
+titulo = "The same wall, two lenses"
+como = "Illustration. The letters do not change. Only the lens does, and that makes the comparison fair."
+alt = "An optician's letter chart seen through two lenses: the left one shows blurred letters and the right one shows sharp letters"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="130" y="14" width="140" height="84" rx="4" fill="#f3f4f6"/><g fill="#14181d" text-anchor="middle" font-weight="700"><text x="200" y="50" font-size="32">E</text><text x="200" y="72" font-size="18">F P</text><text x="200" y="90" font-size="14">T O Z</text></g><path d="M160 98L112 128M240 98L288 128" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g stroke-width="7" fill="#e6edf3"><circle cx="104" cy="172" r="52" stroke="#94a3b8"/><circle cx="296" cy="172" r="52" stroke="#34d399"/></g><path d="M156 166q44-22 88 0" fill="none" stroke="#94a3b8" stroke-width="7"/><g class="move" font-weight="700" text-anchor="middle" font-size="44" fill="#14181d"><g opacity=".28"><text x="98" y="188">E</text><text x="104" y="184">E</text><text x="110" y="190">E</text></g></g><text x="296" y="188" font-weight="700" text-anchor="middle" font-size="44" fill="#14181d">E</text><g font-size="17" font-weight="700" text-anchor="middle"><text x="104" y="250" fill="#cbd5e1">current</text><text x="296" y="250" fill="#34d399">candidate</text></g></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "Three exits, and only one switches the model"
+como = "Flow. Follow the questions from top to bottom. The month beside each exit shows who stopped there."
+alt = "Did it fall 3 points? No leads to watch, in April. Yes leads to: did it gain 1 point? No leads to keep, in May. Yes leads to switch, in June"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M110 66V98M110 152V190M196 40H232M196 126H232"/></g><g fill="#a9bdd3"><path d="M103 94h14l-7 12zM103 186h14l-7 12zM230 33l12 7-12 7zM230 119l12 7-12 7z"/></g><g stroke-width="2"><rect x="24" y="16" width="172" height="50" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="24" y="106" width="172" height="46" rx="10" fill="#322a46" stroke="#c084fc"/><rect x="24" y="198" width="172" height="54" rx="10" fill="#173a30" stroke="#34d399"/><rect x="244" y="14" width="142" height="54" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="244" y="100" width="142" height="54" rx="10" fill="#1d3450" stroke="#6aaeff"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="110" y="47">fell 3 points?</text><text x="110" y="135">gained 1 point?</text><g font-weight="700"><text x="110" y="221">switch</text><text x="315" y="37">watch</text><text x="315" y="123">keep</text></g></g><g fill="#facc15" font-size="15" text-anchor="middle"><text x="110" y="242">June</text><text x="315" y="58">April</text><text x="315" y="144">May</text></g><g fill="#a9b7c6" font-size="15"><text x="122" y="88">yes</text><text x="122" y="176">yes</text><text x="200" y="30">no</text><text x="200" y="116">no</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M110 66V196"/></circle></svg>
+'''
+
+[[visuais]]
+id = "custo"
+secao = "agora"
+titulo = "In the third week, waiting costs more"
+como = "Lines in thousands. The loss rises every week; the cost of retraining is fixed. See where they cross."
+alt = "Loss of 0, 3, 6, 9 and 12 thousand in weeks 0 to 4, against a fixed cost of 8 thousand"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"thousands, per week","x":["0","1","2","3","4"],"series":[{"name":"Loss","values":[0,3,6,9,12]},{"name":"Cost","values":[8,8,8,8,8]}]}'''

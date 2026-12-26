@@ -1,0 +1,150 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A model in use is a small piece of a large system. Its behaviour can change because the data changed, even if nobody touched the code."
+imagine = """
+A community greenhouse has a sensor that decides when to water. The clever part fits on a chip. Around it there are a thermometer, a pipe, a pump, electricity, somebody who replaces the broken part and somebody who notices when the plants wilt.
+
+**MLOps** is the set of practices for building and operating that whole system with data, code and model under control. **Technical debt** is work that was put off and charges interest on every change.
+"""
+
+[preveja]
+intro = "The model learned from temperatures in degrees Celsius. On Tuesday, someone replaced the thermometer with one that measures in Fahrenheit. The real temperatures are almost the same on both days. The data is invented."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+degrees = [[15], [18], [30], [34]]
+water = ["no", "no", "yes", "yes"]
+model = DecisionTreeClassifier(random_state=0).fit(degrees, water)
+code_version = "c7"
+readings = {"Monday": [[16], [19], [31]], "Tuesday": [[61], [66], [88]]}
+for day, values in readings.items():
+    answers = model.predict(values).tolist()
+    print(f"{day}: code {code_version}, waters {answers.count('yes')} of 3 beds")
+'''
+pergunta = "The code and the model did not change. How many beds does the system water on Tuesday: 1, 2 or 3?"
+resposta = "All 3. In Fahrenheit, 61, 66 and 88 are above the cut-off the model learned in Celsius. The system waters everything, and the Git history shows that nothing changed."
+
+[rodar]
+intro = "Compare `values` in the two turns. The version printed is the same, `c7`, and the behaviour is different."
+
+[[linhas]]
+n = 1
+faz = "Brings in the decision tree."
+porque = "A small model is enough to show the problem."
+[[linhas]]
+n = 3
+faz = "Keeps the training temperatures, in Celsius."
+porque = "The unit is not written anywhere in the data. That is where the debt starts."
+[[linhas]]
+n = 4
+faz = "Keeps whether it was time to water."
+porque = "These are the labels."
+[[linhas]]
+n = 5
+faz = "Trains the model."
+porque = "The cut-off lands at 24, between 18 and 30."
+[[linhas]]
+n = 6
+faz = "Keeps the version of the code."
+porque = "It will prove that nobody released anything."
+[[linhas]]
+n = 7
+faz = "Keeps the readings for both days."
+porque = "On Tuesday, 16 °C appears as 61, 19 °C as 66 and 31 °C as 88."
+[[linhas]]
+n = 8
+faz = "Goes through the days."
+porque = "The same program runs on both."
+[[linhas]]
+n = 9
+faz = "Asks the model for its answer."
+porque = "It accepts any number, without complaining about the unit."
+[[linhas]]
+n = 10
+faz = "Shows the version and how many beds were watered."
+porque = "From 1 to 3 with no error on the screen."
+
+[quebre]
+intro = "The team has an automated test: it checks that the model answers \"yes\" or \"no\"."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+model = DecisionTreeClassifier(random_state=0).fit([[15], [18], [30], [34]], ["no", "no", "yes", "yes"])
+answers = model.predict([[61], [66], [88]]).tolist()
+test_passed = all(answer in ["yes", "no"] for answer in answers)
+print(f"Code test passed: {test_passed}")
+print(f"Answers: {answers}")
+'''
+ler = """
+The test passed, and the answers are wrong. The test looked at the format of the output and never at the value of the input.
+
+In an ordinary program, testing the code is usually enough to trust a version. In a system with a model, the data is also part of the behaviour and needs its own test.
+"""
+conserto = '''
+readings = [61, 66, 88]
+odd = [value for value in readings if not -5 <= value <= 45]
+if odd:
+    print(f"Stop: readings outside -5 to 45 degrees: {odd}")
+else:
+    print("Watering with the model can go ahead")
+'''
+porque = "The input check runs before the model and stops the system with a clear message. The best fix comes earlier: write the unit into the data contract and refuse the wrong thermometer on arrival."
+
+[agora]
+pedido = "A rubric published by Breck and colleagues assesses four areas: data, model, infrastructure and monitoring. An item is worth 0.5 if it is done by hand and 1 if it is automated. Add up each area and show the system's score, which is that of the **worst** area."
+dica = "Add up the lists in a new dictionary. Use `min` with `key=` to find the weakest area. Here there are only 4 items per area, invented."
+solucao = '''
+scores = {"data": [1, 0.5, 0, 0], "model": [1, 1, 0.5, 0.5],
+         "infrastructure": [1, 1, 1, 0], "monitoring": [0.5, 0, 0, 0]}
+sums = {area: sum(items) for area, items in scores.items()}
+for area, total in sums.items():
+    print(f"{area}: {total}")
+worst = min(sums, key=sums.get)
+print(f"System score: {sums[worst]}, because of {worst}")
+'''
+explica = "The system scores 0.5, because of monitoring, even with 3 points in the model and in the infrastructure. Using the worst area stops one well-kept part from hiding another that was abandoned. The original rubric has 28 tests."
+
+[lembrar]
+resumo = "In ML, code, data and model all change behaviour. Look after the three and what surrounds them."
+[[lembrar.perguntas]]
+p = "Why does Git not explain a change in a model's behaviour?"
+r = "Because it keeps the code. The change may have come from the training data or from the data that arrives in use."
+[[lembrar.perguntas]]
+p = "What is technical debt specific to ML?"
+r = "Risks that ordinary code does not have, such as dependence on unstable data, feedback loops and systems that use the model's output without telling anyone."
+[[lembrar.perguntas]]
+p = "What was the defence in this lesson?"
+r = "Validating the input before the model, with limits known to someone who understands the subject."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kreuzberger, Kühl and Hirschl (2023), Machine learning operations (MLOps): overview, definition, and architecture"
+url = "https://doi.org/10.1109/ACCESS.2023.3262138"
+apoia = "A definition of MLOps with principles, components, roles and architecture. DOI 10.1109/ACCESS.2023.3262138."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck and others (2017), The ML test score: a rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "The rubric of 28 tests and the final score taken from the lowest of four areas. DOI 10.1109/BigData.2017.8258038."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sculley e outros (2015), Hidden technical debt in machine learning systems"
+url = "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html"
+apoia = "The risk factors of ML and the observation that the model's code is a small part of a mature system."
+
+[[visuais]]
+id = "volta"
+secao = "imagine"
+titulo = "The model is one box among nine"
+como = "Map. The model is in the middle, in yellow. The boxes around it are the rest of the system. The dots show the path of the data."
+alt = "Eight boxes around the model: collection, validation, features, training, use, registry, machines and alarms"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="150" y="96" width="100" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200.0" y="121" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Model</text><text x="200.0" y="141" font-size="15" fill="#e6edf3" text-anchor="middle">1 tree</text><rect x="14" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Collection</text><rect x="142" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Validation</text><rect x="270" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="328.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Features</text><rect x="14" y="104" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="133" font-size="15" fill="#e6edf3" text-anchor="middle">Training</text><rect x="270" y="104" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="328.0" y="133" font-size="15" fill="#e6edf3" text-anchor="middle">Use</text><rect x="14" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="72.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Registry</text><rect x="142" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Machines</text><rect x="270" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="328.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Alarms</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M72 66V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M130 127H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M250 127H270"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M328 150V188"/></circle><path d="M72 66V104M130 127H150M250 127H270M328 150V188" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">Each box has an owner, a cost and a way to fail.</text></svg>
+'''
+[[visuais]]
+id = "areas"
+secao = "agora"
+titulo = "The weakest area sets the score"
+como = "Bars. The system's score is that of the lowest bar, not the average."
+alt = "Bars: data 1.5; model 3; infrastructure 3; monitoring 0.5"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"points in each area","width":600,"x":["Data","Model","Infra","Monitoring"],"series":[{"name":"Points","values":[1.5,3,3,0.5]}]}'''

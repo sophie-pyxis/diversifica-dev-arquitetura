@@ -1,0 +1,201 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A model in production needs targets for more than one thing: answering, answering with recent data, being right and staying within budget. One target that is met does not make up for another that failed."
+imagine = """
+A bus route publishes four commitments: to run, to run with the right destination sign, to reach the right stop and to keep the fare. A punctual bus that takes you to the wrong neighbourhood is no use.
+
+That is why nobody averages the four. Each commitment has its own number and someone who answers for it.
+"""
+
+[preveja]
+intro = "A model helps a chain of pharmacies to restock. An **SLI** is the measurement, and an **SLO** is the target for it. The code compares four measurements for the month with their targets. Freshness is the percentage of answers given with data no more than an hour old. The numbers are invented."
+codigo = '''
+measurements = [
+    ("availability", 99.95, 99.9, True),
+    ("freshness", 91.0, 98.0, True),
+    ("accuracy", 84.0, 80.0, True),
+    ("cost per thousand", 1.80, 2.00, False),
+]
+failures = []
+for name, value, target, higher_is_better in measurements:
+    met = value >= target if higher_is_better else value <= target
+    if not met:
+        failures.append(name)
+    print(f"{name}: {value} (target {target}) {'ok' if met else 'FAILED'}")
+print("Failures:", failures)
+'''
+pergunta = "The service was up 99.95% of the time. How many of the four targets failed: none, one or two?"
+resposta = "One, freshness. The model almost always answered, but 9% of the answers used old data. Anyone who checks only whether the service is up misses this problem."
+
+[rodar]
+intro = "Read the middle column and the target on each line. For cost, the direction is reversed: lower is better."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of measurements."
+porque = "Each line is a separate commitment."
+
+[[linhas]]
+n = 2
+faz = "Keeps the availability, its target and its direction."
+porque = "It measures the service, as in any system."
+
+[[linhas]]
+n = 3
+faz = "Keeps the freshness."
+porque = "It measures the data. A model with old data answers without an error and answers badly."
+
+[[linhas]]
+n = 4
+faz = "Keeps the accuracy for the month."
+porque = "It measures the model. It is ready only when the real outcome arrives."
+
+[[linhas]]
+n = 5
+faz = "Keeps the cost of a thousand answers."
+porque = "With no cost target, a small improvement can double the bill without anyone deciding it."
+
+[[linhas]]
+n = 7
+faz = "Creates the list of failures."
+porque = "It keeps names, not a single score."
+
+[[linhas]]
+n = 8
+faz = "Goes through the four fields of each measurement."
+porque = "The same rule applies to all of them."
+
+[[linhas]]
+n = 9
+faz = "Compares in the right direction."
+porque = "Swapping the direction for cost would make high spending look good."
+
+[[linhas]]
+n = 10
+faz = "Checks whether the target failed."
+porque = "A failure has to become an action, so it is kept apart."
+
+[[linhas]]
+n = 11
+faz = "Keeps the name of the failure."
+porque = "The name leads to the person responsible."
+
+[[linhas]]
+n = 12
+faz = "Shows the measurement, the target and the result."
+porque = 'The three together avoid the question "is 91 good?".'
+
+[[linhas]]
+n = 13
+faz = "Shows the failures."
+porque = "It is the team's to-do list."
+
+[arquitetura]
+decisao = "The chain decided that, when freshness stays below target for an hour, the system stops using the model and goes back to the minimum stock rule. The price is less precise restocking in those hours, about 3% more idle stock in the invented figures of this case."
+validade = "Review it if the minimum stock rule starts to do worse than the model with two-hour-old data. Measure both. Review it too if the product changes: running out of vaccines and running out of shampoo do not cost the same."
+[[arquitetura.opcoes]]
+nome = "Go back to the basic rule"
+ganha = "Known, predictable behaviour during the fault."
+custa = "More idle stock while it lasts."
+motivo = "Chosen: running out of a medicine costs more than a few days of extra stock."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Carry on with old data and send an alert"
+ganha = "No change of path."
+custa = "Wrong orders in hundreds of shops before anyone acts."
+motivo = "Turned down: the alert arrives after the damage."
+[[arquitetura.opcoes]]
+nome = "Stop restocking until it is fixed"
+ganha = "No wrong orders."
+custa = "Empty shelves."
+motivo = "Turned down: it turns a data fault into missing products."
+
+[quebre]
+intro = 'The board asked for "a single number". Someone divided each measurement by its target and took the average. The program runs.'
+codigo = '''
+scores = [99.95 / 99.9, 91.0 / 98.0, 84.0 / 80.0, 2.00 / 1.80]
+health = sum(scores) / len(scores)
+print(f"Average health: {health:.2f}")
+print("healthy" if health >= 1 else "FAILED")
+'''
+ler = 'The average is 1.02, and the dashboard shows "healthy". Low cost and high accuracy hid the old data. Whoever receives the number cannot tell that something failed.'
+conserto = '''
+scores = {
+    "availability": 99.95 / 99.9,
+    "freshness": 91.0 / 98.0,
+    "accuracy": 84.0 / 80.0,
+    "cost per thousand": 2.00 / 1.80,
+}
+failures = [name for name, value in scores.items() if value < 1]
+print("healthy" if not failures else f"FAILED: {failures}")
+'''
+porque = "If a single result is needed, use \"are all targets met?\" and show which ones failed. That way, a good measurement does not pay another one's debt."
+
+[agora]
+pedido = """
+The availability target is 99.9% over 30 days. What is left, 0.1%, is the **error budget**: the downtime the target accepts. This month, 31 minutes have already been spent.
+
+A risky release could bring the service down for up to 15 minutes. Does it fit in what is left?
+"""
+dica = "Thirty days have 30 × 24 × 60 minutes. Compare what is left with the risk."
+solucao = '''
+minutes = 30 * 24 * 60
+budget = minutes * (1 - 0.999)
+spent, risk = 31, 15
+left = budget - spent
+print(f"Budget: {budget:.1f} min. Left: {left:.1f} min")
+print(f"Can release a canary of {risk} min? {left >= risk}")
+'''
+explica = "There are 12.2 minutes left, less than the 15 at risk. The team waits, or makes the release smaller. A rule agreed beforehand replaces an argument about opinions with a sum."
+
+[lembrar]
+resumo = "One target for the service, one for the data, one for accuracy and one for cost, each with a person responsible."
+[[lembrar.perguntas]]
+p = "What is the difference between an SLI and an SLO?"
+r = "An SLI is what you measure. An SLO is the value you promise for that measurement over a period."
+[[lembrar.perguntas]]
+p = "Why is freshness a target of its own?"
+r = "Because the model answers normally with old data. No technical error appears."
+[[lembrar.perguntas]]
+p = "How do you handle accuracy, which arrives late?"
+r = 'Set the target with the delay written in, such as "accuracy of the predictions from 30 days ago", and follow signs that arrive earlier.'
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE: service level objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "What SLIs and SLOs are, and how to choose a few targets that matter to users."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck and others (2017), The ML test score: A rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "A list of 28 tests and monitoring needs for systems with models. DOI 10.1109/BigData.2017.8258038."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "Four dials, one in the red"
+como = "Illustration of the lesson's dashboard. The freshness needle is in the red band, marked with an exclamation mark."
+alt = "A dashboard with four dials: service, freshness, accuracy and cost; only the freshness one points to the red band"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" rx="14" fill="#1e293b"/><g fill="none" stroke-width="12"><g stroke="#34d399"><path d="M100 48A44 44 0 0 1 144 92M300 48A44 44 0 0 1 344 92M100 172A44 44 0 0 1 144 216M300 172A44 44 0 0 1 344 216"/></g><g stroke="#ef4444"><path d="M56 92A44 44 0 0 1 100 48M256 92A44 44 0 0 1 300 48M56 216A44 44 0 0 1 100 172M256 216A44 44 0 0 1 300 172"/></g></g><g stroke="#e6edf3" stroke-width="5" stroke-linecap="round"><path d="M100 92L126 72"/><path d="M100 216L124 192"/><path d="M300 216L322 190"/></g><g class="move"><path d="M300 92L272 74" stroke="#facc15" stroke-width="5" stroke-linecap="round"/></g><g fill="#e6edf3"><circle cx="100" cy="92" r="7"/><circle cx="300" cy="92" r="7"/><circle cx="100" cy="216" r="7"/><circle cx="300" cy="216" r="7"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="100" y="124">service</text><text x="300" y="124" fill="#facc15">freshness !</text><text x="100" y="248">accuracy</text><text x="300" y="248">cost</text></g></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "Each target watches a different piece"
+como = "Tree. A good answer depends on all four pieces at once."
+alt = "A good answer rests on the service being up, recent data, an accurate model and cost within the limit"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 66V90M104 114V90H296V114M200 90V178M104 202V178H296V202"/></g><rect x="110" y="18" width="180" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><g stroke-width="2"><rect x="18" y="114" width="172" height="50" rx="10" fill="#1d3450" stroke="#6aaeff"/><rect x="210" y="114" width="172" height="50" rx="10" fill="#3f2326" stroke="#fb8b8b"/><rect x="18" y="202" width="172" height="50" rx="10" fill="#173a30" stroke="#34d399"/><rect x="210" y="202" width="172" height="50" rx="10" fill="#4a3f16" stroke="#facc15"/></g><g fill="#e6edf3" text-anchor="middle" font-size="16"><text x="200" y="48" font-weight="700">good answer</text><text x="104" y="135" font-weight="700">up</text><text x="296" y="135" font-weight="700">recent data</text><text x="104" y="223" font-weight="700">accuracy</text><text x="296" y="223" font-weight="700">cost</text></g><g fill="#a9b7c6" text-anchor="middle" font-size="15"><text x="104" y="155">target 99.9%</text><text x="296" y="155">target 98%</text><text x="104" y="243">target 80%</text><text x="296" y="243">up to 2.00 / 1,000</text></g></svg>
+'''
+
+[[visuais]]
+id = "orcamento"
+secao = "agora"
+titulo = "Less is left than the release puts at risk"
+como = "Waterfall in minutes. Start from the month's budget, take away what has been spent and see what is left."
+alt = "Budget of 43.2 minutes, minus 31 spent, leaves 12.2"
+spec = '''{"type":"waterfall","title":"","represents":"minutes of downtime in 30 days","steps":[{"label":"Budget","value":43.2,"total":true},{"label":"Spent","value":-31},{"label":"Left","value":12.2,"total":true}]}'''

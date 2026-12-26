@@ -1,0 +1,156 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma previsão é calibrada quando \"60% de chance\" acontece em cerca de 60% das vezes. Um modelo pode ordenar bem os casos e ainda errar o tamanho da chance."
+imagine = "O coral vai cantar ao ar livre e consulta duas pessoas que preveem o tempo. As duas acertam quais dias são mais arriscados. Mas uma fala \"90% de chuva\" para dias em que chove 60% das vezes. Para saber qual dia é pior, tanto faz. Para saber quantas tendas alugar, a diferença custa dinheiro."
+
+[preveja]
+intro = "Vinte dias inventados. A **ordem** é a chance de um dia chuvoso ter recebido previsão maior do que um dia seco; o nome técnico é área sob a curva ROC. O **escore de Brier** é a média do quadrado da distância entre a previsão e o que aconteceu (1 ou 0). Menor é melhor."
+codigo = '''
+from sklearn.metrics import brier_score_loss, roc_auc_score
+
+choveu = [1] * 6 + [0] * 4 + [1] * 1 + [0] * 9
+exagerada = [0.9] * 10 + [0.1] * 10
+honesta = [0.6] * 10 + [0.1] * 10
+for nome, previsao in [("Exagerada", exagerada), ("Honesta", honesta)]:
+    ordem = roc_auc_score(choveu, previsao)
+    brier = brier_score_loss(choveu, previsao)
+    print(f"{nome}: ordem {ordem:.3f}, Brier {brier:.3f}")
+    print(f"  dias de chuva esperados: {sum(previsao):.0f}")
+print(f"Dias de chuva que aconteceram: {sum(choveu)}")
+'''
+pergunta = "As duas previsões separam os mesmos dias. Qual medida muda entre elas: só a ordem, só o Brier ou as duas?"
+resposta = "Só o Brier: 0,210 contra 0,165. A ordem fica em 0,775 nas duas, porque trocar 0,9 por 0,6 não troca nenhum dia de lugar. A exagerada espera 10 dias de chuva; choveu em 7."
+
+[rodar]
+intro = "Compare as linhas de cada previsão. A ordem é idêntica, e é por isso que ela não serve para achar este defeito."
+
+[[linhas]]
+n = 1
+faz = "Traz as duas medidas."
+porque = "Uma mede ordem; a outra também sente o tamanho da chance."
+[[linhas]]
+n = 3
+faz = "Guarda o que aconteceu: 6 chuvas nos 10 primeiros dias e 1 nos 10 últimos."
+porque = "É a frequência real que a previsão tenta acertar."
+[[linhas]]
+n = 4
+faz = "Cria a previsão que diz 90% e 10%."
+porque = "Nos dias de 90%, choveu em 60%. Ela promete demais."
+[[linhas]]
+n = 5
+faz = "Cria a previsão que diz 60% e 10%."
+porque = "As duas chances batem com o que foi visto nestes dias."
+[[linhas]]
+n = 6
+faz = "Percorre as duas previsões."
+porque = "Os dias e as chuvas são os mesmos."
+[[linhas]]
+n = 7
+faz = "Mede a ordem."
+porque = "0,5 seria sorteio, e 1 seria ordem perfeita."
+[[linhas]]
+n = 8
+faz = "Mede o Brier."
+porque = "Errar com muita certeza pesa mais: 0,9 em um dia seco soma 0,81."
+[[linhas]]
+n = 9
+faz = "Mostra as duas medidas."
+porque = "Lado a lado, aparece o que cada uma enxerga."
+[[linhas]]
+n = 10
+faz = "Soma as chances."
+porque = "A soma das chances é o número de dias de chuva que a previsão espera."
+[[linhas]]
+n = 11
+faz = "Mostra quantos dias choveu de verdade."
+porque = "É o teste mais curto de calibração: esperado contra acontecido."
+
+[quebre]
+intro = "A equipe concluiu: \"o menor Brier é sempre o mais calibrado\". Em 100 dias novos, comparou uma previsão fixa de 30% com uma mais esperta."
+codigo = '''
+from sklearn.metrics import brier_score_loss
+
+choveu = [1] * 28 + [0] * 12 + [1] * 2 + [0] * 58
+fixa = [0.3] * 100
+esperta = [0.9] * 40 + [0.1] * 60
+opcoes = {"fixa": fixa, "esperta": esperta}
+melhor = min(opcoes, key=lambda nome: brier_score_loss(choveu, opcoes[nome]))
+print(f"Menor Brier: {melhor}")
+print(f"Tendas para {sum(opcoes[melhor]):.0f} dias; choveu em {sum(choveu)}")
+'''
+ler = """
+A esperta tem mesmo o menor Brier, e ela separa bem os dias. Mas a soma das chances dela pede tendas para 42 dias, e choveu em 30.
+
+A previsão fixa de 30% está calibrada no total e não ajuda a escolher nenhum dia. O Brier mistura as duas qualidades em um número só, e por isso não prova calibração sozinho.
+"""
+conserto = '''
+choveu = [1] * 28 + [0] * 12 + [1] * 2 + [0] * 58
+esperta = [0.9] * 40 + [0.1] * 60
+frequencia = {0.9: 0.69, 0.1: 0.04}
+corrigida = [frequencia[p] for p in esperta]
+print(f"Tendas para {sum(corrigida):.0f} dias; choveu em {sum(choveu)}")
+'''
+porque = "Fique com a previsão que separa melhor e corrija as chances. A tabela `frequencia` diz o que aconteceu na temporada passada (inventada) quando ela falou 90% e 10%. A correção precisa vir de dados diferentes dos usados no treino; o scikit-learn faz isso com `CalibratedClassifierCV`."
+
+[agora]
+pedido = "Meça a calibração por faixas. Em cada faixa, compare a chance prevista com a frequência vista, e some as distâncias dando mais peso às faixas com mais casos. As faixas são: 100 casos (10% previsto, 12% visto), 60 casos (40% e 30%) e 40 casos (80% e 60%)."
+dica = "O peso de cada faixa é o número de casos dela dividido por 200. Use `abs` para a distância."
+solucao = '''
+faixas = [(100, 0.10, 0.12), (60, 0.40, 0.30), (40, 0.80, 0.60)]
+total = sum(n for n, _, _ in faixas)
+erro = 0
+for n, previsto, visto in faixas:
+    parte = n / total * abs(previsto - visto)
+    erro += parte
+    print(f"Previsto {previsto:.0%}, visto {visto:.0%}: soma {parte:.3f}")
+print(f"Erro de calibração: {erro:.3f}")
+'''
+explica = "O resultado, 0,080, é conhecido como erro de calibração esperado (ECE). A faixa de 80% pesa metade do total, mesmo com poucos casos. O valor muda conforme as faixas escolhidas, então declare quais usou."
+
+[lembrar]
+resumo = "Ordem boa não garante chance certa: compare o previsto com o acontecido."
+[[lembrar.perguntas]]
+p = "O que quer dizer \"calibrado\"?"
+r = "Entre os casos com chance prevista de 60%, cerca de 60% acontecem."
+[[lembrar.perguntas]]
+p = "Por que a calibração importa para o corte da aula anterior?"
+r = "Porque a fórmula do custo usa a chance como número. Se 90% quer dizer 60%, o corte sai errado."
+[[lembrar.perguntas]]
+p = "Brier menor prova calibração melhor?"
+r = "Não. Ele também melhora quando o modelo separa melhor os casos. Olhe a comparação por faixas junto."
+[[lembrar.perguntas]]
+p = "Quando a calibração não importa?"
+r = "Quando só a ordem é usada, por exemplo para atender primeiro os 50 casos de maior risco."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Niculescu-Mizil e Caruana (2005), Predicting good probabilities with supervised learning"
+url = "https://doi.org/10.1145/1102351.1102430"
+apoia = "Alguns métodos distorcem as probabilidades, e a calibração posterior melhora vários deles. DOI 10.1145/1102351.1102430."
+[[fontes]]
+tipo = "cientifica"
+texto = "Brier (1950), Verification of forecasts expressed in terms of probability"
+url = "https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2"
+apoia = "O artigo que propôs o escore para previsões em forma de probabilidade. DOI 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: calibração de probabilidades"
+url = "https://scikit-learn.org/stable/modules/calibration.html"
+apoia = "Brier menor não significa, necessariamente, calibração melhor; a calibração pede dados separados."
+
+[[visuais]]
+id = "diagrama"
+secao = "rodar"
+titulo = "Calibrar é levar o ponto até a diagonal"
+como = "Diagrama de confiabilidade. Na horizontal, a chance prevista; na vertical, a frequência vista. Sobre a linha verde, as duas são iguais."
+alt = "Gráfico com a diagonal ideal: o ponto da previsão exagerada, em 90% previsto e 60% visto, vai para 60% e 60%"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><path d="M70 40V210H360" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M70 210L360 40" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="368" y="30" font-size="15" fill="#34d399" text-anchor="end">linha ideal</text><text x="70" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">0%</text><text x="62" y="215" font-size="15" fill="#a9b7c6" text-anchor="end">0%</text><text x="215.0" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">50%</text><text x="62" y="130.0" font-size="15" fill="#a9b7c6" text-anchor="end">50%</text><text x="360" y="232" font-size="15" fill="#a9b7c6" text-anchor="middle">100%</text><text x="62" y="45" font-size="15" fill="#a9b7c6" text-anchor="end">100%</text><path d="M99.0 193.0L331.0 108.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="99.0" cy="193.0" r="7" fill="#fb8b8b"/><circle cx="331.0" cy="108.0" r="7" fill="#fb8b8b"/><circle cx="244.0" cy="108.0" r="7" fill="#6aaeff"/><path d="M319.0 108.0L256.0 108.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M256.0 108.0L265.9 112.8L265.9 103.2z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M319.0 108.0L256.0 108.0"/></circle><text x="327.0" y="134.0" font-size="15" fill="#fb8b8b" text-anchor="middle">diz 90%</text><text x="232.0" y="94.0" font-size="15" fill="#6aaeff" text-anchor="end">diz 60%</text><text x="215" y="256" font-size="15" fill="#a9b7c6" text-anchor="middle">chance prevista (visto na vertical)</text></svg>
+'''
+[[visuais]]
+id = "contagem"
+secao = "lembrar"
+titulo = "A soma das chances deveria chegar perto do que aconteceu"
+como = "Barras. Compare os dias esperados por cada previsão com os dias em que choveu."
+alt = "Barras: exagerada espera 10 dias, honesta espera 7, aconteceram 7"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"dias de chuva esperados e acontecidos","width":560,"x":["Exagerada","Honesta","Aconteceu"],"series":[{"name":"Dias","values":[10,7,7]}]}'''

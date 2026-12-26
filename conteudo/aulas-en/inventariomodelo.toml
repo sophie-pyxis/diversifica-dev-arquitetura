@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The inventory is the list of every model in use, with its purpose, owner, data, risk and what to do if it has to be switched off. It proves its worth on the day something breaks."
+imagine = """
+A pipe bursts on the third floor at six in the morning. In the basement there are twelve identical water valves. If each one has a small tag with the floor and the name of the person to call, the water stops in a minute.
+
+With no tags, somebody closes them one by one, and the whole building goes without a shower. The time to write the tags was before.
+"""
+
+[preveja]
+intro = "An underground railway company has three models. The sensors on the ticket gates started counting wrongly this morning. The program searches the inventory for who uses that data, who to tell and what the **fallback** is, meaning what takes the model's place. The names and data are invented."
+codigo = '''
+inventory = [
+    {"name": "demand", "owner": "Davi", "data": ["gate"], "fallback": "monthly average"},
+    {"name": "crowding", "owner": "Kênia", "data": ["gate", "camera"], "fallback": "fixed table"},
+    {"name": "maintenance", "owner": None, "data": ["engine"], "fallback": None},
+]
+source = "gate"
+for m in inventory:
+    if source in m["data"]:
+        print(f"{m['name']}: tell {m['owner']}, use {m['fallback']}")
+no_owner = [m["name"] for m in inventory if not m["owner"]]
+print("No owner:", no_owner)
+'''
+pergunta = "The fault is in the ticket gates. How many people are told: one, two or three?"
+resposta = "Two, Davi and Kênia. The maintenance model uses other data and keeps working. But the last line shows that it has no owner: if the engine data were the problem, nobody would be called."
+
+[rodar]
+intro = "Follow `m`, the entry for each model. The program can answer only because the `data` field was filled in before the fault."
+
+[[linhas]]
+n = 1
+faz = "Opens the inventory."
+porque = "One list, for the whole company."
+
+[[linhas]]
+n = 2
+faz = "Records the demand forecast."
+porque = "It holds the name of who to tell, the data it uses and what takes its place."
+
+[[linhas]]
+n = 3
+faz = "Records the crowding forecast."
+porque = "It uses two sources. A fault in one already affects the result."
+
+[[linhas]]
+n = 4
+faz = "Records the maintenance model."
+porque = "The empty fields stay in view. Hiding them would be worse."
+
+[[linhas]]
+n = 6
+faz = "Keeps the faulty source."
+porque = "In an incident, the question starts from the data, not from the model."
+
+[[linhas]]
+n = 7
+faz = "Goes through the models."
+porque = "With twelve or two hundred, the search is the same."
+
+[[linhas]]
+n = 8
+faz = "Checks whether the model uses the source."
+porque = "Without this field, someone would have to ask every team."
+
+[[linhas]]
+n = 9
+faz = "Shows who to tell and the fallback."
+porque = "Those are the two things you need to know at six in the morning."
+
+[[linhas]]
+n = 10
+faz = "Gathers the models with no owner."
+porque = "It is the to-do list for quiet days."
+
+[[linhas]]
+n = 11
+faz = "Shows that list."
+porque = "A model with no owner keeps deciding, and nobody is watching."
+
+[arquitetura]
+decisao = "The company decided that no model gets access to production data without a line in the inventory, with an owner and a fallback. The price is a wait of about a day for experiments that need that data."
+validade = "It works as long as access to data goes through a single point. If teams buy ready-made models over the internet, those come in through another door. The entry then has to be required at purchase as well."
+[[arquitetura.opcoes]]
+nome = "An entry required for data access"
+ganha = "The list stays up to date, because the model depends on it."
+custa = "A day's wait and someone to approve it."
+motivo = "Chosen: it ties the record to something every team needs."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A spreadsheet filled in once a year"
+ganha = "Little effort and no new system."
+custa = "It goes stale within weeks and relies on memory."
+motivo = "Turned down: in an incident, half the lines would be out of date."
+[[arquitetura.opcoes]]
+nome = "An automatic scan of the servers"
+ganha = "It finds models nobody declared."
+custa = "It does not know the purpose, the risk or the owner."
+motivo = "Turned down on its own. It is useful for checking the entries."
+
+[quebre]
+intro = "The staff rota model does not read the ticket gates. It reads the demand forecast. The dashboard reads the rota. The search looks only for those who use the gates directly."
+codigo = '''
+uses = {"demand": ["gate"], "rota": ["demand"], "dashboard": ["rota"]}
+print([m for m, e in uses.items() if "gate" in e])
+'''
+ler = "The list shows only `demand`. Tomorrow's rota has already been built on the wrong forecast, and so has the dashboard. The program answered the question it was asked; the question stopped at the first step."
+conserto = '''
+uses = {"demand": ["gate"], "rota": ["demand"], "dashboard": ["rota"]}
+affected, queue = [], ["gate"]
+while queue:
+    item = queue.pop()
+    new = [m for m, e in uses.items() if item in e and m not in affected]
+    affected += new
+    queue += new
+print(affected)
+'''
+porque = "Each model found goes back into the queue and becomes a new question: who uses this one? The `m not in affected` part prevents an endless loop when two models feed each other. That is why the inventory also records who consumes each result."
+
+[agora]
+pedido = """
+Record two incidents. Each has the minute when someone noticed and the minute when the model was switched off, counted from the start of the fault. Crowding: 95 and 110. Demand: 20 and 140.
+
+Show how long it took to notice and how long it then took to switch off.
+"""
+dica = "The second time is the difference between the two numbers."
+solucao = '''
+incidents = {"crowding": (95, 110), "demand": (20, 140)}
+for name, (noticed, switched_off) in incidents.items():
+    wait = switched_off - noticed
+    print(f"{name}: {noticed} minutes to notice, {wait} to switch off")
+'''
+explica = "Crowding took 95 minutes to notice and 15 to switch off: a better alert is needed. Demand was noticed in 20 and took 120 to switch off: what is missing is a clear decision-maker, or a rehearsal of the switch. The similar totals, 110 and 140, would hide that the repairs are different."
+
+[lembrar]
+resumo = "Use, owner, data, risk and fallback, written down before the bad day."
+[[lembrar.perguntas]]
+p = "What is the difference between a model registry and an inventory?"
+r = "The registry keeps the versions the team trained. The inventory keeps the uses across the whole company, including bought models and spreadsheet calculations that decide something."
+[[lembrar.perguntas]]
+p = "Does a model that was switched off leave the inventory?"
+r = "It stays, marked as switched off, with a date and a reason. Someone may need to explain an old decision."
+[[lembrar.perguntas]]
+p = "What should you write down about an incident?"
+r = "What failed, who was affected, when it started, when it was noticed, when it stopped and what changed afterwards."
+
+[[fontes]]
+tipo = "norma"
+texto = "Bank of England, SS1/23: Model risk management principles for banks"
+url = "https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss"
+apoia = "Principle 1.2, in the April 2026 PDF: an inventory with use, limits, validation and people responsible, including indirect dependencies. It applies to UK banks."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0: the four functions"
+url = "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+apoia = "Items Govern 1.6, on keeping an inventory of AI systems, and Manage 2.4, on being able to deactivate them. Voluntary use."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McGregor (2021), Preventing Repeated Real World AI Failures by Cataloging Incidents: The AI Incident Database"
+url = "https://doi.org/10.1609/aaai.v35i17.17817"
+apoia = "Recording failures in a shared database so as not to repeat them, as aviation does. DOI 10.1609/aaai.v35i17.17817."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "The tag matters on the day of the leak"
+como = "Illustration. Two valves have a floor and a contact. The middle one has no tag: it is the model with no owner."
+alt = "Three pipes with valves; the first and third have tags with a floor and a name, the middle one has a question mark and drips"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#64748b"><rect x="58" y="0" width="24" height="260"/><rect x="188" y="0" width="24" height="260"/><rect x="318" y="0" width="24" height="260"/></g><g fill="#94a3b8"><rect x="50" y="78" width="40" height="36" rx="4"/><rect x="180" y="78" width="40" height="36" rx="4"/><rect x="310" y="78" width="40" height="36" rx="4"/></g><g fill="none" stroke-width="8"><circle cx="70" cy="58" r="24" stroke="#34d399"/><circle cx="200" cy="58" r="24" stroke="#fb8b8b"/><circle cx="330" cy="58" r="24" stroke="#34d399"/></g><g stroke-width="5"><path d="M70 34v48M46 58h48M330 34v48M306 58h48" stroke="#34d399"/><path d="M200 34v48M176 58h48" stroke="#fb8b8b"/></g><path d="M70 114v24M330 114v24" stroke="#facc15" stroke-width="2"/><g fill="#fef3c7" stroke="#facc15" stroke-width="3"><rect x="12" y="138" width="116" height="62" rx="6"/><rect x="272" y="138" width="116" height="62" rx="6"/></g><g font-size="17" font-weight="700" fill="#14181d" text-anchor="middle"><text x="70" y="164">3rd floor</text><text x="70" y="188">Davi</text><text x="330" y="164">ground</text><text x="330" y="188">Kênia</text></g><text x="200" y="180" font-size="44" font-weight="700" fill="#fb8b8b" text-anchor="middle">?</text><g class="move" fill="#6aaeff"><path d="M224 118q-9 14 0 18 9-4 0-18zM234 146q-9 14 0 18 9-4 0-18z"/></g><rect y="216" width="400" height="44" fill="#0f1419"/><text x="200" y="244" font-size="17" fill="#e6edf3" text-anchor="middle">who closes it? who tells them?</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "quebre"
+titulo = "The fault travels from model to model"
+como = "Flow. Follow the dot from the ticket gate. The direct search stops at the first box; the other two are wrong as well."
+alt = "The faulty gate feeds demand, which feeds the rota, which feeds the dashboard; only demand shows up in the direct search"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M160 56H236M308 84V136M240 164H164"/></g><g fill="#a9bdd3"><path d="M234 49l12 7-12 7zM301 134h14l-7 12zM166 157l-12 7 12 7z"/></g><g stroke-width="2.5"><rect x="16" y="28" width="144" height="56" rx="10" fill="#3f2326" stroke="#fb8b8b"/><rect x="246" y="28" width="138" height="56" rx="10" fill="#173a30" stroke="#34d399"/><g fill="#4a3f16" stroke="#facc15" stroke-dasharray="6 4"><rect x="240" y="146" width="144" height="56" rx="10"/><rect x="16" y="146" width="138" height="56" rx="10"/></g></g><g text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3"><text x="88" y="52">gate</text><text x="315" y="52">demand</text><text x="312" y="170">rota</text><text x="85" y="170">dashboard</text></g><g text-anchor="middle" font-size="15"><text x="88" y="74" fill="#fb8b8b">faulty</text><text x="315" y="74" fill="#34d399">found</text><text x="312" y="192" fill="#facc15">missed</text><text x="85" y="192" fill="#facc15">missed</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M160 56H308V164H154"/></circle></svg>
+'''
+
+[[visuais]]
+id = "tempos"
+secao = "agora"
+titulo = "One was slow to notice, the other slow to switch off"
+como = "Bars in minutes. Compare the two parts of each incident: the larger one shows where to act."
+alt = "Crowding: 95 minutes to notice and 15 to switch off. Demand: 20 to notice and 120 to switch off"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"minutes in each incident","x":["Crowding","Demand"],"series":[{"name":"Notice","values":[95,20]},{"name":"Switch off","values":[15,120]}]}'''

@@ -1,0 +1,156 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quem avisa pode errar de dois jeitos: alarme falso e caso perdido. A matriz de confusão conta os dois em separado, porque eles quase nunca custam o mesmo."
+imagine = """
+Um prédio instala um sensor de vazamento. Às vezes ele apita e não há água: alguém sobe à toa. Às vezes a água corre e ele fica quieto: o teto do vizinho cai. Dizer "o sensor acerta 97%" mistura as duas histórias.
+
+A **precisão** responde: dos avisos, quantos eram verdade? A **cobertura**, também chamada de *recall*, responde: dos vazamentos, quantos o sensor pegou?
+"""
+
+[preveja]
+intro = "São 1.000 dias inventados, com vazamento em 10. O número 1 quer dizer \"vazou\" ou \"avisou\"; o 0 quer dizer que não."
+codigo = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+aviso = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+vn, fp, fn, vp = confusion_matrix(real, aviso).ravel().tolist()
+precisao = vp / (vp + fp)
+cobertura = vp / (vp + fn)
+print(f"Avisos: {vp + fp}. Vazamentos achados: {vp}. Perdidos: {fn}")
+print(f"Precisão {precisao:.0%}, cobertura {cobertura:.0%}")
+print(f"Acerto geral: {(vp + vn) / len(real):.1%}")
+print(f"Acerto de quem nunca avisa: {real.count(0) / len(real):.1%}")
+'''
+pergunta = "O sensor apitou em 30 dias e pegou 6 dos 10 vazamentos. Quem tem o maior acerto geral: o sensor ou alguém que nunca avisa?"
+resposta = "Quem nunca avisa: 99,0% contra 97,2%. Ele acerta os 990 dias secos e perde os 10 vazamentos. Quando o caso é raro, o acerto geral premia a inutilidade."
+
+[rodar]
+intro = "Olhe as quatro contagens no desenho quando a linha 5 terminar. Todas as outras contas saem delas."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que conta os quatro casos."
+porque = "Contar à mão em 1.000 dias daria erro."
+[[linhas]]
+n = 3
+faz = "Guarda o que aconteceu: 10 dias com vazamento e 990 secos."
+porque = "É a verdade, conhecida depois da visita."
+[[linhas]]
+n = 4
+faz = "Guarda o que o sensor disse em cada um desses dias."
+porque = "Ele acerta 6, perde 4 e dá 24 alarmes falsos."
+[[linhas]]
+n = 5
+faz = "Conta os quatro casos e dá nome a cada um."
+porque = "A ordem do scikit-learn é: verdadeiro negativo, falso positivo, falso negativo, verdadeiro positivo."
+[[linhas]]
+n = 6
+faz = "Divide os avisos certos por todos os avisos."
+porque = "Responde a quem atende o chamado: vale a pena subir?"
+[[linhas]]
+n = 7
+faz = "Divide os avisos certos por todos os vazamentos."
+porque = "Responde a quem mora no prédio: estou protegido?"
+[[linhas]]
+n = 8
+faz = "Mostra as contagens."
+porque = "Números inteiros são mais claros do que uma taxa sozinha."
+[[linhas]]
+n = 9
+faz = "Mostra as duas taxas juntas."
+porque = "Uma sem a outra engana: avisar todo dia dá cobertura de 100%."
+[[linhas]]
+n = 10
+faz = "Mostra o acerto geral."
+porque = "Os 966 dias secos dominam a conta."
+[[linhas]]
+n = 11
+faz = "Mostra o acerto de quem nunca avisa."
+porque = "Toda métrica precisa de uma referência simples para comparar."
+
+[quebre]
+intro = "Alguém trocou a ordem dos dois argumentos de `confusion_matrix`. O programa roda."
+codigo = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+aviso = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+vn, fp, fn, vp = confusion_matrix(aviso, real).ravel().tolist()
+print(f"Precisão {vp / (vp + fp):.0%}, cobertura {vp / (vp + fn):.0%}")
+print(f"Vazamentos perdidos: {fn}")
+'''
+ler = """
+Não há erro na tela, mas os números trocaram de lugar: precisão de 60% e cobertura de 20%. E os vazamentos perdidos viraram 24, embora só existissem 10.
+
+Essa é a pista. Um número maior do que o total possível mostra que as linhas e as colunas foram invertidas.
+"""
+conserto = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+aviso = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+vn, fp, fn, vp = confusion_matrix(real, aviso).ravel().tolist()
+print(f"Precisão {vp / (vp + fp):.0%}, cobertura {vp / (vp + fn):.0%}")
+print(f"Vazamentos perdidos: {fn}")
+'''
+porque = "Em scikit-learn, a verdade vem primeiro e a previsão depois. Escrever `y_true=` e `y_pred=` evita a troca."
+
+[agora]
+pedido = "Cada vazamento perdido custa R$ 2.000 de conserto. Cada visita à toa custa R$ 80. Compare o sensor atual, nunca avisar e um sensor novo que perde só 2 vazamentos e dá 90 alarmes falsos."
+dica = "O custo é: perdidos vezes 2.000 mais alarmes falsos vezes 80. A precisão do sensor novo é pior; veja se isso decide."
+solucao = '''
+perdido, visita = 2000, 80
+opcoes = {"sensor": (4, 24), "nunca avisar": (10, 0), "sensor novo": (2, 90)}
+for nome, (fn, fp) in opcoes.items():
+    print(f"{nome}: R$ {fn * perdido + fp * visita}")
+'''
+explica = "Nunca avisar custa R$ 20.000 e tem o melhor acerto geral. O sensor novo custa R$ 11.200 e perde para o atual, que custa R$ 9.920: os 66 alarmes a mais pesam mais que os 2 vazamentos evitados. Se o conserto custasse R$ 3.000, a ordem mudaria."
+
+[lembrar]
+resumo = "Conte os dois erros em separado e dê um preço a cada um."
+[[lembrar.perguntas]]
+p = "O que a precisão responde?"
+r = "Dos casos em que houve aviso, a fração que era verdade."
+[[lembrar.perguntas]]
+p = "O que a cobertura responde?"
+r = "Dos casos verdadeiros, a fração que recebeu aviso."
+[[lembrar.perguntas]]
+p = "Por que o acerto geral engana com casos raros?"
+r = "Porque a maioria comum domina a conta. Um modelo que nunca avisa parece excelente."
+[[lembrar.perguntas]]
+p = "Dá para comparar a precisão de dois prédios diferentes?"
+r = "Com cuidado. A precisão depende da frequência de vazamentos: com o mesmo sensor, um prédio com mais vazamentos mostra precisão maior."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fawcett (2006), An introduction to ROC analysis"
+url = "https://doi.org/10.1016/j.patrec.2005.10.010"
+apoia = "As definições das taxas tiradas da matriz de confusão. DOI 10.1016/j.patrec.2005.10.010."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saito e Rehmsmeier (2015), The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets"
+url = "https://doi.org/10.1371/journal.pone.0118432"
+apoia = "O gráfico de precisão e cobertura informa mais quando a classe de interesse é rara. DOI 10.1371/journal.pone.0118432."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: avaliação de modelos"
+url = "https://scikit-learn.org/stable/modules/model_evaluation.html"
+apoia = "As fórmulas de precisão e cobertura e a ordem dos argumentos."
+
+[[visuais]]
+id = "matriz"
+secao = "rodar"
+titulo = "Quatro contagens explicam todas as taxas"
+como = "Matriz. As linhas são o que aconteceu; as colunas, o que o sensor disse. O vermelho é o vazamento perdido e o amarelo é a visita à toa."
+alt = "Matriz com 6 vazamentos avisados, 4 perdidos, 24 alarmes falsos e 966 dias secos sem aviso"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><text x="255" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">o sensor</text><text x="165" y="48" font-size="16" fill="#e6edf3" text-anchor="middle">avisou</text><text x="320" y="48" font-size="16" fill="#e6edf3" text-anchor="middle">ficou quieto</text><text x="44" y="106" font-size="15" fill="#e6edf3" text-anchor="middle">Dia com</text><text x="44" y="126" font-size="15" fill="#e6edf3" text-anchor="middle">água</text><text x="44" y="196" font-size="15" fill="#e6edf3" text-anchor="middle">Dia</text><text x="44" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">seco</text><rect x="90" y="60" width="146" height="82" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="163" y="98" font-size="26" fill="#34d399" text-anchor="middle" font-weight="700" data-valor="vp" data-vazio="6">6</text><text x="163" y="125" font-size="15" fill="#e6edf3" text-anchor="middle">achou</text><rect x="246" y="60" width="146" height="82" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="319" y="98" font-size="26" fill="#fb8b8b" text-anchor="middle" font-weight="700" data-valor="fn" data-vazio="4">4</text><text x="319" y="125" font-size="15" fill="#e6edf3" text-anchor="middle">perdeu</text><rect x="90" y="152" width="146" height="82" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="163" y="190" font-size="26" fill="#facc15" text-anchor="middle" font-weight="700" data-valor="fp" data-vazio="24">24</text><text x="163" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">alarme falso</text><rect x="246" y="152" width="146" height="82" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="319" y="190" font-size="26" fill="#6aaeff" text-anchor="middle" font-weight="700" data-valor="vn" data-vazio="966">966</text><text x="319" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">certo</text></svg>
+'''
+[[visuais]]
+id = "avisos"
+secao = "lembrar"
+titulo = "De cada 30 avisos, 6 eram vazamento"
+como = "Funil. Cada faixa mostra quantos dias sobram em cada passo."
+alt = "Funil: 1.000 dias, 30 avisos, 6 vazamentos achados"
+spec = '''{"title":"","type":"funnel","represents":"dos dias aos vazamentos achados","width":440,"stages":[{"label":"Dias","value":1000},{"label":"Avisos","value":30},{"label":"Vazamentos","value":6}]}'''

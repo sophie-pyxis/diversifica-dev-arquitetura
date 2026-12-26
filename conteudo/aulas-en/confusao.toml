@@ -1,0 +1,156 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An alert can be wrong in two ways: a false alarm or a missed case. The confusion matrix counts the two separately, because they almost never cost the same."
+imagine = """
+A block of flats installs a leak sensor. Sometimes it beeps and there is no water: somebody climbs the stairs for nothing. Sometimes water is running and it stays quiet: the neighbour's ceiling comes down. Saying "the sensor is right 97% of the time" mixes the two stories.
+
+**Precision** answers: of the alerts, how many were true? **Recall** answers: of the leaks, how many did the sensor catch?
+"""
+
+[preveja]
+intro = "These are 1,000 invented days, with a leak on 10 of them. The number 1 means \"leaked\" or \"alerted\"; 0 means it did not."
+codigo = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+alert = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+tn, fp, fn, tp = confusion_matrix(real, alert).ravel().tolist()
+precision = tp / (tp + fp)
+recall = tp / (tp + fn)
+print(f"Alerts: {tp + fp}. Leaks found: {tp}. Missed: {fn}")
+print(f"Precision {precision:.0%}, recall {recall:.0%}")
+print(f"Overall accuracy: {(tp + tn) / len(real):.1%}")
+print(f"Accuracy of never alerting: {real.count(0) / len(real):.1%}")
+'''
+pergunta = "The sensor beeped on 30 days and caught 6 of the 10 leaks. Which has the higher overall accuracy: the sensor or someone who never alerts?"
+resposta = "The one who never alerts: 99.0% against 97.2%. They get the 990 dry days right and miss all 10 leaks. When the case is rare, overall accuracy rewards uselessness."
+
+[rodar]
+intro = "Look at the four counts in the drawing once line 5 finishes. Every other figure comes from them."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that counts the four cases."
+porque = "Counting 1,000 days by hand would lead to mistakes."
+[[linhas]]
+n = 3
+faz = "Keeps what happened: 10 days with a leak and 990 dry ones."
+porque = "It is the truth, known after the visit."
+[[linhas]]
+n = 4
+faz = "Keeps what the sensor said on each of those days."
+porque = "It gets 6 right, misses 4 and gives 24 false alarms."
+[[linhas]]
+n = 5
+faz = "Counts the four cases and names each one."
+porque = "The scikit-learn order is: true negative, false positive, false negative, true positive."
+[[linhas]]
+n = 6
+faz = "Divides the correct alerts by all the alerts."
+porque = "It answers the person who takes the call: is it worth going up?"
+[[linhas]]
+n = 7
+faz = "Divides the correct alerts by all the leaks."
+porque = "It answers the people who live there: am I protected?"
+[[linhas]]
+n = 8
+faz = "Shows the counts."
+porque = "Whole numbers are clearer than a rate on its own."
+[[linhas]]
+n = 9
+faz = "Shows the two rates together."
+porque = "One without the other misleads: alerting every day gives 100% recall."
+[[linhas]]
+n = 10
+faz = "Shows the overall accuracy."
+porque = "The 966 dry days dominate the figure."
+[[linhas]]
+n = 11
+faz = "Shows the accuracy of someone who never alerts."
+porque = "Every metric needs a basic reference to compare with."
+
+[quebre]
+intro = "Someone swapped the order of the two arguments of `confusion_matrix`. The program runs."
+codigo = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+alert = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+tn, fp, fn, tp = confusion_matrix(alert, real).ravel().tolist()
+print(f"Precision {tp / (tp + fp):.0%}, recall {tp / (tp + fn):.0%}")
+print(f"Leaks missed: {fn}")
+'''
+ler = """
+There is no error on the screen, but the numbers have changed places: precision of 60% and recall of 20%. And the missed leaks have become 24, although only 10 existed.
+
+That is the clue. A number larger than the possible total shows that rows and columns were swapped.
+"""
+conserto = '''
+from sklearn.metrics import confusion_matrix
+
+real = [1] * 10 + [0] * 990
+alert = [1] * 6 + [0] * 4 + [1] * 24 + [0] * 966
+tn, fp, fn, tp = confusion_matrix(real, alert).ravel().tolist()
+print(f"Precision {tp / (tp + fp):.0%}, recall {tp / (tp + fn):.0%}")
+print(f"Leaks missed: {fn}")
+'''
+porque = "In scikit-learn, the truth comes first and the prediction second. Writing `y_true=` and `y_pred=` prevents the swap."
+
+[agora]
+pedido = "Each missed leak costs £2,000 in repairs. Each wasted visit costs £80. Compare the current sensor, never alerting, and a new sensor that misses only 2 leaks and gives 90 false alarms."
+dica = "The cost is: missed leaks times 2,000 plus false alarms times 80. The new sensor has worse precision; see whether that decides it."
+solucao = '''
+missed, visit = 2000, 80
+options = {"sensor": (4, 24), "never alert": (10, 0), "new sensor": (2, 90)}
+for name, (fn, fp) in options.items():
+    print(f"{name}: £{fn * missed + fp * visit}")
+'''
+explica = "Never alerting costs £20,000 and has the best overall accuracy. The new sensor costs £11,200 and loses to the current one, at £9,920: the 66 extra alarms weigh more than the 2 leaks avoided. If a repair cost £3,000, the order would change."
+
+[lembrar]
+resumo = "Count the two errors separately and put a price on each."
+[[lembrar.perguntas]]
+p = "What does precision answer?"
+r = "Of the cases that had an alert, the share that were true."
+[[lembrar.perguntas]]
+p = "What does recall answer?"
+r = "Of the true cases, the share that had an alert."
+[[lembrar.perguntas]]
+p = "Why does overall accuracy mislead when cases are rare?"
+r = "Because the common majority dominates the figure. A model that never alerts looks excellent."
+[[lembrar.perguntas]]
+p = "Can you compare the precision of two different buildings?"
+r = "With care. Precision depends on how often leaks happen: with the same sensor, a building with more leaks shows higher precision."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fawcett (2006), An introduction to ROC analysis"
+url = "https://doi.org/10.1016/j.patrec.2005.10.010"
+apoia = "The definitions of the rates taken from the confusion matrix. DOI 10.1016/j.patrec.2005.10.010."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saito and Rehmsmeier (2015), The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets"
+url = "https://doi.org/10.1371/journal.pone.0118432"
+apoia = "The precision-recall plot is more informative when the class of interest is rare. DOI 10.1371/journal.pone.0118432."
+[[fontes]]
+tipo = "oficial"
+texto = "scikit-learn documentation: model evaluation"
+url = "https://scikit-learn.org/stable/modules/model_evaluation.html"
+apoia = "The formulas for precision and recall, and the order of the arguments."
+
+[[visuais]]
+id = "matriz"
+secao = "rodar"
+titulo = "Four counts explain every rate"
+como = "Matrix. The rows are what happened; the columns are what the sensor said. Red is the missed leak and yellow is the wasted visit."
+alt = "Matrix with 6 leaks alerted, 4 missed, 24 false alarms and 966 dry days with no alert"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><text x="255" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">the sensor</text><text x="165" y="48" font-size="16" fill="#e6edf3" text-anchor="middle">alerted</text><text x="320" y="48" font-size="16" fill="#e6edf3" text-anchor="middle">stayed quiet</text><text x="44" y="106" font-size="15" fill="#e6edf3" text-anchor="middle">Day with</text><text x="44" y="126" font-size="15" fill="#e6edf3" text-anchor="middle">a leak</text><text x="44" y="196" font-size="15" fill="#e6edf3" text-anchor="middle">Dry</text><text x="44" y="216" font-size="15" fill="#e6edf3" text-anchor="middle">day</text><rect x="90" y="60" width="146" height="82" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="163" y="98" font-size="26" fill="#34d399" text-anchor="middle" font-weight="700" data-valor="tp" data-vazio="6">6</text><text x="163" y="125" font-size="15" fill="#e6edf3" text-anchor="middle">found</text><rect x="246" y="60" width="146" height="82" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="319" y="98" font-size="26" fill="#fb8b8b" text-anchor="middle" font-weight="700" data-valor="fn" data-vazio="4">4</text><text x="319" y="125" font-size="15" fill="#e6edf3" text-anchor="middle">missed</text><rect x="90" y="152" width="146" height="82" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="163" y="190" font-size="26" fill="#facc15" text-anchor="middle" font-weight="700" data-valor="fp" data-vazio="24">24</text><text x="163" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">false alarm</text><rect x="246" y="152" width="146" height="82" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="319" y="190" font-size="26" fill="#6aaeff" text-anchor="middle" font-weight="700" data-valor="tn" data-vazio="966">966</text><text x="319" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">correct</text></svg>
+'''
+[[visuais]]
+id = "avisos"
+secao = "lembrar"
+titulo = "Of every 30 alerts, 6 were leaks"
+como = "Funnel. Each band shows how many days remain at each step."
+alt = "Funnel: 1,000 days, 30 alerts, 6 leaks found"
+spec = '''{"title":"","type":"funnel","represents":"from days to leaks found","width":440,"stages":[{"label":"Days","value":1000},{"label":"Alerts","value":30},{"label":"Leaks","value":6}]}'''

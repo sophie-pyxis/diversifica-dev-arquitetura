@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A drift measurement becomes a useful alert only with three choices: the **window** of data it looks at, the **threshold** that separates normal from strange and the rule that says when to tell someone."
+imagine = """
+The smoke detector is next to the toaster. It beeps every morning because of the bread. In the third week, someone takes the battery out. On the day of a real fire, nobody hears anything.
+
+The sensor was not at fault. The problem was its position, its sensitivity and the fact that one puff of smoke was enough to wake the house.
+"""
+
+[preveja]
+intro = "A drift measurement is worked out every day for one input of the model: 0 means the same as training, and higher values mean more difference. The alert goes out only after three days in a row above the limit. The numbers are invented."
+codigo = '''
+measurements = [0.04, 0.12, 0.05, 0.11, 0.13, 0.15, 0.06]
+limit = 0.10
+in_a_row = 0
+for day, value in enumerate(measurements, 1):
+    if value > limit:
+        in_a_row += 1
+    else:
+        in_a_row = 0
+    if in_a_row == 3:
+        print(f"Day {day}: tell the team")
+'''
+pergunta = "On which day does the alert go out: 2, 4 or 6?"
+resposta = "On day 6. Day 2 went over the limit, but day 3 returned to normal and reset the count. Days 4, 5 and 6 form the first run of three."
+
+[rodar]
+intro = "Watch the `in_a_row` box. It goes up, returns to zero on day 3 and starts again. It decides, not a single value."
+
+[[linhas]]
+n = 1
+faz = "Keeps one measurement per day."
+porque = "Each value sums up a whole day of data. One day is the window."
+
+[[linhas]]
+n = 2
+faz = "Sets the limit."
+porque = "It was agreed beforehand, by looking at months in which nothing changed."
+
+[[linhas]]
+n = 3
+faz = "Resets the count of days in a row."
+porque = "It is the alert's short memory."
+
+[[linhas]]
+n = 4
+faz = "Goes through the measurements with the day number, starting at 1."
+porque = "The alert has to say when, so that someone can investigate."
+
+[[linhas]]
+n = 5
+faz = "Checks whether the day went over the limit."
+porque = "Going over the limit is a sign, not yet an alert."
+
+[[linhas]]
+n = 6
+faz = "Adds a day to the run."
+porque = "Repetition makes chance a less likely explanation."
+
+[[linhas]]
+n = 7
+faz = "Handles the normal day."
+porque = "Day 3 lands here."
+
+[[linhas]]
+n = 8
+faz = "Sets the count back to zero."
+porque = "A single peak is forgotten."
+
+[[linhas]]
+n = 9
+faz = "Checks whether it reached three."
+porque = "With `==`, the team gets one alert per run, not one per day."
+
+[[linhas]]
+n = 10
+faz = "Sends the alert, with the day."
+porque = "The price of the rule: the change began on day 4, and the alert came two days later."
+
+[arquitetura]
+decisao = "The team has two people on call and 50 inputs to watch. It decided to alert only on the 8 inputs that weigh most in the model, with a one-day window and three days in a row above the limit. The other 42 go into a weekly report. The price is learning about a real change two days late."
+validade = "Review it when the share of alerts that led to an action falls below what the team accepts, or when two days of delay become expensive. In fraud, for example, the window is often a few hours, and there must be enough data for that."
+[[arquitetura.opcoes]]
+nome = "Three days in a row on the main inputs"
+ganha = "Few alerts, almost always with something to do."
+custa = "Two days of delay, and a one-day peak goes by without an alert."
+motivo = "Chosen: the model's decision can be reviewed within days, and the team is small."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Alert on every value above the limit"
+ganha = "No delay."
+custa = "Too many alerts across 50 inputs, until nobody reads them."
+motivo = "Turned down: silence from fatigue is worse than waiting two days."
+[[arquitetura.opcoes]]
+nome = "Look only at the monthly report"
+ganha = "Almost no work."
+custa = "A fault can last 30 days."
+motivo = "Turned down for the main inputs."
+
+[quebre]
+intro = "To react faster, someone cut the window to 100 rows. Here **nothing changed**: the sample is drawn from the same ten bands as training, all at 10%. The function works out the measurement and the program runs."
+codigo = '''
+import random
+from math import log
+
+def measure_without_change(rows):
+    sample = random.choices(range(10), k=rows)
+    total = 0
+    for band in range(10):
+        share = max(sample.count(band) / rows, 0.0001)
+        total += (share - 0.1) * log(share / 0.1)
+    return total
+
+random.seed(1)
+print(f"Measurement with 100 rows: {measure_without_change(100):.3f}")
+'''
+ler = "The result, 0.164, goes over the 0.10 limit. But nothing changed at all. With 100 rows in ten bands, each band gets about 10, and chance alone makes those numbers move around. The measurement is showing the size of the sample."
+conserto = '''
+import random
+from math import log
+
+def measure_without_change(rows):
+    sample = random.choices(range(10), k=rows)
+    total = 0
+    for band in range(10):
+        share = max(sample.count(band) / rows, 0.0001)
+        total += (share - 0.1) * log(share / 0.1)
+    return total
+
+random.seed(1)
+print(f"Measurement with 2000 rows: {measure_without_change(2000):.3f}")
+'''
+porque = "With 2,000 rows, chance produces 0.005. An approximation for this measurement, when the reference is much larger than the window: the average noise is the number of bands minus 1, divided by the rows in the window. That is 9 / 100 = 0.09 in one case and 9 / 2,000 = 0.0045 in the other."
+
+[agora]
+pedido = "Now there are 50 inputs, each with a test that gives a false alarm 5% of the time. With no real change, how many false alarms should you expect per day? What is the chance of at least one? Also work out a stricter level: 5% divided by 50."
+dica = "The chance of no alarm is `(1 - level) ** inputs`, if the inputs are independent."
+solucao = '''
+inputs, level = 50, 0.05
+expected = inputs * level
+at_least_one = 1 - (1 - level) ** inputs
+corrected = level / inputs
+print(f"Expected false alarms: {expected}")
+print(f"Chance of at least one: {at_least_one:.1%}")
+print(f"Corrected level: {corrected}")
+'''
+explica = "On more than 9 days out of 10 there would be an alarm for no reason. Dividing the level by the number of tests is called the **Bonferroni correction**. It holds back false alarms, but lets small changes through. That is why many teams watch fewer inputs and ask for repetition."
+
+[lembrar]
+resumo = "A large enough window to quieten chance, a limit agreed beforehand and an alert only when there is something to do."
+[[lembrar.perguntas]]
+p = "What does a window that is too small cause?"
+r = "Alarms created by the luck of the sample, with no real change."
+[[lembrar.perguntas]]
+p = "And a window that is too large?"
+r = "Delay. The change is diluted in old data and takes time to show."
+[[lembrar.perguntas]]
+p = "How do you choose the reference when there is seasonality?"
+r = "Compare similar periods, such as the same day of the week or the same month of the previous year."
+[[lembrar.perguntas]]
+p = "How do you know whether the alert is useful?"
+r = "Count how many alerts led to an action, and how many faults someone else found before the alert."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rabanser, Günnemann and Lipton (2018), Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift"
+url = "https://doi.org/10.48550/arXiv.1810.11953"
+apoia = "A comparison of methods for detecting change in data, across different sizes and kinds of change. DOI 10.48550/arXiv.1810.11953."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dunn (1961), Multiple Comparisons among Means"
+url = "https://doi.org/10.1080/01621459.1961.10482090"
+apoia = "Choosing beforehand how many comparisons to make, and keeping the confidence of the whole set. DOI 10.1080/01621459.1961.10482090."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: model monitoring in production"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-monitoring"
+apoia = "The threshold is set by the user, and should be chosen with people who know the model to avoid alert fatigue."
+
+[[visuais]]
+id = "torrada"
+secao = "imagine"
+titulo = "An alarm that rings for nothing ends up switched off"
+como = "Illustration. The smoke from the toast rises to the detector. The battery on the worktop shows how the story ends."
+alt = "A toaster with two slices, smoke rising to a detector on the ceiling, and a loose battery on the worktop"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="204" width="400" height="46" fill="#8a6d3b"/><rect x="70" y="0" width="130" height="14" fill="#475569"/><path d="M84 14h102l-14 24H98z" fill="#e6edf3"/><circle cx="135" cy="27" r="5" fill="#ef4444"/><g fill="none" stroke="#facc15" stroke-width="3" class="move"><path d="M72 40q-14-12-6-28M198 40q14-12 6-28M56 50q-22-20-10-46M214 50q22-20 10-46"/></g><g class="move" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M118 110q-16-18 0-34t0-28M152 110q16-18 0-34t0-28"/></g><rect x="92" y="112" width="34" height="40" rx="8" fill="#b45309"/><rect x="144" y="112" width="34" height="40" rx="8" fill="#b45309"/><rect x="68" y="138" width="134" height="66" rx="14" fill="#6aaeff"/><rect x="202" y="156" width="14" height="10" rx="3" fill="#0f1419"/><circle cx="100" cy="178" r="8" fill="#0f1419"/><g><rect x="286" y="184" width="54" height="22" rx="4" fill="#34d399"/><rect x="340" y="190" width="7" height="10" fill="#cbd5e1"/><path d="M298 195h10M303 190v10M322 195h10" stroke="#0f1419" stroke-width="3"/></g><text x="313" y="172" text-anchor="middle" font-size="16" fill="#e6edf3">battery out</text></svg>
+'''
+
+[[visuais]]
+id = "sequencia"
+secao = "rodar"
+titulo = "One peak goes by; three days in a row raise the alert"
+como = "Bars per day. The yellow line is the 0.10 limit. The pink bars are the run that triggers the alert."
+alt = "Seven bars; days 2, 4, 5 and 6 go over the limit, and a bell appears on day 6"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 206H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="30" y="166" width="34" height="40"/><rect x="80" y="86" width="34" height="120"/><rect x="130" y="156" width="34" height="50"/><rect x="330" y="146" width="34" height="60"/></g><g fill="#f472b6"><rect x="180" y="96" width="34" height="110"/><rect x="230" y="76" width="34" height="130"/><rect x="280" y="56" width="34" height="150"/></g><path d="M20 106H384" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g class="move"><path d="M286 40q0-22 11-22t11 22l4 5h-30z" fill="#facc15"/><circle cx="297" cy="48" r="4" fill="#facc15"/></g><g font-size="16" fill="#a9b7c6" text-anchor="middle"><text x="47" y="230">1</text><text x="97" y="230">2</text><text x="147" y="230">3</text><text x="197" y="230">4</text><text x="247" y="230">5</text><text x="297" y="230">6</text><text x="347" y="230">7</text></g><text x="20" y="96" font-size="15" fill="#facc15">0.10</text></svg>
+'''
+
+[[visuais]]
+id = "ruido"
+secao = "quebre"
+titulo = "Few rows, much noise"
+como = "Bars with the approximate average noise when nothing changed, in thousandths. The lesson's limit is 100."
+alt = "Noise of 90 thousandths with 100 rows, 18 with 500 rows and 4.5 with 2000 rows"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"average noise in thousandths","x":["100 rows","500 rows","2000 rows"],"series":[{"name":"Noise","values":[90,18,4.5]}]}'''

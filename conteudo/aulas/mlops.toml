@@ -1,0 +1,150 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um modelo em uso é uma peça pequena de um sistema grande. O comportamento pode mudar porque o dado mudou, mesmo sem ninguém tocar no código."
+imagine = """
+Uma estufa comunitária tem um sensor que decide quando regar. A parte inteligente cabe em um chip. Em volta dela há termômetro, cano, bomba, energia, alguém que troca a peça quebrada e alguém que percebe quando as plantas murcham.
+
+**MLOps** é o conjunto de práticas para construir e operar esse sistema inteiro com dados, código e modelo sob controle. **Dívida técnica** é o trabalho que ficou para depois e cobra juros em cada mudança.
+"""
+
+[preveja]
+intro = "O modelo aprendeu com temperaturas em graus Celsius. Na terça, alguém trocou o termômetro por um que mede em Fahrenheit. As temperaturas de verdade são quase as mesmas nos dois dias. Os dados são inventados."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+graus = [[15], [18], [30], [34]]
+regar = ["não", "não", "sim", "sim"]
+modelo = DecisionTreeClassifier(random_state=0).fit(graus, regar)
+versao_do_codigo = "c7"
+leituras = {"segunda": [[16], [19], [31]], "terça": [[61], [66], [88]]}
+for dia, valores in leituras.items():
+    respostas = modelo.predict(valores).tolist()
+    print(f"{dia}: código {versao_do_codigo}, rega {respostas.count('sim')} de 3 canteiros")
+'''
+pergunta = "O código e o modelo não mudaram. Quantos canteiros o sistema rega na terça: 1, 2 ou 3?"
+resposta = "Os 3. Em Fahrenheit, 61, 66 e 88 passam do corte que o modelo aprendeu em Celsius. O sistema rega tudo, e o histórico do Git mostra que nada mudou."
+
+[rodar]
+intro = "Compare `valores` nas duas voltas. A versão impressa é a mesma, `c7`, e o comportamento é outro."
+
+[[linhas]]
+n = 1
+faz = "Traz a árvore de decisão."
+porque = "Um modelo pequeno já mostra o problema."
+[[linhas]]
+n = 3
+faz = "Guarda as temperaturas do treino, em Celsius."
+porque = "A unidade não está escrita em lugar nenhum do dado. Esse é o começo da dívida."
+[[linhas]]
+n = 4
+faz = "Guarda se era para regar."
+porque = "São os rótulos."
+[[linhas]]
+n = 5
+faz = "Treina o modelo."
+porque = "O corte fica em 24, entre 18 e 30."
+[[linhas]]
+n = 6
+faz = "Guarda a versão do código."
+porque = "Ela vai provar que ninguém publicou nada."
+[[linhas]]
+n = 7
+faz = "Guarda as leituras dos dois dias."
+porque = "Na terça, 16 °C aparece como 61, 19 °C como 66 e 31 °C como 88."
+[[linhas]]
+n = 8
+faz = "Percorre os dias."
+porque = "O mesmo programa roda nos dois."
+[[linhas]]
+n = 9
+faz = "Pede a resposta do modelo."
+porque = "Ele aceita qualquer número, sem reclamar da unidade."
+[[linhas]]
+n = 10
+faz = "Mostra a versão e quantos canteiros foram regados."
+porque = "De 1 para 3 sem nenhum erro na tela."
+
+[quebre]
+intro = "A equipe tem um teste automático: verifica se o modelo responde \"sim\" ou \"não\"."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+modelo = DecisionTreeClassifier(random_state=0).fit([[15], [18], [30], [34]], ["não", "não", "sim", "sim"])
+respostas = modelo.predict([[61], [66], [88]]).tolist()
+teste_passou = all(resposta in ["sim", "não"] for resposta in respostas)
+print(f"Teste do código passou: {teste_passou}")
+print(f"Respostas: {respostas}")
+'''
+ler = """
+O teste passou, e as respostas estão erradas. O teste olhou o formato da saída e nunca o valor da entrada.
+
+Em um programa comum, testar o código costuma bastar para confiar em uma versão. Em um sistema com modelo, o dado também é parte do comportamento e precisa do seu teste.
+"""
+conserto = '''
+leituras = [61, 66, 88]
+estranhas = [valor for valor in leituras if not -5 <= valor <= 45]
+if estranhas:
+    print(f"Parar: leituras fora de -5 a 45 graus: {estranhas}")
+else:
+    print("Pode regar com o modelo")
+'''
+porque = "A verificação da entrada roda antes do modelo e para o sistema com uma mensagem clara. O melhor conserto é mais cedo: gravar a unidade no contrato do dado e recusar o termômetro errado na chegada."
+
+[agora]
+pedido = "Uma rubrica publicada por Breck e colegas avalia quatro áreas: dados, modelo, infraestrutura e monitoramento. Um item vale 0,5 se é feito à mão e 1 se é automático. Some cada área e mostre a nota do sistema, que é a da **pior** área."
+dica = "Some as listas em um dicionário novo. Use `min` com `key=` para achar a área mais fraca. Aqui são só 4 itens por área, inventados."
+solucao = '''
+notas = {"dados": [1, 0.5, 0, 0], "modelo": [1, 1, 0.5, 0.5],
+         "infraestrutura": [1, 1, 1, 0], "monitoramento": [0.5, 0, 0, 0]}
+somas = {area: sum(itens) for area, itens in notas.items()}
+for area, soma in somas.items():
+    print(f"{area}: {soma}")
+pior = min(somas, key=somas.get)
+print(f"Nota do sistema: {somas[pior]}, por causa de {pior}")
+'''
+explica = "O sistema tira 0,5, por causa do monitoramento, mesmo com 3 pontos no modelo e na infraestrutura. Usar a pior área impede que uma parte bem cuidada esconda outra abandonada. A rubrica original tem 28 testes."
+
+[lembrar]
+resumo = "Em ML, código, dado e modelo mudam o comportamento. Cuide dos três e do que há em volta."
+[[lembrar.perguntas]]
+p = "Por que o Git não explica uma mudança de comportamento do modelo?"
+r = "Porque ele guarda o código. A mudança pode ter vindo do dado de treino ou do dado que chega no uso."
+[[lembrar.perguntas]]
+p = "O que é dívida técnica própria de ML?"
+r = "Riscos que o código comum não tem, como dependência de dados instáveis, laço de retorno e sistemas que usam a saída do modelo sem avisar."
+[[lembrar.perguntas]]
+p = "Qual foi a defesa desta aula?"
+r = "Validar a entrada antes do modelo, com limites que alguém do assunto conhece."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kreuzberger, Kühl e Hirschl (2023), Machine learning operations (MLOps): overview, definition, and architecture"
+url = "https://doi.org/10.1109/ACCESS.2023.3262138"
+apoia = "Uma definição de MLOps com princípios, componentes, papéis e arquitetura. DOI 10.1109/ACCESS.2023.3262138."
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck e outros (2017), The ML test score: a rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "A rubrica de 28 testes e a nota final pelo menor resultado entre quatro áreas. DOI 10.1109/BigData.2017.8258038."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sculley e outros (2015), Hidden technical debt in machine learning systems"
+url = "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html"
+apoia = "Os fatores de risco de ML e a observação de que o código do modelo é parte pequena de um sistema maduro."
+
+[[visuais]]
+id = "volta"
+secao = "imagine"
+titulo = "O modelo é uma caixa entre nove"
+como = "Mapa. O modelo está no meio, em amarelo. As caixas em volta são o resto do sistema. Os pontos mostram o caminho do dado."
+alt = "Oito caixas em volta do modelo: coleta, validação, medidas, treino, uso, registro, máquinas e alarmes"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="150" y="96" width="100" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200.0" y="121" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Modelo</text><text x="200.0" y="141" font-size="15" fill="#e6edf3" text-anchor="middle">1 árvore</text><rect x="14" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Coleta</text><rect x="142" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Validação</text><rect x="270" y="20" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="328.0" y="49" font-size="15" fill="#e6edf3" text-anchor="middle">Medidas</text><rect x="14" y="104" width="116" height="46" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="72.0" y="133" font-size="15" fill="#e6edf3" text-anchor="middle">Treino</text><rect x="270" y="104" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="328.0" y="133" font-size="15" fill="#e6edf3" text-anchor="middle">Uso</text><rect x="14" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="72.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Registro</text><rect x="142" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Máquinas</text><rect x="270" y="188" width="116" height="46" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="328.0" y="217" font-size="15" fill="#e6edf3" text-anchor="middle">Alarmes</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M72 66V104"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M130 127H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M250 127H270"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M328 150V188"/></circle><path d="M72 66V104M130 127H150M250 127H270M328 150V188" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="258" font-size="15" fill="#a9b7c6" text-anchor="middle">Cada caixa tem dono, custo e modo de falhar.</text></svg>
+'''
+[[visuais]]
+id = "areas"
+secao = "agora"
+titulo = "A área mais fraca define a nota"
+como = "Barras. A nota do sistema é a da menor barra, e não a média."
+alt = "Barras: dados 1,5; modelo 3; infraestrutura 3; monitoramento 0,5"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"pontos em cada área","width":600,"x":["Dados","Modelo","Infra","Monitorar"],"series":[{"name":"Pontos","values":[1.5,3,3,0.5]}]}'''

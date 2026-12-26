@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Sombra, canário e teste A/B são três jeitos de pôr um modelo novo diante do mundo real. Cada um responde a uma pergunta diferente e expõe uma quantidade diferente de pessoas."
+imagine = """
+Uma atriz substituta aprende a peça. Primeiro ela ensaia na coxia, repetindo as falas durante a apresentação: a plateia não a vê. Depois entra em uma cena curta. Por fim, as duas atrizes se alternam em noites sorteadas, e o teatro compara as reações.
+
+Ensaiar na coxia mostra se ela sabe o texto. Não mostra se a plateia gosta dela.
+"""
+
+[preveja]
+intro = "Uma loja usa um modelo para mandar compras altas para conferência humana. O modelo atual manda acima de 500 reais; o novo, acima de 300. A variável `parte` diz qual porcentagem dos pedidos recebe a resposta do novo. Com zero, ele roda em **sombra**: calcula, registra e não responde."
+codigo = '''
+pedidos = [(10, 100), (40, 400), (70, 800), (90, 350)]
+for parte in [0, 50]:
+    diferem, mudou = 0, 0
+    for pedido, valor in pedidos:
+        atual, novo = valor > 500, valor > 300
+        resposta = novo if pedido % 100 < parte else atual
+        diferem += novo != atual
+        mudou += resposta != atual
+    print(f"Parte {parte}%: {diferem} divergências, {mudou} respostas mudadas")
+'''
+pergunta = "Com `parte` em 0, os dois modelos discordam em alguns pedidos. Quantas pessoas recebem uma resposta diferente: 0, 1 ou 2?"
+resposta = "Nenhuma. Há 2 divergências registradas, mas todas as respostas vêm do modelo atual. Com 50%, uma resposta muda: a do pedido 40."
+
+[rodar]
+intro = "Compare `diferem` e `mudou`. O primeiro mostra o que o modelo novo faria. O segundo mostra quem sentiu a diferença."
+
+[[linhas]]
+n = 1
+faz = "Guarda quatro pedidos, com número e valor."
+porque = "Os mesmos pedidos passam pelos dois modos, para a comparação ser justa."
+
+[[linhas]]
+n = 2
+faz = "Percorre duas partes do tráfego: 0 e 50%."
+porque = "Sair de 0 para 50 é mudar um número de configuração."
+
+[[linhas]]
+n = 3
+faz = "Zera os dois contadores."
+porque = "Cada modo tem a própria contagem."
+
+[[linhas]]
+n = 4
+faz = "Percorre os pedidos."
+porque = "Os dois modelos veem exatamente a mesma entrada."
+
+[[linhas]]
+n = 5
+faz = "Calcula a resposta do modelo atual e a do novo."
+porque = "Em sombra, o novo também gasta máquina. Esse é o preço do ensaio."
+
+[[linhas]]
+n = 6
+faz = "Escolhe qual resposta sai, pelo resto da divisão do número do pedido por 100."
+porque = "O mesmo número cai sempre do mesmo lado. Sem isso, a pessoa veria respostas diferentes a cada tentativa."
+
+[[linhas]]
+n = 7
+faz = "Soma 1 quando os modelos discordam."
+porque = "`True` vale 1 na soma. Este é o material que a equipe analisa."
+
+[[linhas]]
+n = 8
+faz = "Soma 1 quando a resposta enviada não é a do modelo atual."
+porque = "Mede o tamanho da exposição."
+
+[[linhas]]
+n = 9
+faz = "Mostra os dois números."
+porque = "A sombra dá o primeiro e mantém o segundo em zero."
+
+[arquitetura]
+decisao = "A loja decidiu a ordem: uma semana em sombra, depois canário com 5% e limite de erro escrito antes, e teste A/B só se for preciso medir o efeito nas vendas. O preço é pagar os dois modelos ao mesmo tempo e esperar algumas semanas."
+validade = "Pule etapas só com motivo escrito. Se o modelo novo só troca uma biblioteca e devolve os mesmos números, a sombra já responde à pergunta. Se a decisão afeta direitos de alguém, como crédito ou emprego, dividir pessoas em grupos pede avaliação jurídica e ética antes."
+[[arquitetura.opcoes]]
+nome = "Sombra, depois canário"
+ganha = "Erros de operação aparecem antes de chegar a muita gente."
+custa = "Dois modelos ligados e mais tempo até o uso total."
+motivo = "Escolhida: a loja não tem como desfazer uma compra barrada por engano."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Teste A/B direto"
+ganha = "Mede o efeito nas vendas desde o primeiro dia."
+custa = "Metade das pessoas encontra um possível defeito."
+motivo = "Recusada como começo: a primeira dúvida é se o modelo funciona, não se vende mais."
+[[arquitetura.opcoes]]
+nome = "Trocar tudo de uma vez"
+ganha = "Um só modelo para pagar."
+custa = "Qualquer defeito alcança 100% dos pedidos."
+motivo = "Recusada: a economia de uma semana não cobre um dia de compras barradas."
+
+[quebre]
+intro = "O canário viu 60 pedidos e nenhum erro. O limite combinado é 0,5% de erros. O programa roda e manda avançar."
+codigo = '''
+erros, vistos, limite = 0, 60, 0.005
+print("avança" if erros / vistos <= limite else "voltar")
+'''
+ler = 'O programa responde "avança", porque zero é menor que o limite. Mas zero em 60 diz pouco. Um modelo que erra 1% das vezes passaria por 60 pedidos sem errar em mais da metade das tentativas.'
+conserto = '''
+erros, vistos, limite = 0, 60, 0.005
+teto = 1 - 0.05 ** (1 / vistos)
+print(f"Erro pode chegar a {teto:.1%}")
+print("avança" if teto <= limite else "espera mais pedidos")
+'''
+porque = "O teto é a maior taxa de erro ainda compatível com zero erros em 60, com 95% de confiança. A fórmula vale só para zero erros. O teto de 4,9% está muito acima de 0,5%, então o certo é esperar. Com zero erros, seriam precisos cerca de 600 pedidos."
+
+[agora]
+pedido = "Escreva `decidir(erros, vistos)` com três saídas. Calcule a taxa e uma margem de 95%. Se até o valor mais baixo passa de 0,5%, volte. Se até o mais alto fica abaixo, avance. Nos outros casos, estenda o canário. Teste com 324, 198 e 100 erros em 36.000 pedidos."
+dica = "A margem é `1.96 * (taxa * (1 - taxa) / vistos) ** 0.5`. Ela serve para muitos pedidos e alguns erros, não para o caso de zero erros."
+solucao = '''
+def decidir(erros, vistos, limite=0.005):
+    taxa = erros / vistos
+    margem = 1.96 * (taxa * (1 - taxa) / vistos) ** 0.5
+    if taxa - margem > limite:
+        return "voltar"
+    if taxa + margem < limite:
+        return "avançar"
+    return "estender"
+
+for erros in [324, 198, 100]:
+    print(f"{erros / 36000:.2%}: {decidir(erros, 36000)}")
+'''
+explica = "Com 0,55%, a taxa passou do limite, mas a margem ainda o contém: não dá para concluir. Combine também um prazo máximo. Olhar o resultado muitas vezes e parar no primeiro bom aumenta o risco de um engano."
+
+[lembrar]
+resumo = 'Sombra pergunta "funciona?", canário pergunta "é seguro?" e o teste A/B pergunta "faz diferença?".'
+[[lembrar.perguntas]]
+p = "A sombra prova que o modelo novo é melhor para as pessoas?"
+r = "Não. Ninguém recebe a resposta dele, então não há reação para medir. Ela mostra erros, tempo e divergências."
+[[lembrar.perguntas]]
+p = "Quando se escreve o critério de parada do canário?"
+r = "Antes de ligar o canário. Depois do resultado, qualquer número parece aceitável."
+[[lembrar.perguntas]]
+p = "Por que a divisão usa um número fixo da pessoa ou do pedido?"
+r = "Para a mesma pessoa cair sempre do mesmo lado, sem ver o sistema mudar de opinião."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE Workbook: liberação canário (em inglês)"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "Canário como exposição parcial e com prazo, seguida de uma avaliação que decide se a liberação continua."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: liberação segura de endpoints online (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-safely-rollout-online-endpoints"
+apoia = "Um serviço que oferece cópia do tráfego para o modelo novo e divisão por porcentagem."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kohavi e outros (2008), Controlled experiments on the web: survey and practical guide"
+url = "https://doi.org/10.1007/s10618-008-0114-1"
+apoia = "Divisão ao acaso, tamanho da amostra e limites dos testes A/B. DOI 10.1007/s10618-008-0114-1."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "Na coxia, ela ensaia sem mudar o espetáculo"
+como = "Ilustração. A atriz no palco é o modelo atual. A figura na sombra diz as mesmas falas, mas a plateia não a vê."
+alt = "Palco com cortina vermelha, uma atriz sob o holofote, outra na penumbra ao lado e a plateia em silhueta"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 0H400V26H0z" fill="#7f1d1d"/><path d="M0 26H40Q30 110 36 186H0zM250 26H300Q286 110 292 186H256Q262 110 250 26z" fill="#b91c1c"/><path d="M12 26v160M26 26v160M268 26v160M282 26v160" stroke="#7f1d1d" stroke-width="3"/><path d="M150 26L92 188H208z" fill="#facc15" opacity=".2"/><rect x="0" y="186" width="400" height="16" fill="#8a6d3b"/><g fill="#f472b6"><circle cx="150" cy="92" r="17" fill="#d6a27c"/><path d="M132 88q18-32 36 0-4-10-18-10t-18 10z" fill="#1f2937"/><path d="M150 110l-30 76h60z"/><path d="M136 126l-28 18M164 126l28-14" stroke="#d6a27c" stroke-width="8" stroke-linecap="round"/></g><g opacity=".75"><circle cx="344" cy="96" r="16" fill="#64748b"/><path d="M344 113l-28 73h56z" fill="#475569"/><path d="M330 128l-22 14" stroke="#64748b" stroke-width="7" stroke-linecap="round"/><rect x="292" y="132" width="20" height="26" rx="2" fill="#a9b7c6"/></g><g class="move" fill="#a9b7c6"><circle cx="312" cy="72" r="3"/><circle cx="302" cy="64" r="4"/></g><g fill="#1e293b"><circle cx="40" cy="244" r="20"/><circle cx="100" cy="248" r="20"/><circle cx="160" cy="244" r="20"/><circle cx="220" cy="248" r="20"/><circle cx="280" cy="244" r="20"/><circle cx="340" cy="248" r="20"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="150" y="50" fill="#facc15">atual</text><text x="344" y="54" fill="#cbd5e1">sombra</text></g></svg>
+'''
+
+[[visuais]]
+id = "exposicao"
+secao = "rodar"
+titulo = "Cada etapa mostra o modelo novo a mais gente"
+como = "Escada. Suba só quando a pergunta da etapa tiver resposta."
+alt = "Escada com quatro degraus: sombra 0 por cento, canário 5 por cento, teste A/B 50 por cento e uso total 100 por cento"
+spec = '''{"type":"staircase","title":"","represents":"pessoas que recebem a resposta do modelo novo","width":640,"steps":[{"label":"Sombra 0%"},{"label":"Canário 5%"},{"label":"A/B 50%"},{"label":"Total 100%"}]}'''
+
+[[visuais]]
+id = "margens"
+secao = "agora"
+titulo = "A margem decide junto com a taxa"
+como = "Cada barra vai do menor ao maior valor compatível com os dados. A linha amarela é o limite de 0,5%."
+alt = "Três intervalos: 324 erros fica todo acima de 0,5 por cento, 198 erros cruza a linha e 100 erros fica todo abaixo"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M230 24V196" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g stroke-width="8" stroke-linecap="round"><path d="M322 60H384" stroke="#fb8b8b"/><path d="M221 116H271" stroke="#6aaeff"/><path d="M147 172H175" stroke="#34d399"/></g><g fill="#e6edf3"><circle cx="353" cy="60" r="8"/><circle cx="246" cy="116" r="8"/><circle cx="161" cy="172" r="8"/></g><g font-size="16" fill="#e6edf3"><text x="14" y="58">324 erros</text><text x="14" y="114">198 erros</text><text x="14" y="170">100 erros</text></g><g font-size="16" font-weight="700"><text x="14" y="78" fill="#fb8b8b">voltar</text><text x="14" y="134" fill="#6aaeff">estender</text><text x="14" y="190" fill="#34d399">avançar</text></g><text x="230" y="222" text-anchor="middle" font-size="15" fill="#facc15">limite 0,5%</text></svg>
+'''

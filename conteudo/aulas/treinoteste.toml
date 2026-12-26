@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um modelo é avaliado com exemplos que ele nunca viu. Se qualquer informação desses exemplos entra no treino, a nota deixa de valer."
+imagine = """
+Quem estuda para a prova de direção resolve muitos simulados. Se a prova oficial repetir as perguntas do simulado, a nota mostra memória, e não se a pessoa sabe dirigir. A prova só serve quando as perguntas são novas.
+
+Os dados têm três papéis. O **treino** ensina. A **validação** ajuda a escolher entre modelos, como um simulado. O **teste** é a prova oficial, usada uma vez.
+"""
+
+[preveja]
+intro = "Aqui as respostas são **sorteadas**, como cara ou coroa. Não existe padrão para aprender. O melhor resultado honesto em exemplos novos fica perto de 50%."
+codigo = '''
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+medidas = np.random.default_rng(1).normal(size=(400, 10))
+respostas = np.random.default_rng(3).integers(0, 2, size=400)
+partes = train_test_split(medidas, respostas, test_size=0.5, random_state=0)
+treino, teste, r_treino, r_teste = partes
+modelo = DecisionTreeClassifier(random_state=0).fit(treino, r_treino)
+print(f"Acerto no treino: {modelo.score(treino, r_treino):.0%}")
+print(f"Acerto no teste: {modelo.score(teste, r_teste):.0%}")
+'''
+pergunta = "O modelo aprendeu com respostas sorteadas. Que acerto ele mostra no treino: perto de 50%, perto de 75% ou 100%?"
+resposta = "100% no treino e 52% no teste. A árvore cresceu até decorar cada exemplo. No teste, ela está chutando, e o número fica perto da metade."
+
+[rodar]
+intro = "Compare as duas últimas linhas. A mesma árvore parece perfeita ou inútil. O que muda é quem faz a pergunta."
+
+[[linhas]]
+n = 1
+faz = "Traz o NumPy, que cria tabelas de números."
+porque = "Vamos fabricar dados sem padrão."
+[[linhas]]
+n = 2
+faz = "Traz a função que divide os dados."
+porque = "Dividir por sorteio evita que a ordem do arquivo decida quem vai para o teste."
+[[linhas]]
+n = 3
+faz = "Traz a árvore de decisão."
+porque = "Sem limite de tamanho, ela consegue decorar."
+[[linhas]]
+n = 5
+faz = "Fabrica 400 exemplos com 10 medidas cada."
+porque = "As medidas são ruído. O número em `default_rng` é a semente: com ela, o sorteio sai igual em toda execução."
+[[linhas]]
+n = 6
+faz = "Sorteia a resposta de cada exemplo, 0 ou 1."
+porque = "É a moeda no ar: ninguém pode prever."
+[[linhas]]
+n = 7
+faz = "Divide metade para treino e metade para teste."
+porque = "A divisão acontece antes de qualquer aprendizado."
+[[linhas]]
+n = 8
+faz = "Dá nome a cada parte."
+porque = "As respostas acompanham os seus exemplos."
+[[linhas]]
+n = 9
+faz = "Treina só com a parte de treino."
+porque = "O teste fica guardado."
+[[linhas]]
+n = 10
+faz = "Mede o acerto nos exemplos que o modelo já viu."
+porque = "Esta nota mede memória."
+[[linhas]]
+n = 11
+faz = "Mede o acerto nos exemplos novos."
+porque = "Esta nota estima o que acontece no uso real."
+
+[quebre]
+intro = "As respostas continuam sorteadas. Antes de dividir, a equipe escolheu as 20 medidas \"mais ligadas à resposta\" entre 5.000, olhando **todos** os exemplos."
+codigo = '''
+import numpy as np
+from sklearn.feature_selection import SelectKBest
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+sorteio = np.random.default_rng(5)
+medidas = sorteio.normal(size=(200, 5000))
+respostas = sorteio.integers(0, 2, size=200)
+melhores = SelectKBest(k=20).fit_transform(medidas, respostas)
+treino, teste, r_treino, r_teste = train_test_split(melhores, respostas, random_state=0)
+modelo = KNeighborsClassifier().fit(treino, r_treino)
+print(f"Acerto no teste: {modelo.score(teste, r_teste):.0%}")
+'''
+ler = """
+O acerto foi de 78%, com respostas sorteadas. Isso é impossível de sustentar: não há nada para aprender.
+
+A escolha das medidas usou as respostas do teste. Entre 5.000 colunas de ruído, algumas combinam com as respostas por acaso, e foram essas que ficaram. Isso se chama **vazamento**: informação que não existiria na hora de usar o modelo entrou na construção dele.
+"""
+conserto = '''
+import numpy as np
+from sklearn.feature_selection import SelectKBest
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+sorteio = np.random.default_rng(5)
+medidas = sorteio.normal(size=(200, 5000))
+respostas = sorteio.integers(0, 2, size=200)
+treino, teste, r_treino, r_teste = train_test_split(medidas, respostas, random_state=0)
+escolha = SelectKBest(k=20).fit(treino, r_treino)
+modelo = KNeighborsClassifier().fit(escolha.transform(treino), r_treino)
+print(f"Acerto no teste: {modelo.score(escolha.transform(teste), r_teste):.0%}")
+'''
+porque = "Divida primeiro. Depois, escolha medidas, calcule médias e treine só com a parte de treino. O acerto caiu para 50%, o que se espera de um chute. A classe `Pipeline` do scikit-learn ajuda a manter essa ordem."
+
+[agora]
+pedido = "Agora existe um padrão, com 20% de respostas trocadas de propósito. Teste árvores de tamanho 1, 3 e 9, escolha pela **validação** e só então olhe o teste."
+dica = "Use as linhas 0 a 299 para treino, 300 a 449 para validação e 450 a 599 para teste."
+solucao = '''
+import numpy as np
+from sklearn.tree import DecisionTreeClassifier
+
+sorteio = np.random.default_rng(1)
+x = sorteio.normal(size=(600, 3))
+y = (x[:, 0] > 0) ^ (sorteio.random(600) < 0.2)
+notas = {}
+for tamanho in [1, 3, 9]:
+    modelo = DecisionTreeClassifier(max_depth=tamanho, random_state=0).fit(x[:300], y[:300])
+    notas[tamanho] = modelo.score(x[300:450], y[300:450])
+    print(f"Tamanho {tamanho}: treino {modelo.score(x[:300], y[:300]):.0%}, validação {notas[tamanho]:.0%}")
+melhor = max(notas, key=notas.get)
+final = DecisionTreeClassifier(max_depth=melhor, random_state=0).fit(x[:300], y[:300])
+print(f"Escolhido: {melhor}. Teste, uma vez só: {final.score(x[450:], y[450:]):.0%}")
+'''
+explica = "A árvore de tamanho 9 vence no treino e perde na validação: decorou as respostas trocadas. A escolha usa a validação, e o teste aparece uma vez, no fim. Com 20% de trocas, nenhum modelo passa muito de 80%."
+
+[lembrar]
+resumo = "Divida antes de tudo, escolha pela validação e abra o teste uma vez."
+[[lembrar.perguntas]]
+p = "Por que não escolher o modelo pela nota do teste?"
+r = "Porque a escolha passa a depender do teste. Depois de muitas tentativas, a melhor nota inclui sorte."
+[[lembrar.perguntas]]
+p = "Dê um exemplo de vazamento que não é óbvio."
+r = "Calcular a média de uma coluna com todos os dados antes de dividir, ou ter a mesma pessoa no treino e no teste."
+[[lembrar.perguntas]]
+p = "Dividir por sorteio serve sempre?"
+r = "Não. Se o modelo vai prever o futuro, o teste precisa ser posterior ao treino. Se há várias linhas por pessoa, a pessoa inteira fica de um lado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kaufman e outros (2012), Leakage in data mining"
+url = "https://doi.org/10.1145/2382577.2382579"
+apoia = "A definição de vazamento como informação sobre o alvo que não estaria disponível de forma legítima. DOI 10.1145/2382577.2382579."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kapoor e Narayanan (2023), Leakage and the reproducibility crisis in machine-learning-based science"
+url = "https://doi.org/10.1016/j.patter.2023.100804"
+apoia = "O levantamento de 294 artigos de 17 áreas afetados por vazamento. DOI 10.1016/j.patter.2023.100804."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: erros comuns"
+url = "https://scikit-learn.org/stable/common_pitfalls.html"
+apoia = "A regra de dividir antes de preparar os dados e o exemplo com medidas aleatórias."
+
+[[visuais]]
+id = "partes"
+secao = "imagine"
+titulo = "Cada parte dos dados tem um trabalho"
+como = "Três blocos. O treino e a validação alimentam a construção. A linha tracejada do teste só é usada no fim."
+alt = "Três blocos: treino ensina, validação escolhe e teste dá a nota final do modelo"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><text x="200" y="26" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Um conjunto, três papéis</text><rect x="20" y="48" width="180" height="58" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="110.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Treino</text><text x="110.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">ensina</text><text x="110.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">muitas vezes</text><rect x="210" y="48" width="80" height="58" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="250.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Validação</text><text x="250.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">escolhe</text><text x="250.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">algumas</text><rect x="300" y="48" width="80" height="58" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="340.0" y="83" font-size="16" fill="#e6edf3" text-anchor="middle">Teste</text><text x="340.0" y="132" font-size="15" fill="#a9b7c6" text-anchor="middle">dá a nota</text><text x="340.0" y="152" font-size="15" fill="#a9b7c6" text-anchor="middle">uma vez</text><rect x="110" y="196" width="180" height="44" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="224" font-size="16" fill="#e6edf3" text-anchor="middle">Modelo final</text><path d="M130 160L170 192" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M170 192L165.3 182.1L159.3 189.5z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M130 160L170 192"/></circle><path d="M250 160L232 192" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M232 192L241.0 185.7L232.7 181.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M250 160L232 192"/></circle><path d="M340 160V218H296" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="264" font-size="15" fill="#a9b7c6" text-anchor="middle">A linha tracejada só vale no fim.</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "A distância entre as notas mostra quanto foi decorado"
+como = "Barras. Compare o acerto nos exemplos vistos com o acerto nos novos."
+alt = "Barras com 100% no treino e um valor perto de 50% no teste"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"o acerto da árvore com respostas sorteadas, em %","width":560,"x":["Treino","Teste"],"series":[{"name":"Acerto","values":[100,52]}]}'''

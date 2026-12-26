@@ -1,0 +1,165 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Offline evaluation uses the past to discard bad models. Only online evaluation, with people and a comparison group, shows whether the model's decision changes anything."
+imagine = """
+A theatre sends reminders to sell tickets. If it sends them to people who were coming anyway, almost everyone reminded turns up, and the reminder looks excellent. But the hall fills up the same. The valuable reminder is the one that reaches somebody who was going to forget.
+
+**Offline** means measuring with stored data. **Online** means measuring with the system running, for real people.
+"""
+
+[preveja]
+intro = "Each model picks 100 people to remind. For each group, the first number is the share who buy without a reminder, and the second is with one. The history shows only who received it and bought. All invented."
+codigo = '''
+groups = {"regulars": (0.90, 0.90), "undecided people": (0.20, 0.50)}
+choices = {"new model": "regulars", "model in use": "undecided people"}
+for model, group in choices.items():
+    without_reminder, with_reminder = groups[group]
+    score_on_paper = with_reminder
+    extra_sales = 100 * (with_reminder - without_reminder)
+    print(f"{model}: reminds {group}")
+    print(f"  on paper {score_on_paper:.0%}, in practice {extra_sales:.0f} extra tickets")
+'''
+pergunta = "In the history, 90% of the people reminded by the new model bought, against 50% for the model in use. How many extra tickets does the new model sell: 90, 40 or 0?"
+resposta = "Zero. The regulars buy 90% of the time with or without a reminder. The model in use has a worse score on paper and sells 30 extra tickets, because it reminds those who were undecided."
+
+[rodar]
+intro = "Look at `without_reminder`. It is the number the history does not show, and without it the score on paper says nothing about the effect."
+
+[[linhas]]
+n = 1
+faz = "Keeps the share who buy without and with a reminder in each group."
+porque = "In real life, the first number appears only if somebody is left without a reminder on purpose."
+[[linhas]]
+n = 2
+faz = "Says which group each model prefers."
+porque = "The new one learned to find people who buy, not people who change their minds."
+[[linhas]]
+n = 3
+faz = "Goes through the two models."
+porque = "Each one reminds 100 people."
+[[linhas]]
+n = 4
+faz = "Takes the two numbers for the group."
+porque = "The difference between them is the effect of the reminder."
+[[linhas]]
+n = 5
+faz = "Works out the score on paper."
+porque = "It is the share of those reminded who bought."
+[[linhas]]
+n = 6
+faz = "Works out the extra sales."
+porque = "It is the theatre's question: what did the reminder change?"
+[[linhas]]
+n = 7
+faz = "Shows who the model reminds."
+porque = "It explains the result."
+[[linhas]]
+n = 8
+faz = "Shows both measures."
+porque = "They rank the models in opposite orders."
+
+[arquitetura]
+decisao = "The theatre uses offline evaluation as a filter and changes models only after an online test with random assignment: half of the people with the current model, half with the new one. The price is waiting about 8 days and leaving part of the audience with the version that may be worse."
+validade = """
+Review the duration if the expected effect or the number of people changes. Stop early if a safety measure, such as complaints, goes over the agreed limit.
+
+In decisions that put health or rights at risk, assigning people at random may not be acceptable. In that case, compare in **shadow** mode, where the new model answers without acting, and ask specialists for a review.
+"""
+[[arquitetura.opcoes]]
+nome = "Offline filter, then online test"
+ganha = "Few people exposed to a bad model, and an answer about the effect."
+custa = "Days of waiting and a careful random assignment."
+motivo = "Chosen: a wrong reminder does little harm."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Offline only"
+ganha = "An answer in minutes, affecting nobody."
+custa = "It does not see who would buy anyway."
+motivo = "Turned down: it would choose the model that sells nothing extra."
+[[arquitetura.opcoes]]
+nome = "Switch for everyone and watch"
+ganha = "It starts today."
+custa = "It mixes the model's effect with holidays, an opening night and the weather."
+motivo = "Turned down: it is the mistake in the next section."
+
+[quebre]
+intro = "The theatre switched models for everyone on Monday and compared with the previous week."
+codigo = '''
+before, after = 1000, 1120
+gain = after / before - 1
+print(f"The new model raised sales by {gain:.0%}")
+'''
+ler = """
+12% looks like a big result. But a new play opened in the same week, and sales would have risen anyway.
+
+Comparing before and after mixes everything that changed in the period. The program works out the wrong question correctly.
+"""
+conserto = '''
+with_new_model = {"people": 5000, "sales": 560}
+with_current_model = {"people": 5000, "sales": 558}
+new_rate = with_new_model["sales"] / with_new_model["people"]
+current_rate = with_current_model["sales"] / with_current_model["people"]
+print(f"New {new_rate:.1%}, current {current_rate:.1%}, in the same week")
+'''
+porque = "With random assignment and in the same week, both groups live through the same opening. The rates are 11.2% and 11.2%: there is no sign of an effect. Assignment is by person, and each one stays in the same group until the end."
+
+[agora]
+pedido = "How long does the test last? For a rate of 5%, an approximate sum says each group needs 16 × rate × (1 − rate) ÷ increase². With 2,000 people a day, work out the days needed to see an increase of 1 point and of half a point."
+dica = "Half of the people go to each group. One point is 0.01."
+solucao = '''
+rate = 0.05
+people_per_day = 2000
+for increase in [0.01, 0.005]:
+    per_group = 16 * rate * (1 - rate) / increase ** 2
+    days = per_group / (people_per_day / 2)
+    print(f"To see {increase:.1%} more: {per_group:.0f} per group, {days:.0f} days")
+'''
+explica = "It takes 8 days for 1 point and 30 for half a point: half the effect needs four times as many people. The sum aims for an 80% chance of seeing the effect, with 5% false alarms. Set the duration beforehand. Stopping on the first good day raises the chance of celebrating luck."
+
+[lembrar]
+resumo = "Offline filters; online, with random assignment, decides."
+[[lembrar.perguntas]]
+p = "Why can an offline gain disappear online?"
+r = "Because the history does not show what would happen without the action, was produced by the old decision and may measure something the business does not want."
+[[lembrar.perguntas]]
+p = "What is the comparison group for?"
+r = "To show what would happen in the same period without the change."
+[[lembrar.perguntas]]
+p = "Does offline evaluation lose its use?"
+r = "No. It discards bad models in minutes, without exposing anyone."
+[[lembrar.perguntas]]
+p = "Why set the duration before the test?"
+r = "Because looking every day and stopping when it seems good makes luck pass for a result."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bernardi and others (2019), 150 successful machine learning models: 6 lessons learned at Booking.com"
+url = "https://doi.org/10.1145/3292500.3330744"
+apoia = "An analysis of about 150 applications evaluated with randomised experiments at a travel company. DOI 10.1145/3292500.3330744."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kohavi and others (2008), Controlled experiments on the web: survey and practical guide"
+url = "https://doi.org/10.1007/s10618-008-0114-1"
+apoia = "A guide to controlled experiments, with random assignment, sample size and limitations. DOI 10.1007/s10618-008-0114-1."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: offline and online model validation"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "Offline validation before promotion and online validation, with a partial release or an A/B test."
+
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "What counts is the distance between the two bars"
+como = "Bars by group. Grey is who buys without a reminder; the coloured one is with a reminder. The difference is the effect."
+alt = "Regulars: 90 without and 90 with a reminder; undecided people: 20 without and 50 with a reminder"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><text x="16" y="34" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Regulars</text><text x="16" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">no reminder</text><rect x="140" y="46" width="190" height="22" fill="#26303b"/><rect x="140" y="46" width="171" height="22" fill="#a9b7c6"/><text x="338" y="63" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">90</text><text x="16" y="92" font-size="15" fill="#a9b7c6" text-anchor="start">with reminder</text><rect x="140" y="76" width="190" height="22" fill="#26303b"/><rect x="140" y="76" width="171" height="22" fill="#6aaeff"/><text x="338" y="93" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">90</text><text x="16" y="150" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">Undecided people</text><text x="16" y="178" font-size="15" fill="#a9b7c6" text-anchor="start">no reminder</text><rect x="140" y="162" width="190" height="22" fill="#26303b"/><rect x="140" y="162" width="38" height="22" fill="#a9b7c6"/><text x="338" y="179" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">20</text><text x="16" y="208" font-size="15" fill="#a9b7c6" text-anchor="start">with reminder</text><rect x="140" y="192" width="190" height="22" fill="#26303b"/><rect x="140" y="192" width="95" height="22" fill="#34d399"/><text x="338" y="209" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">50</text><text x="384" y="112" font-size="15" fill="#6aaeff" text-anchor="end">effect: 0</text><text x="384" y="228" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">effect: +30</text></svg>
+'''
+[[visuais]]
+id = "filtro"
+secao = "lembrar"
+titulo = "Each stage exposes a few more people"
+como = "Staircase. Climb only after passing the step before."
+alt = "Staircase with three steps: offline, randomised test and everyone"
+spec = '''{"title":"","type":"staircase","represents":"the path of a new model","width":520,"steps":[{"label":"Offline"},{"label":"Random test"},{"label":"Everyone"}],"markers":[{"at":1,"label":"decided here"}]}'''

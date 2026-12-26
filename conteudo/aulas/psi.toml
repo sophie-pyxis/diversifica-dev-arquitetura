@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O **PSI** (índice de estabilidade populacional) divide uma variável em faixas e soma o quanto a parte de cada faixa mudou desde a referência. Ele mede mudança. Não diz se o modelo piorou."
+imagine = """
+Uma costureira guarda botões em quatro gavetas, por tamanho. No começo, cada gaveta tinha um quarto dos botões. Meses depois, as gavetas dos grandes estão mais cheias e as dos pequenos, mais vazias.
+
+Ela não precisa olhar botão por botão. Compara a parte de cada gaveta antes e agora, e soma as diferenças. Se ela tivesse duas gavetas em vez de quatro, veria outra conta.
+"""
+
+[preveja]
+intro = "Uma plataforma de cursos usa a idade da conta, em meses, para sugerir aulas. A variável foi dividida em quatro faixas. `treino` traz a porcentagem de cada faixa quando o modelo nasceu, e `agora`, a deste mês. Os números são inventados."
+codigo = '''
+from math import log
+
+treino = [25, 25, 25, 25]
+agora = [15, 20, 30, 35]
+psi = 0
+for e, a in zip(treino, agora):
+    e, a = e / 100, a / 100
+    parcela = (a - e) * log(a / e)
+    psi += parcela
+    print(f"Faixa {e:.0%} para {a:.0%}: {parcela:.4f}")
+print(f"PSI: {psi:.3f}")
+'''
+pergunta = "A primeira faixa caiu de 25% para 15%. A parcela dela na soma é negativa, zero ou positiva?"
+resposta = "Positiva, 0,0511. A diferença é negativa e o logaritmo também, e o produto de dois negativos é positivo. Nenhuma queda cancela uma subida. O total é 0,105."
+
+[rodar]
+intro = "Acompanhe `parcela` e `psi`. A maior parcela é a da faixa que mais mudou em proporção, e é por ela que a investigação começa."
+
+[[linhas]]
+n = 1
+faz = "Traz o logaritmo natural."
+porque = "Ele mede quantas vezes a parte cresceu ou encolheu."
+
+[[linhas]]
+n = 3
+faz = "Guarda a referência, uma porcentagem por faixa."
+porque = "Os cortes das faixas foram escolhidos aqui e não mudam mais."
+
+[[linhas]]
+n = 4
+faz = "Guarda as porcentagens deste mês, com os mesmos cortes."
+porque = "Refazer os cortes com os dados de agora esconderia a mudança."
+
+[[linhas]]
+n = 5
+faz = "Começa o total em zero."
+porque = "O PSI é uma soma."
+
+[[linhas]]
+n = 6
+faz = "Percorre as faixas em pares: `e` é o esperado e `a`, o atual."
+porque = "Cada faixa é comparada só com ela mesma."
+
+[[linhas]]
+n = 7
+faz = "Transforma porcentagem em proporção."
+porque = "Os limiares usados no mercado supõem proporções de 0 a 1."
+
+[[linhas]]
+n = 8
+faz = "Multiplica a diferença pelo logaritmo da razão."
+porque = "Os dois têm sempre o mesmo sinal, então a parcela nunca é negativa."
+
+[[linhas]]
+n = 9
+faz = "Soma a parcela."
+porque = "O total reúne quedas e subidas."
+
+[[linhas]]
+n = 10
+faz = "Mostra a contribuição da faixa."
+porque = "O total diz que mudou; a parcela diz onde."
+
+[[linhas]]
+n = 11
+faz = "Mostra o PSI."
+porque = "É o número que vai para o painel, junto com as faixas."
+
+[arquitetura]
+decisao = "A plataforma recebe 40 mil contas por mês. Decidiu investigar quando o PSI passar de um valor tirado do próprio histórico: o maior PSI visto em 12 meses estáveis. O preço é guardar esse histórico e refazer a conta sempre que as faixas mudarem."
+validade = "O limiar vale para esta variável, estas faixas e este volume. Mudou um deles, recalcule. Se 12 meses estáveis não existirem, comece com o valor de costume e escreva que ele é provisório."
+[[arquitetura.opcoes]]
+nome = "Limiar tirado do histórico"
+ganha = "Reflete o vaivém normal desta variável."
+custa = "Exige meses de dados estáveis e registro das faixas."
+motivo = "Escolhida: há histórico, e cada alarme falso custa meio dia de análise."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Usar 0,10 e 0,25 para tudo"
+ganha = "Começa hoje, e todo mundo conhece."
+custa = "São convenções, sem taxa de erro conhecida para o seu caso."
+motivo = "Recusada como regra final. Serve de ponto de partida."
+[[arquitetura.opcoes]]
+nome = "Nenhum limiar, só um gráfico"
+ganha = "Quem conhece o assunto julga melhor."
+custa = "Depende de alguém olhar todo mês."
+motivo = "Recusada: ninguém tem essa hora reservada."
+
+[quebre]
+intro = "Neste mês, nenhuma conta ficou na primeira faixa."
+codigo = '''
+from math import log
+
+treino = [0.25, 0.25, 0.25, 0.25]
+agora = [0.0, 0.30, 0.35, 0.35]
+print(sum((a - e) * log(a / e) for e, a in zip(treino, agora)))
+'''
+ler = "A última linha é um `ValueError`: o logaritmo recebeu zero, e ele só aceita números positivos. A faixa que sumiu é a mudança mais forte do mês, e foi ela que derrubou o programa."
+conserto = '''
+from math import log
+
+treino = [0.25, 0.25, 0.25, 0.25]
+agora = [0.0, 0.30, 0.35, 0.35]
+for piso in [0.01, 0.0001]:
+    psi = sum((max(a, piso) - e) * log(max(a, piso) / e) for e, a in zip(treino, agora))
+    print(f"piso {piso}: PSI {psi:.2f}")
+'''
+porque = "Trocar zero por um piso pequeno evita o erro, mas o resultado depende do piso: 0,85 ou 2,03 com os mesmos dados. Escreva o piso ao lado do número. Se a faixa vive quase vazia, junte-a com a vizinha na referência."
+
+[agora]
+pedido = "Pegue os dados da aula, com PSI 0,105, e junte as faixas de duas em duas: 50% e 50% no treino, 35% e 65% agora. Calcule o PSI das duas versões e compare com 0,10."
+dica = "Escreva uma função `psi(e, a)` que recebe duas listas de proporções e chame-a duas vezes."
+solucao = '''
+from math import log
+
+def psi(treino, agora):
+    return sum((a - e) * log(a / e) for e, a in zip(treino, agora))
+
+quatro = psi([0.25, 0.25, 0.25, 0.25], [0.15, 0.20, 0.30, 0.35])
+duas = psi([0.5, 0.5], [0.35, 0.65])
+print(f"4 faixas: {quatro:.3f}, > 0.10? {quatro > 0.10}")
+print(f"2 faixas: {duas:.3f}, > 0.10? {duas > 0.10}")
+'''
+explica = "Os mesmos dados passam do limite com quatro faixas e não passam com duas. O 0,10 e o 0,25 são **convenções** de mercado, não uma prova estatística. Eles não levam em conta o número de faixas nem o tamanho da amostra."
+
+[lembrar]
+resumo = "Faixas fixas, parcela por faixa e um limiar que você sabe explicar."
+[[lembrar.perguntas]]
+p = "O que os valores 0,10 e 0,25 significam?"
+r = "São regras de costume: pouca mudança, mudança moderada e mudança grande. Elas não vêm de uma taxa de erro calculada para o seu caso."
+[[lembrar.perguntas]]
+p = "PSI alto manda retreinar?"
+r = "Não. Manda investigar: canal novo, erro de coleta, época do ano. Depois se mede o desempenho."
+[[lembrar.perguntas]]
+p = "Por que os cortes das faixas ficam presos à referência?"
+r = "Porque cortes novos a cada mês dividem os dados de agora em partes iguais e apagam a diferença."
+[[lembrar.perguntas]]
+p = "PSI zero garante que o modelo está bem?"
+r = "Não. A relação entre a variável e o resultado pode ter mudado com as entradas iguais."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yurdakul e Naranjo (2020), Statistical properties of the population stability index"
+url = "https://doi.org/10.21314/JRMV.2020.227"
+apoia = "As faixas de 0,10 e 0,25 são regra de costume, usadas sem referência a taxas de erro estatístico. DOI 10.21314/JRMV.2020.227."
+
+[[fontes]]
+tipo = "tese"
+texto = "Yurdakul (2018), Statistical Properties of Population Stability Index, tese de doutorado, Western Michigan University"
+url = "https://scholarworks.wmich.edu/dissertations/3208/"
+apoia = "Por que acompanhar se a população mudou desde o desenvolvimento do modelo."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "As mesmas gavetas, com partes diferentes"
+como = "Ilustração. À esquerda, o armário na referência; à direita, agora. Os números são as porcentagens de cada gaveta."
+alt = "Dois armários com quatro gavetas. Antes 25 por cento em cada; agora 15, 20, 30 e 35 por cento, com botões"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#8a6d3b" stroke="#5b4526" stroke-width="3"><rect x="24" y="40" width="156" height="212" rx="6"/><rect x="220" y="40" width="156" height="212" rx="6"/></g><g fill="#b08d57" stroke="#5b4526" stroke-width="2"><rect x="34" y="50" width="136" height="44" rx="3"/><rect x="34" y="100" width="136" height="44" rx="3"/><rect x="34" y="150" width="136" height="44" rx="3"/><rect x="34" y="200" width="136" height="44" rx="3"/><rect x="230" y="50" width="136" height="44" rx="3"/><rect x="230" y="100" width="136" height="44" rx="3"/><rect x="230" y="150" width="136" height="44" rx="3"/><rect x="230" y="200" width="136" height="44" rx="3"/></g><g fill="#f472b6" stroke="#831843" stroke-width="1.5"><circle cx="54" cy="72" r="6"/><circle cx="250" cy="72" r="6"/><circle cx="54" cy="122" r="8"/><circle cx="250" cy="122" r="8"/></g><g fill="#6aaeff" stroke="#1e3a8a" stroke-width="1.5"><circle cx="54" cy="172" r="11"/><circle cx="54" cy="222" r="14"/><g class="move"><circle cx="250" cy="172" r="11"/><circle cx="250" cy="222" r="14"/></g></g><g fill="#14181d"><circle cx="52" cy="172" r="1.8"/><circle cx="57" cy="172" r="1.8"/><circle cx="51" cy="222" r="2"/><circle cx="57" cy="222" r="2"/></g><g font-size="19" font-weight="700" fill="#14181d" text-anchor="middle"><text x="118" y="79">25%</text><text x="118" y="129">25%</text><text x="118" y="179">25%</text><text x="118" y="229">25%</text><text x="314" y="79">15%</text><text x="314" y="129">20%</text><text x="314" y="179">30%</text><text x="314" y="229">35%</text></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="102" y="28">treino</text><text x="298" y="28">agora</text></g></svg>
+'''
+
+[[visuais]]
+id = "parcelas"
+secao = "linhas"
+titulo = "Quase metade do PSI vem da primeira faixa"
+como = "Cascata em milésimos. Cada degrau é a parcela de uma faixa, e o último é o PSI de 105 milésimos."
+alt = "Parcelas 51,1, 11,2, 9,1 e 33,6 somam 105"
+spec = '''{"type":"waterfall","title":"","represents":"parcelas do PSI em milésimos","steps":[{"label":"Faixa 1","value":51.1},{"label":"Faixa 2","value":11.2},{"label":"Faixa 3","value":9.1},{"label":"Faixa 4","value":33.6},{"label":"PSI","value":105,"total":true}]}'''
+
+[[visuais]]
+id = "corte"
+secao = "agora"
+titulo = "O número de faixas muda o veredito"
+como = "A linha amarela é a convenção de 0,10. Os dois pontos vêm dos mesmos dados."
+alt = "Régua de 0 a 0,20 com o limite em 0,10; com 2 faixas o ponto cai em 0,093 e com 4 faixas em 0,105"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><path d="M40 110H360" stroke="#94a3b8" stroke-width="3"/><g stroke="#94a3b8" stroke-width="2"><path d="M40 100v20M120 100v20M280 100v20M360 100v20"/></g><path d="M200 40V146" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle cx="188" cy="110" r="10" fill="#34d399"/><circle cx="209" cy="110" r="10" fill="#fb8b8b"/><path d="M186 98L150 72M212 98L250 72" stroke="#a9b7c6" stroke-width="2"/><g font-size="16" font-weight="700"><text x="158" y="62" text-anchor="end" fill="#34d399">2 faixas: 0,093</text><text x="242" y="62" fill="#fb8b8b">4 faixas: 0,105</text></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="40" y="142">0</text><text x="120" y="142">0,05</text><text x="280" y="142">0,15</text><text x="360" y="142">0,20</text></g><text x="200" y="168" text-anchor="middle" font-size="16" fill="#facc15">convenção: 0,10</text></svg>
+'''

@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Three changes go by the name of drift: the inputs change (**covariate**), the proportion of answers changes (**label**) or the rule linking the two changes (**concept**). Each one calls for a different action."
+imagine = """
+A market trader picks mangoes by smell and colour. One month, the lorry brings more mangoes from another farm. In another, it rained too much and more fruit is spoiled, with the usual signs. In another, a variety arrives that stays green even when ripe.
+
+In the first case, she needs to know the other farm better. In the second, she needs to be more suspicious. In the third, she needs to learn a new sign.
+"""
+
+[preveja]
+intro = "A cooperative predicts which deliveries will be late. The input is the type of route, `new` or `old`. Each pair counts deliveries that were late and that were not, with invented numbers. The code works out four proportions for each month."
+codigo = '''
+months = {
+    "baseline": ((30, 40), (10, 120)),
+    "more new routes": ((60, 80), (5, 60)),
+    "holiday week": ((60, 30), (20, 90)),
+    "bridge works": ((50, 20), (10, 120)),
+}
+for name, (new, old) in months.items():
+    total = sum(new) + sum(old)
+    late = new[0] + old[0]
+    x = sum(new) / total
+    y = late / total
+    x_se_y = new[0] / late
+    y_se_x = new[0] / sum(new)
+    print(f"{name}: X {x:.2f} Y {y:.2f} X|Y {x_se_y:.2f} Y|X {y_se_x:.2f}")
+'''
+pergunta = '`Y|X` is the share of new routes that run late. In the baseline it is 0.43. In which month does it stay at 0.43: "more new routes", "holiday week" or "bridge works"?'
+resposta = 'In "more new routes". There are more new routes, but each one runs late as often as before. In the holiday week and the bridge works, `Y|X` changes to 0.67 and 0.71, for different reasons.'
+
+[rodar]
+intro = 'Read each line of output against the baseline. In "more new routes", `Y|X` stays still. In the holiday week, `X|Y` is the one that stays at 0.75. In the bridge works, both change.'
+
+[[linhas]]
+n = 1
+faz = "Opens the four months."
+porque = "With the real outcome in hand, you can separate the three types. Without it, you see only the inputs."
+
+[[linhas]]
+n = 2
+faz = "Keeps the baseline: 30 of 70 new routes run late, and 10 of 130 old ones."
+porque = "This is the world the model knew."
+
+[[linhas]]
+n = 3
+faz = "Keeps the month with twice the new routes and half the old ones."
+porque = "The proportions within each type are the same. This is covariate shift."
+
+[[linhas]]
+n = 4
+faz = "Keeps the holiday week, with twice as many late deliveries."
+porque = "Among the late ones, the share of new routes is the same as before. This is label shift."
+
+[[linhas]]
+n = 5
+faz = "Keeps the month of the works: 50 of 70 new routes run late."
+porque = "The inputs match the baseline, and the outcome does not. This is concept drift."
+
+[[linhas]]
+n = 7
+faz = "Goes through the months."
+porque = "The same four sums apply to all of them."
+
+[[linhas]]
+n = 8
+faz = "Adds up all the deliveries."
+porque = "It divides the first two proportions."
+
+[[linhas]]
+n = 9
+faz = "Adds up the late deliveries of both types."
+porque = "The first number in each pair counts the late ones."
+
+[[linhas]]
+n = 10
+faz = "Works out `X`, the share of new routes."
+porque = "It uses only the input, so it is ready the same day."
+
+[[linhas]]
+n = 11
+faz = "Works out `Y`, the share of late deliveries."
+porque = "It needs the real outcome."
+
+[[linhas]]
+n = 12
+faz = "Works out `X|Y`: among the late ones, how many are new routes."
+porque = "If it stays still while `Y` changes, the sign points to label shift."
+
+[[linhas]]
+n = 13
+faz = "Works out `Y|X`: among the new routes, how many run late."
+porque = "This is what the model tries to learn."
+
+[[linhas]]
+n = 14
+faz = "Shows the four proportions."
+porque = "The type appears in what stayed still, not only in what changed."
+
+[quebre]
+intro = "A team wrote a short rule: if `Y|X` changed, it is concept drift, and concept drift needs retraining. Look at the holiday week."
+codigo = '''
+before = {"X|Y": 0.75, "Y|X": 0.43}
+now = {"X|Y": 0.75, "Y|X": 0.67}
+rule_changed = before["Y|X"] != now["Y|X"]
+print("concept: retrain" if rule_changed else "baseline")
+'''
+ler = "The program says to retrain because of a holiday week. When the proportion of late deliveries rises everywhere, `Y|X` rises too, even if the signs of a late delivery are the usual ones. Looking only at `Y|X` confuses label shift with concept drift."
+conserto = '''
+before = {"X|Y": 0.75, "Y|X": 0.43}
+now = {"X|Y": 0.75, "Y|X": 0.67}
+if before["Y|X"] == now["Y|X"]:
+    print("baseline")
+elif before["X|Y"] == now["X|Y"]:
+    print("label: adjust the proportion")
+else:
+    print("concept: retrain")
+'''
+porque = "The second question separates the cases: among the late ones, is the mix of routes still the same? With real data, the numbers are never identical. Replace `==` with a tolerance chosen from the sample size. And look at the deliveries that were on time too."
+
+[agora]
+pedido = "In the holiday week, the proportion of late deliveries went from 0.2 to 0.4, and the signs did not change. The old model gives a new route a chance of 0.43. Correct the chance without retraining."
+dica = "Turn the chance into odds: `p / (1 - p)`. Multiply by the new odds of the proportion divided by the old ones. Go back with `r / (1 + r)`."
+solucao = '''
+chance, before, now = 30 / 70, 0.2, 0.4
+odds = chance / (1 - chance)
+odds = odds * (now / (1 - now)) / (before / (1 - before))
+new_chance = odds / (1 + odds)
+print(f"Corrected chance: {new_chance:.2f}")
+'''
+explica = "The sum reaches 0.67, the value seen in the holiday week, with no retraining. It holds only if the change really is label shift and the model's chance is calibrated. With concept drift, this correction hides the problem."
+
+[lembrar]
+resumo = "Find out what stayed still before you choose the action."
+[[lembrar.perguntas]]
+p = "Which action does each type suggest first?"
+r = "Covariate: check whether the training data covers the new inputs. Label: adjust the proportion and the threshold. Concept: retrain with recent data and review the inputs used."
+[[lembrar.perguntas]]
+p = "Which type does a measure on the inputs see?"
+r = "The change in the inputs, `X`. A pure change of concept can leave that number at zero."
+[[lembrar.perguntas]]
+p = "Do the three types always appear separately?"
+r = "No. In the real world they often come together. The separation organises the investigation."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Moreno-Torres and others (2012), A unifying view on dataset shift in classification"
+url = "https://doi.org/10.1016/j.patcog.2011.06.019"
+apoia = "A proposal of shared names for the changes between training data and data in use. DOI 10.1016/j.patcog.2011.06.019."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lipton, Wang and Smola (2018), Detecting and Correcting for Label Shift with Black Box Predictors"
+url = "https://doi.org/10.48550/arXiv.1802.03916"
+apoia = "In label shift the proportion of answers changes while the inputs within each answer stay the same; it can be estimated and corrected without the new labels. DOI 10.48550/arXiv.1802.03916."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lu and others (2018), Learning under Concept Drift: A Review"
+url = "https://doi.org/10.1109/TKDE.2018.2876857"
+apoia = "Understanding the drift is a step of its own, between detecting it and adapting the model. DOI 10.1109/TKDE.2018.2876857."
+
+[[visuais]]
+id = "mangas"
+secao = "imagine"
+titulo = "Three crates of mangoes, three changes"
+como = "Illustration. Yellow is the usual fruit, orange comes from the other farm, and the one marked with an X is spoiled."
+alt = "Three crates: the first with more orange fruit, the second with more fruit marked with an X, the third with green fruit and a sign saying ripe"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><g fill="#8a6d3b"><rect x="14" y="130" width="112" height="60" rx="4"/><rect x="144" y="130" width="112" height="60" rx="4"/><rect x="274" y="130" width="112" height="60" rx="4"/></g><g stroke="#5b4526" stroke-width="3"><path d="M14 150h112M14 170h112M144 150h112M144 170h112M274 150h112M274 170h112"/></g><g><ellipse cx="36" cy="116" rx="17" ry="21" fill="#fb923c"/><ellipse cx="70" cy="112" rx="17" ry="21" fill="#fb923c"/><ellipse cx="104" cy="116" rx="17" ry="21" fill="#facc15"/><ellipse cx="53" cy="82" rx="17" ry="21" fill="#fb923c"/><ellipse cx="87" cy="82" rx="17" ry="21" fill="#facc15"/><ellipse cx="166" cy="116" rx="17" ry="21" fill="#facc15"/><ellipse cx="200" cy="112" rx="17" ry="21" fill="#a16207"/><ellipse cx="234" cy="116" rx="17" ry="21" fill="#a16207"/><ellipse cx="183" cy="82" rx="17" ry="21" fill="#a16207"/><ellipse cx="217" cy="82" rx="17" ry="21" fill="#facc15"/><g fill="#22c55e"><ellipse cx="296" cy="116" rx="17" ry="21"/><ellipse cx="330" cy="112" rx="17" ry="21"/><ellipse cx="364" cy="116" rx="17" ry="21"/><ellipse cx="313" cy="82" rx="17" ry="21"/><ellipse cx="347" cy="82" rx="17" ry="21"/></g></g><g stroke="#fff" stroke-width="3"><path d="M194 106l12 12M206 106l-12 12M228 110l12 12M240 110l-12 12M177 76l12 12M189 76l-12 12"/></g><g class="move"><rect x="292" y="28" width="76" height="28" rx="5" fill="#e6edf3"/><path d="M330 56v8" stroke="#e6edf3" stroke-width="3"/><text x="330" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">ripe</text></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="70" y="216">covariate</text><text x="200" y="216">label</text><text x="330" y="216">concept</text></g></svg>
+'''
+
+[[visuais]]
+id = "acoes"
+secao = "lembrar"
+titulo = "Each type points to a first step"
+como = "Tree. Start from what changed and go down to the first action to consider."
+alt = "Covariate leads to checking training coverage, label leads to adjusting proportion and threshold, concept leads to retraining with recent data"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M160 48H202M160 134H202M160 220H202"/></g><g fill="#a9bdd3"><path d="M200 41l12 7-12 7zM200 127l12 7-12 7zM200 213l12 7-12 7z"/></g><g stroke-width="2"><rect x="14" y="20" width="146" height="56" rx="10" fill="#1d3450" stroke="#6aaeff"/><rect x="14" y="106" width="146" height="56" rx="10" fill="#4a3f16" stroke="#facc15"/><rect x="14" y="192" width="146" height="56" rx="10" fill="#3d2738" stroke="#f472b6"/><g fill="#17202c" stroke="#94a3b8"><rect x="214" y="20" width="172" height="56" rx="10"/><rect x="214" y="106" width="172" height="56" rx="10"/><rect x="214" y="192" width="172" height="56" rx="10"/></g></g><g text-anchor="middle"><g font-size="17" font-weight="700" fill="#e6edf3"><text x="87" y="44">Covariate</text><text x="87" y="130">Label</text><text x="87" y="216">Concept</text></g><g font-size="15" fill="#a9b7c6"><text x="87" y="65">other inputs</text><text x="87" y="151">other proportion</text><text x="87" y="237">another rule</text></g><g font-size="16" fill="#e6edf3"><text x="300" y="44">does training</text><text x="300" y="64">cover this group?</text><text x="300" y="130">adjust proportion</text><text x="300" y="150">and threshold</text><text x="300" y="216">retrain with</text><text x="300" y="236">recent data</text></g></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 48H206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-.7s" repeatCount="indefinite" path="M160 134H206"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-1.4s" repeatCount="indefinite" path="M160 220H206"/></circle></svg>
+'''
+
+[[visuais]]
+id = "calor"
+secao = "linhas"
+titulo = "What stayed near zero identifies the type"
+como = "Heat map with the change of each proportion from the baseline, in percentage points. Zero means it stayed still."
+alt = "More new routes changes X 33, Y 12, X given Y 17 and Y given X 0. Holiday week changes 10, 20, 0 and 24. Bridge works changes 0, 10, 8 and 29"
+spec = '''{"type":"heatmap","title":"","represents":"change from the baseline, in points","rows":["More routes","Holidays","Works"],"cols":["X","Y","X|Y","Y|X"],"values":[[33,12,17,0],[10,20,0,24],[0,10,8,29]]}'''

@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma medida de drift só vira alerta útil com três escolhas: a **janela** de dados que ela olha, o **limiar** que separa normal de estranho e a regra que diz quando avisar alguém."
+imagine = """
+O detector de fumaça fica ao lado da torradeira. Ele apita toda manhã, por causa do pão. Na terceira semana, alguém tira a pilha. No dia em que há fogo, ninguém ouve nada.
+
+O defeito não era o sensor. Era o lugar, a sensibilidade e o fato de que um sopro de fumaça já acordava a casa.
+"""
+
+[preveja]
+intro = "Uma medida de drift é calculada todo dia para uma entrada do modelo: 0 quer dizer igual ao treino, e valores maiores querem dizer mais diferença. O alerta só sai depois de três dias seguidos acima do limite. Os números são inventados."
+codigo = '''
+medidas = [0.04, 0.12, 0.05, 0.11, 0.13, 0.15, 0.06]
+limite = 0.10
+seguidos = 0
+for dia, valor in enumerate(medidas, 1):
+    if valor > limite:
+        seguidos += 1
+    else:
+        seguidos = 0
+    if seguidos == 3:
+        print(f"Dia {dia}: avisar a equipe")
+'''
+pergunta = "Em qual dia sai o aviso: 2, 4 ou 6?"
+resposta = "No dia 6. O dia 2 passou do limite, mas o dia 3 voltou ao normal e zerou a contagem. Os dias 4, 5 e 6 formam a primeira sequência de três."
+
+[rodar]
+intro = "Olhe a caixa `seguidos`. Ela sobe, volta a zero no dia 3 e recomeça. É ela que decide, não um valor isolado."
+
+[[linhas]]
+n = 1
+faz = "Guarda uma medida por dia."
+porque = "Cada valor resume um dia inteiro de dados. Um dia é a janela."
+
+[[linhas]]
+n = 2
+faz = "Define o limite."
+porque = "Ele foi combinado antes, olhando meses em que nada mudou."
+
+[[linhas]]
+n = 3
+faz = "Zera a contagem de dias seguidos."
+porque = "É a memória curta do alerta."
+
+[[linhas]]
+n = 4
+faz = "Percorre as medidas com o número do dia, a partir de 1."
+porque = "O aviso precisa dizer quando, para alguém investigar."
+
+[[linhas]]
+n = 5
+faz = "Verifica se o dia passou do limite."
+porque = "Passar do limite é um sinal, ainda não um aviso."
+
+[[linhas]]
+n = 6
+faz = "Soma um dia à sequência."
+porque = "A repetição torna o acaso menos provável."
+
+[[linhas]]
+n = 7
+faz = "Trata o dia normal."
+porque = "O dia 3 cai aqui."
+
+[[linhas]]
+n = 8
+faz = "Volta a contagem para zero."
+porque = "Um pico isolado é esquecido."
+
+[[linhas]]
+n = 9
+faz = "Verifica se chegou a três."
+porque = "Com `==`, a equipe recebe um aviso por sequência, não um por dia."
+
+[[linhas]]
+n = 10
+faz = "Avisa, com o dia."
+porque = "O preço da regra: a mudança começou no dia 4, e o aviso veio dois dias depois."
+
+[arquitetura]
+decisao = "A equipe tem duas pessoas de plantão e 50 entradas para vigiar. Decidiu avisar só pelas 8 entradas que mais pesam no modelo, com janela de um dia e três dias seguidos acima do limite. As outras 42 vão para um relatório semanal. O preço é saber de uma mudança real com dois dias de atraso."
+validade = "Reveja quando a proporção de avisos que levaram a uma ação cair abaixo do que a equipe aceita, ou quando dois dias de atraso custarem caro. Em fraude, por exemplo, a janela costuma ser de horas, e o volume de dados precisa permitir isso."
+[[arquitetura.opcoes]]
+nome = "Três dias seguidos nas entradas principais"
+ganha = "Poucos avisos, quase sempre com algo para fazer."
+custa = "Dois dias de atraso, e um pico de um dia passa sem aviso."
+motivo = "Escolhida: a decisão do modelo pode ser revista em dias, e a equipe é pequena."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Avisar a cada valor acima do limite"
+ganha = "Nenhum atraso."
+custa = "Avisos demais em 50 entradas, até ninguém mais ler."
+motivo = "Recusada: o silêncio por cansaço é pior que dois dias de espera."
+[[arquitetura.opcoes]]
+nome = "Olhar só o relatório mensal"
+ganha = "Quase nenhum trabalho."
+custa = "Uma falha pode durar 30 dias."
+motivo = "Recusada para as entradas principais."
+
+[quebre]
+intro = "Para reagir mais rápido, alguém reduziu a janela para 100 linhas. Aqui **nada mudou**: a amostra é sorteada com as mesmas dez faixas do treino, todas com 10%. A função calcula a medida e o programa roda."
+codigo = '''
+import random
+from math import log
+
+def medida_sem_mudanca(linhas):
+    amostra = random.choices(range(10), k=linhas)
+    soma = 0
+    for faixa in range(10):
+        parte = max(amostra.count(faixa) / linhas, 0.0001)
+        soma += (parte - 0.1) * log(parte / 0.1)
+    return soma
+
+random.seed(1)
+print(f"Medida com 100 linhas: {medida_sem_mudanca(100):.3f}")
+'''
+ler = "O resultado, 0,164, passa do limite de 0,10. Mas não houve mudança nenhuma. Com 100 linhas em dez faixas, cada faixa recebe umas 10, e o acaso sozinho faz esses números dançarem. A medida está mostrando o tamanho da amostra."
+conserto = '''
+import random
+from math import log
+
+def medida_sem_mudanca(linhas):
+    amostra = random.choices(range(10), k=linhas)
+    soma = 0
+    for faixa in range(10):
+        parte = max(amostra.count(faixa) / linhas, 0.0001)
+        soma += (parte - 0.1) * log(parte / 0.1)
+    return soma
+
+random.seed(1)
+print(f"Medida com 2000 linhas: {medida_sem_mudanca(2000):.3f}")
+'''
+porque = "Com 2.000 linhas, o acaso produz 0,005. Uma aproximação para esta medida, com referência bem maior que a janela: o ruído médio é o número de faixas menos 1, dividido pelas linhas da janela. São 9 / 100 = 0,09 em um caso e 9 / 2.000 = 0,0045 no outro."
+
+[agora]
+pedido = "Agora são 50 entradas, cada uma com um teste que dá alarme falso em 5% das vezes. Sem nenhuma mudança real, quantos alarmes falsos esperar por dia? Qual a chance de haver pelo menos um? Calcule também um nível mais rígido: 5% dividido por 50."
+dica = "A chance de nenhum alarme é `(1 - nivel) ** entradas`, se as entradas forem independentes."
+solucao = '''
+entradas, nivel = 50, 0.05
+esperados = entradas * nivel
+pelo_menos_um = 1 - (1 - nivel) ** entradas
+corrigido = nivel / entradas
+print(f"Alarmes falsos esperados: {esperados}")
+print(f"Chance de pelo menos um: {pelo_menos_um:.1%}")
+print(f"Nível corrigido: {corrigido}")
+'''
+explica = "Em mais de 9 de cada 10 dias haveria um alarme sem motivo. Dividir o nível pelo número de testes se chama **correção de Bonferroni**. Ela segura os alarmes falsos, mas deixa passar mudanças pequenas. Por isso muitas equipes vigiam menos entradas e exigem repetição."
+
+[lembrar]
+resumo = "Janela grande para calar o acaso, limite combinado antes e aviso só quando há o que fazer."
+[[lembrar.perguntas]]
+p = "O que uma janela pequena demais provoca?"
+r = "Alarmes causados pelo acaso da amostra, sem mudança real."
+[[lembrar.perguntas]]
+p = "E uma janela grande demais?"
+r = "Atraso. A mudança se dilui nos dados antigos e demora a aparecer."
+[[lembrar.perguntas]]
+p = "Como escolher a referência se há sazonalidade?"
+r = "Compare períodos parecidos, como o mesmo dia da semana ou o mesmo mês do ano anterior."
+[[lembrar.perguntas]]
+p = "Como saber se o alerta é útil?"
+r = "Conte quantos avisos levaram a uma ação e quantas falhas foram descobertas por outra pessoa antes do aviso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rabanser, Günnemann e Lipton (2018), Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift"
+url = "https://doi.org/10.48550/arXiv.1810.11953"
+apoia = "Comparação de métodos para detectar mudança nos dados, com tamanhos e tipos de mudança variados. DOI 10.48550/arXiv.1810.11953."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dunn (1961), Multiple Comparisons among Means"
+url = "https://doi.org/10.1080/01621459.1961.10482090"
+apoia = "Escolher antes quantas comparações serão feitas e manter a confiança do conjunto todo. DOI 10.1080/01621459.1961.10482090."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: monitoramento de modelos em produção (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-monitoring"
+apoia = "O limiar é definido por quem usa, e deve ser escolhido com quem conhece o modelo para evitar excesso de alertas."
+
+[[visuais]]
+id = "torrada"
+secao = "imagine"
+titulo = "Alarme que toca por nada acaba desligado"
+como = "Ilustração. A fumaça da torrada sobe até o detector. A pilha no balcão mostra como a história termina."
+alt = "Torradeira com duas fatias, fumaça subindo até um detector no teto, e uma pilha solta sobre o balcão"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="204" width="400" height="46" fill="#8a6d3b"/><rect x="70" y="0" width="130" height="14" fill="#475569"/><path d="M84 14h102l-14 24H98z" fill="#e6edf3"/><circle cx="135" cy="27" r="5" fill="#ef4444"/><g fill="none" stroke="#facc15" stroke-width="3" class="move"><path d="M72 40q-14-12-6-28M198 40q14-12 6-28M56 50q-22-20-10-46M214 50q22-20 10-46"/></g><g class="move" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M118 110q-16-18 0-34t0-28M152 110q16-18 0-34t0-28"/></g><rect x="92" y="112" width="34" height="40" rx="8" fill="#b45309"/><rect x="144" y="112" width="34" height="40" rx="8" fill="#b45309"/><rect x="68" y="138" width="134" height="66" rx="14" fill="#6aaeff"/><rect x="202" y="156" width="14" height="10" rx="3" fill="#0f1419"/><circle cx="100" cy="178" r="8" fill="#0f1419"/><g><rect x="286" y="184" width="54" height="22" rx="4" fill="#34d399"/><rect x="340" y="190" width="7" height="10" fill="#cbd5e1"/><path d="M298 195h10M303 190v10M322 195h10" stroke="#0f1419" stroke-width="3"/></g><text x="313" y="172" text-anchor="middle" font-size="16" fill="#e6edf3">pilha fora</text></svg>
+'''
+
+[[visuais]]
+id = "sequencia"
+secao = "rodar"
+titulo = "Um pico passa; três dias seguidos avisam"
+como = "Barras por dia. A linha amarela é o limite de 0,10. As barras rosa são a sequência que dispara o aviso."
+alt = "Sete barras; os dias 2, 4, 5 e 6 passam do limite, e um sino aparece no dia 6"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 206H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="30" y="166" width="34" height="40"/><rect x="80" y="86" width="34" height="120"/><rect x="130" y="156" width="34" height="50"/><rect x="330" y="146" width="34" height="60"/></g><g fill="#f472b6"><rect x="180" y="96" width="34" height="110"/><rect x="230" y="76" width="34" height="130"/><rect x="280" y="56" width="34" height="150"/></g><path d="M20 106H384" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><g class="move"><path d="M286 40q0-22 11-22t11 22l4 5h-30z" fill="#facc15"/><circle cx="297" cy="48" r="4" fill="#facc15"/></g><g font-size="16" fill="#a9b7c6" text-anchor="middle"><text x="47" y="230">1</text><text x="97" y="230">2</text><text x="147" y="230">3</text><text x="197" y="230">4</text><text x="247" y="230">5</text><text x="297" y="230">6</text><text x="347" y="230">7</text></g><text x="20" y="96" font-size="15" fill="#facc15">0,10</text></svg>
+'''
+
+[[visuais]]
+id = "ruido"
+secao = "quebre"
+titulo = "Pouca linha, muito ruído"
+como = "Barras com o ruído médio aproximado quando nada mudou, em milésimos. O limite da aula é 100."
+alt = "Ruído de 90 milésimos com 100 linhas, 18 com 500 linhas e 4,5 com 2000 linhas"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"ruído médio em milésimos","x":["100 linhas","500 linhas","2000 linhas"],"series":[{"name":"Ruído","values":[90,18,4.5]}]}'''

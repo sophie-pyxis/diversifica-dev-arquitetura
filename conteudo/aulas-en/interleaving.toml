@@ -1,0 +1,181 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "To compare two rankings, mix them into a single list and see which one the chosen items came from. Each person compares both at once, so you usually need less traffic."
+imagine = """
+Friends are picking players for a kickabout. Each of the two captains has her own list of favourites. They take turns: one picks, then the other, and a coin decides who starts each round.
+
+In the end there is a single squad on the pitch, and every player knows which captain called her. If the best moves come from the players captain B called, B's list looks better.
+"""
+
+[preveja]
+intro = "A library's search has two rankings for the same query: A, the current one, and B, the new one. The code builds a list of four books. To keep the output fixed, the coin has already been tossed: A starts the first round, B starts the second."
+codigo = '''
+a = ["L1", "L2", "L3", "L4"]
+b = ["L3", "L1", "L5", "L2"]
+owner = {}
+for a_starts in [True, False]:
+    order = [("A", a), ("B", b)] if a_starts else [("B", b), ("A", a)]
+    for team, ranking in order:
+        book = next(x for x in ranking if x not in owner)
+        owner[book] = team
+print("List shown:", list(owner))
+chosen = ["L3", "L5"]
+votes = [owner[x] for x in chosen]
+print("Votes:", votes)
+'''
+pergunta = "The person opened books L3 and L5. Do both votes go to A, both to B, or one to each?"
+resposta = "Both go to B. L3 is in A's list too, but B brought it into the mix in the first round. The vote goes to whoever picked it."
+
+[rodar]
+intro = "Watch the `owner` box grow, one book per step. The dictionary keeps the order of entry, so it is also the list the person sees."
+
+[[linhas]]
+n = 1
+faz = "Keeps the current ranking, A."
+porque = "It is the reference for the comparison."
+
+[[linhas]]
+n = 2
+faz = "Keeps the new ranking, B."
+porque = "Both answer the same query, in different orders."
+
+[[linhas]]
+n = 3
+faz = "Creates the empty dictionary that links each book to whoever brought it."
+porque = "Without this note, a click could not be credited to anyone."
+
+[[linhas]]
+n = 4
+faz = "Goes through two rounds, with the coin's result for each."
+porque = "In production, the coin is tossed in every round."
+
+[[linhas]]
+n = 5
+faz = "Builds the picking order for the round."
+porque = "Whoever starts has an advantage, because the pick sits higher. The coin shares that advantage out."
+
+[[linhas]]
+n = 6
+faz = "Gives each team its turn."
+porque = "Each round adds one book from each side."
+
+[[linhas]]
+n = 7
+faz = "Takes the first book in the ranking that is not in yet."
+porque = "The team always offers the best it has available, and no book appears twice."
+
+[[linhas]]
+n = 8
+faz = "Notes who brought the book."
+porque = "The person does not see this mark. It is only for the count."
+
+[[linhas]]
+n = 9
+faz = "Shows the mixed list."
+porque = "To whoever is searching, it is an ordinary list."
+
+[[linhas]]
+n = 10
+faz = "Records the books opened in this visit."
+porque = "These are the votes, given without anyone filling in a survey."
+
+[[linhas]]
+n = 11
+faz = "Replaces each book with the team that brought it."
+porque = "The click becomes a preference between A and B."
+
+[[linhas]]
+n = 12
+faz = "Shows the votes."
+porque = "One visit decides nothing. You have to add up many."
+
+[arquitetura]
+decisao = "The library gets few searches a day. It chose to mix the rankings for two weeks to find out which one readers prefer. The price is that the method compares rankings only and does not say whether people go on to borrow more books."
+validade = 'If the question is "does the new search increase loans over the quarter?", mixing does not answer it, because nobody uses the new search alone. In that case, run an A/B test, with separate groups and a duration set beforehand.'
+[[arquitetura.opcoes]]
+nome = "Mix the rankings"
+ganha = "Compares with fewer visits, because each person sees both."
+custa = "It works only for rankings and needs the source of every item recorded."
+motivo = "Chosen: there is little traffic, and the question is about preference."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A/B test"
+ganha = "Measures the effect on loans and on people coming back."
+custa = "Needs more visits and more time."
+motivo = "Turned down for now: with the current traffic it would take months. It is the next step."
+[[arquitetura.opcoes]]
+nome = "Scores from specialists only"
+ganha = "Exposes nobody to the new search."
+custa = "It costs hours of work and may disagree with real readers."
+motivo = "Turned down as the only evidence. It works as a filter before mixing."
+
+[quebre]
+intro = "Here the two rankings are **identical**, so the fair result is a tie. Someone removed the coin and let A start every time. In this model, the person always opens the first book. The program runs."
+codigo = '''
+at_the_top = ["A"] * 1000
+print("A:", at_the_top.count("A"), "B:", at_the_top.count("B"))
+'''
+ler = "The tally is 1,000 to 0 for A, between two identical rankings. The number does not measure quality. It measures position: whoever starts sits at the top, and the top gets more clicks."
+conserto = '''
+import random
+
+random.seed(7)
+at_the_top = random.choices(["A", "B"], k=1000)
+print("A:", at_the_top.count("A"), "B:", at_the_top.count("B"))
+'''
+porque = "With the coin, each side starts in about half the visits, and the advantage of position is shared. The tally ends up near 500 to 500. A test between two identical rankings, called an **A/A test**, is a good way to find this fault before you trust the result."
+
+[agora]
+pedido = "After two weeks there were 1,000 visits with a winner, and B won 540. Could it be luck? Work out how many deviations from a tie that number is. Repeat it for 520."
+dica = "In a tie, you expect half. The standard deviation of the count is the square root of `clicks * 0.25`. More than 1.96 deviations happens by luck about 5% of the time."
+solucao = '''
+clicks = 1000
+expected = clicks / 2
+deviation = (clicks * 0.25) ** 0.5
+for for_b in [540, 520]:
+    distance = (for_b - expected) / deviation
+    print(f"{for_b}: {distance:.2f} deviations from a tie")
+'''
+explica = "With 540, the distance is 2.53, above 1.96: the preference for B is unlikely to be luck alone. With 520, it is 1.26, and the result does not let you conclude anything. The sum assumes one vote per visit and independent visits. Set the number of visits before you start."
+
+[lembrar]
+resumo = "One list, two sources and a coin that shares the advantage of being at the top."
+[[lembrar.perguntas]]
+p = "Why does mixing usually need less traffic than an A/B test?"
+r = "Each person compares both rankings in the same visit. Differences between people get in the way less."
+[[lembrar.perguntas]]
+p = "What does the coin prevent?"
+r = "One side always sitting at the top and winning clicks because of its position."
+[[lembrar.perguntas]]
+p = "What does mixing not measure?"
+r = "The effect of using the new ranking alone for a long time, such as more loans or more people coming back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Radlinski, Kurup and Joachims (2008), How does clickthrough data reflect retrieval quality?"
+url = "https://doi.org/10.1145/1458082.1458092"
+apoia = "In a search engine for papers, comparing two mixed rankings was more sensitive than looking at separate measures such as the number of clicks. DOI 10.1145/1458082.1458092."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chapelle and others (2012), Large-scale validation and analysis of interleaved search evaluation"
+url = "https://doi.org/10.1145/2094072.2094078"
+apoia = "A study with two commercial search engines and a scientific one on how mixing agrees with other methods and how efficient it is. DOI 10.1145/2094072.2094078."
+
+[[visuais]]
+id = "mistura"
+secao = "imagine"
+titulo = "Every item in the list remembers who picked it"
+como = "Illustration. Lists A and B feed the list in the middle. The letter beside each book shows where it came from."
+alt = "List A on the left with L1, L2, L3 and L4; list B on the right with L3, L1, L5 and L2; in the centre the mix L1 from A, L3 from B, L5 from B and L2 from A"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g font-size="17" font-weight="700" text-anchor="middle"><text x="56" y="28" fill="#6aaeff">A</text><text x="200" y="28" fill="#e6edf3">mix</text><text x="344" y="28" fill="#f472b6">B</text></g><g fill="#1d3450" stroke="#6aaeff" stroke-width="2"><rect x="20" y="40" width="72" height="40" rx="6"/><rect x="20" y="90" width="72" height="40" rx="6"/><rect x="20" y="140" width="72" height="40" rx="6"/><rect x="20" y="190" width="72" height="40" rx="6"/></g><g fill="#3d2738" stroke="#f472b6" stroke-width="2"><rect x="308" y="40" width="72" height="40" rx="6"/><rect x="308" y="90" width="72" height="40" rx="6"/><rect x="308" y="140" width="72" height="40" rx="6"/><rect x="308" y="190" width="72" height="40" rx="6"/></g><g stroke-width="2"><rect x="150" y="40" width="100" height="40" rx="6" fill="#1d3450" stroke="#6aaeff"/><rect x="150" y="90" width="100" height="40" rx="6" fill="#3d2738" stroke="#f472b6"/><rect x="150" y="140" width="100" height="40" rx="6" fill="#3d2738" stroke="#f472b6"/><rect x="150" y="190" width="100" height="40" rx="6" fill="#1d3450" stroke="#6aaeff"/></g><g fill="none" stroke-width="2.5"><g stroke="#6aaeff"><path d="M94 60H142"/><path d="M94 110C120 110 118 210 142 210"/></g><g stroke="#f472b6"><path d="M306 60C280 60 282 110 258 110"/><path d="M306 160H258"/></g></g><g fill="#6aaeff"><path d="M140 53l10 7-10 7zM140 203l10 7-10 7z"/></g><g fill="#f472b6"><path d="M260 103l-10 7 10 7zM260 153l-10 7 10 7z"/></g><g fill="#e6edf3" font-size="17" text-anchor="middle"><text x="56" y="66">L1</text><text x="56" y="116">L2</text><text x="56" y="166">L3</text><text x="56" y="216">L4</text><text x="344" y="66">L3</text><text x="344" y="116">L1</text><text x="344" y="166">L5</text><text x="344" y="216">L2</text><text x="200" y="66">L1 · A</text><text x="200" y="116">L3 · B</text><text x="200" y="166">L5 · B</text><text x="200" y="216">L2 · A</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M94 60H142"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M306 60C280 60 282 110 258 110"/></circle></svg>
+'''
+
+[[visuais]]
+id = "placar"
+secao = "quebre"
+titulo = "Without the coin, two identical rankings do not tie"
+como = "Bars with the visits each side won. The rankings are identical, so you would expect a tie near 500."
+alt = "Without the coin A has 1000 and B has zero; with the coin A has 537 and B has 463"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"visits won out of 1000","x":["No coin","With coin"],"series":[{"name":"A","values":[1000,537]},{"name":"B","values":[0,463]}]}'''

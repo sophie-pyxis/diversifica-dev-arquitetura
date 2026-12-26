@@ -1,0 +1,153 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Maturity levels describe how much of the work is automated. The right level is chosen model by model, and the next step depends on what already works today."
+imagine = """
+A community kitchen makes packed meals. For twenty a week, one person and a recipe on the wall will do. For two hundred a day, it is worth setting up a line with stages. Buying the line before the recipe is written down only makes mistakes faster.
+
+The Google Cloud guide uses three levels: **0**, everything by hand; **1**, a pipeline that trains and validates by itself; **2**, automated testing and release of the pipeline itself.
+"""
+
+[preveja]
+intro = "A fictional health network has three models: one sorts messages, one predicts queues and one predicts free beds. Building a pipeline costs 160 hours, and each training run it does needs 1 hour of oversight. In the pairs, the first number is training runs a year and the second is hours per run by hand. All invented."
+codigo = '''
+build, oversee = 160, 1
+models = {"messages": (1, 12), "queues": (12, 12), "beds": (52, 12)}
+for name, (runs_per_year, hours) in models.items():
+    by_hand = runs_per_year * hours
+    pipeline = build + runs_per_year * oversee
+    choice = "pipeline" if pipeline < by_hand else "by hand, with a record"
+    print(f"{name}: {by_hand} h by hand, {pipeline} h with a pipeline. Choice: {choice}")
+'''
+pergunta = "The queues model is trained once a month. Looking only at the first year, is it worth building the pipeline for it: yes or no?"
+resposta = "Not in the first year: 144 hours by hand against 172 with a pipeline. For the beds model, with 52 runs, it is worth it: 624 against 212. The right level changes from one model to another."
+
+[rodar]
+intro = "Compare `by_hand` and `pipeline` in each turn. The cost of building is the same for all; what changes is how many times it is used."
+
+[[linhas]]
+n = 1
+faz = "Keeps the hours to build the pipeline and to oversee each run."
+porque = "Automating has a cost too, before and after."
+[[linhas]]
+n = 2
+faz = "Keeps the three models, with runs a year and hours for each run."
+porque = "The frequency comes from how much the data changes."
+[[linhas]]
+n = 3
+faz = "Goes through the models."
+porque = "Each one gets its own decision."
+[[linhas]]
+n = 4
+faz = "Works out the yearly work by hand."
+porque = "It counts hours only. Mistakes made by someone repeating the task 52 times are left out."
+[[linhas]]
+n = 5
+faz = "Works out the work with a pipeline in the first year."
+porque = "It includes all the building."
+[[linhas]]
+n = 6
+faz = "Chooses the smaller one."
+porque = "\"By hand\" still requires a record of what was done."
+[[linhas]]
+n = 7
+faz = "Shows the sum and the choice."
+porque = "Readers can disagree with the numbers, and not only with the conclusion."
+
+[arquitetura]
+decisao = "The network builds the pipeline only for the beds model now and keeps the others by hand, recording every training run. The price is still spending 156 hours a year on the two manual models and living with two ways of working."
+validade = """
+Review it every six months or when the training frequency changes. For the queues model, the sum turns round in the second year.
+
+Hours are not the only criterion. A model that affects how people are cared for may require automatic validation and traceability even with few training runs. Level 2 comes up only when there are many pipelines changing often.
+"""
+[[arquitetura.opcoes]]
+nome = "Pipeline for the beds model only"
+ganha = "Saves 412 hours in the first year."
+custa = "Two ways of working at the same time."
+motivo = "Chosen: it is where repetition pays for the building."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pipeline for all three"
+ganha = "A single way of working."
+custa = "480 hours of building; the messages one would take many years to pay back."
+motivo = "Turned down for now."
+[[arquitetura.opcoes]]
+nome = "Go straight to level 2"
+ganha = "Automatic release of pipelines."
+custa = "It automates the delivery of something that does not exist yet."
+motivo = "Turned down: three stages are missing before it."
+
+[quebre]
+intro = "The board saw a talk and asked for the highest level. The team set the last item on the list as the next step."
+codigo = '''
+stages = ["record", "repeatable training", "automatic validation", "monitoring", "CI/CD for the pipeline"]
+ready = {"record"}
+next_stage = stages[-1]
+print(f"Next step: {next_stage}")
+missing = [stage for stage in stages[:-1] if stage not in ready]
+print(f"Do not exist yet: {missing}")
+'''
+ler = """
+The program runs and shows the problem in the second line: three earlier stages do not exist.
+
+CI/CD for the pipeline tests and releases a pipeline. Without repeatable training, there is nothing to release. Without automatic validation, it would release a worse model very efficiently.
+"""
+conserto = '''
+stages = ["record", "repeatable training", "automatic validation", "monitoring", "CI/CD for the pipeline"]
+ready = {"record"}
+next_stage = next(stage for stage in stages if stage not in ready)
+print(f"Next step: {next_stage}")
+'''
+porque = "The next step is the first missing stage. This order is a simplification for the lesson, not a standard: the Google guide describes the levels without requiring anyone to reach the last one."
+
+[agora]
+pedido = "Go back to the queues model, trained 12 times a year. Compare the total hours over 1, 2 and 3 years. In which year does the pipeline start to pay off?"
+dica = "Building is paid for once. Oversight and manual work repeat every year."
+solucao = '''
+build, oversee, runs, hours = 160, 1, 12, 12
+for years in [1, 2, 3]:
+    by_hand = years * runs * hours
+    pipeline = build + years * runs * oversee
+    print(f"{years} year(s): {by_hand} h by hand, {pipeline} h with a pipeline")
+'''
+explica = "In the second year: 184 against 288 hours. The one-year decision was right for one year. If the model will last three, building now saves 236 hours. Always state the period of the sum."
+
+[lembrar]
+resumo = "Choose the level model by model and move to the first missing stage."
+[[lembrar.perguntas]]
+p = "What changes from level 0 to level 1?"
+r = "Training, data validation and model validation run in a pipeline, with no manual steps."
+[[lembrar.perguntas]]
+p = "What changes from level 1 to level 2?"
+r = "The pipeline itself is tested and released automatically."
+[[lembrar.perguntas]]
+p = "Is reaching level 2 a goal for everyone?"
+r = "No. With few models that change little, the cost of automation may not pay off."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: continuous delivery and automation pipelines in ML"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "The three levels, with what is manual and what is automated in each."
+[[fontes]]
+tipo = "cientifica"
+texto = "John, Olsson and Bosch (2021), Towards MLOps: a framework and maturity model"
+url = "https://doi.org/10.1109/SEAA53835.2021.00050"
+apoia = "An MLOps maturity model, with stages, validated in three companies. DOI 10.1109/SEAA53835.2021.00050."
+
+[[visuais]]
+id = "degraus"
+secao = "imagine"
+titulo = "Each step rests on the one before"
+como = "Staircase. The marker shows where the network is today. The next step is the neighbouring one."
+alt = "Staircase with three steps: level 0 by hand, level 1 pipeline, level 2 CI/CD; the marker is on the first"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="20" y="156" width="118" height="60" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="79" y="182" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">Level 0</text><text x="79" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">by hand</text><rect x="142" y="106" width="118" height="110" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="201" y="132" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="700">Level 1</text><text x="201" y="154" font-size="15" fill="#e6edf3" text-anchor="middle">pipeline</text><rect x="264" y="56" width="118" height="160" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="323" y="82" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Level 2</text><text x="323" y="104" font-size="15" fill="#e6edf3" text-anchor="middle">CI/CD</text><rect x="38" y="96" width="82" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="79.0" y="118" font-size="16" fill="#e6edf3" text-anchor="middle">today</text><path d="M72 130h14l-7 14z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" begin="-0s" repeatCount="indefinite" path="M79 146L200 100L322 50"/></circle></svg>
+'''
+[[visuais]]
+id = "horas"
+secao = "agora"
+titulo = "The building pays off in the second year"
+como = "Lines with the total hours. The pipeline line starts higher and rises slowly. They cross between year 1 and year 2."
+alt = "Lines: by hand 144, 288 and 432 hours; pipeline 172, 184 and 196 hours"
+spec = '''{"title":"","type":"chart","mode":"line","represents":"total hours for the queues model","width":520,"x":["1 year","2 years","3 years"],"series":[{"name":"By hand","values":[144,288,432]},{"name":"Pipeline","values":[172,184,196]}]}'''

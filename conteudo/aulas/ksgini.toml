@@ -1,0 +1,167 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "KS e Gini dizem se um escore de crédito separa quem pagou de quem atrasou. Eles medem separação, e não se a chance prevista está certa nem se o corte dá lucro."
+imagine = """
+Numa corrida de rua, cada pessoa larga com uma previsão de tempo. Se a previsão é boa, quem chega primeiro estava no começo da lista. Você confere caminhando pela lista e contando: quantos dos rápidos já apareceram, e quantos dos lentos?
+
+Com crédito é igual. Você percorre a lista do maior risco ao menor. Quanto mais os atrasos se concentram no começo, melhor o escore separa.
+"""
+
+[preveja]
+intro = "Mil contratos inventados em cinco faixas, da mais arriscada (1) à menos arriscada (5). No jargão de crédito, \"mau\" é o contrato que atrasou além do limite combinado, e \"bom\" é o que não atrasou. As palavras falam do contrato, e não da pessoa."
+codigo = '''
+import numpy as np
+
+maus = np.array([50, 30, 12, 6, 2])
+bons = np.array([50, 120, 188, 244, 298])
+maus_ac = maus.cumsum() / maus.sum()
+bons_ac = bons.cumsum() / bons.sum()
+distancia = maus_ac - bons_ac
+for faixa in range(5):
+    print(f"Faixa {faixa + 1}: {maus_ac[faixa]:.0%} dos maus, {bons_ac[faixa]:.0%} dos bons")
+print(f"KS: {distancia.max():.1%} na faixa {distancia.argmax() + 1}")
+area = np.trapezoid(np.append(0, maus_ac), np.append(0, bons_ac))
+print(f"Gini: {2 * area - 1:.2f}")
+'''
+pergunta = "O KS é a maior distância entre as duas porcentagens acumuladas. Em que faixa ela aparece: 1, 2 ou 5?"
+resposta = "Na faixa 2: ali já apareceram 80% dos maus e 19% dos bons, uma distância de 61,1%. Na faixa 5, os dois chegam a 100% e a distância é zero."
+
+[rodar]
+intro = "Leia as cinco linhas de cima para baixo e faça a subtração de cabeça. O KS olha um único ponto; o Gini resume o caminho inteiro."
+
+[[linhas]]
+n = 1
+faz = "Traz o NumPy."
+porque = "Ele soma listas inteiras de uma vez."
+[[linhas]]
+n = 3
+faz = "Guarda quantos contratos atrasaram em cada faixa."
+porque = "Metade dos 100 atrasos está na faixa mais arriscada."
+[[linhas]]
+n = 4
+faz = "Guarda quantos não atrasaram."
+porque = "São 900 no total."
+[[linhas]]
+n = 5
+faz = "Acumula os maus e divide pelo total deles."
+porque = "`cumsum` soma cada faixa com as anteriores."
+[[linhas]]
+n = 6
+faz = "Faz o mesmo com os bons."
+porque = "Cada grupo é dividido pelo próprio total, então o tamanho dos grupos não pesa."
+[[linhas]]
+n = 7
+faz = "Subtrai uma linha da outra."
+porque = "Esta é a distância em cada faixa."
+[[linhas]]
+n = 8
+faz = "Percorre as faixas."
+porque = "`range(5)` vai de 0 a 4."
+[[linhas]]
+n = 9
+faz = "Mostra as duas porcentagens."
+porque = "É a tabela que uma área de risco costuma ler."
+[[linhas]]
+n = 10
+faz = "Mostra a maior distância e onde ela fica."
+porque = "`argmax` devolve a posição do maior valor, começando em 0."
+[[linhas]]
+n = 11
+faz = "Calcula a área sob a curva que liga as duas porcentagens."
+porque = "Ela estima a chance de um mau sorteado ter risco maior que um bom sorteado. O zero no início fecha a curva."
+[[linhas]]
+n = 12
+faz = "Transforma a área em Gini: duas vezes a área, menos 1."
+porque = "0 quer dizer sem separação; 1, separação perfeita."
+
+[quebre]
+intro = "A equipe usou a biblioteca com um escore em que **mais pontos é melhor**, de 0 a 1.000."
+codigo = '''
+from sklearn.metrics import roc_auc_score
+
+escore = [820, 700, 640, 560, 430, 390]
+atrasou = [0, 0, 0, 1, 0, 1]
+gini = 2 * roc_auc_score(atrasou, escore) - 1
+print(f"Gini: {gini:.2f}")
+'''
+ler = """
+O Gini saiu −0,75. Gini negativo quer dizer que a ordem está ao contrário do que a função espera.
+
+`roc_auc_score` supõe que o número maior indica o evento, aqui o atraso. Mas neste escore o número maior indica segurança. O escore pode ser bom; a conta é que foi lida de trás para a frente.
+"""
+conserto = '''
+from sklearn.metrics import roc_auc_score
+
+escore = [820, 700, 640, 560, 430, 390]
+atrasou = [0, 0, 0, 1, 0, 1]
+risco = [-ponto for ponto in escore]
+gini = 2 * roc_auc_score(atrasou, risco) - 1
+print(f"Gini: {gini:.2f}")
+'''
+porque = "Troque o sinal do escore, para que o maior valor seja o maior risco. Não apague o sinal de menos no relatório: um Gini negativo pode ser também um modelo que piorou de verdade."
+
+[agora]
+pedido = "Um relatório diz que o Gini caiu depois que o crédito foi concedido. Simule 1.000 pedidos, aprove os de escore acima de 540 e calcule o Gini com todos e só com os aprovados. O escore piorou?"
+dica = "Use `escore[aprovado]` para filtrar. Lembre-se de trocar o sinal do escore."
+solucao = '''
+import numpy as np
+from sklearn.metrics import roc_auc_score
+
+sorteio = np.random.default_rng(3)
+escore = np.append(sorteio.normal(600, 80, 800), sorteio.normal(500, 80, 200))
+atrasou = np.array([0] * 800 + [1] * 200)
+aprovado = escore > 540
+todos = 2 * roc_auc_score(atrasou, -escore) - 1
+parte = 2 * roc_auc_score(atrasou[aprovado], -escore[aprovado]) - 1
+print(f"Gini com todos os pedidos: {todos:.2f}")
+print(f"Gini só com aprovados: {parte:.2f}")
+'''
+explica = "O Gini caiu de 0,61 para 0,41 com o mesmo escore. Entre os aprovados, os casos mais claros já saíram, e sobra gente parecida. Só compare dois valores se a população e a definição de atraso forem as mesmas."
+
+[lembrar]
+resumo = "KS é a maior distância; Gini resume a ordem inteira. Nenhum dos dois mede o nível da chance."
+[[lembrar.perguntas]]
+p = "O que o KS mede?"
+r = "A maior distância entre a porcentagem acumulada de maus e a de bons ao percorrer o escore."
+[[lembrar.perguntas]]
+p = "Como o Gini se liga à área sob a curva ROC?"
+r = "Gini é duas vezes a área, menos 1."
+[[lembrar.perguntas]]
+p = "Existe um valor bom de KS para todo produto?"
+r = "Não há limite universal com fonte sólida. Compare com o escore atual, na mesma população e no mesmo período."
+[[lembrar.perguntas]]
+p = "Um Gini alto garante que a provisão está certa?"
+r = "Não. Se todas as chances forem divididas por dois, a ordem e o Gini ficam iguais, e a provisão cai pela metade."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hand e Henley (1997), Statistical classification methods in consumer credit scoring: a review"
+url = "https://doi.org/10.1111/j.1467-985X.1997.00078.x"
+apoia = "Uma revisão dos métodos usados para separar riscos em crédito ao consumo. DOI 10.1111/j.1467-985X.1997.00078.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hanley e McNeil (1982), The meaning and use of the area under a receiver operating characteristic (ROC) curve"
+url = "https://doi.org/10.1148/radiology.143.1.7063747"
+apoia = "A área sob a curva é a chance de um caso positivo sorteado receber valor maior que um negativo. DOI 10.1148/radiology.143.1.7063747."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hand (2009), Measuring classifier performance: a coherent alternative to the area under the ROC curve"
+url = "https://doi.org/10.1007/s10994-009-5119-5"
+apoia = "Uma crítica à área sob a curva como medida única, porque ela trata os custos de erro de modo diferente em cada modelo. DOI 10.1007/s10994-009-5119-5."
+
+[[visuais]]
+id = "curvas"
+secao = "rodar"
+titulo = "O KS é o maior vão entre as duas linhas"
+como = "Linhas acumuladas. A vermelha sobe com os maus e a azul com os bons, da faixa 1 à 5. O traço amarelo marca o maior vão."
+alt = "Duas linhas que saem de 0 e chegam a 100%; o maior vão, de 61%, está na faixa 2"
+svg = '''
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect width="400" height="264" fill="#0f1419"/><path d="M50 40V206H372" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M50 206L112 126L174 78L236 59L298 49L360 46" fill="none" stroke="#fb8b8b" stroke-width="3"/><circle cx="50" cy="206" r="4" fill="#fb8b8b"/><circle cx="112" cy="126" r="4" fill="#fb8b8b"/><circle cx="174" cy="78" r="4" fill="#fb8b8b"/><circle cx="236" cy="59" r="4" fill="#fb8b8b"/><circle cx="298" cy="49" r="4" fill="#fb8b8b"/><circle cx="360" cy="46" r="4" fill="#fb8b8b"/><path d="M50 206L112 197L174 176L236 142L298 99L360 46" fill="none" stroke="#6aaeff" stroke-width="3"/><circle cx="50" cy="206" r="4" fill="#6aaeff"/><circle cx="112" cy="197" r="4" fill="#6aaeff"/><circle cx="174" cy="176" r="4" fill="#6aaeff"/><circle cx="236" cy="142" r="4" fill="#6aaeff"/><circle cx="298" cy="99" r="4" fill="#6aaeff"/><circle cx="360" cy="46" r="4" fill="#6aaeff"/><path d="M174 83V171" fill="none" stroke="#facc15" stroke-width="4"/><text x="182" y="110.0" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">KS = 61%</text><text x="106" y="106.8" font-size="16" fill="#fb8b8b" text-anchor="middle">maus</text><text x="316" y="138.8" font-size="16" fill="#6aaeff" text-anchor="middle">bons</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M174 176V78"/></circle><text x="50" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="112" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><text x="174" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><text x="236" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><text x="298" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="360" y="228" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="211" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">faixas, da mais à menos arriscada</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "linhas"
+titulo = "A parte de atrasos cai a cada faixa"
+como = "Barras. Cada uma é a porcentagem de contratos da faixa que atrasaram. Se uma barra subisse no meio, a ordem teria um defeito."
+alt = "Barras com 50%, 20%, 6%, 2,4% e 0,7% de atrasos nas faixas 1 a 5"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"contratos com atraso em cada faixa, em %","width":600,"x":["1","2","3","4","5"],"series":[{"name":"Atraso","values":[50,20,6,2.4,0.7]}]}'''

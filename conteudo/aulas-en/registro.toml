@@ -1,0 +1,233 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The registry keeps each version of a model together with the evidence of what it does and who approved it. An **alias** points to the version in use, and promoting means moving that alias."
+imagine = """
+A choir's librarian keeps every edition of a score, all numbered. An "in use" tag is clipped to one of them. Singers arriving at rehearsal look for the tag, not the number.
+
+When a new edition arrives, the conductor checks it and signs it. Only then does the tag move. The old edition stays on the shelf, ready to come back if something sounds wrong.
+"""
+
+[preveja]
+intro = "A model suggests which refund requests a person should look at first. Version 7 is in use. Version 8 did better in the test. **Recall** is the share of the important cases that the model finds. The registry here is a dictionary, a simulation of a service such as the MLflow Model Registry. The numbers are invented for the lesson."
+codigo = '''
+registry = {
+    7: {"recall": 0.71, "trained_by": "Bia", "approved_by": "Davi"},
+    8: {"recall": 0.76, "trained_by": "Bia", "approved_by": "Bia"},
+}
+aliases = {"champion": 7}
+
+def promote(version):
+    record = registry[version]
+    if record["approved_by"] in (None, record["trained_by"]):
+        return f"Version {version} refused: a different person must approve"
+    aliases["previous"] = aliases["champion"]
+    aliases["champion"] = version
+    return f"Version {version} promoted"
+
+print(promote(8))
+registry[8]["approved_by"] = "Davi"
+print(promote(8))
+print(aliases)
+'''
+pergunta = "Version 8 has the higher recall. Does the first call to `promote(8)` promote it or refuse it?"
+resposta = "It refuses. The score is better, but Bia trained the version and approved it herself. Once Davi approves it, the same call promotes version 8, and the `previous` alias keeps version 7."
+
+[rodar]
+intro = "Look at the last line of the output: the two aliases. No model file was copied or deleted. What changed is where each name points."
+
+[[linhas]]
+n = 1
+faz = "Starts the registry, with one entry per version."
+porque = "A version number is never reused, so it always points to the same model."
+
+[[linhas]]
+n = 2
+faz = "Keeps version 7 with its measurement, who trained it and who approved it."
+porque = "The evidence sits next to the version, not in a conversation that gets lost."
+
+[[linhas]]
+n = 3
+faz = "Keeps version 8, trained and approved by the same person."
+porque = "This is the flaw that the promotion has to notice."
+
+[[linhas]]
+n = 5
+faz = "Creates the `champion` alias, which points to version 7."
+porque = 'Whoever uses the model asks for "the champion" and does not need the number.'
+
+[[linhas]]
+n = 7
+faz = "Defines the function that promotes a version."
+porque = "There is a single route for changing what is in use."
+
+[[linhas]]
+n = 8
+faz = "Fetches the record of the requested version."
+porque = "A version missing from the registry fails here, before anything changes."
+
+[[linhas]]
+n = 9
+faz = "Checks whether approval is missing or came from the person who trained it."
+porque = "The person who trained it tends to see what they expect. Someone else looks for what failed."
+
+[[linhas]]
+n = 10
+faz = "Returns the refusal and its reason."
+porque = "The function stops here and the alias stays where it was."
+
+[[linhas]]
+n = 11
+faz = "Keeps the current version under the `previous` alias."
+porque = "It is the way back, written down before the switch."
+
+[[linhas]]
+n = 12
+faz = "Points `champion` to the new version."
+porque = "This line is the promotion: a pointer changes."
+
+[[linhas]]
+n = 13
+faz = "Returns the confirmation."
+porque = "The message says which version went in."
+
+[[linhas]]
+n = 15
+faz = "Tries to promote version 8."
+porque = "A better score does not replace approval."
+
+[[linhas]]
+n = 16
+faz = "Records that Davi approved version 8."
+porque = "In a real registry, the person, the date and the report would be stored."
+
+[[linhas]]
+n = 17
+faz = "Tries the promotion again."
+porque = "This time the condition for refusing is false."
+
+[[linhas]]
+n = 18
+faz = "Shows both aliases."
+porque = "They tell you at once which version is in use and which one to go back to."
+
+[arquitetura]
+decisao = "The team has three people and one model that changes once a month. It chose a registry with versions, aliases and approval by someone who did not train the model. The price is waiting for the second person, about a day per version in this invented team."
+validade = "Review the decision if versions start coming out every day. At that pace, the second person becomes a queue. One route is to automate the checks and ask for human approval only when the risk or the input format changes."
+[[arquitetura.opcoes]]
+nome = "A registry with an alias and approval"
+ganha = 'A single answer to "what is in use", a quick way back and a trail.'
+custa = "One more piece to maintain, and the wait for approval."
+motivo = "Chosen: the model affects customers' money, and the team has to show who approved it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Replace the file in the server folder"
+ganha = "No new tool."
+custa = "The previous version disappears and nobody knows who replaced it."
+motivo = "Turned down: there is no safe way back and no evidence."
+[[arquitetura.opcoes]]
+nome = "Promote automatically when the score goes up"
+ganha = "Speed."
+custa = "A score can go up because of a test error, or hide a small group that got worse."
+motivo = "Turned down for now: the team does not yet trust its own test that far."
+
+[quebre]
+intro = "The new version uses a column that the programs do not send yet. Nobody compared the inputs before moving the alias."
+codigo = '''
+columns = {7: ["amount", "deadline"], 8: ["amount", "deadline", "income"]}
+aliases = {"champion": 7}
+request = {"amount": 120, "deadline": 3}
+
+aliases["champion"] = 8
+print([request[c] for c in columns[aliases["champion"]]])
+'''
+ler = """
+The last line says `KeyError: 'income'`: the request does not have that key. The error appears when someone uses the model, not when the alias changed.
+
+This case was a lucky one. If the program had replaced the missing value with zero, there would be no message, and the model would answer from false data.
+"""
+conserto = '''
+columns = {7: ["amount", "deadline"], 8: ["amount", "deadline", "income"]}
+aliases = {"champion": 7}
+request = {"amount": 120, "deadline": 3}
+
+missing = set(columns[8]) - set(columns[7])
+if not missing:
+    aliases["champion"] = 8
+print(aliases, sorted(missing))
+print([request[c] for c in columns[aliases["champion"]]])
+'''
+porque = "The list of a model's inputs and outputs is called its **signature**. Compare the new signature with the current one before promoting. If there is a new column, the programs start sending it first, and only then does the alias move."
+
+[agora]
+pedido = "Version 8 is in use and errors have gone up. Write `roll_back(person, reason)`: it switches `champion` to the `previous` version and notes in a list who did it, from which version, to which one and why."
+dica = "Python swaps two values in one line: `a, b = b, a`. Note the change after the swap, with both numbers."
+solucao = '''
+aliases = {"champion": 8, "previous": 7}
+history = []
+
+def roll_back(person, reason):
+    source, target = aliases["champion"], aliases["previous"]
+    aliases["champion"], aliases["previous"] = target, source
+    history.append({"person": person, "source": source, "target": target, "reason": reason})
+
+roll_back("Iara", "errors rose in shop 3")
+print(aliases)
+print(history[0])
+'''
+explica = "Going back trains nothing and copies nothing. It works only because version 7 is still stored. In a real registry, check whether moving the alias leaves a trace. If it does not, record the person and the reason yourself, for example in tags on the version."
+
+[lembrar]
+resumo = "The version does not change; the alias does, with evidence and a way back."
+[[lembrar.perguntas]]
+p = "What does the registry keep besides the model file?"
+r = "The version, the measurements, who trained it, who approved it, the signature and the alias that says what is in use."
+[[lembrar.perguntas]]
+p = "Does the `champion` alias prove that the model was approved?"
+r = "No. It says where the model is. Approval is a separate record, with a person, a date and evidence."
+[[lembrar.perguntas]]
+p = "Why not delete the old version after the switch?"
+r = "It is the way back, and the evidence of what decided past cases."
+
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow, Model Registry Workflows"
+url = "https://mlflow.org/docs/latest/ml/model-registry/workflow/"
+apoia = "Aliases that point to a version, and tags that hold the validation status. The page warns that the older stages have been deprecated since version 2.9.0."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vartak and others (2016), ModelDB: a system for machine learning model management"
+url = "https://doi.org/10.1145/2939502.2939516"
+apoia = "The problem of answering from memory which model was built with which data, and a system that records it. DOI 10.1145/2939502.2939516."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schlegel and Sattler (2023), Management of Machine Learning Lifecycle Artifacts"
+url = "https://doi.org/10.1145/3582302.3582306"
+apoia = "A review of more than 60 systems that store models, data and measurements so they can be compared and traced. DOI 10.1145/3582302.3582306."
+
+[[visuais]]
+id = "estante"
+secao = "imagine"
+titulo = "The tag moves; the versions stay"
+como = "Illustration. Each folder is a version of the model. The yellow tag is the alias that says which one is in use."
+alt = "A shelf with three folders numbered 6, 7 and 8. A yellow tag with the word champion leaves folder 7 and arrives at folder 8"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="24" y="196" width="352" height="14" rx="3" fill="#8a6d3b"/><rect x="34" y="210" width="14" height="30" fill="#6b5430"/><rect x="352" y="210" width="14" height="30" fill="#6b5430"/><g stroke="#0f1419" stroke-width="2"><rect x="52" y="82" width="80" height="114" rx="5" fill="#475569"/><rect x="160" y="82" width="80" height="114" rx="5" fill="#3b6ea8"/><rect x="268" y="82" width="80" height="114" rx="5" fill="#2f8f6b"/></g><g fill="#0f1419" opacity=".35"><rect x="62" y="150" width="60" height="6"/><rect x="62" y="164" width="44" height="6"/><rect x="170" y="150" width="60" height="6"/><rect x="170" y="164" width="44" height="6"/><rect x="278" y="150" width="60" height="6"/><rect x="278" y="164" width="44" height="6"/></g><g fill="#fff" font-size="34" font-weight="700" text-anchor="middle"><text x="92" y="132">6</text><text x="200" y="132">7</text><text x="308" y="132">8</text></g><path d="M200 34C230 10 278 10 302 32" fill="none" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M296 24l14 13-18 3z" fill="#a9b7c6"/><rect x="154" y="40" width="92" height="28" rx="6" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="60" text-anchor="middle" font-size="15" fill="#facc15">before</text><g class="move"><path d="M308 68v14" stroke="#facc15" stroke-width="3"/><rect x="258" y="40" width="100" height="28" rx="6" fill="#facc15"/><text x="308" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#14181d">champion</text></g></svg>
+'''
+
+[[visuais]]
+id = "portoes"
+secao = "quebre"
+titulo = "A version becomes champion only after three checks"
+como = "Stages, from left to right. If one fails, the version stays registered, but the alias does not move."
+alt = "Three stages in sequence: signature, measurement and another person"
+spec = '''{"type":"chevrons","title":"","represents":"checks before promotion","steps":[{"label":"Signature","sub":"same columns?"},{"label":"Measurement","sub":"better in the test?"},{"label":"Someone else","sub":"approved, with a date?"}]}'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "Approved and in use are different states"
+como = "The states of a version. Follow the arrows from the white dot. The previous one stays stored in case you need it back."
+alt = "States: registered becomes approved, approved becomes champion, champion becomes previous"
+spec = '''{"type":"state","title":"","represents":"the life of a version","states":[{"id":"r","label":"Registered","col":0,"row":0,"initial":true},{"id":"a","label":"Approved","col":1,"row":0},{"id":"c","label":"Champion","col":1,"row":1},{"id":"p","label":"Previous","col":0,"row":1}],"transitions":[{"from":"r","to":"a","label":"checked"},{"from":"a","to":"c","label":"promoted"},{"from":"c","to":"p","label":"switch"}]}'''

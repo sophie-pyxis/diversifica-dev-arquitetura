@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O inventário é a lista de todos os modelos em uso, com finalidade, dono, dados, risco e o que fazer se for preciso desligar. Ele mostra seu valor no dia em que algo quebra."
+imagine = """
+Um cano estoura no terceiro andar às seis da manhã. No porão há doze registros de água iguais. Se cada um tem uma plaquinha com o andar e o nome de quem chamar, a água para em um minuto.
+
+Sem plaquinhas, alguém fecha um por um, e o prédio inteiro fica sem banho. A hora de escrever as plaquinhas era antes.
+"""
+
+[preveja]
+intro = "Uma empresa de metrô tem três modelos. Os sensores das catracas começaram a contar errado hoje cedo. O programa procura no inventário quem usa esse dado, quem avisar e qual é a **alternativa**, o que entra no lugar do modelo. Os nomes e dados são inventados."
+codigo = '''
+inventario = [
+    {"nome": "procura", "dono": "Davi", "dados": ["catraca"], "alternativa": "média do mês"},
+    {"nome": "lotação", "dono": "Kênia", "dados": ["catraca", "câmera"], "alternativa": "tabela fixa"},
+    {"nome": "manutenção", "dono": None, "dados": ["motor"], "alternativa": None},
+]
+fonte = "catraca"
+for m in inventario:
+    if fonte in m["dados"]:
+        print(f"{m['nome']}: avisar {m['dono']}, usar {m['alternativa']}")
+sem_dono = [m["nome"] for m in inventario if not m["dono"]]
+print("Sem dono:", sem_dono)
+'''
+pergunta = "A falha está nas catracas. Quantas pessoas são avisadas: uma, duas ou três?"
+resposta = "Duas, Davi e Kênia. O modelo de manutenção usa outro dado e segue funcionando. Mas a última linha mostra que ele não tem dono: se o motor fosse o problema, ninguém seria chamado."
+
+[rodar]
+intro = "Acompanhe `m`, a ficha de cada modelo. O programa só responde porque o campo `dados` foi preenchido antes da falha."
+
+[[linhas]]
+n = 1
+faz = "Abre o inventário."
+porque = "Uma lista só, para a empresa inteira."
+
+[[linhas]]
+n = 2
+faz = "Registra a previsão de procura."
+porque = "Traz o nome de quem avisar, os dados que usa e o que entra no lugar dela."
+
+[[linhas]]
+n = 3
+faz = "Registra a previsão de lotação."
+porque = "Ela usa duas fontes. A falha de uma já afeta o resultado."
+
+[[linhas]]
+n = 4
+faz = "Registra o modelo de manutenção."
+porque = "Os campos vazios ficam à vista. Escondê-los seria pior."
+
+[[linhas]]
+n = 6
+faz = "Guarda a fonte com defeito."
+porque = "No incidente, a pergunta parte do dado, não do modelo."
+
+[[linhas]]
+n = 7
+faz = "Percorre os modelos."
+porque = "Com doze ou com duzentos, a busca é a mesma."
+
+[[linhas]]
+n = 8
+faz = "Verifica se o modelo usa a fonte."
+porque = "Sem esse campo, alguém teria de perguntar a cada equipe."
+
+[[linhas]]
+n = 9
+faz = "Mostra quem avisar e a alternativa."
+porque = "São as duas coisas que se precisa saber às seis da manhã."
+
+[[linhas]]
+n = 10
+faz = "Junta os modelos sem dono."
+porque = "É a lista de trabalho para os dias calmos."
+
+[[linhas]]
+n = 11
+faz = "Mostra essa lista."
+porque = "Um modelo sem dono continua decidindo, e ninguém olha."
+
+[arquitetura]
+decisao = "A empresa decidiu que nenhum modelo recebe acesso aos dados de produção sem uma linha no inventário, com dono e alternativa. O preço é uma espera de cerca de um dia para experimentos que precisam desses dados."
+validade = "Funciona enquanto o acesso aos dados passa por um ponto só. Se as equipes contratam modelos prontos pela internet, eles entram por outra porta. Aí o cadastro precisa ser cobrado também na compra."
+[[arquitetura.opcoes]]
+nome = "Cadastro exigido para acessar dados"
+ganha = "A lista se mantém em dia, porque o modelo depende dela."
+custa = "Um dia de espera e alguém para aprovar."
+motivo = "Escolhida: une o registro a algo de que toda equipe precisa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Planilha preenchida uma vez por ano"
+ganha = "Pouco esforço e nenhum sistema novo."
+custa = "Envelhece em semanas e depende da memória."
+motivo = "Recusada: no incidente, metade das linhas estaria velha."
+[[arquitetura.opcoes]]
+nome = "Varredura automática dos servidores"
+ganha = "Acha modelos que ninguém declarou."
+custa = "Não sabe a finalidade, o risco nem o dono."
+motivo = "Recusada sozinha. Serve para conferir o cadastro."
+
+[quebre]
+intro = "O modelo de escala de equipes não lê a catraca. Ele lê a previsão de procura. O painel lê a escala. A busca procura só quem usa a catraca diretamente."
+codigo = '''
+usa = {"procura": ["catraca"], "escala": ["procura"], "painel": ["escala"]}
+print([m for m, e in usa.items() if "catraca" in e])
+'''
+ler = "A lista mostra só `procura`. A escala de amanhã já foi montada com a previsão errada, e o painel também. O programa respondeu à pergunta feita; a pergunta é que parou no primeiro passo."
+conserto = '''
+usa = {"procura": ["catraca"], "escala": ["procura"], "painel": ["escala"]}
+afetados, fila = [], ["catraca"]
+while fila:
+    item = fila.pop()
+    novos = [m for m, e in usa.items() if item in e and m not in afetados]
+    afetados += novos
+    fila += novos
+print(afetados)
+'''
+porque = "Cada modelo achado volta para a fila e vira uma nova pergunta: quem usa este? O `m not in afetados` impede uma volta sem fim quando dois modelos se alimentam. Por isso o inventário guarda também quem consome cada resultado."
+
+[agora]
+pedido = """
+Registre dois incidentes. Cada um tem o minuto em que alguém percebeu e o minuto em que o modelo foi desligado, contados do início da falha. Lotação: 95 e 110. Procura: 20 e 140.
+
+Mostre quanto se demorou para perceber e quanto se demorou para desligar depois disso.
+"""
+dica = "O segundo tempo é a diferença entre os dois números."
+solucao = '''
+incidentes = {"lotação": (95, 110), "procura": (20, 140)}
+for nome, (percebido, desligado) in incidentes.items():
+    espera = desligado - percebido
+    print(f"{nome}: {percebido} minutos para perceber, {espera} para desligar")
+'''
+explica = "Lotação levou 95 minutos para ser percebida e 15 para desligar: falta um alerta melhor. Procura foi percebida em 20 e levou 120 para desligar: falta dizer quem pode decidir, ou ensaiar a troca. O total parecido, 110 e 140, esconderia que os consertos são diferentes."
+
+[lembrar]
+resumo = "Uso, dono, dados, risco e alternativa, escritos antes do dia ruim."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre registro de modelos e inventário?"
+r = "O registro guarda as versões que a equipe treinou. O inventário guarda os usos da empresa inteira, inclusive modelos comprados e contas feitas em planilha que decidem algo."
+[[lembrar.perguntas]]
+p = "Modelo desligado sai do inventário?"
+r = "Fica, marcado como desligado, com data e motivo. Alguém pode precisar explicar uma decisão antiga."
+[[lembrar.perguntas]]
+p = "O que anotar sobre um incidente?"
+r = "O que falhou, quem foi afetado, quando começou, quando foi percebido, quando parou e o que mudou depois."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco da Inglaterra, SS1/23: princípios de gestão de risco de modelo para bancos (em inglês)"
+url = "https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss"
+apoia = "O princípio 1.2, no PDF de abril de 2026: inventário com uso, limites, validação e responsáveis, incluindo dependências indiretas. Vale para bancos do Reino Unido."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0: as quatro funções (em inglês)"
+url = "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+apoia = "Os itens Govern 1.6, sobre inventariar sistemas de IA, e Manage 2.4, sobre poder desligá-los. Uso voluntário."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McGregor (2021), Preventing Repeated Real World AI Failures by Cataloging Incidents: The AI Incident Database"
+url = "https://doi.org/10.1609/aaai.v35i17.17817"
+apoia = "Registrar falhas em uma base comum para não repeti-las, como faz a aviação. DOI 10.1609/aaai.v35i17.17817."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "A plaquinha vale no dia do vazamento"
+como = "Ilustração. Dois registros têm andar e contato. O do meio não tem plaquinha: é o modelo sem dono."
+alt = "Três canos com registros; o primeiro e o terceiro têm plaquinhas com andar e nome, o do meio tem um ponto de interrogação e pinga"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#64748b"><rect x="58" y="0" width="24" height="260"/><rect x="188" y="0" width="24" height="260"/><rect x="318" y="0" width="24" height="260"/></g><g fill="#94a3b8"><rect x="50" y="78" width="40" height="36" rx="4"/><rect x="180" y="78" width="40" height="36" rx="4"/><rect x="310" y="78" width="40" height="36" rx="4"/></g><g fill="none" stroke-width="8"><circle cx="70" cy="58" r="24" stroke="#34d399"/><circle cx="200" cy="58" r="24" stroke="#fb8b8b"/><circle cx="330" cy="58" r="24" stroke="#34d399"/></g><g stroke-width="5"><path d="M70 34v48M46 58h48M330 34v48M306 58h48" stroke="#34d399"/><path d="M200 34v48M176 58h48" stroke="#fb8b8b"/></g><path d="M70 114v24M330 114v24" stroke="#facc15" stroke-width="2"/><g fill="#fef3c7" stroke="#facc15" stroke-width="3"><rect x="12" y="138" width="116" height="62" rx="6"/><rect x="272" y="138" width="116" height="62" rx="6"/></g><g font-size="17" font-weight="700" fill="#14181d" text-anchor="middle"><text x="70" y="164">3º andar</text><text x="70" y="188">Davi</text><text x="330" y="164">térreo</text><text x="330" y="188">Kênia</text></g><text x="200" y="180" font-size="44" font-weight="700" fill="#fb8b8b" text-anchor="middle">?</text><g class="move" fill="#6aaeff"><path d="M224 118q-9 14 0 18 9-4 0-18zM234 146q-9 14 0 18 9-4 0-18z"/></g><rect y="216" width="400" height="44" fill="#0f1419"/><text x="200" y="244" font-size="17" fill="#e6edf3" text-anchor="middle">quem fecha? quem avisa?</text></svg>
+'''
+
+[[visuais]]
+id = "cadeia"
+secao = "quebre"
+titulo = "A falha anda de modelo em modelo"
+como = "Fluxo. Siga o ponto a partir da catraca. A busca direta para na primeira caixa; as outras duas também estão erradas."
+alt = "A catraca com defeito alimenta procura, que alimenta escala, que alimenta painel; só procura aparece na busca direta"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M160 56H236M308 84V136M240 164H164"/></g><g fill="#a9bdd3"><path d="M234 49l12 7-12 7zM301 134h14l-7 12zM166 157l-12 7 12 7z"/></g><g stroke-width="2.5"><rect x="16" y="28" width="144" height="56" rx="10" fill="#3f2326" stroke="#fb8b8b"/><rect x="246" y="28" width="138" height="56" rx="10" fill="#173a30" stroke="#34d399"/><g fill="#4a3f16" stroke="#facc15" stroke-dasharray="6 4"><rect x="240" y="146" width="144" height="56" rx="10"/><rect x="16" y="146" width="138" height="56" rx="10"/></g></g><g text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3"><text x="88" y="52">catraca</text><text x="315" y="52">procura</text><text x="312" y="170">escala</text><text x="85" y="170">painel</text></g><g text-anchor="middle" font-size="15"><text x="88" y="74" fill="#fb8b8b">com defeito</text><text x="315" y="74" fill="#34d399">achado</text><text x="312" y="192" fill="#facc15">esquecido</text><text x="85" y="192" fill="#facc15">esquecido</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M160 56H308V164H154"/></circle></svg>
+'''
+
+[[visuais]]
+id = "tempos"
+secao = "agora"
+titulo = "Um demorou a perceber, o outro a desligar"
+como = "Barras em minutos. Compare as duas partes de cada incidente: a maior mostra onde agir."
+alt = "Lotação: 95 minutos para perceber e 15 para desligar. Procura: 20 para perceber e 120 para desligar"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"minutos em cada incidente","x":["Lotação","Procura"],"series":[{"name":"Perceber","values":[95,20]},{"name":"Desligar","values":[15,120]}]}'''

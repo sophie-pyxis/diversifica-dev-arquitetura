@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Splitting training across several cards shortens the computing and creates talk between them. The time falls less and less, and the price goes up."
+imagine = """
+One person peels potatoes for a community meal in a day. Four people finish much sooner. With thirty-two in the same kitchen, much of the time goes on saying excuse me, passing the knife and agreeing who does what. And every hour is paid for.
+
+A **GPU**, or card, is the processor used to train large models. In **data parallel** training, each card has a copy of the model and a slice of the data. After each step, they exchange results so that the copies stay the same.
+"""
+
+[preveja]
+intro = "Invented numbers: training needs 96 hours of computing, each card costs £6 an hour, and each card beyond the first adds half an hour of talk. In real systems, talk grows in other ways. This model is for reasoning, not for forecasting."
+codigo = '''
+compute_hours, talk_per_card, price = 96, 0.5, 6
+for cards in [1, 4, 8, 16, 32]:
+    compute = compute_hours / cards
+    talk = talk_per_card * (cards - 1)
+    time = compute + talk
+    cost = cards * time * price
+    speed_up = compute_hours / time
+    print(f"Cards {cards}: {time:.1f} h, £{cost:.0f}, {speed_up:.1f} times faster")
+'''
+pergunta = "With 16 cards, training takes 13.5 hours. With 32, does it finish earlier, at the same time or later?"
+resposta = "Later: 18.5 hours. Computing falls to 3 hours, and talk rises to 15.5. The price goes from £1,296 to £3,552, for a slower result."
+
+[rodar]
+intro = "Compare `compute` and `talk` in each turn. One halves when the cards double; the other grows."
+
+[[linhas]]
+n = 1
+faz = "Keeps the computing hours, the talk per card and the price."
+porque = "In a real case, the first two are measured in short trials."
+[[linhas]]
+n = 2
+faz = "Tries five numbers of cards."
+porque = "Measuring several points shows where the gain ends."
+[[linhas]]
+n = 3
+faz = "Splits the computing between the cards."
+porque = "This is the part that improves."
+[[linhas]]
+n = 4
+faz = "Works out the talk."
+porque = "With 1 card it is zero: there is nobody to talk to."
+[[linhas]]
+n = 5
+faz = "Adds the two."
+porque = "It is the time a person waits."
+[[linhas]]
+n = 6
+faz = "Multiplies cards, hours and price."
+porque = "Every card is paid for, even while they talk."
+[[linhas]]
+n = 7
+faz = "Compares with the time for one card."
+porque = "The technical name is speed-up. The ideal would equal the number of cards."
+[[linhas]]
+n = 8
+faz = "Shows time, price and speed-up."
+porque = "Any one of the three alone is misleading."
+
+[arquitetura]
+decisao = "The team trains with 8 cards: 15.5 hours for £744. Going from 4 to 8 saves 10 hours for £132, or £13.20 per hour saved. Going from 8 to 16 saves 2 hours for £552, or £276 per hour. The accepted price is paying 29% more than with one card."
+validade = """
+Review it after measuring two or three real points: talk depends on the network, the size of the model and the program. A 2017 study reported about 90% efficiency when going from 8 to 256 GPUs, with careful adjustments.
+
+Review it too if an hour of delay starts to cost more than £276. And check first whether the problem needs a GPU: a small model on tabular data usually trains well on an ordinary processor.
+"""
+[[arquitetura.opcoes]]
+nome = "8 cards"
+ganha = "15.5 hours, the best price per hour saved after 4."
+custa = "£168 more than with one card."
+motivo = "Chosen: the result is ready the next day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "16 cards"
+ganha = "13.5 hours."
+custa = "£552 more to gain 2 hours."
+motivo = "Turned down: nobody uses the model 2 hours earlier."
+[[arquitetura.opcoes]]
+nome = "1 card"
+ganha = "The lowest price: £576."
+custa = "96 hours, four days per attempt."
+motivo = "Turned down: the team needs to try several versions a week."
+
+[quebre]
+intro = "The funding request said: \"with 16 cards, 6 hours, for the same price\". The sum divided the time and forgot the talk."
+codigo = '''
+hours, price, cards = 96, 6, 16
+time = hours / cards
+cost = cards * time * price
+print(f"Promise: {time:.1f} h for £{cost:.0f}, the same price as 1 card")
+'''
+ler = """
+The program runs, and the promise looks good: dividing by 16 and multiplying by 16 gives the same price. That sum assumes 100% efficiency.
+
+In the forecast with talk, it is 13.5 hours and £1,296, more than double the amount requested.
+"""
+conserto = '''
+hours, price, cards = 96, 6, 16
+time = hours / cards + 0.5 * (cards - 1)
+cost = cards * time * price
+efficiency = hours / time / cards
+print(f"Forecast: {time:.1f} h for £{cost:.0f}, efficiency of {efficiency:.0%}")
+'''
+porque = "Efficiency is the speed-up divided by the number of cards. Here it is 44%: more than half of what you pay turns into talk. Ask for the measurement before approving the money."
+
+[agora]
+pedido = "There are discounted cards that can be interrupted, called spot. Assume a price of 30%, 10% of the work redone and 6 hours waiting for capacity. How much does training with 8 cards cost, and does it fit a 20-hour deadline?"
+dica = "The redone hours are paid for; the waiting ones are not. Both count towards the deadline."
+solucao = '''
+normal_time, cards, price = 15.5, 8, 6
+deadline = 20
+rework, waiting = 0.10, 6
+paid_hours = normal_time * (1 + rework)
+cost = cards * paid_hours * price * 0.30
+total = paid_hours + waiting
+print(f"On demand: {normal_time} h, £{cards * normal_time * price:.0f}")
+print(f"Discounted: {total:.1f} h with waiting, £{cost:.0f}")
+print(f"Does it fit the {deadline}-hour deadline? {total <= deadline}")
+'''
+explica = "It costs £246 instead of £744, but takes 23 hours and misses the deadline. The discount cuts the price, not the time. AWS recommends saving checkpoints so as not to start again from zero, and warns that the job stops if capacity does not appear within the limit you set."
+
+[lembrar]
+resumo = "More cards buy time; measure the efficiency and the price of each hour saved."
+[[lembrar.perguntas]]
+p = "Why does the speed-up not keep pace with the number of cards?"
+r = "Because part of the work cannot be split, and exchanging results grows with more cards."
+[[lembrar.perguntas]]
+p = "How do you decide between 8 and 16 cards?"
+r = "Divide the extra cost by the hours saved and compare it with what an hour is worth to the business."
+[[lembrar.perguntas]]
+p = "When do you use discounted cards?"
+r = "When the job saves checkpoints and the deadline can take waiting and interruptions."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "The part of the work that cannot be split limits the gain from using more processors. DOI 10.1145/1465482.1465560."
+[[fontes]]
+tipo = "cientifica"
+texto = "Goyal and others (2017), Accurate, large minibatch SGD: training ImageNet in 1 hour"
+url = "https://doi.org/10.48550/arxiv.1706.02677"
+apoia = "About 90% efficiency when going from 8 to 256 GPUs in one case, with adjustments to training. DOI 10.48550/arxiv.1706.02677."
+[[fontes]]
+tipo = "oficial"
+texto = "PyTorch: what is distributed data parallel"
+url = "https://docs.pytorch.org/tutorials/beginner/ddp_series_theory.html"
+apoia = "The copy of the model on each card, the slice of data and the exchange of gradients."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: managed spot training in SageMaker"
+url = "https://docs.aws.amazon.com/sagemaker/latest/dg/model-managed-spot-training.html"
+apoia = "The savings of up to 90%, the interruptions, the checkpoints and the waiting limit."
+
+[[visuais]]
+id = "tempo"
+secao = "rodar"
+titulo = "Talk eats the gain"
+como = "Time bars. Blue is computing; yellow is talk. With 32 cards, almost everything is talk."
+alt = "4 cards 25.5 hours, 8 cards 15.5, 16 cards 13.5 and 32 cards 18.5, with the talk part growing"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Training hours</text><text x="16" y="64" font-size="15" fill="#e6edf3" text-anchor="start">4 cards</text><rect x="104" y="42" width="216.0" height="32" fill="#6aaeff"/><rect x="320.0" y="42" width="13.5" height="32" fill="#facc15"/><text x="342" y="64" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">25.5 h</text><text x="16" y="108" font-size="15" fill="#e6edf3" text-anchor="start">8 cards</text><rect x="104" y="86" width="108.0" height="32" fill="#6aaeff"/><rect x="212.0" y="86" width="31.5" height="32" fill="#facc15"/><text x="252" y="108" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">15.5 h</text><text x="16" y="152" font-size="15" fill="#e6edf3" text-anchor="start">16 cards</text><rect x="104" y="130" width="54.0" height="32" fill="#6aaeff"/><rect x="158.0" y="130" width="67.5" height="32" fill="#facc15"/><text x="234" y="152" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">13.5 h</text><text x="16" y="196" font-size="15" fill="#e6edf3" text-anchor="start">32 cards</text><rect x="104" y="174" width="27.0" height="32" fill="#6aaeff"/><rect x="131.0" y="174" width="139.5" height="32" fill="#facc15"/><text x="278" y="196" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">18.5 h</text><rect x="40" y="226" width="16" height="16" fill="#6aaeff"/><text x="62" y="239" font-size="15" fill="#a9b7c6" text-anchor="start">computing</text><rect x="190" y="226" width="16" height="16" fill="#facc15"/><text x="212" y="239" font-size="15" fill="#a9b7c6" text-anchor="start">talk</text></svg>
+'''
+[[visuais]]
+id = "preco"
+secao = "lembrar"
+titulo = "The first doubling is cheap; the second is not"
+como = "Two cards. Each one says how many hours the doubling saves and what each hour costs."
+alt = "From 4 to 8 cards: 10 hours for 132 pounds, 13.20 per hour; from 8 to 16: 2 hours for 552 pounds, 276 per hour"
+svg = '''
+<svg viewBox="0 0 400 248" font-family="system-ui"><rect width="400" height="248" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">The price of each hour saved</text><rect x="16" y="38" width="368" height="92" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="32" y="66" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">From 4 to 8 cards</text><text x="32" y="92" font-size="15" fill="#a9b7c6" text-anchor="start">saves 10 h for £132</text><text x="32" y="116" font-size="17" fill="#34d399" text-anchor="start" font-weight="700">£13.20 per hour</text><rect x="16" y="142" width="368" height="92" rx="10" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="32" y="170" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">From 8 to 16 cards</text><text x="32" y="196" font-size="15" fill="#a9b7c6" text-anchor="start">saves 2 h for £552</text><text x="32" y="220" font-size="17" fill="#fb8b8b" text-anchor="start" font-weight="700">£276 per hour</text></svg>
+'''

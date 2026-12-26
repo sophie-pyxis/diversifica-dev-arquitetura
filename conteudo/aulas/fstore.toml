@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma feature store calcula cada medida uma vez, com uma só definição, e a entrega em dois lugares: o histórico para treinar e o valor atual para usar."
+imagine = """
+Duas cozinhas de uma mesma rede preparam "arroz temperado". Uma põe sal na água; a outra, no fim. O prato tem o mesmo nome e outro gosto. A rede resolve com uma despensa central: o tempero sai pronto, igual para as duas.
+
+A medida de um modelo é esse tempero. Se o treino e o uso a calculam de jeitos diferentes, o modelo recebe algo que nunca provou. Isso se chama **desvio entre treino e uso** (*training-serving skew*).
+"""
+
+[preveja]
+intro = "Uma cooperativa de água fictícia mede litros por semana. Na segunda semana, o medidor falhou e não há leitura: `None`. O código imita uma feature store em memória, com uma definição e dois usos."
+codigo = '''
+leituras = [("03-01", 20), ("03-08", None), ("03-15", 40)]
+
+def consumo_medio(ate):
+    valores = [litros for dia, litros in leituras if dia <= ate and litros is not None]
+    return sum(valores) / len(valores)
+
+historico = {dia: consumo_medio(dia) for dia, _ in leituras}
+agora = historico["03-15"]
+print("Treino, decisão de 03-08:", historico["03-08"])
+print("Uso, pedido de hoje:", agora)
+'''
+pergunta = "Que média o treino recebe para a decisão de 8 de março, a semana sem leitura: 10, 20 ou 30?"
+resposta = "20. A definição ignora a leitura que falta e só olha até aquele dia. O 10 viria de contar a falha como zero, e o 30 usaria a leitura de 15 de março, que ainda não existia."
+
+[rodar]
+intro = "Veja que `historico` e `agora` saem da mesma função. É essa a ideia inteira."
+
+[[linhas]]
+n = 1
+faz = "Guarda três leituras com a data."
+porque = "A do meio falhou, como acontece em campo."
+[[linhas]]
+n = 3
+faz = "Cria a única definição da medida."
+porque = "Quem precisa dela chama esta função, em vez de escrever outra."
+[[linhas]]
+n = 4
+faz = "Escolhe as leituras até a data e pula as que faltam."
+porque = "Aqui estão as duas regras que costumam divergir: o tempo e o valor ausente."
+[[linhas]]
+n = 5
+faz = "Calcula a média."
+porque = "A conta é a mesma para todos os usos."
+[[linhas]]
+n = 7
+faz = "Calcula a medida em cada data."
+porque = "É a parte **offline**: guarda tudo e serve ao treino."
+[[linhas]]
+n = 8
+faz = "Fica só com o valor mais recente."
+porque = "É a parte **online**: responde rápido a um pedido."
+[[linhas]]
+n = 9
+faz = "Mostra o valor para uma decisão passada."
+porque = "Está correto no tempo, como na aula anterior."
+[[linhas]]
+n = 10
+faz = "Mostra o valor para um pedido de agora."
+porque = "Veio da mesma definição."
+
+[arquitetura]
+decisao = "A cooperativa tem um modelo e uma equipe. Ela põe a definição em uma biblioteca compartilhada e guarda o histórico em uma tabela com data. O preço é cuidar à mão da atualização do valor atual."
+validade = """
+Reveja quando houver vários modelos usando as mesmas medidas ou quando os pedidos exigirem resposta em milissegundos. Aí uma feature store pronta passa a poupar trabalho.
+
+Se o modelo só roda em lote, uma vez por dia, a parte online não é necessária.
+"""
+[[arquitetura.opcoes]]
+nome = "Biblioteca compartilhada e tabela com data"
+ganha = "Uma definição, sem serviço novo para operar."
+custa = "A atualização e o reuso dependem de disciplina."
+motivo = "Escolhida: há um modelo e poucos pedidos por hora."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Feature store gerenciada"
+ganha = "Histórico, valor atual e catálogo prontos."
+custa = "Dois armazenamentos para pagar e mais uma peça para aprender."
+motivo = "Recusada por agora: o ganho aparece com muitos modelos."
+[[arquitetura.opcoes]]
+nome = "Cada equipe calcula a sua"
+ganha = "Começa hoje, sem combinar nada."
+custa = "O desvio aparece sem aviso."
+motivo = "Recusada: é o defeito que a próxima seção mostra."
+
+[quebre]
+intro = "O treino foi escrito por uma pessoa e o uso, por outra. As duas acharam que \"média das leituras\" não precisava de explicação."
+codigo = '''
+leituras = [20, None, 40]
+conhecidas = [litros for litros in leituras if litros is not None]
+no_treino = sum(conhecidas) / len(conhecidas)
+no_uso = sum(litros or 0 for litros in leituras) / len(leituras)
+print(f"Treino: {no_treino}, uso: {no_uso}")
+print("Alerta de consumo alto (acima de 25):", no_treino > 25, no_uso > 25)
+'''
+ler = """
+O treino calculou 30 e o uso, 20, com as mesmas leituras. A segunda conta tratou a falha como zero litro.
+
+O alerta que o modelo aprendeu a dar não dispara. Nenhum teste falhou, porque cada código está certo segundo quem o escreveu.
+"""
+conserto = '''
+def consumo_medio(leituras):
+    conhecidas = [litros for litros in leituras if litros is not None]
+    return sum(conhecidas) / len(conhecidas)
+
+leituras = [20, None, 40]
+no_treino = consumo_medio(leituras)
+no_uso = consumo_medio(leituras)
+print(f"Treino: {no_treino}, uso: {no_uso}")
+print("Alerta de consumo alto (acima de 25):", no_treino > 25, no_uso > 25)
+'''
+porque = "Uma função, chamada pelos dois lados. Em sistemas grandes, treino e uso podem estar em linguagens diferentes; nesse caso, compare os dois resultados com as mesmas entradas em um teste automático."
+
+[agora]
+pedido = "O valor atual pode ficar velho se a atualização atrasar. Escreva uma leitura que recusa valores com mais de 24 horas e diz a idade deles. Teste com uma casa atualizada há 2 horas e outra há 40."
+dica = "Guarde, junto do valor, a hora em que ele foi gravado. A idade é a hora atual menos essa hora."
+solucao = '''
+def ler(casa, guardado, hora_atual, validade):
+    valor, gravado = guardado[casa]
+    idade = hora_atual - gravado
+    if idade > validade:
+        return f"{casa}: sem valor, o último tem {idade} h"
+    return f"{casa}: {valor} litros, de {idade} h atrás"
+
+guardado = {"casa 7": (30.0, 98), "casa 9": (22.0, 60)}
+for casa in guardado:
+    print(ler(casa, guardado, hora_atual=100, validade=24))
+'''
+explica = "A casa 9 fica sem valor, e quem chamou precisa decidir: usar uma regra simples, pedir revisão ou esperar. É melhor do que entregar um número velho como se fosse de agora. O limite de 24 horas é uma escolha de cada medida."
+
+[lembrar]
+resumo = "Uma definição, dois usos: histórico para treinar, valor atual para decidir."
+[[lembrar.perguntas]]
+p = "O que é o desvio entre treino e uso?"
+r = "A mesma medida calculada de formas diferentes no treino e no uso. O modelo vai bem no teste e mal na prática."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre a parte offline e a online?"
+r = "A offline guarda todo o histórico, para treino e lote. A online guarda o valor mais recente de cada caso, para leitura rápida."
+[[lembrar.perguntas]]
+p = "Todo projeto precisa de uma feature store?"
+r = "Não. O guia do Google Cloud a trata como componente opcional do nível 1. Ela compensa com muitos modelos, muito reuso ou resposta imediata."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orr e outros (2021), Managing ML pipelines: feature stores and the coming wave of embedding ecosystems"
+url = "https://doi.org/10.14778/3476311.3476402"
+apoia = "O papel das feature stores no ciclo de ML e os limites delas com representações aprendidas. DOI 10.14778/3476311.3476402."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: a loja de medidas no pipeline de ML"
+url = "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+apoia = "A loja central de medidas, opcional, que ajuda a evitar o desvio entre treino e uso."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: SageMaker Feature Store"
+url = "https://docs.aws.amazon.com/sagemaker/latest/dg/feature-store.html"
+apoia = "A separação entre o armazenamento online, com o valor recente, e o offline, com o histórico."
+
+[[visuais]]
+id = "loja"
+secao = "rodar"
+titulo = "Uma definição alimenta os dois lados"
+como = "Fluxo de cima para baixo. À esquerda, o histórico que vai para o treino. À direita, o valor atual que vai para o uso."
+alt = "Uma definição se divide em histórico para treino e valor atual para uso"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="100" y="14" width="200" height="52" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="200.0" y="36" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Uma definição</text><text x="200.0" y="56" font-size="15" fill="#e6edf3" text-anchor="middle">média de litros</text><path d="M150 66L95 112" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M95 112L105.7 109.3L99.5 102.0z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M150 66L95 112"/></circle><path d="M250 66L305 112" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M305 112L300.5 102.0L294.3 109.3z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M250 66L305 112"/></circle><rect x="14" y="116" width="160" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="94.0" y="140" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Histórico</text><text x="94.0" y="160" font-size="15" fill="#e6edf3" text-anchor="middle">todas as datas</text><rect x="226" y="116" width="160" height="56" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="306.0" y="140" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Valor atual</text><text x="306.0" y="160" font-size="15" fill="#e6edf3" text-anchor="middle">só o último</text><path d="M94 172L94 212" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M94 212L98.8 202.1L89.2 202.1z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M94 172L94 212"/></circle><path d="M306 172L306 212" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M306 212L310.8 202.1L301.2 202.1z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M306 172L306 212"/></circle><rect x="14" y="216" width="160" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="94.0" y="243" font-size="16" fill="#e6edf3" text-anchor="middle">Treino</text><rect x="226" y="216" width="160" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="306.0" y="243" font-size="16" fill="#e6edf3" text-anchor="middle">Pedido</text></svg>
+'''
+[[visuais]]
+id = "desvio"
+secao = "quebre"
+titulo = "Duas versões da mesma conta discordam"
+como = "Barras. As leituras são as mesmas; a linha de alerta fica em 25 litros, entre as duas."
+alt = "Barras: treino 30 litros e uso 20 litros"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"a mesma média em dois códigos, em litros","width":480,"x":["No treino","No uso"],"series":[{"name":"Litros","values":[30,20]}]}'''

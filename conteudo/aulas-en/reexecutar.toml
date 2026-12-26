@@ -1,0 +1,191 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "If nothing that feeds a step has changed, its result can be reused. The care lies in defining what counts as \"changed\" and in noting where each result came from."
+imagine = """
+You are making lasagne: pasta, sauce, layers, oven. If someone asks for more cheese on top, you do not make the pasta again. If the sauce changed, everything after it changes too.
+
+The fridge keeps the sauce ready. But the pot needs a label: which recipe, from which day. Without a label, one day you serve last week's sauce.
+"""
+
+[preveja]
+intro = "A pipeline with five steps and invented minutes. The **key** of each step joins everything that went into it and into the steps before. If the key already exists, the step is reused. It is a simulation: no step does real work."
+codigo = '''
+steps = {"validate": 10, "features": 40, "train": 90, "evaluate": 15, "register": 1}
+stored = {}
+
+def run(inputs):
+    key, minutes = "", 0
+    for step, duration in steps.items():
+        key += f"|{step}:{inputs.get(step)}"
+        if key not in stored:
+            stored[key] = f"result of {step}"
+            minutes += duration
+    return minutes
+
+inputs = {"validate": "data-1", "train": "size-8", "evaluate": "cut-0.5"}
+print("First time:", run(inputs), "min")
+print("Another cut-off:", run(inputs | {"evaluate": "cut-0.4"}), "min")
+print("Another size:", run(inputs | {"train": "size-9"}), "min")
+'''
+pergunta = "The first run takes 156 minutes. Then you change only the cut-off used in the evaluation. How many minutes does the second one take: 156, 16 or 15?"
+resposta = "16: the evaluation (15) and the registration (1), which comes after it. The first three steps have the same key. Changing the model's size costs 106, because training and everything after it run again."
+
+[rodar]
+intro = "Watch `key` grow inside the function. As soon as one part changes, every key after it changes too."
+
+[[linhas]]
+n = 1
+faz = "Keeps the steps in order, with how long each one takes."
+porque = "Training is the expensive step; it is the one worth saving."
+[[linhas]]
+n = 2
+faz = "Starts with nothing stored."
+porque = "It is the **cache**, the fridge in the analogy."
+[[linhas]]
+n = 4
+faz = "Creates the function that runs the pipeline."
+porque = "It receives only the inputs."
+[[linhas]]
+n = 5
+faz = "Starts with an empty key and zero time."
+porque = "Each run counts its own spending."
+[[linhas]]
+n = 6
+faz = "Goes through the steps in order."
+porque = "Order matters, because one feeds the next."
+[[linhas]]
+n = 7
+faz = "Adds the step's name and input to the key."
+porque = "The key carries the whole history so far."
+[[linhas]]
+n = 8
+faz = "Asks whether this exact case has been done."
+porque = "The same means the same step and the same inputs in all the steps before it."
+[[linhas]]
+n = 9
+faz = "Stores the result under the key."
+porque = "Next time it is reused."
+[[linhas]]
+n = 10
+faz = "Adds the minutes spent."
+porque = "They count only when the step runs."
+[[linhas]]
+n = 11
+faz = "Returns the total time."
+porque = "It is the cost of this run."
+[[linhas]]
+n = 13
+faz = "Sets the inputs for the first run."
+porque = "Steps with no input of their own depend only on the ones before."
+[[linhas]]
+n = 14
+faz = "Runs for the first time."
+porque = "Everything is new: 156 minutes."
+[[linhas]]
+n = 15
+faz = "Changes the evaluation cut-off."
+porque = "`|` joins two dictionaries, and the one on the right wins."
+[[linhas]]
+n = 16
+faz = "Changes the model's size."
+porque = "The cut-off is back to 0.5, but the evaluation runs again, because the model is different."
+
+[quebre]
+intro = "Another team used the **file name** as the key. On Tuesday, new data arrived under the same name."
+codigo = '''
+stored = {}
+
+def mean(path, content):
+    if path not in stored:
+        stored[path] = sum(content) / len(content)
+    return stored[path]
+
+print("Monday:", mean("sales.csv", [10, 20]))
+print("Tuesday:", mean("sales.csv", [100, 200]))
+'''
+ler = """
+Tuesday shows 15, Monday's mean. The right value would be 150.
+
+There is no error, and the program even got faster. The name was the same and the content was not. It is the most treacherous defect of reuse: an old result that looks new.
+"""
+conserto = '''
+import hashlib
+
+stored = {}
+
+def mean(path, content):
+    key = hashlib.sha256(repr(content).encode()).hexdigest()
+    if key not in stored:
+        stored[key] = sum(content) / len(content)
+    return stored[key]
+
+print("Monday:", mean("sales.csv", [10, 20]))
+print("Tuesday:", mean("sales.csv", [100, 200]))
+'''
+porque = "The key is now a digest of the content. On the platforms, check what goes into the key: the Kubeflow documentation speaks of the same inputs and parameters, and the SageMaker one lists the attributes for each type of step. If the input is only a path, pass the version of the data as well."
+
+[agora]
+pedido = "Reuse must not erase the history. Keep a journal that says, for each step of each run, whether it ran or was reused, and **which run** produced the result."
+dica = "In the cache, keep the name of the run that created the result. `setdefault` returns the existing value or stores the new one."
+solucao = '''
+stored = {}
+journal = []
+
+def step(run_id, name, value):
+    key = (name, value)
+    reused = key in stored
+    source = stored.setdefault(key, run_id)
+    journal.append((run_id, name, "reused" if reused else "ran", source))
+
+for run_id, cut in [("r1", 0.5), ("r2", 0.4)]:
+    step(run_id, "train", "data-1, size-8")
+    step(run_id, "evaluate", f"cut-{cut}")
+for row in journal:
+    print(*row)
+'''
+explica = "Run `r2` evaluated its own cut-off with the model trained in `r1`. If someone asks months later where that model came from, the journal answers. Without it, `r2` would seem to have trained."
+
+[lembrar]
+resumo = "Reuse by the key of the content and note the run it came from."
+[[lembrar.perguntas]]
+p = "Why put the steps that change most at the end?"
+r = "Because a change repeats the step and everything after it. At the end, there is less to repeat."
+[[lembrar.perguntas]]
+p = "Is caching turned on by default on the platforms?"
+r = "It depends. In Kubeflow Pipelines it is on. In SageMaker Pipelines you have to turn it on and set how long results stay valid."
+[[lembrar.perguntas]]
+p = "Which step should not be reused?"
+r = "One with an effect outside the pipeline, such as sending a notice, and one that depends on something that changes without being in the key, such as today's date."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xin and others (2018), HELIX: holistic optimization for accelerating iterative machine learning"
+url = "https://doi.org/10.14778/3297753.3297763"
+apoia = "A system that decides what to store and what to recompute between versions of an ML workflow. DOI 10.14778/3297753.3297763."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow Pipelines: use caching"
+url = "https://www.kubeflow.org/docs/components/pipelines/user-guides/core-functions/caching/"
+apoia = "Reuse with the same inputs and parameters, on by default, and how to turn it off."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: step caching in SageMaker Pipelines"
+url = "https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-caching.html"
+apoia = "Optional reuse, with a time limit, only of successful runs of the same pipeline."
+
+[[visuais]]
+id = "etapas"
+secao = "rodar"
+titulo = "The earlier the change, the more work comes back"
+como = "Two runs. Yellow ran again; dashed grey was reused. Compare the totals at the bottom."
+alt = "Changing the cut-off repeats evaluate and register, 16 minutes; changing the size also repeats training, 106 minutes"
+svg = '''
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><text x="118" y="24" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Cut-off changed</text><text x="300" y="24" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Size changed</text><rect x="20" y="38" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">validate · ready</text><rect x="212" y="38" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="298.0" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">validate · ready</text><rect x="20" y="80" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="102" font-size="15" fill="#e6edf3" text-anchor="middle">features · ready</text><rect x="212" y="80" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="298.0" y="102" font-size="15" fill="#e6edf3" text-anchor="middle">features · ready</text><rect x="20" y="122" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="144" font-size="15" fill="#e6edf3" text-anchor="middle">train · ready</text><rect x="212" y="122" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="144" font-size="15" fill="#e6edf3" text-anchor="middle">train · 90 min</text><rect x="20" y="164" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="106.0" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">evaluate · 15 min</text><rect x="212" y="164" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">evaluate · 15 min</text><rect x="20" y="206" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="106.0" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">register · 1 min</text><rect x="212" y="206" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">register · 1 min</text><text x="106" y="268" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">16 minutes</text><text x="298" y="268" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">106 minutes</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "Training is the step worth saving"
+como = "Bars with the minutes for each step. Reusing the tallest one brings almost all the gain."
+alt = "Bars: validate 10, features 40, train 90, evaluate 15, register 1"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"minutes per step","width":560,"x":["Validate","Features","Train","Evaluate","Register"],"series":[{"name":"Minutes","values":[10,40,90,15,1]}]}'''

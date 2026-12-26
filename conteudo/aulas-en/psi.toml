@@ -1,0 +1,191 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The **PSI** (population stability index) splits a variable into bands and adds up how much each band's share has changed since the reference. It measures change. It does not say whether the model got worse."
+imagine = """
+A dressmaker keeps buttons in four drawers, by size. At first, each drawer held a quarter of the buttons. Months later, the drawers with the large ones are fuller and those with the small ones are emptier.
+
+She does not need to look at each button. She compares each drawer's share then and now, and adds up the differences. With two drawers instead of four, she would get a different sum.
+"""
+
+[preveja]
+intro = "A course platform uses the age of the account, in months, to suggest lessons. The variable was split into four bands. `training` holds the percentage in each band when the model was built, and `now` holds this month's. The numbers are invented."
+codigo = '''
+from math import log
+
+training = [25, 25, 25, 25]
+now = [15, 20, 30, 35]
+psi = 0
+for e, a in zip(training, now):
+    e, a = e / 100, a / 100
+    part = (a - e) * log(a / e)
+    psi += part
+    print(f"Band {e:.0%} to {a:.0%}: {part:.4f}")
+print(f"PSI: {psi:.3f}")
+'''
+pergunta = "The first band fell from 25% to 15%. Is its part of the sum negative, zero or positive?"
+resposta = "Positive, 0.0511. The difference is negative and so is the logarithm, and the product of two negatives is positive. No fall cancels out a rise. The total is 0.105."
+
+[rodar]
+intro = "Follow `part` and `psi`. The largest part comes from the band that changed most in proportion, and that is where the investigation starts."
+
+[[linhas]]
+n = 1
+faz = "Brings in the natural logarithm."
+porque = "It measures how many times the share grew or shrank."
+
+[[linhas]]
+n = 3
+faz = "Keeps the reference, one percentage per band."
+porque = "The edges of the bands were chosen here and do not change again."
+
+[[linhas]]
+n = 4
+faz = "Keeps this month's percentages, with the same edges."
+porque = "Redrawing the edges with today's data would hide the change."
+
+[[linhas]]
+n = 5
+faz = "Starts the total at zero."
+porque = "The PSI is a sum."
+
+[[linhas]]
+n = 6
+faz = "Goes through the bands in pairs: `e` is the expected share and `a` is the actual one."
+porque = "Each band is compared only with itself."
+
+[[linhas]]
+n = 7
+faz = "Turns a percentage into a proportion."
+porque = "The thresholds used in practice assume proportions from 0 to 1."
+
+[[linhas]]
+n = 8
+faz = "Multiplies the difference by the logarithm of the ratio."
+porque = "Both always have the same sign, so the part is never negative."
+
+[[linhas]]
+n = 9
+faz = "Adds the part."
+porque = "The total brings falls and rises together."
+
+[[linhas]]
+n = 10
+faz = "Shows the band's contribution."
+porque = "The total says that something changed; the part says where."
+
+[[linhas]]
+n = 11
+faz = "Shows the PSI."
+porque = "It is the number that goes on the dashboard, next to the bands."
+
+[arquitetura]
+decisao = "The platform gets 40,000 accounts a month. It decided to investigate when the PSI goes above a value taken from its own history: the highest PSI seen in 12 stable months. The price is keeping that history and redoing the sum whenever the bands change."
+validade = "The threshold holds for this variable, these bands and this volume. If one of them changes, recalculate. If 12 stable months do not exist, start from the customary value and write down that it is provisional."
+[[arquitetura.opcoes]]
+nome = "A threshold taken from history"
+ganha = "It reflects the normal ups and downs of this variable."
+custa = "It needs months of stable data and a record of the bands."
+motivo = "Chosen: the history exists, and each false alarm costs half a day of analysis."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Use 0.10 and 0.25 for everything"
+ganha = "It starts today, and everyone knows it."
+custa = "They are conventions, with no known error rate for your case."
+motivo = "Turned down as the final rule. It works as a starting point."
+[[arquitetura.opcoes]]
+nome = "No threshold, only a chart"
+ganha = "Someone who knows the subject judges better."
+custa = "It depends on somebody looking every month."
+motivo = "Turned down: nobody has that hour set aside."
+
+[quebre]
+intro = "This month, no account fell into the first band."
+codigo = '''
+from math import log
+
+training = [0.25, 0.25, 0.25, 0.25]
+now = [0.0, 0.30, 0.35, 0.35]
+print(sum((a - e) * log(a / e) for e, a in zip(training, now)))
+'''
+ler = "The last line is a `ValueError`: the logarithm received zero, and it accepts only positive numbers. The band that disappeared is the strongest change of the month, and it is the one that brought the program down."
+conserto = '''
+from math import log
+
+training = [0.25, 0.25, 0.25, 0.25]
+now = [0.0, 0.30, 0.35, 0.35]
+for floor in [0.01, 0.0001]:
+    psi = sum((max(a, floor) - e) * log(max(a, floor) / e) for e, a in zip(training, now))
+    print(f"floor {floor}: PSI {psi:.2f}")
+'''
+porque = "Replacing zero with a small floor avoids the error, but the result depends on the floor: 0.85 or 2.03 with the same data. Write the floor next to the number. If the band is nearly always empty, merge it with its neighbour in the reference."
+
+[agora]
+pedido = "Take the lesson's data, with a PSI of 0.105, and merge the bands two by two: 50% and 50% in training, 35% and 65% now. Work out the PSI of both versions and compare them with 0.10."
+dica = "Write a function `psi(e, a)` that takes two lists of proportions and call it twice."
+solucao = '''
+from math import log
+
+def psi(training, now):
+    return sum((a - e) * log(a / e) for e, a in zip(training, now))
+
+four = psi([0.25, 0.25, 0.25, 0.25], [0.15, 0.20, 0.30, 0.35])
+two = psi([0.5, 0.5], [0.35, 0.65])
+print(f"4 bands: {four:.3f}, > 0.10? {four > 0.10}")
+print(f"2 bands: {two:.3f}, > 0.10? {two > 0.10}")
+'''
+explica = "The same data goes over the limit with four bands and stays under it with two. The 0.10 and 0.25 values are **conventions** from practice, not statistical proof. They take no account of the number of bands or the size of the sample."
+
+[lembrar]
+resumo = "Fixed bands, a part for each band and a threshold you can explain."
+[[lembrar.perguntas]]
+p = "What do the values 0.10 and 0.25 mean?"
+r = "They are customary rules: little change, moderate change and large change. They do not come from an error rate worked out for your case."
+[[lembrar.perguntas]]
+p = "Does a high PSI tell you to retrain?"
+r = "No. It tells you to investigate: a new channel, a collection error, the time of year. Then you measure performance."
+[[lembrar.perguntas]]
+p = "Why do the band edges stay fixed to the reference?"
+r = "Because new edges every month split today's data into equal parts and erase the difference."
+[[lembrar.perguntas]]
+p = "Does a PSI of zero guarantee that the model is fine?"
+r = "No. The relation between the variable and the outcome may have changed while the inputs stayed the same."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yurdakul and Naranjo (2020), Statistical properties of the population stability index"
+url = "https://doi.org/10.21314/JRMV.2020.227"
+apoia = "The 0.10 and 0.25 bands are a rule of thumb, used with no reference to statistical error rates. DOI 10.21314/JRMV.2020.227."
+
+[[fontes]]
+tipo = "tese"
+texto = "Yurdakul (2018), Statistical Properties of Population Stability Index, doctoral thesis, Western Michigan University"
+url = "https://scholarworks.wmich.edu/dissertations/3208/"
+apoia = "Why it matters to follow whether the population has changed since the model was developed."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "The same drawers, with different shares"
+como = "Illustration. On the left, the cabinet at the reference; on the right, now. The numbers are the percentages in each drawer."
+alt = "Two cabinets with four drawers. Before, 25 per cent in each; now 15, 20, 30 and 35 per cent, with buttons"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#8a6d3b" stroke="#5b4526" stroke-width="3"><rect x="24" y="40" width="156" height="212" rx="6"/><rect x="220" y="40" width="156" height="212" rx="6"/></g><g fill="#b08d57" stroke="#5b4526" stroke-width="2"><rect x="34" y="50" width="136" height="44" rx="3"/><rect x="34" y="100" width="136" height="44" rx="3"/><rect x="34" y="150" width="136" height="44" rx="3"/><rect x="34" y="200" width="136" height="44" rx="3"/><rect x="230" y="50" width="136" height="44" rx="3"/><rect x="230" y="100" width="136" height="44" rx="3"/><rect x="230" y="150" width="136" height="44" rx="3"/><rect x="230" y="200" width="136" height="44" rx="3"/></g><g fill="#f472b6" stroke="#831843" stroke-width="1.5"><circle cx="54" cy="72" r="6"/><circle cx="250" cy="72" r="6"/><circle cx="54" cy="122" r="8"/><circle cx="250" cy="122" r="8"/></g><g fill="#6aaeff" stroke="#1e3a8a" stroke-width="1.5"><circle cx="54" cy="172" r="11"/><circle cx="54" cy="222" r="14"/><g class="move"><circle cx="250" cy="172" r="11"/><circle cx="250" cy="222" r="14"/></g></g><g fill="#14181d"><circle cx="52" cy="172" r="1.8"/><circle cx="57" cy="172" r="1.8"/><circle cx="51" cy="222" r="2"/><circle cx="57" cy="222" r="2"/></g><g font-size="19" font-weight="700" fill="#14181d" text-anchor="middle"><text x="118" y="79">25%</text><text x="118" y="129">25%</text><text x="118" y="179">25%</text><text x="118" y="229">25%</text><text x="314" y="79">15%</text><text x="314" y="129">20%</text><text x="314" y="179">30%</text><text x="314" y="229">35%</text></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="102" y="28">training</text><text x="298" y="28">now</text></g></svg>
+'''
+
+[[visuais]]
+id = "parcelas"
+secao = "linhas"
+titulo = "Almost half of the PSI comes from the first band"
+como = "Waterfall in thousandths. Each step is one band's part, and the last one is the PSI of 105 thousandths."
+alt = "Parts 51.1, 11.2, 9.1 and 33.6 add up to 105"
+spec = '''{"type":"waterfall","title":"","represents":"parts of the PSI in thousandths","steps":[{"label":"Band 1","value":51.1},{"label":"Band 2","value":11.2},{"label":"Band 3","value":9.1},{"label":"Band 4","value":33.6},{"label":"PSI","value":105,"total":true}]}'''
+
+[[visuais]]
+id = "corte"
+secao = "agora"
+titulo = "The number of bands changes the verdict"
+como = "The yellow line is the 0.10 convention. Both points come from the same data."
+alt = "A ruler from 0 to 0.20 with the limit at 0.10; with 2 bands the point falls at 0.093 and with 4 bands at 0.105"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><path d="M40 110H360" stroke="#94a3b8" stroke-width="3"/><g stroke="#94a3b8" stroke-width="2"><path d="M40 100v20M120 100v20M280 100v20M360 100v20"/></g><path d="M200 40V146" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle cx="188" cy="110" r="10" fill="#34d399"/><circle cx="209" cy="110" r="10" fill="#fb8b8b"/><path d="M186 98L150 72M212 98L250 72" stroke="#a9b7c6" stroke-width="2"/><g font-size="16" font-weight="700"><text x="158" y="62" text-anchor="end" fill="#34d399">2 bands: 0.093</text><text x="242" y="62" fill="#fb8b8b">4 bands: 0.105</text></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="40" y="142">0</text><text x="120" y="142">0.05</text><text x="280" y="142">0.15</text><text x="360" y="142">0.20</text></g><text x="200" y="168" text-anchor="middle" font-size="16" fill="#facc15">convention: 0.10</text></svg>
+'''

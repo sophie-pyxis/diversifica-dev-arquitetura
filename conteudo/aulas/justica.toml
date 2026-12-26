@@ -1,0 +1,179 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma métrica de justiça compara o que o modelo faz com cada grupo. Há várias, elas medem coisas diferentes e, quando os grupos têm taxas diferentes de pagamento, em geral não dá para cumprir todas ao mesmo tempo."
+imagine = """
+Uma biblioteca tem poucas salas de estudo e quer dividi-las com justiça entre dois turnos. Dar o mesmo número de salas a cada turno é justo? Ou dar a mesma chance a quem realmente vai usar a sala? As duas regras parecem boas. Se um turno tem mais gente que falta, elas dão resultados diferentes.
+
+A conta ajuda a ver a diferença. Ela não escolhe a regra.
+"""
+
+[preveja]
+intro = "Uma cooperativa de crédito fictícia tem dois grupos inventados de 100 pessoas, sem ligação com nenhum grupo real. O escore é **calibrado** nos dois: com nota alta, 80% pagam; com nota baixa, 20% pagam. Só a nota alta é aprovada. Nos pares, o primeiro número é a quantidade de pessoas com nota alta."
+codigo = '''
+grupos = {"grupo 1": (50, 50), "grupo 2": (20, 80)}
+for grupo, (nota_alta, nota_baixa) in grupos.items():
+    pagam = 0.8 * nota_alta + 0.2 * nota_baixa
+    bons_aprovados = 0.8 * nota_alta
+    maus_aprovados = nota_alta - bons_aprovados
+    print(f"{grupo}: aprova {nota_alta} de 100")
+    print(f"  dos aprovados, pagam {bons_aprovados / nota_alta:.0%}")
+    print(f"  dos que pagariam, aprova {bons_aprovados / pagam:.0%}")
+    print(f"  dos que atrasariam, aprova {maus_aprovados / (100 - pagam):.0%}")
+'''
+pergunta = "A regra é igual para os dois grupos, e a nota quer dizer a mesma coisa nos dois. Das pessoas que pagariam, a cooperativa aprova a mesma parte em cada grupo?"
+resposta = "Não. No grupo 1, aprova 80% de quem pagaria; no grupo 2, 50%. Metade das boas pagadoras do grupo 2 recebe um não, embora o acerto entre os aprovados seja de 80% nos dois."
+
+[rodar]
+intro = "Compare as três porcentagens entre os grupos. A primeira é igual, as outras duas são diferentes. Cada uma é um critério de justiça conhecido."
+
+[[linhas]]
+n = 1
+faz = "Guarda quantas pessoas de cada grupo têm nota alta e nota baixa."
+porque = "A única diferença entre os grupos está aqui."
+[[linhas]]
+n = 2
+faz = "Percorre os dois grupos."
+porque = "A mesma regra e as mesmas contas valem para ambos."
+[[linhas]]
+n = 3
+faz = "Calcula quantas pessoas pagariam no grupo inteiro."
+porque = "Dá 50 no grupo 1 e 32 no grupo 2. É a **taxa-base**, a origem do conflito."
+[[linhas]]
+n = 4
+faz = "Conta quem é aprovado e paga."
+porque = "Só a nota alta é aprovada, e 80% dela paga."
+[[linhas]]
+n = 5
+faz = "Conta quem é aprovado e atrasa."
+porque = "É o erro que custa à cooperativa e também à pessoa endividada."
+[[linhas]]
+n = 6
+faz = "Mostra a parte aprovada: 50 e 20."
+porque = "Igualar este número se chama **paridade demográfica**."
+[[linhas]]
+n = 7
+faz = "Mostra quantos aprovados pagam."
+porque = "Igualar este se chama paridade preditiva. Aqui ela existe: 80% nos dois."
+[[linhas]]
+n = 8
+faz = "Mostra a parte aprovada entre quem pagaria."
+porque = "Igualar este se chama **igualdade de oportunidade**. Aqui ela falha: 80% e 50%."
+[[linhas]]
+n = 9
+faz = "Mostra a parte aprovada entre quem atrasaria."
+porque = "Dá 20% e 6%. Igualar este e o anterior juntos se chama chances equalizadas."
+
+[arquitetura]
+decisao = "A cooperativa escolhe acompanhar a igualdade de oportunidade, com alerta quando a distância entre os grupos passar de 10 pontos, e publica os outros critérios ao lado. A escolha foi feita por um comitê com pessoas dos dois grupos, atendimento, risco e jurídico. O preço é aceitar que os critérios não ficarão todos iguais e investigar cada alerta à mão."
+validade = """
+Reveja quando a taxa-base mudar, quando houver um grupo novo ou quando a regra jurídica mudar.
+
+A escolha não vale para outra decisão. Em uma triagem de saúde, o custo de um não errado é outro. E um indicador igual entre os grupos não prova que o processo é justo: os dados podem carregar injustiças antigas, e grupos pequenos pedem intervalo de confiança.
+"""
+[[arquitetura.opcoes]]
+nome = "Igualdade de oportunidade, com os outros critérios visíveis"
+ganha = "Olha para quem foi recusado sem motivo."
+custa = "Exige saber quem pagaria, e recusados não mostram esse resultado."
+motivo = "Escolhida: o dano principal aqui é negar crédito a quem pagaria."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Paridade demográfica"
+ganha = "Mede-se no mesmo dia, sem esperar o pagamento."
+custa = "Ignora se a pessoa conseguiria pagar."
+motivo = "Recusada como meta única; fica como sinal de alerta."
+[[arquitetura.opcoes]]
+nome = "Só o acerto entre aprovados"
+ganha = "Já está em 80% nos dois grupos."
+custa = "Esconde os 50% recusados do grupo 2."
+motivo = "Recusada: aprova o sistema sem olhar quem ficou de fora."
+
+[quebre]
+intro = "O relatório mensal mostra só o total, com os dois grupos somados."
+codigo = '''
+aprovados = 50 + 20
+bons_aprovados = 0.8 * aprovados
+pagam = (0.8 * 50 + 0.2 * 50) + (0.8 * 20 + 0.2 * 80)
+print(f"Dos aprovados, pagam {bons_aprovados / aprovados:.0%}")
+print(f"Dos que pagariam, aprova {bons_aprovados / pagam:.0%}")
+'''
+ler = """
+Nada parece errado: 80% dos aprovados pagam, e 68% de quem pagaria é aprovado. O programa roda e o relatório é verdadeiro.
+
+Mas 68% não descreve ninguém: é 80% em um grupo e 50% no outro. A média apagou a diferença que a cooperativa precisava ver.
+"""
+conserto = '''
+for grupo, alta, baixa in [("grupo 1", 50, 50), ("grupo 2", 20, 80)]:
+    pagam = 0.8 * alta + 0.2 * baixa
+    print(f"{grupo}: dos que pagariam, aprova {0.8 * alta / pagam:.0%} de {pagam:.0f}")
+'''
+porque = "Calcule cada medida por grupo e mostre o tamanho do grupo ao lado. Tirar a coluna do grupo dos dados não resolve: outras colunas, como o bairro, podem carregar a mesma informação, e sem a coluna ninguém consegue medir."
+
+[agora]
+pedido = "A cooperativa quer que o grupo 2 também tenha 80% de aprovação entre quem pagaria. Para isso, aprova pessoas da nota baixa, onde 20% pagam. Quantas a mais? E o que acontece com o acerto entre os aprovados?"
+dica = "Faltam bons pagadores: 80% de 32 menos os 16 já aprovados. De cada 5 pessoas da nota baixa, 1 paga."
+solucao = '''
+pagam = 0.8 * 20 + 0.2 * 80
+faltam = 0.8 * pagam - 0.8 * 20
+extras = faltam / 0.2
+bons = 0.8 * 20 + 0.2 * extras
+aprovados = 20 + extras
+print(f"Aprovar mais {extras:.0f} pessoas da nota baixa")
+print(f"Dos que pagariam, aprova {bons / pagam:.0%}")
+print(f"Dos aprovados, pagam {bons / aprovados:.0%}")
+'''
+explica = "São 48 pessoas a mais. A oportunidade fica igual, 80%, mas o acerto entre os aprovados do grupo 2 cai para 38%, contra 80% no grupo 1. Mais gente se endivida sem conseguir pagar. Um critério melhorou à custa do outro, como a teoria prevê."
+
+[lembrar]
+resumo = "Escolha o critério pelo dano que quer evitar, meça por grupo e diga o que ficou de fora."
+[[lembrar.perguntas]]
+p = "O que Kleinberg e colegas (2016) e Chouldechova (2017) mostram?"
+r = "Que, com taxas-base diferentes, um escore calibrado ou com o mesmo acerto entre aprovados não consegue ter também as mesmas taxas de erro nos grupos, salvo em casos especiais como a previsão perfeita."
+[[lembrar.perguntas]]
+p = "Uma métrica igual entre os grupos prova que o sistema é justo?"
+r = "Não. Ela mede um aspecto. Não avalia se os dados são justos, se o processo é respeitoso nem se há como contestar."
+[[lembrar.perguntas]]
+p = "Quem escolhe o critério?"
+r = "A organização, com quem é afetado e com apoio jurídico. A equipe técnica mostra as consequências de cada opção."
+[[lembrar.perguntas]]
+p = "O que a lei brasileira diz sobre decisões automáticas?"
+r = "A LGPD, no artigo 20, dá à pessoa o direito de pedir revisão de decisões tomadas só por tratamento automatizado, e cita as de crédito. O artigo 6º proíbe o uso para discriminação ilícita ou abusiva. A lei não define uma métrica."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kleinberg, Mullainathan e Raghavan (2016), Inherent trade-offs in the fair determination of risk scores"
+url = "https://doi.org/10.48550/arxiv.1609.05807"
+apoia = "A prova de que três condições de justiça não cabem juntas, exceto em casos especiais. DOI 10.48550/arxiv.1609.05807."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chouldechova (2017), Fair prediction with disparate impact: a study of bias in recidivism prediction instruments"
+url = "https://doi.org/10.1089/big.2016.0047"
+apoia = "Quando a frequência do evento difere entre grupos, os critérios estudados não podem ser cumpridos todos ao mesmo tempo. DOI 10.1089/big.2016.0047."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do Fairlearn: justiça em aprendizado de máquina"
+url = "https://fairlearn.org/main/user_guide/fairness_in_machine_learning.html"
+apoia = "As definições dos critérios e o aviso de que a escolha depende do contexto, e não da matemática."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), texto atualizado"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O princípio da não discriminação (artigo 6º, IX) e a revisão de decisões automatizadas (artigo 20)."
+
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "O mesmo acerto entre aprovados esconde oportunidades diferentes"
+como = "Barras por grupo. A verde é igual nos dois. A amarela mostra quem pagaria e foi aprovado: a distância é o problema."
+alt = "Nos dois grupos 80% dos aprovados pagam, mas entre quem pagaria são aprovados 80% no grupo 1 e 50% no grupo 2"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Regra igual, resultado diferente</text><text x="16" y="60" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">Grupo 1</text><text x="16" y="86" font-size="15" fill="#a9b7c6" text-anchor="start">aprovados que pagam</text><rect x="196" y="70" width="150" height="20" fill="#26303b"/><rect x="196" y="70" width="120.0" height="20" fill="#34d399"/><text x="352" y="86" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="114" font-size="15" fill="#a9b7c6" text-anchor="start">pagariam e aprova</text><rect x="196" y="98" width="150" height="20" fill="#26303b"/><rect x="196" y="98" width="120.0" height="20" fill="#facc15"/><text x="352" y="114" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="160" font-size="16" fill="#f472b6" text-anchor="start" font-weight="700">Grupo 2</text><text x="16" y="186" font-size="15" fill="#a9b7c6" text-anchor="start">aprovados que pagam</text><rect x="196" y="170" width="150" height="20" fill="#26303b"/><rect x="196" y="170" width="120.0" height="20" fill="#34d399"/><text x="352" y="186" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">80%</text><text x="16" y="214" font-size="15" fill="#a9b7c6" text-anchor="start">pagariam e aprova</text><rect x="196" y="198" width="150" height="20" fill="#26303b"/><rect x="196" y="198" width="75.0" height="20" fill="#facc15"/><text x="352" y="214" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">50%</text><text x="200" y="248" font-size="15" fill="#a9b7c6" text-anchor="middle">Dados inventados, 100 pessoas por grupo</text></svg>
+'''
+[[visuais]]
+id = "conflito"
+secao = "agora"
+titulo = "Com taxas-base diferentes, igualar um lado desmancha o outro"
+como = "Triângulo. Cada ponta é um critério. O ponto percorre os três, e não há lugar que atenda a todos."
+alt = "Triângulo com três critérios ligados: paridade demográfica, igualdade de oportunidade e paridade preditiva"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><path d="M200 72L92 176" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><path d="M200 72L308 176" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><path d="M164 206H236" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/><rect x="100" y="24" width="200" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="54" font-size="16" fill="#e6edf3" text-anchor="middle">Mesma aprovação</text><rect x="14" y="178" width="150" height="56" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="89.0" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Mesma chance</text><text x="89.0" y="222" font-size="15" fill="#e6edf3" text-anchor="middle">para quem pagaria</text><rect x="236" y="178" width="150" height="56" rx="9" fill="#1b3350" stroke="#6aaeff" stroke-width="2"/><text x="311.0" y="202" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Mesmo acerto</text><text x="311.0" y="222" font-size="15" fill="#e6edf3" text-anchor="middle">entre aprovados</text><text x="200" y="146" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">não cabem</text><text x="200" y="167" font-size="15" fill="#fb8b8b" text-anchor="middle">todos juntos</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="5s" begin="-0s" repeatCount="indefinite" path="M200 72L92 178L308 178Z"/></circle></svg>
+'''

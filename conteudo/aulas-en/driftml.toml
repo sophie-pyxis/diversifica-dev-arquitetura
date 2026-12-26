@@ -1,0 +1,165 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "**Data drift** changes who reaches the model. **Concept drift** changes the relation between what the model sees and the right answer. The first shows in the inputs; the second is confirmed only when the real answer arrives."
+imagine = """
+A bus driver has learnt his route. One day a school opens along the way, and the bus starts carrying many more students. The route is the same; the passengers have changed.
+
+On another day, the council reverses the direction of an avenue. The passengers are the usual ones, but the way he knew by heart now leads to the wrong place.
+"""
+
+[preveja]
+intro = "A health centre predicts missed appointments. The model learnt a rule: people who booked more than 50 days ahead tend not to come. Each scenario has the days for four people and what happened, with 1 for a missed appointment. The data is invented and small, to fit the screen."
+codigo = '''
+scenarios = {
+    "training": ([20, 40, 60, 80], [0, 0, 1, 1]),
+    "longer waits": ([55, 65, 75, 85], [1, 1, 1, 1]),
+    "with reminders": ([20, 40, 60, 80], [0, 0, 0, 1]),
+}
+for name, (days, missed) in scenarios.items():
+    predicted = [int(d > 50) for d in days]
+    hits = sum(p == f for p, f in zip(predicted, missed))
+    average = sum(days) / len(days)
+    print(f"{name}: average of {average:.0f} days, right on {hits} of 4")
+'''
+pergunta = 'In which scenario does the model start to get things wrong: "longer waits", "with reminders" or both?'
+resposta = 'Only in "with reminders". In "longer waits", the average goes from 50 to 70 days, but the rule still holds. With the reminder messages, the inputs match the training data and the model gets one person wrong.'
+
+[rodar]
+intro = "Read both measurements on each line together: the average of the inputs and the hits. One changes without the other."
+
+[[linhas]]
+n = 1
+faz = "Opens the three scenarios."
+porque = "The model is the same in all of them. Only the world changes."
+
+[[linhas]]
+n = 2
+faz = "Keeps the training data: varied waits, missed above 50 days."
+porque = "This is where the rule came from."
+
+[[linhas]]
+n = 3
+faz = "Keeps a month in which every wait grew."
+porque = "It is data drift: the input changed, the relation did not."
+
+[[linhas]]
+n = 4
+faz = "Keeps a month with the same waits as training, but with reminder messages."
+porque = "It is concept drift: the same 60-day wait now ends with the person turning up."
+
+[[linhas]]
+n = 6
+faz = "Goes through the scenarios and unpacks days and outcome."
+porque = "The real outcome comes after the appointment. At prediction time it does not exist."
+
+[[linhas]]
+n = 7
+faz = "Applies the learnt rule: more than 50 days predicts a miss."
+porque = "The model does not know that the world changed. It repeats the rule."
+
+[[linhas]]
+n = 8
+faz = "Counts for how many people the prediction matched the fact."
+porque = "You can do this sum only with the real outcome."
+
+[[linhas]]
+n = 9
+faz = "Works out the average of the inputs."
+porque = "This sum is ready the same day, without waiting for anyone."
+
+[[linhas]]
+n = 10
+faz = "Shows both measurements side by side."
+porque = "One warns early; the other confirms late."
+
+[quebre]
+intro = "The health centre's dashboard only compares the inputs with the training ones. In the month of the reminders, it says all is fine."
+codigo = '''
+training_input = [20, 40, 60, 80]
+todays_input = [20, 40, 60, 80]
+changed = sum(todays_input) != sum(training_input)
+print("alert" if changed else "all fine")
+'''
+ler = 'There is no error message, and the phrase "all fine" is false. The dashboard answered the question "have the inputs changed?". Nobody asked "is the rule still right?".'
+conserto = '''
+training_input = [20, 40, 60, 80]
+todays_input = [20, 40, 60, 80]
+hits_today = 3
+changed = sum(todays_input) != sum(training_input)
+if changed or hits_today < 4:
+    print("alert: look at the model")
+'''
+porque = "The dashboard needs both measurements. The one on inputs is ready at once. The one on hits waits for the real outcome, so write down how long that wait is. Here it is days; for a loan it can be months."
+
+[agora]
+pedido = "A change can be sudden or gradual. You have the accuracy for eight weeks. Show the first week in which the average of the last three is 5 points or more below the average of the first three."
+dica = "`weeks[i - 3:i]` takes the three weeks ending at week `i`. Use `break` to stop at the first one."
+solucao = '''
+weeks = [90, 91, 89, 88, 86, 84, 81, 79]
+baseline = sum(weeks[:3]) / 3
+for i in range(4, 9):
+    recent = sum(weeks[i - 3:i]) / 3
+    print(f"Week {i}: average accuracy {recent:.1f}")
+    if baseline - recent >= 5:
+        print("alert")
+        break
+'''
+explica = "The alert comes in week 7. No single week fell by more than 3 points, but the small falls added up. Comparing only with the week before would let this slow change go by."
+
+[lembrar]
+resumo = "New inputs call for an investigation; an outdated rule calls for a new model. Measure both."
+[[lembrar.perguntas]]
+p = "Does data drift always make the model worse?"
+r = "No. If the learnt relation also holds for the new inputs, accuracy can stay the same. That is why it calls for an investigation before retraining."
+[[lembrar.perguntas]]
+p = "Why is concept drift harder to notice early?"
+r = "Because the inputs can stay the same. Confirmation depends on the real outcome, which takes time."
+[[lembrar.perguntas]]
+p = "What do you do while the outcome has not arrived?"
+r = "Follow the inputs, the predictions and signals close to the outcome, and ask the people who work there what has changed."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gama and others (2014), A survey on concept drift adaptation"
+url = "https://doi.org/10.1145/2523813"
+apoia = "Concept drift as a change over time in the relation between the input and the target, and ways to adapt the model. DOI 10.1145/2523813."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lu and others (2018), Learning under Concept Drift: A Review"
+url = "https://doi.org/10.1109/TKDE.2018.2876857"
+apoia = "Three separate jobs: detecting drift, understanding it and adapting the model. DOI 10.1109/TKDE.2018.2876857."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Machine Learning: model monitoring in production"
+url = "https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-monitoring"
+apoia = "Separate signals for inputs, predictions and performance, compared with a reference."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Have the passengers changed, or the route?"
+como = "Illustration. At the top, the same route with more passengers. At the bottom, the same passengers and a street with its direction reversed."
+alt = "Two buses: the top one full of passengers on a straight road; the bottom one with few passengers in front of a no-entry sign"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#334155"><rect y="104" width="400" height="18"/><rect y="236" width="400" height="18"/></g><g stroke="#facc15" stroke-width="2" stroke-dasharray="14 10"><path d="M0 113H400M0 245H400"/></g><g class="move"><rect x="30" y="38" width="170" height="60" rx="10" fill="#6aaeff"/><g fill="#0f1419"><rect x="42" y="48" width="134" height="24" rx="4"/></g><g fill="#f3d9c0"><circle cx="54" cy="62" r="8"/><circle cx="76" cy="62" r="8"/><circle cx="98" cy="62" r="8"/><circle cx="120" cy="62" r="8"/><circle cx="142" cy="62" r="8"/><circle cx="164" cy="62" r="8"/></g><circle cx="66" cy="100" r="12" fill="#0f1419" stroke="#94a3b8" stroke-width="4"/><circle cx="164" cy="100" r="12" fill="#0f1419" stroke="#94a3b8" stroke-width="4"/></g><rect x="30" y="170" width="170" height="60" rx="10" fill="#6aaeff"/><rect x="42" y="180" width="134" height="24" rx="4" fill="#0f1419"/><g fill="#f3d9c0"><circle cx="76" cy="194" r="8"/><circle cx="142" cy="194" r="8"/></g><circle cx="66" cy="232" r="12" fill="#0f1419" stroke="#94a3b8" stroke-width="4"/><circle cx="164" cy="232" r="12" fill="#0f1419" stroke="#94a3b8" stroke-width="4"/><path d="M236 196v40" stroke="#94a3b8" stroke-width="5"/><circle cx="236" cy="180" r="20" fill="#dc2626" stroke="#fff" stroke-width="3"/><rect x="224" y="176" width="24" height="8" fill="#fff"/><g font-size="17" font-weight="700" fill="#e6edf3"><text x="222" y="62">data drift</text><text x="222" y="150">concept drift</text></g><g font-size="15" fill="#a9b7c6"><text x="222" y="84">other inputs</text><text x="268" y="186">another rule</text></g></svg>
+'''
+
+[[visuais]]
+id = "sinais"
+secao = "linhas"
+titulo = "The two drifts leave different signs"
+como = "Bars with the lesson's numbers. In each pair, compare the average of days and the percentage of hits."
+alt = "Training: average 50 and hits 100. Longer waits: average 70 and hits 100. With reminders: average 50 and hits 75"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M16 200H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="34" y="130" width="40" height="70"/><rect x="160" y="102" width="40" height="98"/><rect x="286" y="130" width="40" height="70"/></g><g fill="#34d399"><rect x="80" y="60" width="40" height="140"/><rect x="206" y="60" width="40" height="140"/></g><rect x="332" y="95" width="40" height="105" fill="#fb8b8b"/><g font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="54" y="122">50</text><text x="100" y="52">100%</text><text x="180" y="94">70</text><text x="226" y="52">100%</text><text x="306" y="122">50</text><text x="352" y="87">75%</text></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="77" y="222">training</text><text x="203" y="222">longer waits</text><text x="329" y="222">reminders</text></g><g font-size="15"><rect x="20" y="10" width="14" height="14" fill="#6aaeff"/><text x="40" y="23" fill="#e6edf3">average days</text><rect x="190" y="10" width="14" height="14" fill="#34d399"/><text x="210" y="23" fill="#e6edf3">hits</text></g></svg>
+'''
+
+[[visuais]]
+id = "lento"
+secao = "agora"
+titulo = "Small falls add up to a large one"
+como = "A line with the accuracy of each week. Compare the start with the end, not only neighbouring weeks."
+alt = "A line that starts at 90, goes through 91, 89, 88, 86, 84, 81 and ends at 79"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"accuracy per week, in %","x":["1","2","3","4","5","6","7","8"],"series":[{"name":"Accuracy","values":[90,91,89,88,86,84,81,79]}]}'''

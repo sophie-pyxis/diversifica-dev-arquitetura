@@ -1,0 +1,158 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In a written rule, a person chooses the number. In a model, an algorithm chooses the number from examples that come with answers."
+imagine = """
+Someone who sells avocados at a market squeezes the fruit and knows whether it is ripe. One way to teach that is to dictate a rule: "below 3 on the firmness scale, you can sell it". Another way is to put several fruits on the table, say which ones were good, and let the new person find the dividing line.
+
+The second way is **machine learning**. The examples with answers are the **training data**, and the dividing line is part of the **model**.
+"""
+
+[preveja]
+intro = "Firmness runs from 0 (soft) to 9 (hard). The data is invented. The model is a **decision tree** with a single question: it looks for the cut-off that best separates the examples."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+def rule(firmness):
+    return "ripe" if firmness < 3 else "unripe"
+
+firmness_values = [[1], [2], [3], [7], [8], [9]]
+answers = ["ripe", "ripe", "ripe", "unripe", "unripe", "unripe"]
+model = DecisionTreeClassifier(max_depth=1, random_state=0)
+model.fit(firmness_values, answers)
+cut_off = float(model.tree_.threshold[0])
+print("Cut-off in the rule: 3")
+print(f"Learned cut-off: {cut_off}")
+print("Fruit with firmness 4:", rule(4), "or", model.predict([[4]])[0])
+'''
+pergunta = "In the examples, the last ripe fruit has firmness 3 and the first unripe one has 7. Where does the model put the cut-off: 3, 5 or 7?"
+resposta = "At 5. There is no example between 3 and 7, and this tree puts the cut-off in the middle of the gap. So the fruit with firmness 4 is unripe for the rule and ripe for the model."
+
+[rodar]
+intro = "Compare line 4 with line 10. A person typed the 3. The 5 appears nowhere in the code: it came out of `fit`."
+
+[[linhas]]
+n = 1
+faz = "Brings in the decision tree from scikit-learn."
+porque = "It is one of the most readable models: each step is a question with a number."
+[[linhas]]
+n = 3
+faz = "Creates the written rule."
+porque = "Here the programmer decides everything."
+[[linhas]]
+n = 4
+faz = "Says that below 3 the fruit is ripe."
+porque = "To change the 3, somebody has to edit the code."
+[[linhas]]
+n = 6
+faz = "Keeps the firmness of six fruits."
+porque = "Each fruit is a list, because a model can take several measurements for each example."
+[[linhas]]
+n = 7
+faz = "Keeps the right answer for each fruit."
+porque = "This answer is called a **label**. Without it, this kind of model does not learn."
+[[linhas]]
+n = 8
+faz = "Sets up a tree with one question only."
+porque = "`max_depth=1` limits its size. `random_state=0` fixes the random choice used in ties."
+[[linhas]]
+n = 9
+faz = "Trains the model on the examples."
+porque = "`fit` tries possible cut-offs and keeps the one that best separates the labels."
+[[linhas]]
+n = 10
+faz = "Reads the cut-off stored inside the model."
+porque = "It shows that what was learned is a concrete number."
+[[linhas]]
+n = 11
+faz = "Shows the cut-off in the rule."
+porque = "It is the reference for the comparison."
+[[linhas]]
+n = 12
+faz = "Shows the learned cut-off."
+porque = "It depends on the examples, not on the programmer's opinion."
+[[linhas]]
+n = 13
+faz = "Asks both about a fruit that was not in the examples."
+porque = "Using the pattern on a new case is called **generalising**. It is the reason for training."
+
+[quebre]
+intro = "The team trained on good fruit only, because that was what lay on the stall. Then they asked about a fruit as hard as a stone."
+codigo = '''
+from sklearn.tree import DecisionTreeClassifier
+
+firmness_values = [[1], [2], [3], [2]]
+answers = ["ripe", "ripe", "ripe", "ripe"]
+model = DecisionTreeClassifier(random_state=0).fit(firmness_values, answers)
+print("Answers the model knows:", model.classes_.tolist())
+print("Firmness 9:", model.predict([[9]])[0])
+'''
+ler = """
+There is no error message. The first line shows the problem: the model knows only one answer, "ripe". The fruit with firmness 9 gets the only word it learned.
+
+A model does not know that it has never seen a similar case. It answers anyway.
+"""
+conserto = '''
+from sklearn.tree import DecisionTreeClassifier
+
+firmness_values = [[1], [2], [3], [2], [8], [9]]
+answers = ["ripe", "ripe", "ripe", "ripe", "unripe", "unripe"]
+model = DecisionTreeClassifier(random_state=0).fit(firmness_values, answers)
+print("Answers the model knows:", model.classes_.tolist())
+print("Firmness 9:", model.predict([[9]])[0])
+'''
+porque = "The examples need to cover the cases that will turn up in use. The fix is in the data, and not one line of the model changed."
+
+[agora]
+pedido = "Another variety of avocado has arrived, one that is good while still firm: the fruits at 1, 4 and 6 were ripe, and those at 8 and 9 were unripe. Train again and show the cut-off. Does the model's line need to change?"
+dica = "Change only the two lists. Read the cut-off from `model.tree_.threshold[0]`."
+solucao = '''
+from sklearn.tree import DecisionTreeClassifier
+
+firmness_values = [[1], [4], [6], [8], [9]]
+answers = ["ripe", "ripe", "ripe", "unripe", "unripe"]
+model = DecisionTreeClassifier(max_depth=1, random_state=0)
+model.fit(firmness_values, answers)
+print(f"New cut-off: {model.tree_.threshold[0]}")
+print("Firmness 6:", model.predict([[6]])[0])
+'''
+explica = "The cut-off moved to 7, halfway between 6 and 8. The model's code stayed the same and its behaviour changed. That is the strength of learning and also its risk: whoever changes the data changes the program."
+
+[lembrar]
+resumo = "In a rule, a person writes the number. In a model, the number comes from the examples."
+[[lembrar.perguntas]]
+p = "What is a label?"
+r = "The right answer for a training example, such as \"ripe\" or \"unripe\"."
+[[lembrar.perguntas]]
+p = "When is a written rule better than a model?"
+r = "When the criterion is known, fits in a few lines or is required by a regulation. A rule is cheaper to explain and to test."
+[[lembrar.perguntas]]
+p = "Does the model warn you when a case is very different from the training data?"
+r = "Usually not. It returns an answer all the same, and the warning has to be built separately."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Domingos (2012), A few useful things to know about machine learning"
+url = "https://doi.org/10.1145/2347736.2347755"
+apoia = "The goal of learning is to generalise beyond the training examples. DOI 10.1145/2347736.2347755."
+[[fontes]]
+tipo = "oficial"
+texto = "scikit-learn documentation: decision trees"
+url = "https://scikit-learn.org/stable/modules/tree.html"
+apoia = "The tree learns simple decision rules from the data."
+
+[[visuais]]
+id = "divisa"
+secao = "rodar"
+titulo = "The model puts the line in the gap between the two groups"
+como = "Firmness scale. The fruits on the left were ripe; those on the right were unripe. The yellow line is the learned cut-off."
+alt = "Scale from 0 to 9 with ripe fruit at 1, 2 and 3, unripe fruit at 7, 8 and 9, and a cut-off line at 5"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">Firmness of six fruits</text><path d="M40 150H380" fill="none" stroke="#a9b7c6" stroke-width="3"/><text x="40" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="76" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><text x="112" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><text x="148" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><text x="184" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><text x="220" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="256" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">6</text><text x="292" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">7</text><text x="328" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">8</text><text x="364" y="178" font-size="15" fill="#a9b7c6" text-anchor="middle">9</text><ellipse cx="76" cy="116" rx="13" ry="18" fill="#173a30" stroke="#34d399" stroke-width="3"/><circle cx="76" cy="121" r="5" fill="#facc15"/><ellipse cx="112" cy="116" rx="13" ry="18" fill="#173a30" stroke="#34d399" stroke-width="3"/><circle cx="112" cy="121" r="5" fill="#facc15"/><ellipse cx="148" cy="116" rx="13" ry="18" fill="#173a30" stroke="#34d399" stroke-width="3"/><circle cx="148" cy="121" r="5" fill="#facc15"/><ellipse cx="292" cy="116" rx="13" ry="18" fill="#432529" stroke="#fb8b8b" stroke-width="3"/><ellipse cx="328" cy="116" rx="13" ry="18" fill="#432529" stroke="#fb8b8b" stroke-width="3"/><ellipse cx="364" cy="116" rx="13" ry="18" fill="#432529" stroke="#fb8b8b" stroke-width="3"/><path d="M220 62V158" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><text x="220" y="54" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">cut-off = 5</text><text x="112" y="86" font-size="16" fill="#34d399" text-anchor="middle">ripe</text><text x="328" y="86" font-size="16" fill="#fb8b8b" text-anchor="middle">unripe</text><text x="200" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">No example between 3 and 7</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M148 100H220"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M292 100H220"/></circle></svg>
+'''
+[[visuais]]
+id = "origem"
+secao = "lembrar"
+titulo = "The difference is who chooses the number"
+como = "Tree. On the person's branch, the cut-off is typed. On the examples' branch, it is calculated."
+alt = "Tree with two branches: a person types cut-off 3; the examples lead to cut-off 5"
+spec = '''{"title":"","type":"tree","represents":"where the cut-off comes from","width":640,"tipos":{"platform":"Question","person":"Rule","source":"Model","app":"In the code","gold":"In training"},"nodes":[{"id":"r","label":"Who chooses?","kind":"platform"},{"id":"p","label":"Programmer","parent":"r","kind":"person"},{"id":"e","label":"Six examples","parent":"r","kind":"source"},{"id":"a","label":"Cut-off 3","parent":"p","kind":"app"},{"id":"b","label":"Cut-off 5","parent":"e","kind":"gold"}]}'''

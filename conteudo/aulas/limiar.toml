@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O modelo dá uma chance. A decisão de agir vem de um corte, e o corte certo depende de quanto custa cada erro."
+imagine = """
+Com 5% de chance de chuva, você sai sem guarda-chuva. Com 5% de chance de a barragem romper, a cidade inteira é avisada. O número é o mesmo. O que muda é o preço de estar errado.
+
+O **limiar**, ou corte, é a chance a partir da qual você age. Ele não é propriedade do modelo: é uma decisão de quem conhece as consequências.
+"""
+
+[preveja]
+intro = "Uma cooperativa de leite recebe, para cada lote, a chance de estar estragado. Segurar um lote bom custa R$ 40 de atraso. Vender um lote estragado custa R$ 760. Segurar um lote estragado não soma custo aqui. Tudo é inventado, e as chances foram fabricadas para serem confiáveis."
+codigo = '''
+import numpy as np
+
+chance = np.random.default_rng(7).beta(1, 19, size=10_000)
+estragado = np.random.default_rng(10).random(10_000) < chance
+atraso, perda = 40, 760
+for corte in [0.5, 0.2, 0.05, 0.01]:
+    segurar = chance > corte
+    a_toa = (segurar & ~estragado).sum()
+    escapou = (~segurar & estragado).sum()
+    custo = a_toa * atraso + escapou * perda
+    print(f"Corte {corte:.0%}: segura {segurar.sum()}, escapam {escapou}, custo R$ {custo}")
+print(f"Corte pela conta: {atraso / (atraso + perda):.0%}")
+'''
+pergunta = "Muita biblioteca usa 50% como corte padrão. Qual corte sai mais barato aqui: 50%, 20%, 5% ou 1%?"
+resposta = "5%, com R$ 233.480. Com 50%, nenhum lote é segurado, e os 492 estragados vão para a rua, ao custo de R$ 373.920. Com 1%, só 5 escapam, mas a cooperativa segura 8.299 lotes."
+
+[rodar]
+intro = "Acompanhe `escapou` e `a_toa` a cada corte. Quando um cai, o outro sobe. A última linha chega ao mesmo corte sem testar nenhum."
+
+[[linhas]]
+n = 1
+faz = "Traz o NumPy."
+porque = "Ele faz a conta de 10.000 lotes de uma vez."
+[[linhas]]
+n = 3
+faz = "Fabrica a chance de cada lote."
+porque = "A distribuição `beta(1, 19)` dá chances baixas, com média de 5%. O 7 é a semente, que faz o sorteio se repetir."
+[[linhas]]
+n = 4
+faz = "Sorteia se cada lote estava mesmo estragado, com aquela chance."
+porque = "Assim a chance é confiável por construção. Um modelo real precisa provar isso, assunto da próxima aula."
+[[linhas]]
+n = 5
+faz = "Guarda o preço de cada erro."
+porque = "Sem estes dois números, não há como escolher o corte."
+[[linhas]]
+n = 6
+faz = "Testa quatro cortes."
+porque = "O modelo não muda: só muda a decisão."
+[[linhas]]
+n = 7
+faz = "Marca os lotes acima do corte."
+porque = "`segurar` tem verdadeiro ou falso para cada lote."
+[[linhas]]
+n = 8
+faz = "Conta os lotes bons segurados."
+porque = "`&` é \"e\", e `~` é \"não\", lote por lote."
+[[linhas]]
+n = 9
+faz = "Conta os estragados que foram vendidos."
+porque = "É o erro mais caro."
+[[linhas]]
+n = 10
+faz = "Soma os dois erros com os seus preços."
+porque = "A comparação passa a ser em dinheiro."
+[[linhas]]
+n = 11
+faz = "Mostra o resultado de cada corte."
+porque = "O menor custo fica no meio, e não nas pontas."
+[[linhas]]
+n = 12
+faz = "Calcula o corte pela fórmula: 40 dividido por 800."
+porque = "Vale segurar quando chance × 760 é maior que (1 − chance) × 40."
+
+[arquitetura]
+decisao = "A cooperativa segura todo lote com chance acima de 5%, o ponto em que os dois erros empatam no custo. O preço é segurar 3.789 lotes em 10.000, a maioria bons, e precisar de espaço frio para eles."
+validade = """
+Reveja o corte quando o preço de um erro mudar, por exemplo na entressafra, ou quando a chance deixar de ser confiável.
+
+A fórmula supõe que cada lote é decidido sozinho. Se o espaço frio for limitado, o corte passa a sair da capacidade, como no desafio desta aula. Se houver risco à saúde, a norma sanitária manda, e não a conta.
+"""
+[[arquitetura.opcoes]]
+nome = "Corte de 5%, pelo custo"
+ganha = "O menor custo total: R$ 233.480."
+custa = "Muitos lotes bons esperam."
+motivo = "Escolhida: os dois erros têm preço conhecido e há espaço frio."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Corte de 50%, o padrão"
+ganha = "Nenhuma espera e nenhuma configuração."
+custa = "492 lotes estragados vendidos."
+motivo = "Recusada: o padrão supõe que os dois erros custam o mesmo."
+[[arquitetura.opcoes]]
+nome = "Segurar quase tudo, com corte de 1%"
+ganha = "Só 5 lotes escapam."
+custa = "8.299 lotes parados e R$ 316.280."
+motivo = "Recusada pelo custo. Seria a escolha se cada lote vendido por engano custasse muito mais."
+
+[quebre]
+intro = "A equipe escolheu o corte que dá o maior acerto geral."
+codigo = '''
+import numpy as np
+
+chance = np.random.default_rng(7).beta(1, 19, size=10_000)
+estragado = np.random.default_rng(10).random(10_000) < chance
+acertos = {}
+for corte in [0.5, 0.2, 0.05, 0.01]:
+    acertos[corte] = ((chance > corte) == estragado).mean()
+melhor = max(acertos, key=acertos.get)
+print(f"Escolhido: {melhor:.0%}, com acerto de {acertos[melhor]:.1%}")
+print(f"Lotes estragados na rua: {(estragado & (chance <= melhor)).sum()} de {estragado.sum()}")
+'''
+ler = """
+O corte de 50% venceu com 95,1% de acerto e deixou passar os 492 lotes estragados. O programa fez o que foi pedido: maximizar acerto.
+
+O acerto geral trata os dois erros como iguais. Aqui, um deles custa 19 vezes o outro.
+"""
+conserto = '''
+import numpy as np
+
+chance = np.random.default_rng(7).beta(1, 19, size=10_000)
+estragado = np.random.default_rng(10).random(10_000) < chance
+atraso, perda = 40, 760
+corte = atraso / (atraso + perda)
+print(f"Escolhido: {corte:.0%}, pelo custo dos dois erros")
+print(f"Lotes estragados na rua: {(estragado & (chance <= corte)).sum()} de {estragado.sum()}")
+'''
+porque = "O corte sai dos custos, e não de uma métrica que ignora os custos. Ainda escapam 127 lotes: baixar mais o corte custaria mais do que evitaria. Em um projeto real, confira o corte em dados de validação."
+
+[agora]
+pedido = "O galpão frio tem lugar para 2.000 lotes. Segure os 2.000 com maior chance, descubra o corte que resulta disso e mostre quanto a falta de espaço custa em relação aos R$ 233.480."
+dica = "Ordene as chances com `np.sort` e pegue a de posição `-2000`."
+solucao = '''
+import numpy as np
+
+chance = np.random.default_rng(7).beta(1, 19, size=10_000)
+estragado = np.random.default_rng(10).random(10_000) < chance
+vagas = 2000
+corte = np.sort(chance)[-vagas]
+segurar = chance >= corte
+custo = (segurar & ~estragado).sum() * 40 + (~segurar & estragado).sum() * 760
+print(f"Corte possível: {corte:.1%}, segura {segurar.sum()}, custo R$ {custo}")
+print(f"Preço da falta de espaço: R$ {custo - 233480}")
+'''
+explica = "O corte sobe para 8,2%, e o custo, para R$ 253.920. Os R$ 20.440 de diferença são o valor de ter mais espaço para esses 10.000 lotes. Com esse número, dá para discutir a ampliação do galpão."
+
+[lembrar]
+resumo = "O modelo dá a chance; o custo dos erros dá o corte."
+[[lembrar.perguntas]]
+p = "Qual é a fórmula do corte com dois custos?"
+r = "Custo do alarme falso dividido pela soma do custo do alarme falso com o do caso perdido. Ela supõe chance confiável e acertos sem custo."
+[[lembrar.perguntas]]
+p = "Se o caso perdido fica mais caro, o corte sobe ou desce?"
+r = "Desce. Vale agir com menos certeza."
+[[lembrar.perguntas]]
+p = "Mudar o corte exige treinar de novo?"
+r = "Não. A chance continua igual; muda só a decisão tomada com ela."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Provost e Fawcett (2001), Robust classification for imprecise environments"
+url = "https://doi.org/10.1023/A:1007601015854"
+apoia = "A escolha do classificador e do ponto de operação muda com os custos e com a frequência das classes. DOI 10.1023/A:1007601015854."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do scikit-learn: ajustar o limiar de decisão"
+url = "https://scikit-learn.org/stable/modules/classification_threshold.html"
+apoia = "O corte padrão de 0,5 raramente serve, e a decisão é separada da previsão."
+
+[[visuais]]
+id = "custos"
+secao = "rodar"
+titulo = "O custo cai até 5% e volta a subir"
+como = "Barras, em milhares de reais. Cada barra é o custo total de um corte. A verde é a menor."
+alt = "Barras de custo: 374 mil no corte de 50%, 349 mil em 20%, 233 mil em 5% e 316 mil em 1%"
+svg = '''
+<svg viewBox="0 0 400 266" font-family="system-ui"><rect width="400" height="266" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Custo em milhares de R$</text><rect x="36" y="56.1846153846154" width="56" height="143.8153846153846" fill="#6aaeff"/><text x="64" y="48.1846153846154" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">374</text><text x="64" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">50%</text><rect x="128" y="65.58461538461538" width="56" height="134.41538461538462" fill="#6aaeff"/><text x="156" y="57.584615384615375" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">349</text><text x="156" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">20%</text><rect x="220" y="110.2" width="56" height="89.8" fill="#34d399"/><text x="248" y="102.2" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">233</text><text x="248" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">5%</text><rect x="312" y="78.35384615384615" width="56" height="121.64615384615385" fill="#6aaeff"/><text x="340" y="70.35384615384615" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">316</text><text x="340" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">1%</text><path d="M20 200H384" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="252" font-size="15" fill="#a9b7c6" text-anchor="middle">corte: segura o lote acima desta chance</text></svg>
+'''
+[[visuais]]
+id = "balanca"
+secao = "imagine"
+titulo = "O erro mais caro puxa o corte para o seu lado"
+como = "Balança. O prato mais baixo é o erro mais caro. Quanto mais ele pesa, menor é a chance que já justifica agir."
+alt = "Balança inclinada para o erro de vender um lote estragado, que pesa mais que segurar um lote bom"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="200" y="26" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quanto pesa cada erro</text><path d="M200 70V200" fill="none" stroke="#a9b7c6" stroke-width="5"/><path d="M150 204H250" fill="none" stroke="#a9b7c6" stroke-width="7"/><g class="move"><path d="M70 108L330 62" fill="none" stroke="#facc15" stroke-width="5"/><path d="M70 108L46 150M70 108L94 150M330 62L306 104M330 62L354 104" fill="none" stroke="#a9b7c6" stroke-width="2"/><animateTransform attributeName="transform" type="rotate" values="0 200 85;4 200 85;0 200 85" dur="4s" repeatCount="indefinite"/></g><rect x="18" y="150" width="106" height="52" rx="9" fill="#432529" stroke="#fb8b8b" stroke-width="2"/><text x="71.0" y="172" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">R$ 760</text><text x="71.0" y="192" font-size="15" fill="#e6edf3" text-anchor="middle">vendeu ruim</text><rect x="284" y="104" width="96" height="52" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="332.0" y="126" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">R$ 40</text><text x="332.0" y="146" font-size="15" fill="#e6edf3" text-anchor="middle">segurou bom</text><circle cx="200" cy="85" r="8" fill="#facc15"/><text x="200" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">corte = 40 / (40 + 760) = 5%</text></svg>
+'''

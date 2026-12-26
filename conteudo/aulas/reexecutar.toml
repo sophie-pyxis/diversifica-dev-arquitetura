@@ -1,0 +1,191 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Se nada que alimenta uma etapa mudou, o resultado dela pode ser reaproveitado. O cuidado está em definir o que conta como \"mudou\" e em anotar de onde veio cada resultado."
+imagine = """
+Você faz lasanha: massa, molho, montagem, forno. Se alguém pede mais queijo por cima, você não refaz a massa. Se o molho mudou, tudo o que vem depois dele muda também.
+
+A geladeira guarda o molho pronto. Mas o pote precisa de etiqueta: qual receita, de que dia. Sem etiqueta, um dia você serve o molho da semana passada.
+"""
+
+[preveja]
+intro = "Um pipeline de cinco etapas, com minutos inventados. A **chave** de cada etapa junta tudo o que entrou nela e nas anteriores. Se a chave já existe, a etapa é reaproveitada. É uma simulação: nenhuma etapa trabalha de verdade."
+codigo = '''
+etapas = {"validar": 10, "medidas": 40, "treinar": 90, "avaliar": 15, "registrar": 1}
+guardado = {}
+
+def rodar(entradas):
+    chave, minutos = "", 0
+    for etapa, duracao in etapas.items():
+        chave += f"|{etapa}:{entradas.get(etapa)}"
+        if chave not in guardado:
+            guardado[chave] = f"resultado de {etapa}"
+            minutos += duracao
+    return minutos
+
+entradas = {"validar": "dado-1", "treinar": "tamanho-8", "avaliar": "corte-0.5"}
+print("Primeira vez:", rodar(entradas), "min")
+print("Outro corte:", rodar(entradas | {"avaliar": "corte-0.4"}), "min")
+print("Outro tamanho:", rodar(entradas | {"treinar": "tamanho-9"}), "min")
+'''
+pergunta = "A primeira execução leva 156 minutos. Depois você muda só o corte usado na avaliação. Quantos minutos leva a segunda: 156, 16 ou 15?"
+resposta = "16: a avaliação (15) e o registro (1), que vem depois dela. As três primeiras etapas têm a mesma chave. Mudar o tamanho do modelo custa 106, porque o treino e tudo depois dele rodam de novo."
+
+[rodar]
+intro = "Olhe `chave` crescer dentro da função. Assim que uma parte muda, todas as chaves seguintes mudam junto."
+
+[[linhas]]
+n = 1
+faz = "Guarda as etapas em ordem, com a duração de cada uma."
+porque = "O treino é a etapa cara; é ele que vale a pena poupar."
+[[linhas]]
+n = 2
+faz = "Começa sem nada guardado."
+porque = "É o **cache**, a geladeira da analogia."
+[[linhas]]
+n = 4
+faz = "Cria a função que roda o pipeline."
+porque = "Ela recebe só as entradas."
+[[linhas]]
+n = 5
+faz = "Começa a chave vazia e o tempo em zero."
+porque = "Cada execução conta o próprio gasto."
+[[linhas]]
+n = 6
+faz = "Percorre as etapas em ordem."
+porque = "A ordem importa, porque uma alimenta a outra."
+[[linhas]]
+n = 7
+faz = "Acrescenta à chave o nome e a entrada da etapa."
+porque = "A chave carrega a história inteira até aqui."
+[[linhas]]
+n = 8
+faz = "Pergunta se este caso exato já foi feito."
+porque = "Igual quer dizer mesma etapa e mesmas entradas em todas as anteriores."
+[[linhas]]
+n = 9
+faz = "Guarda o resultado com a chave."
+porque = "Da próxima vez ele é reaproveitado."
+[[linhas]]
+n = 10
+faz = "Soma os minutos gastos."
+porque = "Só conta quando a etapa roda."
+[[linhas]]
+n = 11
+faz = "Devolve o tempo total."
+porque = "É o custo desta execução."
+[[linhas]]
+n = 13
+faz = "Define as entradas da primeira execução."
+porque = "As etapas sem entrada própria dependem só das anteriores."
+[[linhas]]
+n = 14
+faz = "Roda pela primeira vez."
+porque = "Tudo é novo: 156 minutos."
+[[linhas]]
+n = 15
+faz = "Muda o corte da avaliação."
+porque = "`|` junta dois dicionários, e o da direita vence."
+[[linhas]]
+n = 16
+faz = "Muda o tamanho do modelo."
+porque = "O corte voltou a 0.5, mas a avaliação roda de novo, porque o modelo é outro."
+
+[quebre]
+intro = "Outra equipe usou o **nome do arquivo** como chave. Na terça, chegaram dados novos com o mesmo nome."
+codigo = '''
+guardado = {}
+
+def media(caminho, conteudo):
+    if caminho not in guardado:
+        guardado[caminho] = sum(conteudo) / len(conteudo)
+    return guardado[caminho]
+
+print("Segunda:", media("vendas.csv", [10, 20]))
+print("Terça:", media("vendas.csv", [100, 200]))
+'''
+ler = """
+A terça mostra 15, a média de segunda. O valor certo seria 150.
+
+Não há erro, e o programa até ficou mais rápido. O nome era igual e o conteúdo, não. É o defeito mais traiçoeiro do reaproveitamento: um resultado velho com cara de novo.
+"""
+conserto = '''
+import hashlib
+
+guardado = {}
+
+def media(caminho, conteudo):
+    chave = hashlib.sha256(repr(conteudo).encode()).hexdigest()
+    if chave not in guardado:
+        guardado[chave] = sum(conteudo) / len(conteudo)
+    return guardado[chave]
+
+print("Segunda:", media("vendas.csv", [10, 20]))
+print("Terça:", media("vendas.csv", [100, 200]))
+'''
+porque = "A chave agora é um resumo do conteúdo. Nas plataformas, confira o que entra na chave: a documentação do Kubeflow fala em mesmas entradas e parâmetros, e a do SageMaker lista os atributos de cada tipo de etapa. Se a entrada é só um caminho, passe também a versão do dado."
+
+[agora]
+pedido = "Reaproveitar não pode apagar a história. Faça um diário que diga, para cada etapa de cada execução, se ela rodou ou foi reusada, e **qual execução** produziu o resultado."
+dica = "Guarde no cache o nome da execução que criou o resultado. `setdefault` devolve o valor existente ou grava o novo."
+solucao = '''
+guardado = {}
+diario = []
+
+def etapa(execucao, nome, entrada):
+    chave = (nome, entrada)
+    reusou = chave in guardado
+    origem = guardado.setdefault(chave, execucao)
+    diario.append((execucao, nome, "reusou" if reusou else "rodou", origem))
+
+for execucao, corte in [("e1", 0.5), ("e2", 0.4)]:
+    etapa(execucao, "treinar", "dado-1, tamanho-8")
+    etapa(execucao, "avaliar", f"corte-{corte}")
+for linha in diario:
+    print(*linha)
+'''
+explica = "A execução `e2` avaliou o próprio corte com o modelo treinado em `e1`. Se alguém perguntar meses depois de onde veio aquele modelo, o diário responde. Sem ele, `e2` pareceria ter treinado."
+
+[lembrar]
+resumo = "Reaproveite pela chave do conteúdo e anote a execução de origem."
+[[lembrar.perguntas]]
+p = "Por que pôr as etapas que mudam mais no fim?"
+r = "Porque uma mudança refaz a etapa e tudo depois dela. No fim, há menos para refazer."
+[[lembrar.perguntas]]
+p = "O cache vem ligado nas plataformas?"
+r = "Depende. No Kubeflow Pipelines ele vem ligado. No SageMaker Pipelines é preciso ligar e definir um prazo de validade."
+[[lembrar.perguntas]]
+p = "Que etapa não deve ser reaproveitada?"
+r = "A que tem efeito fora do pipeline, como enviar um aviso, e a que depende de algo que muda sem estar na chave, como a data de hoje."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xin e outros (2018), HELIX: holistic optimization for accelerating iterative machine learning"
+url = "https://doi.org/10.14778/3297753.3297763"
+apoia = "Um sistema que decide o que guardar e o que recalcular entre versões de um fluxo de ML. DOI 10.14778/3297753.3297763."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubeflow Pipelines: usar o cache"
+url = "https://www.kubeflow.org/docs/components/pipelines/user-guides/core-functions/caching/"
+apoia = "O reaproveitamento com as mesmas entradas e parâmetros, ligado por padrão, e como desligar."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: cache de etapas no SageMaker Pipelines"
+url = "https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-caching.html"
+apoia = "O reaproveitamento opcional, com prazo, só de execuções bem-sucedidas do mesmo pipeline."
+
+[[visuais]]
+id = "etapas"
+secao = "rodar"
+titulo = "Quanto mais cedo a mudança, mais trabalho volta"
+como = "Duas execuções. Amarelo rodou de novo; cinza tracejado foi reaproveitado. Compare os totais embaixo."
+alt = "Mudar o corte refaz avaliar e registrar, 16 minutos; mudar o tamanho refaz também o treino, 106 minutos"
+svg = '''
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><text x="118" y="24" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Mudou o corte</text><text x="300" y="24" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">Mudou o tamanho</text><rect x="20" y="38" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">validar · pronto</text><rect x="212" y="38" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="298.0" y="60" font-size="15" fill="#e6edf3" text-anchor="middle">validar · pronto</text><rect x="20" y="80" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="102" font-size="15" fill="#e6edf3" text-anchor="middle">medidas · pronto</text><rect x="212" y="80" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="298.0" y="102" font-size="15" fill="#e6edf3" text-anchor="middle">medidas · pronto</text><rect x="20" y="122" width="172" height="32" rx="9" fill="#26303b" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="106.0" y="144" font-size="15" fill="#e6edf3" text-anchor="middle">treinar · pronto</text><rect x="212" y="122" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="144" font-size="15" fill="#e6edf3" text-anchor="middle">treinar · 90 min</text><rect x="20" y="164" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="106.0" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">avaliar · 15 min</text><rect x="212" y="164" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="186" font-size="15" fill="#e6edf3" text-anchor="middle">avaliar · 15 min</text><rect x="20" y="206" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="106.0" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">registrar · 1 min</text><rect x="212" y="206" width="172" height="32" rx="9" fill="#3d3611" stroke="#facc15" stroke-width="2"/><text x="298.0" y="228" font-size="15" fill="#e6edf3" text-anchor="middle">registrar · 1 min</text><text x="106" y="268" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">16 minutos</text><text x="298" y="268" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">106 minutos</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "O treino é a etapa que vale poupar"
+como = "Barras com os minutos de cada etapa. Reaproveitar a mais alta traz quase todo o ganho."
+alt = "Barras: validar 10, medidas 40, treinar 90, avaliar 15, registrar 1"
+spec = '''{"title":"","type":"chart","mode":"bar","represents":"minutos por etapa","width":560,"x":["Validar","Medidas","Treinar","Avaliar","Registrar"],"series":[{"name":"Minutos","values":[10,40,90,15,1]}]}'''
