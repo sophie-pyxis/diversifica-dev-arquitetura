@@ -1,0 +1,701 @@
+# ideia
+## Primeiro, o que não é troca
+A palavra inglesa *trade-off* é usada para quase tudo. Aqui ela terá um sentido só, e ele começa pelo caso em que não há troca nenhuma.
+
+::: definicao Dominância e troca
+Sejam $a$ e $b$ duas opções com notas $a_1, \dots, a_n$ e $b_1, \dots, b_n$ em $n$ critérios, em que mais é sempre melhor. A opção $a$ **domina** $b$ quando $a_i \ge b_i$ em todos os critérios e $a_i > b_i$ em pelo menos um. Há **troca** entre $a$ e $b$ quando nenhuma domina a outra: passar de uma para a outra melhora algo e piora algo.
+:::
+
+Aplique isso ao Teatro Aurora. A reserva própria tem 5, 3 e 5. A fila tem 4, 2 e 4. A fila perde nos três critérios. Entre as duas não existe troca: existe uma opção pior.
+
+Isso deveria incomodar. A fila não é uma ideia tola, e muita gente competente a escolheria. Se a tabela diz que ela não ganha em nada, há duas explicações. Ou a fila não serve mesmo para este teatro, ou **falta na tabela o critério em que ela é boa**. No caso, falta: a fila aguenta muita gente ao mesmo tempo, e nenhum dos três critérios mede isso. A parte "Rodar" acrescenta esse critério e mostra o que acontece.
+
+Fica a primeira regra de leitura: uma opção dominada é uma pergunta sobre a tabela, antes de ser uma resposta sobre a opção.
+
+```svg alt="Plano com prazo na horizontal e custo na vertical, de 1 a 5. A reserva própria está em prazo 3 e custo 5, o serviço em prazo 5 e custo 1, e a fila em prazo 2 e custo 4, dentro da área sombreada abaixo e à esquerda da reserva própria" legenda="Mais para a direita e para cima é melhor. A fila cai na área sombreada, onde tudo é pior do que a reserva própria. O serviço fica fora dela: ali há troca."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="50" y="50" width="180" height="210" fill="#6aaeff" opacity=".18"/><path d="M50 28V260H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="38" y="223" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="170" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="38" y="181" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="230" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="38" y="139" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="290" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="38" y="97" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="350" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="38" y="55" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="380" y="296" font-size="15" text-anchor="end" fill="#a9b7c6">prazo →</text><text x="12" y="20" font-size="15" text-anchor="start" fill="#a9b7c6">custo ↑ (5 = mais barato)</text><circle cx="230" cy="50" r="9" fill="#6aaeff"/><rect x="342" y="210" width="16" height="16" fill="#c084fc"/><path d="M170 82l10 18h-20z" fill="#fb8b8b"/><text x="246" y="55" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">reserva própria</text><text x="336" y="223" font-size="15" text-anchor="end" fill="#c084fc" font-weight="700">serviço</text><text x="170" y="122" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">fila</text><text x="140.0" y="192.8" font-size="15" text-anchor="middle" fill="#d3dde8">área pior que a</text><text x="140.0" y="212.8" font-size="15" text-anchor="middle" fill="#d3dde8">reserva própria</text></svg>
+```
+
+## Uma conta de 1772
+Em setembro de 1772, o químico Joseph Priestley hesitava em aceitar um emprego e pediu conselho a Benjamin Franklin. Franklin respondeu que não podia dizer *o que* decidir, mas podia dizer *como*. Divida uma folha em duas colunas, a favor e contra. Durante três ou quatro dias, anote os motivos conforme aparecem. Depois, estime o peso de cada um. Se um motivo de um lado equivale a dois do outro, risque os três. O que sobrar mostra para onde a balança pende. Ele chamou isso de álgebra moral ou prudencial [@franklin1772].
+
+A carta tem duas ideias que muita planilha perdeu. A primeira é a razão do método: a dificuldade vem de os motivos não estarem todos presentes na mente ao mesmo tempo, e por isso ele gasta dias juntando-os. A segunda é a honestidade sobre o resultado. Franklin avisa que esse peso não tem a precisão das quantidades algébricas, e que o ganho é julgar melhor, com menos chance de um passo precipitado. E riscar motivos equivalentes é, em miniatura, a taxa de câmbio que vem adiante.
+
+## O ponto em que uma decisão puxa dois lados
+A engenharia de software deu nome a isso em um método de avaliação criado no Software Engineering Institute, o ATAM, sigla em inglês de método de análise de trocas de arquitetura. Ele distingue duas coisas [@kazman2002, p. 3]:
+
+- **Ponto de sensibilidade**: uma decisão de arquitetura que afeta a medida de um atributo de qualidade.
+- **Ponto de troca**: uma decisão que afeta mais de uma medida, algumas para melhor e outras para pior.
+
+A diferença orienta a conversa. Um ponto de sensibilidade se resolve com teste: qual tamanho de memória dá a resposta em 2 segundos? Um ponto de troca não se resolve só com teste, porque depois de medir os dois lados ainda é preciso dizer quanto um vale em relação ao outro. A trava curta na cadeira é um ponto de troca. Ela melhora a garantia de lugar único e piora o tempo de quem espera na fila do caixa.
+
+Os mesmos autores reconheceram um limite do ATAM. As maiores trocas de um sistema grande costumam ser econômicas, e o método não dava orientação sobre isso [@kazman2002, p. 1]. Por esse motivo criaram um segundo método, o CBAM, que põe custo e benefício na conta. Voltaremos a ele com números reais.
+
+## Trocas que se repetem em arquitetura
+Algumas trocas aparecem tanto que vale conhecê-las de antemão. Guilherme Vale e colegas entrevistaram nove profissionais sobre catorze padrões usados com microsserviços, e contaram quantas pessoas citavam cada ganho e cada dor [@vale2022, p. 5-6]. Cinco deles:
+
+| padrão, e quantas pessoas o usavam | ganho mais citado | dor mais citada |
+|---|---|---|
+| ponto único de entrada, *gateway routing* (9) | desacoplamento (7) | ponto único de falha (4) |
+| configuração fora do serviço (8) | desacoplamento e manutenção (6 cada) | complexidade (3) |
+| leitura separada da escrita, CQRS (6) | escala (3) | complexidade (5) |
+| processo auxiliar, *sidecar* (5) | facilidade de monitorar (5) | complexidade de operação (1) |
+| juntar cargas na mesma máquina (5) | escala (5) | nenhuma |
+
+Duas leituras. A primeira: a dor mais comum é "complexidade", uma palavra que não diz quem sofre. Complexidade de operação é uma pessoa acordada às três da manhã. Ao escrever uma troca, substitua "mais complexo" por quem faz o quê a mais.
+
+A segunda é a última linha. Ninguém relatou dor em juntar cargas. Isso quase certamente fala da amostra, de cinco pessoas, e não do padrão: cargas na mesma máquina disputam recursos. **Uma opção sem preço na sua tabela é uma opção que ninguém investigou.** Esta interpretação é da aula.
+
+## Restrição não entra na soma
+Alguns requisitos não se trocam. Se a lei exige meia-entrada, uma opção que não consegue vendê-la está fora, ainda que seja barata e fique pronta amanhã. Eric Smith, em uma tese da Universidade do Arizona dedicada aos estudos de troca em engenharia, separa os requisitos obrigatórios dos que podem ser negociados: os primeiros precisam ser atendidos, ou a alternativa não é viável [@smith2006, p. 27].
+
+Misturar os dois é um erro silencioso. Dê nota 1 em "atende à lei" e peso 5, e a opção ilegal perde só alguns pontos. Um prazo excelente pode compensar esses pontos, e a tabela recomenda descumprir a lei. **O que não pode ser compensado sai da tabela e vira filtro**, aplicado antes.
+
+## Desvantagem não é risco
+A outra confusão frequente é entre o que vai acontecer e o que pode acontecer. Um estudo de 2025, que usaremos na próxima parte, define assim: a desvantagem afeta a solução sempre, como uma licença cara; o risco tem uma probabilidade, e pode nem ocorrer [@borowa2025, p. 5]. "A equipe terá de construir" é uma desvantagem da reserva própria. "A pessoa que conhece o banco pode sair no meio" é um risco. A primeira se aceita ou se recusa. O segundo se aceita, se reduz ou se acompanha.
+
+Quem escreve só os riscos esconde o preço certo atrás do preço possível.
+
+## O peso é uma taxa de câmbio
+Quase toda pessoa responde "a importância" quando perguntam o que é o peso. A resposta produz tabelas erradas, e vale o esforço de trocá-la por outra.
+
+Na soma ponderada, o total de uma opção é
+$$ V(a) = \sum_{i=1}^{n} w_i\, a_i $$
+Suponha que uma opção perca $\Delta_1$ pontos no critério 1 e ganhe $\Delta_2$ no critério 2. O total não muda quando
+$$ w_1 \Delta_1 = w_2 \Delta_2 \quad\Longleftrightarrow\quad \frac{\Delta_2}{\Delta_1} = \frac{w_1}{w_2} $$
+
+A razão entre dois pesos diz quantos pontos de um critério pagam um ponto do outro. É uma taxa de câmbio. No teatro, cadeira única pesa 5 e prazo pesa 3. Logo, um ponto de cadeira única vale 5/3 de ponto de prazo.
+
+Agora dê sentido aos pontos. Digamos que cair de 5 para 4 em cadeira única signifique uma venda repetida por temporada, e que cada ponto de prazo signifique três semanas. São números inventados para a aula. Os pesos 5 e 3 afirmam, então, que a direção aceitaria uma cadeira vendida duas vezes por temporada em troca de abrir a bilheteria cinco semanas antes. **Essa frase pode ser julgada por quem dirige o teatro. "Peso 5" não pode.**
+
+Denis Bouyssou, pesquisador de teoria da decisão no CNRS francês, resume a cautela em uma aula para doutorandos: ao construir esse tipo de modelo por métodos diretos, a importância não tem papel explícito, e a palavra "peso" nem deveria ser pronunciada [@bouyssou, slide 64].
+
+## O peso depende do tamanho da diferença
+Se o peso converte uma escala em outra, ele depende de onde cada escala começa e termina. Uma metanálise de casos reais, assinada por Mika Marttunen, Valerie Belton e Judit Lienert, lembra a definição da teoria do valor: o peso é um fator de escala, que reflete quanto vale percorrer a faixa inteira daquele critério, do pior ao melhor resultado possível [@marttunen2018, p. 4-5].
+
+A consequência surpreende. "Custo é muito importante para nós" não autoriza peso alto em custo. Se as três opções custam entre 100 e 103 mil reais, a diferença é pequena, e o peso do custo deve ser baixo, por mais que a empresa se preocupe com dinheiro. Se custam entre 100 e 600 mil, o mesmo critério merece peso alto. A pergunta certa nunca é "quanto o custo importa?". É "**quanto importa sair de 600 para 100, comparado com sair de nove para seis meses?**". Essa forma de perguntar se chama ponderação por balanço, ou *swing*, porque compara o balanço de um critério com o do outro.
+
+Ralph Keeney, um dos fundadores da área, dedicou um artigo a doze erros frequentes ao definir trocas de valor, com sugestões para evitá-los [@keeney2002]. Só tivemos acesso ao resumo; o artigo é a leitura seguinte para quem vai conduzir esse tipo de conversa.
+
+## O que a soma supõe sem avisar
+Somar notas parece neutro. Não é. A soma só representa as preferências de alguém se elas tiverem certa forma, e a teoria diz qual.
+
+::: definicao Independência entre critérios
+As preferências sobre um grupo de critérios são **independentes** dos demais quando a ordem entre duas opções, que só diferem naquele grupo, não muda se trocarmos o valor comum dos outros critérios.
+:::
+
+::: exemplo Peixe, carne e vinho
+Com vinho branco, uma pessoa prefere peixe a carne. Com vinho tinto, prefere carne a peixe. A preferência sobre o prato depende do vinho [@bouyssou, slide 40]. Nenhuma soma de "nota do prato" com "nota do vinho" reproduz essa ordem. Veja por quê: a primeira preferência exigiria nota maior para o peixe, e a segunda, nota maior para a carne.
+:::
+
+O teorema central da área afirma que, com três critérios ou mais que façam diferença, e sob condições técnicas de continuidade, as preferências podem ser representadas por uma soma **se, e somente se**, a ordem for completa, coerente, e os critérios forem independentes nesse sentido [@bouyssou, slide 61]. Com dois critérios, é preciso ainda uma condição extra [@bouyssou, slide 59].
+
+Em arquitetura, a independência falha mais do que se imagina. Uma cópia do banco em outra região vale muito se houver alguém de plantão para acioná-la, e quase nada se não houver. "Redundância" e "plantão" são o peixe e o vinho. Há duas saídas honestas. A primeira é fundir os dois em um critério só, como "tempo para voltar depois de uma queda". A segunda é comparar pacotes completos, e não peças soltas.
+
+## Três respostas para a mesma dificuldade
+Os métodos que existem diferem em até onde aceitam reduzir a escolha a um número.
+
+| família | o que faz | o que exige de quem decide | quem perde quando dá errado |
+|---|---|---|---|
+| soma com pesos, SMART, CBAM | converte tudo em uma moeda e ordena | dizer a taxa de câmbio | quem está em um critério que foi compensado |
+| comparação qualitativa: Pugh, prós e contras | marca melhor, igual ou pior e procura uma opção híbrida | concordar sobre os critérios | quem sofre uma diferença enorme marcada só como "pior" |
+| métodos de superação, como o ELECTRE | compara aos pares e admite "não dá para comparar" | dizer limites de veto | quem precisava de uma ordem completa |
+
+Davide Falessi, Giovanni Cantone, Rick Kazman e Philippe Kruchten compararam as técnicas propostas para arquitetura de software. Concluíram que não há uma melhor. Cada uma é mais vulnerável a certas dificuldades, e a recomendação deles é escolher a técnica pela dificuldade que se quer evitar [@falessi2011]. É uma troca sobre como fazer trocas.
+
+# imagine
+## Onde a balança ajuda e onde engana
+A balança acerta no ponto principal: os dois apartamentos têm algo a favor, e nenhum prato fica vazio. Ela engana em outro. Em uma balança, o peso está na coisa. Em uma decisão, o peso está em quem escolhe, e duas pessoas honestas olham os mesmos apartamentos e veem a balança pender para lados opostos.
+
+Ela esconde ainda uma suposição mais funda: a de que sempre existe um ponto de equilíbrio. A filosofia discute isso há décadas com um argumento curto. Imagine uma carreira na música e outra no direito, e que nenhuma lhe pareça melhor. Serão iguais? Se fossem, um pequeno aumento de salário no direito deveria decidir a questão. Para muita gente, não decide. Então as duas não eram melhores, nem piores, nem iguais [@hsieh2025]. Há quem conclua que certos valores não têm medida comum. Há quem responda que só falta clareza sobre o que se quer. O debate segue aberto.
+
+Para quem projeta sistemas, o teste do pequeno aumento é útil na prática. Se duas opções parecem empatadas, melhore um pouco uma delas em pensamento, com 5% a menos de custo. Se isso resolver, era empate mesmo, e qualquer desempate serve. **Se não resolver, o total igual está escondendo diferenças que ninguém sabe converter**, e mais uma casa decimal não vai ajudar. É hora de conversar sobre o que cada lado perde.
+
+# preveja
+## A mesma pessoa, duas taxas de câmbio
+A previsão pedida nesta parte tem resposta certa: a conta dá 37 contra 44. A dificuldade maior vem antes dela, na hora de escolher os pesos. O que as pessoas dizem que valorizam muda com o jeito de perguntar.
+
+Um experimento clássico de Amos Tversky, Shmuel Sattath e Paul Slovic, descrito na tese de Smith, usou dois programas de segurança no trânsito. O programa X deixaria 500 mortes por ano e custaria 55 milhões de dólares. O programa Y deixaria 570 e custaria 12 milhões. Quando a pergunta era "qual você escolhe?", 67% ficaram com o X. Quando o custo do X vinha em branco e a pessoa tinha de dizer que valor igualaria os dois, menos de 4% escreveram 55 milhões ou mais [@smith2006, p. 143].
+
+As duas respostas não combinam. Quem escolhe X está dizendo que 70 vidas valem os 43 milhões de diferença. Quem preenche um valor menor está dizendo que não valem. Escolher puxa a atenção para o critério mais nobre; preencher um número puxa a atenção para a proporção. Uma tabela de pesos pede números. Uma reunião pede escolhas. **Não se espante quando a mesma diretoria aprova pesos de manhã e recusa o resultado deles à tarde.**
+
+## Detalhar um critério aumenta o peso dele
+Martin Weber, Franz Eisenführ e Detlof von Winterfeldt pediram a participantes que distribuíssem pesos em árvores com três objetivos, detalhados em três, quatro, cinco ou seis atributos. As partes mais detalhadas receberam peso significativamente maior do que as menos detalhadas, com várias técnicas de ponderação [@weber1988].
+
+Pense em como nasce a tabela de uma equipe técnica. "Segurança" vira quatro linhas, porque há uma especialista na sala. "Experiência de quem compra" vira uma, porque ninguém da bilheteria foi convidado. Ninguém agiu de má-fé, e a tabela já nasceu inclinada.
+
+## Mudar a faixa e não mudar o peso
+O segundo erro previsível é o oposto da regra da parte anterior. Rüdiger von Nitzsch e Martin Weber variaram a faixa de resultados de um critério. A teoria exige que o peso acompanhe a faixa. As pessoas ajustaram menos do que deveriam, nos dois métodos testados [@nitzsch1993].
+
+Junte os dois achados e você tem um roteiro de erro que se repete: a equipe reaproveita os pesos do projeto passado, com outras faixas de custo e de prazo, e não percebe que mudou de opinião sem querer.
+
+## A lista de opções nasce curta, e ninguém sente falta
+A tabela só compara o que está nela. Quantas opções uma pessoa competente deixa de fora? Antonio Dacorso mediu isso na tese de doutorado que defendeu na USP. Ele apresentou o caso de uma decisão estratégica a 174 alunos de MBA, de quatro escolas da Grande São Paulo. Depois juntou as respostas de todos em uma árvore de alternativas possíveis.
+
+No grupo de controle, cada pessoa gerou em média cinco alternativas. Elas cobriam 39% dos galhos principais da árvore e 17% dos ramos menores [@dacorso2004, p. 116]. A experiência declarada com problemas parecidos não fez diferença estatística [@dacorso2004, p. 115].
+
+O autor testou dois remédios conhecidos. Um deles era separar o momento de criar opções do momento de julgá-las, conselho repetido em qualquer oficina. A média foi de 3,53 para 3,89 alternativas, depois de um ajuste. A diferença é pequena e pode ser acaso: o valor-p foi 0,16 [@dacorso2004, p. 127-128]. As hipóteses não foram aceitas. O resultado não prova que o conselho seja inútil. Prova que ele merece menos confiança do que recebe.
+
+O que a árvore mostrou de mais útil está no método. **Nenhuma pessoa viu o quadro inteiro, e o conjunto das pessoas viu muito mais.** Peça opções por escrito, em separado, antes da reunião, e junte. É barato, e não depende de ninguém ser mais criativo.
+
+## Como quem decide arquitetura decide de verdade
+Sandun Dasanayake e colegas entrevistaram dez pessoas responsáveis por arquitetura em três empresas europeias de pequeno e médio porte. Só uma disse usar um método ao menos semiformal. Cinco times escolhiam a opção que atendesse a critérios combinados antes, três comparavam prós e contras, e dois ficavam com a primeira opção satisfatória [@dasanayake2015, p. 5-6]. Entre os apoios que cada pessoa citou para as próprias decisões, a experiência apareceu em nove casos e a intuição em sete [@dasanayake2015, p. 6]. Quatro delas apontaram o risco que vinha junto: deixar passar uma solução melhor [@dasanayake2015, p. 7].
+
+São dez entrevistas em três empresas, o que serve para descrever e não para generalizar. Um questionário de 2026, com 54 pessoas de empresas diferentes, acrescenta um dado sobre quem está na sala. Vinte e uma disseram que uma pessoa arquiteta participa com frequência das decisões, e só dezesseis tinham alguém com esse cargo no time [@borowa2026, p. 8]. Para as autoras e o autor, há arquitetas e arquitetos informais. Se o critério de quem vota na tabela for o cargo, parte de quem decide fica de fora.
+
+## A experiência não protege
+O palpite natural é que gente experiente erra menos nesse tipo de julgamento. Klara Borowa, Rodrigo Rebouças de Almeida e Marion Wiese testaram um treino de três técnicas: listar mais de uma solução, dizer ao menos uma desvantagem de cada e dizer ao menos um risco. Participaram 16 estudantes e 20 profissionais, em pares do mesmo projeto. Uma pessoa de cada par recebeu o treino e a outra não. Depois, cada uma discutiu em voz alta melhorias na arquitetura que conhecia [@borowa2025, p. 4-5].
+
+| medida, média por pessoa | sem treino | com treino | valor-p |
+|---|---|---|---|
+| afirmações enviesadas | 49,9% | 23,1% | 0,0008 |
+| desvantagens citadas | 2,75 | 5,00 | 0,0123 |
+| vezes em que listou várias opções | 1,75 | 3,81 | 0,0018 |
+| argumentos contra uma opção | 3,25 | 7,28 | 0,0022 |
+| riscos citados | 2,13 | 3,25 | 0,0692 |
+
+Os números são da tabela V do estudo [@borowa2025, p. 7] e excluem dois pares do piloto. Três resultados merecem atenção. O aumento dos riscos citados não foi estatisticamente significativo. O viés de confirmação, que é procurar só o que apoia a escolha já feita, também não caiu de modo significativo. E os profissionais mostraram **mais** vieses do que os estudantes, com e sem treino. O grupo que fez o estudo sugere que o apego ao sistema em que se trabalhou por anos explique isso [@borowa2025, p. 8-9].
+
+Os limites: as pessoas eram voluntárias, a classificação das falas depende de quem as lê, e contar frases enviesadas é uma simplificação do pensamento [@borowa2025, p. 10]. Também não se mediu se as decisões ficaram melhores. O estudo mostra que o *raciocínio* muda. É menos do que gostaríamos, e já justifica a linha "Preço" que o programa desta aula imprime.
+
+# rodar
+## Quanto falta para a decisão virar
+A conta da aula dá um vencedor. Uma diretoria precisa de mais uma informação: quanto a opinião dela teria de mudar para o vencedor ser outro. Isso tem fórmula.
+
+::: teorema Ponto de virada de um peso
+Sejam $a$ e $b$ duas opções, $F = V(a) - V(b)$ a folga entre os totais e $d_k = a_k - b_k$ a diferença no critério $k$. Mantidos os outros pesos, as duas empatam quando o peso do critério $k$ vale
+$$ w_k^{*} = w_k - \frac{F}{d_k} \qquad (d_k \ne 0) $$
+De um lado de $w_k^{*}$ vence $a$; do outro, vence $b$. Portanto, ao variar um peso só, cada par de opções troca de ordem no máximo uma vez.
+:::
+
+::: demonstracao
+Trocar $w_k$ por $w_k + t$ muda a folga para $F + t\,d_k$, porque os outros termos não se alteram. Essa função de $t$ é uma reta com inclinação $d_k \ne 0$, e uma reta assim corta o zero uma única vez, em $t = -F/d_k$. O sinal da folga é um antes desse ponto e o oposto depois.
+:::
+
+```python rodar
+PESOS = {"cadeira única": 5, "prazo": 3, "custo": 2}
+PROPRIA = {"cadeira única": 5, "prazo": 3, "custo": 5}
+SERVICO = {"cadeira única": 4, "prazo": 5, "custo": 1}
+
+
+def ponto_de_virada(criterio):
+    folga = sum(PESOS[c] * (PROPRIA[c] - SERVICO[c]) for c in PESOS)
+    ganho = PROPRIA[criterio] - SERVICO[criterio]
+    return PESOS[criterio] - folga / ganho
+
+
+for criterio, peso in PESOS.items():
+    virada = ponto_de_virada(criterio)
+    aviso = "" if virada >= 0 else " (impossível)"
+    print(f"{criterio:14} hoje {peso} empata em {virada:.1f}{aviso}")
+```
+
+Três leituras saem daqui. No prazo, a virada está em 6,5: a direção teria de dar ao prazo mais peso do que à cadeira única. No custo, está em 0,2: o serviço só venceria se o custo quase não importasse. E na cadeira única, o ponto de empate é negativo. Como peso negativo não faz sentido, **nenhum peso de cadeira única muda essa escolha**. A reunião que discutir por uma hora se esse peso deve ser 4 ou 5 está discutindo algo que não decide nada.
+
+A tabela serve, então, para decidir *o que vale a pena discutir*. É um uso melhor do que o de dar a resposta.
+
+## Todos os pesos de uma vez
+Mexer em um peso por vez não mostra o que acontece quando dois mudam juntos. Com três critérios, dá para testar tudo. O programa experimenta todos os pesos inteiros de 1 a 10 e conta quem vence. Depois, acrescenta o critério que faltava, "aguentar o pico", com notas inventadas para a aula.
+
+```python rodar
+from itertools import product
+
+OPCOES = {
+    "reserva própria": (5, 3, 5),
+    "fila": (4, 2, 4),
+    "serviço": (4, 5, 1),
+}
+
+
+def vitorias(opcoes, criterios):
+    conta = {nome: 0 for nome in opcoes} | {"empate": 0}
+    for pesos in product(range(1, 11), repeat=criterios):
+        total = {nome: sum(p * n for p, n in zip(pesos, notas)) for nome, notas in opcoes.items()}
+        maior = max(total.values())
+        donas = [nome for nome in total if total[nome] == maior]
+        conta[donas[0] if len(donas) == 1 else "empate"] += 1
+    return conta
+
+
+print("três critérios:", vitorias(OPCOES, 3))
+pico = {"reserva própria": 2, "fila": 5, "serviço": 4}
+com_pico = {nome: OPCOES[nome] + (pico[nome],) for nome in OPCOES}
+print("com o pico:", vitorias(com_pico, 4))
+```
+
+Na primeira linha, a fila tem zero vitórias em mil combinações. Era de esperar: ela é dominada, e a parte "Linha a linha" prova que nenhum peso a salva. Na segunda linha, a fila vence mais de um terço das vezes. **Um critério a mais fez o que nenhum ajuste de peso faria.**
+
+Cuidado com a leitura dessas contagens. "Vence em 87% das combinações" não é "tem 87% de chance de ser a certa". A contagem trata todos os pesos de 1 a 10 como igualmente plausíveis, e isso é uma suposição do programa. O número serve para comparar a firmeza de duas decisões, não para anunciar certeza.
+
+## E se as notas estiverem erradas?
+Os pesos são opinião, e as notas também. "Prazo 3" veio da estimativa de alguém. O programa deixa cada nota subir ou descer um ponto, dentro da escala, e refaz a conta com os pesos da aula.
+
+```python rodar
+from itertools import product
+
+PESOS = (5, 3, 2)
+PROPRIA = (5, 3, 5)
+SERVICO = (4, 5, 1)
+
+
+def faixa(nota):
+    return [n for n in (nota - 1, nota, nota + 1) if 1 <= n <= 5]
+
+
+def contar():
+    vence, empata, total = 0, 0, 0
+    for a in product(*map(faixa, PROPRIA)):
+        for b in product(*map(faixa, SERVICO)):
+            folga = sum(p * (x - y) for p, x, y in zip(PESOS, a, b))
+            vence += folga > 0
+            empata += folga == 0
+            total += 1
+    return vence, empata, total
+
+
+vence, empata, total = contar()
+print(f"{total} combinações de notas")
+print(f"reserva própria vence em {vence} ({vence / total:.0%})")
+print(f"empata em {empata}, perde em {total - vence - empata}")
+```
+
+A reserva própria vence em 70% das combinações. É uma vantagem, e está longe de ser unanimidade. Quem disser à direção que a decisão é "44 a 37" está mostrando uma precisão que as notas não têm. Quem disser "ela vence, a menos que tenhamos errado duas ou três notas para o mesmo lado" está dizendo o que se sabe.
+
+A pergunta seguinte é onde gastar uma semana de investigação. A resposta sai da mesma lógica: na nota que, mudando um ponto, mais mexe na folga, e que a equipe conhece menos. Aqui os pesos dizem que um ponto em cadeira única mexe 5, e a equipe pode testar essa garantia com um protótipo em poucos dias.
+
+## A nota média esconde o azar
+Há uma incerteza que não vem de estimar mal. Uma opção pode dar resultado diferente a cada vez. Suponha dois desenhos com nota 8 em disponibilidade. O primeiro entrega 8 sempre. O segundo entrega 10 em oito de cada dez meses e 0 nos outros dois. A média é a mesma: 0,8 × 10 + 0,2 × 0 = 8. Para um blog, tanto faz. Para a venda de ingressos na semana da estreia, um mês com nota 0 pode fechar o teatro.
+
+A soma ponderada, sozinha, não distingue os dois. Quem precisa distinguir tem duas saídas: criar um critério para o pior caso ("maior tempo parado em uma temporada") ou pôr um limite como filtro ("nunca mais de duas horas"). As duas obrigam a dizer quanto azar se aceita, e essa resposta pertence a quem responde pelo teatro.
+
+## Um caso real em que a incerteza trocou a primeira colocada
+O sistema que processa dados dos satélites de observação da Terra da NASA recebia centenas de gigabytes por dia. Seu gerente tinha verba anual limitada e muitas melhorias desejadas. A equipe aplicou o CBAM: distribuiu 100 votos entre dez cenários, deu utilidade de 0 a 100 a cada nível de resposta e calculou, para dez estratégias, o benefício dividido pelo custo [@kazman2002, p. 9-15].
+
+Na primeira rodada, a campeã foi "guardar o pedido assim que ele chega", com retorno 0,79. Na segunda, a equipe listou riscos. O banco de dados escolhido podia sair de linha, a interface nova podia exigir muito mais código, e assim por diante. Com os riscos, o custo máximo dessa estratégia foi de 1.200 para cerca de 7.150 [@kazman2002, p. 17-19]. O programa refaz a comparação com cinco das dez estratégias.
+
+```python rodar
+# benefício, custo estimado, retorno mínimo e máximo com riscos
+ESTRATEGIAS = {
+    "1 guardar o pedido logo": (950, 1200, 0.119, 0.790),
+    "2 dividir pedido grande": (200, 400, 0.409, 0.611),
+    "3 juntar pedidos pequenos": (275, 400, 0.563, 0.840),
+    "8 avisar falha de verdade": (150, 300, 0.409, 0.611),
+    "9 seguir cada item": (225, 1000, 0.123, 0.275),
+}
+
+print(f"{'estratégia':26} sem risco  com risco")
+for nome, (ganho, custo, pior, melhor) in ESTRATEGIAS.items():
+    antes = ganho / custo
+    depois = (pior + melhor) / 2
+    print(f"{nome:26} {antes:9.2f} {depois:10.2f}")
+```
+
+A primeira colocada caiu para quarto lugar. A terceira estratégia, mais modesta e sem nenhum risco listado, passou a liderar. O relatório vai além e calcula a chance de cada ordem estar errada: a probabilidade de a antiga campeã ser melhor do que a nova ficou em 23%. A regra prática proposta ali é boa: se essa probabilidade entre duas opções ficar entre 40% e 60%, prefira gastar mais esforço em estimar do que escolher [@kazman2002, p. 20].
+
+```svg alt="Dois eixos verticais, sem risco e com risco. Guardar o pedido logo desce de 0,79 para 0,45. Juntar pedidos pequenos fica perto de 0,70 e passa a ser a primeira. Dividir pedido grande fica perto de 0,50, e seguir cada item, perto de 0,20" legenda="Cada linha é uma estratégia do caso da NASA. À esquerda, o retorno sem riscos; à direita, com eles. A linha que despenca é a que parecia melhor."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M120 48V262M282 48V262" stroke="#475569" stroke-width="2"/><text x="120" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">sem risco</text><text x="282" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">com risco</text><path d="M120 53L282 155" stroke="#fb8b8b" stroke-width="3"/><circle cx="120" cy="53" r="6" fill="#fb8b8b"/><circle cx="282" cy="155" r="6" fill="#fb8b8b"/><text x="108" y="58.0" font-size="15" text-anchor="end" fill="#fb8b8b">0,79</text><text x="294" y="172" font-size="15" text-anchor="start" fill="#fb8b8b">0,45 guardar</text><path d="M120 83L282 80" stroke="#34d399" stroke-width="3"/><circle cx="120" cy="83" r="6" fill="#34d399"/><circle cx="282" cy="80" r="6" fill="#34d399"/><text x="108" y="88.00000000000003" font-size="15" text-anchor="end" fill="#34d399">0,69</text><text x="294" y="85" font-size="15" text-anchor="start" fill="#34d399">0,70 juntar</text><path d="M120 140L282 137" stroke="#6aaeff" stroke-width="3" stroke-dasharray="6 4"/><circle cx="120" cy="140" r="6" fill="#6aaeff"/><circle cx="282" cy="137" r="6" fill="#6aaeff"/><text x="108" y="145.0" font-size="15" text-anchor="end" fill="#6aaeff">0,50</text><text x="294" y="136" font-size="15" text-anchor="start" fill="#6aaeff">0,51 dividir</text><path d="M120 221L282 230" stroke="#c084fc" stroke-width="3" stroke-dasharray="2 4"/><circle cx="120" cy="221" r="6" fill="#c084fc"/><circle cx="282" cy="230" r="6" fill="#c084fc"/><text x="108" y="226.0" font-size="15" text-anchor="end" fill="#c084fc">0,23</text><text x="294" y="235" font-size="15" text-anchor="start" fill="#c084fc">0,20 seguir</text></svg>
+```
+
+Repare em dois detalhes de método. A equipe usou votos em múltiplos de cinco, porque achou que mais precisão não se justificava [@kazman2002, p. 11]. E decidiu os pesos por consenso, conversando, em vez de votar em separado como o método pedia [@kazman2002, p. 11]. A segunda escolha tem um preço, que a parte "Quebre" discute.
+
+# linhas
+## A linha 9 por dentro
+A linha 9 do programa multiplica e soma. Tudo que é bom e tudo que é perigoso no método está ali. Esta parte prova quatro fatos sobre essa linha.
+
+## Fato 1: opção dominada nunca ganha
+::: lema Dominada não vence com peso nenhum
+Se $a$ domina $b$ e todos os pesos são positivos, então $V(a) > V(b)$.
+:::
+
+::: demonstracao
+A diferença é $V(a) - V(b) = \sum_i w_i (a_i - b_i)$. Pela dominância, nenhum termo é negativo. Pelo menos um critério tem $a_i > b_i$ e, como $w_i > 0$, esse termo é positivo. A soma é positiva.
+:::
+
+O valor prático é a ordem do trabalho. Procure dominadas **antes** de discutir pesos. Cada uma que sai encurta a reunião, sem ofender opinião alguma sobre o que importa mais. E cada uma que era defendida por alguém sério revela um critério esquecido.
+
+## Fato 2: há opções boas que nenhum peso escolhe
+O contrário do lema seria confortável: se uma opção não é dominada, algum conjunto de pesos a escolheria. É falso. Imagine três desenhos com notas de 0 a 10 em rapidez e em economia:
+
+| desenho | rapidez | economia |
+|---|---|---|
+| veloz | 9 | 1 |
+| econômico | 1 | 9 |
+| equilibrado | 4 | 4 |
+
+O equilibrado não é dominado por ninguém: vence o veloz em economia e o econômico em rapidez.
+
+::: teorema A opção do meio que a soma não enxerga
+Com quaisquer pesos $w_1, w_2 \ge 0$, não ambos nulos, o equilibrado nunca tem o maior total.
+:::
+
+::: demonstracao
+Os totais são $9w_1 + w_2$, $w_1 + 9w_2$ e $4w_1 + 4w_2$. A média dos dois primeiros é
+$$ \frac{(9w_1 + w_2) + (w_1 + 9w_2)}{2} = 5w_1 + 5w_2 > 4w_1 + 4w_2 $$
+O maior de dois números é pelo menos a média deles. Logo, um dos extremos sempre supera o equilibrado.
+:::
+
+O fato é geral e bem conhecido em otimização. A soma ponderada só encontra opções na parte convexa da fronteira; as que ficam em uma reentrância permanecem invisíveis, e testar mais pesos não resolve [@weck2010, slide 7]. Em linguagem de reunião: **a soma tem uma queda por extremos**.
+
+```svg alt="Plano com rapidez na horizontal e economia na vertical. Os pontos veloz, em 9 e 1, e econômico, em 1 e 9, são ligados por uma reta tracejada. O ponto equilibrado, em 4 e 4, fica abaixo da reta" legenda="Uma soma com pesos escolhe empurrando uma reta para cima e para a direita. O último ponto tocado vence. O equilibrado fica atrás da linha tracejada e nunca é o último."
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><path d="M50 28V262H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M50 42L360 262" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="81" cy="64" r="9" fill="#34d399"/><rect x="321" y="232" width="16" height="16" fill="#6aaeff"/><path d="M174 163l11 19h-22z" fill="#fb8b8b"/><path d="M186 164L199 158" stroke="#fb8b8b" stroke-width="2"/><text x="97" y="68" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">econômico</text><text x="327" y="222" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">veloz</text><text x="174" y="202" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">equilibrado</text><text x="235" y="134" font-size="15" text-anchor="start" fill="#facc15">o equilibrado não</text><text x="235" y="154" font-size="15" text-anchor="start" fill="#facc15">chega até a linha</text><text x="380" y="286" font-size="15" text-anchor="end" fill="#a9b7c6">rapidez →</text><text x="12" y="20" font-size="15" text-anchor="start" fill="#a9b7c6">economia ↑</text></svg>
+```
+
+Isso importa porque o equilibrado costuma ser o que as pessoas querem. Quem acha inaceitável uma nota 1 em qualquer critério não está sendo incoerente. Está dizendo que a taxa de câmbio não é constante: sair de 1 para 2 vale muito mais do que sair de 8 para 9. Há três remédios. Transformar "no mínimo 3 em tudo" em filtro. Converter as notas em utilidade antes de somar, com uma curva que dê mais valor aos primeiros pontos. Ou usar um método que compare o pior critério de cada opção. O CBAM faz o segundo: pede às pessoas uma curva de utilidade para cada resposta, que pode ser reta, encurvada ou em degrau [@kazman2002, p. 24-25].
+
+## Fato 3: um concorrente ruim pode trocar o vencedor
+As notas de 1 a 5 da aula foram dadas por pessoas. Muitas planilhas as calculam: a pior opção recebe 0, a melhor recebe 1, e o resto fica no meio, em proporção. Parece mais objetivo. Veja o que acontece quando chega uma terceira proposta, cara, que ninguém pensa em contratar.
+
+```python rodar
+CUSTO = {"A": 100, "B": 200}  # mil reais por ano; menos é melhor
+PRAZO = {"A": 9, "B": 6}  # meses; menos é melhor
+
+
+def nota(valores, quem):
+    pior, melhor = max(valores.values()), min(valores.values())
+    return (pior - valores[quem]) / (pior - melhor)
+
+
+def placar(custo, prazo):
+    return {quem: round(0.6 * nota(custo, quem) + 0.4 * nota(prazo, quem), 2) for quem in custo}
+
+
+print("só A e B:  ", placar(CUSTO, PRAZO))
+print("com C cara:", placar(CUSTO | {"C": 600}, PRAZO | {"C": 8}))
+```
+
+Com duas propostas, A vence por 0,6 a 0,4. Entra C, que custa seis vezes o preço de A, e B passa à frente, por 0,88 a 0,6. A e B não mudaram em nada. C não ganha de ninguém.
+
+A explicação está na taxa de câmbio. Sem C, o peso 0,6 do custo cobria uma faixa de 100 mil. Com C, os mesmos 0,6 passaram a cobrir 500 mil. Cada mil reais perdeu quatro quintos do valor, e ninguém decidiu isso. É o erro da faixa, que vimos em "Preveja", cometido por uma fórmula em vez de uma pessoa.
+
+A literatura chama o fenômeno de reversão de ordem, e ele motivou uma das disputas mais longas da área. James Dyer argumentou, em 1990, que as ordens produzidas pelo processo hierárquico analítico, o AHP, eram arbitrárias, e atribuiu a falha à ideia de que os pesos do alto da hierarquia podem ser definidos sem olhar os níveis de baixo [@dyer1990]. O AHP, criado por Thomas Saaty, tira pesos de comparações aos pares e é um dos métodos mais usados no mundo.
+
+::: debate Trocar de ordem é sempre defeito?
+David Zalkind separa dois casos [@zalkind2008, p. 2-5]. No primeiro, a opção nova **traz informação**. Ele recupera uma história de Luce e Raiffa: em um restaurante desconhecido, um cliente pede salmão, por precaução. O garçom volta e avisa que também há escargot e rã. O cliente detesta os dois e, mesmo assim, troca o salmão pelo filé. Faz sentido: um restaurante que serve escargot provavelmente sabe preparar um filé. No segundo caso, a troca é um **artefato da conta**, e aí é defeito.
+
+O programa acima mostra o segundo caso. Uma proposta cara de verdade poderia produzir o primeiro, se revelasse, por exemplo, que A deixou de orçar a manutenção.
+:::
+
+A defesa é fixar a escala antes de abrir as propostas: "100 mil vale 5, 600 mil vale 1". Assim, um concorrente a mais não move a régua.
+
+## Fato 4: pesos iguais são melhores do que parecem, até a final
+Em 1979, Robyn Dawes reuniu estudos em que uma soma com pesos **iguais** previa resultados melhor do que especialistas julgando caso a caso. Em um deles, sobre o desempenho de estudantes de pós-graduação avaliado depois por docentes, a soma simples de três indicadores teve correlação 0,48 com o resultado. A avaliação da comissão de admissão teve 0,19 [@dawes1979, p. 572]. A comparação com a comissão usou só 23 dos 111 estudantes, o que pede cautela.
+
+A tese dele não é que especialistas não servem. As pessoas são boas em escolher *o que* olhar e em codificar isso. São ruins em juntar várias informações de cabeça [@dawes1979, p. 573]. Uma boa divisão de trabalho deixa para as pessoas os critérios e as notas, e para a conta, a soma.
+
+É tentador concluir que discutir pesos em arquitetura é perda de tempo. Dois motivos impedem. O primeiro é que Dawes tinha um resultado para conferir, a avaliação posterior. Em arquitetura quase nunca se sabe o que teria acontecido com a opção recusada. O segundo está em uma ressalva do próprio artigo: a insensibilidade aos pesos parece valer enquanto as variáveis não tiverem correlação negativa entre si [@dawes1979, p. 577].
+
+E é exatamente esse o caso das finalistas de uma decisão. O programa gera todas as opções com duas notas de 1 a 5 e soma até 7, para imitar um orçamento limitado. Depois descarta as dominadas.
+
+```python rodar
+from itertools import product
+from statistics import correlation
+
+
+def nao_dominadas(opcoes):
+    def pior(a, b):
+        return a != b and all(x <= y for x, y in zip(a, b))
+
+    return [a for a in opcoes if not any(pior(a, b) for b in opcoes)]
+
+
+# toda opção com duas notas de 1 a 5 e soma até 7
+todas = [o for o in product(range(1, 6), repeat=2) if sum(o) <= 7]
+finalistas = nao_dominadas(todas)
+for nome, grupo in [("todas", todas), ("finalistas", finalistas)]:
+    ligacao = correlation(*zip(*grupo))
+    print(f"{nome}: {len(grupo)} opções, correlação {ligacao:.2f}")
+print("finalistas:", finalistas)
+```
+
+Entre todas as opções, a correlação já é negativa, por causa do limite. Entre as que sobram depois do descarte, é a pior possível: cada ponto ganho em um critério custa um ponto no outro. **Quanto melhor o trabalho de eliminar opções ruins, mais os pesos passam a decidir sozinhos.** Esta conclusão é da aula, e não de Dawes. Ela junta a ressalva dele com a definição de dominância.
+
+Fica uma regra de uso. Com muitas opções, no começo, pesos iguais já separam as candidatas sérias, e discutir decimais é desperdício. Com duas ou três finalistas, o peso é a decisão, e deve ser tomado por quem responde por ela.
+
+# quebre
+A parte curta mostrou uma escala invertida. Aquele erro está na planilha, e uma revisão atenta o encontra. Os desta parte não aparecem na planilha.
+
+## Pesos anunciados e não usados: o avião-tanque
+Em 2008, a Força Aérea dos Estados Unidos escolheu a proposta da Northrop Grumman para seus novos aviões de reabastecimento. A Boeing contestou. O órgão de controle do Congresso, o GAO, examinou o registro da decisão e deu razão à Boeing em alguns pontos, embora tenha negado muitos outros [@gao2008].
+
+O primeiro ponto aceito interessa a esta aula. O edital dizia que certos requisitos eram mais importantes do que outros, em ordem decrescente. O relatório de avaliação repetia essa ordem na abertura. Depois, ao comparar as propostas, listava as vantagens de cada empresa sem dizer a que nível de importância pertenciam. As vantagens da Boeing estavam, em sua maioria, nos requisitos mais importantes; as da concorrente, nos menos importantes. O GAO escreveu que não encontrou, nos documentos da época, nada que mostrasse consideração relevante desses pesos. Recomendou reabrir a disputa [@gao2008].
+
+Note o que a decisão **não** diz. Ela não afirma que o avião escolhido era pior. Afirma que o caminho entre critérios e escolha não estava no papel. Uma decisão talvez acertada caiu porque ninguém conseguiu reconstituí-la.
+
+::: exemplo O mesmo defeito em um comitê de arquitetura
+A apresentação abre com "nossos princípios: segurança, depois custo, depois prazo". Seguem oito páginas de vantagens da opção preferida, quase todas de prazo. Ninguém mentiu. Quem ouve sai com a impressão de que os princípios foram aplicados. O teste é pedir, ao lado de cada vantagem, o nome do critério e o peso dele.
+:::
+
+## A opção que ninguém perguntou se existia: a migração do TSB
+Em abril de 2018, o banco britânico TSB passou seus clientes, cerca de cinco milhões, para uma plataforma nova, quase tudo em um só fim de semana. Muitos ficaram sem conseguir usar a conta direito. O conselho do banco encomendou uma investigação ao escritório de advocacia Slaughter and May. O relatório, de outubro de 2019, tem um capítulo inteiro sobre a escolha entre migrar de uma vez e migrar em fases [@slaughter2019, p. 60-68].
+
+O capítulo começa por uma tabela de trocas. Migrar de uma vez evita manter duas plataformas, sai mais barato e termina antes. Em troca, o volume total chega no primeiro dia, e um defeito que escapou dos testes atinge todo mundo. Migrar em fases inverte cada item [@slaughter2019, p. 62]. Havia também quatro jeitos de dividir: por produto, por funcionalidade, por grupo de clientes e entre clientes novos e antigos [@slaughter2019, p. 61]. **As opções não eram duas. Eram combinações de quatro.**
+
+O que se fez com essas trocas é a parte instrutiva.
+
+- A migração de uma vez já era a suposição do grupo controlador antes da compra do banco [@slaughter2019, p. 61].
+- Em outubro de 2015, um membro independente do conselho perguntou se aquilo já estava decidido. A ata registra que seria preciso trazer as trocas de risco para a discussão. O relatório não encontrou essa discussão [@slaughter2019, p. 62-63].
+- Um documento de dezembro de 2015 analisou a divisão por produto. Ao que parece, não chegou ao conselho [@slaughter2019, p. 63].
+- Entrevistados disseram que o antigo dono da plataforma, o Lloyds, não aceitaria uma migração em fases. O TSB acabou reconhecendo que nunca houve conversa formal com o Lloyds sobre isso. O Lloyds declarou que teria apoiado [@slaughter2019, p. 66].
+
+O último item vale por um curso. A opção em fases foi eliminada por um filtro que ninguém testou. "O fornecedor não deixa", "a segurança não aprova" e "o regulador não aceita" são filtros de verdade quando há uma resposta por escrito. Sem ela, são palpites com poder de veto.
+
+Três cuidados com o caso. O relatório não diz que migrar de uma vez era o caminho errado: poderia ter funcionado com os cuidados certos [@slaughter2019, p. 5]. Também não é possível saber que condições o Lloyds teria imposto [@slaughter2019, p. 66]. E o banco contestou a importância dada ao tema [@slaughter2019, p. 67]. O que fica sem defesa é a falta de comparação. A aula [aula:adr] volta ao mesmo caso pelo lado do registro, e a [aula:bigbang] trata da migração em si.
+
+## O peso escondido na estrutura
+O achado de Weber sobre critérios detalhados veio de laboratório. Marttunen, Belton e Lienert procuraram o efeito em 61 casos reais de meio ambiente e energia. Em 71% dos 103 conjuntos de pesos analisados, os critérios do ramo **menos** detalhado tinham peso médio maior do que os do ramo mais detalhado [@marttunen2018, p. 22].
+
+Parece contradizer o laboratório, e a diferença ensina. Nesses casos, o peso costuma ser dado primeiro ao ramo e depois repartido. Um ramo com oito itens divide sua fatia por oito. Quando o peso é dado item a item, o ramo detalhado soma mais. **Nos dois procedimentos, o formato da lista está decidindo, e em direções opostas.** Não há estrutura neutra.
+
+```svg alt="Duas barras. Na primeira, dois critérios com pesos iguais, custo com 50 por cento e risco com 50 por cento. Na segunda, risco foi dividido em três linhas de 25 por cento cada, e custo caiu para 25 por cento" legenda="A mesma equipe, com pesos iguais para cada linha. Ao dividir risco em três linhas, risco passou de 50% para 75% do total, sem que ninguém mudasse de opinião."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="30" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Antes: duas linhas</text><rect x="16" y="42" width="184" height="48" fill="#6aaeff"/><rect x="200" y="42" width="184" height="48" fill="#fb8b8b"/><text x="108" y="72" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">custo 50%</text><text x="292" y="72" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">risco 50%</text><text x="16" y="136" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Depois: risco em três linhas</text><rect x="16" y="148" width="90" height="48" fill="#6aaeff"/><rect x="108" y="148" width="90" height="48" fill="#fb8b8b"/><text x="153" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><rect x="200" y="148" width="90" height="48" fill="#fb8b8b"/><text x="245" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><rect x="292" y="148" width="90" height="48" fill="#fb8b8b"/><text x="337" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><text x="61" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><text x="61" y="216" font-size="15" text-anchor="middle" fill="#6aaeff">custo</text><text x="153" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">invasão</text><text x="245" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">queda</text><text x="337" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">perda</text><text x="246" y="240" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">risco agora soma 75%</text></svg>
+```
+
+O teste leva um minuto. Some os pesos por assunto e leia em voz alta: "segurança tem 40%, quem compra tem 5%. É isso que queremos dizer?". Os autores lembram um limite que vale para todo este campo: quando dois métodos de ponderação divergem, não há como saber qual reflete a opinião verdadeira das pessoas [@marttunen2018, p. 10].
+
+## O que as avaliações reais mais encontram é ausência
+Len Bass e colegas do Software Engineering Institute analisaram os relatórios finais de 18 avaliações feitas com o ATAM entre 2000 e 2005. Delas saíram 99 temas de risco. Os riscos de **omissão**, decisões que ninguém tomou e investigações que ninguém fez, eram o dobro dos que vinham de uma escolha feita [@bass2006, p. 1-2]. O grupo procurou também relação entre declarar desempenho como objetivo e ter riscos de desempenho. A correlação foi de 0,19 [@bass2006, p. 17]. O relatório lê isso como ausência de relação; com 18 casos, é mais prudente dizer que não dá para saber.
+
+Os sistemas não são amostra do setor. Doze eram do Departamento de Defesa dos Estados Unidos, e só passa por esse tipo de avaliação quem é grande ou complexo o bastante para pagar por ela [@bass2006, p. 1 e 13]. Com essa ressalva, o achado combina com o caso da fila: **o perigo maior de uma tabela é a linha que não está nela**. Depois de preencher tudo, reserve dez minutos para uma pergunta só: que situação ruim não aparece em critério nenhum?
+
+## A ordem da pauta escolhe o vencedor
+Sem tabela, muitos comitês comparam aos pares: "A ou B? Agora o vencedor contra C." Parece justo. Suponha três pessoas e três opções:
+
+| pessoa | primeira | segunda | terceira |
+|---|---|---|---|
+| Yara, de operação | A | B | C |
+| Davi, de produto | B | C | A |
+| Lin, de segurança | C | A | B |
+
+Por maioria, A vence B, com os votos de Yara e Lin. B vence C, com Yara e Davi. E C vence A, com Davi e Lin. O grupo prefere A a B, B a C e C a A. Cada pessoa é coerente, e a maioria anda em círculo. O fato é conhecido desde o marquês de Condorcet, no século XVIII, e leva o nome dele [@pacuit2019].
+
+Agora veja o poder de quem monta a pauta. Se a reunião começar por A contra B, A passa e perde para C: vence C. Se começar por B contra C, vence A. Se começar por C contra A, vence B. **As mesmas três pessoas, os mesmos votos, três resultados.** Quem coordena pode nem perceber que decidiu.
+
+A tabela com critérios não elimina todo problema de agregação, mas tira este: compara todas as opções de uma vez e pede intensidade, além de ordem. Se o seu comitê vota aos pares, registre a ordem das votações ao lado do resultado e pergunte o que aconteceria na ordem inversa.
+
+## A tabela feita depois da escolha
+A dissertação de Ivanildo Calado Júnior, na UFPE, acompanhou a escolha de uma ferramenta de análise de dados em uma operadora de planos de saúde. A empresa já havia comprado uma ferramenta sem processo criterioso e sofria com a implantação. Aplicado o método, com seis critérios e pesos pela técnica SMARTS, outra ferramenta venceu. No fim do trabalho, a operadora usava a nova e ainda tentava terminar de implantar a antiga [@calado2010, p. 52].
+
+O caso é contado como sucesso do método, e em parte é. Ele mostra também o que a tabela não faz: não desfaz um contrato assinado. É um caso só, com um decisor, e a variação testada nos pesos foi de cinco pontos em cada nota [@calado2010, p. 53]. Uma escolha que resiste a uma sacudida tão leve ainda não foi testada.
+
+Italo Belo, na mesma universidade, fez uma simulação maior, com fornecedores e softwares. Um resultado dele merece moldura: dois fornecedores empataram no topo e, ao mexer três pontos nos pesos de três critérios, ora um, ora outro passava à frente [@belo2008, p. 60-61]. A conclusão correta de um empate assim é que **a tabela terminou o trabalho dela**. O desempate pede informação nova.
+
+E há a validação circular. No caso da NASA, o relatório comemora que a primeira ordem confirmou a intuição do grupo sobre as melhores estratégias [@kazman2002, p. 15]. As notas, os votos e a intuição vieram das mesmas pessoas. Concordância entre elas mostra coerência, e não acerto. A rodada seguinte, com riscos, derrubou justamente a favorita.
+
+Três sinais de uma tabela decorativa:
+
+- a opção vencedora já tinha nome, orçamento ou fornecedor antes dos critérios;
+- as recusadas são tão fracas que nenhuma pessoa da sala as defenderia;
+- os pesos foram ajustados depois do primeiro total, e o ajuste não foi registrado.
+
+## Método dá entendimento, não dá acordo
+Dan Tofan e colegas fizeram um experimento com 113 estudantes de três universidades, na Holanda, na Áustria e na África do Sul. Trios receberam papéis com prioridades opostas e precisavam escolher entre quatro caminhos para um sistema. Metade usou um processo com critérios, prioridades e notas individuais, seguido de conversa sobre as diferenças. A outra metade conversou como quis [@tofan2016, p. 38-39].
+
+Todos os grupos, dos dois lados, chegaram a um acordo [@tofan2016, p. 41]. O processo não mudou isso. Mudou o quanto cada pessoa **sabia o que importava para as outras**: a soma dos erros ao adivinhar as prioridades alheias caiu de 130 para 95, na mediana [@tofan2016, p. 43]. O processo também custou mais esforço, e quem conversou livremente saiu mais satisfeito [@tofan2016, p. 43].
+
+A lição incomoda quem mede reunião por clima. Um grupo sem método concorda, sai contente e não percebe que concordou por razões incompatíveis. A divergência aparece no primeiro incidente. O procedimento de Tofan usa a diferença entre as notas como pauta: se duas pessoas divergem mais de dois pontos, conversam sobre aquela nota [@tofan2016, p. 35]. É por isso que o voto em separado, antes da conversa, vale mais do que o consenso imediato que a equipe da NASA preferiu.
+
+## Trocas que não se fazem em planilha
+Wendy Espeland e Mitchell Stevens estudaram o que acontece quando coisas diferentes passam a ser comparadas por uma medida comum. Tratam essa conversão como um modo de exercer poder, e o ato de declarar algo incomparável como uma posição com interesses próprios [@espeland1998]. Quem escolhe a moeda escolhe o que fica fácil de sacrificar.
+
+Philip Tetlock e colegas mostraram, em experimentos, que pessoas reagem com indignação moral quando um valor que consideram sagrado recebe preço [@tetlock2000]. É tentador ler isso como irracionalidade. Em um projeto, porém, a indignação pode ser o único aviso de que uma troca foi feita **em nome de outra pessoa**.
+
+Olhe de novo o teatro. Suponha que o serviço contratado não funcione com leitor de tela. Alguém propõe o critério "acessibilidade", peso 1, nota 2. A conta fecha. Só que quem perde não é a mesma pessoa que ganha: o teatro poupa meses, e quem não enxerga deixa de comprar sozinho. Somar os dois como se fossem o ganho e a perda de alguém só apaga a distribuição. Duas perguntas consertam isso:
+
+1. Quem paga o ponto fraco da vencedora? Se não for quem decide, essa pessoa foi ouvida?
+2. O critério é uma preferência ou um direito? Direito vai para o filtro.
+
+## A troca que envelhece
+Uma escolha certa pode deixar de ser. Ruoyu Su, Xiaozhou Li e Davide Taibi reuniram casos públicos de empresas que dividiram um sistema em microsserviços e depois juntaram tudo de volta. Encontraram quatro. Os motivos relatados foram custo, complexidade, desempenho, escala e organização [@su2023, p. 2-3].
+
+O número pequeno pede prudência. A busca dependeu de relatos em blogs, e quem volta atrás pode não contar. Também não se deve concluir que a primeira decisão estava errada, porque o volume e o time mudaram no caminho. O que o levantamento mostra é que as notas têm data. A [aula:adrvivo] trata do gatilho que manda rever, e a [aula:reversivel], de quanto cuidado cada decisão merece.
+
+## O que a medicina mediu e nós ainda não
+Outra área fez a mesma pergunta com muito mais dados: mostrar opções, ganhos e perdas lado a lado melhora a escolha? Na saúde, isso se chama ferramenta de apoio à decisão. Em geral é um folheto ou uma página que deixa a decisão explícita, mostra benefícios e danos de cada caminho e ajuda a pessoa a pensar no que valoriza.
+
+Dawn Stacey e colegas atualizaram em 2024 a revisão Cochrane sobre o assunto, com 209 ensaios sorteados e 107.698 participantes [@stacey2024]. Três resultados interessam aqui:
+
+| resultado | efeito comparado ao cuidado usual | certeza |
+|---|---|---|
+| conhecimento sobre as opções | 11,9 pontos a mais em 100 (de 10,6 a 13,2) | alta |
+| escolha coerente com os próprios valores | 1,75 vez mais frequente (de 1,44 a 2,13) | moderada |
+| indecisão sobre os próprios valores | 7,9 pontos a menos em 100 (de 6,0 a 9,7) | alta |
+
+É a melhor evidência que encontramos a favor de pôr a troca no papel. Repare no que foi medido. A pergunta não era se a pessoa escolheu "o certo", e sim se escolheu **de acordo com o que valoriza, sabendo o que estava em jogo**. É uma definição de boa decisão que não depende do resultado, e serve à arquitetura.
+
+A transposição tem limites sérios. Na saúde, quem escolhe é quem vive com a consequência. Em um sistema, quase nunca. Lá as opções foram estudadas em ensaios. Aqui, as notas são estimativas. A leitura cautelosa é esta: tornar a troca explícita ajuda pessoas informadas a serem coerentes. Nada garante que o ganho atravesse para uma decisão de grupo, feita em nome de outros.
+
+::: limite O que a evidência não mostra
+Não encontramos, nesta busca, um estudo que acompanhe times de software com e sem matriz de decisão e meça, anos depois, qual grupo decidiu melhor. O que há é mudança de raciocínio em sessões curtas [@borowa2025], entendimento mútuo em trios de estudantes [@tofan2016] e simulações. Em uma delas, Daniel Frey e colegas modelaram a escolha de conceitos em engenharia e viram que somar notas com pesos e comparar só com "melhor, igual, pior" dão resultados muito parecidos quando a incerteza é a mesma [@frey2008, p. 24]. O modelo é de computador, e os próprios autores pedem mais validação [@frey2008, p. 25].
+
+A recomendação honesta é usar a tabela para pensar e explicar. Prometer que ela melhora o resultado vai além do que se sabe.
+:::
+
+# agora
+## Um roteiro para a próxima decisão
+Cada passo traz o motivo, para que você saiba o que perde ao pular.
+
+1. **Escreva a pergunta e quem vive com a resposta.** Liste as pessoas que pagam o ponto fraco de cada opção. As que não estão na sala precisam ser ouvidas antes dos pesos.
+2. **Separe os filtros.** Lei, contrato, segurança de pessoas, acessibilidade. O que não se compensa não entra na soma [@smith2006, p. 27].
+3. **Junte opções de verdade.** Inclua "não fazer nada agora" e tente uma híbrida. Em um caso de projeto de giroscópio analisado por Frey e colegas, o desenho escolhido não estava entre os quinze iniciais: nasceu de consertar o ponto fraco de um deles entre duas rodadas de comparação [@frey2008, p. 5].
+4. **Defina de três a seis critérios, cada um com sua faixa.** "Custo em cinco anos, de 100 a 600 mil", e não "custo".
+5. **Peça os pesos em separado e por balanço.** "Quanto vale ir de 600 para 100, se ir de nove para seis meses vale 100?" Some por assunto antes de aceitar.
+6. **Dê notas em separado, com a evidência ao lado.** Em um estudo com nove profissionais de microsserviços, quando se pedia a medida de um atributo, a pessoa frequentemente respondia com uma técnica para melhorá-lo, e era preciso perguntar de novo [@vale2022, p. 6]. "Usamos cache" não é uma nota. "95% das telas em 2 segundos, medido em maio" é.
+7. **Converse só sobre as diferenças grandes.** Dois pontos ou mais entre duas pessoas já é pauta [@tofan2016, p. 35].
+8. **Elimine as dominadas e calcule as viradas.** Uma dominada defendida por alguém sério manda de volta ao passo 4.
+9. **Escreva a frase do preço.** "Escolhemos X. Perdemos Y. Quem sente é Z. Mudaríamos se W."
+10. **Registre.** A próxima aula, [aula:adr], é sobre esse documento.
+
+Quando **não** usar: se a decisão se desfaz em um dia, decida e observe. Se um filtro só deixou uma opção de pé, não há o que ponderar. Se a escolha já foi feita, escreva isso, porque uma tabela posterior engana quem vier depois.
+
+## A folha preenchida do teatro
+| campo | conteúdo |
+|---|---|
+| pergunta | como garantir que uma cadeira seja vendida uma vez só, com estreia em quatro meses |
+| filtros | meia-entrada, compra com leitor de tela, nota fiscal |
+| critérios e faixas | vendas repetidas por temporada, de 0 a 4; semanas até abrir, de 2 a 14; custo em três anos |
+| pesos, em separado | direção 5, 3, 2; bilheteria 5, 2, 3; os dois pontos de vista ficam anotados |
+| dominada | fila, nos três critérios; falta medir o pico; a sala tem 300 lugares |
+| escolha | reserva no próprio banco |
+| preço | cerca de dez semanas a mais do que o serviço contratado; quem sente é a bilheteria, que segue vendendo só no balcão |
+| virada | prazo com peso acima de 6,5, ou serviço com custo bem menor |
+
+Os números são inventados. O formato é seu para copiar.
+
+## Exercícios
+::: exercicio Básico: achar a dominada e a virada
+Uma biblioteca compara três sistemas de catálogo. Pesos: busca 4, prazo 2, custo 3. Notas, nessa ordem: A = (4, 3, 4), B = (5, 2, 2), C = (3, 3, 4). Quem é dominada? Quem vence? Com que peso em busca o resultado vira?
+:::
+::: solucao
+C é dominada por A: perde em busca e empata no resto. Os totais são A = 16 + 6 + 12 = 34, B = 20 + 4 + 6 = 30 e C = 12 + 6 + 12 = 30. A vence.
+
+Entre A e B, a folga é 4 e a diferença em busca é −1. O empate está em 4 − 4/(−1) = 8. Conferindo com peso 8: A = 32 + 6 + 12 = 50 e B = 40 + 4 + 6 = 50. Só acima de 8, o dobro do peso atual, B passaria.
+
+Erro comum: dizer que B e C empatam e, por isso, valem o mesmo. C nunca vencerá A, com peso nenhum. B pode.
+:::
+
+::: exercicio Intermediário: refazer o peso quando a faixa muda
+Duas propostas custam 100 e 110 mil e ficam prontas em 12 e 2 meses. Perguntada por balanço, a direção diz: ir de 12 para 2 meses vale 100; ir de 110 para 100 mil vale 20. Chega uma terceira proposta, de 300 mil e 6 meses. Supondo que cada mil reais valha sempre o mesmo, quais são os novos pesos?
+:::
+::: solucao
+Antes, os pesos são 100/120 = 0,83 para prazo e 20/120 = 0,17 para custo. A direção disse que 10 mil reais valem 20, ou seja, 2 por mil. A nova faixa vai de 100 a 300 mil, 200 mil, e percorrê-la vale 400. O prazo segue de 2 a 12 meses e vale 100. Os novos pesos são 400/500 = 0,80 para custo e 100/500 = 0,20 para prazo.
+
+O custo foi de 17% para 80% sem que a direção mudasse de opinião. Quem mantivesse 0,17 estaria mudando a opinião dela sem avisar.
+
+A suposição de valor constante por mil reais é forte. Um orçamento com teto de 250 mil a quebra: acima do teto, a proposta não perde pontos, ela sai.
+:::
+
+::: exercicio Intermediário: a média que não representa ninguém
+Duas diretoras avaliam três desenhos em rapidez e economia: A = (9, 1), B = (1, 9), C = (6, 6). A primeira só liga para rapidez, com pesos (1, 0). A segunda só liga para economia, com pesos (0, 1). Quem cada uma escolhe? Quem vence com a média dos pesos? Isso é bom?
+:::
+::: solucao
+A primeira escolhe A, com 9 contra 6. A segunda escolhe B. Com pesos (0,5; 0,5), A e B têm 5 e C tem 6: vence C, que não é o primeiro lugar de ninguém.
+
+Pode ser ótimo. C é o segundo lugar das duas, e um acordo em torno do segundo lugar comum é o que muita negociação procura. Pode ser ruim. Se a primeira diretora responde por um serviço de emergência em que rapidez abaixo de 8 põe pessoas em perigo, a média apagou um filtro.
+
+A resposta completa diz que a conta não distingue os dois casos, e que **a média de pesos deve ser mostrada junto com os pesos de cada pessoa**. É a informação que os trios de Tofan ganharam com o método.
+:::
+
+::: exercicio Avançado: o peso em uma licitação
+A Lei 14.133, de 2021, permite julgar propostas por técnica e preço, com ponderação segundo fatores objetivos do edital e no máximo 70% para a parte técnica [@lei14133, art. 36, § 2º]. Um edital fictício dá à técnica nota de 0 a 100 e ao preço a nota 100 × menor preço ÷ preço da proposta. A empresa Ipê tem técnica 90 e preço 1,3 milhão. A empresa Aroeira tem técnica 70 e preço 1 milhão. Quem vence com 70/30? E com 50/50? Onde está a virada? Quem decide, na prática, ao escolher a proporção?
+:::
+::: solucao
+Notas de preço: Ipê = 100/1,3 = 76,92; Aroeira = 100.
+
+Com 70/30: Ipê = 63 + 23,08 = 86,08; Aroeira = 49 + 30 = 79. Vence a Ipê. Com 50/50: Ipê = 45 + 38,46 = 83,46; Aroeira = 35 + 50 = 85. Vence a Aroeira.
+
+A virada, para a fração $t$ da técnica, está em $90t + 76{,}92(1-t) = 70t + 100(1-t)$, ou $20t = 23{,}08(1-t)$, que dá $t \approx 0{,}536$.
+
+Quem fixa a proporção decide entre as duas empresas antes de elas aparecerem. Por isso a lei exige justificativa dos critérios de pontuação e julgamento já na fase preparatória [@lei14133, art. 18, IX], e o estudo técnico preliminar deve trazer a análise das alternativas possíveis [@lei14133, art. 18, § 1º, V]. Uma monografia da UFMG sobre decisões do Tribunal de Contas da União mostra o complemento: para o tribunal, faltar no edital o parâmetro que transforma qualidade em nota deixa o julgamento subjetivo e abre espaço a direcionamento [@franzero2025, p. 43]. O peso declarado não resolve se a nota é livre.
+
+A fórmula de preço também é uma escolha. Com ela, a nota da mais cara depende do menor preço apresentado, e uma terceira proposta muito barata pode mudar a ordem. É o fato 3 da parte "Linha a linha". Isto é um exercício, e não orientação jurídica: um edital de verdade pede a assessoria do órgão.
+:::
+
+::: exercicio Qualificação: registro de vacinas quando a internet cai
+**O caso, fictício.** Uma rede municipal tem 40 postos de saúde e quer trocar o registro de vacinas. Cada posto abre 8 horas por dia, 22 dias por mês, e aplica em média 12 doses por hora.
+
+| | A: sistema central, só com internet | B: cópia local, sincroniza depois | C: produto contratado |
+|---|---|---|---|
+| sem internet | para | funciona | funciona por até 4 horas |
+| dois registros da mesma dose | não acontece | acontece; exige regra | fornecedor diz que resolve, sem documentar |
+| pronto em | 3 meses | 9 meses | 4 meses |
+| custo em 5 anos | 1,2 milhão | 2,0 milhões | 2,6 milhões, sem custo de saída informado |
+
+**Dados que não combinam.** A operadora informa 2% de tempo sem internet. O caderno das enfermeiras indica 9%. A campanha de vacinação começa em 5 meses. A secretaria de finanças propôs peso 5 para custo. Nenhuma enfermeira foi chamada para a reunião de pesos.
+
+Recomende uma decisão em até duas páginas. Diga o que mediria antes, qual é o preço da sua recomendação e o que a faria mudar.
+:::
+::: solucao
+Não há gabarito único. Há respostas boas e ruins.
+
+**A conta que orienta.** A rede tem 40 × 8 × 22 = 7.040 horas de atendimento por mês. Com 2% fora do ar, são 141 horas e cerca de 1.690 doses sem registro imediato. Com 9%, são 634 horas e cerca de 7.600 doses. A divergência entre as fontes vale mais do que qualquer peso. Uma semana de medição em dez postos custa pouco e pode decidir. A operadora provavelmente mede a linha dela, e as enfermeiras medem a tela que não abre. As duas podem estar certas.
+
+**Filtros antes de pesos.** Registrar cada dose de modo confiável é obrigação sanitária, e não preferência. A pergunta vira: qual opção garante registro quando a internet cai? A, sozinha, falha. A com ficha de papel e digitação no mesmo dia pode passar.
+
+**Uma resposta defensável: A com contingência agora, B em seguida.** Fica pronta antes da campanha. Preço: papel durante a campanha, e quem paga são as enfermeiras. Exige combinar com elas a rotina e a conferência.
+
+**Outra resposta defensável: C para a campanha, com condições.** Fica pronta em 4 meses, com margem de um. Condições: demonstração da regra para duas doses iguais, custo de saída por escrito, exportação dos dados testada. Preço: 1,4 milhão a mais do que A e dependência de um fornecedor. Cai se as quedas passarem de 4 horas, e isso a medição também mostra.
+
+**Resposta fraca:** escolher B pela soma das notas. Ela fica pronta em 9 meses e a campanha começa em 5.
+
+**Como corrigir, de 0 a 10.** Dois pontos por usar filtro. Dois por tratar a divergência entre 2% e 9% com um plano de medição, sem escolher a fonte conveniente. Dois por dizer quem paga o preço e por incluir as enfermeiras. Dois por um gatilho de mudança com número. Um por apontar que B não atende ao prazo. Um por reconhecer o que não se sabe do fornecedor. Quem apresenta só uma soma, mesmo correta, não passa de três.
+:::
+
+## Um estudo pequeno que dá para fazer
+**Pergunta.** Em times de software, detalhar "segurança" em três linhas aumenta o peso total dela?
+
+**Método.** Convide pelo menos 40 pessoas que participam de decisões técnicas. Sorteie duas versões do mesmo caso. Na primeira, quatro critérios. Na segunda, os mesmos, com segurança aberta em três. Peça que distribuam 100 pontos. Compare a soma de segurança nas duas versões com um teste de permutação, e publique o plano antes de coletar.
+
+**Dado.** Uma planilha com versão, pesos, função e anos de prática, sem nome.
+
+**Ameaças.** Quem lê três linhas pode aprender que o assunto é maior do que pensava, e então o peso extra seria informação, e não viés. Para separar as duas explicações, mostre a lista das três linhas também ao primeiro grupo, como nota de rodapé. Voluntários de comunidades técnicas não representam quem decide sem o cargo.
+
+**O que se aprende em qualquer caso.** Se o efeito aparecer, a regra de somar por assunto ganha apoio na nossa área. Se não aparecer, os resultados de laboratório com outros temas não se transportam sem cuidado.
+
+# lembrar
+## Número ou conversa?
+::: debate Até onde reduzir uma decisão a um total
+**A favor do número.** Na visão de George Hazelrigg, resumida por Frey e colegas, só existe uma medida válida para comparar projetos de engenharia: a utilidade esperada, como definida por von Neumann e Morgenstern. Métodos que não a calculam seriam inválidos [@frey2008, p. 8]. Dawes chega perto por outro caminho: a soma, até com pesos iguais, junta informações melhor do que a cabeça.
+
+**Contra o número.** Stuart Pugh, criador da matriz que leva seu nome, usava três marcas, melhor, igual e pior, e dispensava pesos. A experiência lhe dizia que tanta precisão não combina com o início de um projeto [@frey2008, p. 4]. Na leitura de Frey, o ganho vem de outro lugar: a matriz sugere opções novas e aponta o que investigar [@frey2008, p. 25].
+
+**Fora da disputa.** Espeland e Stevens perguntam quem ganhou poder quando a conversa passou a ser em pontos [@espeland1998].
+
+**Em que condição cada um tem razão.** Se há resultado para conferir e muitos casos parecidos, o número ganha, e os estudos reunidos por Dawes são desse tipo. Se a decisão é única, cedo no projeto e com opções ainda por inventar, a matriz sem pesos rende mais. Se quem perde não é quem decide, nenhuma das duas resolve: a questão é de direito e de representação. Esta divisão é da aula.
+:::
+
+## Comparar ou reconhecer?
+::: debate Quem entende do assunto precisa de tabela?
+**A tradição naturalista.** Gary Klein e seus colegas estudaram pessoas decidindo no trabalho, entre elas bombeiros, militares e engenheiros de projeto. Dacorso resume o achado: quem tem experiência raramente compara opções lado a lado [@dacorso2004, p. 24-25]. Reconhece a situação, lembra uma ação típica e verifica mentalmente se ela funcionaria. Para essa escola, a experiência serve para classificar a situação depressa e agir bem [@klein2008]. Uma tabela de pesos imitaria mal o que a pessoa competente faz.
+
+**A tradição da análise.** Para Dawes, é justamente a combinação de várias informações que a mente faz mal, mesmo a mente experiente [@dawes1979, p. 573]. O experimento de Borowa aponta na mesma direção: gente mais experiente mostrou mais vieses ao defender o próprio sistema.
+
+**Em que condição cada uma acerta.** A diferença está no retorno. Quem apaga incêndios vê o resultado em minutos, centenas de vezes, e aprende a reconhecer. Quem escolhe a plataforma de um banco vê o resultado em anos, poucas vezes na carreira, misturado a mil outras causas. Nesse caso, a sensação de reconhecer pode ser só familiaridade. O critério é da aula, e vem com um teste curto: **quantas vezes você já viu o fim de uma decisão como esta?** Se foram muitas, confie mais no faro e use a tabela para explicar. Se foram poucas, use a tabela para desconfiar dele.
+:::
+
+As duas tradições se encontram em um ponto. A imaginação do especialista, que se pergunta "o que daria errado se eu fizesse isso?", é a melhor fonte de critérios esquecidos. Peça essa simulação em voz alta antes de fechar a lista.
+
+## O que ainda está em aberto
+::: aberto Como reduzir o viés de confirmação em arquitetura
+**Pergunta.** Que intervenção faz uma pessoa procurar dados contra a própria escolha? No experimento de Borowa e colegas, foi o único dos três vieses que não caiu de modo significativo, e o texto pede novos métodos para ele [@borowa2025, p. 9].
+
+**Como investigar.** Sorteie, em revisões reais, quem recebe a tarefa de defender a segunda colocada com dados. Meça quantas decisões mudam e quantas são reabertas em seis meses. **Ameaça.** O papel sorteado pode virar teatro, e o time pode reabrir menos por cansaço. **Mudaria a conclusão** ver o mesmo número de reaberturas nos dois grupos.
+:::
+
+::: aberto A tabela melhora a decisão ou só a explicação?
+**Pergunta.** Times que comparam opções com critérios têm menos retrabalho caro? Falessi e colegas apresentam seu trabalho como uma primeira tentativa de raciocinar sobre como escolher o método de decisão [@falessi2011], e Frey e colegas dizem que o modelo deles precisa de mais validação [@frey2008, p. 25].
+
+**Como investigar.** Acompanhar decisões registradas em vários projetos, com e sem comparação explícita, e contar reversões em dois anos. **Ameaça.** Times cuidadosos usam mais tabelas *e* têm menos retrabalho por outros motivos. **Mudaria a conclusão** um sorteio de decisões, dentro do mesmo time, com diferença clara nas reversões.
+:::
+
+::: aberto Quem deveria dar os pesos
+**Pergunta.** Se boa parte de quem decide arquitetura não tem o cargo, de quem são os pesos que valem? O estudo de 2026 alerta que pesquisas anteriores podem ter deixado essas pessoas de fora, por procurarem só quem tem o título [@borowa2026, p. 1].
+
+**Como investigar.** Colher pesos em separado de quem desenvolve, opera, atende e usa, para a mesma decisão, e medir quantas vezes o vencedor muda. **Ameaça.** Pessoas menos acostumadas a esse formato podem dar pesos mais parecidos entre si por insegurança. **Mudaria a conclusão** encontrar vencedores iguais na grande maioria das decisões: nesse caso, a composição do grupo importaria pela legitimidade, e não pelo resultado.
+:::
+
+## O que levar daqui
+Uma tabela de decisão faz bem quatro coisas. Expulsa opções dominadas. Mostra critérios esquecidos. Diz quais discussões mudariam o resultado. E deixa escrito o preço, com o nome de quem o paga.
+
+Ela não faz duas: não transforma opinião em medida e não dá licença para trocar o que pertence a outra pessoa.
+
+Se você guardar uma frase só, guarde a pergunta do balanço: **quanto deste eu aceito perder para ganhar quanto daquele?** Quem consegue respondê-la em unidades do mundo, semanas, reais, cadeiras vendidas duas vezes, já fez a parte difícil. O resto é a linha 9.

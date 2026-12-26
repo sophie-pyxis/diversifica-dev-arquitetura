@@ -1,0 +1,709 @@
+# ideia
+## First, what is not a trade-off
+People use the word *trade-off* for almost anything. Here it will have a single meaning, and it starts from the case in which there is no trade-off at all.
+
+::: definicao Dominance and trade-off
+Let $a$ and $b$ be two options with scores $a_1, \dots, a_n$ and $b_1, \dots, b_n$ on $n$ criteria, where more is always better. Option $a$ **dominates** $b$ when $a_i \ge b_i$ on every criterion and $a_i > b_i$ on at least one. There is a **trade-off** between $a$ and $b$ when neither dominates the other: moving from one to the other improves something and worsens something.
+:::
+
+Apply this to Aurora Theatre. The in-house reservation has 5, 3 and 5. The queue has 4, 2 and 4. The queue loses on all three criteria. Between the two there is no trade-off: there is a worse option.
+
+That should bother you. The queue is not a foolish idea, and plenty of competent people would choose it. If the table says it wins at nothing, there are two explanations. Either the queue really does not suit this theatre, or **the table lacks the criterion on which the queue is good**. In this case it does: the queue copes with many people at once, and none of the three criteria measures that. The part "Watch it run" adds that criterion and shows what happens.
+
+So here is the first rule for reading a table: a dominated option is a question about the table before it is an answer about the option.
+
+```svg alt="Plane with deadline across and cost up, from 1 to 5. In-house sits at deadline 3 and cost 5, the service at deadline 5 and cost 1, and the queue at deadline 2 and cost 4, inside the shaded area below and to the left of in-house" legenda="Further right and further up is better. The queue falls in the shaded area, where everything is worse than in-house. The service lies outside it: there you find a trade-off."
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><rect x="50" y="50" width="180" height="210" fill="#6aaeff" opacity=".18"/><path d="M50 28V260H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="38" y="223" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="170" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="38" y="181" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="230" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="38" y="139" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><text x="290" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="38" y="97" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><text x="350" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="38" y="55" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><text x="380" y="296" font-size="15" text-anchor="end" fill="#a9b7c6">deadline →</text><text x="12" y="20" font-size="15" text-anchor="start" fill="#a9b7c6">cost ↑ (5 = cheapest)</text><circle cx="230" cy="50" r="9" fill="#6aaeff"/><rect x="342" y="210" width="16" height="16" fill="#c084fc"/><path d="M170 82l10 18h-20z" fill="#fb8b8b"/><text x="246" y="55" font-size="15" text-anchor="start" fill="#6aaeff" font-weight="700">in-house</text><text x="336" y="223" font-size="15" text-anchor="end" fill="#c084fc" font-weight="700">service</text><text x="170" y="122" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">queue</text><text x="140.0" y="192.8" font-size="15" text-anchor="middle" fill="#d3dde8">area worse than</text><text x="140.0" y="212.8" font-size="15" text-anchor="middle" fill="#d3dde8">in-house</text></svg>
+```
+
+## A calculation from 1772
+In September 1772 the chemist Joseph Priestley was hesitating over a job offer and asked Benjamin Franklin for advice. Franklin replied that he could not say *what* to decide, but he could say *how*. Divide a sheet into two columns, for and against. Over three or four days, note down the motives as they occur to you. Then estimate the weight of each. If one motive on one side equals two on the other, strike out all three. What is left shows which way the balance leans. He called this moral or prudential algebra [@franklin1772].
+
+The letter holds two ideas that many spreadsheets have lost. The first is the reason for the method: the difficulty comes from the motives not all being present in the mind at once, and that is why he spends days gathering them. The second is honesty about the result. Franklin warns that such weights lack the precision of algebraic quantities, and that the gain is better judgement, with less risk of a rash step. And striking out equivalent motives is, in miniature, the exchange rate that comes later.
+
+## The point where one decision pulls two ways
+Software engineering named this in an evaluation method created at the Software Engineering Institute, the ATAM, short for Architecture Tradeoff Analysis Method. It separates two things [@kazman2002, p. 3]:
+
+- **Sensitivity point**: an architecture decision that affects the measure of one quality attribute.
+- **Tradeoff point**: a decision that affects more than one measure, some for the better and others for the worse.
+
+The difference steers the conversation. A sensitivity point is settled by testing: how much memory gives a response in 2 seconds? A tradeoff point is not settled by testing alone, because after measuring both sides you still have to say how much one is worth against the other. The short lock on the seat is a tradeoff point. It improves the guarantee of a unique seat and worsens the wait for everyone else at the checkout.
+
+The same authors acknowledged a limit of the ATAM. The biggest trade-offs in a large system tend to be economic, and the method gave no guidance on those [@kazman2002, p. 1]. For that reason they created a second method, the CBAM, which brings cost and benefit into the calculation. We will come back to it with real numbers.
+
+## Trade-offs that recur in architecture
+Some trade-offs turn up so often that it pays to know them beforehand. Guilherme Vale and colleagues interviewed nine practitioners about fourteen patterns used with microservices, and counted how many people mentioned each gain and each pain [@vale2022, p. 5-6]. Here are five of them:
+
+| pattern, and how many people used it | most cited gain | most cited pain |
+|---|---|---|
+| single point of entry, *gateway routing* (9) | decoupling (7) | single point of failure (4) |
+| configuration kept outside the service (8) | decoupling and maintenance (6 each) | complexity (3) |
+| reads separated from writes, CQRS (6) | scale (3) | complexity (5) |
+| helper process, *sidecar* (5) | being able to monitor (5) | operational complexity (1) |
+| consolidating workloads on one machine (5) | scale (5) | none |
+
+Two readings. The first: the most common pain is "complexity", a word that does not say who suffers. Operational complexity is a person awake at three in the morning. When you write down a trade-off, replace "more complex" with who has to do what in addition.
+
+The second is the last row. Nobody reported any pain from consolidating workloads. That almost certainly says something about the sample, five people, and not about the pattern: workloads on the same machine compete for resources. **An option with no price in your table is an option nobody has investigated.** This interpretation is the lesson's own.
+
+## A constraint does not go into the sum
+Some requirements are not for trading. If the law requires concession tickets, an option that cannot sell them is out, even if it is cheap and ready tomorrow. Eric Smith, in a University of Arizona thesis devoted to tradeoff studies in engineering, separates mandatory requirements from those that can be negotiated: the former must be met, or the alternative is not viable [@smith2006, p. 27].
+
+Mixing the two is a silent mistake. Give a score of 1 on "complies with the law" and a weight of 5, and the illegal option loses only a few points. An excellent deadline can make up for them, and the table recommends breaking the law. **Whatever cannot be compensated leaves the table and becomes a filter**, applied beforehand.
+
+## A drawback is not a risk
+The other frequent confusion is between what will happen and what may happen. A 2025 study, which we will use in the next part, puts it this way: a drawback always affects the solution, like an expensive licence; a risk has a probability, and may never occur [@borowa2025, p. 5]. "The team will have to build it" is a drawback of the in-house reservation. "The person who knows the database may leave halfway through" is a risk. You accept or refuse the first. You accept, reduce or watch the second.
+
+If you write down only the risks, you hide the certain price behind the possible one.
+
+## A weight is an exchange rate
+Asked what a weight is, almost everyone answers "importance". That answer produces wrong tables, and it is worth the effort of replacing it.
+
+In the weighted sum, an option's total is
+$$ V(a) = \sum_{i=1}^{n} w_i\, a_i $$
+Suppose an option loses $\Delta_1$ points on criterion 1 and gains $\Delta_2$ on criterion 2. The total does not change when
+$$ w_1 \Delta_1 = w_2 \Delta_2 \quad\Longleftrightarrow\quad \frac{\Delta_2}{\Delta_1} = \frac{w_1}{w_2} $$
+
+The ratio between two weights says how many points of one criterion pay for one point of the other. It is an exchange rate. At the theatre, unique seat weighs 5 and deadline weighs 3. So one point of unique seat is worth 5/3 of a point of deadline.
+
+Now give the points a meaning. Say that falling from 5 to 4 on unique seat means one double sale per season, and that each point of deadline means three weeks. These numbers are invented for the lesson. The weights 5 and 3 then claim that the management would accept one seat sold twice per season in exchange for opening the box office five weeks sooner. **The people who run the theatre can judge that sentence. They cannot judge "weight 5".**
+
+Denis Bouyssou, a decision theory researcher at the French CNRS, sums up the caution in a course for doctoral students: when you build this kind of model by direct methods, importance has no explicit role, and the word "weight" should not even be uttered [@bouyssou, slide 64].
+
+## The weight depends on the size of the difference
+If the weight converts one scale into another, it depends on where each scale begins and ends. A meta-analysis of real cases, by Mika Marttunen, Valerie Belton and Judit Lienert, recalls the definition from value theory: the weight is a scaling factor, which reflects how much it is worth to cover the whole range of that criterion, from the worst to the best possible result [@marttunen2018, p. 4-5].
+
+The consequence is surprising. "Cost matters a great deal to us" does not justify a high weight on cost. If the three options cost between 100 and 103 thousand pounds, the difference is small and the weight of cost should be low, however much the company worries about money. If they cost between 100 and 600 thousand, the same criterion deserves a high weight. The right question is never "how much does cost matter?". It is "**how much does it matter to go from 600 to 100, compared with going from nine months to six?**". This way of asking is called *swing* weighting, because it compares the swing on one criterion with the swing on the other.
+
+Ralph Keeney, one of the founders of the field, devoted a paper to twelve frequent mistakes in defining value trade-offs, with suggestions for avoiding them [@keeney2002]. We had access only to the abstract; the paper is the next thing to read for anyone who is going to lead this kind of conversation.
+
+## What the sum assumes without telling you
+Adding up scores looks neutral. It is not. A sum represents somebody's preferences only if those preferences have a certain form, and the theory says which.
+
+::: definicao Independence between criteria
+Preferences over a group of criteria are **independent** of the others when the order between two options that differ only within that group does not change if we alter the common value of the remaining criteria.
+:::
+
+::: exemplo Fish, meat and wine
+With white wine, a person prefers fish to meat. With red wine, the same person prefers meat to fish. The preference for the dish depends on the wine [@bouyssou, slide 40]. No sum of a "dish score" and a "wine score" reproduces that order. Here is why: the first preference would require a higher score for fish, and the second a higher score for meat.
+:::
+
+The central theorem of the field states that, with three or more criteria that make a difference, and under technical conditions of continuity, preferences can be represented by a sum **if and only if** the order is complete, coherent, and the criteria are independent in this sense [@bouyssou, slide 61]. With two criteria, one further condition is needed [@bouyssou, slide 59].
+
+In architecture, independence fails more often than people think. A copy of the database in another region is worth a lot if someone is on call to switch it on, and almost nothing if nobody is. "Redundancy" and "on call" are the fish and the wine. There are two honest ways out. The first is to merge the two into one criterion, such as "time to recover after an outage". The second is to compare complete packages, not loose pieces.
+
+## Three answers to the same difficulty
+The existing methods differ in how far they are willing to reduce a choice to a number.
+
+| family | what it does | what it asks of the decision-maker | who loses when it goes wrong |
+|---|---|---|---|
+| weighted sum, SMART, CBAM | converts everything into one currency and ranks | to state the exchange rate | whoever sits on a criterion that was compensated |
+| qualitative comparison: Pugh, pros and cons | marks better, same or worse and looks for a hybrid option | to agree on the criteria | whoever suffers a huge difference marked only as "worse" |
+| outranking methods, such as ELECTRE | compares in pairs and admits "these cannot be compared" | to state veto limits | whoever needed a complete order |
+
+Davide Falessi, Giovanni Cantone, Rick Kazman and Philippe Kruchten compared the techniques proposed for software architecture. They concluded that none is the best. Each is more susceptible to certain difficulties, and their recommendation is to choose the technique by the difficulty you want to avoid [@falessi2011]. It is a trade-off about how to make trade-offs.
+
+# imagine
+## Where the scales help and where they mislead
+The scales are right about the main point: both flats have something in their favour, and neither pan stays empty. They mislead about another. On a pair of scales, the weight is in the thing. In a decision, the weight is in whoever chooses, and two honest people look at the same flats and see the scales tip opposite ways.
+
+They also hide a deeper assumption: that a point of balance always exists. Philosophy has debated this for decades with a short argument. Imagine a career in music and another in law, and suppose that neither seems better to you. Are they equal? If they were, a small pay rise in law should settle the matter. For many people it does not. So the two were not better, worse or equal [@hsieh2025]. Some conclude that certain values have no common measure. Others reply that all that is missing is clarity about what we want. The debate is still open.
+
+For people who design systems, the small improvement test is useful in practice. If two options seem tied, improve one of them slightly in your mind, with 5% less cost. If that settles it, it really was a tie, and any tie-break will do. **If it does not, the equal total is hiding differences that nobody knows how to convert**, and one more decimal place will not help. It is time to talk about what each side loses.
+
+# preveja
+## The same person, two exchange rates
+The prediction asked for in this part has a right answer: the sum gives 37 against 44. The greater difficulty comes before it, when the weights are chosen. What people say they value changes with the way you ask.
+
+A classic experiment by Amos Tversky, Shmuel Sattath and Paul Slovic, described in Smith's thesis, used two road safety programmes. Programme X would leave 500 deaths a year and cost 55 million dollars. Programme Y would leave 570 and cost 12 million. When the question was "which do you choose?", 67% went for X. When the cost of X was left blank and people had to say what amount would make the two equal, fewer than 4% wrote 55 million or more [@smith2006, p. 143].
+
+The two answers do not fit together. Whoever chooses X is saying that 70 lives are worth the 43 million difference. Whoever fills in a lower amount is saying that they are not. Choosing draws attention to the nobler criterion; filling in a number draws attention to the proportion. A table of weights asks for numbers. A meeting asks for choices. **Do not be startled when the same board approves the weights in the morning and rejects their result in the afternoon.**
+
+## Detailing a criterion raises its weight
+Martin Weber, Franz Eisenführ and Detlof von Winterfeldt asked participants to distribute weights over trees with three objectives, detailed into three, four, five or six attributes. The more detailed parts received significantly higher weights than the less detailed ones, with several weighting techniques [@weber1988].
+
+Think about how a technical team's table comes into being. "Security" becomes four rows, because there is a specialist in the room. "The buyer's experience" becomes one, because nobody from the box office was invited. No one acted in bad faith, and the table was born tilted.
+
+## Changing the range and not the weight
+The second predictable mistake is the reverse of the rule in the previous part. Rüdiger von Nitzsch and Martin Weber varied the range of outcomes of a criterion. Theory requires the weight to follow the range. People adjusted less than they should have, with both methods tested [@nitzsch1993].
+
+Put the two findings together and you have a script for a mistake that keeps coming back: the team reuses the weights from the last project, with other ranges of cost and time, and does not notice that it has changed its mind without meaning to.
+
+## The list of options is born short, and nobody misses the rest
+The table compares only what is in it. How many options does a competent person leave out? Antonio Dacorso measured this in the PhD thesis he defended at the University of São Paulo. He gave the case of a strategic decision to 174 MBA students from four schools in Greater São Paulo. Then he gathered everyone's answers into a tree of possible alternatives.
+
+In the control group, each person produced five alternatives on average. They covered 39% of the main branches of the tree and 17% of the smaller ones [@dacorso2004, p. 116]. Declared experience with similar problems made no statistical difference [@dacorso2004, p. 115].
+
+The author tested two well-known remedies. One was to separate the moment of creating options from the moment of judging them, advice repeated in every workshop. The average went from 3.53 to 3.89 alternatives, after an adjustment. The difference is small and may be chance: the p-value was 0.16 [@dacorso2004, p. 127-128]. The hypotheses were not accepted. The result does not prove the advice useless. It shows that the advice deserves less confidence than it receives.
+
+The most useful thing the tree revealed lies in the method. **No single person saw the whole picture, and the people taken together saw far more.** Ask for options in writing, separately, before the meeting, and pool them. It is cheap, and it does not depend on anyone being more creative.
+
+## How people who decide architecture really decide
+Sandun Dasanayake and colleagues interviewed ten people responsible for architecture in three small and medium-sized European companies. Only one claimed to use a method that was at least semi-formal. Five teams chose the option that met criteria agreed beforehand, three compared pros and cons, and two settled for the first satisfactory option [@dasanayake2015, p. 5-6]. Among the supports each person named for their own decisions, experience appeared in nine cases and intuition in seven [@dasanayake2015, p. 6]. Four of them pointed out the danger that came with it: missing a better solution [@dasanayake2015, p. 7].
+
+These are ten interviews in three companies, enough to describe and not enough to generalise. A 2026 questionnaire, with 54 people from different companies, adds a fact about who is in the room. Twenty-one said that an architect often takes part in the decisions, and only sixteen had someone with that title on their team [@borowa2026, p. 8]. The authors conclude that informal architects exist. If the job title decides who votes on the table, some of the people who decide are left out.
+
+## Experience does not protect you
+The natural guess is that experienced people make fewer mistakes in this kind of judgement. Klara Borowa, Rodrigo Rebouças de Almeida and Marion Wiese tested a training session on three techniques: list more than one solution, state at least one drawback of each and state at least one risk. Sixteen students and 20 practitioners took part, in pairs from the same project. One person in each pair had the training and the other did not. Then each of them discussed aloud improvements to the architecture they knew [@borowa2025, p. 4-5].
+
+| measure, average per person | without training | with training | p-value |
+|---|---|---|---|
+| biased statements | 49.9% | 23.1% | 0.0008 |
+| drawbacks mentioned | 2.75 | 5.00 | 0.0123 |
+| times several options were listed | 1.75 | 3.81 | 0.0018 |
+| arguments against an option | 3.25 | 7.28 | 0.0022 |
+| risks mentioned | 2.13 | 3.25 | 0.0692 |
+
+The numbers come from Table V of the study [@borowa2025, p. 7] and leave out two pilot pairs. Three results deserve attention. The rise in risks mentioned was not statistically significant. Confirmation bias, which is looking only for whatever supports the choice already made, did not fall significantly either. And practitioners showed **more** bias than students, with and without training. The research team suggests that attachment to a system one has worked on for years may explain it [@borowa2025, p. 8-9].
+
+The limits: people were volunteers, the classification of what they said depends on the reader, and counting biased sentences is a simplification of thought [@borowa2025, p. 10]. Nor did anyone measure whether the decisions got better. The study shows that the *reasoning* changes. That is less than we would like, and it already justifies the "Price" line that this lesson's program prints.
+
+# rodar
+## How far the decision is from flipping
+The lesson's sum gives a winner. A management team needs one more piece of information: how much its opinion would have to change for the winner to be someone else. There is a formula for that.
+
+::: teorema Tipping point of a weight
+Let $a$ and $b$ be two options, $F = V(a) - V(b)$ the lead between the totals and $d_k = a_k - b_k$ the difference on criterion $k$. With the other weights held fixed, the two tie when the weight of criterion $k$ is
+$$ w_k^{*} = w_k - \frac{F}{d_k} \qquad (d_k \ne 0) $$
+On one side of $w_k^{*}$, $a$ wins; on the other, $b$ wins. So when a single weight varies, each pair of options changes order at most once.
+:::
+
+::: demonstracao
+Replacing $w_k$ with $w_k + t$ changes the lead to $F + t\,d_k$, because the other terms stay the same. As a function of $t$ this is a straight line with slope $d_k \ne 0$, and such a line crosses zero exactly once, at $t = -F/d_k$. The lead has one sign before that point and the opposite sign after it.
+:::
+
+```python rodar
+WEIGHTS = {"unique seat": 5, "deadline": 3, "cost": 2}
+IN_HOUSE = {"unique seat": 5, "deadline": 3, "cost": 5}
+SERVICE = {"unique seat": 4, "deadline": 5, "cost": 1}
+
+
+def tipping_point(criterion):
+    lead = sum(WEIGHTS[c] * (IN_HOUSE[c] - SERVICE[c]) for c in WEIGHTS)
+    gain = IN_HOUSE[criterion] - SERVICE[criterion]
+    return WEIGHTS[criterion] - lead / gain
+
+
+for criterion, weight in WEIGHTS.items():
+    tip = tipping_point(criterion)
+    note = "" if tip >= 0 else " (impossible)"
+    print(f"{criterion:12} today {weight} ties at {tip:.1f}{note}")
+```
+
+Three readings follow. On the deadline, the tipping point is 6.5: the management would have to give the deadline more weight than the unique seat. On cost, it is 0.2: the service would win only if cost hardly mattered. And on the unique seat, the point of balance is negative. A negative weight makes no sense, so **no weight on the unique seat changes this choice**. A meeting that spends an hour on whether that weight should be 4 or 5 is discussing something that decides nothing.
+
+The table is there, then, to decide *what is worth discussing*. That is a better use for it than giving the answer.
+
+## Every weight at once
+Moving one weight at a time does not show what happens when two change together. With three criteria, we can test everything. The program tries every whole-number weight from 1 to 10 and counts who wins. Then it adds the missing criterion, "coping with the peak", with scores invented for the lesson.
+
+```python rodar
+from itertools import product
+
+OPTIONS = {
+    "in-house": (5, 3, 5),
+    "queue": (4, 2, 4),
+    "service": (4, 5, 1),
+}
+
+
+def wins(options, criteria):
+    count = {name: 0 for name in options} | {"tie": 0}
+    for weights in product(range(1, 11), repeat=criteria):
+        total = {
+            name: sum(w * s for w, s in zip(weights, scores)) for name, scores in options.items()
+        }
+        top = max(total.values())
+        owners = [name for name in total if total[name] == top]
+        count[owners[0] if len(owners) == 1 else "tie"] += 1
+    return count
+
+
+print("three criteria:", wins(OPTIONS, 3))
+peak = {"in-house": 2, "queue": 5, "service": 4}
+with_peak = {name: OPTIONS[name] + (peak[name],) for name in OPTIONS}
+print("with the peak:", wins(with_peak, 4))
+```
+
+In the first line, the queue has zero wins in a thousand combinations. That was to be expected: it is dominated, and the part "Line by line" proves that no weight can save it. In the second line, the queue wins more than a third of the time. **One extra criterion did what no adjustment of weights could do.**
+
+Read these counts with care. "Wins in 87% of the combinations" is not "has an 87% chance of being right". The count treats every weight from 1 to 10 as equally plausible, and that is an assumption of the program. The number is good for comparing how firm two decisions are, not for announcing certainty.
+
+## What if the scores are wrong?
+Weights are opinions, and so are scores. "Deadline 3" came from somebody's estimate. The program lets each score go up or down by one point, within the scale, and redoes the sum with the lesson's weights.
+
+```python rodar
+from itertools import product
+
+WEIGHTS = (5, 3, 2)
+IN_HOUSE = (5, 3, 5)
+SERVICE = (4, 5, 1)
+
+
+def band(score):
+    return [s for s in (score - 1, score, score + 1) if 1 <= s <= 5]
+
+
+def tally():
+    wins, ties, total = 0, 0, 0
+    for a in product(*map(band, IN_HOUSE)):
+        for b in product(*map(band, SERVICE)):
+            lead = sum(w * (x - y) for w, x, y in zip(WEIGHTS, a, b))
+            wins += lead > 0
+            ties += lead == 0
+            total += 1
+    return wins, ties, total
+
+
+wins, ties, total = tally()
+print(f"{total} combinations of scores")
+print(f"in-house wins in {wins} ({wins / total:.0%})")
+print(f"ties in {ties}, loses in {total - wins - ties}")
+```
+
+The in-house option wins in 70% of the combinations. That is an advantage, and it is far from unanimous. Whoever tells the management that the decision is "44 to 37" is showing a precision that the scores do not have. Whoever says "it wins, unless we got two or three scores wrong in the same direction" is saying what is known.
+
+The next question is where to spend a week of investigation. The answer comes from the same logic: on the score that moves the lead most when it changes by one point, and that the team knows least about. Here the weights say that one point on unique seat moves 5, and the team can test that guarantee with a prototype in a few days.
+
+## The average score hides bad luck
+There is an uncertainty that does not come from poor estimates. An option may give a different result each time. Take two designs with a score of 8 on availability. The first delivers 8 every time. The second delivers 10 in eight months out of ten and 0 in the other two. The average is the same: 0.8 × 10 + 0.2 × 0 = 8. For a blog, it makes no difference. For ticket sales in the week of an opening night, one month with a score of 0 may close the theatre.
+
+The weighted sum, on its own, cannot tell the two apart. If you need to, there are two ways: create a criterion for the worst case ("longest time down in a season") or set a limit as a filter ("never more than two hours"). Both oblige you to say how much bad luck is acceptable, and that answer belongs to whoever answers for the theatre.
+
+## A real case in which uncertainty changed the leader
+The system that processes data from NASA's Earth observation satellites received hundreds of gigabytes a day. Its manager had a limited annual budget and many improvements on the wish list. The team applied the CBAM: it shared 100 votes among ten scenarios, gave each response level a utility from 0 to 100 and worked out, for ten strategies, the benefit divided by the cost [@kazman2002, p. 9-15].
+
+In the first round, the winner was "store the order as soon as it arrives", with a return of 0.79. In the second, the team listed risks. The chosen database might be discontinued, the new interface might need far more code, and so on. With the risks, the maximum cost of that strategy went from 1,200 to about 7,150 [@kazman2002, p. 17-19]. The program repeats the comparison with five of the ten strategies.
+
+```python rodar
+# benefit, estimated cost, lowest and highest return with risks
+STRATEGIES = {
+    "1 store order at once": (950, 1200, 0.119, 0.790),
+    "2 split large orders": (200, 400, 0.409, 0.611),
+    "3 bundle small orders": (275, 400, 0.563, 0.840),
+    "8 notify real failures": (150, 300, 0.409, 0.611),
+    "9 track every item": (225, 1000, 0.123, 0.275),
+}
+
+print(f"{'strategy':24} without risk  with risk")
+for name, (gain, cost, worst, best) in STRATEGIES.items():
+    before = gain / cost
+    after = (worst + best) / 2
+    print(f"{name:24} {before:12.2f} {after:10.2f}")
+```
+
+The leader fell to fourth place. The third strategy, more modest and with no listed risk, took the lead. The report goes further and works out the chance that each ordering is wrong: the probability that the old leader is better than the new one came to 23%. The practical rule it offers is a good one: if that probability between two options falls between 40% and 60%, spend more effort on estimating rather than choosing [@kazman2002, p. 20].
+
+```svg alt="Two vertical axes, without risk and with risk. Storing the order at once falls from 0.79 to 0.45. Bundling small orders stays near 0.70 and becomes first. Splitting large orders stays near 0.50, and tracking every item near 0.20" legenda="Each line is a strategy from the NASA case. On the left, the return without risks; on the right, with them. The line that plunges is the one that looked best."
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M120 48V262M282 48V262" stroke="#475569" stroke-width="2"/><text x="120" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">without risk</text><text x="282" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6" font-weight="700">with risk</text><path d="M120 53L282 155" stroke="#fb8b8b" stroke-width="3"/><circle cx="120" cy="53" r="6" fill="#fb8b8b"/><circle cx="282" cy="155" r="6" fill="#fb8b8b"/><text x="108" y="58.0" font-size="15" text-anchor="end" fill="#fb8b8b">0.79</text><text x="294" y="172" font-size="15" text-anchor="start" fill="#fb8b8b">0.45 store</text><path d="M120 83L282 80" stroke="#34d399" stroke-width="3"/><circle cx="120" cy="83" r="6" fill="#34d399"/><circle cx="282" cy="80" r="6" fill="#34d399"/><text x="108" y="88.00000000000003" font-size="15" text-anchor="end" fill="#34d399">0.69</text><text x="294" y="85" font-size="15" text-anchor="start" fill="#34d399">0.70 bundle</text><path d="M120 140L282 137" stroke="#6aaeff" stroke-width="3" stroke-dasharray="6 4"/><circle cx="120" cy="140" r="6" fill="#6aaeff"/><circle cx="282" cy="137" r="6" fill="#6aaeff"/><text x="108" y="145.0" font-size="15" text-anchor="end" fill="#6aaeff">0.50</text><text x="294" y="136" font-size="15" text-anchor="start" fill="#6aaeff">0.51 split</text><path d="M120 221L282 230" stroke="#c084fc" stroke-width="3" stroke-dasharray="2 4"/><circle cx="120" cy="221" r="6" fill="#c084fc"/><circle cx="282" cy="230" r="6" fill="#c084fc"/><text x="108" y="226.0" font-size="15" text-anchor="end" fill="#c084fc">0.23</text><text x="294" y="235" font-size="15" text-anchor="start" fill="#c084fc">0.20 track</text></svg>
+```
+
+Notice two details of method. The team used votes in multiples of five, because it felt that more precision was not justified [@kazman2002, p. 11]. And it settled the weights by consensus, talking, instead of voting separately as the method asked [@kazman2002, p. 11]. The second choice has a price, which the part "Break it on purpose" discusses.
+
+# linhas
+## Inside line 9
+Line 9 of the program multiplies and adds. Everything good and everything dangerous about the method is there. This part proves four facts about that line.
+
+## Fact 1: a dominated option never wins
+::: lema A dominated option loses with any weights
+If $a$ dominates $b$ and all the weights are positive, then $V(a) > V(b)$.
+:::
+
+::: demonstracao
+The difference is $V(a) - V(b) = \sum_i w_i (a_i - b_i)$. By dominance, no term is negative. At least one criterion has $a_i > b_i$ and, since $w_i > 0$, that term is positive. The sum is positive.
+:::
+
+The practical value lies in the order of the work. Look for dominated options **before** discussing weights. Each one that goes shortens the meeting without offending anyone's view of what matters most. And each one that a serious person was defending reveals a forgotten criterion.
+
+## Fact 2: some good options are never chosen by any weight
+The converse of the lemma would be comforting: if an option is not dominated, some set of weights would choose it. That is false. Imagine three designs with scores from 0 to 10 on speed and thrift:
+
+| design | speed | thrift |
+|---|---|---|
+| fast | 9 | 1 |
+| thrifty | 1 | 9 |
+| balanced | 4 | 4 |
+
+The balanced design is dominated by nobody: it beats the fast one on thrift and the thrifty one on speed.
+
+::: teorema The middle option that the sum cannot see
+With any weights $w_1, w_2 \ge 0$, not both zero, the balanced design never has the highest total.
+:::
+
+::: demonstracao
+The totals are $9w_1 + w_2$, $w_1 + 9w_2$ and $4w_1 + 4w_2$. The mean of the first two is
+$$ \frac{(9w_1 + w_2) + (w_1 + 9w_2)}{2} = 5w_1 + 5w_2 > 4w_1 + 4w_2 $$
+The larger of two numbers is at least their mean. So one of the extremes always beats the balanced design.
+:::
+
+The fact is general and well known in optimisation. The weighted sum finds options only on the convex part of the frontier; those sitting in a dent stay invisible, and trying more weights does not help [@weck2010, slide 7]. In meeting language: **the sum has a taste for extremes**.
+
+```svg alt="Plane with speed across and thrift up. The points fast, at 9 and 1, and thrifty, at 1 and 9, are joined by a dashed line. The point balanced, at 4 and 4, lies below the line" legenda="A weighted sum chooses by pushing a line up and to the right. The last point it touches wins. The balanced design sits behind the dashed line and is never the last."
+<svg viewBox="0 0 400 304" font-family="system-ui"><rect width="400" height="304" fill="#0f1419"/><path d="M50 28V262H380" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M50 42L360 262" stroke="#facc15" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="81" cy="64" r="9" fill="#34d399"/><rect x="321" y="232" width="16" height="16" fill="#6aaeff"/><path d="M174 163l11 19h-22z" fill="#fb8b8b"/><path d="M186 164L199 158" stroke="#fb8b8b" stroke-width="2"/><text x="97" y="68" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">thrifty</text><text x="327" y="222" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">fast</text><text x="174" y="202" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">balanced</text><text x="235" y="134" font-size="15" text-anchor="start" fill="#facc15">balanced does not</text><text x="235" y="154" font-size="15" text-anchor="start" fill="#facc15">reach the line</text><text x="380" y="286" font-size="15" text-anchor="end" fill="#a9b7c6">speed →</text><text x="12" y="20" font-size="15" text-anchor="start" fill="#a9b7c6">thrift ↑</text></svg>
+```
+
+This matters because the balanced design is often what people want. Someone who finds a score of 1 on any criterion unacceptable is not being incoherent. They are saying that the exchange rate is not constant: going from 1 to 2 is worth far more than going from 8 to 9. There are three remedies. Turn "at least 3 on everything" into a filter. Convert the scores into utility before adding, with a curve that gives more value to the first points. Or use a method that compares each option's worst criterion. The CBAM does the second: it asks people for a utility curve for each response, which may be straight, curved or stepped [@kazman2002, p. 24-25].
+
+## Fact 3: a poor competitor can change the winner
+The scores from 1 to 5 in this lesson were given by people. Many spreadsheets calculate them: the worst option gets 0, the best gets 1, and the rest fall in between, in proportion. It looks more objective. See what happens when a third proposal arrives, an expensive one that nobody intends to hire.
+
+```python rodar
+COST = {
+    "A": 100,
+    "B": 200,
+}  # thousand pounds a year; less is better
+TIME = {"A": 9, "B": 6}  # months; less is better
+
+
+def score(values, who):
+    worst, best = max(values.values()), min(values.values())
+    return (worst - values[who]) / (worst - best)
+
+
+def board(cost, time):
+    return {who: round(0.6 * score(cost, who) + 0.4 * score(time, who), 2) for who in cost}
+
+
+print("A and B only:", board(COST, TIME))
+print("with dear C: ", board(COST | {"C": 600}, TIME | {"C": 8}))
+```
+
+With two proposals, A wins by 0.6 to 0.4. In comes C, which costs six times as much as A, and B moves ahead, by 0.88 to 0.6. Nothing about A or B has changed. C beats nobody.
+
+The explanation lies in the exchange rate. Without C, the 0.6 weight on cost covered a range of 100 thousand. With C, the same 0.6 came to cover 500 thousand. Each thousand pounds lost four fifths of its value, and nobody decided that. It is the range mistake we saw in "Predict", made by a formula instead of a person.
+
+The literature calls the phenomenon rank reversal, and it gave rise to one of the longest disputes in the field. James Dyer argued in 1990 that the rankings produced by the analytic hierarchy process, or AHP, were arbitrary, and traced the flaw to the idea that the weights at the top of the hierarchy can be set without looking at the levels below [@dyer1990]. The AHP, created by Thomas Saaty, derives weights from pairwise comparisons and is one of the most widely used methods in the world.
+
+::: debate Is a change of order always a flaw?
+David Zalkind separates two cases [@zalkind2008, p. 2-5]. In the first, the new option **brings information**. He recalls a story from Luce and Raiffa: in an unfamiliar restaurant, a customer orders salmon, to be on the safe side. The waiter comes back and says there are also snails and frogs' legs. The customer detests both and, even so, switches from salmon to steak. It makes sense: a restaurant that serves snails probably knows how to cook a steak. In the second case, the change is an **artefact of the calculation**, and then it is a flaw.
+
+The program above shows the second case. A real expensive proposal could produce the first, if it revealed, for example, that A had left maintenance out of its quote.
+:::
+
+The defence is to fix the scale before opening the proposals: "100 thousand is worth 5, 600 thousand is worth 1". Then one more competitor does not move the ruler.
+
+## Fact 4: equal weights are better than they look, until the final
+In 1979 Robyn Dawes brought together studies in which a sum with **equal** weights predicted outcomes better than experts judging case by case. In one of them, on how postgraduate students were later rated by their teachers, the plain sum of three indicators had a correlation of 0.48 with the outcome. The admissions committee's assessment had 0.19 [@dawes1979, p. 572]. The comparison with the committee used only 23 of the 111 students, which calls for caution.
+
+His thesis is not that experts are useless. People are good at choosing *what* to look at and at coding it. They are poor at combining many pieces of information in their heads [@dawes1979, p. 573]. A good division of labour leaves the criteria and the scores to people, and the adding up to the calculation.
+
+It is tempting to conclude that discussing weights in architecture is a waste of time. Two reasons stand in the way. The first is that Dawes had an outcome to check against, the later rating. In architecture we almost never know what would have happened with the rejected option. The second lies in a caveat in the paper itself: insensitivity to weights seems to hold as long as the variables are not negatively correlated with one another [@dawes1979, p. 577].
+
+And that is exactly the situation of the finalists in a decision. The program generates every option with two scores from 1 to 5 and a sum of up to 7, to imitate a limited budget. Then it discards the dominated ones.
+
+```python rodar
+from itertools import product
+from statistics import correlation
+
+
+def not_dominated(options):
+    def worse(a, b):
+        return a != b and all(x <= y for x, y in zip(a, b))
+
+    return [a for a in options if not any(worse(a, b) for b in options)]
+
+
+# every option with two scores from 1 to 5 and a sum of up to 7
+everything = [o for o in product(range(1, 6), repeat=2) if sum(o) <= 7]
+finalists = not_dominated(everything)
+for name, group in [
+    ("all", everything),
+    ("finalists", finalists),
+]:
+    link = correlation(*zip(*group))
+    print(f"{name}: {len(group)} options, correlation {link:.2f}")
+print("finalists:", finalists)
+```
+
+Among all the options, the correlation is already negative, because of the limit. Among those that remain after the discarding, it is the worst possible: each point gained on one criterion costs a point on the other. **The better you are at removing poor options, the more the weights decide on their own.** This conclusion is the lesson's, not Dawes's. It joins his caveat to the definition of dominance.
+
+A rule for use follows. With many options, at the start, equal weights already separate the serious candidates, and arguing over decimals is waste. With two or three finalists, the weight is the decision, and it should be taken by whoever answers for it.
+
+# quebre
+The short part showed an inverted scale. That mistake is in the spreadsheet, and a careful review finds it. The ones in this part do not show in the spreadsheet.
+
+## Weights announced and not used: the tanker aircraft
+In 2008 the United States Air Force chose Northrop Grumman's proposal for its new refuelling aircraft. Boeing protested. The oversight body of the US Congress, the GAO, examined the record of the decision and upheld Boeing on some points, although it rejected many others [@gao2008].
+
+The first point upheld is of interest to this lesson. The call for proposals said that certain requirements mattered more than others, in descending order. The evaluation report repeated that order at the start. Then, when comparing the proposals, it listed each company's advantages without saying which level of importance they belonged to. Boeing's advantages were mostly in the more important requirements; its competitor's, in the less important ones. The GAO wrote that it found nothing in the documents of the time showing meaningful consideration of those weights. It recommended reopening the competition [@gao2008].
+
+Notice what the decision does **not** say. It does not claim that the chosen aircraft was worse. It claims that the path between criteria and choice was not on paper. A decision that may have been right fell because nobody could reconstruct it.
+
+::: exemplo The same flaw in an architecture committee
+The presentation opens with "our principles: security, then cost, then deadline". Eight pages follow with the advantages of the preferred option, nearly all of them about the deadline. Nobody lied. Listeners leave with the impression that the principles were applied. The test is to ask for the name of the criterion and its weight beside each advantage.
+:::
+
+## The option nobody asked about: the TSB migration
+In April 2018 the British bank TSB moved its customers, about five million of them, to a new platform, almost all in a single weekend. Many were left unable to use their accounts properly. The bank's board commissioned an investigation from the law firm Slaughter and May. The report, dated October 2019, has a whole chapter on the choice between migrating all at once and migrating in phases [@slaughter2019, p. 60-68].
+
+The chapter starts from a table of trade-offs. Migrating all at once avoids keeping two platforms, costs less and finishes sooner. In exchange, the full volume arrives on day one, and a defect that escaped the tests hits everybody. Migrating in phases reverses each item [@slaughter2019, p. 62]. There were also four ways of dividing the work: by product, by functionality, by customer group and between new and existing customers [@slaughter2019, p. 61]. **There were not two options. There were combinations of four.**
+
+What was done with those trade-offs is the instructive part.
+
+- Migrating all at once was already the parent group's assumption before it bought the bank [@slaughter2019, p. 61].
+- In October 2015 an independent member of the board asked whether it had been decided. The minutes record that risk trade-offs would have to be built into the discussion. The report did not find that discussion [@slaughter2019, p. 62-63].
+- A paper from December 2015 examined dividing by product. It does not appear to have reached the board [@slaughter2019, p. 63].
+- Interviewees said that the platform's former owner, Lloyds, would not accept a phased migration. TSB eventually acknowledged that there had never been a formal conversation with Lloyds about it. Lloyds stated that it would have supported one [@slaughter2019, p. 66].
+
+The last item is worth a whole course. The phased option was removed by a filter nobody tested. "The supplier won't allow it", "security won't approve it" and "the regulator won't accept it" are real filters when there is an answer in writing. Without one, they are guesses with the power of veto.
+
+Three cautions about the case. The report does not say that migrating all at once was the wrong path: it could have worked with the right precautions [@slaughter2019, p. 5]. Nor can we know what terms Lloyds would have set [@slaughter2019, p. 66]. And the bank disputed the importance given to the subject [@slaughter2019, p. 67]. What has no defence is the missing comparison. The lesson [aula:adr] returns to the same case from the side of the record, and [aula:bigbang] deals with the migration itself.
+
+## The weight hidden in the structure
+Weber's finding on detailed criteria came from the laboratory. Marttunen, Belton and Lienert looked for the effect in 61 real cases on the environment and energy. In 71% of the 103 sets of weights examined, the criteria in the **less** detailed branch had a higher average weight than those in the more detailed branch [@marttunen2018, p. 22].
+
+It seems to contradict the laboratory, and the difference is instructive. In these cases the weight is usually given to the branch first and then shared out. A branch with eight items divides its share by eight. When the weight is given item by item, the detailed branch adds up to more. **In both procedures the shape of the list is deciding, and in opposite directions.** There is no neutral structure.
+
+```svg alt="Two bars. In the first, two criteria with equal weights, cost at 50 per cent and risk at 50 per cent. In the second, risk was split into three rows of 25 per cent each, and cost fell to 25 per cent" legenda="The same team, with equal weights for each row. Splitting risk into three rows took it from 50% to 75% of the total, and nobody changed their mind."
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="16" y="30" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">Before: two rows</text><rect x="16" y="42" width="184" height="48" fill="#6aaeff"/><rect x="200" y="42" width="184" height="48" fill="#fb8b8b"/><text x="108" y="72" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">cost 50%</text><text x="292" y="72" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">risk 50%</text><text x="16" y="136" font-size="15" text-anchor="start" fill="#e6edf3" font-weight="700">After: risk in three rows</text><rect x="16" y="148" width="90" height="48" fill="#6aaeff"/><rect x="108" y="148" width="90" height="48" fill="#fb8b8b"/><text x="153" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><rect x="200" y="148" width="90" height="48" fill="#fb8b8b"/><text x="245" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><rect x="292" y="148" width="90" height="48" fill="#fb8b8b"/><text x="337" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><text x="61" y="178" font-size="16" text-anchor="middle" fill="#0f1419" font-weight="700">25%</text><text x="61" y="216" font-size="15" text-anchor="middle" fill="#6aaeff">cost</text><text x="153" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">break-in</text><text x="245" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">outage</text><text x="337" y="216" font-size="15" text-anchor="middle" fill="#fb8b8b">data loss</text><text x="246" y="240" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">risk now adds up to 75%</text></svg>
+```
+
+The test takes a minute. Add up the weights by subject and read them aloud: "security has 40%, buyers have 5%. Is that what we mean to say?". The authors recall a limit that applies to this whole field: when two weighting methods disagree, there is no way of knowing which one reflects people's true opinion [@marttunen2018, p. 10].
+
+## What real evaluations find most is absence
+Len Bass and colleagues at the Software Engineering Institute studied the final reports of 18 evaluations carried out with the ATAM between 2000 and 2005. They yielded 99 risk themes. Risks of **omission**, decisions nobody took and investigations nobody carried out, were twice as many as those arising from a choice that was made [@bass2006, p. 1-2]. The group also looked for a link between declaring performance as a goal and having performance risks. The correlation was 0.19 [@bass2006, p. 17]. The report reads that as no relationship; with 18 cases, it is more prudent to say that we cannot tell.
+
+These systems are not a sample of the industry. Twelve belonged to the United States Department of Defense, and only something large or complex enough to pay for it goes through this kind of evaluation [@bass2006, p. 1 and 13]. With that caveat, the finding matches the case of the queue: **the greatest danger of a table is the row that is not in it**. After filling everything in, set aside ten minutes for a single question: which bad situation appears in no criterion at all?
+
+## The order of the agenda chooses the winner
+Without a table, many committees compare in pairs: "A or B? Now the winner against C." It sounds fair. Take three people and three options:
+
+| person | first | second | third |
+|---|---|---|---|
+| Yara, from operations | A | B | C |
+| Davi, from product | B | C | A |
+| Lin, from security | C | A | B |
+
+By majority, A beats B, with Yara's and Lin's votes. B beats C, with Yara's and Davi's. And C beats A, with Davi's and Lin's. The group prefers A to B, B to C and C to A. Each person is coherent, and the majority goes round in a circle. This has been known since the Marquis de Condorcet, in the eighteenth century, and bears his name [@pacuit2019].
+
+Now look at the power of whoever sets the agenda. If the meeting starts with A against B, A goes through and loses to C: C wins. If it starts with B against C, A wins. If it starts with C against A, B wins. **The same three people, the same votes, three results.** The person in the chair may not even notice that they decided.
+
+A table with criteria does not remove every problem of aggregation, but it removes this one: it compares all the options at once and asks for intensity as well as order. If your committee votes in pairs, record the order of the votes next to the result and ask what would have happened in the reverse order.
+
+## The table made after the choice
+Ivanildo Calado Júnior's dissertation, at the Federal University of Pernambuco, followed the choice of a data analysis tool at a health insurer. The company had already bought a tool without a careful process and was struggling to roll it out. Once the method was applied, with six criteria and weights from the SMARTS technique, another tool won. By the end of the work, the insurer was using the new one and still trying to finish rolling out the old [@calado2010, p. 52].
+
+The case is told as a success for the method, and in part it is. It also shows what the table cannot do: it cannot undo a signed contract. It is a single case, with one decision-maker, and the variation tested in the weights was five points on each rating [@calado2010, p. 53]. A choice that survives such a light shake has not been tested yet.
+
+Italo Belo, at the same university, ran a larger simulation, with suppliers and software. One of his results deserves framing: two suppliers tied at the top and, when the weights of three criteria moved by three points, now one, now the other went ahead [@belo2008, p. 60-61]. The right conclusion from such a tie is that **the table has finished its work**. Breaking the tie calls for new information.
+
+And there is circular validation. In the NASA case, the report welcomes the fact that the first ranking confirmed the group's intuition about the best strategies [@kazman2002, p. 15]. The scores, the votes and the intuition came from the same people. Agreement between them shows coherence, not correctness. The next round, with risks, brought down the very one they preferred.
+
+Three signs of a decorative table:
+
+- the winning option already had a name, a budget or a supplier before the criteria existed;
+- the rejected ones are so weak that nobody in the room would defend them;
+- the weights were adjusted after the first total, and the adjustment was not recorded.
+
+## A method gives understanding, not agreement
+Dan Tofan and colleagues ran an experiment with 113 students from three universities, in the Netherlands, Austria and South Africa. Groups of three were given roles with opposing priorities and had to choose between four ways forward for a system. Half used a process with individual criteria, priorities and scores, followed by a conversation about the differences. The other half talked as they wished [@tofan2016, p. 38-39].
+
+Every group, on both sides, reached agreement [@tofan2016, p. 41]. The process did not change that. It changed how well each person **knew what mattered to the others**: the sum of the errors in guessing other people's priorities fell from 130 to 95, at the median [@tofan2016, p. 43]. The process also took more effort, and those who talked freely left more satisfied [@tofan2016, p. 43].
+
+The lesson is uncomfortable for anyone who measures a meeting by its mood. A group with no method agrees, leaves happy and does not notice that it agreed for incompatible reasons. The disagreement surfaces at the first incident. Tofan's procedure uses the difference between scores as the agenda: if two people differ by more than two points, they talk about that score [@tofan2016, p. 35]. That is why voting separately, before the conversation, is worth more than the immediate consensus the NASA team preferred.
+
+## Trade-offs that do not belong in a spreadsheet
+Wendy Espeland and Mitchell Stevens studied what happens when different things start to be compared by a common measure. They treat that conversion as a way of exercising power, and the act of declaring something incomparable as a position with stakes of its own [@espeland1998]. Whoever chooses the currency chooses what becomes painless to sacrifice.
+
+Philip Tetlock and colleagues showed, in experiments, that people respond with moral outrage when a value they hold sacred is given a price [@tetlock2000]. It is tempting to read that as irrational. In a project, though, outrage may be the only warning that a trade-off was made **in someone else's name**.
+
+Look at the theatre again. Suppose the hired service does not work with a screen reader. Someone proposes the criterion "accessibility", weight 1, score 2. The sum works out. Except that the person who loses is not the one who gains: the theatre saves months, and people who cannot see can no longer buy on their own. Adding the two as if they were one person's gain and loss erases the distribution. Two questions put that right:
+
+1. Who pays for the winner's weak point? If it is not whoever decides, has that person been heard?
+2. Is the criterion a preference or a right? A right goes to the filter.
+
+## The trade-off that ages
+A right choice can stop being right. Ruoyu Su, Xiaozhou Li and Davide Taibi gathered public cases of companies that split a system into microservices and later put everything back together. They found four. The reasons reported were cost, complexity, performance, scale and organisation [@su2023, p. 2-3].
+
+The small number calls for prudence. The search depended on accounts in blogs, and those who turn back may not say so. Nor should we conclude that the first decision was wrong, because volume and team changed along the way. What the review shows is that scores have a date. The lesson [aula:adrvivo] deals with the trigger that calls for a review, and [aula:reversivel] with how much care each decision deserves.
+
+## What medicine has measured and we have not
+Another field has asked the same question with far more data: does showing options, gains and losses side by side improve the choice? In health this is called a decision aid. It is usually a leaflet or a page that makes the decision explicit, shows the benefits and harms of each path and helps people think about what they value.
+
+In 2024 Dawn Stacey and colleagues updated the Cochrane review on the subject, with 209 randomised trials and 107,698 participants [@stacey2024]. Three results matter here:
+
+| outcome | effect compared with usual care | certainty |
+|---|---|---|
+| knowledge of the options | 11.9 points more out of 100 (from 10.6 to 13.2) | high |
+| choice consistent with one's own values | 1.75 times more frequent (from 1.44 to 2.13) | moderate |
+| indecision about one's own values | 7.9 points less out of 100 (from 6.0 to 9.7) | high |
+
+This is the best evidence we found in favour of putting the trade-off on paper. Notice what was measured. The question was not whether people chose "the right thing", but whether they chose **in line with what they value, knowing what was at stake**. It is a definition of a good decision that does not depend on the outcome, and it suits architecture.
+
+Carrying it over has serious limits. In health, the person who chooses is the one who lives with the consequence. In a system, almost never. There, the options had been studied in trials. Here, the scores are estimates. The cautious reading is this: making the trade-off explicit helps informed people to be consistent. Nothing guarantees that the gain carries over to a group decision made on behalf of others.
+
+::: limite What the evidence does not show
+In this search we did not find a study that follows software teams with and without a decision matrix and measures, years later, which group decided better. What exists is a change of reasoning in short sessions [@borowa2025], mutual understanding in groups of students [@tofan2016] and simulations. In one of them, Daniel Frey and colleagues modelled the choice of concepts in engineering and saw that adding weighted scores and comparing only with "better, same, worse" give very similar results when the uncertainty is the same [@frey2008, p. 24]. The model runs on a computer, and the authors themselves ask for more validation [@frey2008, p. 25].
+
+The honest recommendation is to use the table to think and to explain. Promising that it improves the outcome goes beyond what is known.
+:::
+
+# agora
+## A script for your next decision
+Each step comes with its reason, so that you know what you lose by skipping it.
+
+1. **Write the question and who lives with the answer.** List the people who pay for each option's weak point. Those who are not in the room need to be heard before the weights are set.
+2. **Separate the filters.** Law, contract, people's safety, accessibility. What cannot be compensated does not enter the sum [@smith2006, p. 27].
+3. **Gather real options.** Include "do nothing for now" and try a hybrid. In a gyroscope design case examined by Frey and colleagues, the chosen design was not among the initial fifteen: it came from mending the weak point of one of them between two rounds of comparison [@frey2008, p. 5].
+4. **Set three to seven criteria, each with its range.** "Cost over five years, from 100 to 600 thousand", and not "cost".
+5. **Ask for the weights separately and by swing.** "How much is it worth to go from 600 to 100, if going from nine months to six is worth 100?" Add up by subject before accepting them.
+6. **Score separately, with the evidence alongside.** In a study with nine microservices practitioners, when people were asked for the measure of an attribute they often answered with a technique for improving it, and had to be asked again [@vale2022, p. 6]. "We use a cache" is not a score. "95% of screens within 2 seconds, measured in May" is.
+7. **Talk only about the large differences.** Two points or more between two people is already an agenda item [@tofan2016, p. 35].
+8. **Remove the dominated options and work out the tipping points.** A dominated option defended by a serious person sends you back to step 4.
+9. **Write the price sentence.** "We choose X. We lose Y. The one who feels it is Z. We would change if W."
+10. **Record it.** The next lesson, [aula:adr], is about that document.
+
+When **not** to use it: if the decision can be undone in a day, decide and watch. If one filter left a single option standing, there is nothing to weigh. If the choice has already been made, write that down, because a table drawn up afterwards deceives whoever comes later.
+
+## The theatre's completed sheet
+| field | content |
+|---|---|
+| question | how to guarantee that a seat is sold only once, with opening night in four months |
+| filters | concession tickets, buying with a screen reader, tax receipt |
+| criteria and ranges | double sales per season, from 0 to 4; weeks until opening, from 2 to 14; cost over three years |
+| weights, given separately | management 5, 3, 2; box office 5, 2, 3; both points of view stay on record |
+| dominated | the queue, on all three criteria; the peak has not been measured; the house has 300 seats |
+| choice | reserve in our own database |
+| price | about ten weeks more than the hired service; the one who feels it is the box office, which goes on selling only at the counter |
+| tipping point | deadline with a weight above 6.5, or a service with a much lower cost |
+
+The numbers are invented. The format is yours to copy.
+
+## Exercises
+::: exercicio Basic: find the dominated option and the tipping point
+A library compares three catalogue systems. Weights: search 4, deadline 2, cost 3. Scores, in that order: A = (4, 3, 4), B = (5, 2, 2), C = (3, 3, 4). Which one is dominated? Which one wins? At what weight on search does the result flip?
+:::
+::: solucao
+C is dominated by A: it loses on search and ties on the rest. The totals are A = 16 + 6 + 12 = 34, B = 20 + 4 + 6 = 30 and C = 12 + 6 + 12 = 30. A wins.
+
+Between A and B, the lead is 4 and the difference on search is −1. The tie is at 4 − 4/(−1) = 8. Checking with weight 8: A = 32 + 6 + 12 = 50 and B = 40 + 4 + 6 = 50. Only above 8, twice the current weight, would B move ahead.
+
+A common mistake is to say that B and C tie and are therefore worth the same. C will never beat A, with any weight. B can.
+:::
+
+::: exercicio Intermediate: redo the weight when the range changes
+Two proposals cost 100 and 110 thousand and will be ready in 12 and 2 months. Asked by swing, the management says: going from 12 to 2 months is worth 100; going from 110 to 100 thousand is worth 20. A third proposal arrives, at 300 thousand and 6 months. Assuming that each thousand pounds is always worth the same, what are the new weights?
+:::
+::: solucao
+Before, the weights are 100/120 = 0.83 for time and 20/120 = 0.17 for cost. The management said that 10 thousand pounds are worth 20, that is, 2 per thousand. The new range goes from 100 to 300 thousand, 200 thousand, and covering it is worth 400. Time still goes from 2 to 12 months and is worth 100. The new weights are 400/500 = 0.80 for cost and 100/500 = 0.20 for time.
+
+Cost went from 17% to 80% without the management changing its mind. Anyone who kept 0.17 would be changing its mind for it, without saying so.
+
+The assumption of a constant value per thousand pounds is a strong one. A budget with a ceiling of 250 thousand breaks it: above the ceiling, the proposal does not lose points, it leaves.
+:::
+
+::: exercicio Intermediate: the average that represents nobody
+Two directors assess three designs on speed and thrift: A = (9, 1), B = (1, 9), C = (6, 6). The first cares only about speed, with weights (1, 0). The second cares only about thrift, with weights (0, 1). Whom does each choose? Who wins with the average of the weights? Is that good?
+:::
+::: solucao
+The first chooses A, with 9 against 6. The second chooses B. With weights (0.5, 0.5), A and B have 5 and C has 6: C wins, and it is nobody's first place.
+
+It may be excellent. C is second place for both, and an agreement around a shared second place is what a great deal of negotiation looks for. It may be bad. If the first director answers for an emergency service where speed below 8 puts people in danger, the average erased a filter.
+
+A complete answer says that the sum cannot tell the two cases apart, and that **the average of the weights must be shown together with each person's weights**. That is the information Tofan's groups gained from the method.
+:::
+
+::: exercicio Advanced: the weight in a public tender
+Brazil's Law 14.133, of 2021, allows proposals to be judged on technique and price, with weighting according to objective factors set in the call and at most 70% for the technical part [@lei14133, art. 36, § 2º]. A fictional call gives technique a score from 0 to 100 and price the score 100 × lowest price ÷ the proposal's price. The company Ipê has technique 90 and a price of 1.3 million. The company Aroeira has technique 70 and a price of 1 million. Who wins with 70/30? And with 50/50? Where is the tipping point? Who decides, in practice, by choosing the proportion?
+:::
+::: solucao
+Price scores: Ipê = 100/1.3 = 76.92; Aroeira = 100.
+
+With 70/30: Ipê = 63 + 23.08 = 86.08; Aroeira = 49 + 30 = 79. Ipê wins. With 50/50: Ipê = 45 + 38.46 = 83.46; Aroeira = 35 + 50 = 85. Aroeira wins.
+
+The tipping point, for the technical share $t$, is at $90t + 76.92(1-t) = 70t + 100(1-t)$, or $20t = 23.08(1-t)$, which gives $t \approx 0.536$.
+
+Whoever fixes the proportion decides between the two companies before they show up. That is why the law requires a justification of the criteria for scoring and judging as early as the preparatory phase [@lei14133, art. 18, IX], and why the preliminary technical study must contain an analysis of the possible alternatives [@lei14133, art. 18, § 1º, V]. A monograph from the Federal University of Minas Gerais on decisions of the Federal Court of Accounts shows the other half: for that court, a call that lacks the parameter turning quality into a score leaves the judgement subjective and opens the door to favouritism [@franzero2025, p. 43]. A declared weight solves nothing if the score is free.
+
+The price formula is a choice too. With it, the score of the dearer proposal depends on the lowest price submitted, and a third, very cheap proposal can change the order. It is fact 3 from the part "Line by line". This is an exercise, not legal advice: a real call needs the authority's own legal team.
+:::
+
+::: exercicio Qualifying exam: vaccination records when the internet goes down
+**The case, fictional.** A municipal network has 40 health posts and wants to replace its vaccination records. Each post opens 8 hours a day, 22 days a month, and gives 12 doses an hour on average.
+
+| | A: central system, online only | B: local copy, synchronises later | C: product under contract |
+|---|---|---|---|
+| without internet | stops | works | works for up to 4 hours |
+| two records of the same dose | does not happen | happens; needs a rule | supplier says it is solved, with no documentation |
+| ready in | 3 months | 9 months | 4 months |
+| cost over 5 years | 1.2 million | 2.0 million | 2.6 million, exit cost not stated |
+
+**Data that do not match.** The telecoms operator reports 2% of the time without internet. The nurses' notebook indicates 9%. The vaccination campaign starts in 5 months. The finance department proposed a weight of 5 for cost. No nurse was invited to the meeting on weights.
+
+Recommend a decision in up to two pages. Say what you would measure first, what the price of your recommendation is and what would change it.
+:::
+::: solucao
+There is no single right answer. There are good ones and bad ones.
+
+**The sum that gives direction.** The network has 40 × 8 × 22 = 7,040 hours of service a month. With 2% offline, that is 141 hours and about 1,690 doses without an immediate record. With 9%, it is 634 hours and about 7,600 doses. The disagreement between the sources is worth more than any weight. A week of measurement in ten posts costs little and may decide the matter. The operator probably measures its line, and the nurses measure the screen that will not open. Both may be right.
+
+**Filters before weights.** Recording every dose reliably is a public health duty, not a preference. The question becomes: which option guarantees a record when the internet goes down? A, on its own, fails. A with a paper form and same-day entry may pass.
+
+**One defensible answer: A with a contingency now, B afterwards.** It is ready before the campaign. Price: paper during the campaign, and the nurses are the ones who pay. It requires agreeing the routine and the checking with them.
+
+**Another defensible answer: C for the campaign, with conditions.** It is ready in 4 months, with one month to spare. Conditions: a demonstration of the rule for two identical doses, the exit cost in writing, a tested data export. Price: 1.4 million more than A and dependence on a supplier. It falls if outages exceed 4 hours, and the measurement shows that too.
+
+**A weak answer:** choosing B by the sum of the scores. It is ready in 9 months and the campaign starts in 5.
+
+**How to mark it, from 0 to 10.** Two points for using a filter. Two for handling the disagreement between 2% and 9% with a measurement plan, without picking the convenient source. Two for saying who pays the price and for including the nurses. Two for a trigger for change with a number. One for pointing out that B misses the deadline. One for admitting what is not known about the supplier. Anyone who presents only a sum, even a correct one, gets no more than three.
+:::
+
+## A small study you can do
+**Question.** In software teams, does detailing "security" into three rows raise its total weight?
+
+**Method.** Invite at least 40 people who take part in technical decisions. Randomly assign two versions of the same case. In the first, four criteria. In the second, the same ones, with security opened into three. Ask them to distribute 100 points. Compare the sum for security in the two versions with a permutation test, and publish the plan before collecting.
+
+**Data.** A spreadsheet with version, weights, role and years of practice, with no names.
+
+**Threats.** Someone who reads three rows may learn that the subject is bigger than they thought, and then the extra weight would be information, not bias. To separate the two explanations, show the list of three rows to the first group too, as a footnote. Volunteers from technical communities do not represent those who decide without the title.
+
+**What we learn in any case.** If the effect appears, the rule of adding up by subject gains support in our field. If it does not, laboratory results on other subjects cannot be carried over without care.
+
+# lembrar
+## Number or conversation?
+::: debate How far to reduce a decision to a total
+**For the number.** In George Hazelrigg's view, summarised by Frey and colleagues, there is only one valid measure for comparing engineering designs: expected utility, as defined by von Neumann and Morgenstern. Methods that do not calculate it would be invalid [@frey2008, p. 8]. Dawes comes close by another route: the sum, even with equal weights, combines information better than the head does.
+
+**Against the number.** Stuart Pugh, who created the matrix that bears his name, used three marks, better, same and worse, and did without weights. Experience told him that such precision does not suit the start of a project [@frey2008, p. 4]. In Frey's reading, the gain comes from elsewhere: the matrix suggests new options and points to what should be investigated [@frey2008, p. 25].
+
+**Outside the dispute.** Espeland and Stevens ask who gained power when the conversation came to be held in points [@espeland1998].
+
+**When each is right.** If there is an outcome to check and many similar cases, the number wins, and the studies Dawes gathered are of that kind. If the decision is one of a kind, early in the project and with options still to be invented, the matrix without weights yields more. If whoever loses is not whoever decides, neither settles it: the matter is one of rights and representation. This division is the lesson's own.
+:::
+
+## Compare or recognise?
+::: debate Do people who know the subject need a table?
+**The naturalistic tradition.** Gary Klein and his colleagues studied people deciding at work, among them firefighters, military personnel and design engineers. Dacorso sums up the finding: experienced people rarely compare options side by side [@dacorso2004, p. 24-25]. They recognise the situation, recall a typical action and check in their minds whether it would work. For this school, experience serves to classify the situation quickly and act well [@klein2008]. A table of weights would be a poor imitation of what a competent person does.
+
+**The analytic tradition.** For Dawes, combining many pieces of information is precisely what the mind does badly, even an experienced one [@dawes1979, p. 573]. Borowa's experiment points the same way: more experienced people showed more bias when defending their own system.
+
+**When each is right.** The difference lies in the feedback. Someone who fights fires sees the result within minutes, hundreds of times, and learns to recognise. Someone who chooses a bank's platform sees the result after years, a few times in a career, mixed with a thousand other causes. In that case the feeling of recognition may be mere familiarity. The criterion is the lesson's own, and it comes with a short test: **how many times have you seen how a decision like this one ended?** If many, trust your instinct more and use the table to explain. If few, use the table to doubt it.
+:::
+
+The two traditions meet at one point. The expert's imagination, which asks "what would go wrong if I did this?", is the best source of forgotten criteria. Ask for that simulation aloud before closing the list.
+
+## What is still open
+::: aberto How to reduce confirmation bias in architecture
+**Question.** Which intervention makes a person look for data against their own choice? In the experiment by Borowa and colleagues it was the only one of the three biases that did not fall significantly, and the paper asks for new methods against it [@borowa2025, p. 9].
+
+**How to investigate.** In real reviews, draw lots for who gets the task of defending the runner-up with data. Measure how many decisions change and how many are reopened within six months. **Threat.** The assigned role may turn into theatre, and the team may reopen fewer out of fatigue. **It would change the conclusion** to see the same number of reopened decisions in both groups.
+:::
+
+::: aberto Does the table improve the decision, or only the explanation?
+**Question.** Do teams that compare options with criteria have less expensive rework? Falessi and colleagues present their work as a first attempt to reason about how to choose a decision method [@falessi2011], and Frey and colleagues say that their model needs more validation [@frey2008, p. 25].
+
+**How to investigate.** Follow recorded decisions in several projects, with and without an explicit comparison, and count reversals over two years. **Threat.** Careful teams use more tables *and* have less rework for other reasons. **It would change the conclusion** to randomise decisions within the same team and find a clear difference in reversals.
+:::
+
+::: aberto Who should set the weights
+**Question.** If many of those who decide on architecture do not hold the title, whose weights count? The 2026 study warns that earlier research may have left these people out, by looking only for those with the title [@borowa2026, p. 1].
+
+**How to investigate.** Collect weights separately from those who develop, operate, serve customers and use the system, for the same decision, and measure how often the winner changes. **Threat.** People less used to this format may give more even weights out of insecurity. **It would change the conclusion** to find the same winners in the great majority of decisions: in that case the make-up of the group would matter for legitimacy, not for the result.
+:::
+
+## What to take away
+A decision table does four things well. It expels dominated options. It shows forgotten criteria. It says which discussions would change the result. And it leaves the price in writing, with the name of whoever pays it.
+
+It does not do two things: it does not turn opinion into measurement, and it gives no licence to trade away what belongs to someone else.
+
+If you keep only one sentence, keep the swing question: **how much of this am I willing to lose to gain how much of that?** Whoever can answer it in units of the world, weeks, pounds, seats sold twice, has already done the hard part. The rest is line 9.
