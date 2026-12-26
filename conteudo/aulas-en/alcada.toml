@@ -1,0 +1,198 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The person who wants the deadline should not be the only one to accept the risk. Approval levels are a rule, written beforehand, that says how much each role may accept, for how long and what nobody may accept."
+imagine = """
+In a supermarket, the cashier can give change and cancel an item. To refund a large amount, they call the manager. Nobody takes offence: the rule is on the wall and applies to everyone.
+
+And there is one request that not even the manager can grant: selling medicine past its date. No signature solves that.
+"""
+
+[preveja]
+intro = "**The case.** A fictional haulage company has three approval levels, by worst case in thousands of pounds. Four teams ask to accept a risk. Each request brings the worst case and an answer from the legal team: does this go against a law? The values are invented."
+codigo = '''
+levels = [(20, "system owner"), (200, "area director"), (1000, "risk committee")]
+requests = [
+    ("report with no backup", 15, False),
+    ("route with no plan B", 180, False),
+    ("yard with no spare power", 700, False),
+    ("driver data exposed", 10, True),
+]
+for risk, worst_case, against_law in requests:
+    who = "board"
+    for limit, role in levels:
+        if worst_case <= limit:
+            who = role
+            break
+    if against_law:
+        who = "nobody, fix it"
+    print(f"{risk}: {who}")
+'''
+pergunta = "The exposed data has the smallest value on the list, 10 thousand. Who can accept that risk: the system owner, the director or nobody?"
+resposta = "Nobody. By value it would belong to the system owner, and the program does choose that role at first. Then comes the question about the law, which outranks it. An internal signature does not authorise breaking an obligation."
+
+[rodar]
+intro = "Follow `who` in the last request: it receives a role and, two lines later, loses it."
+
+[[linhas]]
+n = 1
+faz = "Writes the levels, from smallest to largest."
+porque = "The table exists before the requests. Afterwards, each line would look made to measure."
+[[linhas]]
+n = 2
+faz = "Opens the requests."
+porque = "All in the same format, so that a person's tone does not change the answer."
+[[linhas]]
+n = 3
+faz = "A small risk."
+porque = "It stays with someone who knows the system, and the decision comes the same day."
+[[linhas]]
+n = 4
+faz = "A medium risk."
+porque = "It is more than the system owner can accept."
+[[linhas]]
+n = 5
+faz = "A large risk."
+porque = "A yard at a standstill affects other areas, so the decision moves up."
+[[linhas]]
+n = 6
+faz = "A cheap risk that goes against a law."
+porque = "The value in money does not measure the harm to the person."
+[[linhas]]
+n = 8
+faz = "Goes through the requests."
+porque = "The same rule for every team."
+[[linhas]]
+n = 9
+faz = "Starts with the board."
+porque = "If nothing in the table fits, the decision moves up. It is the safest default."
+[[linhas]]
+n = 10
+faz = "Goes through the levels in order."
+porque = "The first that fits is the closest to the work."
+[[linhas]]
+n = 11
+faz = "Compares the worst case with the limit."
+porque = "Using the worst case stops a low likelihood from hiding a huge value."
+[[linhas]]
+n = 12
+faz = "Stores the role."
+porque = "A role and not a name: people change jobs."
+[[linhas]]
+n = 13
+faz = "Stops looking."
+porque = "Without this, the request would climb to the last level with no need."
+[[linhas]]
+n = 14
+faz = "Asks about the law."
+porque = "It comes last so that it overrides everything else."
+[[linhas]]
+n = 15
+faz = "Removes the option of accepting."
+porque = "The ways out are to fix it, to stop or to change the plan."
+[[linhas]]
+n = 16
+faz = "Shows who decides."
+porque = "The team knows whom to go to, with no guessing."
+
+[arquitetura]
+decisao = "The company publishes the table of approval levels and commits the committee to answering within three working days. Every acceptance lasts 90 days at most. Nobody approves their own request. The price is the wait: the route with no plan B starts three days later than the team wanted."
+validade = "Review the values once a year and after an incident the table did not foresee. If almost every request goes up to the committee, the limits are too low. If none has gone up for months, check whether risks are being written down."
+[[arquitetura.opcoes]]
+nome = "Levels by worst case, with an end date"
+ganha = "Small decisions move fast and large ones get the wider view."
+custa = "A table to maintain and some waiting."
+motivo = "Chosen: there are ten teams, and only three requests a month are large."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything goes to the committee"
+ganha = "One place to decide."
+custa = "A queue, and the serious request gets lost among the small ones."
+motivo = "Turned down: the committee meets twice a week."
+[[arquitetura.opcoes]]
+nome = "Each project decides alone"
+ganha = "No waiting."
+custa = "Whoever is in a hurry accepts a risk that other areas will pay for."
+motivo = "Turned down: all the teams share the yard."
+
+[quebre]
+intro = "**The request in slices.** A team needed to accept a risk of 180 thousand. It split it into ten requests of 18 thousand, one per route, and each fitted the lowest level."
+codigo = '''
+requests = [("no plan B", 18)] * 10
+for cause, worst_case in requests[:2]:
+    print(cause, worst_case, "system owner" if worst_case <= 20 else "director")
+print("Requests accepted at the lowest level:", len(requests))
+'''
+ler = "Each line follows the rule, and the set gets round it. The ten routes fail together, because there is one cause: no plan B. Whoever accepted never saw the 180 thousand. Sometimes nobody does this on purpose; the form asked for one route at a time."
+conserto = '''
+requests = [("no plan B", 18)] * 10
+sums = {}
+for cause, worst_case in requests:
+    sums[cause] = sums.get(cause, 0) + worst_case
+for cause, total in sums.items():
+    print(cause, total, "system owner" if total <= 20 else "director")
+'''
+porque = "The program adds up by cause before choosing the level. Adding assumes that everything can fail together, which fits a single cause. If the causes really are separate, the requests can be too."
+
+[agora]
+pedido = "Check three acceptances before filing them. Each has who asked, who approved and the length in days: Rui asked and Marta approved, 60 days; Davi asked and Davi approved, 30 days; Lia asked and Marta approved, 365 days. The rule: different people and 90 days at most. Show the reasons for sending any back."
+dica = "Start each turn with an empty list of reasons and add one for each rule that is not met."
+solucao = '''
+acceptances = [("Rui", "Marta", 60), ("Davi", "Davi", 30), ("Lia", "Marta", 365)]
+for asked, approved, days in acceptances:
+    reasons = []
+    if asked == approved:
+        reasons.append("same person asked and approved")
+    if days > 90:
+        reasons.append("longer than 90 days")
+    print(f"{asked}: {', '.join(reasons) or 'file it'}")
+'''
+explica = "Only the first can be filed. The second goes back even though it is short: the rule protects Davi too, who no longer carries the decision alone. The third can be redone with 90 days and a review date."
+
+[lembrar]
+resumo = "The worst case chooses the level, the law outranks them all, and every acceptance ends."
+[[lembrar.perguntas]]
+p = "Why should the person who asks not approve?"
+r = "Because they feel the pressure of the deadline and may not see who else would pay for the mistake. Someone with a wider view balances the choice."
+[[lembrar.perguntas]]
+p = "When do approval levels not help?"
+r = "When the risk goes against a law, a regulation or someone's safety. In those cases there is no internal acceptance: you fix it, stop or change the plan, with legal support."
+[[lembrar.perguntas]]
+p = "In an interview: would you accept a risk on behalf of your director?"
+r = "No. I write down the risk, the options and my recommendation, and take it to whoever has the authority. If they accept, I record who, with what information and until when. I remain responsible for speaking up if something changes."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, glossary: authorizing official"
+url = "https://csrc.nist.gov/glossary/term/authorizing_official"
+apoia = "The formal role of the person who takes responsibility for running a system at an acceptable level of risk. The definition comes from the United States government."
+[[fontes]]
+tipo = "norma"
+texto = "CMN Resolution 4,557 of 23 February 2017 (Brazil, risk management in financial institutions, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4557"
+apoia = "For the institutions it covers, article 7 asks for documented limits, roles and responsibilities, and the tracking of exceptions. The values and periods in this lesson are invented."
+
+[[visuais]]
+id = "mercado"
+secao = "imagine"
+titulo = "The rule on the wall avoids an argument at the till"
+como = "Illustration. Each line of the poster shows the request and who settles it. The last one has nobody."
+alt = "A supermarket till with a person and, on the wall, a poster with three lines: change, cashier; large refund, manager; expired medicine, nobody"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="140" y="16" width="246" height="134" rx="8" fill="#f3ead2"/><path d="M154 62H372M154 104H372" stroke="#b59b6a" stroke-width="2"/><text x="154" y="46" font-size="15" text-anchor="start" fill="#14181d">change</text><text x="372" y="46" font-size="15" text-anchor="end" fill="#166534" font-weight="700">cashier</text><text x="154" y="88" font-size="15" text-anchor="start" fill="#14181d">large refund</text><text x="372" y="88" font-size="15" text-anchor="end" fill="#1d4ed8" font-weight="700">manager</text><text x="154" y="132" font-size="15" text-anchor="start" fill="#14181d">past its date</text><text x="372" y="132" font-size="15" text-anchor="end" fill="#b91c1c" font-weight="700">nobody</text><circle cx="70" cy="104" r="24" fill="#8d5a3b"/><path d="M46 100q2-30 26-30t24 28q-22-2-30-14-6 14-20 16z" fill="#1f2937"/><path d="M28 190q0-56 42-56t42 56z" fill="#34d399"/><circle cx="62" cy="106" r="3" fill="#14181d"/><circle cx="80" cy="106" r="3" fill="#14181d"/><path d="M62 116q9 6 18 0" fill="none" stroke="#14181d" stroke-width="2.5" stroke-linecap="round"/><rect x="0" y="188" width="400" height="62" fill="#475569"/><rect x="120" y="180" width="270" height="12" rx="6" fill="#1f2937"/><g class="move"><rect x="180" y="150" width="30" height="30" rx="4" fill="#fb8b8b"/><circle cx="244" cy="168" r="12" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;50 0;0 0" dur="4s" repeatCount="indefinite"/></g><rect x="66" y="160" width="46" height="30" rx="4" fill="#1f2937"/><rect x="72" y="165" width="34" height="16" rx="2" fill="#6aaeff"/></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "rodar"
+titulo = "The worst case says how far the request climbs"
+como = "Staircase. Each step is a role and the largest value it accepts. The marker is the route with no plan B."
+alt = "Staircase with four steps: system owner up to 20 thousand, director up to 200, committee up to 1,000 and board above that"
+spec = '''{"type": "staircase", "title": "", "represents": "who may accept, in thousands", "width": 640, "steps": [{"label": "Owner", "sub": "up to 20"}, {"label": "Director", "sub": "up to 200"}, {"label": "Committee", "sub": "up to 1,000"}, {"label": "Board", "sub": "above"}], "markers": [{"at": 1, "label": "route: 180"}]}'''
+[[visuais]]
+id = "fatias"
+secao = "quebre"
+titulo = "Ten small requests with one cause are one large request"
+como = "Read from top to bottom. The ten slices join because they fail together."
+alt = "Ten squares marked 18 add up to a box of 180 thousand, which goes to the director"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#2a3139" stroke="#94a3b8" stroke-width="2"><rect x="16" y="38" width="32" height="34" rx="5"/><rect x="53" y="38" width="32" height="34" rx="5"/><rect x="90" y="38" width="32" height="34" rx="5"/><rect x="127" y="38" width="32" height="34" rx="5"/><rect x="164" y="38" width="32" height="34" rx="5"/><rect x="201" y="38" width="32" height="34" rx="5"/><rect x="238" y="38" width="32" height="34" rx="5"/><rect x="275" y="38" width="32" height="34" rx="5"/><rect x="312" y="38" width="32" height="34" rx="5"/><rect x="349" y="38" width="32" height="34" rx="5"/></g><g fill="#e6edf3" font-size="15" font-weight="700" text-anchor="middle"><text x="32" y="60">18</text><text x="69" y="60">18</text><text x="106" y="60">18</text><text x="143" y="60">18</text><text x="180" y="60">18</text><text x="217" y="60">18</text><text x="254" y="60">18</text><text x="291" y="60">18</text><text x="328" y="60">18</text><text x="365" y="60">18</text></g><text x="200" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">ten routes, in thousands</text><path d="M16 80v10H381V80" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 90L200 105" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 114L194.0 103.0L206.0 103.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 90L200 105"/></circle><path d="M200 170L200 181" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 190L194.0 179.0L206.0 179.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 170L200 181"/></circle><rect x="90" y="114" width="220" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">No plan B</text><text x="200" y="157" text-anchor="middle" font-size="15" fill="#b9c5d2">180 thousand together</text><rect x="90" y="190" width="220" height="48" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="219.5" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Director decides</text></svg>
+'''

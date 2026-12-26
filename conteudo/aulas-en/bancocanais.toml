@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "You measure a banking channel with four questions together: does the person finish, does the instant payment arrive, is fraud stopped and does the service come back after a failure. Improving one can harm another."
+imagine = """
+At the door of a concert, checking every ticket with a magnifying glass stops the fakes and sends the queue around the block. Checking nothing fills the hall fast, with people who did not pay.
+
+Whoever runs the door has to watch the queue and the fake tickets at the same time.
+"""
+
+[preveja]
+intro = """
+Banco Alameda, a fictional bank, has 500 frauds in one million Pix payments a day. Pix is Brazil's instant payment system. The bank holds suspicious transactions for review. The team compares two thresholds: a loose one, which holds few, and a strict one, which holds more.
+
+Each fraud that gets through costs 800. Each honest customer held costs 40 in support and lost use. All the numbers are invented.
+"""
+codigo = '''
+frauds = 500
+thresholds = [("loose", 1000, 250), ("strict", 3000, 400)]
+for name, held, stopped in thresholds:
+    honest = held - stopped
+    precision = stopped / held
+    coverage = stopped / frauds
+    cost = (frauds - stopped) * 800 + honest * 40
+    print(f"{name}: precision {precision:.0%}, coverage {coverage:.0%}, cost {cost}")
+'''
+pergunta = "The strict threshold bothers 2,600 honest customers, and the loose one 750. Which costs less: the loose one, the strict one, or are they equal?"
+resposta = "The strict one: 184,000 against 230,000 a day. It is right less often per alert, 13% against 25%, but it covers 80% of the frauds instead of 50%. The result depends on the costs of 800 and 40. With other values, the choice may flip."
+
+[rodar]
+intro = "Compare `precision` and `coverage` in the two passes. One falls while the other rises."
+
+[[linhas]]
+n = 1
+faz = "Stores the total frauds of the day."
+porque = "In real life this number is known only later, when customers dispute payments."
+[[linhas]]
+n = 2
+faz = "Lists the two thresholds, with held and stopped."
+porque = "The same model can run with different thresholds."
+[[linhas]]
+n = 3
+faz = "Goes through the thresholds."
+porque = "The sum is the same for both."
+[[linhas]]
+n = 4
+faz = "Counts the honest customers held."
+porque = "These are people with a payment stuck for no good reason."
+[[linhas]]
+n = 5
+faz = "Works out precision among those held."
+porque = "Out of every hundred alerts, how many were fraud."
+[[linhas]]
+n = 6
+faz = "Works out coverage among the frauds."
+porque = "Out of every hundred frauds, how many were stopped."
+[[linhas]]
+n = 7
+faz = "Adds the two costs."
+porque = "It puts fraud and inconvenience in the same unit."
+[[linhas]]
+n = 8
+faz = "Shows the three numbers."
+porque = "Someone who sees only precision would choose the other threshold."
+
+[arquitetura]
+decisao = "The bank adopted the strict threshold only for payments to new recipients or outside the person's usual pattern, and the loose one for the rest. The customer is told and can cancel while the review runs. The price is two rules to maintain and a review queue with enough people."
+validade = """
+Review it when one of these signs appears:
+
+**The queue misses the deadline.** The Pix timing manual (version 7.0) allows at most 30 minutes to review a suspicious payment from 8 am to 8 pm on working days, and 60 minutes at other times.
+
+**The cost changes.** If the average fraud or the number of customers leaving changes, redo the sum.
+
+**Fraud changes shape.** The threshold was chosen with yesterday's pattern.
+"""
+[[arquitetura.opcoes]]
+nome = "Strict threshold only for higher-risk cases"
+ganha = "Covers the likeliest frauds and spares people who repeat payments."
+custa = "Two rules and a queue sized for the work."
+motivo = "Chosen: it cuts the inconvenience without going back to 50% coverage."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Strict threshold for everyone"
+ganha = "One rule, with 80% coverage."
+custa = "2,600 honest customers held every day."
+motivo = "Turned down: the queue does not fit the deadline with the current team."
+[[arquitetura.opcoes]]
+nome = "Loose threshold for everyone"
+ganha = "Few customers are bothered."
+custa = "Half the frauds get through."
+motivo = "Turned down: it costs 46,000 more a day in this sum."
+
+[quebre]
+intro = "**The loss went up, so protection got worse?** The dashboard compares fraud losses over two years, in millions."
+codigo = '''
+loss = {"2025": 3.2, "2026": 3.6}
+if loss["2026"] > loss["2025"]:
+    print("Protection got worse")
+'''
+ler = """
+The program blames the team because the loss went from 3.2 to 3.6 million.
+
+The size of the flow is missing. Over the same period, the value transferred grew from 8 to 12 billion.
+"""
+conserto = '''
+loss = {"2025": 3.2, "2026": 3.6}
+volume = {"2025": 8000, "2026": 12000}
+for year in loss:
+    points = loss[year] / volume[year] * 10000
+    print(f"{year}: {loss[year]} million, {points:.1f} per 10,000")
+'''
+porque = "The loss fell from 4.0 to 3.0 for every 10,000 transferred. Both readings are true: protection improved per unit moved, and more money was lost. Show both, because the harm to people does not shrink with the rate."
+
+[agora]
+pedido = """
+Now the queue itself. Each alert takes 5 minutes, and each analyst spends 360 minutes a day on reviews. There are 20 analysts today.
+
+How many alerts can the team handle in a day? How many are left unhandled with 1,000 and with 3,000 alerts?
+"""
+dica = "Divide the whole team's minutes by 5. Use `max` with zero to avoid a negative remainder."
+solucao = '''
+capacity = 20 * 360 // 5
+print(f"Capacity: {capacity}")
+for alerts in [1000, 3000]:
+    left = max(alerts - capacity, 0)
+    print(f"{alerts} alerts: {left} unhandled")
+'''
+explica = "The team handles 1,440 alerts. With 3,000, 1,560 are left over each day, and honest payments miss the deadline. The best threshold on paper does not work without people or automation for the queue. The sum assumes alerts spread through the day; a peak makes everything worse."
+
+[lembrar]
+resumo = "Measure completion, timing, fraud and recovery together, and show what each gain costs the others."
+[[lembrar.perguntas]]
+p = "What is the difference between precision and coverage?"
+r = "Precision is the share of alerts that were fraud. Coverage is the share of frauds that became alerts. In lessons about models, coverage is called recall."
+[[lembrar.perguntas]]
+p = "Why measure fraud per 10,000 moved?"
+r = "To compare periods of different sizes. The total amount still matters and should appear beside it."
+[[lembrar.perguntas]]
+p = "Is external fraud an operational risk?"
+r = "Yes. Brazil's Resolution 4,557 lists internal and external fraud among operational risk events (article 32)."
+[[lembrar.perguntas]]
+p = "In an interview: which four measures go on a channel's dashboard?"
+r = "Journey completion, availability and speed of instant payments, fraud with coverage and customers held, and recovery time measured in a test. Each with an owner and a limit."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dal Pozzolo and others (2018), Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy"
+url = "https://doi.org/10.1109/tnnls.2017.2736643"
+apoia = "In real detection, analysts check only a small set of transactions in time, frauds are rare and the pattern changes. The study is about cards, not instant payments. DOI 10.1109/tnnls.2017.2736643."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, version 7.0 (Pix timing manual, in Portuguese)"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "30 or 60 minutes to authorise a transaction suspected of fraud, with notice and the option to cancel (section 2)."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução 4.557/2017 (risk management, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4557"
+apoia = "Definition of operational risk, with internal and external fraud among the events (article 32)."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "More checking stops more and makes more people wait"
+como = "Illustration. The torch beam sweeps over the tickets. The queue holds people with real and fake tickets."
+alt = "Door of a concert with a lit sign, a person at the entrance with a torch and four people queuing with tickets, one of them marked with an X"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><rect x="14" y="50" width="104" height="140" rx="4" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="34" y="86" width="64" height="104" rx="3" fill="#0b0f14"/><rect x="22" y="28" width="88" height="28" rx="5" fill="#facc15"/><text x="66" y="48" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">SHOW</text><circle cx="142" cy="100" r="13" fill="#8d5a3c"/><rect x="128" y="115" width="28" height="50" rx="8" fill="#475569"/><rect x="131" y="163" width="9" height="27" rx="2" fill="#1f2937"/><rect x="144" y="163" width="9" height="27" rx="2" fill="#1f2937"/><g class="move"><path d="M162 128L214 108L214 150z" fill="#facc15" stroke="none" stroke-width="0" opacity="0.35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="154" y="124" width="14" height="8" rx="2" fill="#e6edf3"/><circle cx="226" cy="102" r="12" fill="#f1c7a5"/><rect x="212" y="116" width="28" height="48" rx="8" fill="#2f7ed8"/><rect x="216" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="228" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="202" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="274" cy="102" r="12" fill="#5b3a22"/><rect x="260" y="116" width="28" height="48" rx="8" fill="#34a37a"/><rect x="264" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="276" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="250" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="322" cy="102" r="12" fill="#c98b5e"/><rect x="308" y="116" width="28" height="48" rx="8" fill="#b5487f"/><rect x="312" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="324" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="298" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="370" cy="102" r="12" fill="#3b2415"/><rect x="356" y="116" width="28" height="48" rx="8" fill="#7c5cd0"/><rect x="360" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="372" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="346" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><path d="M251 128l14 10M265 128l-14 10" fill="none" stroke="#b91c1c" stroke-width="3"/><rect x="8" y="190" width="384" height="4" rx="2" fill="#475569"/><text x="66" y="218" font-size="15" text-anchor="middle" fill="#a9b7c6">door</text><text x="290" y="218" font-size="15" text-anchor="middle" fill="#a9b7c6">queue: one fake ticket</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "The strict threshold trades fraud for inconvenience"
+como = "Each bar is the day's cost, in thousands. Red is fraud that got through. Yellow is honest customers held."
+alt = "Bar for the loose threshold with 200 of fraud and 30 of inconvenience, total 230; bar for the strict one with 80 and 104, total 184"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="14" y="38" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Loose</text><rect x="14" y="48" width="260" height="38" rx="4" fill="#9f3a40"/><rect x="276" y="48" width="39" height="38" rx="4" fill="#8a6d14"/><text x="144" y="73" font-size="16" text-anchor="middle" fill="#e6edf3">200 fraud</text><text x="295" y="73" font-size="16" text-anchor="middle" fill="#e6edf3">30</text><text x="388" y="73" font-size="18" text-anchor="end" fill="#e6edf3" font-weight="700">230</text><text x="14" y="116" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Strict</text><rect x="14" y="126" width="104" height="38" rx="4" fill="#9f3a40"/><rect x="120" y="126" width="135" height="38" rx="4" fill="#8a6d14"/><text x="66" y="151" font-size="16" text-anchor="middle" fill="#e6edf3">80</text><text x="187" y="151" font-size="16" text-anchor="middle" fill="#e6edf3">104 held</text><text x="388" y="151" font-size="18" text-anchor="end" fill="#34d399" font-weight="700">184</text><text x="200" y="196" font-size="15" text-anchor="middle" fill="#a9b7c6">cost per day, in thousands</text></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "Four questions for the same channel"
+como = "Tree. Each branch is a measure that the other three can hide."
+alt = "Digital channel with four branches: finishes, arrives on time, stops fraud and recovers"
+spec = '''
+{"title": "", "width": 640, "type": "tree", "represents": "measures of a channel", "tipos": {"platform": "Channel", "app": "Journey", "risk": "Protection"}, "nodes": [{"id": "r", "label": "Mobile app", "kind": "platform"}, {"id": "a", "label": "Finishes?", "parent": "r", "kind": "app"}, {"id": "b", "label": "Stops fraud?", "parent": "r", "kind": "risk"}, {"id": "c", "label": "Pix arrives?", "parent": "a", "kind": "app"}, {"id": "d", "label": "Recovers?", "parent": "b", "kind": "risk"}]}
+'''

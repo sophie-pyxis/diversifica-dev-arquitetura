@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A risk matrix swaps numbers for bands and then multiplies the bands. That helps to start a conversation, but it can put a small risk ahead of a huge one."
+imagine = """
+Picture a wardrobe with sizes S, M and L. The labels help you sort the drawers. Nobody cuts a suit from them: two people who wear "M" may be ten centimetres apart.
+
+The risk matrix is the label. To spend money, reach for the tape measure.
+"""
+
+[preveja]
+intro = "**The case.** A fictional bus cooperative has three risks. Each has its likelihood in one year and its loss, in thousands of pounds, invented numbers. The function `band` returns 1 to 5, and the score is likelihood times loss, already turned into bands."
+codigo = '''
+def band(value, cuts):
+    return 1 + sum(value >= cut for cut in cuts)
+
+risks = [
+    ("slow ticketing", 0.60, 40),
+    ("flooded garage", 0.04, 3000),
+    ("late spare part", 0.30, 180),
+]
+for name, likelihood, loss in risks:
+    score = band(likelihood, [0.05, 0.10, 0.25, 0.50]) * band(loss, [10, 50, 200, 1000])
+    print(f"{name}: score {score}, expected loss {likelihood * loss:.0f} thousand")
+'''
+pergunta = "Which risk gets the lowest score: ticketing, the garage or the part? And which has the largest expected loss?"
+resposta = "The garage, both times. It scores 5, the lowest, and has an expected loss of 120 thousand, the largest. The spare part leads the matrix with a score of 12 and has less than half of that, 54 thousand."
+
+[rodar]
+intro = "Read each line of the output twice: first only the scores, then only the losses. The order flips."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that turns a value into a band."
+porque = "Every matrix makes this swap, even when it is done in someone's head."
+[[linhas]]
+n = 2
+faz = "Counts how many cuts the value reaches."
+porque = "Everything between two cuts becomes equal, and the difference is lost here."
+[[linhas]]
+n = 4
+faz = "Opens the risks."
+porque = "Keeping the original number lets you check the score later."
+[[linhas]]
+n = 5
+faz = "Ticketing fails often and costs little."
+porque = "It is a nuisance every month, so people tend to remember it."
+[[linhas]]
+n = 6
+faz = "The garage hardly ever floods, but would cost 3 million."
+porque = "It is rare and huge, the kind the score hides."
+[[linhas]]
+n = 7
+faz = "The spare part sits between the two."
+porque = "Middle bands multiplied together give high scores."
+[[linhas]]
+n = 9
+faz = "Goes through the risks."
+porque = "The same ruler for all."
+[[linhas]]
+n = 10
+faz = "Multiplies the two bands."
+porque = "A band only gives the order. Nothing guarantees that 4 is twice 2."
+[[linhas]]
+n = 11
+faz = "Shows the score beside the expected loss."
+porque = "Side by side, the change of order appears."
+
+[arquitetura]
+decisao = "The cooperative uses the matrix only to decide what deserves an estimate. To spend, it compares the reduction in expected loss with the cost of the action. And any risk with a loss above 1 million goes to the board, whatever its score. The price is estimating numbers with little information and showing that uncertainty."
+validade = "Review the cuts when the cooperative grows: a loss of 200 thousand changes in weight. If you cannot estimate even a range of values, write that down and look for the data, instead of hiding the doubt in a colour. For half a dozen small risks that are cheap to fix, the matrix alone may do."
+[[arquitetura.opcoes]]
+nome = "Matrix to sort, estimate to spend"
+ganha = "A quick conversation and money in the right place."
+custa = "Needs estimates and a rule for the worst case."
+motivo = "Chosen: there are few risks, and one could close the cooperative."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The matrix alone"
+ganha = "Everyone understands it in a minute."
+custa = "Puts the garage last."
+motivo = "Turned down for spending decisions."
+[[arquitetura.opcoes]]
+nome = "Expected loss alone"
+ganha = "Orders by money."
+custa = "Treats a small, certain loss and a huge, rare one alike."
+motivo = "Turned down on its own: the average does not show what the cooperative cannot bear."
+
+[quebre]
+intro = "**The budget goes to the highest score.** There are 30 thousand to spend. Each action has a cost and the likelihood that remains after it. Someone chose by score."
+codigo = '''
+actions = [
+    ("ticketing", 10, 10, 0.60, 0.20, 40),
+    ("garage", 5, 30, 0.04, 0.01, 3000),
+    ("spare part", 12, 20, 0.30, 0.25, 180),
+]
+name, score, cost, before, after, loss = max(actions, key=lambda a: a[1])
+cut = (before - after) * loss
+print(f"Choice: {name}. Spends {cost} thousand and cuts {cut:.0f} thousand")
+'''
+ler = "The choice spends 20 thousand to cut 9 thousand of expected loss. The program obeyed the score, and the score never knew what the action costs or how much it changes."
+conserto = '''
+actions = [
+    ("ticketing", 10, 0.60, 0.20, 40),
+    ("garage", 30, 0.04, 0.01, 3000),
+    ("spare part", 20, 0.30, 0.25, 180),
+]
+for name, cost, before, after, loss in actions:
+    cut = (before - after) * loss
+    print(f"{name}: cuts {cut:.0f} thousand, costs {cost}, balance {cut - cost:.0f}")
+'''
+porque = "The question changed from \"which risk is bigger?\" to \"which action cuts the most for its cost?\". The garage returns 90 thousand for 30 thousand. The spare part has a negative balance, so accept the risk or find a better action."
+
+[agora]
+pedido = "How often does the matrix swap the order? Draw 2,000 risks with likelihood and loss between 0 and 1, compare them two at a time and count two things: equal scores, and pairs where the higher score has the smaller expected loss. Do it again with risks where the rare is large and the frequent is small."
+dica = "Use `random.Random(7)` inside a function, so that the draw repeats. In the second case, the loss is 1 minus the likelihood, with a small deviation."
+solucao = '''
+import random
+
+def band(v):
+    return min(5, int(v * 5) + 1)
+
+def compare(rare_is_large):
+    draw, risks = random.Random(7), []
+    for _ in range(2000):
+        likelihood = draw.random()
+        loss = 1 - likelihood + draw.uniform(-0.1, 0.1) if rare_is_large else draw.random()
+        loss = min(1, max(0, loss))
+        risks.append((band(likelihood) * band(loss), likelihood * loss))
+    pairs = list(zip(risks[::2], risks[1::2]))
+    equal = sum(a[0] == b[0] for a, b in pairs)
+    swapped = sum((a[0] - b[0]) * (a[1] - b[1]) < 0 for a, b in pairs)
+    return f"{equal} ties and {swapped} swaps in {len(pairs)} pairs"
+
+print("No relation:", compare(False))
+print("Rare is large:", compare(True))
+'''
+explica = "With no relation between likelihood and loss, 82 ties and 59 swaps in 1,000 pairs. When the rare is large, 251 ties and 91 swaps: about one pair in three comes out tied or reversed. The model is invented and uses five equal bands; another matrix would give other numbers. The direction is the one Cox's paper describes: the inverse relation makes the matrix worse."
+
+[lembrar]
+resumo = "The score opens the conversation; the estimate decides the spending; the worst case is looked at separately."
+[[lembrar.perguntas]]
+p = "Why is a score of 12 not three times a score of 4?"
+r = "Because bands give order and not quantity. The step between band 4 and band 5 may be a thousand or a million."
+[[lembrar.perguntas]]
+p = "Does expected loss solve everything?"
+r = "No. It is an average. A 3 million loss with a 4% likelihood could close the cooperative, and the average of 120 thousand does not say so. Look at the worst case too."
+[[lembrar.perguntas]]
+p = "In an interview: would you use a risk matrix?"
+r = "Yes, to sort and to talk, with the bands defined in writing. To decide spending, I estimate the loss and the effect of the action. And I set a worst-case value that goes to the board whatever the score."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Louis Anthony (Tony)Cox (2008), What's Wrong with Risk Matrices?"
+url = "https://doi.org/10.1111/j.1539-6924.2008.01030.x"
+apoia = "Matrices put very different risks in the same band, can reverse the order and, when likelihood and severity move in opposite directions, can lead to decisions worse than chance. DOI 10.1111/j.1539-6924.2008.01030.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Thomas and others (2013), The Risk of Using Risk Matrices"
+url = "https://doi.org/10.2118/166269-MS"
+apoia = "Analysis of the use of matrices in the oil and gas industry, which recommends decision analysis methods instead. It takes a harder line than this lesson. DOI 10.2118/166269-MS."
+
+[[visuais]]
+id = "roupas"
+secao = "imagine"
+titulo = "The same label on clothes of different sizes"
+como = "Illustration. Both shirts carry the label M. The tape measure shows the difference."
+alt = "Two hanging shirts labelled M, one wider than the other, and a yellow tape measure below"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 26H386" stroke="#8a6d3b" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#cbd5e1" stroke-width="4"><path d="M105 26v14l-34 18M105 40l34 18M283 26v14l-50 18M283 40l50 18"/></g><path d="M76 56l58 0 26 26-16 18-10-8v72H76V92l-10 8-16-18z" fill="#6aaeff"/><path d="M92 56q13 16 26 0" fill="#0f1419"/><path d="M236 56h94l34 28-18 20-14-10v70h-98V94l-14 10-18-20z" fill="#f472b6"/><path d="M268 56q15 16 30 0" fill="#0f1419"/><rect x="90" y="96" width="30" height="28" rx="4" fill="#f8fafc"/><rect x="268" y="96" width="30" height="28" rx="4" fill="#f8fafc"/><text x="105" y="117" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">M</text><text x="283" y="117" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">M</text><rect x="20" y="184" width="360" height="26" rx="4" fill="#facc15"/><path d="M40 184v12M60 184v8M80 184v12M100 184v8M120 184v12M140 184v8M160 184v12M180 184v8M200 184v12M220 184v8M240 184v12M260 184v8M280 184v12M300 184v8M320 184v12M340 184v8M360 184v12" stroke="#14181d" stroke-width="2"/><path d="M76 176V184M134 176V184M234 176V184M332 176V184" stroke="#e6edf3" stroke-width="3"/><path d="M76 178H134M234 178H332" stroke="#e6edf3" stroke-width="2"/><text x="200" y="236" font-size="16" text-anchor="middle" fill="#e6edf3">the label groups, the tape measures</text></svg>
+'''
+[[visuais]]
+id = "inverte"
+secao = "rodar"
+titulo = "Last in the matrix, first in money"
+como = "Two columns with the same risks. Follow the lines: the garage goes from the bottom to the top."
+alt = "On the left, order by score: spare part 12, ticketing 10, garage 5; on the right, order by expected loss: garage 120, spare part 54, ticketing 24"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="82" y="30" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">by score</text><text x="318" y="30" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">by loss</text><path d="M154 76L238.8 138.7" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 144L233.6 142.3L240.7 132.6z" fill="#a9bdd3"/><path d="M154 144L238.8 206.7" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 212L233.6 210.3L240.7 200.6z" fill="#a9bdd3"/><path d="M154 212L241 83.5" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M246 76L244.8 88.5L234.9 81.7z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M154 212L241 83.5"/></circle><rect x="10" y="48" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="82" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Spare part</text><text x="82" y="91" text-anchor="middle" font-size="15" fill="#b9c5d2">score 12</text><rect x="10" y="116" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="82" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Ticketing</text><text x="82" y="159" text-anchor="middle" font-size="15" fill="#b9c5d2">score 10</text><rect x="10" y="184" width="144" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="82" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Garage</text><text x="82" y="227" text-anchor="middle" font-size="15" fill="#b9c5d2">score 5</text><rect x="246" y="48" width="144" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="318" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Garage</text><text x="318" y="91" text-anchor="middle" font-size="15" fill="#b9c5d2">120 thousand</text><rect x="246" y="116" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="318" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Spare part</text><text x="318" y="159" text-anchor="middle" font-size="15" fill="#b9c5d2">54 thousand</text><rect x="246" y="184" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="318" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Ticketing</text><text x="318" y="227" text-anchor="middle" font-size="15" fill="#b9c5d2">24 thousand</text></svg>
+'''
+[[visuais]]
+id = "calor"
+secao = "lembrar"
+titulo = "Equal scores appear in very different places"
+como = "Heat map. Rows are likelihood and columns are loss, from 1 to 5. The rare and huge (1 x 5) ties with the frequent and small (5 x 1)."
+alt = "Five by five matrix with the product of the bands; opposite corners share the score 5"
+spec = '''{"type": "heatmap", "title": "", "represents": "score = likelihood x loss", "rows": ["Likely 5", "Likely 4", "Likely 3", "Likely 2", "Likely 1"], "cols": ["Loss 1", "Loss 2", "Loss 3", "Loss 4", "Loss 5"], "values": [[5, 10, 15, 20, 25], [4, 8, 12, 16, 20], [3, 6, 9, 12, 15], [2, 4, 6, 8, 10], [1, 2, 3, 4, 5]]}'''

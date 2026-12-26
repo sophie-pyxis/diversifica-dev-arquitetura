@@ -1,0 +1,191 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "O risco de um assistente de crédito aparece quando se pergunta quem pode sair prejudicado, como isso será medido e o que faremos se acontecer. Uma média boa pode esconder um grupo que o modelo trata pior."
+imagine = """
+Uma ponte aguenta bem os carros, e a média diária de travessias sem susto é de 99%. Quem passa de bicicleta conta outra história: a grade do piso prende a roda.
+
+Perguntar só "a ponte funciona?" esconde a bicicleta. Uma pergunta melhor é "para quem ela funciona menos, e o que fazemos?".
+"""
+
+[preveja]
+intro = "**O caso.** Uma cooperativa de crédito fictícia testa um assistente que sugere aprovar ou negar um empréstimo. No teste, há clientes antigos que pagaram em dia. O programa conta quantos deles o assistente sugeriu negar, por tipo de renda. Todos os números são inventados."
+codigo = '''
+bons_pagadores = {
+    "renda fixa": {"total": 400, "negados": 20},
+    "renda variável": {"total": 100, "negados": 18},
+}
+taxas = {}
+for grupo, n in bons_pagadores.items():
+    taxas[grupo] = n["negados"] / n["total"]
+    print(f"{grupo}: {taxas[grupo]:.0%} negados por engano")
+negados = sum(n["negados"] for n in bons_pagadores.values())
+total = sum(n["total"] for n in bons_pagadores.values())
+distancia = max(taxas.values()) - min(taxas.values())
+print(f"Geral: {negados / total:.1%}")
+print("libera" if distancia <= 0.05 else "não libera, investigar")
+'''
+pergunta = "O erro geral é de 7,6%, abaixo do limite de 10% da casa. A diferença entre os grupos pode ser de até 5 pontos. O assistente é liberado ou não?"
+resposta = "Não é liberado. O engano é de 5% em um grupo e de 18% no outro, 13 pontos de diferença. A média ficou baixa porque quatro em cada cinco pessoas do teste têm renda fixa."
+
+[rodar]
+intro = "Leia as duas primeiras linhas antes da terceira. É a ordem que protege quem está no grupo menor."
+
+[[linhas]]
+n = 1
+faz = "Abre os resultados do teste, só com quem pagou em dia."
+porque = "O dano estudado é negar crédito a quem pagaria. Outro dano, emprestar a quem não consegue pagar, pede outra conta."
+[[linhas]]
+n = 2
+faz = "Grupo de renda fixa."
+porque = "Tem quatro vezes mais pessoas, então pesa mais na média."
+[[linhas]]
+n = 3
+faz = "Grupo de renda variável, como quem trabalha por conta própria."
+porque = "Este recorte veio da pergunta \"quem pode sair prejudicado?\"."
+[[linhas]]
+n = 5
+faz = "Prepara as taxas."
+porque = "Uma para cada grupo, antes de qualquer média."
+[[linhas]]
+n = 6
+faz = "Percorre os grupos."
+porque = "A mesma conta para todos permite comparar."
+[[linhas]]
+n = 7
+faz = "Divide negados pelo total do grupo."
+porque = "O total é o do próprio grupo, não o do teste inteiro."
+[[linhas]]
+n = 8
+faz = "Mostra a taxa do grupo."
+porque = "Quem decide vê o dano com nome."
+[[linhas]]
+n = 9
+faz = "Soma os negados."
+porque = "É a conta que muitos relatórios trazem sozinha."
+[[linhas]]
+n = 10
+faz = "Soma as pessoas."
+porque = "O total inclui os dois grupos."
+[[linhas]]
+n = 11
+faz = "Calcula a maior distância entre taxas."
+porque = "É a medida que a casa combinou vigiar."
+[[linhas]]
+n = 12
+faz = "Mostra o geral."
+porque = "Ele continua útil, como um dos números."
+[[linhas]]
+n = 13
+faz = "Libera só se a distância couber em 5 pontos."
+porque = "O limite foi escolhido antes do teste. O NIST não traz esse número: a organização decide."
+
+[arquitetura]
+decisao = "A cooperativa não libera o assistente para sugerir negativas. Ele passa a organizar documentos, e uma pessoa analisa cada pedido com autoridade para discordar. Enquanto isso, a equipe investiga o erro na renda variável. O preço é continuar mais lenta por alguns meses."
+validade = "Reabra a decisão se o erro cair nos dois grupos em um teste novo, se o público mudar ou se uma regra nova alcançar o caso. A versão final do NIST AI RMF em 26 de dezembro de 2026 é a 1.0, e há um rascunho 2.0 aberto a comentários até 8 de fevereiro de 2027. Esta aula não é orientação jurídica nem de crédito."
+[[arquitetura.opcoes]]
+nome = "Assistente organiza, pessoa decide"
+ganha = "Ganha tempo no papel, sem repetir o erro na decisão."
+custa = "Análise ainda lenta."
+motivo = "Escolhida: a diferença de 13 pontos não tem explicação ainda."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Liberar com revisão só de quem reclamar"
+ganha = "Rápido desde o primeiro dia."
+custa = "Põe o peso em quem já foi prejudicado, e muita gente não reclama."
+motivo = "Recusada: o dano é conhecido antes da estreia."
+[[arquitetura.opcoes]]
+nome = "Tirar o tipo de renda dos dados"
+ganha = "Parece neutro."
+custa = "Outros campos podem indicar a mesma coisa, e a equipe perde a forma de medir."
+motivo = "Recusada: apagar o campo não apaga a diferença."
+
+[quebre]
+intro = "**A revisão que só carimba.** Para liberar mesmo assim, alguém escreveu \"com revisão humana\" no plano e considerou o risco tratado."
+codigo = '''
+plano = {"revisao_humana": True}
+print("risco tratado" if plano["revisao_humana"] else "risco aberto")
+'''
+ler = "O programa aceita a palavra. Ele não sabe se quem revisa tem tempo, informação e autoridade para discordar. Uma pessoa com 90 pedidos por hora tende a confirmar a tela."
+conserto = '''
+errados_no_teste = 20
+percebidos = {"com pressa": 3, "com tempo e motivo": 17}
+minimo = 0.80
+for modo, achou in percebidos.items():
+    parte = achou / errados_no_teste
+    print(f"Revisão {modo}: percebe {parte:.0%},", "serve" if parte >= minimo else "não serve")
+'''
+porque = "A revisão também é testada: a equipe mistura 20 sugestões sabidamente erradas e conta quantas a pessoa percebe. Os números são inventados. A lição é que revisão humana é um controle, e um controle precisa de medida."
+
+[agora]
+pedido = "Falta o \"o que faremos se acontecer\". Depois da estreia, a distância entre grupos foi medida a cada semana: 3, 4, 7, 6 e 4 pontos. A regra da casa: uma semana acima de 5 gera um aviso; duas seguidas desligam o assistente, e as pessoas analisam tudo até a causa ser achada. Mostre o que acontece em cada semana."
+dica = "Conte as semanas seguidas acima do limite e volte a contagem a zero quando uma ficar dentro. Depois de desligar, saia do laço."
+solucao = '''
+distancias = [3, 4, 7, 6, 4]
+seguidas = 0
+for semana, pontos in enumerate(distancias, 1):
+    seguidas = seguidas + 1 if pontos > 5 else 0
+    if seguidas == 2:
+        print(f"Semana {semana}: {pontos} pontos, desligar e avisar")
+        break
+    print(f"Semana {semana}: {pontos} pontos,", "aviso" if seguidas else "segue")
+'''
+explica = "O assistente é desligado na semana 4, e a queda da semana 5 nem chega a contar. Religar exige achar a causa. Na vida real há mais uma dificuldade: de quem teve o crédito negado, ninguém sabe se pagaria. Por isso a medida depois da estreia precisa de outros sinais, como revisões e reclamações."
+
+[lembrar]
+resumo = "Diga quem pode sair prejudicado, meça por grupo e tenha pronta a forma de parar."
+[[lembrar.perguntas]]
+p = "Quais são as quatro funções do NIST AI RMF 1.0?"
+r = "Governar, mapear, medir e gerir. Governar atravessa as outras três. Nesta aula, mapear foi achar o dano, medir foi comparar os grupos e gerir foi a regra de desligar."
+[[lembrar.perguntas]]
+p = "O que o artigo 20 da LGPD garante?"
+r = "O direito de pedir a revisão de decisões tomadas só com base em tratamento automatizado que afetem os interesses da pessoa, inclusive as de crédito. O texto atual não diz que a revisão deve ser feita por uma pessoa. Essa foi uma escolha desta cooperativa."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você avaliaria um assistente de crédito?"
+r = "Começo pelo dano possível e por quem o sofre. Meço o erro por grupo, com limite combinado antes, testo também a revisão humana e deixo pronta a regra de desligar. Levo a decisão a quem responde pelo risco."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0, documento AI 100-1 (em inglês)"
+url = "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"
+apoia = "As quatro funções, com governar presente em todas, e a seção 1.2.2: o guia não define a tolerância a risco."
+[[fontes]]
+tipo = "norma"
+texto = "NIST, página do AI RMF (em inglês)"
+url = "https://www.nist.gov/itl/ai-risk-management-framework"
+apoia = "A versão 1.0 de uso voluntário e o rascunho 2.0 aberto a comentários, em 26/12/2026."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), texto atualizado no site da Câmara"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O artigo 20, sobre a revisão de decisões automatizadas, lido em 26/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Green (2022), The flaws of policies requiring human oversight of government algorithms"
+url = "https://doi.org/10.1016/j.clsr.2022.105681"
+apoia = "Em 41 políticas públicas, a exigência de supervisão humana partia da ideia não comprovada de que as pessoas conseguem fazê-la bem. O estudo trata de governos, não de bancos. DOI 10.1016/j.clsr.2022.105681."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "A média das travessias não vê a roda presa"
+como = "Ilustração. O carro passa sem problema. A bicicleta para na grade do piso."
+alt = "Ponte com um carro que atravessa e uma bicicleta com a roda presa em uma grade"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 226q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V250H0z" fill="#1d4ed8"/><path d="M0 150H400" stroke="#94a3b8" stroke-width="14"/><path d="M60 157V228M340 157V228" stroke="#64748b" stroke-width="16"/><path d="M60 150Q200 20 340 150" fill="none" stroke="#64748b" stroke-width="6"/><path d="M110 143V112M155 143V90M200 143V84M245 143V90M290 143V112" stroke="#64748b" stroke-width="3"/><g class="move"><path d="M40 124h16l12-18h34l14 18h12v14H40z" fill="#34d399"/><circle cx="58" cy="138" r="8" fill="#0b0f14" stroke="#cbd5e1" stroke-width="3"/><circle cx="110" cy="138" r="8" fill="#0b0f14" stroke="#cbd5e1" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M264 146v12M274 146v12M284 146v12M294 146v12" stroke="#0b0f14" stroke-width="4"/><g fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="278" cy="136" r="16"/><circle cx="326" cy="128" r="16"/><path d="M278 136l14-26h24l10 18M292 110l12 22 12-22M290 106h-10M316 110l-3-8h8"/></g><text x="104" y="34" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">carro: passa</text><text x="296" y="34" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">bicicleta: presa</text><text x="200" y="206" font-size="15" text-anchor="middle" fill="#e6edf3">média: 99% sem susto</text></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "A média fica perto do grupo maior"
+como = "Barras. Compare a do meio, que é a média, com a de cada grupo."
+alt = "Gráfico de barras com 5 por cento na renda fixa, 7,6 no geral e 18 na renda variável"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "bons pagadores negados, em %", "x": ["Renda fixa", "Geral", "Renda variável"], "series": [{"name": "Negados", "values": [5, 7.6, 18]}]}'''
+[[visuais]]
+id = "funcoes"
+secao = "lembrar"
+titulo = "Governar envolve as outras três funções"
+como = "A moldura é governar. Dentro dela, cada caixa traz a pergunta da função e o que a cooperativa fez."
+alt = "Moldura com o nome governar em volta de três caixas empilhadas: mapear, medir e gerir"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="10" y="10" width="380" height="280" rx="16" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="40" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">Governar: quem responde?</text><path d="M200 114L200 127" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 136L194.0 125.0L206.0 125.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 114L200 127"/></circle><path d="M200 192L200 205" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 214L194.0 203.0L206.0 203.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 192L200 205"/></circle><rect x="34" y="56" width="332" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="81" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Mapear: quem se prejudica?</text><text x="200" y="100" text-anchor="middle" font-size="15" fill="#b9c5d2">bom pagador negado</text><rect x="34" y="136" width="332" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Medir: quanto, e em quem?</text><text x="200" y="179" text-anchor="middle" font-size="15" fill="#b9c5d2">5% e 18%, por grupo</text><rect x="34" y="214" width="332" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="239" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Gerir: e se acontecer?</text><text x="200" y="258" text-anchor="middle" font-size="15" fill="#b9c5d2">avisar, desligar, investigar</text></svg>
+'''

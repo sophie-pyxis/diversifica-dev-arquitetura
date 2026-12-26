@@ -1,0 +1,191 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "The risk of a credit assistant shows up when you ask who could be harmed, how that will be measured and what we will do if it happens. A good average can hide a group the model treats worse."
+imagine = """
+A bridge carries cars well, and 99% of daily crossings go without a scare. People who cross by bicycle tell another story: the grating in the floor traps the wheel.
+
+Asking only "does the bridge work?" hides the bicycle. A better question is "who does it work less well for, and what do we do?".
+"""
+
+[preveja]
+intro = "**The case.** A fictional credit union is testing an assistant that suggests approving or refusing a loan. The test uses past customers who paid on time. The program counts how many of them the assistant suggested refusing, by type of income. All the numbers are invented."
+codigo = '''
+good_payers = {
+    "fixed income": {"total": 400, "refused": 20},
+    "variable income": {"total": 100, "refused": 18},
+}
+rates = {}
+for group, n in good_payers.items():
+    rates[group] = n["refused"] / n["total"]
+    print(f"{group}: {rates[group]:.0%} wrongly refused")
+refused = sum(n["refused"] for n in good_payers.values())
+total = sum(n["total"] for n in good_payers.values())
+gap = max(rates.values()) - min(rates.values())
+print(f"Overall: {refused / total:.1%}")
+print("release" if gap <= 0.05 else "do not release, investigate")
+'''
+pergunta = "The overall error is 7.6%, below the house limit of 10%. The gap between groups may be up to 5 points. Is the assistant released or not?"
+resposta = "It is not released. The error is 5% in one group and 18% in the other, a gap of 13 points. The average stayed low because four in five people in the test have a fixed income."
+
+[rodar]
+intro = "Read the first two lines before the third. That order protects the people in the smaller group."
+
+[[linhas]]
+n = 1
+faz = "Opens the test results, only for people who paid on time."
+porque = "The harm studied is refusing credit to someone who would pay. Another harm, lending to someone who cannot pay, needs a separate count."
+[[linhas]]
+n = 2
+faz = "The fixed income group."
+porque = "It has four times as many people, so it weighs more in the average."
+[[linhas]]
+n = 3
+faz = "The variable income group, such as the self-employed."
+porque = "This split came from the question \"who could be harmed?\"."
+[[linhas]]
+n = 5
+faz = "Prepares the rates."
+porque = "One for each group, before any average."
+[[linhas]]
+n = 6
+faz = "Goes through the groups."
+porque = "The same sum for all of them allows a comparison."
+[[linhas]]
+n = 7
+faz = "Divides those refused by the group's total."
+porque = "The total is the group's own, not that of the whole test."
+[[linhas]]
+n = 8
+faz = "Shows the group's rate."
+porque = "Whoever decides sees the harm by name."
+[[linhas]]
+n = 9
+faz = "Adds up those refused."
+porque = "This is the figure many reports show on its own."
+[[linhas]]
+n = 10
+faz = "Adds up the people."
+porque = "The total includes both groups."
+[[linhas]]
+n = 11
+faz = "Works out the largest gap between rates."
+porque = "It is the measure the house agreed to watch."
+[[linhas]]
+n = 12
+faz = "Shows the overall figure."
+porque = "It is still useful, as one of the numbers."
+[[linhas]]
+n = 13
+faz = "Releases only if the gap fits within 5 points."
+porque = "The limit was chosen before the test. NIST does not provide this number: the organisation decides."
+
+[arquitetura]
+decisao = "The credit union does not release the assistant to suggest refusals. It will organise documents, and a person assesses each request with the authority to disagree. Meanwhile, the team investigates the error for variable income. The price is staying slower for a few months."
+validade = "Reopen the decision if the error falls in both groups in a new test, if the customers change or if a new rule covers the case. The final version of the NIST AI RMF on 26 December 2026 is 1.0, and a draft 2.0 is open for comments until 8 February 2027. This lesson is not legal or credit advice."
+[[arquitetura.opcoes]]
+nome = "Assistant organises, person decides"
+ganha = "Saves time on paperwork without repeating the error in the decision."
+custa = "Assessment is still slow."
+motivo = "Chosen: the 13-point gap has no explanation yet."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Release and review only complaints"
+ganha = "Quick from day one."
+custa = "Puts the burden on people already harmed, and many do not complain."
+motivo = "Turned down: the harm is known before the launch."
+[[arquitetura.opcoes]]
+nome = "Remove income type from the data"
+ganha = "Looks neutral."
+custa = "Other fields may point to the same thing, and the team loses the means to measure."
+motivo = "Turned down: deleting the field does not delete the gap."
+
+[quebre]
+intro = "**The review that only rubber-stamps.** To release it anyway, someone wrote \"with human review\" in the plan and considered the risk treated."
+codigo = '''
+plan = {"human_review": True}
+print("risk treated" if plan["human_review"] else "risk open")
+'''
+ler = "The program accepts the word. It does not know whether the reviewers have the time, information and authority to disagree. A person with 90 requests an hour will tend to confirm the screen."
+conserto = '''
+wrong_in_test = 20
+noticed = {"in a hurry": 3, "with time and reasons": 17}
+minimum = 0.80
+for mode, found in noticed.items():
+    share = found / wrong_in_test
+    print(f"Review {mode}: notices {share:.0%},", "works" if share >= minimum else "does not work")
+'''
+porque = "The review is tested too: the team mixes in 20 suggestions known to be wrong and counts how many the person notices. The numbers are invented. The lesson is that human review is a control, and a control needs measuring."
+
+[agora]
+pedido = "The \"what we will do if it happens\" is missing. After launch, the gap between groups was measured each week: 3, 4, 7, 6 and 4 points. The house rule: one week above 5 raises a warning; two in a row switch the assistant off, and people assess everything until the cause is found. Show what happens each week."
+dica = "Count the weeks in a row above the limit and reset the count to zero when one is within it. After switching off, leave the loop."
+solucao = '''
+gaps = [3, 4, 7, 6, 4]
+in_a_row = 0
+for week, points in enumerate(gaps, 1):
+    in_a_row = in_a_row + 1 if points > 5 else 0
+    if in_a_row == 2:
+        print(f"Week {week}: {points} points, switch off and tell people")
+        break
+    print(f"Week {week}: {points} points,", "warning" if in_a_row else "carry on")
+'''
+explica = "The assistant is switched off in week 4, and the drop in week 5 never counts. Switching it back on requires finding the cause. Real life adds a difficulty: for people who were refused credit, nobody knows whether they would have paid. So the measurement after launch needs other signals, such as reviews and complaints."
+
+[lembrar]
+resumo = "Say who could be harmed, measure by group and have the way to stop ready."
+[[lembrar.perguntas]]
+p = "What are the four functions of the NIST AI RMF 1.0?"
+r = "Govern, map, measure and manage. Govern runs through the other three. In this lesson, map was finding the harm, measure was comparing the groups and manage was the switch-off rule."
+[[lembrar.perguntas]]
+p = "What does article 20 of Brazil's data protection law (LGPD) guarantee?"
+r = "The right to ask for a review of decisions based only on automated processing that affect the person's interests, credit included. The current text does not say that a person must do the review. That was this credit union's choice."
+[[lembrar.perguntas]]
+p = "In an interview: how would you assess a credit assistant?"
+r = "I start with the possible harm and who suffers it. I measure the error by group, with a limit agreed beforehand, test the human review as well and have the switch-off rule ready. I take the decision to whoever answers for the risk."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF 1.0, document AI 100-1"
+url = "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"
+apoia = "The four functions, with govern present in all of them, and section 1.2.2: the framework does not set the risk tolerance."
+[[fontes]]
+tipo = "norma"
+texto = "NIST, AI RMF page"
+url = "https://www.nist.gov/itl/ai-risk-management-framework"
+apoia = "Version 1.0 for voluntary use and draft 2.0 open for comments, on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Law 13,709/2018 (LGPD, Brazil's data protection law), updated text, in Portuguese"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Article 20, on the review of automated decisions, read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Green (2022), The flaws of policies requiring human oversight of government algorithms"
+url = "https://doi.org/10.1016/j.clsr.2022.105681"
+apoia = "Across 41 public policies, requiring human oversight rested on the untested idea that people can do it well. The study is about governments, not banks. DOI 10.1016/j.clsr.2022.105681."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "The average crossing does not see the trapped wheel"
+como = "Illustration. The car crosses with no trouble. The bicycle stops at the floor grating."
+alt = "Bridge with a car crossing and a bicycle whose wheel is trapped in a grating"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 226q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V250H0z" fill="#1d4ed8"/><path d="M0 150H400" stroke="#94a3b8" stroke-width="14"/><path d="M60 157V228M340 157V228" stroke="#64748b" stroke-width="16"/><path d="M60 150Q200 20 340 150" fill="none" stroke="#64748b" stroke-width="6"/><path d="M110 143V112M155 143V90M200 143V84M245 143V90M290 143V112" stroke="#64748b" stroke-width="3"/><g class="move"><path d="M40 124h16l12-18h34l14 18h12v14H40z" fill="#34d399"/><circle cx="58" cy="138" r="8" fill="#0b0f14" stroke="#cbd5e1" stroke-width="3"/><circle cx="110" cy="138" r="8" fill="#0b0f14" stroke="#cbd5e1" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="4s" repeatCount="indefinite"/></g><path d="M264 146v12M274 146v12M284 146v12M294 146v12" stroke="#0b0f14" stroke-width="4"/><g fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="278" cy="136" r="16"/><circle cx="326" cy="128" r="16"/><path d="M278 136l14-26h24l10 18M292 110l12 22 12-22M290 106h-10M316 110l-3-8h8"/></g><text x="104" y="34" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">car: crosses</text><text x="296" y="34" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">bicycle: stuck</text><text x="200" y="206" font-size="15" text-anchor="middle" fill="#e6edf3">average: 99% no scares</text></svg>
+'''
+[[visuais]]
+id = "grupos"
+secao = "rodar"
+titulo = "The average sits close to the larger group"
+como = "Bars. Compare the middle one, the average, with each group."
+alt = "Bar chart with 5 per cent for fixed income, 7.6 overall and 18 for variable income"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "good payers refused, in %", "x": ["Fixed income", "Overall", "Variable income"], "series": [{"name": "Refused", "values": [5, 7.6, 18]}]}'''
+[[visuais]]
+id = "funcoes"
+secao = "lembrar"
+titulo = "Govern wraps the other three functions"
+como = "The frame is govern. Inside it, each box holds the function's question and what the credit union did."
+alt = "Frame named govern around three stacked boxes: map, measure and manage"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="10" y="10" width="380" height="280" rx="16" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="40" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">Govern: who answers for it?</text><path d="M200 114L200 127" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 136L194.0 125.0L206.0 125.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 114L200 127"/></circle><path d="M200 192L200 205" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 214L194.0 203.0L206.0 203.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 192L200 205"/></circle><rect x="34" y="56" width="332" height="58" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="200" y="81" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Map: who could be harmed?</text><text x="200" y="100" text-anchor="middle" font-size="15" fill="#b9c5d2">good payer refused</text><rect x="34" y="136" width="332" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Measure: how much, for whom?</text><text x="200" y="179" text-anchor="middle" font-size="15" fill="#b9c5d2">5% and 18%, by group</text><rect x="34" y="214" width="332" height="58" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="239" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Manage: what if it happens?</text><text x="200" y="258" text-anchor="middle" font-size="15" fill="#b9c5d2">warn, switch off, investigate</text></svg>
+'''

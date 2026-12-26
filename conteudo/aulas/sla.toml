@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O SLA diz o que o fornecedor paga quando falha, e não o que a falha custa para você. A proteção do serviço vem do desenho, e o contrato cobre uma pequena parte."
+imagine = """
+A transportadora perde a encomenda com o vestido da formatura. O contrato é cumprido à risca: ela devolve os trinta reais do frete.
+
+A formatura já passou. Quem lê a regra antes manda o vestido uma semana mais cedo.
+"""
+
+[preveja]
+intro = """
+**SLA** é o acordo de nível de serviço que está no contrato: uma medida, uma meta e uma consequência. A loja virtual Maré, fictícia, paga 100.000 por mês por um serviço de pagamento.
+
+O contrato inventado devolve 10% da fatura se a disponibilidade ficar abaixo de 99,9% e 25% se ficar abaixo de 99%. Em um mês de 30 dias, o serviço parou por 540 minutos. Cada minuto parado custa 800 em vendas.
+"""
+codigo = '''
+minutos = 30 * 24 * 60
+fora = 540
+disponivel = 1 - fora / minutos
+credito = 0.25 if disponivel < 0.99 else 0.10 if disponivel < 0.999 else 0
+devolvido = 100000 * credito
+perda = fora * 800
+print(f"Disponibilidade: {disponivel:.2%}")
+print(f"Perda {perda}, crédito {devolvido:.0f}")
+print(f"O crédito cobre {devolvido / perda:.1%}")
+'''
+pergunta = "O serviço ficou parado por 9 horas no mês. O crédito do contrato cobre a perda toda, metade ou menos de 10%?"
+resposta = "Menos de 10%: 5,8%. A loja perdeu 432.000 e recebe 25.000, quase sempre como desconto na próxima fatura. A faixa mais alta do contrato foi aplicada, e ainda assim a conta não fecha."
+
+[rodar]
+intro = "Compare `perda` com `devolvido`. O crédito acompanha a fatura, e a perda acompanha o seu negócio."
+
+[[linhas]]
+n = 1
+faz = "Calcula os minutos do mês."
+porque = "São 43.200. Contratos definem o próprio período, então confira qual vale."
+[[linhas]]
+n = 2
+faz = "Guarda os minutos parados."
+porque = "Quem mede? Muitos contratos deixam para o cliente provar."
+[[linhas]]
+n = 3
+faz = "Calcula a disponibilidade."
+porque = "É a medida que o contrato compara com a meta."
+[[linhas]]
+n = 4
+faz = "Escolhe a faixa de crédito."
+porque = "A regra olha a menor faixa primeiro."
+[[linhas]]
+n = 5
+faz = "Calcula o valor devolvido."
+porque = "É uma parte da fatura, por isso tem teto."
+[[linhas]]
+n = 6
+faz = "Calcula a perda da loja."
+porque = "Venda perdida não entra no contrato."
+[[linhas]]
+n = 7
+faz = "Mostra a disponibilidade."
+porque = "98,75% parece alto e são nove horas."
+[[linhas]]
+n = 8
+faz = "Mostra perda e crédito."
+porque = "Os dois na mesma linha, para a comparação ficar visível."
+[[linhas]]
+n = 9
+faz = "Mostra quanto o crédito cobre."
+porque = "É o número para levar à reunião de desenho."
+
+[arquitetura]
+decisao = "A loja decidiu guardar o pedido em uma fila quando o pagamento falha e concluir a cobrança quando ele volta. A pessoa recebe um aviso claro de que o pedido está reservado. O preço é tratar pagamentos recusados mais tarde e segurar estoque por algumas horas."
+validade = """
+Reveja se:
+
+**As paradas ficarem longas.** Uma fila resolve minutos ou poucas horas. Com paradas de um dia, um segundo fornecedor começa a se pagar.
+
+**Muitos pagamentos forem recusados depois.** O estoque preso pode custar mais do que a venda perdida.
+
+**O fornecedor oferecer outra meta.** Compare o preço com os minutos que ela evita.
+"""
+[[arquitetura.opcoes]]
+nome = "Fila de pedidos e cobrança depois"
+ganha = "Salva parte das vendas nas paradas curtas."
+custa = "Aviso claro, estoque reservado e recusas tardias."
+motivo = "Escolhida: custa pouco e ataca a perda, e não a fatura."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Segundo fornecedor de pagamento"
+ganha = "Continua vendendo se o primeiro parar."
+custa = "Duas integrações, dois contratos e testes de troca."
+motivo = "Adiada: a loja prevê poucas horas de parada por ano, e a fila cobre esse caso."
+[[arquitetura.opcoes]]
+nome = "Negociar crédito maior"
+ganha = "Mais dinheiro de volta."
+custa = "Fatura mais alta, e as vendas continuam perdidas."
+motivo = "Recusada: mesmo devolvendo a fatura inteira, cobriria 23% da perda."
+
+[quebre]
+intro = "**O fornecedor promete 99,9%, então eu também.** A compra depende de três serviços em sequência."
+codigo = '''
+servicos = {"aplicativo": 0.9995, "banco de dados": 0.999, "pagamento": 0.999}
+promessa = min(servicos.values())
+print(f"Podemos prometer {promessa:.2%}")
+'''
+ler = """
+O programa usa o pior dos três e promete 99,90%.
+
+Os três precisam funcionar ao mesmo tempo. Quando o banco de dados para, não importa que o pagamento esteja no ar.
+"""
+conserto = '''
+servicos = {"aplicativo": 0.9995, "banco de dados": 0.999, "pagamento": 0.999}
+junto = 1
+for disponibilidade in servicos.values():
+    junto = junto * disponibilidade
+fora = (1 - junto) * 30 * 24 * 60
+print(f"Os três juntos: {junto:.2%}, {fora:.0f} minutos fora por mês")
+'''
+porque = "Multiplicando, dá 99,75%, perto de 108 minutos por mês, contra 43 de quem promete 99,9%. É uma estimativa grosseira: a conta supõe falhas independentes, e a própria Microsoft avisa que o produto não é confiável na prática. Use para desconfiar, e a medida real para prometer."
+
+[agora]
+pedido = """
+**OLA** é o acordo entre áreas da mesma empresa que sustenta o SLA. A loja prometeu 99,9% aos clientes, ou 43,2 minutos por mês. Ela dividiu assim: plataforma 20, rede 10 e dados 13.
+
+Neste mês, as paradas foram de 5, 15 e 6 minutos. Qual área passou do acordo? A promessa ao cliente foi cumprida?
+"""
+dica = "Percorra os três pares de combinado e usado e some os usados. Suponha que as paradas não aconteceram ao mesmo tempo."
+solucao = '''
+areas = {"plataforma": (20, 5), "rede": (10, 15), "dados": (13, 6)}
+total = 0
+for nome, (combinado, usado) in areas.items():
+    total += usado
+    if usado > combinado:
+        print(f"{nome}: passou {usado - combinado} minutos")
+print(f"Total {total} de 43.2, cliente atendido: {total <= 43.2}")
+'''
+explica = "A rede passou 5 minutos do combinado, e o cliente foi atendido: 26 de 43,2. O acordo interno mostrou o problema antes que ele chegasse a quem compra. Use o aviso para conversar com a rede, e não para procurar culpado."
+
+[lembrar]
+resumo = "Leia o que o contrato mede e paga, multiplique as dependências e desenhe para a parte que o crédito não cobre."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre SLA, SLO e OLA?"
+r = "SLA está no contrato e tem consequência. SLO é a meta interna, em geral mais apertada. OLA é o combinado entre áreas que sustentam o serviço."
+[[lembrar.perguntas]]
+p = "O crédito vem sozinho?"
+r = "Em geral, não. O contrato costuma pedir que o cliente comprove e solicite dentro de um prazo. No SLA do Amazon Bedrock, até o fim do segundo ciclo de cobrança depois do incidente."
+[[lembrar.perguntas]]
+p = "Que partes do SLA ler primeiro?"
+r = "O que conta como indisponível, o que fica excluído, quem mede, o período, as faixas de crédito e o prazo para pedir."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o fornecedor garante 99,99%. Estamos protegidos?"
+r = "Pergunto garante o quê e paga como. Mostro a perda por minuto, o crédito máximo e o que o nosso desenho faz quando ele para."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Baset (2012), Cloud SLAs"
+url = "https://doi.org/10.1145/2331576.2331586"
+apoia = "Nenhum dos provedores de nuvem analisados dava garantia de desempenho para computação, e a detecção da falha ficava com o cliente. Os contratos mudaram desde então. DOI 10.1145/2331576.2331586."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, How to Read a Service-Level Agreement (SLA)"
+url = "https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements"
+apoia = "Créditos não cobrem receita perdida, têm prazo para pedir, e multiplicar SLAs é pouco confiável na prática."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Amazon Bedrock Service Level Agreement"
+url = "https://aws.amazon.com/bedrock/sla/"
+apoia = "Exemplo real de faixas de crédito, exclusões e prazo de pedido. Página com data de 4/10/2023, lida em 26/12/2026."
+
+[[visuais]]
+id = "vestido"
+secao = "imagine"
+titulo = "O frete volta e a festa não"
+como = "Ilustração. À esquerda, o que o contrato devolve. À direita, o que se perdeu."
+alt = "Uma moeda e um recibo de frete à esquerda; um vestido em um cabide com contorno tracejado à direita"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M46 40L146 40L146 168L134 160L122 168L110 160L98 168L84 160L72 168L58 160L46 168z" fill="#e6edf3" stroke="none" stroke-width="0"/><text x="96" y="68" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">frete</text><rect x="60" y="82" width="72" height="6" rx="3" fill="#94a3b8"/><rect x="60" y="97" width="72" height="6" rx="3" fill="#94a3b8"/><rect x="60" y="112" width="72" height="6" rx="3" fill="#94a3b8"/><g class="move"><circle cx="142" cy="150" r="24" fill="#facc15" stroke="#a16207" stroke-width="3"/><text x="142" y="156" font-size="17" text-anchor="middle" fill="#713f12" font-weight="700">R$</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/></g><path d="M296 46a9 9 0 1 1 9 9v8L262 84M305 63L348 84" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M282 80Q305 98 328 80L336 116L322 122L352 196Q305 210 258 196L288 122L274 116z" fill="#3d2738" stroke="#f472b6" stroke-width="3" stroke-dasharray="8 5"/><path d="M290 124L320 124" fill="none" stroke="#f472b6" stroke-width="3"/><text x="96" y="226" font-size="15" text-anchor="middle" fill="#34d399">o contrato devolve</text><text x="305" y="226" font-size="15" text-anchor="middle" fill="#fb8b8b">ninguém devolve</text></svg>
+'''
+
+[[visuais]]
+id = "cobre"
+secao = "rodar"
+titulo = "O crédito é uma fatia pequena da perda"
+como = "A barra inteira é a perda do mês. A parte verde é o crédito do contrato."
+alt = "Barra de 432 mil com uma ponta de 25 mil, 5,8 por cento"
+svg = '''
+<svg viewBox="0 0 400 170" font-family="system-ui"><rect width="400" height="170" fill="#0f1419"/><rect x="20" y="64" width="360" height="48" rx="5" fill="#7a2f37"/><rect x="20" y="64" width="21" height="48" rx="3" fill="#34d399"/><path d="M31 34L31.0 50.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M31 60L25.0 50.0L37.0 50.0z" fill="#34d399"/><text x="44" y="42" font-size="16" text-anchor="start" fill="#34d399">crédito: 25 mil, 5,8%</text><text x="210" y="94" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">perda: 432 mil</text><text x="200" y="146" font-size="15" text-anchor="middle" fill="#a9b7c6">a diferença fica com a loja</text></svg>
+'''
+
+[[visuais]]
+id = "ola"
+secao = "agora"
+titulo = "O acordo interno avisa antes do contrato"
+como = "Contorno é o combinado. Barra cheia é o usado, em minutos."
+alt = "Plataforma usou 5 de 20, rede usou 15 de 10 e dados usou 6 de 13"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="104" y="46" font-size="16" text-anchor="end" fill="#e6edf3">plataforma</text><rect x="114" y="24" width="210.0" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="28" width="52.5" height="26" rx="3" fill="#2f5f9e"/><text x="334" y="46" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">5 / 20</text><text x="104" y="98" font-size="16" text-anchor="end" fill="#e6edf3">rede</text><rect x="114" y="76" width="105.0" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="80" width="157.5" height="26" rx="3" fill="#b0444c"/><text x="334" y="98" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">15 / 10</text><text x="104" y="150" font-size="16" text-anchor="end" fill="#e6edf3">dados</text><rect x="114" y="128" width="136.5" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="132" width="63.0" height="26" rx="3" fill="#2f5f9e"/><text x="334" y="150" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">6 / 13</text><text x="200" y="196" font-size="16" text-anchor="middle" fill="#34d399">total: 26 de 43,2 minutos</text></svg>
+'''

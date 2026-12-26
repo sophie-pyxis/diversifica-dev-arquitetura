@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Appetite says what kind of risk, and how much, an organisation accepts in order to get where it wants to go. Tolerance is the limit you can measure. When something goes beyond the limit for a while, that is an exception, and it needs an owner and an end date."
+imagine = """
+A family likes adventure and decides to travel by boat. That is the appetite. Before leaving, they agree: if the wind is above a certain strength, nobody leaves the harbour. That is the tolerance.
+
+One day they make an exception to fetch a relative from the island. Only one uncle goes, with a life jacket and a radio, and he is back by 4 pm. Without the return time, the exception would become the new way of sailing.
+"""
+
+[preveja]
+intro = "**The case.** Banco Alameda is a fictional bank. It accepts some risk in new products and almost none in keeping data safe. The house rule: a backup no more than 24 hours old, with 12 as the normal target. One system went over the limit with an approved exception. Today is 10 March 2027."
+codigo = '''
+today = "2027-03-10"
+target, limit = 12, 24
+backup_age = {"cards": 6, "insurance": 20, "payroll": 30, "billing": 70}
+exceptions = {"payroll": ("Rute", "2027-04-30")}
+for system, hours in backup_age.items():
+    if hours <= target:
+        state = "normal"
+    elif hours <= limit:
+        state = "watch, still within the limit"
+    elif system in exceptions and exceptions[system][1] >= today:
+        owner, end = exceptions[system]
+        state = f"exception held by {owner} until {end}"
+    else:
+        state = "over the limit, act today"
+    print(f"{system}: {hours} h, {state}")
+'''
+pergunta = "Two systems are over 24 hours. How many need action today: none, one or both?"
+resposta = "One, billing. Payroll is over the limit too, but Rute answers for it until 30 April. The exception does not make the risk smaller. It says who is watching it and when it ends."
+
+[rodar]
+intro = "Follow `hours` on each turn and see which of the four doors each system goes through."
+
+[[linhas]]
+n = 1
+faz = "Stores today's date."
+porque = "An exception is valid or not depending on the day."
+[[linhas]]
+n = 2
+faz = "Sets the target and the limit."
+porque = "Between 12 and 24 there is a warning zone: there is time to correct before going over."
+[[linhas]]
+n = 3
+faz = "Lists the age of the last backup, in hours."
+porque = "The limit only helps because someone measures."
+[[linhas]]
+n = 4
+faz = "Lists the exceptions, with an owner and an end."
+porque = "Few, in writing and in one place."
+[[linhas]]
+n = 5
+faz = "Goes through the systems."
+porque = "All are measured, even those that never gave any trouble."
+[[linhas]]
+n = 6
+faz = "Asks whether it is on target."
+porque = "It is the most common case."
+[[linhas]]
+n = 7
+faz = "Marks it as normal."
+porque = "Nobody needs to discuss it."
+[[linhas]]
+n = 8
+faz = "Asks whether it still fits the limit."
+porque = "Going past the target is a warning, not a breach."
+[[linhas]]
+n = 9
+faz = "Asks for attention."
+porque = "A trend seen early costs little."
+[[linhas]]
+n = 10
+faz = "Looks for an exception that is still valid."
+porque = "Existing is not enough: the date must be in the future."
+[[linhas]]
+n = 11
+faz = "Splits the owner and the end."
+porque = "These two facts turn an oversight into a decision."
+[[linhas]]
+n = 12
+faz = "Writes who answers for it and until when."
+porque = "Readers know whom to talk to."
+[[linhas]]
+n = 13
+faz = "What is left is over the limit with no exception."
+porque = "Here no agreement covers the risk."
+[[linhas]]
+n = 14
+faz = "Asks for action today."
+porque = "The ways out are to fix it, to stop, or to ask for an exception from someone who can grant it."
+[[linhas]]
+n = 15
+faz = "Shows the state of each one."
+porque = "One line per system fits in the weekly meeting."
+
+[arquitetura]
+decisao = "The bank gives payroll 51 days, until 30 April, because the supplier can only deliver daily backups by then. Rute answers for it, a manual backup is made on every pay night and the review is on 7 April. The price is the manual work and the risk accepted on the other days."
+validade = "The exception ends early if the manual backup fails, if the size of the payroll changes or if the law requires more than the house rule. An internal exception does not excuse anyone from following a regulation. If the same exception is requested for the third time, review the rule or the system."
+[[arquitetura.opcoes]]
+nome = "Short exception with a stopgap"
+ganha = "Payroll goes out on the day, with the risk watched."
+custa = "Manual work and a scheduled review."
+motivo = "Chosen: the fix has a date, and the possible damage has been reduced."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Stop payroll until daily backups work"
+ganha = "The risk of loss falls to zero."
+custa = "People go unpaid."
+motivo = "Turned down: the harm of stopping is larger and certain."
+[[arquitetura.opcoes]]
+nome = "Raise the limit to 30 hours"
+ganha = "Everything looks normal on the dashboard again."
+custa = "Every system gains the right to get worse."
+motivo = "Turned down: it changes the house rule because of one case."
+
+[quebre]
+intro = "**The exception with no end.** Someone approved an exception in a hurry and left the date for later. The program that checks validity runs every morning."
+codigo = '''
+today = "2027-03-10"
+exceptions = {"payroll": "2027-04-30", "billing": None}
+for system, end in exceptions.items():
+    status = "valid" if end >= today else "expired"
+    print(system, status)
+'''
+ler = """
+Payroll shows as valid. At billing, the program stops with `TypeError`: you cannot compare `None`, which is the absence of a date, with a string.
+
+The error is honest. An exception with no end is neither valid nor expired: it was never fully decided.
+"""
+conserto = '''
+today = "2027-03-10"
+exceptions = {"payroll": "2027-04-30", "billing": None}
+for system, end in exceptions.items():
+    if end is None:
+        status = "not valid: the date is missing"
+    else:
+        status = "valid" if end >= today else "expired"
+    print(system, status)
+'''
+porque = "The missing date now has its own result, and it is the safer one: not valid. Treating `None` as \"valid for ever\" would silence the error and create a second rule that nobody approved."
+
+[agora]
+pedido = "Three exceptions have been renewed several times. Their periods, in days, were: payroll 51; archive 90, 90 and 90; report 30 and 30. The house agreed that, above 180 days in total, the conversation changes: either the system is fixed or the rule is reviewed. Show the totals and who has reached that point."
+dica = "A dictionary with each system's list of periods and `sum` will do it. `len` counts the periods."
+solucao = '''
+periods = {"payroll": [51], "archive": [90, 90, 90], "report": [30, 30]}
+for system, days in periods.items():
+    total = sum(days)
+    renewals = len(days) - 1
+    talk = "fix it or review the rule" if total > 180 else "carry on"
+    print(f"{system}: {total} days, renewals: {renewals}, {talk}")
+'''
+explica = "The archive adds up to 270 days. Each request on its own looked short: 90 days. Adding them shows that the exception became the normal way of working. The 180-day cut-off is an agreement of this fictional house."
+
+[lembrar]
+resumo = "Appetite is the direction, tolerance is the measured limit, and every exception has an owner and an end."
+[[lembrar.perguntas]]
+p = "What is the difference between appetite and tolerance?"
+r = "In this lesson, appetite is the broad choice: how much risk, and of what kind, to take on. Tolerance is the measured limit in a given case. Definitions vary between documents, so write down the one your organisation uses."
+[[lembrar.perguntas]]
+p = "What must an exception include?"
+r = "The reason, the risk taken, the stopgap, who approved it, who answers for it, the end date and the review date."
+[[lembrar.perguntas]]
+p = "In an interview: why not change the limit when it gets in the way?"
+r = "Because the limit protects every case, and the hurry comes from one. I grant a short, watched exception. If several cases ask for the same thing, the rule may be wrong, and I take that evidence to whoever approved it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Aven (2012), On the Meaning and Use of the Risk Appetite Concept"
+url = "https://doi.org/10.1111/j.1539-6924.2012.01887.x"
+apoia = "There are several definitions of risk appetite, and the usefulness of the term is disputed. The author argues that, suitably interpreted, it helps with decisions. DOI 10.1111/j.1539-6924.2012.01887.x."
+[[fontes]]
+tipo = "norma"
+texto = "NIST, glossary: risk appetite"
+url = "https://csrc.nist.gov/glossary/term/risk_appetite"
+apoia = "Appetite as the types and amount of risk, on a broad level, accepted in the pursuit of value."
+[[fontes]]
+tipo = "norma"
+texto = "CMN Resolution 4,557 of 23 February 2017 (Brazil, risk management in financial institutions, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4557"
+apoia = "Article 5 asks the institutions it covers to document their risk appetite levels, and article 7 to track and report exceptions. Consulted on 26 December 2026."
+
+[[visuais]]
+id = "barco"
+secao = "imagine"
+titulo = "The trip has a limit and a time to be back"
+como = "Illustration. The gauge shows the wind, the red line is the agreed limit, and the clock is the end of the exception."
+alt = "A sailing boat on waves, a wind gauge with a limit line and a clock showing four o'clock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g class="move"><path d="M128 60v92h-66z" fill="#f8fafc"/><path d="M138 76v76h48z" fill="#facc15"/><path d="M133 48V166" stroke="#8a6d3b" stroke-width="6"/><path d="M58 164h146q-10 34-34 34H92q-24 0-34-34z" fill="#c2410c"/><animateTransform attributeName="transform" type="translate" values="0 0;8 5;0 0" dur="3.6s" repeatCount="indefinite"/></g><path d="M0 198q20-14 40 0t40 0 40 0 40 0 40 0 40 0v52H0z" fill="#1d4ed8"/><path d="M0 216q20-12 40 0t40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#6aaeff" stroke-width="4"/><rect x="282" y="26" width="26" height="100" rx="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="286" y="78" width="18" height="45" rx="4" fill="#34d399"/><path d="M272 62H318" stroke="#fb8b8b" stroke-width="5"/><text x="324" y="67" font-size="15" text-anchor="start" fill="#fb8b8b" font-weight="700">limit</text><text x="324" y="104" font-size="15" text-anchor="start" fill="#e6edf3">wind</text><circle cx="296" cy="178" r="30" fill="#f8fafc" stroke="#94a3b8" stroke-width="5"/><path d="M296 178V158M296 178l13 8" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><text x="336" y="176" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">back</text><text x="336" y="196" font-size="15" text-anchor="start" fill="#e6edf3">at 4 pm</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "Payroll is over the limit, but has an owner and an end"
+como = "Ruler. The longer the bar, the older the backup. The first dashed line is the 12-hour target and the second is the 24-hour limit."
+alt = "Four horizontal bars: cards 6, insurance 20, payroll 30 and billing 70 hours, with lines at 12 and 24"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="104" y="50" width="22" height="26" rx="4" fill="#34d399"/><rect x="104" y="96" width="73" height="26" rx="4" fill="#facc15"/><rect x="104" y="142" width="110" height="26" rx="4" fill="#c084fc"/><rect x="104" y="188" width="256" height="26" rx="4" fill="#fb8b8b"/><path d="M148 36V226" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 5"/><path d="M192 36V226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="146" y="26" font-size="15" text-anchor="middle" fill="#a9b7c6">12 h</text><text x="196" y="26" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">24 h</text><text x="96" y="69" font-size="15" text-anchor="end" fill="#e6edf3" font-weight="700">cards</text><text x="96" y="115" font-size="15" text-anchor="end" fill="#e6edf3" font-weight="700">insurance</text><text x="96" y="161" font-size="15" text-anchor="end" fill="#e6edf3" font-weight="700">payroll</text><text x="96" y="207" font-size="15" text-anchor="end" fill="#e6edf3" font-weight="700">billing</text><text x="200" y="69" font-size="15" text-anchor="start" fill="#e6edf3">6 h, normal</text><text x="200" y="115" font-size="15" text-anchor="start" fill="#e6edf3">20 h, watch</text><text x="222" y="161" font-size="15" text-anchor="start" fill="#e6edf3">Rute, to 30 April</text><text x="276" y="207" font-size="15" text-anchor="middle" fill="#14181d" font-weight="700">70 h, act today</text><text x="200" y="248" font-size="15" text-anchor="middle" fill="#a9b7c6">age of the backup</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "Every exception moves towards an end"
+como = "States. Follow the arrows. Endless renewal is not shown: it signals a rule or a system to review."
+alt = "States of an exception: requested, approved with an owner and an end, and fixed on time; from requested it can also go to refused"
+spec = '''{"type": "state", "title": "", "represents": "the life of an exception", "states": [{"id": "p", "label": "Requested", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Approved", "col": 1, "row": 0}, {"id": "c", "label": "Fixed", "col": 1, "row": 1, "final": true}, {"id": "n", "label": "Refused", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "a", "label": "owner, end"}, {"from": "a", "to": "c", "label": "on time"}, {"from": "p", "to": "n", "label": "too risky"}]}'''

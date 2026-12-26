@@ -1,0 +1,162 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Since 2025, banks in Brazil set money aside for a loss before it happens. The amount grows in steps as the loan moves through three stages."
+imagine = """
+A family saves for the roof. While the roof is sound, they save for a patch in the coming year. When a stain shows on the ceiling, they start saving for every repair that may follow. When rain comes into the living room, the sum is different: the cost of the damage and what can be saved.
+
+The roof is the same. What they know about it has changed.
+"""
+
+[preveja]
+intro = """
+Lia, a fictional character, owes 1,000 to Banco Alameda, also fictional. The **provision** is the loss the bank already recognises in its results.
+
+In **stage 1**, the chance of default looks at the next 12 months. In **stage 2**, risk has increased significantly and the chance covers the whole term. In **stage 3**, the loan is already a **problem asset**. The chances and losses are invented, and the code uses only days overdue.
+"""
+codigo = '''
+balance = 1000
+moments = [("up to date", 0), ("45 days overdue", 45), ("95 days overdue", 95)]
+chances = {1: 0.03, 2: 0.18, 3: 1.00}
+shares = {1: 0.60, 2: 0.60, 3: 0.70}
+for name, days in moments:
+    stage = 3 if days > 90 else 2 if days > 30 else 1
+    provision = balance * chances[stage] * shares[stage]
+    print(f"{name}: stage {stage}, provision {provision:.0f}")
+'''
+pergunta = "At 45 days overdue, is the provision for the 1,000 loan 18, 108 or 700?"
+resposta = "108. While up to date, it was 18. At 45 days the loan enters stage 2, and the chance now covers the whole term: 18% instead of 3%. At 95 days the provision jumps to 700. The balance owed has not changed."
+
+[rodar]
+intro = "Watch `stage` and `provision`. The debt stays at 1,000 and the reserve goes from 18 to 108 to 700."
+
+[[linhas]]
+n = 1
+faz = "Stores the amount owed."
+porque = "It stays fixed to isolate the effect of the stage. In real life, interest and payments change the balance."
+[[linhas]]
+n = 2
+faz = "Lists three moments of the same loan."
+porque = "It is the story of one contract, not of three customers."
+[[linhas]]
+n = 3
+faz = "Stores the chance of default by stage."
+porque = "The stage 1 chance looks at 12 months. The stage 2 chance covers the whole term, so it is larger."
+[[linhas]]
+n = 4
+faz = "Stores the share lost by stage."
+porque = "After a default, a bank often recovers only part. The values here are invented."
+[[linhas]]
+n = 5
+faz = "Goes through the moments."
+porque = "The regulation asks for the provision to be reviewed at least every month."
+[[linhas]]
+n = 6
+faz = "Chooses the stage from the days."
+porque = "More than 90 days leads to 3 and more than 30 leads to 2. These triggers are in the regulation, but they are not the only ones."
+[[linhas]]
+n = 7
+faz = "Multiplies amount, chance and share lost."
+porque = "It is the sum from the previous lesson, with numbers that depend on the stage."
+[[linhas]]
+n = 8
+faz = "Shows the stage and the provision."
+porque = "The increase between two moments becomes an expense for the period."
+
+[quebre]
+intro = "**Does zero days overdue mean stage 1?** Davi, fictional, could not pay and renegotiated the debt at a discount. The new contract is up to date."
+codigo = '''
+contract = {"days": 0, "restructured": True}
+days = contract["days"]
+stage = 3 if days > 90 else 2 if days > 30 else 1
+print(f"Stage {stage}")
+'''
+ler = """
+The program answers stage 1, the lowest risk. The `restructured` field was there and nobody read it.
+
+A rule that looks only at days hides the problem that the renegotiation has only now revealed.
+"""
+conserto = '''
+contract = {"days": 0, "restructured": True}
+problem = contract["days"] > 90 or contract["restructured"]
+if problem:
+    stage = 3
+elif contract["days"] > 30:
+    stage = 2
+else:
+    stage = 1
+print(f"Stage {stage}")
+'''
+porque = "Now it goes to stage 3. Resolution CMN 4,966 (article 3, paragraph 2) lists restructuring among the signs that a debt may not be paid as agreed. Not every renegotiation is a restructuring: the difference lies in the definitions in the regulation and is for the risk team to judge."
+
+[agora]
+pedido = """
+Lia has two contracts with the same bank: 200 on a card, 95 days overdue, and a personal loan of 1,000, up to date.
+
+The regulation moves all of a customer's contracts to stage 3 when one of them gets there, with limited exceptions. Work out the total provision without that rule and with it.
+"""
+dica = "Use 0.03 times 0.60 in stage 1 and 1.00 times 0.70 in stage 3."
+solucao = '''
+card, personal = 200, 1000
+separate = card * 1.00 * 0.70 + personal * 0.03 * 0.60
+together = (card + personal) * 1.00 * 0.70
+print(f"Looking at each contract: {separate:.0f}")
+print(f"Looking at the customer: {together:.0f}")
+'''
+explica = "The provision goes from 158 to 840. For the system, this is a data requirement: contracts must share a reliable customer identifier. With duplicate customer records, the card reaches stage 3 and the personal loan is left behind."
+
+[lembrar]
+resumo = "Twelve months, whole term, already a problem: each stage changes the question and the size of the reserve."
+[[lembrar.perguntas]]
+p = "Which horizon applies in each stage?"
+r = "Stage 1: 12 months, or the contract term if shorter. Stage 2: the whole expected term. Stage 3: the loan is already treated as a problem asset."
+[[lembrar.perguntas]]
+p = "Does stage 2 require late payment?"
+r = "No. The trigger is a significant increase in risk. More than 30 days overdue counts as one; with proven evidence, the regulation allows up to 60."
+[[lembrar.perguntas]]
+p = "Since when has the rule applied in Brazil?"
+r = "The expected-loss part of Resolution CMN 4,966 has applied since 1 January 2025. Some other provisions have their own dates."
+[[lembrar.perguntas]]
+p = "In an interview: what data does a provision engine need?"
+r = "Days overdue, renegotiations, a single customer view, and chances and losses with version and date. I want to be able to rebuild any month's provision from that month's data."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN 4.966/2021 (accounting rules for financial instruments, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4966"
+apoia = "Problem asset (article 3), three stages and the customer-wide rule (article 37), 30 days overdue (article 38) and provision by stage (article 47). Text read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Novotny-Farkas (2016), The Interaction of the IFRS 9 Expected Loss Approach with Supervisory Rules and Implications for Financial Stability"
+url = "https://doi.org/10.1080/17449480.2016.1210180"
+apoia = "The international model recognises losses earlier and in larger amounts, and point-in-time estimates may increase the volatility of provisions. DOI 10.1080/17449480.2016.1210180."
+
+[[visuais]]
+id = "telhado"
+secao = "imagine"
+titulo = "The same roof, three different reserves"
+como = "Illustration. From left to right, the roof gets worse and the pile of coins grows."
+alt = "Three houses: the first with a sound roof and one coin, the second with a stain and three coins, the third with a hole, rain inside and eight coins"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M16 84L68 40L120 84z" fill="#c2553a" stroke="#7c2d12" stroke-width="2"/><rect x="26" y="84" width="84" height="56" rx="0" fill="#e2d3b8"/><path d="M148 84L200 40L252 84z" fill="#c2553a" stroke="#7c2d12" stroke-width="2"/><rect x="158" y="84" width="84" height="56" rx="0" fill="#e2d3b8"/><path d="M280 84L332 40L384 84z" fill="#c2553a" stroke="#7c2d12" stroke-width="2"/><rect x="290" y="84" width="84" height="56" rx="0" fill="#e2d3b8"/><rect x="56" y="108" width="24" height="32" rx="2" fill="#5b3a22"/><circle cx="200" cy="106" r="13" fill="#8a6d3b"/><circle cx="209" cy="112" r="8" fill="#a5854a"/><path d="M318 55L332 72L346 53L340 47L332 40L324 47z" fill="#0f1419" stroke="none" stroke-width="0"/><g class="move"><path d="M322 84l-3 11" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M332 92l-3 11" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M342 82l-3 11" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M326 108l-3 11" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M338 112l-3 11" fill="none" stroke="#6aaeff" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 8;0 0" dur="2s" repeatCount="indefinite"/></g><ellipse cx="68" cy="200" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="200" cy="200" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="200" cy="191" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="200" cy="182" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="312" cy="200" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="312" cy="191" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="312" cy="182" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="312" cy="173" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="352" cy="200" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="352" cy="191" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="352" cy="182" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><ellipse cx="352" cy="173" rx="17" ry="6" fill="#facc15" stroke="#a16207"/><text x="68" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">one patch</text><text x="200" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">every repair</text><text x="332" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">the damage</text></svg>
+'''
+
+[[visuais]]
+id = "degraus"
+secao = "rodar"
+titulo = "The reserve climbs in steps and the debt stays the same"
+como = "Read from left to right. Each step shows the trigger used in the code and the provision. The height is not to scale."
+alt = "Three steps: stage 1 with a provision of 18, stage 2 after 30 days with 108 and stage 3 after 90 days with 700"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="176" width="118" height="34" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="140" y="146" width="118" height="64" rx="4" fill="#3a3214" stroke="#facc15" stroke-width="2"/><rect x="266" y="58" width="120" height="152" rx="4" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="73" y="199" font-size="20" text-anchor="middle" fill="#e6edf3" font-weight="700">18</text><text x="199" y="185" font-size="20" text-anchor="middle" fill="#e6edf3" font-weight="700">108</text><text x="326" y="142" font-size="22" text-anchor="middle" fill="#e6edf3" font-weight="700">700</text><text x="73" y="164" font-size="16" text-anchor="middle" fill="#34d399">stage 1</text><text x="199" y="134" font-size="16" text-anchor="middle" fill="#facc15">stage 2</text><text x="326" y="46" font-size="16" text-anchor="middle" fill="#fb8b8b">stage 3</text><text x="73" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">12 months</text><text x="199" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">over 30 days</text><text x="326" y="234" font-size="15" text-anchor="middle" fill="#a9b7c6">over 90 days</text></svg>
+'''
+
+[[visuais]]
+id = "caminhos"
+secao = "quebre"
+titulo = "A loan changes stage, and not always through late payment"
+como = "Follow the arrows from stage 1. Restructuring leads straight to 3."
+alt = "States: stage 1 goes to 2 when risk increases, 2 goes to 3 after 90 days, and 1 goes to 3 in case of restructuring"
+spec = '''
+{"title": "", "width": 420, "type": "state", "represents": "stages of a loan", "states": [{"id": "a", "label": "Stage 1", "col": 0, "row": 0, "initial": true}, {"id": "b", "label": "Stage 2", "col": 2, "row": 0}, {"id": "c", "label": "Stage 3", "col": 1, "row": 1}], "transitions": [{"from": "a", "to": "b", "label": "risk rises"}, {"from": "b", "to": "c", "label": "passes 90 days"}, {"from": "a", "to": "c", "label": "restructures"}]}
+'''

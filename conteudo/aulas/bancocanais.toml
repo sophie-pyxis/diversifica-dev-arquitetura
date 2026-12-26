@@ -1,0 +1,191 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um canal de banco se mede por quatro perguntas juntas: a pessoa conclui, o Pix chega, a fraude é barrada e o serviço volta depois de uma falha. Melhorar uma pode piorar outra."
+imagine = """
+Na porta de um show, conferir cada ingresso com lupa barra os falsos e deixa a fila dobrar o quarteirão. Não conferir nada enche a sala depressa, com gente que não pagou.
+
+Quem cuida da porta precisa olhar a fila e os ingressos falsos ao mesmo tempo.
+"""
+
+[preveja]
+intro = """
+O Banco Alameda, fictício, tem 500 fraudes em um milhão de Pix por dia. O sistema segura as transações suspeitas para análise. A equipe compara dois limites: um folgado, que segura pouco, e um rígido, que segura mais.
+
+Cada fraude que passa custa 800. Cada cliente honesto retido custa 40 em atendimento e desistência. Todos os números são inventados.
+"""
+codigo = '''
+fraudes = 500
+limites = [("folgado", 1000, 250), ("rígido", 3000, 400)]
+for nome, retidas, barradas in limites:
+    honestos = retidas - barradas
+    acerto = barradas / retidas
+    alcance = barradas / fraudes
+    custo = (fraudes - barradas) * 800 + honestos * 40
+    print(f"{nome}: acerto {acerto:.0%}, alcance {alcance:.0%}, custo {custo}")
+'''
+pergunta = "O limite rígido incomoda 2.600 clientes honestos, e o folgado, 750. Qual custa menos: o folgado, o rígido ou dá empate?"
+resposta = "O rígido: 184.000 contra 230.000 por dia. Ele acerta menos por alerta, 13% contra 25%, mas alcança 80% das fraudes em vez de 50%. O resultado depende dos custos de 800 e 40. Com outros valores, a escolha pode virar."
+
+[rodar]
+intro = "Compare `acerto` e `alcance` nas duas voltas. Um cai enquanto o outro sobe."
+
+[[linhas]]
+n = 1
+faz = "Guarda o total de fraudes do dia."
+porque = "Na vida real esse número só é conhecido depois, quando os clientes contestam."
+[[linhas]]
+n = 2
+faz = "Lista os dois limites, com retidas e barradas."
+porque = "O mesmo modelo pode operar com limites diferentes."
+[[linhas]]
+n = 3
+faz = "Percorre os limites."
+porque = "A conta é igual para os dois."
+[[linhas]]
+n = 4
+faz = "Conta os clientes honestos retidos."
+porque = "São pessoas com um pagamento parado sem motivo."
+[[linhas]]
+n = 5
+faz = "Calcula o acerto entre as retidas."
+porque = "De cada cem alertas, quantos eram fraude."
+[[linhas]]
+n = 6
+faz = "Calcula o alcance entre as fraudes."
+porque = "De cada cem fraudes, quantas foram paradas."
+[[linhas]]
+n = 7
+faz = "Soma os dois custos."
+porque = "Coloca a fraude e o incômodo na mesma unidade."
+[[linhas]]
+n = 8
+faz = "Mostra os três números."
+porque = "Quem vê só o acerto escolheria o outro limite."
+
+[arquitetura]
+decisao = "O banco adotou o limite rígido só para pagamentos a destinatários novos ou fora do padrão da pessoa, e o folgado para o resto. O cliente recebe aviso e pode cancelar enquanto a análise corre. O preço são duas regras para manter e uma fila de análise com gente suficiente."
+validade = """
+Reveja quando um destes sinais aparecer:
+
+**A fila passa do prazo.** O Manual de Tempos do Pix (versão 7.0) dá no máximo 30 minutos para a análise de suspeita, das 8h às 20h em dias úteis, e 60 minutos nos outros horários.
+
+**O custo muda.** Se a fraude média ou o abandono de clientes mudar, refaça a conta.
+
+**A fraude muda de forma.** O limite foi escolhido com o padrão de ontem.
+"""
+[[arquitetura.opcoes]]
+nome = "Limite rígido só nos casos de maior risco"
+ganha = "Alcança as fraudes mais prováveis e poupa quem repete pagamentos."
+custa = "Duas regras e uma fila dimensionada."
+motivo = "Escolhida: reduz o incômodo sem voltar ao alcance de 50%."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Limite rígido para todos"
+ganha = "Uma regra só, com alcance de 80%."
+custa = "2.600 clientes honestos retidos por dia."
+motivo = "Recusada: a fila não cabe no prazo com a equipe atual."
+[[arquitetura.opcoes]]
+nome = "Limite folgado para todos"
+ganha = "Poucos clientes incomodados."
+custa = "Metade das fraudes passa."
+motivo = "Recusada: custa 46.000 a mais por dia nesta conta."
+
+[quebre]
+intro = "**A perda subiu, então a proteção piorou?** O painel compara a perda com fraude de dois anos, em milhões."
+codigo = '''
+perda = {"2025": 3.2, "2026": 3.6}
+if perda["2026"] > perda["2025"]:
+    print("A proteção piorou")
+'''
+ler = """
+O programa condena a equipe porque a perda foi de 3,2 para 3,6 milhões.
+
+Falta o tamanho do movimento. No mesmo período, o valor transferido cresceu de 8 para 12 bilhões.
+"""
+conserto = '''
+perda = {"2025": 3.2, "2026": 3.6}
+volume = {"2025": 8000, "2026": 12000}
+for ano in perda:
+    pontos = perda[ano] / volume[ano] * 10000
+    print(f"{ano}: {perda[ano]} milhões, {pontos:.1f} por 10.000")
+'''
+porque = "A perda caiu de 4,0 para 3,0 reais a cada 10.000 transferidos. As duas leituras são verdadeiras: a proteção melhorou por real movimentado, e mais dinheiro foi perdido. Mostre as duas, porque o prejuízo das pessoas não diminui com a taxa."
+
+[agora]
+pedido = """
+Agora a continuidade da fila. Cada alerta leva 5 minutos, e cada analista trabalha 360 minutos por dia em análise. Hoje são 20 analistas.
+
+Quantos alertas a equipe consegue tratar por dia? Quantos ficam sem tratamento com 1.000 e com 3.000 alertas?
+"""
+dica = "Divida os minutos de toda a equipe por 5. Use `max` com zero para não ter sobra negativa."
+solucao = '''
+capacidade = 20 * 360 // 5
+print(f"Capacidade: {capacidade}")
+for alertas in [1000, 3000]:
+    sobra = max(alertas - capacidade, 0)
+    print(f"{alertas} alertas: {sobra} sem tratamento")
+'''
+explica = "A equipe trata 1.440 alertas. Com 3.000, sobram 1.560 por dia, e pagamentos honestos perdem o prazo. O melhor limite no papel não funciona sem gente ou automação para a fila. A conta supõe alertas espalhados pelo dia; um pico piora tudo."
+
+[lembrar]
+resumo = "Meça conclusão, prazo, fraude e volta do serviço juntos, e mostre o que cada ganho custa às outras."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre acerto e alcance?"
+r = "Acerto é a parte dos alertas que era fraude. Alcance é a parte das fraudes que virou alerta. Em aulas de modelos eles aparecem como precisão e revocação."
+[[lembrar.perguntas]]
+p = "Por que medir a fraude por 10.000 reais movimentados?"
+r = "Para comparar períodos de tamanho diferente. O valor total continua importante e deve aparecer ao lado."
+[[lembrar.perguntas]]
+p = "Fraude externa é risco operacional?"
+r = "Sim. A Resolução 4.557 lista fraudes internas e externas entre os eventos de risco operacional (art. 32)."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: que quatro medidas você põe no painel de um canal?"
+r = "Conclusão da jornada, disponibilidade e tempo do Pix, fraude com alcance e clientes retidos, e tempo de recuperação medido em teste. Cada uma com dono e limite."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dal Pozzolo e outros (2018), Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy"
+url = "https://doi.org/10.1109/tnnls.2017.2736643"
+apoia = "Na detecção real, só uma pequena parte das transações é conferida por analistas a tempo, fraudes são raras e o padrão muda. O estudo é de cartões, não de Pix. DOI 10.1109/tnnls.2017.2736643."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "Prazo de 30 ou 60 minutos para autorizar transação com suspeita de fraude, com aviso e opção de cancelar (seção 2)."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução 4.557/2017"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4557"
+apoia = "Definição de risco operacional, com fraudes internas e externas entre os eventos (art. 32)."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Conferir mais barra mais e faz esperar mais"
+como = "Ilustração. O feixe da lanterna passa pelos ingressos. A fila é de quem tem ingresso verdadeiro e falso."
+alt = "Porta de um show com um cartaz iluminado, uma pessoa na entrada com lanterna e quatro pessoas na fila com ingressos, um deles com um X"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><rect x="14" y="50" width="104" height="140" rx="4" fill="#322a46" stroke="#c084fc" stroke-width="2"/><rect x="34" y="86" width="64" height="104" rx="3" fill="#0b0f14"/><rect x="22" y="28" width="88" height="28" rx="5" fill="#facc15"/><text x="66" y="48" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">SHOW</text><circle cx="142" cy="100" r="13" fill="#8d5a3c"/><rect x="128" y="115" width="28" height="50" rx="8" fill="#475569"/><rect x="131" y="163" width="9" height="27" rx="2" fill="#1f2937"/><rect x="144" y="163" width="9" height="27" rx="2" fill="#1f2937"/><g class="move"><path d="M162 128L214 108L214 150z" fill="#facc15" stroke="none" stroke-width="0" opacity="0.35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="154" y="124" width="14" height="8" rx="2" fill="#e6edf3"/><circle cx="226" cy="102" r="12" fill="#f1c7a5"/><rect x="212" y="116" width="28" height="48" rx="8" fill="#2f7ed8"/><rect x="216" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="228" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="202" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="274" cy="102" r="12" fill="#5b3a22"/><rect x="260" y="116" width="28" height="48" rx="8" fill="#34a37a"/><rect x="264" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="276" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="250" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="322" cy="102" r="12" fill="#c98b5e"/><rect x="308" y="116" width="28" height="48" rx="8" fill="#b5487f"/><rect x="312" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="324" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="298" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><circle cx="370" cy="102" r="12" fill="#3b2415"/><rect x="356" y="116" width="28" height="48" rx="8" fill="#7c5cd0"/><rect x="360" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="372" y="163" width="8" height="27" rx="2" fill="#1f2937"/><rect x="346" y="126" width="20" height="14" rx="2" fill="#e6edf3"/><path d="M251 128l14 10M265 128l-14 10" fill="none" stroke="#b91c1c" stroke-width="3"/><rect x="8" y="190" width="384" height="4" rx="2" fill="#475569"/><text x="66" y="218" font-size="15" text-anchor="middle" fill="#a9b7c6">porta</text><text x="290" y="218" font-size="15" text-anchor="middle" fill="#a9b7c6">fila: um ingresso falso</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "O limite rígido troca fraude por incômodo"
+como = "Cada barra é o custo do dia, em milhares. Vermelho é fraude que passou. Amarelo é cliente honesto retido."
+alt = "Barra do limite folgado com 200 de fraude e 30 de incômodo, total 230; barra do rígido com 80 e 104, total 184"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="14" y="38" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Folgado</text><rect x="14" y="48" width="260" height="38" rx="4" fill="#9f3a40"/><rect x="276" y="48" width="39" height="38" rx="4" fill="#8a6d14"/><text x="144" y="73" font-size="16" text-anchor="middle" fill="#e6edf3">200 fraude</text><text x="295" y="73" font-size="16" text-anchor="middle" fill="#e6edf3">30</text><text x="388" y="73" font-size="18" text-anchor="end" fill="#e6edf3" font-weight="700">230</text><text x="14" y="116" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Rígido</text><rect x="14" y="126" width="104" height="38" rx="4" fill="#9f3a40"/><rect x="120" y="126" width="135" height="38" rx="4" fill="#8a6d14"/><text x="66" y="151" font-size="16" text-anchor="middle" fill="#e6edf3">80</text><text x="187" y="151" font-size="16" text-anchor="middle" fill="#e6edf3">104 retidos</text><text x="388" y="151" font-size="18" text-anchor="end" fill="#34d399" font-weight="700">184</text><text x="200" y="196" font-size="15" text-anchor="middle" fill="#a9b7c6">custo por dia, em milhares</text></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "Quatro perguntas para o mesmo canal"
+como = "Árvore. Cada ramo é uma medida que as outras três podem esconder."
+alt = "Canal digital com quatro ramos: conclui, chega no prazo, barra fraude e volta da falha"
+spec = '''
+{"title": "", "width": 640, "type": "tree", "represents": "medidas de um canal", "tipos": {"platform": "Canal", "app": "Jornada", "risk": "Proteção"}, "nodes": [{"id": "r", "label": "Aplicativo", "kind": "platform"}, {"id": "a", "label": "Conclui?", "parent": "r", "kind": "app"}, {"id": "b", "label": "Barra fraude?", "parent": "r", "kind": "risk"}, {"id": "c", "label": "Pix chega?", "parent": "a", "kind": "app"}, {"id": "d", "label": "Volta da falha?", "parent": "b", "kind": "risk"}]}
+'''

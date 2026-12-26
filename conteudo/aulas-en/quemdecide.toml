@@ -1,0 +1,182 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "RACI, RASCI, DACI and RAPID are acronyms for the same question: who drives, who advises, who decides and who carries out. Choose one, write a single name for the final say and explain what each letter means."
+imagine = """
+The referee gives a penalty. Three players hold the ball at once, and each one thinks it is her turn. The stadium waits.
+
+In the other team, the list was already in the changing room: Jamila takes it, the reserve goalkeeper gave tips on which corner, the coach chose the order. Nobody argues on the pitch, because the conversation happened beforehand.
+"""
+
+[preveja]
+intro = "**The case.** A fictional chain of bookshops is going to adopt a rota tool. The table uses RACI: R carries out, A answers for the result and has the final say, C advises beforehand and I is told afterwards. The program checks two rules for each task: a single A and at least one R."
+codigo = '''
+matrix = {
+    "choose the tool": {"Ana": "A", "Ben": "C", "Caio": "R", "Dee": "A"},
+    "write the guide": {"Caio": "R", "Dee": "I"},
+    "train the shops": {"Ana": "A", "Ben": "R", "Dee": "I"},
+}
+for task, roles in matrix.items():
+    letters = list(roles.values())
+    finals = letters.count("A")
+    right = finals == 1 and "R" in letters
+    print(f"{task}: final say with {finals}. {'ok' if right else 'fix it'}")
+'''
+pergunta = "How many of the three tasks need fixing: none, one or two?"
+resposta = "Two. Choosing the tool has two people with the final say, and writing the guide has none. The two faults look like opposites and lead to the same place: when people disagree, nobody knows whom to ask."
+
+[rodar]
+intro = "Compare `finals` with 1 for each task. Zero and two are the same warning."
+
+[[linhas]]
+n = 1
+faz = "Opens the table of roles."
+porque = "Each row is a task, not a job title."
+[[linhas]]
+n = 2
+faz = "Choosing the tool, with two As."
+porque = "Ana and Dee may decide different things on the same day."
+[[linhas]]
+n = 3
+faz = "Writing the guide, with no A."
+porque = "Caio writes, and nobody says when it is good enough."
+[[linhas]]
+n = 4
+faz = "Training the shops, with one A and one R."
+porque = "Ben carries it out and knows where to take a question."
+[[linhas]]
+n = 6
+faz = "Goes through the tasks."
+porque = "The check takes seconds and can be done before every project."
+[[linhas]]
+n = 7
+faz = "Takes only the letters."
+porque = "For this rule, the names do not matter."
+[[linhas]]
+n = 8
+faz = "Counts how many have the final say."
+porque = "This is the number that must be 1."
+[[linhas]]
+n = 9
+faz = "Joins the two rules."
+porque = "Someone also has to carry it out."
+[[linhas]]
+n = 10
+faz = "Shows the result."
+porque = "The task with a problem appears by name."
+
+[arquitetura]
+decisao = "To choose the tool, a one-off decision with a date, the chain uses DACI: Caio drives, Ana decides by 30 April, Ben and the managers of two shops advise, and all the shops are told. For tasks that repeat, it keeps RACI. The price is explaining two acronyms to the same team."
+validade = "Review it when someone leaves, when the date passes with no decision or when the list of advisers grows. In a team of three who talk every day, one written sentence is enough, with no table."
+[[arquitetura.opcoes]]
+nome = "DACI for the choice"
+ganha = "One person chases the date, and another decides."
+custa = "It does not say who carries it out afterwards."
+motivo = "Chosen: the risk here is that no decision comes out."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "RAPID for the choice"
+ganha = "Separates who must agree, by law or by rule, and who carries it out."
+custa = "Five roles for a small purchase."
+motivo = "Turned down for now: it fits better when a sign-off is mandatory."
+[[arquitetura.opcoes]]
+nome = "Decide in the general meeting"
+ganha = "Everyone takes part."
+custa = "Twenty people, with no date and no name at the end."
+motivo = "Turned down: the last meeting ended that way."
+
+[quebre]
+intro = "**The same letter, another role.** One department's table was copied to another, which uses RAPID. Someone thought that A is A everywhere."
+codigo = '''
+raci = {"Ana": "A", "Ben": "C", "Caio": "R"}
+rapid = {
+    "R": "recommends", "A": "must agree", "P": "carries out",
+    "I": "gives input", "D": "decides",
+}
+for person, letter in raci.items():
+    print(person, rapid[letter])
+'''
+ler = "The last line says `KeyError: 'C'`: there is no C in RAPID. But the more serious mistake came earlier, without a sound. Ana, who used to decide, became someone who \"must agree\", and the decision lost its owner."
+conserto = '''
+raci = {"Ana": "A", "Ben": "C", "Caio": "R"}
+means = {"A": "decides", "C": "gives input", "R": "carries out"}
+rapid = {"decides": "D", "gives input": "I", "carries out": "P"}
+for person, letter in raci.items():
+    role = means[letter]
+    print(person, role, rapid[role])
+print("still to choose: who recommends (R)")
+'''
+porque = "The translation goes through the meaning, not the letter. It is approximate: RACI has no role for the person who prepares the recommendation, and that has to be asked. Always write the key on the table itself."
+
+[agora]
+pedido = "Write `problems(daci)`, which returns a list of what is missing in a DACI decision: exactly one driver, exactly one approver, a date and nobody in both \"advises\" and \"told\". Test it with: Caio drives; Ana and Dee approve; Ben advises; Ben and the shops are told; no date."
+dica = "Keep each role as a list of names. `len` counts how many there are, and a comprehension finds the repeated names."
+solucao = '''
+def problems(daci):
+    found = [f"{p}: {len(daci[p])}, should be 1" for p in ("drives", "decides") if len(daci[p]) != 1]
+    if not daci["date"]:
+        found.append("no date")
+    found += [f"{n} advises and is told" for n in daci["advises"] if n in daci["told"]]
+    return found
+
+decision = {"drives": ["Caio"], "decides": ["Ana", "Dee"], "advises": ["Ben"],
+            "told": ["Ben", "shops"], "date": ""}
+for problem in problems(decision):
+    print("-", problem)
+'''
+explica = "There are three problems. The last one matters because advising and being told are different moments: before, with a chance to change the choice, and after, without it. If the choice has been made, say \"I am letting you know\" instead of asking for an opinion that will not be used."
+
+[lembrar]
+resumo = "A single name for the final say, a date, and the key to the letters written on the table."
+[[lembrar.perguntas]]
+p = "What is the difference between RACI and DACI?"
+r = "RACI shares out tasks, with who carries out and who answers for them. DACI looks after one decision, with someone who drives it to the date and one person who decides."
+[[lembrar.perguntas]]
+p = "What does the S in RASCI add?"
+r = "Support, someone who helps carry out the task without answering for it. It helps when a support team works on many projects. RACI and RASCI are conventions, and the letters vary between companies."
+[[lembrar.perguntas]]
+p = "In an interview: two directors say the decision is theirs. What do you do?"
+r = "I show both the same sheet, with the decision, the date and the cost of waiting, and ask who takes the final say. If they do not agree, I take that question, and only that one, to the person above them both."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Costello (2012), RACI—Getting Projects \"Unstuck\""
+url = "https://doi.org/10.1109/MITP.2012.41"
+apoia = "The abstract presents the RACI matrix as a way to manage tasks across business and technology teams. It is a practice article, not an experiment. DOI 10.1109/MITP.2012.41."
+[[fontes]]
+tipo = "tecnica"
+texto = "Atlassian, DACI: A Decision-Making Framework"
+url = "https://www.atlassian.com/team-playbook/plays/daci"
+apoia = "The four DACI roles, with a single approver, contributors with a voice but no vote, and people informed after the decision."
+[[fontes]]
+tipo = "tecnica"
+texto = "Bain & Company, RAPID Decision Making"
+url = "https://www.bain.com/insights/rapid-decision-making/"
+apoia = "The five RAPID roles (recommend, agree, perform, input and decide), a tool that belongs to Bain itself, and the advice to have one decider per decision."
+
+[[visuais]]
+id = "penalti"
+secao = "imagine"
+titulo = "The ball has a name before the whistle"
+como = "Illustration. The list was agreed in the changing room. On the pitch, each person already knows their role."
+alt = "Goal with the ball on the penalty spot and a list with three roles: Jamila takes it, the reserve gives tips, the coach chooses the order"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect width="400" height="250" fill="#14532d"/><path d="M20 130H200V250" fill="none" stroke="#e6edf3" stroke-width="3"/><path d="M34 126V44H172V126" fill="none" stroke="#f8fafc" stroke-width="7"/><path d="M54 48v78M74 48v78M94 48v78M114 48v78M134 48v78M154 48v78M38 64H168M38 84H168M38 104H168" stroke="#a9b7c6" stroke-width="1.5"/><g class="move"><circle cx="103" cy="208" r="15" fill="#f8fafc"/><path d="M103 200l8 6-3 9h-10l-3-9z" fill="#14181d"/><animateTransform attributeName="transform" type="translate" values="0 0;30 -118;0 0" keyTimes="0;0.35;1" dur="3.6s" repeatCount="indefinite"/></g><rect x="216" y="24" width="170" height="204" rx="8" fill="#f3ead2"/><rect x="272" y="14" width="58" height="20" rx="5" fill="#94a3b8"/><text x="301" y="64" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">Jamila takes it</text><text x="301" y="86" font-size="15" text-anchor="middle" fill="#14181d">carries out</text><text x="301" y="122" font-size="16" text-anchor="middle" fill="#14181d" font-weight="700">Reserve advises</text><text x="301" y="144" font-size="15" text-anchor="middle" fill="#14181d">before the kick</text><text x="301" y="180" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">Coach decides</text><text x="301" y="202" font-size="15" text-anchor="middle" fill="#14181d">the order</text></svg>
+'''
+[[visuais]]
+id = "siglas"
+secao = "rodar"
+titulo = "The same question uses different letters in each acronym"
+como = "Table. Each column is an acronym. Follow a row and see the letter change. The A in RAPID does not decide."
+alt = "Table with RACI, RASCI, DACI and RAPID in the columns and, in the rows, drives, decides, advises, carries out and is told, with the letter from each acronym"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g fill="#17202c"><rect x="8" y="48" width="384" height="36" rx="6"/><rect x="8" y="128" width="384" height="36" rx="6"/><rect x="8" y="208" width="384" height="36" rx="6"/></g><rect x="8" y="88" width="384" height="36" rx="6" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="152" y="34" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">RACI</text><text x="216" y="34" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">RASCI</text><text x="284" y="34" font-size="16" text-anchor="middle" fill="#f472b6" font-weight="700">DACI</text><text x="352" y="34" font-size="16" text-anchor="middle" fill="#c084fc" font-weight="700">RAPID</text><text x="20" y="72" font-size="16" text-anchor="start" fill="#e6edf3">drives</text><text x="20" y="112" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">decides</text><text x="20" y="152" font-size="16" text-anchor="start" fill="#e6edf3">advises</text><text x="20" y="192" font-size="16" text-anchor="start" fill="#e6edf3">carries out</text><text x="20" y="232" font-size="16" text-anchor="start" fill="#e6edf3">is told</text><text x="152" y="72" font-size="16" text-anchor="middle" fill="#a9b7c6">–</text><text x="216" y="72" font-size="16" text-anchor="middle" fill="#a9b7c6">–</text><text x="284" y="72" font-size="18" text-anchor="middle" fill="#f472b6" font-weight="700">D</text><text x="352" y="72" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">R</text><text x="152" y="112" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">A</text><text x="216" y="112" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">A</text><text x="284" y="112" font-size="18" text-anchor="middle" fill="#f472b6" font-weight="700">A</text><text x="352" y="112" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">D</text><text x="152" y="152" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">C</text><text x="216" y="152" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">C</text><text x="284" y="152" font-size="18" text-anchor="middle" fill="#f472b6" font-weight="700">C</text><text x="352" y="152" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">I</text><text x="152" y="192" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">R</text><text x="216" y="192" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">R, S</text><text x="284" y="192" font-size="16" text-anchor="middle" fill="#a9b7c6">–</text><text x="352" y="192" font-size="18" text-anchor="middle" fill="#c084fc" font-weight="700">P</text><text x="152" y="232" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">I</text><text x="216" y="232" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">I</text><text x="284" y="232" font-size="18" text-anchor="middle" fill="#f472b6" font-weight="700">I</text><text x="352" y="232" font-size="16" text-anchor="middle" fill="#a9b7c6">–</text><text x="200" y="272" font-size="15" text-anchor="middle" fill="#e6edf3">In RAPID, A is who must agree</text></svg>
+'''
+[[visuais]]
+id = "escolher"
+secao = "lembrar"
+titulo = "The question chooses the acronym"
+como = "Tree. Start at the top and follow what describes your case."
+alt = "A question at the top, does it repeat or get decided, leads to RACI for tasks, DACI for a decision with a date and RAPID when a sign-off is mandatory"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M200 70L72 70L72 117" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M72 126L66.0 115.0L78.0 115.0z" fill="#a9bdd3"/><path d="M200 70L200 117" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200 126L194.0 115.0L206.0 115.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 70L200 117"/></circle><path d="M200 70L328 70L328 117" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M328 126L322.0 115.0L334.0 115.0z" fill="#a9bdd3"/><rect x="80" y="14" width="240" height="56" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">What do you have?</text><text x="200" y="57" text-anchor="middle" font-size="15" fill="#b9c5d2">start with the question</text><rect x="10" y="130" width="122" height="62" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="71" y="157" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Tasks</text><text x="71" y="176" text-anchor="middle" font-size="15" fill="#b9c5d2">that repeat</text><rect x="140" y="130" width="120" height="62" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200" y="157" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Decision</text><text x="200" y="176" text-anchor="middle" font-size="15" fill="#b9c5d2">with a date</text><rect x="268" y="130" width="122" height="62" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="329" y="157" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Decision</text><text x="329" y="176" text-anchor="middle" font-size="15" fill="#b9c5d2">with sign-off</text><text x="72" y="226" font-size="19" text-anchor="middle" fill="#6aaeff" font-weight="700">RACI</text><text x="200" y="226" font-size="19" text-anchor="middle" fill="#f472b6" font-weight="700">DACI</text><text x="328" y="226" font-size="19" text-anchor="middle" fill="#c084fc" font-weight="700">RAPID</text><text x="200" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">a single name for the final say</text></svg>
+'''

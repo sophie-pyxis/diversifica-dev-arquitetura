@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O plano diz em quanto tempo o serviço deveria voltar. Só um teste diz em quanto tempo ele volta. A diferença entre os dois é um risco que dá para medir."
+imagine = """
+No papel, a escola se esvazia em três minutos. No primeiro simulado de incêndio, foram nove: a porta do fundo estava trancada e ninguém sabia quem tinha a chave.
+
+O papel não mentiu de propósito. Ele nunca tinha encontrado a porta.
+"""
+
+[preveja]
+intro = """
+**RTO** é o tempo máximo que o serviço pode ficar parado depois de uma falha. O Banco Alameda, fictício, definiu um RTO para três serviços e testou dois.
+
+O código compara a meta com a medida, em minutos. Os números são inventados.
+"""
+codigo = '''
+servicos = [("saldo", 120, 340), ("extrato", 480, 300), ("avisos", 1440, None)]
+for nome, meta, medido in servicos:
+    if medido is None:
+        leitura = "sem teste, meta não provada"
+    elif medido <= meta:
+        leitura = "cumpre"
+    else:
+        leitura = f"leva {medido / meta:.1f} vezes a meta"
+    print(f"{nome}: {leitura}")
+'''
+pergunta = "O serviço de saldo tem meta de 120 minutos e voltou em 340 no teste. Ele cumpre, leva quase o dobro ou leva quase o triplo?"
+resposta = "Quase o triplo: 2,8 vezes a meta. O extrato cumpre com folga. O serviço de avisos tem a meta mais generosa e nenhuma prova, por isso não pode aparecer como cumprido."
+
+[rodar]
+intro = "Veja que cada serviço cai em um caminho diferente do `if`."
+
+[[linhas]]
+n = 1
+faz = "Lista serviço, meta e medida."
+porque = "Meta e medida ficam lado a lado, no mesmo registro."
+[[linhas]]
+n = 2
+faz = "Percorre os serviços."
+porque = "Cada um precisa de uma leitura."
+[[linhas]]
+n = 3
+faz = "Pergunta primeiro se houve teste."
+porque = "Sem teste não há medida para comparar."
+[[linhas]]
+n = 4
+faz = "Marca como não provado."
+porque = "É um estado próprio, diferente de cumprir e de falhar."
+[[linhas]]
+n = 5
+faz = "Verifica se a medida cabe na meta."
+porque = "Só chega aqui quem foi testado."
+[[linhas]]
+n = 6
+faz = "Registra que cumpre."
+porque = "Vale para a data e as condições daquele teste."
+[[linhas]]
+n = 7
+faz = "Trata o caso que sobrou."
+porque = "Foi testado e passou da meta."
+[[linhas]]
+n = 8
+faz = "Divide a medida pela meta."
+porque = "O tamanho do estouro ajuda a escolher o que corrigir primeiro."
+[[linhas]]
+n = 9
+faz = "Mostra a leitura."
+porque = "Quem dirige o banco lê uma frase por serviço."
+
+[arquitetura]
+decisao = "Para o saldo, o banco escolheu uma cópia do banco de dados sempre atualizada em outro local, com troca ensaiada a cada trimestre. O preço é pagar por um segundo ambiente o ano inteiro. Extrato e avisos continuam com restauração de cópia de segurança."
+validade = """
+Reveja a escolha em três casos:
+
+**O teste mostra outra coisa.** Se a troca ensaiada passar de 120 minutos, o desenho não resolveu.
+
+**O serviço muda de importância.** Se outro serviço passar a depender do extrato, a meta dele precisa ser refeita.
+
+**A cópia erra junto.** Uma cópia atualizada na hora também recebe um dado apagado por engano. A cópia de segurança antiga continua necessária.
+"""
+[[arquitetura.opcoes]]
+nome = "Cópia sempre atualizada em outro local"
+ganha = "Volta rápido e perde poucos dados."
+custa = "Dois ambientes e ensaio trimestral."
+motivo = "Escolhida só para o saldo, onde 340 minutos não são aceitáveis."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Restaurar a cópia de segurança mais depressa"
+ganha = "Custa pouco e melhora todos os serviços."
+custa = "No ensaio, ainda ficou em 200 minutos."
+motivo = "Recusada para o saldo: não alcança a meta de 120."
+[[arquitetura.opcoes]]
+nome = "Aumentar a meta para 6 horas"
+ganha = "Não custa nada em tecnologia."
+custa = "Clientes sem saldo por meio dia."
+motivo = "Recusada: a área de negócio não aceitou o impacto."
+
+[quebre]
+intro = "**Na média, cumpre.** O serviço de saldo teve quatro testes no ano. O relatório leva a média para a diretoria."
+codigo = '''
+testes = [30, 35, 40, 340]
+media = sum(testes) / len(testes)
+print(f"Média: {media:.0f} minutos")
+print("Cumpre 120?", media <= 120)
+'''
+ler = """
+A média é 111 minutos e o programa responde que cumpre.
+
+Três testes foram com um servidor caído. O quarto simulou a perda do prédio, que é o caso para o qual o plano existe. A média misturou os dois.
+"""
+conserto = '''
+testes = {"um servidor": [30, 35, 40], "prédio inteiro": [340]}
+for cenario, tempos in testes.items():
+    pior = max(tempos)
+    print(f"{cenario}: pior caso {pior}, cumpre 120: {pior <= 120}")
+'''
+porque = "Separado por cenário, o serviço aguenta a queda de um servidor e não aguenta a perda do prédio. Uma meta de tempo máximo se compara com o pior caso medido, e não com a média."
+
+[agora]
+pedido = """
+Os 340 minutos se dividem assim: perceber a falha 40, decidir a troca 90, restaurar os dados 150 e conferir os saldos 60.
+
+A equipe propõe combinar antes quem decide, o que baixa a decisão para 10, e restaurar em paralelo, o que baixa a restauração para 90. Isso alcança a meta de 120?
+"""
+dica = "Guarde as etapas em um dicionário, some, troque os dois valores e some de novo."
+solucao = '''
+etapas = {"perceber": 40, "decidir": 90, "restaurar": 150, "conferir": 60}
+print("Hoje:", sum(etapas.values()))
+etapas["decidir"] = 10
+etapas["restaurar"] = 90
+print("Proposta:", sum(etapas.values()))
+print("Cumpre 120?", sum(etapas.values()) <= 120)
+'''
+explica = "Cai de 340 para 200, e ainda não cumpre. Oitenta minutos vieram de uma conversa feita antes, sem comprar nada. Para chegar a 120, falta mudar o desenho ou rever a meta com quem usa o serviço."
+
+[lembrar]
+resumo = "Meta sem teste é promessa; compare o pior caso medido, por cenário, com o tempo combinado."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre RTO e RPO?"
+r = "RTO é quanto tempo o serviço pode ficar parado. RPO é quanto dado recente se aceita perder, medido em tempo. Teste os dois."
+[[lembrar.perguntas]]
+p = "O que a regra brasileira pede para bancos?"
+r = "A Resolução 4.557 (art. 20) pede análise de impacto, planos com prazos de recuperação e testes com periodicidade adequada, e inclui serviços de terceiros relevantes."
+[[lembrar.perguntas]]
+p = "Falha de sistema é risco operacional?"
+r = "Sim. A mesma resolução (art. 32) define risco operacional como perda por falha em processos, pessoas ou sistemas, ou por eventos externos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você sabe que o RTO é real?"
+r = "Peço a data do último teste, o cenário, o tempo de cada etapa e quem participou. Se não houve teste, digo que a meta não está provada."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução 4.557/2017"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4557"
+apoia = "Continuidade com análise de impacto, prazos, testes e terceiros (art. 20) e definição de risco operacional (art. 32)."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chernobai, Jorion e Yu (2011), The Determinants of Operational Risk in U.S. Financial Institutions"
+url = "https://doi.org/10.1017/s0022109011000500"
+apoia = "Em perdas divulgadas de 1980 a 2005, a maioria pôde ser ligada a falhas de controle interno. São instituições dos Estados Unidos. DOI 10.1017/s0022109011000500."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems"
+url = "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+apoia = "Guia público de planejamento de contingência para sistemas de informação."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "O simulado encontrou a porta trancada"
+como = "Ilustração. O papel promete três minutos. O relógio do simulado marcou nove."
+alt = "Plano de fuga pregado na parede com três minutos ao lado de uma porta com cadeado e um relógio que marca nove minutos"
+svg = '''
+<svg viewBox="0 0 400 235" font-family="system-ui"><rect width="400" height="235" fill="#0f1419"/><rect x="0" y="196" width="400" height="39" rx="0" fill="#26303d"/><rect x="18" y="40" width="116" height="120" rx="5" fill="#e6edf3"/><text x="76" y="66" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">plano</text><path d="M34 144L34 84L82 84L82 120L112 120" fill="none" stroke="#166534" stroke-width="4" stroke-dasharray="7 5"/><path d="M112 120l-9 -6v12z" fill="#166534" stroke="none" stroke-width="0"/><text x="76" y="186" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">3 min</text><rect x="164" y="34" width="96" height="162" rx="4" fill="#7c4a2d" stroke="#4a2a17" stroke-width="5"/><rect x="178" y="50" width="68" height="52" rx="3" fill="#9a623e"/><rect x="178" y="114" width="68" height="66" rx="3" fill="#9a623e"/><g class="move"><path d="M205 116v-13a11 11 0 0 1 22 0v13" fill="none" stroke="#cbd5e1" stroke-width="5"/><rect x="198" y="114" width="36" height="28" rx="5" fill="#facc15"/><circle cx="216" cy="126" r="4" fill="#14181d"/><animateTransform attributeName="transform" type="translate" values="0 0;2 0;-2 0;0 0" dur="1.6s" repeatCount="indefinite"/></g><text x="212" y="222" font-size="16" text-anchor="middle" fill="#e6edf3">trancada</text><circle cx="332" cy="96" r="50" fill="#e6edf3" stroke="#94a3b8" stroke-width="6"/><path d="M332 96L332 58" fill="none" stroke="#14181d" stroke-width="4"/><path d="M332 96L298 96" fill="none" stroke="#b91c1c" stroke-width="4"/><circle cx="332" cy="96" r="5" fill="#14181d"/><text x="332" y="186" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">9 min</text></svg>
+'''
+
+[[visuais]]
+id = "etapas"
+secao = "agora"
+titulo = "Mais da metade do tempo não foi restauração"
+como = "Cascata do teste. Some as quatro etapas até os 340 minutos."
+alt = "Cascata com perceber 40, decidir 90, restaurar 150, conferir 60 e total 340"
+spec = '''
+{"title": "", "width": 640, "type": "waterfall", "represents": "minutos do teste", "steps": [{"label": "Perceber", "value": 40}, {"label": "Decidir", "value": 90}, {"label": "Restaurar", "value": 150}, {"label": "Conferir", "value": 60}, {"label": "Total", "value": 340, "total": true}]}
+'''
+
+[[visuais]]
+id = "leituras"
+secao = "rodar"
+titulo = "Três serviços, três respostas diferentes"
+como = "A linha amarela é a meta de cada serviço. A barra é a medida. Sem barra, sem prova."
+alt = "Saldo com barra de 340 além da meta de 120; extrato com barra de 300 antes da meta de 480; avisos sem barra"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="14" y="32" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Saldo</text><rect x="14" y="42" width="238" height="30" rx="4" fill="#9f3a40"/><text x="170" y="63" font-size="16" text-anchor="middle" fill="#e6edf3">340</text><path d="M98 36L98 78" fill="none" stroke="#facc15" stroke-width="4"/><text x="262" y="63" font-size="15" text-anchor="start" fill="#fb8b8b">2,8 vezes a meta</text><text x="14" y="106" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Extrato</text><rect x="14" y="116" width="210" height="30" rx="4" fill="#1f7a57"/><text x="119" y="137" font-size="16" text-anchor="middle" fill="#e6edf3">300</text><path d="M350 110L350 152" fill="none" stroke="#facc15" stroke-width="4"/><text x="287" y="137" font-size="15" text-anchor="middle" fill="#34d399">cumpre</text><text x="14" y="180" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Avisos</text><rect x="14" y="190" width="372" height="30" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/><text x="200" y="211" font-size="16" text-anchor="middle" fill="#a9b7c6">sem teste</text></svg>
+'''

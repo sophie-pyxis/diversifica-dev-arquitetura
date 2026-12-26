@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The risk of a loan enters the bank's capital through data. When the collateral record is missing, the prudent sum uses the full weight, and the bank has to hold more capital."
+imagine = """
+At the parcel counter, a package with a complete label pays for its measured weight. A package with no label pays the most expensive band, because the person serving cannot guess.
+
+The contents of both may be the same. The difference in price lies in the information that came, or did not come, with it.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, has four loan contracts, in millions. All of them have collateral on paper. Only two have it recorded and validated in the system.
+
+The code uses a 50% weight with validated collateral and 100% without. These weights are invented: the real table belongs to the central bank and depends on the type of collateral, the term and the borrower.
+"""
+codigo = '''
+contracts = [
+    {"amount": 200, "collateral": "validated"},
+    {"amount": 300, "collateral": None},
+    {"amount": 100, "collateral": "validated"},
+    {"amount": 400, "collateral": None},
+]
+weighted = 0
+for contract in contracts:
+    weight = 0.5 if contract["collateral"] == "validated" else 1.0
+    weighted += contract["amount"] * weight
+print(f"Risk-weighted assets: {weighted:.0f}")
+print(f"Capital at 10.5%: {weighted * 0.105:.2f}")
+'''
+pergunta = "The portfolio adds up to 1,000. Are the risk-weighted assets 500, 850 or 1,000?"
+resposta = "850. The two validated contracts count for half, 150. The other two count in full, 700. If all four records were complete, it would be 500. The difference of 350 came from the records, not from the customers' risk."
+
+[rodar]
+intro = "Follow `weight` and `weighted`. The contracts with `None` add their full amount."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of contracts."
+porque = "Each one holds the amount and what the system knows about the collateral."
+[[linhas]]
+n = 2
+faz = "A contract of 200 with validated collateral."
+porque = "Someone checked the document, the value and the expiry date."
+[[linhas]]
+n = 3
+faz = "A contract of 300 with no record."
+porque = "`None` means the data did not arrive. It does not mean there is no collateral."
+[[linhas]]
+n = 4
+faz = "A contract of 100 with validated collateral."
+porque = "It enters with the smaller weight."
+[[linhas]]
+n = 5
+faz = "A contract of 400 with no record."
+porque = "It is the largest on the list, so the gap in the records costs more here."
+[[linhas]]
+n = 7
+faz = "Starts the sum at zero."
+porque = "The total will be the base for the capital required."
+[[linhas]]
+n = 8
+faz = "Goes through the contracts."
+porque = "The rule is the same for all of them."
+[[linhas]]
+n = 9
+faz = "Chooses the weight from the validation."
+porque = "When in doubt, it uses the larger weight. That is the prudent choice."
+[[linhas]]
+n = 10
+faz = "Adds the amount times the weight."
+porque = "This is where data becomes a capital requirement."
+[[linhas]]
+n = 11
+faz = "Shows the risk-weighted assets."
+porque = "This number goes into the denominator of the capital ratio."
+[[linhas]]
+n = 12
+faz = "Applies 10.5%."
+porque = "That is the 8% minimum plus the 2.5% conservation buffer. Other buffers are left out."
+
+[arquitetura]
+decisao = "The bank chose a single collateral register, with document, valuation, expiry date and a person responsible, checked every day against the loan system. A contract without evidence keeps the full weight. The price is a four-month project and a small team to handle open items."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Capital is not the constraint.** If the bank has room to spare and does not plan to grow, freeing capital is worth less than the sum shows.
+
+**The rule does not accept the collateral.** A perfect record of collateral the regulation does not recognise leaves the weight unchanged.
+
+**Open items become routine.** If the queue does not shrink, the problem is where the contract starts, not in the register.
+"""
+[[arquitetura.opcoes]]
+nome = "Single register with evidence and a daily check"
+ganha = "The right weight, traceable to the document."
+custa = "A project, integration with lending and a team for open items."
+motivo = "Chosen: 700 of the 1,000 have no record, and the cause is the data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Manual adjustment in a spreadsheet at month end"
+ganha = "It starts tomorrow, with no project."
+custa = "No history, errors that are hard to find, and the work repeated every month."
+motivo = "Turned down: nobody can prove where the weight came from."
+[[arquitetura.opcoes]]
+nome = "Raise more capital"
+ganha = "Meets the requirement without touching a system."
+custa = "Money tied up to cover a records problem."
+motivo = "Turned down: the error stays and grows with the portfolio."
+
+[quebre]
+intro = """
+**The gap that became good news.** Someone changed the condition to test whether the collateral is "absent". But the system stores `None` when it does not know.
+"""
+codigo = '''
+contracts = [(200, "validated"), (300, None), (100, "validated"), (400, None)]
+weighted = 0
+for amount, collateral in contracts:
+    weight = 1.0 if collateral == "absent" else 0.5
+    weighted += amount * weight
+print(f"Risk-weighted assets: {weighted:.0f}")
+'''
+ler = """
+The program shows 500, the best possible result, and no error. Nobody wrote "absent", so all four contracts received the discount.
+
+The bank would report less risk than it can prove. This mistake is worse than the previous one, because it pleases people and nobody looks into it.
+"""
+conserto = '''
+contracts = [(200, "validated"), (300, None), (100, "validated"), (400, None)]
+weighted = 0
+unproven = 0
+for amount, collateral in contracts:
+    proven = collateral == "validated"
+    weighted += amount * (0.5 if proven else 1.0)
+    unproven += 0 if proven else amount
+print(f"Risk-weighted assets: {weighted:.0f}")
+print(f"Without evidence: {unproven}")
+'''
+porque = """
+The discount now needs positive evidence. Anything other than "validated" receives the full weight and appears in the list of open items. The rule holds for many kinds of data: a gap must never fall into the favourable case.
+"""
+
+[agora]
+pedido = "The team finds the documents for the contract of 300 and validates the collateral. The project costs 4 million plus 0.5 a year. Capital costs 15% a year, an invented figure. How much capital is freed, and in how many years does the project pay for itself?"
+dica = "The fall in risk-weighted assets is half of 300. Multiply by 0.105 to find the capital and by 0.15 to find the yearly gain."
+solucao = '''
+fall = 300 * 0.5
+capital = fall * 0.105
+gain = capital * 0.15
+net = gain - 0.5
+print(f"Capital freed: {capital:.2f}")
+print(f"Net gain a year: {net:.2f}")
+print(f"Years to pay back 4.00: {4 / net:.1f}")
+'''
+explica = "That is 15.75 of capital freed, 1.86 a year after costs and 2.1 years to pay back. The gain exists only if the bank uses that capital, or avoids raising more. Take the assumption to the meeting in writing."
+
+[lembrar]
+resumo = "Collateral data without evidence gets the full weight; tracing the evidence is an architecture decision that affects capital."
+[[lembrar.perguntas]]
+p = "Which weight should missing data use?"
+r = "In this lesson, the larger one. A lack of evidence cannot reduce the measured risk."
+[[lembrar.perguntas]]
+p = "What does BCBS 239 ask of risk data?"
+r = "That the bank can bring its exposures together completely, accurately and quickly. The Committee wrote the principles after the crisis that began in 2007, when many banks could not."
+[[lembrar.perguntas]]
+p = "Does in-house software recorded as an asset affect capital?"
+r = "It can. In Brazil, intangible assets are among the prudential adjustments in Resolution CMN 4,955 (article 5). Check the case with accounting and the capital team."
+[[lembrar.perguntas]]
+p = "In an interview: how does architecture affect a bank's capital?"
+r = "Required capital is calculated from data. I show how much of the portfolio has no evidence, the weight that creates and the cost of fixing it at the source, always with the risk team."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee on Banking Supervision (2013), Principles for effective risk data aggregation and risk reporting (BCBS 239)"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "In the crisis that began in 2007, many banks could not aggregate exposures fully, quickly and accurately."
+
+[[fontes]]
+tipo = "norma"
+texto = "BIS, Basel Framework, RBC20: Calculation of minimum risk-based capital requirements"
+url = "https://www.bis.org/committees/bcbs/basel-framework/standard/rbc/20/inforce/2023-01-01/published/2020-11-26"
+apoia = "Minimum capital as a share of risk-weighted assets and a 2.5% conservation buffer."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN 4.955/2021 (how regulatory capital is calculated, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4955"
+apoia = "Intangible assets among the prudential adjustments (article 5, II)."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "The parcel without a label pays the full band"
+como = "Illustration. Compare the two parcels: the contents may be the same, the information is not."
+alt = "Two parcels on a conveyor: one with a label and barcode, weight 50 per cent; the other with a question mark, weight 100 per cent"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="168" width="380" height="14" rx="7" fill="#475569"/><circle cx="30" cy="190" r="9" fill="#334155"/><circle cx="78" cy="190" r="9" fill="#334155"/><circle cx="126" cy="190" r="9" fill="#334155"/><circle cx="174" cy="190" r="9" fill="#334155"/><circle cx="222" cy="190" r="9" fill="#334155"/><circle cx="270" cy="190" r="9" fill="#334155"/><circle cx="318" cy="190" r="9" fill="#334155"/><circle cx="366" cy="190" r="9" fill="#334155"/><g class="move"><rect x="48" y="74" width="120" height="94" rx="4" fill="#b07a45"/><rect x="48" y="112" width="120" height="12" rx="0" fill="#e0b27a"/><rect x="66" y="84" width="84" height="24" rx="3" fill="#e6edf3"/><rect x="72" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="80" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="88" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="96" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="104" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="112" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="120" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="128" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="136" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="232" y="74" width="120" height="94" rx="4" fill="#b07a45"/><rect x="232" y="112" width="120" height="12" rx="0" fill="#e0b27a"/><text x="292" y="108" font-size="36" text-anchor="middle" fill="#7f1d1d" font-weight="700">?</text><animateTransform attributeName="transform" type="translate" values="0 0;5 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="108" y="52" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">with evidence: 50%</text><text x="292" y="52" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">no evidence: 100%</text><text x="200" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">weight used in the capital sum</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "The weight depends on evidence, and missing evidence takes the costly path"
+como = "Tree. Read from top to bottom: from the contract to capital at 10.5%."
+alt = "Contracts of 1,000 split into 300 validated, which become 150, and 700 with no record, which stay 700"
+spec = '''
+{"title": "", "width": 640, "type": "tree", "represents": "from contract to capital", "tipos": {"platform": "Portfolio", "control": "Evidence", "risk": "No evidence", "gold": "Weighted"}, "nodes": [{"id": "r", "label": "Contracts: 1,000", "kind": "platform"}, {"id": "a", "label": "300 validated", "parent": "r", "kind": "control"}, {"id": "b", "label": "700 as None", "parent": "r", "kind": "risk"}, {"id": "c", "label": "150", "parent": "a", "kind": "gold"}, {"id": "d", "label": "700", "parent": "b", "kind": "gold"}]}
+'''

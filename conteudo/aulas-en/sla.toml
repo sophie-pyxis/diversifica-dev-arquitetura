@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An SLA says what the supplier pays when it fails, not what the failure costs you. The service is protected by its design, and the contract covers a small part."
+imagine = """
+The courier loses the parcel with the graduation dress. The contract is followed to the letter: the company refunds the six pounds of postage.
+
+The graduation is over. Whoever reads the rule beforehand sends the dress a week earlier.
+"""
+
+[preveja]
+intro = """
+An **SLA** is the service level agreement in the contract: a measure, a target and a consequence. Maré, a fictional online shop, pays 100,000 a month for a payment service.
+
+The invented contract refunds 10% of the invoice if availability falls below 99.9% and 25% if it falls below 99%. In a 30-day month, the service was down for 540 minutes. Each minute down costs 800 in sales.
+"""
+codigo = '''
+minutes = 30 * 24 * 60
+down = 540
+available = 1 - down / minutes
+credit = 0.25 if available < 0.99 else 0.10 if available < 0.999 else 0
+refunded = 100000 * credit
+loss = down * 800
+print(f"Availability: {available:.2%}")
+print(f"Loss {loss}, credit {refunded:.0f}")
+print(f"The credit covers {refunded / loss:.1%}")
+'''
+pergunta = "The service was down for 9 hours in the month. Does the credit in the contract cover the whole loss, half of it or less than 10%?"
+resposta = "Less than 10%: 5.8%. The shop lost 432,000 and gets 25,000, nearly always as a discount on the next invoice. The highest band in the contract was applied, and even so the sum does not balance."
+
+[rodar]
+intro = "Compare `loss` with `refunded`. The credit follows the invoice, and the loss follows your business."
+
+[[linhas]]
+n = 1
+faz = "Works out the minutes in the month."
+porque = "That is 43,200. Contracts define their own period, so check which one applies."
+[[linhas]]
+n = 2
+faz = "Stores the minutes down."
+porque = "Who measures? Many contracts leave the customer to prove it."
+[[linhas]]
+n = 3
+faz = "Works out the availability."
+porque = "It is the measure the contract compares with the target."
+[[linhas]]
+n = 4
+faz = "Chooses the credit band."
+porque = "The rule looks at the lowest band first."
+[[linhas]]
+n = 5
+faz = "Works out the amount refunded."
+porque = "It is a share of the invoice, so it has a ceiling."
+[[linhas]]
+n = 6
+faz = "Works out the shop's loss."
+porque = "Lost sales are not in the contract."
+[[linhas]]
+n = 7
+faz = "Shows the availability."
+porque = "98.75% looks high and means nine hours."
+[[linhas]]
+n = 8
+faz = "Shows loss and credit."
+porque = "Both on the same line, so that the comparison is visible."
+[[linhas]]
+n = 9
+faz = "Shows how much the credit covers."
+porque = "It is the number to take to the design meeting."
+
+[arquitetura]
+decisao = "The shop decided to keep the order in a queue when payment fails and to charge when it comes back. The person gets a clear message that the order is reserved. The price is handling payments declined later and holding stock for a few hours."
+validade = """
+Review it if:
+
+**The outages become long.** A queue covers minutes or a few hours. With outages of a day, a second supplier starts to pay for itself.
+
+**Many payments are declined later.** The stock held may cost more than the lost sale.
+
+**The supplier offers another target.** Compare the price with the minutes it avoids.
+"""
+[[arquitetura.opcoes]]
+nome = "Queue the orders and charge later"
+ganha = "Saves part of the sales in short outages."
+custa = "A clear message, reserved stock and late declines."
+motivo = "Chosen: it costs little and tackles the loss, not the invoice."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A second payment supplier"
+ganha = "Keeps selling if the first one stops."
+custa = "Two integrations, two contracts and switching tests."
+motivo = "Postponed: the shop expects a few hours of outage a year, and the queue covers that case."
+[[arquitetura.opcoes]]
+nome = "Negotiate a larger credit"
+ganha = "More money back."
+custa = "A higher invoice, and the sales are still lost."
+motivo = "Turned down: even refunding the whole invoice would cover 23% of the loss."
+
+[quebre]
+intro = "**The supplier promises 99.9%, so we can too.** The purchase depends on three services in sequence."
+codigo = '''
+services = {"app": 0.9995, "database": 0.999, "payment": 0.999}
+promise = min(services.values())
+print(f"We can promise {promise:.2%}")
+'''
+ler = """
+The program takes the worst of the three and promises 99.90%.
+
+All three have to work at the same time. When the database stops, it does not matter that payment is up.
+"""
+conserto = '''
+services = {"app": 0.9995, "database": 0.999, "payment": 0.999}
+together = 1
+for availability in services.values():
+    together = together * availability
+down = (1 - together) * 30 * 24 * 60
+print(f"All three together: {together:.2%}, {down:.0f} minutes down a month")
+'''
+porque = "Multiplying gives 99.75%, about 108 minutes a month, against 43 for someone promising 99.9%. It is a rough estimate: the sum assumes independent failures, and Microsoft itself warns that the product is unreliable in practice. Use it to raise doubts, and use real measurements to make promises."
+
+[agora]
+pedido = """
+An **OLA** is the agreement between areas of the same company that supports the SLA. The shop promised customers 99.9%, or 43.2 minutes a month. It split them like this: platform 20, network 10 and data 13.
+
+This month the outages were 5, 15 and 6 minutes. Which area went past its agreement? Was the promise to customers kept?
+"""
+dica = "Go through the three pairs of agreed and used, and add up what was used. Assume the outages did not happen at the same time."
+solucao = '''
+areas = {"platform": (20, 5), "network": (10, 15), "data": (13, 6)}
+total = 0
+for name, (agreed, used) in areas.items():
+    total += used
+    if used > agreed:
+        print(f"{name}: over by {used - agreed} minutes")
+print(f"Total {total} of 43.2, promise kept: {total <= 43.2}")
+'''
+explica = "The network went 5 minutes past its agreement, and the promise was kept: 26 of 43.2. The internal agreement showed the problem before it reached the buyers. Use the warning to talk to the network team, not to look for someone to blame."
+
+[lembrar]
+resumo = "Read what the contract measures and pays, multiply the dependencies and design for the part the credit does not cover."
+[[lembrar.perguntas]]
+p = "What is the difference between SLA, SLO and OLA?"
+r = "An SLA is in the contract and has a consequence. An SLO is the internal target, usually tighter. An OLA is what the areas that support the service agree among themselves."
+[[lembrar.perguntas]]
+p = "Does the credit arrive by itself?"
+r = "Usually not. Contracts tend to ask the customer to prove it and claim it within a deadline. In the Amazon Bedrock SLA, that is the end of the second billing cycle after the incident."
+[[lembrar.perguntas]]
+p = "Which parts of an SLA do you read first?"
+r = "What counts as unavailable, what is excluded, who measures, the period, the credit bands and the deadline for claiming."
+[[lembrar.perguntas]]
+p = "In an interview: the supplier guarantees 99.99%. Are we protected?"
+r = "I ask what it guarantees and how it pays. I show the loss per minute, the maximum credit and what our design does when the supplier stops."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Baset (2012), Cloud SLAs"
+url = "https://doi.org/10.1145/2331576.2331586"
+apoia = "None of the cloud providers surveyed offered performance guarantees for compute, and detecting a breach was left to the customer. Contracts have changed since then. DOI 10.1145/2331576.2331586."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, How to Read a Service-Level Agreement (SLA)"
+url = "https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements"
+apoia = "Credits do not cover lost revenue, have a deadline for claims, and multiplying SLAs is unreliable in practice."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Amazon Bedrock Service Level Agreement"
+url = "https://aws.amazon.com/bedrock/sla/"
+apoia = "Real example of credit bands, exclusions and claim deadline. Page dated 4 October 2023, read on 26 December 2026."
+
+[[visuais]]
+id = "vestido"
+secao = "imagine"
+titulo = "The postage comes back and the party does not"
+como = "Illustration. On the left, what the contract gives back. On the right, what was lost."
+alt = "A coin and a postage receipt on the left; a dress on a hanger with a dashed outline on the right"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M46 40L146 40L146 168L134 160L122 168L110 160L98 168L84 160L72 168L58 160L46 168z" fill="#e6edf3" stroke="none" stroke-width="0"/><text x="96" y="68" font-size="17" text-anchor="middle" fill="#14181d" font-weight="700">postage</text><rect x="60" y="82" width="72" height="6" rx="3" fill="#94a3b8"/><rect x="60" y="97" width="72" height="6" rx="3" fill="#94a3b8"/><rect x="60" y="112" width="72" height="6" rx="3" fill="#94a3b8"/><g class="move"><circle cx="142" cy="150" r="24" fill="#facc15" stroke="#a16207" stroke-width="3"/><text x="142" y="156" font-size="17" text-anchor="middle" fill="#713f12" font-weight="700">£</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/></g><path d="M296 46a9 9 0 1 1 9 9v8L262 84M305 63L348 84" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M282 80Q305 98 328 80L336 116L322 122L352 196Q305 210 258 196L288 122L274 116z" fill="#3d2738" stroke="#f472b6" stroke-width="3" stroke-dasharray="8 5"/><path d="M290 124L320 124" fill="none" stroke="#f472b6" stroke-width="3"/><text x="96" y="226" font-size="15" text-anchor="middle" fill="#34d399">the contract refunds</text><text x="305" y="226" font-size="15" text-anchor="middle" fill="#fb8b8b">nobody refunds</text></svg>
+'''
+
+[[visuais]]
+id = "cobre"
+secao = "rodar"
+titulo = "The credit is a small slice of the loss"
+como = "The whole bar is the month's loss. The green part is the contract's credit."
+alt = "Bar of 432 thousand with a tip of 25 thousand, 5.8 per cent"
+svg = '''
+<svg viewBox="0 0 400 170" font-family="system-ui"><rect width="400" height="170" fill="#0f1419"/><rect x="20" y="64" width="360" height="48" rx="5" fill="#7a2f37"/><rect x="20" y="64" width="21" height="48" rx="3" fill="#34d399"/><path d="M31 34L31.0 50.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M31 60L25.0 50.0L37.0 50.0z" fill="#34d399"/><text x="44" y="42" font-size="16" text-anchor="start" fill="#34d399">credit: 25 thousand, 5.8%</text><text x="210" y="94" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">loss: 432 thousand</text><text x="200" y="146" font-size="15" text-anchor="middle" fill="#a9b7c6">the shop bears the difference</text></svg>
+'''
+
+[[visuais]]
+id = "ola"
+secao = "agora"
+titulo = "The internal agreement warns before the contract does"
+como = "The outline is what was agreed. The solid bar is what was used, in minutes."
+alt = "Platform used 5 of 20, network used 15 of 10 and data used 6 of 13"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="104" y="46" font-size="16" text-anchor="end" fill="#e6edf3">platform</text><rect x="114" y="24" width="210.0" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="28" width="52.5" height="26" rx="3" fill="#2f5f9e"/><text x="334" y="46" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">5 / 20</text><text x="104" y="98" font-size="16" text-anchor="end" fill="#e6edf3">network</text><rect x="114" y="76" width="105.0" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="80" width="157.5" height="26" rx="3" fill="#b0444c"/><text x="334" y="98" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">15 / 10</text><text x="104" y="150" font-size="16" text-anchor="end" fill="#e6edf3">data</text><rect x="114" y="128" width="136.5" height="34" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/><rect x="114" y="132" width="63.0" height="26" rx="3" fill="#2f5f9e"/><text x="334" y="150" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">6 / 13</text><text x="200" y="196" font-size="16" text-anchor="middle" fill="#34d399">total: 26 of 43.2 minutes</text></svg>
+'''

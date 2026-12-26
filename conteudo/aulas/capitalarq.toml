@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O risco de um empréstimo entra no capital do banco por meio de dados. Quando o dado da garantia falta, a conta prudente usa o peso cheio, e o banco precisa guardar mais capital."
+imagine = """
+No balcão de encomendas, o pacote com etiqueta completa paga pelo peso medido. O pacote sem etiqueta paga a faixa mais cara, porque quem atende não pode adivinhar.
+
+O conteúdo dos dois pode ser igual. A diferença de preço está na informação que veio, ou não veio, junto.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, tem quatro contratos de crédito, em milhões. Todos têm garantia no papel. Só dois têm a garantia registrada e validada no sistema.
+
+O código usa peso 50% com garantia validada e 100% sem ela. Esses pesos são inventados: a tabela real é do Banco Central e depende do tipo de garantia, do prazo e de quem deve.
+"""
+codigo = '''
+contratos = [
+    {"valor": 200, "garantia": "validada"},
+    {"valor": 300, "garantia": None},
+    {"valor": 100, "garantia": "validada"},
+    {"valor": 400, "garantia": None},
+]
+ponderado = 0
+for contrato in contratos:
+    peso = 0.5 if contrato["garantia"] == "validada" else 1.0
+    ponderado += contrato["valor"] * peso
+print(f"Ativos ponderados: {ponderado:.0f}")
+print(f"Capital a 10,5%: {ponderado * 0.105:.2f}")
+'''
+pergunta = "A carteira soma 1.000. Os ativos ponderados ficam em 500, 850 ou 1.000?"
+resposta = "850. Os dois contratos validados entram pela metade, 150. Os outros dois entram inteiros, 700. Se os quatro registros estivessem completos, seriam 500. A diferença de 350 veio do cadastro, e não do risco dos clientes."
+
+[rodar]
+intro = "Acompanhe `peso` e `ponderado`. Os contratos com `None` somam o valor cheio."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de contratos."
+porque = "Cada um traz o valor e o que o sistema sabe da garantia."
+[[linhas]]
+n = 2
+faz = "Contrato de 200 com garantia validada."
+porque = "Alguém conferiu documento, valor e validade."
+[[linhas]]
+n = 3
+faz = "Contrato de 300 sem registro."
+porque = "`None` quer dizer que o dado não chegou. Não quer dizer que a garantia não existe."
+[[linhas]]
+n = 4
+faz = "Contrato de 100 com garantia validada."
+porque = "Entra com o peso menor."
+[[linhas]]
+n = 5
+faz = "Contrato de 400 sem registro."
+porque = "É o maior da lista, por isso o buraco no cadastro custa mais aqui."
+[[linhas]]
+n = 7
+faz = "Começa a soma em zero."
+porque = "O total será a base do capital exigido."
+[[linhas]]
+n = 8
+faz = "Percorre os contratos."
+porque = "A regra é a mesma para todos."
+[[linhas]]
+n = 9
+faz = "Escolhe o peso pela validação."
+porque = "Na dúvida, usa o peso maior. É a escolha prudente."
+[[linhas]]
+n = 10
+faz = "Soma o valor vezes o peso."
+porque = "É aqui que o dado vira exigência de capital."
+[[linhas]]
+n = 11
+faz = "Mostra os ativos ponderados."
+porque = "Este número vai para o denominador do índice de capital."
+[[linhas]]
+n = 12
+faz = "Aplica 10,5%."
+porque = "São 8% do mínimo e 2,5% do adicional de conservação. Outros adicionais ficaram de fora."
+
+[arquitetura]
+decisao = "O banco escolheu um cadastro único de garantias, com documento, avaliação, validade e pessoa responsável, conferido todo dia contra o sistema de crédito. Contrato sem prova continua com peso cheio. O preço é o projeto de quatro meses e uma equipe pequena para tratar pendências."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O capital não é a restrição.** Se o banco tem folga e não pretende crescer, liberar capital vale menos do que a conta mostra.
+
+**A regra não aceita a garantia.** Um registro perfeito de uma garantia que a norma não reconhece não muda o peso.
+
+**A pendência vira rotina.** Se a fila não diminui, o problema está na origem do contrato, e não no cadastro.
+"""
+[[arquitetura.opcoes]]
+nome = "Cadastro único com prova e conferência diária"
+ganha = "Peso correto, rastreável até o documento."
+custa = "Projeto, integração com o crédito e equipe para pendências."
+motivo = "Escolhida: 700 dos 1.000 estão sem registro, e a causa é o dado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ajuste manual em planilha no fim do mês"
+ganha = "Começa amanhã, sem projeto."
+custa = "Sem histórico, com erro difícil de achar e refeito todo mês."
+motivo = "Recusada: ninguém consegue provar de onde veio o peso."
+[[arquitetura.opcoes]]
+nome = "Aumentar o capital"
+ganha = "Resolve a exigência sem mexer em sistema."
+custa = "Dinheiro parado para cobrir um problema de cadastro."
+motivo = "Recusada: o erro continua e cresce com a carteira."
+
+[quebre]
+intro = """
+**A falta que virou boa notícia.** Uma pessoa mudou a condição para testar se a garantia está "ausente". Só que o sistema grava `None` quando não sabe.
+"""
+codigo = '''
+contratos = [(200, "validada"), (300, None), (100, "validada"), (400, None)]
+ponderado = 0
+for valor, garantia in contratos:
+    peso = 1.0 if garantia == "ausente" else 0.5
+    ponderado += valor * peso
+print(f"Ativos ponderados: {ponderado:.0f}")
+'''
+ler = """
+O programa mostra 500, o melhor resultado possível, e nenhum erro. Ninguém escreveu "ausente", então os quatro contratos ganharam o desconto.
+
+O banco mostraria um risco menor do que consegue provar. Esse erro é pior do que o anterior, porque agrada e ninguém investiga.
+"""
+conserto = '''
+contratos = [(200, "validada"), (300, None), (100, "validada"), (400, None)]
+ponderado = 0
+pendente = 0
+for valor, garantia in contratos:
+    provada = garantia == "validada"
+    ponderado += valor * (0.5 if provada else 1.0)
+    pendente += 0 if provada else valor
+print(f"Ativos ponderados: {ponderado:.0f}")
+print(f"Sem prova: {pendente}")
+'''
+porque = """
+O desconto agora exige prova positiva. Tudo o que não for "validada" recebe o peso cheio e aparece na lista de pendências. A regra vale para muitos dados: a falta nunca deve cair no caso favorável.
+"""
+
+[agora]
+pedido = "A equipe acha os documentos do contrato de 300 e valida a garantia. O projeto custa 4 milhões mais 0,5 por ano. O capital custa 15% ao ano, número inventado. Quanto capital é liberado e em quantos anos o projeto se paga?"
+dica = "A queda dos ativos ponderados é a metade de 300. Multiplique por 0,105 para achar o capital e por 0,15 para achar o ganho por ano."
+solucao = '''
+queda = 300 * 0.5
+capital = queda * 0.105
+ganho = capital * 0.15
+liquido = ganho - 0.5
+print(f"Capital liberado: {capital:.2f}")
+print(f"Ganho líquido por ano: {liquido:.2f}")
+print(f"Anos para pagar 4,00: {4 / liquido:.1f}")
+'''
+explica = "São 15,75 de capital liberado, 1,86 por ano depois do custo e 2,1 anos para pagar. O ganho só existe se o banco usar esse capital, ou se deixar de captar mais. Leve a premissa escrita para a reunião."
+
+[lembrar]
+resumo = "Dado de garantia sem prova vira peso cheio; rastrear a prova é uma decisão de arquitetura com efeito em capital."
+[[lembrar.perguntas]]
+p = "Um dado ausente deve usar qual peso?"
+r = "Nesta aula, o maior. A falta de prova não pode reduzir o risco medido."
+[[lembrar.perguntas]]
+p = "O que o BCBS 239 pede dos dados de risco?"
+r = "Que o banco consiga juntar suas exposições de forma completa, correta e rápida. O Comitê escreveu os princípios depois da crise iniciada em 2007, quando muitos bancos não conseguiam."
+[[lembrar.perguntas]]
+p = "Software próprio registrado como ativo mexe no capital?"
+r = "Pode mexer. No Brasil, os ativos intangíveis estão entre os ajustes prudenciais da Resolução CMN 4.955 (art. 5º). Confira o caso com a contabilidade e a área de capital."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como a arquitetura afeta o capital de um banco?"
+r = "O capital exigido é calculado com dados. Eu mostro quanto da carteira está sem prova, o peso que isso gera e o custo de corrigir na origem, sempre com a área de risco."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee on Banking Supervision (2013), Principles for effective risk data aggregation and risk reporting (BCBS 239)"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Na crise iniciada em 2007, muitos bancos não conseguiam juntar exposições de forma completa, rápida e correta."
+
+[[fontes]]
+tipo = "norma"
+texto = "BIS, Basel Framework, RBC20: Calculation of minimum risk-based capital requirements"
+url = "https://www.bis.org/committees/bcbs/basel-framework/standard/rbc/20/inforce/2023-01-01/published/2020-11-26"
+apoia = "Capital mínimo como parte dos ativos ponderados pelo risco e adicional de conservação de 2,5%."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN 4.955/2021"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4955"
+apoia = "Ativos intangíveis entre os ajustes prudenciais (art. 5º, II)."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "O pacote sem etiqueta paga a faixa cheia"
+como = "Ilustração. Compare os dois pacotes: o conteúdo pode ser igual, a informação não é."
+alt = "Dois pacotes em uma esteira: um com etiqueta e código de barras, com peso de 50 por cento; outro com interrogação, com peso de 100 por cento"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="168" width="380" height="14" rx="7" fill="#475569"/><circle cx="30" cy="190" r="9" fill="#334155"/><circle cx="78" cy="190" r="9" fill="#334155"/><circle cx="126" cy="190" r="9" fill="#334155"/><circle cx="174" cy="190" r="9" fill="#334155"/><circle cx="222" cy="190" r="9" fill="#334155"/><circle cx="270" cy="190" r="9" fill="#334155"/><circle cx="318" cy="190" r="9" fill="#334155"/><circle cx="366" cy="190" r="9" fill="#334155"/><g class="move"><rect x="48" y="74" width="120" height="94" rx="4" fill="#b07a45"/><rect x="48" y="112" width="120" height="12" rx="0" fill="#e0b27a"/><rect x="66" y="84" width="84" height="24" rx="3" fill="#e6edf3"/><rect x="72" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="80" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="88" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="96" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="104" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="112" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="120" y="89" width="3" height="14" rx="0" fill="#14181d"/><rect x="128" y="89" width="4" height="14" rx="0" fill="#14181d"/><rect x="136" y="89" width="5" height="14" rx="0" fill="#14181d"/><rect x="232" y="74" width="120" height="94" rx="4" fill="#b07a45"/><rect x="232" y="112" width="120" height="12" rx="0" fill="#e0b27a"/><text x="292" y="108" font-size="36" text-anchor="middle" fill="#7f1d1d" font-weight="700">?</text><animateTransform attributeName="transform" type="translate" values="0 0;5 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="108" y="52" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">com prova: 50%</text><text x="292" y="52" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">sem prova: 100%</text><text x="200" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">peso usado na conta de capital</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "O peso depende da prova, e a falta de prova segue o caminho caro"
+como = "Árvore. Leia de cima para baixo: do contrato até o capital a 10,5%."
+alt = "Contratos de 1.000 se dividem em 300 validados, que viram 150, e 700 sem registro, que ficam 700"
+spec = '''
+{"title": "", "width": 640, "type": "tree", "represents": "do contrato ao capital", "tipos": {"platform": "Carteira", "control": "Com prova", "risk": "Sem prova", "gold": "Ponderado"}, "nodes": [{"id": "r", "label": "Contratos: 1.000", "kind": "platform"}, {"id": "a", "label": "300 validados", "parent": "r", "kind": "control"}, {"id": "b", "label": "700 em None", "parent": "r", "kind": "risk"}, {"id": "c", "label": "150", "parent": "a", "kind": "gold"}, {"id": "d", "label": "700", "parent": "b", "kind": "gold"}]}
+'''

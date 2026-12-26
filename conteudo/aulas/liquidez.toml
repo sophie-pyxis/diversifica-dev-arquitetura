@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O LCR pergunta se o banco atravessa 30 dias difíceis com o que consegue vender. O NSFR pergunta se o dinheiro que financia os ativos tende a ficar por um ano."
+imagine = """
+Uma casa sem água encanada por alguns dias depende da caixa-d'água. O que importa é o que está guardado, descontado o que a família gasta. Contar com a chuva da semana é arriscado, então a conta aceita só uma parte dela.
+
+Já a fonte de água de um ano inteiro é outra pergunta: poço, rio ou carro-pipa contratado por dia.
+"""
+
+[preveja]
+intro = """
+O código calcula o LCR do Banco Alameda, que é fictício. Saldos em milhões e taxas de saída foram inventados.
+
+Cada fonte de dinheiro tem uma **taxa de saída**, a parte que iria embora em 30 dias de estresse. O dinheiro que o banco espera receber abate as saídas, mas o padrão do BIS só deixa contar entradas até 75% das saídas.
+"""
+codigo = '''
+liquidos = 15
+fontes = {
+    "depósitos de varejo": (300, 0.10),
+    "captação de empresas": (80, 0.40),
+    "limites não usados": (60, 0.05),
+}
+entradas = 60
+saidas = sum(saldo * taxa for saldo, taxa in fontes.values())
+contam = min(entradas, 0.75 * saidas)
+liquidas = saidas - contam
+print(f"Saídas: {saidas:.2f}, entradas que contam: {contam:.2f}")
+print(f"LCR: {liquidos / liquidas:.0%}")
+'''
+pergunta = "O LCR fica em 23%, 92% ou 300%?"
+resposta = "92%. Saem 65. As entradas esperadas são 60, mas o teto de 75% só aceita 48,75. Restam 16,25 de saídas líquidas para 15 de ativos líquidos. O banco fica um pouco abaixo de 100%."
+
+[rodar]
+intro = "Olhe as duas quantias da primeira linha impressa: a entrada que conta é menor do que os 60 esperados."
+
+[[linhas]]
+n = 1
+faz = "Guarda os ativos de alta liquidez."
+porque = "São títulos e caixa que podem virar dinheiro depressa, mesmo em dias ruins."
+[[linhas]]
+n = 2
+faz = "Abre as fontes de dinheiro do banco."
+porque = "Cada uma reage de um jeito ao susto."
+[[linhas]]
+n = 3
+faz = "Depósitos de pessoas: 300, com 10% de saída."
+porque = "Muita gente deixa o dinheiro onde está. O número é inventado."
+[[linhas]]
+n = 4
+faz = "Dinheiro de empresas: 80, com 40% de saída."
+porque = "Quem administra o caixa de uma empresa costuma sair antes."
+[[linhas]]
+n = 5
+faz = "Limites já concedidos e não usados: 60, com 5% de uso."
+porque = "Não estão no saldo devedor hoje, e mesmo assim podem ser sacados."
+[[linhas]]
+n = 7
+faz = "Guarda o que o banco espera receber em 30 dias."
+porque = "São parcelas e títulos que vencem no período."
+[[linhas]]
+n = 8
+faz = "Multiplica cada saldo pela sua taxa e soma."
+porque = "O resultado é a saída bruta do cenário."
+[[linhas]]
+n = 9
+faz = "Aceita entradas só até 75% das saídas."
+porque = "O teto obriga o banco a ter algum ativo líquido próprio."
+[[linhas]]
+n = 10
+faz = "Desconta as entradas aceitas."
+porque = "É o denominador do LCR: saídas líquidas de caixa."
+[[linhas]]
+n = 11
+faz = "Mostra a saída e a entrada que conta."
+porque = "Ver as partes ajuda a achar o que mudou de um dia para o outro."
+[[linhas]]
+n = 12
+faz = "Divide os ativos líquidos pelas saídas líquidas."
+porque = "Com 100%, o estoque cobre exatamente o cenário."
+
+[quebre]
+intro = """
+**Contar com todo o dinheiro que deve chegar.** Alguém tirou o teto porque "as parcelas são certas".
+"""
+codigo = '''
+liquidos = 15
+saidas = 65
+entradas = 60
+liquidas = saidas - entradas
+print(f"LCR: {liquidos / liquidas:.0%}")
+'''
+ler = """
+O programa mostra 300% e parece ótimo. O número ficou alto porque o denominador encolheu para 5.
+
+Em um mês difícil, parte de quem deve também atrasa. O teto existe para que a sobrevivência não dependa só do que outros vão pagar.
+"""
+conserto = '''
+liquidos = 15
+saidas = 65
+entradas = 60
+contam = min(entradas, 0.75 * saidas)
+liquidas = saidas - contam
+print(f"LCR: {liquidos / liquidas:.0%}")
+print(f"Faltam {liquidas - liquidos:.2f} para 100%")
+'''
+porque = "Com o teto, o LCR volta a 92% e a falta aparece: 1,25. Um teste automático com uma entrada enorme pega esse erro, porque o resultado nunca pode usar mais do que 75% das saídas."
+
+[agora]
+pedido = """
+Calcule o NSFR. Os fatores abaixo são simplificados para a aula. Dinheiro que tende a ficar: capital 100 (100%), varejo 300 (90%), empresas 80 (50%) e outros bancos 40 (0%). Dinheiro exigido: crédito longo 420 (85%), crédito curto 60 (50%) e títulos líquidos 40 (5%).
+
+Depois troque 60 do varejo por dinheiro de outros bancos. O que acontece?
+"""
+dica = "NSFR é a soma do que fica dividida pela soma do que é exigido. O total de dinheiro não muda na troca; o peso muda."
+solucao = '''
+exigido = 420 * 0.85 + 60 * 0.50 + 40 * 0.05
+for varejo, bancos in [(300, 40), (240, 100)]:
+    fica = 100 * 1.00 + varejo * 0.90 + 80 * 0.50 + bancos * 0.0
+    print(f"Varejo {varejo}, bancos {bancos}: NSFR {fica / exigido:.1%}")
+'''
+explica = "O NSFR sai de 105,4% para 91,5% sem que o banco tenha perdido um centavo. Ele trocou dinheiro que fica por dinheiro que pode sair amanhã. A tabela oficial tem muito mais categorias, e o cálculo real segue a metodologia do Banco Central."
+
+[lembrar]
+resumo = "LCR é fôlego de 30 dias, com entradas limitadas; NSFR é a estabilidade da fonte ao longo de um ano."
+[[lembrar.perguntas]]
+p = "Por que as entradas têm teto?"
+r = "Porque em estresse quem deve ao banco também pode atrasar. O padrão do BIS limita as entradas a 75% das saídas."
+[[lembrar.perguntas]]
+p = "O que muda no Brasil em 2027?"
+r = "A Resolução CMN 5.296/2026 substitui a 4.401/2015 a partir de 1º de janeiro. O LCR mínimo é 100% para o segmento S1, dos maiores bancos. Para o S2, é 90% até 30 de junho de 2027 e 100% depois."
+[[lembrar.perguntas]]
+p = "E as instituições menores?"
+r = "Parte das que captam do público terá o LCRS, uma versão simplificada: 70% a partir de 1º de julho de 2027 e 100% a partir de 1º de julho de 2028, conforme a Resolução CMN 5.348/2026."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: onde a arquitetura entra na liquidez?"
+r = "No dado. O LCR é observado todo dia, então saldos, vencimentos e limites precisam chegar completos e no prazo. Se o dado atrasa, a tesouraria guarda uma folga maior."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Diamond e Dybvig (1983), Bank Runs, Deposit Insurance, and Liquidity"
+url = "https://doi.org/10.1086/261155"
+apoia = "Depósitos à vista podem levar a uma corrida ao banco, e no modelo ela causa dano econômico real. DOI 10.1086/261155."
+
+[[fontes]]
+tipo = "norma"
+texto = "BIS, Basel Framework, LCR40: Cash inflows and outflows"
+url = "https://www.bis.org/committees/bcbs/basel-framework/standard/lcr/40/inforce/2019-12-15/published/2023-03-30"
+apoia = "Saídas líquidas em 30 dias e teto de 75% para as entradas."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN 5.296/2026"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5296"
+apoia = "Limites e datas do LCR e do LCRS a partir de 2027, já com a redação da Resolução CMN 5.348, de 19/11/2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução 4.616/2017"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4616"
+apoia = "NSFR mínimo de 1 para instituições do segmento S1 (arts. 2º e 3º)."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "Só uma parte da chuva entra na conta"
+como = "Ilustração. O nível é o que está guardado. A torneira é a saída. A chuva esperada conta só em parte."
+alt = "Caixa-d'água pela metade, com gotas de chuva caindo em cima e uma torneira pingando embaixo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M110 40q4-24 30-22 14-18 38-6 26-8 32 14 24 2 18 22H116q-14-2-6-8z" fill="#94a3b8" stroke="none" stroke-width="2.5"/><g class="move"><path d="M138 66q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="none" stroke-width="2.5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1.6s" repeatCount="indefinite"/></g><g class="move"><path d="M168 66q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="none" stroke-width="2.5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1.6s" repeatCount="indefinite"/></g><g class="move"><path d="M198 66q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="none" stroke-width="2.5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1.6s" repeatCount="indefinite"/></g><rect x="100" y="112" width="140" height="104" rx="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><rect x="103" y="164" width="134" height="49" rx="4" fill="#1d5fa8"/><text x="170" y="194" font-size="16" text-anchor="middle" fill="#e6edf3">guardado</text><path d="M240 200H286V212" fill="none" stroke="#94a3b8" stroke-width="9"/><g class="move"><path d="M286 218q-6 10 0 14q6-4 0-14z" fill="#6aaeff" stroke="none" stroke-width="2.5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18" dur="1.4s" repeatCount="indefinite"/></g><text x="300" y="196" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">saída</text><text x="250" y="48" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">chuva: conta</text><text x="250" y="70" font-size="14.5" text-anchor="start" fill="#facc15">até 75% da saída</text><text x="170" y="240" font-size="16" text-anchor="middle" fill="#e6edf3">30 dias difíceis</text></svg>
+'''
+
+[[visuais]]
+id = "conta"
+secao = "rodar"
+titulo = "Do total que sai, o teto deixa 16,25 por conta do banco"
+como = "Cascata. Comece em 65, desça 48,75 de entradas aceitas e chegue às saídas líquidas. O gráfico arredonda para uma casa."
+alt = "Cascata: saídas 65, entradas aceitas menos 48,75, saídas líquidas 16,25"
+spec = '''
+{"title": "", "width": 640, "type": "waterfall", "represents": "saídas líquidas", "steps": [{"label": "Saídas", "value": 65, "total": true}, {"label": "Entradas", "value": -48.75}, {"label": "Líquidas", "value": 16.25, "total": true}]}
+'''
+
+[[visuais]]
+id = "datas"
+secao = "lembrar"
+titulo = "As exigências brasileiras mudam por data e por tamanho"
+como = "Leia cada faixa da esquerda para a direita. S1 e S2 usam o LCR; parte de S3 e S4 usará o LCRS."
+alt = "Três faixas: S1 com 100 por cento desde janeiro de 2027; S2 com 90 por cento e, em julho de 2027, 100; S3 e S4 com 70 por cento em julho de 2027 e 100 em julho de 2028"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><text x="90" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6">jan 2027</text><text x="200" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6">jul 2027</text><text x="322" y="28" font-size="15" text-anchor="middle" fill="#a9b7c6">jul 2028</text><path d="M76 38V206" fill="none" stroke="#334155" stroke-width="1.5"/><path d="M190 38V206" fill="none" stroke="#334155" stroke-width="1.5"/><path d="M310 38V206" fill="none" stroke="#334155" stroke-width="1.5"/><text x="12" y="72" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">S1</text><rect x="76" y="52" width="308" height="34" rx="3" fill="#1f7a57"/><text x="230" y="75" font-size="16" text-anchor="middle" fill="#e6edf3">100%</text><text x="12" y="126" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">S2</text><rect x="76" y="106" width="112" height="34" rx="3" fill="#8a6d12"/><text x="132" y="129" font-size="16" text-anchor="middle" fill="#e6edf3">90%</text><rect x="190" y="106" width="194" height="34" rx="3" fill="#1f7a57"/><text x="287" y="129" font-size="16" text-anchor="middle" fill="#e6edf3">100%</text><text x="12" y="180" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">S3, S4</text><rect x="190" y="160" width="118" height="34" rx="3" fill="#9a3b3b"/><text x="249" y="183" font-size="16" text-anchor="middle" fill="#e6edf3">70%</text><rect x="310" y="160" width="74" height="34" rx="3" fill="#1f7a57"/><text x="347" y="183" font-size="16" text-anchor="middle" fill="#e6edf3">100%</text><text x="200" y="222" font-size="14.5" text-anchor="middle" fill="#a9b7c6">nem toda instituição S3 ou S4 é obrigada</text></svg>
+'''

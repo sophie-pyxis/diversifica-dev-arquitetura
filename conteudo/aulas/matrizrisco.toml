@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A matriz de risco troca números por faixas e depois multiplica as faixas. Isso ajuda a começar uma conversa, mas pode colocar um risco pequeno na frente de um enorme."
+imagine = """
+Imagine um guarda-roupa com tamanhos P, M e G. As etiquetas servem para arrumar as gavetas. Ninguém corta um terno a partir delas: duas pessoas "M" podem ter dez centímetros de diferença.
+
+A matriz de risco é a etiqueta. Para gastar dinheiro, pegue a fita métrica.
+"""
+
+[preveja]
+intro = "**O caso.** Uma cooperativa fictícia de ônibus tem três riscos. Cada um traz a chance em um ano e a perda, em milhares de reais, números inventados. A função `faixa` devolve de 1 a 5, e a nota é chance vezes perda, já em faixas."
+codigo = '''
+def faixa(valor, cortes):
+    return 1 + sum(valor >= corte for corte in cortes)
+
+riscos = [
+    ("bilhete lento", 0.60, 40),
+    ("garagem alagada", 0.04, 3000),
+    ("peça atrasada", 0.30, 180),
+]
+for nome, chance, perda in riscos:
+    nota = faixa(chance, [0.05, 0.10, 0.25, 0.50]) * faixa(perda, [10, 50, 200, 1000])
+    print(f"{nome}: nota {nota}, perda esperada {chance * perda:.0f} mil")
+'''
+pergunta = "Qual risco fica com a menor nota: o bilhete, a garagem ou a peça? E qual tem a maior perda esperada?"
+resposta = "A garagem, nas duas respostas. Ela tem nota 5, a menor, e perda esperada de 120 mil, a maior. A peça lidera a matriz com nota 12 e tem menos da metade disso, 54 mil."
+
+[rodar]
+intro = "Leia cada linha da saída duas vezes: primeiro só as notas, depois só as perdas. A ordem se inverte."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que transforma um valor em faixa."
+porque = "Toda matriz tem essa troca, mesmo quando é feita de cabeça."
+[[linhas]]
+n = 2
+faz = "Conta quantos cortes o valor alcança."
+porque = "Tudo que cai entre dois cortes vira igual, e a diferença se perde aqui."
+[[linhas]]
+n = 4
+faz = "Abre os riscos."
+porque = "Ter o número original permite conferir a nota depois."
+[[linhas]]
+n = 5
+faz = "O bilhete falha muito e custa pouco."
+porque = "Incomoda todo mês, então costuma ser lembrado."
+[[linhas]]
+n = 6
+faz = "A garagem quase nunca alaga, mas custaria 3 milhões."
+porque = "É raro e enorme, o tipo que a nota esconde."
+[[linhas]]
+n = 7
+faz = "A peça fica no meio dos dois."
+porque = "Faixas médias multiplicadas dão notas altas."
+[[linhas]]
+n = 9
+faz = "Percorre os riscos."
+porque = "A mesma régua para todos."
+[[linhas]]
+n = 10
+faz = "Multiplica as duas faixas."
+porque = "Uma faixa diz só a ordem. Nada garante que 4 seja o dobro de 2."
+[[linhas]]
+n = 11
+faz = "Mostra a nota ao lado da perda esperada."
+porque = "Lado a lado, a troca de ordem aparece."
+
+[arquitetura]
+decisao = "A cooperativa usa a matriz só para decidir o que merece uma estimativa. Para gastar, compara a redução da perda esperada com o custo da ação. E todo risco com perda acima de 1 milhão vai para a direção, qualquer que seja a nota. O preço é estimar números com pouca informação e mostrar essa incerteza."
+validade = "Reveja os cortes quando a cooperativa crescer: uma perda de 200 mil muda de peso. Se não há como estimar nem uma faixa de valores, escreva isso e procure o dado, em vez de esconder a dúvida em uma cor. Para meia dúzia de riscos pequenos e baratos de resolver, a matriz sozinha pode servir."
+[[arquitetura.opcoes]]
+nome = "Matriz para triagem, estimativa para gastar"
+ganha = "Conversa rápida e dinheiro no lugar certo."
+custa = "Pede estimativas e uma regra para o pior caso."
+motivo = "Escolhida: são poucos riscos, e um deles pode fechar a cooperativa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só a matriz"
+ganha = "Todo mundo entende em um minuto."
+custa = "Põe a garagem em último lugar."
+motivo = "Recusada para decidir gasto."
+[[arquitetura.opcoes]]
+nome = "Só a perda esperada"
+ganha = "Ordena por dinheiro."
+custa = "Trata igual uma perda pequena e certa e uma enorme e rara."
+motivo = "Recusada sozinha: a média não mostra o que a cooperativa não aguenta."
+
+[quebre]
+intro = "**A verba vai para a maior nota.** Há 30 mil para gastar. Cada ação tem um custo e a chance que sobra depois dela. Alguém escolheu pela nota."
+codigo = '''
+acoes = [
+    ("bilhete", 10, 10, 0.60, 0.20, 40),
+    ("garagem", 5, 30, 0.04, 0.01, 3000),
+    ("peça", 12, 20, 0.30, 0.25, 180),
+]
+nome, nota, custo, antes, depois, perda = max(acoes, key=lambda a: a[1])
+reduz = (antes - depois) * perda
+print(f"Escolha: {nome}. Gasta {custo} mil e reduz {reduz:.0f} mil")
+'''
+ler = "A escolha gasta 20 mil para reduzir 9 mil de perda esperada. O programa obedeceu à nota, e a nota nunca soube quanto a ação custa nem quanto ela muda."
+conserto = '''
+acoes = [
+    ("bilhete", 10, 0.60, 0.20, 40),
+    ("garagem", 30, 0.04, 0.01, 3000),
+    ("peça", 20, 0.30, 0.25, 180),
+]
+for nome, custo, antes, depois, perda in acoes:
+    reduz = (antes - depois) * perda
+    print(f"{nome}: reduz {reduz:.0f} mil, custa {custo}, saldo {reduz - custo:.0f}")
+'''
+porque = "A pergunta mudou de \"qual risco é maior?\" para \"qual ação reduz mais pelo que custa?\". A garagem devolve 90 mil por 30 mil. A peça tem saldo negativo, então vale aceitar o risco ou achar uma ação melhor."
+
+[agora]
+pedido = "Com que frequência a matriz troca a ordem? Sorteie 2.000 riscos com chance e perda entre 0 e 1, compare de dois em dois e conte duas coisas: notas iguais e pares em que a maior nota tem a menor perda esperada. Faça de novo com riscos em que o raro é grande e o frequente é pequeno."
+dica = "Use `random.Random(7)` dentro de uma função, para o sorteio se repetir. No segundo caso, a perda é 1 menos a chance, com um pequeno desvio."
+solucao = '''
+import random
+
+def faixa(v):
+    return min(5, int(v * 5) + 1)
+
+def comparar(raro_e_grande):
+    sorteio, riscos = random.Random(7), []
+    for _ in range(2000):
+        chance = sorteio.random()
+        perda = 1 - chance + sorteio.uniform(-0.1, 0.1) if raro_e_grande else sorteio.random()
+        perda = min(1, max(0, perda))
+        riscos.append((faixa(chance) * faixa(perda), chance * perda))
+    pares = list(zip(riscos[::2], riscos[1::2]))
+    iguais = sum(a[0] == b[0] for a, b in pares)
+    trocados = sum((a[0] - b[0]) * (a[1] - b[1]) < 0 for a, b in pares)
+    return f"{iguais} empates e {trocados} trocas em {len(pares)} pares"
+
+print("Sem relação:", comparar(False))
+print("Raro é grande:", comparar(True))
+'''
+explica = "Sem relação entre chance e perda, 82 empates e 59 trocas em 1.000 pares. Quando o raro é grande, 251 empates e 91 trocas: um par em cada três sai empatado ou invertido. O modelo é inventado e usa cinco faixas iguais; outra matriz daria outros números. A direção é a que o artigo de Cox descreve: a relação inversa piora a matriz."
+
+[lembrar]
+resumo = "A nota abre a conversa; a estimativa decide o gasto; o pior caso é visto à parte."
+[[lembrar.perguntas]]
+p = "Por que uma nota 12 não é o triplo de uma nota 4?"
+r = "Porque as faixas dizem ordem e não quantidade. O salto entre a faixa 4 e a 5 pode ser de mil ou de um milhão."
+[[lembrar.perguntas]]
+p = "A perda esperada resolve tudo?"
+r = "Não. Ela é uma média. Uma perda de 3 milhões com 4% de chance pode fechar a cooperativa, e a média de 120 mil não avisa isso. Olhe também o pior caso."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: você usaria uma matriz de risco?"
+r = "Sim, para triagem e conversa, com as faixas definidas por escrito. Para decidir gasto, estimo perda e efeito da ação. E defino um valor de pior caso que sobe para a direção com qualquer nota."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Louis Anthony (Tony)Cox (2008), What's Wrong with Risk Matrices?"
+url = "https://doi.org/10.1111/j.1539-6924.2008.01030.x"
+apoia = "Matrizes juntam riscos muito diferentes na mesma faixa, podem inverter a ordem e, quando chance e gravidade andam em sentidos opostos, podem levar a decisões piores do que o acaso. DOI 10.1111/j.1539-6924.2008.01030.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Thomas e outros (2013), The Risk of Using Risk Matrices"
+url = "https://doi.org/10.2118/166269-MS"
+apoia = "Análise do uso de matrizes na indústria de petróleo e gás, que recomenda métodos de análise de decisão no lugar delas. É uma posição mais dura do que a desta aula. DOI 10.2118/166269-MS."
+
+[[visuais]]
+id = "roupas"
+secao = "imagine"
+titulo = "A mesma etiqueta em roupas de tamanhos diferentes"
+como = "Ilustração. As duas camisas têm a etiqueta M. A fita métrica mostra a diferença."
+alt = "Duas camisas penduradas com a etiqueta M, uma mais larga que a outra, e uma fita métrica amarela embaixo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 26H386" stroke="#8a6d3b" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#cbd5e1" stroke-width="4"><path d="M105 26v14l-34 18M105 40l34 18M283 26v14l-50 18M283 40l50 18"/></g><path d="M76 56l58 0 26 26-16 18-10-8v72H76V92l-10 8-16-18z" fill="#6aaeff"/><path d="M92 56q13 16 26 0" fill="#0f1419"/><path d="M236 56h94l34 28-18 20-14-10v70h-98V94l-14 10-18-20z" fill="#f472b6"/><path d="M268 56q15 16 30 0" fill="#0f1419"/><rect x="90" y="96" width="30" height="28" rx="4" fill="#f8fafc"/><rect x="268" y="96" width="30" height="28" rx="4" fill="#f8fafc"/><text x="105" y="117" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">M</text><text x="283" y="117" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">M</text><rect x="20" y="184" width="360" height="26" rx="4" fill="#facc15"/><path d="M40 184v12M60 184v8M80 184v12M100 184v8M120 184v12M140 184v8M160 184v12M180 184v8M200 184v12M220 184v8M240 184v12M260 184v8M280 184v12M300 184v8M320 184v12M340 184v8M360 184v12" stroke="#14181d" stroke-width="2"/><path d="M76 176V184M134 176V184M234 176V184M332 176V184" stroke="#e6edf3" stroke-width="3"/><path d="M76 178H134M234 178H332" stroke="#e6edf3" stroke-width="2"/><text x="200" y="236" font-size="16" text-anchor="middle" fill="#e6edf3">a etiqueta agrupa, a fita mede</text></svg>
+'''
+[[visuais]]
+id = "inverte"
+secao = "rodar"
+titulo = "A última da matriz é a primeira em dinheiro"
+como = "Duas colunas com os mesmos riscos. Siga as linhas: a garagem sai do fim e vai para o topo."
+alt = "À esquerda, ordem pela nota: peça 12, bilhete 10, garagem 5; à direita, ordem pela perda esperada: garagem 120, peça 54, bilhete 24"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="82" y="30" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">pela nota</text><text x="318" y="30" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">por perda</text><path d="M154 76L238.8 138.7" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 144L233.6 142.3L240.7 132.6z" fill="#a9bdd3"/><path d="M154 144L238.8 206.7" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M246 212L233.6 210.3L240.7 200.6z" fill="#a9bdd3"/><path d="M154 212L241 83.5" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M246 76L244.8 88.5L234.9 81.7z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M154 212L241 83.5"/></circle><rect x="10" y="48" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="82" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Peça</text><text x="82" y="91" text-anchor="middle" font-size="15" fill="#b9c5d2">nota 12</text><rect x="10" y="116" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="82" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Bilhete</text><text x="82" y="159" text-anchor="middle" font-size="15" fill="#b9c5d2">nota 10</text><rect x="10" y="184" width="144" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="82" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Garagem</text><text x="82" y="227" text-anchor="middle" font-size="15" fill="#b9c5d2">nota 5</text><rect x="246" y="48" width="144" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="318" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Garagem</text><text x="318" y="91" text-anchor="middle" font-size="15" fill="#b9c5d2">120 mil</text><rect x="246" y="116" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="318" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Peça</text><text x="318" y="159" text-anchor="middle" font-size="15" fill="#b9c5d2">54 mil</text><rect x="246" y="184" width="144" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="318" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Bilhete</text><text x="318" y="227" text-anchor="middle" font-size="15" fill="#b9c5d2">24 mil</text></svg>
+'''
+[[visuais]]
+id = "calor"
+secao = "lembrar"
+titulo = "Notas iguais aparecem em lugares muito diferentes"
+como = "Mapa de calor. Linhas são a chance e colunas, a perda, de 1 a 5. O raro e enorme (1 x 5) empata com o frequente e pequeno (5 x 1)."
+alt = "Matriz cinco por cinco com o produto das faixas; os cantos opostos têm a mesma nota 5"
+spec = '''{"type": "heatmap", "title": "", "represents": "nota = chance x perda", "rows": ["Chance 5", "Chance 4", "Chance 3", "Chance 2", "Chance 1"], "cols": ["Perda 1", "Perda 2", "Perda 3", "Perda 4", "Perda 5"], "values": [[5, 10, 15, 20, 25], [4, 8, 12, 16, 20], [3, 6, 9, 12, 15], [2, 4, 6, 8, 10], [1, 2, 3, 4, 5]]}'''
