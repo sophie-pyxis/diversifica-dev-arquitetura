@@ -1,0 +1,189 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A country's culture is a weak clue about the team in front of you. Treat hierarchy, informality and rules as questions for the diagnosis, and adapt the ritual to what the team answers."
+imagine = """
+The forecast says the average temperature of the country is 24 degrees. You still need to open the window to choose your clothes. At the same hour, one town has frost and another is at the beach.
+
+The average describes the map. Whoever is going out needs the weather in their own street.
+"""
+
+[preveja]
+intro = "**The experiment.** Surveys give countries scores on dimensions such as \"accepting hierarchy\". Imagine two countries with averages of 55 and 50 and wide variation between people, a standard deviation of 20. The numbers are invented. The program draws one person from each country and sees how often the one from the lower-scoring country scores higher."
+codigo = '''
+import random
+
+def flips(mean_a, mean_b, spread, pairs):
+    draw = random.Random(7)
+    times = 0
+    for _ in range(pairs):
+        a = draw.gauss(mean_a, spread)
+        b = draw.gauss(mean_b, spread)
+        times += b > a
+    return times / pairs
+
+print("Country A, average 55; country B, average 50")
+print(f"B is above A in {flips(55, 50, 20, 10000):.0%} of the pairs")
+'''
+pergunta = "In how many pairs does the person from the lower-scoring country score higher: about 5%, 43% or 80%?"
+resposta = "About 43%. Knowing the country hardly helps you guess who accepts more hierarchy. It would be little better than tossing a coin."
+
+[rodar]
+intro = "Compare the 5 points between the averages with the result. The overlap is large."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random module."
+porque = "The experiment needs controlled chance."
+[[linhas]]
+n = 3
+faz = "Creates the function with averages, spread and number of pairs."
+porque = "You can change the numbers and repeat it."
+[[linhas]]
+n = 4
+faz = "Prepares a draw with seed 7."
+porque = "The seed makes the result the same on every run."
+[[linhas]]
+n = 5
+faz = "Starts the count."
+porque = "It counts the times the average misleads."
+[[linhas]]
+n = 6
+faz = "Repeats for each pair."
+porque = "Many pairs make the figure stable."
+[[linhas]]
+n = 7
+faz = "Draws a person from country A."
+porque = "The score falls around 55."
+[[linhas]]
+n = 8
+faz = "Draws a person from country B."
+porque = "The score falls around 50."
+[[linhas]]
+n = 9
+faz = "Adds 1 when B is above A."
+porque = "In Python, true is worth 1 in a sum."
+[[linhas]]
+n = 10
+faz = "Returns the share of pairs."
+porque = "It is the chance that the rule \"A accepts more\" fails."
+[[linhas]]
+n = 12
+faz = "Shows the averages."
+porque = "The reader sees where we started."
+[[linhas]]
+n = 13
+faz = "Shows the flipped share."
+porque = "It is the size of the possible mistake."
+
+[arquitetura]
+decisao = "A fictional network of clinics will set up metric reviews in two units. First, it asks each team three anonymous questions: do you disagree in meetings? Does the official rule deliver on time? Who decides when there is an exception? The format comes from the answers. The price is one week and two formats living side by side."
+validade = """
+Revisit the choice if one of these conditions appears:
+
+**The team has changed.** New leadership or a merger calls for asking again.
+
+**Everyone ticks the expected answer.** If nobody trusts the anonymity, observe real decisions instead of asking.
+"""
+[[arquitetura.opcoes]]
+nome = "Ask each team and adapt"
+ganha = "The ritual answers a problem that exists."
+custa = "One week and two formats."
+motivo = "Chosen: the variation within a country is wide."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Use the country score"
+ganha = "Ready-made and cheap."
+custa = "Gets many people wrong and feeds a stereotype."
+motivo = "Turned down: the simulation shows how far off it can be."
+[[arquitetura.opcoes]]
+nome = "Copy the head office ritual"
+ganha = "A single standard."
+custa = "It may demand a way of speaking that nobody practises."
+motivo = "Turned down as a rule; it is a starting point."
+
+[quebre]
+intro = "**The country decides for the team.** The program chose the meeting format by looking only at the country of the unit."
+codigo = '''
+units = {"Sun Unit": "Brazil", "Moon Unit": "Brazil"}
+for unit, country in units.items():
+    layout = "anonymous vote" if country == "Brazil" else "open debate"
+    print(f"{unit}: {layout}")
+'''
+ler = "The program runs and gives both units the same format. The rule carries a stereotype in the condition `country == \"Brazil\"`, and no information about the teams went into it."
+conserto = '''
+disagree_in_meetings = {"Sun Unit": [1, 0, 0, 0, 1],
+                        "Moon Unit": [1, 1, 1, 0, 1]}
+for unit, answers in disagree_in_meetings.items():
+    share = sum(answers) / len(answers)
+    layout = "open debate" if share >= 0.7 else "write first, speak later"
+    print(f"{unit}: {share:.0%} disagree in meetings, {layout}")
+'''
+porque = "Both units are in the same country and answered 40% and 80%. The 70% limit is a choice made for this lesson. With five answers, the percentage is the start of a conversation, and the format may change after the first month."
+
+[agora]
+pedido = """
+Shortcuts are information too. Instead of blaming "jeitinho", a Brazilian word for finding a way round, the network opened an exceptions channel: whoever has to step outside a rule records which one and why. This month brought: `data access`, long wait, 9 times; `data access`, wrong field, 2; `buying supplies`, long wait, 1; `shifts`, urgent swap, 3.
+
+Add them up by rule and show the one most in need of review, with its main reason.
+"""
+dica = "Add up in a dictionary with `get(rule, 0)`. Then use `max` to find the rule and, among its records, the most common reason."
+solucao = '''
+exceptions = [("data access", "long wait", 9), ("data access", "wrong field", 2),
+              ("buying supplies", "long wait", 1), ("shifts", "urgent swap", 3)]
+by_rule = {}
+for rule, reason, times in exceptions:
+    by_rule[rule] = by_rule.get(rule, 0) + times
+worst = max(by_rule, key=by_rule.get)
+of_rule = [e for e in exceptions if e[0] == worst]
+reason = max(of_rule, key=lambda e: e[2])[1]
+print(f"Review first: {worst}, {by_rule[worst]} of {sum(by_rule.values())} exceptions")
+print(f"Main reason: {reason}")
+'''
+explica = "Data access accounts for 11 of the 15 exceptions, nearly always because of the wait. The network has a slow rule to fix. People anywhere create shortcuts when the official route does not arrive in time."
+
+[lembrar]
+resumo = "Ask the team, not the map; and read shortcuts as a warning about the rule."
+[[lembrar.perguntas]]
+p = "Why does a country average say little about a team?"
+r = "Because people in one country vary widely, and teams are also shaped by sector, profession and leadership. Applying the average to each person is a mistake of level."
+[[lembrar.perguntas]]
+p = "What can be said about \"jeitinho\"?"
+r = "Brazilian research describes it as a social strategy with more than one face, from creativity to breaking norms. That gives no licence to say how a person will act."
+[[lembrar.perguntas]]
+p = "In an interview: how do you adapt a practice to the Brazilian context?"
+r = "I start with the rules that apply there, such as the LGPD, the data protection law, and, in the public sector, the access to information law. Then I ask the team how people disagree and how exceptions are handled. Ideas about culture come in as questions, never as answers."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "McSweeney (2002), Hofstede’s Model of National Cultural Differences and their Consequences: A Triumph of Faith - a Failure of Analysis"
+url = "https://doi.org/10.1177/0018726702551004"
+apoia = "A critique of the assumptions behind a famous model that describes national cultures by scores. DOI 10.1177/0018726702551004."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ferreira and others (2011), Unraveling the Mystery of Brazilian Jeitinho"
+url = "https://doi.org/10.1177/0146167211427148"
+apoia = "Two studies describe jeitinho in three dimensions, creativity, breaking norms and corruption, and conclude that it is not a single thing. DOI 10.1177/0146167211427148."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei 12.527/2011 (Lei de Acesso à Informação)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+apoia = "Articles 3 and 8: in Brazil's public sector, openness is the rule, secrecy the exception, and some information is published without being requested. Read on 26 December 2026."
+
+[[visuais]]
+id = "janela"
+secao = "imagine"
+titulo = "The country average does not tell you what to wear"
+como = "Illustration. Compare the two windows: they are in the same country at the same hour."
+alt = "Two windows side by side under the words average 24 degrees; one shows frost at 3 degrees and the other sunshine at 33 degrees"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="200" y="30" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">country average: 24 °C</text><g stroke="#c98a5e" stroke-width="8"><rect x="24" y="50" width="162" height="150" fill="#cbd5e1"/><rect x="214" y="50" width="162" height="150" fill="#6aaeff"/></g><path d="M28 168q40-28 78-8t76-6v42H28z" fill="#f8fafc"/><path d="M218 168q60-12 154 0v28H218z" fill="#e0a458"/><circle cx="332" cy="88" r="20" fill="#facc15"/><path d="M252 186q-4-34 8-58" stroke="#7c2d12" stroke-width="7" fill="none"/><path d="M260 128q-30-10-34 12q18-10 34-12q-14-24 8-26q-6 12-8 26q26-16 36 4q-20-6-36-4" fill="#34d399"/><g fill="#6aaeff" class="move"><circle cx="58" cy="76" r="4"/><circle cx="92" cy="92" r="4"/><circle cx="130" cy="74" r="4"/><circle cx="160" cy="98" r="4"/><circle cx="74" cy="112" r="4"/><circle cx="142" cy="118" r="4"/><animateTransform attributeName="transform" type="translate" values="0 0;0 22" dur="2.6s" repeatCount="indefinite"/></g><path d="M105 54V196M28 125H182M295 54V196M218 125H372" stroke="#c98a5e" stroke-width="4"/><text x="105" y="228" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700">here, 3 °C</text><text x="295" y="228" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">here, 33 °C</text></svg>
+'''
+[[visuais]]
+id = "curvas"
+secao = "rodar"
+titulo = "The two countries blend almost entirely"
+como = "Curves. Each curve shows how scores spread in one country. The gap between the peaks is small next to the width."
+alt = "Two bell-shaped curves, with peaks at 50 and 55, almost overlapping"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M10 180C90 176 120 50 190 50S290 176 370 180z" fill="#6aaeff" fill-opacity=".35" stroke="#6aaeff" stroke-width="3"/><path d="M30 180C110 176 140 50 210 50S310 176 390 180z" fill="#facc15" fill-opacity=".25" stroke="#facc15" stroke-width="3" stroke-dasharray="7 4"/><path d="M190 50V180" stroke="#6aaeff" stroke-width="2"/><path d="M210 50V180" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/><path d="M10 180L390 180" fill="none" stroke="#94a3b8" stroke-width="2.5"/><text x="176" y="36" font-size="16" fill="#6aaeff" text-anchor="end" font-weight="700">B: average 50</text><text x="222" y="36" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">A: average 55</text><text x="200" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">each person's score</text></svg>
+'''

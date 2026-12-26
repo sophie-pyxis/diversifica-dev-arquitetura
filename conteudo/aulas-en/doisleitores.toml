@@ -1,0 +1,199 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Adapting a text for another reader changes the words, the order and what is left out. The fact, the number and the doubt stay the same."
+imagine = """
+The same weather forecast comes out in two places. For the school going to the park: "heavy rain in the afternoon, be back before 2 pm". For people taking a boat out: "wind of 40 km/h from the south-west, waves of 2 metres".
+
+Both come from the same measurement. If the school heard "it might drizzle a little", the text would be lighter and it would be wrong.
+"""
+
+[preveja]
+intro = "**The case.** The booking system of a fictional clinic stopped for 42 minutes. There is one text for the technical team and another for reception. The program checks that every number in the plain text exists in the technical one."
+codigo = '''
+import re
+
+technical = ("At 9:10 the database hit 100 connections and refused new ones. "
+             "Booking down for 42 min; 18 appointments failed.")
+plain = ("Booking stopped for 42 minutes, starting at 9:10. "
+         "Please call the 18 people who could not book.")
+numbers_t = re.findall(r"\d+", technical)
+numbers_p = re.findall(r"\d+", plain)
+no_source = [n for n in numbers_p if n not in numbers_t]
+print("Technical:", numbers_t)
+print("Plain:", numbers_p)
+print("No source in the technical text:", no_source or "none")
+'''
+pergunta = "The plain text does not mention the 100 connections. Will the program report a number with no source: yes or no?"
+resposta = "No. Leaving out a detail is the writer's choice. The program only reports the opposite: a number that appeared in the plain text and that nobody measured."
+
+[rodar]
+intro = "Compare the two lists. The 100 is gone, and the 42 and the 18 are unchanged, with the action for reception next to them."
+
+[[linhas]]
+n = 1
+faz = "Brings in the pattern search tool."
+porque = "It finds numbers inside a text."
+[[linhas]]
+n = 3
+faz = "Starts the technical text with the cause."
+porque = "Whoever repairs it needs that."
+[[linhas]]
+n = 4
+faz = "Ends with the duration and the effect."
+porque = "These are the facts both readers use."
+[[linhas]]
+n = 5
+faz = "Starts the plain text with what stopped."
+porque = "Reception thinks about the service, not the database."
+[[linhas]]
+n = 6
+faz = "Ends with the action."
+porque = "The number 18 became a task."
+[[linhas]]
+n = 7
+faz = "Lists the numbers in the technical text."
+porque = "The pattern catches each run of digits."
+[[linhas]]
+n = 8
+faz = "Lists those in the plain text."
+porque = "The rule is the same for both."
+[[linhas]]
+n = 9
+faz = "Keeps the ones with no source."
+porque = "A new number may be a copying or arithmetic mistake."
+[[linhas]]
+n = 10
+faz = "Shows the first list."
+porque = "It lets you check by eye."
+[[linhas]]
+n = 11
+faz = "Shows the second."
+porque = "What was left out becomes visible."
+[[linhas]]
+n = 12
+faz = "Shows the result of the check."
+porque = "No number was invented along the way."
+
+[arquitetura]
+decisao = "The clinic keeps a single fact sheet and writes two texts from it. Someone on the technical team checks the plain text before it goes out. The price is maintaining two texts and waiting five minutes for the check."
+validade = """
+Review the path if one of these conditions changes:
+
+**The facts are still changing by the minute.** Send only the plain text, with the time and what is not yet known.
+
+**A third reader appears, such as the regulator.** Ask what they need to decide before reusing one of the two.
+
+**The two texts start to disagree.** Go back to the fact sheet and correct both together.
+"""
+[[arquitetura.opcoes]]
+nome = "One fact sheet, two texts"
+ganha = "Each reader receives what they use, with the same numbers."
+custa = "Two texts to maintain and one check."
+motivo = "Chosen: reception has to act now and the team has to repair."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One text for everyone"
+ganha = "Nothing to keep in step."
+custa = "Reception cannot find its task among the technical terms."
+motivo = "Turned down: 18 people are waiting for a call."
+[[arquitetura.opcoes]]
+nome = "Each area writes its own"
+ganha = "Language that comes naturally to each group."
+custa = "The numbers can drift apart on the first day."
+motivo = "Turned down: at the last stoppage, two durations went round."
+
+[quebre]
+intro = "**Simplifying until it is wrong.** The contract promises 99.5% availability a month. For the board, someone wrote that the stoppage is \"a matter of minutes\"."
+codigo = '''
+availability = 99.5
+hours_month = 30 * 24
+down = hours_month * (1 - availability / 100)
+print("For the board: it may stop for a few minutes a month")
+print(f"The sum: {down:.1f} hours")
+'''
+ler = "The sum shows 3.6 hours a month, and the sentence talks of minutes. \"99.5%\" looks nearly perfect, and whoever translated it used the impression instead of the sum. The board would decide the contract with the wrong idea of the risk."
+conserto = '''
+availability = 99.5
+hours_month = 30 * 24
+down = hours_month * (1 - availability / 100)
+hours = int(down)
+minutes = round((down - hours) * 60)
+print(f"For the board: it may stop for up to {hours} h {minutes} min in a 30-day month")
+print("If that falls during booking hours, reception takes bookings by phone")
+'''
+porque = "The new sentence is still short, uses a unit everyone knows and states the basis of the sum. Accuracy, here, is the right number with its limit, not the count of decimal places."
+
+[agora]
+pedido = "Build a check for terms. Given a list of technical words with a translation for each, show which ones appear in the text for reception and what to write instead."
+dica = "Go through the dictionary and test whether the term is in the lower-case text."
+solucao = '''
+swaps = {
+    "timeout": "took too long and stopped waiting",
+    "database": "the place where appointments are kept",
+    "deploy": "putting a new version into use",
+}
+text = "There was a timeout in the database. Please redo the 18 appointments."
+for term, phrase in swaps.items():
+    if term in text.lower():
+        print(f"{term} -> {phrase}")
+'''
+explica = "Two terms appear, `timeout` and `database`. The list helps, but it does not decide for you: a word can be technical in one team and everyday in another. Test the text with someone from reception and ask what they would do after reading it."
+
+[lembrar]
+resumo = "One fact sheet, one text per reader and the same numbers in all of them."
+[[lembrar.perguntas]]
+p = "What can be left out of the plain text?"
+r = "The detail that does not change that reader's action. The effect, the number and the doubt stay."
+[[lembrar.perguntas]]
+p = "Why avoid technical terms with people who do not use them?"
+r = "Because they get in the way of reading and, in an experiment, increased perceived risk and resistance to the idea."
+[[lembrar.perguntas]]
+p = "Do expert readers prefer difficult text?"
+r = "In a study with contracts, even experienced readers recalled and understood the version without the complicated constructions better."
+[[lembrar.perguntas]]
+p = "In an interview: explain a technical failure to the board."
+r = "I say what stopped, for how long, who was affected and what we decided. I keep the cause to one sentence and offer the technical report."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bullock and others (2019), Jargon as a barrier to effective science communication: Evidence from metacognition"
+url = "https://doi.org/10.1177/0963662519865687"
+apoia = "With 650 people, jargon made reading harder, increased resistance and perceived risk and lowered support for the technology described. DOI 10.1177/0963662519865687."
+[[fontes]]
+tipo = "cientifica"
+texto = "Martínez, Mollica and Gibson (2022), Poor writing, not specialized concepts, drives processing difficulty in legal language"
+url = "https://doi.org/10.1016/j.cognition.2022.105070"
+apoia = "In contracts, difficult writing weighed on comprehension, even for experienced readers, more than specialised concepts did. DOI 10.1016/j.cognition.2022.105070."
+[[fontes]]
+tipo = "norma"
+texto = "ISO 24495-1:2023, Plain language, Part 1: Governing principles and guidelines"
+url = "https://committee.iso.org/standard/78907.html"
+apoia = "The public page of the standard says that it sets out principles and guidelines for plain language documents, technical ones included. The full text is paid for and was not read."
+
+[[visuais]]
+id = "previsao"
+secao = "imagine"
+titulo = "One measurement, two warnings"
+como = "At the top, the measured cloud. Below, what each reader needs to do."
+alt = "Raining cloud in the centre, a school on the left with a time to be back and a boat on the right with wind and waves"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M150 74q-30 0-30-24t30-24q12-24 42-20t36 26q34-4 34 20t-30 22z" fill="#94a3b8" stroke="none" stroke-width="2"/><g class="move"><path d="M160 84l-6 16" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M185 84l-6 16" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M210 84l-6 16" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M235 84l-6 16" fill="none" stroke="#6aaeff" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="1.4s" repeatCount="indefinite"/></g><path d="M40 200v-50l45-26 45 26v50z" fill="#3a3216" stroke="#facc15" stroke-width="2"/><rect x="76" y="170" width="18" height="30" rx="4" fill="#0f1419" stroke="none" stroke-width="2"/><path d="M262 176h100l-18 26h-66z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><path d="M312 172v-52l34 44z" fill="#e6edf3" stroke="none" stroke-width="2"/><path d="M240 210q18-10 36 0t36 0 36 0 36 0" fill="none" stroke="#6aaeff" stroke-width="3"/><text x="85" y="228" font-size="15" text-anchor="middle" fill="#e6edf3">be back before</text><text x="85" y="248" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">2 pm</text><text x="312" y="234" font-size="15" text-anchor="middle" fill="#e6edf3">40 km/h, waves</text><text x="312" y="253" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">of 2 metres</text></svg>
+'''
+
+[[visuais]]
+id = "ficha"
+secao = "rodar"
+titulo = "Both texts draw on the same fact sheet"
+como = "Follow the arrows from the sheet. Each reader gets the same facts in different words."
+alt = "A sheet with 9:10, 42 minutes and 18 appointments links to a technical text and to a text for reception"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="90" y="12" width="220" height="66" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Fact sheet</text><text x="200.0" y="62.0" font-size="15" text-anchor="middle" fill="#b9c5d2">9:10 · 42 min · 18 people</text><path d="M150 80L100 126" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M100 126L104.4 114.8L111.5 122.5z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0s" repeatCount="indefinite" path="M150 80L100 126"/></circle><path d="M250 80L300 126" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M300 126L288.5 122.5L295.6 114.8z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1s" repeatCount="indefinite" path="M250 80L300 126"/></circle><rect x="10" y="130" width="180" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="100.0" y="157.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Technical text</text><text x="100.0" y="177.0" font-size="15" text-anchor="middle" fill="#b9c5d2">cause and repair</text><rect x="210" y="130" width="180" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="300.0" y="157.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Plain text</text><text x="300.0" y="177.0" font-size="15" text-anchor="middle" fill="#b9c5d2">effect and action</text><text x="100" y="220" font-size="15" text-anchor="middle" fill="#b9c5d2">read by: the team</text><text x="300" y="220" font-size="15" text-anchor="middle" fill="#b9c5d2">read by: reception</text></svg>
+'''
+
+[[visuais]]
+id = "parada"
+secao = "quebre"
+titulo = "99.5% still allows 3.6 hours of downtime"
+como = "Each bar is the time it may be down in 30 days."
+alt = "Bar chart with hours of downtime a month: 7.2 for 99%, 3.6 for 99.5% and 0.7 for 99.9%"
+spec = '''{"title": "", "type": "chart", "mode": "bar", "represents": "hours of downtime in 30 days", "x": ["99%", "99.5%", "99.9%"], "series": [{"name": "Hours", "values": [7.2, 3.6, 0.7]}]}'''

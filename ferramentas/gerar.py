@@ -301,13 +301,13 @@ def pagina_aula(
     if caso := aula.get("arquitetura"):
         linhas = "".join(
             f'<tr{" class=escolhida" if o.get("escolhida") else ""}><th scope="row">{linha_rica(o["nome"])}</th>'
-            f"<td>{linha_rica(o['ganha'])}</td><td>{linha_rica(o['custa'])}</td>"
-            f"<td>{linha_rica(o['motivo'])}</td></tr>"
+            f'<td data-r="{t("ganha")}">{linha_rica(o["ganha"])}</td><td data-r="{t("custa")}">{linha_rica(o["custa"])}</td>'
+            f'<td data-r="{t("por_que")}">{linha_rica(o["motivo"])}</td></tr>'
             for o in caso["opcoes"]
         )
         corpo["linhas"] += (
             f"<h3>{t('decisao')}</h3>{rico(caso['decisao'])}"
-            f'<div class="rola" tabindex="0" role="region" aria-label="{t("opcoes")}"><table><thead><tr>'
+            f'<div class="rola" tabindex="0" role="region" aria-label="{t("opcoes")}"><table class="opcoes"><thead><tr>'
             f'<th scope="col">{t("opcao")}</th><th scope="col">{t("ganha")}</th><th scope="col">{t("custa")}</th>'
             f'<th scope="col">{t("por_que")}</th></tr></thead><tbody>{linhas}</tbody></table></div>'
             f"<h3>{t('validade')}</h3>{rico(caso['validade'])}"

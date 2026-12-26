@@ -1,0 +1,205 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um lago de dados vira pântano quando guardar custa pouco e explicar fica para depois. Para recuperá-lo, dê a cada tabela um dono, uma descrição e uma data para sair."
+imagine = """
+O congelador da pensão está cheio de potes sem etiqueta. Alguém vê um molho vermelho e não sabe se é de ontem ou do ano passado. Na dúvida, ninguém come e ninguém joga fora.
+
+Uma fita com nome, conteúdo e data resolve na hora de guardar. Meses depois, só quem cozinhou saberia dizer.
+"""
+
+[preveja]
+intro = "**O caso.** A secretaria de educação de uma cidade fictícia tem cinco tabelas no lago. Para cada uma, a lista traz o nome, o dono, a descrição e os dias desde a última leitura. O texto vazio `\"\"` quer dizer que ninguém preencheu. Os números são inventados."
+codigo = '''
+tabelas = [
+    ("matriculas", "Nair", "alunos por escola", 2),
+    ("tmp_final_v3", "", "", 140),
+    ("merenda", "Caio", "", 12),
+    ("fechamento_anual", "Nair", "lida uma vez por ano", 200),
+    ("copia_onibus", "", "rotas antigas", 95),
+]
+for nome, dono, descricao, dias in tabelas:
+    if dono and descricao:
+        destino = "manter"
+    elif dias > 90:
+        destino = "avisar e arquivar"
+    else:
+        destino = "completar a ficha"
+    print(f"{nome}: {destino}")
+'''
+pergunta = "A tabela `fechamento_anual` está há 200 dias sem leitura. O programa manda manter, arquivar ou completar a ficha?"
+resposta = "Manter. Ela tem dona e a descrição explica o uso anual. O programa pergunta primeiro se alguém responde pela tabela, e só depois olha os dias parados."
+
+[rodar]
+intro = "Compare as duas tabelas mais paradas, com 140 e 200 dias. Elas recebem destinos diferentes por causa da ficha."
+
+[[linhas]]
+n = 1
+faz = "Abre o inventário das tabelas."
+porque = "Sem lista não há o que recuperar."
+[[linhas]]
+n = 2
+faz = "Matrículas tem dona, descrição e uso recente."
+porque = "É o exemplo de ficha completa."
+[[linhas]]
+n = 3
+faz = "Esta não tem dono nem descrição."
+porque = "O nome `tmp_final_v3` não diz nada a quem chega."
+[[linhas]]
+n = 4
+faz = "Merenda tem dono e falta a descrição."
+porque = "Caio pode completar em poucos minutos."
+[[linhas]]
+n = 5
+faz = "Fechamento anual está parada, mas a descrição diz por quê."
+porque = "Uso raro é diferente de abandono."
+[[linhas]]
+n = 6
+faz = "A cópia tem descrição e ninguém responde por ela."
+porque = "Falta alguém para dizer se ainda serve."
+[[linhas]]
+n = 8
+faz = "Percorre as tabelas."
+porque = "Todas passam pela mesma regra."
+[[linhas]]
+n = 9
+faz = "Pergunta se dono e descrição estão preenchidos."
+porque = "Em Python, texto vazio conta como falso."
+[[linhas]]
+n = 10
+faz = "Mantém a tabela."
+porque = "Alguém pode explicar e decidir."
+[[linhas]]
+n = 11
+faz = "Senão, verifica se passou de 90 dias sem leitura."
+porque = "O prazo foi combinado para a aula; cada empresa escolhe o seu."
+[[linhas]]
+n = 12
+faz = "Marca para aviso e arquivo."
+porque = "Arquivar permite voltar atrás."
+[[linhas]]
+n = 13
+faz = "Sobra o caso de uso recente com ficha incompleta."
+porque = "Alguém lê, então vale perguntar quem é."
+[[linhas]]
+n = 14
+faz = "Pede a ficha."
+porque = "Quem usa ajuda a descrever."
+[[linhas]]
+n = 15
+faz = "Mostra o destino."
+porque = "A lista vira uma conversa com nomes."
+
+[arquitetura]
+decisao = "A secretaria cria uma porta de entrada. Tabela para uso geral entra com dono, descrição, classificação e prazo. Dado bruto entra sem essa ficha e expira em 60 dias. O preço é meia hora de trabalho por tabela nova e uma pessoa um dia por semana durante três meses para o acervo antigo."
+validade = """
+Reveja a escolha se uma destas condições aparecer:
+
+**A ficha virou texto de fachada.** Se muitas descrições repetem o nome da tabela, a porta cobra papel e não ajuda ninguém.
+
+**As equipes passaram a guardar por fora.** É sinal de que a entrada ficou pesada demais para o risco do dado.
+"""
+[[arquitetura.opcoes]]
+nome = "Ficha na entrada e prazo no bruto"
+ganha = "Quem conhece o dado explica uma vez."
+custa = "Meia hora por tabela nova."
+motivo = "Escolhida: o custo fica com quem sabe a resposta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Faxina geral uma vez por ano"
+ganha = "Não atrasa quem guarda."
+custa = "Em um ano, quem sabia pode ter mudado de área."
+motivo = "Recusada como única medida: a sujeira volta."
+[[arquitetura.opcoes]]
+nome = "Comprar um catálogo e esperar"
+ganha = "Acha tabelas e ligações sozinho."
+custa = "A ferramenta não sabe quem decide sobre o dado."
+motivo = "Recusada agora: ajuda depois que houver donos."
+
+[quebre]
+intro = "**A faxina apressada.** Alguém apagou tudo o que passava de 90 dias sem leitura. Em dezembro, chegou o fechamento do ano."
+codigo = '''
+lago = {"tmp_final_v3": 140, "fechamento_anual": 200, "matriculas": 2}
+lago = {nome: dias for nome, dias in lago.items() if dias <= 90}
+print("Restaram:", list(lago))
+print("Dias parada:", lago["fechamento_anual"])
+'''
+ler = "A última linha da mensagem diz `KeyError: 'fechamento_anual'`: a chave pedida não existe mais no dicionário. A linha acima mostra que só `matriculas` sobrou."
+conserto = '''
+lago = {"tmp_final_v3": 140, "fechamento_anual": 200, "matriculas": 2}
+periodicas = ["fechamento_anual"]
+arquivo = {}
+for nome, dias in list(lago.items()):
+    if dias > 90 and nome not in periodicas:
+        arquivo[nome] = lago.pop(nome)
+print("No lago:", list(lago))
+print("No arquivo:", list(arquivo))
+'''
+porque = "A faxina agora respeita o uso periódico e move em vez de apagar. Avise antes, espere o prazo combinado e só então elimine. Se houver dado pessoal, a LGPD pede a eliminação ao fim do tratamento e lista as exceções no artigo 16. Confirme o prazo com quem cuida do tema na sua empresa."
+
+[agora]
+pedido = """
+Metade do acervo está sem ficha, e não dá para arrumar tudo neste mês. As leituras do mês foram: `matriculas`, com ficha, 310; `merenda`, sem ficha, 120; `onibus`, sem ficha, 15; `fechamento_anual`, com ficha, 5.
+
+Calcule que parte das **tabelas** tem ficha e que parte das **leituras** cai em tabela com ficha. Depois diga qual tabela arrumar primeiro.
+"""
+dica = "A segunda conta divide a soma das leituras com ficha pela soma de todas as leituras. Para escolher, use `max` só entre as que estão sem ficha."
+solucao = '''
+acervo = [("matriculas", True, 310), ("merenda", False, 120),
+          ("onibus", False, 15), ("fechamento_anual", True, 5)]
+total = sum(leituras for _, _, leituras in acervo)
+cobertas = sum(leituras for _, ficha, leituras in acervo if ficha)
+com_ficha = sum(1 for _, ficha, _ in acervo if ficha)
+print(f"Tabelas com ficha: {com_ficha / len(acervo):.0%}")
+print(f"Leituras em tabela com ficha: {cobertas / total:.0%}")
+sem = [t for t in acervo if not t[1]]
+proxima = max(sem, key=lambda t: t[2])
+print(f"Próxima: {proxima[0]}, chega a {(cobertas + proxima[2]) / total:.0%}")
+'''
+explica = "Metade das tabelas tem ficha, mas elas recebem 70% das leituras. Arrumar a merenda leva a cobertura a 97%. A conta protege quem lê hoje. Dado sensível esquecido em tabela sem leitura também precisa de atenção, e ela não o mostra."
+
+[lembrar]
+resumo = "Dono, descrição e data de saída na entrada; aviso e arquivo antes de apagar."
+[[lembrar.perguntas]]
+p = "Por que poucos acessos não bastam para apagar uma tabela?"
+r = "Porque há uso raro e essencial, como um fechamento anual. A decisão precisa do dono e do motivo, além da contagem de leituras."
+[[lembrar.perguntas]]
+p = "O que são metadados neste assunto?"
+r = "São os dados que descrevem o dado: dono, significado, origem, data e prazo. Sem eles, a tabela existe e ninguém sabe usá-la."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você recuperaria um lago abandonado?"
+r = "Eu começaria pelas tabelas mais lidas, com dono e descrição, e criaria uma porta de entrada para não entrar sujeira nova. O resto receberia aviso, arquivo e prazo. Mediria a parte das leituras coberta por ficha."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sawadogo e Darmont (2020), On data lake architectures and metadata management"
+url = "https://doi.org/10.1007/s10844-020-00608-7"
+apoia = "O resumo da pré-publicação trata a gestão de metadados como questão central para um lago de dados dar certo. DOI 10.1007/s10844-020-00608-7."
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy e outros (2016), Goods: Organizing Google's Datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "Um sistema que recolhe donos, datas, esquemas e ligações de bilhões de conjuntos de dados, no caso de uma empresa. DOI 10.1145/2882903.2903730."
+[[fontes]]
+tipo = "norma"
+texto = "Brasil, Lei 13.709/2018 (LGPD)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Artigos 15 e 16: quando termina o tratamento de dados pessoais, a eliminação e as exceções. Lida em 26/12/2026."
+
+[[visuais]]
+id = "potes"
+secao = "imagine"
+titulo = "A etiqueta decide o que fica no congelador"
+como = "Ilustração. Compare os potes: dois têm nome e data; o do meio, com a interrogação, ninguém sabe o que é."
+alt = "Congelador aberto com três potes; os dois das pontas têm etiqueta com nome e data, e o do meio tem um ponto de interrogação"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="24" y="20" width="352" height="200" rx="16" fill="#1f2937" stroke="#94a3b8" stroke-width="3"/><path d="M36 188H364" stroke="#94a3b8" stroke-width="5"/><g stroke="#cbd5e1" stroke-width="2.5"><path d="M52 92h84l-8 92h-68z" fill="#7f1d1d"/><path d="M158 92h84l-8 92h-68z" fill="#7f1d1d"/><path d="M264 92h84l-8 92h-68z" fill="#7f1d1d"/></g><g fill="#6aaeff"><rect x="46" y="80" width="96" height="14" rx="5"/><rect x="152" y="80" width="96" height="14" rx="5"/><rect x="258" y="80" width="96" height="14" rx="5"/></g><rect x="62" y="112" width="64" height="48" rx="4" fill="#e6edf3"/><rect x="274" y="112" width="64" height="48" rx="4" fill="#e6edf3"/><g stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" class="move"><path d="M60 40l10 10M70 40l-10 10M336 42l10 10M346 42l-10 10M196 36l10 10M206 36l-10 10"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18;0 0" dur="4s" repeatCount="indefinite"/></g><text x="94" y="132" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">Nair</text><text x="94" y="151" font-size="15" fill="#14181d" text-anchor="middle">12/dez</text><text x="306" y="132" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">Caio</text><text x="306" y="151" font-size="15" fill="#14181d" text-anchor="middle">20/dez</text><text x="200" y="152" font-size="44" fill="#facc15" text-anchor="middle" font-weight="700">?</text><text x="200" y="210" font-size="16" fill="#e6edf3" text-anchor="middle">de quem é o do meio?</text></svg>
+'''
+[[visuais]]
+id = "destinos"
+secao = "rodar"
+titulo = "Quem responde pela tabela define o destino"
+como = "Árvore. Comece no topo e desça: cada caixa de baixo é um destino, com a quantidade de tabelas do exemplo."
+alt = "Cinco tabelas se dividem em duas mantidas, duas para avisar e arquivar e uma para completar a ficha"
+spec = '''
+{"type":"tree","title":"","represents":"o destino das cinco tabelas","tipos":{"platform":"Acervo","gold":"Ficha completa","control":"Mais de 90 dias","app":"Uso recente"},"nodes":[{"id":"r","label":"5 tabelas","kind":"platform"},{"id":"a","label":"Manter: 2","parent":"r","kind":"gold"},{"id":"b","label":"Arquivar: 2","parent":"r","kind":"control"},{"id":"c","label":"Completar: 1","parent":"r","kind":"app"}]}
+'''
