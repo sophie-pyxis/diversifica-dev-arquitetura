@@ -43,7 +43,7 @@ Cada aula cita ao menos um artigo científico, uma tese ou uma norma, com DOI qu
 
 ## Leitura complementar
 
-O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/leituras.html), publicados no DEV Community. Cada aula mostra os que aprofundam o assunto dela. A leitura é opcional.
+O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/leituras.html), publicados no DEV Community. A aula mostra os que aprofundam o assunto dela, quando há algum. A leitura é opcional.
 
 ## As aulas originais
 
