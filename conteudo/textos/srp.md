@@ -206,7 +206,7 @@ def custos(q, abrir=1, conferir=2, combinar=1, pedidos=100):
 
 for q in [0, 0.25, 0.5, 0.75, 1]:
     um, dois = custos(q)
-    print(f"{q:.0%} juntos: um lugar {um:.0f}, dois lugares {dois:.0f}")
+    print(f"{q:.0%} juntos: um lugar {um:.0f}, dois {dois:.0f}")
 ```
 
 Com $e = 1$, $v = 2$ e $c = 1$, o limiar é $2/4 = 50\%$, e a conta confirma: os custos empatam em 500. Os valores são inventados. O que se aproveita do modelo é a forma: existe um limiar, ele depende de três preços e nenhum deles é o número de linhas.
@@ -257,14 +257,26 @@ def pedacos(classe):
     grupos = []
     for nome, usa in usos.items():
         toca = [g for g in grupos if g[1] & usa]
-        novo = ({nome}.union(*[g[0] for g in toca]), usa.union(*[g[1] for g in toca]))
+        novo = (
+            {nome}.union(*[g[0] for g in toca]),
+            usa.union(*[g[1] for g in toca]),
+        )
         grupos = [g for g in grupos if g not in toca] + [novo]
     return len(grupos)
 
 
-donos = {"Aluno": {"tesouraria", "coordenação"}, "Tarifas": {"tesouraria"}}
+donos = {
+    "Aluno": {"tesouraria", "coordenação"},
+    "Tarifas": {"tesouraria"},
+}
 for classe in ast.parse(codigo).body:
-    print(classe.name, "pedaços:", pedacos(classe), "donos:", len(donos[classe.name]))
+    print(
+        classe.name,
+        "pedaços:",
+        pedacos(classe),
+        "donos:",
+        len(donos[classe.name]),
+    )
 ```
 
 As respostas se invertem. `Aluno` é um pedaço só, porque as duas operações usam `aulas`, e tem dois donos: tesouraria e coordenação. `Tarifas` tem dois pedaços soltos e um dono. A medida estrutural mandaria dividir a classe que está bem e deixaria em paz a que mistura.
@@ -386,7 +398,12 @@ def regra(historico, a, b):
 historico = [{"conta"}] * 6 + [{"conta", "recibo"}] * 2 + [{"recibo"}] * 2
 for a, b in [("conta", "recibo"), ("recibo", "conta")]:
     suporte, confianca = regra(historico, a, b)
-    print(a, "->", b, f"suporte {suporte:.2f} confiança {confianca:.2f}")
+    print(
+        a,
+        "->",
+        b,
+        f"suporte {suporte:.2f} confiança {confianca:.2f}",
+    )
 ```
 
 O suporte é o mesmo, 2 em 10. A confiança muda: a conta arrasta o recibo em 25% das vezes, e o recibo arrasta a conta em 50%. A fração de pedidos conjuntos é $q = 0{,}2$. Com os preços do modelo de custo, o limiar era 50%, então manter separado compensa. Metade das mudanças do recibo ainda vem com mudança na conta; vale olhar esses dois pedidos para saber se o recibo está repetindo alguma regra dela.

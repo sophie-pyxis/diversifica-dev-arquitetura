@@ -149,7 +149,13 @@ requests = [
     {"monthly_fee", "discount"},
 ]
 print(blocks(requests))
-tidy_up = {"monthly_fee", "discount", "late_fee", "receipt", "invitation"}
+tidy_up = {
+    "monthly_fee",
+    "discount",
+    "late_fee",
+    "receipt",
+    "invitation",
+}
 print(blocks(requests + [tidy_up]))
 print(blocks(requests + [tidy_up], minimum=2))
 ```
@@ -206,7 +212,7 @@ def costs(q, opening=1, checking=2, agreeing=1, requests=100):
 
 for q in [0, 0.25, 0.5, 0.75, 1]:
     one, two = costs(q)
-    print(f"{q:.0%} joint: one place {one:.0f}, two places {two:.0f}")
+    print(f"{q:.0%} joint: one place {one:.0f}, two {two:.0f}")
 ```
 
 With $e = 1$, $v = 2$ and $c = 1$, the threshold is $2/4 = 50\%$, and the sum confirms it: the costs tie at 500. The values are invented. What you can keep from the model is its shape: a threshold exists, it depends on three prices, and none of them is the number of lines.
@@ -242,7 +248,7 @@ import ast
 code = """
 class Student:
     def pay(self): return self.lessons * 30
-    def report(self): return f"{self.name}: {self.lessons} lessons"
+    def report(self): return f"{self.name}: {self.lessons} done"
 
 class Tariffs:
     def enrolment(self): return self.fee
@@ -255,14 +261,26 @@ def pieces(cls):
     groups = []
     for name, use in uses.items():
         touching = [g for g in groups if g[1] & use]
-        new = ({name}.union(*[g[0] for g in touching]), use.union(*[g[1] for g in touching]))
+        new = (
+            {name}.union(*[g[0] for g in touching]),
+            use.union(*[g[1] for g in touching]),
+        )
         groups = [g for g in groups if g not in touching] + [new]
     return len(groups)
 
 
-owners = {"Student": {"treasurer", "coordinator"}, "Tariffs": {"treasurer"}}
+owners = {
+    "Student": {"treasurer", "coordinator"},
+    "Tariffs": {"treasurer"},
+}
 for cls in ast.parse(code).body:
-    print(cls.name, "pieces:", pieces(cls), "owners:", len(owners[cls.name]))
+    print(
+        cls.name,
+        "pieces:",
+        pieces(cls),
+        "owners:",
+        len(owners[cls.name]),
+    )
 ```
 
 The answers come out reversed. `Student` is a single piece, because both operations use `lessons`, and it has two owners: the treasurer and the coordinator. `Tariffs` has two loose pieces and one owner. The structural measure would split the class that is fine and leave alone the one that mixes.
@@ -384,7 +402,12 @@ def rule(history, a, b):
 history = [{"fee"}] * 6 + [{"fee", "receipt"}] * 2 + [{"receipt"}] * 2
 for a, b in [("fee", "receipt"), ("receipt", "fee")]:
     support, confidence = rule(history, a, b)
-    print(a, "->", b, f"support {support:.2f} confidence {confidence:.2f}")
+    print(
+        a,
+        "->",
+        b,
+        f"support {support:.2f} confidence {confidence:.2f}",
+    )
 ```
 
 The support is the same, 2 in 10. The confidence differs: the fee drags the receipt along 25% of the time, and the receipt drags the fee 50% of the time. The fraction of joint requests is $q = 0.2$. With the prices of the cost model, the threshold was 50%, so keeping them apart pays off. Half of the receipt's changes still come with a change to the fee; those two requests deserve a look, to see whether the receipt is repeating one of its rules.
