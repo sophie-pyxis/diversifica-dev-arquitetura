@@ -1,0 +1,154 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma sub-rede é pública quando a tabela de rotas dela leva a um internet gateway. O nome que alguém deu não muda nada."
+imagine = """
+Em um teatro, a bilheteria tem porta para a rua. O camarim tem porta só para o corredor. Quem está no camarim pode pedir comida: alguém da produção sai, busca e volta. Da rua, ninguém bate direto no camarim.
+
+Se alguém abrir uma porta do camarim para a calçada, a placa "camarim" continua lá, e o lugar virou entrada.
+"""
+
+[preveja]
+intro = """
+**VPC** é a sua rede isolada na AWS. O **internet gateway** liga a VPC à internet nos dois sentidos. O **NAT gateway** deixa a parte privada iniciar conexões para fora e não aceita conexões iniciadas de fora.
+
+O código divide a rede e classifica cada parte pela rota padrão. É só cálculo: nenhuma rede é criada.
+"""
+codigo = '''
+from ipaddress import ip_network
+
+nomes = ["publica-a", "privada-a", "privada-b", "dados-a"]
+blocos = list(ip_network("10.20.0.0/16").subnets(new_prefix=24))[:4]
+rota_padrao = {"publica-a": "internet gateway", "privada-a": "NAT", "privada-b": "internet gateway"}
+
+for nome, bloco in zip(nomes, blocos):
+    porta = rota_padrao.get(nome, "nenhuma")
+    tipo = "PÚBLICA" if porta == "internet gateway" else "privada"
+    print(f"{nome} {bloco}: {tipo}, saída: {porta}")
+'''
+pergunta = "A sub-rede `privada-b` é pública ou privada?"
+resposta = "Pública. A rota padrão dela vai para o internet gateway. Alguém copiou a tabela errada, e o nome continuou dizendo privada. Uma máquina ali ainda precisaria de um endereço público e de uma regra que aceite a entrada para ser alcançada, mas uma das barreiras já caiu."
+
+[rodar]
+intro = "Compare o nome com o tipo em cada linha da saída. Um deles mente."
+
+[[linhas]]
+n = 1
+faz = "Traz a ferramenta de blocos de endereço."
+porque = "Ela garante partes que não se sobrepõem."
+[[linhas]]
+n = 3
+faz = "Lista os nomes das sub-redes."
+porque = "A letra no fim indica a zona. Cada sub-rede fica em uma zona só."
+[[linhas]]
+n = 4
+faz = "Corta a rede em blocos `/24` e usa os quatro primeiros."
+porque = "Cabem 256 blocos `/24` em um `/16`. Sobra espaço para crescer."
+[[linhas]]
+n = 5
+faz = "Diz para onde vai a rota padrão de cada uma."
+porque = "É esta linha que decide o que é público."
+[[linhas]]
+n = 7
+faz = "Junta cada nome com o seu bloco."
+porque = "`zip` para na lista mais curta."
+[[linhas]]
+n = 8
+faz = "Busca a saída, ou usa `nenhuma`."
+porque = "Um banco de dados costuma ficar sem saída para a internet."
+[[linhas]]
+n = 9
+faz = "Classifica pela rota."
+porque = "A regra não olha o nome em nenhum momento."
+[[linhas]]
+n = 10
+faz = "Mostra bloco, tipo e saída."
+porque = "Uma verificação assim cabe no teste de cada mudança de rede."
+
+[quebre]
+intro = "A equipe pediu mais uma sub-rede e escolheu um bloco que parecia livre. O `moto` imita a resposta da AWS."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    ec2 = boto3.client("ec2", region_name="us-east-1")
+    rede = ec2.create_vpc(CidrBlock="10.20.0.0/16")["Vpc"]["VpcId"]
+    ec2.create_subnet(VpcId=rede, CidrBlock="10.20.0.0/24")
+    ec2.create_subnet(VpcId=rede, CidrBlock="10.20.0.128/25")
+'''
+ler = "A última linha traz `InvalidSubnet.Conflict`: o bloco conflita com outra sub-rede. O `/24` vai de 0 a 255, e o `/25` pedido começa no 128, dentro dele."
+conserto = '''
+import boto3
+from ipaddress import ip_network
+from moto import mock_aws
+
+usados = [ip_network("10.20.0.0/24")]
+livre = next(b for b in ip_network("10.20.0.0/16").subnets(new_prefix=25)
+             if not any(b.overlaps(u) for u in usados))
+with mock_aws():
+    ec2 = boto3.client("ec2", region_name="us-east-1")
+    rede = ec2.create_vpc(CidrBlock="10.20.0.0/16")["Vpc"]["VpcId"]
+    nova = ec2.create_subnet(VpcId=rede, CidrBlock=str(livre))["Subnet"]
+    print(nova["CidrBlock"], "com", nova["AvailableIpAddressCount"], "endereços livres")
+'''
+porque = "O programa procura o primeiro bloco que não se sobrepõe aos usados. São 128 endereços menos 5 reservados pela AWS. O emulador confere os blocos, mas não carrega tráfego: rota errada e porta fechada não aparecem aqui."
+
+[agora]
+pedido = "Um NAT gateway zonal vive em uma zona. Compare dois desenhos com sub-redes privadas nas zonas a e b: um NAT só, na zona a; e um NAT por zona. A zona a cai. Quais sub-redes que ainda estão de pé perdem a saída?"
+dica = "Guarde, para cada zona, em que zona fica o NAT que ela usa."
+solucao = '''
+desenhos = {"um NAT": {"a": "a", "b": "a"}, "um por zona": {"a": "a", "b": "b"}}
+caiu = "a"
+for nome, nat_usado in desenhos.items():
+    de_pe = [zona for zona in nat_usado if zona != caiu]
+    sem_saida = [zona for zona in de_pe if nat_usado[zona] == caiu]
+    print(f"{nome}: de pé {de_pe}, sem saída {sem_saida}")
+'''
+explica = "Com um NAT só, a zona b está de pé e fica sem saída. Com um por zona, ela continua. O preço é pagar mais um gateway. A AWS também oferece hoje um NAT regional, que se espalha pelas zonas sozinho; confira o custo e o comportamento dele antes de escolher."
+
+[lembrar]
+resumo = "Leia a rota, não o nome; e ponha a saída na mesma zona de quem sai."
+[[lembrar.perguntas]]
+p = "O que o NAT gateway deixa passar?"
+r = "Conexões iniciadas de dentro e as respostas delas. Ninguém de fora consegue iniciar uma."
+[[lembrar.perguntas]]
+p = "Onde fica o NAT gateway zonal que atende sub-redes privadas?"
+r = "Em uma sub-rede pública, porque ele precisa da rota para o internet gateway."
+[[lembrar.perguntas]]
+p = "Um programa privado lê muitos dados do S3. O tráfego precisa passar pelo NAT?"
+r = "Não. Um endpoint de gateway cria uma rota direta para o S3, sem passar pelo NAT e sem o custo de processamento dele."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1918: Address Allocation for Private Internets"
+url = "https://www.rfc-editor.org/rfc/rfc1918"
+apoia = "As faixas de endereços para redes privadas, entre elas 10.0.0.0/8."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: NAT gateway basics"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html"
+apoia = "Cada NAT gateway zonal fica em uma zona; sem um por zona, a queda dela corta as outras."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Regional NAT gateways"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html"
+apoia = "A opção regional, que se expande pelas zonas."
+
+[[visuais]]
+id = "planta"
+secao = "imagine"
+titulo = "A porta para a rua faz a sub-rede ser pública"
+como = "Ilustração. A seta do alto tem dois sentidos: a internet alcança a parte pública. A parte privada só sai, passando pelo NAT. Os dados não têm porta."
+alt = "Internet ligada nos dois sentidos à sub-rede pública com o NAT; a sub-rede privada sai pelo NAT; a sub-rede de dados não tem ligação com fora"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="110" y="8" width="180" height="36" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="200.0" y="31.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">internet</text><rect x="20" y="70" width="360" height="222" rx="14" fill="#131b26" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="7 5"/><text x="362" y="90" text-anchor="end" font-size="16" fill="#a9b7c6">VPC</text><rect x="40" y="98" width="320" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="56" y="129" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">pública</text><rect x="250" y="106" width="90" height="34" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="295.0" y="128.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">NAT</text><path d="M150 98V46" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(150.0 46.0) rotate(-90)"/><path d="M130 44V96" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(130.0 96.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 44V96"/></circle><path d="M295 104V46" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(295.0 46.0) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M295 104V46"/></circle><rect x="40" y="170" width="320" height="50" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="56" y="201" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">privada</text><path d="M295 184V142" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(295.0 142.0) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.4s" begin="-0.5s" repeatCount="indefinite" path="M295 184V142"/></circle><text x="230" y="201" text-anchor="middle" font-size="16" fill="#a9b7c6">só sai</text><rect x="40" y="234" width="320" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="56" y="263" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">dados</text><text x="250" y="263" text-anchor="middle" font-size="16" fill="#a9b7c6">sem porta para fora</text></svg>
+'''
+[[visuais]]
+id = "rotas"
+secao = "linhas"
+titulo = "Três destinos para a rota padrão, três tipos de sub-rede"
+como = "Matriz. Leia a linha da rota padrão e veja o que ela permite. O nome da sub-rede não aparece."
+alt = "Com internet gateway entra e sai; com NAT só sai; sem rota nem entra nem sai"
+spec = '''
+{"type":"matrix","title":"","represents":"o que cada rota padrão permite","width":640,"labelWidth":190,"rows":["Internet gateway","NAT gateway","Sem rota"],"cols":["Inicia para fora","Recebe de fora"],"cells":{"Internet gateway|Inicia para fora":"sim","Internet gateway|Recebe de fora":"possível","NAT gateway|Inicia para fora":"sim","NAT gateway|Recebe de fora":"não","Sem rota|Inicia para fora":"não","Sem rota|Recebe de fora":"não"},"values":{"sim":"consumer","possível":"gold","não":"risk"},"legend":{"sim":"a rota permite","possível":"com endereço público e regra","não":"a rota não permite"}}
+'''

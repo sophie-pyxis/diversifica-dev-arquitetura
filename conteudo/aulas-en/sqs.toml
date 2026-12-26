@@ -1,0 +1,210 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The topic copies the message to everyone interested, and the queue keeps the copy until someone finishes the work. Whatever fails several times goes to a separate queue, to be investigated."
+imagine = """
+A restaurant kitchen gets an order and announces it once. The bar writes it on its own pad, and the oven writes it on its own. If the bar is running late, the oven does not wait.
+
+A slip with unreadable handwriting keeps coming back to the pile. After the second attempt, someone pins it on a separate board, for the manager to sort out.
+"""
+
+[preveja]
+intro = """
+**SNS** is the topic service and **SQS** is the queue service. The pattern is called **fan-out**: one announcement, several queues. The `RawMessageDelivery` option delivers the plain text.
+
+`moto` imitates delivery on the spot. In the real service, a standard queue can deliver more than once and out of order, and it needs a policy that accepts the topic.
+"""
+codigo = '''
+import boto3
+from moto import mock_aws
+
+def read(queue):
+    response = sqs.receive_message(QueueUrl=sqs.get_queue_url(QueueName=queue)["QueueUrl"])
+    return [m["Body"] for m in response.get("Messages", [])]
+
+with mock_aws():
+    sqs, sns = [boto3.client(name, region_name="us-east-1") for name in ("sqs", "sns")]
+    topic = sns.create_topic(Name="orders")["TopicArn"]
+    for queue in ["bar", "oven"]:
+        sqs.create_queue(QueueName=queue)
+        sns.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=f"arn:aws:sqs:us-east-1:123456789012:{queue}",
+                      Attributes={"RawMessageDelivery": "true"})
+    sns.publish(TopicArn=topic, Message="table 4: pizza and juice")
+    print("oven read:", read("oven"))
+    print("oven again:", read("oven"))
+    print("bar read:", read("bar"))
+'''
+pergunta = "The oven read the message first. When the bar reads, does it find its message or an empty queue?"
+resposta = "It finds the message. Each queue has its own copy. The oven's second read is empty for another reason: the message is hidden for a while, waiting for someone to confirm that they have finished."
+
+[rodar]
+intro = "There is one publication and three reads. Follow which queue each read is about."
+
+[[linhas]]
+n = 1
+faz = "Brings in the AWS library."
+porque = "It talks to both services."
+[[linhas]]
+n = 2
+faz = "Brings in the emulator."
+porque = "Topic and queues stay in memory."
+[[linhas]]
+n = 4
+faz = "Creates the read of a queue."
+porque = "The consumer fetches; the queue does not push."
+[[linhas]]
+n = 5
+faz = "Asks the queue for messages by its name."
+porque = "Each message received becomes invisible for a period."
+[[linhas]]
+n = 6
+faz = "Returns only the texts."
+porque = "With no messages, the `Messages` key does not even appear, hence the `get`."
+[[linhas]]
+n = 8
+faz = "Switches the emulator on."
+porque = "No request leaves the computer."
+[[linhas]]
+n = 9
+faz = "Creates the two clients."
+porque = "One for queues and one for topics."
+[[linhas]]
+n = 10
+faz = "Creates the topic and keeps its address."
+porque = "Whoever publishes knows only this address, never the queues."
+[[linhas]]
+n = 11
+faz = "Goes through the interested parties."
+porque = "A third one would go here, without touching the publisher."
+[[linhas]]
+n = 12
+faz = "Creates the queue."
+porque = "Each interested party has its own pace."
+[[linhas]]
+n = 13
+faz = "Subscribes the queue to the topic."
+porque = "`123456789012` is the emulator's made-up account."
+[[linhas]]
+n = 14
+faz = "Asks for the plain text."
+porque = "Without it, the message arrives wrapped in SNS JSON."
+[[linhas]]
+n = 15
+faz = "Publishes once."
+porque = "One call, two copies."
+[[linhas]]
+n = 16
+faz = "The oven reads."
+porque = "Its copy is hidden while it works."
+[[linhas]]
+n = 17
+faz = "The oven reads again."
+porque = "Nothing appears, and the message has not been deleted yet."
+[[linhas]]
+n = 18
+faz = "The bar reads its own queue."
+porque = "What the oven did changes nothing here."
+
+[quebre]
+intro = "A message arrived damaged, and the program fails every time it reads it. Without confirmation, it comes back. The invisibility time was set to zero so that the lesson does not wait."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs = boto3.client("sqs", region_name="us-east-1")
+    queue = sqs.create_queue(QueueName="oven", Attributes={"VisibilityTimeout": "0"})["QueueUrl"]
+    sqs.send_message(QueueUrl=queue, MessageBody="table ?: %%%")
+    for attempt in range(1, 5):
+        received = sqs.receive_message(QueueUrl=queue).get("Messages", [])
+        print(f"attempt {attempt}: {len(received)} message, failed again")
+'''
+ler = "Four attempts, four failures, and the message is still in the queue. It would spend processing until its retention period ran out, 4 days by default, and then vanish without anyone knowing which order it was."
+conserto = '''
+import json
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs = boto3.client("sqs", region_name="us-east-1")
+    board = sqs.create_queue(QueueName="oven-failures")["QueueUrl"]
+    rule = {"deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:oven-failures", "maxReceiveCount": "2"}
+    queue = sqs.create_queue(QueueName="oven", Attributes={"VisibilityTimeout": "0", "RedrivePolicy": json.dumps(rule)})["QueueUrl"]
+    sqs.send_message(QueueUrl=queue, MessageBody="table ?: %%%")
+    for attempt in range(1, 4):
+        print(f"attempt {attempt}:", len(sqs.receive_message(QueueUrl=queue).get("Messages", [])))
+    print("to investigate:", sqs.receive_message(QueueUrl=board)["Messages"][0]["Body"])
+'''
+porque = "After 2 reads without confirmation, the message goes to the **dead-letter queue**, the DLQ. It needs an alert and a person in charge. Without them, it is only a quieter place to lose orders."
+
+[agora]
+pedido = "**EventBridge** picks the destination by the content of the event. Create a rule that sends to the `management` queue only the orders with a total above 500. Send one of 80 and one of 900 and show what arrived."
+dica = "The numeric pattern is written `{\"numeric\": [\">\", 500]}`. The order arrives inside the `detail` field."
+solucao = '''
+import json
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs, events = [boto3.client(name, region_name="us-east-1") for name in ("sqs", "events")]
+    queue = sqs.create_queue(QueueName="management")["QueueUrl"]
+    pattern = {"source": ["restaurant"], "detail": {"total": [{"numeric": [">", 500]}]}}
+    events.put_rule(Name="large-order", EventPattern=json.dumps(pattern))
+    events.put_targets(Rule="large-order", Targets=[{"Id": "1", "Arn": "arn:aws:sqs:us-east-1:123456789012:management"}])
+    for total in [80, 900]:
+        events.put_events(Entries=[{"Source": "restaurant", "DetailType": "order", "Detail": json.dumps({"total": total})}])
+    received = sqs.receive_message(QueueUrl=queue, MaxNumberOfMessages=10)["Messages"]
+    print([json.loads(m["Body"])["detail"] for m in received])
+'''
+explica = "Only the 900 one arrives. The condition stayed out of the restaurant's code, and management can change the limit without a new release. A faulty rule also fails in silence: an event that matches nothing is discarded."
+
+[lembrar]
+resumo = "The topic copies, the queue keeps, the DLQ sets aside what cannot be fixed automatically."
+[[lembrar.perguntas]]
+p = "What does the consumer do when it finishes?"
+r = "It deletes the message with the receipt that came with the read. Only then does it stop coming back."
+[[lembrar.perguntas]]
+p = "The work takes 2 minutes and the invisibility is 30 seconds. What happens?"
+r = "Another consumer gets the same message before the end. Raise the time limit and make the work safe to repeat."
+[[lembrar.perguntas]]
+p = "SQS, SNS or EventBridge?"
+r = "One job for one group: a queue. A copy for each interested party: a topic. A destination chosen by the content: EventBridge. They work together."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SQS: Using dead-letter queues"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+apoia = "The maximum number of reads before the message is set aside."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SQS: Visibility timeout"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+apoia = "The default of 30 seconds and the return of a message that was not deleted."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SNS: Subscribing an SQS queue to a topic"
+url = "https://docs.aws.amazon.com/sns/latest/dg/subscribe-sqs-queue-to-sns-topic.html"
+apoia = "The policy that lets the topic write to the queue."
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster, Felber, Guerraoui and Kermarrec (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Publish and subscribe separates sender and receiver in space, in time and in waiting. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "One announcement, two pads and a board for what fails"
+como = "Illustration. The bell is the topic. Each pad is a queue with its own copy. The slip that fails twice drops to the red board."
+alt = "A bell sends copies to two pads, bar and oven; from the oven a dashed arrow leads to the failures board"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M30 116Q30 66 70 62Q110 66 110 116L120 130H20Z" fill="#facc15"/><circle cx="70" cy="56" r="7" fill="#facc15"/><circle cx="70" cy="138" r="8" fill="#c9a313"/><text x="70" y="170" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">topic</text><path d="M124 92L198 58" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(198.0 58.0) rotate(-25)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 92L198 58"/></circle><path d="M124 108L198 136" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(198.0 136.0) rotate(21)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 108L198 136"/></circle><rect x="204" y="18" width="110" height="66" rx="6" fill="#f3ead2"/><path d="M216 13v12M234 13v12M252 13v12M270 13v12M288 13v12M304 13v12" stroke="#8a6d3b" stroke-width="4"/><text x="259" y="52" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700">bar</text><text x="259" y="74" text-anchor="middle" font-size="15" fill="#1d2630">its own copy</text><rect x="204" y="100" width="110" height="66" rx="6" fill="#f3ead2"/><path d="M216 95v12M234 95v12M252 95v12M270 95v12M288 95v12M304 95v12" stroke="#8a6d3b" stroke-width="4"/><text x="259" y="134" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700">oven</text><text x="259" y="156" text-anchor="middle" font-size="15" fill="#1d2630">its own copy</text><path d="M259 168V200" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(259.0 200.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M259 168V200"/></circle><rect x="180" y="204" width="160" height="46" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="260.0" y="232.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">failures (DLQ)</text><text x="352" y="190" text-anchor="middle" font-size="16" fill="#fb8b8b">2 failures</text><path d="M328 50L335.5 58.0L348 42.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M328 130L335.5 138.0L348 122.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "mensagem"
+secao = "quebre"
+titulo = "A message leaves the queue only when deleted or set aside"
+como = "States. Start at \"In queue\". Without confirmation in time, it goes back to the start."
+alt = "In queue goes to invisible when read; from invisible it goes to deleted when the work finishes; from the queue it goes to the DLQ after 2 failures"
+spec = '''
+{"type":"state","title":"","represents":"the life of a message","states":[{"id":"f","label":"In queue","col":0,"row":0,"initial":true},{"id":"i","label":"Invisible","col":1,"row":0},{"id":"d","label":"DLQ","col":0,"row":1,"final":true},{"id":"a","label":"Deleted","col":1,"row":1,"final":true}],"transitions":[{"from":"f","to":"i","label":"read"},{"from":"i","to":"a","label":"finished"},{"from":"f","to":"d","label":"2 failures"}]}
+'''

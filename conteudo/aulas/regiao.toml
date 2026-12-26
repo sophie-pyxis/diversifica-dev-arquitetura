@@ -1,0 +1,151 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Domínio de falha é o conjunto de coisas que caem juntas. Duas cópias só protegem você se estiverem em domínios diferentes, para a falha que você quer aguentar."
+imagine = """
+Um coral guarda as partituras em duas pastas. Se as duas ficam no mesmo armário, uma goteira estraga as duas. Em armários diferentes da mesma sala, uma goteira estraga uma. Um incêndio no prédio leva as duas.
+
+Na nuvem, o armário é a **zona de disponibilidade**, um ou mais datacenters com energia e rede próprias. O prédio é a **região**, uma área geográfica com várias zonas.
+"""
+
+[preveja]
+intro = "Três desenhos do mesmo serviço, cada um com duas cópias. O código derruba uma zona e depois a região inteira."
+codigo = '''
+desenhos = {
+    "mesma zona": [("sul", "a"), ("sul", "a")],
+    "duas zonas": [("sul", "a"), ("sul", "b")],
+    "duas regiões": [("sul", "a"), ("norte", "a")],
+}
+falhas = {"zona a do sul": lambda c: c == ("sul", "a"), "região sul": lambda c: c[0] == "sul"}
+
+for falha, atinge in falhas.items():
+    for nome, copias in desenhos.items():
+        de_pe = [copia for copia in copias if not atinge(copia)]
+        print(f"Cai a {falha} | {nome}: sobram {len(de_pe)} de {len(copias)}")
+'''
+pergunta = "Quando cai a região sul, quantas cópias sobram no desenho de duas zonas: 0, 1 ou 2?"
+resposta = "Nenhuma. As duas zonas estão na região que caiu. Esse desenho aguenta a queda de uma zona e perde tudo na queda da região. Só o de duas regiões mantém uma cópia nos dois casos."
+
+[rodar]
+intro = "Siga a variável `de_pe`. Compare o desenho \"duas zonas\" na primeira falha e na segunda."
+
+[[linhas]]
+n = 1
+faz = "Abre os três desenhos."
+porque = "Todos têm duas cópias e pagam por duas. O lugar é a única diferença."
+[[linhas]]
+n = 2
+faz = "Põe as duas cópias na mesma zona."
+porque = "É o que acontece quando ninguém escolhe a zona."
+[[linhas]]
+n = 3
+faz = "Espalha as cópias em duas zonas da mesma região."
+porque = "As zonas ficam perto o bastante para gravar nas duas ao mesmo tempo."
+[[linhas]]
+n = 4
+faz = "Espalha as cópias em duas regiões."
+porque = "A distância protege mais e atrasa a cópia dos dados."
+[[linhas]]
+n = 6
+faz = "Descreve cada falha como uma função que diz quem é atingido."
+porque = "Uma falha de zona atinge um par exato. Uma falha de região atinge todas as zonas dela."
+[[linhas]]
+n = 8
+faz = "Percorre as falhas."
+porque = "A pergunta certa é \"que falha?\", antes de \"quantas cópias?\"."
+[[linhas]]
+n = 9
+faz = "Percorre os desenhos."
+porque = "Todo desenho é testado contra toda falha."
+[[linhas]]
+n = 10
+faz = "Guarda as cópias que a falha não atingiu."
+porque = "`atinge` é a função da falha atual."
+[[linhas]]
+n = 11
+faz = "Mostra quantas sobraram."
+porque = "Zero significa serviço fora do ar."
+
+[quebre]
+intro = "Agora há cópias em duas zonas, mas as duas usam o mesmo banco de dados, que está na zona a."
+codigo = '''
+copias = {"loja-1": "a", "loja-2": "b"}
+banco = "a"
+zona_caida = "a"
+
+de_pe = [nome for nome, zona in copias.items() if zona != zona_caida]
+print("Cópias de pé:", de_pe)
+print("Serviço no ar:", len(de_pe) > 0)
+'''
+ler = "O programa diz que o serviço está no ar, porque `loja-2` sobrou. Mas `banco` nunca foi consultado, e ele caiu com a zona a. A loja responde e não consegue vender. O teste olhou as cópias e esqueceu a dependência das duas."
+conserto = '''
+copias = {"loja-1": "a", "loja-2": "b"}
+banco = {"principal": "a", "reserva": "b"}
+zona_caida = "a"
+
+lojas = [nome for nome, zona in copias.items() if zona != zona_caida]
+bancos = [nome for nome, zona in banco.items() if zona != zona_caida]
+print("De pé:", lojas, bancos)
+print("Serviço no ar:", bool(lojas and bancos))
+'''
+porque = "O banco ganhou uma reserva em outra zona, e o teste passou a exigir as duas partes. O mesmo exame vale para nome, identidade e rede, que muitas vezes são compartilhados sem ninguém notar."
+
+[agora]
+pedido = "Cada zona funciona 99,9% do tempo, e o serviço usa duas. As duas dependem de um mesmo componente que funciona 99,95%. Calcule a disponibilidade das duas zonas juntas, a do conjunto e as horas fora do ar em um ano de 8.760 horas. Suponha falhas independentes. Os números são inventados."
+dica = "As duas zonas só falham juntas com chance `0.001 * 0.001`. Depois multiplique pelo componente comum."
+solucao = '''
+zona = 0.999
+comum = 0.9995
+duas = 1 - (1 - zona) ** 2
+conjunto = duas * comum
+print(f"Duas zonas: {duas:.4%}")
+print(f"Conjunto: {conjunto:.4%}")
+print(f"Fora do ar: {8760 * (1 - conjunto):.1f} horas por ano")
+'''
+explica = "As duas zonas chegam a 99,9999%, mas o conjunto fica em 99,9499%, com 4,4 horas fora do ar. O componente comum manda no resultado. Na vida real as falhas de zona não são totalmente independentes, então o número verdadeiro tende a ser pior."
+
+[lembrar]
+resumo = "Antes de contar cópias, pergunte o que derruba todas elas de uma vez."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre região e zona?"
+r = "A região é uma área geográfica. A zona é um ou mais datacenters separados dentro dela, com energia e rede próprias."
+[[lembrar.perguntas]]
+p = "Duas zonas protegem contra a queda da região?"
+r = "Não. As duas estão dentro dela."
+[[lembrar.perguntas]]
+p = "Por que nem todo sistema usa duas regiões?"
+r = "Custa mais, e a distância atrasa a cópia dos dados. Na volta, alguém precisa decidir o que fazer com o que não foi copiado a tempo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Fault Isolation Boundaries: Availability Zones"
+url = "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+apoia = "Zonas com energia e rede separadas, a até cerca de 100 km uma da outra, perto o bastante para cópia síncrona."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gunawi e outros (2016), Why Does the Cloud Stop Computing?"
+url = "https://doi.org/10.1145/2987550.2987583"
+apoia = "O estudo de quedas públicas de serviços de internet e a pergunta sobre por que a redundância não evitou todas. DOI 10.1145/2987550.2987583."
+[[fontes]]
+tipo = "autora"
+texto = "C4 de implantação. Duas réplicas podem cair juntas?"
+url = "https://dev.to/sophie-pyxis/c4-de-implantacao-duas-replicas-podem-cair-juntas-2gn9"
+apoia = "Um ensaio de queda de zona em que as duas réplicas dependem da mesma peça."
+
+[[visuais]]
+id = "alcance"
+secao = "imagine"
+titulo = "Cada moldura é um tamanho de falha"
+como = "Ilustração. A moldura de fora é a região, as de dentro são as zonas. O X marca o que caiu. A cópia no norte continua de pé quando todo o sul cai."
+alt = "Região sul com zonas a e b, cada uma com uma cópia, e região norte com uma terceira cópia ligada por uma seta tracejada"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="14" width="250" height="205" rx="14" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="135" y="38" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">Região sul</text><rect x="24" y="52" width="104" height="152" rx="12" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="76" y="74" text-anchor="middle" font-size="16" fill="#f472b6">zona a</text><rect x="142" y="52" width="104" height="152" rx="12" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="194" y="74" text-anchor="middle" font-size="16" fill="#34d399">zona b</text><rect x="32" y="100" width="88" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="76.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">cópia 1</text><rect x="150" y="100" width="88" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="194.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">cópia 2</text><path d="M64 166L88 190M88 166L64 190" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M182 178L191.0 187.6L206 168.4" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 126H150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(150.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M120 126H150"/></circle><rect x="286" y="14" width="104" height="205" rx="14" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="338" y="38" text-anchor="middle" font-size="17" fill="#c084fc" font-weight="700">Norte</text><rect x="296" y="100" width="84" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="338.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">cópia 3</text><path d="M326 178L335.0 187.6L350 168.4" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M238 126H296" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#c084fc" transform="translate(296.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M238 126H296"/></circle><text x="200" y="246" text-anchor="middle" font-size="15" fill="#a9b7c6">perto: cópia na hora; longe: cópia com atraso</text></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "Quem está no mesmo ramo cai junto"
+como = "Árvore. Escolha uma caixa e imagine que ela caiu: tudo o que está abaixo cai com ela."
+alt = "Serviço com região sul, dividida em zona a e zona b, e região norte, com a sua zona a"
+spec = '''
+{"type":"tree","title":"","represents":"os domínios de falha da aula","tipos":{"platform":"Sistema","app":"Área","gold":"Datacenters"},"nodes":[{"id":"r","label":"Serviço","kind":"platform"},{"id":"s","label":"Região sul","parent":"r","kind":"app"},{"id":"n","label":"Região norte","parent":"r","kind":"app"},{"id":"a","label":"Zona a","parent":"s","kind":"gold"},{"id":"b","label":"Zona b","parent":"s","kind":"gold"},{"id":"c","label":"Zona a","parent":"n","kind":"gold"}]}
+'''

@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An emulator answers like the cloud on your own computer, for free and without risk. It proves that your code builds the right requests. Permissions, timing, cost and limits need another kind of proof."
+imagine = """
+A flight simulator trains take-off, the instrument panel and emergencies. Nobody burns fuel, and a mistake ends with a button. The crew comes out of it better.
+
+Even so, nobody carries passengers on simulator training alone. It does not have that day's wind or the wet runway. The school knows by heart what it does not show, and tests that in another way.
+"""
+
+[preveja]
+intro = """
+`moto` imitates AWS services inside the program. Azurite plays the same part for some of Azure's storage. The code creates a bucket and attaches a **policy** to it, a text with access rules, that denies everything to everyone.
+
+No real cloud is used.
+"""
+codigo = '''
+import json
+import boto3
+from botocore.exceptions import ClientError
+from moto import mock_aws
+
+rule = {"Effect": "Deny", "Principal": "*", "Action": "s3:*",
+        "Resource": ["arn:aws:s3:::minutes", "arn:aws:s3:::minutes/*"]}
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="minutes")
+    s3.put_bucket_policy(Bucket="minutes", Policy=json.dumps({"Statement": [rule]}))
+    listing = s3.list_objects_v2(Bucket="minutes")["ResponseMetadata"]["HTTPStatusCode"]
+    print("list:", listing)
+    try:
+        s3.put_object(Bucket="minutes", Key="may.txt", Body=b"notes")
+    except ClientError as error:
+        print("write:", error.response["Error"]["Code"])
+'''
+pergunta = "The policy denies everything. In the emulator, what happens: both actions are denied, neither is, or only one?"
+resposta = "Only one. Writing returns 403, which means access denied. Listing returns 200, which means success, although the policy denies that action too. At AWS, an explicit deny applies to both. Anyone who trusted the 200 would carry a mistake into production."
+
+[rodar]
+intro = "Compare the two lines of output with the `\"s3:*\"` in the rule. The asterisk includes listing."
+
+[[linhas]]
+n = 1
+faz = "Brings in JSON."
+porque = "The policy travels as JSON text."
+[[linhas]]
+n = 2
+faz = "Brings in the library that talks to AWS."
+porque = "It is the same one used in production, which is why the test is worth something."
+[[linhas]]
+n = 3
+faz = "Brings in the error that the services return."
+porque = "Its code gives the reason for the refusal."
+[[linhas]]
+n = 4
+faz = "Brings in the emulator."
+porque = "It swaps the destination of the requests for an imitation in memory."
+[[linhas]]
+n = 6
+faz = "Writes the rule that denies every S3 action."
+porque = "`Principal` with an asterisk means everyone."
+[[linhas]]
+n = 7
+faz = "Applies the rule to the bucket and to its objects."
+porque = "They are two different addresses: one ends at the name, the other in `/*`."
+[[linhas]]
+n = 8
+faz = "Switches the emulator on in this block."
+porque = "Outside it, the library would try the real cloud."
+[[linhas]]
+n = 9
+faz = "Creates the client."
+porque = "The region is required, even in the imitation."
+[[linhas]]
+n = 10
+faz = "Creates the bucket."
+porque = "It disappears when the block ends."
+[[linhas]]
+n = 11
+faz = "Attaches the policy to the bucket."
+porque = "The emulator accepts and stores the text. Storing it is not the same as enforcing it."
+[[linhas]]
+n = 12
+faz = "Asks for the list of objects and keeps the response code."
+porque = "This action should be denied."
+[[linhas]]
+n = 13
+faz = "Shows the response code."
+porque = "200 is what reveals the gap."
+[[linhas]]
+n = 14
+faz = "Prepares the second attempt."
+porque = "We expect a refusal, so it is handled."
+[[linhas]]
+n = 15
+faz = "Tries to write an object."
+porque = "Here the emulator does check the policy."
+[[linhas]]
+n = 16
+faz = "Receives the refusal."
+porque = "Only this type of error is handled. Any other would stay visible."
+[[linhas]]
+n = 17
+faz = "Shows the error code."
+porque = "The emulator writes `403`; the real S3 uses `AccessDenied`. Even the text of the error differs."
+
+[quebre]
+intro = "The team created a user with no permissions at all and wants to prove that she cannot create buckets."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    iam = boto3.client("iam", region_name="us-east-1")
+    iam.create_user(UserName="visitor")
+    key = iam.create_access_key(UserName="visitor")["AccessKey"]
+    s3 = boto3.client("s3", region_name="us-east-1", aws_access_key_id=key["AccessKeyId"],
+                      aws_secret_access_key=key["SecretAccessKey"])
+    response = s3.create_bucket(Bucket="should-not-exist")
+    print("created:", response["ResponseMetadata"]["HTTPStatusCode"])
+'''
+ler = "The output is 200: the user with no permissions created a bucket. `moto` does not check permissions unless you ask it to. A test that passes here says only that the request was well formed."
+conserto = '''
+import boto3
+from botocore.exceptions import ClientError
+from moto import mock_aws
+from moto.core import set_initial_no_auth_action_count
+
+@mock_aws
+@set_initial_no_auth_action_count(2)
+def attempt():
+    iam = boto3.client("iam", region_name="us-east-1")
+    iam.create_user(UserName="visitor")
+    key = iam.create_access_key(UserName="visitor")["AccessKey"]
+    s3 = boto3.client("s3", region_name="us-east-1", aws_access_key_id=key["AccessKeyId"],
+                      aws_secret_access_key=key["SecretAccessKey"])
+    s3.create_bucket(Bucket="should-not-exist")
+
+try:
+    attempt()
+except ClientError as error:
+    print("refused:", error.response["Error"]["Code"])
+'''
+porque = "The decorator lets the first two calls through, which set up the user, and checks the ones that follow. The `moto` documentation itself calls this check very basic. It catches gross errors; the proof of access happens in a real test account."
+
+[agora]
+pedido = "Draw up the test plan for a service. There are seven risks: malformed request, business rule, permission, latency, quota, cost and loss of a zone. The emulator covers the first two. A real test account covers the first two, permission and latency. Show what each layer adds and what nobody covered."
+dica = "Sets solve this with subtraction. Use `sorted` to give the output a fixed order."
+solucao = '''
+risks = {"request", "rule", "permission", "latency", "quota", "cost", "zone"}
+layers = {
+    "emulator": {"request", "rule"},
+    "test account": {"request", "rule", "permission", "latency"},
+}
+covered = set()
+for layer, covers in layers.items():
+    print(layer, "adds", sorted(covers - covered))
+    covered |= covers
+print("still to prove:", sorted(risks - covered))
+'''
+explica = "Cost, quota and zone are missing. They need other examinations: a price estimate, a look at the account's limits and a failure rehearsal. Latency measured in a test account also counts only for a load and region similar to the real ones."
+
+[lembrar]
+resumo = "Next to each emulator test, write down what it did not prove."
+[[lembrar.perguntas]]
+p = "What does an emulator test prove well?"
+r = "That the code calls the right operation, with the right fields, and handles the responses you provoked."
+[[lembrar.perguntas]]
+p = "Name four things it does not show."
+r = "Full permissions, latency, cost and quota. Zone failures and copying delays are also left out."
+[[lembrar.perguntas]]
+p = "The emulator differs from the real thing. Is it worth using?"
+r = "Yes. It runs in seconds, without credentials and on every change. The mistake is stopping there."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Spadini, Aniche, Bruntink and Bacchelli (2018), Mock objects for testing java systems"
+url = "https://doi.org/10.1007/s10664-018-9663-0"
+apoia = "How and why teams replace dependencies in tests, and the challenge of keeping the stand-in faithful to the original. DOI 10.1007/s10664-018-9663-0."
+[[fontes]]
+tipo = "oficial"
+texto = "Moto: IAM-like Access Control"
+url = "https://docs.getmoto.org/en/latest/docs/iam.html"
+apoia = "Permission checking exists, has to be switched on and is described as very basic."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azurite"
+url = "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite"
+apoia = "The services Azurite covers and how it differs from real storage."
+
+[[visuais]]
+id = "simulador"
+secao = "imagine"
+titulo = "The panel is the same; the sky outside does not exist"
+como = "Illustration. Inside the cockpit, what the emulator trains. Outside, with a dashed line, what it does not show."
+alt = "A simulator cockpit with requests, responses and errors ticked, and four dashed clouds outside it: permission, latency, cost and quota"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M20 210V92Q20 40 72 40H150Q196 40 206 86L222 150V210Z" fill="#16283f" stroke="#6aaeff" stroke-width="3"/><path d="M150 58Q180 60 188 92L198 132H150Z" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><path d="M60 210L44 244M182 210L198 244M30 246H212" stroke="#6aaeff" stroke-width="4" stroke-linecap="round"/><path d="M34 86L40.0 92.4L50 79.6" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="92" text-anchor="start" font-size="17" fill="#e6edf3" font-weight="700">requests</text><path d="M34 130L40.0 136.4L50 123.6" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="136" text-anchor="start" font-size="17" fill="#e6edf3" font-weight="700">replies</text><path d="M34 174L40.0 180.4L50 167.6" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="180" text-anchor="start" font-size="17" fill="#e6edf3" font-weight="700">errors</text><rect x="262" y="20" width="126" height="40" rx="20" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="325.0" y="45.6" text-anchor="middle" font-size="16" fill="#e6edf3">permission</text><rect x="262" y="78" width="126" height="40" rx="20" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="325.0" y="103.6" text-anchor="middle" font-size="16" fill="#e6edf3">latency</text><rect x="262" y="136" width="126" height="40" rx="20" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="325.0" y="161.6" text-anchor="middle" font-size="16" fill="#e6edf3">cost</text><rect x="262" y="194" width="126" height="40" rx="20" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="325.0" y="219.6" text-anchor="middle" font-size="16" fill="#e6edf3">quota</text><path d="M224 110H256" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M235 102L251 118M251 102L235 118" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "agora"
+titulo = "Each layer proves a little more and costs a little more"
+como = "Pyramid. The base runs many times, on your computer. The top runs a few times, in the real cloud."
+alt = "Three levels: the emulator at the base, the test account in the middle and the failure rehearsal at the top"
+spec = '''
+{"type":"pyramid","title":"","represents":"where to prove each risk","width":560,"levels":[{"label":"Failure rehearsal","sub":"loss of a zone"},{"label":"Test account","sub":"permission and latency"},{"label":"Emulator","sub":"request and rule"}]}
+'''

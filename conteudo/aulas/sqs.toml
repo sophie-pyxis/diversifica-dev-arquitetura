@@ -1,0 +1,210 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O tópico copia a mensagem para cada interessado, e a fila guarda a cópia até alguém terminar o trabalho. O que falha várias vezes vai para uma fila separada, para ser investigado."
+imagine = """
+A cozinha de um restaurante recebe um pedido e o anuncia uma vez. O bar anota no bloco dele, e o forno anota no dele. Se o bar está atrasado, o forno não espera.
+
+Um papel com letra ilegível volta para a pilha toda hora. Depois da segunda tentativa, alguém o espeta em um quadro separado, para a gerente resolver.
+"""
+
+[preveja]
+intro = """
+**SNS** é o serviço de tópicos e **SQS**, o de filas. O padrão se chama **fan-out**: um anúncio, várias filas. A opção `RawMessageDelivery` entrega o texto puro.
+
+O `moto` imita a entrega na hora. No serviço real, a fila padrão pode entregar mais de uma vez e fora de ordem, e precisa de uma política que aceite o tópico.
+"""
+codigo = '''
+import boto3
+from moto import mock_aws
+
+def ler(fila):
+    resposta = sqs.receive_message(QueueUrl=sqs.get_queue_url(QueueName=fila)["QueueUrl"])
+    return [m["Body"] for m in resposta.get("Messages", [])]
+
+with mock_aws():
+    sqs, sns = [boto3.client(nome, region_name="us-east-1") for nome in ("sqs", "sns")]
+    topico = sns.create_topic(Name="pedidos")["TopicArn"]
+    for fila in ["bar", "forno"]:
+        sqs.create_queue(QueueName=fila)
+        sns.subscribe(TopicArn=topico, Protocol="sqs", Endpoint=f"arn:aws:sqs:us-east-1:123456789012:{fila}",
+                      Attributes={"RawMessageDelivery": "true"})
+    sns.publish(TopicArn=topico, Message="mesa 4: pizza e suco")
+    print("forno leu:", ler("forno"))
+    print("forno de novo:", ler("forno"))
+    print("bar leu:", ler("bar"))
+'''
+pergunta = "O forno leu a mensagem primeiro. Quando o bar lê, encontra a mensagem dele ou uma fila vazia?"
+resposta = "Encontra a mensagem. Cada fila tem a própria cópia. A segunda leitura do forno vem vazia por outro motivo: a mensagem está escondida por um tempo, à espera de alguém confirmar que terminou."
+
+[rodar]
+intro = "Há uma publicação e três leituras. Siga de que fila cada leitura fala."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca da AWS."
+porque = "Ela fala com os dois serviços."
+[[linhas]]
+n = 2
+faz = "Traz o emulador."
+porque = "Tópico e filas ficam na memória."
+[[linhas]]
+n = 4
+faz = "Cria a leitura de uma fila."
+porque = "O consumidor busca; a fila não empurra."
+[[linhas]]
+n = 5
+faz = "Pede mensagens à fila pelo nome."
+porque = "Cada mensagem recebida fica invisível por um prazo."
+[[linhas]]
+n = 6
+faz = "Devolve só os textos."
+porque = "Sem mensagens, a chave `Messages` nem aparece, por isso o `get`."
+[[linhas]]
+n = 8
+faz = "Liga o emulador."
+porque = "Nenhum pedido sai do computador."
+[[linhas]]
+n = 9
+faz = "Cria os dois clientes."
+porque = "Um para filas e outro para tópicos."
+[[linhas]]
+n = 10
+faz = "Cria o tópico e guarda o endereço."
+porque = "Quem publica só conhece este endereço, nunca as filas."
+[[linhas]]
+n = 11
+faz = "Percorre os interessados."
+porque = "Um terceiro entraria aqui, sem mexer em quem publica."
+[[linhas]]
+n = 12
+faz = "Cria a fila."
+porque = "Cada interessado tem o próprio ritmo."
+[[linhas]]
+n = 13
+faz = "Inscreve a fila no tópico."
+porque = "`123456789012` é a conta fictícia do emulador."
+[[linhas]]
+n = 14
+faz = "Pede o texto puro."
+porque = "Sem isso, a mensagem chega embrulhada em um JSON do SNS."
+[[linhas]]
+n = 15
+faz = "Publica uma vez."
+porque = "Uma chamada, duas cópias."
+[[linhas]]
+n = 16
+faz = "O forno lê."
+porque = "A cópia dele fica escondida enquanto ele trabalha."
+[[linhas]]
+n = 17
+faz = "O forno lê outra vez."
+porque = "Nada aparece, e a mensagem ainda não foi apagada."
+[[linhas]]
+n = 18
+faz = "O bar lê a fila dele."
+porque = "O que o forno fez não muda nada aqui."
+
+[quebre]
+intro = "Uma mensagem veio com defeito, e o programa falha sempre que a lê. Sem confirmação, ela volta. O tempo de invisibilidade foi posto em zero para a aula não esperar."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs = boto3.client("sqs", region_name="us-east-1")
+    fila = sqs.create_queue(QueueName="forno", Attributes={"VisibilityTimeout": "0"})["QueueUrl"]
+    sqs.send_message(QueueUrl=fila, MessageBody="mesa ?: %%%")
+    for tentativa in range(1, 5):
+        lidas = sqs.receive_message(QueueUrl=fila).get("Messages", [])
+        print(f"tentativa {tentativa}: {len(lidas)} mensagem, falhou de novo")
+'''
+ler = "Quatro tentativas, quatro falhas, e a mensagem continua na fila. Ela gastaria processamento até vencer o prazo de guarda, que por padrão é de 4 dias, e então sumiria sem ninguém saber que pedido era."
+conserto = '''
+import json
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs = boto3.client("sqs", region_name="us-east-1")
+    quadro = sqs.create_queue(QueueName="forno-falhas")["QueueUrl"]
+    regra = {"deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789012:forno-falhas", "maxReceiveCount": "2"}
+    fila = sqs.create_queue(QueueName="forno", Attributes={"VisibilityTimeout": "0", "RedrivePolicy": json.dumps(regra)})["QueueUrl"]
+    sqs.send_message(QueueUrl=fila, MessageBody="mesa ?: %%%")
+    for tentativa in range(1, 4):
+        print(f"tentativa {tentativa}:", len(sqs.receive_message(QueueUrl=fila).get("Messages", [])))
+    print("para investigar:", sqs.receive_message(QueueUrl=quadro)["Messages"][0]["Body"])
+'''
+porque = "Depois de 2 leituras sem confirmação, a mensagem vai para a **fila de mensagens mortas**, a DLQ. Ela precisa de um alarme e de uma pessoa responsável. Sem isso, é só um lugar mais calmo para perder pedidos."
+
+[agora]
+pedido = "O **EventBridge** escolhe o destino pelo conteúdo do evento. Crie uma regra que mande para a fila `gerencia` só os pedidos com total acima de 500. Envie um de 80 e um de 900 e mostre o que chegou."
+dica = "O padrão numérico se escreve `{\"numeric\": [\">\", 500]}`. O pedido chega dentro do campo `detail`."
+solucao = '''
+import json
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    sqs, eventos = [boto3.client(nome, region_name="us-east-1") for nome in ("sqs", "events")]
+    fila = sqs.create_queue(QueueName="gerencia")["QueueUrl"]
+    padrao = {"source": ["restaurante"], "detail": {"total": [{"numeric": [">", 500]}]}}
+    eventos.put_rule(Name="pedido-grande", EventPattern=json.dumps(padrao))
+    eventos.put_targets(Rule="pedido-grande", Targets=[{"Id": "1", "Arn": "arn:aws:sqs:us-east-1:123456789012:gerencia"}])
+    for total in [80, 900]:
+        eventos.put_events(Entries=[{"Source": "restaurante", "DetailType": "pedido", "Detail": json.dumps({"total": total})}])
+    lidas = sqs.receive_message(QueueUrl=fila, MaxNumberOfMessages=10)["Messages"]
+    print([json.loads(m["Body"])["detail"] for m in lidas])
+'''
+explica = "Só o de 900 chega. A condição ficou fora do código do restaurante, e a gerência pode mudar o limite sem uma nova publicação. Uma regra com erro também falha calada: o evento que não casa com nada é descartado."
+
+[lembrar]
+resumo = "Tópico copia, fila guarda, DLQ separa o que não tem conserto automático."
+[[lembrar.perguntas]]
+p = "O que o consumidor faz ao terminar?"
+r = "Apaga a mensagem com o recibo que veio na leitura. Só então ela deixa de voltar."
+[[lembrar.perguntas]]
+p = "O trabalho leva 2 minutos e a invisibilidade é de 30 segundos. O que acontece?"
+r = "Outro consumidor recebe a mesma mensagem antes do fim. Aumente o prazo e faça o trabalho aceitar repetição."
+[[lembrar.perguntas]]
+p = "SQS, SNS ou EventBridge?"
+r = "Um trabalho para um grupo: fila. Uma cópia para cada interessado: tópico. Destino escolhido pelo conteúdo: EventBridge. Eles se combinam."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SQS: Using dead-letter queues"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+apoia = "O número máximo de leituras antes de separar a mensagem."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SQS: Visibility timeout"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+apoia = "O padrão de 30 segundos e a volta da mensagem não apagada."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon SNS: Subscribing an SQS queue to a topic"
+url = "https://docs.aws.amazon.com/sns/latest/dg/subscribe-sqs-queue-to-sns-topic.html"
+apoia = "A política que permite ao tópico escrever na fila."
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster, Felber, Guerraoui e Kermarrec (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Publicar e assinar separa quem envia de quem recebe no espaço, no tempo e na espera. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Um anúncio, dois blocos e um quadro para o que falha"
+como = "Ilustração. O sino é o tópico. Cada bloco é uma fila com a própria cópia. O papel que falha duas vezes desce para o quadro vermelho."
+alt = "Um sino envia cópias para dois blocos, bar e forno; do forno uma seta tracejada leva ao quadro de falhas"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><path d="M30 116Q30 66 70 62Q110 66 110 116L120 130H20Z" fill="#facc15"/><circle cx="70" cy="56" r="7" fill="#facc15"/><circle cx="70" cy="138" r="8" fill="#c9a313"/><text x="70" y="170" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">tópico</text><path d="M124 92L198 58" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(198.0 58.0) rotate(-25)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 92L198 58"/></circle><path d="M124 108L198 136" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(198.0 136.0) rotate(21)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 108L198 136"/></circle><rect x="204" y="18" width="110" height="66" rx="6" fill="#f3ead2"/><path d="M216 13v12M234 13v12M252 13v12M270 13v12M288 13v12M304 13v12" stroke="#8a6d3b" stroke-width="4"/><text x="259" y="52" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700">bar</text><text x="259" y="74" text-anchor="middle" font-size="15" fill="#1d2630">cópia dele</text><rect x="204" y="100" width="110" height="66" rx="6" fill="#f3ead2"/><path d="M216 95v12M234 95v12M252 95v12M270 95v12M288 95v12M304 95v12" stroke="#8a6d3b" stroke-width="4"/><text x="259" y="134" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700">forno</text><text x="259" y="156" text-anchor="middle" font-size="15" fill="#1d2630">cópia dele</text><path d="M259 168V200" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(259.0 200.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M259 168V200"/></circle><rect x="180" y="204" width="160" height="46" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="260.0" y="232.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">falhas (DLQ)</text><text x="352" y="190" text-anchor="middle" font-size="16" fill="#fb8b8b">2 falhas</text><path d="M328 50L335.5 58.0L348 42.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M328 130L335.5 138.0L348 122.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''
+[[visuais]]
+id = "mensagem"
+secao = "quebre"
+titulo = "A mensagem só sai da fila apagada ou separada"
+como = "Estados. Comece em \"Na fila\". Sem confirmação dentro do prazo, ela volta para o começo."
+alt = "Na fila vai a invisível quando lida; de invisível vai a apagada quando o trabalho termina; da fila vai à DLQ depois de 2 falhas"
+spec = '''
+{"type":"state","title":"","represents":"a vida de uma mensagem","states":[{"id":"f","label":"Na fila","col":0,"row":0,"initial":true},{"id":"i","label":"Invisível","col":1,"row":0},{"id":"d","label":"DLQ","col":0,"row":1,"final":true},{"id":"a","label":"Apagada","col":1,"row":1,"final":true}],"transitions":[{"from":"f","to":"i","label":"lida"},{"from":"i","to":"a","label":"terminou"},{"from":"f","to":"d","label":"2 falhas"}]}
+'''

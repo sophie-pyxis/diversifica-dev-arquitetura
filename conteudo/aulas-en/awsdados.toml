@@ -1,0 +1,188 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In a lakehouse on AWS, the files live in S3, Glue keeps the catalogue, Lake Formation decides who sees what, and Athena and Redshift run the queries. The catalogue is what they have in common."
+imagine = """
+In a museum, the objects are kept in the store. The register says which shelf each one is on. The curator decides who may see which room. Researchers arrive, look at the register and ask only for the boxes they need.
+
+An object stored without being registered exists, takes up space and nobody finds it.
+"""
+
+[preveja]
+intro = """
+Athena charges by the volume read in its on-demand mode, so reading less means spending less. The code imitates that path with dictionaries: files split into folders by day, called **partitions**, and a catalogue that lists them.
+
+No service is called, and `moto` does not really execute Athena queries.
+"""
+codigo = '''
+s3 = {
+    "sales/day=01/a.parquet": 400,
+    "sales/day=02/b.parquet": 350,
+    "sales/day=03/c.parquet": 450,
+}
+catalogue = {"sales": ["day=01", "day=02", "day=03"]}
+
+def megabytes_read(table, day=None):
+    folders = [p for p in catalogue[table] if day in (None, p)]
+    return sum(mb for name, mb in s3.items() if name.split("/")[1] in folders)
+
+print("no filter:", megabytes_read("sales"), "MB")
+print("day 02 only:", megabytes_read("sales", day="day=02"), "MB")
+'''
+pergunta = "With the filter on day 02, how many MB are read: 350, 400 or 1,200?"
+resposta = "It reads 350, against 1,200 without a filter. The filter acts before the read, because the catalogue already knows which folder each day is in. A filter by customer would not have this effect: the day is the only thing that divides the folders."
+
+[rodar]
+intro = "Look at `folders` in both calls. The sum only covers what stayed on that list."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of files in the store."
+porque = "S3 keeps bytes. It does not know what a table is."
+[[linhas]]
+n = 2
+faz = "Keeps the file for day 01, with 400 MB."
+porque = "The folder name carries the value of the day."
+[[linhas]]
+n = 3
+faz = "Keeps the one for day 02."
+porque = "Parquet stores data by column, which cuts the read even more."
+[[linhas]]
+n = 4
+faz = "Keeps the one for day 03."
+porque = "The sizes are made up."
+[[linhas]]
+n = 6
+faz = "Registers the table and its partitions."
+porque = "This is the job of the `Glue Data Catalog`. Several engines read the same register."
+[[linhas]]
+n = 8
+faz = "Creates the sum of what will be read."
+porque = "The engine does this planning before opening any file."
+[[linhas]]
+n = 9
+faz = "Picks the folders from the catalogue."
+porque = "Without a filter, all of them are included."
+[[linhas]]
+n = 10
+faz = "Adds up the files in the chosen folders."
+porque = "This number becomes time and money."
+[[linhas]]
+n = 12
+faz = "Queries without a filter."
+porque = "This is what happens to whoever forgets the `WHERE` on the day."
+[[linhas]]
+n = 13
+faz = "Queries with a filter on the partition."
+porque = "It reads less than a third."
+
+[arquitetura]
+decisao = "A fictional chain of pharmacies chose S3 with a Glue catalogue and queries in Athena, with no Redshift for now. The constraint is a small budget and ten people querying a few times a day. The price is an answer that takes seconds and varies."
+validade = """
+**The dashboard goes out to every shop.** With hundreds of people at once, a dedicated warehouse gives steadier response times.
+
+**The queries always read everything.** If hardly any of them use the partition, the cost by volume grows every month.
+"""
+[[arquitetura.opcoes]]
+nome = "Athena over S3"
+ganha = "No running server and cost by use."
+custa = "Variable response time and care with partitions."
+motivo = "Chosen: the use is occasional."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Redshift from the start"
+ganha = "Steady answers for many people."
+custa = "Capacity to pay for even with little use."
+motivo = "Turned down for now: ten people do not justify it."
+[[arquitetura.opcoes]]
+nome = "Query the shop's database"
+ganha = "No copy of the data."
+custa = "The report competes with the sale."
+motivo = "Turned down: a heavy query would stop the tills."
+
+[quebre]
+intro = "The load for day 04 wrote its file successfully. The dashboard shows zero sales."
+codigo = '''
+s3 = {"sales/day=03/c.parquet": 450, "sales/day=04/d.parquet": 420}
+catalogue = {"sales": ["day=03"]}
+
+def megabytes_read(table, day):
+    folders = [p for p in catalogue[table] if p == day]
+    return sum(mb for name, mb in s3.items() if name.split("/")[1] in folders)
+
+print("file exists:", "sales/day=04/d.parquet" in s3)
+print("day 04 read:", megabytes_read("sales", "day=04"), "MB")
+'''
+ler = "The file exists and the read is 0 MB, with no error at all. The new partition is not in the catalogue, so the engine does not even look at the folder. Zero sales and zero registration look the same on the dashboard."
+conserto = '''
+s3 = {"sales/day=03/c.parquet": 450, "sales/day=04/d.parquet": 420}
+catalogue = {"sales": ["day=03"]}
+
+on_disk = {name.split("/")[1] for name in s3}
+missing = sorted(on_disk - set(catalogue["sales"]))
+catalogue["sales"] += missing
+print("registered now:", missing)
+print("day 04 reads:", sum(mb for name, mb in s3.items() if "day=04" in name), "MB")
+'''
+porque = "Registering the partition is part of the load, in the same step that writes the file. In Athena, this is done with `ALTER TABLE ADD PARTITION` or `MSCK REPAIR TABLE`. Open tables such as Iceberg keep the list of files in their own log."
+
+[agora]
+pedido = "Lake Formation allows access by column using tags. The table has `day`, `total` and `tax_id`, and `tax_id` is sensitive. Write `columns(role)`, which returns what each role sees. The rule belongs to the catalogue, so it applies equally to queries from Athena and from Redshift Spectrum."
+dica = "Keep each column's tag in one dictionary and the tags allowed for each role in another."
+solucao = '''
+tags = {"day": "general", "total": "general", "tax_id": "sensitive"}
+allowed = {"analysis": ["general"], "fraud": ["general", "sensitive"]}
+
+def columns(role):
+    return [c for c, tag in tags.items() if tag in allowed.get(role, [])]
+
+for role in ["analysis", "fraud", "visitor"]:
+    print(role, "sees", columns(role))
+'''
+explica = "The visitor sees nothing, because a role without a rule gets the empty list. A new sensitive column is protected as soon as it gets the tag, without changing rule after rule. Direct access to the files in S3 has to be closed, or someone will read around the catalogue."
+
+[lembrar]
+resumo = "S3 stores, Glue registers, Lake Formation authorises, Athena and Redshift ask."
+[[lembrar.perguntas]]
+p = "When is Athena enough?"
+r = "Occasional queries over well-divided files, with no need for a running server."
+[[lembrar.perguntas]]
+p = "When does Redshift come in?"
+r = "Dashboards with many people at once, repeated queries and predictable response times."
+[[lembrar.perguntas]]
+p = "Is Glue only the catalogue?"
+r = "No. It also runs serverless Spark transformations and crawlers that discover the schema of files."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armenatzoglou and others (2022), Amazon Redshift Re-invented"
+url = "https://doi.org/10.1145/3514221.3526045"
+apoia = "The architecture of Redshift and how it connects to storage and the services around it. DOI 10.1145/3514221.3526045."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Athena: Partition your data"
+url = "https://docs.aws.amazon.com/athena/latest/ug/partitions.html"
+apoia = "Reading only the partition in the filter, and registering new ones."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lake Formation: What is AWS Lake Formation?"
+url = "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+apoia = "Central permissions over data in S3 and metadata in the catalogue."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Each service has a role in the museum"
+como = "Illustration. The question goes through the register and the permission before it reaches the boxes. Only the box for day 02 leaves the shelf."
+alt = "Athena and Redshift at the top, Glue as a register book, Lake Formation as a padlock and S3 as a shelf with three boxes, one highlighted"
+svg = '''
+<svg viewBox="0 0 400 284" font-family="system-ui"><rect width="400" height="284" fill="#0f1419"/><rect x="40" y="12" width="140" height="40" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="110.0" y="38.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Athena</text><rect x="220" y="12" width="140" height="40" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="290.0" y="38.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Redshift</text><path d="M290 54V70H150V88" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(150.0 88.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M290 54V70H150V88"/></circle><path d="M90 54V88" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(90.0 88.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M90 54V88"/></circle><rect x="40" y="92" width="150" height="60" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="115.0" y="117.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Glue</text><text x="115.0" y="139.3" text-anchor="middle" font-size="17" fill="#a9b7c6">register</text><rect x="210" y="92" width="150" height="60" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="285.0" y="117.5" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">Lake Formation</text><text x="285.0" y="138.4" text-anchor="middle" font-size="16" fill="#a9b7c6">who sees what</text><path d="M191 122H209" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(209.0 122.0) rotate(0)"/><path d="M285 154V172H200V190" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(200.0 190.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M285 154V172H200V190"/></circle><path d="M24 256H376" stroke="#8a5a35" stroke-width="9"/><rect x="62" y="196" width="80" height="54" rx="9" fill="#1b2530" stroke="#a9b7c6" stroke-width="2"/><text x="102.0" y="228.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">day 01</text><rect x="160" y="194" width="80" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="4"/><text x="200.0" y="226.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">day 02</text><rect x="258" y="196" width="80" height="54" rx="9" fill="#1b2530" stroke="#a9b7c6" stroke-width="2"/><text x="298.0" y="228.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">day 03</text><text x="200" y="280" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">S3</text></svg>
+'''
+[[visuais]]
+id = "papeis"
+secao = "lembrar"
+titulo = "Four questions, four services"
+como = "Tree. The catalogue is in the middle: the engines ask it, and it points to the files."
+alt = "Glue at the top, linked to Lake Formation permissions and to the files in S3; below the permissions, Athena and Redshift"
+spec = '''
+{"type":"tree","title":"","represents":"the services around the catalogue","tipos":{"platform":"Registers","control":"Authorises","gold":"Stores","app":"Asks"},"nodes":[{"id":"g","label":"Glue","kind":"platform"},{"id":"l","label":"Lake Formation","parent":"g","kind":"control"},{"id":"s","label":"S3","parent":"g","kind":"gold"},{"id":"a","label":"Athena","parent":"l","kind":"app"},{"id":"r","label":"Redshift","parent":"l","kind":"app"}]}
+'''

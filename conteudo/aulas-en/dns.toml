@@ -1,0 +1,188 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "DNS turns a name into an address by asking one server after another, from the root to whoever is in charge of that name. The answer is kept for a set time, which speeds things up and also slows changes down."
+imagine = """
+You are looking for a room in a large hospital. Main reception does not know the room, but points you to the building. The building's desk points you to the floor. The person on the floor points at the door.
+
+You write the way down on a piece of paper. Tomorrow you go straight there. If the room moves, the paper still leads to the old door, until you throw the paper away.
+"""
+
+[preveja]
+intro = "The program that asks on your behalf is called a **resolver**. The time limit on each answer is the **TTL**, in seconds. Names ending in `.example` are reserved for examples, and nothing here uses the network."
+codigo = '''
+servers = {
+    "root": {"example": "example-server"},
+    "example-server": {"choir.example": "choir-server"},
+    "choir-server": {"www.choir.example": "203.0.113.10"},
+}
+stored = {}
+
+def resolve(name, now, ttl=300):
+    if name in stored and now < stored[name]["expires"]:
+        return stored[name]["value"], 0
+    value = "root"
+    for part in ["example", "choir.example", name]:
+        value = servers[value][part]
+    stored[name] = {"value": value, "expires": now + ttl}
+    return value, 3
+
+for now in [0, 120, 400]:
+    print(f"second {now}:", resolve("www.choir.example", now))
+'''
+pergunta = "The second value on each line is the number of questions asked. How many happen at second 120: 0, 1 or 3?"
+resposta = "Zero. The answer from second 0 lasts until 300. At second 400 it has expired, and the model asks all 3 questions again. A real resolver also stores the pointers along the way, each with its own time limit, so it usually asks fewer."
+
+[rodar]
+intro = "Look at the `stored` box after each turn and compare `expires` with `now`."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of name servers."
+porque = "None of them knows everything. Each one knows where to send the question."
+[[linhas]]
+n = 2
+faz = "The root says who looks after `example`."
+porque = "The name is read from right to left."
+[[linhas]]
+n = 3
+faz = "The `example` server says who looks after the choir."
+porque = "This handover is called delegation: the owner of a name decides what is below it."
+[[linhas]]
+n = 4
+faz = "The choir's server gives the final address."
+porque = "It is the official source for that name, called authoritative."
+[[linhas]]
+n = 6
+faz = "Creates the notebook of stored answers."
+porque = "In real life there are several notebooks: in the browser, in the system and at the provider."
+[[linhas]]
+n = 8
+faz = "Creates the resolver."
+porque = "The TTL comes from the owner of the name. Here it is 300 seconds."
+[[linhas]]
+n = 9
+faz = "Checks whether there is an answer still in date."
+porque = "Without the limit, a change would never be noticed."
+[[linhas]]
+n = 10
+faz = "Returns what was stored."
+porque = "Zero questions: the answer comes straight away."
+[[linhas]]
+n = 11
+faz = "Starts at the root."
+porque = "The addresses of the root servers come configured in the resolver."
+[[linhas]]
+n = 12
+faz = "Goes through the parts of the name."
+porque = "From the most general to the most specific."
+[[linhas]]
+n = 13
+faz = "Asks the current server who is next."
+porque = "On the last turn, `value` stops being a server and becomes the address."
+[[linhas]]
+n = 14
+faz = "Stores the answer and the time it expires."
+porque = "This is what avoids 3 questions on every click."
+[[linhas]]
+n = 15
+faz = "Returns the address and the number of questions."
+porque = "Both pieces of information show what the notebook saves."
+[[linhas]]
+n = 17
+faz = "Asks at three moments."
+porque = "At the start, within the limit and after it."
+[[linhas]]
+n = 18
+faz = "Shows each answer."
+porque = "The address is the same; the work to get it is not."
+
+[quebre]
+intro = "The choir changed servers at second 50 and switched off the old one at second 60. The TTL was 300."
+codigo = '''
+official = "203.0.113.10"
+stored = {"value": official, "expires": 300}
+official = "203.0.113.20"
+running = {"203.0.113.20"}
+
+now = 120
+used = stored["value"] if now < stored["expires"] else official
+print("Goes to", used, "- answers?", used in running)
+'''
+ler = "The official record is right, and the person still goes to the old address, which does not answer. The stored answer is valid for another 180 seconds. Whoever made the change tests it, sees it working and does not understand the complaint."
+conserto = '''
+official = "203.0.113.10"
+stored = {"value": official, "expires": 300}
+official = "203.0.113.20"
+running = {"203.0.113.10", "203.0.113.20"}
+
+for now in [120, 301]:
+    used = stored["value"] if now < stored["expires"] else official
+    print(f"second {now}: goes to {used} - answers? {used in running}")
+'''
+porque = "The old server stays on until the TTL has passed with some margin. When the change is planned, lower the TTL first, wait for the old limit to expire and only then change the address."
+
+[agora]
+pedido = """
+A content delivery network, or **CDN**, keeps copies of files at points close to people. When a point does not have the file, it fetches it from the **origin**, the main server.
+
+Simulate six requests for the same poster, coming from two cities. Count how many reach the origin.
+"""
+dica = "Use a set with the (point, file) pairs that have already been fetched."
+solucao = '''
+requests = ["Leeds", "Cardiff", "Leeds", "Leeds", "Cardiff", "Leeds"]
+copies = set()
+origin = 0
+for point in requests:
+    if (point, "poster.png") not in copies:
+        origin += 1
+        copies.add((point, "poster.png"))
+print(f"{origin} of {len(requests)} requests went to the origin")
+'''
+explica = "Two requests reach the origin, one per city. The other four are served nearby. The copies have a time limit too, so the same care as with DNS applies when you change the file."
+
+[lembrar]
+resumo = "A name is resolved from right to left, and the answer lasts until the TTL runs out."
+[[lembrar.perguntas]]
+p = "What does the TTL decide?"
+r = "How long an answer can be reused without asking again."
+[[lembrar.perguntas]]
+p = "Why not always use a TTL of 5 seconds?"
+r = "More questions, more waiting and more dependence on the name server. A TTL of a few minutes usually balances both sides."
+[[lembrar.perguntas]]
+p = "The website changed address and only some people see the new one. What is your first hypothesis?"
+r = "Stored answers that have not expired yet. Compare what the authoritative server says with what the person's resolver returns."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1034: Domain names, concepts and facilities"
+url = "https://www.rfc-editor.org/rfc/rfc1034"
+apoia = "The tree of names, delegation and the TTL."
+[[fontes]]
+tipo = "cientifica"
+texto = "Jaeyeon Jung, Sit, Balakrishnan and Morris (2002), DNS performance and the effectiveness of caching"
+url = "https://doi.org/10.1109/TNET.2002.803905"
+apoia = "DNS measurements: lowering the TTL of addresses to a few hundred seconds hardly harms the reuse of stored answers. DOI 10.1109/TNET.2002.803905."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudFront: What is Amazon CloudFront?"
+url = "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+apoia = "The request goes to the nearest edge location and only goes to the origin if the copy is missing."
+
+[[visuais]]
+id = "arvore"
+secao = "imagine"
+titulo = "The question goes down the tree, from the root to the full name"
+como = "Tree. Read from top to bottom. Each server knows only the next step. The side branches are other names."
+alt = "Root with the branches example and test; example has choir.example and fair.example; choir.example leads to www, with the address 203.0.113.10"
+spec = '''
+{"type":"tree","title":"","represents":"the path of a name","tipos":{"platform":"Start","app":"Delegation","gold":"Address"},"nodes":[{"id":"r","label":"root","kind":"platform"},{"id":"e","label":"example","parent":"r","kind":"app"},{"id":"t","label":"test","parent":"r","kind":"app"},{"id":"c","label":"choir.example","parent":"e","kind":"app"},{"id":"f","label":"fair.example","parent":"e","kind":"app"},{"id":"w","label":"www","sub":"203.0.113.10","parent":"c","kind":"gold"}]}
+'''
+[[visuais]]
+id = "prazo"
+secao = "quebre"
+titulo = "Between the change and the end of the TTL, two addresses are in use"
+como = "Illustration. Time runs from left to right. The pink band is the stored answer; the green one is the new address. Where they overlap, the old server has to stay on."
+alt = "Time line: the old answer lasts from 0 to 300 seconds, the new address exists from 50, and the two overlap in between"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M60 84V170M260 22V170" stroke="#facc15" stroke-width="2" stroke-dasharray="5 5"/><rect x="20" y="30" width="240" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="140.0" y="58.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">stored answer: .10</text><rect x="60" y="96" width="320" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="220.0" y="124.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">official address: .20</text><path d="M20 170H384" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(384.0 170.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M20 170H384"/></circle><text x="20" y="196" text-anchor="middle" font-size="16" fill="#e6edf3">0</text><text x="60" y="196" text-anchor="middle" font-size="16" fill="#e6edf3">50</text><text x="260" y="196" text-anchor="middle" font-size="16" fill="#e6edf3">300</text><text x="330" y="196" text-anchor="middle" font-size="15" fill="#a9b7c6">seconds</text><text x="160" y="220" text-anchor="middle" font-size="16" fill="#facc15">old one on here</text></svg>
+'''

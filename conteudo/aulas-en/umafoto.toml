@@ -1,0 +1,168 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Build the package once and carry that same package through every environment. What changes from one to another is the configuration, handed in from outside when it runs."
+imagine = """
+A play rehearses at the school and opens at the theatre. The cast and the script are the same. Each venue brings its own lights, its own sound and its own seating plan.
+
+If someone rewrote a scene between the rehearsal and the opening night, the rehearsal would prove nothing about the opening night.
+"""
+
+[preveja]
+intro = """
+An **artefact** is the result of the build: the package that is ready to run. The `sha256` digest works like a fingerprint: it changes if a single character changes.
+
+Here the build is a function that takes the code and returns the contents of the package.
+"""
+codigo = '''
+from hashlib import sha256
+
+def build(code):
+    return f"package({code})"
+
+def fingerprint(package):
+    return sha256(package.encode()).hexdigest()[:8]
+
+package = build("work out delivery")
+settings = {"test": {"fee": 0}, "production": {"fee": 12}}
+for environment, config in settings.items():
+    print(environment, fingerprint(package), "fee", config["fee"])
+'''
+pergunta = "The fee is different in each environment. Is the fingerprint different too: yes or no?"
+resposta = "No. The package was built once, before the loop, and the fingerprint is the same in both. The fee came from outside and is not part of the package. What was tested is what is in production."
+
+[rodar]
+intro = "Notice that `build` runs only once. The loop changes `config`, and `package` stays put."
+
+[[linhas]]
+n = 1
+faz = "Brings in the cryptographic digest."
+porque = "It identifies the package by its contents, not by its name."
+[[linhas]]
+n = 3
+faz = "Creates the build."
+porque = "In real life, this is where dependencies are installed and the image is put together."
+[[linhas]]
+n = 4
+faz = "Returns the contents of the package."
+porque = "Only code goes in. No environment value enters here."
+[[linhas]]
+n = 6
+faz = "Creates the fingerprint function."
+porque = "It lets you compare packages without opening them."
+[[linhas]]
+n = 7
+faz = "Works out the digest and keeps 8 characters."
+porque = "Cutting it keeps the screen readable. In a real check, use the whole digest."
+[[linhas]]
+n = 9
+faz = "Builds once."
+porque = "The place of this line, outside the loop, is the idea of the lesson."
+[[linhas]]
+n = 10
+faz = "Keeps what changes in each place."
+porque = "Addresses, limits and fees go here. Secrets stay in a vault."
+[[linhas]]
+n = 11
+faz = "Goes through the environments."
+porque = "The order is that of promotion: test first, then production."
+[[linhas]]
+n = 12
+faz = "Shows environment, fingerprint and fee."
+porque = "Same fingerprint and different configuration is the expected result."
+
+[quebre]
+intro = "Here each environment builds its own package. Between one day and the next, a dependency with no fixed version changed."
+codigo = '''
+from hashlib import sha256
+
+newest_version = {"Monday": "2.1", "Tuesday": "2.2"}
+
+def build(day):
+    package = f"delivery + calculator {newest_version[day]}"
+    return sha256(package.encode()).hexdigest()[:8]
+
+tested, released = build("Monday"), build("Tuesday")
+print("tested:", tested, "released:", released, "same?", tested == released)
+'''
+ler = "No error. The code is the same, the test passed, and the fingerprints differ: `False`. Production received a calculator 2.2 that nobody tested."
+conserto = '''
+from hashlib import sha256
+
+package = "delivery + calculator 2.1"
+tested = sha256(package.encode()).hexdigest()
+
+def release(package, approved):
+    if sha256(package.encode()).hexdigest() != approved:
+        raise RuntimeError("this package was not tested")
+    return "released"
+
+print(release(package, tested))
+'''
+porque = "The release receives the finished package and checks its fingerprint. Pinning versions helps, but the fingerprint is the proof. A label such as `v2` can also be moved, which is why promotion uses the digest."
+
+[agora]
+pedido = "The same package needs three values: `database`, `fee` and `language`. Write `start(config)`, which stops straight away if any is missing and names **all** the missing ones. Test it with a complete configuration and an incomplete one."
+dica = "Build a list with the names that are not in `config`. A `try` around it lets the program show both cases."
+solucao = '''
+REQUIRED = ["database", "fee", "language"]
+
+def start(config):
+    missing = [name for name in REQUIRED if name not in config]
+    if missing:
+        raise ValueError("configuration without " + ", ".join(missing))
+    return "running"
+
+for config in [{"database": "test.db", "fee": 0, "language": "en"}, {"fee": 12}]:
+    try:
+        print(start(config))
+    except ValueError as error:
+        print("did not start:", error)
+'''
+explica = "With the configuration outside, a forgotten value becomes the new risk. Stopping at start-up and listing everything at once saves three attempts and keeps the gap from appearing in front of the people who use it."
+
+[lembrar]
+resumo = "One package, one fingerprint, many configurations."
+[[lembrar.perguntas]]
+p = "What goes inside the package and what stays outside?"
+r = "Inside, the code and the dependencies. Outside, everything that changes between environments, and the secrets."
+[[lembrar.perguntas]]
+p = "Does the same package guarantee the same behaviour?"
+r = "No. The configuration, the data and the volume change. It takes one cause of difference off the list."
+[[lembrar.perguntas]]
+p = "How do you go back after a bad release?"
+r = "Release the previous package again; it still exists, with its own fingerprint. There is no need to rebuild."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamb and Zacchiroli (2022), Reproducible Builds: Increasing the Integrity of Software Supply Chains"
+url = "https://doi.org/10.1109/MS.2021.3073045"
+apoia = "Builds that always give the same result make it possible to check that a package matches its code. DOI 10.1109/MS.2021.3073045."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App: Build, release, run"
+url = "https://12factor.net/build-release-run"
+apoia = "The separation between building, joining with the configuration and running."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App: Config"
+url = "https://12factor.net/config"
+apoia = "Configuration that varies between environments stays out of the code."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "The cast travels; the lights belong to each venue"
+como = "Illustration. The box with the fingerprint is the same on both stages. What changes is the configuration tag attached to each one."
+alt = "A box with a fingerprint goes to two stages, test with fee 0 and production with fee 12, and the fingerprint stays the same"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="140" y="12" width="120" height="66" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M154 53a12 15 0 0 1 24 0M159 56a7 11 0 0 1 14 0M164 58a2 6 0 0 1 4 0"/></g><text x="218" y="51" text-anchor="middle" font-size="16" fill="#e6edf3">package</text><path d="M160 78V104H96V126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(96.0 126.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 78V104H96V126"/></circle><path d="M240 78V104H304V126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(304.0 126.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M240 78V104H304V126"/></circle><path d="M14 130H178V214H14Z" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><path d="M14 130Q32 172 18 214M178 130Q160 172 174 214" fill="none" stroke="#6aaeff" stroke-width="5"/><rect x="36" y="146" width="40" height="50" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M44 179a12 15 0 0 1 24 0M49 182a7 11 0 0 1 14 0M54 184a2 6 0 0 1 4 0"/></g><rect x="84" y="152" width="80" height="38" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 5"/><text x="124.0" y="176.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">fee 0</text><text x="96" y="240" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">test</text><path d="M222 130H386V214H222Z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M222 130Q240 172 226 214M386 130Q368 172 382 214" fill="none" stroke="#34d399" stroke-width="5"/><rect x="244" y="146" width="40" height="50" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M252 179a12 15 0 0 1 24 0M257 182a7 11 0 0 1 14 0M262 184a2 6 0 0 1 4 0"/></g><rect x="292" y="152" width="80" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5"/><text x="332.0" y="176.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">fee 12</text><text x="304" y="240" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">production</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "Only the first step builds; the others carry it forward"
+como = "Flow. Read from top to bottom. There is a single package, and each environment receives its own configuration."
+alt = "The code becomes a package; the package goes to test and to production with different configurations"
+spec = '''
+{"type":"tree","title":"","represents":"from one code base to two environments","tipos":{"app":"Origin","platform":"Once","gold":"Environment"},"nodes":[{"id":"c","label":"Code","kind":"app"},{"id":"p","label":"Package","parent":"c","kind":"platform"},{"id":"t","label":"Test, fee 0","parent":"p","kind":"gold"},{"id":"r","label":"Production, fee 12","parent":"p","kind":"gold"}]}
+'''

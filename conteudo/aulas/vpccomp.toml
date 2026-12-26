@@ -1,0 +1,183 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Dá para juntar contas partilhando a sub-rede ou publicando só o serviço. No primeiro caso, todos ficam na mesma rede. No segundo, cada chamada passa por uma regra que diz quem pode usar aquele serviço."
+imagine = """
+Duas costureiras dividem um ateliê. A conversa é direta e o aluguel é um só, e cada uma também pode esbarrar na mesa da outra.
+
+Outra opção é um balcão. Quem precisa de um zíper pede no balcão, mostra que é cliente e recebe o zíper. Nunca entra na sala, e a sala pode ser arrumada de qualquer jeito.
+"""
+
+[preveja]
+intro = """
+Na **VPC compartilhada**, a conta dona empresta sub-redes a outras contas da mesma organização. No **VPC Lattice**, um time publica um serviço, e uma **política de acesso** diz que papéis podem chamá-lo.
+
+O código conta o que a contratação consegue tentar em cada modelo. Os grupos de segurança, que filtram portas, ficam para a próxima aula.
+"""
+codigo = '''
+portas = {"limites": [443, 22], "cadastro": [443, 5432], "folha": [443, 22, 5432]}
+politica = {"limites": ["contratacao"], "cadastro": ["contratacao", "atendimento"], "folha": ["rh"]}
+
+def pela_sub_rede():
+    return [f"{vizinho}:{porta}" for vizinho in portas for porta in portas[vizinho]]
+
+def pelo_servico(papel):
+    return [servico for servico, aceitos in politica.items() if papel in aceitos]
+
+print("há rota para", len(pela_sub_rede()), "portas")
+print("pode chamar", pelo_servico("contratacao"))
+'''
+pergunta = "Pela sub-rede há rota para 7 portas. Quantos serviços a contratação pode chamar pela política: 1, 2 ou 3?"
+resposta = "Dois: limites e cadastro. A folha aceita só o papel `rh`. Na sub-rede partilhada, a rota até a folha existe e quem precisa barrar é outra camada. No serviço publicado, a pergunta já é feita sobre quem chama."
+
+[rodar]
+intro = "Repare no que cada função recebe. A primeira não pergunta quem é. A segunda exige um papel."
+
+[[linhas]]
+n = 1
+faz = "Lista as portas abertas em cada vizinho."
+porque = "`22` é acesso remoto e `5432` é banco de dados. Ninguém queria mostrar essas."
+[[linhas]]
+n = 2
+faz = "Diz que papéis cada serviço aceita."
+porque = "A política fala de nomes, e não de endereços."
+[[linhas]]
+n = 4
+faz = "Cria a visão de quem está na mesma rede."
+porque = "Ela não tem parâmetro: vale para qualquer um ali dentro."
+[[linhas]]
+n = 5
+faz = "Junta cada vizinho com cada porta."
+porque = "Rota não é permissão, e já é um caminho a proteger."
+[[linhas]]
+n = 7
+faz = "Cria a visão de quem chama um serviço publicado."
+porque = "O papel vem da identidade que assina o pedido."
+[[linhas]]
+n = 8
+faz = "Fica com os serviços que aceitam o papel."
+porque = "Um serviço novo sem regra não aparece para ninguém."
+[[linhas]]
+n = 10
+faz = "Mostra quantas portas têm rota."
+porque = "Este número cresce com cada vizinho novo."
+[[linhas]]
+n = 11
+faz = "Mostra o que a política permite."
+porque = "Este só cresce quando alguém decide."
+
+[arquitetura]
+decisao = "Uma seguradora fictícia publicou o serviço de limites para três times de outras contas. A restrição é que a folha de pagamento não pode ficar na mesma rede. O preço é manter uma política por serviço, com dono."
+validade = """
+**Os times passam a operar juntos.** Se um grupo só cuida dos dois lados, a sub-rede partilhada reduz peças.
+
+**O protocolo não é coberto.** Se o serviço usa algo que o Lattice não aceita, um PrivateLink ou uma ligação de rede volta à mesa.
+"""
+[[arquitetura.opcoes]]
+nome = "Serviço publicado com política"
+ganha = "Acesso por papel e independência de endereços."
+custa = "Cobrança própria e políticas para manter."
+motivo = "Escolhido: três times precisam de um serviço só."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sub-rede partilhada"
+ganha = "Caminho direto e rede administrada em um lugar."
+custa = "Todos na mesma rede, inclusive a folha."
+motivo = "Recusada: fere a restrição da folha."
+[[arquitetura.opcoes]]
+nome = "Peering entre as contas"
+ganha = "Baixo custo para poucas redes."
+custa = "Abre rota entre redes inteiras."
+motivo = "Recusado: expõe muito mais do que um serviço."
+
+[quebre]
+intro = "Para destravar uma entrega, alguém abriu a política com um asterisco. \"Depois a gente arruma.\""
+codigo = '''
+politica = {"limites": ["contratacao"], "folha": ["*"]}
+
+def pode(papel, servico):
+    return papel in politica[servico] or "*" in politica[servico]
+
+for papel in ["rh", "contratacao", "estagio-teste"]:
+    print(papel, "chama folha?", pode(papel, "folha"))
+'''
+ler = "Os três recebem `True`. O serviço continua publicado com política, e a política não separa ninguém. O modelo mais fino de acesso ficou igual à sub-rede partilhada, com mais uma peça para pagar."
+conserto = '''
+politica = {"limites": ["contratacao"], "folha": ["rh"]}
+
+def pode(papel, servico):
+    return papel in politica[servico]
+
+abertas = [servico for servico, aceitos in politica.items() if "*" in aceitos]
+assert not abertas, f"política aberta: {abertas}"
+for papel in ["rh", "contratacao", "estagio-teste"]:
+    print(papel, "chama folha?", pode(papel, "folha"))
+'''
+porque = "A política voltou a citar papéis, e a verificação falha se um asterisco aparecer de novo. Rodar isso a cada mudança protege melhor do que lembrar de arrumar."
+
+[agora]
+pedido = "Escreva `escolher(caso)` com três perguntas, nesta ordem: os endereços se sobrepõem? os times confiam um no outro e operam juntos? a chamada é a um serviço específico? Devolva `serviço publicado`, `sub-rede partilhada` ou `rever`. Teste três casos."
+dica = "Cada pergunta é um `if` com `return`. A ordem importa: endereço sobreposto elimina ligar as redes."
+solucao = '''
+def escolher(caso):
+    if caso["sobrepoe"]:
+        return "serviço publicado"
+    if caso["mesmo_grupo"]:
+        return "sub-rede partilhada"
+    return "serviço publicado" if caso["um_servico"] else "rever"
+
+casos = {
+    "empresa comprada": {"sobrepoe": True, "mesmo_grupo": False, "um_servico": True},
+    "loja e estoque": {"sobrepoe": False, "mesmo_grupo": True, "um_servico": False},
+    "parceiro curioso": {"sobrepoe": False, "mesmo_grupo": False, "um_servico": False},
+}
+for nome, caso in casos.items():
+    print(nome, "->", escolher(caso))
+'''
+explica = "A empresa comprada usa os mesmos endereços, então as redes não se ligam, e o serviço publicado funciona mesmo assim. O caso `rever` é uma resposta válida: sem saber o que o parceiro precisa, nenhuma ligação deve ser criada."
+
+[lembrar]
+resumo = "Partilhe a sub-rede entre quem confia e opera junto; publique o serviço para os demais."
+[[lembrar.perguntas]]
+p = "Na VPC compartilhada, uma conta participante vê os recursos das outras?"
+r = "Não. Ela administra só os próprios. Mesmo assim, está na mesma rede, então as portas precisam de filtro."
+[[lembrar.perguntas]]
+p = "O que o serviço publicado resolve que o peering não resolve?"
+r = "Endereços sobrepostos e acesso por serviço. Os consumidores não precisam de rota para a rede inteira do fornecedor."
+[[lembrar.perguntas]]
+p = "Que preço o VPC Lattice traz?"
+r = "Cobrança própria, dependência de um serviço da AWS e políticas que precisam de dono. Confira também se ele cobre o seu protocolo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Share your VPC subnets with other accounts"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"
+apoia = "A conta dona partilha sub-redes na mesma organização, e cada participante cuida só dos próprios recursos."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is Amazon VPC Lattice?"
+url = "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
+apoia = "Serviços, rede de serviços, políticas de acesso e suporte a endereços sobrepostos."
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli e Butcher (2023), A zero trust architecture model for access control in cloud-native applications, NIST SP 800-207A"
+url = "https://doi.org/10.6028/NIST.SP.800-207A"
+apoia = "Políticas de acesso baseadas na identidade de serviços e pessoas, e não só na posição na rede. DOI 10.6028/NIST.SP.800-207A."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "Na sala, tudo está ao alcance; no balcão, só o que se pede"
+como = "Ilustração. À esquerda, duas mesas na mesma sala e setas para todas as gavetas. À direita, um balcão que confere o crachá e entrega um item."
+alt = "Sala partilhada com setas de uma pessoa para três gavetas, e um balcão com uma única seta até um serviço"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="38" width="180" height="170" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="100" y="28" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">mesma sala</text><circle cx="40" cy="112" r="11" fill="#f472b6"/><path d="M22 152a18 26 0 0 1 36 0z" fill="#f472b6"/><rect x="98" y="54" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="78.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">limites</text><path d="M62 124L94 73" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 73.0) rotate(-58)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 73"/></circle><rect x="98" y="104" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="128.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">cadastro</text><path d="M62 124L94 123" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 123.0) rotate(-2)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 123"/></circle><rect x="98" y="154" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="178.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">folha</text><path d="M62 124L94 173" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 173.0) rotate(57)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 173"/></circle><text x="300" y="28" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">balcão</text><circle cx="230" cy="112" r="11" fill="#f472b6"/><path d="M212 152a18 26 0 0 1 36 0z" fill="#f472b6"/><rect x="272" y="70" width="16" height="110" rx="3" fill="#8a5a35" stroke="#facc15" stroke-width="2"/><path d="M272 58L278.0 64.4L288 51.6" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 126H298" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(298.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M252 126H298"/></circle><rect x="302" y="104" width="92" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="348.0" y="130.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">limites</text><text x="100" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">rota para tudo</text><text x="304" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">regra por serviço</text></svg>
+'''
+[[visuais]]
+id = "opcoes"
+secao = "agora"
+titulo = "A confiança entre os times pesa mais que a tecnologia"
+como = "Comparação. Leia os pontos de cada opção. A marcada como recomendada vale para o caso da decisão desta aula."
+alt = "Duas opções: serviço publicado, recomendado, com regra por papel e aceita endereço igual; sub-rede partilhada, com caminho direto e uma rede comum"
+spec = '''
+{"type":"options","title":"","represents":"dois jeitos de juntar contas","width":560,"options":[{"title":"Serviço publicado","points":["Regra por papel","Aceita endereço igual","Mais uma peça"],"recommended":true},{"title":"Sub-rede partilhada","points":["Caminho direto","Uma rede para todos","Pede confiança"]}]}
+'''

@@ -1,0 +1,149 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "A resource's name should say whose it is and which environment it is in. When a single function builds every name, two resources do not fight over the same name, and whoever looks for one finds it."
+imagine = """
+A library gives each book a label with subject, author and copy number. They all come from the same printer, in the same order. If everyone wrote labels their own way, "Woolf 2" and "2-woolf" would be the same book on two shelves.
+
+The label does not have to tell the story of the book. It has to point to one copy only.
+"""
+
+[preveja]
+intro = "A cooperative has two units and two environments. Each combination needs its own bucket for receipts. The code compares two ways of building the name."
+codigo = '''
+from itertools import product
+
+def short(unit, environment):
+    return f"receipts-{environment}"
+
+def full(unit, environment):
+    return f"coop-{unit}-receipts-{environment}"
+
+pairs = list(product(["north", "south"], ["test", "prod"]))
+for build in [short, full]:
+    names = [build(*pair) for pair in pairs]
+    print(build.__name__, len(pairs), "resources,", len(set(names)), "names")
+'''
+pergunta = "There are four resources. How many different names does the `short` function produce: 1, 2 or 4?"
+resposta = "Two. `short` receives the unit and ignores it, so north and south fight over `receipts-test` and `receipts-prod`. The `full` function produces 4 names for 4 resources."
+
+[rodar]
+intro = "Look at the `names` list on each turn. In the first one, the same texts appear twice."
+
+[[linhas]]
+n = 1
+faz = "Brings in `product`, which makes every combination."
+porque = "Testing all of them reveals the collision that a single example would hide."
+[[linhas]]
+n = 3
+faz = "Creates the first pattern."
+porque = "It looks good enough while there is one unit."
+[[linhas]]
+n = 4
+faz = "Builds the name without the unit."
+porque = "The parameter arrives and is not used. That is where the names collide."
+[[linhas]]
+n = 6
+faz = "Creates the second pattern."
+porque = "It receives the same data."
+[[linhas]]
+n = 7
+faz = "Builds the name with owner, unit, content and environment."
+porque = "The order is always the same, from general to specific, which makes lists quicker to filter."
+[[linhas]]
+n = 9
+faz = "Generates the four combinations."
+porque = "Two units times two environments."
+[[linhas]]
+n = 10
+faz = "Tests both patterns."
+porque = "A function is also a value, so it fits in a list."
+[[linhas]]
+n = 11
+faz = "Builds the names for the combinations."
+porque = "The asterisk opens the pair into two arguments."
+[[linhas]]
+n = 12
+faz = "Compares resources with distinct names."
+porque = "`set` removes repeats. The two numbers have to match."
+
+[quebre]
+intro = "One program writes the receipt and another reads it. Each team built the name on its own."
+codigo = '''
+buckets = {}
+unit, environment = "north", "prod"
+
+buckets[f"coop-{unit}-receipts-{environment}"] = ["receipt-1"]
+print(buckets[f"coop-{environment}-receipts-{unit}"])
+'''
+ler = "The last line is `KeyError: 'coop-prod-receipts-north'`. The bucket exists, with two parts swapped. In the cloud, the message would say that the resource does not exist, and the first suspect is often the permission or the network."
+conserto = '''
+def bucket_name(unit, environment):
+    if environment not in ("test", "prod"):
+        raise ValueError(f"unknown environment: {environment}")
+    return f"coop-{unit}-receipts-{environment}"
+
+buckets = {bucket_name("north", "prod"): ["receipt-1"]}
+print(buckets[bucket_name("north", "prod")])
+'''
+porque = "Both sides call the same function. It also refuses an environment that does not exist, so `production` typed by mistake stops here and does not become a new resource."
+
+[agora]
+pedido = "Bucket names in S3 have between 3 and 63 characters (rule checked on 26 December 2026). Two units have very long names that differ only at the end. Cutting at 63 would make them identical. Write a function that cuts the name and adds 6 characters of a `sha256` digest of the full name."
+dica = "Keep 7 positions free: a hyphen and the 6 characters. `sha256(text.encode()).hexdigest()` returns the digest."
+solucao = '''
+from hashlib import sha256
+
+def fit(name, limit=63):
+    if len(name) <= limit:
+        return name
+    return name[:limit - 7] + "-" + sha256(name.encode()).hexdigest()[:6]
+
+base = "coop-" + "association-of-dressmakers-and-embroiderers-of-the-valley-" + "unit-"
+a, b = base + "a", base + "b"
+print("equal when cut?", a[:63] == b[:63])
+print("equal with digest?", fit(a) == fit(b))
+print(len(fit(a)), fit("coop-north-receipts-prod"))
+'''
+explica = "The plain cut creates a collision, and the digest undoes it. The same long name always gives the same short name, so whoever looks for the resource finds it. Six characters make a collision unlikely, not impossible: a test over all the names is still worth having."
+
+[lembrar]
+resumo = "One pattern, one function and one test that counts repeated names."
+[[lembrar.perguntas]]
+p = "Which parts does a name usually need?"
+r = "The ones that tell one resource from another: owner, unit, content and environment. The rest goes into tags."
+[[lembrar.perguntas]]
+p = "Why not put personal data or secrets in a name?"
+r = "Names appear in logs, bills, addresses and error messages."
+[[lembrar.perguntas]]
+p = "Is it safe to change the naming function later?"
+r = "Not on its own. In many services, a new name creates a new resource and deletes the old one. Read the plan and move the data first."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1178: Choosing a Name for Your Computer"
+url = "https://www.rfc-editor.org/rfc/rfc1178"
+apoia = "An informational document from 1990 with advice on choosing machine names and avoiding confusion."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: General purpose bucket naming rules"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html"
+apoia = "From 3 to 63 characters, lower case, numbers, dots and hyphens only, and a unique name in the global namespace. There is also the option of a namespace of your own account and region."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "Each part of the name answers a question"
+como = "Illustration. Read the name from left to right. Each colour is a part, with the question it answers underneath."
+alt = "Label with the name coop-north-receipts-prod divided into four parts: owner, unit, content and environment"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M10 66L34 36H392V134H34L10 104Z" fill="#22303d" stroke="#e6edf3" stroke-width="2.5"/><circle cx="30" cy="85" r="7" fill="#0f1419" stroke="#e6edf3" stroke-width="2"/><rect x="46" y="62" width="72" height="46" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="82.0" y="91.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">coop</text><rect x="124" y="62" width="76" height="46" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="162.0" y="91.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">north</text><rect x="206" y="62" width="96" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="254.0" y="91.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">receipts</text><rect x="308" y="62" width="76" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346.0" y="91.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">prod</text><path d="M82 112V148" stroke="#facc15" stroke-width="2.5"/><path d="M162 112V148" stroke="#6aaeff" stroke-width="2.5"/><path d="M254 112V148" stroke="#f472b6" stroke-width="2.5"/><path d="M346 112V148" stroke="#34d399" stroke-width="2.5"/><text x="82" y="168" text-anchor="middle" font-size="16" fill="#facc15">whose?</text><text x="162" y="192" text-anchor="middle" font-size="16" fill="#6aaeff">which unit?</text><text x="254" y="168" text-anchor="middle" font-size="16" fill="#f472b6">what is it?</text><text x="338" y="192" text-anchor="middle" font-size="16" fill="#34d399">where?</text><path d="M162 148V176M346 148V176" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
+'''
+[[visuais]]
+id = "colisao"
+secao = "linhas"
+titulo = "Without the unit, two resources land on the same name"
+como = "Matrix. Each row is a resource. Compare the two columns: in the first, the name repeats between north and south."
+alt = "Four resources; in the short pattern, north and south repeat the name in each environment; in the full one, all are unique"
+spec = '''
+{"type":"matrix","title":"","represents":"the names in each pattern","width":640,"labelWidth":170,"rows":["North, test","North, prod","South, test","South, prod"],"cols":["Short","Full"],"cells":{"North, test|Short":"repeats","North, test|Full":"unique","North, prod|Short":"repeats","North, prod|Full":"unique","South, test|Short":"repeats","South, test|Full":"unique","South, prod|Short":"repeats","South, prod|Full":"unique"},"values":{"repeats":"risk","unique":"consumer"},"legend":{"repeats":"two resources, one name","unique":"one resource, one name"}}
+'''

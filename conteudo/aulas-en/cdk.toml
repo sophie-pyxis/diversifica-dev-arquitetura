@@ -1,0 +1,185 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "With the AWS CDK, you write the infrastructure in Python and it generates a CloudFormation template. The test and the comparison look at that template, because it is what changes the cloud."
+imagine = """
+A cabinet maker designs a bookcase in a program. The program generates the cutting list: six boards, so many centimetres each. The sawmill does not see the design. It cuts from the list.
+
+Before sending it off, she checks the list and compares it with the previous one. If a board changed its name, the sawmill cuts a new one and throws the first away.
+"""
+
+[preveja]
+intro = """
+The CDK is not installed here and **did not run in this lesson**. The drawing shows what its code would look like; the program below models what matters: a function that generates the template, a test and the comparison that the `cdk diff` command makes.
+
+A **stack** is a set of resources released together.
+"""
+codigo = '''
+def stack(versions):
+    receipts = {"Type": "AWS::S3::Bucket"}
+    if versions:
+        receipts["VersioningConfiguration"] = {"Status": "Enabled"}
+    return {"Receipts": receipts, "Notices": {"Type": "AWS::SQS::Queue"}}
+
+def difference(before, after):
+    signs = {name: "+" for name in after if name not in before}
+    signs |= {name: "-" for name in before if name not in after}
+    signs |= {n: "~" for n in before if n in after and before[n] != after[n]}
+    return signs
+
+released, new = stack(versions=False), stack(versions=True)
+assert new["Receipts"]["VersioningConfiguration"]["Status"] == "Enabled"
+print("test passed")
+print("difference:", difference(released, new))
+'''
+pergunta = "Which sign appears for `Receipts`: `+` for create, `-` for remove or `~` for change? And does `Notices` appear?"
+resposta = "The sign is `~`: the bucket is still the same one and gains versions. `Notices` does not appear, because nothing changed in it. The test passes before anything is released."
+
+[rodar]
+intro = "Open `released` and `new` side by side. The difference between them is one key."
+
+[[linhas]]
+n = 1
+faz = "Creates the function that generates the template."
+porque = "In the CDK, a `Stack` class plays this part, and the step is called synthesising."
+[[linhas]]
+n = 2
+faz = "Describes the bucket by its CloudFormation type."
+porque = "`AWS::S3::Bucket` is the official name of the type."
+[[linhas]]
+n = 3
+faz = "Asks whether the bucket keeps versions."
+porque = "An ordinary `if`: the advantage of describing infrastructure in Python."
+[[linhas]]
+n = 4
+faz = "Adds the setting."
+porque = "In the real file, it sits inside `Properties`. The lesson's model skips that level."
+[[linhas]]
+n = 5
+faz = "Returns the resources by their logical ID."
+porque = "`Receipts` is the name inside the template. The real CDK adds a code at the end of it."
+[[linhas]]
+n = 7
+faz = "Creates the comparison."
+porque = "It is a model of what `cdk diff` shows."
+[[linhas]]
+n = 8
+faz = "Marks what is new."
+porque = "`+` creates a resource."
+[[linhas]]
+n = 9
+faz = "Marks what is gone."
+porque = "`-` is the sign that needs the most attention."
+[[linhas]]
+n = 10
+faz = "Marks what changed."
+porque = "In CloudFormation, some changes replace the resource with another. The real comparison warns you."
+[[linhas]]
+n = 11
+faz = "Returns the signs."
+porque = "The reviewer reads this, not the whole of the Python."
+[[linhas]]
+n = 13
+faz = "Generates the released version and the new one."
+porque = "The same function, with a different argument."
+[[linhas]]
+n = 14
+faz = "Tests the rule that matters."
+porque = "The test looks at the generated template, not at the call that generated it."
+[[linhas]]
+n = 15
+faz = "Shows that the test passed."
+porque = "If it failed, the program would stop before the comparison."
+[[linhas]]
+n = 16
+faz = "Shows the difference."
+porque = "This is the moment to decide whether to release."
+
+[quebre]
+intro = "While tidying the code, someone changed the ID `Receipts` to `ReceiptsBucket`. It looked like nothing more than a better name."
+codigo = '''
+before = {"Receipts": {"Type": "AWS::S3::Bucket"}}
+after = {"ReceiptsBucket": {"Type": "AWS::S3::Bucket"}}
+
+removed = sorted(before.keys() - after.keys())
+if removed:
+    raise RuntimeError(f"release blocked, it removes: {removed}")
+'''
+ler = "The check stopped the release: the change **removes** `Receipts` and creates another, empty bucket. CloudFormation recognises the resource by its logical ID. New name, new resource. A CDK bucket is retained on removal by default, so the receipts do not vanish, but they stay in a bucket outside the stack while the program writes to another."
+conserto = '''
+before = {"Receipts": {"Type": "AWS::S3::Bucket"}}
+after = {"Receipts": {"Type": "AWS::S3::Bucket", "Tags": ["use: receipts"]}}
+
+removed = sorted(before.keys() - after.keys())
+if removed:
+    raise RuntimeError(f"release blocked, it removes: {removed}")
+print("ready to release, nothing is removed")
+'''
+porque = "The ID stayed, and the clarity went into a tag. In the CDK, moving a resource inside another construct also changes the ID. A test that pins the IDs of databases and buckets catches this early."
+
+[agora]
+pedido = "Write a test for the whole template: every bucket must have `VersioningConfiguration` switched on. The test should list the ones that fail by ID, so that it also works for buckets that someone creates in the future."
+dica = "Filter by `Type`, then use `get` with an empty dictionary as the default."
+solucao = '''
+template = {
+    "Receipts": {"Type": "AWS::S3::Bucket", "VersioningConfiguration": {"Status": "Enabled"}},
+    "Photos": {"Type": "AWS::S3::Bucket"},
+    "Notices": {"Type": "AWS::SQS::Queue"},
+}
+buckets = {name: r for name, r in template.items() if r["Type"] == "AWS::S3::Bucket"}
+no_versions = [name for name, r in buckets.items()
+               if r.get("VersioningConfiguration", {}).get("Status") != "Enabled"]
+print(len(buckets), "buckets, without versions:", no_versions)
+'''
+explica = "The test finds `Photos` without mentioning that name. A rule about every resource of a type is worth more than several tests about resources you already know."
+
+[lembrar]
+resumo = "Write in Python, test the generated template and read the difference before you release."
+[[lembrar.perguntas]]
+p = "What does the CDK hand to CloudFormation?"
+r = "A JSON template with the resources and their properties. CloudFormation does the creating, changing and removing."
+[[lembrar.perguntas]]
+p = "What is the difference between the two kinds of CDK test?"
+r = "One asserts specific properties. The other compares the whole template with a stored version and reports any change."
+[[lembrar.perguntas]]
+p = "Why not choose the CDK for everything?"
+r = "It releases through CloudFormation, so it serves AWS. A company in several clouds may prefer a tool that covers them all."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Test AWS CDK applications"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/testing.html"
+apoia = "Testing the generated template, with specific assertions or by comparing it with a stored version."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Identifiers"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/identifiers.html"
+apoia = "How the logical ID is formed and why changing it replaces the resource."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: cdk diff"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd-diff.html"
+apoia = "The comparison between the local code and the released stack."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sokolowski, Spielmann and Salvaneschi (2024), Automated Infrastructure as Code Program Testing"
+url = "https://doi.org/10.1109/TSE.2024.3393070"
+apoia = "Automated tests for infrastructure written in programming languages. DOI 10.1109/TSE.2024.3393070."
+
+[[visuais]]
+id = "codigo"
+secao = "imagine"
+titulo = "A few lines of Python become one resource in the template"
+como = "Code and result. At the top, how it is written in the CDK. At the bottom, a summary of the generated template. Neither ran in this lesson."
+alt = "CDK code with a Shop class and a Bucket with versioned equal to True; an arrow leads to JSON with Type AWS::S3::Bucket and Status Enabled"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><rect x="6" y="6" width="388" height="140" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="6" y="184" width="388" height="122" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="14" y="30" text-anchor="start" font-size="15" fill="#6aaeff" font-family="ui-monospace, Menlo, monospace">class Shop(Stack):</text><text x="32" y="52" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">def __init__(self, scope, id):</text><text x="50" y="74" text-anchor="start" font-size="15" fill="#a9b7c6" font-family="ui-monospace, Menlo, monospace">super().__init__(scope, id)</text><text x="50" y="96" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">s3.Bucket(self, "Receipts",</text><text x="140" y="118" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">versioned=True)</text><path d="M200 148V182" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(200.0 182.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M200 148V182"/></circle><text x="212" y="171" text-anchor="start" font-size="15" fill="#34d399">synthesise</text><text x="14" y="208" text-anchor="start" font-size="15" fill="#34d399" font-family="ui-monospace, Menlo, monospace">"Receipts...": {</text><text x="32" y="230" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"Type": "AWS::S3::Bucket",</text><text x="32" y="252" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"Properties": {</text><text x="50" y="274" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"VersioningConfiguration":</text><text x="68" y="296" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">{"Status": "Enabled"}}}</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "quebre"
+titulo = "Changing the ID takes the old bucket out of the stack"
+como = "States. Follow the two ways out of the released stack: changing a property usually keeps the resource; changing the ID replaces it."
+alt = "Two arrows leave the released stack: setting leads to the same bucket, ID leads to an empty bucket"
+spec = '''
+{"type":"state","title":"","represents":"the effect of each change","states":[{"id":"p","label":"Released","col":0,"row":0,"initial":true},{"id":"m","label":"Same bucket","col":1,"row":0},{"id":"v","label":"Empty bucket","col":0,"row":1}],"transitions":[{"from":"p","to":"m","label":"setting"},{"from":"p","to":"v","label":"ID"}]}
+'''

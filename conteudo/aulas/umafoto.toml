@@ -1,0 +1,168 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "Construa o pacote uma vez e leve o mesmo pacote por todos os ambientes. O que muda de um para outro é a configuração, entregue de fora na hora de rodar."
+imagine = """
+Uma peça ensaia na escola e estreia no teatro. O elenco e o texto são os mesmos. Cada lugar entra com a própria luz, o próprio som e a posição das cadeiras.
+
+Se alguém reescrevesse uma cena entre o ensaio e a estreia, o ensaio não provaria nada sobre a estreia.
+"""
+
+[preveja]
+intro = """
+Um **artefato** é o resultado da construção: o pacote pronto para rodar. O resumo `sha256` funciona como impressão digital: muda se um único caractere mudar.
+
+Aqui a construção é uma função que recebe o código e devolve o conteúdo do pacote.
+"""
+codigo = '''
+from hashlib import sha256
+
+def construir(codigo):
+    return f"pacote({codigo})"
+
+def digital(pacote):
+    return sha256(pacote.encode()).hexdigest()[:8]
+
+pacote = construir("calcular frete")
+configuracoes = {"teste": {"taxa": 0}, "producao": {"taxa": 12}}
+for ambiente, config in configuracoes.items():
+    print(ambiente, digital(pacote), "taxa", config["taxa"])
+'''
+pergunta = "A taxa é diferente em cada ambiente. A impressão digital também é diferente: sim ou não?"
+resposta = "Não. O pacote foi construído uma vez, antes do laço, e a digital é a mesma nos dois. A taxa veio de fora e não faz parte do pacote. O que foi testado é o que está em produção."
+
+[rodar]
+intro = "Note que `construir` roda uma vez só. O laço muda `config`, e `pacote` fica parado."
+
+[[linhas]]
+n = 1
+faz = "Traz o resumo criptográfico."
+porque = "Ele identifica o pacote pelo conteúdo, não pelo nome."
+[[linhas]]
+n = 3
+faz = "Cria a construção."
+porque = "Na vida real, aqui se instalam dependências e se monta a imagem."
+[[linhas]]
+n = 4
+faz = "Devolve o conteúdo do pacote."
+porque = "Só entra código. Nenhum valor de ambiente entra aqui."
+[[linhas]]
+n = 6
+faz = "Cria a função da impressão digital."
+porque = "Permite comparar pacotes sem abri-los."
+[[linhas]]
+n = 7
+faz = "Calcula o resumo e fica com 8 caracteres."
+porque = "Cortar deixa a tela legível. Em uma verificação real, use o resumo inteiro."
+[[linhas]]
+n = 9
+faz = "Constrói uma vez."
+porque = "A posição desta linha, fora do laço, é a ideia da aula."
+[[linhas]]
+n = 10
+faz = "Guarda o que muda em cada lugar."
+porque = "Endereços, limites e taxas entram aqui. Segredos ficam em um cofre."
+[[linhas]]
+n = 11
+faz = "Percorre os ambientes."
+porque = "A ordem é a da promoção: primeiro teste, depois produção."
+[[linhas]]
+n = 12
+faz = "Mostra ambiente, digital e taxa."
+porque = "Digital igual e configuração diferente é o resultado esperado."
+
+[quebre]
+intro = "Aqui cada ambiente constrói o seu pacote. Entre um dia e outro, uma dependência sem versão fixa mudou."
+codigo = '''
+from hashlib import sha256
+
+versao_mais_nova = {"segunda": "2.1", "terça": "2.2"}
+
+def construir(dia):
+    pacote = f"frete + calculadora {versao_mais_nova[dia]}"
+    return sha256(pacote.encode()).hexdigest()[:8]
+
+testado, publicado = construir("segunda"), construir("terça")
+print("testado:", testado, "publicado:", publicado, "igual?", testado == publicado)
+'''
+ler = "Nenhum erro. O código é o mesmo, o teste passou, e as digitais são diferentes: `False`. A produção recebeu uma calculadora 2.2 que ninguém testou."
+conserto = '''
+from hashlib import sha256
+
+pacote = "frete + calculadora 2.1"
+testado = sha256(pacote.encode()).hexdigest()
+
+def publicar(pacote, aprovado):
+    if sha256(pacote.encode()).hexdigest() != aprovado:
+        raise RuntimeError("este pacote não foi testado")
+    return "publicado"
+
+print(publicar(pacote, testado))
+'''
+porque = "A publicação recebe o pacote pronto e confere a digital. Fixar versões ajuda, mas a prova é a digital. Um rótulo como `v2` também pode ser trocado de lugar, por isso a promoção usa o resumo."
+
+[agora]
+pedido = "O mesmo pacote precisa de três valores: `banco`, `taxa` e `idioma`. Escreva `iniciar(config)`, que para na hora se faltar algum e diz **todos** os que faltam. Teste com uma configuração completa e uma incompleta."
+dica = "Monte uma lista com os nomes que não estão em `config`. Um `try` em volta deixa o programa mostrar as duas situações."
+solucao = '''
+PRECISA = ["banco", "taxa", "idioma"]
+
+def iniciar(config):
+    faltam = [nome for nome in PRECISA if nome not in config]
+    if faltam:
+        raise ValueError("configuração sem " + ", ".join(faltam))
+    return "no ar"
+
+for config in [{"banco": "teste.db", "taxa": 0, "idioma": "pt"}, {"taxa": 12}]:
+    try:
+        print(iniciar(config))
+    except ValueError as erro:
+        print("não iniciou:", erro)
+'''
+explica = "Com a configuração de fora, um valor esquecido vira o novo risco. Parar na partida e listar tudo de uma vez evita três tentativas e impede que a falta apareça na frente de quem usa."
+
+[lembrar]
+resumo = "Um pacote, uma digital, muitas configurações."
+[[lembrar.perguntas]]
+p = "O que fica dentro do pacote e o que fica fora?"
+r = "Dentro, o código e as dependências. Fora, tudo o que muda entre ambientes, e os segredos."
+[[lembrar.perguntas]]
+p = "O mesmo pacote garante o mesmo comportamento?"
+r = "Não. A configuração, os dados e o volume mudam. Ele tira uma causa de diferença da lista."
+[[lembrar.perguntas]]
+p = "Como voltar atrás depois de uma publicação ruim?"
+r = "Publique de novo o pacote anterior, que ainda existe com a digital dele. Não é preciso reconstruir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lamb e Zacchiroli (2022), Reproducible Builds: Increasing the Integrity of Software Supply Chains"
+url = "https://doi.org/10.1109/MS.2021.3073045"
+apoia = "Construções que geram sempre o mesmo resultado permitem conferir se um pacote corresponde ao código. DOI 10.1109/MS.2021.3073045."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App: Build, release, run"
+url = "https://12factor.net/build-release-run"
+apoia = "A separação entre construir, juntar com a configuração e rodar."
+[[fontes]]
+tipo = "tecnica"
+texto = "The Twelve-Factor App: Config"
+url = "https://12factor.net/config"
+apoia = "A configuração que varia entre ambientes fica fora do código."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "O elenco viaja; a luz é de cada lugar"
+como = "Ilustração. A caixa com a digital é a mesma nos dois palcos. O que muda é a etiqueta de configuração presa em cada um."
+alt = "Uma caixa com uma impressão digital vai para dois palcos, teste com taxa 0 e produção com taxa 12, e a digital continua igual"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="140" y="12" width="120" height="66" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M154 53a12 15 0 0 1 24 0M159 56a7 11 0 0 1 14 0M164 58a2 6 0 0 1 4 0"/></g><text x="218" y="51" text-anchor="middle" font-size="16" fill="#e6edf3">pacote</text><path d="M160 78V104H96V126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(96.0 126.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 78V104H96V126"/></circle><path d="M240 78V104H304V126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(304.0 126.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M240 78V104H304V126"/></circle><path d="M14 130H178V214H14Z" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><path d="M14 130Q32 172 18 214M178 130Q160 172 174 214" fill="none" stroke="#6aaeff" stroke-width="5"/><rect x="36" y="146" width="40" height="50" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M44 179a12 15 0 0 1 24 0M49 182a7 11 0 0 1 14 0M54 184a2 6 0 0 1 4 0"/></g><rect x="84" y="152" width="80" height="38" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2" stroke-dasharray="6 5"/><text x="124.0" y="176.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">taxa 0</text><text x="96" y="240" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">teste</text><path d="M222 130H386V214H222Z" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><path d="M222 130Q240 172 226 214M386 130Q368 172 382 214" fill="none" stroke="#34d399" stroke-width="5"/><rect x="244" y="146" width="40" height="50" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><g fill="none" stroke="#facc15" stroke-width="2.2"><path d="M252 179a12 15 0 0 1 24 0M257 182a7 11 0 0 1 14 0M262 184a2 6 0 0 1 4 0"/></g><rect x="292" y="152" width="80" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5"/><text x="332.0" y="176.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">taxa 12</text><text x="304" y="240" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">produção</text></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "Só a primeira etapa constrói; as outras levam adiante"
+como = "Fluxo. Leia de cima para baixo. O pacote é um só, e cada ambiente recebe a sua configuração."
+alt = "O código vira um pacote; o pacote vai para teste e para produção com configurações diferentes"
+spec = '''
+{"type":"tree","title":"","represents":"de um código a dois ambientes","tipos":{"app":"Origem","platform":"Uma vez","gold":"Ambiente"},"nodes":[{"id":"c","label":"Código","kind":"app"},{"id":"p","label":"Pacote","parent":"c","kind":"platform"},{"id":"t","label":"Teste, taxa 0","parent":"p","kind":"gold"},{"id":"r","label":"Produção, taxa 12","parent":"p","kind":"gold"}]}
+'''

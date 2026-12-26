@@ -1,0 +1,187 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma conta de nuvem é uma parede. Limites, permissões e fatura param nela, então o erro de uma carga não alcança as outras."
+imagine = """
+Um navio tem o casco dividido em compartimentos. Se a água entra em um, as portas fecham e o resto continua seco. Um casco aberto por dentro afunda com um furo só.
+
+Várias contas fazem o mesmo papel. Elas não impedem o furo. Elas decidem até onde a água vai.
+"""
+
+[preveja]
+intro = """
+Uma escola roda três cargas em funções: matrícula, boletim e merenda. **Quota** é o limite que a nuvem impõe a cada conta. Na AWS, o valor inicial documentado para execuções de função ao mesmo tempo é 1.000 por região em cada conta (consulta em 26 de dezembro de 2026). Contas novas podem começar com menos.
+
+O código compara uma conta para tudo com uma conta por carga.
+"""
+codigo = '''
+quota = 1000
+pedidos = {"matrícula": 900, "boletim": 300, "merenda": 100}
+
+def atender(contas):
+    for conta, cargas in contas.items():
+        livre = quota
+        for carga in cargas:
+            rodam = min(livre, pedidos[carga])
+            livre -= rodam
+            print(f"{conta}: {carga} roda {rodam} de {pedidos[carga]}")
+
+atender({"única": ["matrícula", "boletim", "merenda"]})
+atender({"conta 1": ["matrícula"], "conta 2": ["boletim"], "conta 3": ["merenda"]})
+'''
+pergunta = "Na conta única, no dia da matrícula, quantos dos 100 pedidos da merenda rodam: 100, 33 ou 0?"
+resposta = "Nenhum. A matrícula usou 900 vagas, o boletim levou as 100 que sobravam e a merenda ficou sem nenhuma. Com uma conta por carga, as três rodam inteiras. No serviço real, a disputa segue a ordem de chegada dos pedidos; o código usa a ordem da lista para simplificar."
+
+[rodar]
+intro = "Compare a primeira metade da saída com a segunda. Os pedidos são os mesmos, e a quota também."
+
+[[linhas]]
+n = 1
+faz = "Guarda a quota de cada conta."
+porque = "Ela vale por conta e por região. Duas contas não dividem a mesma quota."
+[[linhas]]
+n = 2
+faz = "Diz quantas execuções cada carga pede ao mesmo tempo."
+porque = "Os números são inventados. A matrícula está em um dia de pico."
+[[linhas]]
+n = 4
+faz = "Cria a função que distribui as vagas."
+porque = "A mesma função testa os dois desenhos, então a comparação é justa."
+[[linhas]]
+n = 5
+faz = "Percorre as contas do desenho."
+porque = "Cada conta tem a sua lista de cargas."
+[[linhas]]
+n = 6
+faz = "Começa cada conta com a quota inteira."
+porque = "Esta linha é a parede: o consumo de uma conta não entra na outra."
+[[linhas]]
+n = 7
+faz = "Percorre as cargas daquela conta."
+porque = "Quem está na mesma conta disputa as mesmas vagas."
+[[linhas]]
+n = 8
+faz = "Roda o que couber."
+porque = "`min` escolhe o menor entre o pedido e o que resta."
+[[linhas]]
+n = 9
+faz = "Desconta as vagas usadas."
+porque = "O que sobra é tudo o que a próxima carga terá."
+[[linhas]]
+n = 10
+faz = "Mostra quanto rodou."
+porque = "O número que falta vira erro para quem estava usando."
+[[linhas]]
+n = 12
+faz = "Testa a conta única."
+porque = "É o desenho de quem começou com um projeto e foi somando."
+[[linhas]]
+n = 13
+faz = "Testa uma conta por carga."
+porque = "O pico da matrícula para na parede da conta 1."
+
+[arquitetura]
+decisao = "A escola escolheu uma conta por carga e por ambiente, com contas de plataforma para registro e segurança. A restrição é que o pico da matrícula não pode parar a merenda. O preço é criar e operar 22 contas."
+validade = """
+**Falta automação.** Sem criação automática e dono para cada conta, 22 contas viram 22 jeitos diferentes de errar.
+
+**As cargas conversam demais.** Se duas cargas trocam dados o tempo todo, a rede entre contas pode custar mais do que o isolamento vale.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma conta por carga e ambiente"
+ganha = "Quota, acesso e fatura separados."
+custa = "Mais contas para criar, ligar e vigiar."
+motivo = "Escolhida: o pico e o erro param na parede."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma conta por ambiente"
+ganha = "Três contas para cuidar."
+custa = "As cargas de produção ainda dividem a quota."
+motivo = "Recusada: a matrícula ainda derruba a merenda."
+[[arquitetura.opcoes]]
+nome = "Uma conta só, com etiquetas"
+ganha = "O começo mais rápido."
+custa = "Tudo depende de cada pessoa lembrar da etiqueta."
+motivo = "Recusada: uma etiqueta esquecida apagou as notas no exemplo."
+
+[quebre]
+intro = "Um programa de limpeza roda toda noite e apaga o que não é de produção. Alguém criou um recurso e esqueceu a **etiqueta**, o par de nome e valor que descreve o recurso."
+codigo = '''
+recursos = [
+    {"nome": "teste-boletim", "ambiente": "teste"},
+    {"nome": "notas-oficiais"},
+    {"nome": "site", "ambiente": "producao"},
+]
+apagar = [r["nome"] for r in recursos if r.get("ambiente") != "producao"]
+print("Apagados:", apagar)
+'''
+ler = "Nenhum erro aparece, e `notas-oficiais` está na lista de apagados. O recurso era de produção, mas sem etiqueta. A regra \"tudo o que não diz produção\" tratou o esquecimento como permissão."
+conserto = '''
+contas = {
+    "teste": ["teste-boletim"],
+    "producao": ["notas-oficiais", "site"],
+}
+conta_da_credencial = "teste"
+print("Apagados:", contas[conta_da_credencial])
+print("Fora do alcance:", contas["producao"])
+'''
+porque = "A credencial da limpeza só existe na conta de teste. A produção deixa de depender de uma etiqueta lembrada, porque o programa não chega até ela. O acesso entre contas só acontece se alguém o conceder."
+
+[agora]
+pedido = "A rede de escolas tem 6 áreas e 3 ambientes para cada uma, mais 4 contas de plataforma: registro, segurança, rede e serviços comuns. Calcule o total de contas. Depois calcule de novo com 7 áreas e 4 ambientes. O número ainda cabe em um cadastro feito à mão?"
+dica = "As contas de carga são áreas vezes ambientes. As de plataforma somam por fora."
+solucao = '''
+def total(areas, ambientes, plataforma=4):
+    return areas * ambientes + plataforma
+
+print("Hoje:", total(6, 3))
+print("Depois:", total(7, 4))
+print("Aumento:", total(7, 4) - total(6, 3))
+'''
+explica = "São 22 contas hoje e 32 depois. Uma área e um ambiente a mais trouxeram 10 contas. Criar cada uma à mão gera diferenças entre elas, por isso esse desenho pede um processo automático de criação, com rede, registro e quotas já pedidas."
+
+[lembrar]
+resumo = "A conta limita o estrago, a quota, o acesso e a fatura ao mesmo tempo."
+[[lembrar.perguntas]]
+p = "Cite três coisas que param na fronteira da conta."
+r = "Permissões, quotas e fatura. Por padrão, uma conta não acessa a outra."
+[[lembrar.perguntas]]
+p = "Mais contas custam mais?"
+r = "A cobrança é pelo uso dos recursos, não pela quantidade de contas. O custo aparece na operação: rede, identidade e registro em muitas contas."
+[[lembrar.perguntas]]
+p = "Quando uma conta por carga é exagero?"
+r = "Em uma equipe pequena com uma carga. Produção, testes e segurança em contas separadas já dão as paredes principais."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Organizing Your AWS Environment Using Multiple Accounts"
+url = "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html"
+apoia = "As razões para separar cargas em contas e a conta como fronteira de isolamento."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lambda: quotas"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+apoia = "O valor inicial de 1.000 execuções ao mesmo tempo, por região, que pode ser aumentado."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Dar a cada programa só o acesso necessário e reduzir o que é comum a todos. DOI 10.1109/PROC.1975.9939."
+
+[[visuais]]
+id = "casco"
+secao = "imagine"
+titulo = "O furo é o mesmo; o alcance da água muda"
+como = "Ilustração. Em cima, o casco sem divisão: a água chega às três cargas. Embaixo, três compartimentos: só o primeiro alaga."
+alt = "Dois navios com um furo no casco; o de cima alaga por inteiro, o de baixo alaga em um de três compartimentos"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M20 40H380L350 120H50Z" fill="#22303d" stroke="#e6edf3" stroke-width="2.5"/><path d="M35 80H365L350 119H50Z" fill="#6aaeff" opacity="0.55"/><circle cx="40" cy="96" r="8" fill="#fb8b8b"/><path d="M6 96H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 96.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M6 96H34"/></circle><text x="88" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">matrícula</text><text x="200" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">boletim</text><text x="310" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">merenda</text><text x="200" y="28" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">uma conta</text><path d="M20 170H380L350 250H50Z" fill="#22303d" stroke="#e6edf3" stroke-width="2.5"/><path d="M35 210H140V249H50Z" fill="#6aaeff" opacity="0.55"/><path d="M140 170V250M260 170V250" stroke="#facc15" stroke-width="5"/><circle cx="40" cy="226" r="8" fill="#fb8b8b"/><path d="M6 226H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 226.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M6 226H34"/></circle><text x="88" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">matrícula</text><text x="200" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">boletim</text><text x="310" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">merenda</text><text x="200" y="158" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">três contas</text></svg>
+'''
+[[visuais]]
+id = "contas"
+secao = "agora"
+titulo = "As contas se agrupam por função, e cada carga tem a sua"
+como = "Árvore. No alto, a organização. Os ramos separam plataforma, produção e testes. Cada caixa do pé é uma conta."
+alt = "Organização com três grupos: plataforma com a conta de registro, produção com a conta do boletim e testes com a conta de testes do boletim"
+spec = '''
+{"type":"tree","title":"","represents":"um pedaço da organização da escola","tipos":{"platform":"Raiz","app":"Grupo","gold":"Conta"},"nodes":[{"id":"r","label":"Escolas","kind":"platform"},{"id":"p","label":"Plataforma","parent":"r","kind":"app"},{"id":"o","label":"Produção","parent":"r","kind":"app"},{"id":"t","label":"Testes","parent":"r","kind":"app"},{"id":"l","label":"Registro","parent":"p","kind":"gold"},{"id":"b","label":"Boletim","parent":"o","kind":"gold"},{"id":"q","label":"Boletim","parent":"t","kind":"gold"}]}
+'''

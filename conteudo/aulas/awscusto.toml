@@ -1,0 +1,155 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um orçamento útil avisa pela previsão, não só pelo gasto que já aconteceu. E a etiqueta em cada recurso diz de quem é o gasto e quem recebe o aviso."
+imagine = """
+Em uma viagem de carro de 30 dias, você olha o combustível no dia 10. Gastou 42% do dinheiro e ainda falta dois terços do caminho. O número parece bom, e o dinheiro acaba no dia 24.
+
+Avisar quando chega a 80% é tarde. Projetar o fim da viagem com o ritmo de hoje permite mudar a rota hoje.
+"""
+
+[preveja]
+intro = "O orçamento do mês é 1.000. O código compara dois avisos: um pelo gasto real e outro pela previsão. A projeção é uma regra de três, mais simples que a do AWS Budgets. Os números são inventados."
+codigo = '''
+orcamento = 1000
+dias_do_mes = 30
+gasto_ate = {5: 160, 10: 420, 20: 830}
+
+for dia, gasto in gasto_ate.items():
+    previsao = gasto / dia * dias_do_mes
+    por_gasto = gasto >= 0.8 * orcamento
+    por_previsao = previsao > orcamento
+    print(f"dia {dia}: gasto {gasto}, previsão {previsao:.0f}, avisa: gasto {por_gasto}, previsão {por_previsao}")
+'''
+pergunta = "Em que dia cada aviso dispara primeiro: os dois no dia 20, ou a previsão já no dia 10?"
+resposta = "A previsão avisa no dia 10, quando o gasto está em 42% e o ritmo aponta para 1.260. O aviso pelo gasto só chega no dia 20, com 830 já gastos. São dez dias a mais para agir."
+
+[rodar]
+intro = "Compare as duas colunas de aviso nas três linhas. O dia 5 mostra que a previsão também sabe ficar calada."
+
+[[linhas]]
+n = 1
+faz = "Define o orçamento."
+porque = "Ele precisa de um dono, ou o aviso não chega a ninguém que decida."
+[[linhas]]
+n = 2
+faz = "Define o tamanho do mês."
+porque = "A projeção usa este número."
+[[linhas]]
+n = 3
+faz = "Guarda o gasto acumulado em três datas."
+porque = "O dado real chega com horas de atraso: a AWS atualiza os orçamentos até três vezes por dia."
+[[linhas]]
+n = 5
+faz = "Percorre as datas."
+porque = "A mesma verificação roda todo dia."
+[[linhas]]
+n = 6
+faz = "Projeta o fim do mês pelo ritmo."
+porque = "Supõe que os próximos dias serão como os anteriores. Um mês com pico no fim engana essa conta."
+[[linhas]]
+n = 7
+faz = "Avisa quando o gasto chega a 80%."
+porque = "É o alerta mais comum, e olha para trás."
+[[linhas]]
+n = 8
+faz = "Avisa quando a previsão passa do orçamento."
+porque = "Olha para a frente, com chance de erro."
+[[linhas]]
+n = 9
+faz = "Mostra os dois avisos."
+porque = "Usar os dois juntos cobre o ritmo e o fato."
+
+[quebre]
+intro = "O relatório por etiqueta vai para as três áreas, e a soma parece menor que a fatura. Ninguém comenta."
+codigo = '''
+fatura = [
+    {"custo": 300, "area": "loja"},
+    {"custo": 200, "area": "entrega"},
+    {"custo": 330},
+]
+por_area = {}
+for linha in fatura:
+    if "area" in linha:
+        por_area[linha["area"]] = por_area.get(linha["area"], 0) + linha["custo"]
+print("relatório:", por_area)
+print("soma:", sum(por_area.values()), "fatura:", sum(linha["custo"] for linha in fatura))
+'''
+ler = "O relatório soma 500 e a fatura é de 830. O `if` pulou a linha sem etiqueta em silêncio. Os 330 que sumiram são o maior item da lista, e nenhuma área sabe que ele existe."
+conserto = '''
+fatura = [
+    {"custo": 300, "area": "loja"},
+    {"custo": 200, "area": "entrega"},
+    {"custo": 330},
+]
+por_area = {}
+for linha in fatura:
+    area = linha.get("area", "SEM DONO")
+    por_area[area] = por_area.get(area, 0) + linha["custo"]
+assert sum(por_area.values()) == sum(linha["custo"] for linha in fatura)
+print("relatório:", por_area)
+print(f"sem dono: {por_area['SEM DONO'] / sum(por_area.values()):.0%}")
+'''
+porque = "O gasto sem etiqueta virou uma linha com nome, e o relatório confere com a fatura. A parcela sem dono é a medida a reduzir. Na AWS, a etiqueta ainda precisa ser ativada como etiqueta de custo para aparecer no relatório."
+
+[agora]
+pedido = "O gasto da área de entregas subiu de 200 para 260. No mesmo período, as entregas foram de 1.000 para 1.625. Calcule o custo por entrega nos dois meses e a variação do total e da unidade. A área gastou melhor ou pior?"
+dica = "A variação é `depois / antes - 1`. O formato `:+.0%` mostra o sinal."
+solucao = '''
+antes, depois = (200, 1000), (260, 1625)
+
+def unidade(mes):
+    gasto, entregas = mes
+    return gasto / entregas
+
+print(f"por entrega: {unidade(antes):.2f} -> {unidade(depois):.2f}")
+print(f"total: {depois[0] / antes[0] - 1:+.0%}")
+print(f"unidade: {unidade(depois) / unidade(antes) - 1:+.0%}")
+'''
+explica = "O total subiu 30% e o custo por entrega caiu 20%. Olhando só a fatura, alguém cortaria a área que melhorou. A unidade precisa ser a do negócio, e o gasto sem dono precisa entrar na conta."
+
+[lembrar]
+resumo = "Etiqueta dá dono, previsão dá tempo, custo por unidade dá sentido."
+[[lembrar.perguntas]]
+p = "Um orçamento da AWS impede o gasto de passar do limite?"
+r = "Por si só, não. Ele avisa, e a informação chega com horas de atraso. Dá para ligar ações automáticas, como negar a criação de recursos, com cuidado para não parar o que atende pessoas."
+[[lembrar.perguntas]]
+p = "Etiqueta esquecida se resolve depois?"
+r = "Só em parte. Ela costuma valer do momento em que é aplicada e ativada em diante. Exija a etiqueta na criação."
+[[lembrar.perguntas]]
+p = "Qual ferramenta responde a qual pergunta?"
+r = "Cost Explorer mostra onde o gasto subiu. Budgets avisa. A exportação detalhada alimenta contas próprias, como o custo por entrega."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Budgets: Managing your costs"
+url = "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+apoia = "Avisos por gasto real e por previsão, ações e a atualização até três vezes por dia."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Billing: Activating cost allocation tags"
+url = "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html"
+apoia = "A etiqueta precisa ser ativada e pode levar até 24 horas para aparecer."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sehgal, Bhatt e Acken (2022), Cost and Billing Practices in Cloud"
+url = "https://doi.org/10.1007/978-3-031-07242-0_10"
+apoia = "Um capítulo dedicado às práticas de custo e de cobrança em nuvem. DOI 10.1007/978-3-031-07242-0_10."
+
+[[visuais]]
+id = "tanque"
+secao = "imagine"
+titulo = "O marcador diz 42%; o mapa diz que não chega"
+como = "Ilustração. A estrada tem 30 dias. O carro está no dia 10, e a bandeira vermelha marca o dia em que o dinheiro acaba."
+alt = "Uma estrada com marcas nos dias 0, 10 e 30, um carro no dia 10, uma bandeira vermelha no dia 24 e um marcador em 42 por cento"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 160H380" stroke="#22303d" stroke-width="30" stroke-linecap="round"/><path d="M140 160H292" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 160H292"/></circle><path d="M292 160H376" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 8"/><path d="M104 152v-16q0 -4 4 -4h10l9 -14h26l11 14h8q5 0 5 5v15z" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="121" cy="153" r="8" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><circle cx="160" cy="153" r="8" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><path d="M300 160V92" stroke="#e6edf3" stroke-width="4"/><path d="M302 92H350L338 107L350 122H302Z" fill="#fb8b8b"/><text x="28" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">dia 0</text><text x="140" y="204" text-anchor="middle" font-size="16" fill="#6aaeff">dia 10</text><text x="292" y="204" text-anchor="middle" font-size="16" fill="#fb8b8b">dia 24</text><text x="366" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">30</text><text x="312" y="78" text-anchor="middle" font-size="16" fill="#fb8b8b" font-weight="700">acaba aqui</text><rect x="24" y="36" width="190" height="26" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><rect x="26" y="38" width="78" height="22" rx="6" fill="#facc15"/><text x="24" y="26" text-anchor="start" font-size="16" fill="#facc15" font-weight="700">gasto: 42%</text><text x="200" y="232" text-anchor="middle" font-size="15" fill="#a9b7c6">no ritmo de hoje, faltam 6 dias de dinheiro</text></svg>
+'''
+[[visuais]]
+id = "fatura"
+secao = "quebre"
+titulo = "O maior pedaço da conta não tinha dono"
+como = "Cascata. Some da esquerda para a direita até a fatura. O pedaço sem dono é o que o relatório escondia."
+alt = "Loja 300, entrega 200, sem dono 330, fatura 830"
+spec = '''
+{"type":"waterfall","title":"","represents":"a fatura por área","steps":[{"label":"Loja","value":300,"total":true},{"label":"Entrega","value":200},{"label":"Sem dono","value":330},{"label":"Fatura","value":830,"total":true}]}
+'''

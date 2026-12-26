@@ -1,0 +1,151 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A failure domain is the set of things that go down together. Two copies protect you only if they sit in different domains, for the failure you want to survive."
+imagine = """
+A choir keeps its sheet music in two folders. If both are in the same cupboard, one leak ruins both. In different cupboards in the same room, one leak ruins one. A fire in the building takes both.
+
+In the cloud, the cupboard is the **availability zone**, one or more data centres with their own power and network. The building is the **region**, a geographic area with several zones.
+"""
+
+[preveja]
+intro = "Three designs of the same service, each with two copies. The code takes down one zone and then the whole region."
+codigo = '''
+designs = {
+    "same zone": [("south", "a"), ("south", "a")],
+    "two zones": [("south", "a"), ("south", "b")],
+    "two regions": [("south", "a"), ("north", "a")],
+}
+failures = {"zone a in the south": lambda c: c == ("south", "a"), "south region": lambda c: c[0] == "south"}
+
+for failure, hits in failures.items():
+    for name, copies in designs.items():
+        standing = [copy for copy in copies if not hits(copy)]
+        print(f"Lost: {failure} | {name}: {len(standing)} of {len(copies)} left")
+'''
+pergunta = "When the south region goes down, how many copies are left in the two-zone design: 0, 1 or 2?"
+resposta = "None. Both zones are in the region that went down. That design survives the loss of one zone and loses everything when the region fails. Only the two-region design keeps a copy in both cases."
+
+[rodar]
+intro = "Follow the `standing` variable. Compare the \"two zones\" design in the first failure and in the second."
+
+[[linhas]]
+n = 1
+faz = "Opens the three designs."
+porque = "All have two copies and pay for two. The place is the only difference."
+[[linhas]]
+n = 2
+faz = "Puts both copies in the same zone."
+porque = "This is what can happen when nobody chooses the zone."
+[[linhas]]
+n = 3
+faz = "Spreads the copies over two zones in the same region."
+porque = "Zones are close enough to write to both at the same time."
+[[linhas]]
+n = 4
+faz = "Spreads the copies over two regions."
+porque = "Distance protects more, and it delays the copying of data."
+[[linhas]]
+n = 6
+faz = "Describes each failure as a function that says who is hit."
+porque = "A zone failure hits one exact pair. A region failure hits every zone in it."
+[[linhas]]
+n = 8
+faz = "Goes through the failures."
+porque = "The right question is \"which failure?\", before \"how many copies?\"."
+[[linhas]]
+n = 9
+faz = "Goes through the designs."
+porque = "Every design is tested against every failure."
+[[linhas]]
+n = 10
+faz = "Keeps the copies that the failure did not hit."
+porque = "`hits` is the function of the current failure."
+[[linhas]]
+n = 11
+faz = "Shows how many are left."
+porque = "Zero means the service is down."
+
+[quebre]
+intro = "Now there are copies in two zones, but both use the same database, which sits in zone a."
+codigo = '''
+copies = {"shop-1": "a", "shop-2": "b"}
+database = "a"
+lost_zone = "a"
+
+standing = [name for name, zone in copies.items() if zone != lost_zone]
+print("Copies standing:", standing)
+print("Service up:", len(standing) > 0)
+'''
+ler = "The program says the service is up, because `shop-2` is left. But `database` was never checked, and it went down with zone a. The shop answers and cannot sell. The test looked at the copies and forgot what both depend on."
+conserto = '''
+copies = {"shop-1": "a", "shop-2": "b"}
+database = {"main": "a", "standby": "b"}
+lost_zone = "a"
+
+shops = [name for name, zone in copies.items() if zone != lost_zone]
+databases = [name for name, zone in database.items() if zone != lost_zone]
+print("Standing:", shops, databases)
+print("Service up:", bool(shops and databases))
+'''
+porque = "The database gained a standby in another zone, and the test now requires both parts. The same examination applies to names, identity and network, which are often shared without anyone noticing."
+
+[agora]
+pedido = "Each zone works 99.9% of the time, and the service uses two. Both depend on the same component, which works 99.95%. Work out the availability of the two zones together, that of the whole and the hours down in a year of 8,760 hours. Assume independent failures. The numbers are made up."
+dica = "The two zones fail together with a chance of `0.001 * 0.001`. Then multiply by the common component."
+solucao = '''
+zone = 0.999
+common = 0.9995
+both = 1 - (1 - zone) ** 2
+whole = both * common
+print(f"Two zones: {both:.4%}")
+print(f"Whole: {whole:.4%}")
+print(f"Down: {8760 * (1 - whole):.1f} hours a year")
+'''
+explica = "The two zones reach 99.9999%, but the whole stays at 99.9499%, with 4.4 hours down. The common component rules the result. In real life, zone failures are not fully independent, so the true number tends to be worse."
+
+[lembrar]
+resumo = "Before you count copies, ask what takes all of them down at once."
+[[lembrar.perguntas]]
+p = "What is the difference between a region and a zone?"
+r = "A region is a geographic area. A zone is one or more separate data centres inside it, with their own power and network."
+[[lembrar.perguntas]]
+p = "Do two zones protect against the loss of the region?"
+r = "No. Both are inside it."
+[[lembrar.perguntas]]
+p = "Why does not every system use two regions?"
+r = "It costs more, and distance delays the copying of data. Afterwards, someone has to decide what to do about whatever was not copied in time."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Fault Isolation Boundaries: Availability Zones"
+url = "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+apoia = "Zones with separate power and network, up to about 100 km apart, close enough for synchronous copying."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gunawi and others (2016), Why Does the Cloud Stop Computing?"
+url = "https://doi.org/10.1145/2987550.2987583"
+apoia = "The study of public outages of internet services, and the question of why redundancy did not prevent them all. DOI 10.1145/2987550.2987583."
+[[fontes]]
+tipo = "autora"
+texto = "C4 de implantação. Duas réplicas podem cair juntas? (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/c4-de-implantacao-duas-replicas-podem-cair-juntas-2gn9"
+apoia = "A zone failure rehearsal in which both replicas depend on the same piece."
+
+[[visuais]]
+id = "alcance"
+secao = "imagine"
+titulo = "Each frame is a size of failure"
+como = "Illustration. The outer frame is the region, the inner ones are the zones. The X marks what went down. The copy in the north keeps standing when the whole south fails."
+alt = "South region with zones a and b, each with a copy, and north region with a third copy linked by a dashed arrow"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="14" width="250" height="205" rx="14" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="135" y="38" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">South region</text><rect x="24" y="52" width="104" height="152" rx="12" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="76" y="74" text-anchor="middle" font-size="16" fill="#f472b6">zone a</text><rect x="142" y="52" width="104" height="152" rx="12" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="194" y="74" text-anchor="middle" font-size="16" fill="#34d399">zone b</text><rect x="32" y="100" width="88" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="76.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">copy 1</text><rect x="150" y="100" width="88" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="194.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">copy 2</text><path d="M64 166L88 190M88 166L64 190" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M182 178L191.0 187.6L206 168.4" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 126H150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(150.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M120 126H150"/></circle><rect x="286" y="14" width="104" height="205" rx="14" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="338" y="38" text-anchor="middle" font-size="17" fill="#c084fc" font-weight="700">North</text><rect x="296" y="100" width="84" height="52" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="338.0" y="131.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">copy 3</text><path d="M326 178L335.0 187.6L350 168.4" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M238 126H296" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#c084fc" transform="translate(296.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M238 126H296"/></circle><text x="200" y="246" text-anchor="middle" font-size="15" fill="#a9b7c6">near: copied at once; far: copied with a delay</text></svg>
+'''
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "Whatever shares a branch falls together"
+como = "Tree. Pick a box and imagine that it went down: everything below it goes down too."
+alt = "Service with a south region, divided into zone a and zone b, and a north region with its own zone a"
+spec = '''
+{"type":"tree","title":"","represents":"the failure domains in the lesson","tipos":{"platform":"Whole","app":"Area","gold":"Data centres"},"nodes":[{"id":"r","label":"Service","kind":"platform"},{"id":"s","label":"South region","parent":"r","kind":"app"},{"id":"n","label":"North region","parent":"r","kind":"app"},{"id":"a","label":"Zone a","parent":"s","kind":"gold"},{"id":"b","label":"Zone b","parent":"s","kind":"gold"},{"id":"c","label":"Zone a","parent":"n","kind":"gold"}]}
+'''

@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "KMS keeps a main key that never leaves it. That key protects small data keys, and those are the ones that encrypt the files. Blocking the main key locks everything that depends on it."
+imagine = """
+A hotel has a safe at reception. Each suitcase has its own padlock, and the little key goes into a sealed envelope that only the safe can open. The envelope is attached to the suitcase.
+
+Nobody takes the suitcase to the safe: only the envelope goes. And if management locks the safe, all the suitcases stay where they are, and none of them opens.
+"""
+
+[preveja]
+intro = """
+This is called **envelope encryption**. The code stores a fictional medical record. `moto` plays the part of KMS, and the `cryptography` package encrypts the file on your computer, with AES-GCM.
+
+The emulator offers neither the physical protection nor the usage log of the real KMS.
+"""
+codigo = '''
+import os
+import boto3
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from moto import mock_aws
+
+def store(file):
+    key = kms.generate_data_key(KeyId="alias/clinic", KeySpec="AES_256")
+    nonce = os.urandom(12)
+    return AESGCM(key["Plaintext"]).encrypt(nonce, file, None), nonce, key["CiphertextBlob"]
+
+def unlock(encrypted, nonce, envelope):
+    print("fewer than 1000 bytes sent to KMS?", len(envelope) < 1000)
+    return AESGCM(kms.decrypt(CiphertextBlob=envelope)["Plaintext"]).decrypt(nonce, encrypted, None)
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    kms.create_alias(AliasName="alias/clinic", TargetKeyId=kms.create_key()["KeyMetadata"]["KeyId"])
+    print("came back the same?", unlock(*store(b"x" * 1_000_000)) == b"x" * 1_000_000)
+'''
+pergunta = "The file has 1 million bytes. To open it, what goes to KMS: the whole file or fewer than 1,000 bytes?"
+resposta = "Fewer than 1,000 bytes: only the envelope, which is the encrypted data key. The million bytes are decrypted on the computer. The file comes back the same."
+
+[rodar]
+intro = "Follow the key: it is born in `store`, leaves as an envelope and returns through `kms.decrypt` in `unlock`."
+
+[[linhas]]
+n = 1
+faz = "Brings in the system's source of random numbers."
+porque = "Encryption cannot use the ordinary `random` module."
+[[linhas]]
+n = 2
+faz = "Brings in the AWS library."
+porque = "It talks to KMS."
+[[linhas]]
+n = 3
+faz = "Brings in the AES-GCM cipher."
+porque = "It encrypts and also detects whether someone altered the content."
+[[linhas]]
+n = 4
+faz = "Brings in the emulator."
+porque = "The main key in this lesson lives in memory."
+[[linhas]]
+n = 6
+faz = "Creates the function that protects a file."
+porque = "Each file gets its own data key."
+[[linhas]]
+n = 7
+faz = "Asks for a new data key."
+porque = "KMS returns it in two forms: open and sealed."
+[[linhas]]
+n = 8
+faz = "Generates a value that does not repeat."
+porque = "With the same key, repeating this value breaks the protection."
+[[linhas]]
+n = 9
+faz = "Encrypts and returns the file, the value and the sealed form."
+porque = "The open form is not stored anywhere."
+[[linhas]]
+n = 11
+faz = "Creates the function that opens."
+porque = "It needs all three parts."
+[[linhas]]
+n = 12
+faz = "Checks the size of what goes to KMS."
+porque = "The exact number in the real service is different, and also small."
+[[linhas]]
+n = 13
+faz = "Asks KMS to open the envelope and decrypts the file."
+porque = "Here KMS checks who is asking. This is the door."
+[[linhas]]
+n = 15
+faz = "Switches the emulator on."
+porque = "Nothing leaves the computer."
+[[linhas]]
+n = 16
+faz = "Creates the KMS client."
+porque = "Both functions use this client."
+[[linhas]]
+n = 17
+faz = "Creates the main key and gives it an alias."
+porque = "The program refers to the alias, and the key behind it can change."
+[[linhas]]
+n = 18
+faz = "Stores, opens and compares."
+porque = "Protection that nobody tests opening may turn out to be a loss."
+
+[quebre]
+intro = "Someone skipped the envelope and sent the whole document for KMS to encrypt."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    key = kms.create_key()["KeyMetadata"]["KeyId"]
+    document = b"x" * 5000
+    kms.encrypt(KeyId=key, Plaintext=document)
+'''
+ler = "The last line is a `ValidationException`: the text must have at most 4,096 bytes. This is the documented KMS limit for a symmetric key. In tests with short documents everything passed, and the first long document failed in production."
+conserto = '''
+import os
+import boto3
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    main_key = kms.create_key()["KeyMetadata"]["KeyId"]
+    data = kms.generate_data_key(KeyId=main_key, KeySpec="AES_256")
+    nonce = os.urandom(12)
+    encrypted = AESGCM(data["Plaintext"]).encrypt(nonce, b"x" * 5000, None)
+    print("encrypted, with", len(encrypted), "bytes")
+'''
+porque = "KMS hands over the key, and the program encrypts any size. There are 16 extra bytes: the tag that AES-GCM uses to detect changes. In services such as S3, this envelope is already done for you when you choose encryption with KMS."
+
+[agora]
+pedido = "Disable the main key and try to open two envelopes that already existed. Show the error code for each one. What does this say about who may touch that key?"
+dica = "`kms.disable_key(KeyId=...)` disables it. The error is a `ClientError`, with the code in `error.response[\"Error\"][\"Code\"]`."
+solucao = '''
+import boto3
+from botocore.exceptions import ClientError
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    main_key = kms.create_key()["KeyMetadata"]["KeyId"]
+    envelopes = [kms.generate_data_key(KeyId=main_key, KeySpec="AES_256")["CiphertextBlob"] for _ in range(2)]
+    kms.disable_key(KeyId=main_key)
+    for number, envelope in enumerate(envelopes, 1):
+        try:
+            kms.decrypt(CiphertextBlob=envelope)
+        except ClientError as error:
+            print("envelope", number, error.response["Error"]["Code"])
+'''
+explica = "Both fail with `DisabledException`. One action locked every file, which helps to contain a leak and can also stop the whole system. Whoever administers the key should not be whoever uses the data, and disabling it or scheduling its deletion calls for an immediate alert."
+
+[lembrar]
+resumo = "A key protects the data, a secrets vault changes the password, and detection warns when someone tries."
+[[lembrar.perguntas]]
+p = "What does Secrets Manager add to KMS?"
+r = "It keeps passwords and tokens, encrypted with KMS, hands the value to whoever has permission and can rotate it on a schedule."
+[[lembrar.perguntas]]
+p = "And GuardDuty?"
+r = "It analyses the account's logs for suspicious behaviour and produces findings. It warns; someone has to act."
+[[lembrar.perguntas]]
+p = "Everything is encrypted. Can an intruder with a program's credential read it?"
+r = "Yes, if the program is allowed to use the key. Encryption protects against those without permission, which is why least privilege and detection come with it."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), Recommendation for key management: part 1, NIST SP 800-57"
+url = "https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+apoia = "The life cycle of keys and the use of keys that protect other keys. DOI 10.6028/NIST.SP.800-57pt1r5."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS KMS: API Encrypt"
+url = "https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html"
+apoia = "The limit of 4,096 bytes for a symmetric key."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Secrets Manager: Rotate secrets"
+url = "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+apoia = "Rotating secrets on a schedule."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon GuardDuty: What is GuardDuty?"
+url = "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+apoia = "Threat detection based on the account's logs."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "The suitcase stays; only the envelope goes to the safe"
+como = "Illustration. The dots show the envelope's path to the safe and the little key coming back. The suitcase, with the file, does not move."
+alt = "A padlocked suitcase and a sealed envelope; one arrow takes the envelope to the KMS safe and another brings back the data key"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M66 74V56Q66 46 76 46H116Q126 46 126 56V74" fill="none" stroke="#a06a40" stroke-width="7"/><rect x="18" y="74" width="156" height="110" rx="12" fill="#8a5a35" stroke="#e6edf3" stroke-width="2"/><path d="M42 74V184M150 74V184" stroke="#6d4527" stroke-width="8"/><rect x="80" y="96" width="32" height="26" rx="4" fill="#facc15"/><path d="M86 96V88a10 10 0 0 1 20 0V96" fill="none" stroke="#facc15" stroke-width="4"/><circle cx="96" cy="108" r="4" fill="#0f1419"/><rect x="108" y="136" width="58" height="38" rx="3" fill="#f3ead2" stroke="#fb8b8b" stroke-width="2"/><path d="M108 138L137 158L166 138" fill="none" stroke="#fb8b8b" stroke-width="2"/><text x="96" y="210" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">encrypted file</text><rect x="284" y="66" width="104" height="118" rx="8" fill="#22303d" stroke="#6aaeff" stroke-width="4"/><circle cx="336" cy="120" r="26" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><path d="M336 94V146M310 120H362" stroke="#6aaeff" stroke-width="3"/><text x="336" y="210" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">KMS safe</text><path d="M176 152H278" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(278.0 152.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 152H278"/></circle><text x="228" y="172" text-anchor="middle" font-size="15" fill="#fb8b8b">envelope</text><path d="M282 98H180" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(180.0 98.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M282 98H180"/></circle><text x="230" y="88" text-anchor="middle" font-size="15" fill="#facc15">open key</text><text x="200" y="238" text-anchor="middle" font-size="16" fill="#a9b7c6">the file does not travel</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "lembrar"
+titulo = "Protect, rotate, detect and respond"
+como = "Steps. Each one covers a failure of the one before. The last one is done by people."
+alt = "Four steps: encrypt with KMS, rotate secrets with Secrets Manager, detect with GuardDuty and respond with a team"
+spec = '''
+{"type":"chevrons","title":"","represents":"the layer of protection and alerts","width":580,"steps":[{"label":"Encrypt","sub":"KMS"},{"label":"Rotate","sub":"Secrets Manager"},{"label":"Detect","sub":"GuardDuty"},{"label":"Respond","sub":"team"}]}
+'''

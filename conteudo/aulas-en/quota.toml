@@ -1,0 +1,173 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A quota is the ceiling the cloud sets, and price is what each choice charges. Both go into the sums before the design, because a design that does not fit the quota fails on the busiest day."
+imagine = """
+A restaurant has 20 tables. If each party stays half an hour, 40 parties fit in an hour. If the kitchen falls behind and each party stays a full hour, 20 fit.
+
+Nobody removed any tables, and a queue appeared at the door. The number of occupied tables depends on how many arrive and how long they stay.
+"""
+
+[preveja]
+intro = """
+How many requests are in progress at the same time? It is the arrival rate times the time each one takes. This is called Little's law.
+
+The ceiling of 1,000 is the default documented by AWS for functions running at the same time, per account and region (26 December 2026). The rates are made up.
+"""
+codigo = '''
+quota = 1000
+seconds = 0.5
+rates = {"morning": 400, "lunch": 1500, "sale": 2600}
+
+for moment, per_second in rates.items():
+    together = per_second * seconds
+    spare = quota - together
+    status = "fits" if spare >= 0 else "refuses requests"
+    print(f"{moment}: {together:.0f} at the same time, {status}")
+'''
+pergunta = "Lunch gets 1,500 requests per second, with a ceiling of 1,000 at the same time. Does it fit or refuse?"
+resposta = "It fits. Each request takes half a second, so 750 are in progress. Only the sale, with 1,300, goes over the ceiling. Comparing 1,500 with 1,000 mixes two different measures: arrivals per second and occupancy."
+
+[rodar]
+intro = "Look at `together` and `spare`. When `spare` goes negative, the extra requests are refused."
+
+[[linhas]]
+n = 1
+faz = "Keeps the ceiling."
+porque = "Look up the value for your own account, which may be lower than the default."
+[[linhas]]
+n = 2
+faz = "Says how long each request holds a slot."
+porque = "Use the measured time, with room for slow days."
+[[linhas]]
+n = 3
+faz = "Lists the arrival rates."
+porque = "The design needs the peak, not the daily average."
+[[linhas]]
+n = 5
+faz = "Goes through the moments."
+porque = "Each one has its own occupancy."
+[[linhas]]
+n = 6
+faz = "Multiplies rate by time."
+porque = "This is Little's law applied to requests."
+[[linhas]]
+n = 7
+faz = "Works out how far it is to the ceiling."
+porque = "The spare room is what absorbs a surprise."
+[[linhas]]
+n = 8
+faz = "Decides whether it fits."
+porque = "Going over the ceiling does not slow the service down: it refuses."
+[[linhas]]
+n = 9
+faz = "Shows the occupancy and the status."
+porque = "This is the number to compare with the quota."
+
+[arquitetura]
+decisao = "For the sale, the shop chose the design with a cache. The constraint is staying below 80% of the quota at peak. The price is showing information that was stored a few seconds ago."
+validade = """
+**The peak goes over 4,000 requests per second.** At 0.2 seconds per request, that is the 80% point.
+
+**The data has to be exact right away.** A balance or the last item in stock cannot rely on a late copy.
+"""
+[[arquitetura.opcoes]]
+nome = "With cache"
+ganha = "52% of the quota and the second lowest cost."
+custa = "Data that is a few seconds old."
+motivo = "Chosen: it fits the peak and costs less than the queue."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Direct"
+ganha = "Lowest cost and fewest pieces."
+custa = "Needs 130% of the quota."
+motivo = "Turned down: it depends on an increase that is not guaranteed."
+[[arquitetura.opcoes]]
+nome = "With queue"
+ganha = "26% of the quota and plenty of room."
+custa = "The highest cost, and the answer comes later."
+motivo = "Turned down: shoppers wait for confirmation on the screen."
+
+[quebre]
+intro = "Lunch fitted, with 750. One day the database went slow, and each request started to take 2 seconds. The dashboard kept using the old time."
+codigo = '''
+quota = 1000
+per_second = 1500
+seconds_in_design = 0.5
+
+together = per_second * seconds_in_design
+print(f"Quota used: {together / quota:.0%}")
+'''
+ler = "The dashboard shows 75% and all is calm, while the service refuses requests. The traffic did not change. What changed was the time each slot is held, and nobody measured it again."
+conserto = '''
+quota = 1000
+per_second = 1500
+
+for seconds in [0.5, 2]:
+    together = per_second * seconds
+    print(f"{seconds} s per request: {together / quota:.0%} of the quota")
+'''
+porque = "At 2 seconds, the need rises to 300% of the quota. A slow dependency spends your limit. That is why a short timeout protects the quota, and why the alert should watch the measured use."
+
+[agora]
+pedido = "Three designs serve the sale of 2,600 requests per second. For each there is a time per request and a cost per thousand requests, both made up. Discard those that go over 80% of the quota and choose the cheapest of what is left. Guess first: does the cheapest of all win?"
+dica = "Keep each design as `(seconds, cost)`. The usable ceiling is `0.8 * quota`."
+solucao = '''
+quota, rate = 1000, 2600
+designs = {"direct": (0.5, 2), "with cache": (0.2, 3), "with queue": (0.1, 5)}
+
+suitable = {}
+for name, (seconds, cost) in designs.items():
+    use = rate * seconds / quota
+    print(f"{name}: {use:.0%} of the quota, cost {cost}")
+    if use <= 0.8:
+        suitable[name] = cost
+print("Choice:", min(suitable, key=suitable.get))
+'''
+explica = "The direct design is the cheapest and needs 130% of the quota. The cache fits with room to spare, at 52%, and costs less than the queue. Another way out is to ask for a quota increase, well in advance: the request is reviewed and can be refused."
+
+[lembrar]
+resumo = "Occupancy is rate times duration; compare it with the quota at peak, before you design."
+[[lembrar.perguntas]]
+p = "There are 200 requests per second, at 3 seconds each. How many at the same time?"
+r = "600."
+[[lembrar.perguntas]]
+p = "Can every quota be raised?"
+r = "No. Some are adjustable and others are fixed. Find out which kind yours is before you depend on it."
+[[lembrar.perguntas]]
+p = "Why can the standby region fail on the day of the disaster with perfect code?"
+r = "It has a separate quota. If nobody asked for the same limit there, it cannot take the load of the main region."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A Proof for the Queuing Formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "The average number in a system is the arrival rate times the average time spent in it. DOI 10.1287/opre.9.3.383."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lambda: Understanding function scaling"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+apoia = "Working out concurrency as rate times duration."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is Service Quotas?"
+url = "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+apoia = "Default values, values applied to the account and the request for an increase, which can be approved or refused."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "Whoever stays longer takes up more tables"
+como = "Illustration. Both rooms have 10 tables and receive the same number of parties. On the right, each party stays twice as long and people are left at the door."
+alt = "Two rooms with 10 tables: on the left 6 are taken; on the right all 10 are taken and people wait outside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="42" width="174" height="140" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><rect x="26" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="57" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="88" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="119" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="150" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="26" y="122" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="57" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="88" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="119" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="150" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="101" y="30" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">half an hour</text><text x="101" y="206" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">6 of 10</text><rect x="212" y="42" width="174" height="140" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><rect x="224" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="255" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="286" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="317" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="348" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="224" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="255" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="286" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="317" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="348" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><text x="299" y="30" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">one hour</text><text x="299" y="206" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">10 of 10, queue</text><g fill="#fb8b8b"><circle cx="252" cy="226" r="6"/><path d="M243 246a9 11 0 0 1 18 0z"/><circle cx="276" cy="226" r="6"/><path d="M267 246a9 11 0 0 1 18 0z"/><circle cx="300" cy="226" r="6"/><path d="M291 246a9 11 0 0 1 18 0z"/><circle cx="324" cy="226" r="6"/><path d="M315 246a9 11 0 0 1 18 0z"/><circle cx="348" cy="226" r="6"/><path d="M339 246a9 11 0 0 1 18 0z"/></g></svg>
+'''
+[[visuais]]
+id = "uso"
+secao = "agora"
+titulo = "The cheapest design is the only one that does not fit"
+como = "Bar chart. The height is the percentage of the quota that each design uses in the sale. The agreed usable ceiling was 80."
+alt = "Bars: direct 130, with cache 52, with queue 26 per cent of the quota"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"percentage of the quota used","x":["Direct","With cache","With queue"],"series":[{"name":"Use","values":[130,52,26]}]}
+'''

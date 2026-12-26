@@ -1,0 +1,156 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um bloco CIDR descreve uma faixa de endereços em uma linha só. A tabela de rotas compara o destino com esses blocos e segue o mais específico."
+imagine = """
+Uma transportadora separa pacotes por placas: "qualquer cidade", "esta cidade" e "esta rua". Um pacote para a sua rua cabe nas três. Ele segue a placa da rua, porque é a que diz mais.
+
+O endereço de rede funciona assim. `10.20.0.0/16` é a cidade e `10.20.5.0/24` é uma rua dentro dela. O número depois da barra diz quantos dos 32 bits do endereço estão fixos: quanto maior, menor a faixa.
+"""
+
+[preveja]
+intro = "A tabela de rotas liga cada bloco a uma saída. `0.0.0.0/0` é a rota padrão: não fixa nenhum bit, então cabe qualquer destino. O endereço `203.0.113.9` faz parte de uma faixa reservada para exemplos."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+rotas = {
+    "0.0.0.0/0": "internet",
+    "10.20.0.0/16": "rede local",
+    "10.20.5.0/24": "firewall",
+}
+
+def caminho(destino):
+    servem = [r for r in rotas if ip_address(destino) in ip_network(r)]
+    escolhida = max(servem, key=lambda r: ip_network(r).prefixlen)
+    return f"{escolhida} por {rotas[escolhida]}"
+
+for destino in ["203.0.113.9", "10.20.8.7", "10.20.5.7"]:
+    print(destino, "->", caminho(destino))
+'''
+pergunta = "O destino `10.20.5.7` cabe nas três rotas. Por onde ele sai: internet, rede local ou firewall?"
+resposta = "Pelo firewall. O bloco `/24` fixa 24 bits, mais do que o `/16` e o `/0`. A ordem em que as rotas foram escritas não importa: vale a mais específica."
+
+[rodar]
+intro = "As três voltas usam a mesma tabela. Antes de avançar, diga em voz alta quais blocos contêm cada destino."
+
+[[linhas]]
+n = 1
+faz = "Traz as ferramentas de endereço do Python."
+porque = "Elas fazem a conta de bits por você. Nada aqui usa rede de verdade."
+[[linhas]]
+n = 3
+faz = "Abre a tabela de rotas."
+porque = "Cada sub-rede segue uma tabela como esta."
+[[linhas]]
+n = 4
+faz = "Cria a rota padrão."
+porque = "Ela atende o que nenhuma outra rota conhece."
+[[linhas]]
+n = 5
+faz = "Cria a rota da rede inteira."
+porque = "São 65.536 endereços, de `10.20.0.0` a `10.20.255.255`."
+[[linhas]]
+n = 6
+faz = "Cria a rota de uma sub-rede."
+porque = "São 256 endereços, que devem passar pelo firewall, o filtro de tráfego."
+[[linhas]]
+n = 9
+faz = "Cria a função que escolhe a rota."
+porque = "Um roteador faz essa escolha para cada pacote."
+[[linhas]]
+n = 10
+faz = "Guarda as rotas cujo bloco contém o destino."
+porque = "`in` pergunta se o endereço está dentro da faixa."
+[[linhas]]
+n = 11
+faz = "Fica com a de maior prefixo."
+porque = "`prefixlen` é o número depois da barra. Essa regra se chama prefixo mais longo."
+[[linhas]]
+n = 12
+faz = "Devolve o bloco e a saída."
+porque = "Mostrar o bloco ajuda a entender o motivo."
+[[linhas]]
+n = 14
+faz = "Testa três destinos."
+porque = "Um de fora, um da rede e um da sub-rede especial."
+[[linhas]]
+n = 15
+faz = "Mostra cada caminho."
+porque = "Prever antes de mudar uma rota evita derrubar o que funciona."
+
+[quebre]
+intro = "Alguém copiou o endereço de uma máquina e colou como se fosse um bloco."
+codigo = '''
+from ipaddress import ip_network
+
+bloco = ip_network("10.20.5.7/24")
+print(bloco.num_addresses)
+'''
+ler = "A última linha é `ValueError: 10.20.5.7/24 has host bits set`. O `/24` fixa os três primeiros números, e o último deveria ser zero. O 7 está na parte que muda de máquina para máquina."
+conserto = '''
+from ipaddress import ip_interface
+
+maquina = ip_interface("10.20.5.7/24")
+print("endereço:", maquina.ip)
+print("bloco:", maquina.network, "com", maquina.network.num_addresses)
+'''
+porque = "`ip_interface` aceita a máquina junto com o bloco e separa os dois. Existe também `strict=False`, que zera o fim em silêncio. O erro é mais útil, porque pode revelar um número digitado errado."
+
+[agora]
+pedido = "Divida `10.20.5.0/24` em quatro sub-redes iguais. Mostre cada bloco, quantos endereços ele tem e quantos sobram na AWS, que reserva 5 em cada sub-rede. Depois verifique se `10.20.5.128/25` se sobrepõe à última."
+dica = "`subnets(new_prefix=26)` devolve as partes. `overlaps` compara dois blocos."
+solucao = '''
+from ipaddress import ip_network
+
+partes = list(ip_network("10.20.5.0/24").subnets(new_prefix=26))
+for parte in partes:
+    print(parte, parte.num_addresses, "livres:", parte.num_addresses - 5)
+print("Sobrepõe?", ip_network("10.20.5.128/25").overlaps(partes[-1]))
+'''
+explica = "Cada dois bits a mais dividem a faixa por quatro: 256 vira 64, e a AWS deixa 59. O `/25` se sobrepõe, porque cobre de 128 a 255 e a última parte começa em 192. Duas redes sobrepostas não podem ser ligadas direto, então o plano de endereços vem antes da primeira máquina."
+
+[lembrar]
+resumo = "O prefixo diz o tamanho da faixa, e a rota mais específica vence."
+[[lembrar.perguntas]]
+p = "Quantos endereços tem um `/24`? E um `/26`?"
+r = "256 e 64. O `/24` deixa 8 bits livres, e o `/26` deixa 6."
+[[lembrar.perguntas]]
+p = "Um destino cabe em `10.0.0.0/8` e em `10.20.0.0/16`. Qual rota vale?"
+r = "A `/16`, que fixa mais bits."
+[[lembrar.perguntas]]
+p = "Não há rota para um destino. O que acontece?"
+r = "O pacote é descartado. Muitas redes têm uma rota padrão para evitar isso, e muitas redes privadas a deixam de fora de propósito."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4632: Classless Inter-domain Routing (CIDR)"
+url = "https://www.rfc-editor.org/rfc/rfc4632"
+apoia = "A notação com barra e a escolha pelo prefixo mais longo."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: `ipaddress`"
+url = "https://docs.python.org/pt-br/3/library/ipaddress.html"
+apoia = "`ip_network`, `prefixlen`, `subnets` e `overlaps`."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Subnet CIDR blocks"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+apoia = "Os cinco endereços reservados em cada sub-rede."
+
+[[visuais]]
+id = "bits"
+secao = "imagine"
+titulo = "Quanto mais bits fixos, menor a faixa"
+como = "Ilustração. Cada barra tem os 32 bits de um endereço. A parte cheia está fixa; a tracejada muda de máquina para máquina."
+alt = "Três barras de 32 bits: /16 com metade fixa e 65.536 endereços, /24 com três quartos e 256, /26 com 26 bits e 64"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="40" width="180.0" height="26" rx="5" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="200.0" y="40" width="180.0" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="32" text-anchor="start" font-size="16" fill="#6aaeff" font-weight="700">/16: 65.536 endereços</text><rect x="20" y="108" width="270.0" height="26" rx="5" fill="#3a3413" stroke="#facc15" stroke-width="2"/><rect x="290.0" y="108" width="90.0" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="100" text-anchor="start" font-size="16" fill="#facc15" font-weight="700">/24: 256 endereços</text><rect x="20" y="176" width="292.5" height="26" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="312.5" y="176" width="67.5" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="168" text-anchor="start" font-size="16" fill="#34d399" font-weight="700">/26: 64 endereços</text><text x="200" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">cheio: bits fixos; tracejado: livres</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "linhas"
+titulo = "O destino cabe em três blocos e segue o menor"
+como = "Ilustração. Cada caixa está dentro da outra, como cidade e rua. O ponto é o destino `10.20.5.7`, e a seta sai da caixa mais interna."
+alt = "Bloco /0 contém o bloco /16, que contém o bloco /24 com o destino; a seta vai do /24 ao firewall"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="270" height="240" rx="12" fill="#1b2530" stroke="#a9b7c6" stroke-width="2"/><rect x="28" y="48" width="234" height="188" rx="12" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="46" y="92" width="198" height="128" rx="12" fill="#3a3413" stroke="#facc15" stroke-width="3"/><text x="145" y="36" text-anchor="middle" font-size="17" fill="#a9b7c6">0.0.0.0/0</text><text x="145" y="76" text-anchor="middle" font-size="17" fill="#6aaeff">10.20.0.0/16</text><text x="145" y="120" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">10.20.5.0/24</text><circle cx="80" cy="172" r="8" fill="#f472b6"/><text x="150" y="178" text-anchor="middle" font-size="17" fill="#e6edf3">10.20.5.7</text><path d="M206 172H298" fill="none" stroke="#facc15" stroke-width="3"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(298.0 172.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M206 172H298"/></circle><rect x="300" y="142" width="94" height="60" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="347.0" y="178.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">firewall</text></svg>
+'''

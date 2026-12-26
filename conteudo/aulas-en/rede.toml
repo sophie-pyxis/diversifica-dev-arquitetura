@@ -1,0 +1,156 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A CIDR block describes a range of addresses in a single line. The route table compares the destination with those blocks and follows the most specific one."
+imagine = """
+A courier company sorts parcels using signs: "any town", "this town" and "this street". A parcel for your street fits all three. It follows the street sign, because that one says the most.
+
+Network addresses work the same way. `10.20.0.0/16` is the town and `10.20.5.0/24` is a street inside it. The number after the slash says how many of the 32 bits of the address are fixed: the higher it is, the smaller the range.
+"""
+
+[preveja]
+intro = "The route table links each block to a way out. `0.0.0.0/0` is the default route: it fixes no bits, so any destination fits. The address `203.0.113.9` belongs to a range reserved for examples."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+routes = {
+    "0.0.0.0/0": "internet",
+    "10.20.0.0/16": "local network",
+    "10.20.5.0/24": "firewall",
+}
+
+def path(destination):
+    matching = [r for r in routes if ip_address(destination) in ip_network(r)]
+    chosen = max(matching, key=lambda r: ip_network(r).prefixlen)
+    return f"{chosen} through {routes[chosen]}"
+
+for destination in ["203.0.113.9", "10.20.8.7", "10.20.5.7"]:
+    print(destination, "->", path(destination))
+'''
+pergunta = "The destination `10.20.5.7` fits all three routes. Which way does it go: internet, local network or firewall?"
+resposta = "Through the firewall. The `/24` block fixes 24 bits, more than the `/16` and the `/0`. The order in which the routes were written does not matter: the most specific one wins."
+
+[rodar]
+intro = "All three turns use the same table. Before moving on, say out loud which blocks contain each destination."
+
+[[linhas]]
+n = 1
+faz = "Brings in Python's address tools."
+porque = "They do the bit arithmetic for you. Nothing here uses a real network."
+[[linhas]]
+n = 3
+faz = "Opens the route table."
+porque = "Each subnet follows a table like this one."
+[[linhas]]
+n = 4
+faz = "Creates the default route."
+porque = "It handles whatever no other route knows about."
+[[linhas]]
+n = 5
+faz = "Creates the route for the whole network."
+porque = "It covers 65,536 addresses, from `10.20.0.0` to `10.20.255.255`."
+[[linhas]]
+n = 6
+faz = "Creates the route for one subnet."
+porque = "It covers 256 addresses, which must go through the firewall, the traffic filter."
+[[linhas]]
+n = 9
+faz = "Creates the function that picks the route."
+porque = "A router makes this choice for every packet."
+[[linhas]]
+n = 10
+faz = "Keeps the routes whose block contains the destination."
+porque = "`in` asks whether the address is inside the range."
+[[linhas]]
+n = 11
+faz = "Keeps the one with the longest prefix."
+porque = "`prefixlen` is the number after the slash. This rule is called longest prefix match."
+[[linhas]]
+n = 12
+faz = "Returns the block and the way out."
+porque = "Showing the block helps to explain the reason."
+[[linhas]]
+n = 14
+faz = "Tests three destinations."
+porque = "One outside, one in the network and one in the special subnet."
+[[linhas]]
+n = 15
+faz = "Shows each path."
+porque = "Predicting before you change a route avoids breaking what works."
+
+[quebre]
+intro = "Someone copied the address of a machine and pasted it as if it were a block."
+codigo = '''
+from ipaddress import ip_network
+
+block = ip_network("10.20.5.7/24")
+print(block.num_addresses)
+'''
+ler = "The last line is `ValueError: 10.20.5.7/24 has host bits set`. The `/24` fixes the first three numbers, and the last one should be zero. The 7 sits in the part that changes from machine to machine."
+conserto = '''
+from ipaddress import ip_interface
+
+machine = ip_interface("10.20.5.7/24")
+print("address:", machine.ip)
+print("block:", machine.network, "with", machine.network.num_addresses)
+'''
+porque = "`ip_interface` takes the machine together with the block and separates the two. There is also `strict=False`, which zeroes the end silently. The error is more useful, because it can reveal a mistyped number."
+
+[agora]
+pedido = "Divide `10.20.5.0/24` into four equal subnets. Show each block, how many addresses it has and how many are left at AWS, which reserves 5 in each subnet. Then check whether `10.20.5.128/25` overlaps the last one."
+dica = "`subnets(new_prefix=26)` returns the parts. `overlaps` compares two blocks."
+solucao = '''
+from ipaddress import ip_network
+
+parts = list(ip_network("10.20.5.0/24").subnets(new_prefix=26))
+for part in parts:
+    print(part, part.num_addresses, "free:", part.num_addresses - 5)
+print("Overlap?", ip_network("10.20.5.128/25").overlaps(parts[-1]))
+'''
+explica = "Two more bits divide the range by four: 256 becomes 64, and AWS leaves 59. The `/25` overlaps, because it covers 128 to 255 and the last part starts at 192. Two overlapping networks cannot be connected directly, so the address plan comes before the first machine."
+
+[lembrar]
+resumo = "The prefix gives the size of the range, and the most specific route wins."
+[[lembrar.perguntas]]
+p = "How many addresses are in a `/24`? And in a `/26`?"
+r = "256 and 64. The `/24` leaves 8 bits free and the `/26` leaves 6."
+[[lembrar.perguntas]]
+p = "A destination fits both `10.0.0.0/8` and `10.20.0.0/16`. Which route applies?"
+r = "The `/16`, which fixes more bits."
+[[lembrar.perguntas]]
+p = "There is no route to a destination. What happens?"
+r = "The packet is dropped. Many networks have a default route to avoid that, and many private networks leave it out on purpose."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4632: Classless Inter-domain Routing (CIDR)"
+url = "https://www.rfc-editor.org/rfc/rfc4632"
+apoia = "The slash notation and choosing by the longest prefix."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: `ipaddress`"
+url = "https://docs.python.org/3/library/ipaddress.html"
+apoia = "`ip_network`, `prefixlen`, `subnets` and `overlaps`."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Subnet CIDR blocks"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+apoia = "The five addresses reserved in each subnet."
+
+[[visuais]]
+id = "bits"
+secao = "imagine"
+titulo = "The more fixed bits, the smaller the range"
+como = "Illustration. Each bar holds the 32 bits of an address. The solid part is fixed; the dashed part changes from machine to machine."
+alt = "Three 32-bit bars: /16 with half fixed and 65,536 addresses, /24 with three quarters and 256, /26 with 26 bits and 64"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="40" width="180.0" height="26" rx="5" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="200.0" y="40" width="180.0" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="32" text-anchor="start" font-size="16" fill="#6aaeff" font-weight="700">/16: 65,536 addresses</text><rect x="20" y="108" width="270.0" height="26" rx="5" fill="#3a3413" stroke="#facc15" stroke-width="2"/><rect x="290.0" y="108" width="90.0" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="100" text-anchor="start" font-size="16" fill="#facc15" font-weight="700">/24: 256 addresses</text><rect x="20" y="176" width="292.5" height="26" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="312.5" y="176" width="67.5" height="26" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="1.5" stroke-dasharray="4 4"/><text x="20" y="168" text-anchor="start" font-size="16" fill="#34d399" font-weight="700">/26: 64 addresses</text><text x="200" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">solid: fixed bits; dashed: free</text></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "linhas"
+titulo = "The destination fits three blocks and follows the smallest"
+como = "Illustration. Each box is inside another, like town and street. The dot is the destination `10.20.5.7`, and the arrow leaves the innermost box."
+alt = "Block /0 contains block /16, which contains block /24 with the destination; the arrow goes from the /24 to the firewall"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="10" y="10" width="270" height="240" rx="12" fill="#1b2530" stroke="#a9b7c6" stroke-width="2"/><rect x="28" y="48" width="234" height="188" rx="12" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="46" y="92" width="198" height="128" rx="12" fill="#3a3413" stroke="#facc15" stroke-width="3"/><text x="145" y="36" text-anchor="middle" font-size="17" fill="#a9b7c6">0.0.0.0/0</text><text x="145" y="76" text-anchor="middle" font-size="17" fill="#6aaeff">10.20.0.0/16</text><text x="145" y="120" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">10.20.5.0/24</text><circle cx="80" cy="172" r="8" fill="#f472b6"/><text x="150" y="178" text-anchor="middle" font-size="17" fill="#e6edf3">10.20.5.7</text><path d="M206 172H298" fill="none" stroke="#facc15" stroke-width="3"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(298.0 172.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M206 172H298"/></circle><rect x="300" y="142" width="94" height="60" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="347.0" y="178.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">firewall</text></svg>
+'''

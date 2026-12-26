@@ -1,0 +1,178 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "IAM gathers the policies that apply to the request and answers in this order: an explicit deny wins; without one, there has to be an allow; without an allow, the answer is no."
+imagine = """
+At a zoo, the keeper's badge opens every bird enclosure. On the quarantine door there is a notice: "no entry". The notice beats the badge.
+
+And the big cats' kitchen? There is no notice, and the badge does not mention it either. The door stays shut. Silence counts as no.
+"""
+
+[preveja]
+intro = """
+A **policy** is the text with the rules. Each rule has an effect, an action and a resource. The resource is written as an **ARN**, the full address of something in AWS.
+
+The code is a miniature evaluator. It leaves out conditions, resource policies and SCPs, which the real IAM also considers.
+"""
+codigo = '''
+from fnmatch import fnmatchcase
+
+rules = [
+    {"effect": "Allow", "action": "s3:*", "resource": "arn:aws:s3:::birds/*"},
+    {"effect": "Deny", "action": "s3:Delete*", "resource": "*"},
+]
+
+def decide(action, resource):
+    effects = [r["effect"] for r in rules
+               if fnmatchcase(action, r["action"]) and fnmatchcase(resource, r["resource"])]
+    if "Deny" in effects:
+        return "no: explicit deny"
+    return "yes" if "Allow" in effects else "no: nobody allowed it"
+
+print("read birds:  ", decide("s3:GetObject", "arn:aws:s3:::birds/macaw.txt"))
+print("delete birds:", decide("s3:DeleteObject", "arn:aws:s3:::birds/macaw.txt"))
+print("read cats:   ", decide("s3:GetObject", "arn:aws:s3:::cats/lynx.txt"))
+'''
+pergunta = "The first rule allows `s3:*` on the birds, which includes deleting. The second denies deleting. Does the delete request get a yes or a no?"
+resposta = "No. Both rules match the request, and the deny wins, whatever their order. The third request also gets a no, for a different reason: no rule mentions the cats."
+
+[rodar]
+intro = "There are three calls with three reasons. Before each one, write down the `effects` list you expect."
+
+[[linhas]]
+n = 1
+faz = "Brings in wildcard matching."
+porque = "In IAM, `*` also matches any sequence."
+[[linhas]]
+n = 3
+faz = "Opens the list of rules."
+porque = "Several policies attached to the same identity are evaluated together."
+[[linhas]]
+n = 4
+faz = "Allows everything in S3 on the bird objects."
+porque = "`s3:*` is broad. In production, list the actions you need."
+[[linhas]]
+n = 5
+faz = "Denies deleting on any resource."
+porque = "A short deny protects against a broad allow."
+[[linhas]]
+n = 8
+faz = "Creates the decision function."
+porque = "It receives what the service receives: the action and the resource."
+[[linhas]]
+n = 9
+faz = "Gathers the effects of the rules."
+porque = "A list shows that more than one rule can apply."
+[[linhas]]
+n = 10
+faz = "Keeps only those that match both action and resource."
+porque = "Both parts have to match. One alone does not count."
+[[linhas]]
+n = 11
+faz = "Looks for a deny first."
+porque = "This order is what makes the deny final."
+[[linhas]]
+n = 12
+faz = "Refuses with the reason."
+porque = "\"Explicit deny\" tells you to look for a written rule."
+[[linhas]]
+n = 13
+faz = "Allows if there is an allow, or refuses out of silence."
+porque = "\"Nobody allowed it\" tells you to look for a missing rule."
+[[linhas]]
+n = 15
+faz = "Asks to read a bird object."
+porque = "It matches only the allow."
+[[linhas]]
+n = 16
+faz = "Asks to delete the same object."
+porque = "It matches both rules."
+[[linhas]]
+n = 17
+faz = "Asks to read a cat object."
+porque = "It matches neither."
+
+[quebre]
+intro = "The policy was written for the photo bucket. The person lists the files and gets access denied when opening one."
+codigo = '''
+from fnmatch import fnmatchcase
+
+rule_resource = "arn:aws:s3:::photos"
+requests = {
+    "s3:ListBucket": "arn:aws:s3:::photos",
+    "s3:GetObject": "arn:aws:s3:::photos/macaw.jpg",
+}
+for action, resource in requests.items():
+    print(action, fnmatchcase(resource, rule_resource))
+'''
+ler = "Listing gives `True` and opening gives `False`. The bucket and its objects are different resources: one ends at the name, the other goes on with `/` and the key. The rule spoke only of the bucket, so nobody allowed the object to be opened."
+conserto = '''
+from fnmatch import fnmatchcase
+
+rule_resources = ["arn:aws:s3:::photos", "arn:aws:s3:::photos/*"]
+requests = {
+    "s3:ListBucket": "arn:aws:s3:::photos",
+    "s3:GetObject": "arn:aws:s3:::photos/macaw.jpg",
+}
+for action, resource in requests.items():
+    print(action, any(fnmatchcase(resource, r) for r in rule_resources))
+'''
+porque = "Writing both ARNs fixes it. Replacing the resource with `*` would work too, and would give access to every bucket in the account, a common shortcut that turns into an incident."
+
+[agora]
+pedido = "A **role** is an identity without a password, which a person or program takes on for a while and which receives temporary credentials. Add a second ceiling: the role's permissions boundary. The request passes only if the policy allows it **and** the boundary includes the action too. Test reading, writing and creating a user."
+dica = "These are two lists of actions with wildcards. Use the same function for both and join them with `and`."
+solucao = '''
+from fnmatch import fnmatchcase
+
+policy = ["s3:*", "iam:CreateUser"]
+boundary = ["s3:Get*", "s3:Put*"]
+
+def includes(patterns, action):
+    return any(fnmatchcase(action, pattern) for pattern in patterns)
+
+for action in ["s3:GetObject", "s3:PutObject", "iam:CreateUser"]:
+    print(action, includes(policy, action), includes(boundary, action), "->", includes(policy, action) and includes(boundary, action))
+'''
+explica = "Creating a user is allowed by the policy and lies outside the boundary, so it does not pass. The boundary lets a team create its own roles without being able to give itself more power than agreed."
+
+[lembrar]
+resumo = "Deny wins, an allow is needed and silence is no."
+[[lembrar.perguntas]]
+p = "One policy allows and another denies the same action. Which applies?"
+r = "The one that denies, whatever the order."
+[[lembrar.perguntas]]
+p = "Why is a role safer than a fixed key?"
+r = "Its credentials are temporary. If they leak, they expire. A fixed key works until someone revokes it."
+[[lembrar.perguntas]]
+p = "In the same account, the identity has no permission, but the bucket's policy allows it. Does it pass?"
+r = "In general, yes: inside one account the union of both applies, if nothing denies it and no ceiling blocks it. Across different accounts, both sides have to allow it."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS IAM: Policy evaluation logic"
+url = "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+apoia = "Union of identity and resource in one account, intersection with boundaries and SCPs, and the explicit deny that wins."
+[[fontes]]
+tipo = "cientifica"
+texto = "Backes and others (2018), Semantic-based Automated Reasoning for AWS Access Policies using SMT"
+url = "https://doi.org/10.23919/FMCAD.2018.8602994"
+apoia = "AWS policies translated into logic, to prove what they allow. DOI 10.23919/FMCAD.2018.8602994."
+
+[[visuais]]
+id = "portas"
+secao = "imagine"
+titulo = "Three doors, three reasons"
+como = "Illustration. The first door opens with the badge. The second has a notice that beats the badge. The third stays shut because nobody said it could open."
+alt = "Three zoo doors: birds open, quarantine with a no-entry sign and cats shut without a sign"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 190V60Q70 20 110 60V190Z" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="70" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">birds</text><text x="70" y="238" text-anchor="middle" font-size="16" fill="#34d399">allowed</text><path d="M160 190V60Q200 20 240 60V190Z" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">quarantine</text><text x="200" y="238" text-anchor="middle" font-size="16" fill="#fb8b8b">denied</text><path d="M290 190V60Q330 20 370 60V190Z" fill="#1b2530" stroke="#a9b7c6" stroke-width="3"/><text x="330" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">cats</text><text x="330" y="238" text-anchor="middle" font-size="16" fill="#a9b7c6">silence: no</text><path d="M30 190V62L62 76V196Z" fill="#8a5a35" stroke="#34d399" stroke-width="2"/><circle cx="54" cy="140" r="4" fill="#facc15"/><circle cx="200" cy="108" r="24" fill="#fb8b8b"/><rect x="184" y="102" width="32" height="12" fill="#0f1419"/><circle cx="318" cy="136" r="5" fill="#a9b7c6"/><circle cx="246" cy="136" r="0" fill="none"/></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "The question about deny comes first"
+como = "Decision tree. Start at the top. Each box at the bottom is a final answer."
+alt = "Request: is there a deny? If so, no. With no deny, is there an allow? With an allow, yes; without one, no"
+spec = '''
+{"type":"tree","title":"","represents":"the decision of the evaluator in the lesson","tipos":{"app":"Question","risk":"Refuses","consumer":"Lets through"},"nodes":[{"id":"n","label":"Does a rule deny?","kind":"app"},{"id":"a","label":"Yes: no entry","parent":"n","kind":"risk"},{"id":"p","label":"No: any Allow?","parent":"n","kind":"app"},{"id":"s","label":"Yes: passes","parent":"p","kind":"consumer"},{"id":"z","label":"None: no entry","parent":"p","kind":"risk"}]}
+'''

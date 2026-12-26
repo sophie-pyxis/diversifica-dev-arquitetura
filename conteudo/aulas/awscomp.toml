@@ -1,0 +1,198 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Na AWS, elimine primeiro o que não atende à carga: duração, controle do sistema, Kubernetes. Entre as opções que sobram, fique com a que dá menos trabalho para operar."
+imagine = """
+Para servir comida, você pode montar uma cozinha própria, alugar uma cozinha equipada ou pedir a um serviço que prepara prato por prato.
+
+A primeira pergunta não é qual é mais moderna. É o que o cardápio exige. Um assado de seis horas não cabe em quem só faz pratos rápidos. Descartado o que não serve, aí sim compare o trabalho de limpar no fim do dia.
+"""
+
+[preveja]
+intro = """
+**Lambda** executa funções. **ECS** organiza contêineres. **Fargate** roda contêineres sem você ver as máquinas. **EKS** é o Kubernetes gerenciado. **EC2** é a máquina virtual.
+
+A nota de trabalho, de 1 a 4, é uma opinião da aula. O limite de 30 minutos do Lambda foi conferido em 26 de dezembro de 2026; a documentação cita casos com até 90.
+"""
+codigo = '''
+opcoes = [
+    {"nome": "Lambda", "minutos": 30, "k8s": False, "sistema": False, "trabalho": 1},
+    {"nome": "ECS com Fargate", "minutos": 99999, "k8s": False, "sistema": False, "trabalho": 2},
+    {"nome": "EKS", "minutos": 99999, "k8s": True, "sistema": False, "trabalho": 3},
+    {"nome": "EC2", "minutos": 99999, "k8s": False, "sistema": True, "trabalho": 4},
+]
+def escolher(minutos, k8s=False, sistema=False):
+    servem = [o for o in opcoes if o["minutos"] >= minutos
+              and o["k8s"] >= k8s and o["sistema"] >= sistema]
+    return min(servem, key=lambda o: o["trabalho"])["nome"]
+
+print("miniatura de foto:", escolher(minutos=1))
+print("fechamento do mês:", escolher(minutos=180))
+print("driver próprio:   ", escolher(minutos=180, sistema=True))
+'''
+pergunta = "O fechamento do mês leva 3 horas e não tem outra exigência. O código escolhe Lambda, Fargate ou EC2?"
+resposta = "ECS com Fargate. A duração elimina o Lambda, e das três que sobram ele tem a menor nota de trabalho. A foto fica com o Lambda, e o driver próprio só cabe no EC2."
+
+[rodar]
+intro = "As três linhas usam a mesma função. O que muda é a exigência, e não a preferência de quem escolhe."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de opções."
+porque = "São as mesmas para qualquer carga."
+[[linhas]]
+n = 2
+faz = "Descreve o Lambda."
+porque = "O menor trabalho, com limite de duração."
+[[linhas]]
+n = 3
+faz = "Descreve o ECS com Fargate."
+porque = "`99999` representa \"sem limite que importe aqui\"."
+[[linhas]]
+n = 4
+faz = "Descreve o EKS."
+porque = "Vale quando a equipe precisa das ferramentas do Kubernetes."
+[[linhas]]
+n = 5
+faz = "Descreve o EC2."
+porque = "Dá controle do sistema e cobra em correção, imagem e plantão. O Kubernetes também pode rodar nele, com você operando tudo."
+[[linhas]]
+n = 7
+faz = "Cria a escolha com as exigências."
+porque = "O que não foi pedido vale `False`, ou seja, não elimina ninguém."
+[[linhas]]
+n = 8
+faz = "Fica com quem aguenta a duração."
+porque = "É a eliminação mais comum do Lambda."
+[[linhas]]
+n = 9
+faz = "Exige Kubernetes e controle do sistema, se foram pedidos."
+porque = "`True >= False` é verdade no Python, então ter mais do que o pedido também serve."
+[[linhas]]
+n = 10
+faz = "Devolve a de menor trabalho."
+porque = "O critério de desempate vem por último."
+[[linhas]]
+n = 12
+faz = "Testa uma tarefa curta."
+porque = "Chega em rajadas e some."
+[[linhas]]
+n = 13
+faz = "Testa uma tarefa longa."
+porque = "Roda uma vez por mês, por 3 horas."
+[[linhas]]
+n = 14
+faz = "Testa uma exigência de sistema."
+porque = "Um driver mexe em uma camada que os outros não abrem."
+
+[arquitetura]
+decisao = "Uma cooperativa de crédito fictícia escolheu Lambda para as miniaturas e ECS com Fargate para o fechamento do mês. A restrição é uma equipe de três pessoas sem experiência em Kubernetes. O preço é manter dois jeitos de publicar."
+validade = """
+**Um fornecedor passa a exigir Kubernetes.** Aí o EKS entra, com o custo de aprender e operar.
+
+**A carga vira constante e grande.** Com uso alto o dia todo, instâncias EC2 com desconto podem compensar o trabalho extra.
+"""
+[[arquitetura.opcoes]]
+nome = "Lambda e Fargate, por carga"
+ganha = "Cada carga na opção que a atende com menos operação."
+custa = "Dois modelos de publicação e de medição."
+motivo = "Escolhida: as duas cargas têm exigências diferentes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo no EKS"
+ganha = "Uma plataforma só e um ecossistema amplo."
+custa = "Versões, complementos e pessoas que saibam operar."
+motivo = "Recusada: ninguém na equipe opera Kubernetes."
+[[arquitetura.opcoes]]
+nome = "Tudo em EC2"
+ganha = "Controle total."
+custa = "Correções e imagens para sempre."
+motivo = "Recusada: nenhuma carga pede esse controle."
+
+[quebre]
+intro = "A miniatura foi para o Lambda e a carga cresceu. Cada execução abre uma conexão com o banco, que aceita 20."
+codigo = '''
+conexoes_do_banco = 20
+execucoes = 90
+
+abertas = 0
+for execucao in range(1, execucoes + 1):
+    if abertas == conexoes_do_banco:
+        raise ConnectionError(f"execução {execucao}: banco sem conexões livres")
+    abertas += 1
+'''
+ler = "A última linha é `ConnectionError: execução 21: banco sem conexões livres`. A função escalou como prometido, e o gargalo mudou de lugar. O banco, que atende também outros sistemas, ficou sem conexões para todos."
+conserto = '''
+conexoes_do_banco = 20
+reservadas_para_outros = 5
+pedidos = 90
+
+teto = conexoes_do_banco - reservadas_para_outros
+levas = -(-pedidos // teto)
+print(f"no máximo {teto} execuções ao mesmo tempo")
+print(f"{pedidos} pedidos esperam na fila e saem em {levas} levas")
+'''
+porque = "A simultaneidade reservada põe um teto na função, e uma fila guarda o resto. O pico demora mais para terminar e não derruba o banco. A conta usa a divisão para cima, porque uma leva incompleta também conta."
+
+[agora]
+pedido = "Sua equipe não conhece Kubernetes, e um fornecedor entrega o produto só em pacotes Kubernetes. Adapte a função para mostrar **por que** cada opção foi descartada. Use a exigência `k8s=True` com tarefas de 60 minutos."
+dica = "Para cada opção, monte uma lista de motivos. Lista vazia quer dizer que ela serve."
+solucao = '''
+opcoes = {"Lambda": (30, False), "ECS com Fargate": (99999, False), "EKS": (99999, True)}
+minutos, k8s = 60, True
+
+for nome, (limite, tem_k8s) in opcoes.items():
+    motivos = []
+    if limite < minutos:
+        motivos.append(f"para em {limite} minutos")
+    if k8s and not tem_k8s:
+        motivos.append("não oferece as APIs do Kubernetes")
+    print(nome, "->", "; ".join(motivos) or "serve")
+'''
+explica = "Só o EKS serve. A resposta técnica está dada, e falta a da equipe: treinar, contratar apoio ou trocar de fornecedor. Os motivos escritos permitem discutir a exigência, e não o gosto de cada pessoa."
+
+[lembrar]
+resumo = "Exigência elimina, trabalho desempata, e a camada seguinte precisa aguentar a escala."
+[[lembrar.perguntas]]
+p = "ECS e Fargate são a mesma coisa?"
+r = "Não. O ECS organiza os contêineres. O Fargate é onde eles rodam sem máquinas para você cuidar, e também funciona com o EKS."
+[[lembrar.perguntas]]
+p = "Quando o EKS se paga?"
+r = "Quando a equipe já opera Kubernetes, precisa do ecossistema dele ou tem de rodar igual em mais de um lugar."
+[[lembrar.perguntas]]
+p = "Qual é o primeiro risco de uma função que escala sozinha?"
+r = "O que vem depois dela: banco, parceiro ou quota. Defina um teto e uma fila."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Burns, Grant, Oppenheimer, Brewer e Wilkes (2016), Borg, Omega, and Kubernetes"
+url = "https://doi.org/10.1145/2898442.2898444"
+apoia = "A origem do Kubernetes e o que a equipe aprendeu ao gerenciar contêineres por mais de uma década. DOI 10.1145/2898442.2898444."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lambda: Configure function timeout"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html"
+apoia = "O máximo de 1.800 segundos e os casos com até 5.400."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Choosing an AWS container service"
+url = "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html"
+apoia = "A comparação entre ECS, EKS, Fargate e EC2."
+
+[[visuais]]
+id = "escada"
+secao = "linhas"
+titulo = "Cada degrau dá mais controle e pede mais trabalho"
+como = "Escada. Comece embaixo e suba só quando uma exigência obrigar. A marca mostra onde parou o fechamento do mês."
+alt = "Quatro degraus: Lambda, Fargate, EKS e EC2, com a marca do fechamento do mês em Fargate"
+spec = '''
+{"type":"staircase","title":"","represents":"controle e trabalho em cada opção","width":600,"steps":[{"label":"Lambda"},{"label":"Fargate"},{"label":"EKS"},{"label":"EC2"}],"markers":[{"at":1,"label":"fechamento"}]}
+'''
+[[visuais]]
+id = "banco"
+secao = "quebre"
+titulo = "Sem teto, a função empurra o aperto para o banco"
+como = "Ilustração. Em cima, 90 execuções disputam 20 conexões. Embaixo, a fila segura o excesso e só 15 passam por vez."
+alt = "Em cima, 90 execuções apontam para um banco de 20 conexões marcado com X; embaixo, uma fila e um teto de 15 levam ao banco com sinal de certo"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M286 28v60a42 13 0 0 0 84 0v-60" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><ellipse cx="328" cy="28" rx="42" ry="13" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><text x="328" y="66" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">20</text><path d="M375 13L393 31M393 13L375 31" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M286 154v60a42 13 0 0 0 84 0v-60" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><ellipse cx="328" cy="154" rx="42" ry="13" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="328" y="192" text-anchor="middle" font-size="20" fill="#e6edf3" font-weight="700">20</text><path d="M375 148L381.75 155.2L393 140.8" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="30" width="110" height="56" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="69.0" y="53.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">90</text><text x="69.0" y="73.6" text-anchor="middle" font-size="15" fill="#a9b7c6">execuções</text><path d="M126 44H282" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(282.0 44.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M126 44H282"/></circle><path d="M126 58H282" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(282.0 58.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite" path="M126 58H282"/></circle><path d="M126 72H282" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(282.0 72.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="M126 72H282"/></circle><text x="204" y="30" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">sem teto</text><rect x="14" y="156" width="84" height="56" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="56.0" y="179.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">90</text><text x="56.0" y="199.6" text-anchor="middle" font-size="15" fill="#a9b7c6">na fila</text><path d="M100 184H128" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(128.0 184.0) rotate(0)"/><rect x="132" y="156" width="84" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="174.0" y="179.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">15</text><text x="174.0" y="199.6" text-anchor="middle" font-size="15" fill="#a9b7c6">por vez</text><path d="M218 184H282" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(282.0 184.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M218 184H282"/></circle><text x="174" y="244" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">com teto e fila</text></svg>
+'''

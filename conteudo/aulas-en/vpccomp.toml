@@ -1,0 +1,183 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "You can bring accounts together by sharing the subnet or by publishing the service alone. In the first case, everyone is on the same network. In the second, each call passes a rule that says who may use that service."
+imagine = """
+Two dressmakers share a studio. They talk directly and pay a single rent, and each can also bump into the other's table.
+
+Another option is a counter. Whoever needs a zip asks at the counter, shows that they are a customer and gets the zip. They never enter the room, and the room can be arranged in any way.
+"""
+
+[preveja]
+intro = """
+In a **shared VPC**, the owner account lends subnets to other accounts in the same organisation. In **VPC Lattice**, a team publishes a service, and an **auth policy** says which roles may call it.
+
+The code counts what the hiring team can attempt in each model. Security groups, which filter ports, come in the next lesson.
+"""
+codigo = '''
+ports = {"limits": [443, 22], "records": [443, 5432], "payroll": [443, 22, 5432]}
+policy = {"limits": ["hiring"], "records": ["hiring", "support"], "payroll": ["hr"]}
+
+def through_the_subnet():
+    return [f"{neighbour}:{port}" for neighbour in ports for port in ports[neighbour]]
+
+def through_the_service(role):
+    return [service for service, accepted in policy.items() if role in accepted]
+
+print("there is a route to", len(through_the_subnet()), "ports")
+print("may call", through_the_service("hiring"))
+'''
+pergunta = "Through the subnet there is a route to 7 ports. How many services may the hiring team call under the policy: 1, 2 or 3?"
+resposta = "Two: limits and records. Payroll accepts only the `hr` role. In the shared subnet, the route to payroll exists, and another layer has to block it. With the published service, the question is about who is calling from the start."
+
+[rodar]
+intro = "Notice what each function receives. The first does not ask who you are. The second requires a role."
+
+[[linhas]]
+n = 1
+faz = "Lists the open ports on each neighbour."
+porque = "`22` is remote access and `5432` is a database. Nobody meant to show those."
+[[linhas]]
+n = 2
+faz = "Says which roles each service accepts."
+porque = "The policy speaks of names, not addresses."
+[[linhas]]
+n = 4
+faz = "Creates the view of someone on the same network."
+porque = "It has no parameter: it applies to anyone inside."
+[[linhas]]
+n = 5
+faz = "Pairs each neighbour with each port."
+porque = "A route is not a permission, and it is already a path to protect."
+[[linhas]]
+n = 7
+faz = "Creates the view of someone calling a published service."
+porque = "The role comes from the identity that signs the request."
+[[linhas]]
+n = 8
+faz = "Keeps the services that accept the role."
+porque = "A new service without a rule appears to nobody."
+[[linhas]]
+n = 10
+faz = "Shows how many ports have a route."
+porque = "This number grows with every new neighbour."
+[[linhas]]
+n = 11
+faz = "Shows what the policy allows."
+porque = "This one grows only when someone decides."
+
+[arquitetura]
+decisao = "A fictional insurer published its limits service to three teams in other accounts. The constraint is that payroll must not sit on the same network. The price is keeping one policy per service, with an owner."
+validade = """
+**The teams start to work as one.** If a single group looks after both sides, the shared subnet means fewer pieces.
+
+**The protocol is not covered.** If the service uses something that Lattice does not accept, PrivateLink or a network connection is back on the table.
+"""
+[[arquitetura.opcoes]]
+nome = "Published service with a policy"
+ganha = "Access by role and independence from addresses."
+custa = "Its own charges and policies to maintain."
+motivo = "Chosen: three teams need a single service."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Shared subnet"
+ganha = "A direct path and a network managed in one place."
+custa = "Everyone on the same network, payroll included."
+motivo = "Turned down: it breaks the payroll constraint."
+[[arquitetura.opcoes]]
+nome = "Peering between the accounts"
+ganha = "Low cost for a few networks."
+custa = "Opens a route between whole networks."
+motivo = "Turned down: it exposes far more than one service."
+
+[quebre]
+intro = "To unblock a delivery, someone opened the policy with an asterisk. \"We'll sort it out later.\""
+codigo = '''
+policy = {"limits": ["hiring"], "payroll": ["*"]}
+
+def may(role, service):
+    return role in policy[service] or "*" in policy[service]
+
+for role in ["hr", "hiring", "trainee-test"]:
+    print(role, "calls payroll?", may(role, "payroll"))
+'''
+ler = "All three get `True`. The service is still published with a policy, and the policy keeps nobody out. The finer access model became equal to the shared subnet, with one more piece to pay for."
+conserto = '''
+policy = {"limits": ["hiring"], "payroll": ["hr"]}
+
+def may(role, service):
+    return role in policy[service]
+
+open_ones = [service for service, accepted in policy.items() if "*" in accepted]
+assert not open_ones, f"open policy: {open_ones}"
+for role in ["hr", "hiring", "trainee-test"]:
+    print(role, "calls payroll?", may(role, "payroll"))
+'''
+porque = "The policy names roles again, and the check fails if an asterisk comes back. Running it on every change protects better than remembering to tidy up."
+
+[agora]
+pedido = "Write `choose(case)` with three questions, in this order: do the addresses overlap? do the teams trust each other and work together? is the call to a specific service? Return `published service`, `shared subnet` or `review`. Test three cases."
+dica = "Each question is an `if` with a `return`. The order matters: overlapping addresses rule out connecting the networks."
+solucao = '''
+def choose(case):
+    if case["overlaps"]:
+        return "published service"
+    if case["same_group"]:
+        return "shared subnet"
+    return "published service" if case["one_service"] else "review"
+
+cases = {
+    "acquired company": {"overlaps": True, "same_group": False, "one_service": True},
+    "shop and stock": {"overlaps": False, "same_group": True, "one_service": False},
+    "curious partner": {"overlaps": False, "same_group": False, "one_service": False},
+}
+for name, case in cases.items():
+    print(name, "->", choose(case))
+'''
+explica = "The acquired company uses the same addresses, so the networks cannot be connected, and the published service works even so. The `review` case is a valid answer: without knowing what the partner needs, no connection should be created."
+
+[lembrar]
+resumo = "Share the subnet between teams that trust each other and work together; publish the service for everyone else."
+[[lembrar.perguntas]]
+p = "In a shared VPC, does a participant account see the others' resources?"
+r = "No. It manages only its own. Even so, it is on the same network, so the ports need filtering."
+[[lembrar.perguntas]]
+p = "What does the published service solve that peering does not?"
+r = "Overlapping addresses and access per service. Consumers do not need a route to the provider's whole network."
+[[lembrar.perguntas]]
+p = "What does VPC Lattice cost you?"
+r = "Its own charges, dependence on an AWS service and policies that need an owner. Check too that it covers your protocol."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Share your VPC subnets with other accounts"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"
+apoia = "The owner account shares subnets within one organisation, and each participant manages only its own resources."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is Amazon VPC Lattice?"
+url = "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
+apoia = "Services, service networks, auth policies and support for overlapping addresses."
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli and Butcher (2023), A zero trust architecture model for access control in cloud-native applications, NIST SP 800-207A"
+url = "https://doi.org/10.6028/NIST.SP.800-207A"
+apoia = "Access policies based on the identity of services and people, and not only on the position in the network. DOI 10.6028/NIST.SP.800-207A."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "In the room, everything is within reach; at the counter, only what you ask for"
+como = "Illustration. On the left, two tables in the same room and arrows to every drawer. On the right, a counter that checks the badge and hands over one item."
+alt = "Shared room with arrows from one person to three drawers, and a counter with a single arrow to one service"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="38" width="180" height="170" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="100" y="28" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">same room</text><circle cx="40" cy="112" r="11" fill="#f472b6"/><path d="M22 152a18 26 0 0 1 36 0z" fill="#f472b6"/><rect x="98" y="54" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="78.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">limits</text><path d="M62 124L94 73" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 73.0) rotate(-58)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 73"/></circle><rect x="98" y="104" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="128.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">records</text><path d="M62 124L94 123" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 123.0) rotate(-2)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 123"/></circle><rect x="98" y="154" width="86" height="38" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="141.0" y="178.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">payroll</text><path d="M62 124L94 173" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#a9b7c6" transform="translate(94.0 173.0) rotate(57)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M62 124L94 173"/></circle><text x="300" y="28" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">counter</text><circle cx="230" cy="112" r="11" fill="#f472b6"/><path d="M212 152a18 26 0 0 1 36 0z" fill="#f472b6"/><rect x="272" y="70" width="16" height="110" rx="3" fill="#8a5a35" stroke="#facc15" stroke-width="2"/><path d="M272 58L278.0 64.4L288 51.6" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 126H298" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(298.0 126.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M252 126H298"/></circle><rect x="302" y="104" width="92" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="348.0" y="130.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">limits</text><text x="100" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">route to all</text><text x="304" y="234" text-anchor="middle" font-size="16" fill="#a9b7c6">rule per service</text></svg>
+'''
+[[visuais]]
+id = "opcoes"
+secao = "agora"
+titulo = "Trust between the teams weighs more than the technology"
+como = "Comparison. Read the points of each option. The one marked as recommended applies to this lesson's decision."
+alt = "Two options: published service, recommended, with a rule per role and equal addresses accepted; shared subnet, with a direct path and one common network"
+spec = '''
+{"type":"options","title":"","represents":"two ways to bring accounts together","width":560,"options":[{"title":"Published service","points":["Rule per role","Equal addresses work","One more piece"],"recommended":true},{"title":"Shared subnet","points":["Direct path","One network for all","Needs trust"]}]}
+'''

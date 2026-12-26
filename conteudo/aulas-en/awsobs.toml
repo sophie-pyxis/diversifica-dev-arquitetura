@@ -1,0 +1,165 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Three questions, three records: CloudWatch shows when the behaviour changed, Config shows what the configuration looked like, and CloudTrail shows who asked for the change."
+imagine = """
+The corridor lights in a building went out at 10:05. The energy meter shows the time of the drop. The daily photos of the fuse board show a breaker on yesterday and off today. The porter's book says who took the key to the board.
+
+With one record alone, you are left guessing. With all three, the conversation takes five minutes.
+"""
+
+[preveja]
+intro = "The receipts of a cooperative stopped opening. The code joins three fictional records: errors per minute, configuration history and a trail of calls. In a real service, each has its own format and its own delivery delay."
+codigo = '''
+errors = {"10:01": 1, "10:02": 0, "10:03": 38, "10:04": 41}
+configuration = [("08:00", "reading allowed"), ("10:02", "reading denied")]
+trail = [
+    ("09:10", "Rui", "CreateBucket", "photos"),
+    ("10:02", "release-robot", "PutBucketPolicy", "receipts"),
+]
+
+when = next(time for time, total in errors.items() if total > 10)
+before = [item for item in configuration if item[0] <= when]
+who = [(author, action) for time, author, action, target in trail if target == "receipts"]
+print("when:", when)
+print("what changed:", before[-2][1], "->", before[-1][1])
+print("who:", who[-1])
+'''
+pergunta = "With only the errors per minute, can you tell who caused the problem: yes or no?"
+resposta = "No. The metric says that errors rose at 10:03. The configuration shows that reading was denied one minute earlier. The trail says that the release robot changed the policy. The next conversation is with whoever released, with no search for blame in the dark."
+
+[rodar]
+intro = "Each `print` uses a different record. Ask which one you would lose if that record did not exist."
+
+[[linhas]]
+n = 1
+faz = "Keeps the errors per minute."
+porque = "It is a metric: a number over time. CloudWatch looks after it."
+[[linhas]]
+n = 2
+faz = "Keeps the snapshots of the configuration."
+porque = "This is Config's job: what the resource looked like at each moment."
+[[linhas]]
+n = 3
+faz = "Opens the trail of calls."
+porque = "This is CloudTrail's job: who asked for what."
+[[linhas]]
+n = 4
+faz = "Records an unrelated call."
+porque = "The trail has a lot of noise. The filter matters."
+[[linhas]]
+n = 5
+faz = "Records the change of policy."
+porque = "`PutBucketPolicy` changes the bucket's access rule."
+[[linhas]]
+n = 8
+faz = "Finds the first minute above 10 errors."
+porque = "The time guides the search in the other two records."
+[[linhas]]
+n = 9
+faz = "Keeps the configurations up to that time."
+porque = "Changes after the failure cannot be the cause."
+[[linhas]]
+n = 10
+faz = "Filters the trail by the resource."
+porque = "Author and action are enough to start the conversation."
+[[linhas]]
+n = 11
+faz = "Shows when."
+porque = "It comes from the metric."
+[[linhas]]
+n = 12
+faz = "Shows the before and after."
+porque = "It comes from the configuration history."
+[[linhas]]
+n = 13
+faz = "Shows who."
+porque = "Matching times suggest the cause. Reverting it and seeing the errors drop confirms it."
+
+[quebre]
+intro = "After the incident, someone asks: \"did anyone read the receipts improperly?\". The team searches the trail for reads."
+codigo = '''
+trail = [
+    {"action": "PutBucketPolicy", "kind": "management"},
+    {"action": "CreateUser", "kind": "management"},
+]
+reads = [event for event in trail if event["action"] == "GetObject"]
+print("nobody read the receipts" if not reads else reads)
+'''
+ler = "The sentence \"nobody read the receipts\" is false as a conclusion. By default, a CloudTrail trail does not record data events, such as reading an object. The empty list means \"we did not record it\", not \"it did not happen\"."
+conserto = '''
+trail = [
+    {"action": "PutBucketPolicy", "kind": "management"},
+    {"action": "CreateUser", "kind": "management"},
+]
+recorded_kinds = ["management"]
+if "data" not in recorded_kinds:
+    print("we do not know: reads were not recorded")
+else:
+    print(len([event for event in trail if event["action"] == "GetObject"]), "reads")
+'''
+porque = "The honest answer separates absence of evidence from evidence of absence. For sensitive data, switch on data events for those buckets before you need them. There is a charge by volume, so choose where."
+
+[agora]
+pedido = "An alert that fires on every spike wakes the team for nothing. Write `fires(values, limit, m, n)`: true when at least `m` of the last `n` values go over the limit. Compare 1 of 1 with 3 of 5 on a series with a single spike and on another with a real problem."
+dica = "`values[-n:]` takes the last `n`. Adding up comparisons counts how many are true."
+solucao = '''
+def fires(values, limit, m, n):
+    return sum(v > limit for v in values[-n:]) >= m
+
+series = {"single spike": [2, 1, 3, 2, 60], "real problem": [2, 40, 3, 55, 48]}
+for name, values in series.items():
+    print(name, "| 1 of 1:", fires(values, 10, 1, 1), "| 3 of 5:", fires(values, 10, 3, 5))
+'''
+explica = "The 1 of 1 alert fires in both cases. The 3 of 5 ignores the spike and catches the problem, even with one good reading in the middle. The price is a later warning. CloudWatch offers this setting, called datapoints to alarm."
+
+[lembrar]
+resumo = "The metric says when, the configuration says what, the trail says who, and an empty record calls for a second question."
+[[lembrar.perguntas]]
+p = "Why keep the trail in another account?"
+r = "Whoever breaks into the source account cannot delete the record of what they did."
+[[lembrar.perguntas]]
+p = "How long does CloudTrail show events with no trail configured?"
+r = "The event history covers the last 90 days of management events, per region. Anything longer needs a trail."
+[[lembrar.perguntas]]
+p = "Does Config replace infrastructure described as text?"
+r = "No. The text says what it should look like. Config says what it did look like, and the difference between the two is drift."
+
+[[fontes]]
+tipo = "norma"
+texto = "Kent and Souppaya (2006), Guide to computer security log management, NIST SP 800-92"
+url = "https://doi.org/10.6028/NIST.SP.800-92"
+apoia = "Deciding what to record, how long to keep it and how to protect the records. DOI 10.6028/NIST.SP.800-92."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudTrail: Logging data events"
+url = "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
+apoia = "Data events are not recorded by default and carry a charge."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Config: What is AWS Config?"
+url = "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+apoia = "The configuration history of resources."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudWatch: Alarm evaluation"
+url = "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html"
+apoia = "How many datapoints must go over the limit for the alarm to fire."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "Three records tell a single story"
+como = "Illustration. Read from top to bottom along the same time line. The yellow line marks 10:02, and the three records meet there."
+alt = "A graph of errors going up, two configuration snapshots and a book with the robot's name, cut by a vertical line at 10:02"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><text x="12" y="34" text-anchor="start" font-size="17" fill="#6aaeff" font-weight="700">CloudWatch</text><text x="12" y="56" text-anchor="start" font-size="16" fill="#a9b7c6">when?</text><path d="M130 66H236L262 22H384" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M130 72H384" stroke="#a9b7c6" stroke-width="1.5"/><text x="12" y="116" text-anchor="start" font-size="17" fill="#34d399" font-weight="700">Config</text><text x="12" y="138" text-anchor="start" font-size="16" fill="#a9b7c6">in what state?</text><rect x="134" y="94" width="90" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="179.0" y="122.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">allows</text><rect x="252" y="94" width="90" height="46" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="297.0" y="122.6" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">denies</text><text x="12" y="196" text-anchor="start" font-size="17" fill="#f472b6" font-weight="700">CloudTrail</text><text x="12" y="218" text-anchor="start" font-size="16" fill="#a9b7c6">who?</text><rect x="196" y="168" width="188" height="60" rx="6" fill="#f3ead2"/><path d="M212 168V228" stroke="#d98686" stroke-width="2"/><text x="298" y="192" text-anchor="middle" font-size="16" fill="#1d2630" font-weight="700">PutBucketPolicy</text><text x="298" y="215" text-anchor="middle" font-size="16" fill="#1d2630">release robot</text><path d="M238 14V166M238 230V240" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><text x="238" y="262" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">10:02</text></svg>
+'''
+[[visuais]]
+id = "alarme"
+secao = "agora"
+titulo = "A single spike is not a continuing problem"
+como = "Line chart. The limit is 10. Count how many points of each line go over it in the five minutes."
+alt = "Spike line: 2, 1, 3, 2, 60. Problem line: 2, 40, 3, 55, 48"
+spec = '''
+{"type":"chart","mode":"line","title":"","represents":"errors per minute","x":["1","2","3","4","5"],"series":[{"name":"Spike","values":[2,1,3,2,60]},{"name":"Problem","values":[2,40,3,55,48]}]}
+'''

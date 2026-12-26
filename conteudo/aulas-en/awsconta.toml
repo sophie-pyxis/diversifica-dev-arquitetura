@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "An AWS organisation groups accounts into units, and a control policy attached to a unit limits everything below it. It sets the maximum allowed and gives access to nobody."
+imagine = """
+A chain of gyms has general rules, rules for each city and rules for each branch. "Nobody trains without an assessment" applies to all. "The pool closes at 8 pm" applies only in the city that decided so.
+
+A general rule does not hand anyone a locker key. It only says what no branch may allow.
+"""
+
+[preveja]
+intro = """
+An **OU** is an organisational unit, a folder of accounts. An **SCP** is a service control policy, attached to the root, an OU or an account. The code models only the denials: a denial at any level above applies to the account.
+
+Nothing is created in any cloud. The actions are in plain English to make them quicker to read.
+"""
+codigo = '''
+above = {"till": "Production", "rehearsal": "Testing", "Production": "Root", "Testing": "Root", "Root": None}
+denies = {
+    "Root": ["leave the organisation"],
+    "Production": ["switch off logs"],
+}
+
+def blocked(account, action):
+    place = account
+    while place:
+        if action in denies.get(place, []):
+            return f"blocked at {place}"
+        place = above[place]
+    return "the SCP does not block it"
+
+for account in ["till", "rehearsal"]:
+    for action in ["leave the organisation", "switch off logs"]:
+        print(f"{account}, {action}: {blocked(account, action)}")
+'''
+pergunta = "As far as the SCP goes, can the `rehearsal` account switch off the audit logs: yes or no?"
+resposta = "Yes, the SCP does not block it. The rule is on Production, and `rehearsal` is under Testing. If logs must exist everywhere, the rule has to move up to the root. Leaving the organisation, which is denied at the root, is blocked in both accounts."
+
+[rodar]
+intro = "Follow each account's path up to the root: `till`, Production, Root; `rehearsal`, Testing, Root."
+
+[[linhas]]
+n = 1
+faz = "Says what is above each one."
+porque = "The position in the tree decides which rules apply."
+[[linhas]]
+n = 2
+faz = "Opens the list of denials."
+porque = "Each level has its own."
+[[linhas]]
+n = 3
+faz = "Denies at the root."
+porque = "It applies to every member account."
+[[linhas]]
+n = 4
+faz = "Denies at Production."
+porque = "It applies to the accounts inside that OU."
+[[linhas]]
+n = 7
+faz = "Creates the function that checks the tree."
+porque = "It answers one question at a time: this account, this action."
+[[linhas]]
+n = 8
+faz = "Starts at the account itself."
+porque = "An SCP can also be attached directly to the account."
+[[linhas]]
+n = 9
+faz = "Climbs while there is a level."
+porque = "The root has nothing above it, and the loop ends."
+[[linhas]]
+n = 10
+faz = "Looks for the action among this level's denials."
+porque = "One denial found ends the search."
+[[linhas]]
+n = 11
+faz = "Says where it was blocked."
+porque = "Knowing the level saves hours when someone gets an access denied."
+[[linhas]]
+n = 12
+faz = "Moves to the level above."
+porque = "This is how a root rule reaches the account."
+[[linhas]]
+n = 13
+faz = "Reports that no SCP blocked it."
+porque = "This does not mean allowed: the identity permission is still missing."
+[[linhas]]
+n = 15
+faz = "Goes through the two accounts."
+porque = "One for production and one for testing."
+[[linhas]]
+n = 16
+faz = "Goes through the two actions."
+porque = "One is denied at the top and the other halfway down the tree."
+[[linhas]]
+n = 17
+faz = "Shows the result."
+porque = "Four combinations, three of them blocked."
+
+[arquitetura]
+decisao = "The chain of gyms chose OUs by role: security, production and testing. Denials that apply to everyone sit at the root, and the others on the OU. The constraint is a team of two people for the foundation. The price is that a misplaced account gets the wrong ceiling."
+validade = """
+**One area gets its own rules.** If payments needs controls that the others do not have, it gets its own OU.
+
+**Exceptions pile up.** When many accounts have to escape the OU's rule, the tree no longer represents the company.
+"""
+[[arquitetura.opcoes]]
+nome = "OU by role and environment"
+ganha = "The rules follow the risk and fit in a few policies."
+custa = "Each area is spread over more than one OU."
+motivo = "Chosen: the environment is what changes the rule."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "OU that copies the organisation chart"
+ganha = "Everyone recognises the names."
+custa = "Every company reorganisation moves accounts and changes ceilings."
+motivo = "Turned down: policy cannot depend on who is in charge."
+[[arquitetura.opcoes]]
+nome = "All accounts at the root"
+ganha = "Nothing to organise."
+custa = "Only identical rules for production and testing."
+motivo = "Turned down: it freezes testing or loosens production."
+
+[quebre]
+intro = "A new colleague cannot read the files. The team checks the SCP, sees that it allows reading and concludes that all is well."
+codigo = '''
+scp_lets = {"read files", "write files"}
+permissions = {"Lia": {"read files"}, "Davi": set()}
+
+for person in permissions:
+    print(person, "can read?", "read files" in scp_lets)
+'''
+ler = "The code says `True` for both people, and Davi still has no access. The SCP lets it through, but nobody gave him the permission. The function looked at one condition, and the result depends on two."
+conserto = '''
+scp_lets = {"read files", "write files"}
+permissions = {"Lia": {"read files"}, "Davi": set()}
+
+for person, has in permissions.items():
+    print(person, "can read?", "read files" in (scp_lets & has))
+'''
+porque = "Effective access is the intersection: what the SCP lets through **and** what the identity was given. To let Davi in, change his permission. Loosening the SCP would not solve it and would raise the ceiling for everyone."
+
+[agora]
+pedido = "The management account, which creates the organisation, is not limited by SCPs. Write a function that says whether the SCP blocks an action, taking that exception into account. Test `switch off logs` on `management`, `till` and `rehearsal`, with the denial at the root. What does this teach about where to run workloads?"
+dica = "Handle the exception on the first line of the function, with a `return`."
+solucao = '''
+denied_at_root = {"leave the organisation", "switch off logs"}
+
+def scp_blocks(account, action):
+    if account == "management":
+        return False
+    return action in denied_at_root
+
+for account in ["management", "till", "rehearsal"]:
+    print(account, "blocked?", scp_blocks(account, "switch off logs"))
+'''
+explica = "The management account escapes the ceiling. That is why it runs no workloads, few people have access to it and it is watched more closely. Everything that runs goes into member accounts."
+
+[lembrar]
+resumo = "The position in the tree decides the ceiling; the identity permission decides the access."
+[[lembrar.perguntas]]
+p = "Can an SCP give someone access?"
+r = "No. It limits. The permission comes from an identity or resource policy."
+[[lembrar.perguntas]]
+p = "How do you test a new SCP without stopping the company?"
+r = "Create a test OU, move one account at a time and watch what starts to be denied before moving the rule up."
+[[lembrar.perguntas]]
+p = "How many levels of OU does AWS accept?"
+r = "Five below the root, according to the limits page checked on 26 December 2026. Two or three are usually more readable."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: Service control policies"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+apoia = "An SCP limits and does not grant; the management account is not affected."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: SCP evaluation"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_inheritance_auth.html"
+apoia = "The allow has to exist at every level, and a denial at any of them wins."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: Quotas"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"
+apoia = "The limit of five OU levels."
+[[fontes]]
+tipo = "norma"
+texto = "Hu and others (2020), General access control guidance for cloud systems, NIST SP 800-210"
+url = "https://doi.org/10.6028/NIST.SP.800-210"
+apoia = "Access control guidance for IaaS, PaaS and SaaS. DOI 10.6028/NIST.SP.800-210."
+
+[[visuais]]
+id = "teto"
+secao = "imagine"
+titulo = "The ceiling is above everyone; the key belongs to each person"
+como = "Illustration. The band at the top is the SCP: nothing passes above it. Lia has the key and gets in. Davi is under the same ceiling and has no key."
+alt = "A wide ceiling labelled SCP over two people; Lia has a key and a tick, Davi has no key and gets a cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="18" width="368" height="44" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="46.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">SCP: the maximum allowed</text><path d="M36 62V226M364 62V226" stroke="#c084fc" stroke-width="4"/><circle cx="112" cy="118" r="17" fill="#34d399"/><path d="M84 186a28 38 0 0 1 56 0z" fill="#34d399"/><circle cx="262" cy="118" r="17" fill="#fb8b8b"/><path d="M234 186a28 38 0 0 1 56 0z" fill="#fb8b8b"/><g fill="none" stroke="#facc15" stroke-width="4"><circle cx="166" cy="146" r="9"/><path d="M175 146H200M192 146V156"/></g><text x="112" y="212" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Lia</text><text x="262" y="212" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Davi</text><text x="184" y="184" text-anchor="middle" font-size="15" fill="#facc15">permission</text><path d="M167 108L175.25 116.8L189 99.2" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M309 97L331 119M331 97L309 119" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="330" y="184" text-anchor="middle" font-size="15" fill="#a9b7c6">none</text></svg>
+'''
+[[visuais]]
+id = "ous"
+secao = "linhas"
+titulo = "Each account inherits the rules on the path to the root"
+como = "Tree. Pick an account and climb. The denials in each box on the way apply to it."
+alt = "Root with Security, Production and Testing; below them the accounts logs, till and rehearsal"
+spec = '''
+{"type":"tree","title":"","represents":"the organisation in the lesson, with a security OU","tipos":{"platform":"Top","app":"OU","gold":"Account"},"nodes":[{"id":"r","label":"Root","kind":"platform"},{"id":"s","label":"Security","parent":"r","kind":"app"},{"id":"p","label":"Production","parent":"r","kind":"app"},{"id":"t","label":"Testing","parent":"r","kind":"app"},{"id":"l","label":"logs","parent":"s","kind":"gold"},{"id":"c","label":"till","parent":"p","kind":"gold"},{"id":"e","label":"rehearsal","parent":"t","kind":"gold"}]}
+'''

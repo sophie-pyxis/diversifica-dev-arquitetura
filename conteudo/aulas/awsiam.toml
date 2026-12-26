@@ -1,0 +1,178 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O IAM junta as políticas que valem para o pedido e responde nesta ordem: uma negação explícita vence; sem ela, é preciso haver uma permissão; sem permissão, a resposta é não."
+imagine = """
+Em um zoológico, o crachá da tratadora abre todos os recintos das aves. Na porta da quarentena há um aviso: "ninguém entra". O aviso vence o crachá.
+
+E a cozinha dos felinos? Não há aviso nenhum, e o crachá também não fala dela. A porta fica fechada. O silêncio conta como não.
+"""
+
+[preveja]
+intro = """
+**Política** é o texto com as regras. Cada regra tem um efeito, uma ação e um recurso. O recurso é escrito como **ARN**, o endereço completo de algo na AWS.
+
+O código é um avaliador em miniatura. Ele ignora condições, políticas de recurso e SCP, que o IAM real também considera.
+"""
+codigo = '''
+from fnmatch import fnmatchcase
+
+regras = [
+    {"efeito": "Allow", "acao": "s3:*", "recurso": "arn:aws:s3:::aves/*"},
+    {"efeito": "Deny", "acao": "s3:Delete*", "recurso": "*"},
+]
+
+def decidir(acao, recurso):
+    efeitos = [r["efeito"] for r in regras
+               if fnmatchcase(acao, r["acao"]) and fnmatchcase(recurso, r["recurso"])]
+    if "Deny" in efeitos:
+        return "não: negação explícita"
+    return "sim" if "Allow" in efeitos else "não: ninguém permitiu"
+
+print("ler aves:   ", decidir("s3:GetObject", "arn:aws:s3:::aves/arara.txt"))
+print("apagar aves:", decidir("s3:DeleteObject", "arn:aws:s3:::aves/arara.txt"))
+print("ler felinos:", decidir("s3:GetObject", "arn:aws:s3:::felinos/onca.txt"))
+'''
+pergunta = "A primeira regra permite `s3:*` nas aves, o que inclui apagar. A segunda nega apagar. O pedido de apagar recebe sim ou não?"
+resposta = "Não. As duas regras casam com o pedido, e a negação vence, seja qual for a ordem delas. O terceiro pedido também recebe não, por outro motivo: nenhuma regra fala dos felinos."
+
+[rodar]
+intro = "São três chamadas com três motivos. Antes de cada uma, escreva a lista `efeitos` que você espera."
+
+[[linhas]]
+n = 1
+faz = "Traz a comparação com curinga."
+porque = "No IAM, `*` também casa com qualquer sequência."
+[[linhas]]
+n = 3
+faz = "Abre a lista de regras."
+porque = "Várias políticas presas à mesma identidade são avaliadas juntas."
+[[linhas]]
+n = 4
+faz = "Permite tudo do S3 nos objetos de aves."
+porque = "`s3:*` é largo. Em produção, liste as ações necessárias."
+[[linhas]]
+n = 5
+faz = "Nega apagar em qualquer recurso."
+porque = "Uma negação curta protege contra uma permissão larga."
+[[linhas]]
+n = 8
+faz = "Cria a função de decisão."
+porque = "Ela recebe o que o serviço recebe: a ação e o recurso."
+[[linhas]]
+n = 9
+faz = "Junta os efeitos das regras."
+porque = "Uma lista mostra que mais de uma regra pode valer."
+[[linhas]]
+n = 10
+faz = "Fica só com as que casam com a ação e o recurso."
+porque = "As duas partes precisam casar. Uma só não conta."
+[[linhas]]
+n = 11
+faz = "Procura uma negação primeiro."
+porque = "É a ordem que torna a negação definitiva."
+[[linhas]]
+n = 12
+faz = "Recusa com o motivo."
+porque = "\"Negação explícita\" manda procurar uma regra escrita."
+[[linhas]]
+n = 13
+faz = "Permite se houver permissão, ou recusa por silêncio."
+porque = "\"Ninguém permitiu\" manda procurar uma regra que falta."
+[[linhas]]
+n = 15
+faz = "Pede para ler um objeto de aves."
+porque = "Casa só com a permissão."
+[[linhas]]
+n = 16
+faz = "Pede para apagar o mesmo objeto."
+porque = "Casa com as duas regras."
+[[linhas]]
+n = 17
+faz = "Pede para ler um objeto de felinos."
+porque = "Não casa com nenhuma."
+
+[quebre]
+intro = "A política foi escrita para o balde de fotos. A pessoa lista os arquivos e recebe acesso negado ao abrir um deles."
+codigo = '''
+from fnmatch import fnmatchcase
+
+recurso_da_regra = "arn:aws:s3:::fotos"
+pedidos = {
+    "s3:ListBucket": "arn:aws:s3:::fotos",
+    "s3:GetObject": "arn:aws:s3:::fotos/arara.jpg",
+}
+for acao, recurso in pedidos.items():
+    print(acao, fnmatchcase(recurso, recurso_da_regra))
+'''
+ler = "Listar dá `True` e abrir dá `False`. O balde e os objetos dele são recursos diferentes: um termina no nome, o outro continua com `/` e a chave. A regra falava só do balde, então ninguém permitiu abrir o objeto."
+conserto = '''
+from fnmatch import fnmatchcase
+
+recursos_da_regra = ["arn:aws:s3:::fotos", "arn:aws:s3:::fotos/*"]
+pedidos = {
+    "s3:ListBucket": "arn:aws:s3:::fotos",
+    "s3:GetObject": "arn:aws:s3:::fotos/arara.jpg",
+}
+for acao, recurso in pedidos.items():
+    print(acao, any(fnmatchcase(recurso, r) for r in recursos_da_regra))
+'''
+porque = "Escrever os dois ARNs resolve. Trocar o recurso por `*` também faria funcionar e daria acesso a todos os baldes da conta, um atalho comum que vira incidente."
+
+[agora]
+pedido = "Um **papel** é uma identidade sem senha, que uma pessoa ou programa assume por um tempo e que recebe credenciais temporárias. Acrescente um segundo teto: o limite de permissões do papel. O pedido só passa se a política permitir **e** o limite também incluir a ação. Teste ler, gravar e criar usuário."
+dica = "São duas listas de ações com curinga. Use a mesma função para as duas e junte com `and`."
+solucao = '''
+from fnmatch import fnmatchcase
+
+politica = ["s3:*", "iam:CreateUser"]
+limite = ["s3:Get*", "s3:Put*"]
+
+def inclui(lista, acao):
+    return any(fnmatchcase(acao, padrao) for padrao in lista)
+
+for acao in ["s3:GetObject", "s3:PutObject", "iam:CreateUser"]:
+    print(acao, inclui(politica, acao), inclui(limite, acao), "->", inclui(politica, acao) and inclui(limite, acao))
+'''
+explica = "Criar usuário é permitido pela política e fica fora do limite, então não passa. O limite permite que um time crie os próprios papéis sem conseguir se dar mais poder do que o combinado."
+
+[lembrar]
+resumo = "Negação vence, permissão é necessária e o silêncio é não."
+[[lembrar.perguntas]]
+p = "Uma política permite e outra nega a mesma ação. Qual vale?"
+r = "A que nega, sem importar a ordem."
+[[lembrar.perguntas]]
+p = "Por que um papel é mais seguro que uma chave fixa?"
+r = "As credenciais dele são temporárias. Se vazarem, expiram. Uma chave fixa vale até alguém revogar."
+[[lembrar.perguntas]]
+p = "Na mesma conta, a identidade não tem permissão, mas a política do balde permite. Passa?"
+r = "Em geral, sim: dentro da conta, vale a união das duas, se nada negar e nenhum teto barrar. Entre contas diferentes, os dois lados precisam permitir."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS IAM: Policy evaluation logic"
+url = "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+apoia = "União entre identidade e recurso na mesma conta, interseção com limites e SCP, e a negação explícita que vence."
+[[fontes]]
+tipo = "cientifica"
+texto = "Backes e outros (2018), Semantic-based Automated Reasoning for AWS Access Policies using SMT"
+url = "https://doi.org/10.23919/FMCAD.2018.8602994"
+apoia = "Políticas da AWS traduzidas para lógica, para provar o que elas permitem. DOI 10.23919/FMCAD.2018.8602994."
+
+[[visuais]]
+id = "portas"
+secao = "imagine"
+titulo = "Três portas, três motivos"
+como = "Ilustração. A primeira porta abre com o crachá. A segunda tem um aviso que vence o crachá. A terceira fica fechada porque ninguém disse que podia."
+alt = "Três portas de um zoológico: aves aberta, quarentena com placa de proibido e felinos fechada sem placa"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M30 190V60Q70 20 110 60V190Z" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="70" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">aves</text><text x="70" y="238" text-anchor="middle" font-size="16" fill="#34d399">permitido</text><path d="M160 190V60Q200 20 240 60V190Z" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><text x="200" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">quarentena</text><text x="200" y="238" text-anchor="middle" font-size="16" fill="#fb8b8b">negado</text><path d="M290 190V60Q330 20 370 60V190Z" fill="#1b2530" stroke="#a9b7c6" stroke-width="3"/><text x="330" y="214" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">felinos</text><text x="330" y="238" text-anchor="middle" font-size="16" fill="#a9b7c6">silêncio: não</text><path d="M30 190V62L62 76V196Z" fill="#8a5a35" stroke="#34d399" stroke-width="2"/><circle cx="54" cy="140" r="4" fill="#facc15"/><circle cx="200" cy="108" r="24" fill="#fb8b8b"/><rect x="184" y="102" width="32" height="12" fill="#0f1419"/><circle cx="318" cy="136" r="5" fill="#a9b7c6"/><circle cx="246" cy="136" r="0" fill="none"/></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "linhas"
+titulo = "A pergunta sobre negação vem primeiro"
+como = "Árvore de decisão. Comece em cima. Cada caixa do pé é uma resposta final."
+alt = "Pedido: há negação? se sim, não. Sem negação, há permissão? Com permissão, sim; sem ela, não"
+spec = '''
+{"type":"tree","title":"","represents":"a decisão do avaliador da aula","tipos":{"app":"Pergunta","risk":"Recusa","consumer":"Libera"},"nodes":[{"id":"n","label":"Alguma regra nega?","kind":"app"},{"id":"a","label":"Sim: não passa","parent":"n","kind":"risk"},{"id":"p","label":"Não: há Allow?","parent":"n","kind":"app"},{"id":"s","label":"Há: passa","parent":"p","kind":"consumer"},{"id":"z","label":"Não há: não passa","parent":"p","kind":"risk"}]}
+'''

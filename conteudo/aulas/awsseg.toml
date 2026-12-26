@@ -1,0 +1,203 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O KMS guarda uma chave principal que não sai dele. Ela protege chaves de dados pequenas, e são essas que cifram os arquivos. Bloquear a principal tranca tudo o que depende dela."
+imagine = """
+Um hotel tem um cofre na recepção. Cada mala tem o próprio cadeado, e a chavinha do cadeado vai dentro de um envelope lacrado que só o cofre abre. O envelope fica preso à mala.
+
+Ninguém leva a mala até o cofre: leva só o envelope. E, se a gerência trava o cofre, todas as malas continuam no lugar, e nenhuma abre.
+"""
+
+[preveja]
+intro = """
+Isso se chama **criptografia por envelope**. O código guarda um prontuário fictício. O `moto` faz o papel do KMS, e o pacote `cryptography` cifra o arquivo no computador, com AES-GCM.
+
+O emulador não oferece a proteção física nem o registro de uso do KMS real.
+"""
+codigo = '''
+import os
+import boto3
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from moto import mock_aws
+
+def guardar(arquivo):
+    chave = kms.generate_data_key(KeyId="alias/posto", KeySpec="AES_256")
+    nonce = os.urandom(12)
+    return AESGCM(chave["Plaintext"]).encrypt(nonce, arquivo, None), nonce, chave["CiphertextBlob"]
+
+def abrir(cifrado, nonce, envelope):
+    print("bytes enviados ao KMS são menos de 1000?", len(envelope) < 1000)
+    return AESGCM(kms.decrypt(CiphertextBlob=envelope)["Plaintext"]).decrypt(nonce, cifrado, None)
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    kms.create_alias(AliasName="alias/posto", TargetKeyId=kms.create_key()["KeyMetadata"]["KeyId"])
+    print("voltou igual?", abrir(*guardar(b"x" * 1_000_000)) == b"x" * 1_000_000)
+'''
+pergunta = "O arquivo tem 1 milhão de bytes. Para abri-lo, o que vai ao KMS: o arquivo inteiro ou menos de 1.000 bytes?"
+resposta = "Menos de 1.000 bytes: só o envelope, que é a chave de dados cifrada. O milhão de bytes é decifrado no computador. O arquivo volta igual."
+
+[rodar]
+intro = "Siga a chave: ela nasce em `guardar`, vai embora como envelope e volta por `kms.decrypt` em `abrir`."
+
+[[linhas]]
+n = 1
+faz = "Traz a fonte de números aleatórios do sistema."
+porque = "Criptografia não aceita o sorteio comum de `random`."
+[[linhas]]
+n = 2
+faz = "Traz a biblioteca da AWS."
+porque = "Ela conversa com o KMS."
+[[linhas]]
+n = 3
+faz = "Traz o cifrador AES-GCM."
+porque = "Ele cifra e também acusa se alguém alterar o conteúdo."
+[[linhas]]
+n = 4
+faz = "Traz o emulador."
+porque = "A chave principal desta aula vive na memória."
+[[linhas]]
+n = 6
+faz = "Cria a função que protege um arquivo."
+porque = "Cada arquivo ganha a própria chave de dados."
+[[linhas]]
+n = 7
+faz = "Pede uma chave de dados nova."
+porque = "O KMS devolve duas formas dela: aberta e lacrada."
+[[linhas]]
+n = 8
+faz = "Gera um valor que não se repete."
+porque = "Com a mesma chave, repetir esse valor quebra a proteção."
+[[linhas]]
+n = 9
+faz = "Cifra e devolve o arquivo, o valor e a forma lacrada."
+porque = "A forma aberta não é guardada em lugar nenhum."
+[[linhas]]
+n = 11
+faz = "Cria a função que abre."
+porque = "Ela precisa das três partes."
+[[linhas]]
+n = 12
+faz = "Confere o tamanho do que vai ao KMS."
+porque = "O número exato no serviço real é outro, também pequeno."
+[[linhas]]
+n = 13
+faz = "Pede ao KMS para abrir o envelope e decifra o arquivo."
+porque = "Aqui o KMS confere quem pede. Essa é a porta."
+[[linhas]]
+n = 15
+faz = "Liga o emulador."
+porque = "Nada sai do computador."
+[[linhas]]
+n = 16
+faz = "Cria o cliente do KMS."
+porque = "As duas funções usam este cliente."
+[[linhas]]
+n = 17
+faz = "Cria a chave principal e dá um apelido a ela."
+porque = "O programa cita o apelido, e a chave por trás pode mudar."
+[[linhas]]
+n = 18
+faz = "Guarda, abre e compara."
+porque = "Uma proteção que ninguém testa abrir pode ser uma perda."
+
+[quebre]
+intro = "Alguém pulou o envelope e mandou o documento inteiro para o KMS cifrar."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    chave = kms.create_key()["KeyMetadata"]["KeyId"]
+    documento = b"x" * 5000
+    kms.encrypt(KeyId=chave, Plaintext=documento)
+'''
+ler = "A última linha é uma `ValidationException`: o texto precisa ter no máximo 4.096 bytes. Esse é o limite documentado do KMS para uma chave simétrica. Nos testes com documentos curtos tudo passava, e o primeiro documento longo falhou em produção."
+conserto = '''
+import os
+import boto3
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    principal = kms.create_key()["KeyMetadata"]["KeyId"]
+    dados = kms.generate_data_key(KeyId=principal, KeySpec="AES_256")
+    nonce = os.urandom(12)
+    cifrado = AESGCM(dados["Plaintext"]).encrypt(nonce, b"x" * 5000, None)
+    print("cifrado com", len(cifrado), "bytes")
+'''
+porque = "O KMS entrega a chave, e o programa cifra qualquer tamanho. São 16 bytes a mais: a marca que o AES-GCM usa para detectar alterações. Em serviços como o S3, esse envelope já é feito quando você escolhe a cifra com KMS."
+
+[agora]
+pedido = "Desative a chave principal e tente abrir dois envelopes que já existiam. Mostre o código do erro de cada um. O que isso diz sobre quem pode mexer nessa chave?"
+dica = "`kms.disable_key(KeyId=...)` desativa. O erro é um `ClientError`, com o código em `erro.response[\"Error\"][\"Code\"]`."
+solucao = '''
+import boto3
+from botocore.exceptions import ClientError
+from moto import mock_aws
+
+with mock_aws():
+    kms = boto3.client("kms", region_name="us-east-1")
+    principal = kms.create_key()["KeyMetadata"]["KeyId"]
+    envelopes = [kms.generate_data_key(KeyId=principal, KeySpec="AES_256")["CiphertextBlob"] for _ in range(2)]
+    kms.disable_key(KeyId=principal)
+    for numero, envelope in enumerate(envelopes, 1):
+        try:
+            kms.decrypt(CiphertextBlob=envelope)
+        except ClientError as erro:
+            print("envelope", numero, erro.response["Error"]["Code"])
+'''
+explica = "Os dois falham com `DisabledException`. Uma ação travou todos os arquivos, o que serve para conter um vazamento e também pode parar o sistema inteiro. Quem administra a chave não deve ser quem usa os dados, e desativar ou agendar a remoção pede um aviso imediato."
+
+[lembrar]
+resumo = "Chave protege o dado, cofre de segredos troca a senha, e a detecção avisa quando alguém tenta."
+[[lembrar.perguntas]]
+p = "O que o Secrets Manager acrescenta ao KMS?"
+r = "Ele guarda senhas e tokens, cifrados com KMS, entrega o valor a quem tem permissão e pode trocá-lo por agenda."
+[[lembrar.perguntas]]
+p = "E o GuardDuty?"
+r = "Ele analisa registros da conta em busca de comportamento suspeito e gera achados. Ele avisa; alguém precisa agir."
+[[lembrar.perguntas]]
+p = "Tudo está cifrado. Um invasor com a credencial de um programa consegue ler?"
+r = "Sim, se o programa pode usar a chave. A cifra protege contra quem não tem permissão, por isso o acesso mínimo e a detecção vêm junto."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), Recommendation for key management: part 1, NIST SP 800-57"
+url = "https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+apoia = "O ciclo de vida das chaves e o uso de chaves que protegem outras chaves. DOI 10.6028/NIST.SP.800-57pt1r5."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS KMS: API Encrypt"
+url = "https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html"
+apoia = "O limite de 4.096 bytes para a chave simétrica."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Secrets Manager: Rotate secrets"
+url = "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+apoia = "A troca de segredos por agenda."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon GuardDuty: What is GuardDuty?"
+url = "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+apoia = "A detecção de ameaças a partir dos registros da conta."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "A mala fica; só o envelope vai ao cofre"
+como = "Ilustração. O ponto mostra o caminho do envelope até o cofre e a volta da chavinha aberta. A mala, com o arquivo, não sai do lugar."
+alt = "Uma mala com cadeado e um envelope lacrado; uma seta leva o envelope ao cofre KMS e outra traz a chave de dados"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M66 74V56Q66 46 76 46H116Q126 46 126 56V74" fill="none" stroke="#a06a40" stroke-width="7"/><rect x="18" y="74" width="156" height="110" rx="12" fill="#8a5a35" stroke="#e6edf3" stroke-width="2"/><path d="M42 74V184M150 74V184" stroke="#6d4527" stroke-width="8"/><rect x="80" y="96" width="32" height="26" rx="4" fill="#facc15"/><path d="M86 96V88a10 10 0 0 1 20 0V96" fill="none" stroke="#facc15" stroke-width="4"/><circle cx="96" cy="108" r="4" fill="#0f1419"/><rect x="108" y="136" width="58" height="38" rx="3" fill="#f3ead2" stroke="#fb8b8b" stroke-width="2"/><path d="M108 138L137 158L166 138" fill="none" stroke="#fb8b8b" stroke-width="2"/><text x="96" y="210" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">arquivo cifrado</text><rect x="284" y="66" width="104" height="118" rx="8" fill="#22303d" stroke="#6aaeff" stroke-width="4"/><circle cx="336" cy="120" r="26" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><path d="M336 94V146M310 120H362" stroke="#6aaeff" stroke-width="3"/><text x="336" y="210" text-anchor="middle" font-size="17" fill="#6aaeff" font-weight="700">cofre KMS</text><path d="M176 152H278" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(278.0 152.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 152H278"/></circle><text x="228" y="172" text-anchor="middle" font-size="15" fill="#fb8b8b">envelope</text><path d="M282 98H180" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(180.0 98.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M282 98H180"/></circle><text x="230" y="88" text-anchor="middle" font-size="15" fill="#facc15">chave aberta</text><text x="200" y="238" text-anchor="middle" font-size="16" fill="#a9b7c6">o arquivo não viaja</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "lembrar"
+titulo = "Proteger, trocar, detectar e responder"
+como = "Etapas. Cada uma cobre a falha da anterior. A última é feita por pessoas."
+alt = "Quatro etapas: cifrar com KMS, trocar segredos com Secrets Manager, detectar com GuardDuty e responder com uma equipe"
+spec = '''
+{"type":"chevrons","title":"","represents":"a camada de proteção e aviso","width":580,"steps":[{"label":"Cifrar","sub":"KMS"},{"label":"Trocar","sub":"Secrets Manager"},{"label":"Detectar","sub":"GuardDuty"},{"label":"Responder","sub":"equipe"}]}
+'''

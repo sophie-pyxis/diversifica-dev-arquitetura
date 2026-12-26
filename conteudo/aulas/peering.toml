@@ -1,0 +1,171 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Ligar redes duas a duas funciona bem com poucas. O número de ligações cresce quase com o quadrado do número de redes, e um ponto central troca essa malha por uma ligação por rede."
+imagine = """
+Três vilas abrem uma estrada direta entre cada par: três estradas. Com oito vilas, seriam 28. Alguém propõe uma rodoviária no meio: cada vila faz uma estrada até lá.
+
+São oito estradas no lugar de 28. Em troca, todo mundo passa pela rodoviária, e ela precisa funcionar.
+"""
+
+[preveja]
+intro = """
+O **peering** liga duas VPCs direto, e só essas duas conversam por ele. O **Transit Gateway** é o ponto central: cada VPC se liga a ele uma vez, e tabelas de rota decidem quem fala com quem.
+
+O código conta as ligações para todas conversarem com todas.
+"""
+codigo = '''
+def malha(redes):
+    return redes * (redes - 1) // 2
+
+def central(redes):
+    return redes
+
+for redes in [2, 4, 10, 40]:
+    dois_a_dois = malha(redes)
+    print(f"{redes} redes: peering {dois_a_dois}, central {central(redes)}")
+'''
+pergunta = "Com 40 redes, quantas ligações de peering são necessárias: 40, 80 ou 780?"
+resposta = "São 780, contra 40 no modelo central. Com 2 redes, o peering ganha: uma ligação, sem peça no meio. Cada ligação ainda pede rotas dos dois lados, então o trabalho real é maior que esse número."
+
+[rodar]
+intro = "Compare a razão entre as duas colunas em cada linha: ela não fica parada."
+
+[[linhas]]
+n = 1
+faz = "Cria a conta da malha completa."
+porque = "Malha é quando cada rede tem ligação direta com todas as outras."
+[[linhas]]
+n = 2
+faz = "Cada rede se liga às outras, e cada ligação é contada uma vez."
+porque = "A divisão por 2 existe porque A com B é a mesma ligação que B com A."
+[[linhas]]
+n = 4
+faz = "Cria a conta do modelo central."
+porque = "Uma função separada deixa a comparação visível."
+[[linhas]]
+n = 5
+faz = "Devolve uma ligação por rede."
+porque = "A rede nova não precisa conhecer as antigas."
+[[linhas]]
+n = 7
+faz = "Testa quatro tamanhos."
+porque = "Vá até o tamanho que você espera ter daqui a três anos."
+[[linhas]]
+n = 8
+faz = "Calcula a malha."
+porque = "O valor cresce muito mais rápido que o número de redes."
+[[linhas]]
+n = 9
+faz = "Mostra as duas contas."
+porque = "O número não escolhe sozinho: custo, atraso e inspeção também entram."
+
+[arquitetura]
+decisao = "Uma rede de hospitais fictícia tem 12 VPCs e espera chegar a 30. Ela escolheu um Transit Gateway por região, com uma tabela para produção e outra para testes. A restrição é inspecionar a saída em um ponto só. O preço é a cobrança por ligação e por volume, e uma peça que precisa de dono."
+validade = """
+**São duas ou três redes, sem previsão de crescer.** O peering resolve com menos peças.
+
+**A necessidade é publicar um serviço, não ligar redes.** Nesse caso, um endpoint privado expõe menos.
+"""
+[[arquitetura.opcoes]]
+nome = "Transit Gateway"
+ganha = "30 ligações, rotas em um lugar só e separação por tabela."
+custa = "Cobrança por ligação e por volume; um erro atinge todas."
+motivo = "Escolhido: a inspeção precisa de um ponto comum."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Peering em malha"
+ganha = "Caminho direto, sem peça central."
+custa = "435 ligações com 30 redes."
+motivo = "Recusado: ninguém consegue revisar tantas rotas."
+[[arquitetura.opcoes]]
+nome = "Uma VPC só para todos"
+ganha = "Nada para ligar."
+custa = "Um erro de rede alcança tudo."
+motivo = "Recusada: produção e testes ficariam juntos."
+
+[quebre]
+intro = "A rede de aplicação tem peering com a de dados, e a de dados tem peering com a de relatórios. A equipe supôs que aplicação chega a relatórios passando por dados."
+codigo = '''
+peerings = [("app", "dados"), ("dados", "relatorios")]
+
+def alcanca(origem, destino):
+    vizinhos = [b if a == origem else a for a, b in peerings if origem in (a, b)]
+    return destino in vizinhos or any(alcanca_direto(v, destino) for v in vizinhos)
+
+def alcanca_direto(a, b):
+    return (a, b) in peerings or (b, a) in peerings
+
+print("no desenho:", alcanca("app", "relatorios"))
+'''
+ler = "O programa responde `True`, como o desenho na lousa. Na AWS, o peering não é transitivo: a rede do meio não repassa o tráfego. O modelo está errado, e o pacote real nunca chega."
+conserto = '''
+peerings = [("app", "dados"), ("dados", "relatorios")]
+
+def alcanca(a, b):
+    return (a, b) in peerings or (b, a) in peerings
+
+print("app a dados:", alcanca("app", "dados"))
+print("app a relatorios:", alcanca("app", "relatorios"))
+'''
+porque = "Só a ligação direta conta. Para app falar com relatórios é preciso um terceiro peering ou um ponto central que encaminhe entre as redes."
+
+[agora]
+pedido = "Antes de ligar redes, confira os endereços: a AWS recusa peering entre blocos que se sobrepõem. Dadas quatro redes, mostre todos os pares que não podem ser ligados."
+dica = "`combinations(redes, 2)` faz os pares, e `overlaps` compara os blocos."
+solucao = '''
+from ipaddress import ip_network
+from itertools import combinations
+
+redes = {"app": "10.0.0.0/16", "dados": "10.1.0.0/16", "loja": "10.0.128.0/20", "folha": "10.2.0.0/16"}
+for a, b in combinations(redes, 2):
+    if ip_network(redes[a]).overlaps(ip_network(redes[b])):
+        print("não liga:", a, "e", b)
+'''
+explica = "O bloco da loja está dentro do bloco de app. O ponto central também não resolve: com dois donos para o mesmo endereço, a rota não sabe a quem entregar. Trocar endereços depois é trabalhoso, então a faixa de cada rede sai de um cadastro único."
+
+[lembrar]
+resumo = "Poucas redes, ligação direta; muitas redes ou inspeção central, ponto no meio."
+[[lembrar.perguntas]]
+p = "O que quer dizer \"não transitivo\"?"
+r = "A ligado a B e B ligado a C não fazem A alcançar C."
+[[lembrar.perguntas]]
+p = "O ponto central não vira um ponto único de falha?"
+r = "O serviço é redundante dentro da região. O risco maior é um erro na tabela de rotas, que afeta todas as redes ligadas. Trate essa tabela como código revisado."
+[[lembrar.perguntas]]
+p = "Duas redes trocam um volume enorme de dados. O central ainda é a melhor opção?"
+r = "Talvez não para elas. Um peering direto só para esse par evita a cobrança por volume e o salto extra no ponto central."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: How VPC peering connections work"
+url = "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+apoia = "O peering não é transitivo e não aceita blocos sobrepostos."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is AWS Transit Gateway?"
+url = "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+apoia = "O ponto central que liga VPCs e redes locais, com tabelas de rota."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4456: BGP Route Reflection"
+url = "https://www.rfc-editor.org/rfc/rfc4456"
+apoia = "O mesmo problema entre roteadores: a malha completa pede n*(n-1)/2 sessões, e um ponto que repassa rotas reduz esse número."
+
+[[visuais]]
+id = "malha"
+secao = "imagine"
+titulo = "Seis redes: 15 ligações na malha, 6 no ponto central"
+como = "Ilustração. À esquerda, cada par tem a própria linha. À direita, cada rede tem uma linha até o centro, e o ponto passa por ele."
+alt = "Seis círculos ligados todos entre si por 15 linhas, ao lado de seis círculos ligados por 6 linhas a um quadrado central"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#6aaeff" stroke-width="1.8"><path d="M96.1 50.0L156.6 85.0"/><path d="M96.1 50.0L156.6 155.0"/><path d="M96.1 50.0L95.9 190.0"/><path d="M96.1 50.0L35.4 155.0"/><path d="M96.1 50.0L35.4 85.0"/><path d="M156.6 85.0L156.6 155.0"/><path d="M156.6 85.0L95.9 190.0"/><path d="M156.6 85.0L35.4 155.0"/><path d="M156.6 85.0L35.4 85.0"/><path d="M156.6 155.0L95.9 190.0"/><path d="M156.6 155.0L35.4 155.0"/><path d="M156.6 155.0L35.4 85.0"/><path d="M95.9 190.0L35.4 155.0"/><path d="M95.9 190.0L35.4 85.0"/><path d="M35.4 155.0L35.4 85.0"/></g><g stroke="#34d399" stroke-width="2.5"><path d="M304.1 50.0L304 120"/><path d="M364.6 85.0L304 120"/><path d="M364.6 155.0L304 120"/><path d="M303.9 190.0L304 120"/><path d="M243.4 155.0L304 120"/><path d="M243.4 85.0L304 120"/></g><circle cx="96.1" cy="50.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="156.6" cy="85.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="156.6" cy="155.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="95.9" cy="190.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="35.4" cy="155.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="35.4" cy="85.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="304.1" cy="50.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="364.6" cy="85.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="364.6" cy="155.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="303.9" cy="190.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="243.4" cy="155.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="243.4" cy="85.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="284" y="100" width="40" height="40" rx="8" fill="#3a3413" stroke="#facc15" stroke-width="3"/><path d="M243.4 85.0L304 120L364.6 155.0" fill="none" stroke="#34d399" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M243.4 85.0L304 120L364.6 155.0"/></circle><text x="96" y="24" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">malha</text><text x="304" y="24" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">central</text><text x="96" y="230" text-anchor="middle" font-size="17" fill="#e6edf3">15 ligações</text><text x="304" y="230" text-anchor="middle" font-size="17" fill="#e6edf3">6 ligações</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "A malha dispara; o central cresce em linha reta"
+como = "Gráfico de linhas. No eixo de baixo, o número de redes. Compare a distância entre as linhas à direita."
+alt = "Com 2, 4, 6, 8 e 10 redes: malha com 1, 6, 15, 28 e 45 ligações; central com 2, 4, 6, 8 e 10"
+spec = '''
+{"type":"chart","mode":"line","title":"","represents":"ligações por número de redes","x":["2","4","6","8","10"],"series":[{"name":"Malha","values":[1,6,15,28,45]},{"name":"Central","values":[2,4,6,8,10]}]}
+'''

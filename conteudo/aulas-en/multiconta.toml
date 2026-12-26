@@ -1,0 +1,187 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A cloud account is a wall. Limits, permissions and the bill stop there, so a mistake in one workload does not reach the others."
+imagine = """
+A ship's hull is divided into compartments. If water gets into one, the doors close and the rest stays dry. A hull that is open inside sinks with a single hole.
+
+Several accounts do the same job. They do not prevent the hole. They decide how far the water goes.
+"""
+
+[preveja]
+intro = """
+A school runs three workloads as functions: enrolment, reports and meals. A **quota** is the limit that the cloud sets for each account. At AWS, the documented default for functions running at the same time is 1,000 per region in each account (checked on 26 December 2026). New accounts can start with less.
+
+The code compares one account for everything with one account per workload.
+"""
+codigo = '''
+quota = 1000
+requests = {"enrolment": 900, "reports": 300, "meals": 100}
+
+def serve(accounts):
+    for account, workloads in accounts.items():
+        free = quota
+        for workload in workloads:
+            running = min(free, requests[workload])
+            free -= running
+            print(f"{account}: {workload} runs {running} of {requests[workload]}")
+
+serve({"single": ["enrolment", "reports", "meals"]})
+serve({"account 1": ["enrolment"], "account 2": ["reports"], "account 3": ["meals"]})
+'''
+pergunta = "In the single account, on enrolment day, how many of the 100 meals requests run: 100, 33 or 0?"
+resposta = "None. Enrolment used 900 slots, reports took the 100 that were left and meals got nothing. With one account per workload, all three run in full. In the real service, the contest follows the order in which requests arrive; the code uses the order of the list to keep things short."
+
+[rodar]
+intro = "Compare the first half of the output with the second. The requests are the same, and so is the quota."
+
+[[linhas]]
+n = 1
+faz = "Keeps the quota of each account."
+porque = "It applies per account and per region. Two accounts do not share the same quota."
+[[linhas]]
+n = 2
+faz = "Says how many executions each workload asks for at the same time."
+porque = "The numbers are made up. Enrolment is having a peak day."
+[[linhas]]
+n = 4
+faz = "Creates the function that hands out the slots."
+porque = "The same function tests both designs, so the comparison is fair."
+[[linhas]]
+n = 5
+faz = "Goes through the accounts in the design."
+porque = "Each account has its own list of workloads."
+[[linhas]]
+n = 6
+faz = "Starts each account with the full quota."
+porque = "This line is the wall: what one account uses does not enter the other."
+[[linhas]]
+n = 7
+faz = "Goes through the workloads in that account."
+porque = "Whatever is in the same account competes for the same slots."
+[[linhas]]
+n = 8
+faz = "Runs whatever fits."
+porque = "`min` picks the smaller of the request and what is left."
+[[linhas]]
+n = 9
+faz = "Subtracts the slots used."
+porque = "What is left is all the next workload will get."
+[[linhas]]
+n = 10
+faz = "Shows how much ran."
+porque = "The missing number becomes an error for whoever was using it."
+[[linhas]]
+n = 12
+faz = "Tests the single account."
+porque = "It is the design of a team that started with one project and kept adding."
+[[linhas]]
+n = 13
+faz = "Tests one account per workload."
+porque = "The enrolment peak stops at the wall of account 1."
+
+[arquitetura]
+decisao = "The school chose one account per workload and per environment, with platform accounts for logs and security. The constraint is that the enrolment peak must not stop the meals. The price is creating and running 22 accounts."
+validade = """
+**Automation is missing.** Without automated creation and an owner for each account, 22 accounts become 22 different ways to go wrong.
+
+**The workloads talk too much.** If two workloads exchange data all the time, the network between accounts can cost more than the isolation is worth.
+"""
+[[arquitetura.opcoes]]
+nome = "One account per workload and environment"
+ganha = "Separate quota, access and bill."
+custa = "More accounts to create, connect and watch."
+motivo = "Chosen: the peak and the mistake stop at the wall."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One account per environment"
+ganha = "Three accounts to look after."
+custa = "Production workloads still share the quota."
+motivo = "Turned down: enrolment can still bring down meals."
+[[arquitetura.opcoes]]
+nome = "A single account with tags"
+ganha = "The fastest start."
+custa = "Everything depends on each person remembering the tag."
+motivo = "Turned down: one forgotten tag deleted the marks in the example."
+
+[quebre]
+intro = "A clean-up program runs every night and deletes whatever is not production. Someone created a resource and forgot the **tag**, the name and value pair that describes the resource."
+codigo = '''
+resources = [
+    {"name": "test-reports", "environment": "test"},
+    {"name": "official-marks"},
+    {"name": "website", "environment": "production"},
+]
+delete = [r["name"] for r in resources if r.get("environment") != "production"]
+print("Deleted:", delete)
+'''
+ler = "No error appears, and `official-marks` is on the deleted list. The resource was in production, but had no tag. The rule \"anything that does not say production\" treated a slip as permission."
+conserto = '''
+accounts = {
+    "test": ["test-reports"],
+    "production": ["official-marks", "website"],
+}
+credential_account = "test"
+print("Deleted:", accounts[credential_account])
+print("Out of reach:", accounts["production"])
+'''
+porque = "The clean-up credential exists only in the test account. Production no longer depends on someone remembering a tag, because the program cannot reach it. Access between accounts happens only if someone grants it."
+
+[agora]
+pedido = "The school network has 6 areas with 3 environments each, plus 4 platform accounts: logs, security, network and shared services. Work out the total number of accounts. Then work it out again with 7 areas and 4 environments. Can that number still be set up by hand?"
+dica = "Workload accounts are areas times environments. Platform accounts are added on top."
+solucao = '''
+def total(areas, environments, platform=4):
+    return areas * environments + platform
+
+print("Today:", total(6, 3))
+print("Later:", total(7, 4))
+print("Increase:", total(7, 4) - total(6, 3))
+'''
+explica = "There are 22 accounts today and 32 later. One more area and one more environment brought 10 accounts. Creating each by hand makes them drift apart, so this design needs an automated creation process, with network, logs and quota requests included."
+
+[lembrar]
+resumo = "The account limits the damage, the quota, the access and the bill at the same time."
+[[lembrar.perguntas]]
+p = "Name three things that stop at the account boundary."
+r = "Permissions, quotas and the bill. By default, one account cannot access another."
+[[lembrar.perguntas]]
+p = "Do more accounts cost more?"
+r = "The charge is for the resources used, not for the number of accounts. The cost shows up in operations: network, identity and logs across many accounts."
+[[lembrar.perguntas]]
+p = "When is one account per workload too much?"
+r = "In a small team with one workload. Production, testing and security in separate accounts already give you the main walls."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Organizing Your AWS Environment Using Multiple Accounts"
+url = "https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html"
+apoia = "The reasons to split workloads into accounts, and the account as an isolation boundary."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lambda: quotas"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+apoia = "The default of 1,000 concurrent executions per region, which can be raised."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Giving each program only the access it needs, and reducing what is common to all. DOI 10.1109/PROC.1975.9939."
+
+[[visuais]]
+id = "casco"
+secao = "imagine"
+titulo = "The hole is the same; the reach of the water changes"
+como = "Illustration. At the top, an undivided hull: the water reaches all three workloads. At the bottom, three compartments: only the first one floods."
+alt = "Two ships with a hole in the hull; the top one floods completely, the bottom one floods in one of three compartments"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M20 40H380L350 120H50Z" fill="#22303d" stroke="#e6edf3" stroke-width="2.5"/><path d="M35 80H365L350 119H50Z" fill="#6aaeff" opacity="0.55"/><circle cx="40" cy="96" r="8" fill="#fb8b8b"/><path d="M6 96H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 96.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M6 96H34"/></circle><text x="88" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">enrolment</text><text x="200" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">reports</text><text x="310" y="68" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">meals</text><text x="200" y="28" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">one account</text><path d="M20 170H380L350 250H50Z" fill="#22303d" stroke="#e6edf3" stroke-width="2.5"/><path d="M35 210H140V249H50Z" fill="#6aaeff" opacity="0.55"/><path d="M140 170V250M260 170V250" stroke="#facc15" stroke-width="5"/><circle cx="40" cy="226" r="8" fill="#fb8b8b"/><path d="M6 226H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 226.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M6 226H34"/></circle><text x="88" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">enrolment</text><text x="200" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">reports</text><text x="310" y="198" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">meals</text><text x="200" y="158" text-anchor="middle" font-size="17" fill="#facc15" font-weight="700">three accounts</text></svg>
+'''
+[[visuais]]
+id = "contas"
+secao = "agora"
+titulo = "Accounts are grouped by role, and each workload has its own"
+como = "Tree. At the top, the organisation. The branches separate platform, production and testing. Each box at the bottom is an account."
+alt = "Organisation with three groups: platform with the logs account, production with the reports account, and testing with the reports test account"
+spec = '''
+{"type":"tree","title":"","represents":"part of the school's organisation","tipos":{"platform":"Root","app":"Group","gold":"Account"},"nodes":[{"id":"r","label":"Schools","kind":"platform"},{"id":"p","label":"Platform","parent":"r","kind":"app"},{"id":"o","label":"Production","parent":"r","kind":"app"},{"id":"t","label":"Testing","parent":"r","kind":"app"},{"id":"l","label":"Logs","parent":"p","kind":"gold"},{"id":"b","label":"Reports","parent":"o","kind":"gold"},{"id":"q","label":"Reports","parent":"t","kind":"gold"}]}
+'''

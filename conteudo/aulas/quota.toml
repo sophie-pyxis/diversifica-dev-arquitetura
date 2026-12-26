@@ -1,0 +1,173 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Quota é o teto que a nuvem impõe, e preço é o que cada escolha cobra. Os dois entram na conta antes do desenho, porque um desenho que não cabe na quota não funciona no dia de pico."
+imagine = """
+Um restaurante tem 20 mesas. Se cada grupo fica meia hora, cabem 40 grupos por hora. Se a cozinha atrasa e cada grupo passa a ficar uma hora, cabem 20.
+
+Ninguém tirou mesas, e a fila apareceu na porta. O número de mesas ocupadas depende de quantos chegam e de quanto tempo ficam.
+"""
+
+[preveja]
+intro = """
+Quantos pedidos estão em andamento ao mesmo tempo? É o ritmo de chegada vezes o tempo de cada um. Essa conta se chama lei de Little.
+
+O teto de 1.000 é o valor inicial documentado pela AWS para execuções de função ao mesmo tempo, por conta e região (26 de dezembro de 2026). Os ritmos são inventados.
+"""
+codigo = '''
+quota = 1000
+segundos = 0.5
+ritmos = {"manhã": 400, "almoço": 1500, "promoção": 2600}
+
+for momento, por_segundo in ritmos.items():
+    juntos = por_segundo * segundos
+    sobra = quota - juntos
+    situacao = "cabe" if sobra >= 0 else "recusa pedidos"
+    print(f"{momento}: {juntos:.0f} ao mesmo tempo, {situacao}")
+'''
+pergunta = "O almoço recebe 1.500 pedidos por segundo, com teto de 1.000 ao mesmo tempo. Cabe ou recusa?"
+resposta = "Cabe. Cada pedido ocupa meio segundo, então há 750 em andamento. Só a promoção, com 1.300, passa do teto. Comparar 1.500 com 1.000 mistura duas medidas diferentes: chegada por segundo e ocupação."
+
+[rodar]
+intro = "Olhe `juntos` e `sobra`. Quando `sobra` fica negativa, os pedidos a mais são recusados."
+
+[[linhas]]
+n = 1
+faz = "Guarda o teto."
+porque = "Consulte o valor da sua conta, que pode ser menor que o padrão."
+[[linhas]]
+n = 2
+faz = "Diz quanto tempo cada pedido ocupa uma vaga."
+porque = "Use o tempo medido, com folga para dias lentos."
+[[linhas]]
+n = 3
+faz = "Lista os ritmos de chegada."
+porque = "O desenho precisa do pico, não da média do dia."
+[[linhas]]
+n = 5
+faz = "Percorre os momentos."
+porque = "Cada um tem a sua ocupação."
+[[linhas]]
+n = 6
+faz = "Multiplica ritmo por tempo."
+porque = "É a lei de Little aplicada a pedidos."
+[[linhas]]
+n = 7
+faz = "Calcula quanto falta para o teto."
+porque = "A folga é o que absorve uma surpresa."
+[[linhas]]
+n = 8
+faz = "Decide se cabe."
+porque = "Passar do teto não deixa o serviço lento: ele recusa."
+[[linhas]]
+n = 9
+faz = "Mostra a ocupação e a situação."
+porque = "Este é o número que se compara com a quota."
+
+[arquitetura]
+decisao = "Para a promoção, a loja escolheu o desenho com cache. A restrição é ficar abaixo de 80% da quota no pico. O preço é mostrar informação guardada por alguns segundos."
+validade = """
+**O pico passa de 4.000 pedidos por segundo.** Com 0,2 segundo por pedido, esse é o ponto dos 80%.
+
+**O dado precisa estar exato na hora.** Um saldo ou uma última unidade em estoque não aceita cópia atrasada.
+"""
+[[arquitetura.opcoes]]
+nome = "Com cache"
+ganha = "52% da quota e o segundo menor custo."
+custa = "Dados com alguns segundos de atraso."
+motivo = "Escolhido: cabe no pico e custa menos que a fila."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Direto"
+ganha = "Menor custo e menos peças."
+custa = "Precisa de 130% da quota."
+motivo = "Recusado: depende de um aumento que não está garantido."
+[[arquitetura.opcoes]]
+nome = "Com fila"
+ganha = "26% da quota e muita folga."
+custa = "O maior custo, e a resposta chega depois."
+motivo = "Recusado: quem compra espera a confirmação na tela."
+
+[quebre]
+intro = "O almoço cabia com 750. Um dia, o banco de dados ficou lento e cada pedido passou a levar 2 segundos. O painel continuou usando o tempo antigo."
+codigo = '''
+quota = 1000
+por_segundo = 1500
+segundos_no_projeto = 0.5
+
+juntos = por_segundo * segundos_no_projeto
+print(f"Uso da quota: {juntos / quota:.0%}")
+'''
+ler = "O painel mostra 75% e tranquilidade, enquanto o serviço recusa pedidos. O tráfego não mudou. O que mudou foi o tempo de ocupação, e ninguém o mediu de novo."
+conserto = '''
+quota = 1000
+por_segundo = 1500
+
+for segundos in [0.5, 2]:
+    juntos = por_segundo * segundos
+    print(f"{segundos} s por pedido: {juntos / quota:.0%} da quota")
+'''
+porque = "Com 2 segundos, a necessidade sobe para 300% da quota. Uma dependência lenta gasta o seu limite. Por isso, um prazo curto para desistir protege a quota, e o alarme deve olhar o uso medido."
+
+[agora]
+pedido = "Três desenhos atendem à promoção de 2.600 pedidos por segundo. Para cada um há o tempo por pedido e o custo por mil pedidos, inventados. Descarte os que passam de 80% da quota e escolha o mais barato entre os que sobram. Faça antes o palpite: o mais barato de todos ganha?"
+dica = "Guarde cada desenho como `(segundos, custo)`. O teto útil é `0.8 * quota`."
+solucao = '''
+quota, ritmo = 1000, 2600
+desenhos = {"direto": (0.5, 2), "com cache": (0.2, 3), "com fila": (0.1, 5)}
+
+servem = {}
+for nome, (segundos, custo) in desenhos.items():
+    uso = ritmo * segundos / quota
+    print(f"{nome}: {uso:.0%} da quota, custo {custo}")
+    if uso <= 0.8:
+        servem[nome] = custo
+print("Escolha:", min(servem, key=servem.get))
+'''
+explica = "O desenho direto é o mais barato e precisa de 130% da quota. O cache cabe com folga, em 52%, e custa menos que a fila. Outra saída é pedir aumento da quota, com antecedência: o pedido passa por análise e pode ser negado."
+
+[lembrar]
+resumo = "Ocupação é ritmo vezes tempo; compare com a quota no pico, antes de desenhar."
+[[lembrar.perguntas]]
+p = "São 200 pedidos por segundo, com 3 segundos cada. Quantos ao mesmo tempo?"
+r = "600."
+[[lembrar.perguntas]]
+p = "Toda quota pode ser aumentada?"
+r = "Não. Algumas são ajustáveis e outras são fixas. Descubra em qual caso a sua está antes de depender dela."
+[[lembrar.perguntas]]
+p = "Por que a região de reserva pode falhar no dia do desastre com o código perfeito?"
+r = "A quota dela é separada. Se ninguém pediu o mesmo limite lá, ela não comporta a carga da região principal."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A Proof for the Queuing Formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "A quantidade média dentro de um sistema é o ritmo de chegada vezes o tempo médio de permanência. DOI 10.1287/opre.9.3.383."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Lambda: Understanding function scaling"
+url = "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+apoia = "A conta de execuções ao mesmo tempo como ritmo vezes duração."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is Service Quotas?"
+url = "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+apoia = "Valores iniciais, valores aplicados na conta e o pedido de aumento, que pode ser aprovado ou negado."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "Quem fica mais tempo ocupa mais mesas"
+como = "Ilustração. Os dois salões têm 10 mesas e recebem o mesmo número de grupos. À direita, cada grupo fica o dobro do tempo e sobra gente na porta."
+alt = "Dois salões com 10 mesas: no da esquerda 6 ocupadas; no da direita as 10 ocupadas e pessoas esperando fora"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="42" width="174" height="140" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><rect x="26" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="57" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="88" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="119" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="150" y="66" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="26" y="122" width="25" height="34" rx="5" fill="#34d399" stroke="#34d399" stroke-width="2"/><rect x="57" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="88" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="119" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><rect x="150" y="122" width="25" height="34" rx="5" fill="#0f1419" stroke="#34d399" stroke-width="2"/><text x="101" y="30" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">meia hora</text><text x="101" y="206" text-anchor="middle" font-size="17" fill="#34d399" font-weight="700">6 de 10</text><rect x="212" y="42" width="174" height="140" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><rect x="224" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="255" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="286" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="317" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="348" y="66" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="224" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="255" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="286" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="317" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><rect x="348" y="122" width="25" height="34" rx="5" fill="#fb8b8b" stroke="#fb8b8b" stroke-width="2"/><text x="299" y="30" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">uma hora</text><text x="299" y="206" text-anchor="middle" font-size="17" fill="#fb8b8b" font-weight="700">10 de 10 e fila</text><g fill="#fb8b8b"><circle cx="252" cy="226" r="6"/><path d="M243 246a9 11 0 0 1 18 0z"/><circle cx="276" cy="226" r="6"/><path d="M267 246a9 11 0 0 1 18 0z"/><circle cx="300" cy="226" r="6"/><path d="M291 246a9 11 0 0 1 18 0z"/><circle cx="324" cy="226" r="6"/><path d="M315 246a9 11 0 0 1 18 0z"/><circle cx="348" cy="226" r="6"/><path d="M339 246a9 11 0 0 1 18 0z"/></g></svg>
+'''
+[[visuais]]
+id = "uso"
+secao = "agora"
+titulo = "O desenho mais barato é o único que não cabe"
+como = "Gráfico de barras. A altura é a porcentagem da quota que cada desenho usa na promoção. O teto útil combinado foi 80."
+alt = "Barras: direto 130, com cache 52, com fila 26 por cento da quota"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"porcentagem da quota usada","x":["Direto","Com cache","Com fila"],"series":[{"name":"Uso","values":[130,52,26]}]}
+'''

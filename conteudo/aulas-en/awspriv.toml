@@ -1,0 +1,187 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A security group remembers the conversation: if the way in was accepted, the reply passes. The subnet's access list does not remember and needs a rule for each direction."
+imagine = """
+The doorman at a club recognises you. You came in past him, so you leave without showing anything. The car park barrier recognises nobody: it asks for the ticket on the way in and asks again on the way out.
+
+Both protect. Anyone who forgets that the barrier has no memory gets stuck inside.
+"""
+
+[preveja]
+intro = """
+A request arrives on port 443. The reply goes out to a high port, picked at random by the computer that asked. Here, it is 50,123.
+
+The **security group** sits on the machine's interface and has allow rules only. The **NACL**, or network access list, sits on the subnet, has numbered allow and deny rules, and the first match applies. The code models both; no network is touched.
+"""
+codigo = '''
+group = {"inbound": [443]}
+nacl = {"inbound": [(100, 443, 443, True)], "outbound": []}
+
+def through_nacl(direction, port):
+    for number, start, end, allows in sorted(nacl[direction]):
+        if start <= port <= end:
+            return allows
+    return False
+
+request, reply = 443, 50123
+print("group, request:", request in group["inbound"])
+print("group, reply:  ", request in group["inbound"])
+print("NACL, request: ", through_nacl("inbound", request))
+print("NACL, reply:   ", through_nacl("outbound", reply))
+'''
+pergunta = "Only inbound port 443 was opened, in both controls. Can the reply get out: through both, only the group or only the NACL?"
+resposta = "Only through the group. It is stateful: it decides about the conversation, and the reply follows the decision made for the request. The NACL judges the reply as a new packet, finds no rule for port 50,123 and denies it. Whoever asked sees the page loading for ever."
+
+[rodar]
+intro = "Compare the second line of output with the fourth. Both are about the same reply."
+
+[[linhas]]
+n = 1
+faz = "Opens inbound 443 in the group."
+porque = "There is no outbound rule for the reply, and none is needed."
+[[linhas]]
+n = 2
+faz = "Opens inbound 443 in the NACL, with the number 100."
+porque = "The outbound list is empty. Many people stop here."
+[[linhas]]
+n = 4
+faz = "Creates the NACL evaluation."
+porque = "The direction is a parameter because each one has its own list."
+[[linhas]]
+n = 5
+faz = "Goes through the rules in order of number."
+porque = "`sorted` sorts by the first value, the number."
+[[linhas]]
+n = 6
+faz = "Checks whether the port is in the rule's range."
+porque = "A rule can cover one port or many."
+[[linhas]]
+n = 7
+faz = "Returns the decision of the first match."
+porque = "Rules with higher numbers are not read."
+[[linhas]]
+n = 8
+faz = "Denies if none matches."
+porque = "Every NACL ends with a denial."
+[[linhas]]
+n = 10
+faz = "Sets the port for the request and the one for the reply."
+porque = "They are different ports, which is a surprise the first time."
+[[linhas]]
+n = 11
+faz = "Checks the request in the group."
+porque = "443 is open."
+[[linhas]]
+n = 12
+faz = "Repeats the request's decision for the reply."
+porque = "This is how the model represents the group's memory."
+[[linhas]]
+n = 13
+faz = "Checks the request in the NACL."
+porque = "Rule 100 allows it."
+[[linhas]]
+n = 14
+faz = "Checks the reply in the NACL."
+porque = "Another list, another port, another decision."
+
+[quebre]
+intro = "To block an address that is attacking the service, someone created a deny rule with the number 200."
+codigo = '''
+rules = [
+    (100, "any", "allow"),
+    (200, "198.51.100.7", "deny"),
+]
+def decide(source):
+    for number, rule_source, action in sorted(rules):
+        if rule_source in ("any", source):
+            return f"{action} by rule {number}"
+
+print(decide("198.51.100.7"))
+'''
+ler = "The attacker still gets through: `allow by rule 100`. The allow rule has a lower number, matches any source and ends the search. Rule 200 is written down and never read."
+conserto = '''
+rules = [
+    (90, "198.51.100.7", "deny"),
+    (100, "any", "allow"),
+]
+def decide(source):
+    for number, rule_source, action in sorted(rules):
+        if rule_source in ("any", source):
+            return f"{action} by rule {number}"
+
+print(decide("198.51.100.7"))
+print(decide("203.0.113.9"))
+'''
+porque = "The specific deny got a lower number than the general allow. Leave gaps between the numbers, such as 100, 200, 300, so that rules can be slotted in later. In a security group this block could not exist: it has no deny rule."
+
+[agora]
+pedido = """
+A partner needs to call **one** of your services. With peering, you open a route between the networks. With **PrivateLink**, the partner creates an endpoint in their own network that leads only to that service, and the connection always starts on their side.
+
+Compare how many of your addresses get a route in each case, for a `/16` network. Then say who can start the connection.
+"""
+dica = "`ip_network(...).num_addresses` gives the size of the network. With the endpoint, there is a single target."
+solucao = '''
+from ipaddress import ip_network
+
+my_network = ip_network("10.20.0.0/16")
+options = {
+    "peering": (my_network.num_addresses, ["partner", "me"]),
+    "PrivateLink": (1, ["partner"]),
+}
+for name, (targets, starters) in options.items():
+    print(f"{name}: route to {targets}, started by: {' or '.join(starters)}")
+'''
+explica = "It is 65,536 addresses against one service. With peering, the security groups would still filter, and a mistake in them would expose far more. PrivateLink reduces what can go wrong, and it charges for that: there is a price per endpoint and per volume."
+
+[lembrar]
+resumo = "Security group on every machine, NACL as reinforcement on the subnet, PrivateLink for those who come from outside."
+[[lembrar.perguntas]]
+p = "Which of the two accepts a deny rule?"
+r = "The NACL. The security group only allows; whatever was not allowed stays out."
+[[lembrar.perguntas]]
+p = "How do you let only the application talk to the database, if the machines change address?"
+r = "The database rule names the application's security group instead of an address. A new machine in that group is covered straight away."
+[[lembrar.perguntas]]
+p = "A partner uses the same addresses as you. What can you do?"
+r = "Peering is not possible. PrivateLink works, because the partner talks to an address in their own network."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Security groups"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+apoia = "The group is stateful: the reply to an allowed request passes."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Network ACLs"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+apoia = "The NACL is stateless and evaluates the rules starting with the lowest number."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS PrivateLink: Share your services"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"
+apoia = "The provider publishes the service, and the consumer creates the endpoint in their own network."
+[[fontes]]
+tipo = "norma"
+texto = "Scarfone and Hoffman (2009), Guidelines on firewalls and firewall policy, NIST SP 800-41 rev. 1"
+url = "https://doi.org/10.6028/NIST.SP.800-41r1"
+apoia = "The kinds of network filter, with and without memory of the connection. DOI 10.6028/NIST.SP.800-41r1."
+
+[[visuais]]
+id = "memoria"
+secao = "imagine"
+titulo = "The doorman remembers; the barrier asks for the ticket again"
+como = "Illustration. At the top, the security group: the reply passes. At the bottom, the NACL with no outbound rule: the reply stops at the barrier."
+alt = "Two bands with a request and a reply; in the security group band both arrows pass, in the NACL band the reply arrow ends at a cross"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="200" y="22" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">security group</text><rect x="188" y="34" width="24" height="86" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M30 58H366" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(366.0 58.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M30 58H366"/></circle><text x="70" y="50" text-anchor="middle" font-size="16" fill="#facc15">in 443</text><path d="M370 98H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 98.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M370 98H34"/></circle><text x="300" y="88" text-anchor="middle" font-size="16" fill="#6aaeff">reply 50123</text><path d="M81 114L87.75 121.2L99 106.8" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="142" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">NACL</text><rect x="188" y="154" width="24" height="86" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M30 178H366" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(366.0 178.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M30 178H366"/></circle><text x="70" y="170" text-anchor="middle" font-size="16" fill="#facc15">in 443</text><path d="M370 218H232" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(232.0 218.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M370 218H232"/></circle><text x="300" y="208" text-anchor="middle" font-size="16" fill="#6aaeff">reply 50123</text><path d="M189 207L211 229M211 207L189 229" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "lugares"
+secao = "lembrar"
+titulo = "Each control has its own place on the path"
+como = "Tree. At the top, the filter for the whole subnet. Below it, the filter of each machine. A packet reaches the bottom only if it passes all the filters above."
+alt = "Subnet NACL at the top; below it, the service group leads to the service and the database group leads to the database"
+spec = '''
+{"type":"tree","title":"","represents":"who reaches what","tipos":{"control":"Filter","app":"Machine","gold":"Data"},"nodes":[{"id":"n","label":"Subnet NACL","kind":"control"},{"id":"a","label":"Service group","parent":"n","kind":"control"},{"id":"b","label":"Database group","parent":"n","kind":"control"},{"id":"s","label":"Service","parent":"a","kind":"app"},{"id":"d","label":"Database","parent":"b","kind":"gold"}]}
+'''

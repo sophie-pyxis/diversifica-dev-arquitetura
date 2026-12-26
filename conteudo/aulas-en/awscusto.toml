@@ -1,0 +1,155 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A useful budget warns by the forecast, not only by the spending that has already happened. And the tag on each resource says whose spending it is and who gets the warning."
+imagine = """
+On a 30-day road trip, you check the fuel money on day 10. You have spent 42% and two thirds of the way is still ahead. The number looks fine, and the money runs out on day 24.
+
+A warning at 80% comes late. Projecting the end of the trip at today's pace lets you change the route today.
+"""
+
+[preveja]
+intro = "The month's budget is 1,000. The code compares two warnings: one on actual spending and one on the forecast. The projection is plain proportion, simpler than the one in AWS Budgets. The numbers are made up."
+codigo = '''
+budget = 1000
+days_in_month = 30
+spent_by = {5: 160, 10: 420, 20: 830}
+
+for day, spent in spent_by.items():
+    forecast = spent / day * days_in_month
+    on_actual = spent >= 0.8 * budget
+    on_forecast = forecast > budget
+    print(f"day {day}: spent {spent}, forecast {forecast:.0f}, warns: actual {on_actual}, forecast {on_forecast}")
+'''
+pergunta = "On which day does each warning first fire: both on day 20, or the forecast already on day 10?"
+resposta = "The forecast warns on day 10, when spending is at 42% and the pace points to 1,260. The warning on actual spending arrives only on day 20, with 830 already gone. That is ten more days to act."
+
+[rodar]
+intro = "Compare the two warning columns on the three lines. Day 5 shows that the forecast also knows when to keep quiet."
+
+[[linhas]]
+n = 1
+faz = "Sets the budget."
+porque = "It needs an owner, or the warning reaches nobody who can decide."
+[[linhas]]
+n = 2
+faz = "Sets the length of the month."
+porque = "The projection uses this number."
+[[linhas]]
+n = 3
+faz = "Keeps the running total on three dates."
+porque = "The real data arrives hours late: AWS updates budgets up to three times a day."
+[[linhas]]
+n = 5
+faz = "Goes through the dates."
+porque = "The same check runs every day."
+[[linhas]]
+n = 6
+faz = "Projects the end of the month from the pace."
+porque = "It assumes the coming days will be like the previous ones. A month with a peak at the end misleads this sum."
+[[linhas]]
+n = 7
+faz = "Warns when spending reaches 80%."
+porque = "It is the most common alert, and it looks backwards."
+[[linhas]]
+n = 8
+faz = "Warns when the forecast goes over the budget."
+porque = "It looks ahead, with a chance of being wrong."
+[[linhas]]
+n = 9
+faz = "Shows both warnings."
+porque = "Using both covers the pace and the fact."
+
+[quebre]
+intro = "The report by tag goes to the three areas, and the sum looks smaller than the bill. Nobody mentions it."
+codigo = '''
+bill = [
+    {"cost": 300, "area": "shop"},
+    {"cost": 200, "area": "delivery"},
+    {"cost": 330},
+]
+by_area = {}
+for line in bill:
+    if "area" in line:
+        by_area[line["area"]] = by_area.get(line["area"], 0) + line["cost"]
+print("report:", by_area)
+print("sum:", sum(by_area.values()), "bill:", sum(line["cost"] for line in bill))
+'''
+ler = "The report adds up to 500 and the bill is 830. The `if` skipped the untagged line in silence. The 330 that vanished is the largest item on the list, and no area knows it exists."
+conserto = '''
+bill = [
+    {"cost": 300, "area": "shop"},
+    {"cost": 200, "area": "delivery"},
+    {"cost": 330},
+]
+by_area = {}
+for line in bill:
+    area = line.get("area", "NO OWNER")
+    by_area[area] = by_area.get(area, 0) + line["cost"]
+assert sum(by_area.values()) == sum(line["cost"] for line in bill)
+print("report:", by_area)
+print(f"no owner: {by_area['NO OWNER'] / sum(by_area.values()):.0%}")
+'''
+porque = "Untagged spending became a line with a name, and the report matches the bill. The share with no owner is the measure to bring down. At AWS, the tag also has to be activated as a cost allocation tag before it appears in the report."
+
+[agora]
+pedido = "The delivery area's spending went up from 200 to 260. In the same period, deliveries went from 1,000 to 1,625. Work out the cost per delivery in both months and the change in the total and in the unit cost. Did the area spend better or worse?"
+dica = "The change is `after / before - 1`. The format `:+.0%` shows the sign."
+solucao = '''
+before, after = (200, 1000), (260, 1625)
+
+def unit(month):
+    spent, deliveries = month
+    return spent / deliveries
+
+print(f"per delivery: {unit(before):.2f} -> {unit(after):.2f}")
+print(f"total: {after[0] / before[0] - 1:+.0%}")
+print(f"unit: {unit(after) / unit(before) - 1:+.0%}")
+'''
+explica = "The total rose 30% and the cost per delivery fell 20%. Looking at the bill alone, someone would cut the area that improved. The unit has to be one the business uses, and spending with no owner has to be included in the sum."
+
+[lembrar]
+resumo = "A tag gives an owner, a forecast gives time, a cost per unit gives meaning."
+[[lembrar.perguntas]]
+p = "Does an AWS budget stop spending from going over the limit?"
+r = "Not on its own. It warns, and the information arrives hours late. You can attach automatic actions, such as denying the creation of resources, with care not to stop what serves people."
+[[lembrar.perguntas]]
+p = "Can a forgotten tag be fixed later?"
+r = "Only in part. It usually counts from the moment it is applied and activated. Require the tag at creation."
+[[lembrar.perguntas]]
+p = "Which tool answers which question?"
+r = "Cost Explorer shows where spending rose. Budgets warns. The detailed export feeds your own sums, such as the cost per delivery."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Budgets: Managing your costs"
+url = "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+apoia = "Warnings on actual and forecast spending, actions and updates up to three times a day."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Billing: Activating cost allocation tags"
+url = "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html"
+apoia = "The tag has to be activated and can take up to 24 hours to appear."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sehgal, Bhatt and Acken (2022), Cost and Billing Practices in Cloud"
+url = "https://doi.org/10.1007/978-3-031-07242-0_10"
+apoia = "A chapter on cost and billing practices in the cloud. DOI 10.1007/978-3-031-07242-0_10."
+
+[[visuais]]
+id = "tanque"
+secao = "imagine"
+titulo = "The gauge says 42%; the map says it will not make it"
+como = "Illustration. The road is 30 days long. The car is at day 10, and the red flag marks the day the money runs out."
+alt = "A road with marks at days 0, 10 and 30, a car at day 10, a red flag at day 24 and a gauge at 42 per cent"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 160H380" stroke="#22303d" stroke-width="30" stroke-linecap="round"/><path d="M140 160H292" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 160H292"/></circle><path d="M292 160H376" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="4 8"/><path d="M104 152v-16q0 -4 4 -4h10l9 -14h26l11 14h8q5 0 5 5v15z" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="121" cy="153" r="8" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><circle cx="160" cy="153" r="8" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><path d="M300 160V92" stroke="#e6edf3" stroke-width="4"/><path d="M302 92H350L338 107L350 122H302Z" fill="#fb8b8b"/><text x="28" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">day 0</text><text x="140" y="204" text-anchor="middle" font-size="16" fill="#6aaeff">day 10</text><text x="292" y="204" text-anchor="middle" font-size="16" fill="#fb8b8b">day 24</text><text x="366" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">30</text><text x="312" y="78" text-anchor="middle" font-size="16" fill="#fb8b8b" font-weight="700">runs out here</text><rect x="24" y="36" width="190" height="26" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><rect x="26" y="38" width="78" height="22" rx="6" fill="#facc15"/><text x="24" y="26" text-anchor="start" font-size="16" fill="#facc15" font-weight="700">spent: 42%</text><text x="200" y="232" text-anchor="middle" font-size="15" fill="#a9b7c6">at today's pace, 6 days short of money</text></svg>
+'''
+[[visuais]]
+id = "fatura"
+secao = "quebre"
+titulo = "The largest piece of the bill had no owner"
+como = "Waterfall. Add from left to right until you reach the bill. The piece with no owner is what the report was hiding."
+alt = "Shop 300, delivery 200, no owner 330, bill 830"
+spec = '''
+{"type":"waterfall","title":"","represents":"the bill by area","steps":[{"label":"Shop","value":300,"total":true},{"label":"Delivery","value":200},{"label":"No owner","value":330},{"label":"Bill","value":830,"total":true}]}
+'''

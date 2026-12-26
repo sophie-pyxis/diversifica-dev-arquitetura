@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "With versioning, writing over an object creates a new version and deleting puts a marker on top. The old content stays there until someone deletes the version by its ID."
+imagine = """
+Think of a recipe file made of loose sheets. Did the recipe change? A new sheet goes on top of the old one. Given up on the cake? A card saying "off the menu" covers the pile.
+
+Anyone looking from above sees only the card. Remove the card and the last recipe reappears. The only way to lose a sheet is to pull out that very sheet.
+"""
+
+[preveja]
+intro = "You have already stored objects with `moto`. Now the bucket switches on versioning before the first write. Everything runs in the program's memory; the durability, timing and cost of the real S3 do not show up."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="recipes")
+    s3.put_bucket_versioning(Bucket="recipes", VersioningConfiguration={"Status": "Enabled"})
+    for text in [b"2 eggs", b"3 eggs"]:
+        s3.put_object(Bucket="recipes", Key="cake.txt", Body=text)
+    s3.delete_object(Bucket="recipes", Key="cake.txt")
+    print("visible objects:", s3.list_objects_v2(Bucket="recipes")["KeyCount"])
+    print("stored versions:", len(s3.list_object_versions(Bucket="recipes")["Versions"]))
+    print("markers:", len(s3.list_object_versions(Bucket="recipes")["DeleteMarkers"]))
+'''
+pergunta = "The file was written twice and deleted. How many versions are still stored: 0, 1 or 2?"
+resposta = "Two. The ordinary list shows zero objects, because the marker is on top. Both writes still take up space, and are still charged for in the real S3."
+
+[rodar]
+intro = "The last three lines question the same bucket and give different answers. Read what each one asks."
+
+[[linhas]]
+n = 1
+faz = "Brings in the AWS library."
+porque = "The requests are the same as in production."
+[[linhas]]
+n = 2
+faz = "Brings in the emulator."
+porque = "Without it, the requests would go to the cloud."
+[[linhas]]
+n = 4
+faz = "Switches the emulator on."
+porque = "The bucket exists only inside this block."
+[[linhas]]
+n = 5
+faz = "Creates the S3 client."
+porque = "The region is one that lets you create a bucket with no other setting."
+[[linhas]]
+n = 6
+faz = "Creates the bucket."
+porque = "In the real S3, the name cannot repeat one from another account in the global namespace."
+[[linhas]]
+n = 7
+faz = "Switches versioning on."
+porque = "It applies to writes from here on."
+[[linhas]]
+n = 8
+faz = "Goes through two contents."
+porque = "The recipe changed from 2 to 3 eggs."
+[[linhas]]
+n = 9
+faz = "Writes to the same key each time."
+porque = "Without versioning, the second would wipe out the first."
+[[linhas]]
+n = 10
+faz = "Deletes the object without naming a version."
+porque = "S3 answers with success and only adds a marker."
+[[linhas]]
+n = 11
+faz = "Counts the visible objects."
+porque = "This is what an ordinary program sees."
+[[linhas]]
+n = 12
+faz = "Counts the versions."
+porque = "This is what you can recover, and also what you pay for."
+[[linhas]]
+n = 13
+faz = "Counts the delete markers."
+porque = "A marker has no content. It only hides."
+
+[quebre]
+intro = "A set of minutes has to stay intact until 2099. With **Object Lock**, the version is locked. Someone tries to delete that version by its ID."
+codigo = '''
+from datetime import datetime
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="minutes", ObjectLockEnabledForBucket=True)
+    version = s3.put_object(Bucket="minutes", Key="may.txt", Body=b"notes", ObjectLockMode="COMPLIANCE",
+                            ObjectLockRetainUntilDate=datetime(2099, 1, 1))["VersionId"]
+    s3.delete_object(Bucket="minutes", Key="may.txt", VersionId=version)
+'''
+ler = "The last line is `AccessDenied` on the `DeleteObject` operation. The lock is working. In `COMPLIANCE` mode, nobody can shorten the period, not even the root user. If the date was typed wrongly, the object stays there, and so does the bill, until 2099."
+conserto = '''
+from datetime import datetime
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="rehearsal", ObjectLockEnabledForBucket=True)
+    version = s3.put_object(Bucket="rehearsal", Key="may.txt", Body=b"notes", ObjectLockMode="GOVERNANCE",
+                            ObjectLockRetainUntilDate=datetime(2099, 1, 1))["VersionId"]
+    s3.delete_object(Bucket="rehearsal", Key="may.txt", VersionId=version, BypassGovernanceRetention=True)
+    print("versions left:", len(s3.list_object_versions(Bucket="rehearsal").get("Versions", [])))
+'''
+porque = "The rehearsal uses `GOVERNANCE` mode, which a person with a special permission can bypass. Test the period this way, with data of no value, and only then use `COMPLIANCE`. Check too whether any personal data there may have to be deleted sooner."
+
+[agora]
+pedido = "Undo the deletion of the cake. Find the marker, delete **the marker** by its `VersionId` and read the file again. Which recipe comes back: the one with 2 or with 3 eggs?"
+dica = "`list_object_versions(...)[\"DeleteMarkers\"][0]` has `Key` and `VersionId`."
+solucao = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="recipes")
+    s3.put_bucket_versioning(Bucket="recipes", VersioningConfiguration={"Status": "Enabled"})
+    for text in [b"2 eggs", b"3 eggs"]:
+        s3.put_object(Bucket="recipes", Key="cake.txt", Body=text)
+    s3.delete_object(Bucket="recipes", Key="cake.txt")
+    marker = s3.list_object_versions(Bucket="recipes")["DeleteMarkers"][0]
+    s3.delete_object(Bucket="recipes", Key="cake.txt", VersionId=marker["VersionId"])
+    print(s3.get_object(Bucket="recipes", Key="cake.txt")["Body"].read().decode())
+'''
+explica = "The one with 3 eggs comes back, the most recent version. Deleting with a `VersionId` really removes whatever the ID points to: here, only the marker. The same command with a recipe's ID would destroy it."
+
+[lembrar]
+resumo = "Deleting without an ID hides; deleting with an ID destroys; the lock stops anyone destroying the stored version."
+[[lembrar.perguntas]]
+p = "Does versioning replace a backup?"
+r = "Not entirely. It covers mistakes and overwrites in the same bucket. Losing the account or the region calls for a copy somewhere else."
+[[lembrar.perguntas]]
+p = "Old versions keep growing. What do you do?"
+r = "A lifecycle rule that deletes old versions, or moves them to another storage class, after an agreed period."
+[[lembrar.perguntas]]
+p = "Is a new bucket public?"
+r = "No. New buckets block public access by default. Keep the block on for the whole account."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Working with delete markers"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html"
+apoia = "The marker that hides the object and how to remove it."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Object Lock"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+apoia = "The governance and compliance modes and the requirement for versioning."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Blocking public access"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+apoia = "The public access block that is on by default in new buckets."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bornholt and others (2021), Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"
+url = "https://doi.org/10.1145/3477132.3483540"
+apoia = "How the S3 team uses models and tests to check a part of the storage. DOI 10.1145/3477132.3483540."
+
+[[visuais]]
+id = "pilha"
+secao = "imagine"
+titulo = "The card covers the pile, and the sheets are still underneath"
+como = "Illustration. On the left, the pile with the card: anyone looking from above sees \"deleted\". On the right, the card is gone and the 3-egg sheet is back."
+alt = "Pile with two recipe sheets covered by a deleted card; an arrow leads to the same pile without the card, with 3 eggs on top"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 206l14 -44h112l14 44z" fill="#d8c9a0"/><path d="M20 168l14 -44h112l14 44z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="1.5"/><text x="90" y="196" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">2 eggs</text><text x="90" y="155" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">3 eggs</text><path d="M240 206l14 -44h112l14 44z" fill="#d8c9a0"/><path d="M240 168l14 -44h112l14 44z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="1.5"/><text x="310" y="196" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">2 eggs</text><text x="310" y="155" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">3 eggs</text><path d="M20 126l14 -44h112l14 44z" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="90" y="112" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">deleted</text><path d="M168 146H232" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(232.0 146.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 146H232"/></circle><text x="90" y="52" text-anchor="middle" font-size="17" fill="#a9b7c6">nobody sees it</text><text x="310" y="96" text-anchor="middle" font-size="16" fill="#34d399">the last one is back</text><text x="90" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">2 versions</text><text x="310" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">2 versions</text><text x="200" y="24" text-anchor="middle" font-size="16" fill="#facc15">removing the marker undoes the deletion</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "quebre"
+titulo = "Only the version ID leads to a loss"
+como = "States. Follow the arrows from \"Visible\". Hiding can be undone; destroying cannot."
+alt = "Visible goes to hidden when deleted without an ID; visible goes to destroyed when deleted with an ID"
+spec = '''
+{"type":"state","title":"","represents":"the life of a version","states":[{"id":"v","label":"Visible","col":0,"row":0,"initial":true},{"id":"e","label":"Hidden","col":1,"row":0},{"id":"d","label":"Destroyed","col":0,"row":1,"final":true}],"transitions":[{"from":"v","to":"e","label":"no ID"},{"from":"v","to":"d","label":"with the ID"}]}
+'''

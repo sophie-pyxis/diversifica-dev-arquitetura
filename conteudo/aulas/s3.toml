@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Com versionamento, gravar por cima cria uma versão nova e apagar coloca um marcador por cima. O conteúdo antigo continua lá até alguém apagar a versão pelo número."
+imagine = """
+Um caderno de receitas escrito em folhas soltas. Mudou a receita? Uma folha nova vai por cima da antiga. Desistiu do bolo? Um cartão "fora do cardápio" cobre a pilha.
+
+Quem olha de cima vê só o cartão. Tire o cartão e a última receita reaparece. O único jeito de perder uma folha é puxar aquela folha.
+"""
+
+[preveja]
+intro = "Você já guardou objetos com o `moto`. Agora o balde liga o versionamento antes da primeira gravação. Tudo roda na memória do programa; durabilidade, tempo e custo do S3 real não aparecem."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="receitas")
+    s3.put_bucket_versioning(Bucket="receitas", VersioningConfiguration={"Status": "Enabled"})
+    for texto in [b"2 ovos", b"3 ovos"]:
+        s3.put_object(Bucket="receitas", Key="bolo.txt", Body=texto)
+    s3.delete_object(Bucket="receitas", Key="bolo.txt")
+    print("objetos visíveis:", s3.list_objects_v2(Bucket="receitas")["KeyCount"])
+    print("versões guardadas:", len(s3.list_object_versions(Bucket="receitas")["Versions"]))
+    print("marcadores:", len(s3.list_object_versions(Bucket="receitas")["DeleteMarkers"]))
+'''
+pergunta = "O arquivo foi gravado duas vezes e apagado. Quantas versões continuam guardadas: 0, 1 ou 2?"
+resposta = "Duas. A lista comum mostra zero objetos, porque o marcador está por cima. As duas gravações continuam ocupando espaço, e continuam sendo cobradas no S3 real."
+
+[rodar]
+intro = "As três últimas linhas perguntam ao mesmo balde e dão respostas diferentes. Leia o que cada uma pergunta."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca da AWS."
+porque = "Os pedidos são iguais aos de produção."
+[[linhas]]
+n = 2
+faz = "Traz o emulador."
+porque = "Sem ele, os pedidos iriam para a nuvem."
+[[linhas]]
+n = 4
+faz = "Liga o emulador."
+porque = "O balde existe só dentro deste bloco."
+[[linhas]]
+n = 5
+faz = "Cria o cliente do S3."
+porque = "A região é uma das aceitas para criar um balde sem outra configuração."
+[[linhas]]
+n = 6
+faz = "Cria o balde."
+porque = "No S3 real, o nome não pode repetir o de outra conta no espaço global."
+[[linhas]]
+n = 7
+faz = "Liga o versionamento."
+porque = "Ele vale para as gravações a partir daqui."
+[[linhas]]
+n = 8
+faz = "Percorre dois conteúdos."
+porque = "A receita mudou de 2 para 3 ovos."
+[[linhas]]
+n = 9
+faz = "Grava sempre na mesma chave."
+porque = "Sem versionamento, o segundo apagaria o primeiro."
+[[linhas]]
+n = 10
+faz = "Apaga o objeto sem dizer a versão."
+porque = "O S3 responde com sucesso e só acrescenta um marcador."
+[[linhas]]
+n = 11
+faz = "Conta os objetos visíveis."
+porque = "É o que um programa comum enxerga."
+[[linhas]]
+n = 12
+faz = "Conta as versões."
+porque = "É o que se recupera e também o que se paga."
+[[linhas]]
+n = 13
+faz = "Conta os marcadores de remoção."
+porque = "Um marcador não tem conteúdo. Ele só esconde."
+
+[quebre]
+intro = "Uma ata precisa ficar intacta até 2099. Com o **Object Lock**, a versão fica travada. Alguém tenta apagar aquela versão pelo número."
+codigo = '''
+from datetime import datetime
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="atas", ObjectLockEnabledForBucket=True)
+    versao = s3.put_object(Bucket="atas", Key="maio.txt", Body=b"ata", ObjectLockMode="COMPLIANCE",
+                           ObjectLockRetainUntilDate=datetime(2099, 1, 1))["VersionId"]
+    s3.delete_object(Bucket="atas", Key="maio.txt", VersionId=versao)
+'''
+ler = "A última linha é `AccessDenied` na operação `DeleteObject`. A trava está funcionando. No modo `COMPLIANCE`, ninguém encurta o prazo, nem a conta raiz. Se a data foi escrita errada, o objeto fica lá, e a cobrança também, até 2099."
+conserto = '''
+from datetime import datetime
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="ensaio", ObjectLockEnabledForBucket=True)
+    versao = s3.put_object(Bucket="ensaio", Key="maio.txt", Body=b"ata", ObjectLockMode="GOVERNANCE",
+                           ObjectLockRetainUntilDate=datetime(2099, 1, 1))["VersionId"]
+    s3.delete_object(Bucket="ensaio", Key="maio.txt", VersionId=versao, BypassGovernanceRetention=True)
+    print("versões restantes:", len(s3.list_object_versions(Bucket="ensaio").get("Versions", [])))
+'''
+porque = "O ensaio usa o modo `GOVERNANCE`, que uma pessoa com permissão especial consegue contornar. Teste o prazo assim, com dados sem valor, e só depois use `COMPLIANCE`. Confira também se algum dado pessoal ali pode ter de ser apagado antes."
+
+[agora]
+pedido = "Desfaça a remoção do bolo. Ache o marcador, apague **o marcador** pelo `VersionId` dele e leia o arquivo de novo. Que receita volta: a de 2 ou a de 3 ovos?"
+dica = "`list_object_versions(...)[\"DeleteMarkers\"][0]` traz `Key` e `VersionId`."
+solucao = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="receitas")
+    s3.put_bucket_versioning(Bucket="receitas", VersioningConfiguration={"Status": "Enabled"})
+    for texto in [b"2 ovos", b"3 ovos"]:
+        s3.put_object(Bucket="receitas", Key="bolo.txt", Body=texto)
+    s3.delete_object(Bucket="receitas", Key="bolo.txt")
+    marcador = s3.list_object_versions(Bucket="receitas")["DeleteMarkers"][0]
+    s3.delete_object(Bucket="receitas", Key="bolo.txt", VersionId=marcador["VersionId"])
+    print(s3.get_object(Bucket="receitas", Key="bolo.txt")["Body"].read().decode())
+'''
+explica = "Volta a de 3 ovos, a versão mais recente. Apagar com `VersionId` remove de verdade aquilo que o número indica: aqui, só o marcador. O mesmo comando com o número de uma receita a destruiria."
+
+[lembrar]
+resumo = "Apagar sem número esconde; apagar com número destrói; a trava impede os dois sobre a versão guardada."
+[[lembrar.perguntas]]
+p = "Versionamento substitui cópia de segurança?"
+r = "Não inteiramente. Ele cobre erro e gravação por cima no mesmo balde. Perda da conta ou da região pede cópia em outro lugar."
+[[lembrar.perguntas]]
+p = "As versões antigas crescem sem parar. O que fazer?"
+r = "Uma regra de ciclo de vida que apaga ou muda de classe as versões antigas depois de um prazo combinado."
+[[lembrar.perguntas]]
+p = "Um balde novo é público?"
+r = "Não. Baldes novos bloqueiam acesso público por padrão. Mantenha o bloqueio ligado na conta inteira."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Working with delete markers"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html"
+apoia = "O marcador que esconde o objeto e como removê-lo."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Object Lock"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+apoia = "Os modos de governança e de conformidade e a exigência de versionamento."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3: Blocking public access"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+apoia = "O bloqueio de acesso público ligado por padrão em baldes novos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bornholt e outros (2021), Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"
+url = "https://doi.org/10.1145/3477132.3483540"
+apoia = "Como a equipe do S3 usa modelos e testes para verificar uma parte do armazenamento. DOI 10.1145/3477132.3483540."
+
+[[visuais]]
+id = "pilha"
+secao = "imagine"
+titulo = "O cartão cobre a pilha, e as folhas continuam embaixo"
+como = "Ilustração. À esquerda, a pilha com o cartão: quem olha de cima vê \"apagado\". À direita, o cartão saiu e a folha de 3 ovos voltou."
+alt = "Pilha com duas folhas de receita cobertas por um cartão de apagado; uma seta leva à mesma pilha sem o cartão, com 3 ovos no alto"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 206l14 -44h112l14 44z" fill="#d8c9a0"/><path d="M20 168l14 -44h112l14 44z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="1.5"/><text x="90" y="196" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">2 ovos</text><text x="90" y="155" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">3 ovos</text><path d="M240 206l14 -44h112l14 44z" fill="#d8c9a0"/><path d="M240 168l14 -44h112l14 44z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="1.5"/><text x="310" y="196" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">2 ovos</text><text x="310" y="155" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700">3 ovos</text><path d="M20 126l14 -44h112l14 44z" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="90" y="112" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">apagado</text><path d="M168 146H232" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(232.0 146.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 146H232"/></circle><text x="90" y="52" text-anchor="middle" font-size="17" fill="#a9b7c6">ninguém vê</text><text x="310" y="96" text-anchor="middle" font-size="16" fill="#34d399">a última volta</text><text x="90" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">2 versões</text><text x="310" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">2 versões</text><text x="200" y="24" text-anchor="middle" font-size="16" fill="#facc15">tirar o marcador desfaz a remoção</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "quebre"
+titulo = "Só o número da versão leva à perda"
+como = "Estados. Siga as setas a partir de \"Visível\". Esconder tem volta; destruir não tem."
+alt = "Visível vai a escondida ao apagar sem número; visível vai a destruída ao apagar com número"
+spec = '''
+{"type":"state","title":"","represents":"a vida de uma versão","states":[{"id":"v","label":"Visível","col":0,"row":0,"initial":true},{"id":"e","label":"Escondida","col":1,"row":0},{"id":"d","label":"Destruída","col":0,"row":1,"final":true}],"transitions":[{"from":"v","to":"e","label":"sem nº"},{"from":"v","to":"d","label":"com o número"}]}
+'''

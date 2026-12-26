@@ -1,0 +1,207 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma organização da AWS agrupa contas em unidades, e uma política de controle posta em uma unidade limita tudo o que está abaixo. Ela define o máximo permitido e não dá acesso a ninguém."
+imagine = """
+Uma rede de academias tem regras gerais, regras de cada cidade e regras de cada unidade. "Ninguém treina sem avaliação" vale para todas. "Piscina fecha às 20h" vale só na cidade que decidiu isso.
+
+Uma regra geral não entrega a chave do armário a ninguém. Ela só diz o que nenhuma unidade pode liberar.
+"""
+
+[preveja]
+intro = """
+**OU** é a unidade organizacional, uma pasta de contas. **SCP** é a política de controle de serviço, presa à raiz, a uma OU ou a uma conta. O código modela só as negações: uma negação em qualquer nível acima vale para a conta.
+
+Nada é criado em nuvem nenhuma. As ações estão em português para facilitar a leitura.
+"""
+codigo = '''
+acima = {"caixa": "Produção", "ensaio": "Testes", "Produção": "Raiz", "Testes": "Raiz", "Raiz": None}
+nega = {
+    "Raiz": ["sair da organização"],
+    "Produção": ["desligar registro"],
+}
+
+def barrada(conta, acao):
+    lugar = conta
+    while lugar:
+        if acao in nega.get(lugar, []):
+            return f"barrada em {lugar}"
+        lugar = acima[lugar]
+    return "a SCP não barra"
+
+for conta in ["caixa", "ensaio"]:
+    for acao in ["sair da organização", "desligar registro"]:
+        print(f"{conta}, {acao}: {barrada(conta, acao)}")
+'''
+pergunta = "A conta `ensaio` consegue desligar o registro de auditoria, pelo que a SCP diz: sim ou não?"
+resposta = "Sim, a SCP não barra. A regra está em Produção, e `ensaio` está em Testes. Se o registro precisa existir em todo lugar, a regra tem de subir para a raiz. Sair da organização, que está na raiz, é barrado nas duas contas."
+
+[rodar]
+intro = "Siga o caminho de cada conta até a raiz: `caixa`, Produção, Raiz; `ensaio`, Testes, Raiz."
+
+[[linhas]]
+n = 1
+faz = "Diz quem está acima de cada um."
+porque = "A posição na árvore decide que regras valem."
+[[linhas]]
+n = 2
+faz = "Abre a lista de negações."
+porque = "Cada nível tem as suas."
+[[linhas]]
+n = 3
+faz = "Nega na raiz."
+porque = "Vale para todas as contas-membro."
+[[linhas]]
+n = 4
+faz = "Nega em Produção."
+porque = "Vale para as contas dentro dessa OU."
+[[linhas]]
+n = 7
+faz = "Cria a função que consulta a árvore."
+porque = "Ela responde a uma pergunta por vez: esta conta, esta ação."
+[[linhas]]
+n = 8
+faz = "Começa na própria conta."
+porque = "Uma SCP também pode estar presa direto à conta."
+[[linhas]]
+n = 9
+faz = "Sobe enquanto houver um nível."
+porque = "A raiz não tem nada acima, e o laço termina."
+[[linhas]]
+n = 10
+faz = "Procura a ação nas negações deste nível."
+porque = "Uma negação encontrada encerra a busca."
+[[linhas]]
+n = 11
+faz = "Diz onde foi barrada."
+porque = "Saber o nível poupa horas quando alguém recebe um acesso negado."
+[[linhas]]
+n = 12
+faz = "Passa para o nível de cima."
+porque = "É assim que uma regra da raiz alcança a conta."
+[[linhas]]
+n = 13
+faz = "Informa que nenhuma SCP barrou."
+porque = "Isso não quer dizer permitido: falta a permissão de identidade."
+[[linhas]]
+n = 15
+faz = "Percorre as duas contas."
+porque = "Uma de produção e uma de testes."
+[[linhas]]
+n = 16
+faz = "Percorre as duas ações."
+porque = "Uma é negada no alto e a outra no meio da árvore."
+[[linhas]]
+n = 17
+faz = "Mostra o resultado."
+porque = "Quatro combinações, três barradas."
+
+[arquitetura]
+decisao = "A rede de academias escolheu OUs por função: segurança, produção e testes. As negações que valem para todos ficam na raiz, e as demais na OU. A restrição é uma equipe de duas pessoas para a fundação. O preço é que uma conta mal posicionada recebe o teto errado."
+validade = """
+**Uma área passa a ter regra própria.** Se pagamentos exigir controles que as outras não têm, ela ganha a própria OU.
+
+**As exceções se acumulam.** Quando muitas contas precisam escapar da regra da OU, a árvore não representa mais a empresa.
+"""
+[[arquitetura.opcoes]]
+nome = "OU por função e ambiente"
+ganha = "As regras seguem o risco e cabem em poucas políticas."
+custa = "Cada área fica espalhada por mais de uma OU."
+motivo = "Escolhida: o que muda a regra é o ambiente."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "OU que copia o organograma"
+ganha = "Todos reconhecem os nomes."
+custa = "Cada reorganização da empresa move contas e muda tetos."
+motivo = "Recusada: a política não pode depender de quem chefia."
+[[arquitetura.opcoes]]
+nome = "Todas as contas na raiz"
+ganha = "Nada para organizar."
+custa = "Só regras iguais para produção e testes."
+motivo = "Recusada: trava os testes ou afrouxa a produção."
+
+[quebre]
+intro = "Uma pessoa nova não consegue ler os arquivos. A equipe confere a SCP, vê que ela deixa ler e conclui que está tudo certo."
+codigo = '''
+scp_deixa = {"ler arquivos", "gravar arquivos"}
+permissoes = {"Lia": {"ler arquivos"}, "Davi": set()}
+
+for pessoa in permissoes:
+    print(pessoa, "pode ler?", "ler arquivos" in scp_deixa)
+'''
+ler = "O código diz `True` para as duas pessoas, e Davi continua sem acesso. A SCP deixa passar, mas ninguém deu a permissão a ele. A função olhou uma condição e o resultado depende de duas."
+conserto = '''
+scp_deixa = {"ler arquivos", "gravar arquivos"}
+permissoes = {"Lia": {"ler arquivos"}, "Davi": set()}
+
+for pessoa, tem in permissoes.items():
+    print(pessoa, "pode ler?", "ler arquivos" in (scp_deixa & tem))
+'''
+porque = "O acesso efetivo é a interseção: o que a SCP deixa **e** o que a identidade recebeu. Para liberar Davi, muda-se a permissão dele. Afrouxar a SCP não resolveria e abriria o teto para todos."
+
+[agora]
+pedido = "A conta de gerenciamento, que cria a organização, não é limitada por SCP. Escreva uma função que diga se a SCP barra uma ação, considerando essa exceção. Teste `desligar registro` em `gestão`, `caixa` e `ensaio`, com a negação na raiz. O que isso ensina sobre onde rodar cargas?"
+dica = "Trate a exceção na primeira linha da função, com um `return`."
+solucao = '''
+negadas_na_raiz = {"sair da organização", "desligar registro"}
+
+def scp_barra(conta, acao):
+    if conta == "gestão":
+        return False
+    return acao in negadas_na_raiz
+
+for conta in ["gestão", "caixa", "ensaio"]:
+    print(conta, "barrada?", scp_barra(conta, "desligar registro"))
+'''
+explica = "A conta de gerenciamento escapa do teto. Por isso ela não recebe cargas, tem poucas pessoas com acesso e fica sob vigilância maior. Tudo o que roda vai para contas-membro."
+
+[lembrar]
+resumo = "A posição na árvore decide o teto; a permissão de identidade decide o acesso."
+[[lembrar.perguntas]]
+p = "Uma SCP pode dar acesso a alguém?"
+r = "Não. Ela limita. A permissão vem de uma política de identidade ou de recurso."
+[[lembrar.perguntas]]
+p = "Como testar uma SCP nova sem parar a empresa?"
+r = "Crie uma OU de testes, mova uma conta de cada vez e observe o que passa a ser negado antes de subir a regra."
+[[lembrar.perguntas]]
+p = "Quantos níveis de OU a AWS aceita?"
+r = "Cinco abaixo da raiz, segundo a página de limites consultada em 26 de dezembro de 2026. Dois ou três costumam ser mais legíveis."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: Service control policies"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+apoia = "A SCP limita e não concede; a conta de gerenciamento não é afetada."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: SCP evaluation"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_inheritance_auth.html"
+apoia = "A permissão precisa existir em todos os níveis, e uma negação em qualquer um deles vence."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Organizations: Quotas"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"
+apoia = "O limite de cinco níveis de OU."
+[[fontes]]
+tipo = "norma"
+texto = "Hu e outros (2020), General access control guidance for cloud systems, NIST SP 800-210"
+url = "https://doi.org/10.6028/NIST.SP.800-210"
+apoia = "Orientações de controle de acesso para IaaS, PaaS e SaaS. DOI 10.6028/NIST.SP.800-210."
+
+[[visuais]]
+id = "teto"
+secao = "imagine"
+titulo = "O teto fica acima de todos; a chave é de cada pessoa"
+como = "Ilustração. A faixa do alto é a SCP: nada passa por ela. Lia tem a chave e entra. Davi está abaixo do mesmo teto e não tem chave."
+alt = "Um teto largo escrito SCP sobre duas pessoas; Lia tem uma chave e um sinal de certo, Davi não tem chave e recebe um X"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="18" width="368" height="44" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="46.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">SCP: o máximo permitido</text><path d="M36 62V226M364 62V226" stroke="#c084fc" stroke-width="4"/><circle cx="112" cy="118" r="17" fill="#34d399"/><path d="M84 186a28 38 0 0 1 56 0z" fill="#34d399"/><circle cx="262" cy="118" r="17" fill="#fb8b8b"/><path d="M234 186a28 38 0 0 1 56 0z" fill="#fb8b8b"/><g fill="none" stroke="#facc15" stroke-width="4"><circle cx="166" cy="146" r="9"/><path d="M175 146H200M192 146V156"/></g><text x="112" y="212" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Lia</text><text x="262" y="212" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">Davi</text><text x="184" y="184" text-anchor="middle" font-size="15" fill="#facc15">permissão</text><path d="M167 108L175.25 116.8L189 99.2" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M309 97L331 119M331 97L309 119" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="330" y="184" text-anchor="middle" font-size="15" fill="#a9b7c6">sem ela</text></svg>
+'''
+[[visuais]]
+id = "ous"
+secao = "linhas"
+titulo = "Cada conta herda as regras do caminho até a raiz"
+como = "Árvore. Escolha uma conta e suba. As negações de cada caixa do caminho valem para ela."
+alt = "Raiz com Segurança, Produção e Testes; abaixo delas as contas registro, caixa e ensaio"
+spec = '''
+{"type":"tree","title":"","represents":"a organização da aula, com uma OU de segurança","tipos":{"platform":"Topo","app":"OU","gold":"Conta"},"nodes":[{"id":"r","label":"Raiz","kind":"platform"},{"id":"s","label":"Segurança","parent":"r","kind":"app"},{"id":"p","label":"Produção","parent":"r","kind":"app"},{"id":"t","label":"Testes","parent":"r","kind":"app"},{"id":"l","label":"registro","parent":"s","kind":"gold"},{"id":"c","label":"caixa","parent":"p","kind":"gold"},{"id":"e","label":"ensaio","parent":"t","kind":"gold"}]}
+'''

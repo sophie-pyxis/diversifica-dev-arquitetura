@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Uma falha curta pode virar uma queda longa quando as novas tentativas chegam juntas e ocupam toda a capacidade. Espalhar as tentativas, repetir em uma camada só e limitar o total quebra esse ciclo."
+imagine = """
+Depois de um jogo, a multidão chega junta à única porta do metrô. A porta trava. Se todo mundo empurra de novo a cada apito, ela trava a cada apito. O defeito inicial já passou, e o aperto continua.
+
+A equipe da estação resolve com grupos: cada um recebe um horário sorteado. A porta é a mesma e as pessoas também. A fila anda.
+"""
+
+[preveja]
+intro = """
+Você já viu o sorteio na espera de um cliente. Agora veja o serviço inteiro. Ele atende 50 pedidos por segundo. Se chegam mais de 100 juntos, ele se afoga: gasta o segundo aceitando conexões e não termina nenhum pedido.
+
+São 300 clientes que falharam ao mesmo tempo. Os números e a regra do afogamento são inventados para a aula. O tempo é simulado, sem espera de verdade.
+"""
+codigo = '''
+from random import Random
+
+def recuperar(com_sorteio):
+    sorteio, agenda, enviados = Random(7), {0: [0] * 300}, 0
+    for segundo in range(300):
+        chegam = agenda.pop(segundo, [])
+        enviados += len(chegam)
+        atende = 50 if len(chegam) <= 100 else 0
+        for tentativa in chegam[atende:]:
+            janela = min(32, 2 ** (tentativa + 1))
+            espera = sorteio.randint(1, janela) if com_sorteio else janela
+            agenda.setdefault(segundo + espera, []).append(tentativa + 1)
+        if not agenda:
+            return f"recuperou no segundo {segundo}, com {enviados} envios"
+    return f"não recuperou em 300 segundos, com {enviados} envios"
+
+print("sem sorteio:", recuperar(False))
+print("com sorteio:", recuperar(True))
+'''
+pergunta = "Os dois grupos esperam cada vez mais. Sem sorteio, o serviço se recupera: logo, bem depois ou nunca, nesses 300 segundos?"
+resposta = "Nunca, nesses 300 segundos. Os 300 clientes calculam sempre a mesma espera e voltam juntos 13 vezes: 3.900 envios e nenhum atendido. Com sorteio, o serviço se recupera no segundo 37, com 1.043 envios. O segundo exato muda com a semente."
+
+[rodar]
+intro = "As duas chamadas rodam a mesma simulação. Compare o segundo e o número de envios."
+
+[[linhas]]
+n = 1
+faz = "Traz o sorteador com semente."
+porque = "A semente 7 faz a saída se repetir na aula. Em produção, cada cliente sorteia por conta própria."
+[[linhas]]
+n = 3
+faz = "Cria a simulação da recuperação."
+porque = "O mesmo serviço e os mesmos clientes; só a espera muda."
+[[linhas]]
+n = 4
+faz = "Prepara o sorteador, a agenda e o contador de envios."
+porque = "No segundo 0, os 300 clientes tentam pela primeira vez."
+[[linhas]]
+n = 5
+faz = "Avança segundo a segundo."
+porque = "O limite de 300 evita um laço sem fim."
+[[linhas]]
+n = 6
+faz = "Retira da agenda quem chega agora."
+porque = "Sem ninguém marcado, vem uma lista vazia."
+[[linhas]]
+n = 7
+faz = "Soma os envios."
+porque = "Cada tentativa gasta rede e processamento, mesmo a que falha."
+[[linhas]]
+n = 8
+faz = "Decide quantos são atendidos."
+porque = "Acima de 100 juntos, nenhum. É o ponto em que a volta em massa mantém o serviço caído."
+[[linhas]]
+n = 9
+faz = "Percorre quem não foi atendido."
+porque = "A fatia pula os que já conseguiram."
+[[linhas]]
+n = 10
+faz = "Dobra a janela, com teto de 32 segundos."
+porque = "A espera cresce para dar tempo ao serviço."
+[[linhas]]
+n = 11
+faz = "Sorteia dentro da janela, ou usa a janela inteira."
+porque = "Sem sorteio, os 300 calculam exatamente o mesmo número."
+[[linhas]]
+n = 12
+faz = "Marca a próxima tentativa."
+porque = "`setdefault` cria a lista daquele segundo se ela ainda não existe."
+[[linhas]]
+n = 13
+faz = "Verifica se a agenda ficou vazia."
+porque = "Ninguém mais esperando significa recuperação."
+[[linhas]]
+n = 14
+faz = "Informa o segundo e o total de envios."
+porque = "Os dois números medem o custo da falha."
+[[linhas]]
+n = 15
+faz = "Informa que o tempo acabou."
+porque = "Chegar aqui quer dizer que o serviço ficou preso na queda."
+[[linhas]]
+n = 17
+faz = "Roda sem sorteio."
+porque = "Este é o caso que parece prudente e falha."
+[[linhas]]
+n = 18
+faz = "Roda com sorteio."
+porque = "A capacidade do serviço não mudou."
+
+[quebre]
+intro = "Cada camada do sistema decidiu, sozinha, tentar 3 vezes. São três camadas até o banco de dados, que está fora do ar."
+codigo = '''
+chamadas_ao_banco = 0
+
+def chamar(camadas):
+    global chamadas_ao_banco
+    if camadas == 0:
+        chamadas_ao_banco += 1
+        return False
+    return any(chamar(camadas - 1) for _ in range(3))
+
+chamar(3)
+print("Um clique gerou", chamadas_ao_banco, "chamadas ao banco")
+'''
+ler = "Não há erro na tela, e o número é 27. Cada camada multiplica as tentativas da camada de cima: 3 × 3 × 3. O banco, que já não dava conta, recebe 27 vezes a carga normal."
+conserto = '''
+chamadas_ao_banco = 0
+
+def chamar(camadas, tentativas):
+    global chamadas_ao_banco
+    if camadas == 0:
+        chamadas_ao_banco += 1
+        return False
+    return any(chamar(camadas - 1, 1) for _ in range(tentativas))
+
+chamar(3, tentativas=3)
+print("Um clique gerou", chamadas_ao_banco, "chamadas ao banco")
+'''
+porque = "Só a camada de fora repete, e as outras tentam uma vez e devolvem o erro. O total cai para 3. A escolha da camada é da arquitetura inteira, e não de cada equipe."
+
+[agora]
+pedido = "Um **orçamento de tentativas** limita as repetições a uma parte dos pedidos novos. Chegam 1.000 pedidos e todos falham. Compare o total de envios com até 2 repetições por pedido, sem orçamento, e com um orçamento de 10%."
+dica = "O orçamento é um número que diminui a cada repetição. Quando chega a zero, o erro volta para quem chamou."
+solucao = '''
+def enviar(pedidos, orcamento):
+    enviados = 0
+    for _ in range(pedidos):
+        enviados += 1
+        for _ in range(2):
+            if orcamento > 0:
+                orcamento -= 1
+                enviados += 1
+    return enviados
+
+print("sem orçamento:", enviar(1000, orcamento=float("inf")))
+print("com 10%:", enviar(1000, orcamento=100))
+'''
+explica = "São 3.000 envios sem orçamento e 1.100 com ele. Em uma falha pequena, o orçamento sobra e as repetições ajudam. Em uma queda geral, ele acaba logo e o serviço recebe só 10% a mais."
+
+[lembrar]
+resumo = "Espalhe as tentativas, repita em uma camada só e ponha um teto no total."
+[[lembrar.perguntas]]
+p = "Por que dobrar a espera não resolve sozinho?"
+r = "Quem falhou junto calcula a mesma espera e volta junto. O sorteio desfaz a sincronia."
+[[lembrar.perguntas]]
+p = "Quatro camadas com 2 tentativas cada. Quantas chamadas chegam ao fim?"
+r = "Até 16, ou 2 multiplicado por si mesmo quatro vezes."
+[[lembrar.perguntas]]
+p = "Que operação não se repete sem cuidado?"
+r = "A que causa efeito, como um pagamento. Ela precisa de uma chave que permita reconhecer a repetição."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson, Aghayev, Charapko e Zhu (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "Falhas que continuam depois que a causa inicial some, mantidas pela própria carga, como a das novas tentativas. DOI 10.1145/3458336.3465286."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Well-Architected: Control and limit retry calls"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html"
+apoia = "Espera crescente, sorteio, limite de tentativas e o risco de repetir em várias camadas."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "A porta aguenta a fila, e não aguenta a multidão junta"
+como = "Ilustração. Em cima, todos chegam no mesmo apito e a porta trava. Embaixo, os mesmos pontos chegam espaçados e passam."
+alt = "Duas portas iguais: na de cima nove pontos juntos batem em um X; na de baixo os pontos chegam em fila e atravessam"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#fb8b8b"><circle cx="190" cy="48" r="8"/><circle cx="210" cy="48" r="8"/><circle cx="230" cy="48" r="8"/><circle cx="190" cy="68" r="8"/><circle cx="210" cy="68" r="8"/><circle cx="230" cy="68" r="8"/><circle cx="190" cy="88" r="8"/><circle cx="210" cy="88" r="8"/><circle cx="230" cy="88" r="8"/></g><g fill="#c084fc"><rect x="262" y="24" width="14" height="28"/><rect x="262" y="84" width="14" height="28"/><rect x="262" y="146" width="14" height="28"/><rect x="262" y="206" width="14" height="28"/></g><path d="M256 55L282 81M282 55L256 81" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="88" y="62" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">sem sorteio</text><text x="88" y="84" text-anchor="middle" font-size="16" fill="#a9b7c6">voltam juntos</text><path d="M160 190H372" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(372.0 190.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 190H372"/></circle><g fill="#34d399"><circle cx="185" cy="190" r="8"/><circle cx="232" cy="190" r="8"/><circle cx="306" cy="190" r="8"/></g><text x="80" y="184" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">com sorteio</text><text x="80" y="206" text-anchor="middle" font-size="16" fill="#a9b7c6">voltam aos poucos</text><text x="335" y="75" text-anchor="middle" font-size="16" fill="#fb8b8b">travou</text><text x="335" y="172" text-anchor="middle" font-size="16" fill="#34d399">passou</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "quebre"
+titulo = "Três camadas insistentes transformam 1 clique em 27 chamadas"
+como = "Gráfico de barras. Cada barra é o número de chamadas que chegam àquela camada quando todas tentam 3 vezes."
+alt = "Barras: clique 1, serviço 3, estoque 9, banco 27"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"chamadas por camada","x":["Clique","Serviço","Estoque","Banco"],"series":[{"name":"Chamadas","values":[1,3,9,27]}]}
+'''

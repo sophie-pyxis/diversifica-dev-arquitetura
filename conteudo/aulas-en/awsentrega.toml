@@ -1,0 +1,229 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A request from the internet passes through layers before your code: WAF filters, CloudFront answers what it already has stored and the load balancer picks the service. Each layer takes work off the next."
+imagine = """
+At a stadium, bags are searched at the gate. Next come the stands with the printed match programme, and many people only wanted that. Those who go on meet the steward, who sends each person to the section on their ticket.
+
+By kick-off, the steward has seen far fewer people than the gate. And nobody reaches the seats by a side door, or so it should be.
+"""
+
+[preveja]
+intro = """
+**CloudFront** is AWS's content delivery network. **WAF** is the web request filter. **ALB** is the load balancer that reads the path of the request.
+
+Six requests arrive. The model blocks anyone who goes over 2 requests, stores copies of images only and separates the API from the website. The limit is made up and low, to fit the lesson.
+"""
+codigo = '''
+from collections import Counter
+
+requests = ["ana /logo.png", "bea /logo.png", "ana /api/order", "bot /login", "bot /login", "bot /login"]
+seen, copies, arrived = Counter(), [], []
+for request in requests:
+    who, path = request.split()
+    seen[who] += 1
+    if seen[who] > 2:
+        end = "WAF blocks"
+    elif path in copies:
+        end = "CloudFront answers"
+    else:
+        arrived.append(path)
+        copies += [path] if path.endswith(".png") else []
+        end = "ALB sends to " + ("the API" if path.startswith("/api/") else "the website")
+    print(f"{request}: {end}")
+print(len(arrived), "of", len(requests), "reached the service")
+'''
+pergunta = "Of the six requests, how many reach the service: 6, 4 or 3?"
+resposta = "Four. The second request for the logo is answered from the copy, and the bot's third login is blocked. The login does not become a copy: the answer depends on who is asking."
+
+[rodar]
+intro = "Follow `arrived`. It grows only when no earlier layer dealt with the request."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "It keeps how many requests each source has made."
+[[linhas]]
+n = 3
+faz = "Lists the requests in order of arrival."
+porque = "Each text has who is asking and the path."
+[[linhas]]
+n = 4
+faz = "Sets up the three memories."
+porque = "One per layer: counts, copies and what reached the service."
+[[linhas]]
+n = 5
+faz = "Goes through the requests."
+porque = "The order of the checks inside the loop is the order of the layers."
+[[linhas]]
+n = 6
+faz = "Separates the source from the path."
+porque = "WAF looks at the source; the others look at the path."
+[[linhas]]
+n = 7
+faz = "Counts one more request from this source."
+porque = "The real WAF counts within a time window."
+[[linhas]]
+n = 8
+faz = "Checks the limit."
+porque = "The filter comes first, so as not to spend the next layers."
+[[linhas]]
+n = 9
+faz = "Records the block."
+porque = "The source gets a refusal, usually a 403."
+[[linhas]]
+n = 10
+faz = "Checks whether there is a copy."
+porque = "Here the key of the copy is the path alone."
+[[linhas]]
+n = 11
+faz = "Records the answer from the edge."
+porque = "The service never hears about this request."
+[[linhas]]
+n = 12
+faz = "Handles what is left."
+porque = "Only these requests cost your code any work."
+[[linhas]]
+n = 13
+faz = "Notes what arrived."
+porque = "This is the number that sizes the service."
+[[linhas]]
+n = 14
+faz = "Stores a copy if it is an image."
+porque = "Storing is a decision per type of content."
+[[linhas]]
+n = 15
+faz = "Picks the target by the path."
+porque = "One public address can serve several internal services."
+[[linhas]]
+n = 16
+faz = "Shows the end of each request."
+porque = "It lets you see which layer dealt with it."
+[[linhas]]
+n = 17
+faz = "Shows how many arrived."
+porque = "The difference is the work saved."
+
+[arquitetura]
+decisao = "A fictional ticket shop put WAF and CloudFront in front of an ALB. The constraint is surviving the opening of sales without doubling the service. The price is a copy rule that has to be reviewed with every new page."
+validade = """
+**The traffic is internal only.** Between services in the same company, an internal load balancer is enough.
+
+**Partners start using the API under a contract and a quota.** Then an API Gateway, with a key and a limit per customer, enters the comparison.
+"""
+[[arquitetura.opcoes]]
+nome = "WAF + CloudFront + ALB"
+ganha = "Blocking and copies close to people; less load on the service."
+custa = "Three pieces to configure and pay for."
+motivo = "Chosen: opening sales means repeating a lot of public content."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "ALB alone, public"
+ganha = "One piece and fewer rules."
+custa = "Every request reaches the load balancer."
+motivo = "Turned down: the whole peak would fall on it."
+[[arquitetura.opcoes]]
+nome = "API Gateway"
+ganha = "Contract, key and quota per customer."
+custa = "A charge per call, even for images."
+motivo = "Turned down for now: there are no partners under contract."
+
+[quebre]
+intro = "To speed up the app, someone decided to store copies of the statement too. The key of the copy was still the path alone."
+codigo = '''
+copies = {}
+
+def statement(person):
+    path = "/statement"
+    if path not in copies:
+        copies[path] = f"balance of {person}"
+    return copies[path]
+
+print("Ana sees:", statement("Ana"))
+print("Bea sees:", statement("Bea"))
+'''
+ler = "Bea sees `balance of Ana`. No layer failed: the edge received the same path and returned the copy it had. The defect is the key, which does not say whose answer it is. This is a leak of personal data."
+conserto = '''
+copies = {}
+public = ("/logo.png", "/fees")
+
+def serve(path, person):
+    if path in public:
+        return copies.setdefault(path, f"content of {path}")
+    return f"{path} of {person}, no copy"
+
+print("Ana sees:", serve("/statement", "Ana"))
+print("Bea sees:", serve("/statement", "Bea"))
+print("Bea sees:", serve("/fees", "Bea"))
+'''
+porque = "The rule became a list of what may be stored. Everything else goes straight through. In HTTP, the service also says so with `Cache-Control: private` or `no-store`, and it is best to have both protections."
+
+[agora]
+pedido = "Someone found the load balancer's address and started calling it directly, without WAF or CloudFront. One defence is for CloudFront to add a secret header, and for the load balancer to refuse anyone without it. Write `load_balancer(request)` and test both paths."
+dica = "The request can be a dictionary of headers. Use `get`, because the header may be missing."
+solucao = '''
+from hmac import compare_digest
+
+SECRET = "example-value"
+
+def load_balancer(headers):
+    received = headers.get("x-origin", "")
+    return "200 served" if compare_digest(received, SECRET) else "403 refused"
+
+through_the_edge = {"x-origin": SECRET}
+direct = {}
+print("through the edge:", load_balancer(through_the_edge))
+print("direct:", load_balancer(direct))
+'''
+explica = "The side door is closed. The secret has to be changed from time to time and works only over an encrypted connection. Another documented option is a VPC origin: the load balancer sits in a private subnet and only CloudFront reaches it."
+
+[lembrar]
+resumo = "Filter, answer at the edge, distribute, and close the path that skips the layers."
+[[lembrar.perguntas]]
+p = "When do you use an ALB and when an NLB?"
+r = "The ALB reads HTTP and chooses by path or domain. The NLB works with TCP and UDP connections, and suits protocols other than HTTP or cases that need a fixed address."
+[[lembrar.perguntas]]
+p = "Does WAF remove the need to validate input in the code?"
+r = "No. It blocks known patterns. Only your code knows the rules of your business."
+[[lembrar.perguntas]]
+p = "Which answer must never be stored under the path alone?"
+r = "Any that changes with the person."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9111: HTTP Caching"
+url = "https://www.rfc-editor.org/rfc/rfc9111"
+apoia = "When a response may be stored, and what `private` and `no-store` forbid."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudFront: Control the cache key"
+url = "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+apoia = "The key identifies each object stored at the edge."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudFront: Restrict access to load balancers"
+url = "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
+apoia = "The custom header that prevents direct access."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS WAF: Rate-based rules"
+url = "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html"
+apoia = "The limit of requests per source within a time window."
+
+[[visuais]]
+id = "estadio"
+secao = "imagine"
+titulo = "Each layer lets through fewer people than the one before"
+como = "Illustration. Follow the dots from left to right. The red cross is the block at the gate; the stand answers without calling the service."
+alt = "A gate labelled WAF, a stand labelled CloudFront and a signpost labelled ALB pointing to API and website"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M28 70V190M92 70V190M20 70H100" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><path d="M44 78V190M60 78V190M76 78V190" stroke="#fb8b8b" stroke-width="2.5"/><path d="M51 205L69 223M69 205L51 223" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M126 96H214L204 72H136Z" fill="#facc15"/><rect x="134" y="96" width="72" height="94" fill="#3a3413" stroke="#facc15" stroke-width="2.5"/><g fill="#f3ead2"><rect x="146" y="120" width="20" height="26"/><rect x="174" y="120" width="20" height="26"/></g><path d="M134 156H206" stroke="#facc15" stroke-width="4"/><path d="M161 214L167.75 221.2L179 206.8" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 190V74" stroke="#8a5a35" stroke-width="7"/><path d="M2 172H372" fill="none" stroke="#e6edf3" stroke-width="1.8" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#e6edf3" transform="translate(372.0 172.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M2 172H372"/></circle><rect x="262" y="62" width="120" height="38" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="322.0" y="87.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">API</text><rect x="262" y="112" width="120" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="322.0" y="136.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">website</text><text x="60" y="54" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">WAF</text><text x="170" y="54" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">CloudFront</text><text x="262" y="44" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">ALB</text><text x="60" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">blocks 1</text><text x="170" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">answers 1</text><text x="310" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">receive 4</text></svg>
+'''
+[[visuais]]
+id = "funil"
+secao = "linhas"
+titulo = "Six requests come in and four create work"
+como = "Funnel. Read from top to bottom: how many requests are left after each layer of the program in the lesson."
+alt = "Six arrive, five get past WAF and four reach the load balancer"
+spec = '''
+{"type":"funnel","title":"","represents":"requests after each layer","width":520,"stages":[{"label":"Reach the edge","value":6},{"label":"Get past WAF","value":5},{"label":"Go to the ALB","value":4}]}
+'''

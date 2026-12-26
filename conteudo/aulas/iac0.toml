@@ -1,0 +1,159 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Você descreve em texto como a infraestrutura deve ficar. A ferramenta compara o texto com o que registrou antes e mostra um plano do que vai criar, mudar e remover."
+imagine = """
+A organização de um casamento tem a planta das mesas: o texto. O caderno da cerimonialista diz o que ela já montou: o estado. E há o salão, que é a realidade.
+
+Antes de mexer em qualquer mesa, ela compara a planta com o caderno e lê em voz alta: "falta uma mesa, a do bolo muda de lugar, a extra sai". Essa leitura é o plano. Se alguém arrastou uma mesa sem avisar, o caderno e o salão deixam de combinar.
+"""
+
+[preveja]
+intro = "O código imita o miolo de uma ferramenta de infraestrutura como código, como Terraform ou CloudFormation. Ele só compara dicionários: não cria nada em lugar nenhum. Um **balde** é onde ficam objetos."
+codigo = '''
+texto = {"fila": {"dias": 4}, "balde": {"versoes": True}, "alarme": {"limite": 5}}
+estado = {"fila": {"dias": 4}, "balde": {"versoes": False}, "site": {"publico": True}}
+
+def plano(texto, estado):
+    return {
+        "criar": [n for n in texto if n not in estado],
+        "mudar": [n for n in texto if n in estado and texto[n] != estado[n]],
+        "remover": [n for n in estado if n not in texto],
+    }
+
+print("antes: ", plano(texto, estado))
+estado = dict(texto)
+print("depois:", plano(texto, estado))
+'''
+pergunta = "O que o primeiro plano faz com `site`, que está no estado e não está no texto: nada, muda ou remove?"
+resposta = "Remove. O texto é a descrição completa do que deve existir. O que saiu dele é um pedido de remoção. Depois de aplicar, o segundo plano vem vazio: rodar de novo não faz nada."
+
+[rodar]
+intro = "Compare `texto` com `estado` item por item antes de avançar. A fila não aparece em nenhuma lista, porque está igual nos dois."
+
+[[linhas]]
+n = 1
+faz = "Descreve o que deve existir."
+porque = "Este texto fica no Git, passa por revisão e tem histórico."
+[[linhas]]
+n = 2
+faz = "Registra o que a ferramenta já criou."
+porque = "Sem o registro, ela não sabe o que é dela."
+[[linhas]]
+n = 4
+faz = "Cria a função que compara os dois."
+porque = "Ela só lê. Quem muda alguma coisa é o passo seguinte, o de aplicar."
+[[linhas]]
+n = 5
+faz = "Devolve três listas."
+porque = "Separar por tipo de ação ajuda a revisar pelo risco."
+[[linhas]]
+n = 6
+faz = "Acha o que está só no texto."
+porque = "O alarme é novo."
+[[linhas]]
+n = 7
+faz = "Acha o que está nos dois com configuração diferente."
+porque = "O balde passa a guardar versões."
+[[linhas]]
+n = 8
+faz = "Acha o que está só no estado."
+porque = "Esta lista pede mais atenção: remover um banco apaga dados."
+[[linhas]]
+n = 11
+faz = "Mostra o plano antes de aplicar."
+porque = "É o momento de alguém dizer \"pare\"."
+[[linhas]]
+n = 12
+faz = "Simula a aplicação."
+porque = "O estado passa a refletir o texto."
+[[linhas]]
+n = 13
+faz = "Compara outra vez."
+porque = "Um plano vazio confirma que os dois combinam."
+
+[quebre]
+intro = "O estado ficava em um arquivo no notebook de uma pessoa. O notebook quebrou, e outra pessoa rodou o plano em uma máquina nova."
+codigo = '''
+texto = {"fila": {"dias": 4}, "balde": {"versoes": True}}
+nuvem = {"fila": {"dias": 4}, "balde": {"versoes": True}}
+estado = {}
+
+for nome in texto:
+    if nome not in estado:
+        if nome in nuvem:
+            raise RuntimeError(f"já existe um recurso chamado {nome}")
+        nuvem[nome] = texto[nome]
+'''
+ler = "A última linha é `RuntimeError: já existe um recurso chamado fila`. O estado está vazio, então a ferramenta acha que precisa criar tudo. Com nomes que a nuvem gera sozinha seria pior: ela criaria uma segunda cópia de cada recurso, sem erro nenhum."
+conserto = '''
+texto = {"fila": {"dias": 4}, "balde": {"versoes": True}}
+nuvem = {"fila": {"dias": 4}, "balde": {"versoes": True}}
+
+estado = {nome: nuvem[nome] for nome in texto if nome in nuvem}
+criar = [nome for nome in texto if nome not in estado]
+print("recuperados para o estado:", list(estado))
+print("a criar:", criar)
+'''
+porque = "Trazer o que já existe para o estado se chama importar. Para não precisar disso, o estado fica em um lugar compartilhado, com cópia, acesso restrito e uma trava que impede duas pessoas de aplicar ao mesmo tempo. Ele pode conter segredos."
+
+[agora]
+pedido = "Alguém abriu o painel da nuvem e mudou o prazo da fila de 4 para 14 dias, sem mexer no texto. Essa diferença entre o descrito e o real se chama **desvio**. Escreva um código que compare o texto com a nuvem e mostre cada campo diferente, com o valor esperado e o encontrado."
+dica = "São dois laços: um pelos recursos, outro pelos campos de cada um."
+solucao = '''
+texto = {"fila": {"dias": 4, "ordem": False}, "balde": {"versoes": True}}
+nuvem = {"fila": {"dias": 14, "ordem": False}, "balde": {"versoes": True}}
+
+for nome, campos in texto.items():
+    for campo, esperado in campos.items():
+        real = nuvem[nome][campo]
+        if real != esperado:
+            print(f"desvio em {nome}.{campo}: esperado {esperado}, encontrado {real}")
+'''
+explica = "O desvio aparece com nome, campo e valores. Agora alguém decide: levar os 14 dias para o texto, se a mudança foi necessária, ou aplicar o texto de novo. Rodar essa verificação todo dia evita descobrir o desvio no meio de outra mudança."
+
+[lembrar]
+resumo = "Texto é o desejo, estado é o registro, plano é a diferença."
+[[lembrar.perguntas]]
+p = "Qual parte do plano você lê primeiro?"
+r = "A de remoção e a de substituição. São as que podem apagar dados."
+[[lembrar.perguntas]]
+p = "O que é desvio?"
+r = "A diferença entre o que o texto descreve e o que existe, muitas vezes por uma mudança feita à mão."
+[[lembrar.perguntas]]
+p = "Por que o segundo plano vem vazio?"
+r = "A descrição diz o resultado, não os passos. Se o resultado já existe, não há o que fazer."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Mahdavi-Hezaveh e Williams (2019), A systematic mapping study of infrastructure as code research"
+url = "https://doi.org/10.1016/j.infsof.2018.12.004"
+apoia = "Um mapa dos estudos publicados sobre infraestrutura como código. DOI 10.1016/j.infsof.2018.12.004."
+[[fontes]]
+tipo = "oficial"
+texto = "Terraform: State"
+url = "https://developer.hashicorp.com/terraform/language/state"
+apoia = "O estado liga os recursos reais à configuração e deve ficar em local remoto quando há uma equipe."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CloudFormation: drift detection"
+url = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+apoia = "O que é desvio e como encontrá-lo em uma pilha."
+
+[[visuais]]
+id = "tres"
+secao = "imagine"
+titulo = "São três lugares, e a ferramenta tenta fazê-los combinar"
+como = "Ilustração. O plano sai da comparação entre o texto e o estado. O desvio é a diferença entre o texto e a nuvem, marcada em vermelho."
+alt = "Uma folha de texto e um caderno de estado se encontram em um plano, que muda a nuvem; na nuvem a fila mostra 14 em vez de 4"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M20 20H106L130 44V104H20Z" fill="#f3ead2"/><path d="M106 20V44H130" fill="#d8c9a0"/><rect x="250" y="18" width="126" height="86" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><path d="M270 18V104" stroke="#c084fc" stroke-width="2"/><text x="75" y="66" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700">texto</text><text x="75" y="90" text-anchor="middle" font-size="16" fill="#1d2630">fila: 4</text><text x="322" y="54" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">estado</text><text x="322" y="82" text-anchor="middle" font-size="16" fill="#a9b7c6">fila: 4</text><path d="M75 106V150H138" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(138.0 150.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M75 106V150H138"/></circle><path d="M313 106V150H262" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(262.0 150.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M313 106V150H262"/></circle><rect x="140" y="128" width="120" height="46" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="200.0" y="157.3" text-anchor="middle" font-size="18" fill="#e6edf3" font-weight="700">plano</text><path d="M200 176V206" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(200.0 206.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.4s" repeatCount="indefinite" path="M200 176V206"/></circle><path d="M112 258a24 24 0 0 1 4 -46a34 34 0 0 1 62 -6a30 30 0 0 1 58 4a26 26 0 0 1 44 20a16 16 0 0 1 -4 28z" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><text x="196" y="248" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">fila: 14</text><text x="338" y="240" text-anchor="middle" font-size="17" fill="#fb8b8b">desvio</text></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "linhas"
+titulo = "Nada muda antes de alguém ler o plano"
+como = "Etapas. Siga da esquerda para a direita. A mudança na nuvem só acontece na última."
+alt = "Quatro etapas: escrever o texto, comparar, revisar o plano e aplicar"
+spec = '''
+{"type":"chevrons","title":"","represents":"o caminho de uma mudança","width":560,"steps":[{"label":"Escrever","sub":"no Git"},{"label":"Comparar","sub":"com o estado"},{"label":"Revisar","sub":"o plano"},{"label":"Aplicar","sub":"na nuvem"}]}
+'''

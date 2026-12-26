@@ -1,0 +1,171 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Connecting networks two by two works well with a few. The number of links grows almost with the square of the number of networks, and a central point swaps that mesh for one link per network."
+imagine = """
+Three villages build a direct road between each pair: three roads. With eight villages, it would take 28. Someone proposes a bus station in the middle: each village builds one road to it.
+
+That is eight roads instead of 28. In exchange, everyone goes through the bus station, and it has to work.
+"""
+
+[preveja]
+intro = """
+**Peering** connects two VPCs directly, and only those two talk through it. The **Transit Gateway** is the central point: each VPC connects to it once, and route tables decide who talks to whom.
+
+The code counts the links needed for everyone to talk to everyone.
+"""
+codigo = '''
+def mesh(networks):
+    return networks * (networks - 1) // 2
+
+def hub(networks):
+    return networks
+
+for networks in [2, 4, 10, 40]:
+    pairwise = mesh(networks)
+    print(f"{networks} networks: peering {pairwise}, hub {hub(networks)}")
+'''
+pergunta = "With 40 networks, how many peering links are needed: 40, 80 or 780?"
+resposta = "It takes 780, against 40 in the central model. With 2 networks, peering wins: one link and no piece in the middle. Each link also needs routes on both sides, so the real work is larger than this number."
+
+[rodar]
+intro = "Compare the ratio between the two columns on each line: it does not stay still."
+
+[[linhas]]
+n = 1
+faz = "Creates the sum for a full mesh."
+porque = "A mesh is when each network has a direct link to all the others."
+[[linhas]]
+n = 2
+faz = "Each network links to the others, and each link is counted once."
+porque = "The division by 2 is there because A with B is the same link as B with A."
+[[linhas]]
+n = 4
+faz = "Creates the sum for the central model."
+porque = "A separate function makes the comparison visible."
+[[linhas]]
+n = 5
+faz = "Returns one link per network."
+porque = "The new network does not need to know the old ones."
+[[linhas]]
+n = 7
+faz = "Tests four sizes."
+porque = "Go up to the size you expect to have in three years' time."
+[[linhas]]
+n = 8
+faz = "Works out the mesh."
+porque = "The value grows much faster than the number of networks."
+[[linhas]]
+n = 9
+faz = "Shows both sums."
+porque = "The number does not choose alone: cost, delay and inspection count too."
+
+[arquitetura]
+decisao = "A fictional hospital group has 12 VPCs and expects to reach 30. It chose one Transit Gateway per region, with one table for production and another for testing. The constraint is inspecting outbound traffic at a single point. The price is a charge per attachment and per volume, and a piece that needs an owner."
+validade = """
+**There are two or three networks, with no growth expected.** Peering does the job with fewer pieces.
+
+**The need is to publish one service, not to connect networks.** In that case, a private endpoint exposes less.
+"""
+[[arquitetura.opcoes]]
+nome = "Transit Gateway"
+ganha = "30 links, routes in one place and separation by table."
+custa = "A charge per attachment and per volume; one mistake reaches all."
+motivo = "Chosen: inspection needs a common point."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Peering mesh"
+ganha = "A direct path, with no central piece."
+custa = "435 links with 30 networks."
+motivo = "Turned down: nobody can review that many routes."
+[[arquitetura.opcoes]]
+nome = "A single VPC for everyone"
+ganha = "Nothing to connect."
+custa = "One network mistake reaches everything."
+motivo = "Turned down: production and testing would sit together."
+
+[quebre]
+intro = "The app network has peering with the data network, and data has peering with reports. The team assumed that app reaches reports by passing through data."
+codigo = '''
+peerings = [("app", "data"), ("data", "reports")]
+
+def reaches(source, target):
+    neighbours = [b if a == source else a for a, b in peerings if source in (a, b)]
+    return target in neighbours or any(reaches_directly(n, target) for n in neighbours)
+
+def reaches_directly(a, b):
+    return (a, b) in peerings or (b, a) in peerings
+
+print("on the drawing:", reaches("app", "reports"))
+'''
+ler = "The program answers `True`, like the drawing on the whiteboard. At AWS, peering is not transitive: the network in the middle does not pass the traffic on. The model is wrong, and the real packet never arrives."
+conserto = '''
+peerings = [("app", "data"), ("data", "reports")]
+
+def reaches(a, b):
+    return (a, b) in peerings or (b, a) in peerings
+
+print("app to data:", reaches("app", "data"))
+print("app to reports:", reaches("app", "reports"))
+'''
+porque = "Only the direct link counts. For app to talk to reports, you need a third peering or a central point that forwards between the networks."
+
+[agora]
+pedido = "Before connecting networks, check the addresses: AWS refuses peering between overlapping blocks. Given four networks, show every pair that cannot be connected."
+dica = "`combinations(networks, 2)` makes the pairs, and `overlaps` compares the blocks."
+solucao = '''
+from ipaddress import ip_network
+from itertools import combinations
+
+networks = {"app": "10.0.0.0/16", "data": "10.1.0.0/16", "shop": "10.0.128.0/20", "payroll": "10.2.0.0/16"}
+for a, b in combinations(networks, 2):
+    if ip_network(networks[a]).overlaps(ip_network(networks[b])):
+        print("cannot connect:", a, "and", b)
+'''
+explica = "The shop's block is inside the app block. The central point does not solve it either: with two owners for the same address, the route does not know who to deliver to. Changing addresses later is hard work, so each network's range comes from a single register."
+
+[lembrar]
+resumo = "Few networks, direct links; many networks or central inspection, a point in the middle."
+[[lembrar.perguntas]]
+p = "What does \"not transitive\" mean?"
+r = "A linked to B and B linked to C do not make A reach C."
+[[lembrar.perguntas]]
+p = "Does the central point not become a single point of failure?"
+r = "The service is redundant within the region. The larger risk is a mistake in the route table, which affects every connected network. Treat that table as reviewed code."
+[[lembrar.perguntas]]
+p = "Two networks exchange a huge volume of data. Is the hub still the best option?"
+r = "Perhaps not for them. A direct peering for that pair alone avoids the hub's charge per volume and the extra hop."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: How VPC peering connections work"
+url = "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+apoia = "Peering is not transitive and does not accept overlapping blocks."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is AWS Transit Gateway?"
+url = "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+apoia = "The central point that connects VPCs and on-premises networks, with route tables."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4456: BGP Route Reflection"
+url = "https://www.rfc-editor.org/rfc/rfc4456"
+apoia = "The same problem between routers: a full mesh needs n*(n-1)/2 sessions, and a point that passes routes on reduces that number."
+
+[[visuais]]
+id = "malha"
+secao = "imagine"
+titulo = "Six networks: 15 links in the mesh, 6 with a central point"
+como = "Illustration. On the left, each pair has its own line. On the right, each network has one line to the centre, and the dot passes through it."
+alt = "Six circles all linked to each other by 15 lines, next to six circles linked by 6 lines to a central square"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#6aaeff" stroke-width="1.8"><path d="M96.1 50.0L156.6 85.0"/><path d="M96.1 50.0L156.6 155.0"/><path d="M96.1 50.0L95.9 190.0"/><path d="M96.1 50.0L35.4 155.0"/><path d="M96.1 50.0L35.4 85.0"/><path d="M156.6 85.0L156.6 155.0"/><path d="M156.6 85.0L95.9 190.0"/><path d="M156.6 85.0L35.4 155.0"/><path d="M156.6 85.0L35.4 85.0"/><path d="M156.6 155.0L95.9 190.0"/><path d="M156.6 155.0L35.4 155.0"/><path d="M156.6 155.0L35.4 85.0"/><path d="M95.9 190.0L35.4 155.0"/><path d="M95.9 190.0L35.4 85.0"/><path d="M35.4 155.0L35.4 85.0"/></g><g stroke="#34d399" stroke-width="2.5"><path d="M304.1 50.0L304 120"/><path d="M364.6 85.0L304 120"/><path d="M364.6 155.0L304 120"/><path d="M303.9 190.0L304 120"/><path d="M243.4 155.0L304 120"/><path d="M243.4 85.0L304 120"/></g><circle cx="96.1" cy="50.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="156.6" cy="85.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="156.6" cy="155.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="95.9" cy="190.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="35.4" cy="155.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="35.4" cy="85.0" r="15" fill="#16283f" stroke="#6aaeff" stroke-width="2.5"/><circle cx="304.1" cy="50.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="364.6" cy="85.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="364.6" cy="155.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="303.9" cy="190.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="243.4" cy="155.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><circle cx="243.4" cy="85.0" r="15" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="284" y="100" width="40" height="40" rx="8" fill="#3a3413" stroke="#facc15" stroke-width="3"/><path d="M243.4 85.0L304 120L364.6 155.0" fill="none" stroke="#34d399" stroke-width="2.5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M243.4 85.0L304 120L364.6 155.0"/></circle><text x="96" y="24" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">mesh</text><text x="304" y="24" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">hub</text><text x="96" y="230" text-anchor="middle" font-size="17" fill="#e6edf3">15 links</text><text x="304" y="230" text-anchor="middle" font-size="17" fill="#e6edf3">6 links</text></svg>
+'''
+[[visuais]]
+id = "curva"
+secao = "agora"
+titulo = "The mesh shoots up; the hub grows in a straight line"
+como = "Line chart. The bottom axis is the number of networks. Compare the gap between the lines on the right."
+alt = "With 2, 4, 6, 8 and 10 networks: mesh with 1, 6, 15, 28 and 45 links; hub with 2, 4, 6, 8 and 10"
+spec = '''
+{"type":"chart","mode":"line","title":"","represents":"links by number of networks","x":["2","4","6","8","10"],"series":[{"name":"Mesh","values":[1,6,15,28,45]},{"name":"Hub","values":[2,4,6,8,10]}]}
+'''

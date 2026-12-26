@@ -1,0 +1,229 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um pedido da internet passa por camadas antes do seu código: o WAF filtra, o CloudFront responde o que já tem guardado e o balanceador escolhe o serviço. Cada camada tira trabalho da seguinte."
+imagine = """
+Em um estádio, a revista fica no portão. Logo depois há bancas com o programa do jogo impresso, e muita gente só queria isso. Quem segue encontra a orientadora, que manda cada pessoa para o setor do ingresso.
+
+Quando o jogo começa, a orientadora viu bem menos gente do que o portão. E ninguém chega à arquibancada por uma porta lateral, ou deveria ser assim.
+"""
+
+[preveja]
+intro = """
+**CloudFront** é a rede de entrega de conteúdo da AWS. **WAF** é o filtro de pedidos web. **ALB** é o balanceador que lê o caminho do pedido.
+
+Seis pedidos chegam. O modelo bloqueia quem passa de 2 pedidos, guarda cópias só de imagens e separa a API do site. O limite é inventado e baixo, para caber na aula.
+"""
+codigo = '''
+from collections import Counter
+
+pedidos = ["ana /logo.png", "bia /logo.png", "ana /api/pedido", "robo /login", "robo /login", "robo /login"]
+vistos, copias, chegaram = Counter(), [], []
+for pedido in pedidos:
+    quem, caminho = pedido.split()
+    vistos[quem] += 1
+    if vistos[quem] > 2:
+        fim = "WAF bloqueia"
+    elif caminho in copias:
+        fim = "CloudFront responde"
+    else:
+        chegaram.append(caminho)
+        copias += [caminho] if caminho.endswith(".png") else []
+        fim = "ALB manda para " + ("a API" if caminho.startswith("/api/") else "o site")
+    print(f"{pedido}: {fim}")
+print(len(chegaram), "de", len(pedidos), "chegaram ao serviço")
+'''
+pergunta = "Dos seis pedidos, quantos chegam ao serviço: 6, 4 ou 3?"
+resposta = "Quatro. O segundo pedido do logotipo é respondido pela cópia, e o terceiro login do robô é bloqueado. O login não vira cópia: a resposta depende de quem pede."
+
+[rodar]
+intro = "Acompanhe `chegaram`. Ela só cresce quando nenhuma camada anterior resolveu o pedido."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Ele guarda quantos pedidos cada origem fez."
+[[linhas]]
+n = 3
+faz = "Lista os pedidos na ordem de chegada."
+porque = "Cada texto traz quem pede e o caminho."
+[[linhas]]
+n = 4
+faz = "Prepara as três memórias."
+porque = "Uma por camada: contagem, cópias e o que chegou ao serviço."
+[[linhas]]
+n = 5
+faz = "Percorre os pedidos."
+porque = "A ordem das verificações dentro do laço é a ordem das camadas."
+[[linhas]]
+n = 6
+faz = "Separa a origem do caminho."
+porque = "O WAF olha a origem; as outras olham o caminho."
+[[linhas]]
+n = 7
+faz = "Conta mais um pedido desta origem."
+porque = "O WAF real conta dentro de uma janela de tempo."
+[[linhas]]
+n = 8
+faz = "Verifica o limite."
+porque = "O filtro vem antes, para não gastar as camadas seguintes."
+[[linhas]]
+n = 9
+faz = "Registra o bloqueio."
+porque = "A origem recebe uma recusa, em geral um 403."
+[[linhas]]
+n = 10
+faz = "Verifica se há cópia."
+porque = "Aqui a chave da cópia é só o caminho."
+[[linhas]]
+n = 11
+faz = "Registra a resposta da borda."
+porque = "O serviço nem fica sabendo deste pedido."
+[[linhas]]
+n = 12
+faz = "Trata o que sobrou."
+porque = "Só estes pedidos custam trabalho do seu código."
+[[linhas]]
+n = 13
+faz = "Anota o que chegou."
+porque = "É o número que dimensiona o serviço."
+[[linhas]]
+n = 14
+faz = "Guarda cópia se for imagem."
+porque = "Guardar é uma decisão por tipo de conteúdo."
+[[linhas]]
+n = 15
+faz = "Escolhe o destino pelo caminho."
+porque = "Um endereço público pode atender vários serviços internos."
+[[linhas]]
+n = 16
+faz = "Mostra o fim de cada pedido."
+porque = "Permite ver qual camada resolveu."
+[[linhas]]
+n = 17
+faz = "Mostra quantos chegaram."
+porque = "A diferença é o trabalho poupado."
+
+[arquitetura]
+decisao = "Uma loja de ingressos fictícia pôs WAF e CloudFront na frente de um ALB. A restrição é aguentar a abertura de vendas sem dobrar o serviço. O preço é uma regra de cópia que precisa ser revista a cada página nova."
+validade = """
+**O tráfego é só interno.** Entre serviços da mesma empresa, um balanceador interno já resolve.
+
+**Parceiros passam a consumir a API com contrato e cota.** Aí um API Gateway, com chave e limite por cliente, entra na comparação.
+"""
+[[arquitetura.opcoes]]
+nome = "WAF + CloudFront + ALB"
+ganha = "Bloqueio e cópias perto das pessoas; menos carga no serviço."
+custa = "Três peças para configurar e pagar."
+motivo = "Escolhida: a abertura de vendas repete muito conteúdo público."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o ALB, público"
+ganha = "Uma peça e menos regras."
+custa = "Todo pedido chega ao balanceador."
+motivo = "Recusada: o pico cairia inteiro sobre ele."
+[[arquitetura.opcoes]]
+nome = "API Gateway"
+ganha = "Contrato, chave e cota por cliente."
+custa = "Cobrança por chamada, até para imagens."
+motivo = "Recusada por ora: não há parceiros com contrato."
+
+[quebre]
+intro = "Para acelerar o aplicativo, alguém mandou guardar cópia também do extrato. A chave da cópia continuou sendo só o caminho."
+codigo = '''
+copias = {}
+
+def extrato(pessoa):
+    caminho = "/extrato"
+    if caminho not in copias:
+        copias[caminho] = f"saldo de {pessoa}"
+    return copias[caminho]
+
+print("Ana vê:", extrato("Ana"))
+print("Bia vê:", extrato("Bia"))
+'''
+ler = "Bia vê `saldo de Ana`. Nenhuma camada falhou: a borda recebeu o mesmo caminho e devolveu a cópia que tinha. O defeito é a chave, que não diz de quem é a resposta. É um vazamento de dado pessoal."
+conserto = '''
+copias = {}
+publicos = ("/logo.png", "/tarifas")
+
+def atender(caminho, pessoa):
+    if caminho in publicos:
+        return copias.setdefault(caminho, f"conteúdo de {caminho}")
+    return f"{caminho} de {pessoa}, sem cópia"
+
+print("Ana vê:", atender("/extrato", "Ana"))
+print("Bia vê:", atender("/extrato", "Bia"))
+print("Bia vê:", atender("/tarifas", "Bia"))
+'''
+porque = "A regra virou uma lista do que pode ser guardado. O resto passa direto. No HTTP, o serviço também avisa com `Cache-Control: private` ou `no-store`, e o ideal é ter as duas proteções."
+
+[agora]
+pedido = "Alguém descobriu o endereço do balanceador e passou a chamá-lo direto, sem WAF nem CloudFront. Uma defesa é o CloudFront acrescentar um cabeçalho secreto, e o balanceador recusar quem não o traz. Escreva `balanceador(pedido)` e teste os dois caminhos."
+dica = "O pedido pode ser um dicionário de cabeçalhos. Use `get`, porque o cabeçalho pode faltar."
+solucao = '''
+from hmac import compare_digest
+
+SEGREDO = "valor-de-exemplo"
+
+def balanceador(cabecalhos):
+    recebido = cabecalhos.get("x-origem", "")
+    return "200 atendido" if compare_digest(recebido, SEGREDO) else "403 recusado"
+
+pela_borda = {"x-origem": SEGREDO}
+direto = {}
+print("pela borda:", balanceador(pela_borda))
+print("direto:", balanceador(direto))
+'''
+explica = "A porta lateral fechou. O segredo precisa ser trocado de tempos em tempos e só vale com conexão cifrada. Outra opção documentada é a origem em VPC: o balanceador fica em sub-rede privada e só o CloudFront o alcança."
+
+[lembrar]
+resumo = "Filtre, responda na borda, distribua, e feche o caminho que pula as camadas."
+[[lembrar.perguntas]]
+p = "Quando usar ALB e quando usar NLB?"
+r = "O ALB lê HTTP e escolhe por caminho ou domínio. O NLB trabalha com conexões TCP e UDP, e serve quando o protocolo não é HTTP ou quando o endereço precisa ser fixo."
+[[lembrar.perguntas]]
+p = "O WAF dispensa validar a entrada no código?"
+r = "Não. Ele barra padrões conhecidos. A regra do seu negócio só o seu código conhece."
+[[lembrar.perguntas]]
+p = "Que resposta nunca deve ser guardada com chave só de caminho?"
+r = "Qualquer uma que mude conforme a pessoa."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9111: HTTP Caching"
+url = "https://www.rfc-editor.org/rfc/rfc9111"
+apoia = "Quando uma resposta pode ser guardada e o que `private` e `no-store` proíbem."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudFront: Control the cache key"
+url = "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+apoia = "A chave identifica cada objeto guardado na borda."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon CloudFront: Restrict access to load balancers"
+url = "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/restrict-access-to-load-balancer.html"
+apoia = "O cabeçalho próprio que impede o acesso direto."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS WAF: Rate-based rules"
+url = "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html"
+apoia = "O limite de pedidos por origem em uma janela de tempo."
+
+[[visuais]]
+id = "estadio"
+secao = "imagine"
+titulo = "Cada camada deixa passar menos gente que a anterior"
+como = "Ilustração. Siga os pontos da esquerda para a direita. O X vermelho é o bloqueio no portão; a banca responde sem chamar o serviço."
+alt = "Um portão chamado WAF, uma banca chamada CloudFront e uma placa de direção chamada ALB que aponta para API e site"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><path d="M28 70V190M92 70V190M20 70H100" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><path d="M44 78V190M60 78V190M76 78V190" stroke="#fb8b8b" stroke-width="2.5"/><path d="M51 205L69 223M69 205L51 223" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><path d="M126 96H214L204 72H136Z" fill="#facc15"/><rect x="134" y="96" width="72" height="94" fill="#3a3413" stroke="#facc15" stroke-width="2.5"/><g fill="#f3ead2"><rect x="146" y="120" width="20" height="26"/><rect x="174" y="120" width="20" height="26"/></g><path d="M134 156H206" stroke="#facc15" stroke-width="4"/><path d="M161 214L167.75 221.2L179 206.8" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 190V74" stroke="#8a5a35" stroke-width="7"/><path d="M2 172H372" fill="none" stroke="#e6edf3" stroke-width="1.8" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#e6edf3" transform="translate(372.0 172.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M2 172H372"/></circle><rect x="262" y="62" width="120" height="38" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="322.0" y="87.0" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">API</text><rect x="262" y="112" width="120" height="38" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="322.0" y="136.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">site</text><text x="60" y="54" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">WAF</text><text x="170" y="54" text-anchor="middle" font-size="18" fill="#facc15" font-weight="700">CloudFront</text><text x="262" y="44" text-anchor="middle" font-size="18" fill="#6aaeff" font-weight="700">ALB</text><text x="60" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">bloqueia 1</text><text x="170" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">responde 1</text><text x="310" y="244" text-anchor="middle" font-size="15" fill="#a9b7c6">recebem 4</text></svg>
+'''
+[[visuais]]
+id = "funil"
+secao = "linhas"
+titulo = "Seis pedidos entram e quatro dão trabalho"
+como = "Funil. Leia de cima para baixo: quantos pedidos sobram depois de cada camada do programa da aula."
+alt = "Seis chegam, cinco passam pelo WAF e quatro chegam ao balanceador"
+spec = '''
+{"type":"funnel","title":"","represents":"pedidos depois de cada camada","width":520,"stages":[{"label":"Chegam à borda","value":6},{"label":"Passam o WAF","value":5},{"label":"Vão ao ALB","value":4}]}
+'''

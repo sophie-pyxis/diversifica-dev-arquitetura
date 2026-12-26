@@ -1,0 +1,185 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Com o AWS CDK, você escreve a infraestrutura em Python e ele gera um modelo do CloudFormation. O teste e a comparação olham esse modelo, porque é ele que muda a nuvem."
+imagine = """
+Uma marceneira desenha a estante em um programa. O programa gera a lista de corte: seis tábuas, tantos centímetros cada. A serraria não vê o desenho. Ela corta pela lista.
+
+Antes de mandar cortar, a marceneira confere a lista e a compara com a anterior. Se uma tábua mudou de nome, a serraria corta outra e descarta a primeira.
+"""
+
+[preveja]
+intro = """
+O CDK não está instalado aqui e **não rodou nesta aula**. O desenho mostra como seria o código dele; o programa abaixo modela o que importa: uma função que gera o modelo, um teste e a comparação que o comando `cdk diff` faz.
+
+**Pilha** é o conjunto de recursos publicado junto.
+"""
+codigo = '''
+def pilha(versoes):
+    recibos = {"Type": "AWS::S3::Bucket"}
+    if versoes:
+        recibos["VersioningConfiguration"] = {"Status": "Enabled"}
+    return {"Recibos": recibos, "Avisos": {"Type": "AWS::SQS::Queue"}}
+
+def diferenca(antes, depois):
+    sinais = {nome: "+" for nome in depois if nome not in antes}
+    sinais |= {nome: "-" for nome in antes if nome not in depois}
+    sinais |= {n: "~" for n in antes if n in depois and antes[n] != depois[n]}
+    return sinais
+
+publicada, nova = pilha(versoes=False), pilha(versoes=True)
+assert nova["Recibos"]["VersioningConfiguration"]["Status"] == "Enabled"
+print("teste passou")
+print("diferença:", diferenca(publicada, nova))
+'''
+pergunta = "Que sinal aparece para `Recibos`: `+` de criar, `-` de remover ou `~` de mudar? E `Avisos` aparece?"
+resposta = "Aparece `~`: o balde continua sendo o mesmo e ganha versões. `Avisos` não aparece, porque nada mudou nele. O teste passa antes de qualquer publicação."
+
+[rodar]
+intro = "Abra `publicada` e `nova` lado a lado. A diferença entre elas é uma chave."
+
+[[linhas]]
+n = 1
+faz = "Cria a função que gera o modelo."
+porque = "No CDK, esse papel é de uma classe `Stack`, e o passo se chama sintetizar."
+[[linhas]]
+n = 2
+faz = "Descreve o balde pelo tipo do CloudFormation."
+porque = "`AWS::S3::Bucket` é o nome oficial do tipo."
+[[linhas]]
+n = 3
+faz = "Pergunta se o balde guarda versões."
+porque = "Um `if` comum: a vantagem de descrever infraestrutura em Python."
+[[linhas]]
+n = 4
+faz = "Acrescenta a configuração."
+porque = "No arquivo real, ela fica dentro de `Properties`. O modelo da aula pula esse nível."
+[[linhas]]
+n = 5
+faz = "Devolve os recursos pelo identificador lógico."
+porque = "`Recibos` é o nome dentro do modelo. O CDK real acrescenta um código no fim dele."
+[[linhas]]
+n = 7
+faz = "Cria a comparação."
+porque = "É um modelo do que `cdk diff` mostra."
+[[linhas]]
+n = 8
+faz = "Marca o que é novo."
+porque = "`+` cria um recurso."
+[[linhas]]
+n = 9
+faz = "Marca o que sumiu."
+porque = "`-` é o sinal que mais pede atenção."
+[[linhas]]
+n = 10
+faz = "Marca o que mudou."
+porque = "No CloudFormation, algumas mudanças trocam o recurso por outro. A comparação real avisa."
+[[linhas]]
+n = 11
+faz = "Devolve os sinais."
+porque = "Quem revisa lê isto, não o Python inteiro."
+[[linhas]]
+n = 13
+faz = "Gera a versão publicada e a nova."
+porque = "A mesma função, com um argumento diferente."
+[[linhas]]
+n = 14
+faz = "Testa a regra que importa."
+porque = "O teste olha o modelo gerado, e não a chamada que o gerou."
+[[linhas]]
+n = 15
+faz = "Mostra que o teste passou."
+porque = "Se falhasse, o programa pararia antes da comparação."
+[[linhas]]
+n = 16
+faz = "Mostra a diferença."
+porque = "Este é o momento de decidir se publica."
+
+[quebre]
+intro = "Em uma limpeza do código, alguém trocou o identificador `Recibos` por `BaldeRecibos`. Parecia só um nome melhor."
+codigo = '''
+antes = {"Recibos": {"Type": "AWS::S3::Bucket"}}
+depois = {"BaldeRecibos": {"Type": "AWS::S3::Bucket"}}
+
+removidos = sorted(antes.keys() - depois.keys())
+if removidos:
+    raise RuntimeError(f"publicação barrada, remove: {removidos}")
+'''
+ler = "A verificação parou a publicação: a mudança **remove** `Recibos` e cria outro balde vazio. O CloudFormation reconhece o recurso pelo identificador lógico. Nome novo, recurso novo. O balde do CDK é retido por padrão na remoção, então os recibos não somem, mas ficam em um balde fora da pilha enquanto o programa grava em outro."
+conserto = '''
+antes = {"Recibos": {"Type": "AWS::S3::Bucket"}}
+depois = {"Recibos": {"Type": "AWS::S3::Bucket", "Tags": ["uso: recibos"]}}
+
+removidos = sorted(antes.keys() - depois.keys())
+if removidos:
+    raise RuntimeError(f"publicação barrada, remove: {removidos}")
+print("pode publicar, nada é removido")
+'''
+porque = "O identificador ficou, e a clareza foi para uma etiqueta. No CDK, mover um recurso para dentro de outra construção também muda o identificador. Um teste que fixa os identificadores de bancos e baldes pega isso cedo."
+
+[agora]
+pedido = "Escreva um teste para o modelo inteiro: todo balde precisa ter `VersioningConfiguration` ligada. O teste deve listar os que falham pelo identificador, para funcionar também com os baldes que alguém criar no futuro."
+dica = "Filtre pelo `Type` e depois use `get` com um dicionário vazio como padrão."
+solucao = '''
+modelo = {
+    "Recibos": {"Type": "AWS::S3::Bucket", "VersioningConfiguration": {"Status": "Enabled"}},
+    "Fotos": {"Type": "AWS::S3::Bucket"},
+    "Avisos": {"Type": "AWS::SQS::Queue"},
+}
+baldes = {nome: r for nome, r in modelo.items() if r["Type"] == "AWS::S3::Bucket"}
+sem_versao = [nome for nome, r in baldes.items()
+              if r.get("VersioningConfiguration", {}).get("Status") != "Enabled"]
+print(len(baldes), "baldes, sem versões:", sem_versao)
+'''
+explica = "O teste acha `Fotos` sem citar esse nome. Uma regra sobre todos os recursos de um tipo vale mais que vários testes sobre recursos conhecidos."
+
+[lembrar]
+resumo = "Escreva em Python, teste o modelo gerado e leia a diferença antes de publicar."
+[[lembrar.perguntas]]
+p = "O que o CDK entrega ao CloudFormation?"
+r = "Um modelo em JSON com os recursos e as propriedades. O CloudFormation é quem cria, muda e remove."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre os dois tipos de teste do CDK?"
+r = "Um afirma propriedades específicas. O outro compara o modelo inteiro com uma versão guardada, e acusa qualquer mudança."
+[[lembrar.perguntas]]
+p = "Por que não escolher CDK para tudo?"
+r = "Ele publica pelo CloudFormation, então serve à AWS. Uma empresa em várias nuvens pode preferir uma ferramenta que cubra todas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Test AWS CDK applications"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/testing.html"
+apoia = "Testar o modelo gerado, por afirmações específicas ou por comparação com uma versão guardada."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Identifiers"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/identifiers.html"
+apoia = "Como o identificador lógico é formado e por que mudá-lo troca o recurso."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: cdk diff"
+url = "https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd-diff.html"
+apoia = "A comparação entre o código local e a pilha publicada."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sokolowski, Spielmann e Salvaneschi (2024), Automated Infrastructure as Code Program Testing"
+url = "https://doi.org/10.1109/TSE.2024.3393070"
+apoia = "Testes automáticos para infraestrutura escrita em linguagens de programação. DOI 10.1109/TSE.2024.3393070."
+
+[[visuais]]
+id = "codigo"
+secao = "imagine"
+titulo = "Poucas linhas de Python viram um recurso no modelo"
+como = "Código e resultado. Em cima, como se escreve no CDK. Embaixo, um resumo do modelo gerado. Nenhum dos dois rodou nesta aula."
+alt = "Código CDK com uma classe Loja e um Bucket com versioned igual a True; uma seta leva ao JSON com Type AWS::S3::Bucket e Status Enabled"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><rect x="6" y="6" width="388" height="140" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="6" y="184" width="388" height="122" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="14" y="30" text-anchor="start" font-size="15" fill="#6aaeff" font-family="ui-monospace, Menlo, monospace">class Loja(Stack):</text><text x="32" y="52" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">def __init__(self, scope, id):</text><text x="50" y="74" text-anchor="start" font-size="15" fill="#a9b7c6" font-family="ui-monospace, Menlo, monospace">super().__init__(scope, id)</text><text x="50" y="96" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">s3.Bucket(self, "Recibos",</text><text x="140" y="118" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">versioned=True)</text><path d="M200 148V182" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(200.0 182.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M200 148V182"/></circle><text x="212" y="171" text-anchor="start" font-size="15" fill="#34d399">sintetizar</text><text x="14" y="208" text-anchor="start" font-size="15" fill="#34d399" font-family="ui-monospace, Menlo, monospace">"Recibos...": {</text><text x="32" y="230" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"Type": "AWS::S3::Bucket",</text><text x="32" y="252" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"Properties": {</text><text x="50" y="274" text-anchor="start" font-size="15" fill="#e6edf3" font-family="ui-monospace, Menlo, monospace">"VersioningConfiguration":</text><text x="68" y="296" text-anchor="start" font-size="15" fill="#facc15" font-family="ui-monospace, Menlo, monospace">{"Status": "Enabled"}}}</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "quebre"
+titulo = "Mudar o identificador tira o balde antigo da pilha"
+como = "Estados. Siga as duas saídas da pilha publicada: mudar uma propriedade costuma manter o recurso; mudar o identificador o troca."
+alt = "Da pilha publicada saem duas setas: ajuste leva a mesmo balde, identificador leva a balde vazio"
+spec = '''
+{"type":"state","title":"","represents":"o efeito de cada mudança","states":[{"id":"p","label":"Publicada","col":0,"row":0,"initial":true},{"id":"m","label":"Mesmo balde","col":1,"row":0},{"id":"v","label":"Balde vazio","col":0,"row":1}],"transitions":[{"from":"p","to":"m","label":"ajuste"},{"from":"p","to":"v","label":"identificador"}]}
+'''

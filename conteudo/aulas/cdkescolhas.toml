@@ -1,0 +1,173 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma linha do CDK pode criar muitos recursos e dar permissões que você não escreveu. Quem publica precisa saber o que cada construção acrescenta ao modelo."
+imagine = """
+Você encomenda uma "festa básica" por telefone. Chegam a mesa e o bolo, e também um animador, três caixas de som e um gerador ligado a noite inteira. Estava tudo no pacote, e a cobrança também.
+
+O pacote poupa trabalho. Ler a lista do que vem nele evita a surpresa.
+"""
+
+[preveja]
+intro = """
+**Construção** é a peça do CDK que representa um ou mais recursos. O código não usa o CDK: ele modela, com dados da documentação lida em 26 de dezembro de 2026, o que duas construções criam por padrão.
+
+A rede `Vpc` cria sub-redes públicas e privadas em cada zona e um NAT gateway em cada sub-rede pública. O NAT é cobrado.
+"""
+codigo = '''
+from collections import Counter
+
+def vpc(zonas, nat_gateways=None):
+    nats = zonas if nat_gateways is None else nat_gateways
+    return ["VPC"] + ["Subnet"] * (2 * zonas) + ["NatGateway"] * nats
+
+def funcao():
+    return ["Function", "Role"]
+
+padrao = Counter(vpc(3) + funcao())
+revista = Counter(vpc(3, nat_gateways=1) + funcao())
+print("duas linhas criam", padrao.total(), "recursos")
+print("NAT por padrão:", padrao["NatGateway"], "| revisto:", revista["NatGateway"])
+print("papel de acesso criado sozinho:", padrao["Role"])
+'''
+pergunta = "Duas construções, uma rede de 3 zonas e uma função. O modelo da aula conta 2, 8 ou 12 recursos?"
+resposta = "São 12: a rede, 6 sub-redes, 3 NAT gateways, a função e o papel dela. O CDK real gera ainda mais, como tabelas de rota e endereços, que o modelo deixou de fora."
+
+[rodar]
+intro = "Compare os contadores `padrao` e `revista`. Um parâmetro mudou, e o que mudou tem preço por hora."
+
+[[linhas]]
+n = 1
+faz = "Traz o contador."
+porque = "Contar por tipo mostra o que uma lista longa esconde."
+[[linhas]]
+n = 3
+faz = "Modela a construção de rede."
+porque = "`None` quer dizer que ninguém escolheu."
+[[linhas]]
+n = 4
+faz = "Usa um NAT por zona quando não há escolha."
+porque = "O padrão favorece a disponibilidade. É um bom motivo, com um custo."
+[[linhas]]
+n = 5
+faz = "Devolve os recursos gerados."
+porque = "São duas sub-redes por zona, uma pública e uma privada."
+[[linhas]]
+n = 7
+faz = "Modela a construção de função."
+porque = "Parece um recurso só."
+[[linhas]]
+n = 8
+faz = "Devolve a função e um papel."
+porque = "A função precisa de identidade para rodar, então o CDK cria uma."
+[[linhas]]
+n = 10
+faz = "Conta o que o padrão cria."
+porque = "Esta é a primeira publicação de muita gente."
+[[linhas]]
+n = 11
+faz = "Conta de novo com uma escolha escrita."
+porque = "Um NAT só custa menos e deixa as outras zonas dependentes daquela."
+[[linhas]]
+n = 12
+faz = "Mostra o total."
+porque = "`total()` soma todas as contagens."
+[[linhas]]
+n = 13
+faz = "Compara os NATs."
+porque = "Nenhum dos dois números está errado. Errado é não saber qual você tem."
+[[linhas]]
+n = 14
+faz = "Mostra o papel criado."
+porque = "Toda permissão dada à função vai para ele."
+
+[quebre]
+intro = "Um relatório só precisa ler recibos. Quem escreveu usou `grant_read_write`, porque funcionou na primeira tentativa. As listas abaixo resumem as ações do código aberto do CDK."
+codigo = '''
+leitura = ["s3:GetObject*", "s3:GetBucket*", "s3:List*"]
+escrita = ["s3:PutObject", "s3:Abort*"]
+apagar = ["s3:DeleteObject*"]
+grant_read_write = leitura + escrita + apagar
+
+sobra = [acao for acao in grant_read_write if acao not in leitura]
+print("o relatório também pode:", sobra)
+'''
+ler = "Não há erro, e o relatório ganhou `s3:DeleteObject*`. O nome do método fala em ler e gravar, e não avisa que apagar vem junto. Um defeito no relatório passa a poder apagar recibos."
+conserto = '''
+grant_read = ["s3:GetObject*", "s3:GetBucket*", "s3:List*"]
+proibidas = ("Delete", "Put")
+
+achadas = [acao for acao in grant_read if any(p in acao for p in proibidas)]
+assert not achadas, f"permissão a mais: {achadas}"
+print("o relatório só lê:", grant_read)
+'''
+porque = "`grant_read` atende, e um teste impede que a permissão cresça depois. O teste olha as ações geradas, então continua valendo se alguém trocar o método ou a versão do CDK."
+
+[agora]
+pedido = "Uma opção que esvazia o balde na remoção acrescenta ao modelo uma função e um papel que ninguém pediu. Escreva um teste com a **lista de tipos esperados**: se aparecer um tipo fora dela, ele mostra qual e quantos. Teste com um modelo limpo e com um que recebeu os extras."
+dica = "`Counter` aceita subtrair chaves com uma compreensão: fique com os tipos que não estão em `esperados`."
+solucao = '''
+from collections import Counter
+
+esperados = {"Bucket", "BucketPolicy"}
+
+def surpresas(modelo):
+    return {tipo: n for tipo, n in Counter(modelo).items() if tipo not in esperados}
+
+limpo = ["Bucket", "BucketPolicy"]
+com_extras = limpo + ["CustomResource", "Function", "Role"]
+print("limpo:", surpresas(limpo))
+print("com extras:", surpresas(com_extras))
+'''
+explica = "Três tipos aparecem. Eles podem ser aceitáveis em um ambiente de teste e indesejados em produção, onde a mesma opção apagaria os dados. O teste não decide por você: ele obriga a decisão a acontecer."
+
+[lembrar]
+resumo = "Conte os tipos, leia as permissões e escreva a escolha em vez de aceitar o padrão calado."
+[[lembrar.perguntas]]
+p = "Quais três coisas procurar no modelo gerado?"
+r = "O que custa por hora, o que dá permissão e o que apaga dados na remoção."
+[[lembrar.perguntas]]
+p = "Um padrão do CDK é ruim?"
+r = "Não. Ele foi pensado para um caso geral. Você precisa saber se o seu caso é esse."
+[[lembrar.perguntas]]
+p = "Como evitar que uma atualização do CDK mude algo sem ninguém ver?"
+r = "Fixe a versão, atualize em uma mudança só para isso e compare o modelo antes e depois."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Amazon EC2 Construct Library"
+url = "https://docs.aws.amazon.com/cdk/api/v2/python/aws_cdk.aws_ec2/README.html"
+apoia = "O NAT gateway criado em cada sub-rede pública por padrão, com cobrança."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: AWS Lambda Construct Library"
+url = "https://docs.aws.amazon.com/cdk/api/v2/python/aws_cdk.aws_lambda/README.html"
+apoia = "O papel gerado sozinho quando nenhum é informado."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: ações dos métodos de permissão do S3"
+url = "https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-s3/lib/perms.ts"
+apoia = "As listas de ações de leitura, escrita e remoção."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin e Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "Sete padrões inseguros comuns em código de infraestrutura, entre eles o administrador por padrão. DOI 10.1109/ICSE.2019.00033."
+
+[[visuais]]
+id = "pacote"
+secao = "imagine"
+titulo = "Duas linhas pedidas, 12 recursos entregues"
+como = "Ilustração. À esquerda, o que você escreveu. À direita, o que saiu da caixa. As caixas rosa são as que costumam surpreender."
+alt = "Um pedido com duas linhas, Vpc e Function, entra em uma caixa de onde saem uma rede, seis sub-redes, três NATs, uma função e um papel"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 60H110V170H14Z" fill="#f3ead2"/><text x="62" y="96" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700" font-family="ui-monospace, Menlo, monospace">Vpc</text><text x="62" y="132" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700" font-family="ui-monospace, Menlo, monospace">Function</text><text x="62" y="46" text-anchor="middle" font-size="16" fill="#e6edf3">você pediu</text><path d="M114 115H150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(150.0 115.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.4s" repeatCount="indefinite" path="M114 115H150"/></circle><path d="M156 86L180 66H222L198 86Z" fill="#a06a40"/><rect x="156" y="86" width="42" height="60" fill="#8a5a35"/><path d="M198 86L222 66V126L198 146Z" fill="#6d4527"/><path d="M226 110H246" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(246.0 110.0) rotate(0)"/><text x="322" y="26" text-anchor="middle" font-size="16" fill="#e6edf3">você recebeu</text><rect x="252" y="38" width="64" height="32" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="284.0" y="59.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">VPC</text><rect x="322" y="38" width="72" height="32" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="358.0" y="59.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">função</text><rect x="252" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="276" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="300" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="324" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="348" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="372" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="322" y="130" text-anchor="middle" font-size="15" fill="#6aaeff">6 sub-redes</text><rect x="252" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="274.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><rect x="301" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="323.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><rect x="350" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="372.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><text x="322" y="196" text-anchor="middle" font-size="15" fill="#f472b6">cobrados por hora</text><rect x="262" y="206" width="120" height="32" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="322.0" y="227.2" text-anchor="middle" font-size="15" fill="#e6edf3">papel de acesso</text></svg>
+'''
+[[visuais]]
+id = "acoes"
+secao = "quebre"
+titulo = "Ler e gravar traz apagar junto"
+como = "Matriz. Leia por linha: cada método e o que ele libera. A coluna Apagar é a que o nome não conta."
+alt = "grant_read permite só ler; grant_read_write permite ler, gravar e apagar"
+spec = '''
+{"type":"matrix","title":"","represents":"o que cada método libera","width":640,"labelWidth":190,"rows":["grant_read","grant_read_write"],"cols":["Ler","Gravar","Apagar"],"cells":{"grant_read|Ler":"sim","grant_read|Gravar":"não","grant_read|Apagar":"não","grant_read_write|Ler":"sim","grant_read_write|Gravar":"sim","grant_read_write|Apagar":"também"},"values":{"sim":"consumer","não":"app","também":"risk"},"legend":{"sim":"permitido","não":"fora","também":"vem junto, sem estar no nome"}}
+'''

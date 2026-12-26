@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A short failure can become a long outage when the retries arrive together and take up all the capacity. Spreading the retries, repeating in one layer only and capping the total breaks that cycle."
+imagine = """
+After a match, the crowd reaches the only entrance to the Tube station at once. The gate jams. If everyone pushes again at every whistle, it jams at every whistle. The original fault is over, and the crush goes on.
+
+The station staff solve it with groups: each one gets a time drawn at random. The gate is the same and so are the people. The queue moves.
+"""
+
+[preveja]
+intro = """
+You have already seen jitter in one client's wait. Now look at the whole service. It handles 50 requests per second. If more than 100 arrive together, it drowns: it spends the second accepting connections and finishes no request.
+
+There are 300 clients that failed at the same time. The numbers and the drowning rule are made up for the lesson. Time is simulated, with no real waiting.
+"""
+codigo = '''
+from random import Random
+
+def recover(with_jitter):
+    dice, schedule, sent = Random(7), {0: [0] * 300}, 0
+    for second in range(300):
+        arriving = schedule.pop(second, [])
+        sent += len(arriving)
+        served = 50 if len(arriving) <= 100 else 0
+        for attempt in arriving[served:]:
+            window = min(32, 2 ** (attempt + 1))
+            wait = dice.randint(1, window) if with_jitter else window
+            schedule.setdefault(second + wait, []).append(attempt + 1)
+        if not schedule:
+            return f"recovered at second {second}, with {sent} sends"
+    return f"did not recover in 300 seconds, with {sent} sends"
+
+print("without jitter:", recover(False))
+print("with jitter:", recover(True))
+'''
+pergunta = "Both groups wait longer each time. Without jitter, does the service recover: soon, much later or never, within these 300 seconds?"
+resposta = "Never, within these 300 seconds. The 300 clients always work out the same wait and come back together 13 times: 3,900 sends and none served. With jitter, the service recovers at second 37, with 1,043 sends. The exact second changes with the seed."
+
+[rodar]
+intro = "Both calls run the same simulation. Compare the second and the number of sends."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random generator with a seed."
+porque = "The seed 7 makes the lesson repeatable. In production, each client draws its own value."
+[[linhas]]
+n = 3
+faz = "Creates the recovery simulation."
+porque = "The same service and the same clients; only the wait changes."
+[[linhas]]
+n = 4
+faz = "Sets up the generator, the schedule and the counter of sends."
+porque = "At second 0, all 300 clients try for the first time."
+[[linhas]]
+n = 5
+faz = "Moves forward second by second."
+porque = "The limit of 300 avoids an endless loop."
+[[linhas]]
+n = 6
+faz = "Takes whoever arrives now off the schedule."
+porque = "With nobody booked, an empty list comes back."
+[[linhas]]
+n = 7
+faz = "Adds up the sends."
+porque = "Every attempt costs network and processing, even one that fails."
+[[linhas]]
+n = 8
+faz = "Decides how many are served."
+porque = "Above 100 together, none. This is the point at which the stampede keeps the service down."
+[[linhas]]
+n = 9
+faz = "Goes through those who were not served."
+porque = "The slice skips the ones that got through."
+[[linhas]]
+n = 10
+faz = "Doubles the window, with a cap of 32 seconds."
+porque = "The wait grows to give the service time."
+[[linhas]]
+n = 11
+faz = "Draws a value inside the window, or uses the whole window."
+porque = "Without jitter, all 300 work out exactly the same number."
+[[linhas]]
+n = 12
+faz = "Books the next attempt."
+porque = "`setdefault` creates the list for that second if it does not exist yet."
+[[linhas]]
+n = 13
+faz = "Checks whether the schedule is empty."
+porque = "Nobody left waiting means recovery."
+[[linhas]]
+n = 14
+faz = "Reports the second and the total sends."
+porque = "Both numbers measure the cost of the failure."
+[[linhas]]
+n = 15
+faz = "Reports that time ran out."
+porque = "Getting here means the service got stuck in the outage."
+[[linhas]]
+n = 17
+faz = "Runs without jitter."
+porque = "This is the case that looks careful and fails."
+[[linhas]]
+n = 18
+faz = "Runs with jitter."
+porque = "The capacity of the service has not changed."
+
+[quebre]
+intro = "Each layer of the system decided, on its own, to try 3 times. There are three layers before the database, which is down."
+codigo = '''
+database_calls = 0
+
+def call(layers):
+    global database_calls
+    if layers == 0:
+        database_calls += 1
+        return False
+    return any(call(layers - 1) for _ in range(3))
+
+call(3)
+print("One click made", database_calls, "calls to the database")
+'''
+ler = "There is no error on the screen, and the number is 27. Each layer multiplies the attempts of the layer above: 3 × 3 × 3. The database, which was already struggling, gets 27 times the normal load."
+conserto = '''
+database_calls = 0
+
+def call(layers, attempts):
+    global database_calls
+    if layers == 0:
+        database_calls += 1
+        return False
+    return any(call(layers - 1, 1) for _ in range(attempts))
+
+call(3, attempts=3)
+print("One click made", database_calls, "calls to the database")
+'''
+porque = "Only the outer layer retries; the others try once and return the error. The total drops to 3. The choice of layer belongs to the whole architecture, not to each team."
+
+[agora]
+pedido = "A **retry budget** limits the retries to a share of the new requests. 1,000 requests arrive and all of them fail. Compare the total sends with up to 2 retries per request, without a budget, and with a budget of 10%."
+dica = "The budget is a number that goes down with every retry. When it reaches zero, the error goes back to the caller."
+solucao = '''
+def send(requests, budget):
+    sent = 0
+    for _ in range(requests):
+        sent += 1
+        for _ in range(2):
+            if budget > 0:
+                budget -= 1
+                sent += 1
+    return sent
+
+print("no budget:", send(1000, budget=float("inf")))
+print("with 10%:", send(1000, budget=100))
+'''
+explica = "That is 3,000 sends without a budget and 1,100 with one. In a small failure, there is budget to spare and retries help. In a general outage, it runs out quickly and the service gets only 10% more."
+
+[lembrar]
+resumo = "Spread the retries, repeat in one layer only and put a cap on the total."
+[[lembrar.perguntas]]
+p = "Why is doubling the wait not enough on its own?"
+r = "Clients that failed together work out the same wait and come back together. Jitter breaks the synchrony."
+[[lembrar.perguntas]]
+p = "Four layers with 2 attempts each. How many calls reach the end?"
+r = "Up to 16, or 2 multiplied by itself four times."
+[[lembrar.perguntas]]
+p = "Which operation should not be retried without care?"
+r = "One that causes an effect, such as a payment. It needs a key that lets the service recognise the repeat."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson, Aghayev, Charapko and Zhu (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "Failures that persist after the first cause is gone, sustained by the load itself, such as that of retries. DOI 10.1145/3458336.3465286."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Well-Architected: Control and limit retry calls"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html"
+apoia = "Growing waits, jitter, a limit on attempts and the risk of retrying in several layers."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "The gate can handle the queue, but not the crowd at once"
+como = "Illustration. At the top, everyone arrives at the same whistle and the gate jams. At the bottom, the same dots arrive spaced out and get through."
+alt = "Two identical gates: at the top nine dots together hit a cross; at the bottom the dots arrive in a line and get through"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#fb8b8b"><circle cx="190" cy="48" r="8"/><circle cx="210" cy="48" r="8"/><circle cx="230" cy="48" r="8"/><circle cx="190" cy="68" r="8"/><circle cx="210" cy="68" r="8"/><circle cx="230" cy="68" r="8"/><circle cx="190" cy="88" r="8"/><circle cx="210" cy="88" r="8"/><circle cx="230" cy="88" r="8"/></g><g fill="#c084fc"><rect x="262" y="24" width="14" height="28"/><rect x="262" y="84" width="14" height="28"/><rect x="262" y="146" width="14" height="28"/><rect x="262" y="206" width="14" height="28"/></g><path d="M256 55L282 81M282 55L256 81" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/><text x="88" y="62" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">no jitter</text><text x="88" y="84" text-anchor="middle" font-size="16" fill="#a9b7c6">back together</text><path d="M160 190H372" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(372.0 190.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 190H372"/></circle><g fill="#34d399"><circle cx="185" cy="190" r="8"/><circle cx="232" cy="190" r="8"/><circle cx="306" cy="190" r="8"/></g><text x="80" y="184" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">with jitter</text><text x="80" y="206" text-anchor="middle" font-size="16" fill="#a9b7c6">back in turns</text><text x="335" y="75" text-anchor="middle" font-size="16" fill="#fb8b8b">jammed</text><text x="335" y="172" text-anchor="middle" font-size="16" fill="#34d399">through</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "quebre"
+titulo = "Three insistent layers turn 1 click into 27 calls"
+como = "Bar chart. Each bar is the number of calls that reach that layer when all of them try 3 times."
+alt = "Bars: click 1, service 3, stock 9, database 27"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"calls per layer","x":["Click","Service","Stock","Database"],"series":[{"name":"Calls","values":[1,3,9,27]}]}
+'''

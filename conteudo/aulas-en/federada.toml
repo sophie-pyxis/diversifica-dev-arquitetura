@@ -1,0 +1,171 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "With federated identity, the cloud trusts whoever already knows the person or the program. It checks the statement it receives and hands over a short-lived credential, without creating another password."
+imagine = """
+At a conference, you show your ID at reception and get a wristband that lasts one day. The steward at each room looks at the wristband: the right event, the right date, the right room. They do not keep a password of yours.
+
+If the wristband gets lost, it stops working that night. A copy of the room key would work until someone changed the lock.
+"""
+
+[preveja]
+intro = """
+A publishing robot wants to get into a choir's cloud account. The service that runs the robot issues a signed badge with three pieces of data: the **issuer**, who makes the statement; the **audience**, who the badge was made for; and the **subject**, who it is about.
+
+The code is a model in Python. It assumes that the badge's signature and expiry date have already been checked, two checks that the real service always makes.
+"""
+codigo = '''
+rule = {
+    "issuer": "https://robots.example",
+    "audience": "cloud",
+    "subject": "repo:choir/site:branch:main",
+}
+
+def sign_in(badge):
+    for field, expected in rule.items():
+        if badge[field] != expected:
+            return f"refused, {field} does not match"
+    return "credential for 1 hour"
+
+main_branch = dict(rule)
+draft = {**rule, "subject": "repo:choir/site:branch:draft"}
+print("main:", sign_in(main_branch))
+print("draft:", sign_in(draft))
+'''
+pergunta = "The badge for the draft branch is genuine and comes from the same issuer. Does it get in: yes or no?"
+resposta = "No. The issuer and the audience match, but the subject is another branch. A genuine badge only proves who someone is. The rule decides whether that identity may use this account."
+
+[rodar]
+intro = "Look at `draft` next to `rule`: only one field differs."
+
+[[linhas]]
+n = 1
+faz = "Opens the trust rule."
+porque = "It is kept in the cloud. It takes the place of the password."
+[[linhas]]
+n = 2
+faz = "Says which issuer the account accepts badges from."
+porque = "A badge signed by another company is not valid here."
+[[linhas]]
+n = 3
+faz = "Says who the badge must have been made for."
+porque = "A badge made for another service cannot be reused."
+[[linhas]]
+n = 4
+faz = "Says who the badge must be about."
+porque = "Repository and branch together. The text format is made up; each issuer has its own."
+[[linhas]]
+n = 7
+faz = "Creates the sign-in function."
+porque = "Its role is that of the steward at the door."
+[[linhas]]
+n = 8
+faz = "Goes through the three fields of the rule."
+porque = "All three have to match."
+[[linhas]]
+n = 9
+faz = "Compares the badge with the expected value."
+porque = "The comparison is exact, letter by letter."
+[[linhas]]
+n = 10
+faz = "Refuses and says which field failed."
+porque = "In the internal log, this speeds up the investigation."
+[[linhas]]
+n = 11
+faz = "Hands over a credential with a time limit."
+porque = "If it leaks, it stops working on its own."
+[[linhas]]
+n = 13
+faz = "Builds the badge for the main branch."
+porque = "It is a copy of the rule, so everything matches."
+[[linhas]]
+n = 14
+faz = "Builds the badge for the draft branch."
+porque = "It changes the subject only."
+[[linhas]]
+n = 15
+faz = "Tests the main branch."
+porque = "This is the path that should work."
+[[linhas]]
+n = 16
+faz = "Tests the draft."
+porque = "Testing the refusal matters as much as testing the way in."
+
+[quebre]
+intro = "To avoid writing one subject per project, someone swapped the exact comparison for a **wildcard**, the `*` that accepts any text."
+codigo = '''
+from fnmatch import fnmatchcase
+
+accepted_subject = "repo:*"
+for badge in ["repo:choir/site:branch:main", "repo:stranger/test:branch:x"]:
+    print(badge, "gets in?", fnmatchcase(badge, accepted_subject))
+'''
+ler = "Both show `True`. The second repository does not belong to the choir. Because the issuer serves the whole world, anyone with a repository there gets a genuine badge and enters the account."
+conserto = '''
+from fnmatch import fnmatchcase
+
+accepted_subject = "repo:choir/site:branch:main"
+for badge in ["repo:choir/site:branch:main", "repo:stranger/test:branch:x"]:
+    print(badge, "gets in?", fnmatchcase(badge, accepted_subject))
+'''
+porque = "With no password to keep, the trust condition became the control. It needs the same scrutiny a password would. Write down the owner, the repository and the branch."
+
+[agora]
+pedido = "The choir has two accounts. The test account accepts any branch of the `choir/site` repository. The production account accepts only the `main` branch. Write both conditions and test them with three badges: the main branch, a draft and someone else's repository."
+dica = "The wildcard can appear at the end, after the full repository name."
+solucao = '''
+from fnmatch import fnmatchcase
+
+accounts = {"test": "repo:choir/site:branch:*", "production": "repo:choir/site:branch:main"}
+badges = ["repo:choir/site:branch:main", "repo:choir/site:branch:draft", "repo:other/site:branch:main"]
+for badge in badges:
+    enters = [account for account, accepted in accounts.items() if fnmatchcase(badge, accepted)]
+    print(badge, "->", enters)
+'''
+explica = "The main branch gets into both accounts, the draft into the test one only, and someone else's repository into none. A single condition for both accounts would have to be too broad for production."
+
+[lembrar]
+resumo = "The cloud checks issuer, audience and subject, and swaps the badge for a credential that expires."
+[[lembrar.perguntas]]
+p = "What does federation take out of your vault?"
+r = "The robot's long-lived password or key in each account."
+[[lembrar.perguntas]]
+p = "Someone leaves the team. Why does federation help?"
+r = "Access is switched off in one place, the identity service. Credentials already issued still work until they expire, so their lifetime matters."
+[[lembrar.perguntas]]
+p = "The identity service is down. What now?"
+r = "Almost nobody can sign in. That is why there is an emergency account outside federation, with a second factor, kept safe and with its use monitored."
+
+[[fontes]]
+tipo = "norma"
+texto = "Temoshok and others (2025), Digital identity guidelines: federation and assertions, NIST SP 800-63C-4"
+url = "https://doi.org/10.6028/NIST.SP.800-63C-4"
+apoia = "The rules for issuing and checking identity assertions between organisations. DOI 10.6028/NIST.SP.800-63C-4."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS IAM: OIDC federation"
+url = "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html"
+apoia = "The program exchanges a token from an external provider for temporary credentials."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS IAM: Identity providers and federation"
+url = "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html"
+apoia = "Using an identity provider instead of creating users in the account."
+
+[[visuais]]
+id = "pulseira"
+secao = "imagine"
+titulo = "The steward checks three facts, and none is a password"
+como = "Illustration. The wristband shows who issued it, for which event and whose it is. Each tick is a check. At the end, the room opens for one day."
+alt = "A wristband with three checked fields, issuer, audience and subject, next to an open door with a clock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="34" width="232" height="150" rx="40" fill="#322a46" stroke="#c084fc" stroke-width="3"/><circle cx="28" cy="109" r="6" fill="#c084fc"/><text x="70" y="76" text-anchor="start" font-size="19" fill="#e6edf3" font-weight="700">issuer</text><path d="M190 70L197.5 78.0L210 62.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="70" y="118" text-anchor="start" font-size="19" fill="#e6edf3" font-weight="700">audience</text><path d="M190 112L197.5 120.0L210 104.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="70" y="160" text-anchor="start" font-size="19" fill="#e6edf3" font-weight="700">subject</text><path d="M190 154L197.5 162.0L210 146.0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 109H288" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(288.0 109.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M250 109H288"/></circle><rect x="296" y="40" width="80" height="144" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M296 40L330 56V196L296 184Z" fill="#8a5a35" stroke="#34d399" stroke-width="2"/><circle cx="322" cy="126" r="4" fill="#facc15"/><circle cx="354" cy="84" r="15" fill="#0f1419" stroke="#e6edf3" stroke-width="2.5"/><path d="M354 74V84L361 89" stroke="#e6edf3" stroke-width="2.5" fill="none"/><text x="130" y="222" text-anchor="middle" font-size="17" fill="#c084fc">signed statement</text><text x="330" y="222" text-anchor="middle" font-size="17" fill="#34d399">lasts one day</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "The robot swaps the badge for a short credential"
+como = "Sequence. Read from top to bottom. The robot never sends a password: it asks for the badge, presents it and receives the credential."
+alt = "The robot asks the issuer for a badge, gets it, presents it to the cloud and gets a one-hour credential"
+spec = '''
+{"type":"sequence","title":"","represents":"the robot signing in","width":560,"tipos":{"app":"Program","platform":"Who states","gold":"Who trusts"},"participants":[{"id":"e","label":"Issuer","kind":"platform"},{"id":"r","label":"Robot","kind":"app"},{"id":"n","label":"Cloud","kind":"gold"}],"messages":[{"from":"r","to":"e","label":"asks for badge","kind":"sync"},{"from":"e","to":"r","label":"signed badge","kind":"return"},{"from":"r","to":"n","label":"shows badge","kind":"sync"},{"from":"n","to":"r","label":"valid 1 hour","kind":"return"}]}
+'''

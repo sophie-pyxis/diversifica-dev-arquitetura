@@ -1,0 +1,154 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A subnet is public when its route table leads to an internet gateway. The name someone gave it changes nothing."
+imagine = """
+In a theatre, the box office has a door to the street. The dressing room has a door to the corridor only. People in the dressing room can order food: someone from the crew goes out, fetches it and comes back. From the street, nobody knocks directly on the dressing room.
+
+If someone opens a door from the dressing room to the pavement, the sign still says "dressing room", and the place has become an entrance.
+"""
+
+[preveja]
+intro = """
+A **VPC** is your isolated network in AWS. The **internet gateway** connects the VPC to the internet in both directions. The **NAT gateway** lets the private part start connections to the outside and does not accept connections started from outside.
+
+The code divides the network and classifies each part by its default route. It is only arithmetic: no network is created.
+"""
+codigo = '''
+from ipaddress import ip_network
+
+names = ["public-a", "private-a", "private-b", "data-a"]
+blocks = list(ip_network("10.20.0.0/16").subnets(new_prefix=24))[:4]
+default_route = {"public-a": "internet gateway", "private-a": "NAT", "private-b": "internet gateway"}
+
+for name, block in zip(names, blocks):
+    door = default_route.get(name, "none")
+    kind = "PUBLIC" if door == "internet gateway" else "private"
+    print(f"{name} {block}: {kind}, way out: {door}")
+'''
+pergunta = "Is the `private-b` subnet public or private?"
+resposta = "Public. Its default route goes to the internet gateway. Someone copied the wrong table, and the name went on saying private. A machine there would still need a public address and a rule that accepts the traffic to be reached, but one of the barriers is already gone."
+
+[rodar]
+intro = "Compare the name with the kind on each line of output. One of them lies."
+
+[[linhas]]
+n = 1
+faz = "Brings in the address block tool."
+porque = "It guarantees parts that do not overlap."
+[[linhas]]
+n = 3
+faz = "Lists the names of the subnets."
+porque = "The letter at the end shows the zone. Each subnet sits in a single zone."
+[[linhas]]
+n = 4
+faz = "Cuts the network into `/24` blocks and uses the first four."
+porque = "A `/16` holds 256 `/24` blocks. There is room to grow."
+[[linhas]]
+n = 5
+faz = "Says where each default route goes."
+porque = "This is the line that decides what is public."
+[[linhas]]
+n = 7
+faz = "Pairs each name with its block."
+porque = "`zip` stops at the shorter list."
+[[linhas]]
+n = 8
+faz = "Looks up the way out, or uses `none`."
+porque = "A database usually has no way out to the internet."
+[[linhas]]
+n = 9
+faz = "Classifies by the route."
+porque = "The rule never looks at the name."
+[[linhas]]
+n = 10
+faz = "Shows block, kind and way out."
+porque = "A check like this fits into the test of every network change."
+
+[quebre]
+intro = "The team asked for one more subnet and chose a block that looked free. `moto` imitates the AWS response."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    ec2 = boto3.client("ec2", region_name="us-east-1")
+    network = ec2.create_vpc(CidrBlock="10.20.0.0/16")["Vpc"]["VpcId"]
+    ec2.create_subnet(VpcId=network, CidrBlock="10.20.0.0/24")
+    ec2.create_subnet(VpcId=network, CidrBlock="10.20.0.128/25")
+'''
+ler = "The last line has `InvalidSubnet.Conflict`: the block conflicts with another subnet. The `/24` runs from 0 to 255, and the requested `/25` starts at 128, inside it."
+conserto = '''
+import boto3
+from ipaddress import ip_network
+from moto import mock_aws
+
+used = [ip_network("10.20.0.0/24")]
+free = next(b for b in ip_network("10.20.0.0/16").subnets(new_prefix=25)
+            if not any(b.overlaps(u) for u in used))
+with mock_aws():
+    ec2 = boto3.client("ec2", region_name="us-east-1")
+    network = ec2.create_vpc(CidrBlock="10.20.0.0/16")["Vpc"]["VpcId"]
+    new = ec2.create_subnet(VpcId=network, CidrBlock=str(free))["Subnet"]
+    print(new["CidrBlock"], "with", new["AvailableIpAddressCount"], "free addresses")
+'''
+porque = "The program looks for the first block that does not overlap the used ones. That is 128 addresses minus 5 reserved by AWS. The emulator checks the blocks, but carries no traffic: a wrong route or a closed port does not show up here."
+
+[agora]
+pedido = "A zonal NAT gateway lives in one zone. Compare two designs with private subnets in zones a and b: a single NAT, in zone a; and one NAT per zone. Zone a goes down. Which subnets that are still standing lose their way out?"
+dica = "For each zone, keep the zone of the NAT it uses."
+solucao = '''
+designs = {"one NAT": {"a": "a", "b": "a"}, "one per zone": {"a": "a", "b": "b"}}
+lost = "a"
+for name, nat_used in designs.items():
+    standing = [zone for zone in nat_used if zone != lost]
+    cut_off = [zone for zone in standing if nat_used[zone] == lost]
+    print(f"{name}: standing {standing}, cut off {cut_off}")
+'''
+explica = "With a single NAT, zone b is standing and cut off. With one per zone, it carries on. The price is paying for one more gateway. AWS now also offers a regional NAT, which spreads across zones by itself; check its cost and behaviour before choosing."
+
+[lembrar]
+resumo = "Read the route, not the name; and put the way out in the same zone as whoever uses it."
+[[lembrar.perguntas]]
+p = "What does the NAT gateway let through?"
+r = "Connections started from inside and their responses. Nobody outside can start one."
+[[lembrar.perguntas]]
+p = "Where does the zonal NAT gateway that serves private subnets sit?"
+r = "In a public subnet, because it needs the route to the internet gateway."
+[[lembrar.perguntas]]
+p = "A private program reads a lot of data from S3. Does the traffic have to go through the NAT?"
+r = "No. A gateway endpoint creates a direct route to S3, without going through the NAT or paying its processing charge."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1918: Address Allocation for Private Internets"
+url = "https://www.rfc-editor.org/rfc/rfc1918"
+apoia = "The address ranges for private networks, including 10.0.0.0/8."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: NAT gateway basics"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html"
+apoia = "Each zonal NAT gateway sits in one zone; without one per zone, its loss cuts off the others."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Regional NAT gateways"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html"
+apoia = "The regional option, which expands across zones."
+
+[[visuais]]
+id = "planta"
+secao = "imagine"
+titulo = "The door to the street makes the subnet public"
+como = "Illustration. The arrow at the top goes both ways: the internet reaches the public part. The private part only goes out, through the NAT. The data has no door."
+alt = "Internet connected both ways to the public subnet with the NAT; the private subnet goes out through the NAT; the data subnet has no link to the outside"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><rect x="110" y="8" width="180" height="36" rx="9" fill="#22303d" stroke="#e6edf3" stroke-width="2"/><text x="200.0" y="31.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">internet</text><rect x="20" y="70" width="360" height="222" rx="14" fill="#131b26" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="7 5"/><text x="362" y="90" text-anchor="end" font-size="16" fill="#a9b7c6">VPC</text><rect x="40" y="98" width="320" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="56" y="129" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">public</text><rect x="250" y="106" width="90" height="34" rx="9" fill="#3a3413" stroke="#facc15" stroke-width="2"/><text x="295.0" y="128.9" text-anchor="middle" font-size="17" fill="#e6edf3" font-weight="700">NAT</text><path d="M150 98V46" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(150.0 46.0) rotate(-90)"/><path d="M130 44V96" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#34d399" transform="translate(130.0 96.0) rotate(90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 44V96"/></circle><path d="M295 104V46" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(295.0 46.0) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M295 104V46"/></circle><rect x="40" y="170" width="320" height="50" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="56" y="201" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">private</text><path d="M295 184V142" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(295.0 142.0) rotate(-90)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.4s" begin="-0.5s" repeatCount="indefinite" path="M295 184V142"/></circle><text x="230" y="201" text-anchor="middle" font-size="16" fill="#a9b7c6">only out</text><rect x="40" y="234" width="320" height="46" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="56" y="263" text-anchor="start" font-size="18" fill="#e6edf3" font-weight="700">data</text><text x="250" y="263" text-anchor="middle" font-size="16" fill="#a9b7c6">no way out</text></svg>
+'''
+[[visuais]]
+id = "rotas"
+secao = "linhas"
+titulo = "Three targets for the default route, three kinds of subnet"
+como = "Matrix. Read the row for the default route and see what it allows. The subnet's name does not appear."
+alt = "With an internet gateway, in and out; with NAT, out only; with no route, neither"
+spec = '''
+{"type":"matrix","title":"","represents":"what each default route allows","width":640,"labelWidth":190,"rows":["Internet gateway","NAT gateway","No route"],"cols":["Starts outwards","Reached from outside"],"cells":{"Internet gateway|Starts outwards":"yes","Internet gateway|Reached from outside":"possible","NAT gateway|Starts outwards":"yes","NAT gateway|Reached from outside":"no","No route|Starts outwards":"no","No route|Reached from outside":"no"},"values":{"yes":"consumer","possible":"gold","no":"risk"},"legend":{"yes":"the route allows it","possible":"with a public address and a rule","no":"the route does not allow it"}}
+'''

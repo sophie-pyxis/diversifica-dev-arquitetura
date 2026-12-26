@@ -1,0 +1,187 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "O grupo de segurança lembra da conversa: se a ida foi aceita, a volta passa. A lista de controle da sub-rede não lembra e precisa de uma regra para cada sentido."
+imagine = """
+O porteiro de um clube reconhece você. Você entrou com ele, então sai sem mostrar nada. A catraca do estacionamento não reconhece ninguém: pede o cartão na entrada e pede de novo na saída.
+
+Os dois protegem. Quem esquece que a catraca não tem memória fica preso lá dentro.
+"""
+
+[preveja]
+intro = """
+Um pedido chega na porta 443. A resposta sai para uma porta alta, sorteada pelo computador de quem pediu. Aqui, é a 50.123.
+
+O **grupo de segurança** fica na interface da máquina e só tem regras de permitir. A **NACL** fica na sub-rede, tem regras numeradas de permitir e negar, e vale a primeira que casar. O código modela os dois; nenhuma rede é tocada.
+"""
+codigo = '''
+grupo = {"entrada": [443]}
+nacl = {"entrada": [(100, 443, 443, True)], "saida": []}
+
+def pela_nacl(sentido, porta):
+    for numero, de, ate, permite in sorted(nacl[sentido]):
+        if de <= porta <= ate:
+            return permite
+    return False
+
+ida, volta = 443, 50123
+print("grupo, ida:  ", ida in grupo["entrada"])
+print("grupo, volta:", ida in grupo["entrada"])
+print("NACL, ida:   ", pela_nacl("entrada", ida))
+print("NACL, volta: ", pela_nacl("saida", volta))
+'''
+pergunta = "Só a entrada na porta 443 foi liberada, nos dois controles. A resposta consegue sair: pelos dois, só pelo grupo ou só pela NACL?"
+resposta = "Só pelo grupo. Ele tem estado: decide sobre a conversa, e a resposta segue a decisão da ida. A NACL avalia a resposta como um pacote novo, não acha regra para a porta 50.123 e nega. Quem fez o pedido vê a página carregar para sempre."
+
+[rodar]
+intro = "Compare a segunda linha da saída com a quarta. As duas falam da mesma resposta."
+
+[[linhas]]
+n = 1
+faz = "Libera a entrada 443 no grupo."
+porque = "Não há regra de saída para a resposta, e não é preciso."
+[[linhas]]
+n = 2
+faz = "Libera a entrada 443 na NACL, com o número 100."
+porque = "A lista de saída está vazia. Muita gente para aqui."
+[[linhas]]
+n = 4
+faz = "Cria a avaliação da NACL."
+porque = "O sentido é um parâmetro porque cada um tem a sua lista."
+[[linhas]]
+n = 5
+faz = "Percorre as regras em ordem de número."
+porque = "`sorted` ordena pelo primeiro valor, o número."
+[[linhas]]
+n = 6
+faz = "Verifica se a porta está na faixa da regra."
+porque = "Uma regra pode cobrir uma porta ou várias."
+[[linhas]]
+n = 7
+faz = "Devolve a decisão da primeira que casar."
+porque = "As regras de número maior não são lidas."
+[[linhas]]
+n = 8
+faz = "Nega se nenhuma casar."
+porque = "Toda NACL termina com uma negação."
+[[linhas]]
+n = 10
+faz = "Define a porta da ida e a da volta."
+porque = "São portas diferentes, e isso surpreende na primeira vez."
+[[linhas]]
+n = 11
+faz = "Verifica a ida no grupo."
+porque = "A 443 está liberada."
+[[linhas]]
+n = 12
+faz = "Repete a decisão da ida para a volta."
+porque = "É assim que o modelo representa a memória do grupo."
+[[linhas]]
+n = 13
+faz = "Verifica a ida na NACL."
+porque = "A regra 100 permite."
+[[linhas]]
+n = 14
+faz = "Verifica a volta na NACL."
+porque = "Outra lista, outra porta, outra decisão."
+
+[quebre]
+intro = "Para barrar um endereço que ataca o serviço, alguém criou uma regra de negar com o número 200."
+codigo = '''
+regras = [
+    (100, "qualquer", "permite"),
+    (200, "198.51.100.7", "nega"),
+]
+def decidir(origem):
+    for numero, de, acao in sorted(regras):
+        if de in ("qualquer", origem):
+            return f"{acao} pela regra {numero}"
+
+print(decidir("198.51.100.7"))
+'''
+ler = "O atacante continua passando: `permite pela regra 100`. A regra de permitir tem número menor, casa com qualquer origem e encerra a busca. A 200 está escrita e nunca é lida."
+conserto = '''
+regras = [
+    (90, "198.51.100.7", "nega"),
+    (100, "qualquer", "permite"),
+]
+def decidir(origem):
+    for numero, de, acao in sorted(regras):
+        if de in ("qualquer", origem):
+            return f"{acao} pela regra {numero}"
+
+print(decidir("198.51.100.7"))
+print(decidir("203.0.113.9"))
+'''
+porque = "A negação específica recebeu um número menor que a permissão geral. Deixe espaço entre os números, como 100, 200, 300, para encaixar regras depois. No grupo de segurança esse bloqueio não existiria: ele não tem regra de negar."
+
+[agora]
+pedido = """
+Um parceiro precisa chamar **um** serviço seu. Com o peering, você abre rota entre as redes. Com o **PrivateLink**, ele cria um endpoint na rede dele que leva só a esse serviço, e a conexão começa sempre do lado dele.
+
+Compare quantos endereços seus passam a ter rota em cada caso, para uma rede `/16`. Depois diga quem pode iniciar a conexão.
+"""
+dica = "`ip_network(...).num_addresses` dá o tamanho da rede. No endpoint, o alvo é um só."
+solucao = '''
+from ipaddress import ip_network
+
+minha_rede = ip_network("10.20.0.0/16")
+opcoes = {
+    "peering": (minha_rede.num_addresses, ["parceiro", "eu"]),
+    "PrivateLink": (1, ["parceiro"]),
+}
+for nome, (alvos, iniciam) in opcoes.items():
+    print(f"{nome}: rota para {alvos}, inicia: {' ou '.join(iniciam)}")
+'''
+explica = "São 65.536 endereços contra um serviço. Com o peering, os grupos de segurança ainda filtrariam, e um erro neles exporia muito mais. O PrivateLink reduz o que pode dar errado, e cobra por isso: há preço por endpoint e por volume."
+
+[lembrar]
+resumo = "Grupo de segurança em cada máquina, NACL como reforço na sub-rede, PrivateLink para quem vem de fora."
+[[lembrar.perguntas]]
+p = "Qual dos dois aceita regra de negar?"
+r = "A NACL. O grupo de segurança só permite; o que não foi permitido fica de fora."
+[[lembrar.perguntas]]
+p = "Como deixar só a aplicação falar com o banco, se as máquinas mudam de endereço?"
+r = "A regra do banco cita o grupo de segurança da aplicação no lugar de um endereço. Uma máquina nova nesse grupo já entra na regra."
+[[lembrar.perguntas]]
+p = "Um parceiro usa os mesmos endereços que você. O que dá para fazer?"
+r = "Peering não é possível. O PrivateLink funciona, porque o parceiro fala com um endereço da própria rede."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Security groups"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+apoia = "O grupo tem estado: a resposta de um pedido permitido passa."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon VPC: Network ACLs"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+apoia = "A NACL não tem estado e avalia as regras a partir do menor número."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS PrivateLink: Share your services"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"
+apoia = "O fornecedor publica o serviço, e o consumidor cria o endpoint na própria rede."
+[[fontes]]
+tipo = "norma"
+texto = "Scarfone e Hoffman (2009), Guidelines on firewalls and firewall policy, NIST SP 800-41 rev. 1"
+url = "https://doi.org/10.6028/NIST.SP.800-41r1"
+apoia = "Os tipos de filtro de rede, com e sem memória da conexão. DOI 10.6028/NIST.SP.800-41r1."
+
+[[visuais]]
+id = "memoria"
+secao = "imagine"
+titulo = "O porteiro lembra; a catraca pede o cartão de novo"
+como = "Ilustração. Em cima, o grupo de segurança: a volta passa. Embaixo, a NACL sem regra de saída: a volta para na barreira."
+alt = "Duas faixas com ida e volta; na do grupo de segurança as duas setas passam, na da NACL a seta de volta termina em um X"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="200" y="22" text-anchor="middle" font-size="18" fill="#34d399" font-weight="700">grupo de segurança</text><rect x="188" y="34" width="24" height="86" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M30 58H366" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(366.0 58.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M30 58H366"/></circle><text x="70" y="50" text-anchor="middle" font-size="16" fill="#facc15">ida 443</text><path d="M370 98H34" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(34.0 98.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M370 98H34"/></circle><text x="300" y="88" text-anchor="middle" font-size="16" fill="#6aaeff">volta 50123</text><path d="M81 114L87.75 121.2L99 106.8" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="142" text-anchor="middle" font-size="18" fill="#fb8b8b" font-weight="700">NACL</text><rect x="188" y="154" width="24" height="86" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M30 178H366" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(366.0 178.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M30 178H366"/></circle><text x="70" y="170" text-anchor="middle" font-size="16" fill="#facc15">ida 443</text><path d="M370 218H232" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#6aaeff" transform="translate(232.0 218.0) rotate(180)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M370 218H232"/></circle><text x="300" y="208" text-anchor="middle" font-size="16" fill="#6aaeff">volta 50123</text><path d="M189 207L211 229M211 207L189 229" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "lugares"
+secao = "lembrar"
+titulo = "Cada controle tem o seu lugar no caminho"
+como = "Árvore. No alto, o filtro que vale para a sub-rede inteira. Abaixo, o filtro de cada máquina. Um pacote só chega ao pé se passar por todos os que estão acima."
+alt = "NACL da sub-rede no alto; abaixo, o grupo do serviço leva ao serviço e o grupo do banco leva ao banco"
+spec = '''
+{"type":"tree","title":"","represents":"quem alcança o quê","tipos":{"control":"Filtro","app":"Máquina","gold":"Dados"},"nodes":[{"id":"n","label":"NACL da sub-rede","kind":"control"},{"id":"a","label":"Grupo do serviço","parent":"n","kind":"control"},{"id":"b","label":"Grupo do banco","parent":"n","kind":"control"},{"id":"s","label":"Serviço","parent":"a","kind":"app"},{"id":"d","label":"Banco","parent":"b","kind":"gold"}]}
+'''

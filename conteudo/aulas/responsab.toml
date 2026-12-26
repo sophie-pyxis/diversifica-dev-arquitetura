@@ -1,0 +1,143 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "A empresa de nuvem protege a estrutura que ela opera. Você protege o que coloca e configura nela, e a linha entre os dois muda com o serviço."
+imagine = """
+Em um prédio, a administração cuida do elevador, do telhado e do portão. Dentro do apartamento, quem tranca a porta é a moradora.
+
+Se a moradora deixa a porta aberta, o portão novo não ajuda. E, se o elevador quebra, não adianta ela trocar a própria fechadura. Há também o que é dos dois: na pintura, o prédio cuida da fachada e ela cuida da sala.
+"""
+
+[preveja]
+intro = "Um posto de saúde usa três serviços alugados. Chegaram quatro alertas no mesmo dia. O código decide quem age em cada um. **Correção** é a atualização que fecha uma falha de segurança."
+codigo = '''
+suas = {
+    "IaaS": ["acesso", "programa", "sistema"],
+    "PaaS": ["acesso", "programa"],
+    "SaaS": ["acesso"],
+}
+alertas = [("IaaS", "sistema"), ("PaaS", "sistema"), ("PaaS", "acesso"), ("SaaS", "acesso")]
+
+for modelo, camada in alertas:
+    quem = "você" if camada in suas[modelo] else "a empresa de nuvem"
+    print(f"{modelo}, falha em {camada}: age {quem}")
+'''
+pergunta = "Em quantos dos quatro alertas quem age é o posto de saúde: 1, 2 ou 3?"
+resposta = "Em 3. A falha no sistema é do posto no IaaS e da empresa no PaaS. As duas falhas de acesso são do posto, mesmo no SaaS, porque foi ele que decidiu quem entra."
+
+[rodar]
+intro = "Compare os dois alertas com `sistema`. A camada é a mesma; o que muda é a lista consultada em `suas[modelo]`."
+
+[[linhas]]
+n = 1
+faz = "Abre o dicionário das responsabilidades."
+porque = "Escrever a divisão evita discutir no meio de um incidente."
+[[linhas]]
+n = 2
+faz = "No IaaS, três camadas são suas."
+porque = "Você escolheu e instalou o sistema, então corrige também."
+[[linhas]]
+n = 3
+faz = "No PaaS, o sistema sai da lista."
+porque = "A empresa opera o sistema. O programa e as bibliotecas dele continuam seus."
+[[linhas]]
+n = 4
+faz = "No SaaS, sobra o acesso."
+porque = "Contas, permissões e dados são decisão de quem usa."
+[[linhas]]
+n = 6
+faz = "Junta os quatro alertas do dia."
+porque = "Cada par diz o modelo e a camada da falha."
+[[linhas]]
+n = 8
+faz = "Percorre os alertas."
+porque = "A mesma pergunta vale para todos."
+[[linhas]]
+n = 9
+faz = "Procura a camada na lista daquele modelo."
+porque = "A resposta depende dos dois valores, nunca só do nome do serviço."
+[[linhas]]
+n = 10
+faz = "Mostra quem precisa agir."
+porque = "Um alerta sem responsável fica parado."
+
+[quebre]
+intro = "A equipe parte de uma premissa comum: \"se é gerenciado, a empresa resolve\". O código só avisa sobre IaaS."
+codigo = '''
+alertas = [("IaaS", "sistema sem correção"), ("PaaS", "banco aberto ao público"), ("SaaS", "admin sem segundo fator")]
+
+avisos = [texto for modelo, texto in alertas if modelo == "IaaS"]
+print("Para o posto resolver:", avisos)
+print("Ninguém olhou:", len(alertas) - len(avisos))
+'''
+ler = "O programa roda e a lista parece em ordem, com um item. Mas dois alertas sumiram, e os dois são configuração de acesso. A empresa não vai fechar um banco que o próprio cliente abriu."
+conserto = '''
+alertas = [("IaaS", "sistema", "sem correção"), ("PaaS", "acesso", "banco aberto"), ("SaaS", "acesso", "admin sem segundo fator")]
+da_empresa = {("PaaS", "sistema"), ("SaaS", "sistema"), ("SaaS", "programa")}
+
+avisos = [texto for modelo, camada, texto in alertas if (modelo, camada) not in da_empresa]
+print("Para o posto resolver:", avisos)
+print("Ninguém olhou:", len(alertas) - len(avisos))
+'''
+porque = "A regra virou o contrário: tudo é seu, exceto o que está escrito como da empresa. Um caso novo e não previsto cai na sua lista em vez de desaparecer."
+
+[agora]
+pedido = "O posto passou a usar uma função, um trecho de código que a nuvem executa quando chega um evento. Acrescente `FaaS`: acesso e programa são seus, runtime e sistema são da empresa. Decida quem age em três alertas: biblioteca vulnerável no código, runtime vulnerável e permissão larga demais."
+dica = "A biblioteca que você instalou faz parte da camada `programa`."
+solucao = '''
+suas = {"FaaS": {"acesso", "programa"}}
+alertas = {
+    "biblioteca vulnerável": "programa",
+    "runtime vulnerável": "runtime",
+    "permissão larga": "acesso",
+}
+for alerta, camada in alertas.items():
+    print(alerta, "->", "você" if camada in suas["FaaS"] else "a empresa de nuvem")
+'''
+explica = "Dois dos três são seus. Função sem servidor à vista ainda tem código, bibliotecas e permissões. E, quando a versão do runtime sai de suporte, trocar de versão também passa a ser tarefa sua."
+
+[lembrar]
+resumo = "A responsabilidade segue o controle: se você pode mudar, você responde."
+[[lembrar.perguntas]]
+p = "Quem corrige o sistema operacional de uma máquina virtual alugada?"
+r = "Você. A empresa corrige o que está abaixo: o equipamento e a camada que divide a máquina física."
+[[lembrar.perguntas]]
+p = "O que é um controle compartilhado?"
+r = "Um trabalho que as duas partes fazem, cada uma na sua camada. Correção de falhas e treinamento de pessoas são exemplos da AWS."
+[[lembrar.perguntas]]
+p = "Contratar um serviço gerenciado passa o risco para o fornecedor?"
+r = "Passa o trabalho de operar a camada. As consequências para quem usa o seu serviço continuam suas, então confira contrato, evidências e configuração."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: Shared Responsibility Model"
+url = "https://aws.amazon.com/compliance/shared-responsibility-model/"
+apoia = "A segurança da nuvem é da AWS e a segurança na nuvem é do cliente; controles herdados e compartilhados."
+[[fontes]]
+tipo = "norma"
+texto = "Jansen e Grance (2011), Guidelines on security and privacy in public cloud computing, NIST SP 800-144"
+url = "https://doi.org/10.6028/NIST.SP.800-144"
+apoia = "A organização que contrata continua responsável pela segurança e pela privacidade dos dados. DOI 10.6028/NIST.SP.800-144."
+[[fontes]]
+tipo = "norma"
+texto = "Mell e Grance (2011), The NIST definition of cloud computing, NIST SP 800-145"
+url = "https://doi.org/10.6028/NIST.SP.800-145"
+apoia = "O que o cliente controla em cada modelo de serviço. DOI 10.6028/NIST.SP.800-145."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "O portão é do prédio; a porta é de quem mora"
+como = "Ilustração. À esquerda, o que a administração cuida. À direita, o apartamento. O ponto passa pelo prédio e alcança a sala, porque a porta ficou aberta."
+alt = "Um prédio com telhado e portão da administração, e um apartamento com a porta aberta por onde alguém entra"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 60L95 20L170 60Z" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="30" y="60" width="130" height="150" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><g fill="#6aaeff"><rect x="48" y="78" width="24" height="24"/><rect x="83" y="78" width="24" height="24"/><rect x="118" y="78" width="24" height="24"/><rect x="48" y="116" width="24" height="24"/><rect x="118" y="116" width="24" height="24"/></g><rect x="83" y="116" width="24" height="24" fill="#facc15"/><rect x="78" y="160" width="34" height="50" fill="#0f1419" stroke="#6aaeff" stroke-width="2"/><path d="M95 160V210M78 185H112" stroke="#6aaeff" stroke-width="2"/><rect x="225" y="50" width="155" height="160" rx="6" fill="#3a3413" stroke="#facc15" stroke-width="2"/><path d="M250 210V120H290V210" fill="#0f1419" stroke="#facc15" stroke-width="2"/><path d="M250 120L232 132V216L250 210Z" fill="#8a5a35" stroke="#facc15" stroke-width="2"/><circle cx="237" cy="172" r="3" fill="#facc15"/><rect x="308" y="150" width="56" height="30" rx="8" fill="#8a5a35"/><rect x="308" y="172" width="56" height="20" rx="4" fill="#a06a40"/><path d="M112 195H272" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M0 0L-11 -6V6Z" fill="#fb8b8b" transform="translate(272.0 195.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M112 195H272"/></circle><text x="95" y="236" text-anchor="middle" font-size="16" fill="#6aaeff">portão: do prédio</text><text x="302" y="236" text-anchor="middle" font-size="16" fill="#facc15">porta: de quem mora</text><text x="302" y="80" text-anchor="middle" font-size="16" fill="#e6edf3" font-weight="700">porta aberta</text></svg>
+'''
+[[visuais]]
+id = "divisao"
+secao = "linhas"
+titulo = "A linha de cima nunca passa para a empresa"
+como = "Matriz. Escolha a coluna do serviço e desça: cada célula diz quem age. FaaS é um termo de mercado, fora da definição do NIST."
+alt = "Acesso é sempre seu. Programa é seu, menos em SaaS. Runtime e sistema são seus só em IaaS. Prédio é sempre da empresa"
+spec = '''
+{"type":"matrix","title":"","represents":"quem age em cada camada","width":640,"labelWidth":170,"rows":["Acesso e dados","Programa","Runtime","Sistema","Prédio e máquina"],"cols":["IaaS","PaaS","FaaS","SaaS"],"cells":{"Acesso e dados|IaaS":"você","Acesso e dados|PaaS":"você","Acesso e dados|FaaS":"você","Acesso e dados|SaaS":"você","Programa|IaaS":"você","Programa|PaaS":"você","Programa|FaaS":"você","Programa|SaaS":"empresa","Runtime|IaaS":"você","Runtime|PaaS":"empresa","Runtime|FaaS":"empresa","Runtime|SaaS":"empresa","Sistema|IaaS":"você","Sistema|PaaS":"empresa","Sistema|FaaS":"empresa","Sistema|SaaS":"empresa","Prédio e máquina|IaaS":"empresa","Prédio e máquina|PaaS":"empresa","Prédio e máquina|FaaS":"empresa","Prédio e máquina|SaaS":"empresa"},"values":{"você":"gold","empresa":"app"},"legend":{"você":"você age","empresa":"a empresa de nuvem age"}}
+'''

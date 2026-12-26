@@ -1,0 +1,173 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "One line of CDK can create many resources and give permissions that you did not write. Whoever releases it needs to know what each construct adds to the template."
+imagine = """
+You order a "basic party" over the phone. The table and the cake arrive, and so do an entertainer, three loudspeakers and a generator that runs all night. It was all in the package, and so is the bill.
+
+The package saves work. Reading the list of what comes in it avoids the surprise.
+"""
+
+[preveja]
+intro = """
+A **construct** is the CDK piece that represents one or more resources. The code does not use the CDK: it models, with data from the documentation read on 26 December 2026, what two constructs create by default.
+
+The `Vpc` network creates public and private subnets in each zone and a NAT gateway in each public subnet. The NAT is charged for.
+"""
+codigo = '''
+from collections import Counter
+
+def vpc(zones, nat_gateways=None):
+    nats = zones if nat_gateways is None else nat_gateways
+    return ["VPC"] + ["Subnet"] * (2 * zones) + ["NatGateway"] * nats
+
+def function():
+    return ["Function", "Role"]
+
+default = Counter(vpc(3) + function())
+reviewed = Counter(vpc(3, nat_gateways=1) + function())
+print("two lines create", default.total(), "resources")
+print("NAT by default:", default["NatGateway"], "| reviewed:", reviewed["NatGateway"])
+print("access role created on its own:", default["Role"])
+'''
+pergunta = "Two constructs, a network with 3 zones and a function. Does the lesson's model count 2, 8 or 12 resources?"
+resposta = "It counts 12: the network, 6 subnets, 3 NAT gateways, the function and its role. The real CDK generates even more, such as route tables and addresses, which the model leaves out."
+
+[rodar]
+intro = "Compare the counters `default` and `reviewed`. One parameter changed, and what changed has a price per hour."
+
+[[linhas]]
+n = 1
+faz = "Brings in the counter."
+porque = "Counting by type shows what a long list hides."
+[[linhas]]
+n = 3
+faz = "Models the network construct."
+porque = "`None` means that nobody chose."
+[[linhas]]
+n = 4
+faz = "Uses one NAT per zone when there is no choice."
+porque = "The default favours availability. It is a good reason, with a cost."
+[[linhas]]
+n = 5
+faz = "Returns the generated resources."
+porque = "There are two subnets per zone, one public and one private."
+[[linhas]]
+n = 7
+faz = "Models the function construct."
+porque = "It looks like a single resource."
+[[linhas]]
+n = 8
+faz = "Returns the function and a role."
+porque = "The function needs an identity to run, so the CDK creates one."
+[[linhas]]
+n = 10
+faz = "Counts what the default creates."
+porque = "This is many people's first release."
+[[linhas]]
+n = 11
+faz = "Counts again with the choice written down."
+porque = "A single NAT costs less and leaves the other zones depending on that one."
+[[linhas]]
+n = 12
+faz = "Shows the total."
+porque = "`total()` adds up all the counts."
+[[linhas]]
+n = 13
+faz = "Compares the NATs."
+porque = "Neither number is wrong. What is wrong is not knowing which one you have."
+[[linhas]]
+n = 14
+faz = "Shows the role that was created."
+porque = "Every permission given to the function goes there."
+
+[quebre]
+intro = "A report only needs to read receipts. The author used `grant_read_write`, because it worked at the first attempt. The lists below summarise the actions in the CDK's open source code."
+codigo = '''
+reading = ["s3:GetObject*", "s3:GetBucket*", "s3:List*"]
+writing = ["s3:PutObject", "s3:Abort*"]
+deleting = ["s3:DeleteObject*"]
+grant_read_write = reading + writing + deleting
+
+extra = [action for action in grant_read_write if action not in reading]
+print("the report can also:", extra)
+'''
+ler = "There is no error, and the report gained `s3:DeleteObject*`. The method's name speaks of reading and writing, and does not warn that deleting comes with it. A defect in the report can now delete receipts."
+conserto = '''
+grant_read = ["s3:GetObject*", "s3:GetBucket*", "s3:List*"]
+forbidden = ("Delete", "Put")
+
+found = [action for action in grant_read if any(p in action for p in forbidden)]
+assert not found, f"extra permission: {found}"
+print("the report only reads:", grant_read)
+'''
+porque = "`grant_read` is enough, and a test stops the permission from growing later. The test looks at the generated actions, so it still holds if someone changes the method or the CDK version."
+
+[agora]
+pedido = "An option that empties the bucket on removal adds a function and a role to the template that nobody asked for. Write a test with the **list of expected types**: if a type outside it appears, it shows which one and how many. Test it with a clean template and with one that received the extras."
+dica = "Use a comprehension over a `Counter`: keep the types that are not in `expected`."
+solucao = '''
+from collections import Counter
+
+expected = {"Bucket", "BucketPolicy"}
+
+def surprises(template):
+    return {kind: n for kind, n in Counter(template).items() if kind not in expected}
+
+clean = ["Bucket", "BucketPolicy"]
+with_extras = clean + ["CustomResource", "Function", "Role"]
+print("clean:", surprises(clean))
+print("with extras:", surprises(with_extras))
+'''
+explica = "Three types appear. They may be acceptable in a test environment and unwanted in production, where the same option would delete the data. The test does not decide for you: it makes the decision happen."
+
+[lembrar]
+resumo = "Count the types, read the permissions and write the choice down instead of accepting the default in silence."
+[[lembrar.perguntas]]
+p = "Which three things do you look for in the generated template?"
+r = "What costs by the hour, what gives permission and what deletes data on removal."
+[[lembrar.perguntas]]
+p = "Is a CDK default bad?"
+r = "No. It was designed for a general case. You need to know whether yours is that case."
+[[lembrar.perguntas]]
+p = "How do you stop a CDK upgrade from changing something unseen?"
+r = "Pin the version, upgrade in a change that does only that and compare the template before and after."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: Amazon EC2 Construct Library"
+url = "https://docs.aws.amazon.com/cdk/api/v2/python/aws_cdk.aws_ec2/README.html"
+apoia = "The NAT gateway created in every public subnet by default, with a charge."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: AWS Lambda Construct Library"
+url = "https://docs.aws.amazon.com/cdk/api/v2/python/aws_cdk.aws_lambda/README.html"
+apoia = "The role generated automatically when none is given."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS CDK: actions of the S3 permission methods"
+url = "https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-s3/lib/perms.ts"
+apoia = "The lists of read, write and delete actions."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Parnin and Williams (2019), The Seven Sins: Security Smells in Infrastructure as Code Scripts"
+url = "https://doi.org/10.1109/ICSE.2019.00033"
+apoia = "Seven insecure patterns common in infrastructure code, among them admin by default. DOI 10.1109/ICSE.2019.00033."
+
+[[visuais]]
+id = "pacote"
+secao = "imagine"
+titulo = "Two lines ordered, 12 resources delivered"
+como = "Illustration. On the left, what you wrote. On the right, what came out of the box. The pink boxes are the ones that tend to surprise."
+alt = "An order with two lines, Vpc and Function, goes into a box from which come a network, six subnets, three NATs, a function and a role"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 60H110V170H14Z" fill="#f3ead2"/><text x="62" y="96" text-anchor="middle" font-size="18" fill="#1d2630" font-weight="700" font-family="ui-monospace, Menlo, monospace">Vpc</text><text x="62" y="132" text-anchor="middle" font-size="17" fill="#1d2630" font-weight="700" font-family="ui-monospace, Menlo, monospace">Function</text><text x="62" y="46" text-anchor="middle" font-size="16" fill="#e6edf3">you ordered</text><path d="M114 115H150" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(150.0 115.0) rotate(0)"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.4s" repeatCount="indefinite" path="M114 115H150"/></circle><path d="M156 86L180 66H222L198 86Z" fill="#a06a40"/><rect x="156" y="86" width="42" height="60" fill="#8a5a35"/><path d="M198 86L222 66V126L198 146Z" fill="#6d4527"/><path d="M226 110H246" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M0 0L-11 -6V6Z" fill="#facc15" transform="translate(246.0 110.0) rotate(0)"/><text x="322" y="26" text-anchor="middle" font-size="16" fill="#e6edf3">you received</text><rect x="252" y="38" width="64" height="32" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="284.0" y="59.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">VPC</text><rect x="322" y="38" width="72" height="32" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="358.0" y="59.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">function</text><rect x="252" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="276" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="300" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="324" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="348" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><rect x="372" y="80" width="20" height="30" rx="9" fill="#16283f" stroke="#6aaeff" stroke-width="2"/><text x="322" y="130" text-anchor="middle" font-size="15" fill="#6aaeff">6 subnets</text><rect x="252" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="274.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><rect x="301" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="323.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><rect x="350" y="142" width="44" height="34" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="372.0" y="164.2" text-anchor="middle" font-size="15" fill="#e6edf3" font-weight="700">NAT</text><text x="322" y="196" text-anchor="middle" font-size="15" fill="#f472b6">charged by the hour</text><rect x="262" y="206" width="120" height="32" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="322.0" y="227.2" text-anchor="middle" font-size="15" fill="#e6edf3">access role</text></svg>
+'''
+[[visuais]]
+id = "acoes"
+secao = "quebre"
+titulo = "Read and write brings delete along"
+como = "Matrix. Read by row: each method and what it allows. The Delete column is the one the name does not mention."
+alt = "grant_read allows reading only; grant_read_write allows reading, writing and deleting"
+spec = '''
+{"type":"matrix","title":"","represents":"what each method allows","width":640,"labelWidth":190,"rows":["grant_read","grant_read_write"],"cols":["Read","Write","Delete"],"cells":{"grant_read|Read":"yes","grant_read|Write":"no","grant_read|Delete":"no","grant_read_write|Read":"yes","grant_read_write|Write":"yes","grant_read_write|Delete":"also"},"values":{"yes":"consumer","no":"app","also":"risk"},"legend":{"yes":"allowed","no":"not included","also":"comes along, not in the name"}}
+'''
