@@ -1,0 +1,179 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Instead of keeping a cloud key, the pipeline proves who it is on every job and receives access that expires soon. Security now depends on the condition written in the cloud: who, exactly, may come in."
+imagine = """
+You are running a festival. You could give a copy of the gate key to every person who works there. Anyone who leaves the team keeps the key, and nobody knows how many copies exist.
+
+The other way is a ticket with a name, a gate and a time, printed on the spot. At the entrance, someone checks that the issuer is trusted and that the details match the list. At the end of the night, the paper opens nothing. But if the list says "anyone from the company", the pretty ticket does not help.
+"""
+
+[preveja]
+intro = "**OIDC**, short for OpenID Connect, is a standard for proving identity with a signed token, as in the login lessons. Here the job proves who it is, not a person. The `sub` field says which repository and which environment it came from. The model compares the facts as the cloud would; it does not check signatures or talk to any cloud."
+codigo = '''
+trust = {"aud": "example-cloud", "sub": "repo:alameda/statements:environment:production"}
+jobs = {
+    "approved release": "repo:alameda/statements:environment:production",
+    "test branch": "repo:alameda/statements:ref:refs/heads/new-screen",
+    "other repository": "repo:alameda/portal:environment:production",
+}
+for name, sub in jobs.items():
+    token = {"aud": "example-cloud", "sub": sub, "valid_min": 10}
+    accepted = all(token[field] == value for field, value in trust.items())
+    print(f"{name}: {'short access' if accepted else 'refused'}")
+'''
+pergunta = "How many of the three jobs receive access: 1, 2 or 3?"
+resposta = "One: the approved release. The test branch is from the right repository, but it did not go through the production environment. The other repository uses the right environment, but it is another repository."
+
+[rodar]
+intro = "Look at `token` and `trust` on every turn. Access is given only when every requested field matches in full."
+
+[[linhas]]
+n = 1
+faz = "Writes the condition in the cloud: who the token is for and who may use it."
+porque = "`aud` stops a token made for another service from being accepted here."
+[[linhas]]
+n = 2
+faz = "Opens the list of jobs asking for access."
+porque = "Each one carries the `sub` that GitHub would build."
+[[linhas]]
+n = 3
+faz = "A job that went through the production environment."
+porque = "It only gets here after approval, the subject of the earlier lesson on environments."
+[[linhas]]
+n = 4
+faz = "A job from a branch, with no environment."
+porque = "The `sub` shows the branch in place of the environment."
+[[linhas]]
+n = 5
+faz = "A job from another repository in the same organisation."
+porque = "Being from the same company is not enough to touch statements."
+[[linhas]]
+n = 7
+faz = "Goes through the jobs."
+porque = "The cloud decides on each request, without remembering the last one."
+[[linhas]]
+n = 8
+faz = "Builds the job's token."
+porque = "It is created for that job and expires in minutes."
+[[linhas]]
+n = 9
+faz = "Compares every field of the condition."
+porque = "`all` is true only if no field fails."
+[[linhas]]
+n = 10
+faz = "Shows the decision."
+porque = "Whoever is accepted receives a temporary credential, and nothing is kept in the repository."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, removed cloud keys from its repositories and moved to OIDC, with one role per repository and environment. The constraint: no production credential may outlive the job that uses it. The price is keeping the trust conditions up to date when a repository changes its name or its format."
+validade = """
+**The target does not accept OIDC.** Some older systems only know a user name and password. Then the key goes in a vault, with automatic rotation and the smallest possible reach.
+
+**The `sub` format changed.** Repositories created after 15 July 2026 use, by default, a format that includes the identification numbers of the owner and the repository. The condition has to follow the format your repository uses.
+"""
+[[arquitetura.opcoes]]
+nome = "OIDC with an exact condition"
+ganha = "Nothing to leak from the repository, and access expires with the job."
+custa = "Setting up trust in each cloud and checking the conditions."
+motivo = "Chosen: it meets the time limit and ties access to approval."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Long-lived key stored as a secret"
+ganha = "It works with any target in a few minutes."
+custa = "Anyone who can write to the repository can reach the key, and someone has to rotate it."
+motivo = "Turned down: the key is valid for months, and the rule asks for minutes."
+[[arquitetura.opcoes]]
+nome = "Permanent permission on the pipeline's machine"
+ganha = "No credential passes through the workflow."
+custa = "Every job that runs on that machine inherits the access."
+motivo = "Turned down: a branch test would have the same power as the release."
+
+[quebre]
+intro = "To avoid registering one repository at a time, someone wrote the condition with a wildcard. The `fnmatchcase` function compares strings in which `*` stands for any sequence."
+codigo = '''
+from fnmatch import fnmatchcase
+
+condition = "repo:alameda/*"
+requests = [
+    "repo:alameda/statements:environment:production",
+    "repo:alameda/prototype-of-the-week:ref:refs/heads/idea",
+]
+for sub in requests:
+    print(fnmatchcase(sub, condition), sub)
+'''
+ler = "Both show `True`. A prototype created this week, with no review and no approval, receives the role that releases statements. No key leaked. The door was left too wide."
+conserto = '''
+from fnmatch import fnmatchcase
+
+condition = "repo:alameda/statements:environment:production"
+requests = [
+    "repo:alameda/statements:environment:production",
+    "repo:alameda/prototype-of-the-week:ref:refs/heads/idea",
+]
+for sub in requests:
+    print(fnmatchcase(sub, condition), sub)
+'''
+porque = "The exact name closes the door to other repositories. The environment at the end ties access to approval: without going through the environment, the `sub` is different. Complete it with a role that does only what is needed, because OIDC settles who comes in, not what they can do inside."
+
+[agora]
+pedido = "The `statements` repository was created again in August 2026 and now uses the new format: `repo:OWNER@NUMBER/REPO@NUMBER:environment:ENVIRONMENT`. Write the function that builds the `sub` in both formats and find out why the release stopped."
+dica = "Receive the numbers as optional. When they exist, they go after an `@`. Compare the result with the old condition and with the new one."
+solucao = '''
+def build_sub(owner, repo, environment, ids=None):
+    if ids:
+        owner, repo = f"{owner}@{ids[0]}", f"{repo}@{ids[1]}"
+    return f"repo:{owner}/{repo}:environment:{environment}"
+
+
+received = build_sub("alameda", "statements", "production", ids=(123, 456))
+old = build_sub("alameda", "statements", "production")
+new = "repo:alameda@123/statements@456:environment:production"
+print(received)
+print("Does the old condition accept it?", received == old)
+print("Does the new condition accept it?", received == new)
+'''
+explica = "The old condition expects a string that no longer arrives. The new format closes a gap: if someone deletes a repository and another person creates one with the same name, the number will be different and access is not given. Before writing the condition, check which format your repository issues."
+
+[lembrar]
+resumo = "Swap the stored key for a short-lived proof, and write the condition with the full name."
+[[lembrar.perguntas]]
+p = "What does `id-token: write` allow?"
+r = "It lets the job ask for the identity token. It gains no write access to anything because of that. Give the permission only to the job that releases."
+[[lembrar.perguntas]]
+p = "With OIDC, do you still need to care about who edits the workflow?"
+r = "Yes. Whoever changes the workflow changes what the job does with the access. Require review of the `.github/workflows` folder."
+[[lembrar.perguntas]]
+p = "Why use one role per environment?"
+r = "So that the test job cannot touch production, even if its code has a defect."
+
+[[fontes]]
+tipo = "norma"
+texto = "Jones, Bradley and Sakimura (2015), RFC 7519, JSON Web Token (JWT)"
+url = "https://doi.org/10.17487/RFC7519"
+apoia = "The format of the token and the meaning of the `iss`, `sub`, `aud` and `exp` fields. DOI 10.17487/RFC7519."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: OpenID Connect"
+url = "https://docs.github.com/en/actions/concepts/security/openid-connect"
+apoia = "Exchanging the job's token for temporary access to the cloud."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: OpenID Connect reference"
+url = "https://docs.github.com/en/actions/reference/security/oidc"
+apoia = "The `sub` formats, with an environment and with a branch, and the format with numbers for repositories created after 15 July 2026."
+[[visuais]]
+id = "ingresso"
+secao = "imagine"
+titulo = "A copied key lasts for ever; the ticket expires today"
+como = "Illustration. On the left, three copies of a key with no owner. On the right, a ticket with a name, a gate and a time in front of the turnstile."
+alt = "Three identical keys hanging next to a ticket with a name, gate and time that approaches a turnstile"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M18 44H124" stroke="#8a5a35" stroke-width="8"/><g fill="none" stroke="#fb8b8b" stroke-width="6"><circle cx="36" cy="72" r="13"/><circle cx="72" cy="72" r="13"/><circle cx="108" cy="72" r="13"/></g><path d="M36 85v68h13M36 137h10M72 85v68h13M72 137h10M108 85v68h13M108 137h10" fill="none" stroke="#fb8b8b" stroke-width="6"/><text x="72" y="196" text-anchor="middle" font-size="16" fill="#fca5a5">how many copies?</text><path d="M146 24V236" stroke="#334155" stroke-width="2"/><g class="move"><path d="M166 74h126v24a10 10 0 000 20v26H166v-26a10 10 0 000-20z" fill="#facc15"/><g fill="#1d2630" font-size="16"><text x="184" y="96" font-weight="700">statements</text><text x="184" y="117">gate 2</text><text x="184" y="137">until 10 pm</text></g><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="3s" repeatCount="indefinite"/></g><g stroke="#34d399" stroke-width="5" fill="#173a30"><rect x="334" y="66" width="36" height="112" rx="6"/></g><path d="M334 122h-20" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><circle cx="352" cy="86" r="7" fill="#34d399"/><text x="270" y="208" text-anchor="middle" font-size="16" fill="#a7f3d0">checks and lets you in</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "A short proof becomes short access"
+como = "Sequence. Read from top to bottom. The job never keeps a key; it asks for the proof and exchanges it."
+alt = "The job asks GitHub for the token, receives the signed token, shows it to the cloud and receives temporary access"
+spec = '''{"type":"sequence","title":"","represents":"the identity exchange","width":640,"tipos":{"app":"Who asks","platform":"Who vouches","gold":"Who decides"},"participants":[{"id":"t","label":"Job","kind":"app"},{"id":"g","label":"GitHub","kind":"platform"},{"id":"n","label":"Cloud","kind":"gold"}],"messages":[{"from":"t","to":"g","label":"who am I?","kind":"sync"},{"from":"g","to":"t","label":"signed token","kind":"return"},{"from":"t","to":"n","label":"shows the token","kind":"sync"},{"from":"n","to":"t","label":"minutes of access","kind":"return"}]}'''

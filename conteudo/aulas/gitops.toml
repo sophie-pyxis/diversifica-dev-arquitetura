@@ -1,0 +1,208 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "No GitOps, o repositório descreve como o ambiente deve ser, e um agente dentro do ambiente compara e corrige a diferença sem parar. Mudar a produção vira mudar um arquivo, com revisão e histórico."
+imagine = """
+Uma rede de lojas manda para cada filial a foto da vitrine do mês. A cada poucos minutos, alguém da loja olha a foto, olha a vitrine e arruma o que não bate. Se um cliente mudou o chapéu de lugar, ele volta.
+
+Quer uma vitrine diferente? Não adianta mexer no vidro. Troque a foto, e todas as lojas acompanham. E a coleção de fotos antigas conta o que esteve na vitrine em cada mês.
+"""
+
+[preveja]
+intro = "O programa faz uma volta do agente. `repositorio` é o estado desejado, escrito no Git. `ambiente` é o que está rodando. A opção `podar` diz se o agente apaga o que sobra; no Argo CD, uma das ferramentas desta área, a remoção automática vem desligada."
+codigo = '''
+repositorio = {"extrato": "v3", "cartao": "v1"}
+ambiente = {"extrato": "v2", "cartao": "v1", "teste-antigo": "v9"}
+podar = False
+for nome, versao in repositorio.items():
+    if ambiente.get(nome) != versao:
+        print(f"{nome}: {ambiente.get(nome)} -> {versao}")
+        ambiente[nome] = versao
+sobras = [nome for nome in ambiente if nome not in repositorio]
+for nome in sobras:
+    if podar:
+        del ambiente[nome]
+    print(f"{nome}: {'apagado' if podar else 'fora do repositório, mantido'}")
+print(ambiente)
+'''
+pergunta = "O serviço `teste-antigo` não está no repositório. Depois da volta, ele some ou continua rodando?"
+resposta = "Continua rodando, porque `podar` está desligado. O agente avisa que ele sobra e não apaga sozinho. O `extrato` foi atualizado, e o `cartao` nem apareceu, porque já estava certo."
+
+[rodar]
+intro = "Acompanhe `ambiente`. Ele se aproxima de `repositorio`; o contrário nunca acontece."
+
+[[linhas]]
+n = 1
+faz = "Descreve o que deveria estar rodando."
+porque = "É um arquivo no Git, com autoria, revisão e data."
+[[linhas]]
+n = 2
+faz = "Descreve o que está rodando agora."
+porque = "O agente lê isso do próprio ambiente."
+[[linhas]]
+n = 3
+faz = "Desliga a remoção automática."
+porque = "Apagar é mais difícil de desfazer do que atualizar."
+[[linhas]]
+n = 4
+faz = "Percorre o que foi pedido."
+porque = "A comparação começa pelo desejo, e não pelo que existe."
+[[linhas]]
+n = 5
+faz = "Pergunta se a versão é diferente."
+porque = "`get` devolve `None` para um serviço que ainda não existe."
+[[linhas]]
+n = 6
+faz = "Mostra a mudança."
+porque = "Ela sai do histórico do agente, sem ninguém anotar à mão."
+[[linhas]]
+n = 7
+faz = "Aplica a versão pedida."
+porque = "Rodar outra vez não muda mais nada: o resultado é o mesmo."
+[[linhas]]
+n = 8
+faz = "Separa o que existe e não foi pedido."
+porque = "Sobras costumam ser testes esquecidos ou coisas criadas à mão."
+[[linhas]]
+n = 9
+faz = "Percorre as sobras."
+porque = "Cada uma merece uma decisão."
+[[linhas]]
+n = 10
+faz = "Pergunta se pode apagar."
+porque = "É a escolha de quem configura o agente."
+[[linhas]]
+n = 11
+faz = "Apagaria o serviço."
+porque = "Esta linha não roda aqui."
+[[linhas]]
+n = 12
+faz = "Mostra o destino da sobra."
+porque = "Um aviso visível evita que ela fique ali por anos."
+[[linhas]]
+n = 13
+faz = "Mostra o ambiente no fim."
+porque = "Tudo o que o repositório pede está lá."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa GitOps no cluster: um repositório por conjunto de ambientes, revisão obrigatória na pasta de produção e um agente que puxa as mudanças. A restrição: a esteira não pode ter credencial de escrita na produção. O preço é operar o agente e aceitar que a mudança chega em minutos, e não no mesmo segundo."
+validade = """
+**O repositório recebe mudança sem revisão.** Aí ele virou uma porta de produção sem tranca. Volte a exigir revisão antes de discutir a ferramenta.
+
+**Quase nada do ambiente é declarativo.** Se o serviço só aceita comandos em sequência, o agente não tem o que comparar.
+
+**São um ou dois serviços fora de um cluster.** Uma tarefa de publicação bem protegida costuma custar menos.
+"""
+[[arquitetura.opcoes]]
+nome = "Agente puxa do repositório"
+ganha = "A credencial fica dentro do ambiente, e a diferença é corrigida sempre."
+custa = "Mais uma peça para operar e alguns minutos de espera."
+motivo = "Escolhida: a esteira fica sem acesso de escrita à produção."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Esteira empurra a mudança"
+ganha = "Resultado na hora e nenhuma peça nova."
+custa = "A esteira guarda poder sobre a produção, e ninguém nota uma mudança feita à mão."
+motivo = "Recusada: fere a restrição de credencial."
+[[arquitetura.opcoes]]
+nome = "Pessoa aplica pelo terminal"
+ganha = "Resposta imediata em uma emergência."
+custa = "Depende da memória de quem fez, sem revisão."
+motivo = "Recusada como rotina. Em emergência, com registro e correção no repositório logo depois."
+
+[quebre]
+intro = "De madrugada, Caio corrigiu um defeito direto no ambiente. O agente está configurado para desfazer mudanças feitas à mão."
+codigo = '''
+repositorio = {"extrato": "v3"}
+ambiente = {"extrato": "v3"}
+
+
+def agente():
+    for nome, versao in repositorio.items():
+        ambiente[nome] = versao
+
+
+ambiente["extrato"] = "v3-corrigida"
+print("Caio foi dormir com:", ambiente["extrato"])
+agente()
+print("Cinco minutos depois:", ambiente["extrato"])
+'''
+ler = "A correção sumiu, e o defeito voltou. O agente fez exatamente o trabalho dele: a foto dizia `v3`. Ninguém avisou a foto."
+conserto = '''
+repositorio = {"extrato": "v3"}
+ambiente = {"extrato": "v3"}
+
+
+def agente():
+    for nome, versao in repositorio.items():
+        ambiente[nome] = versao
+
+
+repositorio["extrato"] = "v3-corrigida"
+agente()
+print("Depois do commit:", ambiente["extrato"])
+agente()
+print("Cinco minutos depois:", ambiente["extrato"])
+'''
+porque = "A mudança entrou pelo repositório, e agora o agente a defende. Para a madrugada, a equipe precisa de um caminho rápido de verdade: uma revisão por quem está de plantão, em minutos. Se o caminho certo é lento, as pessoas vão pelo errado."
+
+[agora]
+pedido = "Ligue a remoção automática com uma trava. Se o repositório vier vazio, ou se mais da metade dos serviços fosse apagada, o agente para e pede ajuda. Teste com um arquivo que alguém esvaziou por engano."
+dica = "Calcule as sobras antes de apagar qualquer coisa. Compare o tamanho dessa lista com o do ambiente."
+solucao = '''
+def reconciliar(repositorio, ambiente):
+    sobras = [n for n in ambiente if n not in repositorio]
+    if not repositorio or len(sobras) > len(ambiente) / 2:
+        return ambiente, f"parou: apagaria {len(sobras)} de {len(ambiente)}"
+    return dict(repositorio), f"ok: apagou {sobras}"
+
+
+ambiente = {"extrato": "v3", "cartao": "v1", "portal": "v5", "teste": "v9"}
+for repositorio in [{"extrato": "v3", "cartao": "v1", "portal": "v5"}, {}]:
+    depois, recado = reconciliar(repositorio, ambiente)
+    print(recado, "| rodando:", len(depois))
+'''
+explica = "Automação obedece depressa, inclusive a um engano. O Argo CD tem uma proteção parecida com a primeira parte: por padrão, ele não deixa a remoção automática esvaziar a aplicação. O limite de metade é invenção desta aula; escolha o seu."
+
+[lembrar]
+resumo = "Mude a foto, não a vitrine."
+[[lembrar.perguntas]]
+p = "Quais são os quatro princípios do GitOps?"
+r = "O estado desejado é declarado; é versionado e imutável; é puxado automaticamente; e é reconciliado o tempo todo. A definição é do grupo OpenGitOps."
+[[lembrar.perguntas]]
+p = "Como se volta a uma versão anterior?"
+r = "Desfazendo o commit no repositório, com `git revert`. No Argo CD, a volta pela ferramenta não funciona enquanto a sincronização automática está ligada."
+[[lembrar.perguntas]]
+p = "Com que frequência o agente confere?"
+r = "Depende da ferramenta. Em 26 de dezembro de 2026, o padrão do Argo CD era de 120 segundos mais até 60 de variação, e o de uma Kustomization do Flux, de cinco minutos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Beetz e Harrer (2022), GitOps: The Evolution of DevOps?"
+url = "https://doi.org/10.1109/MS.2021.3119106"
+apoia = "Uma comparação entre as definições de DevOps e de GitOps a partir dos elementos de cada um. DOI 10.1109/MS.2021.3119106."
+[[fontes]]
+tipo = "norma"
+texto = "OpenGitOps, GitOps Principles"
+url = "https://opengitops.dev/"
+apoia = "Os quatro princípios, mantidos por um grupo aberto ligado à Cloud Native Computing Foundation."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Argo CD: sincronização automática"
+url = "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/"
+apoia = "A remoção e a autocorreção desligadas por padrão, a proteção contra aplicação vazia e o intervalo de conferência."
+[[visuais]]
+id = "vitrine"
+secao = "imagine"
+titulo = "A vitrine segue a foto, e não o contrário"
+como = "Ilustração. A foto mostra dois chapéus. Alguém tirou um da vitrine, e ele volta para o lugar."
+alt = "Uma foto com dois chapéus ao lado de uma vitrine onde o segundo chapéu está retornando ao suporte"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g transform="rotate(-4 78 104)"><rect x="18" y="44" width="120" height="112" fill="#fdfaf0"/><rect x="28" y="54" width="100" height="76" fill="#17202c"/><path d="M36 100h38M46 100q0-24 10-24t10 24z" fill="#facc15" stroke="#facc15" stroke-width="5"/><path d="M82 100h38M92 100q0-24 10-24t10 24z" fill="#f472b6" stroke="#f472b6" stroke-width="5"/><text x="78" y="149" text-anchor="middle" font-size="15" fill="#1d2630">a foto</text></g><path d="M150 100H178" stroke="#a9b7c6" stroke-width="3"/><path d="M176 93v14l11-7z" fill="#a9b7c6"/><path d="M190 42H392L380 22H202z" fill="#c084fc"/><rect x="196" y="42" width="190" height="164" fill="#17202c" stroke="#6aaeff" stroke-width="5"/><g stroke="#8a5a35" stroke-width="6"><path d="M246 148v50M226 198h40M336 148v50M316 198h40"/></g><path d="M216 142h60M230 142q0-38 16-38t16 38z" fill="#facc15" stroke="#facc15" stroke-width="7"/><path d="M306 142h60M320 142q0-38 16-38t16 38z" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="5 4"/><g class="move"><path d="M306 142h60M320 142q0-38 16-38t16 38z" fill="#f472b6" stroke="#f472b6" stroke-width="7"/><animateTransform attributeName="transform" type="translate" values="0 -46;0 0;0 0" keyTimes="0;.4;1" dur="3.4s" repeatCount="indefinite"/></g><text x="291" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">o chapéu volta ao lugar</text></svg>
+'''
+[[visuais]]
+id = "laco"
+secao = "lembrar"
+titulo = "O agente repete a mesma volta o dia inteiro"
+como = "Ciclo. Comece no alto e siga as setas. Quando não há diferença, o último passo não faz nada."
+alt = "Ciclo com três passos: ler o repositório, comparar com o ambiente e corrigir a diferença"
+spec = '''{"type":"cycle","title":"","represents":"uma volta do agente","width":640,"radius":120,"center":"sem parar","steps":[{"label":"Ler","sub":"o repositório","kind":"platform"},{"label":"Comparar","sub":"com o ambiente","kind":"app"},{"label":"Corrigir","sub":"a diferença","kind":"gold"}]}'''

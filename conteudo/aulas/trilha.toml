@@ -1,0 +1,212 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Uma trilha boa responde quem mudou, quem aprovou e quem publicou, e mostra se alguém mexeu nela depois. Para isso, cada registro leva um resumo do anterior, e a prova final fica guardada em outro lugar."
+imagine = """
+A associação do bairro guarda as decisões em um livro de atas com páginas costuradas e numeradas. Arrancar uma folha deixa um buraco na numeração. Trocar uma folha quebra a frase que continua na página seguinte.
+
+Ainda sobra um risco: alguém com tempo pode copiar o livro inteiro, mudando uma linha. Por isso a última página de cada mês é lida em voz alta na reunião, e três vizinhas anotam o número final. O livro falso não bate com o que elas anotaram.
+"""
+
+[preveja]
+intro = "A função `selar` calcula um selo para cada evento. O selo junta o texto do evento com o selo anterior, usando `sha256`. Depois, alguém troca o nome de quem aprovou e o programa calcula tudo de novo para comparar."
+codigo = '''
+from hashlib import sha256
+
+
+def selar(eventos):
+    selos = [""]
+    for evento in eventos:
+        selos.append(sha256((selos[-1] + evento).encode()).hexdigest())
+    return selos[1:]
+
+
+trilha = ["Ana mudou a tarifa", "Bia aprovou", "a esteira publicou"]
+selos = selar(trilha)
+trilha[1] = "Caio aprovou"
+for numero, (antes, agora) in enumerate(zip(selos, selar(trilha)), start=1):
+    print(f"Evento {numero}: {'igual' if antes == agora else 'não bate'}")
+'''
+pergunta = "Só o segundo evento foi alterado. Quantos selos deixam de bater: 1, 2 ou 3?"
+resposta = "Dois: o do segundo evento e o do terceiro. O terceiro texto é o mesmo, mas o selo dele inclui o anterior. A alteração se espalha para a frente, e o primeiro continua intacto."
+
+[rodar]
+intro = "Compare `antes` e `agora` em cada volta. São textos de 64 caracteres; repare que eles ficam totalmente diferentes, e não só um pouco."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que calcula o resumo."
+porque = "O mesmo texto dá sempre o mesmo resumo, em qualquer máquina."
+[[linhas]]
+n = 4
+faz = "Define a função que sela a trilha."
+porque = "Quem confere precisa usar exatamente a mesma conta."
+[[linhas]]
+n = 5
+faz = "Começa com um selo vazio."
+porque = "O primeiro evento não tem anterior."
+[[linhas]]
+n = 6
+faz = "Percorre os eventos em ordem."
+porque = "A ordem faz parte da prova."
+[[linhas]]
+n = 7
+faz = "Junta o selo anterior com o evento e calcula o novo."
+porque = "É esta soma que amarra cada registro ao passado inteiro."
+[[linhas]]
+n = 8
+faz = "Devolve os selos, sem o vazio do começo."
+porque = "Fica um selo para cada evento."
+[[linhas]]
+n = 11
+faz = "Guarda três eventos: mudança, aprovação e publicação."
+porque = "São as três perguntas de quem audita."
+[[linhas]]
+n = 12
+faz = "Calcula os selos no dia em que tudo aconteceu."
+porque = "Eles são a referência para o futuro."
+[[linhas]]
+n = 13
+faz = "Troca o nome de quem aprovou."
+porque = "É a fraude mais tentadora: mudar uma palavra."
+[[linhas]]
+n = 14
+faz = "Recalcula e compara, evento por evento."
+porque = "`zip` põe lado a lado o selo guardado e o de agora."
+[[linhas]]
+n = 15
+faz = "Mostra onde deixou de bater."
+porque = "O primeiro que falha aponta onde a trilha foi mexida."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, gera um pacote de evidência em cada publicação, encadeia os pacotes e guarda uma cópia em armazenamento que não aceita alteração, em uma conta que as equipes de desenvolvimento não administram. A restrição: a norma brasileira de segurança cibernética, no texto em vigor em 26 de dezembro de 2026, pede retenção segura das trilhas e um tempo de retenção definido conforme o tipo de processamento. O preço é pagar por cópias que ninguém pode apagar antes do prazo, mesmo as gravadas por engano."
+validade = """
+**Dados pessoais entraram na trilha.** Um registro que não se apaga não combina com dado que pode precisar ser apagado. Guarde códigos no lugar de nomes completos e de documentos.
+
+**O prazo mudou.** Reveja a retenção quando a política ou a norma mudar. Alongar é possível; encurtar pode não ser.
+
+**Ninguém confere.** Uma trilha que nunca é verificada pode estar quebrada há meses. Agende a conferência.
+"""
+[[arquitetura.opcoes]]
+nome = "Registros encadeados em armazenamento imutável, em outra conta"
+ganha = "A alteração aparece, e apagar é impedido pelo próprio serviço."
+custa = "Custo de retenção e uma conta a mais para governar."
+motivo = "Escolhida: separa quem publica de quem guarda a prova."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Registro só na ferramenta da esteira"
+ganha = "Já existe e responde rápido a uma consulta."
+custa = "Tem prazo de retenção próprio, e quem administra a ferramenta alcança os dados."
+motivo = "Recusada como única prova. Continua útil no dia a dia."
+[[arquitetura.opcoes]]
+nome = "Planilha preenchida pela equipe"
+ganha = "Qualquer pessoa entende."
+custa = "Depende de memória e aceita edição sem deixar marca."
+motivo = "Recusada: prova escrita por quem é conferido vale pouco."
+
+[quebre]
+intro = "Os eventos e os selos ficavam no mesmo arquivo. Quem mudou o nome também tinha permissão para escrever ali, e recalculou tudo."
+codigo = '''
+from hashlib import sha256
+
+
+def selo_final(eventos):
+    selo = ""
+    for evento in eventos:
+        selo = sha256((selo + evento).encode()).hexdigest()
+    return selo
+
+
+arquivo = {"eventos": ["Ana mudou", "Bia aprovou"]}
+arquivo["selo"] = selo_final(arquivo["eventos"])
+arquivo["eventos"][1] = "Ana aprovou"
+arquivo["selo"] = selo_final(arquivo["eventos"])
+print("Trilha íntegra?", arquivo["selo"] == selo_final(arquivo["eventos"]))
+'''
+ler = "A resposta é `True`, em uma trilha adulterada. A conta está certa; o que falhou foi o lugar. A cadeia mostra que os registros combinam entre si. Ela não prova que são os originais, se a mesma pessoa pode reescrever tudo."
+conserto = '''
+from hashlib import sha256
+
+
+def selo_final(eventos):
+    selo = ""
+    for evento in eventos:
+        selo = sha256((selo + evento).encode()).hexdigest()
+    return selo
+
+
+arquivo = {"eventos": ["Ana mudou", "Bia aprovou"]}
+guardado_em_outra_conta = (selo_final(arquivo["eventos"]),)
+arquivo["eventos"][1] = "Ana aprovou"
+arquivo["selo"] = selo_final(arquivo["eventos"])
+print("Trilha íntegra?", arquivo["selo"] == guardado_em_outra_conta[0])
+'''
+porque = "O selo guardado fora do alcance de quem escreve a trilha faz o papel das três vizinhas. Aqui, uma tupla só representa esse lugar. Na nuvem, um exemplo é o Object Lock do Amazon S3 no modo de conformidade, em que nem o usuário raiz da conta apaga a versão antes do prazo."
+
+[agora]
+pedido = "Quem audita pergunta: \"alguma publicação saiu sem aprovação, ou aprovada por quem mudou?\". Responda a partir de uma lista de eventos ligados pelo código do commit."
+dica = "Monte um dicionário por commit, com o nome de quem fez cada ação. Depois confira só os commits que foram publicados."
+solucao = '''
+eventos = [
+    ("a1f3", "mudou", "Ana"), ("a1f3", "aprovou", "Bia"), ("a1f3", "publicou", "esteira"),
+    ("b7c9", "mudou", "Caio"), ("b7c9", "publicou", "esteira"),
+    ("c2d4", "mudou", "Bia"), ("c2d4", "aprovou", "Bia"), ("c2d4", "publicou", "esteira"),
+    ("e5f6", "mudou", "Ana"),
+]
+por_commit = {}
+for commit, acao, pessoa in eventos:
+    por_commit.setdefault(commit, {})[acao] = pessoa
+for commit, a in por_commit.items():
+    if "publicou" not in a:
+        continue
+    if "aprovou" not in a:
+        print(commit, "publicado sem aprovação")
+    elif a["aprovou"] == a["mudou"]:
+        print(commit, "aprovado por quem mudou")
+    else:
+        print(commit, "em ordem")
+'''
+explica = "A trilha íntegra não diz que tudo correu bem; ela permite descobrir o que não correu. Os dois achados viram perguntas para a equipe. O `e5f6` ainda não foi publicado, então não entra na resposta."
+
+[lembrar]
+resumo = "Encadeie os registros, guarde o último selo longe e confira de tempos em tempos."
+[[lembrar.perguntas]]
+p = "Por que a esteira gera a evidência, e não uma pessoa?"
+r = "Porque ela registra na hora, sempre do mesmo jeito, e não escolhe o que contar. A pessoa explica o motivo; a máquina anota o fato."
+[[lembrar.perguntas]]
+p = "O encadeamento impede a alteração?"
+r = "Não. Ele faz a alteração aparecer, para quem tem um selo antigo confiável. Impedir é papel das permissões e do armazenamento imutável."
+[[lembrar.perguntas]]
+p = "Por quanto tempo guardar?"
+r = "Depende do tipo de registro e da política da instituição. A Resolução CMN 4.893 pede que o tempo de retenção seja definido conforme o processamento, sem dar um número único."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haber e Stornetta (1991), How to time-stamp a digital document"
+url = "https://doi.org/10.1007/BF00196791"
+apoia = "O trabalho clássico sobre provar quando um documento digital existiu, a origem da ideia de ligar registros em cadeia. DOI 10.1007/BF00196791."
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN 4.893, de 26 de fevereiro de 2021, segurança cibernética, com a redação da Resolução CMN 5.274, de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Art. 3º, § 7º: trilhas de auditoria, tempo de retenção conforme o tipo de processamento e retenção segura."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação da AWS: Object Lock do Amazon S3"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+apoia = "No modo de conformidade, nenhum usuário apaga ou altera a versão protegida antes do prazo, nem o usuário raiz."
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "Trocar uma página quebra a costura das seguintes"
+como = "Ilustração. O fio liga as páginas em ordem. A página 2 foi trocada, e o fio se rompe dali em diante. A vizinha guarda o número final."
+alt = "Três páginas numeradas ligadas por um fio; a segunda está vermelha e o fio depois dela está rompido; ao lado, um cartão com o número final"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke-width="3"><rect x="18" y="40" width="74" height="96" rx="4" fill="#fdfaf0" stroke="#34d399"/><rect x="120" y="40" width="74" height="96" rx="4" fill="#fecaca" stroke="#dc2626" stroke-dasharray="7 4"/><rect x="222" y="40" width="74" height="96" rx="4" fill="#fdfaf0" stroke="#dc2626"/></g><g stroke="#94a3b8" stroke-width="4"><path d="M30 86h50M30 100h50M30 114h32M132 86h50M132 100h50M132 114h32M234 86h50M234 100h50M234 114h32"/></g><g font-size="22" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="55" y="70">1</text><text x="157" y="70">2</text><text x="259" y="70">3</text></g><path d="M55 136v24h102v-24" fill="none" stroke="#34d399" stroke-width="5"/><path d="M157 136v24h34M225 160h34v-24" fill="none" stroke="#fb8b8b" stroke-width="5"/><path d="M200 150l14 20M214 150l-14 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><g><circle cx="350" cy="66" r="18" fill="#c98f62"/><path d="M332 64a18 18 0 0136 0z" fill="#1c1410"/><path d="M320 130q0-42 30-42t30 42z" fill="#c084fc"/><rect x="314" y="136" width="74" height="42" rx="4" fill="#facc15"/><text x="351" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2630">9ac1</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M55 136v24h102v-24"/></circle><g font-size="16" text-anchor="middle"><text x="157" y="204" fill="#fca5a5">página trocada</text><text x="336" y="204" fill="#e6edf3">número guardado</text><text x="200" y="240" fill="#a9b7c6">o fio denuncia dali em diante</text></g></svg>
+'''
+[[visuais]]
+id = "pacote"
+secao = "lembrar"
+titulo = "Um commit liga as três respostas"
+como = "Árvore. O código do commit fica no topo. Cada ramo responde a uma pergunta de quem audita."
+alt = "Árvore com o commit a1f3 no topo e três caixas: Ana mudou, Bia aprovou e a esteira publicou"
+spec = '''{"type":"tree","title":"","represents":"a evidência de uma publicação","tipos":{"platform":"Commit","person":"Quem mudou","control":"Quem aprovou","gold":"Quem publicou"},"nodes":[{"id":"c","label":"a1f3","kind":"platform"},{"id":"a","label":"Ana","parent":"c","kind":"person"},{"id":"b","label":"Bia","parent":"c","kind":"control"},{"id":"e","label":"Esteira","parent":"c","kind":"gold"}]}'''

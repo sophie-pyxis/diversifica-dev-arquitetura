@@ -1,0 +1,208 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In GitOps, the repository describes how the environment should be, and an agent inside the environment compares and corrects the difference continuously. Changing production becomes changing a file, with review and history."
+imagine = """
+A chain of shops sends each branch a photo of the month's window display. Every few minutes, someone in the shop looks at the photo, looks at the window and fixes whatever does not match. If a customer moved the hat, it goes back.
+
+Do you want a different window? There is no point in rearranging the glass. Change the photo, and every shop follows. And the collection of old photos tells you what was in the window each month.
+"""
+
+[preveja]
+intro = "The program makes one turn of the agent. `repository` is the desired state, written in Git. `environment` is what is running. The `prune` option says whether the agent deletes what is left over; in Argo CD, one of the tools in this area, automatic removal is off by default."
+codigo = '''
+repository = {"statements": "v3", "cards": "v1"}
+environment = {"statements": "v2", "cards": "v1", "old-test": "v9"}
+prune = False
+for name, version in repository.items():
+    if environment.get(name) != version:
+        print(f"{name}: {environment.get(name)} -> {version}")
+        environment[name] = version
+leftovers = [name for name in environment if name not in repository]
+for name in leftovers:
+    if prune:
+        del environment[name]
+    print(f"{name}: {'deleted' if prune else 'not in the repository, kept'}")
+print(environment)
+'''
+pergunta = "The `old-test` service is not in the repository. After the turn, does it disappear or keep running?"
+resposta = "It keeps running, because `prune` is off. The agent reports it as a leftover and does not delete it by itself. `statements` was updated, and `cards` did not even appear, because it was already right."
+
+[rodar]
+intro = "Follow `environment`. It moves closer to `repository`; the opposite never happens."
+
+[[linhas]]
+n = 1
+faz = "Describes what should be running."
+porque = "It is a file in Git, with an author, a review and a date."
+[[linhas]]
+n = 2
+faz = "Describes what is running now."
+porque = "The agent reads it from the environment itself."
+[[linhas]]
+n = 3
+faz = "Turns automatic removal off."
+porque = "Deleting is harder to undo than updating."
+[[linhas]]
+n = 4
+faz = "Goes through what was requested."
+porque = "The comparison starts from the wish, not from what exists."
+[[linhas]]
+n = 5
+faz = "Asks whether the version is different."
+porque = "`get` returns `None` for a service that does not exist yet."
+[[linhas]]
+n = 6
+faz = "Shows the change."
+porque = "It comes from the agent's history, with nobody writing it down by hand."
+[[linhas]]
+n = 7
+faz = "Applies the requested version."
+porque = "Running it again changes nothing more: the result is the same."
+[[linhas]]
+n = 8
+faz = "Picks out what exists and was not requested."
+porque = "Leftovers are usually forgotten tests or things created by hand."
+[[linhas]]
+n = 9
+faz = "Goes through the leftovers."
+porque = "Each one deserves a decision."
+[[linhas]]
+n = 10
+faz = "Asks whether it may delete."
+porque = "It is the choice of whoever configures the agent."
+[[linhas]]
+n = 11
+faz = "Would delete the service."
+porque = "This line does not run here."
+[[linhas]]
+n = 12
+faz = "Shows what happens to the leftover."
+porque = "A visible notice stops it from staying there for years."
+[[linhas]]
+n = 13
+faz = "Shows the environment at the end."
+porque = "Everything the repository asks for is there."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses GitOps in its cluster: one repository per set of environments, required review for the production folder and an agent that pulls the changes. The constraint: the pipeline may not hold a write credential for production. The price is operating the agent and accepting that a change arrives in minutes, not in the same second."
+validade = """
+**The repository accepts changes without review.** Then it has become an unlocked door to production. Go back to requiring review before discussing the tool.
+
+**Almost nothing in the environment is declarative.** If the service only accepts commands in sequence, the agent has nothing to compare.
+
+**There are one or two services outside a cluster.** A well-protected release job usually costs less.
+"""
+[[arquitetura.opcoes]]
+nome = "The agent pulls from the repository"
+ganha = "The credential stays inside the environment, and the difference is always corrected."
+custa = "One more part to operate and a few minutes of waiting."
+motivo = "Chosen: the pipeline has no write access to production."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The pipeline pushes the change"
+ganha = "An immediate result and no new part."
+custa = "The pipeline holds power over production, and nobody notices a change made by hand."
+motivo = "Turned down: it breaks the credential constraint."
+[[arquitetura.opcoes]]
+nome = "A person applies it from the terminal"
+ganha = "An immediate answer in an emergency."
+custa = "It depends on the memory of whoever did it, with no review."
+motivo = "Turned down as a routine. In an emergency, with a record and a repository fix right after."
+
+[quebre]
+intro = "In the small hours, Caio fixed a defect directly in the environment. The agent is configured to undo changes made by hand."
+codigo = '''
+repository = {"statements": "v3"}
+environment = {"statements": "v3"}
+
+
+def agent():
+    for name, version in repository.items():
+        environment[name] = version
+
+
+environment["statements"] = "v3-fixed"
+print("Caio went to bed with:", environment["statements"])
+agent()
+print("Five minutes later:", environment["statements"])
+'''
+ler = "The fix vanished, and the defect came back. The agent did exactly its job: the photo said `v3`. Nobody told the photo."
+conserto = '''
+repository = {"statements": "v3"}
+environment = {"statements": "v3"}
+
+
+def agent():
+    for name, version in repository.items():
+        environment[name] = version
+
+
+repository["statements"] = "v3-fixed"
+agent()
+print("After the commit:", environment["statements"])
+agent()
+print("Five minutes later:", environment["statements"])
+'''
+porque = "The change went in through the repository, and now the agent defends it. For the small hours, the team needs a path that is really fast: a review by whoever is on call, within minutes. If the right path is slow, people take the wrong one."
+
+[agora]
+pedido = "Turn automatic removal on with a safeguard. If the repository arrives empty, or if more than half the services would be deleted, the agent stops and asks for help. Try it with a file that someone emptied by mistake."
+dica = "Work out the leftovers before deleting anything. Compare the size of that list with the size of the environment."
+solucao = '''
+def reconcile(repository, environment):
+    leftovers = [n for n in environment if n not in repository]
+    if not repository or len(leftovers) > len(environment) / 2:
+        return environment, f"stopped: it would delete {len(leftovers)} of {len(environment)}"
+    return dict(repository), f"ok: deleted {leftovers}"
+
+
+environment = {"statements": "v3", "cards": "v1", "portal": "v5", "test": "v9"}
+for repository in [{"statements": "v3", "cards": "v1", "portal": "v5"}, {}]:
+    after, message = reconcile(repository, environment)
+    print(message, "| running:", len(after))
+'''
+explica = "Automation obeys quickly, including when it obeys a mistake. Argo CD has a protection similar to the first part: by default, it does not let automatic removal empty the application. The limit of half is an invention of this lesson; choose your own."
+
+[lembrar]
+resumo = "Change the photo, not the window."
+[[lembrar.perguntas]]
+p = "What are the four principles of GitOps?"
+r = "The desired state is declarative; it is versioned and immutable; it is pulled automatically; and it is continuously reconciled. The definition comes from the OpenGitOps group."
+[[lembrar.perguntas]]
+p = "How do you return to an earlier version?"
+r = "By undoing the commit in the repository, with `git revert`. In Argo CD, a rollback through the tool does not work while automatic sync is on."
+[[lembrar.perguntas]]
+p = "How often does the agent check?"
+r = "It depends on the tool. On 26 December 2026, the Argo CD default was 120 seconds plus up to 60 of variation, and that of a Flux Kustomization was five minutes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Beetz and Harrer (2022), GitOps: The Evolution of DevOps?"
+url = "https://doi.org/10.1109/MS.2021.3119106"
+apoia = "A comparison of the definitions of DevOps and GitOps based on the elements of each. DOI 10.1109/MS.2021.3119106."
+[[fontes]]
+tipo = "norma"
+texto = "OpenGitOps, GitOps Principles"
+url = "https://opengitops.dev/"
+apoia = "The four principles, maintained by an open group linked to the Cloud Native Computing Foundation."
+[[fontes]]
+tipo = "oficial"
+texto = "Argo CD documentation: automated sync policy"
+url = "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/"
+apoia = "Pruning and self-healing off by default, the protection against an empty application and the checking interval."
+[[visuais]]
+id = "vitrine"
+secao = "imagine"
+titulo = "The window follows the photo, not the other way round"
+como = "Illustration. The photo shows two hats. Someone took one out of the window, and it goes back to its place."
+alt = "A photo with two hats next to a shop window where the second hat is returning to its stand"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g transform="rotate(-4 78 104)"><rect x="18" y="44" width="120" height="112" fill="#fdfaf0"/><rect x="28" y="54" width="100" height="76" fill="#17202c"/><path d="M36 100h38M46 100q0-24 10-24t10 24z" fill="#facc15" stroke="#facc15" stroke-width="5"/><path d="M82 100h38M92 100q0-24 10-24t10 24z" fill="#f472b6" stroke="#f472b6" stroke-width="5"/><text x="78" y="149" text-anchor="middle" font-size="15" fill="#1d2630">the photo</text></g><path d="M150 100H178" stroke="#a9b7c6" stroke-width="3"/><path d="M176 93v14l11-7z" fill="#a9b7c6"/><path d="M190 42H392L380 22H202z" fill="#c084fc"/><rect x="196" y="42" width="190" height="164" fill="#17202c" stroke="#6aaeff" stroke-width="5"/><g stroke="#8a5a35" stroke-width="6"><path d="M246 148v50M226 198h40M336 148v50M316 198h40"/></g><path d="M216 142h60M230 142q0-38 16-38t16 38z" fill="#facc15" stroke="#facc15" stroke-width="7"/><path d="M306 142h60M320 142q0-38 16-38t16 38z" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="5 4"/><g class="move"><path d="M306 142h60M320 142q0-38 16-38t16 38z" fill="#f472b6" stroke="#f472b6" stroke-width="7"/><animateTransform attributeName="transform" type="translate" values="0 -46;0 0;0 0" keyTimes="0;.4;1" dur="3.4s" repeatCount="indefinite"/></g><text x="291" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">the hat goes back</text></svg>
+'''
+[[visuais]]
+id = "laco"
+secao = "lembrar"
+titulo = "The agent repeats the same turn all day long"
+como = "Cycle. Start at the top and follow the arrows. When there is no difference, the last step does nothing."
+alt = "Cycle with three steps: read the repository, compare with the environment and correct the difference"
+spec = '''{"type":"cycle","title":"","represents":"one turn of the agent","width":640,"radius":120,"center":"non-stop","steps":[{"label":"Read","sub":"the repository","kind":"platform"},{"label":"Compare","sub":"the environment","kind":"app"},{"label":"Correct","sub":"the difference","kind":"gold"}]}'''

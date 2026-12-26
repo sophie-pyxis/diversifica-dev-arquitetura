@@ -1,0 +1,208 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Deployment strategies answer the same question: how do you show a new version to the world without betting everything at once? Choose by the failure you fear and by how quickly you need to go back."
+imagine = """
+A health centre is going to change how appointments are booked. It can switch one desk at a time (**rolling**). It can set up a new reception next door and turn the sign round in an instant (**blue-green**). It can open a single new desk, send some of the people there and watch (**canary**).
+
+And it can leave the new system installed at every desk, switched off, and turn it on first for follow-up appointments (**feature flag**). All four reach the same place. What changes is who feels the problem and how you go back.
+"""
+
+[preveja]
+intro = "The program simulates a canary with three steps. At each one, the new version receives a share of the requests and is compared with the current version **over the same period**. The accepted margin was written down beforehand: 0.5 percentage points. The numbers are invented."
+codigo = '''
+margin = 0.5
+steps = [
+    {"share": 5, "new": (1000, 3), "current": (19000, 38)},
+    {"share": 25, "new": (5000, 90), "current": (15000, 45)},
+    {"share": 100, "new": (20000, 40), "current": (1, 0)},
+]
+for s in steps:
+    new_rate = 100 * s["new"][1] / s["new"][0]
+    current_rate = 100 * s["current"][1] / s["current"][0]
+    print(f"{s['share']}%: new {new_rate:.1f}%, current {current_rate:.1f}%")
+    if new_rate - current_rate > margin:
+        print("Back to the current version")
+        break
+'''
+pergunta = "At which step does the deployment stop: 5%, 25% or none?"
+resposta = "At 25%. At the first step, the difference was 0.1 points, within the margin. At the second, the new version failed 1.8% of the time and the current one 0.3%. The rule decided by itself, with nobody arguing in the small hours."
+
+[rodar]
+intro = "Compare `new_rate` and `current_rate`. If both went up together, the cause would probably lie outside the new version, and the rule would not blame it."
+
+[[linhas]]
+n = 1
+faz = "Sets the margin before starting."
+porque = "A limit chosen after seeing the result always ends up serving whoever is in a hurry."
+[[linhas]]
+n = 2
+faz = "Opens the steps."
+porque = "Each one exposes more people than the last."
+[[linhas]]
+n = 3
+faz = "First step: 5% of requests, with requests and errors for each version."
+porque = "If it goes wrong here, most people do not even notice."
+[[linhas]]
+n = 4
+faz = "Second step: 25%."
+porque = "Defects that depend on volume show up when there is volume."
+[[linhas]]
+n = 5
+faz = "Third step: everyone."
+porque = "In this case it never gets to run."
+[[linhas]]
+n = 7
+faz = "Goes through the steps."
+porque = "In real life, there is an observation period at each one."
+[[linhas]]
+n = 8
+faz = "Works out the new version's error rate."
+porque = "It is errors divided by requests, as a percentage."
+[[linhas]]
+n = 9
+faz = "Works out the current version's rate over the same period."
+porque = "It is the fair reference: same time of day, same services around it."
+[[linhas]]
+n = 10
+faz = "Shows both."
+porque = "Anyone who looks later understands why the decision was made."
+[[linhas]]
+n = 11
+faz = "Compares the difference with the margin."
+porque = "What matters is how much worse the new one is than the current one."
+[[linhas]]
+n = 12
+faz = "Says it is going back."
+porque = "In a canary, going back means sending requests to the current version again."
+[[linhas]]
+n = 13
+faz = "Stops the steps."
+porque = "Carrying on would spread the defect."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses a canary for services with many requests, because it fears defects that only appear with real use. The constraint: at most 5% of people may feel a new error. The price is having two versions live at the same time, measuring them separately and keeping the database compatible with both."
+validade = """
+**There are few requests.** A service with 20 requests a day does not give proof in a useful time. Prefer blue-green with a test before the switch.
+
+**The change alters the structure of the data.** If the old version cannot read the new format, no strategy lets you go back. Split the database change into steps that both versions accept.
+
+**Nobody trusts the measure.** If the error rate does not represent what people feel, fix the measure first.
+"""
+[[arquitetura.opcoes]]
+nome = "Canary"
+ganha = "Few people exposed, and the comparison uses real traffic."
+custa = "Two versions measured separately and a stopping rule."
+motivo = "Chosen: it meets the 5% limit and there are enough requests to measure."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Blue-green"
+ganha = "A full test beforehand and an instant way back, by switching the router."
+custa = "Two whole environments while the switch lasts."
+motivo = "Turned down for these services: at the switch, everyone feels the defect the test missed."
+[[arquitetura.opcoes]]
+nome = "Rolling"
+ganha = "No extra environment; it is the default for a Deployment in Kubernetes."
+custa = "Going back is another gradual change, and exposure grows without comparing versions."
+motivo = "Turned down here. It suits low-risk internal services."
+[[arquitetura.opcoes]]
+nome = "Feature flag"
+ganha = "Turns on and off without deploying, by group of people."
+custa = "Two paths in the code, which have to be tested and later removed."
+motivo = "Used alongside, when the doubt is about one behaviour and not about the whole version."
+
+[quebre]
+intro = "The canary of a small service received 20 requests and none failed. The team went to 100%. The new version had a defect that hits 2% of requests."
+codigo = '''
+requests, errors = 20, 0
+real_defect = 0.02
+print("Move forward" if errors == 0 else "Go back")
+chance_of_missing_it = (1 - real_defect) ** requests
+print(f"Chance of missing the defect: {chance_of_missing_it:.0%}")
+'''
+ler = "The decision was `Move forward`, and there was a 67% chance that the defect would not show in such a small sample. Zero errors in 20 requests says little. The sum assumes that each request fails independently."
+conserto = '''
+from math import ceil, log
+
+requests, errors = 20, 0
+defect_that_matters = 0.02
+accepted_risk = 0.05
+minimum = ceil(log(accepted_risk) / log(1 - defect_that_matters))
+print("Minimum requests:", minimum)
+if requests < minimum:
+    print("Wait: there is no proof yet")
+else:
+    print("Move forward" if errors == 0 else "Go back")
+'''
+porque = "It takes 149 requests without an error for a 2% defect to have less than a 5% chance of going unseen. The rule gained a third answer: wait. A step ends when there is proof, not when the clock rings."
+
+[agora]
+pedido = "Write a flag that turns the new screen on for a percentage of people. The same person must always see the same screen, and anyone who got it at 10% must keep it when the percentage goes up to 50%."
+dica = "Count 1,000 people, numbered 0 to 999. Turn each person's identifier into a fixed number from 0 to 99, with `sha256`. Do not use a random draw: it would change on every visit."
+solucao = '''
+from hashlib import sha256
+
+
+def sees_new_screen(person, percentage):
+    number = int(sha256(f"new-screen:{person}".encode()).hexdigest(), 16) % 100
+    return number < percentage
+
+
+def who_sees(percentage, total=1000):
+    return {n for n in range(total) if sees_new_screen(n, percentage)}
+
+
+at_10, at_50 = who_sees(10), who_sees(50)
+print("At 10%:", len(at_10))
+print("At 50%:", len(at_50))
+print("Did anyone lose the screen?", not at_10 <= at_50)
+'''
+explica = "Each person's number does not change, so raising the percentage only adds people. The flag's name goes into the sum so that it is not always the same people testing everything. The counts come close to the percentage without matching it exactly."
+
+[lembrar]
+resumo = "Expose a few, compare over the same period, wait for proof and know how to go back."
+[[lembrar.perguntas]]
+p = "Why compare with the current version and not with a fixed limit?"
+r = "Because a neighbouring service may be in trouble. If both versions get worse together, the new one is probably not the cause. A fixed limit is still useful as a safety brake."
+[[lembrar.perguntas]]
+p = "Do blue-green and canary solve a database schema change?"
+r = "No. Both versions use the same data. The change has to be made in steps: add the new, migrate the readers and only then remove the old."
+[[lembrar.perguntas]]
+p = "Is deploying the same as releasing?"
+r = "No. Deploying puts the code live. Releasing makes people use it. A flag separates the two moments."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schermann, Cito, Leitner and others (2018), We're doing it live: A multi-method empirical study on continuous experimentation"
+url = "https://doi.org/10.1016/j.infsof.2018.02.010"
+apoia = "Interviews with 31 practitioners and a survey with 187 responses on canary releases, gradual rollouts and similar practices. DOI 10.1016/j.infsof.2018.02.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato, Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "The origin of the name, going back by rerouting and the difficulty of keeping versions and databases compatible."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes documentation: Deployments"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+apoia = "The rolling update and the limits on how many copies can be missing or extra during the change."
+[[fontes]]
+tipo = "autora"
+texto = "SRE | Teste quem recupera o serviço antes de ampliar o tráfego (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/sre-teste-quem-recupera-o-servico-antes-de-ampliar-o-trafego-1ild"
+apoia = "Why to rehearse the way back before increasing exposure."
+[[visuais]]
+id = "guiches"
+secao = "imagine"
+titulo = "Four ways to open the new desk"
+como = "Illustration. Blue is the old way and green is the new one, which also carries an N. Each row shows one moment of the change."
+alt = "Four rows of desks: rolling with two of four switched, blue-green with two groups, canary with one of four and feature flag with all installed and one switched on"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g font-size="17" fill="#e6edf3"><text x="14" y="46">Rolling</text><text x="14" y="106">Blue-green</text><text x="14" y="166">Canary</text><text x="14" y="226">Flag</text></g><g fill="#1e3a5f" stroke="#6aaeff" stroke-width="3"><rect x="250" y="20" width="52" height="40" rx="6"/><rect x="318" y="20" width="52" height="40" rx="6"/><rect x="114" y="80" width="52" height="40" rx="6"/><rect x="182" y="80" width="52" height="40" rx="6"/><rect x="182" y="140" width="52" height="40" rx="6"/><rect x="250" y="140" width="52" height="40" rx="6"/><rect x="318" y="140" width="52" height="40" rx="6"/></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><rect x="114" y="20" width="52" height="40" rx="6"/><rect x="182" y="20" width="52" height="40" rx="6"/><rect x="250" y="80" width="52" height="40" rx="6"/><rect x="318" y="80" width="52" height="40" rx="6"/><rect x="114" y="140" width="52" height="40" rx="6"/><rect x="114" y="200" width="52" height="40" rx="6"/></g><g fill="#1e3a5f" stroke="#34d399" stroke-width="3" stroke-dasharray="6 4"><rect x="182" y="200" width="52" height="40" rx="6"/><rect x="250" y="200" width="52" height="40" rx="6"/><rect x="318" y="200" width="52" height="40" rx="6"/></g><g font-size="20" font-weight="700" fill="#6ee7b7" text-anchor="middle"><text x="140" y="47">N</text><text x="208" y="47">N</text><text x="276" y="107">N</text><text x="344" y="107">N</text><text x="140" y="167">N</text><text x="140" y="227">N</text></g><path d="M242 72V128" stroke="#facc15" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M174 66H242V134H310"/></circle></svg>
+'''
+[[visuais]]
+id = "taxas"
+secao = "linhas"
+titulo = "The difference only showed with more requests"
+como = "Heat map. Each cell is an error rate, as a percentage. The lightest cell is the one that stopped the deployment."
+alt = "Table with two rows and two columns: current version with 0.2 and 0.3; new version with 0.3 and 1.8"
+spec = '''{"type":"heatmap","title":"","represents":"error rate per step","rows":["Current","New"],"cols":["5% step","25% step"],"values":[[0.2,0.3],[0.3,1.8]]}'''

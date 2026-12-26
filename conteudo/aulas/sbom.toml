@@ -1,0 +1,215 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Três documentos acompanham um pacote: o inventário diz do que ele é feito, a proveniência diz quem o montou e a partir de quê, e a assinatura mostra que ninguém trocou o conteúdo. Eles só protegem se alguém os conferir."
+imagine = """
+Você compra um queijo na feira. O rótulo lista os ingredientes, e quem tem alergia sabe em segundos se pode comer. O selo diz de qual queijaria ele veio e em que dia foi feito. O lacre mostra que a embalagem não foi aberta.
+
+Nada disso garante que o queijo é bom. E um selo que ninguém olha vale tanto quanto um adesivo colorido.
+"""
+
+[preveja]
+intro = "O inventário tem um nome em inglês, **SBOM**, a lista de materiais do software. O texto abaixo segue o jeito do CycloneDX, um dos formatos abertos, bem reduzido. Saiu um aviso de falha na biblioteca `lerdata`, versão 2.1. Os nomes são inventados."
+codigo = '''
+import json
+
+inventario = json.loads("""{
+  "bomFormat": "CycloneDX", "specVersion": "1.7",
+  "components": [{"name": "painel", "version": "4.0"}, {"name": "lerdata", "version": "2.1"}],
+  "dependencies": [
+    {"ref": "extrato", "dependsOn": ["painel"]},
+    {"ref": "painel", "dependsOn": ["lerdata"]}
+  ]
+}""")
+falha = ("lerdata", "2.1")
+afetado = falha in [(c["name"], c["version"]) for c in inventario["components"]]
+quem_usa = [d["ref"] for d in inventario["dependencies"] if falha[0] in d["dependsOn"]]
+print("Extrato contém a falha?", afetado)
+print("Quem trouxe:", quem_usa)
+'''
+pergunta = "A equipe do extrato nunca escolheu `lerdata`. O extrato contém a falha: sim ou não?"
+resposta = "Sim. Ela veio por dentro de `painel`. Sem inventário, a equipe responderia \"não usamos isso\" com toda a sinceridade. Conter a biblioteca ainda não prova que a falha pode ser explorada ali; é o ponto de partida da análise."
+
+[rodar]
+intro = "Olhe `inventario` depois de carregado. A lista `components` diz o que há; a lista `dependencies` diz quem trouxe cada coisa."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de JSON."
+porque = "Um inventário só ajuda em escala se um programa conseguir lê-lo."
+[[linhas]]
+n = 3
+faz = "Abre o inventário."
+porque = "A esteira o gera junto com o pacote, a cada montagem."
+[[linhas]]
+n = 4
+faz = "Diz o formato e a versão dele."
+porque = "Quem lê precisa saber quais regras seguir."
+[[linhas]]
+n = 5
+faz = "Lista os componentes com nome e versão."
+porque = "A versão importa: a falha costuma existir em algumas e não em outras."
+[[linhas]]
+n = 6
+faz = "Abre as relações."
+porque = "Elas transformam a lista em um mapa."
+[[linhas]]
+n = 7
+faz = "O extrato usa o painel."
+porque = "É a escolha direta da equipe."
+[[linhas]]
+n = 8
+faz = "O painel usa a biblioteca com falha."
+porque = "É a dependência que ninguém da equipe viu entrar."
+[[linhas]]
+n = 10
+faz = "Fecha o texto, que o `json.loads` transforma em dicionário."
+porque = "Daqui em diante, o inventário responde a perguntas."
+[[linhas]]
+n = 11
+faz = "Guarda o nome e a versão do aviso."
+porque = "Em um caso real, eles viriam de uma base pública de falhas."
+[[linhas]]
+n = 12
+faz = "Procura o par nos componentes."
+porque = "Comparar só o nome daria alarme falso em versões corrigidas."
+[[linhas]]
+n = 13
+faz = "Acha quem depende da biblioteca."
+porque = "É com essa peça que a equipe precisa falar para atualizar."
+[[linhas]]
+n = 14
+faz = "Mostra se o extrato está exposto."
+porque = "A pergunta \"onde estamos expostos?\" se responde em segundos."
+[[linhas]]
+n = 15
+faz = "Mostra o caminho."
+porque = "Atualizar o painel resolve; trocar a biblioteca à mão talvez não."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, gera inventário e proveniência assinada em toda publicação e recusa, na hora de implantar, o pacote que não veio da própria esteira. A restrição: a resposta a um aviso de falha precisa sair no mesmo dia. O preço é manter a conferência funcionando, porque ela pode barrar uma publicação legítima mal configurada."
+validade = """
+**Ninguém consulta o inventário.** Se três avisos seguidos foram tratados sem ele, descubra por quê ou pare de gerar.
+
+**A conferência na implantação foi desligada.** Sem ela, a assinatura volta a ser enfeite.
+
+**O formato mudou.** Em 26 de dezembro de 2026, as versões correntes eram CycloneDX 1.7 e SPDX 3.0. Confira o que as suas ferramentas leem.
+"""
+[[arquitetura.opcoes]]
+nome = "Inventário, proveniência assinada e conferência"
+ganha = "Responde onde há exposição e barra pacote de origem estranha."
+custa = "Uma etapa a mais na esteira e uma regra a operar na implantação."
+motivo = "Escolhida: atende o prazo de um dia e fecha a troca de pacote."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o inventário"
+ganha = "Rápido de adotar e já responde ao aviso de falha."
+custa = "Não diz quem montou o pacote."
+motivo = "Recusada como destino, aceita como primeiro passo."
+[[arquitetura.opcoes]]
+nome = "Só assinar"
+ganha = "Mostra que o conteúdo não mudou depois da assinatura."
+custa = "Não diz do que ele é feito, e sem conferência não barra nada."
+motivo = "Recusada: a pergunta mais urgente ficaria sem resposta."
+
+[quebre]
+intro = "A implantação confere só o nome e a versão. Alguém publicou outro conteúdo com a mesma etiqueta."
+codigo = '''
+aprovado = {"nome": "extrato", "versao": "4.0"}
+recebido = {"nome": "extrato", "versao": "4.0", "conteudo": b"programa trocado"}
+confere = all(recebido[campo] == valor for campo, valor in aprovado.items())
+print("Implantar" if confere else "Recusar")
+'''
+ler = "A decisão foi `Implantar`, com um programa trocado. Nome e versão são etiquetas, e qualquer pessoa com acesso de escrita pode colar a mesma etiqueta em outro conteúdo."
+conserto = '''
+from hashlib import sha256
+
+aprovado = {"nome": "extrato", "resumo": sha256(b"programa original").hexdigest()}
+recebido = {"nome": "extrato", "conteudo": b"programa trocado"}
+resumo = sha256(recebido["conteudo"]).hexdigest()
+confere = recebido["nome"] == aprovado["nome"] and resumo == aprovado["resumo"]
+print("Implantar" if confere else "Recusar")
+'''
+porque = "O resumo é calculado do próprio conteúdo, então outro conteúdo dá outro resumo. Falta uma pergunta: quem disse que aquele resumo era o aprovado? É aí que entram a proveniência e a assinatura."
+
+[agora]
+pedido = "Escreva a conferência completa. A proveniência traz o resumo do pacote e o fluxo que o montou, e vem com uma assinatura. Aceite só se a assinatura for válida, se o resumo bater e se o fluxo for o esperado. Teste um pacote montado no computador de alguém."
+dica = "Use `hmac` com uma chave de mentira para imitar a assinatura. Assine o texto JSON da proveniência, com `sort_keys=True` para a ordem ser sempre a mesma."
+solucao = '''
+import hmac
+import json
+from hashlib import sha256
+
+CHAVE = b"chave-de-mentira"
+
+
+def assinar(proveniencia):
+    texto = json.dumps(proveniencia, sort_keys=True).encode()
+    return hmac.new(CHAVE, texto, sha256).hexdigest()
+
+
+def conferir(pacote, proveniencia, assinatura):
+    if not hmac.compare_digest(assinar(proveniencia), assinatura):
+        return "recusar: assinatura inválida"
+    if proveniencia["resumo"] != sha256(pacote).hexdigest():
+        return "recusar: conteúdo trocado"
+    if proveniencia["fluxo"] != "alameda/extrato/publicar.yml":
+        return "recusar: montado fora da esteira"
+    return "implantar"
+
+
+pacote = b"programa original"
+for fluxo in ["alameda/extrato/publicar.yml", "computador-da-ana"]:
+    p = {"resumo": sha256(pacote).hexdigest(), "fluxo": fluxo}
+    print(fluxo, "->", conferir(pacote, p, assinar(p)))
+    print("pacote trocado ->", conferir(b"outro", p, assinar(p)))
+'''
+explica = "O `hmac` usa a mesma chave para assinar e conferir, e por isso é só um modelo. Na vida real, o Sigstore liga a assinatura à identidade da esteira com um certificado curto, sem chave guardada, e em repositórios públicos registra o evento em um diário aberto. A conferência é a parte que protege: a documentação do GitHub diz que gerar atestações, sozinho, não traz ganho de segurança."
+
+[lembrar]
+resumo = "Do que é feito, quem montou, ninguém trocou: três provas, e uma conferência que as usa."
+[[lembrar.perguntas]]
+p = "O que os níveis de montagem do SLSA descrevem?"
+r = "Quanto dá para confiar na proveniência. No nível 1 ela existe; no 2, uma plataforma hospedada a gera e assina; no 3, a plataforma é reforçada contra adulteração durante a montagem."
+[[lembrar.perguntas]]
+p = "Um pacote assinado é seguro?"
+r = "Não por isso. A assinatura mostra origem e integridade. O código pode ter defeitos, e a biblioteca pode ter uma falha conhecida."
+[[lembrar.perguntas]]
+p = "Quando gerar o inventário?"
+r = "Na montagem, a cada publicação, porque é ali que se sabe exatamente o que entrou. Um inventário escrito depois costuma esquecer dependências indiretas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xia, Bi, Xing e outros (2023), An Empirical Study on Software Bill of Materials: Where We Stand and the Road Ahead"
+url = "https://doi.org/10.1109/ICSE48619.2023.00219"
+apoia = "O que 17 pessoas entrevistadas e 65 que responderam a um questionário dizem sobre o uso e as dificuldades do SBOM. DOI 10.1109/ICSE48619.2023.00219."
+[[fontes]]
+tipo = "cientifica"
+texto = "Newman, Meyers e Torres-Arias (2022), Sigstore: Software Signing for Everybody"
+url = "https://doi.org/10.1145/3548606.3560596"
+apoia = "Assinar com identidade já existente e chave passageira, e registrar o evento em um diário aberto. DOI 10.1145/3548606.3560596."
+[[fontes]]
+tipo = "norma"
+texto = "SLSA 1.2, Build: Track Basics"
+url = "https://slsa.dev/spec/v1.2/build-track-basics"
+apoia = "O que cada nível de montagem exige da proveniência e da plataforma."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: atestações de artefatos"
+url = "https://docs.github.com/en/actions/concepts/security/artifact-attestations"
+apoia = "O que a atestação registra, a diferença entre repositórios públicos e privados e a necessidade de conferir."
+[[visuais]]
+id = "queijo"
+secao = "imagine"
+titulo = "Ingredientes, origem e lacre respondem a perguntas diferentes"
+como = "Ilustração. O rótulo é o inventário, o selo redondo é a proveniência e a fita é a assinatura."
+alt = "Um queijo redondo com um rótulo de ingredientes, um selo redondo com o nome da queijaria e uma fita de lacre"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M70 104v76a130 46 0 00260 0v-76z" fill="#d9a520"/><ellipse cx="200" cy="104" rx="130" ry="46" fill="#facc15"/><g fill="#d9a520"><ellipse cx="150" cy="94" rx="12" ry="5"/><ellipse cx="246" cy="86" rx="10" ry="4"/><ellipse cx="206" cy="122" rx="14" ry="6"/></g><path d="M296 72l-14 146" stroke="#fb8b8b" stroke-width="13"/><path d="M282 218l-12 22M282 218l16 20" stroke="#fb8b8b" stroke-width="9"/><rect x="90" y="146" width="88" height="66" rx="4" fill="#fdfaf0"/><g fill="#1d2630" font-size="15"><text x="98" y="166">leite</text><text x="98" y="184">sal</text><text x="98" y="202">coalho</text></g><circle cx="230" cy="180" r="30" fill="#15803d" stroke="#bbf7d0" stroke-width="4"/><path d="M216 180l10 11 19-22" fill="none" stroke="#fdfaf0" stroke-width="6"/><g font-size="16" text-anchor="middle"><text x="60" y="40" fill="#e6edf3">inventário</text><text x="200" y="40" fill="#a7f3d0">origem</text><text x="336" y="40" fill="#fca5a5">assinatura</text></g><g fill="none" stroke-width="2" stroke-dasharray="4 4"><path d="M52 48L104 144" stroke="#e6edf3"/><path d="M203 48L228 148" stroke="#a7f3d0"/><path d="M334 48L300 74" stroke="#fca5a5"/></g></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Cada nível fecha uma porta que o anterior deixou aberta"
+como = "Escada. Os três níveis de montagem do SLSA 1.2. Suba conforme o risco do que você publica."
+alt = "Escada de três degraus: proveniência existe, proveniência assinada por plataforma hospedada, montagem reforçada"
+spec = '''{"type":"staircase","title":"","represents":"níveis de montagem do SLSA","width":640,"steps":[{"label":"Proveniência existe"},{"label":"Assinada na origem"},{"label":"Montagem reforçada"}]}'''

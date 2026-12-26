@@ -1,0 +1,162 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A matrix repeats a job for each combination that matters. A cache keeps what does not change. Concurrency stops two runs from competing for the same place."
+imagine = """
+A bakery wants to sell its cake mix for home use, so it tests with gas and electric ovens, in round and square tins. Four cakes, four answers: that is the **matrix**. If nobody has a gas oven with a square tin, it drops that test.
+
+The flour weighed in the morning serves every cake of the day: that is the **cache**. If the recipe changes, the jar weighed earlier no longer works. And if two orders arrive for the same oven, someone has to wait: that is **concurrency**.
+"""
+
+[preveja]
+intro = "A library promises to work on three versions of Python and with two databases. The program builds the matrix, removes one combination that will not be supported and works out the cost. Each job takes 4 minutes, an invented number. `product`, from the standard library, combines each item of one list with each item of the other."
+codigo = '''
+from itertools import product
+
+versions = ["3.12", "3.13", "3.14"]
+databases = ["sqlite", "postgres"]
+exclude = [("3.12", "postgres")]
+jobs = [pair for pair in product(versions, databases) if pair not in exclude]
+for version, database in jobs:
+    print(f"Python {version} with {database}")
+print("Jobs:", len(jobs))
+print("Machine minutes:", len(jobs) * 4)
+'''
+pergunta = "How many jobs does the matrix create: 4, 5 or 6?"
+resposta = "Five. Three versions times two databases make six, and one was excluded. That is 20 machine minutes, but the wait can be 4 minutes if there are machines for all five at the same time."
+
+[rodar]
+intro = "Look at `jobs` after line 6. A new version in the first list would create two more jobs, not one."
+
+[[linhas]]
+n = 1
+faz = "Brings in `product`, which combines lists."
+porque = "It plays the same part as the workflow's `matrix` key."
+[[linhas]]
+n = 3
+faz = "Lists the versions, in quotes."
+porque = "Without quotes, YAML would read `3.10` as the number 3.1."
+[[linhas]]
+n = 4
+faz = "Lists the databases."
+porque = "Each new axis multiplies the number of jobs."
+[[linhas]]
+n = 5
+faz = "Says which pairs do not matter."
+porque = "In GitHub Actions, the key is called `exclude`."
+[[linhas]]
+n = 6
+faz = "Combines everything and removes the excluded ones."
+porque = "Testing a combination nobody uses costs money and teaches nothing."
+[[linhas]]
+n = 7
+faz = "Goes through the jobs created."
+porque = "In the pipeline, each one would have its own machine."
+[[linhas]]
+n = 8
+faz = "Shows the combination."
+porque = "The job's name has to say what failed without opening the log."
+[[linhas]]
+n = 9
+faz = "Counts the jobs."
+porque = "GitHub creates at most 256 per run of a matrix."
+[[linhas]]
+n = 10
+faz = "Works out the machine minutes."
+porque = "This is what weighs on the bill, even when the wait is short."
+
+[quebre]
+intro = "To avoid downloading packages every time, the team created a cache with a fixed key. Later someone updated the list of packages. The dictionary below plays the part of the cache."
+codigo = '''
+cache = {}
+
+
+def install(package_list):
+    key = "packages-linux"
+    if key not in cache:
+        cache[key] = package_list
+    return cache[key]
+
+
+print("Monday:", install("tax==1.0"))
+print("Tuesday:", install("tax==1.1"))
+'''
+ler = "On Tuesday the list asks for version 1.1 and the tests run with 1.0. Nothing fails. The cache answered an old question, because the key did not say which list it came from."
+conserto = '''
+from hashlib import sha256
+
+cache = {}
+
+
+def install(package_list):
+    key = "packages-linux-" + sha256(package_list.encode()).hexdigest()[:8]
+    if key not in cache:
+        cache[key] = package_list
+    return cache[key]
+
+
+print("Monday:", install("tax==1.0"))
+print("Tuesday:", install("tax==1.1"))
+print("Caches kept:", len(cache))
+'''
+porque = "The key now carries a digest of the list's content. Same list, same key; different list, new cache. In the workflow, `hashFiles` does this. Never keep a password in a cache: anyone who opens a pull request can read caches from the target branch."
+
+[agora]
+pedido = "Three releases arrive almost together for the same environment. Imitate the two queues of GitHub Actions: `single`, the default, keeps only the latest of those waiting; `max` keeps up to 100. Show what is released in each case."
+dica = "The first one is already in progress and finishes. For the others, keep a waiting list and decide whether the new one replaces the previous one or joins behind it."
+solucao = '''
+def release(arrivals, queue):
+    in_progress, *rest = arrivals
+    waiting = []
+    for version in rest:
+        waiting = [version] if queue == "single" else (waiting + [version])[:100]
+    return [in_progress] + waiting
+
+
+for queue in ["single", "max"]:
+    print(f"{queue}: {release(['v1', 'v2', 'v3'], queue)}")
+'''
+explica = "With the default queue, `v2` never goes live on its own. That is fine if `v3` already contains everything that was in `v2`. If each release does something of its own, such as changing a table, use `max`. For pull request checks, `cancel-in-progress: true` saves machine time; in a release, cancelling halfway can leave the environment half done."
+
+[lembrar]
+resumo = "Test the combinations someone uses, put the content in the cache key and release one at a time."
+[[lembrar.perguntas]]
+p = "One job in the matrix failed and the others showed up as cancelled. Why?"
+r = "The default for `fail-fast` is true: the first failure cancels the rest. Use `false` when you want to see in which combinations the defect appears."
+[[lembrar.perguntas]]
+p = "Can the cache disappear?"
+r = "Yes. On 26 December 2026, GitHub removes whatever goes unused for 7 days, and the default limit is 10 GB per repository. The pipeline has to work without it."
+[[lembrar.perguntas]]
+p = "Is it worth testing every combination on every push?"
+r = "Not always. Many teams test the most used ones on every push and the whole matrix once a day."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gallaba, Ewart, Junqueira and McIntosh (2022), Accelerating Continuous Integration by Caching Environments and Inferring Dependencies"
+url = "https://doi.org/10.1109/TSE.2020.3048335"
+apoia = "Keeping the environment and skipping steps the change does not affect as a way to speed up CI. DOI 10.1109/TSE.2020.3048335."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: dependency caching"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+apoia = "How the key is searched, the 7-day period, the 10 GB limit and the warning about sensitive data."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: workflow syntax"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "The limit of 256 jobs, the `fail-fast` default and the `single` and `max` concurrency queues."
+[[visuais]]
+id = "fornos"
+secao = "imagine"
+titulo = "The same mix, tested where people will bake it"
+como = "Illustration. The rows are the ovens and the columns are the tins. The X marks the combination nobody uses."
+alt = "Grid with two ovens and two tins; three finished cakes and one space with an X"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g fill="none" stroke="#a9b7c6" stroke-width="4"><ellipse cx="190" cy="34" rx="34" ry="14"/><rect x="290" y="20" width="62" height="28"/></g><g><rect x="22" y="66" width="86" height="80" rx="8" fill="#1f2937" stroke="#fb8b8b" stroke-width="3"/><path d="M52 126q-6-22 13-34 18 14 12 34z" fill="#fb923c"/><rect x="22" y="158" width="86" height="80" rx="8" fill="#1f2937" stroke="#6aaeff" stroke-width="3"/><path d="M70 168l-18 32h14l-8 26 22-34H66z" fill="#facc15"/></g><g fill="none" stroke="#334155" stroke-width="3"><rect x="136" y="66" width="108" height="80" rx="8"/><rect x="268" y="66" width="108" height="80" rx="8"/><rect x="136" y="158" width="108" height="80" rx="8"/><rect x="268" y="158" width="108" height="80" rx="8"/></g><g><path d="M156 106v18a34 12 0 0068 0v-18z" fill="#b98a5a"/><ellipse cx="190" cy="106" rx="34" ry="12" fill="#f3ead2"/><path d="M156 198v18a34 12 0 0068 0v-18z" fill="#b98a5a"/><ellipse cx="190" cy="198" rx="34" ry="12" fill="#f3ead2"/><rect x="288" y="194" width="68" height="28" fill="#b98a5a"/><rect x="288" y="184" width="68" height="14" fill="#f3ead2"/></g><path d="M304 88l36 36M340 88l-36 36" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#a9b7c6" stroke-width="3" class="move"><path d="M178 86q6-6 0-12M200 86q6-6 0-12M178 180q6-6 0-10M200 180q6-6 0-10"/><animate attributeName="opacity" values="1;.35;1" dur="2.6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "custo"
+secao = "linhas"
+titulo = "Each new axis multiplies the number of jobs"
+como = "Bars. The height is the number of jobs: 3 versions; 3 versions and 2 databases; 3 versions, 2 databases and 3 systems."
+alt = "Three bars with 3, 6 and 18 jobs"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"jobs by number of axes","x":["Versions","+ databases","+ systems"],"series":[{"name":"Jobs","values":[3,6,18]}]}'''

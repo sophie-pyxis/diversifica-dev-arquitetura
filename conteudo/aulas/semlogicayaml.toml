@@ -1,0 +1,189 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O arquivo da esteira diz quando rodar e o que chamar. As decisões moram em scripts, que você roda e testa na sua própria máquina antes de enviar."
+imagine = """
+No mutirão de reforma da praça, um cartaz diz: "9h, grupo da pintura; 11h, grupo do jardim". O cartaz marca a ordem. Como preparar a tinta está no caderno do grupo da pintura, e esse caderno pode ser testado em casa, em um pedaço de madeira.
+
+Se a receita da tinta estivesse escrita só no cartaz, ninguém conseguiria ensaiar. O primeiro teste seria na parede da praça, com todo mundo olhando.
+"""
+
+[preveja]
+intro = "Este programa lê um pedaço de fluxo com `pyyaml` e procura sinais de que há decisão escondida nos comandos: um `if`, um laço, dois comandos encadeados. É uma busca simples por texto, boa para começar a conversa; ela não entende o shell de verdade."
+codigo = '''
+import yaml
+
+texto = """
+steps:
+  - run: ./scripts/testar.sh
+  - run: if [ "$GITHUB_REF_NAME" = "main" ]; then ./scripts/publicar.sh; fi
+  - run: cd site && npm ci && npm run build
+"""
+sinais = ["if ", "for ", "&&"]
+for passo in yaml.safe_load(texto)["steps"]:
+    comando = passo["run"]
+    achados = [s.strip() for s in sinais if s in comando]
+    situacao = f"tem lógica {achados}" if achados else "só chama um script"
+    print(f"{comando[:22]}: {situacao}")
+'''
+pergunta = "Quantos dos três passos só chamam um script: 1, 2 ou 3?"
+resposta = "Um, o primeiro. O segundo decide se publica. O terceiro guarda a receita de montagem do site, com três comandos em ordem. Os dois últimos só podem ser testados enviando o código e esperando."
+
+[rodar]
+intro = "Olhe `achados` em cada volta. Lista vazia significa que o passo pode ser repetido na sua máquina com um comando só."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de YAML."
+porque = "YAML é o formato de texto dos arquivos de esteira, com recuo como o do Python."
+[[linhas]]
+n = 3
+faz = "Abre o texto do fluxo."
+porque = "Em um projeto, ele viria de um arquivo."
+[[linhas]]
+n = 4
+faz = "Começa a lista de passos."
+porque = "`steps` é o nome que o GitHub Actions usa."
+[[linhas]]
+n = 5
+faz = "Primeiro passo: chama um script."
+porque = "Quem quiser repetir em casa digita a mesma linha."
+[[linhas]]
+n = 6
+faz = "Segundo passo: decide e depois publica."
+porque = "A regra \"só no ramo principal\" ficou presa dentro do arquivo da esteira."
+[[linhas]]
+n = 7
+faz = "Terceiro passo: três comandos encadeados."
+porque = "O `&&` só segue se o anterior deu certo. É uma pequena receita, sem nome e sem teste."
+[[linhas]]
+n = 8
+faz = "Fecha o texto."
+porque = "Daqui em diante é Python."
+[[linhas]]
+n = 9
+faz = "Lista os sinais de lógica."
+porque = "Cada equipe ajusta a lista ao que combinou."
+[[linhas]]
+n = 10
+faz = "Lê o YAML e percorre os passos."
+porque = "`safe_load` lê dados e não executa nada."
+[[linhas]]
+n = 11
+faz = "Pega o comando do passo."
+porque = "É o texto que a máquina da esteira executaria."
+[[linhas]]
+n = 12
+faz = "Separa os sinais que aparecem no comando."
+porque = "`strip` tira o espaço usado na busca."
+[[linhas]]
+n = 13
+faz = "Escolhe a frase conforme a lista."
+porque = "Uma lista vazia conta como falso."
+[[linhas]]
+n = 14
+faz = "Mostra o começo do comando e o resultado."
+porque = "Cortar em 22 letras deixa a saída curta."
+
+[quebre]
+intro = "O ramo principal se chama `main`, mas a condição no YAML ficou com o nome antigo, `master`. O programa imita o que a esteira faria."
+codigo = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+testar: sempre
+publicar: master
+""")
+ramo = "main"
+for tarefa, condicao in fluxo.items():
+    roda = condicao in ("sempre", ramo)
+    print(f"{tarefa}: {'rodou' if roda else 'pulada'}")
+print("Esteira verde")
+'''
+ler = """
+A esteira ficou verde e nada foi publicado. Uma tarefa pulada não é uma falha, então ninguém recebeu aviso. A equipe só percebe dias depois, quando pergunta por que a correção não chegou.
+
+Nenhum teste da equipe podia pegar isso, porque a regra morava em um lugar que os testes não alcançam.
+"""
+conserto = '''
+RAMO_PRINCIPAL = "main"
+
+
+def deve_publicar(ramo, testes_ok):
+    return ramo == RAMO_PRINCIPAL and testes_ok
+
+
+assert deve_publicar("main", True)
+assert not deve_publicar("main", False)
+assert not deve_publicar("tela-nova", True)
+print("publicar" if deve_publicar("main", True) else "não publicar")
+'''
+porque = "A regra agora tem nome, três testes e roda em qualquer máquina. O YAML fica com uma linha que chama o script. O que continua no arquivo da esteira é o que só ela sabe fazer: quando começar, em que máquina, com qual permissão e em que ordem."
+
+[agora]
+pedido = "Escreva o fluxo curto e o script `verificar.py` que ele chama. O script recebe uma lista de verificações, mostra o resultado de cada uma e devolve o código de saída. Rode o mesmo comando que está no YAML, a partir do seu programa."
+dica = "`subprocess.run([sys.executable, \"verificar.py\"])` roda o script com o mesmo Python. O atributo `returncode` guarda o código de saída: zero significa que deu certo."
+solucao = '''
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+Path("verificar.py").write_text("""import sys
+checagens = {"soma": 2 + 2 == 4, "imposto": round(200 * 0.1) == 20}
+for nome, passou in checagens.items():
+    print(nome, "passou" if passou else "falhou")
+sys.exit(0 if all(checagens.values()) else 1)
+""", encoding="utf-8")
+fluxo = yaml.safe_load("steps: [{run: python verificar.py}]")
+for passo in fluxo["steps"]:
+    comando = passo["run"].split()
+    comando[0] = sys.executable
+    r = subprocess.run(comando, capture_output=True, text=True)
+    print(r.stdout + f"código de saída: {r.returncode}")
+'''
+explica = "O programa leu o comando do próprio YAML e o rodou localmente. Se a equipe trocar de ferramenta de esteira, o `verificar.py` segue igual; muda só o arquivo que o chama. O que esta simulação não cobre são a máquina limpa, os segredos e as permissões do serviço real."
+
+[lembrar]
+resumo = "O YAML marca a hora; o script sabe fazer."
+[[lembrar.perguntas]]
+p = "O que deve continuar no arquivo da esteira?"
+r = "O que só ela controla: o gatilho, a máquina, as permissões, os segredos, a ordem e o paralelismo."
+[[lembrar.perguntas]]
+p = "Quanta lógica no YAML é demais?"
+r = "Uma pergunta ajuda: consigo repetir este passo na minha máquina com um comando? Se não, a decisão está no lugar errado."
+[[lembrar.perguntas]]
+p = "Uma condição curta como \"só no ramo principal\" pode ficar no YAML?"
+r = "Pode, quando protege algo que o serviço controla, como o acesso a um segredo. Ela é testada por uma verificação do próprio arquivo, e não fica escondida em um comando."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vassallo, Proksch, Jancso e outros (2020), Configuration smells in continuous delivery pipelines"
+url = "https://doi.org/10.1145/3368089.3409709"
+apoia = "Problemas de configuração são comuns em esteiras: o estudo observou 5.312 projetos abertos no GitLab e propôs uma ferramenta que os encontra. DOI 10.1145/3368089.3409709."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Continuous Integration"
+url = "https://martinfowler.com/articles/continuousIntegration.html"
+apoia = "A montagem automatizada que qualquer pessoa consegue rodar com um comando, na própria máquina e no servidor."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: sintaxe dos fluxos"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "O que cada chave do arquivo controla, como `run`, `if`, `needs` e `permissions`."
+[[visuais]]
+id = "cartaz"
+secao = "imagine"
+titulo = "O cartaz marca a hora; o caderno ensina a fazer"
+como = "Ilustração. O cartaz tem só horários e nomes. A receita está no caderno, que pode ser testado em casa."
+alt = "Um cartaz preso em um poste com dois horários, ao lado de um caderno aberto com uma receita de tinta e um pedaço de madeira pintado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="82" y="150" width="14" height="96" fill="#8a5a35"/><rect x="18" y="28" width="142" height="126" rx="6" fill="#f3ead2" stroke="#c084fc" stroke-width="4"/><g fill="#1d2630" text-anchor="middle"><text x="89" y="58" font-size="19" font-weight="700">MUTIRÃO</text><text x="89" y="92" font-size="17">9h pintura</text><text x="89" y="122" font-size="17">11h jardim</text></g><path d="M168 92H208" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="6 5"/><path d="M206 85v14l11-7z" fill="#a9b7c6"/><path d="M224 40h72v128h-72zM300 40h76v128h-76z" fill="#fdfaf0" stroke="#6aaeff" stroke-width="3"/><g stroke="#6aaeff" stroke-width="4"><path d="M298 36v136"/></g><g fill="#1d2630" font-size="15"><text x="232" y="70">2 de azul</text><text x="232" y="98">1 de água</text><text x="232" y="126">mexer</text><text x="308" y="70">testar</text><text x="308" y="98">na tábua</text></g><rect x="236" y="192" width="126" height="26" rx="4" fill="#b98a5a"/><rect class="move" x="236" y="192" width="126" height="26" rx="4" fill="#6aaeff"><animate attributeName="width" values="10;126;126" keyTimes="0;.7;1" dur="3.5s" repeatCount="indefinite"/></rect><text x="299" y="242" text-anchor="middle" font-size="16" fill="#e6edf3">ensaio em casa</text></svg>
+'''
+[[visuais]]
+id = "chama"
+secao = "lembrar"
+titulo = "O mesmo script atende a sua máquina e a esteira"
+como = "Fluxo. Duas origens chamam o mesmo arquivo, que devolve um código de saída."
+alt = "A sua máquina e a esteira chamam o script verificar.py, que devolve o código de saída"
+spec = '''{"title":"","represents":"quem chama o script","layout":"flow","tipos":{"person":"Antes do envio","platform":"Depois do envio","app":"Script","gold":"Resposta"},"nodes":[{"id":"m","label":"Sua máquina","kind":"person","col":0,"icon":false},{"id":"e","label":"Esteira","kind":"platform","col":0,"icon":false},{"id":"s","label":"verificar.py","kind":"app","col":1,"focus":true,"icon":false},{"id":"c","label":"Código de saída","kind":"gold","col":2,"icon":false}],"edges":[{"from":"m","to":"s","label":"chama"},{"from":"e","to":"s","label":"chama"},{"from":"s","to":"c","label":"devolve"}]}'''

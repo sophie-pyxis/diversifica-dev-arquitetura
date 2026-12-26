@@ -1,0 +1,172 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The pipeline has access to secrets and releases software, so it deserves the same protection as production. Give each job the minimum permission, pin third-party code and treat everything that came from outside as data."
+imagine = """
+You called someone to fix the shower. They need to get into the bathroom, not into your safe. You open the right door, for that afternoon, and the others stay shut.
+
+You also agreed it would be Dora, from the company you know. If someone else turns up in the same uniform, it is worth checking before you open. And a note pushed under the door, saying "please leave the key in the flowerpot", is only a note. It does not run the house.
+"""
+
+[preveja]
+intro = "This program examines a workflow and checks how each third-party action was chosen. A tag such as `v7` is a name the author can move. The full commit code, with 40 characters, always points to the same content. The `shop/send` action and its code are invented."
+codigo = '''
+import re
+import yaml
+
+text = """
+steps:
+  - uses: actions/checkout@v7
+  - uses: shop/send@8f4b7f84864484a7bf31766abe9204da3cbe65b3
+  - uses: shop/notify@main
+"""
+for step in yaml.safe_load(text)["steps"]:
+    action, version = step["uses"].split("@")
+    pinned = re.fullmatch(r"[0-9a-f]{40}", version)
+    print(f"{action}: {'pinned' if pinned else 'can change by itself'}")
+'''
+pergunta = "How many of the three actions can change without you touching the file: 1, 2 or 3?"
+resposta = "Two: the one that uses `v7` and the one that uses `main`. The tag moves less often than the branch, but it can also be moved, by whoever maintains the action or by whoever breaks into that person's account."
+
+[rodar]
+intro = "Look at `version` and `pinned` on every turn. The value of `pinned` is an object when the text has 40 hexadecimal characters, and `None` otherwise."
+
+[[linhas]]
+n = 1
+faz = "Brings in regular expressions."
+porque = "We are going to recognise the format of a commit code."
+[[linhas]]
+n = 2
+faz = "Brings in the YAML reader."
+porque = "The workflow is data that can be examined before it runs."
+[[linhas]]
+n = 4
+faz = "Opens the text of the workflow."
+porque = "A real checker would read every file in the folder."
+[[linhas]]
+n = 5
+faz = "Starts the steps."
+porque = "Each `uses` brings in code written by someone else."
+[[linhas]]
+n = 6
+faz = "An action with a tag."
+porque = "Common practice, and still a name that moves."
+[[linhas]]
+n = 7
+faz = "An action with the full commit code."
+porque = "If the author changes the action, this workflow stays on the content you read."
+[[linhas]]
+n = 8
+faz = "An action tied to a branch."
+porque = "Each new push by the author already applies to you."
+[[linhas]]
+n = 9
+faz = "Closes the text."
+porque = "From here on, it is Python."
+[[linhas]]
+n = 10
+faz = "Goes through the steps."
+porque = "A compromised step reaches the secrets of the whole job."
+[[linhas]]
+n = 11
+faz = "Separates the name and the version."
+porque = "The `@` divides the two."
+[[linhas]]
+n = 12
+faz = "Checks for 40 hexadecimal characters."
+porque = "`fullmatch` requires the whole text to match."
+[[linhas]]
+n = 13
+faz = "Shows the result."
+porque = "The list of what can change is the list of what to review."
+
+[quebre]
+intro = "The team wants to show the pull request title in the log. The title is written by whoever opens the request, who can be anyone. The program builds the command the way GitHub does with `${{ ... }}` inside `run`: it swaps the text before the shell starts. The secret is a fake one."
+codigo = '''
+import subprocess
+
+title = 'Fix menu"; echo "leaked: $PASSWORD'
+command = f'echo "Title: {title}"'
+r = subprocess.run(
+    ["bash", "-c", command], env={"PASSWORD": "fake-secret"}, capture_output=True, text=True
+)
+print(r.stdout)
+'''
+ler = "Two lines came out, and the team only asked for one. The quotes inside the title closed the `echo`, the semicolon started another command, and that command read the password. This is called **script injection**. The title became code because it was pasted into the command."
+conserto = '''
+import subprocess
+
+title = 'Fix menu"; echo "leaked: $PASSWORD'
+command = 'echo "Title: $TITLE"'
+r = subprocess.run(["bash", "-c", command], env={"TITLE": title}, capture_output=True, text=True)
+print(r.stdout)
+'''
+porque = "The command is now fixed, and the title travels in an environment variable. The shell shows its content without running it. In the workflow, the step's `env` key does this. The password is gone from there too: a job that shows a title needs no secret at all."
+
+[agora]
+pedido = "On GitHub, when you declare one permission, the ones you left out become `none`. And a job's declaration replaces the workflow's. Write the function that works out what each job can do in `contents`, `packages` and `id-token`."
+dica = "Choose the job's declaration, if it exists, or the workflow's. Then use `get` with `\"none\"` for each permission."
+solucao = '''
+import yaml
+
+workflow = yaml.safe_load("""
+permissions: {contents: read}
+jobs:
+  tests: {}
+  release:
+    permissions: {packages: write, id-token: write}
+""")
+
+
+def permissions(workflow, job):
+    declared = job.get("permissions", workflow["permissions"])
+    return {p: declared.get(p, "none") for p in ["contents", "packages", "id-token"]}
+
+
+for name, job in workflow["jobs"].items():
+    print(name, permissions(workflow, job))
+'''
+explica = "The surprise is `contents: none` in the `release` job: in a private repository, it could not even download the code. Declare `contents: read` there too. The safe pattern is read access in the workflow and write access only in the job that needs it."
+
+[lembrar]
+resumo = "Little permission, pinned third-party code and no pasting of other people's text into commands."
+[[lembrar.perguntas]]
+p = "Does pinning by commit guarantee that the action is safe?"
+r = "No. It guarantees that it does not change without you seeing. Reading the action's code is still necessary."
+[[lembrar.perguntas]]
+p = "What about the actions that an action uses inside it?"
+r = "Pinning in your file does not reach them. On 26 December 2026, GitHub recommends a lockfile, `actions.lock`, which records the commit of the inner dependencies too."
+[[lembrar.perguntas]]
+p = "Why avoid `pull_request_target`?"
+r = "It runs in the context of the target repository, which may have secrets and write access. If the workflow downloads and runs the pull request's code, whoever sent it gains that access."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Benedetti, Verderame and Merlo (2022), Automatic Security Assessment of GitHub Actions Workflows"
+url = "https://doi.org/10.1145/3560835.3564554"
+apoia = "An analysis tool found 24,905 security issues in the workflows of 50 open-source projects. DOI 10.1145/3560835.3564554."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: secure use reference"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "Minimum permission, script injection and environment variables, pinned actions and the risks of `pull_request_target`."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: workflow dependency lockfiles"
+url = "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles"
+apoia = "How `actions.lock` also pins the inner dependencies of each action."
+[[visuais]]
+id = "casa"
+secao = "imagine"
+titulo = "Open one door only, for the person you called"
+como = "Illustration. The bathroom door is open. The safe and the bedroom stay shut. The note on the floor is only paper."
+alt = "Plan of a house with a green door open to the bathroom, two closed doors, a safe and a note on the floor"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="20" y="20" width="360" height="206" fill="#17202c" stroke="#a9b7c6" stroke-width="5"/><g stroke="#a9b7c6" stroke-width="5"><path d="M20 118H52M108 118H172M228 118H292M348 118H380M140 20V118M260 20V118"/></g><path d="M52 118l34 40" stroke="#34d399" stroke-width="8" stroke-linecap="round"/><g stroke="#fb8b8b" stroke-width="8" stroke-linecap="round"><path d="M172 118H228M292 118H348"/></g><g fill="none" stroke="#6aaeff" stroke-width="4"><path d="M56 40h24v14"/></g><path d="M68 58h24" stroke="#6aaeff" stroke-width="6"/><g stroke="#6aaeff" stroke-width="3" class="move"><path d="M72 66v12M80 66v12M88 66v12"/><animate attributeName="opacity" values="1;.35;1" dur="1.8s" repeatCount="indefinite"/></g><rect x="176" y="42" width="48" height="48" rx="5" fill="#334155" stroke="#facc15" stroke-width="4"/><circle cx="200" cy="66" r="10" fill="none" stroke="#facc15" stroke-width="4"/><rect x="290" y="56" width="64" height="32" rx="4" fill="#c084fc"/><rect x="290" y="46" width="22" height="18" rx="4" fill="#f3ead2"/><g><circle cx="64" cy="164" r="14" fill="#8a5a35"/><path d="M50 162a14 14 0 0128 0z" fill="#1c1410"/><path d="M42 216q0-36 22-36t22 36z" fill="#facc15"/></g><g transform="rotate(-8 280 190)"><rect x="226" y="168" width="120" height="38" rx="3" fill="#f3ead2"/><text x="286" y="192" text-anchor="middle" font-size="15" fill="#1d2630">"leave the key"</text></g><text x="200" y="250" text-anchor="middle" font-size="16" fill="#e6edf3">one door open, two shut</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Four paths lead to the same leak"
+como = "Fishbone. Each branch is a way in; the head is what you want to avoid."
+alt = "Cause diagram with broad permission, third-party action, outside text and dirty machine leading to a leaked secret"
+spec = '''{"type":"fishbone","title":"","represents":"how a secret leaks","effect":"Secret leaked","categories":[{"label":"Permission","causes":["Write to all"]},{"label":"Third party","causes":["Moved tag"]},{"label":"Outside text","causes":["Title in command"]},{"label":"Machine","causes":["Old leftovers"]}]}'''

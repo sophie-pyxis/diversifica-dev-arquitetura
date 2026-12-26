@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Jenkins, GitLab CI and GitHub Actions tell the same story in different words: when to start, on which machine, which stages and in what order. Whoever can read the story can translate from one to another."
+imagine = """
+Think of the underground in three cities. The colours, the names and the signs change, but every network has lines, stations, a direction and interchanges. Anyone who understands those four ideas can get around in any of them.
+
+The danger is in the detail that each city handles in its own way. In one, the train stops at every station. In another, an express runs straight through. Translating the signs without knowing that takes you to the wrong place.
+"""
+
+[preveja]
+intro = "A **Jenkinsfile** describes a Jenkins pipeline. In the declarative form, `agent` chooses the machine, `stages` holds the stages in order and `when` says under which condition a stage runs. The program reads the text with a regular expression made for this example; a real Jenkinsfile needs a proper tool."
+codigo = '''
+import re
+
+jenkinsfile = """
+pipeline {
+  agent any
+  stages {
+    stage('Test') { steps { sh './test.sh' } }
+    stage('Package') { steps { sh './package.sh' } }
+    stage('Release') { when { branch 'main' } steps { sh './release.sh' } }
+  }
+}
+"""
+branch = "new-screen"
+for stage, rest in re.findall(r"stage\('(\w+)'\) \{(.*)\}", jenkinsfile):
+    needs_main = "branch 'main'" in rest
+    print(f"{stage}: {'skipped' if needs_main and branch != 'main' else 'runs'}")
+'''
+pergunta = "On the `new-screen` branch, how many stages run: 1, 2 or 3?"
+resposta = "Two: test and package. The release stage has a `when` that only accepts the `main` branch. It plays the same part as a job's `if` in GitHub Actions."
+
+[rodar]
+intro = "Look at `stage` and `needs_main` on every turn. The order of the turns is the order of the stages in the file, and that is about to matter."
+
+[[linhas]]
+n = 1
+faz = "Brings in regular expressions."
+porque = "We are going to separate the name and the content of each stage."
+[[linhas]]
+n = 3
+faz = "Opens the text of the Jenkinsfile."
+porque = "It lives in the repository, next to the code."
+[[linhas]]
+n = 4
+faz = "Starts the pipeline."
+porque = "In the declarative form, everything goes inside this block."
+[[linhas]]
+n = 5
+faz = "Accepts any available machine."
+porque = "It corresponds to `runs-on` on GitHub and to `tags` on GitLab."
+[[linhas]]
+n = 6
+faz = "Opens the list of stages."
+porque = "The stages run one after the other, in the order written."
+[[linhas]]
+n = 7
+faz = "Test stage, with a shell command."
+porque = "`sh` corresponds to `run` on GitHub and to `script` on GitLab."
+[[linhas]]
+n = 8
+faz = "Package stage."
+porque = "It starts only if the previous one succeeded."
+[[linhas]]
+n = 9
+faz = "Release stage, with a condition."
+porque = "`when` corresponds to `if` on GitHub and to `rules` on GitLab."
+[[linhas]]
+n = 12
+faz = "Closes the text."
+porque = "From here on, it is Python."
+[[linhas]]
+n = 13
+faz = "Sets the branch that triggered the pipeline."
+porque = "Change it to `main` and see all three run."
+[[linhas]]
+n = 14
+faz = "Finds each stage and what is inside it."
+porque = "`findall` returns pairs, in the order in which they appear."
+[[linhas]]
+n = 15
+faz = "Checks whether the stage requires the main branch."
+porque = "It is a text search, enough for this file."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "Reading like this, stage by stage, is the first step of any translation."
+
+[quebre]
+intro = "Someone translated the three stages to GitHub Actions, one job for each, in the same order. The program shows what can start right at the beginning."
+codigo = '''
+import yaml
+
+workflow = yaml.safe_load("""
+jobs:
+  test: {steps: [{run: ./test.sh}]}
+  package: {steps: [{run: ./package.sh}]}
+  release: {steps: [{run: ./release.sh}]}
+""")
+start_together = [n for n, j in workflow["jobs"].items() if "needs" not in j]
+print("Start together:", start_together)
+'''
+ler = "All three start together, `release` included. In Jenkins, the written order is the running order. In GitHub Actions, jobs without `needs` run in parallel. The signs were translated, and the express ran straight past the test station."
+conserto = '''
+import yaml
+
+workflow = yaml.safe_load("""
+jobs:
+  test: {steps: [{run: ./test.sh}]}
+  package: {needs: test, steps: [{run: ./package.sh}]}
+  release: {needs: package, if: github.ref_name == 'main', steps: [{run: ./release.sh}]}
+""")
+start_together = [n for n, j in workflow["jobs"].items() if "needs" not in j]
+print("Start together:", start_together)
+'''
+porque = "`needs` writes down the order that came for free in Jenkins, and `if` brings back the branch condition. One difference remains: each GitHub job has its own machine, so the package has to be stored as an artifact and fetched at release time."
+
+[agora]
+pedido = "Now translate it to GitLab. Generate a `.gitlab-ci.yml` from the list of stages, with `stages`, `script` and a branch rule on the last one. Then read the file and show the order."
+dica = "On GitLab, jobs in the same stage run in parallel, and the stages follow the order of the `stages` list. The rule is `rules: [{if: '$CI_COMMIT_BRANCH == \"main\"'}]`."
+solucao = '''
+from pathlib import Path
+
+import yaml
+
+stages = ["test", "package", "release"]
+gitlab = {"stages": stages}
+for stage in stages:
+    gitlab[f"{stage}-job"] = {"stage": stage, "script": [f"./{stage}.sh"]}
+gitlab["release-job"]["rules"] = [{"if": '$CI_COMMIT_BRANCH == "main"'}]
+file = Path(".gitlab-ci.yml")
+file.write_text(yaml.safe_dump(gitlab, sort_keys=False), encoding="utf-8")
+
+loaded = yaml.safe_load(file.read_text(encoding="utf-8"))
+for stage in loaded["stages"]:
+    job = loaded[f"{stage}-job"]
+    print(stage, job["script"], job.get("rules", "always"))
+'''
+explica = "All three formats call the same scripts. The more of the recipe lives in them, the smaller the translation. The program checks the shape of the file; only GitLab confirms that it accepts everything written there."
+
+[lembrar]
+resumo = "Translate the order, the machine and the condition, not only the words."
+[[lembrar.perguntas]]
+p = "What is the difference between declarative and scripted Jenkins?"
+r = "The declarative form has fixed blocks, such as `stages` and `when`. The scripted form is a Groovy program, free-form and harder to read and convert."
+[[lembrar.perguntas]]
+p = "Does Jenkins' `post` have a direct equivalent in GitHub Actions?"
+r = "GitHub's migration table says no. You usually get the effect with a step or a job that uses `if: always()` or `if: failure()`."
+[[lembrar.perguntas]]
+p = "Why does a Jenkins shared library need care?"
+r = "If it is marked as trusted, anyone who can push code to its repository could obtain unlimited access to Jenkins, according to the documentation."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostami Mazrae, Mens, Golzadeh and Decan (2023), On the usage, co-usage and migration of CI/CD tools: A qualitative analysis"
+url = "https://doi.org/10.1007/s10664-022-10285-5"
+apoia = "A qualitative study of using several CI/CD tools and moving from one to another. DOI 10.1007/s10664-022-10285-5."
+[[fontes]]
+tipo = "oficial"
+texto = "Jenkins documentation: Pipeline Syntax"
+url = "https://www.jenkins.io/doc/book/pipeline/syntax/"
+apoia = "The `agent`, `stages`, `when` and `post` blocks of the declarative form."
+[[fontes]]
+tipo = "oficial"
+texto = "GitLab documentation: CI/CD YAML syntax reference"
+url = "https://docs.gitlab.com/ci/yaml/"
+apoia = "Stages in order, jobs in the same stage in parallel and the rules by branch."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: migrating from Jenkins"
+url = "https://docs.github.com/en/actions/tutorials/migrate-to-github-actions/manual-migrations/migrate-from-jenkins"
+apoia = "The table of equivalents between the blocks of the two systems."
+[[visuais]]
+id = "metro"
+secao = "imagine"
+titulo = "Change the signs without losing the stations"
+como = "Illustration. Three lines in different colours lead to the same stops: test, package and release."
+alt = "Three underground lines, red, orange and blue, each with three stations lined up"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke="#334155" stroke-width="2" stroke-dasharray="5 5"><path d="M140 44V214M242 44V214M344 44V214"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="140" y="32">test</text><text x="242" y="32">package</text><text x="344" y="32">release</text></g><g stroke-width="9" stroke-linecap="round"><path d="M104 76H380" stroke="#fb8b8b"/><path d="M104 134H380" stroke="#fb923c"/><path d="M104 192H380" stroke="#6aaeff"/></g><g fill="#0f1419" stroke="#e6edf3" stroke-width="4"><circle cx="140" cy="76" r="10"/><circle cx="242" cy="76" r="10"/><circle cx="344" cy="76" r="10"/><circle cx="140" cy="134" r="10"/><circle cx="242" cy="134" r="10"/><circle cx="344" cy="134" r="10"/><circle cx="140" cy="192" r="10"/><circle cx="242" cy="192" r="10"/><circle cx="344" cy="192" r="10"/></g><g font-size="17" font-weight="700"><text x="16" y="82" fill="#fb8b8b">Jenkins</text><text x="16" y="140" fill="#fb923c">GitLab</text><text x="16" y="198" fill="#6aaeff">GitHub</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M104 76H380"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M104 134H380"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M104 192H380"/></circle><text x="200" y="244" text-anchor="middle" font-size="16" fill="#a9b7c6">same stations, different signs</text></svg>
+'''
+[[visuais]]
+id = "dicionario"
+secao = "linhas"
+titulo = "Four questions, three vocabularies"
+como = "Table. Read along each row: the same question answered by each tool."
+alt = "Table with the words for machine, stage, command and condition in Jenkins, GitLab and GitHub"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#17202c"><rect x="10" y="52" width="380" height="42" rx="5"/><rect x="10" y="144" width="380" height="42" rx="5"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="162" y="34" fill="#fb8b8b">Jenkins</text><text x="250" y="34" fill="#fb923c">GitLab</text><text x="342" y="34" fill="#6aaeff">GitHub</text></g><g font-size="16" fill="#a9b7c6"><text x="20" y="79">machine</text><text x="20" y="125">stage</text><text x="20" y="171">command</text><text x="20" y="217">condition</text></g><g font-size="16" fill="#e6edf3" text-anchor="middle" font-family="monospace"><text x="162" y="79">agent</text><text x="250" y="79">tags</text><text x="342" y="79">runs-on</text><text x="162" y="125">stage</text><text x="250" y="125">stage</text><text x="342" y="125">job</text><text x="162" y="171">sh</text><text x="250" y="171">script</text><text x="342" y="171">run</text><text x="162" y="217">when</text><text x="250" y="217">rules</text><text x="342" y="217">if</text></g></svg>
+'''

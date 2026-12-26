@@ -1,0 +1,172 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A esteira tem acesso a segredos e publica programas, então merece a mesma proteção que a produção. Dê a cada tarefa o mínimo de permissão, fixe o código de terceiros e trate como dado tudo o que veio de fora."
+imagine = """
+Você chamou uma pessoa para consertar o chuveiro. Ela precisa entrar no banheiro, não no seu cofre. Você abre a porta certa, por aquela tarde, e as outras ficam fechadas.
+
+Você também combinou com a Dora, da empresa que conhece. Se outra pessoa aparece com o mesmo uniforme, vale conferir antes de abrir. E um bilhete deixado embaixo da porta, dizendo "por favor, deixe a chave no vaso", é só um bilhete. Ele não manda na casa.
+"""
+
+[preveja]
+intro = "Este programa examina um fluxo e verifica como cada ação de terceiros foi escolhida. Uma etiqueta como `v7` é um nome que o autor pode mover. O código completo do commit, com 40 caracteres, aponta sempre para o mesmo conteúdo. A ação `loja/enviar` e o código dela são inventados."
+codigo = '''
+import re
+import yaml
+
+texto = """
+steps:
+  - uses: actions/checkout@v7
+  - uses: loja/enviar@8f4b7f84864484a7bf31766abe9204da3cbe65b3
+  - uses: loja/avisar@main
+"""
+for passo in yaml.safe_load(texto)["steps"]:
+    acao, versao = passo["uses"].split("@")
+    fixa = re.fullmatch(r"[0-9a-f]{40}", versao)
+    print(f"{acao}: {'fixa' if fixa else 'pode mudar sozinha'}")
+'''
+pergunta = "Quantas das três ações podem mudar sem que você mexa no arquivo: 1, 2 ou 3?"
+resposta = "Duas: a que usa `v7` e a que usa `main`. A etiqueta muda menos que o ramo, mas também pode ser movida, por quem mantém a ação ou por quem invadir a conta dessa pessoa."
+
+[rodar]
+intro = "Olhe `versao` e `fixa` em cada volta. O valor de `fixa` é um objeto quando o texto tem 40 caracteres hexadecimais, e `None` nos outros casos."
+
+[[linhas]]
+n = 1
+faz = "Traz as expressões regulares."
+porque = "Vamos reconhecer o formato de um código de commit."
+[[linhas]]
+n = 2
+faz = "Traz o leitor de YAML."
+porque = "O fluxo é um dado que dá para examinar antes de rodar."
+[[linhas]]
+n = 4
+faz = "Abre o texto do fluxo."
+porque = "Um verificador real leria todos os arquivos da pasta."
+[[linhas]]
+n = 5
+faz = "Começa os passos."
+porque = "Cada `uses` traz código escrito por outra pessoa."
+[[linhas]]
+n = 6
+faz = "Uma ação com etiqueta."
+porque = "Prática comum, e ainda assim um nome que se move."
+[[linhas]]
+n = 7
+faz = "Uma ação com o código completo do commit."
+porque = "Se o autor mudar a ação, este fluxo continua no conteúdo que você leu."
+[[linhas]]
+n = 8
+faz = "Uma ação presa a um ramo."
+porque = "Cada novo envio do autor já vale para você."
+[[linhas]]
+n = 9
+faz = "Fecha o texto."
+porque = "Daqui em diante é Python."
+[[linhas]]
+n = 10
+faz = "Percorre os passos."
+porque = "Um passo comprometido alcança os segredos da tarefa inteira."
+[[linhas]]
+n = 11
+faz = "Separa o nome e a versão."
+porque = "O `@` divide os dois."
+[[linhas]]
+n = 12
+faz = "Confere se são 40 caracteres hexadecimais."
+porque = "`fullmatch` exige que o texto inteiro combine."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado."
+porque = "A lista do que pode mudar é a lista do que revisar."
+
+[quebre]
+intro = "A equipe quer mostrar o título do pull request no registro. O título é escrito por quem abre o pedido, que pode ser qualquer pessoa. O programa monta o comando do jeito que o GitHub faz com `${{ ... }}` dentro de `run`: troca o texto antes de o shell começar. O segredo é de mentira."
+codigo = '''
+import subprocess
+
+titulo = 'Corrige menu"; echo "vazou: $SENHA'
+comando = f'echo "Título: {titulo}"'
+r = subprocess.run(
+    ["bash", "-c", comando], env={"SENHA": "segredo-de-mentira"}, capture_output=True, text=True
+)
+print(r.stdout)
+'''
+ler = "Saíram duas linhas, e o time só pediu uma. As aspas dentro do título fecharam o `echo`, o ponto e vírgula começou outro comando, e ele leu a senha. Isso se chama **injeção de script**. O título virou código porque foi colado no comando."
+conserto = '''
+import subprocess
+
+titulo = 'Corrige menu"; echo "vazou: $SENHA'
+comando = 'echo "Título: $TITULO"'
+r = subprocess.run(["bash", "-c", comando], env={"TITULO": titulo}, capture_output=True, text=True)
+print(r.stdout)
+'''
+porque = "O comando agora é fixo, e o título viaja em uma variável de ambiente. O shell mostra o conteúdo dela sem executá-lo. No fluxo, é a chave `env` do passo que faz isso. A senha também saiu dali: a tarefa que mostra um título não precisa de segredo nenhum."
+
+[agora]
+pedido = "No GitHub, quando você declara uma permissão, as que ficaram de fora viram `none`. E a declaração de uma tarefa substitui a do fluxo. Escreva a função que calcula o que cada tarefa pode fazer em `contents`, `packages` e `id-token`."
+dica = "Escolha a declaração da tarefa, se existir, ou a do fluxo. Depois use `get` com `\"none\"` para cada permissão."
+solucao = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+permissions: {contents: read}
+jobs:
+  testes: {}
+  publicar:
+    permissions: {packages: write, id-token: write}
+""")
+
+
+def permissoes(fluxo, tarefa):
+    declaradas = tarefa.get("permissions", fluxo["permissions"])
+    return {p: declaradas.get(p, "none") for p in ["contents", "packages", "id-token"]}
+
+
+for nome, tarefa in fluxo["jobs"].items():
+    print(nome, permissoes(fluxo, tarefa))
+'''
+explica = "A surpresa é `contents: none` na tarefa `publicar`: em um repositório privado, ela não conseguiria nem baixar o código. Declare também `contents: read` nela. O padrão seguro é leitura no fluxo e escrita só na tarefa que precisa."
+
+[lembrar]
+resumo = "Pouca permissão, código de terceiros fixado e nada de colar texto alheio em comando."
+[[lembrar.perguntas]]
+p = "Fixar pelo commit garante que a ação é segura?"
+r = "Não. Garante que ela não muda sem você ver. Ler o código da ação continua sendo necessário."
+[[lembrar.perguntas]]
+p = "E as ações que uma ação usa por dentro?"
+r = "Fixar no seu arquivo não as alcança. Em 26 de dezembro de 2026, o GitHub recomenda um arquivo de trava, o `actions.lock`, que registra o commit também das dependências internas."
+[[lembrar.perguntas]]
+p = "Por que evitar `pull_request_target`?"
+r = "Ele roda com o contexto do repositório de destino, que pode ter segredos e escrita. Se o fluxo baixar e executar o código do pull request, quem o enviou ganha esse acesso."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Benedetti, Verderame e Merlo (2022), Automatic Security Assessment of GitHub Actions Workflows"
+url = "https://doi.org/10.1145/3560835.3564554"
+apoia = "Uma ferramenta de análise achou 24.905 problemas de segurança nos fluxos de 50 projetos abertos. DOI 10.1145/3560835.3564554."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: uso seguro do Actions"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "Permissão mínima, injeção de script com variável de ambiente, ações fixadas e os riscos de `pull_request_target`."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: arquivos de trava dos fluxos"
+url = "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles"
+apoia = "Como o `actions.lock` fixa também as dependências internas de cada ação."
+[[visuais]]
+id = "casa"
+secao = "imagine"
+titulo = "Abra uma porta só, para quem você chamou"
+como = "Ilustração. A porta do banheiro está aberta. O cofre e o quarto ficam fechados. O bilhete no chão é só papel."
+alt = "Planta de uma casa com uma porta verde aberta para o banheiro, duas portas fechadas, um cofre e um bilhete no chão"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="20" y="20" width="360" height="206" fill="#17202c" stroke="#a9b7c6" stroke-width="5"/><g stroke="#a9b7c6" stroke-width="5"><path d="M20 118H52M108 118H172M228 118H292M348 118H380M140 20V118M260 20V118"/></g><path d="M52 118l34 40" stroke="#34d399" stroke-width="8" stroke-linecap="round"/><g stroke="#fb8b8b" stroke-width="8" stroke-linecap="round"><path d="M172 118H228M292 118H348"/></g><g fill="none" stroke="#6aaeff" stroke-width="4"><path d="M56 40h24v14"/></g><path d="M68 58h24" stroke="#6aaeff" stroke-width="6"/><g stroke="#6aaeff" stroke-width="3" class="move"><path d="M72 66v12M80 66v12M88 66v12"/><animate attributeName="opacity" values="1;.35;1" dur="1.8s" repeatCount="indefinite"/></g><rect x="176" y="42" width="48" height="48" rx="5" fill="#334155" stroke="#facc15" stroke-width="4"/><circle cx="200" cy="66" r="10" fill="none" stroke="#facc15" stroke-width="4"/><rect x="290" y="56" width="64" height="32" rx="4" fill="#c084fc"/><rect x="290" y="46" width="22" height="18" rx="4" fill="#f3ead2"/><g><circle cx="64" cy="164" r="14" fill="#8a5a35"/><path d="M50 162a14 14 0 0128 0z" fill="#1c1410"/><path d="M42 216q0-36 22-36t22 36z" fill="#facc15"/></g><g transform="rotate(-8 280 190)"><rect x="226" y="168" width="120" height="38" rx="3" fill="#f3ead2"/><text x="286" y="192" text-anchor="middle" font-size="15" fill="#1d2630">"deixe a chave"</text></g><text x="200" y="250" text-anchor="middle" font-size="16" fill="#e6edf3">uma porta aberta, duas fechadas</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Quatro caminhos levam ao mesmo vazamento"
+como = "Espinha de peixe. Cada galho é uma entrada; a cabeça é o que se quer evitar."
+alt = "Diagrama de causas com permissão ampla, ação de terceiros, texto de fora e máquina suja levando ao vazamento de um segredo"
+spec = '''{"type":"fishbone","title":"","represents":"como um segredo vaza","effect":"Segredo vazou","categories":[{"label":"Permissão","causes":["Escrita em tudo"]},{"label":"Terceiros","causes":["Etiqueta movida"]},{"label":"Texto de fora","causes":["Título no comando"]},{"label":"Máquina","causes":["Restos antigos"]}]}'''

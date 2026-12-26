@@ -1,0 +1,189 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Runner é a máquina que executa as tarefas da esteira. A hospedada chega limpa e é cobrada por minuto. A própria alcança a sua rede, mas passa a ser sua para pagar, atualizar e proteger."
+imagine = """
+Você conserta bicicletas e pode alugar uma bancada por hora em uma oficina coletiva. Ela chega limpa, com ferramentas novas, e no fim você devolve. Ou pode montar a sua bancada em casa, perto das suas peças, sem pagar por hora.
+
+A bancada de casa guarda o que cada pessoa deixou. Se um visitante esqueceu graxa em uma chave, a próxima bicicleta sai suja. Alguém precisa limpar entre um serviço e outro.
+"""
+
+[preveja]
+intro = "O preço por minuto abaixo é real: 0,006 dólar para a máquina Linux comum de 2 núcleos, em repositório privado, na tabela do GitHub lida em 26 de dezembro de 2026. O custo mensal da máquina própria é inventado e inclui as horas de quem cuida dela. A conta ignora a franquia de cada plano."
+codigo = '''
+preco_por_minuto = 0.006
+propria_por_mes = 400
+for minutos in [10_000, 50_000, 100_000]:
+    hospedada = minutos * preco_por_minuto
+    melhor = "hospedada" if hospedada < propria_por_mes else "própria"
+    print(f"{minutos} min: hospedada US$ {hospedada:.0f}, própria US$ {propria_por_mes}. Menor: {melhor}")
+'''
+pergunta = "A partir de qual volume a máquina própria sai mais barata: 10 mil, 50 mil ou 100 mil minutos por mês?"
+resposta = "Só em 100 mil minutos: 600 dólares contra 400. Em 50 mil, a hospedada ainda custa 300. O ponto de virada fica perto de 66.667 minutos, e ele se move com o número que você puser no custo de cuidar da máquina."
+
+[rodar]
+intro = "Compare `hospedada` com `propria_por_mes` em cada volta. Uma cresce com o uso; a outra é paga mesmo com a máquina parada."
+
+[[linhas]]
+n = 1
+faz = "Guarda o preço de um minuto."
+porque = "Cada tarefa é arredondada para cima, em minutos inteiros. Muitas tarefas curtas custam mais do que parecem."
+[[linhas]]
+n = 2
+faz = "Guarda o custo mensal da máquina própria."
+porque = "O GitHub não cobra pelo uso dela, mas energia, rede e o tempo de uma pessoa têm preço."
+[[linhas]]
+n = 3
+faz = "Testa três volumes de uso."
+porque = "O uso real está na página de cobrança do repositório."
+[[linhas]]
+n = 4
+faz = "Calcula o custo da hospedada."
+porque = "Ele vai a zero se ninguém usar."
+[[linhas]]
+n = 5
+faz = "Escolhe a mais barata."
+porque = "Preço é um critério. Acesso e risco vêm nas próximas partes."
+[[linhas]]
+n = 6
+faz = "Mostra os dois custos e o menor."
+porque = "Mostrar os dois evita uma decisão sem a conta à vista."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa runner hospedado por padrão. Ele mantém runners próprios só para as tarefas que precisam alcançar o banco de dados interno, e cada máquina atende uma tarefa e é apagada. A restrição é de rede: a base não pode ficar visível na internet. O preço é operar a criação automática dessas máquinas."
+validade = """
+**O provedor ligou a rede privada à máquina hospedada.** O GitHub tem opções de rede privada em máquinas maiores. Se elas atenderem, a razão para manter as próprias diminui.
+
+**O uso passou do ponto de virada.** Refaça a conta com o preço do dia; ele muda.
+
+**O repositório ficou público.** Tire os runners próprios dele antes de abrir o código.
+"""
+[[arquitetura.opcoes]]
+nome = "Hospedado por padrão, próprio e descartável para a rede interna"
+ganha = "Máquina limpa sempre e acesso interno só onde é preciso."
+custa = "Automação para criar e apagar máquinas."
+motivo = "Escolhida: atende a restrição de rede com a menor área exposta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Todos os runners próprios e fixos"
+ganha = "Custo mensal previsível e ferramentas já instaladas."
+custa = "Uma tarefa pode deixar algo para a seguinte, e a equipe atualiza o sistema."
+motivo = "Recusada: uma máquina suja alcançaria a publicação de produção."
+[[arquitetura.opcoes]]
+nome = "Todos hospedados"
+ganha = "Nada para manter."
+custa = "Não alcançam a base interna sem abrir um caminho até ela."
+motivo = "Recusada: expor a base custaria mais do que a economia."
+
+[quebre]
+intro = "A mesma máquina própria atende duas tarefas seguidas. A primeira vem de um pull request e deixa um arquivo de configuração. O dicionário `disco` faz o papel da máquina."
+codigo = '''
+disco = {}
+
+
+def tarefa_de_pull_request():
+    disco["pacotes.conf"] = "loja-desconhecida.example"
+
+
+def tarefa_de_publicacao():
+    return disco.get("pacotes.conf", "loja-oficial.example")
+
+
+tarefa_de_pull_request()
+print("Pacotes vêm de:", tarefa_de_publicacao())
+'''
+ler = """
+A publicação buscou pacotes em um endereço que ninguém da equipe escolheu. Não apareceu erro. A tarefa confiou no que encontrou na máquina, e a máquina guardava restos da anterior.
+
+Por isso a documentação do GitHub diz que runners próprios quase nunca devem ser usados em repositórios públicos: qualquer pessoa pode abrir um pull request e rodar código ali.
+"""
+conserto = '''
+def tarefa_de_pull_request(disco):
+    disco["pacotes.conf"] = "loja-desconhecida.example"
+
+
+def tarefa_de_publicacao(disco):
+    return disco.get("pacotes.conf", "loja-oficial.example")
+
+
+def em_maquina_nova(tarefa):
+    return tarefa({})
+
+
+em_maquina_nova(tarefa_de_pull_request)
+print("Pacotes vêm de:", em_maquina_nova(tarefa_de_publicacao))
+'''
+porque = "Cada tarefa recebe um disco vazio, e o que uma deixou morre com ela. No GitHub, o runner efêmero aceita uma tarefa e sai de serviço. Separe também os grupos: máquina que testa código novo não deve ser a que publica."
+
+[agora]
+pedido = "Escreva uma função que escolhe o runner por três respostas: o repositório é público, precisa da rede interna e quantos minutos usa por mês. A segurança vem antes do preço. Aplique em quatro repositórios."
+dica = "Trate primeiro a combinação perigosa: repositório público que pede rede interna."
+solucao = '''
+def escolher(publico, rede_interna, minutos):
+    if publico and rede_interna:
+        return "rever: código aberto não deve alcançar a rede interna"
+    if publico:
+        return "hospedado"
+    if rede_interna:
+        return "próprio, uma máquina por tarefa"
+    return "comparar custos" if minutos * 0.006 > 400 else "hospedado"
+
+
+repositorios = {
+    "biblioteca aberta": (True, False, 90_000),
+    "carga do banco": (False, True, 5_000),
+    "portal": (False, False, 20_000),
+    "exemplo público": (True, True, 1_000),
+}
+for nome, respostas in repositorios.items():
+    print(f"{nome}: {escolher(*respostas)}")
+'''
+explica = "A biblioteca aberta usa muitos minutos e mesmo assim fica no hospedado: as máquinas comuns são gratuitas para repositórios públicos, segundo a documentação lida em 26 de dezembro de 2026. O preço só decide quando a segurança já está resolvida."
+
+[lembrar]
+resumo = "Máquina limpa para cada tarefa; máquina própria só com uma razão de acesso ou de volume."
+[[lembrar.perguntas]]
+p = "O que passa a ser sua responsabilidade em um runner próprio?"
+r = "O sistema operacional, os programas instalados, a rede, a limpeza entre tarefas e a troca de máquinas comprometidas."
+[[lembrar.perguntas]]
+p = "Runner próprio exige máquina física?"
+r = "Não. Ele pode ser físico, virtual ou contêiner, na sua sala ou em uma nuvem."
+[[lembrar.perguntas]]
+p = "Por que não dar à máquina uma permissão fixa na nuvem?"
+r = "Porque toda tarefa que rodar ali herda essa permissão. É melhor que cada tarefa prove quem é e receba um acesso curto, assunto da próxima aula."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli, Kautz e Torres-Arias (2024), NIST SP 800-204D, Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines"
+url = "https://doi.org/10.6028/NIST.SP.800-204D"
+apoia = "Trata a esteira de entrega como parte da cadeia de fornecimento do software, que também precisa de proteção. DOI 10.6028/NIST.SP.800-204D."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: preços dos runners"
+url = "https://docs.github.com/en/billing/reference/actions-runner-pricing"
+apoia = "O preço de 0,006 dólar por minuto da máquina Linux de 2 núcleos e o arredondamento por tarefa."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: uso seguro do Actions"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "O risco de runners próprios em repositórios públicos, e os runners criados para uma tarefa só."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: runners próprios"
+url = "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners"
+apoia = "O que você ganha e o que passa a administrar."
+[[visuais]]
+id = "bancada"
+secao = "imagine"
+titulo = "A bancada alugada volta limpa; a de casa guarda restos"
+como = "Ilustração. À esquerda, a bancada coletiva com relógio de cobrança. À direita, a de casa, com manchas deixadas por outra pessoa."
+alt = "Duas bancadas de oficina com uma roda de bicicleta; a da esquerda tem um relógio e está limpa, a da direita tem manchas de graxa"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M200 20V236" stroke="#334155" stroke-width="2"/><g><rect x="18" y="160" width="164" height="16" rx="3" fill="#94a3b8"/><path d="M34 176v46M166 176v46" stroke="#94a3b8" stroke-width="8"/><rect x="218" y="160" width="164" height="16" rx="3" fill="#8a5a35"/><path d="M234 176v46M366 176v46" stroke="#8a5a35" stroke-width="8"/></g><g fill="none" stroke-width="5"><circle cx="66" cy="120" r="36" stroke="#6aaeff"/><circle cx="266" cy="120" r="36" stroke="#6aaeff"/></g><g stroke="#a9b7c6" stroke-width="2"><path d="M66 84v72M30 120h72M41 95l50 50M91 95l-50 50M266 84v72M230 120h72M241 95l50 50M291 95l-50 50"/></g><circle cx="142" cy="60" r="27" fill="#f3ead2" stroke="#facc15" stroke-width="4"/><path d="M142 60h13" stroke="#1d2630" stroke-width="4"/><path class="move" d="M142 60V41" stroke="#1d2630" stroke-width="4"><animateTransform attributeName="transform" type="rotate" from="0 142 60" to="360 142 60" dur="6s" repeatCount="indefinite"/></path><g fill="#3f2d1d" stroke="#fb8b8b" stroke-width="2"><ellipse cx="330" cy="157" rx="22" ry="6"/><ellipse cx="288" cy="164" rx="13" ry="5"/></g><g transform="rotate(20 342 118)"><rect x="336" y="92" width="10" height="50" rx="4" fill="#94a3b8"/><circle cx="341" cy="88" r="11" fill="#94a3b8"/><circle cx="341" cy="82" r="6" fill="#0f1419"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="100" y="248">paga por minuto</text><text x="300" y="248">você limpa</text></g></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "linhas"
+titulo = "As linhas se cruzam perto de 67 mil minutos"
+como = "Linhas. O eixo de baixo é o uso mensal, em milhares de minutos. O custo hospedado sobe com o uso; o da máquina própria fica parado."
+alt = "Uma linha sobe de 120 a 600 dólares e cruza outra, fixa em 400, entre 60 e 80 mil minutos"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"custo mensal em dólares","x":["20","40","60","80","100"],"series":[{"name":"Hospedada","values":[120,240,360,480,600]},{"name":"Própria","values":[400,400,400,400,400]}]}'''

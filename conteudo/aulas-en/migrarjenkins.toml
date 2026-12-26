@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Change pipelines a part at a time. The new one runs next to the old one, with no power to release, until it proves that it does the same work and delivers the same result."
+imagine = """
+A market trader has bought new scales. Before retiring the old ones, she weighs the same fruit on both for a few days. When the numbers agree, the new scales take over.
+
+Checking that both "switch on and show a number" proves nothing. Scales that always show 1 kilo also switch on. What convinces is comparing the weight, with light fruit, heavy fruit and an empty box.
+"""
+
+[preveja]
+intro = "Both pipelines built the same version of the code. The program compares what each one produced, file by file, using the `sha256` digest, which changes if a single byte changes. The text after the `b` is a sequence of bytes."
+codigo = '''
+from hashlib import sha256
+
+old = {"program": b"version 42", "table.csv": b"id,amount\n1,10\n", "readme": b"handle with care"}
+new = {"program": b"version 42", "table.csv": b"id,amount\r\n1,10\r\n"}
+for file in old:
+    if file not in new:
+        print(f"{file}: missing from the new one")
+        continue
+    same = sha256(old[file]).digest() == sha256(new[file]).digest()
+    print(f"{file}: {'same' if same else 'different'}")
+'''
+pergunta = "How many of the three files are the same: 1, 2 or 3?"
+resposta = "One, the program. The table looks the same on screen, but the new pipeline ends its lines with `\\r\\n`, as on Windows. The third file was not even produced. Both pipelines would have been green."
+
+[rodar]
+intro = "Compare `old` and `new` on the second turn. The difference is in two characters that do not show when you open the file."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that works out the digest."
+porque = "Comparing digests avoids copying large files from one side to the other."
+[[linhas]]
+n = 3
+faz = "Keeps what the old pipeline produced."
+porque = "It is the reference, because it is already in use."
+[[linhas]]
+n = 4
+faz = "Keeps what the new one produced."
+porque = "Same version of the code, another machine and another configuration."
+[[linhas]]
+n = 5
+faz = "Goes through the reference's files."
+porque = "Starting from the old one is what reveals a missing file."
+[[linhas]]
+n = 6
+faz = "Asks whether the new one produced the file."
+porque = "Without this line, the gap would become an error with no explanation."
+[[linhas]]
+n = 7
+faz = "Says it is missing."
+porque = "It is a difference in content, not a pipeline failure."
+[[linhas]]
+n = 8
+faz = "Moves on to the next one."
+porque = "There is nothing to compare."
+[[linhas]]
+n = 9
+faz = "Compares the two digests."
+porque = "One different byte is enough for a different result."
+[[linhas]]
+n = 10
+faz = "Shows the verdict."
+porque = "Each `different` needs an explanation before the switch."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, has 60 pipelines on Jenkins. It will migrate in waves, from the ones that are alike to the special ones, and each switches only after five runs in a row with the same result. The constraint: no release may stop. The price is paying for and operating two tools during the change."
+validade = """
+**The migration stopped halfway.** If no pipeline switches for two months, the bank pays for two tools without moving. Decide where the remaining ones go, or stop for good.
+
+**There is a machine the new tool cannot reach.** An isolated network may justify keeping Jenkins there, with an owner and a review date.
+"""
+[[arquitetura.opcoes]]
+nome = "Waves with parallel runs"
+ganha = "Each difference shows up before it counts, and the way back is to stay on the old one."
+custa = "Two tools for some months."
+motivo = "Chosen: releases cannot stop."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Convert everything and switch in one day"
+ganha = "A single tool on Monday."
+custa = "Sixty changes at once, and a failure whose cause is hard to find."
+motivo = "Turned down: nobody can check 60 results in one weekend."
+[[arquitetura.opcoes]]
+nome = "Stay on Jenkins and only update it"
+ganha = "No translation."
+custa = "Server, agents and plugins stay on the team's account."
+motivo = "Turned down as a destination: a team of two cannot keep up with the maintenance."
+
+[quebre]
+intro = "The first attempt to prove equivalence compared only the final colour of each pipeline."
+codigo = '''
+old = {"status": "green", "tests": 312}
+new = {"status": "green", "tests": 0}
+if old["status"] == new["status"]:
+    print("Equivalent: Jenkins can be switched off")
+'''
+ler = "The message allows Jenkins to be switched off, and the new pipeline ran zero tests. Someone changed the folder, the tool found nothing and left without an error. Green means \"nothing failed\", and nothing fails when nothing runs."
+conserto = '''
+old = {"status": "green", "tests": 312, "digest": "9ac1"}
+new = {"status": "green", "tests": 0, "digest": "9ac1"}
+differences = [f"{field}: {old[field]} and {new[field]}" for field in old if old[field] != new[field]]
+if differences:
+    print("Not yet. Differences:", differences)
+else:
+    print("One more matching run")
+'''
+porque = "The proof now includes the work done, and not only the colour. Cause a failure on purpose too: break a test and check that the new pipeline goes red. Equivalence counts in both directions."
+
+[agora]
+pedido = "Sort the pipelines into waves. Those idle for more than a year go to review, those that match the template go first and those that approve releases or use a special machine go last. Careful: one of them runs only at the end of the quarter."
+dica = "A quarterly pipeline looks idle after a month. Use a limit longer than the longest business cycle."
+solucao = '''
+pipelines = [
+    ("website", 1, False, False),
+    ("quarter close", 80, False, False),
+    ("payments", 1, True, False),
+    ("mainframe", 3, False, True),
+    ("old project", 700, False, False),
+]
+for name, idle_days, approves, special_machine in pipelines:
+    if idle_days > 365:
+        wave = "review with the owner before deleting"
+    elif approves or special_machine:
+        wave = "wave 2"
+    else:
+        wave = "wave 1"
+    print(f"{name}: {wave}")
+'''
+explica = "With a 30-day limit, the quarter close would have been deleted as a leftover, and its absence would show on the worst possible day. Before switching Jenkins off, also keep the history of runs and approvals for as long as your organisation requires."
+
+[lembrar]
+resumo = "Compare the result, not the colour, and switch one pipeline at a time."
+[[lembrar.perguntas]]
+p = "Does the new pipeline need a production credential during the comparison?"
+r = "No. Without it, a mistake in the new configuration releases nothing. The credential goes in on the day of the switch."
+[[lembrar.perguntas]]
+p = "Does one tool convert everything by itself?"
+r = "No. GitHub Actions Importer leaves some parts to you, including secrets, scripted pipelines, self-hosted runners and unknown plugins."
+[[lembrar.perguntas]]
+p = "Two identical packages have different digests because of the date stored inside. What now?"
+r = "Compare the content without the date, or fix the date at build time. Write down the accepted difference and the reason."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostami Mazrae, Mens, Golzadeh and Decan (2023), On the usage, co-usage and migration of CI/CD tools: A qualitative analysis"
+url = "https://doi.org/10.1007/s10664-022-10285-5"
+apoia = "A qualitative study that covers migration between CI/CD tools, the subject of this lesson. DOI 10.1007/s10664-022-10285-5."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: migrating from Jenkins with GitHub Actions Importer"
+url = "https://docs.github.com/en/actions/tutorials/migrate-to-github-actions/automated-migrations/jenkins-migration"
+apoia = "The audit of pipelines, the trial conversion and the list of what has to be migrated by hand."
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "The same fruit on both sets of scales"
+como = "Illustration. On the left, the old scales. On the right, the new ones. Both displays show 2.4 kg, and only then does the switch make sense."
+alt = "Two sets of scales with three pieces of fruit each; the old one has a dial, the new one a digital display, and both read 2.4 kilos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 222H390" stroke="#8a5a35" stroke-width="10"/><g><path d="M38 106h136l-14 20H52z" fill="#94a3b8"/><path d="M66 126h80l16 92H50z" fill="#8a5a35"/><circle cx="106" cy="172" r="34" fill="#f3ead2" stroke="#5b3f28" stroke-width="4"/><path class="move" d="M106 172l15-22" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-12 106 172;4 106 172;0 106 172;0 106 172" keyTimes="0;.3;.5;1" dur="3.5s" repeatCount="indefinite"/></path><text x="106" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">2.4 kg</text></g><g><rect x="226" y="108" width="136" height="16" rx="4" fill="#cbd5e1"/><path d="M286 124h16v24h-16z" fill="#94a3b8"/><rect x="232" y="146" width="124" height="70" rx="8" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="246" y="160" width="96" height="40" rx="4" fill="#052e1b"/><text x="294" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#6ee7b7">2.4 kg</text></g><g><circle cx="78" cy="86" r="19" fill="#fb8b8b"/><circle cx="116" cy="86" r="19" fill="#facc15"/><circle cx="98" cy="58" r="19" fill="#34d399"/><circle cx="266" cy="88" r="19" fill="#fb8b8b"/><circle cx="304" cy="88" r="19" fill="#facc15"/><circle cx="286" cy="60" r="19" fill="#34d399"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="106" y="250">old</text><text x="294" y="250">new</text></g></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "lembrar"
+titulo = "Every pipeline goes round this loop before the switch"
+como = "Cycle. Start at the top and follow the arrows. A difference means one more turn."
+alt = "Cycle with four steps: run both, compare, explain the difference and fix the new one"
+spec = '''{"type":"cycle","title":"","represents":"the proof of equivalence","width":640,"radius":120,"center":"5 matches","steps":[{"label":"Run both","sub":"same code","kind":"app"},{"label":"Compare","sub":"tests and digest","kind":"platform"},{"label":"Explain","sub":"each difference","kind":"gold"},{"label":"Fix the new one","sub":"or accept","kind":"env"}]}'''

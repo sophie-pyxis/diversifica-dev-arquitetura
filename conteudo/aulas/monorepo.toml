@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um repositório único permite mudar várias peças juntas, mas pede ferramentas que saibam o que foi afetado. Vários repositórios dão autonomia, mas espalham uma mudança comum por muitos lugares."
+imagine = """
+Seis famílias de um prédio cozinham para a festa da rua. Com uma despensa coletiva, todas veem o que existe. Se o sal muda de pote, muda para todo mundo no mesmo dia. Em troca, a despensa precisa de etiquetas, de regras e de alguém que cuide de cada prateleira.
+
+Com uma despensa por apartamento, cada família organiza do seu jeito. Trocar o sal exige bater em seis portas, e uma delas vai esquecer.
+"""
+
+[preveja]
+intro = "Este repositório tem cinco projetos. O dicionário `usa` diz de quem cada um depende. Alguém mudou o projeto `regras`. O programa descobre tudo o que precisa ser testado de novo. Os minutos são inventados."
+codigo = '''
+usa = {"tela": ["visual", "regras"], "api": ["regras"], "relatorio": ["api"], "visual": [], "regras": []}
+minutos = {"tela": 9, "api": 6, "relatorio": 4, "visual": 3, "regras": 2}
+fila = ["regras"]
+afetados = []
+while fila:
+    peca = fila.pop(0)
+    afetados.append(peca)
+    for nome, dependencias in usa.items():
+        if peca in dependencias and nome not in afetados + fila:
+            fila.append(nome)
+print("Testar:", afetados)
+print("Minutos:", sum(minutos[p] for p in afetados), "de", sum(minutos.values()))
+'''
+pergunta = "`relatorio` não usa `regras` diretamente. Ele entra na lista de testes: sim, não ou só se alguém pedir?"
+resposta = "Sim. `relatorio` usa `api`, e `api` usa `regras`. A mudança chega a ele por dentro. Só `visual` fica de fora, e a conta cai de 24 para 21 minutos. O ganho é pequeno aqui porque a mudança foi na peça que quase todos usam."
+
+[rodar]
+intro = "Acompanhe `fila` e `afetados`. A fila guarda quem ainda precisa ser olhado. Quando ela esvazia, a lista está completa."
+
+[[linhas]]
+n = 1
+faz = "Diz de quais projetos cada projeto depende."
+porque = "Ferramentas de repositório único montam esse mapa lendo os arquivos do projeto."
+[[linhas]]
+n = 2
+faz = "Guarda quanto tempo leva testar cada um."
+porque = "O tempo de espera é o custo que o time sente todo dia."
+[[linhas]]
+n = 3
+faz = "Põe na fila o projeto que mudou."
+porque = "A busca começa pela mudança, não pela lista inteira."
+[[linhas]]
+n = 4
+faz = "Cria a lista de afetados, vazia."
+porque = "Ela vai crescer na ordem em que a mudança se espalha."
+[[linhas]]
+n = 5
+faz = "Continua enquanto houver alguém na fila."
+porque = "Uma lista vazia conta como falso, e o laço termina."
+[[linhas]]
+n = 6
+faz = "Tira o primeiro da fila."
+porque = "Cada projeto é visitado uma vez."
+[[linhas]]
+n = 7
+faz = "Anota que ele foi afetado."
+porque = "Ele precisa ser testado de novo."
+[[linhas]]
+n = 8
+faz = "Olha todos os projetos e o que cada um usa."
+porque = "Procura quem depende da peça atual."
+[[linhas]]
+n = 9
+faz = "Verifica se o projeto usa a peça e ainda não foi visto."
+porque = "A segunda parte evita testar o mesmo projeto duas vezes."
+[[linhas]]
+n = 10
+faz = "Põe esse projeto na fila."
+porque = "Quem depende dele também precisa ser olhado."
+[[linhas]]
+n = 11
+faz = "Mostra a lista completa."
+porque = "É ela que a esteira usaria para escolher os testes."
+[[linhas]]
+n = 12
+faz = "Compara o tempo dos afetados com o tempo de tudo."
+porque = "O ganho depende de onde a mudança caiu."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem 3 equipes que mudam regras em comum quase toda semana. Ele escolheu um repositório único para esses serviços, com dono por pasta e testes só do que foi afetado. A restrição é o tempo: a verificação de cada mudança precisa caber em 10 minutos. O preço é cuidar da ferramenta que calcula os afetados."
+validade = """
+**As mudanças em comum ficaram raras.** Se cada equipe passa meses sem tocar nas peças das outras, o repositório único cobra ferramenta sem devolver nada.
+
+**O acesso precisa ser separado.** Se parte do código não pode ser lida por todo mundo, repositórios separados dão um limite mais claro.
+
+**A verificação passou de 10 minutos.** Corrija o cálculo dos afetados ou divida.
+"""
+[[arquitetura.opcoes]]
+nome = "Um repositório, dono por pasta"
+ganha = "Uma mudança comum entra inteira, em uma revisão só."
+custa = "Ferramenta para calcular afetados e disciplina com donos."
+motivo = "Escolhida: as três equipes mudam as mesmas regras toda semana."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um repositório por serviço"
+ganha = "Autonomia de ferramentas e permissão separada por equipe."
+custa = "A mesma mudança vira várias revisões, em ordem, com versões convivendo."
+motivo = "Recusada agora: cada regra nova pediria quatro revisões coordenadas."
+[[arquitetura.opcoes]]
+nome = "Um repositório sem cálculo de afetados"
+ganha = "Nada a configurar no começo."
+custa = "Toda mudança testa tudo, e a espera cresce com cada projeto novo."
+motivo = "Recusada: a verificação passaria de 10 minutos já no primeiro ano."
+
+[quebre]
+intro = "Para economizar tempo, alguém configurou a esteira para testar só a pasta que mudou. A função `imposto` mudou de porcentagem para fração, e a `api` ficou para trás."
+codigo = '''
+regras = {"imposto": 0.1}
+testes = {
+    "regras": lambda: regras["imposto"] == 0.1,
+    "api": lambda: 200 * regras["imposto"] / 100 == 20,
+}
+pasta_que_mudou = "regras"
+resultado = {nome: teste() for nome, teste in testes.items() if nome == pasta_que_mudou}
+print(resultado)
+print("Verde" if all(resultado.values()) else "Vermelho")
+'''
+ler = """
+A esteira diz `Verde`. Ela testou a pasta certa e a pergunta errada. O teste da `api` nem rodou, então ninguém soube que o imposto cobrado cairia de 20 para 0,2.
+
+Um filtro por pasta enxerga onde o arquivo mora. Ele não enxerga quem usa o arquivo.
+"""
+conserto = '''
+regras = {"imposto": 0.1}
+testes = {
+    "regras": lambda: regras["imposto"] == 0.1,
+    "api": lambda: 200 * regras["imposto"] / 100 == 20,
+}
+afetados = ["regras", "api"]
+resultado = {nome: teste() for nome, teste in testes.items() if nome in afetados}
+print(resultado)
+print("Verde" if all(resultado.values()) else "Vermelho")
+'''
+porque = "O vermelho é a boa notícia: a `api` precisa mudar junto. Em um repositório único, a correção dela entra na mesma revisão. Para se proteger de um mapa de dependências incompleto, rode tudo ao menos uma vez por dia."
+
+[agora]
+pedido = "Agora imagine os mesmos projetos em repositórios separados. Uma mudança em `regras` precisa ser publicada em ondas: primeiro ela, depois quem depende dela, e assim por diante. Calcule as ondas e quantas revisões seriam abertas."
+dica = "Um projeto pode entrar em uma onda quando todas as dependências afetadas dele já saíram. Use uma lista de prontos e repita até acabar."
+solucao = '''
+usa = {"tela": ["regras"], "api": ["regras"], "relatorio": ["api"], "regras": []}
+prontos = []
+onda = 0
+while len(prontos) < len(usa):
+    onda += 1
+    agora = [p for p, deps in usa.items() if p not in prontos and all(d in prontos for d in deps)]
+    print(f"Onda {onda}: {agora}")
+    prontos += agora
+print("Revisões com um repositório por projeto:", len(prontos))
+print("Revisões com repositório único: 1")
+'''
+explica = "São quatro revisões em três ondas, contra uma. Entre a primeira e a última onda, versões diferentes convivem, e isso precisa funcionar. Repositório único também não obriga a publicar tudo junto: cada serviço pode ir ao ar no seu tempo."
+
+[lembrar]
+resumo = "Pergunte com que frequência uma mudança cruza as fronteiras dos times."
+[[lembrar.perguntas]]
+p = "Um repositório único é o mesmo que um sistema único?"
+r = "Não. O repositório diz onde o código mora. Os serviços dentro dele podem ser publicados separadamente."
+[[lembrar.perguntas]]
+p = "O que engenheiras e engenheiros do Google apontaram como vantagem de vários repositórios?"
+r = "Liberdade para escolher ferramentas, controle de acesso e estabilidade. No repositório único, valorizaram enxergar todo o código e cuidar das dependências em um lugar só."
+[[lembrar.perguntas]]
+p = "Como dar dono a uma pasta no GitHub?"
+r = "Com o arquivo `CODEOWNERS`. Quando o arquivo casa com o caminho alterado, as pessoas donas são chamadas para a revisão. A última regra que casa é a que vale."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jaspan, Jorde, Knight e outros (2018), Advantages and disadvantages of a monolithic repository"
+url = "https://doi.org/10.1145/3183519.3183550"
+apoia = "Pesquisa com engenheiras e engenheiros do Google que usaram os dois modelos, com vantagens de cada lado. DOI 10.1145/3183519.3183550."
+[[fontes]]
+tipo = "cientifica"
+texto = "Potvin e Levenberg (2016), Why Google stores billions of lines of code in a single repository"
+url = "https://doi.org/10.1145/2854146"
+apoia = "O caso extremo de um repositório único usado por dezenas de milhares de pessoas. Ele depende de ferramentas próprias, então não prova que o modelo serve a todos. DOI 10.1145/2854146."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: donos de código"
+url = "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+apoia = "Como o arquivo `CODEOWNERS` liga caminhos a pessoas e qual regra prevalece."
+[[visuais]]
+id = "despensa"
+secao = "imagine"
+titulo = "Uma despensa para todos ou uma em cada porta"
+como = "Ilustração. À esquerda, uma estante com prateleiras etiquetadas. À direita, seis armários pequenos; em um deles o pote amarelo antigo ficou para trás."
+alt = "Uma estante grande com três prateleiras de potes ao lado de seis armários pequenos, um deles com um pote de cor diferente"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="20" y="28" width="150" height="180" rx="6" fill="#5b3f28" stroke="#8a5a35" stroke-width="5"/><g fill="#2b1d12"><rect x="30" y="38" width="130" height="46"/><rect x="30" y="94" width="130" height="46"/><rect x="30" y="150" width="130" height="46"/></g><g stroke="#0f1419" stroke-width="2"><rect x="38" y="52" width="24" height="32" rx="4" fill="#34d399"/><rect x="70" y="52" width="24" height="32" rx="4" fill="#34d399"/><rect x="38" y="108" width="24" height="32" rx="4" fill="#6aaeff"/><rect x="70" y="108" width="24" height="32" rx="4" fill="#6aaeff"/><rect x="38" y="164" width="24" height="32" rx="4" fill="#f472b6"/><rect x="70" y="164" width="24" height="32" rx="4" fill="#f472b6"/></g><g fill="#f3ead2"><rect x="104" y="56" width="50" height="22" rx="3"/><rect x="104" y="112" width="50" height="22" rx="3"/><rect x="104" y="168" width="50" height="22" rx="3"/></g><g fill="#1d2630" font-size="15" text-anchor="middle"><text x="129" y="72">Ana</text><text x="129" y="128">Bia</text><text x="129" y="184">Caio</text></g><g fill="#5b3f28" stroke="#8a5a35" stroke-width="4"><rect x="208" y="30" width="52" height="78" rx="4"/><rect x="270" y="30" width="52" height="78" rx="4"/><rect x="332" y="30" width="52" height="78" rx="4"/><rect x="208" y="122" width="52" height="78" rx="4"/><rect x="270" y="122" width="52" height="78" rx="4"/><rect x="332" y="122" width="52" height="78" rx="4"/></g><g stroke="#0f1419" stroke-width="2" fill="#34d399"><rect x="222" y="62" width="24" height="34" rx="4"/><rect x="284" y="62" width="24" height="34" rx="4"/><rect x="346" y="62" width="24" height="34" rx="4"/><rect x="222" y="154" width="24" height="34" rx="4"/><rect x="346" y="154" width="24" height="34" rx="4"/></g><rect x="284" y="154" width="24" height="34" rx="4" fill="#facc15" stroke="#fb8b8b" stroke-width="4"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="95" y="238">dono por prateleira</text><text x="296" y="238">um ficou para trás</text></g></svg>
+'''
+[[visuais]]
+id = "afetados"
+secao = "linhas"
+titulo = "Mexer na base alcança quem está em cima dela"
+como = "Árvore. A mudança começa no topo e desce por quem depende dela. O projeto `visual` não aparece, porque não foi alcançado."
+alt = "Árvore com regras no topo, tela e api abaixo, e relatorio abaixo de api"
+spec = '''{"type":"tree","title":"","represents":"o caminho da mudança","tipos":{"risk":"Mudou","app":"Afetado direto","gold":"Afetado por tabela"},"nodes":[{"id":"r","label":"regras","kind":"risk"},{"id":"t","label":"tela","parent":"r","kind":"app"},{"id":"a","label":"api","parent":"r","kind":"app"},{"id":"l","label":"relatorio","parent":"a","kind":"gold"}]}'''

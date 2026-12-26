@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um workflow reutilizável compartilha tarefas inteiras, com máquina e permissões próprias. Uma ação composta compartilha passos dentro de uma tarefa. Nos dois casos, quem chama escolhe a versão exata que vai usar."
+imagine = """
+Um campeonato de bairro tem 30 campos. Se cada campo copiar o regulamento à mão, em um ano haverá 30 regulamentos diferentes. A saída é imprimir um só e escrever em cada campo: "vale a **edição 4**".
+
+Há também coisas menores que todo campo reaproveita, como o jeito de marcar as linhas no chão. Isso não é um regulamento; é uma técnica que a equipe do campo aplica durante o próprio trabalho.
+"""
+
+[preveja]
+intro = "A equipe de plataforma mantém um workflow de publicação que outros repositórios chamam. Cada chamada aponta para uma edição: o código de um commit (encurtado aqui) ou o ramo `main`. Hoje alguém tirou a aprovação por engano e juntou no `main`."
+codigo = '''
+edicoes = {"a1f3": "testes, aprovação, publicação", "b7c9": "testes, publicação"}
+main = "b7c9"
+chamadas = {"extrato": "a1f3", "cartao": "main", "portal": "main"}
+for repositorio, referencia in chamadas.items():
+    commit = main if referencia == "main" else referencia
+    print(f"{repositorio}: {edicoes[commit]}")
+'''
+pergunta = "Quantos repositórios passaram a publicar sem aprovação: 0, 1 ou 2?"
+resposta = "Dois: `cartao` e `portal`. Eles seguem o `main`, então mudaram sem que ninguém mexesse neles. O `extrato` ficou na edição `a1f3` e continua a pedir aprovação."
+
+[rodar]
+intro = "Olhe `commit` em cada volta. Para quem usa o código do commit, ele é fixo. Para quem usa `main`, ele é o que estiver lá no dia."
+
+[[linhas]]
+n = 1
+faz = "Guarda duas edições do workflow."
+porque = "O código de um commit identifica um conteúdo. No GitHub ele tem 40 caracteres."
+[[linhas]]
+n = 2
+faz = "Diz para qual edição o ramo `main` aponta hoje."
+porque = "Um ramo é um nome que anda; amanhã ele aponta para outra."
+[[linhas]]
+n = 3
+faz = "Lista quem chama e com qual referência."
+porque = "É a parte depois do `@` na linha `uses`."
+[[linhas]]
+n = 4
+faz = "Percorre as chamadas."
+porque = "Uma mudança na plataforma alcança todos os que seguem o ramo."
+[[linhas]]
+n = 5
+faz = "Troca o nome `main` pelo commit atual."
+porque = "É o que o GitHub faz na hora em que o fluxo começa."
+[[linhas]]
+n = 6
+faz = "Mostra o que cada repositório executa de fato."
+porque = "O arquivo do repositório não mudou, mas o comportamento sim."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem 30 serviços com a mesma publicação. Ele colocou a sequência com aprovação em um workflow reutilizável, chamado pelo código completo do commit, e deixou a preparação do Python em uma ação composta. A restrição: a regra de aprovação não pode ser editada em cada repositório. O preço é abrir 30 pequenas atualizações quando a edição muda."
+validade = """
+**As publicações ficaram diferentes.** Se cada serviço pede exceções, o workflow comum vira uma coleção de condições. Separe em dois.
+
+**As atualizações param de ser juntadas.** Fixar sem atualizar envelhece. Um robô de atualização e um prazo resolvem parte disso.
+
+**O limite muda.** Em 26 de dezembro de 2026, o GitHub aceita até dez níveis de workflows encadeados e 50 workflows reutilizáveis diferentes por arquivo.
+"""
+[[arquitetura.opcoes]]
+nome = "Workflow reutilizável, fixado por commit"
+ganha = "A aprovação mora em um lugar, com revisão da plataforma."
+custa = "Uma atualização por repositório a cada edição nova."
+motivo = "Escolhida: a sequência tem tarefas, permissões e ambiente próprios."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ação composta para tudo"
+ganha = "Entra no meio de uma tarefa que já existe."
+custa = "Não contém tarefas nem acessa segredos diretamente, e no registro aparece como um passo só."
+motivo = "Recusada para publicar. Escolhida para preparar o Python."
+[[arquitetura.opcoes]]
+nome = "Copiar o arquivo nos 30 repositórios"
+ganha = "Cada time muda quando quer."
+custa = "Trinta cópias que se afastam, e uma correção de segurança repetida 30 vezes."
+motivo = "Recusada: ninguém saberia dizer qual regra vale hoje."
+
+[quebre]
+intro = "Alguém tentou chamar o workflow reutilizável dentro de um passo, como se fosse uma ação. O verificador abaixo é nosso e imita a recusa; a mensagem do GitHub é outra."
+codigo = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: alameda/plataforma/.github/workflows/publicar.yml@a1f3
+""")
+for nome, tarefa in fluxo["jobs"].items():
+    for passo in tarefa.get("steps", []):
+        if "/.github/workflows/" in passo.get("uses", ""):
+            raise ValueError(f"{nome}: workflow reutilizável é chamado na tarefa, não no passo")
+'''
+ler = """
+A última linha explica: a chamada está no nível errado. Um workflow reutilizável traz tarefas completas, e não dá para colocar uma tarefa dentro de um passo de outra.
+
+A pista está no caminho. Se ele passa por `.github/workflows/`, é um workflow. Se aponta para uma pasta com `action.yml`, é uma ação.
+"""
+conserto = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+jobs:
+  publicar:
+    uses: alameda/plataforma/.github/workflows/publicar.yml@a1f3
+    with: {servico: extrato}
+    permissions: {contents: read}
+""")
+for nome, tarefa in fluxo["jobs"].items():
+    caminho, edicao = tarefa["uses"].split("@")
+    print(f"{nome} chama {caminho.split('/')[-1]} na edição {edicao}")
+'''
+porque = "A tarefa que chama não tem `steps` nem `runs-on`: quem define a máquina é o workflow chamado. As permissões passadas podem ser mantidas ou reduzidas por ele, nunca aumentadas."
+
+[agora]
+pedido = "Escreva uma função que escolhe entre workflow reutilizável, ação composta e script. Ela recebe três respostas: precisa de tarefas próprias, usa segredos e usa outras ações. Aplique em quatro casos."
+dica = "Comece pelo mais simples que resolve. Se não precisa de nada do serviço, um script no repositório já serve."
+solucao = '''
+def escolher(tarefas_proprias, usa_segredos, usa_outras_acoes):
+    if tarefas_proprias or usa_segredos:
+        return "workflow reutilizável"
+    if usa_outras_acoes:
+        return "ação composta"
+    return "script"
+
+
+casos = {
+    "publicar com aprovação": (True, True, True),
+    "preparar Python e cache": (False, False, True),
+    "conferir nomes de arquivos": (False, False, False),
+    "testar em três sistemas": (True, False, True),
+}
+for caso, respostas in casos.items():
+    print(f"{caso}: {escolher(*respostas)}")
+'''
+explica = "A função é um ponto de partida. Uma ação composta pode receber um valor sensível como entrada, passado por quem chama; ela só não lê os segredos sozinha. Quando essa passagem começa a se repetir, o workflow reutilizável costuma ficar mais claro."
+
+[lembrar]
+resumo = "Tarefas inteiras: workflow. Passos soltos: ação composta. Sempre com a edição escrita."
+[[lembrar.perguntas]]
+p = "Por que chamar por `@main` é arriscado?"
+r = "Uma mudança no repositório da plataforma altera todos os que chamam, no mesmo minuto e sem revisão de cada um."
+[[lembrar.perguntas]]
+p = "E por que fixar também tem custo?"
+r = "A edição envelhece. Um estudo com quase um milhão de fluxos encontrou a maioria usando versões desatualizadas de ações. Fixe e combine quem atualiza."
+[[lembrar.perguntas]]
+p = "O workflow chamado roda com o código de qual repositório?"
+r = "Do repositório que chama. O `actions/checkout` dentro dele traz os arquivos de quem chamou."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Decan, Mens e Onsori Delicheh (2023), On the outdatedness of workflows in the GitHub Actions ecosystem"
+url = "https://doi.org/10.1016/j.jss.2023.111827"
+apoia = "Em quase um milhão de fluxos, a maioria usava uma versão desatualizada de alguma ação, com atraso de ao menos 7 meses. DOI 10.1016/j.jss.2023.111827."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: reaproveitar configurações"
+url = "https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations"
+apoia = "A comparação entre workflow reutilizável e ação composta: tarefas, segredos, máquina e registro."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: referência dos workflows reutilizáveis"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations"
+apoia = "Os limites de dez níveis e 50 workflows, e a regra de que permissões só podem diminuir."
+[[visuais]]
+id = "regulamento"
+secao = "imagine"
+titulo = "Um regulamento, e cada campo diz qual edição vale"
+como = "Ilustração. O livro é o workflow comum. Dois campos seguem a edição 4; o terceiro diz \"a mais nova\" e muda sem avisar."
+alt = "Um livro de regras ligado a três campos de futebol, dois com placa de edição 4 e um com placa de mais nova"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M148 20h104v84H148z" fill="#322a46" stroke="#c084fc" stroke-width="4"/><path d="M162 20v84" stroke="#c084fc" stroke-width="3"/><text x="208" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">REGRAS</text><text x="208" y="84" text-anchor="middle" font-size="16" fill="#d8b4fe">edição 4</text><g fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M200 104V126H68V146M200 126V146"/><path d="M200 126H332V146" stroke="#fb8b8b" stroke-dasharray="6 5"/></g><g><rect x="12" y="150" width="112" height="66" fill="#166534" stroke="#e6edf3" stroke-width="3"/><rect x="144" y="150" width="112" height="66" fill="#166534" stroke="#e6edf3" stroke-width="3"/><rect x="276" y="150" width="112" height="66" fill="#166534" stroke="#fb8b8b" stroke-width="3"/></g><g fill="none" stroke="#e6edf3" stroke-width="2"><path d="M68 150v66M200 150v66M332 150v66"/><circle cx="68" cy="183" r="14"/><circle cx="200" cy="183" r="14"/><circle cx="332" cy="183" r="14"/><path d="M12 168h14v30H12M124 168h-14v30h14M144 168h14v30h-14M256 168h-14v30h14M276 168h14v30h-14M388 168h-14v30h14"/></g><g font-size="16" text-anchor="middle"><text x="68" y="242" fill="#a7f3d0">edição 4</text><text x="200" y="242" fill="#a7f3d0">edição 4</text><text x="332" y="242" fill="#fca5a5">"a mais nova"</text></g></svg>
+'''
+[[visuais]]
+id = "opcoes"
+secao = "linhas"
+titulo = "O que se compartilha decide a forma"
+como = "Cartões. O da esquerda foi escolhido para publicar; o da direita, para preparar o Python."
+alt = "Dois cartões: workflow reutilizável, com tarefas e máquina próprias; ação composta, com passos dentro de uma tarefa"
+spec = '''{"type":"options","title":"","represents":"formas de reaproveitar","options":[{"title":"Workflow","points":["Tarefas próprias","Lê segredos","Registro por passo"],"recommended":true},{"title":"Ação composta","points":["Passos na tarefa","Não lê segredos","Registro único"]}]}'''

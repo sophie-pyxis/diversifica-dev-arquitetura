@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Integração contínua junta e testa o trabalho de todos com frequência. Entrega contínua deixa cada mudança pronta para publicar. Implantação contínua publica sozinha o que passou."
+imagine = """
+Pense no jornal de um bairro. Todo dia, os textos de cada pessoa são reunidos e revisados juntos: isso é **integração**. No fim do dia, a edição está pronta para a gráfica, e a editora escolhe quando imprimir: isso é **entrega**.
+
+O jornal também tem um site. Lá, o texto aprovado na revisão aparece na hora, sem ninguém apertar um botão: isso é **implantação** contínua. A mesma revisão serve aos dois caminhos. O que muda é quem decide publicar.
+"""
+
+[preveja]
+intro = "Uma **esteira** é a sequência automática de passos que leva uma mudança do repositório até as pessoas que usam o sistema. O programa abaixo modela uma. Cada mudança traz três dados: o nome, quantos testes falharam e se dá para desfazê-la depressa."
+codigo = '''
+mudancas = [("corrigir texto", 0, True), ("novo filtro", 1, True), ("apagar coluna", 0, False)]
+for nome, falhas, reversivel in mudancas:
+    if falhas:
+        print(f"{nome}: parou na integração")
+        continue
+    if reversivel:
+        print(f"{nome}: pronta, foi ao ar sozinha")
+    else:
+        print(f"{nome}: pronta, espera uma pessoa decidir")
+'''
+pergunta = "Quantas mudanças vão ao ar sem ninguém apertar um botão: 1, 2 ou 3?"
+resposta = "Uma: `corrigir texto`. O filtro parou na integração, porque um teste falhou. A coluna passou nos testes e está pronta, mas espera uma pessoa, porque apagar dados não se desfaz depressa."
+
+[rodar]
+intro = "Em cada volta, olhe `falhas` e `reversivel`. O primeiro valor decide se a mudança está pronta. O segundo decide quem publica."
+
+[[linhas]]
+n = 1
+faz = "Lista três mudanças, com os testes que falharam e se dá para desfazer."
+porque = "As duas informações respondem a perguntas diferentes: está pronta? Quem decide?"
+[[linhas]]
+n = 2
+faz = "Percorre as mudanças uma por uma."
+porque = "Lote pequeno: cada mudança segue o próprio caminho e não espera as outras."
+[[linhas]]
+n = 3
+faz = "Entra aqui se algum teste falhou."
+porque = "Zero conta como falso; qualquer outro número conta como verdadeiro."
+[[linhas]]
+n = 4
+faz = "Avisa que a mudança parou."
+porque = "A falha aparece perto de quem escreveu a mudança, enquanto a memória está fresca."
+[[linhas]]
+n = 5
+faz = "Passa para a próxima mudança."
+porque = "Nada que falhou na integração chega perto da publicação."
+[[linhas]]
+n = 6
+faz = "Pergunta se dá para voltar atrás depressa."
+porque = "É o critério desta equipe. Outra equipe pode usar o impacto sobre as pessoas."
+[[linhas]]
+n = 7
+faz = "Publica sem esperar ninguém."
+porque = "Isto é implantação contínua: passou nas verificações, vai ao ar."
+[[linhas]]
+n = 8
+faz = "Trata o que não se desfaz com facilidade."
+porque = "A mudança está tão pronta quanto a outra; falta só a decisão."
+[[linhas]]
+n = 9
+faz = "Deixa a mudança pronta e espera."
+porque = "Isto é entrega contínua: publicar é uma escolha, tomada quando fizer sentido."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, pratica entrega contínua em tudo e implantação contínua só nas mudanças que se desfazem depressa. A restrição é real: uma coluna apagada não volta com um botão. O preço é manter testes confiáveis, um jeito ensaiado de voltar e uma regra escrita sobre o que conta como reversível."
+validade = """
+Reveja a decisão quando uma destas condições mudar.
+
+**Os testes perderam a confiança.** Se a equipe ignora o vermelho, publicar sozinho espalha defeitos.
+
+**O produto não permite publicar a toda hora.** Um programa gravado em um aparelho ou um aplicativo de loja depende de outra pessoa para chegar a quem usa. A entrega contínua ainda serve; a implantação contínua, não.
+"""
+[[arquitetura.opcoes]]
+nome = "Decidir pela reversibilidade"
+ganha = "Mudanças pequenas saem em minutos, e as arriscadas ganham atenção."
+custa = "Uma regra de classificação para manter e revisar."
+motivo = "Escolhida: gasta o tempo das pessoas onde o erro custa caro."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pessoa aprova tudo"
+ganha = "Alguém vê cada mudança antes de publicar."
+custa = "Fila, lotes maiores e aprovação no automático."
+motivo = "Recusada: dezenas de aprovações por dia deixam de ser lidas."
+[[arquitetura.opcoes]]
+nome = "Publicar tudo sozinho"
+ganha = "O caminho mais curto e uma regra só."
+custa = "Uma mudança sem volta entra no ar na mesma velocidade de um texto."
+motivo = "Recusada: apagar dados ou mudar uma regra de crédito pede uma decisão antes."
+
+[quebre]
+intro = "**Verde em cada ramo, vermelho na junção.** Ana mudou o nome de um parâmetro no ramo dela. Bia, em outro ramo, escreveu um recibo com o nome antigo. Cada ramo passou nos próprios testes. Duas semanas depois, os dois se encontraram. O `exec` abaixo roda o texto dos três arquivos juntos, como o programa publicado faria."
+codigo = '''
+principal = {"regra.py": "def total(valor): return valor * 2"}
+ramo_ana = {"regra.py": "def total(preco): return preco * 2", "caixa.py": "print(total(preco=10))"}
+ramo_bia = {"recibo.py": "print(total(valor=5))"}
+junto = principal | ramo_ana | ramo_bia
+exec("\n".join(junto.values()))
+'''
+ler = """
+O caixa de Ana funcionou e mostrou `20`. Depois veio o `TypeError`: a função `total` não conhece mais o argumento `valor`. O Git não acusaria conflito, porque as duas mexeram em arquivos diferentes.
+
+Ter um servidor que testa cada ramo não é integração contínua. A prática está em juntar com frequência. O DORA, programa de pesquisa sobre entrega de software, fala em juntar ao tronco ao menos uma vez por dia.
+"""
+conserto = '''
+principal = {"regra.py": "def total(valor): return valor * 2"}
+ramo_ana = {"regra.py": "def total(preco): return preco * 2", "caixa.py": "print(total(preco=10))"}
+principal = principal | ramo_ana
+ramo_bia = {"recibo.py": "print(total(preco=5))"}
+junto = principal | ramo_bia
+exec("\n".join(junto.values()))
+'''
+porque = "Ana juntou a mudança no mesmo dia. Quando Bia começou o recibo, o nome novo já estava na linha principal. O mesmo desencontro teria aparecido em um teste de minutos, com as duas ainda lembrando o que fizeram."
+
+[agora]
+pedido = "Três equipes dizem que \"fazem CI/CD\". Escreva uma função que recebe quantos dias os ramos vivem, se tudo fica pronto para publicar e se a publicação é automática. Ela devolve o nome da prática mais avançada que a equipe realmente tem."
+dica = "Cada prática depende da anterior. Comece pela integração: se o ramo vive mais de um dia, pare ali."
+solucao = '''
+def pratica(dias_do_ramo, sempre_pronta, publica_sozinha):
+    if dias_do_ramo > 1:
+        return "só um servidor de testes"
+    if not sempre_pronta:
+        return "integração contínua"
+    if not publica_sozinha:
+        return "entrega contínua"
+    return "implantação contínua"
+
+
+equipes = {"Extrato": (1, True, False), "Cartões": (12, True, True), "Site": (1, True, True)}
+for equipe, dados in equipes.items():
+    print(f"{equipe}: {pratica(*dados)}")
+'''
+explica = "Cartões publica sozinho, mas junta o trabalho a cada 12 dias. Automatizar o fim da esteira não corrige o começo. O limite de um dia segue a recomendação do DORA; ele é uma referência, não uma lei."
+
+[lembrar]
+resumo = "Integrar é juntar e testar sempre; entregar é estar pronto; implantar é publicar sozinho."
+[[lembrar.perguntas]]
+p = "Qual prática exige a outra: entrega ou implantação contínua?"
+r = "A implantação contínua exige a entrega contínua. Só dá para publicar sozinho o que está sempre pronto."
+[[lembrar.perguntas]]
+p = "Uma equipe pode praticar entrega contínua e publicar uma vez por mês?"
+r = "Pode. A entrega contínua garante que daria para publicar hoje. A data continua sendo uma escolha."
+[[lembrar.perguntas]]
+p = "Um banco pode usar implantação contínua?"
+r = "O DORA relata uso de entrega contínua em setores muito regulados. Cada instituição ainda precisa olhar a própria regra e escolher quais mudanças vão sozinhas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shahin, Ali Babar e Zhu (2017), Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices"
+url = "https://doi.org/10.1109/ACCESS.2017.2685629"
+apoia = "Revisão de 69 artigos que trata as três práticas como passos distintos e reúne os desafios de adoção. DOI 10.1109/ACCESS.2017.2685629."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Continuous Delivery"
+url = "https://martinfowler.com/bliki/ContinuousDelivery.html"
+apoia = "A diferença entre poder publicar e publicar sempre, e por que a implantação contínua exige a entrega contínua."
+[[fontes]]
+tipo = "tecnica"
+texto = "DORA, Continuous delivery"
+url = "https://dora.dev/capabilities/continuous-delivery/"
+apoia = "As duas práticas são separadas, e a entrega contínua serve também a programas gravados em aparelhos e a setores regulados."
+[[visuais]]
+id = "jornal"
+secao = "imagine"
+titulo = "A mesma revisão, dois jeitos de publicar"
+como = "Ilustração. À esquerda, os textos chegam à mesa. À direita, o jornal impresso espera a editora, e o site publica sozinho."
+alt = "Folhas de texto chegam a uma mesa de revisão; dela saem dois caminhos, um para um jornal com um botão e outro direto para a tela de um site"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g fill="#f3ead2"><rect x="16" y="40" width="50" height="62" rx="4" transform="rotate(-8 41 71)"/><rect x="20" y="112" width="50" height="62" rx="4" transform="rotate(6 45 143)"/></g><g stroke="#8a6d3b" stroke-width="3"><path d="M24 58h32M26 70h30M28 82h26M30 130h32M29 142h30M28 154h26"/></g><path d="M80 108H112" stroke="#a9b7c6" stroke-width="3"/><path d="M110 101v14l11-7z" fill="#a9b7c6"/><rect x="122" y="84" width="92" height="50" rx="8" fill="#322a46" stroke="#c084fc" stroke-width="3"/><path d="M136 134v36M200 134v36" stroke="#c084fc" stroke-width="5"/><text x="168" y="115" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">revisão</text><g fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M214 100H236V66H262"/><path d="M214 118H236V178H262"/></g><path d="M260 59v14l11-7zM260 171v14l11-7z" fill="#a9b7c6"/><rect x="274" y="26" width="74" height="80" rx="4" fill="#f3ead2"/><rect x="282" y="34" width="58" height="12" fill="#1d2630"/><g stroke="#8a6d3b" stroke-width="3"><path d="M282 58h58M282 70h58M282 82h40"/></g><circle cx="372" cy="66" r="15" fill="#fb8b8b" stroke="#7f1d1d" stroke-width="3"/><text x="318" y="126" text-anchor="middle" font-size="15" fill="#e6edf3">a editora decide</text><rect x="274" y="146" width="106" height="66" rx="6" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M274 162h106" stroke="#34d399" stroke-width="3"/><g stroke="#a7f3d0" stroke-width="3"><path d="M286 176h80M286 188h80M286 200h50"/></g><text x="318" y="236" text-anchor="middle" font-size="15" fill="#e6edf3">publica sozinho</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M214 118H236V178H262"/></circle></svg>
+'''
+[[visuais]]
+id = "escada"
+secao = "lembrar"
+titulo = "Cada prática se apoia na anterior"
+como = "Escada. Suba da esquerda para a direita. Não dá para pular degrau."
+alt = "Escada de três degraus: integração, entrega e implantação"
+spec = '''{"type":"staircase","title":"","represents":"as três práticas","width":640,"steps":[{"label":"Integração: junta"},{"label":"Entrega: pronta"},{"label":"Implantação: no ar"}]}'''

@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A single repository lets you change several parts together, but it needs tools that know what was affected. Many repositories give autonomy, but they spread a shared change across many places."
+imagine = """
+Six families in a building are cooking for a street party. With a shared larder, everyone sees what is there. If the salt moves to another jar, it moves for everyone on the same day. In exchange, the larder needs labels, rules and someone to look after each shelf.
+
+With one larder per flat, each family organises things its own way. Changing the salt means knocking on six doors, and one of them will forget.
+"""
+
+[preveja]
+intro = "This repository has five projects. The `uses` dictionary says what each one depends on. Someone changed the `rules` project. The program finds everything that has to be tested again. The minutes are invented."
+codigo = '''
+uses = {"screen": ["style", "rules"], "api": ["rules"], "report": ["api"], "style": [], "rules": []}
+minutes = {"screen": 9, "api": 6, "report": 4, "style": 3, "rules": 2}
+queue = ["rules"]
+affected = []
+while queue:
+    part = queue.pop(0)
+    affected.append(part)
+    for name, dependencies in uses.items():
+        if part in dependencies and name not in affected + queue:
+            queue.append(name)
+print("Test:", affected)
+print("Minutes:", sum(minutes[p] for p in affected), "of", sum(minutes.values()))
+'''
+pergunta = "`report` does not use `rules` directly. Does it enter the test list: yes, no or only if someone asks?"
+resposta = "Yes. `report` uses `api`, and `api` uses `rules`. The change reaches it from the inside. Only `style` is left out, and the total falls from 24 to 21 minutes. The gain is small here because the change was in the part that almost everyone uses."
+
+[rodar]
+intro = "Follow `queue` and `affected`. The queue holds what still has to be looked at. When it is empty, the list is complete."
+
+[[linhas]]
+n = 1
+faz = "Says which projects each project depends on."
+porque = "Tools for single repositories build this map by reading the project's files."
+[[linhas]]
+n = 2
+faz = "Keeps how long it takes to test each one."
+porque = "Waiting time is the cost the team feels every day."
+[[linhas]]
+n = 3
+faz = "Puts the changed project in the queue."
+porque = "The search starts from the change, not from the whole list."
+[[linhas]]
+n = 4
+faz = "Creates the affected list, empty."
+porque = "It will grow in the order in which the change spreads."
+[[linhas]]
+n = 5
+faz = "Keeps going while there is something in the queue."
+porque = "An empty list counts as false, and the loop ends."
+[[linhas]]
+n = 6
+faz = "Takes the first one out of the queue."
+porque = "Each project is visited once."
+[[linhas]]
+n = 7
+faz = "Notes that it was affected."
+porque = "It has to be tested again."
+[[linhas]]
+n = 8
+faz = "Looks at every project and what it uses."
+porque = "It searches for whatever depends on the current part."
+[[linhas]]
+n = 9
+faz = "Checks that the project uses the part and has not been seen yet."
+porque = "The second half avoids testing the same project twice."
+[[linhas]]
+n = 10
+faz = "Puts that project in the queue."
+porque = "Whatever depends on it has to be looked at too."
+[[linhas]]
+n = 11
+faz = "Shows the complete list."
+porque = "This is what the pipeline would use to choose the tests."
+[[linhas]]
+n = 12
+faz = "Compares the time of the affected ones with the time of everything."
+porque = "The gain depends on where the change landed."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, has 3 teams that change shared rules almost every week. It chose a single repository for those services, with an owner per folder and tests only for what was affected. The constraint is time: checking each change has to fit in 10 minutes. The price is looking after the tool that works out what was affected."
+validade = """
+**Shared changes have become rare.** If each team goes months without touching the others' parts, a single repository charges for tooling and gives nothing back.
+
+**Access has to be separate.** If some of the code cannot be read by everyone, separate repositories give a clearer boundary.
+
+**The check went over 10 minutes.** Fix how the affected parts are worked out, or split.
+"""
+[[arquitetura.opcoes]]
+nome = "One repository, an owner per folder"
+ganha = "A shared change goes in whole, in a single review."
+custa = "A tool to work out what was affected, and discipline with owners."
+motivo = "Chosen: the three teams change the same rules every week."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One repository per service"
+ganha = "Freedom to choose tools and separate permissions per team."
+custa = "The same change becomes several reviews, in order, with versions living side by side."
+motivo = "Turned down for now: each new rule would need four coordinated reviews."
+[[arquitetura.opcoes]]
+nome = "One repository with no affected list"
+ganha = "Nothing to set up at the start."
+custa = "Every change tests everything, and the wait grows with each new project."
+motivo = "Turned down: the check would go over 10 minutes within the first year."
+
+[quebre]
+intro = "To save time, someone set the pipeline to test only the folder that changed. The `tax` function moved from a percentage to a fraction, and the `api` was left behind."
+codigo = '''
+rules = {"tax": 0.1}
+tests = {
+    "rules": lambda: rules["tax"] == 0.1,
+    "api": lambda: 200 * rules["tax"] / 100 == 20,
+}
+changed_folder = "rules"
+result = {name: test() for name, test in tests.items() if name == changed_folder}
+print(result)
+print("Green" if all(result.values()) else "Red")
+'''
+ler = """
+The pipeline says `Green`. It tested the right folder and asked the wrong question. The `api` test did not even run, so nobody found out that the tax charged would fall from 20 to 0.2.
+
+A folder filter sees where the file lives. It does not see who uses the file.
+"""
+conserto = '''
+rules = {"tax": 0.1}
+tests = {
+    "rules": lambda: rules["tax"] == 0.1,
+    "api": lambda: 200 * rules["tax"] / 100 == 20,
+}
+affected = ["rules", "api"]
+result = {name: test() for name, test in tests.items() if name in affected}
+print(result)
+print("Green" if all(result.values()) else "Red")
+'''
+porque = "Red is the good news: the `api` has to change as well. In a single repository, its fix goes into the same review. To protect yourself from an incomplete dependency map, run everything at least once a day."
+
+[agora]
+pedido = "Now imagine the same projects in separate repositories. A change in `rules` has to be released in waves: first that project, then whatever depends on it, and so on. Work out the waves and how many reviews would be opened."
+dica = "A project can join a wave when all of its affected dependencies have already gone out. Keep a list of finished ones and repeat until nothing is left."
+solucao = '''
+uses = {"screen": ["rules"], "api": ["rules"], "report": ["api"], "rules": []}
+done = []
+wave = 0
+while len(done) < len(uses):
+    wave += 1
+    now = [p for p, deps in uses.items() if p not in done and all(d in done for d in deps)]
+    print(f"Wave {wave}: {now}")
+    done += now
+print("Reviews with one repository per project:", len(done))
+print("Reviews with a single repository: 1")
+'''
+explica = "There are four reviews in three waves, against one. Between the first and the last wave, different versions live side by side, and that has to work. A single repository does not force you to release everything together either: each service can go live in its own time."
+
+[lembrar]
+resumo = "Ask how often a change crosses team boundaries."
+[[lembrar.perguntas]]
+p = "Is a single repository the same as a single system?"
+r = "No. The repository says where the code lives. The services inside it can be released separately."
+[[lembrar.perguntas]]
+p = "What did engineers at Google point to as advantages of many repositories?"
+r = "Freedom to choose tools, access control and stability. For the single repository, they valued seeing all the code and managing dependencies in one place."
+[[lembrar.perguntas]]
+p = "How do you give a folder an owner on GitHub?"
+r = "With the `CODEOWNERS` file. When a pattern matches the changed path, the owners are asked to review. The last matching rule is the one that counts."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jaspan, Jorde, Knight and others (2018), Advantages and disadvantages of a monolithic repository"
+url = "https://doi.org/10.1145/3183519.3183550"
+apoia = "A survey of Google engineers who had used both models, with advantages on each side. DOI 10.1145/3183519.3183550."
+[[fontes]]
+tipo = "cientifica"
+texto = "Potvin and Levenberg (2016), Why Google stores billions of lines of code in a single repository"
+url = "https://doi.org/10.1145/2854146"
+apoia = "The extreme case of a single repository used by tens of thousands of people. It relies on in-house tools, so it does not prove that the model suits everyone. DOI 10.1145/2854146."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: about code owners"
+url = "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+apoia = "How the `CODEOWNERS` file links paths to people and which rule wins."
+[[visuais]]
+id = "despensa"
+secao = "imagine"
+titulo = "One larder for everyone, or one behind each door"
+como = "Illustration. On the left, a shelf unit with labelled shelves. On the right, six small cupboards; in one of them the old yellow jar was left behind."
+alt = "A large shelf unit with three shelves of jars next to six small cupboards, one of them with a jar of a different colour"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="20" y="28" width="150" height="180" rx="6" fill="#5b3f28" stroke="#8a5a35" stroke-width="5"/><g fill="#2b1d12"><rect x="30" y="38" width="130" height="46"/><rect x="30" y="94" width="130" height="46"/><rect x="30" y="150" width="130" height="46"/></g><g stroke="#0f1419" stroke-width="2"><rect x="38" y="52" width="24" height="32" rx="4" fill="#34d399"/><rect x="70" y="52" width="24" height="32" rx="4" fill="#34d399"/><rect x="38" y="108" width="24" height="32" rx="4" fill="#6aaeff"/><rect x="70" y="108" width="24" height="32" rx="4" fill="#6aaeff"/><rect x="38" y="164" width="24" height="32" rx="4" fill="#f472b6"/><rect x="70" y="164" width="24" height="32" rx="4" fill="#f472b6"/></g><g fill="#f3ead2"><rect x="104" y="56" width="50" height="22" rx="3"/><rect x="104" y="112" width="50" height="22" rx="3"/><rect x="104" y="168" width="50" height="22" rx="3"/></g><g fill="#1d2630" font-size="15" text-anchor="middle"><text x="129" y="72">Ana</text><text x="129" y="128">Bia</text><text x="129" y="184">Caio</text></g><g fill="#5b3f28" stroke="#8a5a35" stroke-width="4"><rect x="208" y="30" width="52" height="78" rx="4"/><rect x="270" y="30" width="52" height="78" rx="4"/><rect x="332" y="30" width="52" height="78" rx="4"/><rect x="208" y="122" width="52" height="78" rx="4"/><rect x="270" y="122" width="52" height="78" rx="4"/><rect x="332" y="122" width="52" height="78" rx="4"/></g><g stroke="#0f1419" stroke-width="2" fill="#34d399"><rect x="222" y="62" width="24" height="34" rx="4"/><rect x="284" y="62" width="24" height="34" rx="4"/><rect x="346" y="62" width="24" height="34" rx="4"/><rect x="222" y="154" width="24" height="34" rx="4"/><rect x="346" y="154" width="24" height="34" rx="4"/></g><rect x="284" y="154" width="24" height="34" rx="4" fill="#facc15" stroke="#fb8b8b" stroke-width="4"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="95" y="238">an owner per shelf</text><text x="296" y="238">one was left behind</text></g></svg>
+'''
+[[visuais]]
+id = "afetados"
+secao = "linhas"
+titulo = "Touching the base reaches whatever stands on it"
+como = "Tree. The change starts at the top and goes down through whatever depends on it. The `style` project does not appear, because it was not reached."
+alt = "Tree with rules at the top, screen and api below, and report below api"
+spec = '''{"type":"tree","title":"","represents":"the path of the change","tipos":{"risk":"Changed","app":"Directly affected","gold":"Indirectly affected"},"nodes":[{"id":"r","label":"rules","kind":"risk"},{"id":"t","label":"screen","parent":"r","kind":"app"},{"id":"a","label":"api","parent":"r","kind":"app"},{"id":"l","label":"report","parent":"a","kind":"gold"}]}'''

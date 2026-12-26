@@ -1,0 +1,162 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Em dados, a mudança tem duas metades: o código que transforma e os dados que já existem. A esteira precisa testar o código sobre uma amostra confiável e comparar o resultado novo com o atual antes de trocar."
+imagine = """
+Conferir uma torneira nova na loja leva um minuto: ela sai da caixa igual para todo mundo. Trocar o cano de um prédio com água correndo é outra coisa. O cano novo pode ser perfeito e, ainda assim, juntar com a água barrenta que já estava lá.
+
+Quem faz isso bem instala o cano novo em paralelo, deixa correr um pouco, compara a água dos dois e só então vira o registro.
+"""
+
+[preveja]
+intro = "Uma pessoa mudou uma consulta para tirar vendas muito pequenas. O programa cria as duas versões no DuckDB, lado a lado, e compara a contagem e a soma. São quatro vendas inventadas; uma delas chegou sem valor."
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas (id INT, valor INT)")
+con.execute("INSERT INTO vendas VALUES (1, 10), (2, NULL), (3, 30), (4, 60)")
+con.execute("CREATE VIEW atual AS SELECT * FROM vendas")
+con.execute("CREATE VIEW nova AS SELECT * FROM vendas WHERE valor > 5")
+medidas = {}
+for versao in ["atual", "nova"]:
+    medidas[versao] = con.execute(f"SELECT count(*), sum(valor)::INT FROM {versao}").fetchone()
+    print(versao, medidas[versao])
+print("Pode trocar?", medidas["atual"] == medidas["nova"])
+'''
+pergunta = "Nenhuma venda tem valor menor que 5. As duas versões batem: na contagem, na soma, nas duas ou em nenhuma?"
+resposta = "Só na soma. As duas dão 100, mas a nova tem três linhas em vez de quatro. A venda sem valor sumiu, porque `NULL > 5` não é verdadeiro. Quem olhasse só o total aprovaria a mudança."
+
+[rodar]
+intro = "Olhe `medidas` ao fim do laço. O primeiro número de cada par é a contagem, e é nele que as versões se separam."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB, um banco que roda dentro do programa."
+porque = "Ele dá um ambiente descartável para cada execução da esteira."
+[[linhas]]
+n = 3
+faz = "Abre um banco vazio na memória."
+porque = "Nada do que fizermos aqui toca a produção."
+[[linhas]]
+n = 4
+faz = "Cria a tabela de vendas."
+porque = "A estrutura é a mesma da tabela real."
+[[linhas]]
+n = 5
+faz = "Coloca quatro vendas, uma sem valor."
+porque = "Uma amostra boa inclui os casos feios que a produção tem."
+[[linhas]]
+n = 6
+faz = "Define a versão que está no ar."
+porque = "Ela é a referência da comparação."
+[[linhas]]
+n = 7
+faz = "Define a versão proposta, com o filtro novo."
+porque = "O código está certo para quem escreveu; falta ver o que ele faz com os dados."
+[[linhas]]
+n = 8
+faz = "Prepara o lugar das medidas."
+porque = "Vamos guardar o mesmo par de números para cada versão."
+[[linhas]]
+n = 9
+faz = "Percorre as duas versões."
+porque = "A mesma régua mede os dois lados."
+[[linhas]]
+n = 10
+faz = "Conta as linhas e soma os valores."
+porque = "`fetchone()` devolve a única linha do resultado, como uma tupla."
+[[linhas]]
+n = 11
+faz = "Mostra as medidas."
+porque = "O registro explica a decisão depois."
+[[linhas]]
+n = 12
+faz = "Compara os dois pares."
+porque = "Uma diferença não é sempre defeito, mas sempre pede explicação."
+
+[quebre]
+intro = "A esteira criou o ambiente de teste sem carregar a amostra. A verificação procura vendas com valor negativo."
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas (id INT, valor INT)")
+ruins = con.execute("SELECT count(*) FROM vendas WHERE valor < 0").fetchone()[0]
+print("Linhas ruins:", ruins)
+print("Dados aprovados" if ruins == 0 else "Dados recusados")
+'''
+ler = "`Dados aprovados`, em uma tabela vazia. Não há linha ruim onde não há linha nenhuma. Quase todo teste de dados passa em uma tabela vazia, e por isso o vazio precisa de um teste próprio."
+conserto = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas (id INT, valor INT)")
+total, ruins = con.execute(
+    "SELECT count(*), count(*) FILTER (WHERE valor < 0) FROM vendas"
+).fetchone()
+print("Linhas:", total, "ruins:", ruins)
+if total < 4:
+    print("Dados recusados: amostra não carregou")
+else:
+    print("Dados aprovados" if ruins == 0 else "Dados recusados")
+'''
+porque = "O teste agora exige um mínimo de linhas, igual ao tamanho conhecido da amostra. Em produção, use uma faixa baseada nos dias anteriores. Na esteira, prefira dados sintéticos ou mascarados: um ambiente de teste costuma ter mais gente com acesso."
+
+[agora]
+pedido = "Escreva o portão da mudança. Ele recebe as medidas das duas versões e a diferença que a autora declarou esperar na contagem. Aprove só se a diferença real for a declarada e a soma não mudar mais que 1%."
+dica = "Calcule a diferença da contagem com subtração. Para a soma, divida a diferença absoluta pelo valor atual."
+solucao = '''
+def portao(atual, nova, diferenca_esperada):
+    linhas = nova[0] - atual[0]
+    variacao = abs(nova[1] - atual[1]) / atual[1]
+    if linhas != diferenca_esperada:
+        return f"recusa: {linhas} linhas, esperava {diferenca_esperada}"
+    if variacao > 0.01:
+        return f"recusa: soma mudou {variacao:.0%}"
+    return "aprova"
+
+
+print(portao((4, 100), (3, 100), 0))
+print(portao((4, 100), (3, 100), -1))
+print(portao((4, 100), (4, 140), 0))
+'''
+explica = "A mesma mudança foi recusada quando ninguém esperava perder linhas e aprovada quando a autora disse antes que uma sairia. Declarar o efeito obriga a pensar nele, e quem revisa ganha algo para conferir. O limite de 1% é inventado; escolha o seu pelo uso do dado."
+
+[lembrar]
+resumo = "Teste o código com dados feios, rode as duas versões lado a lado e explique cada diferença."
+[[lembrar.perguntas]]
+p = "Por que promover uma tabela é diferente de promover um programa?"
+r = "O programa testado é o mesmo arquivo que vai ao ar. A tabela é estado: ela já existe, continua a mudar e pode precisar ser recalculada."
+[[lembrar.perguntas]]
+p = "Como evitar rodar centenas de modelos a cada mudança?"
+r = "Rode os alterados e os que dependem deles, e leia o resto da produção. No dbt, isso combina `state:modified+` com `--defer`. Faça uma execução completa de tempos em tempos."
+[[lembrar.perguntas]]
+p = "A comparação entre as versões deu diferença. A mudança está errada?"
+r = "Não sempre. Às vezes a versão atual é que estava errada. O que não pode é a diferença passar sem ninguém dizer por quê."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter, Lange, Schmidt e outros (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Regras declaradas que funcionam como testes de unidade para os dados. DOI 10.14778/3229863.3229867."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do dbt: defer"
+url = "https://docs.getdbt.com/reference/node-selection/defer"
+apoia = "Ler da produção o que não foi alterado, a partir dos arquivos de uma execução anterior."
+[[visuais]]
+id = "canos"
+secao = "imagine"
+titulo = "O cano novo corre ao lado antes de assumir"
+como = "Ilustração. A água sai do reservatório pelos dois canos. Um copo de cada lado permite comparar; o registro só vira depois."
+alt = "Um reservatório ligado a dois canos, um azul e um verde, cada um com um copo na ponta, e um registro no caminho do cano verde"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M20 40h92v150H20z" fill="#1e3a5f" stroke="#a9b7c6" stroke-width="5"/><path d="M23 78h86v109H23z" fill="#6aaeff"/><g fill="none" stroke-width="16"><path d="M112 96H296V124" stroke="#6aaeff"/><path d="M112 164H230V178H336V194" stroke="#34d399"/></g><g fill="none" stroke="#a9b7c6" stroke-width="4"><path d="M276 132l5 34h30l5-34"/><path d="M316 200l5 40h30l5-40"/></g><path d="M279 146l3 18h28l3-18z" fill="#6aaeff"/><path d="M318 214l4 24h28l4-24z" fill="#34d399"/><g><circle cx="172" cy="164" r="17" fill="#facc15" stroke="#a16207" stroke-width="3"/><path d="M160 164h24M172 152v24" stroke="#a16207" stroke-width="4"/></g><g font-size="16" fill="#e6edf3"><text x="200" y="76" text-anchor="middle">versão atual</text><text x="170" y="236" text-anchor="middle">versão nova</text><text x="66" y="216" text-anchor="middle">dados</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 96H296V124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M112 164H230V178H336V194"/></circle></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "A mudança passa por três portas antes da troca"
+como = "Setas em ordem. Uma falha em qualquer uma devolve a mudança para quem a escreveu."
+alt = "Quatro setas em sequência: amostra, testes, comparação e troca"
+spec = '''{"type":"chevrons","title":"","represents":"a esteira de uma mudança de dados","steps":[{"label":"Amostra","sub":"tem linhas?"},{"label":"Testes","sub":"regras valem?"},{"label":"Comparar","sub":"mudou quanto?"},{"label":"Trocar","sub":"com volta"}]}'''

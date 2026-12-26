@@ -1,0 +1,185 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "No desenvolvimento em tronco, todo mundo junta mudanças pequenas na linha principal ao menos uma vez por dia. No GitFlow, o trabalho vive em ramos longos até uma versão. O ritmo de entrega decide qual serve."
+imagine = """
+Cinco pessoas costuram uma colcha de retalhos. Em um grupo, cada uma prende o seu quadrado na colcha no fim do dia. Se a cor ou o tamanho não combina, elas percebem com um quadrado só.
+
+No outro grupo, cada uma costura uma faixa inteira em casa por um mês. No dia de juntar, as bordas não batem, e ninguém lembra por que escolheu aquela medida. As duas colchas existem; a segunda guarda o susto para o fim.
+"""
+
+[preveja]
+intro = "Este modelo estima quantas linhas duas partes do time mudaram ao mesmo tempo. São números inventados: 5 pessoas, 40 linhas por dia cada uma, em um código de 20.000 linhas. A conta supõe que as mudanças caem em lugares sorteados, o que na vida real não é verdade: arquivos populares colidem mais."
+codigo = '''
+total_de_linhas = 20_000
+por_dia = 40
+colegas = 4
+for dias in [1, 5, 15]:
+    minhas = por_dia * dias
+    dos_outros = por_dia * dias * colegas
+    em_comum = minhas * dos_outros / total_de_linhas
+    print(f"Ramo de {dias} dias: {em_comum:.1f} linhas em comum")
+'''
+pergunta = "O ramo de 5 dias vive cinco vezes mais que o de 1 dia. As linhas em comum crescem 5, 10 ou 25 vezes?"
+resposta = "Vinte e cinco vezes: de 0,3 para 8,0. O meu lado cresceu cinco vezes e o lado dos colegas também, e a conta multiplica os dois. Com 15 dias, são 72 linhas."
+
+[rodar]
+intro = "Compare `minhas` e `dos_outros` em cada volta. As duas crescem com `dias`, e é por isso que `em_comum` cresce muito mais depressa. O valor exato da primeira volta é 0,32."
+
+[[linhas]]
+n = 1
+faz = "Guarda o tamanho do código."
+porque = "Em um código maior, a chance de duas pessoas mexerem na mesma linha diminui."
+[[linhas]]
+n = 2
+faz = "Guarda quantas linhas cada pessoa muda por dia."
+porque = "É um número inventado para a aula."
+[[linhas]]
+n = 3
+faz = "Guarda quantas outras pessoas trabalham no mesmo código."
+porque = "Mais gente em paralelo significa mais encontro."
+[[linhas]]
+n = 4
+faz = "Testa ramos que vivem 1, 5 e 15 dias."
+porque = "O tempo de vida do ramo é o que a equipe consegue escolher."
+[[linhas]]
+n = 5
+faz = "Conta as linhas que eu mudei no período."
+porque = "Quanto mais tempo o ramo vive, maior fica o meu lote."
+[[linhas]]
+n = 6
+faz = "Conta as linhas que os colegas mudaram no mesmo período."
+porque = "Enquanto o meu ramo está isolado, a linha principal continua a andar."
+[[linhas]]
+n = 7
+faz = "Estima quantas linhas os dois lados mudaram."
+porque = "Cada linha minha tem a mesma chance de ter sido mudada por eles; por isso a multiplicação."
+[[linhas]]
+n = 8
+faz = "Mostra o resultado com uma casa decimal."
+porque = "O padrão importa mais que o número: o encontro cresce com o quadrado do tempo."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa tronco nos serviços que ele mesmo opera, porque há uma versão no ar por vez. O aplicativo instalado nos caixas eletrônicos tem duas versões vivas, então ganha um ramo de manutenção para cada versão, saído do tronco. O preço do tronco é ter testes rápidos e esconder o que não está pronto."
+validade = """
+**Várias versões vivas.** Se clientes usam a versão 3 e a 4 ao mesmo tempo, algum ramo longo por versão passa a ser necessário.
+
+**Testes lentos ou instáveis.** Juntar todo dia sem teste confiável espalha defeito para todo mundo. Conserte os testes antes de trocar o fluxo.
+
+**Contribuição aberta.** Em um projeto que recebe código de desconhecidos, ramos e cópias separadas fazem parte da proteção.
+"""
+[[arquitetura.opcoes]]
+nome = "Tronco com ramos curtos"
+ganha = "Encontros pequenos e a linha principal sempre perto de publicar."
+custa = "Testes rápidos, revisão no mesmo dia e chaves para esconder o inacabado."
+motivo = "Escolhida para serviços com uma versão no ar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "GitFlow"
+ganha = "Um lugar para cada versão, útil para programa instalado em muitas máquinas."
+custa = "Ramos longos, junções grandes e trabalho repetido em mais de um ramo."
+motivo = "Recusada para os serviços. O próprio autor sugeriu, em 2020, um fluxo mais curto para quem entrega continuamente."
+[[arquitetura.opcoes]]
+nome = "Tronco com ramo por versão mantida"
+ganha = "Desenvolve no tronco e corrige versões antigas sem travar ninguém."
+custa = "Cada correção é copiada para os ramos de versão."
+motivo = "Escolhida só para o programa dos caixas eletrônicos; nos serviços, seria trabalho sem ganho."
+
+[quebre]
+intro = "A equipe adotou o tronco e juntou o cálculo novo de frete pela metade. Faltou esconder o que não estava pronto."
+codigo = '''
+def frete_novo(peso):
+    raise NotImplementedError("falta a tabela de preços")
+
+
+def frete(peso):
+    return frete_novo(peso)
+
+
+print("Frete:", frete(2))
+'''
+ler = """
+Leia de baixo para cima. A última linha mostra `NotImplementedError` e o recado que a própria equipe deixou. As linhas de cima mostram o caminho: a página chamou `frete`, que já apontava para a função inacabada.
+
+Juntar cedo está certo. O engano foi ligar o código novo no mesmo passo em que ele entrou.
+"""
+conserto = '''
+LIGADO = {"frete_novo": False}
+
+
+def frete_novo(peso):
+    raise NotImplementedError("falta a tabela de preços")
+
+
+def frete(peso):
+    if LIGADO["frete_novo"]:
+        return frete_novo(peso)
+    return 10 + peso * 3
+
+
+print("Frete:", frete(2))
+'''
+porque = "A **chave de liberação** (em inglês, feature flag) separa dois momentos: o código entra na linha principal hoje, e o comportamento muda quando estiver pronto. Toda chave precisa de um dono e de uma data para sair, senão o código acumula caminhos que ninguém testa."
+
+[agora]
+pedido = "Escreva uma função que sugere o fluxo de ramos. Ela recebe quantas versões estão vivas, quantos minutos os testes levam e quantas publicações há por mês. Aplique em três produtos."
+dica = "Decida nesta ordem: versões vivas primeiro, testes depois, ritmo por último. O limite de 10 minutos para os testes é a referência do DORA."
+solucao = '''
+def fluxo(versoes_vivas, minutos_de_teste, publicacoes):
+    if versoes_vivas > 1:
+        return "tronco com um ramo por versão mantida"
+    if minutos_de_teste > 10:
+        return "acelere os testes antes de mudar"
+    if publicacoes >= 4:
+        return "tronco com ramos de até um dia"
+    return "tronco também serve; publique mais vezes"
+
+
+produtos = {"extrato": (1, 6, 60), "caixa eletrônico": (2, 9, 1), "portal": (1, 45, 8)}
+for produto, dados in produtos.items():
+    print(f"{produto}: {fluxo(*dados)}")
+'''
+explica = "A ordem das perguntas é a parte importante. O portal publica bastante, mas um teste de 45 minutos faria as pessoas acumularem mudanças antes de juntar. A função ajuda a conversa; ela não substitui conhecer o produto."
+
+[lembrar]
+resumo = "Ramo curto, encontro pequeno. Ramo longo só com uma razão que você saiba dizer."
+[[lembrar.perguntas]]
+p = "O que o DORA encontrou nos times com melhor desempenho em 2016 e 2017?"
+r = "Três ou menos ramos ativos, junção ao tronco ao menos uma vez por dia e nenhum congelamento de código. É uma associação observada em pesquisa, não uma garantia."
+[[lembrar.perguntas]]
+p = "Como juntar código inacabado sem quebrar a tela de ninguém?"
+r = "Com uma chave de liberação desligada, ou com partes que ainda não são chamadas por ninguém."
+[[lembrar.perguntas]]
+p = "Quando o GitFlow ainda faz sentido?"
+r = "Quando o programa tem versões numeradas e várias delas precisam de suporte ao mesmo tempo. O autor do modelo diz isso na nota de 2020."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bird e Zimmermann (2012), Assessing the value of branches with what-if analysis"
+url = "https://doi.org/10.1145/2393596.2393648"
+apoia = "Em um grande projeto industrial, ramos demais atrasavam a chegada das mudanças; tirar os de alto custo e pouco benefício pouparia 8,9 dias por mudança. DOI 10.1145/2393596.2393648."
+[[fontes]]
+tipo = "tecnica"
+texto = "DORA, Trunk-based development"
+url = "https://dora.dev/capabilities/trunk-based-development/"
+apoia = "Os três hábitos medidos em 2016 e 2017 e a relação entre tronco e integração contínua."
+[[fontes]]
+tipo = "tecnica"
+texto = "Vincent Driessen, A successful Git branching model"
+url = "https://nvie.com/posts/a-successful-git-branching-model/"
+apoia = "O GitFlow original, de 2010, e a nota de 2020 em que o autor diz quando não usá-lo."
+[[visuais]]
+id = "colcha"
+secao = "imagine"
+titulo = "Juntar um quadrado por vez mostra o erro cedo"
+como = "Ilustração. À esquerda, a colcha cresce um quadrado por dia. À direita, duas faixas prontas não se encaixam, e o vão aparece no fim."
+alt = "Uma colcha de quadrados coloridos com um quadrado sendo colocado, ao lado de duas faixas longas de quadrados que ficaram desalinhadas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g stroke="#0f1419" stroke-width="2"><rect x="24" y="40" width="44" height="44" fill="#6aaeff"/><rect x="68" y="40" width="44" height="44" fill="#facc15"/><rect x="112" y="40" width="44" height="44" fill="#34d399"/><rect x="24" y="84" width="44" height="44" fill="#f472b6"/><rect x="68" y="84" width="44" height="44" fill="#c084fc"/><rect x="112" y="84" width="44" height="44" fill="#6aaeff"/><rect x="24" y="128" width="44" height="44" fill="#34d399"/><rect x="68" y="128" width="44" height="44" fill="#fb8b8b"/></g><rect x="112" y="128" width="44" height="44" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><g class="move"><rect x="112" y="128" width="44" height="44" fill="#facc15" stroke="#0f1419" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 44;0 0;0 0" keyTimes="0;.5;1" dur="3s" repeatCount="indefinite"/></g><text x="90" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">um quadrado por dia</text><path d="M196 24V216" stroke="#334155" stroke-width="2"/><g stroke="#0f1419" stroke-width="2"><rect x="230" y="34" width="44" height="34" fill="#6aaeff"/><rect x="230" y="68" width="44" height="34" fill="#facc15"/><rect x="230" y="102" width="44" height="34" fill="#34d399"/><rect x="230" y="136" width="44" height="34" fill="#f472b6"/><g transform="rotate(9 330 110)"><rect x="306" y="48" width="44" height="44" fill="#c084fc"/><rect x="306" y="92" width="44" height="44" fill="#fb8b8b"/><rect x="306" y="136" width="44" height="44" fill="#6aaeff"/></g></g><path d="M280 170L294 40" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="296" y="214" text-anchor="middle" font-size="16" fill="#fca5a5">não encaixa</text><text x="296" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">duas faixas por mês</text></svg>
+'''
+[[visuais]]
+id = "encontro"
+secao = "linhas"
+titulo = "O encontro cresce muito mais depressa que o tempo"
+como = "Barras. Cada barra é o tempo de vida do ramo; a altura é a estimativa do modelo, em linhas."
+alt = "Três barras: 0,3 linha com 1 dia, 8 linhas com 5 dias e 72 linhas com 15 dias"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"linhas em comum por tempo de ramo","x":["1 dia","5 dias","15 dias"],"series":[{"name":"Linhas em comum","values":[0.3,8,72]}]}'''

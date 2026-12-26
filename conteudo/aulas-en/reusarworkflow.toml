@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A reusable workflow shares whole jobs, with their own machine and permissions. A composite action shares steps inside a job. In both cases, the caller chooses the exact version to use."
+imagine = """
+A local league has 30 pitches. If each pitch copies the rulebook by hand, within a year there will be 30 different rulebooks. The way out is to print a single one and write at each pitch: "**edition 4** applies".
+
+There are also smaller things that every pitch reuses, such as how to mark the lines on the ground. That is not a rulebook; it is a technique the ground staff apply during their own work.
+"""
+
+[preveja]
+intro = "The platform team maintains a release workflow that other repositories call. Each call points to an edition: a commit's code (shortened here) or the `main` branch. Today someone removed the approval by mistake and merged it into `main`."
+codigo = '''
+editions = {"a1f3": "tests, approval, release", "b7c9": "tests, release"}
+main = "b7c9"
+calls = {"statements": "a1f3", "cards": "main", "portal": "main"}
+for repository, reference in calls.items():
+    commit = main if reference == "main" else reference
+    print(f"{repository}: {editions[commit]}")
+'''
+pergunta = "How many repositories started releasing without approval: 0, 1 or 2?"
+resposta = "Two: `cards` and `portal`. They follow `main`, so they changed without anyone touching them. `statements` stayed on edition `a1f3` and still asks for approval."
+
+[rodar]
+intro = "Look at `commit` on every turn. For a caller that uses the commit's code, it is fixed. For one that uses `main`, it is whatever is there on the day."
+
+[[linhas]]
+n = 1
+faz = "Keeps two editions of the workflow."
+porque = "A commit's code identifies a content. On GitHub it has 40 characters."
+[[linhas]]
+n = 2
+faz = "Says which edition the `main` branch points to today."
+porque = "A branch is a name that moves; tomorrow it points to another one."
+[[linhas]]
+n = 3
+faz = "Lists who calls and with which reference."
+porque = "It is the part after the `@` in the `uses` line."
+[[linhas]]
+n = 4
+faz = "Goes through the calls."
+porque = "A change in the platform reaches everyone who follows the branch."
+[[linhas]]
+n = 5
+faz = "Swaps the name `main` for the current commit."
+porque = "It is what GitHub does at the moment the run starts."
+[[linhas]]
+n = 6
+faz = "Shows what each repository really runs."
+porque = "The repository's file did not change, but the behaviour did."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, has 30 services with the same release. It put the sequence with approval in a reusable workflow, called by the full commit code, and left the Python setup in a composite action. The constraint: the approval rule cannot be edited in each repository. The price is opening 30 small updates when the edition changes."
+validade = """
+**Releases have become different.** If each service asks for exceptions, the shared workflow turns into a collection of conditions. Split it in two.
+
+**Updates stop being merged.** Pinning without updating grows old. An update bot and a deadline solve part of it.
+
+**The limit changes.** On 26 December 2026, GitHub accepts up to ten levels of connected workflows and 50 different reusable workflows per file.
+"""
+[[arquitetura.opcoes]]
+nome = "Reusable workflow, pinned by commit"
+ganha = "Approval lives in one place, reviewed by the platform team."
+custa = "One update per repository for each new edition."
+motivo = "Chosen: the sequence has its own jobs, permissions and environment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Composite action for everything"
+ganha = "It fits in the middle of a job that already exists."
+custa = "It holds no jobs and cannot use secrets directly, and it shows in the log as a single step."
+motivo = "Turned down for releasing. Chosen for setting up Python."
+[[arquitetura.opcoes]]
+nome = "Copy the file into the 30 repositories"
+ganha = "Each team changes it whenever it likes."
+custa = "Thirty copies that drift apart, and a security fix repeated 30 times."
+motivo = "Turned down: nobody could say which rule applies today."
+
+[quebre]
+intro = "Someone tried to call the reusable workflow inside a step, as if it were an action. The checker below is ours and imitates the refusal; GitHub's message is different."
+codigo = '''
+import yaml
+
+workflow = yaml.safe_load("""
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: alameda/platform/.github/workflows/release.yml@a1f3
+""")
+for name, job in workflow["jobs"].items():
+    for step in job.get("steps", []):
+        if "/.github/workflows/" in step.get("uses", ""):
+            raise ValueError(f"{name}: a reusable workflow is called from the job, not from a step")
+'''
+ler = """
+The last line explains it: the call is at the wrong level. A reusable workflow brings complete jobs, and you cannot put a job inside a step of another one.
+
+The clue is in the path. If it goes through `.github/workflows/`, it is a workflow. If it points to a folder with an `action.yml`, it is an action.
+"""
+conserto = '''
+import yaml
+
+workflow = yaml.safe_load("""
+jobs:
+  release:
+    uses: alameda/platform/.github/workflows/release.yml@a1f3
+    with: {service: statements}
+    permissions: {contents: read}
+""")
+for name, job in workflow["jobs"].items():
+    path, edition = job["uses"].split("@")
+    print(f"{name} calls {path.split('/')[-1]} at edition {edition}")
+'''
+porque = "The calling job has neither `steps` nor `runs-on`: the called workflow defines the machine. The permissions passed on can be kept or reduced by it, never increased."
+
+[agora]
+pedido = "Write a function that chooses between a reusable workflow, a composite action and a script. It receives three answers: does it need its own jobs, does it use secrets and does it use other actions. Apply it to four cases."
+dica = "Start with the smallest thing that works. If it needs nothing from the service, a script in the repository is enough."
+solucao = '''
+def choose(own_jobs, uses_secrets, uses_other_actions):
+    if own_jobs or uses_secrets:
+        return "reusable workflow"
+    if uses_other_actions:
+        return "composite action"
+    return "script"
+
+
+cases = {
+    "release with approval": (True, True, True),
+    "set up Python and cache": (False, False, True),
+    "check file names": (False, False, False),
+    "test on three systems": (True, False, True),
+}
+for case, answers in cases.items():
+    print(f"{case}: {choose(*answers)}")
+'''
+explica = "The function is a starting point. A composite action can receive a sensitive value as an input, passed by the caller; it cannot read the secrets by itself. When that hand-over starts to repeat, the reusable workflow is usually clearer."
+
+[lembrar]
+resumo = "Whole jobs: workflow. Loose steps: composite action. Always with the edition written down."
+[[lembrar.perguntas]]
+p = "Why is calling by `@main` risky?"
+r = "A change in the platform's repository alters every caller, in the same minute and with no review by each of them."
+[[lembrar.perguntas]]
+p = "And why does pinning also have a cost?"
+r = "The edition grows old. A study of nearly a million workflows found most of them using outdated versions of actions. Pin, and agree who updates."
+[[lembrar.perguntas]]
+p = "Which repository's code does the called workflow run with?"
+r = "The caller's. The `actions/checkout` inside it brings in the files of the repository that made the call."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Decan, Mens and Onsori Delicheh (2023), On the outdatedness of workflows in the GitHub Actions ecosystem"
+url = "https://doi.org/10.1016/j.jss.2023.111827"
+apoia = "Across nearly a million workflows, most used an outdated version of some action, lagging by at least 7 months. DOI 10.1016/j.jss.2023.111827."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: reusing workflow configurations"
+url = "https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations"
+apoia = "The comparison between reusable workflows and composite actions: jobs, secrets, runners and logs."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: reusable workflows reference"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations"
+apoia = "The limits of ten levels and 50 workflows, and the rule that permissions can only go down."
+[[visuais]]
+id = "regulamento"
+secao = "imagine"
+titulo = "One rulebook, and each pitch says which edition applies"
+como = "Illustration. The book is the shared workflow. Two pitches follow edition 4; the third says \"latest\" and changes with no warning."
+alt = "A rulebook linked to three football pitches, two with an edition 4 sign and one with a latest sign"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M148 20h104v84H148z" fill="#322a46" stroke="#c084fc" stroke-width="4"/><path d="M162 20v84" stroke="#c084fc" stroke-width="3"/><text x="208" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">RULES</text><text x="208" y="84" text-anchor="middle" font-size="16" fill="#d8b4fe">edition 4</text><g fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M200 104V126H68V146M200 126V146"/><path d="M200 126H332V146" stroke="#fb8b8b" stroke-dasharray="6 5"/></g><g><rect x="12" y="150" width="112" height="66" fill="#166534" stroke="#e6edf3" stroke-width="3"/><rect x="144" y="150" width="112" height="66" fill="#166534" stroke="#e6edf3" stroke-width="3"/><rect x="276" y="150" width="112" height="66" fill="#166534" stroke="#fb8b8b" stroke-width="3"/></g><g fill="none" stroke="#e6edf3" stroke-width="2"><path d="M68 150v66M200 150v66M332 150v66"/><circle cx="68" cy="183" r="14"/><circle cx="200" cy="183" r="14"/><circle cx="332" cy="183" r="14"/><path d="M12 168h14v30H12M124 168h-14v30h14M144 168h14v30h-14M256 168h-14v30h14M276 168h14v30h-14M388 168h-14v30h14"/></g><g font-size="16" text-anchor="middle"><text x="68" y="242" fill="#a7f3d0">edition 4</text><text x="200" y="242" fill="#a7f3d0">edition 4</text><text x="332" y="242" fill="#fca5a5">"latest"</text></g></svg>
+'''
+[[visuais]]
+id = "opcoes"
+secao = "linhas"
+titulo = "What you share decides the shape"
+como = "Cards. The one on the left was chosen for releasing; the one on the right, for setting up Python."
+alt = "Two cards: reusable workflow, with its own jobs and machine; composite action, with steps inside a job"
+spec = '''{"type":"options","title":"","represents":"ways to reuse","options":[{"title":"Workflow","points":["Its own jobs","Reads secrets","A log per step"],"recommended":true},{"title":"Composite action","points":["Steps in the job","Reads no secrets","A single log"]}]}'''

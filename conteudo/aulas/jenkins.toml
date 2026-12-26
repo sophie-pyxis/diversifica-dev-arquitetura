@@ -1,0 +1,190 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Jenkins, GitLab CI e GitHub Actions escrevem a mesma história com palavras diferentes: quando começar, em que máquina, quais etapas e em que ordem. Quem lê a história consegue traduzir de um para outro."
+imagine = """
+Pense no metrô de três cidades. As cores, os nomes e as placas mudam, mas toda rede tem linhas, estações, sentido e baldeação. Quem entende essas quatro ideias se vira em qualquer uma.
+
+O perigo está no detalhe que cada cidade trata do seu jeito. Em uma, o trem para em todas as estações. Em outra, há um expresso que passa direto. Traduzir as placas sem saber disso leva você ao lugar errado.
+"""
+
+[preveja]
+intro = "Um **Jenkinsfile** descreve a esteira do Jenkins. Na forma declarativa, `agent` escolhe a máquina, `stages` traz as etapas em ordem e `when` diz em que condição uma etapa roda. O programa lê o texto com uma expressão regular feita para este exemplo; um Jenkinsfile real pede uma ferramenta de verdade."
+codigo = '''
+import re
+
+jenkinsfile = """
+pipeline {
+  agent any
+  stages {
+    stage('Testar') { steps { sh './testar.sh' } }
+    stage('Empacotar') { steps { sh './empacotar.sh' } }
+    stage('Publicar') { when { branch 'main' } steps { sh './publicar.sh' } }
+  }
+}
+"""
+ramo = "tela-nova"
+for etapa, resto in re.findall(r"stage\('(\w+)'\) \{(.*)\}", jenkinsfile):
+    exige_main = "branch 'main'" in resto
+    print(f"{etapa}: {'pulada' if exige_main and ramo != 'main' else 'roda'}")
+'''
+pergunta = "No ramo `tela-nova`, quantas etapas rodam: 1, 2 ou 3?"
+resposta = "Duas: testar e empacotar. A etapa de publicar tem um `when` que só aceita o ramo `main`. É o mesmo papel do `if` de uma tarefa no GitHub Actions."
+
+[rodar]
+intro = "Olhe `etapa` e `exige_main` em cada volta. A ordem das voltas é a ordem das etapas no arquivo, e isso vai importar logo adiante."
+
+[[linhas]]
+n = 1
+faz = "Traz as expressões regulares."
+porque = "Vamos separar o nome e o conteúdo de cada etapa."
+[[linhas]]
+n = 3
+faz = "Abre o texto do Jenkinsfile."
+porque = "Ele mora no repositório, junto do código."
+[[linhas]]
+n = 4
+faz = "Começa a esteira."
+porque = "Tudo na forma declarativa fica dentro deste bloco."
+[[linhas]]
+n = 5
+faz = "Aceita qualquer máquina disponível."
+porque = "Equivale a `runs-on` no GitHub e a `tags` no GitLab."
+[[linhas]]
+n = 6
+faz = "Abre a lista de etapas."
+porque = "As etapas rodam uma depois da outra, na ordem escrita."
+[[linhas]]
+n = 7
+faz = "Etapa de teste, com um comando de shell."
+porque = "`sh` corresponde a `run` no GitHub e a `script` no GitLab."
+[[linhas]]
+n = 8
+faz = "Etapa de empacotar."
+porque = "Só começa se a anterior deu certo."
+[[linhas]]
+n = 9
+faz = "Etapa de publicar, com condição."
+porque = "`when` corresponde a `if` no GitHub e a `rules` no GitLab."
+[[linhas]]
+n = 12
+faz = "Fecha o texto."
+porque = "Daqui em diante é Python."
+[[linhas]]
+n = 13
+faz = "Define o ramo que disparou a esteira."
+porque = "Troque por `main` e veja as três rodarem."
+[[linhas]]
+n = 14
+faz = "Acha cada etapa e o que há dentro dela."
+porque = "O `findall` devolve pares, na ordem em que aparecem."
+[[linhas]]
+n = 15
+faz = "Verifica se a etapa exige o ramo principal."
+porque = "É uma busca por texto, suficiente para este arquivo."
+[[linhas]]
+n = 16
+faz = "Mostra a decisão."
+porque = "Ler assim, etapa por etapa, é o primeiro passo de qualquer tradução."
+
+[quebre]
+intro = "Alguém traduziu as três etapas para o GitHub Actions, uma tarefa para cada uma, na mesma ordem. O programa mostra o que pode começar logo de início."
+codigo = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+jobs:
+  testar: {steps: [{run: ./testar.sh}]}
+  empacotar: {steps: [{run: ./empacotar.sh}]}
+  publicar: {steps: [{run: ./publicar.sh}]}
+""")
+comecam_juntas = [n for n, t in fluxo["jobs"].items() if "needs" not in t]
+print("Começam juntas:", comecam_juntas)
+'''
+ler = "As três começam juntas, inclusive `publicar`. No Jenkins, a ordem escrita é a ordem de execução. No GitHub Actions, tarefas sem `needs` rodam em paralelo. As placas foram traduzidas, e o expresso passou direto pela estação dos testes."
+conserto = '''
+import yaml
+
+fluxo = yaml.safe_load("""
+jobs:
+  testar: {steps: [{run: ./testar.sh}]}
+  empacotar: {needs: testar, steps: [{run: ./empacotar.sh}]}
+  publicar: {needs: empacotar, if: github.ref_name == 'main', steps: [{run: ./publicar.sh}]}
+""")
+comecam_juntas = [n for n, t in fluxo["jobs"].items() if "needs" not in t]
+print("Começam juntas:", comecam_juntas)
+'''
+porque = "O `needs` escreve a ordem que no Jenkins vinha de graça, e o `if` devolve a condição do ramo. Falta uma diferença: cada tarefa do GitHub tem a própria máquina, então o pacote precisa ser guardado como artefato e buscado na publicação."
+
+[agora]
+pedido = "Agora traduza para o GitLab. Gere um `.gitlab-ci.yml` a partir da lista de etapas, com `stages`, `script` e uma regra de ramo na última. Depois leia o arquivo e mostre a ordem."
+dica = "No GitLab, tarefas do mesmo estágio rodam em paralelo, e os estágios seguem a ordem da lista `stages`. A regra é `rules: [{if: '$CI_COMMIT_BRANCH == \"main\"'}]`."
+solucao = '''
+from pathlib import Path
+
+import yaml
+
+etapas = ["testar", "empacotar", "publicar"]
+gitlab = {"stages": etapas}
+for etapa in etapas:
+    gitlab[f"tarefa-{etapa}"] = {"stage": etapa, "script": [f"./{etapa}.sh"]}
+gitlab["tarefa-publicar"]["rules"] = [{"if": '$CI_COMMIT_BRANCH == "main"'}]
+arquivo = Path(".gitlab-ci.yml")
+arquivo.write_text(yaml.safe_dump(gitlab, sort_keys=False), encoding="utf-8")
+
+lido = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
+for etapa in lido["stages"]:
+    tarefa = lido[f"tarefa-{etapa}"]
+    print(etapa, tarefa["script"], tarefa.get("rules", "sempre"))
+'''
+explica = "Os três formatos chamam os mesmos scripts. Quanto mais a receita mora neles, menor é a tradução. O programa confere a forma do arquivo; só o GitLab confirma que ele aceita tudo o que está escrito."
+
+[lembrar]
+resumo = "Traduza a ordem, a máquina e a condição, e não só as palavras."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre Jenkins declarativo e com script?"
+r = "O declarativo tem blocos fixos, como `stages` e `when`. O com script é um programa em Groovy, livre e mais difícil de ler e de converter."
+[[lembrar.perguntas]]
+p = "O `post` do Jenkins tem um equivalente direto no GitHub Actions?"
+r = "A tabela de migração do GitHub diz que não. Você costuma obter o efeito com um passo ou uma tarefa que usa `if: always()` ou `if: failure()`."
+[[lembrar.perguntas]]
+p = "Por que uma biblioteca compartilhada do Jenkins pede cuidado?"
+r = "Se ela for marcada como confiável, quem consegue enviar código ao repositório dela pode obter acesso ilimitado ao Jenkins, segundo a documentação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostami Mazrae, Mens, Golzadeh e Decan (2023), On the usage, co-usage and migration of CI/CD tools: A qualitative analysis"
+url = "https://doi.org/10.1007/s10664-022-10285-5"
+apoia = "Um estudo qualitativo sobre o uso de várias ferramentas de CI/CD e a mudança de uma para outra. DOI 10.1007/s10664-022-10285-5."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Jenkins: sintaxe de Pipeline"
+url = "https://www.jenkins.io/doc/book/pipeline/syntax/"
+apoia = "Os blocos `agent`, `stages`, `when` e `post` da forma declarativa."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitLab: referência do YAML de CI/CD"
+url = "https://docs.gitlab.com/ci/yaml/"
+apoia = "Estágios em ordem, tarefas do mesmo estágio em paralelo e as regras por ramo."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: migrar do Jenkins"
+url = "https://docs.github.com/en/actions/tutorials/migrate-to-github-actions/manual-migrations/migrate-from-jenkins"
+apoia = "A tabela de equivalências entre os blocos dos dois sistemas."
+[[visuais]]
+id = "metro"
+secao = "imagine"
+titulo = "Mude as placas sem perder as estações"
+como = "Ilustração. Três linhas com cores diferentes levam aos mesmos pontos: testar, empacotar e publicar."
+alt = "Três linhas de metrô, vermelha, laranja e azul, cada uma com três estações alinhadas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke="#334155" stroke-width="2" stroke-dasharray="5 5"><path d="M140 44V214M242 44V214M344 44V214"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="140" y="32">testar</text><text x="242" y="32">empacotar</text><text x="344" y="32">publicar</text></g><g stroke-width="9" stroke-linecap="round"><path d="M104 76H380" stroke="#fb8b8b"/><path d="M104 134H380" stroke="#fb923c"/><path d="M104 192H380" stroke="#6aaeff"/></g><g fill="#0f1419" stroke="#e6edf3" stroke-width="4"><circle cx="140" cy="76" r="10"/><circle cx="242" cy="76" r="10"/><circle cx="344" cy="76" r="10"/><circle cx="140" cy="134" r="10"/><circle cx="242" cy="134" r="10"/><circle cx="344" cy="134" r="10"/><circle cx="140" cy="192" r="10"/><circle cx="242" cy="192" r="10"/><circle cx="344" cy="192" r="10"/></g><g font-size="17" font-weight="700"><text x="16" y="82" fill="#fb8b8b">Jenkins</text><text x="16" y="140" fill="#fb923c">GitLab</text><text x="16" y="198" fill="#6aaeff">GitHub</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M104 76H380"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M104 134H380"/></circle><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M104 192H380"/></circle><text x="200" y="244" text-anchor="middle" font-size="16" fill="#a9b7c6">mesmas estações, placas diferentes</text></svg>
+'''
+[[visuais]]
+id = "dicionario"
+secao = "linhas"
+titulo = "Quatro perguntas, três vocabulários"
+como = "Tabela. Leia por linha: a mesma pergunta respondida por cada ferramenta."
+alt = "Tabela com as palavras para máquina, etapa, comando e condição no Jenkins, no GitLab e no GitHub"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#17202c"><rect x="10" y="52" width="380" height="42" rx="5"/><rect x="10" y="144" width="380" height="42" rx="5"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="162" y="34" fill="#fb8b8b">Jenkins</text><text x="250" y="34" fill="#fb923c">GitLab</text><text x="342" y="34" fill="#6aaeff">GitHub</text></g><g font-size="16" fill="#a9b7c6"><text x="20" y="79">máquina</text><text x="20" y="125">etapa</text><text x="20" y="171">comando</text><text x="20" y="217">condição</text></g><g font-size="16" fill="#e6edf3" text-anchor="middle" font-family="monospace"><text x="162" y="79">agent</text><text x="250" y="79">tags</text><text x="342" y="79">runs-on</text><text x="162" y="125">stage</text><text x="250" y="125">stage</text><text x="342" y="125">job</text><text x="162" y="171">sh</text><text x="250" y="171">script</text><text x="342" y="171">run</text><text x="162" y="217">when</text><text x="250" y="217">rules</text><text x="342" y="217">if</text></g></svg>
+'''

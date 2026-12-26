@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Troque de esteira por partes. A nova roda ao lado da antiga, sem poder publicar, até provar que faz o mesmo trabalho e entrega o mesmo resultado."
+imagine = """
+Uma feirante comprou uma balança nova. Antes de aposentar a antiga, ela pesa as mesmas frutas nas duas por alguns dias. Quando os números batem, a nova assume.
+
+Olhar se as duas "ligam e mostram um número" não serve de prova. Uma balança que mostra sempre 1 quilo também liga. O que convence é a comparação do peso, com frutas leves, pesadas e com a caixa vazia.
+"""
+
+[preveja]
+intro = "As duas esteiras montaram a mesma versão do código. O programa compara o que cada uma produziu, arquivo por arquivo, pelo resumo `sha256`, que muda se um único byte mudar. O texto depois do `b` é uma sequência de bytes."
+codigo = '''
+from hashlib import sha256
+
+antiga = {"programa": b"versao 42", "tabela.csv": b"id,valor\n1,10\n", "leia-me": b"use com cuidado"}
+nova = {"programa": b"versao 42", "tabela.csv": b"id,valor\r\n1,10\r\n"}
+for arquivo in antiga:
+    if arquivo not in nova:
+        print(f"{arquivo}: faltou na nova")
+        continue
+    iguais = sha256(antiga[arquivo]).digest() == sha256(nova[arquivo]).digest()
+    print(f"{arquivo}: {'igual' if iguais else 'diferente'}")
+'''
+pergunta = "Quantos dos três arquivos são iguais: 1, 2 ou 3?"
+resposta = "Um, o programa. A tabela parece igual na tela, mas a nova esteira termina as linhas com `\\r\\n`, como no Windows. O terceiro arquivo nem foi gerado. As duas esteiras teriam ficado verdes."
+
+[rodar]
+intro = "Compare `antiga` e `nova` na segunda volta. A diferença está em dois caracteres que não aparecem quando você abre o arquivo."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que calcula o resumo."
+porque = "Comparar resumos evita copiar arquivos grandes de um lado para o outro."
+[[linhas]]
+n = 3
+faz = "Guarda o que a esteira antiga produziu."
+porque = "Ela é a referência, porque já está em uso."
+[[linhas]]
+n = 4
+faz = "Guarda o que a nova produziu."
+porque = "Mesma versão do código, outra máquina e outra configuração."
+[[linhas]]
+n = 5
+faz = "Percorre os arquivos da referência."
+porque = "Partir da antiga é o que revela um arquivo ausente."
+[[linhas]]
+n = 6
+faz = "Pergunta se a nova gerou o arquivo."
+porque = "Sem esta linha, a falta viraria um erro sem explicação."
+[[linhas]]
+n = 7
+faz = "Avisa que faltou."
+porque = "É uma diferença de conteúdo, não uma falha da esteira."
+[[linhas]]
+n = 8
+faz = "Passa para o próximo."
+porque = "Não há o que comparar."
+[[linhas]]
+n = 9
+faz = "Compara os dois resumos."
+porque = "Um byte diferente já dá resultado diferente."
+[[linhas]]
+n = 10
+faz = "Mostra o veredito."
+porque = "Cada `diferente` precisa de uma explicação antes do corte."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem 60 esteiras no Jenkins. Vai migrar em ondas, das iguais entre si às especiais, e cada uma só troca depois de cinco execuções seguidas com o mesmo resultado. A restrição: nenhuma publicação pode parar. O preço é pagar e operar duas ferramentas durante a mudança."
+validade = """
+**A migração parou no meio.** Se nenhuma esteira troca por dois meses, o banco paga duas ferramentas sem avançar. Defina o destino das que sobraram ou pare de vez.
+
+**Há uma máquina que a nova ferramenta não alcança.** Uma rede isolada pode justificar manter o Jenkins ali, com dono e prazo de revisão.
+"""
+[[arquitetura.opcoes]]
+nome = "Ondas com execução em paralelo"
+ganha = "Cada diferença aparece antes de valer, e a volta é continuar na antiga."
+custa = "Duas ferramentas por alguns meses."
+motivo = "Escolhida: a publicação não pode parar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Converter tudo e virar em um dia"
+ganha = "Uma ferramenta só na segunda-feira."
+custa = "Sessenta mudanças de uma vez, e a causa de uma falha difícil de achar."
+motivo = "Recusada: não há como conferir 60 resultados em um fim de semana."
+[[arquitetura.opcoes]]
+nome = "Ficar no Jenkins e só atualizar"
+ganha = "Nenhuma tradução."
+custa = "Servidor, agentes e extensões continuam na conta da equipe."
+motivo = "Recusada como destino: a equipe de duas pessoas não dá conta da manutenção."
+
+[quebre]
+intro = "A primeira tentativa de provar a equivalência comparou só a cor final de cada esteira."
+codigo = '''
+antiga = {"situacao": "verde", "testes": 312}
+nova = {"situacao": "verde", "testes": 0}
+if antiga["situacao"] == nova["situacao"]:
+    print("Equivalentes: pode desligar o Jenkins")
+'''
+ler = "A mensagem autoriza desligar o Jenkins, e a esteira nova rodou zero teste. Alguém mudou a pasta, a ferramenta não achou nada e saiu sem erro. Verde quer dizer \"nada falhou\", e nada falha quando nada roda."
+conserto = '''
+antiga = {"situacao": "verde", "testes": 312, "resumo": "9ac1"}
+nova = {"situacao": "verde", "testes": 0, "resumo": "9ac1"}
+diferencas = [f"{campo}: {antiga[campo]} e {nova[campo]}" for campo in antiga if antiga[campo] != nova[campo]]
+if diferencas:
+    print("Ainda não. Diferenças:", diferencas)
+else:
+    print("Mais uma execução igual")
+'''
+porque = "A prova agora inclui o trabalho feito, e não só a cor. Provoque também uma falha de propósito: quebre um teste e confira se a esteira nova fica vermelha. Equivalência vale nos dois sentidos."
+
+[agora]
+pedido = "Separe as esteiras em ondas. As paradas há mais de um ano vão para revisão, as iguais ao modelo vão primeiro e as que aprovam publicação ou usam máquina especial ficam por último. Cuidado: uma delas roda só no fechamento do trimestre."
+dica = "Uma esteira trimestral parece parada depois de um mês. Use um limite maior que o maior ciclo do negócio."
+solucao = '''
+esteiras = [
+    ("site", 1, False, False),
+    ("fechamento do trimestre", 80, False, False),
+    ("pagamentos", 1, True, False),
+    ("mainframe", 3, False, True),
+    ("projeto antigo", 700, False, False),
+]
+for nome, dias_parada, aprova, maquina_especial in esteiras:
+    if dias_parada > 365:
+        onda = "revisar com o dono antes de apagar"
+    elif aprova or maquina_especial:
+        onda = "onda 2"
+    else:
+        onda = "onda 1"
+    print(f"{nome}: {onda}")
+'''
+explica = "Com um limite de 30 dias, o fechamento do trimestre teria sido apagado como sobra, e a falta apareceria no pior dia possível. Antes de desligar o Jenkins, guarde também o histórico de execuções e aprovações pelo prazo que a sua organização exige."
+
+[lembrar]
+resumo = "Compare o resultado, não a cor, e corte uma esteira por vez."
+[[lembrar.perguntas]]
+p = "A esteira nova precisa de credencial de produção durante a comparação?"
+r = "Não. Sem ela, um engano na configuração nova não publica nada. A credencial entra no dia da troca."
+[[lembrar.perguntas]]
+p = "Uma ferramenta converte tudo sozinha?"
+r = "Não. O GitHub Actions Importer deixa para você, entre outras partes, segredos, esteiras com script, máquinas próprias e extensões desconhecidas."
+[[lembrar.perguntas]]
+p = "Dois pacotes iguais têm resumos diferentes por causa da data gravada dentro. E agora?"
+r = "Compare o conteúdo sem a data, ou fixe a data na montagem. Anote a diferença aceita e o motivo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rostami Mazrae, Mens, Golzadeh e Decan (2023), On the usage, co-usage and migration of CI/CD tools: A qualitative analysis"
+url = "https://doi.org/10.1007/s10664-022-10285-5"
+apoia = "Um estudo qualitativo que trata da migração entre ferramentas de CI/CD, o assunto desta aula. DOI 10.1007/s10664-022-10285-5."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: migrar do Jenkins com o Actions Importer"
+url = "https://docs.github.com/en/actions/tutorials/migrate-to-github-actions/automated-migrations/jenkins-migration"
+apoia = "O levantamento das esteiras, a conversão de teste e a lista do que precisa ser migrado à mão."
+[[visuais]]
+id = "balancas"
+secao = "imagine"
+titulo = "As mesmas frutas nas duas balanças"
+como = "Ilustração. À esquerda, a balança antiga. À direita, a nova. Os dois visores mostram 2,4 kg, e só então a troca faz sentido."
+alt = "Duas balanças com três frutas cada; a antiga tem ponteiro, a nova tem visor digital, e as duas marcam 2,4 quilos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M10 222H390" stroke="#8a5a35" stroke-width="10"/><g><path d="M38 106h136l-14 20H52z" fill="#94a3b8"/><path d="M66 126h80l16 92H50z" fill="#8a5a35"/><circle cx="106" cy="172" r="34" fill="#f3ead2" stroke="#5b3f28" stroke-width="4"/><path class="move" d="M106 172l15-22" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-12 106 172;4 106 172;0 106 172;0 106 172" keyTimes="0;.3;.5;1" dur="3.5s" repeatCount="indefinite"/></path><text x="106" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2630">2,4 kg</text></g><g><rect x="226" y="108" width="136" height="16" rx="4" fill="#cbd5e1"/><path d="M286 124h16v24h-16z" fill="#94a3b8"/><rect x="232" y="146" width="124" height="70" rx="8" fill="#173a30" stroke="#34d399" stroke-width="4"/><rect x="246" y="160" width="96" height="40" rx="4" fill="#052e1b"/><text x="294" y="187" text-anchor="middle" font-size="20" font-weight="700" fill="#6ee7b7">2,4 kg</text></g><g><circle cx="78" cy="86" r="19" fill="#fb8b8b"/><circle cx="116" cy="86" r="19" fill="#facc15"/><circle cx="98" cy="58" r="19" fill="#34d399"/><circle cx="266" cy="88" r="19" fill="#fb8b8b"/><circle cx="304" cy="88" r="19" fill="#facc15"/><circle cx="286" cy="60" r="19" fill="#34d399"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="106" y="250">antiga</text><text x="294" y="250">nova</text></g></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "lembrar"
+titulo = "Cada esteira dá esta volta antes da troca"
+como = "Ciclo. Comece no alto e siga as setas. Uma diferença leva a mais uma volta."
+alt = "Ciclo com quatro passos: rodar as duas, comparar, explicar a diferença e corrigir a nova"
+spec = '''{"type":"cycle","title":"","represents":"a prova de equivalência","width":640,"radius":120,"center":"5 iguais","steps":[{"label":"Rodar as duas","sub":"mesmo código","kind":"app"},{"label":"Comparar","sub":"testes e resumo","kind":"platform"},{"label":"Explicar","sub":"cada diferença","kind":"gold"},{"label":"Corrigir a nova","sub":"ou aceitar","kind":"env"}]}'''

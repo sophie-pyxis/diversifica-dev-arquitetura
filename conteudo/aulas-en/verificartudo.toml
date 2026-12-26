@@ -1,0 +1,158 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Everything that goes live passes the same checks, on every change. The list of what to check comes from the repository itself, so that a new part is not left out in silence."
+imagine = """
+On a school trip, the teacher counts the children when they get on the coach, on arrival and on the way back. She checks against that day's register, not against a list written last month.
+
+Hugo joined the class yesterday. With the old list, "everyone is here" would be true and Hugo would stay at the museum. The danger is not in counting badly; it is in counting well from the wrong list.
+"""
+
+[preveja]
+intro = "Four parts go live. The team agreed on four checks for all of them: **tests**, **types** (do the functions fit together?), **build** (is the package produced?) and **scan** (is there a known flaw or a forgotten password?). The program looks for what is missing in each one."
+codigo = '''
+agreed = ["tests", "types", "build", "scan"]
+done = {
+    "website": ["tests", "types", "build", "scan"],
+    "api": ["tests", "types", "build", "scan"],
+    "nightly job": ["build"],
+    "image": ["build", "scan"],
+}
+for part, checks in done.items():
+    missing = [c for c in agreed if c not in checks]
+    print(f"{part}: {'complete' if not missing else 'missing ' + ', '.join(missing)}")
+'''
+pergunta = "How many parts are complete: 1, 2 or 4?"
+resposta = "Two: the website and the api. The nightly job is the most exposed, with three checks missing. It is often like that: whatever runs in the small hours, with no screen, is forgotten first."
+
+[rodar]
+intro = "Look at `missing` on every turn. It keeps only what was in the agreement and was not done."
+
+[[linhas]]
+n = 1
+faz = "Keeps the team's agreement in a list."
+porque = "The agreement is written in one place, and the check uses that place."
+[[linhas]]
+n = 2
+faz = "Opens the map of what each part already has."
+porque = "Every released part needs a line here."
+[[linhas]]
+n = 3
+faz = "The website goes through everything."
+porque = "It is the part people see, and it usually gets more attention."
+[[linhas]]
+n = 4
+faz = "The api also goes through everything."
+porque = "Other programs depend on it."
+[[linhas]]
+n = 5
+faz = "The nightly job is only built."
+porque = "Building proves that the package exists, not that it does the right sums."
+[[linhas]]
+n = 6
+faz = "The image is built and scanned."
+porque = "Something still has to run inside it to know that it starts."
+[[linhas]]
+n = 8
+faz = "Goes through each part."
+porque = "The same ruler applies to all of them."
+[[linhas]]
+n = 9
+faz = "Picks out what was agreed and not done."
+porque = "The search starts from the agreement. Starting from what was done, the gap would not show."
+[[linhas]]
+n = 10
+faz = "Shows what is missing, by name."
+porque = "A list of gaps becomes a list of tasks."
+
+[quebre]
+intro = "The list of parts was written by hand when there were two of them. Then someone created the `services/receipts` folder, and it is already live."
+codigo = '''
+from pathlib import Path
+
+for name in ["accounts", "statements", "receipts"]:
+    Path("services", name).mkdir(parents=True)
+Path("services/accounts/test_accounts.py").touch()
+Path("services/statements/test_statements.py").touch()
+
+names = ["accounts", "statements"]
+untested = [n for n in names if not list(Path("services", n).glob("test_*.py"))]
+print("Without tests:", untested)
+print("Green" if not untested else "Red")
+'''
+ler = "The program answers `Green`, and everything it said is true about the two folders in the list. It said nothing about `receipts`, and the green hides that silence."
+conserto = '''
+from pathlib import Path
+
+for name in ["accounts", "statements", "receipts"]:
+    Path("services", name).mkdir(parents=True)
+Path("services/accounts/test_accounts.py").touch()
+Path("services/statements/test_statements.py").touch()
+
+names = sorted(p.name for p in Path("services").iterdir() if p.is_dir())
+untested = [n for n in names if not list(Path("services", n).glob("test_*.py"))]
+print("Without tests:", untested)
+print("Green" if not untested else "Red")
+'''
+porque = "The list now comes from the folder, so a new part joins the check by itself. If one of them may stay out, write down the exception with a reason and a date. A visible exception can be discussed; an oversight cannot."
+
+[agora]
+pedido = "On GitHub, a job skipped by an `if` condition counts as a success when deciding whether to allow the merge. Write the final job that checks the others: it approves only if all of them have the result `success`. Try it with a failure and with a skipped job."
+dica = "Look for what is different from `success`, instead of looking for `failure`. An empty list should not be approved either."
+solucao = '''
+def final_job(results):
+    bad = {n: r for n, r in results.items() if r != "success"}
+    if bad or not results:
+        return f"block {bad}"
+    return "allow"
+
+
+print(final_job({"tests": "success", "types": "success"}))
+print(final_job({"tests": "failure", "types": "success"}))
+print(final_job({"tests": "skipped", "types": "success"}))
+print(final_job({}))
+'''
+explica = "In the real workflow, this job uses `needs` with all the others and `if: always()`, so that it runs even after a failure, and it is the one you mark as required. A detail as of 26 December 2026: when a whole workflow is skipped by a path filter, the required check stays pending and blocks the merge; what counts as a success is a job skipped by a condition."
+
+[lembrar]
+resumo = "The same ruler for every part, with the list taken from the repository."
+[[lembrar.perguntas]]
+p = "Why does building the package not replace the tests?"
+r = "Building proves that the parts fit together. The tests prove that the behaviour is what was agreed."
+[[lembrar.perguntas]]
+p = "What do you do with a scan that finds 200 old warnings?"
+r = "Record the old ones with an owner and a deadline, and block new ones. Blocking everything on the first day makes people switch the scan off."
+[[lembrar.perguntas]]
+p = "A check was skipped. Is that a success?"
+r = "Not by itself. Someone needs to know why it was skipped. That is why the final job requires `success`."
+
+[[fontes]]
+tipo = "norma"
+texto = "Black, Guttman and Okun (2021), NIST IR 8397, Guidelines on minimum standards for developer verification of software"
+url = "https://doi.org/10.6028/NIST.IR.8397"
+apoia = "The US standards institute recommends, among other techniques, automated testing, static analysis, searching for secrets in the code and checking included libraries. DOI 10.6028/NIST.IR.8397."
+[[fontes]]
+tipo = "norma"
+texto = "Souppaya, Scarfone and Dodson (2022), NIST SP 800-218, Secure Software Development Framework"
+url = "https://doi.org/10.6028/NIST.SP.800-218"
+apoia = "Secure development practices that fit any process, to reduce flaws in what is released. DOI 10.6028/NIST.SP.800-218."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: troubleshooting required status checks"
+url = "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks"
+apoia = "What happens to skipped jobs and workflows, and the use of `always()` with `needs`."
+[[visuais]]
+id = "excursao"
+secao = "imagine"
+titulo = "The count is right; it is the list that is old"
+como = "Illustration. The coach has three children, and so does the old list. Hugo is at the stop and is on no line."
+alt = "A yellow coach with three children at the windows, a clipboard with three ticked names and one child standing outside"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 214H400" stroke="#64748b" stroke-width="4"/><rect x="16" y="86" width="218" height="112" rx="14" fill="#facc15"/><g fill="#1f2937"><rect x="32" y="102" width="48" height="42" rx="5"/><rect x="92" y="102" width="48" height="42" rx="5"/><rect x="152" y="102" width="48" height="42" rx="5"/></g><g><circle cx="56" cy="128" r="13" fill="#8a5a35"/><circle cx="116" cy="128" r="13" fill="#f0c9a4"/><circle cx="176" cy="128" r="13" fill="#c98f62"/><path d="M43 126a13 13 0 0126 0zM103 126a13 13 0 0126 0zM163 126a13 13 0 0126 0z" fill="#2b1d12"/></g><g fill="#1f2937" stroke="#a9b7c6" stroke-width="4"><circle cx="66" cy="200" r="16"/><circle cx="184" cy="200" r="16"/></g><rect x="272" y="16" width="108" height="118" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="4"/><rect x="306" y="10" width="40" height="14" rx="4" fill="#8a5a35"/><g fill="#1d2630" font-size="17"><text x="302" y="54">Ana</text><text x="302" y="84">Bia</text><text x="302" y="114">Caio</text></g><g fill="none" stroke="#15803d" stroke-width="4"><path d="M282 48l5 6 9-12M282 78l5 6 9-12M282 108l5 6 9-12"/></g><g><circle cx="300" cy="166" r="13" fill="#d9a679"/><path d="M287 164a13 13 0 0126 0z" fill="#2b1d12"/><rect x="287" y="180" width="26" height="32" rx="7" fill="#fb8b8b"/></g><text x="322" y="196" font-size="18" font-weight="700" fill="#fca5a5">Hugo?</text><text x="126" y="244" text-anchor="middle" font-size="16" fill="#e6edf3">"everyone is here"</text></svg>
+'''
+[[visuais]]
+id = "grade"
+secao = "linhas"
+titulo = "The gaps are where nobody looks"
+como = "Matrix. Read along each row: every filled square is a check that was done. The empty ones are what is missing."
+alt = "Matrix of four parts by four checks; website and api complete, nightly job with build only, image with build and scan"
+spec = '''{"type":"matrix","title":"","represents":"checks per part","width":640,"labelWidth":170,"rows":["Website","Api","Nightly job","Image"],"cols":["Tests","Types","Build","Scan"],"cells":{"Website|Tests":"ok","Website|Types":"ok","Website|Build":"ok","Website|Scan":"ok","Api|Tests":"ok","Api|Types":"ok","Api|Build":"ok","Api|Scan":"ok","Nightly job|Build":"ok","Image|Build":"ok","Image|Scan":"ok"},"values":{"ok":"consumer"},"legend":{"ok":"check done"}}'''

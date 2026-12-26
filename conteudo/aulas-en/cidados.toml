@@ -1,0 +1,162 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "With data, a change has two halves: the code that transforms and the data that already exists. The pipeline has to test the code on a trustworthy sample and compare the new result with the current one before switching."
+imagine = """
+Replacing a tap in a shop is quick to check: it comes out of the box the same for everyone. Replacing a pipe in a building with the water running is something else. The new pipe can be perfect and still meet the muddy water that was already there.
+
+Whoever does it well installs the new pipe alongside, lets it run for a while, compares the water from both and only then turns the valve.
+"""
+
+[preveja]
+intro = "Someone changed a query to remove very small sales. The program creates both versions in DuckDB, side by side, and compares the count and the sum. There are four invented sales; one of them arrived without an amount."
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales (id INT, amount INT)")
+con.execute("INSERT INTO sales VALUES (1, 10), (2, NULL), (3, 30), (4, 60)")
+con.execute("CREATE VIEW current_v AS SELECT * FROM sales")
+con.execute("CREATE VIEW new_v AS SELECT * FROM sales WHERE amount > 5")
+measures = {}
+for version in ["current_v", "new_v"]:
+    measures[version] = con.execute(f"SELECT count(*), sum(amount)::INT FROM {version}").fetchone()
+    print(version, measures[version])
+print("Can we switch?", measures["current_v"] == measures["new_v"])
+'''
+pergunta = "No sale has an amount below 5. Do the two versions match: in the count, in the sum, in both or in neither?"
+resposta = "Only in the sum. Both give 100, but the new one has three rows instead of four. The sale without an amount vanished, because `NULL > 5` is not true. Anyone looking only at the total would approve the change."
+
+[rodar]
+intro = "Look at `measures` at the end of the loop. The first number of each pair is the count, and that is where the versions part."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB, a database that runs inside the program."
+porque = "It gives a disposable environment to each pipeline run."
+[[linhas]]
+n = 3
+faz = "Opens an empty database in memory."
+porque = "Nothing we do here touches production."
+[[linhas]]
+n = 4
+faz = "Creates the sales table."
+porque = "The structure is the same as the real table's."
+[[linhas]]
+n = 5
+faz = "Puts in four sales, one without an amount."
+porque = "A good sample includes the ugly cases that production has."
+[[linhas]]
+n = 6
+faz = "Defines the version that is live."
+porque = "It is the reference for the comparison."
+[[linhas]]
+n = 7
+faz = "Defines the proposed version, with the new filter."
+porque = "The code looks right to whoever wrote it; what it does to the data is still to be seen."
+[[linhas]]
+n = 8
+faz = "Prepares a place for the measures."
+porque = "We are going to keep the same pair of numbers for each version."
+[[linhas]]
+n = 9
+faz = "Goes through both versions."
+porque = "The same ruler measures both sides."
+[[linhas]]
+n = 10
+faz = "Counts the rows and adds up the amounts."
+porque = "`fetchone()` returns the only row of the result, as a tuple."
+[[linhas]]
+n = 11
+faz = "Shows the measures."
+porque = "The record explains the decision later."
+[[linhas]]
+n = 12
+faz = "Compares the two pairs."
+porque = "A difference is not always a defect, but it always needs an explanation."
+
+[quebre]
+intro = "The pipeline created the test environment without loading the sample. The check looks for sales with a negative amount."
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales (id INT, amount INT)")
+bad = con.execute("SELECT count(*) FROM sales WHERE amount < 0").fetchone()[0]
+print("Bad rows:", bad)
+print("Data approved" if bad == 0 else "Data refused")
+'''
+ler = "`Data approved`, on an empty table. There is no bad row where there is no row at all. Almost every data test passes on an empty table, which is why emptiness needs a test of its own."
+conserto = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales (id INT, amount INT)")
+total, bad = con.execute(
+    "SELECT count(*), count(*) FILTER (WHERE amount < 0) FROM sales"
+).fetchone()
+print("Rows:", total, "bad:", bad)
+if total < 4:
+    print("Data refused: the sample did not load")
+else:
+    print("Data approved" if bad == 0 else "Data refused")
+'''
+porque = "The test now requires a minimum number of rows, equal to the known size of the sample. In production, use a range based on previous days. In the pipeline, prefer synthetic or masked data: a test environment usually has more people with access."
+
+[agora]
+pedido = "Write the gate for the change. It receives the measures of both versions and the difference the author declared she expects in the count. Approve only if the real difference is the declared one and the sum changes by no more than 1%."
+dica = "Work out the difference in the count by subtraction. For the sum, divide the absolute difference by the current value."
+solucao = '''
+def gate(current, new, expected_difference):
+    rows = new[0] - current[0]
+    change = abs(new[1] - current[1]) / current[1]
+    if rows != expected_difference:
+        return f"refuse: {rows} rows, expected {expected_difference}"
+    if change > 0.01:
+        return f"refuse: the sum changed by {change:.0%}"
+    return "approve"
+
+
+print(gate((4, 100), (3, 100), 0))
+print(gate((4, 100), (3, 100), -1))
+print(gate((4, 100), (4, 140), 0))
+'''
+explica = "The same change was refused when nobody expected to lose rows and approved when the author said beforehand that one would go. Declaring the effect forces you to think about it, and the reviewer gets something to check. The 1% limit is invented; choose yours by how the data is used."
+
+[lembrar]
+resumo = "Test the code with ugly data, run both versions side by side and explain every difference."
+[[lembrar.perguntas]]
+p = "Why is promoting a table different from promoting a program?"
+r = "The tested program is the same file that goes live. The table is state: it already exists, keeps changing and may need to be recalculated."
+[[lembrar.perguntas]]
+p = "How do you avoid running hundreds of models on every change?"
+r = "Run the changed ones and those that depend on them, and read the rest from production. In dbt, this combines `state:modified+` with `--defer`. Do a full run from time to time."
+[[lembrar.perguntas]]
+p = "The comparison between versions showed a difference. Is the change wrong?"
+r = "Not always. Sometimes it was the current version that was wrong. What cannot happen is a difference going through without anyone saying why."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter, Lange, Schmidt and others (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Declared rules that work as unit tests for data. DOI 10.14778/3229863.3229867."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt documentation: defer"
+url = "https://docs.getdbt.com/reference/node-selection/defer"
+apoia = "Reading from production what was not changed, based on the files of an earlier run."
+[[visuais]]
+id = "canos"
+secao = "imagine"
+titulo = "The new pipe runs alongside before it takes over"
+como = "Illustration. Water leaves the tank through both pipes. A glass on each side lets you compare; the valve turns only afterwards."
+alt = "A tank connected to two pipes, one blue and one green, each with a glass at the end, and a valve on the green pipe"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M20 40h92v150H20z" fill="#1e3a5f" stroke="#a9b7c6" stroke-width="5"/><path d="M23 78h86v109H23z" fill="#6aaeff"/><g fill="none" stroke-width="16"><path d="M112 96H296V124" stroke="#6aaeff"/><path d="M112 164H230V178H336V194" stroke="#34d399"/></g><g fill="none" stroke="#a9b7c6" stroke-width="4"><path d="M276 132l5 34h30l5-34"/><path d="M316 200l5 40h30l5-40"/></g><path d="M279 146l3 18h28l3-18z" fill="#6aaeff"/><path d="M318 214l4 24h28l4-24z" fill="#34d399"/><g><circle cx="172" cy="164" r="17" fill="#facc15" stroke="#a16207" stroke-width="3"/><path d="M160 164h24M172 152v24" stroke="#a16207" stroke-width="4"/></g><g font-size="16" fill="#e6edf3"><text x="200" y="76" text-anchor="middle">current version</text><text x="170" y="236" text-anchor="middle">new version</text><text x="66" y="216" text-anchor="middle">data</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 96H296V124"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M112 164H230V178H336V194"/></circle></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The change goes through three doors before the switch"
+como = "Arrows in order. A failure at any of them sends the change back to its author."
+alt = "Four arrows in sequence: sample, tests, comparison and switch"
+spec = '''{"type":"chevrons","title":"","represents":"the pipeline of a data change","steps":[{"label":"Sample","sub":"any rows?"},{"label":"Tests","sub":"rules hold?"},{"label":"Compare","sub":"how much?"},{"label":"Switch","sub":"with a way back"}]}'''

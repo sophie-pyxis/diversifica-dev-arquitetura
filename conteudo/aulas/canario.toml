@@ -1,0 +1,208 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "As estratégias de implantação respondem à mesma pergunta: como mostrar uma versão nova ao mundo sem apostar tudo de uma vez? Escolha pela falha que você teme e pela rapidez com que precisa voltar."
+imagine = """
+Um posto de saúde vai mudar o jeito de marcar consultas. Pode trocar um guichê por vez (**rolling**). Pode montar uma recepção nova ao lado e virar a placa em um instante (**blue-green**). Pode abrir um único guichê novo, mandar para ele uma parte das pessoas e observar (**canário**).
+
+E pode deixar o sistema novo instalado em todos os guichês, desligado, e ligá-lo primeiro para quem tem consulta de retorno (**flag**). Os quatro chegam ao mesmo lugar. O que muda é quem sente o problema e como se volta atrás.
+"""
+
+[preveja]
+intro = "O programa simula um canário de três degraus. Em cada um, a versão nova recebe uma parte dos pedidos e é comparada com a versão atual **no mesmo período**. A folga aceita foi escrita antes: 0,5 ponto percentual. Os números são inventados."
+codigo = '''
+folga = 0.5
+degraus = [
+    {"parte": 5, "nova": (1000, 3), "atual": (19000, 38)},
+    {"parte": 25, "nova": (5000, 90), "atual": (15000, 45)},
+    {"parte": 100, "nova": (20000, 40), "atual": (1, 0)},
+]
+for d in degraus:
+    taxa_nova = 100 * d["nova"][1] / d["nova"][0]
+    taxa_atual = 100 * d["atual"][1] / d["atual"][0]
+    print(f"{d['parte']}%: nova {taxa_nova:.1f}%, atual {taxa_atual:.1f}%")
+    if taxa_nova - taxa_atual > folga:
+        print("Volta para a versão atual")
+        break
+'''
+pergunta = "Em qual degrau a implantação para: 5%, 25% ou nenhum?"
+resposta = "Em 25%. No primeiro degrau, a diferença foi de 0,1 ponto, dentro da folga. No segundo, a nova errou 1,8% e a atual, 0,3%. A regra decidiu sozinha, sem ninguém discutir de madrugada."
+
+[rodar]
+intro = "Compare `taxa_nova` e `taxa_atual`. Se as duas subissem juntas, a causa provavelmente estaria fora da versão nova, e a regra não a culparia."
+
+[[linhas]]
+n = 1
+faz = "Define a folga antes de começar."
+porque = "Um limite escolhido depois de ver o resultado sempre acaba servindo a quem tem pressa."
+[[linhas]]
+n = 2
+faz = "Abre os degraus."
+porque = "Cada um expõe mais gente do que o anterior."
+[[linhas]]
+n = 3
+faz = "Primeiro degrau: 5% dos pedidos, com pedidos e erros de cada versão."
+porque = "Se der errado aqui, a maioria das pessoas nem percebe."
+[[linhas]]
+n = 4
+faz = "Segundo degrau: 25%."
+porque = "Defeitos que dependem de volume aparecem quando há volume."
+[[linhas]]
+n = 5
+faz = "Terceiro degrau: todo mundo."
+porque = "Ele não chega a rodar neste caso."
+[[linhas]]
+n = 7
+faz = "Percorre os degraus."
+porque = "Na vida real, há um tempo de observação em cada um."
+[[linhas]]
+n = 8
+faz = "Calcula a taxa de erro da versão nova."
+porque = "É erros divididos por pedidos, em porcentagem."
+[[linhas]]
+n = 9
+faz = "Calcula a taxa da versão atual no mesmo período."
+porque = "Ela é a referência justa: mesmo horário, mesmos serviços ao redor."
+[[linhas]]
+n = 10
+faz = "Mostra as duas."
+porque = "Quem olhar depois entende por que a decisão foi tomada."
+[[linhas]]
+n = 11
+faz = "Compara a diferença com a folga."
+porque = "O que importa é quanto a nova piorou em relação à atual."
+[[linhas]]
+n = 12
+faz = "Avisa que vai voltar."
+porque = "No canário, voltar é mandar os pedidos de novo para a versão atual."
+[[linhas]]
+n = 13
+faz = "Para os degraus."
+porque = "Continuar espalharia o defeito."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa canário nos serviços que recebem muitos pedidos, porque teme defeitos que só aparecem com uso real. A restrição: no máximo 5% das pessoas podem sentir um erro novo. O preço é ter duas versões no ar ao mesmo tempo, medir as duas separadas e manter o banco de dados compatível com ambas."
+validade = """
+**Há poucos pedidos.** Um serviço com 20 pedidos por dia não dá prova em tempo útil. Prefira blue-green com teste antes da virada.
+
+**A mudança altera a estrutura dos dados.** Se a versão antiga não lê o formato novo, nenhuma estratégia permite voltar. Separe a mudança do banco em passos que as duas versões aceitem.
+
+**Ninguém confia na medida.** Se a taxa de erro não representa o que as pessoas sentem, conserte a medida primeiro.
+"""
+[[arquitetura.opcoes]]
+nome = "Canário"
+ganha = "Poucas pessoas expostas, e a comparação usa tráfego real."
+custa = "Duas versões medidas em separado e uma regra de parada."
+motivo = "Escolhida: atende o limite de 5% e há pedidos suficientes para medir."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Blue-green"
+ganha = "Teste completo antes e volta em um instante, pela troca do roteador."
+custa = "Dois ambientes inteiros enquanto dura a troca."
+motivo = "Recusada para estes serviços: na virada, todo mundo sente o defeito que o teste não pegou."
+[[arquitetura.opcoes]]
+nome = "Rolling"
+ganha = "Nenhum ambiente a mais; é o padrão de um Deployment no Kubernetes."
+custa = "A volta é outra troca gradual, e a exposição cresce sem comparar versões."
+motivo = "Recusada aqui. Serve aos serviços internos de baixo risco."
+[[arquitetura.opcoes]]
+nome = "Feature flag"
+ganha = "Liga e desliga sem implantar, por grupo de pessoas."
+custa = "Dois caminhos no código, que precisam ser testados e depois removidos."
+motivo = "Usada junto, quando a dúvida é sobre um comportamento e não sobre a versão inteira."
+
+[quebre]
+intro = "O canário de um serviço pequeno recebeu 20 pedidos e nenhum falhou. A equipe avançou para 100%. A versão nova tinha um defeito que atinge 2% dos pedidos."
+codigo = '''
+pedidos, erros = 20, 0
+defeito_real = 0.02
+print("Avança" if erros == 0 else "Volta")
+chance_de_nao_ver = (1 - defeito_real) ** pedidos
+print(f"Chance de não ver o defeito: {chance_de_nao_ver:.0%}")
+'''
+ler = "A decisão foi `Avança`, e havia 67% de chance de o defeito não aparecer em uma amostra tão pequena. Zero erro em 20 pedidos diz pouco. A conta supõe que cada pedido falha de forma independente."
+conserto = '''
+from math import ceil, log
+
+pedidos, erros = 20, 0
+defeito_que_importa = 0.02
+risco_aceito = 0.05
+minimo = ceil(log(risco_aceito) / log(1 - defeito_que_importa))
+print("Mínimo de pedidos:", minimo)
+if pedidos < minimo:
+    print("Espera: ainda não há prova")
+else:
+    print("Avança" if erros == 0 else "Volta")
+'''
+porque = "São necessários 149 pedidos sem erro para que um defeito de 2% tenha menos de 5% de chance de passar escondido. A regra ganhou uma terceira resposta: esperar. Um degrau termina quando há prova, e não quando o relógio toca."
+
+[agora]
+pedido = "Escreva uma flag que libera a tela nova para uma porcentagem das pessoas. A mesma pessoa precisa ver sempre a mesma tela, e quem entrou com 10% deve continuar quando a porcentagem subir para 50%."
+dica = "Conte 1.000 pessoas, numeradas de 0 a 999. Transforme o identificador de cada uma em um número fixo de 0 a 99, com `sha256`. Não use sorteio: ele mudaria a cada visita."
+solucao = '''
+from hashlib import sha256
+
+
+def ve_tela_nova(pessoa, porcentagem):
+    numero = int(sha256(f"tela-nova:{pessoa}".encode()).hexdigest(), 16) % 100
+    return numero < porcentagem
+
+
+def quem_ve(porcentagem, total=1000):
+    return {n for n in range(total) if ve_tela_nova(n, porcentagem)}
+
+
+com_10, com_50 = quem_ve(10), quem_ve(50)
+print("Com 10%:", len(com_10))
+print("Com 50%:", len(com_50))
+print("Alguém perdeu a tela?", not com_10 <= com_50)
+'''
+explica = "O número de cada pessoa não muda, então aumentar a porcentagem só acrescenta gente. O nome da flag entra na conta para que não sejam sempre as mesmas pessoas a testar tudo. As contagens ficam perto da porcentagem, sem bater exatamente."
+
+[lembrar]
+resumo = "Exponha pouco, compare no mesmo período, espere a prova e saiba voltar."
+[[lembrar.perguntas]]
+p = "Por que comparar com a versão atual, e não com um limite fixo?"
+r = "Porque um serviço vizinho pode estar com problema. Se as duas versões pioram juntas, a nova provavelmente não é a causa. Um limite fixo ainda serve como freio de segurança."
+[[lembrar.perguntas]]
+p = "Blue-green e canário resolvem uma mudança de esquema no banco?"
+r = "Não. As duas versões usam os mesmos dados. A mudança precisa ser feita em passos: acrescentar o novo, migrar quem lê e só depois remover o antigo."
+[[lembrar.perguntas]]
+p = "Implantar é o mesmo que liberar?"
+r = "Não. Implantar põe o código no ar. Liberar faz as pessoas o usarem. Uma flag separa os dois momentos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schermann, Cito, Leitner e outros (2018), We're doing it live: A multi-method empirical study on continuous experimentation"
+url = "https://doi.org/10.1016/j.infsof.2018.02.010"
+apoia = "Entrevistas com 31 profissionais e um questionário com 187 respostas sobre canário, liberação gradual e práticas parecidas. DOI 10.1016/j.infsof.2018.02.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato, Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "A origem do nome, a volta por roteamento e a dificuldade de manter versões e bancos compatíveis."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Kubernetes: Deployments"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+apoia = "A troca gradual e os limites de quantas cópias podem faltar ou sobrar durante a mudança."
+[[fontes]]
+tipo = "autora"
+texto = "SRE | Teste quem recupera o serviço antes de ampliar o tráfego"
+url = "https://dev.to/sophie-pyxis/sre-teste-quem-recupera-o-servico-antes-de-ampliar-o-trafego-1ild"
+apoia = "Por que ensaiar a volta antes de aumentar a exposição."
+[[visuais]]
+id = "guiches"
+secao = "imagine"
+titulo = "Quatro jeitos de abrir o guichê novo"
+como = "Ilustração. Azul é o jeito antigo e verde é o novo, que também leva um N. Cada linha mostra um momento da mudança."
+alt = "Quatro linhas de guichês: rolling com dois de quatro trocados, blue-green com dois grupos, canário com um de quatro e flag com todos instalados e um ligado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g font-size="17" fill="#e6edf3"><text x="14" y="46">Rolling</text><text x="14" y="106">Blue-green</text><text x="14" y="166">Canário</text><text x="14" y="226">Flag</text></g><g fill="#1e3a5f" stroke="#6aaeff" stroke-width="3"><rect x="250" y="20" width="52" height="40" rx="6"/><rect x="318" y="20" width="52" height="40" rx="6"/><rect x="114" y="80" width="52" height="40" rx="6"/><rect x="182" y="80" width="52" height="40" rx="6"/><rect x="182" y="140" width="52" height="40" rx="6"/><rect x="250" y="140" width="52" height="40" rx="6"/><rect x="318" y="140" width="52" height="40" rx="6"/></g><g fill="#173a30" stroke="#34d399" stroke-width="3"><rect x="114" y="20" width="52" height="40" rx="6"/><rect x="182" y="20" width="52" height="40" rx="6"/><rect x="250" y="80" width="52" height="40" rx="6"/><rect x="318" y="80" width="52" height="40" rx="6"/><rect x="114" y="140" width="52" height="40" rx="6"/><rect x="114" y="200" width="52" height="40" rx="6"/></g><g fill="#1e3a5f" stroke="#34d399" stroke-width="3" stroke-dasharray="6 4"><rect x="182" y="200" width="52" height="40" rx="6"/><rect x="250" y="200" width="52" height="40" rx="6"/><rect x="318" y="200" width="52" height="40" rx="6"/></g><g font-size="20" font-weight="700" fill="#6ee7b7" text-anchor="middle"><text x="140" y="47">N</text><text x="208" y="47">N</text><text x="276" y="107">N</text><text x="344" y="107">N</text><text x="140" y="167">N</text><text x="140" y="227">N</text></g><path d="M242 72V128" stroke="#facc15" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M174 66H242V134H310"/></circle></svg>
+'''
+[[visuais]]
+id = "taxas"
+secao = "linhas"
+titulo = "A diferença só apareceu com mais pedidos"
+como = "Mapa de calor. Cada célula é uma taxa de erro, em porcentagem. A célula mais clara é a que parou a implantação."
+alt = "Tabela de duas linhas e duas colunas: versão atual com 0,2 e 0,3; versão nova com 0,3 e 1,8"
+spec = '''{"type":"heatmap","title":"","represents":"taxa de erro por degrau","rows":["Atual","Nova"],"cols":["Degrau 5%","Degrau 25%"],"values":[[0.2,0.3],[0.3,1.8]]}'''

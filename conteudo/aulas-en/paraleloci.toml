@@ -1,0 +1,163 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Checks that do not depend on each other can run at the same time. The wait becomes that of the slowest path, as long as every failure stays in sight."
+imagine = """
+Before a concert, there are sound, lights and scenery to set up. If one crew does everything in a row, it takes the whole afternoon. With three crews, the three jobs happen together, and the time is that of the slowest one.
+
+The dress rehearsal is another matter: it starts only when everything is standing. And if the lights blow while the sound is being finished, someone has to shout. A silent failure ruins the show all the same.
+"""
+
+[preveja]
+intro = "The program works out when each job of a pipeline ends. A job with an empty list of needs starts at minute zero. The minutes are invented, and the model assumes there are free machines for every job."
+codigo = '''
+minutes = {"style": 2, "tests": 8, "scan": 5, "package": 3}
+needs = {"style": [], "tests": [], "scan": [], "package": ["style", "tests", "scan"]}
+end = {}
+for name, earlier in needs.items():
+    start = max([end[e] for e in earlier], default=0)
+    end[name] = start + minutes[name]
+    print(f"{name}: from minute {start} to {end[name]}")
+print("In a row:", sum(minutes.values()))
+print("In parallel:", max(end.values()))
+'''
+pergunta = "In a row, the pipeline takes 18 minutes. In parallel, does it take 8, 11 or 18?"
+resposta = "It takes 11. The first three run together and the slowest, `tests`, ends at minute 8. Only then does the package start, with 3 more minutes. Making `style` faster would not change that total."
+
+[rodar]
+intro = "Look at `start`. It stays at zero for the first three jobs and jumps to 8 for the package."
+
+[[linhas]]
+n = 1
+faz = "Keeps how long each job takes."
+porque = "In a real project, these numbers come from the pipeline's history."
+[[linhas]]
+n = 2
+faz = "Says what each job waits for."
+porque = "In GitHub Actions, this list is called `needs`. Without it, the jobs start together."
+[[linhas]]
+n = 3
+faz = "Creates the dictionary of end times."
+porque = "Jobs that wait will look things up in it."
+[[linhas]]
+n = 4
+faz = "Goes through the jobs, from those that wait for nothing to those that wait."
+porque = "The dictionary's order makes sure the earlier ones are already worked out."
+[[linhas]]
+n = 5
+faz = "Starts when the last of the earlier jobs ends."
+porque = "`default=0` covers the empty list: with nothing to wait for, the start is zero."
+[[linhas]]
+n = 6
+faz = "Adds the duration to the start."
+porque = "It is the end of this job."
+[[linhas]]
+n = 7
+faz = "Shows the interval."
+porque = "This lets you see what is running together."
+[[linhas]]
+n = 8
+faz = "Adds up all the durations."
+porque = "It is the wait if a single machine did everything."
+[[linhas]]
+n = 9
+faz = "Takes the latest end."
+porque = "It is the wait for the person who pushed the change."
+
+[quebre]
+intro = "The team started running the checks in parallel with `ThreadPoolExecutor`, which spreads tasks across threads. One of them fails."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+
+
+def check(name):
+    if name == "scan":
+        raise RuntimeError("library with a known flaw")
+    return "passed"
+
+
+with ThreadPoolExecutor() as crew:
+    for name in ["style", "tests", "scan"]:
+        crew.submit(check, name)
+print("All green")
+'''
+ler = """
+The screen says `All green`, and the scan failed. `submit` keeps the error inside the object it returns. As nobody looked at that object, the error vanished.
+
+The same thing happens in a shell script that sends commands to the background and does not check the exit code of each one.
+"""
+conserto = '''
+from concurrent.futures import ThreadPoolExecutor
+
+
+def check(name):
+    if name == "scan":
+        raise RuntimeError("library with a known flaw")
+    return "passed"
+
+
+with ThreadPoolExecutor() as crew:
+    requests = {n: crew.submit(check, n) for n in ["style", "tests", "scan"]}
+failures = {n: str(r.exception()) for n, r in requests.items() if r.exception()}
+print("Failures:", failures)
+print("Red" if failures else "All green")
+'''
+porque = "Now each request has a name and is checked at the end. The program also shows all the failures at once, instead of stopping at the first. Whoever fixes them gets the whole list and avoids three round trips."
+
+[agora]
+pedido = "The tests take 8 minutes and are the slowest stretch. Split them into 2, 4 and 8 equal parts. Each part spends 1 extra minute preparing its machine. Work out the total wait, with the package's 3 minutes, and the machine minutes spent on the tests."
+dica = "The scan still takes 5 minutes. It may become the new slowest stretch: use `max`."
+solucao = '''
+setup, tests, scan, package = 1, 8, 5, 3
+for parts in [1, 2, 4, 8]:
+    each_part = setup + tests / parts
+    wait = max(each_part, scan) + package
+    machine = each_part * parts
+    print(f"Parts: {parts}. Wait: {wait:.0f} min. Machine: {machine:.0f} min")
+'''
+explica = "With 2 parts, the wait falls from 12 to 8 minutes. After that it stops falling, because the scan became the limit, and the machine time keeps rising. The idea goes back a long way: the gain from parallel work is limited by the part that cannot be split, as Amdahl argued in 1967."
+
+[lembrar]
+resumo = "Run together what does not depend, attack the slowest stretch and check every result."
+[[lembrar.perguntas]]
+p = "What happens in GitHub Actions to two jobs with no `needs` between them?"
+r = "They can run at the same time, each on its own machine, up to the plan's job limit."
+[[lembrar.perguntas]]
+p = "When is it worth stopping everything at the first failure?"
+r = "When the rest is expensive and the failure already blocks the release. For the person fixing it, seeing all the failures at once usually helps more."
+[[lembrar.perguntas]]
+p = "Two checks use the same test database. Can they run together?"
+r = "Only if each one has its own data. Sharing a database creates a dependency that does not show in the pipeline's drawing."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "The classic text on the limit that the sequential part places on the gain from parallel work. DOI 10.1145/1465482.1465560."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghaleb, da Costa and Zou (2019), An empirical study of the long duration of continuous integration builds"
+url = "https://doi.org/10.1007/s10664-019-09695-9"
+apoia = "A study devoted to CI builds that take a long time, the problem in this lesson. DOI 10.1007/s10664-019-09695-9."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: workflow syntax"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "How `needs` sets the order between jobs and what happens when one of them fails."
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "Three crews set up together; the rehearsal waits for all three"
+como = "Illustration. Sound, lights and scenery get ready at the same time. The red lamp with an X shows a failure that someone has to announce."
+alt = "A stage with a loudspeaker on the left, spotlights above, one of them blown and marked with an X, and a house as scenery on the right"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M20 206H380L396 236H4z" fill="#5b3f28"/><path d="M40 34H360" stroke="#a9b7c6" stroke-width="5"/><g fill="#334155" stroke="#a9b7c6" stroke-width="2"><path d="M100 36h30l8 26H92zM184 36h30l8 26h-46zM268 36h30l8 26h-46z"/></g><path d="M92 62h46l26 140H66zM176 62h46l26 140h-98z" fill="#facc15" opacity=".2"/><path d="M272 70l22 22M294 70l-22 22" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><rect x="34" y="118" width="54" height="88" rx="5" fill="#1f2937" stroke="#6aaeff" stroke-width="3"/><circle cx="61" cy="142" r="12" fill="#6aaeff"/><circle cx="61" cy="178" r="19" fill="#6aaeff"/><circle cx="61" cy="178" r="8" fill="#1f2937"/><path d="M286 206v-56l40-32 40 32v56z" fill="#f472b6"/><rect x="314" y="170" width="24" height="36" fill="#831843"/><g fill="none" stroke="#6aaeff" stroke-width="3" class="move"><path d="M98 160q12 18 0 36M110 150q20 28 0 56"/><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="61" y="254">sound</text><text x="198" y="254">lights</text><text x="326" y="254">scenery</text></g></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "The wait is that of the slowest path"
+como = "Time bars. Each bar is a job, from the minute it starts to the one it ends. The package starts only when the last of the three is over."
+alt = "Three bars start at minute zero and last 2, 8 and 5 minutes; the fourth bar goes from minute 8 to 11"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#334155" stroke-width="1.5"><path d="M106 20V208M210 20V208M314 20V208M392 20V208"/></g><g fill="#e6edf3" font-size="16"><text x="8" y="50">style</text><text x="8" y="96">tests</text><text x="8" y="142">scan</text><text x="8" y="188">package</text></g><g><rect x="106" y="30" width="52" height="30" rx="5" fill="#6aaeff"/><rect x="106" y="76" width="208" height="30" rx="5" fill="#facc15"/><rect x="106" y="122" width="130" height="30" rx="5" fill="#c084fc"/><rect x="314" y="168" width="78" height="30" rx="5" fill="#34d399"/></g><g fill="#0f1419" font-size="16" font-weight="700" text-anchor="middle"><text x="132" y="51">2</text><text x="210" y="97">8</text><text x="171" y="143">5</text><text x="353" y="189">3</text></g><g fill="#a9b7c6" font-size="15" text-anchor="middle"><text x="106" y="230">0</text><text x="210" y="230">4</text><text x="314" y="230">8</text><text x="386" y="230">11</text></g><path d="M314 106V168" stroke="#facc15" stroke-width="3" stroke-dasharray="5 4"/></svg>
+'''

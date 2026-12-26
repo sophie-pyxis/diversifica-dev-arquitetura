@@ -1,0 +1,189 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A runner is the machine that executes the pipeline's jobs. A hosted one arrives clean and is charged by the minute. Your own can reach your network, but it becomes yours to pay for, update and protect."
+imagine = """
+You repair bicycles and can rent a bench by the hour in a shared workshop. It arrives clean, with new tools, and at the end you hand it back. Or you can set up your own bench at home, close to your parts, without paying by the hour.
+
+The bench at home keeps whatever each person left behind. If a visitor left grease on a spanner, the next bicycle comes out dirty. Someone has to clean up between one job and the next.
+"""
+
+[preveja]
+intro = "The price per minute below is real: 0.006 dollars for the standard 2-core Linux machine, in a private repository, from GitHub's price list read on 26 December 2026. The monthly cost of your own machine is invented and includes the hours of the person who looks after it. The sum ignores each plan's allowance."
+codigo = '''
+price_per_minute = 0.006
+own_per_month = 400
+for minutes in [10_000, 50_000, 100_000]:
+    hosted = minutes * price_per_minute
+    better = "hosted" if hosted < own_per_month else "own"
+    print(f"{minutes} min: hosted US$ {hosted:.0f}, own US$ {own_per_month}. Lower: {better}")
+'''
+pergunta = "At which volume does your own machine become cheaper: 10,000, 50,000 or 100,000 minutes a month?"
+resposta = "Only at 100,000 minutes: 600 dollars against 400. At 50,000, the hosted one still costs 300. The turning point is near 66,667 minutes, and it moves with the number you put on the cost of looking after the machine."
+
+[rodar]
+intro = "Compare `hosted` with `own_per_month` on every turn. One grows with use; the other is paid even when the machine is idle."
+
+[[linhas]]
+n = 1
+faz = "Keeps the price of one minute."
+porque = "Each job is rounded up to whole minutes. Many short jobs cost more than they seem to."
+[[linhas]]
+n = 2
+faz = "Keeps the monthly cost of your own machine."
+porque = "GitHub does not charge for using it, but power, network and a person's time have a price."
+[[linhas]]
+n = 3
+faz = "Tries three volumes of use."
+porque = "The real usage is on the repository's billing page."
+[[linhas]]
+n = 4
+faz = "Works out the cost of the hosted one."
+porque = "It goes to zero if nobody uses it."
+[[linhas]]
+n = 5
+faz = "Chooses the cheaper one."
+porque = "Price is one criterion. Access and risk come in the next parts."
+[[linhas]]
+n = 6
+faz = "Shows both costs and the lower one."
+porque = "Showing both avoids a decision with the sum out of sight."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses hosted runners by default. It keeps its own runners only for jobs that need to reach the internal database, and each machine serves one job and is deleted. The constraint is the network: the database cannot be visible on the internet. The price is operating the automatic creation of those machines."
+validade = """
+**The provider connected the private network to the hosted machine.** GitHub has private networking options on larger machines. If they fit, the reason to keep your own gets weaker.
+
+**Usage went past the turning point.** Redo the sum with the day's price; it changes.
+
+**The repository became public.** Remove your own runners from it before opening the code.
+"""
+[[arquitetura.opcoes]]
+nome = "Hosted by default, own and disposable for the internal network"
+ganha = "Always a clean machine, and internal access only where it is needed."
+custa = "Automation to create and delete machines."
+motivo = "Chosen: it meets the network constraint with the smallest exposed area."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "All runners your own and permanent"
+ganha = "A predictable monthly cost and tools already installed."
+custa = "One job can leave something for the next, and the team updates the system."
+motivo = "Turned down: a dirty machine would reach the production release."
+[[arquitetura.opcoes]]
+nome = "All hosted"
+ganha = "Nothing to maintain."
+custa = "They cannot reach the internal database without opening a path to it."
+motivo = "Turned down: exposing the database would cost more than the saving."
+
+[quebre]
+intro = "The same machine of your own serves two jobs in a row. The first comes from a pull request and leaves a configuration file. The `disk` dictionary plays the part of the machine."
+codigo = '''
+disk = {}
+
+
+def pull_request_job():
+    disk["packages.conf"] = "unknown-shop.example"
+
+
+def release_job():
+    return disk.get("packages.conf", "official-shop.example")
+
+
+pull_request_job()
+print("Packages come from:", release_job())
+'''
+ler = """
+The release fetched packages from an address nobody on the team chose. No error appeared. The job trusted what it found on the machine, and the machine was holding leftovers from the previous one.
+
+That is why GitHub's documentation says that self-hosted runners should almost never be used for public repositories: anyone can open a pull request and run code there.
+"""
+conserto = '''
+def pull_request_job(disk):
+    disk["packages.conf"] = "unknown-shop.example"
+
+
+def release_job(disk):
+    return disk.get("packages.conf", "official-shop.example")
+
+
+def on_a_new_machine(job):
+    return job({})
+
+
+on_a_new_machine(pull_request_job)
+print("Packages come from:", on_a_new_machine(release_job))
+'''
+porque = "Each job receives an empty disk, and what one leaves behind dies with it. On GitHub, an ephemeral runner takes one job and goes out of service. Separate the groups too: the machine that tests new code should not be the one that releases."
+
+[agora]
+pedido = "Write a function that chooses the runner from three answers: is the repository public, does it need the internal network and how many minutes a month does it use. Security comes before price. Apply it to four repositories."
+dica = "Deal first with the dangerous combination: a public repository that asks for the internal network."
+solucao = '''
+def choose(public, internal_network, minutes):
+    if public and internal_network:
+        return "rethink: open code should not reach the internal network"
+    if public:
+        return "hosted"
+    if internal_network:
+        return "own, one machine per job"
+    return "compare costs" if minutes * 0.006 > 400 else "hosted"
+
+
+repositories = {
+    "open library": (True, False, 90_000),
+    "database load": (False, True, 5_000),
+    "portal": (False, False, 20_000),
+    "public sample": (True, True, 1_000),
+}
+for name, answers in repositories.items():
+    print(f"{name}: {choose(*answers)}")
+'''
+explica = "The open library uses many minutes and still stays on hosted runners: standard machines are free for public repositories, according to the documentation read on 26 December 2026. Price only decides once security is settled."
+
+[lembrar]
+resumo = "A clean machine for every job; your own machine only for a reason of access or volume."
+[[lembrar.perguntas]]
+p = "What becomes your responsibility with a runner of your own?"
+r = "The operating system, the installed programs, the network, the cleaning between jobs and the replacement of compromised machines."
+[[lembrar.perguntas]]
+p = "Does a runner of your own require a physical machine?"
+r = "No. It can be physical, virtual or a container, in your office or in a cloud."
+[[lembrar.perguntas]]
+p = "Why not give the machine a permanent permission in the cloud?"
+r = "Because every job that runs there inherits that permission. It is better for each job to prove who it is and receive short-lived access, the subject of the next lesson."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli, Kautz and Torres-Arias (2024), NIST SP 800-204D, Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines"
+url = "https://doi.org/10.6028/NIST.SP.800-204D"
+apoia = "Treats the delivery pipeline as part of the software supply chain, which needs protection too. DOI 10.6028/NIST.SP.800-204D."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: Actions runner pricing"
+url = "https://docs.github.com/en/billing/reference/actions-runner-pricing"
+apoia = "The price of 0.006 dollars a minute for the 2-core Linux machine and the rounding per job."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: secure use reference"
+url = "https://docs.github.com/en/actions/reference/security/secure-use"
+apoia = "The risk of self-hosted runners in public repositories, and runners created for a single job."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: self-hosted runners"
+url = "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners"
+apoia = "What you gain and what you start to administer."
+[[visuais]]
+id = "bancada"
+secao = "imagine"
+titulo = "The rented bench comes back clean; the one at home keeps leftovers"
+como = "Illustration. On the left, the shared bench with a meter running. On the right, the one at home, with stains left by someone else."
+alt = "Two workshop benches with a bicycle wheel; the one on the left has a clock and is clean, the one on the right has grease stains"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M200 20V236" stroke="#334155" stroke-width="2"/><g><rect x="18" y="160" width="164" height="16" rx="3" fill="#94a3b8"/><path d="M34 176v46M166 176v46" stroke="#94a3b8" stroke-width="8"/><rect x="218" y="160" width="164" height="16" rx="3" fill="#8a5a35"/><path d="M234 176v46M366 176v46" stroke="#8a5a35" stroke-width="8"/></g><g fill="none" stroke-width="5"><circle cx="66" cy="120" r="36" stroke="#6aaeff"/><circle cx="266" cy="120" r="36" stroke="#6aaeff"/></g><g stroke="#a9b7c6" stroke-width="2"><path d="M66 84v72M30 120h72M41 95l50 50M91 95l-50 50M266 84v72M230 120h72M241 95l50 50M291 95l-50 50"/></g><circle cx="142" cy="60" r="27" fill="#f3ead2" stroke="#facc15" stroke-width="4"/><path d="M142 60h13" stroke="#1d2630" stroke-width="4"/><path class="move" d="M142 60V41" stroke="#1d2630" stroke-width="4"><animateTransform attributeName="transform" type="rotate" from="0 142 60" to="360 142 60" dur="6s" repeatCount="indefinite"/></path><g fill="#3f2d1d" stroke="#fb8b8b" stroke-width="2"><ellipse cx="330" cy="157" rx="22" ry="6"/><ellipse cx="288" cy="164" rx="13" ry="5"/></g><g transform="rotate(20 342 118)"><rect x="336" y="92" width="10" height="50" rx="4" fill="#94a3b8"/><circle cx="341" cy="88" r="11" fill="#94a3b8"/><circle cx="341" cy="82" r="6" fill="#0f1419"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="100" y="248">pay by the minute</text><text x="300" y="248">you clean</text></g></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "linhas"
+titulo = "The lines cross near 67,000 minutes"
+como = "Lines. The bottom axis is monthly use, in thousands of minutes. The hosted cost rises with use; the cost of your own machine stays still."
+alt = "One line rises from 120 to 600 dollars and crosses another, fixed at 400, between 60,000 and 80,000 minutes"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"monthly cost in dollars","x":["20","40","60","80","100"],"series":[{"name":"Hosted","values":[120,240,360,480,600]},{"name":"Own","values":[400,400,400,400,400]}]}'''

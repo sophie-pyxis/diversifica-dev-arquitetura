@@ -1,0 +1,185 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "In trunk-based development, everyone merges small changes into the main line at least once a day. In GitFlow, work lives on long branches until a version is due. Your delivery pace decides which one fits."
+imagine = """
+Five people are sewing a patchwork quilt. In one group, each person stitches their square onto the quilt at the end of the day. If a colour or a size does not match, they notice with a single square.
+
+In the other group, each person sews a whole strip at home for a month. On joining day the edges do not line up, and nobody remembers why they chose that measure. Both quilts exist; the second one saves the shock for the end.
+"""
+
+[preveja]
+intro = "This model estimates how many lines two parts of the team changed at the same time. The numbers are invented: 5 people, 40 lines a day each, in a codebase of 20,000 lines. The sum assumes that changes land in random places, which is not true in real life: popular files collide more."
+codigo = '''
+total_lines = 20_000
+per_day = 40
+colleagues = 4
+for days in [1, 5, 15]:
+    mine = per_day * days
+    theirs = per_day * days * colleagues
+    shared = mine * theirs / total_lines
+    print(f"Branch of {days} days: {shared:.1f} lines in common")
+'''
+pergunta = "The 5-day branch lives five times as long as the 1-day one. Do the lines in common grow 5, 10 or 25 times?"
+resposta = "Twenty-five times: from 0.3 to 8.0. My side grew five times and so did my colleagues' side, and the sum multiplies the two. With 15 days, there are 72 lines."
+
+[rodar]
+intro = "Compare `mine` and `theirs` on every turn. Both grow with `days`, which is why `shared` grows much faster. The exact value of the first turn is 0.32."
+
+[[linhas]]
+n = 1
+faz = "Keeps the size of the codebase."
+porque = "In a larger codebase, two people are less likely to touch the same line."
+[[linhas]]
+n = 2
+faz = "Keeps how many lines each person changes a day."
+porque = "It is a number invented for the lesson."
+[[linhas]]
+n = 3
+faz = "Keeps how many other people work on the same code."
+porque = "More people in parallel means more encounters."
+[[linhas]]
+n = 4
+faz = "Tries branches that live 1, 5 and 15 days."
+porque = "The lifetime of the branch is what the team can choose."
+[[linhas]]
+n = 5
+faz = "Counts the lines I changed in the period."
+porque = "The longer the branch lives, the bigger my batch becomes."
+[[linhas]]
+n = 6
+faz = "Counts the lines my colleagues changed in the same period."
+porque = "While my branch is isolated, the main line keeps moving."
+[[linhas]]
+n = 7
+faz = "Estimates how many lines both sides changed."
+porque = "Each of my lines is equally likely to have been changed by them; that is why it is a multiplication."
+[[linhas]]
+n = 8
+faz = "Shows the result with one decimal place."
+porque = "The pattern matters more than the number: the overlap grows with the square of the time."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, uses trunk for the services it runs itself, because one version is live at a time. The software installed in its cash machines has two live versions, so each version gets a maintenance branch cut from trunk. The price of trunk is having fast tests and hiding what is not ready."
+validade = """
+**Several live versions.** If customers use version 3 and version 4 at the same time, a long branch per version becomes necessary.
+
+**Slow or unstable tests.** Merging every day without a trustworthy test spreads defects to everyone. Fix the tests before changing the flow.
+
+**Open contribution.** In a project that receives code from strangers, separate branches and copies are part of the protection.
+"""
+[[arquitetura.opcoes]]
+nome = "Trunk with short branches"
+ganha = "Small encounters and a main line that is always close to release."
+custa = "Fast tests, same-day review and switches to hide unfinished work."
+motivo = "Chosen for services with one live version."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "GitFlow"
+ganha = "A place for each version, useful for software installed on many machines."
+custa = "Long branches, large merges and work repeated on more than one branch."
+motivo = "Turned down for the services. In 2020 the author himself suggested a shorter flow for teams that deliver continuously."
+[[arquitetura.opcoes]]
+nome = "Trunk with a branch per supported version"
+ganha = "Development happens on trunk and old versions get fixes without blocking anyone."
+custa = "Each fix is copied to the version branches."
+motivo = "Chosen only for the cash machine software; for the services it would be work with no gain."
+
+[quebre]
+intro = "The team adopted trunk and merged the new delivery fee while it was half done. They forgot to hide what was not ready."
+codigo = '''
+def new_fee(weight):
+    raise NotImplementedError("the price table is missing")
+
+
+def fee(weight):
+    return new_fee(weight)
+
+
+print("Delivery:", fee(2))
+'''
+ler = """
+Read from the bottom up. The last line shows `NotImplementedError` and the note the team itself left. The lines above show the path: the page called `fee`, which already pointed to the unfinished function.
+
+Merging early is right. The mistake was switching the new code on in the same step that brought it in.
+"""
+conserto = '''
+ENABLED = {"new_fee": False}
+
+
+def new_fee(weight):
+    raise NotImplementedError("the price table is missing")
+
+
+def fee(weight):
+    if ENABLED["new_fee"]:
+        return new_fee(weight)
+    return 10 + weight * 3
+
+
+print("Delivery:", fee(2))
+'''
+porque = "A **feature flag** separates two moments: the code enters the main line today, and the behaviour changes when it is ready. Every flag needs an owner and a date to be removed, or the code piles up paths that nobody tests."
+
+[agora]
+pedido = "Write a function that suggests a branching flow. It receives how many versions are live, how many minutes the tests take and how many releases there are a month. Apply it to three products."
+dica = "Decide in this order: live versions first, tests next, pace last. The 10-minute limit for tests is DORA's reference."
+solucao = '''
+def flow(live_versions, test_minutes, releases):
+    if live_versions > 1:
+        return "trunk with a branch per supported version"
+    if test_minutes > 10:
+        return "speed up the tests before changing"
+    if releases >= 4:
+        return "trunk with branches of up to one day"
+    return "trunk works too; release more often"
+
+
+products = {"statements": (1, 6, 60), "cash machine": (2, 9, 1), "portal": (1, 45, 8)}
+for product, facts in products.items():
+    print(f"{product}: {flow(*facts)}")
+'''
+explica = "The order of the questions is the important part. The portal releases often, but a 45-minute test would make people pile up changes before merging. The function helps the conversation; it does not replace knowing the product."
+
+[lembrar]
+resumo = "Short branch, small encounter. Use a long branch only for a reason you can state."
+[[lembrar.perguntas]]
+p = "What did DORA find in the best-performing teams in 2016 and 2017?"
+r = "Three or fewer active branches, merging to trunk at least once a day and no code freezes. It is an association seen in research, not a guarantee."
+[[lembrar.perguntas]]
+p = "How do you merge unfinished code without breaking anyone's screen?"
+r = "With a feature flag switched off, or with parts that nothing calls yet."
+[[lembrar.perguntas]]
+p = "When does GitFlow still make sense?"
+r = "When the software has numbered versions and several of them need support at the same time. The model's author says so in his 2020 note."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bird and Zimmermann (2012), Assessing the value of branches with what-if analysis"
+url = "https://doi.org/10.1145/2393596.2393648"
+apoia = "In a large industrial project, too many branches delayed changes; removing the high-cost, low-benefit ones would have saved 8.9 days per change. DOI 10.1145/2393596.2393648."
+[[fontes]]
+tipo = "tecnica"
+texto = "DORA, Trunk-based development"
+url = "https://dora.dev/capabilities/trunk-based-development/"
+apoia = "The three habits measured in 2016 and 2017 and the link between trunk and continuous integration."
+[[fontes]]
+tipo = "tecnica"
+texto = "Vincent Driessen, A successful Git branching model"
+url = "https://nvie.com/posts/a-successful-git-branching-model/"
+apoia = "The original GitFlow, from 2010, and the 2020 note in which the author says when not to use it."
+[[visuais]]
+id = "colcha"
+secao = "imagine"
+titulo = "Joining one square at a time shows the mistake early"
+como = "Illustration. On the left, the quilt grows one square a day. On the right, two finished strips do not fit, and the gap appears at the end."
+alt = "A quilt of coloured squares with one square being added, next to two long strips of squares that are misaligned"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g stroke="#0f1419" stroke-width="2"><rect x="24" y="40" width="44" height="44" fill="#6aaeff"/><rect x="68" y="40" width="44" height="44" fill="#facc15"/><rect x="112" y="40" width="44" height="44" fill="#34d399"/><rect x="24" y="84" width="44" height="44" fill="#f472b6"/><rect x="68" y="84" width="44" height="44" fill="#c084fc"/><rect x="112" y="84" width="44" height="44" fill="#6aaeff"/><rect x="24" y="128" width="44" height="44" fill="#34d399"/><rect x="68" y="128" width="44" height="44" fill="#fb8b8b"/></g><rect x="112" y="128" width="44" height="44" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><g class="move"><rect x="112" y="128" width="44" height="44" fill="#facc15" stroke="#0f1419" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 44;0 0;0 0" keyTimes="0;.5;1" dur="3s" repeatCount="indefinite"/></g><text x="90" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">one square a day</text><path d="M196 24V216" stroke="#334155" stroke-width="2"/><g stroke="#0f1419" stroke-width="2"><rect x="230" y="34" width="44" height="34" fill="#6aaeff"/><rect x="230" y="68" width="44" height="34" fill="#facc15"/><rect x="230" y="102" width="44" height="34" fill="#34d399"/><rect x="230" y="136" width="44" height="34" fill="#f472b6"/><g transform="rotate(9 330 110)"><rect x="306" y="48" width="44" height="44" fill="#c084fc"/><rect x="306" y="92" width="44" height="44" fill="#fb8b8b"/><rect x="306" y="136" width="44" height="44" fill="#6aaeff"/></g></g><path d="M280 170L294 40" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><text x="296" y="214" text-anchor="middle" font-size="16" fill="#fca5a5">does not fit</text><text x="296" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">two strips a month</text></svg>
+'''
+[[visuais]]
+id = "encontro"
+secao = "linhas"
+titulo = "The overlap grows much faster than the time"
+como = "Bars. Each bar is how long the branch lives; the height is the model's estimate, in lines."
+alt = "Three bars: 0.3 lines at 1 day, 8 lines at 5 days and 72 lines at 15 days"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"lines in common by branch age","x":["1 day","5 days","15 days"],"series":[{"name":"Lines in common","values":[0.3,8,72]}]}'''

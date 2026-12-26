@@ -1,0 +1,212 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A good trail answers who changed, who approved and who released, and shows whether anyone touched it afterwards. To do that, each record carries a digest of the one before, and the final proof is kept somewhere else."
+imagine = """
+The residents' association keeps its decisions in a minute book with sewn, numbered pages. Tearing out a sheet leaves a gap in the numbering. Swapping a sheet breaks the sentence that continues on the next page.
+
+One risk remains: someone with time could copy out the whole book, changing one line. That is why the last page of each month is read aloud at the meeting, and three neighbours write down the final number. The false book does not match what they noted.
+"""
+
+[preveja]
+intro = "The `seal` function works out a seal for each event. The seal joins the event's text with the previous seal, using `sha256`. Later, someone changes the name of the approver, and the program works everything out again to compare."
+codigo = '''
+from hashlib import sha256
+
+
+def seal(events):
+    seals = [""]
+    for event in events:
+        seals.append(sha256((seals[-1] + event).encode()).hexdigest())
+    return seals[1:]
+
+
+trail = ["Ana changed the fee", "Bia approved it", "the pipeline released it"]
+seals = seal(trail)
+trail[1] = "Caio approved it"
+for number, (before, now) in enumerate(zip(seals, seal(trail)), start=1):
+    print(f"Event {number}: {'same' if before == now else 'does not match'}")
+'''
+pergunta = "Only the second event was altered. How many seals stop matching: 1, 2 or 3?"
+resposta = "Two: the second event's and the third's. The third text is the same, but its seal includes the previous one. The alteration spreads forwards, and the first stays intact."
+
+[rodar]
+intro = "Compare `before` and `now` on every turn. They are strings of 64 characters; notice that they become completely different, not slightly different."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that works out the digest."
+porque = "The same text always gives the same digest, on any machine."
+[[linhas]]
+n = 4
+faz = "Defines the function that seals the trail."
+porque = "Whoever checks it has to use exactly the same calculation."
+[[linhas]]
+n = 5
+faz = "Starts with an empty seal."
+porque = "The first event has nothing before it."
+[[linhas]]
+n = 6
+faz = "Goes through the events in order."
+porque = "The order is part of the proof."
+[[linhas]]
+n = 7
+faz = "Joins the previous seal with the event and works out the new one."
+porque = "This sum is what ties each record to the whole past."
+[[linhas]]
+n = 8
+faz = "Returns the seals, without the empty one at the start."
+porque = "That leaves one seal per event."
+[[linhas]]
+n = 11
+faz = "Keeps three events: change, approval and release."
+porque = "These are an auditor's three questions."
+[[linhas]]
+n = 12
+faz = "Works out the seals on the day everything happened."
+porque = "They are the reference for the future."
+[[linhas]]
+n = 13
+faz = "Changes the name of the approver."
+porque = "It is the most tempting fraud: changing one word."
+[[linhas]]
+n = 14
+faz = "Works it out again and compares, event by event."
+porque = "`zip` puts the stored seal and the current one side by side."
+[[linhas]]
+n = 15
+faz = "Shows where it stopped matching."
+porque = "The first one that fails points to where the trail was touched."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, produces an evidence package for every release, chains the packages and keeps a copy in storage that does not accept changes, in an account that the development teams do not administer. The constraint: the Brazilian rule on cyber security, in the text in force on 26 December 2026, asks for secure retention of audit trails and a retention time set according to the type of processing. The price is paying for copies nobody can delete before the deadline, even those written by mistake."
+validade = """
+**Personal data got into the trail.** A record that cannot be deleted does not go with data that may have to be deleted. Keep codes in place of full names and identity documents.
+
+**The period changed.** Review retention when the policy or the rule changes. Making it longer is possible; making it shorter may not be.
+
+**Nobody checks it.** A trail that is never verified may have been broken for months. Schedule the check.
+"""
+[[arquitetura.opcoes]]
+nome = "Chained records in immutable storage, in another account"
+ganha = "An alteration shows, and deletion is prevented by the service itself."
+custa = "Retention cost and one more account to govern."
+motivo = "Chosen: it separates whoever releases from whoever keeps the proof."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Records only in the pipeline tool"
+ganha = "It already exists and is convenient to search."
+custa = "It has its own retention period, and whoever administers the tool can reach the data."
+motivo = "Turned down as the only proof. Still useful day to day."
+[[arquitetura.opcoes]]
+nome = "A spreadsheet filled in by the team"
+ganha = "Anyone understands it."
+custa = "It depends on memory and accepts edits without leaving a mark."
+motivo = "Turned down: proof written by the person being checked is worth little."
+
+[quebre]
+intro = "The events and the seals were kept in the same file. Whoever changed the name also had permission to write there, and worked everything out again."
+codigo = '''
+from hashlib import sha256
+
+
+def final_seal(events):
+    seal = ""
+    for event in events:
+        seal = sha256((seal + event).encode()).hexdigest()
+    return seal
+
+
+file = {"events": ["Ana changed it", "Bia approved it"]}
+file["seal"] = final_seal(file["events"])
+file["events"][1] = "Ana approved it"
+file["seal"] = final_seal(file["events"])
+print("Is the trail intact?", file["seal"] == final_seal(file["events"]))
+'''
+ler = "The answer is `True`, on a trail that was tampered with. The sum is right; what failed was the place. The chain shows that the records agree with one another. It does not prove that they are the originals if the same person can rewrite everything."
+conserto = '''
+from hashlib import sha256
+
+
+def final_seal(events):
+    seal = ""
+    for event in events:
+        seal = sha256((seal + event).encode()).hexdigest()
+    return seal
+
+
+file = {"events": ["Ana changed it", "Bia approved it"]}
+kept_in_another_account = (final_seal(file["events"]),)
+file["events"][1] = "Ana approved it"
+file["seal"] = final_seal(file["events"])
+print("Is the trail intact?", file["seal"] == kept_in_another_account[0])
+'''
+porque = "The seal kept out of reach of whoever writes the trail plays the part of the three neighbours. Here, a tuple only stands for that place. In the cloud, one example is Amazon S3's Object Lock in compliance mode, in which not even the account's root user can delete the version before the deadline."
+
+[agora]
+pedido = "The auditor asks: \"did any release go out without approval, or approved by the person who changed it?\". Answer from a list of events linked by the commit code."
+dica = "Build a dictionary per commit, with the name of whoever did each action. Then check only the commits that were released."
+solucao = '''
+events = [
+    ("a1f3", "changed", "Ana"), ("a1f3", "approved", "Bia"), ("a1f3", "released", "pipeline"),
+    ("b7c9", "changed", "Caio"), ("b7c9", "released", "pipeline"),
+    ("c2d4", "changed", "Bia"), ("c2d4", "approved", "Bia"), ("c2d4", "released", "pipeline"),
+    ("e5f6", "changed", "Ana"),
+]
+by_commit = {}
+for commit, action, person in events:
+    by_commit.setdefault(commit, {})[action] = person
+for commit, a in by_commit.items():
+    if "released" not in a:
+        continue
+    if "approved" not in a:
+        print(commit, "released without approval")
+    elif a["approved"] == a["changed"]:
+        print(commit, "approved by the person who changed it")
+    else:
+        print(commit, "in order")
+'''
+explica = "An intact trail does not say that everything went well; it lets you find out what did not. The two findings become questions for the team. `e5f6` has not been released yet, so it is not part of the answer."
+
+[lembrar]
+resumo = "Chain the records, keep the last seal far away and check from time to time."
+[[lembrar.perguntas]]
+p = "Why does the pipeline produce the evidence, and not a person?"
+r = "Because it records at the moment, always in the same way, and does not choose what to tell. The person explains the reason; the machine notes the fact."
+[[lembrar.perguntas]]
+p = "Does chaining prevent alteration?"
+r = "No. It makes the alteration show, to anyone who has a trustworthy old seal. Preventing it is the job of permissions and immutable storage."
+[[lembrar.perguntas]]
+p = "How long should it be kept?"
+r = "It depends on the type of record and the institution's policy. The Brazilian Resolution CMN 4.893 asks for the retention time to be set according to the processing, without giving a single number."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haber and Stornetta (1991), How to time-stamp a digital document"
+url = "https://doi.org/10.1007/BF00196791"
+apoia = "The classic work on proving when a digital document existed, the origin of the idea of linking records in a chain. DOI 10.1007/BF00196791."
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN 4.893, of 26 February 2021 (Brazilian rule on cyber security in financial institutions, in Portuguese), as amended by Resolução CMN 5.274, of 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Article 3, paragraph 7: audit trails, retention time according to the type of processing and secure retention."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS documentation: Amazon S3 Object Lock"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+apoia = "In compliance mode, no user can delete or change the protected version before the deadline, not even the root user."
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "Swapping a page breaks the stitching of the next ones"
+como = "Illustration. The thread links the pages in order. Page 2 was swapped, and the thread breaks from there on. The neighbour keeps the final number."
+alt = "Three numbered pages linked by a thread; the second is red and the thread after it is broken; beside them, a card with the final number"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke-width="3"><rect x="18" y="40" width="74" height="96" rx="4" fill="#fdfaf0" stroke="#34d399"/><rect x="120" y="40" width="74" height="96" rx="4" fill="#fecaca" stroke="#dc2626" stroke-dasharray="7 4"/><rect x="222" y="40" width="74" height="96" rx="4" fill="#fdfaf0" stroke="#dc2626"/></g><g stroke="#94a3b8" stroke-width="4"><path d="M30 86h50M30 100h50M30 114h32M132 86h50M132 100h50M132 114h32M234 86h50M234 100h50M234 114h32"/></g><g font-size="22" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="55" y="70">1</text><text x="157" y="70">2</text><text x="259" y="70">3</text></g><path d="M55 136v24h102v-24" fill="none" stroke="#34d399" stroke-width="5"/><path d="M157 136v24h34M225 160h34v-24" fill="none" stroke="#fb8b8b" stroke-width="5"/><path d="M200 150l14 20M214 150l-14 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><g><circle cx="350" cy="66" r="18" fill="#c98f62"/><path d="M332 64a18 18 0 0136 0z" fill="#1c1410"/><path d="M320 130q0-42 30-42t30 42z" fill="#c084fc"/><rect x="314" y="136" width="74" height="42" rx="4" fill="#facc15"/><text x="351" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2630">9ac1</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M55 136v24h102v-24"/></circle><g font-size="16" text-anchor="middle"><text x="157" y="204" fill="#fca5a5">swapped page</text><text x="336" y="204" fill="#e6edf3">number kept</text><text x="200" y="240" fill="#a9b7c6">the thread shows it from there on</text></g></svg>
+'''
+[[visuais]]
+id = "pacote"
+secao = "lembrar"
+titulo = "One commit links the three answers"
+como = "Tree. The commit code is at the top. Each branch answers one of the auditor's questions."
+alt = "Tree with commit a1f3 at the top and three boxes: Ana changed it, Bia approved it and the pipeline released it"
+spec = '''{"type":"tree","title":"","represents":"the evidence for a release","tipos":{"platform":"Commit","person":"Who changed","control":"Who approved","gold":"Who released"},"nodes":[{"id":"c","label":"a1f3","kind":"platform"},{"id":"a","label":"Ana","parent":"c","kind":"person"},{"id":"b","label":"Bia","parent":"c","kind":"control"},{"id":"e","label":"Pipeline","parent":"c","kind":"gold"}]}'''

@@ -1,0 +1,189 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The pipeline file says when to run and what to call. Decisions live in scripts, which you run and test on your own machine before you push."
+imagine = """
+At the community day to repair the square, a poster says: "9 am, painting group; 11 am, garden group". The poster sets the order. How to mix the paint is in the painting group's notebook, and that notebook can be tried out at home, on a piece of wood.
+
+If the paint recipe were written only on the poster, nobody could rehearse it. The first trial would be on the wall of the square, with everyone watching.
+"""
+
+[preveja]
+intro = "This program reads a piece of a workflow with `pyyaml` and looks for signs of a decision hidden in the commands: an `if`, a loop, two chained commands. It is a plain text search, good enough to start the conversation; it does not really understand the shell."
+codigo = '''
+import yaml
+
+text = """
+steps:
+  - run: ./scripts/test.sh
+  - run: if [ "$GITHUB_REF_NAME" = "main" ]; then ./scripts/release.sh; fi
+  - run: cd site && npm ci && npm run build
+"""
+signs = ["if ", "for ", "&&"]
+for step in yaml.safe_load(text)["steps"]:
+    command = step["run"]
+    found = [s.strip() for s in signs if s in command]
+    status = f"has logic {found}" if found else "only calls a script"
+    print(f"{command[:22]}: {status}")
+'''
+pergunta = "How many of the three steps only call a script: 1, 2 or 3?"
+resposta = "One, the first. The second decides whether to release. The third holds the recipe for building the site, with three commands in order. The last two can only be tested by pushing the code and waiting."
+
+[rodar]
+intro = "Look at `found` on every turn. An empty list means that the step can be repeated on your machine with a single command."
+
+[[linhas]]
+n = 1
+faz = "Brings in the YAML reader."
+porque = "YAML is the text format of pipeline files, with indentation like Python's."
+[[linhas]]
+n = 3
+faz = "Opens the text of the workflow."
+porque = "In a project, it would come from a file."
+[[linhas]]
+n = 4
+faz = "Starts the list of steps."
+porque = "`steps` is the name GitHub Actions uses."
+[[linhas]]
+n = 5
+faz = "First step: calls a script."
+porque = "Anyone who wants to repeat it at home types the same line."
+[[linhas]]
+n = 6
+faz = "Second step: decides and then releases."
+porque = "The rule \"only on the main branch\" is stuck inside the pipeline file."
+[[linhas]]
+n = 7
+faz = "Third step: three chained commands."
+porque = "`&&` continues only if the previous one worked. It is a small recipe, with no name and no test."
+[[linhas]]
+n = 8
+faz = "Closes the text."
+porque = "From here on, it is Python."
+[[linhas]]
+n = 9
+faz = "Lists the signs of logic."
+porque = "Each team adjusts the list to what it agreed."
+[[linhas]]
+n = 10
+faz = "Reads the YAML and goes through the steps."
+porque = "`safe_load` reads data and does not run anything."
+[[linhas]]
+n = 11
+faz = "Takes the step's command."
+porque = "It is the text the pipeline machine would run."
+[[linhas]]
+n = 12
+faz = "Picks out the signs that appear in the command."
+porque = "`strip` removes the space used in the search."
+[[linhas]]
+n = 13
+faz = "Chooses the sentence according to the list."
+porque = "An empty list counts as false."
+[[linhas]]
+n = 14
+faz = "Shows the start of the command and the result."
+porque = "Cutting it at 22 characters keeps the output short."
+
+[quebre]
+intro = "The main branch is called `main`, but the condition in the YAML kept the old name, `master`. The program imitates what the pipeline would do."
+codigo = '''
+import yaml
+
+workflow = yaml.safe_load("""
+test: always
+release: master
+""")
+branch = "main"
+for job, condition in workflow.items():
+    runs = condition in ("always", branch)
+    print(f"{job}: {'ran' if runs else 'skipped'}")
+print("Pipeline green")
+'''
+ler = """
+The pipeline went green and nothing was released. A skipped job is not a failure, so nobody was told. The team only notices days later, when someone asks why the fix never arrived.
+
+None of the team's tests could catch this, because the rule lived in a place that tests do not reach.
+"""
+conserto = '''
+MAIN_BRANCH = "main"
+
+
+def should_release(branch, tests_ok):
+    return branch == MAIN_BRANCH and tests_ok
+
+
+assert should_release("main", True)
+assert not should_release("main", False)
+assert not should_release("new-screen", True)
+print("release" if should_release("main", True) else "do not release")
+'''
+porque = "The rule now has a name, three tests and runs on any machine. The YAML is left with one line that calls the script. What stays in the pipeline file is what only the pipeline can do: when to start, on which machine, with which permission and in what order."
+
+[agora]
+pedido = "Write the short workflow and the `check.py` script it calls. The script receives a list of checks, shows the result of each one and returns the exit code. Run the same command that is in the YAML, from your program."
+dica = "`subprocess.run([sys.executable, \"check.py\"])` runs the script with the same Python. The `returncode` attribute holds the exit code: zero means it worked."
+solucao = '''
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+Path("check.py").write_text("""import sys
+checks = {"sum": 2 + 2 == 4, "tax": round(200 * 0.1) == 20}
+for name, passed in checks.items():
+    print(name, "passed" if passed else "failed")
+sys.exit(0 if all(checks.values()) else 1)
+""", encoding="utf-8")
+workflow = yaml.safe_load("steps: [{run: python check.py}]")
+for step in workflow["steps"]:
+    command = step["run"].split()
+    command[0] = sys.executable
+    r = subprocess.run(command, capture_output=True, text=True)
+    print(r.stdout + f"exit code: {r.returncode}")
+'''
+explica = "The program read the command from the YAML itself and ran it locally. If the team changes pipeline tool, `check.py` stays the same; only the file that calls it changes. What this simulation does not cover is the clean machine, the secrets and the permissions of the real service."
+
+[lembrar]
+resumo = "The YAML sets the time; the script knows how."
+[[lembrar.perguntas]]
+p = "What should stay in the pipeline file?"
+r = "What only the pipeline controls: the trigger, the machine, the permissions, the secrets, the order and what runs in parallel."
+[[lembrar.perguntas]]
+p = "How much logic in the YAML is too much?"
+r = "One question helps: can I repeat this step on my machine with one command? If not, the decision is in the wrong place."
+[[lembrar.perguntas]]
+p = "Can a short condition such as \"only on the main branch\" stay in the YAML?"
+r = "Yes, when it protects something the service controls, such as access to a secret. It is tested by a check on the file itself, and it is not hidden inside a command."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vassallo, Proksch, Jancso and others (2020), Configuration smells in continuous delivery pipelines"
+url = "https://doi.org/10.1145/3368089.3409709"
+apoia = "Configuration problems are common in pipelines: the study looked at 5,312 open-source projects on GitLab and proposed a tool that finds them. DOI 10.1145/3368089.3409709."
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Continuous Integration"
+url = "https://martinfowler.com/articles/continuousIntegration.html"
+apoia = "The automated build that anyone can run with one command, on their own machine and on the server."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: workflow syntax"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "What each key in the file controls, such as `run`, `if`, `needs` and `permissions`."
+[[visuais]]
+id = "cartaz"
+secao = "imagine"
+titulo = "The poster sets the time; the notebook says how"
+como = "Illustration. The poster only has times and names. The recipe is in the notebook, which can be tried out at home."
+alt = "A poster on a post with two times, next to an open notebook with a paint recipe and a painted piece of wood"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="82" y="150" width="14" height="96" fill="#8a5a35"/><rect x="18" y="28" width="142" height="126" rx="6" fill="#f3ead2" stroke="#c084fc" stroke-width="4"/><g fill="#1d2630" text-anchor="middle"><text x="89" y="58" font-size="19" font-weight="700">TOGETHER</text><text x="89" y="92" font-size="17">9 am paint</text><text x="89" y="122" font-size="17">11 am garden</text></g><path d="M168 92H208" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="6 5"/><path d="M206 85v14l11-7z" fill="#a9b7c6"/><path d="M224 40h72v128h-72zM300 40h76v128h-76z" fill="#fdfaf0" stroke="#6aaeff" stroke-width="3"/><g stroke="#6aaeff" stroke-width="4"><path d="M298 36v136"/></g><g fill="#1d2630" font-size="15"><text x="232" y="70">2 blue</text><text x="232" y="98">1 water</text><text x="232" y="126">stir</text><text x="308" y="70">try it</text><text x="308" y="98">on wood</text></g><rect x="236" y="192" width="126" height="26" rx="4" fill="#b98a5a"/><rect class="move" x="236" y="192" width="126" height="26" rx="4" fill="#6aaeff"><animate attributeName="width" values="10;126;126" keyTimes="0;.7;1" dur="3.5s" repeatCount="indefinite"/></rect><text x="299" y="242" text-anchor="middle" font-size="16" fill="#e6edf3">rehearsed at home</text></svg>
+'''
+[[visuais]]
+id = "chama"
+secao = "lembrar"
+titulo = "The same script serves your machine and the pipeline"
+como = "Flow. Two callers use the same file, which returns an exit code."
+alt = "Your machine and the pipeline call the check.py script, which returns the exit code"
+spec = '''{"title":"","represents":"who calls the script","layout":"flow","tipos":{"person":"Before the push","platform":"After the push","app":"Script","gold":"Answer"},"nodes":[{"id":"m","label":"Your machine","kind":"person","col":0,"icon":false},{"id":"e","label":"Pipeline","kind":"platform","col":0,"icon":false},{"id":"s","label":"check.py","kind":"app","col":1,"focus":true,"icon":false},{"id":"c","label":"Exit code","kind":"gold","col":2,"icon":false}],"edges":[{"from":"m","to":"s","label":"calls"},{"from":"e","to":"s","label":"calls"},{"from":"s","to":"c","label":"returns"}]}'''

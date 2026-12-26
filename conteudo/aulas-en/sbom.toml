@@ -1,0 +1,215 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Three documents travel with a package: the inventory says what it is made of, the provenance says who built it and from what, and the signature shows that nobody swapped the content. They only protect you if someone checks them."
+imagine = """
+You buy a cheese at the market. The label lists the ingredients, and anyone with an allergy knows in seconds whether they can eat it. The stamp says which dairy it came from and on what day it was made. The seal shows that the wrapping has not been opened.
+
+None of this guarantees that the cheese is good. And a stamp nobody looks at is worth as much as a colourful sticker.
+"""
+
+[preveja]
+intro = "The inventory is called an **SBOM**, a software bill of materials. The text below follows the style of CycloneDX, one of the open formats, much reduced. A warning has come out about a flaw in the `readdate` library, version 2.1. The names are invented."
+codigo = '''
+import json
+
+inventory = json.loads("""{
+  "bomFormat": "CycloneDX", "specVersion": "1.7",
+  "components": [{"name": "panel", "version": "4.0"}, {"name": "readdate", "version": "2.1"}],
+  "dependencies": [
+    {"ref": "statements", "dependsOn": ["panel"]},
+    {"ref": "panel", "dependsOn": ["readdate"]}
+  ]
+}""")
+flaw = ("readdate", "2.1")
+affected = flaw in [(c["name"], c["version"]) for c in inventory["components"]]
+who_uses = [d["ref"] for d in inventory["dependencies"] if flaw[0] in d["dependsOn"]]
+print("Do statements contain the flaw?", affected)
+print("Who brought it:", who_uses)
+'''
+pergunta = "The statements team never chose `readdate`. Do statements contain the flaw: yes or no?"
+resposta = "Yes. It came in through `panel`. Without an inventory, the team would answer \"we do not use that\" in all sincerity. Containing the library does not yet prove that the flaw can be exploited there; it is the starting point of the analysis."
+
+[rodar]
+intro = "Look at `inventory` after it is loaded. The `components` list says what is there; the `dependencies` list says who brought each thing."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON reader."
+porque = "An inventory only helps at scale if a program can read it."
+[[linhas]]
+n = 3
+faz = "Opens the inventory."
+porque = "The pipeline produces it along with the package, on every build."
+[[linhas]]
+n = 4
+faz = "Says its format and version."
+porque = "The reader needs to know which rules to follow."
+[[linhas]]
+n = 5
+faz = "Lists the components with name and version."
+porque = "The version matters: a flaw usually exists in some and not in others."
+[[linhas]]
+n = 6
+faz = "Opens the relations."
+porque = "They turn the list into a map."
+[[linhas]]
+n = 7
+faz = "Statements use the panel."
+porque = "It is the team's direct choice."
+[[linhas]]
+n = 8
+faz = "The panel uses the library with the flaw."
+porque = "It is the dependency nobody on the team saw coming in."
+[[linhas]]
+n = 10
+faz = "Closes the text, which `json.loads` turns into a dictionary."
+porque = "From here on, the inventory answers questions."
+[[linhas]]
+n = 11
+faz = "Keeps the name and version from the warning."
+porque = "In a real case, they would come from a public database of flaws."
+[[linhas]]
+n = 12
+faz = "Looks for the pair among the components."
+porque = "Comparing the name alone would raise a false alarm on fixed versions."
+[[linhas]]
+n = 13
+faz = "Finds who depends on the library."
+porque = "This is the part the team needs to talk to about an update."
+[[linhas]]
+n = 14
+faz = "Shows whether statements are exposed."
+porque = "The question \"where are we exposed?\" is answered in seconds."
+[[linhas]]
+n = 15
+faz = "Shows the path."
+porque = "Updating the panel solves it; swapping the library by hand might not."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, produces an inventory and signed provenance for every release and refuses, at deployment time, any package that did not come from its own pipeline. The constraint: the answer to a flaw warning has to come out the same day. The price is keeping the check working, because it can block a legitimate release that is badly configured."
+validade = """
+**Nobody consults the inventory.** If three warnings in a row were handled without it, find out why or stop producing it.
+
+**The check at deployment was switched off.** Without it, the signature goes back to being decoration.
+
+**The format changed.** On 26 December 2026, the current versions were CycloneDX 1.7 and SPDX 3.0. Check what your tools can read.
+"""
+[[arquitetura.opcoes]]
+nome = "Inventory, signed provenance and a check"
+ganha = "It answers where there is exposure and blocks packages of unknown origin."
+custa = "One more stage in the pipeline and a rule to operate at deployment."
+motivo = "Chosen: it meets the one-day deadline and closes the package swap."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Inventory only"
+ganha = "Quick to adopt, and it already answers the flaw warning."
+custa = "It does not say who built the package."
+motivo = "Turned down as a destination, accepted as a first step."
+[[arquitetura.opcoes]]
+nome = "Signing only"
+ganha = "It shows that the content has not changed since it was signed."
+custa = "It does not say what it is made of, and without a check it blocks nothing."
+motivo = "Turned down: the most urgent question would go unanswered."
+
+[quebre]
+intro = "The deployment checks only the name and the version. Someone published different content under the same tag."
+codigo = '''
+approved = {"name": "statements", "version": "4.0"}
+received = {"name": "statements", "version": "4.0", "content": b"swapped program"}
+matches = all(received[field] == value for field, value in approved.items())
+print("Deploy" if matches else "Refuse")
+'''
+ler = "The decision was `Deploy`, with a swapped program. Name and version are labels, and anyone with write access can stick the same label on different content."
+conserto = '''
+from hashlib import sha256
+
+approved = {"name": "statements", "digest": sha256(b"original program").hexdigest()}
+received = {"name": "statements", "content": b"swapped program"}
+digest = sha256(received["content"]).hexdigest()
+matches = received["name"] == approved["name"] and digest == approved["digest"]
+print("Deploy" if matches else "Refuse")
+'''
+porque = "The digest is worked out from the content itself, so different content gives a different digest. One question remains: who said that this digest was the approved one? That is where provenance and the signature come in."
+
+[agora]
+pedido = "Write the complete check. The provenance carries the package's digest and the workflow that built it, and comes with a signature. Accept it only if the signature is valid, the digest matches and the workflow is the expected one. Try a package built on someone's computer."
+dica = "Use `hmac` with a fake key to imitate the signature. Sign the JSON text of the provenance, with `sort_keys=True` so that the order is always the same."
+solucao = '''
+import hmac
+import json
+from hashlib import sha256
+
+KEY = b"fake-key"
+
+
+def sign(provenance):
+    text = json.dumps(provenance, sort_keys=True).encode()
+    return hmac.new(KEY, text, sha256).hexdigest()
+
+
+def check(package, provenance, signature):
+    if not hmac.compare_digest(sign(provenance), signature):
+        return "refuse: invalid signature"
+    if provenance["digest"] != sha256(package).hexdigest():
+        return "refuse: content swapped"
+    if provenance["workflow"] != "alameda/statements/release.yml":
+        return "refuse: built outside the pipeline"
+    return "deploy"
+
+
+package = b"original program"
+for workflow in ["alameda/statements/release.yml", "anas-computer"]:
+    p = {"digest": sha256(package).hexdigest(), "workflow": workflow}
+    print(workflow, "->", check(package, p, sign(p)))
+    print("swapped package ->", check(b"other", p, sign(p)))
+'''
+explica = "`hmac` uses the same key to sign and to check, which is why it is only a model. In real life, Sigstore ties the signature to the pipeline's identity with a short-lived certificate, with no stored key, and in public repositories records the event in an open log. The check is the part that protects: GitHub's documentation says that generating attestations alone brings no security benefit."
+
+[lembrar]
+resumo = "What it is made of, who built it, nobody swapped it: three proofs, and a check that uses them."
+[[lembrar.perguntas]]
+p = "What do the SLSA build levels describe?"
+r = "How far you can trust the provenance. At level 1 it exists; at level 2, a hosted platform generates and signs it; at level 3, the platform is hardened against tampering during the build."
+[[lembrar.perguntas]]
+p = "Is a signed package safe?"
+r = "Not because of that. The signature shows origin and integrity. The code may have defects, and a library may have a known flaw."
+[[lembrar.perguntas]]
+p = "When should the inventory be produced?"
+r = "At build time, on every release, because that is where you know exactly what went in. An inventory written later tends to forget indirect dependencies."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Xia, Bi, Xing and others (2023), An Empirical Study on Software Bill of Materials: Where We Stand and the Road Ahead"
+url = "https://doi.org/10.1109/ICSE48619.2023.00219"
+apoia = "What 17 interviewees and 65 survey respondents say about using SBOMs and the difficulties they meet. DOI 10.1109/ICSE48619.2023.00219."
+[[fontes]]
+tipo = "cientifica"
+texto = "Newman, Meyers and Torres-Arias (2022), Sigstore: Software Signing for Everybody"
+url = "https://doi.org/10.1145/3548606.3560596"
+apoia = "Signing with an existing identity and a short-lived key, and recording the event in an open log. DOI 10.1145/3548606.3560596."
+[[fontes]]
+tipo = "norma"
+texto = "SLSA 1.2, Build: Track Basics"
+url = "https://slsa.dev/spec/v1.2/build-track-basics"
+apoia = "What each build level requires of the provenance and the platform."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: artifact attestations"
+url = "https://docs.github.com/en/actions/concepts/security/artifact-attestations"
+apoia = "What an attestation records, the difference between public and private repositories and the need to verify."
+[[visuais]]
+id = "queijo"
+secao = "imagine"
+titulo = "Ingredients, origin and seal answer different questions"
+como = "Illustration. The label is the inventory, the round stamp is the provenance and the ribbon is the signature."
+alt = "A round cheese with an ingredients label, a round stamp with the dairy's name and a sealing ribbon"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M70 104v76a130 46 0 00260 0v-76z" fill="#d9a520"/><ellipse cx="200" cy="104" rx="130" ry="46" fill="#facc15"/><g fill="#d9a520"><ellipse cx="150" cy="94" rx="12" ry="5"/><ellipse cx="246" cy="86" rx="10" ry="4"/><ellipse cx="206" cy="122" rx="14" ry="6"/></g><path d="M296 72l-14 146" stroke="#fb8b8b" stroke-width="13"/><path d="M282 218l-12 22M282 218l16 20" stroke="#fb8b8b" stroke-width="9"/><rect x="90" y="146" width="88" height="66" rx="4" fill="#fdfaf0"/><g fill="#1d2630" font-size="15"><text x="98" y="166">milk</text><text x="98" y="184">salt</text><text x="98" y="202">rennet</text></g><circle cx="230" cy="180" r="30" fill="#15803d" stroke="#bbf7d0" stroke-width="4"/><path d="M216 180l10 11 19-22" fill="none" stroke="#fdfaf0" stroke-width="6"/><g font-size="16" text-anchor="middle"><text x="60" y="40" fill="#e6edf3">inventory</text><text x="200" y="40" fill="#a7f3d0">origin</text><text x="336" y="40" fill="#fca5a5">signature</text></g><g fill="none" stroke-width="2" stroke-dasharray="4 4"><path d="M52 48L104 144" stroke="#e6edf3"/><path d="M203 48L228 148" stroke="#a7f3d0"/><path d="M334 48L300 74" stroke="#fca5a5"/></g></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "lembrar"
+titulo = "Each level closes a door the last one left open"
+como = "Staircase. The three SLSA 1.2 build levels. Climb according to the risk of what you release."
+alt = "Staircase with three steps: provenance exists, provenance signed by a hosted platform, hardened build"
+spec = '''{"type":"staircase","title":"","represents":"SLSA build levels","width":640,"steps":[{"label":"Provenance exists"},{"label":"Signed at source"},{"label":"Hardened build"}]}'''

@@ -1,0 +1,194 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A protected environment holds a job until an authorised person approves it. Ask for that pause where a mistake is expensive; elsewhere, let the automatic checks decide."
+imagine = """
+In a pharmacy, plasters and soap are on the shelf, and you help yourself. Controlled medicine is behind the counter: the pharmacist checks the prescription, records it and only then hands it over.
+
+If soap needed a prescription too, the queue would go round the block, and the pharmacist would start stamping without reading. The pause protects because it is rare and because the person who checks is not the person who asks.
+"""
+
+[preveja]
+intro = "The program imitates a protected environment on GitHub. Each environment says which branch it accepts releases from and who can review. The fourth fact in each request is who approved it. The rule against approving your own request has to be switched on in GitHub; here it already applies."
+codigo = '''
+rules = {"test": ("any", []), "production": ("main", ["Ana", "Bia"])}
+requests = [
+    ("test", "new-screen", "Ana", None),
+    ("production", "new-screen", "Ana", "Bia"),
+    ("production", "main", "Ana", "Ana"),
+    ("production", "main", "Ana", "Bia"),
+]
+for environment, branch, author, approved in requests:
+    accepted_branch, reviewers = rules[environment]
+    branch_ok = accepted_branch in ("any", branch)
+    review_ok = not reviewers or (approved in reviewers and approved != author)
+    print(f"{environment}, {branch}, {approved}: {'go' if branch_ok and review_ok else 'stop'}")
+'''
+pergunta = "How many of the four requests go ahead: 1, 2 or 3?"
+resposta = "Two: the first and the last. The second came from a branch that production does not accept, even with approval. In the third, Ana approved her own request."
+
+[rodar]
+intro = "Look at `branch_ok` and `review_ok` on every turn. Both have to be true, and each refused request fails for a different reason."
+
+[[linhas]]
+n = 1
+faz = "Sets each environment's rule: accepted branch and who reviews."
+porque = "The test environment has no pause, because a mistake there reaches nobody outside."
+[[linhas]]
+n = 2
+faz = "Opens the list of requests."
+porque = "Each one carries environment, branch, author and who approved."
+[[linhas]]
+n = 3
+faz = "Test, from any branch, with no approval."
+porque = "It is the common case, dozens of times a day."
+[[linhas]]
+n = 4
+faz = "Production, from a branch that has not been merged yet."
+porque = "Approval does not fix the wrong origin."
+[[linhas]]
+n = 5
+faz = "Production, with Ana approving what she asked for herself."
+porque = "She is on the reviewers' list, so only the authorship rule stops her."
+[[linhas]]
+n = 6
+faz = "Production, from the main branch, with someone else approving."
+porque = "It is the complete path."
+[[linhas]]
+n = 8
+faz = "Goes through the requests."
+porque = "The system applies the same rule to everyone, at any hour."
+[[linhas]]
+n = 9
+faz = "Looks up the environment's rule."
+porque = "The rule lives in the environment, not in the request."
+[[linhas]]
+n = 10
+faz = "Checks the branch."
+porque = "Only what went through code review reaches production."
+[[linhas]]
+n = 11
+faz = "Checks the review."
+porque = "With no reviewers in the rule, it goes straight on. With reviewers, it requires someone on the list who is not the author."
+[[linhas]]
+n = 12
+faz = "Shows the decision."
+porque = "On GitHub, it stays in the deployment history."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, asks for approval only in production, from someone other than the person who started the release. Changes that can be undone with a button go without a pause. The constraint: the team makes 40 releases a day and has two people to review. The price is maintaining the risk classification and paying for GitHub's Enterprise plan, which enables this feature in private repositories."
+validade = """
+**Approval has become a reflex.** If almost everything is approved within seconds, the pause is protecting nobody. Add automation or reduce the cases.
+
+**The plan has changed.** On 26 December 2026, on GitHub's Free, Pro and Team plans, required reviewers on an environment only exist for public repositories.
+
+**A rule asked for more.** If the institution's rules require two approvals, a GitHub environment alone does not meet them: it accepts up to six reviewers, and approval from one of them is enough.
+"""
+[[arquitetura.opcoes]]
+nome = "Approval only in production, by risk"
+ganha = "Human attention where a mistake is expensive."
+custa = "A risk criterion, written down and reviewed."
+motivo = "Chosen: two people can really read what reaches them."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Approval in every environment"
+ganha = "It looks safer and pleases an auditor at first sight."
+custa = "Hundreds of pauses a day, read by nobody."
+motivo = "Turned down: the queue delays testing, which is where defects should show up."
+[[arquitetura.opcoes]]
+nome = "Agree by chat message"
+ganha = "Nothing to set up."
+custa = "The system does not stop whoever forgets, and the record is lost in the conversation."
+motivo = "Turned down: an agreement does not hold back a release at three in the morning."
+
+[quebre]
+intro = "The protection was set on the `production` environment. The workflow below releases to production, but the file forgot to say so. The program imitates the service's decision."
+codigo = '''
+import yaml
+
+protected = ["production"]
+workflow = yaml.safe_load("""
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps: [{run: ./scripts/release.sh production}]
+""")
+for name, job in workflow["jobs"].items():
+    waits = job.get("environment") in protected
+    print(f"{name}: {'waits for approval' if waits else 'releases without waiting'}")
+'''
+ler = "The job `releases without waiting`. The word `production` is in the command, and GitHub does not read the meaning of your commands. The protection only applies to a job that declares `environment`."
+conserto = '''
+import yaml
+
+protected = ["production"]
+workflow = yaml.safe_load("""
+jobs:
+  release:
+    environment: production
+    runs-on: ubuntu-latest
+    steps: [{run: ./scripts/release.sh production}]
+""")
+for name, job in workflow["jobs"].items():
+    waits = job.get("environment") in protected
+    print(f"{name}: {'waits for approval' if waits else 'releases without waiting'}")
+'''
+porque = "One line links the job to the protection. So that nobody deletes it unseen, do two things: require review of the `.github/workflows` folder and keep the production credential in the environment itself. That way, a job without `environment` also has no access."
+
+[agora]
+pedido = "The team makes 40 releases a day: 34 reversible, 5 medium and 1 that changes data. Each approval done properly takes 6 minutes. Compare approving everything with approving only the last two classes, in hours of work a day."
+dica = "Add up the number in the classes that need approval, multiply by 6 and divide by 60."
+solucao = '''
+per_day = {"reversible": 34, "medium": 5, "changes data": 1}
+policies = {
+    "approve everything": ["reversible", "medium", "changes data"],
+    "approve by risk": ["medium", "changes data"],
+}
+for policy, classes in policies.items():
+    pauses = sum(per_day[c] for c in classes)
+    print(f"{policy}: {pauses} pauses, {pauses * 6 / 60:.1f} hours a day")
+'''
+explica = "Approving everything would take 4 hours a day of careful reading. In practice nobody gives that time, and approval becomes a stamp. By risk, it is 36 minutes, which fits in the day. The numbers are invented; use the ones from your own history."
+
+[lembrar]
+resumo = "A rare pause, made by someone else and applied by the system."
+[[lembrar.perguntas]]
+p = "Can a repository administrator skip the rule?"
+r = "By default, yes. GitHub lets you switch that bypass off in the environment. Switch it off and watch the records."
+[[lembrar.perguntas]]
+p = "When do the environment's secrets become available?"
+r = "Only after approval, to the job that declares that environment."
+[[lembrar.perguntas]]
+p = "How long can a request wait?"
+r = "Up to 30 days, according to the documentation read on 26 December 2026. A request that has been waiting for days deserves to be redone, because the context has changed."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "The principle of separation of privilege: a mechanism that needs two keys is more robust than one that needs a single key. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "oficial"
+texto = "GitHub Docs: deployments and environments"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments"
+apoia = "Reviewers, allowed branches, environment secrets, administrator bypass and differences between plans."
+[[fontes]]
+tipo = "tecnica"
+texto = "DORA, Streamlining change approval"
+url = "https://dora.dev/capabilities/streamlining-change-approval/"
+apoia = "Treating all changes in the same way makes review inefficient, and approval works better as peer review."
+[[visuais]]
+id = "farmacia"
+secao = "imagine"
+titulo = "An open shelf for the ordinary, a counter for the risky"
+como = "Illustration. On the left, items you take yourself. On the right, the bottle with the red cap is behind the counter, with the pharmacist."
+alt = "Shelf with boxes within reach and a counter with a pharmacist holding a prescription next to a bottle"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke="#8a5a35" stroke-width="7"><path d="M18 90H168M18 158H168M18 222H168"/></g><g stroke="#0f1419" stroke-width="2"><rect x="28" y="46" width="34" height="40" rx="4" fill="#6aaeff"/><rect x="70" y="56" width="42" height="30" rx="4" fill="#34d399"/><rect x="120" y="46" width="34" height="40" rx="4" fill="#facc15"/><rect x="28" y="118" width="48" height="36" rx="4" fill="#f472b6"/><rect x="86" y="118" width="30" height="36" rx="4" fill="#6aaeff"/><rect x="124" y="118" width="34" height="36" rx="4" fill="#c084fc"/><rect x="28" y="184" width="40" height="34" rx="4" fill="#34d399"/><rect x="78" y="184" width="36" height="34" rx="4" fill="#facc15"/><rect x="122" y="184" width="34" height="34" rx="4" fill="#f472b6"/></g><g><circle cx="278" cy="72" r="24" fill="#8a5a35"/><path d="M252 74q-4-38 26-38t26 38q-8-20-26-20t-26 20z" fill="#1c1410"/><path d="M240 160q0-58 38-58t38 58z" fill="#e6edf3"/><path d="M278 114v20M268 124h20" stroke="#15803d" stroke-width="6"/></g><g transform="rotate(-6 232 128)"><rect x="210" y="104" width="38" height="48" rx="3" fill="#f3ead2"/><path d="M217 116h24M217 126h24M217 136h14" stroke="#8a6d3b" stroke-width="3"/></g><rect x="334" y="118" width="32" height="42" rx="5" fill="#fef3c7"/><rect x="338" y="106" width="24" height="14" rx="3" fill="#dc2626"/><rect x="196" y="160" width="190" height="62" rx="6" fill="#5b3f28" stroke="#8a5a35" stroke-width="4"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="93" y="248">help yourself</text><text x="291" y="248">someone else checks</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "The job gets access only after approval"
+como = "States. Start at the white circle. Refusal and approval are the two ways the wait ends."
+alt = "The job waits; if approved, it receives the secrets and releases; if refused, it ends without releasing"
+spec = '''{"type":"state","title":"","represents":"the life of a release","states":[{"id":"e","label":"Waiting","col":0,"row":0,"initial":true},{"id":"a","label":"With access","col":1,"row":0},{"id":"p","label":"Released","col":1,"row":1,"final":true},{"id":"r","label":"Refused","col":0,"row":1,"final":true}],"transitions":[{"from":"e","to":"a","label":"approved"},{"from":"a","to":"p","label":"releases"},{"from":"e","to":"r","label":"denied"}]}'''

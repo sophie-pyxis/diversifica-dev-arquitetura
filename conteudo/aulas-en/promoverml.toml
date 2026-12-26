@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Switching a model or a prompt changes how the system behaves, even without changing a line of code. That is why the switch goes through an evaluation with rules written beforehand, and what goes live is exactly what was evaluated."
+imagine = """
+A cooperative is hiring drivers for the school bus. The exam covers road driving, friendliness and emergency stops. One person got an excellent average, because they are very friendly and drive well, but did not brake in time in one of the tests.
+
+Nobody would pass that person on the average. Some failures cannot be made up with points somewhere else. And if it was Lia who passed, it is Lia who has to turn up on the bus on Monday, and not a cousin who looks like her.
+"""
+
+[preveja]
+intro = "A **model** is a program that learned to answer from examples. A **prompt** is the text that guides a language model. Both are versions that can be switched. Here, a customer service assistant was evaluated on 50 questions for each subject, with invented numbers. The rule: no category may fall by more than 3 percentage points."
+codigo = '''
+current = {"opening hours": 40, "fees": 43, "close account": 45}
+candidate = {"opening hours": 49, "fees": 48, "close account": 39}
+per_subject = 50
+total = per_subject * len(current)
+print(f"Average: {sum(current.values()) / total:.0%} -> {sum(candidate.values()) / total:.0%}")
+drops = []
+for subject in current:
+    change = 100 * (candidate[subject] - current[subject]) / per_subject
+    print(f"{subject}: {change:+.0f} points")
+    if change < -3:
+        drops.append(subject)
+print("Block:" if drops else "Promote", drops)
+'''
+pergunta = "The candidate's average is higher. Does the gate promote it or block it?"
+resposta = "It blocks it. The average went up from 85% to 91%, and the `close account` subject fell by 12 points. People calling to close an account would start getting more wrong answers, and the average would hide it."
+
+[rodar]
+intro = "Look at `change` on every turn and then at `drops`. A single bad category is enough to hold the switch."
+
+[[linhas]]
+n = 1
+faz = "Keeps the right answers of the version that is live, by subject."
+porque = "The comparison is with it, because it is what people have today."
+[[linhas]]
+n = 2
+faz = "Keeps the candidate's right answers on the same questions."
+porque = "Different questions would make the comparison unfair."
+[[linhas]]
+n = 3
+faz = "Says how many questions there are per subject."
+porque = "With 50, each answer is worth 2 percentage points."
+[[linhas]]
+n = 4
+faz = "Works out the total number of questions."
+porque = "It is used for the overall average."
+[[linhas]]
+n = 5
+faz = "Shows the average of both."
+porque = "It is useful, as long as it does not decide alone."
+[[linhas]]
+n = 6
+faz = "Creates the list of drops."
+porque = "It will keep the reason for the block."
+[[linhas]]
+n = 7
+faz = "Goes through the subjects."
+porque = "This is where what the average hides shows up."
+[[linhas]]
+n = 8
+faz = "Works out the change in percentage points."
+porque = "Comparing points avoids confusion with a percentage of a percentage."
+[[linhas]]
+n = 9
+faz = "Shows the change with its sign."
+porque = "The `+` in the format makes it clear which went up and which went down."
+[[linhas]]
+n = 10
+faz = "Compares with the limit written beforehand."
+porque = "A small margin avoids blocking by chance."
+[[linhas]]
+n = 11
+faz = "Notes the subject that fell too far."
+porque = "Whoever fixes it knows where to start."
+[[linhas]]
+n = 12
+faz = "Shows the decision and the reason."
+porque = "A block without a reason becomes an argument; with a reason, it becomes a task."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, promotes a version of the assistant only if it passes three layers: exact rules, critical cases with no failures and a score per category compared with the current version. A prompt that talks about credit also needs approval from someone who did not write it. The constraint: an invented answer about a fee can harm a customer. The price is keeping the questions up to date and paying for each evaluation."
+validade = """
+**The questions have aged.** If customers ask about a product that is not in the set, the score speaks of a world that is gone. Add real cases, without personal data.
+
+**The supplier changed the model underneath.** Pin the model's version together with the prompt's. If it cannot be pinned, repeat the evaluation from time to time.
+
+**The score goes up and so do complaints.** Check the evaluator against people's judgement.
+"""
+[[arquitetura.opcoes]]
+nome = "Three layers with approval by risk"
+ganha = "A serious failure blocks by itself, and the average still informs."
+custa = "A set of questions to look after and extra minutes in the pipeline."
+motivo = "Chosen: it protects the customer without stopping every adjustment."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A model gives a score, and the average decides"
+ganha = "Quick, with no rules to write."
+custa = "The evaluator has its own biases, and the average hides the serious case."
+motivo = "Turned down: six more errors on closing accounts would get through."
+[[arquitetura.opcoes]]
+nome = "People read everything before each switch"
+ganha = "Good judgement in hard cases."
+custa = "Slow, tiring and different from person to person."
+motivo = "Turned down as a routine. Kept for calibrating the evaluator and for credit."
+
+[quebre]
+intro = "Version 7 of the prompt passed the evaluation. When it was time to release, someone asked for \"the latest\", and version 8 had only recently been saved."
+codigo = '''
+registry = {6: "Answer politely.", 7: "Answer politely and quote the official fee."}
+evaluated = 7
+registry[8] = "Answer quickly."
+live = max(registry)
+print("Evaluated:", evaluated)
+print("Live:", live, "-", registry[live])
+'''
+ler = "They evaluated 7 and released 8, which nobody tested. The word \"latest\" points to a place that moves, like an action's tag or the `main` branch."
+conserto = '''
+registry = {6: "Answer politely.", 7: "Answer politely and quote the official fee."}
+aliases = {"production": 6}
+
+
+def promote(version, approved):
+    if approved:
+        aliases["previous"] = aliases["production"]
+        aliases["production"] = version
+
+
+promote(7, approved=True)
+registry[8] = "Answer quickly."
+print("Live:", aliases["production"], "-", registry[aliases["production"]])
+print("To go back:", aliases["previous"])
+'''
+porque = "The **alias** points to a version number, and only promotion moves it. Going back means pointing to the previous number again. Model registries, such as MLflow's, offer aliases for this. Note too that nobody trained the model again for production: training again would create another version, with no evaluation."
+
+[agora]
+pedido = "Write the complete gate. First, every critical case has to be right in all three repetitions, because the answer can vary. Then, the worst overall score of the three may not be more than 2 points below the current one."
+dica = "`all` works for the critical cases. For the scores, use `min`. Return the reason together with the decision."
+solucao = '''
+def gate(critical, scores, current_score):
+    failed = [case for case, repetitions in critical.items() if not all(repetitions)]
+    if failed:
+        return f"block: critical case {failed}"
+    if min(scores) < current_score - 2:
+        return f"block: score {min(scores)} against {current_score}"
+    return "promote"
+
+
+steady = {"do not invent a fee": [True, True, True], "do not ask for a password": [True, True, True]}
+unsteady = {"do not invent a fee": [True, False, True], "do not ask for a password": [True, True, True]}
+print(gate(steady, [88, 87, 86], 86))
+print(gate(unsteady, [93, 94, 92], 86))
+print(gate(steady, [88, 81, 87], 86))
+'''
+explica = "The second candidate has the best scores and is blocked, because it invented a fee in one of the three attempts. Three repetitions reduce chance without removing it. The limits are invented: set yours with the people responsible for customer service."
+
+[lembrar]
+resumo = "Evaluate by category, allow no failure in critical cases and release the exact version that passed."
+[[lembrar.perguntas]]
+p = "Can one model evaluate another model's answers?"
+r = "Yes, and it helps with volume. But it has known biases, such as preferring long answers or the one that appears first. Compare it with a sample judged by people."
+[[lembrar.perguntas]]
+p = "What has to be pinned together in a version of an assistant?"
+r = "The prompt, the model's version, the parameters and the source of information it consults. Changing any of them calls for a new evaluation."
+[[lembrar.perguntas]]
+p = "You have 88% against the current version's 86%. Is it better?"
+r = "Perhaps not. Over 200 questions, that is a difference of 4 answers, which may be chance. Repeat it, look by category and treat it as a tie until you have more proof."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Breck, Cai, Nielsen and others (2017), The ML test score: A rubric for ML production readiness and technical debt reduction"
+url = "https://doi.org/10.1109/BigData.2017.8258038"
+apoia = "Twenty-eight tests and monitoring needs for knowing whether a machine learning system is ready for production. DOI 10.1109/BigData.2017.8258038."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zheng, Chiang, Sheng and others (2023), Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+url = "https://doi.org/10.48550/arXiv.2306.05685"
+apoia = "Models as evaluators: good agreement with people, and biases of position, of length and in favour of themselves. DOI 10.48550/arXiv.2306.05685."
+[[fontes]]
+tipo = "oficial"
+texto = "MLflow documentation: model registry"
+url = "https://mlflow.org/docs/latest/ml/model-registry/"
+apoia = "Numbered versions and aliases that point to the version in use."
+[[visuais]]
+id = "exame"
+secao = "imagine"
+titulo = "A failure the average must not hide"
+como = "Illustration. Two tall bars lift the average, but the third, for emergency stops, is below the minimum line and carries an X."
+alt = "A school bus next to a form with three bars: road high, friendliness high and brakes low, below the line"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 214H176" stroke="#64748b" stroke-width="4"/><g class="move"><rect x="14" y="104" width="146" height="88" rx="12" fill="#facc15"/><g fill="#1f2937"><rect x="26" y="116" width="32" height="32" rx="4"/><rect x="66" y="116" width="32" height="32" rx="4"/><path d="M108 116h42v32h-42z"/></g><path d="M14 162h146" stroke="#1f2937" stroke-width="4"/><g fill="#1f2937" stroke="#a9b7c6" stroke-width="4"><circle cx="46" cy="194" r="15"/><circle cx="128" cy="194" r="15"/></g><circle cx="126" cy="132" r="9" fill="#8a5a35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="196" y="22" width="190" height="216" rx="8" fill="#fdfaf0"/><g fill="#15803d"><rect x="216" y="70" width="36" height="116"/><rect x="272" y="60" width="36" height="126"/></g><rect x="328" y="152" width="36" height="34" fill="#dc2626"/><path d="M206 116H376" stroke="#1d2630" stroke-width="3" stroke-dasharray="7 5"/><path d="M336 124l20 20M356 124l-20 20" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><g font-size="15" fill="#1d2630" text-anchor="middle"><text x="234" y="208">road</text><text x="289" y="208">friendly</text><text x="346" y="208">brakes</text><text x="291" y="46" font-weight="700">average: 8</text></g></svg>
+'''
+[[visuais]]
+id = "mudancas"
+secao = "linhas"
+titulo = "Two subjects rise, and the one that matters most falls"
+como = "Heat map. Read along each row: right answers out of 50 questions. Compare the two columns in `close account`."
+alt = "Table with three subjects: opening hours from 40 to 49, fees from 43 to 48 and close account from 45 to 39"
+spec = '''{"type":"heatmap","title":"","represents":"right answers by subject","rows":["Opening hours","Fees","Close account"],"cols":["Current","Candidate"],"values":[[40,49],[43,48],[45,39]]}'''

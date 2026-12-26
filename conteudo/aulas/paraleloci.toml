@@ -1,0 +1,163 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Verificações que não dependem uma da outra podem rodar ao mesmo tempo. A espera passa a ser a do caminho mais demorado, desde que cada falha continue à vista."
+imagine = """
+Antes de um show, há som, luz e cenário para montar. Se uma equipe só faz tudo em fila, a montagem leva a tarde toda. Com três equipes, as três montagens acontecem juntas, e o tempo é o da mais lenta.
+
+O ensaio geral é outra história: ele só começa quando tudo está de pé. E se a luz queimar enquanto o som termina, alguém precisa gritar. Uma falha calada estraga o show do mesmo jeito.
+"""
+
+[preveja]
+intro = "O programa calcula quando cada tarefa de uma esteira termina. Quem tem lista vazia em `espera` começa na hora zero. Os minutos são inventados, e o modelo supõe máquinas livres para todas as tarefas."
+codigo = '''
+minutos = {"estilo": 2, "testes": 8, "varredura": 5, "pacote": 3}
+espera = {"estilo": [], "testes": [], "varredura": [], "pacote": ["estilo", "testes", "varredura"]}
+fim = {}
+for nome, anteriores in espera.items():
+    inicio = max([fim[a] for a in anteriores], default=0)
+    fim[nome] = inicio + minutos[nome]
+    print(f"{nome}: do minuto {inicio} ao {fim[nome]}")
+print("Em fila:", sum(minutos.values()))
+print("Em paralelo:", max(fim.values()))
+'''
+pergunta = "Em fila, a esteira leva 18 minutos. Em paralelo, ela leva 8, 11 ou 18?"
+resposta = "Leva 11. As três primeiras rodam juntas e a mais lenta, `testes`, termina no minuto 8. Só então o pacote começa, com mais 3 minutos. Acelerar `estilo` não mudaria nada nesse total."
+
+[rodar]
+intro = "Olhe `inicio`. Ele fica em zero para as três primeiras tarefas e pula para 8 no pacote."
+
+[[linhas]]
+n = 1
+faz = "Guarda a duração de cada tarefa."
+porque = "Em um projeto real, esses números saem do histórico da esteira."
+[[linhas]]
+n = 2
+faz = "Diz por quem cada tarefa espera."
+porque = "No GitHub Actions, essa lista se chama `needs`. Sem ela, as tarefas começam juntas."
+[[linhas]]
+n = 3
+faz = "Cria o dicionário de términos."
+porque = "Ele vai ser consultado por quem espera."
+[[linhas]]
+n = 4
+faz = "Percorre as tarefas, das que não esperam às que esperam."
+porque = "A ordem do dicionário garante que os anteriores já foram calculados."
+[[linhas]]
+n = 5
+faz = "Começa quando a última das anteriores termina."
+porque = "`default=0` cobre a lista vazia: sem espera, o início é zero."
+[[linhas]]
+n = 6
+faz = "Soma a duração ao início."
+porque = "É o término desta tarefa."
+[[linhas]]
+n = 7
+faz = "Mostra o intervalo."
+porque = "Assim dá para ver quem está rodando junto."
+[[linhas]]
+n = 8
+faz = "Soma todas as durações."
+porque = "É a espera se uma máquina só fizesse tudo."
+[[linhas]]
+n = 9
+faz = "Pega o maior término."
+porque = "É a espera de quem enviou a mudança."
+
+[quebre]
+intro = "A equipe passou a rodar as verificações em paralelo com `ThreadPoolExecutor`, que distribui tarefas entre linhas de execução. Uma delas falha."
+codigo = '''
+from concurrent.futures import ThreadPoolExecutor
+
+
+def verificar(nome):
+    if nome == "varredura":
+        raise RuntimeError("biblioteca com falha conhecida")
+    return "passou"
+
+
+with ThreadPoolExecutor() as equipe:
+    for nome in ["estilo", "testes", "varredura"]:
+        equipe.submit(verificar, nome)
+print("Tudo verde")
+'''
+ler = """
+A tela diz `Tudo verde`, e a varredura falhou. O `submit` guarda o erro dentro do objeto que devolve. Como ninguém olhou esse objeto, o erro sumiu.
+
+O mesmo acontece em um script de terminal que manda comandos para segundo plano e não confere o código de saída de cada um.
+"""
+conserto = '''
+from concurrent.futures import ThreadPoolExecutor
+
+
+def verificar(nome):
+    if nome == "varredura":
+        raise RuntimeError("biblioteca com falha conhecida")
+    return "passou"
+
+
+with ThreadPoolExecutor() as equipe:
+    pedidos = {n: equipe.submit(verificar, n) for n in ["estilo", "testes", "varredura"]}
+falhas = {n: str(p.exception()) for n, p in pedidos.items() if p.exception()}
+print("Falhas:", falhas)
+print("Vermelho" if falhas else "Tudo verde")
+'''
+porque = "Agora cada pedido tem nome e é conferido no fim. O programa também mostra todas as falhas de uma vez, em vez de parar na primeira. Quem corrige recebe a lista inteira e evita três idas e voltas."
+
+[agora]
+pedido = "Os testes levam 8 minutos e são o trecho mais lento. Divida-os em 2, 4 e 8 partes iguais. Cada parte gasta 1 minuto a mais para preparar a máquina. Calcule a espera total, com os 3 minutos do pacote, e os minutos de máquina gastos nos testes."
+dica = "A varredura continua levando 5 minutos. Ela pode virar o novo trecho mais lento: use `max`."
+solucao = '''
+preparo, testes, varredura, pacote = 1, 8, 5, 3
+for partes in [1, 2, 4, 8]:
+    cada_parte = preparo + testes / partes
+    espera = max(cada_parte, varredura) + pacote
+    maquina = cada_parte * partes
+    print(f"Partes: {partes}. Espera: {espera:.0f} min. Máquina: {maquina:.0f} min")
+'''
+explica = "Com 2 partes, a espera cai de 12 para 8 minutos. Depois disso ela não cai mais, porque a varredura virou o limite, e o gasto de máquina continua a subir. A ideia vem de longe: o ganho do paralelismo é limitado pela parte que não se divide, como Amdahl discutiu em 1967."
+
+[lembrar]
+resumo = "Rode junto o que não depende, ataque o trecho mais lento e confira cada resultado."
+[[lembrar.perguntas]]
+p = "O que acontece no GitHub Actions com duas tarefas sem `needs` entre elas?"
+r = "Elas podem rodar ao mesmo tempo, cada uma em sua máquina, até o limite de tarefas do plano."
+[[lembrar.perguntas]]
+p = "Quando vale parar tudo na primeira falha?"
+r = "Quando o resto custa caro e a falha já impede a publicação. Para quem vai corrigir, ver todas as falhas de uma vez costuma ajudar mais."
+[[lembrar.perguntas]]
+p = "Duas verificações usam o mesmo banco de teste. Elas podem rodar juntas?"
+r = "Só se cada uma tiver os próprios dados. Dividir um banco cria uma dependência que não aparece no desenho da esteira."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities"
+url = "https://doi.org/10.1145/1465482.1465560"
+apoia = "O texto clássico sobre o limite que a parte em sequência impõe ao ganho do paralelismo. DOI 10.1145/1465482.1465560."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghaleb, da Costa e Zou (2019), An empirical study of the long duration of continuous integration builds"
+url = "https://doi.org/10.1007/s10664-019-09695-9"
+apoia = "Um estudo dedicado às verificações de CI que demoram muito, o problema desta aula. DOI 10.1007/s10664-019-09695-9."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: sintaxe dos fluxos"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+apoia = "Como `needs` cria a ordem entre tarefas e o que acontece quando uma delas falha."
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "Três equipes montam juntas; o ensaio espera as três"
+como = "Ilustração. Som, luz e cenário ficam prontos ao mesmo tempo. A lâmpada vermelha com o X mostra uma falha que alguém precisa anunciar."
+alt = "Um palco com caixa de som à esquerda, refletores no alto, um deles queimado e marcado com um X, e um cenário de casa à direita"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M20 206H380L396 236H4z" fill="#5b3f28"/><path d="M40 34H360" stroke="#a9b7c6" stroke-width="5"/><g fill="#334155" stroke="#a9b7c6" stroke-width="2"><path d="M100 36h30l8 26H92zM184 36h30l8 26h-46zM268 36h30l8 26h-46z"/></g><path d="M92 62h46l26 140H66zM176 62h46l26 140h-98z" fill="#facc15" opacity=".2"/><path d="M272 70l22 22M294 70l-22 22" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><rect x="34" y="118" width="54" height="88" rx="5" fill="#1f2937" stroke="#6aaeff" stroke-width="3"/><circle cx="61" cy="142" r="12" fill="#6aaeff"/><circle cx="61" cy="178" r="19" fill="#6aaeff"/><circle cx="61" cy="178" r="8" fill="#1f2937"/><path d="M286 206v-56l40-32 40 32v56z" fill="#f472b6"/><rect x="314" y="170" width="24" height="36" fill="#831843"/><g fill="none" stroke="#6aaeff" stroke-width="3" class="move"><path d="M98 160q12 18 0 36M110 150q20 28 0 56"/><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="61" y="254">som</text><text x="198" y="254">luz</text><text x="326" y="254">cenário</text></g></svg>
+'''
+[[visuais]]
+id = "faixas"
+secao = "rodar"
+titulo = "A espera é a do caminho mais lento"
+como = "Faixas de tempo. Cada barra é uma tarefa, do minuto em que começa ao que termina. O pacote só começa quando a última das três acaba."
+alt = "Três barras começam no minuto zero e duram 2, 8 e 5 minutos; a quarta barra vai do minuto 8 ao 11"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke="#334155" stroke-width="1.5"><path d="M106 20V208M210 20V208M314 20V208M392 20V208"/></g><g fill="#e6edf3" font-size="16"><text x="8" y="50">estilo</text><text x="8" y="96">testes</text><text x="8" y="142">varredura</text><text x="8" y="188">pacote</text></g><g><rect x="106" y="30" width="52" height="30" rx="5" fill="#6aaeff"/><rect x="106" y="76" width="208" height="30" rx="5" fill="#facc15"/><rect x="106" y="122" width="130" height="30" rx="5" fill="#c084fc"/><rect x="314" y="168" width="78" height="30" rx="5" fill="#34d399"/></g><g fill="#0f1419" font-size="16" font-weight="700" text-anchor="middle"><text x="132" y="51">2</text><text x="210" y="97">8</text><text x="171" y="143">5</text><text x="353" y="189">3</text></g><g fill="#a9b7c6" font-size="15" text-anchor="middle"><text x="106" y="230">0</text><text x="210" y="230">4</text><text x="314" y="230">8</text><text x="386" y="230">11</text></g><path d="M314 106V168" stroke="#facc15" stroke-width="3" stroke-dasharray="5 4"/></svg>
+'''

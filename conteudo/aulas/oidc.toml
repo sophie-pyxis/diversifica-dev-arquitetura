@@ -1,0 +1,179 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Em vez de guardar uma chave da nuvem, a esteira prova quem é a cada tarefa e recebe um acesso que vence logo. A segurança passa a depender da condição escrita na nuvem: quem, exatamente, pode entrar."
+imagine = """
+Você organiza um festival. Poderia entregar uma cópia da chave do portão a cada pessoa que trabalha lá. Quem sair do time continua com a chave, e ninguém sabe quantas cópias existem.
+
+O outro jeito é o ingresso com nome, portão e horário, impresso na hora. Na entrada, alguém confere se quem emitiu é de confiança e se os dados batem com a lista. No fim da noite, o papel não abre mais nada. Se a lista disser "qualquer pessoa da empresa", porém, o ingresso bonito não ajuda.
+"""
+
+[preveja]
+intro = "**OIDC**, sigla de OpenID Connect, é um padrão para provar identidade com um token assinado, assunto das aulas de login. Aqui quem prova é a tarefa, não uma pessoa. O campo `sub` diz de qual repositório e de qual ambiente ela veio. O modelo compara os dados como a nuvem faria; ele não verifica assinatura nem fala com nuvem nenhuma."
+codigo = '''
+confianca = {"aud": "nuvem-exemplo", "sub": "repo:alameda/extrato:environment:producao"}
+tarefas = {
+    "publicação aprovada": "repo:alameda/extrato:environment:producao",
+    "ramo de teste": "repo:alameda/extrato:ref:refs/heads/tela-nova",
+    "outro repositório": "repo:alameda/portal:environment:producao",
+}
+for nome, sub in tarefas.items():
+    token = {"aud": "nuvem-exemplo", "sub": sub, "validade_min": 10}
+    aceito = all(token[campo] == valor for campo, valor in confianca.items())
+    print(f"{nome}: {'acesso curto' if aceito else 'recusado'}")
+'''
+pergunta = "Quantas das três tarefas recebem acesso: 1, 2 ou 3?"
+resposta = "Uma: a publicação aprovada. O ramo de teste é do repositório certo, mas não passou pelo ambiente de produção. O outro repositório usa o ambiente certo, mas é outro repositório."
+
+[rodar]
+intro = "Olhe `token` e `confianca` em cada volta. O acesso só sai quando todos os campos pedidos batem por inteiro."
+
+[[linhas]]
+n = 1
+faz = "Escreve a condição na nuvem: para quem é o token e quem pode usá-lo."
+porque = "`aud` evita que um token feito para outro serviço seja aceito aqui."
+[[linhas]]
+n = 2
+faz = "Abre a lista de tarefas que pedem acesso."
+porque = "Cada uma traz o `sub` que o GitHub montaria."
+[[linhas]]
+n = 3
+faz = "Uma tarefa que passou pelo ambiente de produção."
+porque = "Ela só chega aqui depois da aprovação, assunto da aula anterior sobre ambientes."
+[[linhas]]
+n = 4
+faz = "Uma tarefa de um ramo, sem ambiente."
+porque = "O `sub` mostra o ramo no lugar do ambiente."
+[[linhas]]
+n = 5
+faz = "Uma tarefa de outro repositório da mesma organização."
+porque = "Ser da mesma empresa não dá direito de mexer no extrato."
+[[linhas]]
+n = 7
+faz = "Percorre as tarefas."
+porque = "A nuvem decide a cada pedido, sem lembrar do anterior."
+[[linhas]]
+n = 8
+faz = "Monta o token da tarefa."
+porque = "Ele é criado para aquela tarefa e vence em minutos."
+[[linhas]]
+n = 9
+faz = "Compara todos os campos da condição."
+porque = "`all` só dá verdadeiro se nenhum campo falhar."
+[[linhas]]
+n = 10
+faz = "Mostra a decisão."
+porque = "Quem é aceito recebe uma credencial temporária, e nada fica guardado no repositório."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tirou as chaves da nuvem dos repositórios e passou a usar OIDC, com um papel por repositório e por ambiente. A restrição: nenhuma credencial de produção pode durar mais que a tarefa que a usa. O preço é manter as condições de confiança em dia quando um repositório muda de nome ou de formato."
+validade = """
+**O destino não aceita OIDC.** Alguns sistemas antigos só conhecem usuário e senha. Aí a chave fica em um cofre, com troca automática e o menor alcance possível.
+
+**O formato do `sub` mudou.** Repositórios criados depois de 15 de julho de 2026 usam por padrão um formato com os números de identificação do dono e do repositório. A condição precisa seguir o formato que o seu repositório usa.
+"""
+[[arquitetura.opcoes]]
+nome = "OIDC com condição exata"
+ganha = "Nada para vazar do repositório, e o acesso vence com a tarefa."
+custa = "Configurar a confiança em cada nuvem e conferir as condições."
+motivo = "Escolhida: atende o limite de duração e liga o acesso à aprovação."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chave longa guardada como segredo"
+ganha = "Funciona com qualquer destino em poucos minutos."
+custa = "Quem escreve no repositório alcança a chave, e alguém precisa trocá-la."
+motivo = "Recusada: a chave vale meses, e a regra pede minutos."
+[[arquitetura.opcoes]]
+nome = "Permissão fixa na máquina da esteira"
+ganha = "Nenhuma credencial passa pelo fluxo."
+custa = "Toda tarefa que roda naquela máquina herda o acesso."
+motivo = "Recusada: um teste de ramo teria o mesmo poder da publicação."
+
+[quebre]
+intro = "Para não cadastrar um repositório de cada vez, alguém escreveu a condição com um curinga. A função `fnmatchcase` compara textos em que `*` vale por qualquer sequência."
+codigo = '''
+from fnmatch import fnmatchcase
+
+condicao = "repo:alameda/*"
+pedidos = [
+    "repo:alameda/extrato:environment:producao",
+    "repo:alameda/prototipo-da-semana:ref:refs/heads/ideia",
+]
+for sub in pedidos:
+    print(fnmatchcase(sub, condicao), sub)
+'''
+ler = "Os dois mostram `True`. Um protótipo criado nesta semana, sem revisão nem aprovação, recebe o papel que publica o extrato. Nenhuma chave vazou. A porta é que ficou larga demais."
+conserto = '''
+from fnmatch import fnmatchcase
+
+condicao = "repo:alameda/extrato:environment:producao"
+pedidos = [
+    "repo:alameda/extrato:environment:producao",
+    "repo:alameda/prototipo-da-semana:ref:refs/heads/ideia",
+]
+for sub in pedidos:
+    print(fnmatchcase(sub, condicao), sub)
+'''
+porque = "O nome exato fecha a porta para outros repositórios. O ambiente no fim liga o acesso à aprovação: sem passar pelo ambiente, o `sub` é outro. Complete com um papel que só faz o necessário, porque o OIDC resolve quem entra, e não o que a pessoa pode fazer lá dentro."
+
+[agora]
+pedido = "O repositório `extrato` foi recriado em agosto de 2026 e passou a usar o formato novo: `repo:DONO@NÚMERO/REPO@NÚMERO:environment:AMBIENTE`. Escreva a função que monta o `sub` nos dois formatos e descubra por que a publicação parou."
+dica = "Receba os números como opcionais. Quando eles existem, entram depois de `@`. Compare o resultado com a condição antiga e com a nova."
+solucao = '''
+def montar_sub(dono, repo, ambiente, ids=None):
+    if ids:
+        dono, repo = f"{dono}@{ids[0]}", f"{repo}@{ids[1]}"
+    return f"repo:{dono}/{repo}:environment:{ambiente}"
+
+
+recebido = montar_sub("alameda", "extrato", "producao", ids=(123, 456))
+antiga = montar_sub("alameda", "extrato", "producao")
+nova = "repo:alameda@123/extrato@456:environment:producao"
+print(recebido)
+print("Condição antiga aceita?", recebido == antiga)
+print("Condição nova aceita?", recebido == nova)
+'''
+explica = "A condição antiga espera um texto que não chega mais. O formato novo fecha uma brecha: se alguém apagar um repositório e outra pessoa criar um com o mesmo nome, o número será diferente e o acesso não passa. Antes de escrever a condição, veja qual formato o seu repositório emite."
+
+[lembrar]
+resumo = "Troque a chave guardada por uma prova curta, e escreva a condição com nome e sobrenome."
+[[lembrar.perguntas]]
+p = "O que `id-token: write` permite?"
+r = "Que a tarefa peça o token de identidade. Ela não ganha escrita em nada por causa disso. Dê a permissão só à tarefa que publica."
+[[lembrar.perguntas]]
+p = "Com OIDC, ainda é preciso cuidar de quem edita o fluxo?"
+r = "Sim. Quem muda o fluxo muda o que a tarefa faz com o acesso. Exija revisão da pasta `.github/workflows`."
+[[lembrar.perguntas]]
+p = "Por que usar um papel por ambiente?"
+r = "Para que a tarefa de teste não consiga tocar na produção, mesmo que o código dela tenha um defeito."
+
+[[fontes]]
+tipo = "norma"
+texto = "Jones, Bradley e Sakimura (2015), RFC 7519, JSON Web Token (JWT)"
+url = "https://doi.org/10.17487/RFC7519"
+apoia = "O formato do token e o significado dos campos `iss`, `sub`, `aud` e `exp`. DOI 10.17487/RFC7519."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: OpenID Connect"
+url = "https://docs.github.com/en/actions/concepts/security/openid-connect"
+apoia = "A troca do token da tarefa por um acesso temporário da nuvem."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: referência do OIDC"
+url = "https://docs.github.com/en/actions/reference/security/oidc"
+apoia = "Os formatos de `sub`, com ambiente e com ramo, e o formato com números para repositórios criados depois de 15 de julho de 2026."
+[[visuais]]
+id = "ingresso"
+secao = "imagine"
+titulo = "A chave copiada dura para sempre; o ingresso vence hoje"
+como = "Ilustração. À esquerda, três cópias de uma chave sem dono. À direita, um ingresso com nome, portão e hora diante da catraca."
+alt = "Três chaves iguais penduradas ao lado de um ingresso com nome, portão e horário que se aproxima de uma catraca"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M18 44H124" stroke="#8a5a35" stroke-width="8"/><g fill="none" stroke="#fb8b8b" stroke-width="6"><circle cx="36" cy="72" r="13"/><circle cx="72" cy="72" r="13"/><circle cx="108" cy="72" r="13"/></g><path d="M36 85v68h13M36 137h10M72 85v68h13M72 137h10M108 85v68h13M108 137h10" fill="none" stroke="#fb8b8b" stroke-width="6"/><text x="72" y="196" text-anchor="middle" font-size="16" fill="#fca5a5">quantas cópias?</text><path d="M146 24V236" stroke="#334155" stroke-width="2"/><g class="move"><path d="M166 74h126v24a10 10 0 000 20v26H166v-26a10 10 0 000-20z" fill="#facc15"/><g fill="#1d2630" font-size="16"><text x="184" y="96" font-weight="700">extrato</text><text x="184" y="117">portão 2</text><text x="184" y="137">até 22h</text></g><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="3s" repeatCount="indefinite"/></g><g stroke="#34d399" stroke-width="5" fill="#173a30"><rect x="334" y="66" width="36" height="112" rx="6"/></g><path d="M334 122h-20" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><circle cx="352" cy="86" r="7" fill="#34d399"/><text x="270" y="208" text-anchor="middle" font-size="16" fill="#a7f3d0">confere e deixa passar</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "rodar"
+titulo = "Uma prova curta vira um acesso curto"
+como = "Sequência. Leia de cima para baixo. A tarefa nunca guarda uma chave; ela pede a prova e a troca."
+alt = "A tarefa pede o token ao GitHub, recebe o token assinado, mostra à nuvem e recebe acesso temporário"
+spec = '''{"type":"sequence","title":"","represents":"a troca de identidade","width":640,"tipos":{"app":"Quem pede","platform":"Quem atesta","gold":"Quem decide"},"participants":[{"id":"t","label":"Tarefa","kind":"app"},{"id":"g","label":"GitHub","kind":"platform"},{"id":"n","label":"Nuvem","kind":"gold"}],"messages":[{"from":"t","to":"g","label":"quem sou eu?","kind":"sync"},{"from":"g","to":"t","label":"token assinado","kind":"return"},{"from":"t","to":"n","label":"mostra o token","kind":"sync"},{"from":"n","to":"t","label":"acesso de minutos","kind":"return"}]}'''

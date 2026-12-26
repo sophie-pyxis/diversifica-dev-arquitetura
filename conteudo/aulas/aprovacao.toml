@@ -1,0 +1,194 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um ambiente protegido segura a tarefa até alguém autorizado aprovar. Peça essa pausa onde um erro custa caro; nos outros lugares, deixe as verificações automáticas decidirem."
+imagine = """
+Em uma farmácia, curativo e sabonete ficam na prateleira, e você pega sozinho. O remédio de uso controlado fica atrás do balcão: a farmacêutica confere a receita, registra e só então entrega.
+
+Se até o sabonete exigisse receita, a fila daria a volta no quarteirão, e a farmacêutica passaria a carimbar sem ler. A pausa protege porque é rara e porque quem confere não é a mesma pessoa que pede.
+"""
+
+[preveja]
+intro = "O programa imita um ambiente protegido do GitHub. Cada ambiente diz de qual ramo aceita publicação e quem pode revisar. A quarta informação do pedido é quem aprovou. A regra de não aprovar o próprio pedido precisa ser ligada no GitHub; aqui ela já vale."
+codigo = '''
+regras = {"teste": ("qualquer", []), "producao": ("main", ["Ana", "Bia"])}
+pedidos = [
+    ("teste", "tela-nova", "Ana", None),
+    ("producao", "tela-nova", "Ana", "Bia"),
+    ("producao", "main", "Ana", "Ana"),
+    ("producao", "main", "Ana", "Bia"),
+]
+for ambiente, ramo, autora, aprovou in pedidos:
+    ramo_aceito, revisoras = regras[ambiente]
+    ramo_ok = ramo_aceito in ("qualquer", ramo)
+    revisao_ok = not revisoras or (aprovou in revisoras and aprovou != autora)
+    print(f"{ambiente}, {ramo}, {aprovou}: {'segue' if ramo_ok and revisao_ok else 'para'}")
+'''
+pergunta = "Quantos dos quatro pedidos seguem: 1, 2 ou 3?"
+resposta = "Dois: o primeiro e o último. O segundo veio de um ramo que a produção não aceita, mesmo com aprovação. No terceiro, Ana aprovou o próprio pedido."
+
+[rodar]
+intro = "Olhe `ramo_ok` e `revisao_ok` em cada volta. Os dois precisam ser verdadeiros, e cada pedido recusado falha em um motivo diferente."
+
+[[linhas]]
+n = 1
+faz = "Define a regra de cada ambiente: ramo aceito e quem revisa."
+porque = "O ambiente de teste não tem pausa, porque um erro nele não atinge ninguém de fora."
+[[linhas]]
+n = 2
+faz = "Abre a lista de pedidos."
+porque = "Cada um traz ambiente, ramo, autora e quem aprovou."
+[[linhas]]
+n = 3
+faz = "Teste, de um ramo qualquer, sem aprovação."
+porque = "É o caso comum, dezenas de vezes por dia."
+[[linhas]]
+n = 4
+faz = "Produção, a partir de um ramo que ainda não foi juntado."
+porque = "A aprovação não conserta a origem errada."
+[[linhas]]
+n = 5
+faz = "Produção, com Ana aprovando o que ela mesma pediu."
+porque = "Ela está na lista de quem revisa, então só a regra de autoria a impede."
+[[linhas]]
+n = 6
+faz = "Produção, do ramo principal, com outra pessoa aprovando."
+porque = "É o caminho completo."
+[[linhas]]
+n = 8
+faz = "Percorre os pedidos."
+porque = "O sistema aplica a mesma regra a todos, a qualquer hora."
+[[linhas]]
+n = 9
+faz = "Busca a regra do ambiente."
+porque = "A regra mora no ambiente, e não no pedido."
+[[linhas]]
+n = 10
+faz = "Confere o ramo."
+porque = "Só o que passou pela revisão do código chega à produção."
+[[linhas]]
+n = 11
+faz = "Confere a revisão."
+porque = "Sem revisoras na regra, segue direto. Com revisoras, exige alguém da lista que não seja a autora."
+[[linhas]]
+n = 12
+faz = "Mostra a decisão."
+porque = "No GitHub, ela fica no histórico de implantações."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, pede aprovação só na produção, por uma pessoa diferente de quem iniciou a publicação. Mudanças que se desfazem com um botão vão sem pausa. A restrição: a equipe faz 40 publicações por dia e tem duas pessoas para revisar. O preço é manter a classificação de risco e pagar o plano Enterprise do GitHub, que libera esse recurso em repositórios privados."
+validade = """
+**A aprovação virou reflexo.** Se quase tudo é aprovado em segundos, a pausa não está protegendo ninguém. Aumente a automação ou reduza os casos.
+
+**O plano mudou.** Em 26 de dezembro de 2026, nos planos Free, Pro e Team do GitHub, revisão obrigatória em ambiente só existe para repositórios públicos.
+
+**Uma norma pediu mais.** Se a regra da instituição exigir duas aprovações, um ambiente do GitHub sozinho não atende: ele aceita até seis revisores, e a aprovação de um deles já libera.
+"""
+[[arquitetura.opcoes]]
+nome = "Aprovação só na produção, por risco"
+ganha = "Atenção humana onde o erro custa caro."
+custa = "Critério de risco escrito e revisto."
+motivo = "Escolhida: duas pessoas conseguem ler de verdade o que chega a elas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aprovação em todos os ambientes"
+ganha = "Parece mais seguro e agrada a quem audita à primeira vista."
+custa = "Centenas de pausas por dia, lidas por ninguém."
+motivo = "Recusada: a fila atrasa o teste, que é onde os defeitos deveriam aparecer."
+[[arquitetura.opcoes]]
+nome = "Combinar por mensagem no chat"
+ganha = "Nada a configurar."
+custa = "O sistema não impede quem esquecer, e o registro se perde na conversa."
+motivo = "Recusada: um combinado não segura uma publicação às três da manhã."
+
+[quebre]
+intro = "A proteção foi configurada no ambiente `producao`. O fluxo abaixo publica em produção, mas o arquivo esqueceu de dizer isso. O programa imita a decisão do serviço."
+codigo = '''
+import yaml
+
+protegidos = ["producao"]
+fluxo = yaml.safe_load("""
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps: [{run: ./scripts/publicar.sh producao}]
+""")
+for nome, tarefa in fluxo["jobs"].items():
+    espera = tarefa.get("environment") in protegidos
+    print(f"{nome}: {'espera aprovação' if espera else 'publica sem esperar'}")
+'''
+ler = "A tarefa `publica sem esperar`. A palavra `producao` está no comando, e o GitHub não lê o sentido dos seus comandos. A proteção só vale para a tarefa que declara `environment`."
+conserto = '''
+import yaml
+
+protegidos = ["producao"]
+fluxo = yaml.safe_load("""
+jobs:
+  publicar:
+    environment: producao
+    runs-on: ubuntu-latest
+    steps: [{run: ./scripts/publicar.sh producao}]
+""")
+for nome, tarefa in fluxo["jobs"].items():
+    espera = tarefa.get("environment") in protegidos
+    print(f"{nome}: {'espera aprovação' if espera else 'publica sem esperar'}")
+'''
+porque = "Uma linha liga a tarefa à proteção. Para que ninguém a apague sem ser visto, faça duas coisas: exija revisão da pasta `.github/workflows` e guarde a credencial de produção no próprio ambiente. Assim, a tarefa sem `environment` também fica sem acesso."
+
+[agora]
+pedido = "A equipe faz 40 publicações por dia: 34 reversíveis, 5 médias e 1 que mexe em dados. Cada aprovação bem feita leva 6 minutos. Compare aprovar tudo com aprovar só as duas últimas classes, em horas de trabalho por dia."
+dica = "Some a quantidade das classes que pedem aprovação, multiplique por 6 e divida por 60."
+solucao = '''
+por_dia = {"reversível": 34, "média": 5, "mexe em dados": 1}
+politicas = {
+    "aprovar tudo": ["reversível", "média", "mexe em dados"],
+    "aprovar por risco": ["média", "mexe em dados"],
+}
+for politica, classes in politicas.items():
+    pausas = sum(por_dia[c] for c in classes)
+    print(f"{politica}: {pausas} pausas, {pausas * 6 / 60:.1f} horas por dia")
+'''
+explica = "Aprovar tudo pediria 4 horas por dia de leitura atenta. Na prática, ninguém dá esse tempo, e a aprovação vira carimbo. Por risco, são 36 minutos, que cabem no dia. Os números são inventados; use os do seu histórico."
+
+[lembrar]
+resumo = "Pausa rara, feita por outra pessoa e aplicada pelo sistema."
+[[lembrar.perguntas]]
+p = "Quem administra o repositório pode pular a regra?"
+r = "Por padrão, sim. O GitHub permite desligar esse desvio no ambiente. Desligue e acompanhe os registros."
+[[lembrar.perguntas]]
+p = "Quando os segredos do ambiente ficam disponíveis?"
+r = "Só depois da aprovação, para a tarefa que declara aquele ambiente."
+[[lembrar.perguntas]]
+p = "Quanto tempo um pedido pode esperar?"
+r = "Até 30 dias, segundo a documentação lida em 26 de dezembro de 2026. Um pedido parado há dias merece ser refeito, porque o contexto mudou."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "O princípio da separação de privilégio: um mecanismo que pede duas chaves é mais robusto do que o que pede uma. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do GitHub: implantações e ambientes"
+url = "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments"
+apoia = "Revisores, ramos permitidos, segredos do ambiente, desvio de administradores e diferenças entre planos."
+[[fontes]]
+tipo = "tecnica"
+texto = "DORA, Streamlining change approval"
+url = "https://dora.dev/capabilities/streamlining-change-approval/"
+apoia = "Tratar todas as mudanças do mesmo jeito torna a revisão ineficiente, e a aprovação funciona melhor como revisão entre pares."
+[[visuais]]
+id = "farmacia"
+secao = "imagine"
+titulo = "Prateleira aberta para o comum, balcão para o arriscado"
+como = "Ilustração. À esquerda, itens que você pega sozinho. À direita, o frasco de tampa vermelha fica atrás do balcão, com a farmacêutica."
+alt = "Prateleira com caixas ao alcance da mão e um balcão com uma farmacêutica segurando uma receita ao lado de um frasco"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g stroke="#8a5a35" stroke-width="7"><path d="M18 90H168M18 158H168M18 222H168"/></g><g stroke="#0f1419" stroke-width="2"><rect x="28" y="46" width="34" height="40" rx="4" fill="#6aaeff"/><rect x="70" y="56" width="42" height="30" rx="4" fill="#34d399"/><rect x="120" y="46" width="34" height="40" rx="4" fill="#facc15"/><rect x="28" y="118" width="48" height="36" rx="4" fill="#f472b6"/><rect x="86" y="118" width="30" height="36" rx="4" fill="#6aaeff"/><rect x="124" y="118" width="34" height="36" rx="4" fill="#c084fc"/><rect x="28" y="184" width="40" height="34" rx="4" fill="#34d399"/><rect x="78" y="184" width="36" height="34" rx="4" fill="#facc15"/><rect x="122" y="184" width="34" height="34" rx="4" fill="#f472b6"/></g><g><circle cx="278" cy="72" r="24" fill="#8a5a35"/><path d="M252 74q-4-38 26-38t26 38q-8-20-26-20t-26 20z" fill="#1c1410"/><path d="M240 160q0-58 38-58t38 58z" fill="#e6edf3"/><path d="M278 114v20M268 124h20" stroke="#15803d" stroke-width="6"/></g><g transform="rotate(-6 232 128)"><rect x="210" y="104" width="38" height="48" rx="3" fill="#f3ead2"/><path d="M217 116h24M217 126h24M217 136h14" stroke="#8a6d3b" stroke-width="3"/></g><rect x="334" y="118" width="32" height="42" rx="5" fill="#fef3c7"/><rect x="338" y="106" width="24" height="14" rx="3" fill="#dc2626"/><rect x="196" y="160" width="190" height="62" rx="6" fill="#5b3f28" stroke="#8a5a35" stroke-width="4"/><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="93" y="248">pegue sozinho</text><text x="291" y="248">outra pessoa confere</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "A tarefa só ganha acesso depois da aprovação"
+como = "Estados. Comece no círculo branco. A recusa e a aprovação são os dois finais da espera."
+alt = "A tarefa espera; se for aprovada, recebe os segredos e publica; se for recusada, termina sem publicar"
+spec = '''{"type":"state","title":"","represents":"a vida de uma publicação","states":[{"id":"e","label":"Esperando","col":0,"row":0,"initial":true},{"id":"a","label":"Com acesso","col":1,"row":0},{"id":"p","label":"Publicada","col":1,"row":1,"final":true},{"id":"r","label":"Recusada","col":0,"row":1,"final":true}],"transitions":[{"from":"e","to":"a","label":"aprovada"},{"from":"a","to":"p","label":"publica"},{"from":"e","to":"r","label":"negada"}]}'''
