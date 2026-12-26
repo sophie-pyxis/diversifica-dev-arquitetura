@@ -183,7 +183,7 @@ def ilustracoes(chave: str) -> list[dict]:
         {
             "id": f"arte-{x['id']}", "secao": x["secao"], "imagem": f"artigos/{x['id']}.webp",
             "largura": x["largura"], "altura": x["altura"], **x[IDIOMA],
-            "credito": t("credito_arte", titulo=arts[x["artigo"]]["titulo"], url=arts[x["artigo"]]["url"]),
+            "credito": t("credito_arte", titulo=arts[x["artigo"]]["titulo_en" if IDIOMA == "en" else "titulo"], url=arts[x["artigo"]]["url"]),
         }
         for x in mapa.imagens()
         if x["aula"] == chave

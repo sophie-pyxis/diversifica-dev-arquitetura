@@ -147,7 +147,7 @@
     const abertos = niveis.map((n) => n.open);
     itens.forEach(([li]) => li.classList.toggle('feita', feitas.has(li.dataset.aula)));
     const p = document.querySelector('.progresso');
-    p.textContent = T.progresso(itens.filter(([li]) => li.classList.contains('feita')).length, p.dataset.total);
+    p.textContent = T.progresso(itens.filter(([li]) => li.classList.contains('feita')).length, Number(p.dataset.total).toLocaleString(document.documentElement.lang));
     busca.oninput = () => {
       const termos = limpo(busca.value).split(/\s+/).filter(Boolean);
       let n = 0;

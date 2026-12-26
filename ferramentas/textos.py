@@ -114,7 +114,7 @@ TEXTOS: dict[str, dict[str, str]] = {
         "pt": "Um caminho iluminado sobe de um computador pequeno até uma cidade, com o título Do primeiro print à arquitetura",
     },
     "credito_arte": {
-        "en": "Illustration from [an article by Sophie Pyxis]({url}), in Portuguese: {titulo}",
+        "en": "Illustration from an article by Sophie Pyxis, in Portuguese: [{titulo}]({url})",
         "pt": "Ilustração do artigo de Sophie Pyxis: [{titulo}]({url})",
     },
     "autoria": {
