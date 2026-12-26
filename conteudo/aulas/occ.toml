@@ -1,0 +1,233 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Delta, ninguém tranca a tabela para gravar. Cada um prepara a mudança e, só no fim, confere se alguém mudou os mesmos arquivos antes. Se mudou, a gravação falha e precisa ser refeita com os dados novos."
+imagine = """
+No corredor do prédio há um prego para cada folha de escala: folha 1, folha 2, folha 3. A folha nova sempre vai no próximo prego vazio.
+
+Ana e Bento copiam a folha 1 e levam para casa. Cada um muda a escala de segunda. Ana volta antes e pendura a folha 2. Quando Bento chega, o prego 2 está ocupado. Ele precisa ler a folha da Ana antes de continuar: se ela mexeu na mesma segunda, a versão dele já não serve.
+"""
+
+[preveja]
+intro = """
+Duas pessoas abrem a mesma tabela na versão 0. A banca 1 da feira tem 10 vagas. Ana reserva 3. Depois Bento tenta reservar 4, ainda com a fotografia antiga na mão.
+
+Este jeito de trabalhar se chama **controle otimista de concorrência**: aposta que não haverá conflito e confere no final.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import CommitFailedError
+
+write_deltalake("feira", pa.table({"banca": [1, 2], "vagas": [10, 10]}))
+ana = DeltaTable("feira")
+bento = DeltaTable("feira")
+ana.update(predicate="banca = 1", updates={"vagas": "vagas - 3"})
+try:
+    bento.update(predicate="banca = 1", updates={"vagas": "vagas - 4"})
+except CommitFailedError:
+    print("Bento: alguém gravou antes de mim")
+final = DeltaTable("feira").to_pyarrow_table(engine="datafusion").sort_by("banca")
+print("vagas:", final["vagas"].to_pylist())
+'''
+pergunta = "Quantas vagas a banca 1 mostra no fim: 3, 6 ou 7?"
+resposta = "Mostra 7. A reserva da Ana valeu: 10 - 3. A do Bento foi recusada por inteiro. Se o Delta aceitasse, a banca mostraria 6, e a reserva da Ana teria sumido."
+
+[rodar]
+intro = "Olhe a caixa Disco na linha 8 e na linha 10. Só um commit novo aparece. A tentativa do Bento não vira versão."
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Monta a tabela da feira."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "Cada `DeltaTable` guarda a versão em que foi aberta."
+[[linhas]]
+n = 3
+faz = "Traz o erro de commit recusado."
+porque = "Para tratar só o conflito e deixar outros erros aparecerem."
+[[linhas]]
+n = 5
+faz = "Cria a tabela com duas bancas em um arquivo."
+porque = "As duas linhas moram no mesmo arquivo. Isso vai importar no desafio."
+[[linhas]]
+n = 6
+faz = "Ana abre a tabela na versão 0."
+porque = "É a cópia que ela leva para casa."
+[[linhas]]
+n = 7
+faz = "Bento abre a mesma versão 0."
+porque = "Ninguém precisou esperar. Ler não tranca nada."
+[[linhas]]
+n = 8
+faz = "Ana reserva 3 vagas e cria a versão 1."
+porque = "O arquivo antigo sai da lista e entra um novo, com 7 vagas na banca 1."
+[[linhas]]
+n = 9
+faz = "Abre um bloco que aceita uma recusa."
+porque = "Conflito é um acontecimento normal quando várias pessoas gravam."
+[[linhas]]
+n = 10
+faz = "Bento tenta reservar 4 vagas com a fotografia da versão 0."
+porque = "Ele calcula 10 - 4 e, antes de publicar, o pacote vê que a versão 1 já existe e trocou o arquivo que ele leu."
+[[linhas]]
+n = 11
+faz = "Captura a recusa."
+porque = "O commit falhou inteiro. A tabela não ficou pela metade."
+[[linhas]]
+n = 12
+faz = "Avisa que houve conflito."
+porque = "Avisar é só o começo. No trabalho, este é o lugar de tentar de novo."
+[[linhas]]
+n = 13
+faz = "Lê o estado atual, em ordem de banca."
+porque = "Uma leitura nova pega a versão mais recente."
+[[linhas]]
+n = 14
+faz = "Mostra as vagas das duas bancas."
+porque = "A banca 2 continua com 10. A banca 1 tem o resultado de uma reserva só."
+
+[quebre]
+intro = "O mesmo conflito, em um programa que nunca pensou nele."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("feira", pa.table({"banca": [1, 2], "vagas": [10, 10]}))
+ana, bento = DeltaTable("feira"), DeltaTable("feira")
+ana.update(predicate="banca = 1", updates={"vagas": "vagas - 3"})
+bento.update(predicate="banca = 1", updates={"vagas": "vagas - 4"})
+'''
+ler = """
+A mensagem diz `Commit failed: a concurrent transactions added new data` e pede para refazer a operação com os dados novos. É o que devemos fazer.
+
+Ela também sugere baixar o nível de isolamento. Cuidado: isso não resolve a causa. A conta do Bento usou um número velho.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import CommitFailedError
+
+write_deltalake("feira", pa.table({"banca": [1, 2], "vagas": [10, 10]}))
+ana, bento = DeltaTable("feira"), DeltaTable("feira")
+ana.update(predicate="banca = 1", updates={"vagas": "vagas - 3"})
+for tentativa in range(1, 4):
+    try:
+        bento.update(predicate="banca = 1", updates={"vagas": "vagas - 4"})
+        print("reservado na tentativa", tentativa)
+        break
+    except CommitFailedError:
+        bento = DeltaTable("feira")
+final = bento.to_pyarrow_table(engine="datafusion").sort_by("banca")
+print("vagas:", final["vagas"].to_pylist())
+'''
+porque = "O segredo está em abrir a tabela de novo antes de repetir. A segunda tentativa calcula 7 - 4 e chega a 3. O número de tentativas tem limite, para um conflito constante aparecer em vez de rodar para sempre."
+
+[agora]
+pedido = "Mostre dois casos em que as duas pessoas gravam **sem** conflito, mesmo com a fotografia velha: as duas só acrescentam linhas; e cada uma muda uma banca que está em um arquivo diferente."
+dica = "Para acrescentar, passe a tabela aberta para `write_deltalake(ana, dados, mode=\"append\")`. Para separar em arquivos, grave cada banca em um commit."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def banca(numero):
+    return pa.table({"banca": [numero], "vagas": [10]})
+
+write_deltalake("feira", banca(1))
+ana, bento = DeltaTable("feira"), DeltaTable("feira")
+write_deltalake(ana, banca(2), mode="append")
+write_deltalake(bento, banca(3), mode="append")
+print("depois dos acréscimos:", DeltaTable("feira").count(), "bancas")
+
+ana, bento = DeltaTable("feira"), DeltaTable("feira")
+ana.update(predicate="banca = 1", updates={"vagas": "vagas - 3"})
+bento.update(predicate="banca = 2", updates={"vagas": "vagas - 4"})
+final = DeltaTable("feira").to_pyarrow_table(engine="datafusion").sort_by("banca")
+print("vagas:", final["vagas"].to_pylist())
+'''
+explica = "Quem só acrescenta não leu nada que possa ter mudado. E mudanças em arquivos diferentes não se cruzam. O conflito aqui é por **arquivo**: com as duas bancas no mesmo arquivo, até mexer em bancas diferentes falharia. Na Databricks, sob certas condições, a conferência chega à linha."
+
+[lembrar]
+resumo = "Prepare, confira, publique. Se perdeu a vez, leia de novo e refaça."
+[[lembrar.perguntas]]
+p = "O que garante que só um dos dois cria a versão 11?"
+r = "A criação do arquivo `11.json` só dá certo se ele ainda não existir. O armazenamento precisa oferecer essa operação, ou um serviço à parte precisa coordenar."
+[[lembrar.perguntas]]
+p = "Uma exclusão longa e uma inserção começam juntas, e a inserção termina antes. A exclusão falha?"
+r = "Depende do nível de isolamento. Na Databricks, no padrão `WriteSerializable`, ela conclui e as linhas novas ficam. Em `Serializable`, ela falha e precisa ser refeita. O `deltalake` 1.7, usado aqui, também recusa."
+[[lembrar.perguntas]]
+p = "Seu trabalho falha com conflito toda noite. Tentar de novo resolve?"
+r = "Esconde. Veja no histórico quem grava no mesmo horário. Separe os horários, os arquivos ou as partições. A repetição é para o conflito raro."
+[[lembrar.perguntas]]
+p = "O Delta é a melhor escolha para vender ingresso com milhares de reservas por segundo?"
+r = "Em geral, não. Cada reserva viraria um commit, e a taxa de commits é limitada pelo tempo de criar um arquivo no log. Um banco transacional trata a disputa por linha."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem uma carga de mudanças a cada 5 minutos e uma correção diária na mesma tabela. A decisão é tratar o conflito com até três novas tentativas, sempre relendo a tabela, e mover a correção para um horário calmo. O preço é que uma carga pode demorar o dobro quando perde a vez."
+validade = """
+Reveja se mais de 1 em cada 20 cargas precisar de nova tentativa, um limite escolhido pela equipe neste caso. Aí o conflito deixou de ser raro, e a aposta otimista fica cara.
+
+Reveja também se a operação não puder ser repetida com segurança. Nesse caso, resolva a repetição primeiro.
+"""
+[[arquitetura.opcoes]]
+nome = "Tentar de novo, com limite e releitura"
+ganha = "Ninguém espera quando não há conflito."
+custa = "Trabalho refeito quando há."
+motivo = "Escolhida: são poucas gravações por hora e raramente tocam os mesmos arquivos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma fila com um único programa que grava"
+ganha = "O conflito some, porque só existe uma mão."
+custa = "Mais uma peça para operar, e ela vira gargalo."
+motivo = "Recusada por enquanto: é a saída se os conflitos virarem rotina."
+[[arquitetura.opcoes]]
+nome = "Baixar o isolamento para a gravação passar"
+ganha = "O erro desaparece da tela."
+custa = "Uma mudança calculada com dado velho pode entrar."
+motivo = "Recusada: em valores de dinheiro, o silêncio é pior do que o erro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kung e Robinson (1981), On optimistic methods for concurrency control"
+url = "https://doi.org/10.1145/319566.319567"
+apoia = "A ideia de trabalhar sem trancar e conferir antes de confirmar, para quando conflitos são raros. DOI 10.1145/319566.319567."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: controle de concorrência"
+url = "https://docs.delta.io/concurrency-control/"
+apoia = "As três etapas, ler, gravar e validar, e os tipos de conflito."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: níveis de isolamento"
+url = "https://docs.databricks.com/aws/en/optimizations/isolation/isolation-levels"
+apoia = "O padrão `WriteSerializable` e o caso da exclusão com inserção ao mesmo tempo. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: concorrência por linha"
+url = "https://docs.databricks.com/aws/en/optimizations/isolation/row-level-concurrency"
+apoia = "As condições para o conflito ser por linha: tabela sem partição, com vetores de exclusão e versão 14.3 LTS ou mais nova. Página atualizada em 23 de dezembro de 2026."
+
+[[visuais]]
+id = "pregos"
+secao = "imagine"
+titulo = "O prego 2 só aceita uma folha"
+como = "Ilustração. Ana já pendurou a folha 2. Bento segura outra folha 2 e encontra o prego ocupado. Ele terá de ler a dela antes de preparar a folha 3."
+alt = "Mural com três pregos numerados. Os pregos 1 e 2 têm folhas, e o 3 está vazio. À direita, uma pessoa segura outra folha com o número 2 e um X vermelho"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="24" width="262" height="150" rx="8" fill="#8a5a35"/><rect x="24" y="34" width="242" height="130" fill="#b98a57"/><g><rect x="36" y="58" width="62" height="84" rx="3" fill="#f3ead2"/><rect x="114" y="58" width="62" height="84" rx="3" fill="#f3ead2"/><g stroke="#a9987a" stroke-width="3"><path d="M44 104h46M44 116h46M44 128h30M122 116h46M122 128h30"/></g><path d="M122 104h46" stroke="#34a06f" stroke-width="5"/><g font-size="24" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="67" y="92">1</text><text x="145" y="92">2</text></g></g><g fill="#cbd5e1" stroke="#1d2630" stroke-width="1.5"><circle cx="67" cy="54" r="6"/><circle cx="145" cy="54" r="6"/><circle cx="223" cy="54" r="6"/></g><text x="223" y="92" font-size="24" fill="#6b4428" text-anchor="middle">3</text><text x="145" y="196" font-size="16" fill="#34d399" text-anchor="middle">folha da Ana</text><g><circle cx="338" cy="92" r="20" fill="#c98f63"/><path d="M318 90q0-24 20-24t20 24q-8-12-20-12t-20 12z" fill="#2b1d14"/><path d="M306 190v-40q0-32 32-32t32 32v40z" fill="#6aaeff"/><path d="M314 140l-22 14" stroke="#c98f63" stroke-width="10" stroke-linecap="round"/></g><g class="move"><rect x="252" y="124" width="50" height="66" rx="3" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="277" y="152" font-size="22" font-weight="700" fill="#1d2630" text-anchor="middle">2</text><path d="M268 164l18 16M286 164l-18 16" stroke="#d14545" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;-12 -6;0 0" dur="2.6s" repeatCount="indefinite"/></g><text x="318" y="216" font-size="16" fill="#fb8b8b" text-anchor="middle">Bento: ocupado</text></svg>
+'''
+[[visuais]]
+id = "disputa"
+secao = "linhas"
+titulo = "Quem chega depois confere antes de publicar"
+como = "Sequência. O tempo desce. Os dois leem a mesma versão, e a recusa só aparece na última etapa."
+alt = "Sequência entre Ana, o log e Bento: os dois leem a versão 0; Ana cria a versão 1; Bento tenta criar a versão 1 e recebe conflito"
+spec = '''{"type":"sequence","title":"","represents":"duas gravações na mesma versão","width":640,"tipos":{"app":"Pessoa","platform":"Registro","external":"Outra pessoa"},"participants":[{"id":"a","label":"Ana","kind":"app"},{"id":"l","label":"_delta_log","kind":"platform"},{"id":"b","label":"Bento","kind":"external"}],"messages":[{"from":"a","to":"l","label":"lê a versão 0","kind":"sync"},{"from":"b","to":"l","label":"lê a versão 0","kind":"sync"},{"from":"a","to":"l","label":"cria 1.json","kind":"sync"},{"from":"b","to":"l","label":"tenta 1.json","kind":"sync"},{"from":"l","to":"b","label":"conflito","kind":"return"}]}'''
+[[visuais]]
+id = "pares"
+secao = "lembrar"
+titulo = "O que lê pode conflitar; o que só acrescenta, não"
+como = "Mapa de duas operações ao mesmo tempo, no padrão da Databricks e sem conferência por linha. Casa vazia: nunca conflita. Casa com 1: pode conflitar."
+alt = "Mapa: as casas de inserir com inserir e de inserir com mudar estão vazias; só a casa de mudar com mudar tem o número 1"
+spec = '''{"type":"heatmap","title":"","represents":"conflito possível entre pares","rows":["Inserir","Mudar ou apagar"],"cols":["Inserir","Mudar ou apagar"],"values":[[0,0],[0,1]]}'''

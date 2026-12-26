@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "`MERGE` compares the rows that arrive with the ones that already exist, by a key. What matches is updated, what does not is inserted, all in a single commit."
+imagine = """
+The office of a swimming school receives a list with the new levels for the class. For each name, someone looks up the member number in the drawer. If the card exists, they correct the level. If it does not, they open a card.
+
+If the same list arrives twice, the second pass does no harm: the cards are already there, with the right level. The trouble starts when the **list** has the same person twice.
+"""
+
+[preveja]
+intro = "The table has three people. The list that arrived changes the level of member 2 and brings in member 4, who is new. The code applies the same list twice, as happens when a load crashes and is run again."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def apply(updates):
+    joined = DeltaTable("swimmers").merge(
+        updates, "target.member = new.member", source_alias="new", target_alias="target"
+    )
+    summary = joined.when_matched_update_all().when_not_matched_insert_all().execute()
+    return summary["num_target_rows_updated"], summary["num_target_rows_inserted"]
+
+write_deltalake("swimmers", pa.table({"member": [1, 2, 3], "level": [1, 1, 2]}))
+updates = pa.table({"member": [2, 4], "level": [3, 1]})
+for turn in ["first time", "second time"]:
+    changed, added = apply(updates)
+    print(f"{turn}: {changed} updated, {added} inserted")
+print("people in the class:", DeltaTable("swimmers").count())
+'''
+pergunta = "After applying the same list twice, how many people are in the class: 4, 5 or 7?"
+resposta = "Four. The first time, member 2 was updated and member 4 came in. The second time both already existed, so there were two updates and no insertions. With a plain `append`, the class would have 7 rows."
+
+[rodar]
+intro = "Compare the two lines on the screen. The work differs from one time to the next, and the final result does not."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "It builds the class and the list."
+[[linhas]]
+n = 2
+faz = "Brings in the Delta pieces."
+porque = "`DeltaTable` has the `merge` method."
+[[linhas]]
+n = 4
+faz = "Creates the function that applies a list."
+porque = "We are going to call it twice, to imitate a repeated load."
+[[linhas]]
+n = 5
+faz = "Opens the class and starts the merge."
+porque = "Opening it inside the function guarantees the latest version on each call."
+[[linhas]]
+n = 6
+faz = "Says what the source is, what the condition is and which alias each side has."
+porque = "The **key** is the member number. The choice of key decides what counts as the same person. A name would not do: two people can share one."
+[[linhas]]
+n = 8
+faz = "If it matched, update everything; if not, insert everything. Then run."
+porque = "Nothing happens before `execute()`. Both rules go into the same commit."
+[[linhas]]
+n = 9
+faz = "Returns how many rows changed and how many came in."
+porque = "These numbers are the first proof that the load did what you expected. Keep them for every run."
+[[linhas]]
+n = 11
+faz = "Creates the class with three people."
+porque = "This is version 0."
+[[linhas]]
+n = 12
+faz = "Builds the list that arrived."
+porque = "Member 2 already exists. Member 4 does not."
+[[linhas]]
+n = 13
+faz = "Repeats the application."
+porque = "In real life, a network that drops halfway does this."
+[[linhas]]
+n = 14
+faz = "Applies it and keeps both numbers."
+porque = "Each call creates a version of the table, even when the content stays the same."
+[[linhas]]
+n = 15
+faz = "Shows what happened."
+porque = "The second time updates 2 rows with the same values."
+[[linhas]]
+n = 16
+faz = "Counts the people."
+porque = "Four: repeating duplicated nobody."
+
+[quebre]
+intro = "Now the list has member 5, who is new, **twice**: once at 9 am with level 1 and again at 11 am with level 2."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("swimmers", pa.table({"member": [1, 2], "level": [1, 1]}))
+updates = pa.table({"member": [5, 5], "level": [1, 2]})
+joined = DeltaTable("swimmers").merge(
+    updates, "target.member = new.member", source_alias="new", target_alias="target"
+)
+joined.when_matched_update_all().when_not_matched_insert_all().execute()
+swimmers = DeltaTable("swimmers").to_pyarrow_table(engine="datafusion")
+print("rows for member 5:", swimmers["member"].to_pylist().count(5))
+'''
+ler = """
+There was no error, and member 5 appears twice. `MERGE` compared each row of the list with the table. Neither found a match, and both went in.
+
+If the repeated member already existed in the table, there would be an error, because two rows would compete for the same card. The silent case is the new person. `MERGE` avoids duplicates against the table, not inside the list.
+"""
+conserto = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("swimmers", pa.table({"member": [1, 2], "level": [1, 1]}))
+updates = pa.table({"member": [5, 5], "hour": [9, 11], "level": [1, 2]})
+single = duckdb.sql(
+    "SELECT member, arg_max(level, hour) AS level FROM updates GROUP BY member"
+).to_arrow_table()
+joined = DeltaTable("swimmers").merge(
+    single, "target.member = new.member", source_alias="new", target_alias="target"
+)
+joined.when_matched_update_all().when_not_matched_insert_all().execute()
+swimmers = DeltaTable("swimmers").to_pyarrow_table(engine="datafusion")
+print("rows for member 5:", swimmers["member"].to_pylist().count(5))
+'''
+porque = "Leave one row per key **before** the `MERGE`. `arg_max(level, hour)` takes the level at the latest hour. The rule for which row wins has to be a decision, not an accident: here, the newest."
+
+[agora]
+pedido = "A late list, from 8 am, arrives after the table already has the change from 10 am. Make the `MERGE` update only when the arriving row is **newer**, and show that the late one does not spoil the card."
+dica = "`when_matched_update_all(predicate=\"new.hour > target.hour\")` adds a condition."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def apply(member, hour, level):
+    updates = pa.table({"member": [member], "hour": [hour], "level": [level]})
+    joined = DeltaTable("swimmers").merge(
+        updates, "target.member = new.member", source_alias="new", target_alias="target"
+    )
+    joined = joined.when_matched_update_all(predicate="new.hour > target.hour")
+    joined.when_not_matched_insert_all().execute()
+    swimmers = DeltaTable("swimmers").to_pyarrow_table(engine="datafusion")
+    print(f"the one from {hour}:00 arrived:", swimmers.to_pylist())
+
+write_deltalake("swimmers", pa.table({"member": [2], "hour": [9], "level": [1]}))
+apply(2, 10, 3)
+apply(2, 8, 1)
+'''
+explica = "The change from 10 am went in and the one from 8 am was ignored. Now the order of arrival does not matter, only the time of the event. Notice that the late row was not inserted either: it matched the card, it only failed the condition."
+
+[lembrar]
+resumo = "The right key in the table, one row per key in the list."
+[[lembrar.perguntas]]
+p = "I changed 8 rows in a table of 1 billion. Does `MERGE` write 8 rows?"
+r = "Usually far more. Parquet files do not change, so each file touched is rewritten whole. Deletion vectors reduce this in engines that know how to use them."
+[[lembrar.perguntas]]
+p = "How do you make a large `MERGE` cheaper?"
+r = "Help it rule files out: put a known filter in the condition, such as the date, and keep the table clustered by the key or by something that follows the key."
+[[lembrar.perguntas]]
+p = "What does `WHEN NOT MATCHED BY SOURCE` do?"
+r = "It deals with rows of the table that were not in the list. With a delete, the table becomes a copy of the list. Use it only if the list is complete: with a partial list, it deletes the rest."
+[[lembrar.perguntas]]
+p = "What should you check after each `MERGE`?"
+r = "Rows updated, inserted and deleted, and whether the key is still unique. Three numbers and one query catch most mistakes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: update, delete and merge rows"
+url = "https://docs.delta.io/delta-update/"
+apoia = "The clauses of `MERGE`, the error when several source rows compete for one row, and the performance advice."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation for delta-rs: merging tables by key"
+url = "https://delta-io.github.io/delta-rs/latest/usage/merging-tables/"
+apoia = "The methods used in the lesson, in the `deltalake` package."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "Why updating a table of immutable files calls for transactions and for swapping whole files. DOI 10.14778/3415478.3415560."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "Those with a card are corrected; those without get one"
+como = "Illustration. On the left, the list that arrived. On the right, the drawer of cards. The yellow arrow corrects card 2; the green arrow opens card 4."
+alt = "A list with the lines 2, level 3 and 4, level 1. Arrows take line 2 to card 2, which changes from level 1 to 3, and line 4 to a new card"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="14" y="62" width="126" height="140" rx="6" fill="#f3ead2"/><rect x="52" y="52" width="50" height="18" rx="5" fill="#8b98a8"/><g fill="#1d2630" font-size="17"><text x="28" y="96" font-weight="700">Arrived</text><text x="28" y="130">2: level 3</text><text x="28" y="172">4: level 1</text></g><path d="M28 140h96" stroke="#c9b98f" stroke-width="2"/><g fill="#6b4428"><rect x="230" y="18" width="156" height="238" rx="8"/></g><g font-size="17" fill="#1d2630"><rect x="242" y="30" width="132" height="44" rx="4" fill="#e9d8b4"/><text x="254" y="58">1: level 1</text><rect x="242" y="84" width="132" height="54" rx="4" fill="#fff3b0" stroke="#facc15" stroke-width="4"/><text x="254" y="106" fill="#6b5a1a" text-decoration="line-through">2: level 1</text><text x="254" y="129" font-weight="700">2: level 3</text><rect x="242" y="148" width="132" height="44" rx="4" fill="#e9d8b4"/><text x="254" y="176">3: level 2</text><rect x="242" y="202" width="132" height="44" rx="4" fill="#d3f5e4" stroke="#34d399" stroke-width="4"/><text x="254" y="230" font-weight="700">4: level 1</text></g><g fill="none" stroke-width="3"><path d="M140 124H186V111H228" stroke="#facc15"/><path d="M140 166H186V224H228" stroke="#34d399" stroke-dasharray="7 5"/></g><path d="M226 104v14l12-7z" fill="#facc15"/><path d="M226 217v14l12-7z" fill="#34d399"/><g font-size="15"><text x="146" y="98" fill="#facc15">updates</text><text x="146" y="248" fill="#34d399">inserts</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 124H186V111H228"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M140 166H186V224H228"/></circle></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "linhas"
+titulo = "Each arriving row has two possible destinations"
+como = "Tree. Start with the arriving row. The key decides the branch, and the result is one commit with both things."
+alt = "Tree: row from the list; key exists leads to updating the row; key does not exist leads to inserting the row"
+spec = '''{"type":"tree","title":"","represents":"the destination of each row in the list","tipos":{"source":"Source","decision":"Comparison","gold":"Result"},"nodes":[{"id":"l","label":"Row in the list","kind":"source"},{"id":"s","label":"Key exists","parent":"l","kind":"decision"},{"id":"n","label":"Key is new","parent":"l","kind":"decision"},{"id":"u","label":"Update","parent":"s","kind":"gold"},{"id":"i","label":"Insert","parent":"n","kind":"gold"}]}'''

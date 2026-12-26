@@ -1,0 +1,181 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In an incident, the first goal is to stop the harm. The cause can wait. For that, each person needs to know their role, and someone needs to write down what happened and when."
+imagine = """
+The lights go out in a packed restaurant. If everyone runs to the fuse box, nobody talks to the customers and two people flip the same switch.
+
+It works better like this: one person coordinates, another works on the fuse box, another goes from table to table. First you turn on the torches. Finding out which appliance tripped the power can wait until after dinner.
+"""
+
+[preveja]
+intro = "A new version made payments slow at a fictional bank. This is the timeline, with invented minutes."
+codigo = '''
+timeline = [
+    (0, "impact", "payments start to fail"),
+    (9, "detection", "alarm goes off for Davi"),
+    (12, "roles", "Iara commands, Davi operates, Noemi communicates"),
+    (15, "notice", "status page: slow payments"),
+    (26, "mitigation", "back to the previous version"),
+    (95, "cause", "an index was missing from the table"),
+]
+when = {kind: minute for minute, kind, event in timeline}
+for minute, kind, event in timeline:
+    print(f"{minute:>2} min, {kind}: {event}")
+print("to detect:", when["detection"], "min")
+print("to mitigate:", when["mitigation"], "min")
+print("cause before mitigation?", when["cause"] < when["mitigation"])
+'''
+pergunta = "At which minute did people stop being hurt by the failure: 9, 26 or 95?"
+resposta = "At minute 26, when the previous version came back. The cause only appeared at 95. If the team had waited for it, the harm would have lasted 69 minutes longer."
+
+[rodar]
+intro = "Follow the minutes. Look for the line where people stopped being hurt by the failure and the line where the cause became known."
+
+[[linhas]]
+n = 1
+faz = "Starts the timeline."
+porque = "It is written during the incident, and not from memory the next day."
+[[linhas]]
+n = 2
+faz = "Minute 0: payments start to fail."
+porque = "The impact almost always starts before anyone notices."
+[[linhas]]
+n = 3
+faz = "Minute 9: the alarm goes off."
+porque = "Those nine minutes are the detection time."
+[[linhas]]
+n = 4
+faz = "Minute 12: the roles are said out loud."
+porque = "Iara coordinates, Davi works on the system and Noemi informs the people outside."
+[[linhas]]
+n = 5
+faz = "Minute 15: the first notice goes out."
+porque = "People who use the service would rather know the problem is recognised than keep trying."
+[[linhas]]
+n = 6
+faz = "Minute 26: the team goes back to the previous version."
+porque = "Going back is familiar and quick. You do not need to understand the defect."
+[[linhas]]
+n = 7
+faz = "Minute 95: the cause appears."
+porque = "With the service up, there is time to investigate calmly."
+[[linhas]]
+n = 9
+faz = "Builds a dictionary from type to minute."
+porque = "That way the sums do not depend on the position in the list."
+[[linhas]]
+n = 10
+faz = "Goes through the events."
+porque = "The order is the order of the clock."
+[[linhas]]
+n = 11
+faz = "Shows the minute, the type and the event."
+porque = "Event and time, without judgement. The analysis comes later."
+[[linhas]]
+n = 12
+faz = "Shows the time to detect."
+porque = "If it is long, the investment goes into alarms."
+[[linhas]]
+n = 13
+faz = "Shows the time to stop the harm."
+porque = "If it is long, the investment goes into a quick way back."
+[[linhas]]
+n = 14
+faz = "Compares the cause with the mitigation."
+porque = "To mitigate is to reduce the harm. Here it came 69 minutes before anyone understood the defect."
+
+[quebre]
+intro = "Nobody took command. Davi went back to version 41. A minute later, Caio saw 41 running, thought the release had failed and released 42 again. Version 42 is the faulty one."
+codigo = '''
+service = {"version": 42}
+changes = [("Davi", 10, 41), ("Caio", 11, 42)]
+for person, minute, version in changes:
+    service["version"] = version
+    print(f"{minute} min, {person} released {version}")
+print("running:", service["version"])
+'''
+ler = """
+No line fails. Both people acted quickly and with good intentions, and the service ended up on version 42, the faulty one.
+
+The sign is in the list: two pairs of hands on the same part, one minute apart and with no conversation.
+"""
+conserto = '''
+service = {"version": 42}
+operator = "Davi"
+changes = [("Davi", 10, 41), ("Caio", 11, 42)]
+for person, minute, version in changes:
+    if person != operator:
+        print(f"{minute} min, {person} proposes {version} to the commander")
+        continue
+    service["version"] = version
+    print(f"{minute} min, {person} released {version}")
+print("running:", service["version"])
+'''
+porque = "During the incident, only the operator touches the system. Everyone else makes proposals to the commander. The rule costs a few seconds per change and stops one fix from undoing another."
+
+[agora]
+pedido = "Noemi promised a public notice every 30 minutes for as long as the incident lasted. It started at minute 0 and ended at minute 110. Using the list of notices, show the **gaps** that broke the promise, including the start and the end."
+dica = "Add 0 at the beginning and 110 at the end of the list. Compare each item with the next one using `zip`."
+solucao = '''
+notices = [15, 40, 85, 100]
+promise = 30
+marks = [0] + notices + [110]
+for before, after in zip(marks, marks[1:]):
+    wait = after - before
+    if wait > promise:
+        print(f"from minute {before} to {after}: {wait} min with no news")
+print("longest wait:", max(b - a for a, b in zip(marks, marks[1:])), "min")
+'''
+explica = "There were 45 minutes of silence between 40 and 85. It happens often: the team is busy and thinks there is nothing new. \"We are still investigating, next update at 3 pm\" is already news for someone waiting."
+
+[lembrar]
+resumo = "Coordinate, act, communicate and write it down. First stop the harm, then find the cause."
+[[lembrar.perguntas]]
+p = "What does the person in command of the incident do?"
+r = "They coordinate, hand out the roles and keep the incident document. Until a role is handed on, it belongs to them. Ideally, they do not work on the system at the same time."
+[[lembrar.perguntas]]
+p = "Why go back a version before finding the cause?"
+r = "Because every minute of searching is a minute of harm. There is an exception: when going back could make things worse, as with a database change that has already written data in the new format."
+[[lembrar.perguntas]]
+p = "What changes if it is a security incident?"
+r = "You need to preserve evidence before wiping or recreating machines, and to call in the people who look after security and legal matters. There may be a legal deadline for reporting it."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST SP 800-61, revision 3, April 2025"
+url = "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+apoia = "The current version for security incidents. It treats the response as part of risk management and replaces revision 2, from 2012."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 9: Incident Response"
+url = "https://sre.google/workbook/incident-response/"
+apoia = "The command, operations and communications roles, and cases in which they worked or were missing."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 14: Managing Incidents"
+url = "https://sre.google/sre-book/managing-incidents/"
+apoia = "The living incident document and a clearly stated handover of command."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ghosh and others (2022), How to fight production incidents? An empirical study on a large-scale cloud service"
+url = "https://doi.org/10.1145/3542929.3563482"
+apoia = "A study of serious incidents and their reviews in a large service: causes, detection and mitigation. DOI 10.1145/3542929.3563482."
+
+[[visuais]]
+id = "papeis"
+secao = "imagine"
+titulo = "Three roles, three places"
+como = "Illustration. In the centre, the person who coordinates, with a clipboard. On the left, the one working on the fuse box. On the right, the one talking to the tables. The dots are messages."
+alt = "Three people in a restaurant with no power: one at the fuse box, one in the centre with a clipboard and one next to a table"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="196" width="400" height="64" fill="#0f1419"/><rect x="14" y="58" width="50" height="76" rx="5" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g fill="#94a3b8"><rect x="24" y="70" width="12" height="20" rx="2"/><rect x="42" y="70" width="12" height="20" rx="2"/><rect x="24" y="100" width="12" height="20" rx="2"/></g><rect x="42" y="100" width="12" height="20" rx="2" fill="#fb8b8b"/><g fill="#6aaeff"><circle cx="96" cy="94" r="17"/><path d="M72 196v-50q0-28 24-28t24 28v50z"/><path d="M78 132L58 114l6-8 24 18z"/></g><g fill="#facc15"><circle cx="200" cy="76" r="19"/><path d="M172 196v-62q0-32 28-32t28 32v62z"/></g><rect x="184" y="132" width="34" height="42" rx="3" fill="#efe6d0"/><path d="M190 144h22M190 154h22M190 164h14" stroke="#6b5135" stroke-width="2.5"/><g fill="#34d399"><circle cx="296" cy="94" r="17"/><path d="M272 196v-50q0-28 24-28t24 28v50z"/></g><path d="M330 158h60M360 158v38" stroke="#8a6a45" stroke-width="7"/><g><path d="M354 156v-18h12v18z" fill="#e6edf3"/><path d="M360 118q9 12 0 20-9-8 0-20z" fill="#facc15"/></g><path d="M124 82H176M224 82H272" stroke="#a9bdd3" stroke-width="2.5" stroke-dasharray="6 5"/><g fill="#e6edf3"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 82H176"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M224 82H272"/></circle></g><g text-anchor="middle" font-size="17" font-weight="700"><text x="80" y="224" fill="#6aaeff">operates</text><text x="200" y="224" fill="#facc15">commands</text><text x="312" y="224" fill="#34d399">informs</text></g></svg>
+'''
+[[visuais]]
+id = "relogio"
+secao = "rodar"
+titulo = "The harm stopped 69 minutes before the cause appeared"
+como = "Timeline, from left to right, in minutes. The red band is the time people were being hurt. The blue band is investigation with the service up."
+alt = "A red band from minute 0 to 26, with the alarm at 9, and a blue band from 26 to 95, when the cause appears"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="20" y="86" width="95" height="38" fill="#fb8b8b"/><rect x="115" y="86" width="251" height="38" fill="#6aaeff"/><g font-size="16" font-weight="700" fill="#14181d" text-anchor="middle"><text x="76" y="111">harm</text><text x="240" y="111">investigation</text></g><g stroke="#e6edf3" stroke-width="2"><path d="M20 72V138M53 62V124M115 72V138M366 72V138"/></g><g font-size="16" fill="#e6edf3"><text x="38" y="54">alarm: 9</text><text x="20" y="160">0</text><text x="115" y="160" text-anchor="middle">26: roll back</text><text x="380" y="160" text-anchor="end">95: cause</text></g><path d="M20 182H366" stroke="#64748b" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M20 182H366"/></circle></svg>
+'''

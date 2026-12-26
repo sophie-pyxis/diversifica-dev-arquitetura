@@ -1,0 +1,183 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The review after an incident looks for the conditions that let the mistake happen. Its worth lies in what changes afterwards: actions with an owner, a deadline and proof, linked to each condition."
+imagine = """
+On Sunday, the neighbourhood volleyball team lost because the ball fell between two players. Saying "it was Rute's fault" ends the conversation and does not stop the next ball.
+
+Watching the video calmly shows something else: both shouted "mine", the hall was noisy and nobody had agreed who covered that corner. Agreeing on the corner changes the next match, whoever is on court.
+"""
+
+[preveja]
+intro = "Davi deleted a table in the wrong environment at a fictional bank. The team wrote down three conditions and three actions."
+codigo = '''
+conditions = [
+    "the script did not ask for the environment",
+    "the test and production screens looked the same",
+    "the backup had never been restored",
+]
+actions = [
+    {"change": "script asks for the environment", "condition": 0, "team": "data", "proof": "pipeline test"},
+    {"change": "be more careful", "condition": 1, "team": "", "proof": ""},
+    {"change": "restore every month", "condition": 2, "team": "platform", "proof": "record"},
+]
+strong = [a for a in actions if a["team"] and a["proof"]]
+covered = {a["condition"] for a in strong}
+for n, text in enumerate(conditions):
+    status = "has an action" if n in covered else "OPEN"
+    print(f"{status}: {text}")
+'''
+pergunta = "Which condition stays open: the script, the identical screens or the backup?"
+resposta = "The identical screens. There is an action written for them, \"be more careful\", but with no team and no proof. In practice, the next person will see the same two screens."
+
+[rodar]
+intro = "Look at which actions go into `strong`. Then find the condition left with none."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of conditions."
+porque = "A condition is something in the system that helped the mistake become harm. There is almost always more than one."
+[[linhas]]
+n = 2
+faz = "The script did not ask which environment it would run in."
+porque = "Anyone could have gone wrong there."
+[[linhas]]
+n = 3
+faz = "The two screens looked the same."
+porque = "The person at the screen had no way of noticing the difference."
+[[linhas]]
+n = 4
+faz = "The backup had never been tested."
+porque = "It lengthened the time without service."
+[[linhas]]
+n = 6
+faz = "Starts the list of actions."
+porque = "Each action says which condition it wants to change, by its position in the list."
+[[linhas]]
+n = 7
+faz = "An action on the script, with a team and proof."
+porque = "The test shows that the protection exists and is still there."
+[[linhas]]
+n = 8
+faz = "A request for more care."
+porque = "It does not say who does it, or how to tell whether it was done."
+[[linhas]]
+n = 9
+faz = "An action on the backup, with a team and proof."
+porque = "The monthly record shows that the rehearsal took place."
+[[linhas]]
+n = 11
+faz = "Keeps the actions that have a team and proof."
+porque = "An action without both tends to stay on the list for ever."
+[[linhas]]
+n = 12
+faz = "Collects the conditions those actions tackle."
+porque = "A set does not repeat, even with two actions for the same condition."
+[[linhas]]
+n = 13
+faz = "Goes through the conditions with the position of each."
+porque = "The review ends only when every condition has had a decision."
+[[linhas]]
+n = 14
+faz = "Says whether the condition has a strong action."
+porque = "You may accept a condition and change nothing, but it has to be written down with the reason."
+[[linhas]]
+n = 15
+faz = "Shows the status."
+porque = "This is the list the team goes back to the following month."
+
+[quebre]
+intro = "The first version of the review said: cause, Davi; action, remove Davi's access. The action was carried out. A month later, Noemi ran the same script."
+codigo = '''
+no_access = {"Davi"}
+
+def delete_table(person, environment):
+    if person in no_access:
+        return "blocked"
+    return f"table deleted in {environment}"
+
+print("Davi:", delete_table("Davi", "production"))
+print("Noemi:", delete_table("Noemi", "production"))
+'''
+ler = """
+Davi was blocked, and the table disappeared all the same. The action changed one person and left the condition where it was.
+
+When the cause on paper is a name, ask one more question: why did this make sense to the person who was there, with what they knew at the time?
+"""
+conserto = '''
+def delete_table(person, environment, confirmation=""):
+    if environment == "production" and confirmation != "delete in production":
+        return "blocked: type the confirmation"
+    return f"table deleted in {environment}"
+
+print("Davi:", delete_table("Davi", "production"))
+print("Noemi:", delete_table("Noemi", "production"))
+print("Noemi:", delete_table("Noemi", "test"))
+'''
+porque = "The protection applies to anyone and appears at the moment of the mistake. It does not solve everything: someone in a hurry can type the confirmation without reading it. That is why the tested backup stays on the list."
+
+[agora]
+pedido = "One month later, follow up. With the fixed date of 26 December 2026, show which actions are **overdue**, by how many days, and how many have been completed."
+dica = "Subtract two `datetime.date` values and read `.days`. Only what has not been done yet counts as overdue."
+solucao = '''
+from datetime import date
+
+today = date(2026, 12, 26)
+actions = [
+    ("script asks for the environment", "data", date(2026, 12, 5), True),
+    ("different colour in production", "platform", date(2026, 12, 12), False),
+    ("restore every month", "platform", date(2027, 1, 10), False),
+]
+for text, team, deadline, done in actions:
+    if not done and deadline < today:
+        print(f"overdue by {(today - deadline).days} days: {text} ({team})")
+completed = sum(done for _, _, _, done in actions)
+print(f"completed: {completed} of {len(actions)}")
+'''
+explica = "One action is 14 days overdue, and it is the one about the identical screens. The question for the team is what pushed the action aside, rather than why they failed. If it is not worth the effort, close it with the reason written down."
+
+[lembrar]
+resumo = "Replace \"who got it wrong?\" with \"what let the mistake through?\" and leave with an action, a team, a deadline and proof."
+[[lembrar.perguntas]]
+p = "Does a blameless review mean that nobody answers for anything?"
+r = "No. The team answers for the actions and the deadlines. What goes is the search for a person to punish, because it makes others hide what they know. Bad faith is a different matter, with a different process."
+[[lembrar.perguntas]]
+p = "Why is \"be more careful\" a weak action?"
+r = "Because it depends on nobody ever being distracted, cannot be checked and leaves the condition as it was for the next person."
+[[lembrar.perguntas]]
+p = "When should you hold a review?"
+r = "Agree on it beforehand. Common criteria are people affected, data lost, a hurried rollback, late detection or a large share of the error budget spent."
+
+[[fontes]]
+tipo = "tese"
+texto = "Allspaw (2015), Trade-Offs Under Pressure: Heuristics and Observations Of Teams Resolving Internet Service Outages, Lund University"
+url = "https://lup.lub.lu.se/student-papers/search/publication/8084520"
+apoia = "A master's dissertation that observes how people reason while they resolve a service outage."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fischhoff (1975), Hindsight is not equal to foresight: The effect of outcome knowledge on judgment under uncertainty"
+url = "https://doi.org/10.1037/0096-1523.1.3.288"
+apoia = "Knowing the outcome changes our judgement of what could have been foreseen. DOI 10.1037/0096-1523.1.3.288."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 15: Postmortem Culture"
+url = "https://sre.google/sre-book/postmortem-culture/"
+apoia = "Blameless reviews, criteria set before the incident and actions that prevent a repeat."
+
+[[visuais]]
+id = "quadra"
+secao = "imagine"
+titulo = "The ball fell where nothing had been agreed"
+como = "Illustration. The court seen from above. Each player covers the area in her colour. The yellow dot lands in the strip that belongs to nobody."
+alt = "Half a court seen from above with two coloured areas and, between them, a striped strip where the ball lands"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="24" y="30" width="352" height="180" fill="#5a4326" stroke="#e6edf3" stroke-width="3"/><rect x="24" y="30" width="146" height="180" fill="#6aaeff" opacity=".35"/><rect x="230" y="30" width="146" height="180" fill="#34d399" opacity=".35"/><path d="M170 60L200 30M170 90L230 30M170 120L230 60M170 150L230 90M170 180L230 120M170 210L230 150M200 210L230 180" stroke="#fb8b8b" stroke-width="2"/><path d="M18 30H382" stroke="#e6edf3" stroke-width="7" stroke-dasharray="4 4"/><g><circle cx="98" cy="130" r="22" fill="#6aaeff"/><circle cx="98" cy="126" r="11" fill="#14181d"/><circle cx="302" cy="130" r="22" fill="#34d399"/><circle cx="302" cy="126" r="11" fill="#14181d"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="98" y="176">"mine!"</text><text x="302" y="176">"mine!"</text></g><circle cx="200" cy="130" r="12" fill="none" stroke="#facc15" stroke-width="3"/><circle class="pulso" r="9" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M270 14Q240 60 200 130"/></circle><text x="200" y="240" text-anchor="middle" font-size="17" fill="#fb8b8b">nobody's corner</text></svg>
+'''
+[[visuais]]
+id = "condicoes"
+secao = "linhas"
+titulo = "Several conditions add up until they become harm"
+como = "Fishbone. The head is the harm. Each bone is a group of conditions. Removing one of them may change the result."
+alt = "Fishbone with the harm table deleted and four groups: a script that does not ask, identical screens, an untested backup and end-of-day routine"
+spec = '''
+{"type":"fishbone","title":"","represents":"the conditions of the incident","effect":"Table deleted","categories":[{"label":"Script","causes":["Never asks"]},{"label":"Screen","causes":["Same colours"]},{"label":"Backup","causes":["Not rehearsed"]},{"label":"Routine","causes":["End of day"]}]}
+'''

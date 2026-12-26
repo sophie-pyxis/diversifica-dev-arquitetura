@@ -1,0 +1,164 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um percentil diz quanto esperou a pessoa que está em certa posição da fila, do mais rápido ao mais lento. O p99 mostra o atendimento que 1 em cada 100 recebe, e que a média esconde."
+imagine = """
+No posto de saúde, 94 pessoas foram atendidas em até dois minutos na triagem. Seis esperaram muito, duas delas quase uma hora. O cartaz diz "espera média: 3 minutos", e as duas não se reconhecem nele.
+
+Coloque todo mundo em ordem de espera. A pessoa do meio é o **p50**, também chamado mediana. A de número 95 é o **p95**. A de número 99 é o **p99**. Cada uma conta a sua espera de verdade.
+"""
+
+[preveja]
+intro = "São 100 pedidos ao mesmo serviço, em milissegundos."
+codigo = '''
+from math import ceil
+
+tempos = [80] * 60 + [120] * 34 + [900] * 4 + [3000] * 2
+tempos.sort()
+
+def percentil(p):
+    posicao = ceil(p * len(tempos) / 100)
+    return tempos[posicao - 1]
+
+media = sum(tempos) / len(tempos)
+print(f"média: {media:.0f} ms")
+for p in (50, 95, 99):
+    print(f"p{p}: {percentil(p)} ms")
+'''
+pergunta = "A média dá 185 ms. Quanto dá o p99: 185, 900 ou 3000?"
+resposta = "Dá 3000 ms. Em ordem, as posições 99 e 100 são os dois tempos muito lentos. A média, 185, não descreve ninguém: 94 pedidos foram mais rápidos que ela, e 6 foram muito mais lentos."
+
+[rodar]
+intro = "Compare a média com as três linhas seguintes. Procure na lista de tempos se alguém esperou perto de 185 ms."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que arredonda para cima."
+porque = "A posição na fila precisa ser um número inteiro."
+[[linhas]]
+n = 3
+faz = "Cria 100 tempos de resposta, já com repetição."
+porque = "São 60 rápidos, 34 normais, 4 lentos e 2 muito lentos. Os números são inventados."
+[[linhas]]
+n = 4
+faz = "Coloca os tempos em ordem."
+porque = "Percentil é posição. Sem ordem, a posição não diz nada."
+[[linhas]]
+n = 6
+faz = "Cria a função do percentil."
+porque = "Este é o método da posição mais próxima. Há outros, que dão valores um pouco diferentes."
+[[linhas]]
+n = 7
+faz = "Calcula a posição, contando a partir de 1."
+porque = "Com 100 tempos, o p95 fica na posição 95."
+[[linhas]]
+n = 8
+faz = "Devolve o tempo dessa posição."
+porque = "Listas em Python começam em 0, e por isso há o `- 1`."
+[[linhas]]
+n = 10
+faz = "Calcula a média."
+porque = "Ela soma tudo e divide. Dois tempos enormes puxam o resultado para cima."
+[[linhas]]
+n = 11
+faz = "Mostra a média."
+porque = "Nenhum pedido levou esse tempo."
+[[linhas]]
+n = 12
+faz = "Passa pelos três percentis mais usados."
+porque = "O p50 mostra o caso típico; os outros dois mostram a cauda."
+[[linhas]]
+n = 13
+faz = "Mostra cada percentil."
+porque = "A distância entre p50 e p99 conta o tamanho do problema."
+
+[quebre]
+intro = "O serviço tem dois servidores. O painel mostra a média dos dois p99. O servidor `b` recebe menos pedidos e tem um disco com defeito."
+codigo = '''
+from math import ceil
+
+def p99(tempos):
+    return sorted(tempos)[ceil(0.99 * len(tempos)) - 1]
+
+a = [50] * 900
+b = [50] * 60 + [1000] * 40
+print("p99 do serviço:", (p99(a) + p99(b)) / 2)
+'''
+ler = """
+O programa mostra 525.0. Ninguém esperou 525 ms: os tempos são 50 ou 1000. O número também não sabe que `a` atendeu nove vezes mais pedidos.
+
+Percentil calculado não carrega de volta os dados de onde saiu. Por isso não se soma nem se tira média.
+"""
+conserto = '''
+from math import ceil
+
+def p99(tempos):
+    return sorted(tempos)[ceil(0.99 * len(tempos)) - 1]
+
+a = [50] * 900
+b = [50] * 60 + [1000] * 40
+print("p99 do serviço:", p99(a + b))
+'''
+porque = "Junte primeiro, calcule depois. Guardar todos os tempos custa caro; por isso os sistemas guardam contagens por faixa, que podem ser somadas entre servidores. O resultado fica aproximado, com erro do tamanho da faixa."
+
+[agora]
+pedido = "Uma tela chama vários serviços ao mesmo tempo e espera por todos. Cada um responde rápido em 99% das vezes. Mostre a chance de a tela ter **ao menos uma** resposta lenta quando ela chama 1, 5, 20 e 100 serviços. Suponha que um não influencia o outro."
+dica = "Todos serem rápidos é 0,99 multiplicado por si mesmo, uma vez por serviço. A chance pedida é 1 menos isso."
+solucao = '''
+rapido = 0.99
+for servicos in (1, 5, 20, 100):
+    todos_rapidos = rapido ** servicos
+    print(f"chamando {servicos}: {1 - todos_rapidos:.0%} das telas lentas")
+'''
+explica = "Com 100 serviços, 63% das telas esperam por algum lento. O raro de cada serviço vira o normal da tela. Dean e Barroso usam esta mesma conta no artigo citado abaixo. Se as lentidões vierem juntas, por exemplo por dividirem o mesmo banco, a chance será outra."
+
+[lembrar]
+resumo = "Ordene, conte até a posição e leia. A média não tem dono; o percentil tem."
+[[lembrar.perguntas]]
+p = "O que quer dizer p95 igual a 900 ms?"
+r = "Que 95% dos pedidos levaram 900 ms ou menos. Os outros 5% levaram pelo menos isso."
+[[lembrar.perguntas]]
+p = "Por que não se tira a média do p99 de vários servidores?"
+r = "Porque cada p99 perdeu a forma da distribuição e o tamanho do grupo. Junte os tempos, ou as contagens por faixa, e calcule de novo."
+[[lembrar.perguntas]]
+p = "Quando o p99 é um número ruim para decidir?"
+r = "Quando há poucos pedidos. Com 50 pedidos, o p99 é o pior deles, e um caso só muda o resultado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Por que a cauda de cada servidor domina quando um pedido depende de muitos. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "cientifica"
+texto = "Masson, Rim e Lee (2019), DDSketch: A fast and fully-mergeable quantile sketch with relative-error guarantees"
+url = "https://doi.org/10.14778/3352063.3352135"
+apoia = "Uma forma de resumir tempos que pode ser somada entre servidores antes de calcular o percentil. DOI 10.14778/3352063.3352135."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 4: Service Level Objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "Preferir percentis à média, porque os tempos costumam ter uma cauda longa."
+[[fontes]]
+tipo = "oficial"
+texto = "Prometheus, Histograms and summaries"
+url = "https://prometheus.io/docs/practices/histograms/"
+apoia = "Contagens por faixa podem ser somadas; percentis prontos, não."
+
+[[visuais]]
+id = "fila"
+secao = "linhas"
+titulo = "Percentil é um lugar na fila ordenada"
+como = "Ilustração. As barras são os 100 tempos do programa, do menor ao maior. Cada barra junta cinco e mostra o maior deles. As bandeiras marcam as posições 50, 95 e 99. A linha tracejada é a média."
+alt = "Vinte barras em ordem crescente; quase todas são baixas e só a última é muito alta, com bandeiras em p50, p95 e p99 e uma linha de média acima da maioria"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M20 210H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="24" y="205.5" width="13" height="4.5"/><rect x="42" y="205.5" width="13" height="4.5"/><rect x="60" y="205.5" width="13" height="4.5"/><rect x="78" y="205.5" width="13" height="4.5"/><rect x="96" y="205.5" width="13" height="4.5"/><rect x="114" y="205.5" width="13" height="4.5"/><rect x="132" y="205.5" width="13" height="4.5"/><rect x="150" y="205.5" width="13" height="4.5"/><rect x="168" y="205.5" width="13" height="4.5"/><rect x="186" y="205.5" width="13" height="4.5"/><rect x="204" y="205.5" width="13" height="4.5"/><rect x="222" y="205.5" width="13" height="4.5"/></g><g fill="#34d399"><rect x="240" y="203" width="13" height="7"/><rect x="258" y="203" width="13" height="7"/><rect x="276" y="203" width="13" height="7"/><rect x="294" y="203" width="13" height="7"/><rect x="312" y="203" width="13" height="7"/><rect x="330" y="203" width="13" height="7"/></g><rect x="348" y="159" width="13" height="51" fill="#facc15"/><rect x="366" y="40" width="13" height="170" fill="#fb8b8b"/><path d="M20 199.5H346" stroke="#e6edf3" stroke-width="2" stroke-dasharray="6 5"/><text x="24" y="190" font-size="16" fill="#e6edf3">média</text><g stroke-width="2.5" fill="none"><path d="M193 204V120" stroke="#6aaeff"/><path d="M354 158V96" stroke="#facc15"/><path d="M366 48H346" stroke="#fb8b8b"/></g><g font-size="17" font-weight="700" text-anchor="end"><text x="190" y="132" fill="#6aaeff">p50</text><text x="350" y="108" fill="#facc15">p95</text><text x="342" y="54" fill="#fb8b8b">p99</text></g><text x="24" y="238" font-size="16" fill="#a9b7c6">mais rápido</text><text x="380" y="238" text-anchor="end" font-size="16" fill="#a9b7c6">mais lento</text></svg>
+'''
+[[visuais]]
+id = "leque"
+secao = "agora"
+titulo = "Quanto mais chamadas, mais telas lentas"
+como = "Barras. Cada barra é uma tela que chama certa quantidade de serviços. A altura é a porcentagem de telas com ao menos uma resposta lenta."
+alt = "Barras crescentes: 1, 5, 18 e 63 por cento para 1, 5, 20 e 100 serviços"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"telas lentas, em %","x":["1 serviço","5","20","100"],"series":[{"name":"Telas lentas (%)","values":[1,5,18,63]}]}
+'''

@@ -1,0 +1,238 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Uma ordem simples favorece uma coluna só. Z-order e liquid clustering repartem o benefício entre várias. A escolha certa sai das consultas que as pessoas fazem de verdade, e não das colunas que parecem importantes."
+imagine = """
+Uma biblioteca comunitária arrumou os livros por autora. Quem procura uma autora acha na hora. Quem procura por assunto percorre todas as estantes.
+
+Alguém propõe outra planta: o salão dividido em quadras, cada uma com um pedaço do alfabeto **e** um pedaço dos assuntos. Agora toda busca visita algumas quadras. Ninguém tem o melhor caso, e ninguém tem o pior.
+"""
+
+[preveja]
+intro = """
+O **Z-order** cria essa planta com um truque: escreve o dia e a loja em binário e intercala os dígitos, um de cada. Ordenar por esse código deixa perto as linhas próximas nas **duas** colunas.
+
+O código grava 4.096 vendas (64 dias, 64 lojas) em 16 arquivos Delta e conta quantos arquivos seriam abertos para achar o dia 7 e para achar a loja 7.
+"""
+codigo = '''
+from itertools import product
+from tempfile import TemporaryDirectory
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def intercalar(venda):
+    dia, loja = (f"{numero:06b}" for numero in venda)
+    return "".join(d + l for d, l in zip(dia, loja))
+
+def abertos(vendas, coluna):
+    with TemporaryDirectory() as local:
+        for i in range(16):
+            dias, lojas = zip(*vendas[i * 256 : i * 256 + 256])
+            write_deltalake(local, pa.table({"dia": dias, "loja": lojas}), mode="append")
+        return len(DeltaTable(local).file_uris(file_pruning_predicate=[(coluna, "=", 7)]))
+
+por_dia = list(product(range(64), repeat=2))
+em_z = sorted(por_dia, key=intercalar)
+print("ordem por dia | dia:", abertos(por_dia, "dia"), "| loja:", abertos(por_dia, "loja"))
+print("Z-order       | dia:", abertos(em_z, "dia"), "| loja:", abertos(em_z, "loja"))
+'''
+pergunta = "Na ordem por dia, a busca por loja abre os 16 arquivos. Com Z-order, quantos ela abre: 1, 4 ou 16?"
+resposta = "Quatro. A busca por dia piorou, de 1 para 4, e a busca por loja melhorou, de 16 para 4. O Z-order não faz mágica: ele divide a vantagem entre as duas colunas."
+
+[rodar]
+intro = "Compare as duas linhas da tela como uma troca. O que se perde na coluna dia, e o que se ganha na coluna loja?"
+
+[[linhas]]
+n = 1
+faz = "Traz `product`, que gera todos os pares."
+porque = "Queremos cada dia com cada loja."
+[[linhas]]
+n = 2
+faz = "Traz uma pasta temporária."
+porque = "São 16 arquivos por medição, que somem no fim."
+[[linhas]]
+n = 3
+faz = "Traz o PyArrow."
+porque = "Monta as tabelas."
+[[linhas]]
+n = 4
+faz = "Traz as peças do Delta."
+porque = "As estatísticas do log é que decidem o que abrir."
+[[linhas]]
+n = 6
+faz = "Cria a função que calcula o código de uma venda."
+porque = "É o coração do Z-order, em três linhas."
+[[linhas]]
+n = 7
+faz = "Escreve o dia e a loja com seis dígitos binários."
+porque = "Seis dígitos bastam para os números de 0 a 63."
+[[linhas]]
+n = 8
+faz = "Junta os dígitos, um do dia e um da loja, alternados."
+porque = "Os primeiros dígitos dizem a região grossa das duas colunas. Quem concorda neles fica perto."
+[[linhas]]
+n = 10
+faz = "Cria a função que mede uma ordem."
+porque = "Os dados são os mesmos. Só a ordem de gravação muda."
+[[linhas]]
+n = 11
+faz = "Abre uma pasta temporária."
+porque = "Cada medição usa uma tabela nova."
+[[linhas]]
+n = 12
+faz = "Repete para 16 arquivos."
+porque = "Um commit por arquivo deixa a conta fácil de conferir."
+[[linhas]]
+n = 13
+faz = "Pega 256 vendas e separa dias e lojas."
+porque = "`zip(*...)` transforma uma lista de pares em duas sequências."
+[[linhas]]
+n = 14
+faz = "Grava o arquivo."
+porque = "O pacote anota o menor e o maior dia, e a menor e a maior loja."
+[[linhas]]
+n = 15
+faz = "Conta os arquivos que podem ter o valor 7."
+porque = "A contagem usa só o log, como um motor de consulta."
+[[linhas]]
+n = 17
+faz = "Gera os 4.096 pares, em ordem de dia."
+porque = "É a ordem natural de uma tabela que cresce com o tempo."
+[[linhas]]
+n = 18
+faz = "Reordena pelo código intercalado."
+porque = "Cada arquivo passa a cobrir um quadrado de 16 dias por 16 lojas."
+[[linhas]]
+n = 19
+faz = "Mede a ordem por dia."
+porque = "Ótima para dia, péssima para loja."
+[[linhas]]
+n = 20
+faz = "Mede o Z-order."
+porque = "Razoável para as duas."
+
+[quebre]
+intro = "O pacote faz o Z-order com um comando. Alguém o usa em uma tabela partida por dia, com as duas colunas do filtro."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for dia in range(3):
+    vendas = pa.table({"dia": [dia] * 4, "loja": [4, 2, 3, 1]})
+    write_deltalake("vendas", vendas, mode="append", partition_by=["dia"])
+DeltaTable("vendas").optimize.z_order(["dia", "loja"])
+'''
+ler = """
+A mensagem diz `Z-order columns cannot be partition columns` e aponta `dia`. Dentro de uma partição por dia, todas as linhas têm o mesmo dia. Não sobra o que ordenar.
+
+O Z-order trabalha **dentro** de cada partição e nunca junta dados de duas. Partir e depois agrupar pela mesma coluna é pedir a mesma coisa duas vezes.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for dia in range(3):
+    vendas = pa.table({"dia": [dia] * 4, "loja": [4, 2, 3, 1]})
+    write_deltalake("vendas", vendas, mode="append", partition_by=["dia"])
+resumo = DeltaTable("vendas").optimize.z_order(["loja"])
+print("arquivos regravados:", resumo["numFilesAdded"])
+'''
+porque = "A partição cuida do dia, e o Z-order cuida da loja dentro de cada dia. Repare no custo: o comando regravou os três arquivos. Por isso ele é agendado, e não executado a cada carga."
+
+[agora]
+pedido = """
+Escolha a ordem pelas consultas. Em uma semana, a equipe fez 70 buscas por dia e 30 por loja. Some os arquivos abertos em três desenhos, com as medidas da aula: por dia (1 e 16), por loja (16 e 1) e Z-order (4 e 4).
+
+Depois refaça com 95 buscas por dia e 5 por loja. A escolha muda?
+"""
+dica = "O custo de um desenho é buscas por dia vezes o custo de dia, mais buscas por loja vezes o custo de loja."
+solucao = '''
+desenhos = {"por dia": (1, 16), "por loja": (16, 1), "Z-order": (4, 4)}
+for buscas_dia, buscas_loja in [(70, 30), (95, 5)]:
+    custos = {}
+    for nome, (custo_dia, custo_loja) in desenhos.items():
+        custos[nome] = buscas_dia * custo_dia + buscas_loja * custo_loja
+    melhor = min(custos, key=custos.get)
+    print(f"{buscas_dia} por dia, {buscas_loja} por loja: {custos} -> {melhor}")
+'''
+explica = "Com 70 e 30, o Z-order ganha: 400 arquivos contra 550. Com 95 e 5, a ordem simples por dia ganha, com 175. A mesma tabela pede desenhos diferentes para usos diferentes. Guarde a contagem de consultas junto da decisão, para saber quando refazê-la."
+
+[lembrar]
+resumo = "Conte as consultas primeiro. Depois escolha as colunas. Só então escolha a técnica."
+[[lembrar.perguntas]]
+p = "O que o liquid clustering muda em relação ao Z-order?"
+r = "As chaves ficam guardadas na tabela, e o trabalho é incremental. Você pode trocar as chaves sem regravar os dados antigos na hora. No teste local, com o Delta 4.5.0 no Spark 4.3.0, a segunda rodada seguida não regravou nada, e trocar a chave não mexeu em nenhum arquivo."
+[[lembrar.perguntas]]
+p = "Dá para usar os dois na mesma tabela?"
+r = "Não. Uma tabela com liquid clustering recusa Z-order e não pode ter partição."
+[[lembrar.perguntas]]
+p = "Posso pôr seis colunas no agrupamento?"
+r = "No liquid clustering da Databricks, o limite é quatro. No Z-order, cada coluna a mais dilui o efeito. Comece com uma ou duas."
+[[lembrar.perguntas]]
+p = "Agrupei por uma coluna e nada melhorou. O que verificar?"
+r = "Se há estatísticas dela. Por padrão, só as primeiras 32 colunas têm mínimo e máximo no log. Depois, se a consulta filtra mesmo por essa coluna, sem aplicar função nela."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, mede uma semana de consultas: 70% filtram por data, 25% por conta e 5% pelas duas. A tabela é nova e fica na Databricks. A decisão é liquid clustering por data e conta. O preço é gastar computação com manutenção e aceitar que a busca só por data abra mais arquivos do que em uma ordem simples."
+validade = """
+Reveja a cada seis meses, com uma nova contagem. Se quase tudo passar a filtrar por data, uma chave só rende mais.
+
+Reveja também se a gravação sair da Databricks para um motor que não mantém o agrupamento. Em 26 de dezembro de 2026, o `deltalake` 1.7 recusa gravar em tabelas com esse recurso.
+"""
+[[arquitetura.opcoes]]
+nome = "Liquid clustering por data e conta"
+ganha = "Serve aos dois filtros, com manutenção incremental e chaves que podem mudar."
+custa = "Computação de manutenção e um recurso a mais no protocolo."
+motivo = "Escolhida: a tabela é nova, e os programas que gravam nela conhecem o recurso."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Z-order semanal"
+ganha = "Funciona no Delta aberto e não muda o protocolo."
+custa = "Uma tarefa agendada, e dados recentes fora de ordem entre as rodadas."
+motivo = "Recusada aqui. É a escolha se outro motor precisar gravar."
+[[arquitetura.opcoes]]
+nome = "Deixar na ordem de chegada"
+ganha = "Custo zero, e a busca por data já fica boa."
+custa = "A busca por conta lê quase tudo."
+motivo = "Recusada: 30% das consultas usam a conta, e são as do atendimento, que tem pressa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orenstein e Merrett (1984), A class of data structures for associative searching"
+url = "https://doi.org/10.1145/588011.588037"
+apoia = "Intercalar os dígitos binários de várias colunas para guardar dados de muitas dimensões em uma ordem só. DOI 10.1145/588011.588037."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: liquid clustering"
+url = "https://docs.databricks.com/aws/en/tables/clustering"
+apoia = "Chaves guardadas na tabela, até quatro colunas, troca sem regravar e a incompatibilidade com Z-order e partição. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: pular dados e Z-order"
+url = "https://docs.databricks.com/aws/en/tables/data-skipping"
+apoia = "As 32 primeiras colunas com estatísticas e a perda de efeito a cada coluna a mais no Z-order. Página atualizada em 23 de dezembro de 2026."
+
+[[visuais]]
+id = "quadras"
+secao = "imagine"
+titulo = "Faixas servem a uma pergunta; quadras servem a duas"
+como = "Dois mapas da mesma tabela, com 16 arquivos cada. As lojas vão da esquerda para a direita, e os dias, de cima para baixo. A linha rosa tracejada é a busca por uma loja; em amarelo, os arquivos que ela abre."
+alt = "À esquerda, 16 faixas horizontais, todas amarelas, cruzadas por uma linha vertical. À direita, uma grade de quatro por quatro quadrados em que só os quatro da primeira coluna estão amarelos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g transform="translate(26 44)"><g fill="#8a6d10" stroke="#facc15" stroke-width="1.5"><path d="M0 0h150v10H0zM0 10h150v10H0zM0 20h150v10H0zM0 30h150v10H0zM0 40h150v10H0zM0 50h150v10H0zM0 60h150v10H0zM0 70h150v10H0zM0 80h150v10H0zM0 90h150v10H0zM0 100h150v10H0zM0 110h150v10H0zM0 120h150v10H0zM0 130h150v10H0zM0 140h150v10H0zM0 150h150v10H0z"/></g><path d="M18 -8v176" stroke="#f472b6" stroke-width="4" stroke-dasharray="7 5"/></g><g transform="translate(224 44)"><g fill="#1b2430" stroke="#64748b" stroke-width="1.5"><path d="M38 0h37v40H38zM75 0h38v40H75zM113 0h37v40h-37zM38 40h37v40H38zM75 40h38v40H75zM113 40h37v40h-37zM38 80h37v40H38zM75 80h38v40H75zM113 80h37v40h-37zM38 120h37v40H38zM75 120h38v40H75zM113 120h37v40h-37z"/></g><g fill="#8a6d10" stroke="#facc15" stroke-width="2.5"><path d="M0 0h38v40H0zM0 40h38v40H0zM0 80h38v40H0zM0 120h38v40H0z"/></g><path d="M18 -8v176" stroke="#f472b6" stroke-width="4" stroke-dasharray="7 5"/></g><g font-size="16" text-anchor="middle"><text x="101" y="24" fill="#e6edf3">ordem por dia</text><text x="299" y="24" fill="#e6edf3">Z-order</text><text x="101" y="236" fill="#facc15">loja 7: abre 16</text><text x="299" y="236" fill="#facc15">loja 7: abre 4</text></g><circle class="pulso" r="5" fill="#f472b6"><animateMotion dur="3s" repeatCount="indefinite" path="M44 38V210"/></circle><circle class="pulso" r="5" fill="#f472b6"><animateMotion dur="3s" repeatCount="indefinite" path="M242 38V210"/></circle></svg>
+'''
+[[visuais]]
+id = "intercala"
+secao = "linhas"
+titulo = "Um dígito do dia, um dígito da loja"
+como = "Siga de cima para baixo. Os dígitos azuis são do dia 5, e os rosas, da loja 3, com três dígitos para caber. Embaixo, eles aparecem alternados."
+alt = "O dia 5 em binário é 101 e a loja 3 é 011; intercalados formam 10 01 11"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="ui-monospace,monospace"><rect width="400" height="230" fill="#0f1419"/><g font-family="system-ui" font-size="17"><text x="20" y="48" fill="#6aaeff">dia 5</text><text x="20" y="106" fill="#f472b6">loja 3</text><text x="20" y="198" fill="#e6edf3">código</text></g><g stroke-width="2"><g fill="#152a44" stroke="#6aaeff"><rect x="112" y="24" width="40" height="38" rx="5"/><rect x="202" y="24" width="40" height="38" rx="5"/><rect x="292" y="24" width="40" height="38" rx="5"/><rect x="112" y="172" width="40" height="38" rx="5"/><rect x="202" y="172" width="40" height="38" rx="5"/><rect x="292" y="172" width="40" height="38" rx="5"/></g><g fill="#3d2033" stroke="#f472b6"><rect x="156" y="82" width="40" height="38" rx="5"/><rect x="246" y="82" width="40" height="38" rx="5"/><rect x="336" y="82" width="40" height="38" rx="5"/><rect x="156" y="172" width="40" height="38" rx="5"/><rect x="246" y="172" width="40" height="38" rx="5"/><rect x="336" y="172" width="40" height="38" rx="5"/></g></g><g stroke="#6aaeff" stroke-width="2"><path d="M132 62v100M222 62v100M312 62v100"/></g><g stroke="#f472b6" stroke-width="2"><path d="M176 120v42M266 120v42M356 120v42"/></g><g fill="#6aaeff"><path d="M126 160h12l-6 10zM216 160h12l-6 10zM306 160h12l-6 10z"/></g><g fill="#f472b6"><path d="M170 160h12l-6 10zM260 160h12l-6 10zM350 160h12l-6 10z"/></g><g font-size="22" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="132" y="51">1</text><text x="222" y="51">0</text><text x="312" y="51">1</text><text x="176" y="109">0</text><text x="266" y="109">1</text><text x="356" y="109">1</text><text x="132" y="199">1</text><text x="176" y="199">0</text><text x="222" y="199">0</text><text x="266" y="199">1</text><text x="312" y="199">1</text><text x="356" y="199">1</text></g></svg>
+'''
+[[visuais]]
+id = "consultas"
+secao = "agora"
+titulo = "O uso decide: com 70 e 30, o Z-order abre menos arquivos"
+como = "Barras com o total de arquivos abertos em uma semana, com 70 buscas por dia e 30 por loja. Menor é melhor."
+alt = "Barras: por dia 550, por loja 1.150, Z-order 400"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"arquivos abertos na semana","x":["Por dia","Por loja","Z-order"],"series":[{"name":"Arquivos abertos","values":[550,1150,400]}]}'''

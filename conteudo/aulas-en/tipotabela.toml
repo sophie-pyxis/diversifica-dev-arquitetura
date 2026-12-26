@@ -1,0 +1,230 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The type of a table answers two questions: who deletes the files when it is removed, and who keeps it up to date. For a managed table, the platform. For an external one, you. For a streaming one, a pipeline brings in only what is new."
+imagine = """
+A school has two kinds of instrument in its music room. The guitars belong to the school: when one leaves the inventory, the school waits a week and disposes of it. The piano is on loan from a club: if it leaves the inventory, it stays in the room, and the club decides.
+
+Both appear on the same list and play equally well. The difference shows only on the day someone crosses out the name.
+"""
+
+[preveja]
+intro = """
+This is a **model** in Python of what Databricks documents for `Unity Catalog`. The catalogue is a dictionary, and the tables are real Delta folders on your disk. The model does not reproduce permissions or the platform's real clean-up.
+
+Both tables are removed from the catalogue, and time moves on by 8 days. The default recovery period is 7 days.
+"""
+codigo = '''
+import shutil
+from pathlib import Path
+import pyarrow as pa
+from deltalake import write_deltalake
+
+catalogue = {"guitars": "managed", "piano": "external"}
+for name in catalogue:
+    write_deltalake(name, pa.table({"instrument": [1, 2]}))
+
+def drop(name, days_later):
+    kind = catalogue.pop(name)
+    if kind == "managed" and days_later > 7:
+        shutil.rmtree(name)
+
+for name in ["guitars", "piano"]:
+    drop(name, days_later=8)
+    print(name, "| in the catalogue:", name in catalogue, "| files:", Path(name).exists())
+'''
+pergunta = "Eight days later, which tables still have files on the disk: none, only the piano or both?"
+resposta = "Only the piano. Both left the catalogue, and neither shows up in a search any more. The managed table's files were deleted after the period. The external table's files stayed, because the platform never owned them."
+
+[rodar]
+intro = "Look at the Disk box in the last turn of the loop. The external table has gone from the catalogue and is still whole in its folder."
+
+[[linhas]]
+n = 1
+faz = "Brings in `shutil`, which deletes folders."
+porque = "It plays the part of the platform's clean-up."
+[[linhas]]
+n = 2
+faz = "Brings in `Path`, to look at the disk."
+porque = "The catalogue and the disk tell different stories. We need both."
+[[linhas]]
+n = 3
+faz = "Brings in PyArrow."
+porque = "It builds the data."
+[[linhas]]
+n = 4
+faz = "Brings in the Delta writer."
+porque = "Both types use the same format. The type is not in the files."
+[[linhas]]
+n = 6
+faz = "Creates the catalogue with the type of each table."
+porque = "This is where the difference lives: in a record, outside the data."
+[[linhas]]
+n = 7
+faz = "Goes through the two tables."
+porque = "Both are born in the same way."
+[[linhas]]
+n = 8
+faz = "Writes a Delta table for each name."
+porque = "Up to here, you cannot tell one from the other by looking at the disk."
+[[linhas]]
+n = 10
+faz = "Creates the function that removes a table."
+porque = "It imitates `DROP TABLE` and the passing of time."
+[[linhas]]
+n = 11
+faz = "Takes the name out of the catalogue and keeps the type."
+porque = "This happens to both types, straight away."
+[[linhas]]
+n = 12
+faz = "Checks whether it is managed and the period has passed."
+porque = "During the period, an `UNDROP` can still recover the table."
+[[linhas]]
+n = 13
+faz = "Deletes the folder."
+porque = "On the platform, a background process does this some time after the period."
+[[linhas]]
+n = 15
+faz = "Goes through the two names."
+porque = "The same command for both."
+[[linhas]]
+n = 16
+faz = "Removes it and moves on eight days."
+porque = "One day more than the default period."
+[[linhas]]
+n = 17
+faz = "Shows the catalogue and the disk."
+porque = "An audit that looks only at the catalogue is wrong about the piano."
+
+[quebre]
+intro = "Someone removed the external table and, a week later, tried to create a new one in the same place, thinking it was empty."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+catalogue = {"piano": "external"}
+write_deltalake("piano", pa.table({"instrument": [1, 2]}))
+catalogue.pop("piano")
+write_deltalake("piano", pa.table({"instrument": [9]}))
+'''
+ler = """
+The last line says `A table already exists at`, followed by the path. Removing it from the catalogue did not empty the folder.
+
+The error protects you. Had the write been an `append`, the old instruments would have come back mixed with the new one. Had there been personal data in there, it would have been left with no owner and nobody knowing.
+"""
+conserto = '''
+import shutil
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+catalogue = {"piano": "external"}
+write_deltalake("piano", pa.table({"instrument": [1, 2]}))
+catalogue.pop("piano")
+print("anything left?", Path("piano").exists())
+shutil.rmtree("piano")
+write_deltalake("piano", pa.table({"instrument": [9]}))
+print("rows in the new table:", DeltaTable("piano").count())
+'''
+porque = "With an external table, deleting the files is a second step, and it is yours, with an owner and a record. Check the path twice: deleting the folder has no recovery period."
+
+[agora]
+pedido = """
+Write `choose(only_appends, reader_by_path, files_of_others)`, which returns the type of table. Start with the conditions that force your hand: files owned by another team, or a reader that understands only paths, call for external. If the source only appends and a pipeline looks after it, use streaming. Otherwise, managed.
+
+Test it with three made-up cases.
+"""
+dica = "The order of the `if` statements is the order of the questions. The default comes last."
+solucao = '''
+def choose(only_appends, reader_by_path, files_of_others):
+    if files_of_others or reader_by_path:
+        return "external"
+    if only_appends:
+        return "streaming"
+    return "managed"
+
+cases = {
+    "clicks in the app": (True, False, False),
+    "customer register": (False, False, False),
+    "files from a partner": (False, True, True),
+}
+for name, answers in cases.items():
+    print(f"{name}: {choose(*answers)}")
+'''
+explica = "External appears out of need, not preference. The default is managed, because it gets automatic maintenance. The streaming one is also run by the platform: what changes is that a pipeline processes each input row once."
+
+[lembrar]
+resumo = "Ask who deletes and who updates. The type follows from the answers."
+[[lembrar.perguntas]]
+p = "What do you gain from a managed table, besides the clean-up?"
+r = "Maintenance that the platform does by itself, such as compacting and cleaning, and features that external tables do not have. In return, access is by name, with the catalogue's permissions, and not by file path."
+[[lembrar.perguntas]]
+p = "Does a managed table lock the data into the platform?"
+r = "The format stays open, and there are open interfaces for other engines. The dependency lies in the catalogue: it is what authorises and locates. Judge your exit from there, not from the file extension."
+[[lembrar.perguntas]]
+p = "I changed the query of a streaming table. Do the old rows change?"
+r = "No. Each input row is processed once, with the query in force at the time. To redo everything you need a full refresh, and the source must still have the data."
+[[lembrar.perguntas]]
+p = "Someone removed a table by mistake three days ago. What now?"
+r = "Use `UNDROP`. The default period is 7 days and covers managed and external tables. Check whether your catalogue has changed the period: it may be turned off."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, adopts managed tables as the default. The only external one is the folder where a partner writes files every day. Clicks in the app come in through a streaming table. The price is migrating 40 old external tables and making programs use names instead of paths."
+validade = """
+Review this if an important engine has to read and accepts only a file path. The platform offers a read-only copy for that case, and it has a cost.
+
+Review it too if a rule requires the bank to control physical deletion on its own. The automatic process has a period that has to fit the rule.
+"""
+[[arquitetura.opcoes]]
+nome = "Managed by default, with written exceptions"
+ganha = "Clean-up and maintenance without a team for it."
+custa = "Migrating the old ones, and access only through the catalogue."
+motivo = "Chosen: nobody at the bank looks after compaction of the 40 tables today."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything external"
+ganha = "Full control over the place and the moment of deletion."
+custa = "Each table needs its own maintenance, and orphan files pile up."
+motivo = "Refused: this is how the bank ended up with folders nobody owns."
+[[arquitetura.opcoes]]
+nome = "Everything as a streaming table"
+ganha = "Incremental loading for all of them."
+custa = "Corrections to the past become a full refresh."
+motivo = "Refused: the customer register changes old rows every day."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: managed tables in Unity Catalog"
+url = "https://docs.databricks.com/aws/en/tables/managed"
+apoia = "Who looks after writing and clean-up, the 7-day period after `DROP` and the exclusive features. Page updated on 16 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: external tables"
+url = "https://docs.databricks.com/aws/en/tables/external"
+apoia = "`DROP` does not delete the files, and the cases in which external is recommended. Page updated on 15 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: streaming tables"
+url = "https://docs.databricks.com/aws/en/ldp/concepts/streaming-tables"
+apoia = "Each row is handled once, and changing the query does not redo the past. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra and others (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "The design of the catalogue, told by the people who built it. DOI 10.1145/3722212.3724459."
+
+[[visuais]]
+id = "musica"
+secao = "imagine"
+titulo = "Crossing it off the list does not take the piano out of the room"
+como = "Illustration. Both names were crossed off the inventory. The guitar, which belongs to the school, is disposed of. The piano, which belongs to the club, stays where it is."
+alt = "A clipboard with guitar and piano crossed out. Next to it, a dashed guitar that has gone and a whole piano with the club's label"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="206" width="400" height="44" fill="#3b2a1e"/><rect x="14" y="34" width="116" height="140" rx="6" fill="#8a5a35"/><rect x="22" y="46" width="100" height="120" fill="#f3ead2"/><rect x="50" y="26" width="44" height="16" rx="4" fill="#a9b7c6"/><g font-size="17" fill="#1d2630"><text x="32" y="72" font-weight="700">List</text><text x="32" y="106">guitar</text><text x="32" y="142">piano</text></g><g stroke="#d14545" stroke-width="3"><path d="M28 101h60M28 137h56"/></g><g fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"><path d="M176 134q-14 8-14 22 0 12-10 20 0 24 34 24t34-24q-10-8-10-20 0-14-14-22z"/><circle cx="186" cy="164" r="9"/><path d="M181 134V70h10v64M178 70h16V52h-16z"/></g><g><path d="M262 92h112v114H262z" fill="#2a1a12"/><path d="M256 84h124v12H256z" fill="#4a2f20"/><path d="M252 142h132v16H252z" fill="#f8fafc"/><g stroke="#14181d" stroke-width="1.5"><path d="M266 142v16M280 142v16M294 142v16M308 142v16M322 142v16M336 142v16M350 142v16M364 142v16"/></g><g fill="#14181d"><path d="M263 142h6v9h-6zM277 142h6v9h-6zM305 142h6v9h-6zM319 142h6v9h-6zM333 142h6v9h-6zM361 142h6v9h-6z"/></g><path d="M252 158h132v7H252z" fill="#4a2f20"/><rect x="286" y="106" width="64" height="24" rx="3" fill="#facc15"/><text x="318" y="124" font-size="16" font-weight="700" text-anchor="middle" fill="#14181d">club</text></g><g font-size="16" text-anchor="middle"><text x="186" y="232" fill="#fb8b8b">disposed of</text><text x="318" y="232" fill="#34d399">still here</text></g></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "linhas"
+titulo = "Two questions separate the three types"
+como = "Matrix. Read along each row: the type of table. The columns are the two questions of the lesson."
+alt = "Matrix: managed, the platform deletes and your programs update; external, you delete and your programs update; streaming, the platform deletes and a pipeline updates"
+spec = '''{"type":"matrix","title":"","represents":"who deletes and who updates","width":640,"labelWidth":150,"rows":["Managed","External","Streaming"],"cols":["Who deletes","Who updates"],"cells":{"Managed|Who deletes":"platform","Managed|Who updates":"you","External|Who deletes":"you","External|Who updates":"you","Streaming|Who deletes":"platform","Streaming|Who updates":"pipeline"},"values":{"platform":"platform","you":"app","pipeline":"gold"},"legend":{"platform":"the platform","you":"you and your programs","pipeline":"the pipeline"}}'''

@@ -1,0 +1,175 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "As cinco métricas DORA olham para a entrega de um serviço: a rapidez com que a mudança chega e a frequência com que ela dá errado. Servem para o time se comparar com ele mesmo. Viram problema quando se tornam meta de alguém."
+imagine = """
+Uma padaria de bairro quer melhorar. Anota quanto tempo a massa leva até a vitrine, quantas fornadas saem por dia, quantas queimam e quanto demora para repor uma fornada queimada.
+
+Os números ajudam a achar o gargalo: o forno, a fila da balança. Se a gerente premiar quem fizer mais fornadas, haverá fornadas de um pão só.
+"""
+
+[preveja]
+intro = "Dez implantações de um serviço fictício, em quatro semanas."
+codigo = '''
+from statistics import median
+
+implantacoes = [
+    (5, 0, False), (8, 0, False), (30, 50, False), (6, 0, False),
+    (2, 0, True), (12, 0, False), (9, 0, False),
+    (7, 0, False), (48, 20, False), (10, 0, False),
+]
+socorros = [volta for _, volta, _ in implantacoes if volta]
+total = len(implantacoes)
+print("até a produção:", median(h for h, _, _ in implantacoes), "h")
+print("por semana:", total / 4)
+print("recuperação:", median(socorros), "min")
+print(f"taxa de falha: {len(socorros) / total:.0%}")
+print(f"retrabalho: {sum(urgente for _, _, urgente in implantacoes) / total:.0%}")
+'''
+pergunta = "Qual é a taxa de falha das mudanças: 10%, 20% ou 30%?"
+resposta = "É 20%: duas das dez precisaram de intervenção imediata. A implantação urgente não entra nessa conta. Ela é retrabalho, 10%, e tem a sua própria métrica desde 2024."
+
+[rodar]
+intro = "Olhe de onde sai cada número. As métricas vêm da mesma lista de dez implantações, e nenhuma linha guarda o nome de uma pessoa."
+
+[[linhas]]
+n = 1
+faz = "Traz a mediana."
+porque = "Uma implantação que demorou dois dias não deve esconder as outras nove."
+[[linhas]]
+n = 3
+faz = "Começa a lista de implantações."
+porque = "Cada uma tem: horas do commit à produção, minutos de recuperação e se foi por incidente."
+[[linhas]]
+n = 4
+faz = "Quatro implantações; a terceira precisou de socorro."
+porque = "Os 50 minutos são o tempo até o serviço voltar."
+[[linhas]]
+n = 5
+faz = "Mais três; a primeira foi feita às pressas por um incidente."
+porque = "Ela é trabalho não planejado."
+[[linhas]]
+n = 6
+faz = "As três últimas; a do meio precisou de socorro."
+porque = "Os números são inventados para a aula."
+[[linhas]]
+n = 8
+faz = "Separa os tempos de recuperação."
+porque = "Zero quer dizer que não foi preciso intervir."
+[[linhas]]
+n = 9
+faz = "Conta as implantações."
+porque = "É o total que divide as duas taxas."
+[[linhas]]
+n = 10
+faz = "Mostra o tempo até a produção."
+porque = "Em inglês, `change lead time`."
+[[linhas]]
+n = 11
+faz = "Mostra a frequência por semana."
+porque = "São quatro semanas de registro."
+[[linhas]]
+n = 12
+faz = "Mostra o tempo de recuperação."
+porque = "Conta só a falha causada por uma implantação, e não toda queda."
+[[linhas]]
+n = 13
+faz = "Mostra a taxa de falha."
+porque = "São implantações que exigiram intervenção imediata."
+[[linhas]]
+n = 14
+faz = "Mostra a taxa de retrabalho."
+porque = "São implantações não planejadas, feitas por causa de um incidente."
+
+[quebre]
+intro = "A diretoria fixou duas metas: dobrar as implantações e cortar a taxa de falha pela metade. O bônus depende disso. No mês seguinte, o time passou a publicar versões vazias."
+codigo = '''
+antes = [("mudança", False)] * 8 + [("mudança", True)] * 2
+depois = antes + [("vazia", False)] * 10
+
+for nome, mes in [("antes", antes), ("depois", depois)]:
+    falhas = sum(falhou for _, falhou in mes)
+    print(f"{nome}: {len(mes) / 4} por semana, {falhas / len(mes):.0%} de falha")
+'''
+ler = """
+De 2,5 para 5 por semana, e de 20% para 10% de falha. As duas metas foram cumpridas. Ninguém recebeu uma mudança a mais, e as mesmas duas falhas aconteceram.
+
+Não é preciso má-fé para chegar aqui. Quando o número vira alvo, o caminho mais curto até ele nem sempre passa pelo serviço.
+"""
+conserto = '''
+antes = [("mudança", False)] * 8 + [("mudança", True)] * 2
+depois = antes + [("vazia", False)] * 10
+
+for nome, mes in [("antes", antes), ("depois", depois)]:
+    uteis = [falhou for tipo, falhou in mes if tipo == "mudança"]
+    print(f"{nome}: {len(uteis) / 4} por semana, {sum(uteis) / len(uteis):.0%} de falha")
+'''
+porque = "Filtrar as vazias corrige a conta desta vez. O conserto que dura é outro: tirar o bônus do número e usá-lo como pergunta do time. \"O que mais atrasa uma mudança nossa?\" não tem como ser burlada."
+
+[agora]
+pedido = "Compare o serviço com ele mesmo em dois trimestres. Mostre se cada métrica melhorou ou piorou. Só a frequência é melhor quando cresce. Avise se a vazão melhorou à custa da estabilidade."
+dica = "Guarde os dois trimestres em dicionários com as mesmas chaves. A frequência inverte a comparação."
+solucao = '''
+antes = {"até a produção (h)": 30, "por semana": 2, "recuperação (min)": 60, "falha (%)": 10, "retrabalho (%)": 5}
+agora = {"até a produção (h)": 9, "por semana": 5, "recuperação (min)": 45, "falha (%)": 18, "retrabalho (%)": 12}
+
+melhorou = {}
+for nome in antes:
+    subiu = agora[nome] > antes[nome]
+    melhorou[nome] = subiu if nome == "por semana" else agora[nome] < antes[nome]
+    print(f"{nome}: {antes[nome]} -> {agora[nome]}, {'melhor' if melhorou[nome] else 'pior'}")
+if melhorou["por semana"] and not melhorou["falha (%)"]:
+    print("mais rápido e mais instável: olhar testes e tamanho das mudanças")
+'''
+explica = "O time ficou mais rápido e passou a quebrar mais. Olhar uma métrica só contaria metade disso. O DORA relata que, na maioria dos times, rapidez e estabilidade andam juntas, então a queda da estabilidade é um sinal a investigar, e não um preço normal."
+
+[lembrar]
+resumo = "Três de vazão, duas de instabilidade, um serviço por vez, e nunca o nome de uma pessoa."
+[[lembrar.perguntas]]
+p = "Quais são as cinco métricas e em que grupos ficam?"
+r = "Vazão: tempo da mudança até a produção, frequência de implantação e tempo de recuperação de implantação que falhou. Instabilidade: taxa de falha das mudanças e taxa de retrabalho."
+[[lembrar.perguntas]]
+p = "O que aconteceu com o MTTR?"
+r = "Em 2023, o DORA trocou o nome e a definição para tempo de recuperação de implantação que falhou. O termo antigo misturava falha causada por mudança com falha de fora, como a queda de um datacenter."
+[[lembrar.perguntas]]
+p = "O que os estudos do DORA permitem afirmar?"
+r = "Eles analisam respostas de questionários e mostram relações entre práticas, entrega e resultados. São fortes para indicar onde olhar. Não garantem que mudar um número no seu time cause o mesmo resultado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, DORA's software delivery performance metrics, atualizado em 05/01/2026"
+url = "https://dora.dev/guides/dora-metrics/"
+apoia = "As definições atuais das cinco métricas e as armadilhas, como transformar métrica em meta e comparar serviços diferentes."
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, A history of DORA's software delivery metrics, 02/01/2026"
+url = "https://dora.dev/insights/dora-metrics-history/"
+apoia = "A mudança do MTTR em 2023 e a entrada da taxa de retrabalho em 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, perguntas da pesquisa de 2024"
+url = "https://dora.dev/research/2024/questions/"
+apoia = "Os dados do relatório vêm de respostas a um questionário."
+[[fontes]]
+tipo = "cientifica"
+texto = "Forsgren, Storey, Maddila, Zimmermann, Houck e Butler (2021), The SPACE of Developer Productivity"
+url = "https://doi.org/10.1145/3454122.3454124"
+apoia = "Produtividade não cabe em uma só métrica nem em uma só dimensão. DOI 10.1145/3454122.3454124."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "As cinco métricas cobrem o caminho até a produção e a volta"
+como = "Leia da esquerda para a direita. A linha azul é a ida: tempo e frequência. A linha rosa é o que acontece quando dá errado."
+alt = "Commit ligado a produção por uma seta com tempo e frequência; de produção sai um caminho de falha que passa por socorro e volta, com taxa de falha, recuperação e retrabalho"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke-width="2.5"><rect x="14" y="70" width="104" height="54" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="282" y="70" width="104" height="54" rx="10" fill="#173a30" stroke="#34d399"/><rect x="146" y="196" width="112" height="54" rx="10" fill="#3f2530" stroke="#f472b6"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="66" y="103">commit</text><text x="334" y="103">produção</text><text x="202" y="229">socorro</text></g><g fill="none" stroke-width="3"><path d="M118 97H270" stroke="#6aaeff"/><path d="M352 124V223H270" stroke="#f472b6"/><path d="M202 196V160H312V136" stroke="#f472b6"/></g><path d="M268 89l14 8-14 8z" fill="#6aaeff"/><g fill="#f472b6"><path d="M272 215v16l-14-8zM304 138h16l-8-14z"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="200" y="60">1 tempo até lá</text><text x="200" y="84">2 frequência</text></g><g font-size="16" fill="#fbcfe8"><text x="306" y="250">4 falha</text><text x="190" y="152">3 recuperação</text><text x="14" y="218">5 retrabalho</text></g><g font-size="16" font-weight="700"><text x="14" y="30" fill="#6aaeff">1 a 3: vazão</text><text x="386" y="30" text-anchor="end" fill="#f472b6">4 e 5: instabilidade</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 97H270"/></circle></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "agora"
+titulo = "Ir mais rápido e quebrar mais pede atenção"
+como = "Quadrante. Para a direita, mais vazão. Para cima, mais instabilidade. O melhor lugar é embaixo, à direita."
+alt = "Quadrante com dois pontos do mesmo serviço: antes, à esquerda e embaixo; agora, à direita e mais acima"
+spec = '''
+{"type":"quadrant","title":"","tipos":{"app":"Trimestre"},"represents":"o mesmo serviço em dois trimestres","x":{"label":"Vazão","low":"baixa","high":"alta"},"y":{"label":"Instabilidade","low":"baixa","high":"alta"},"points":[{"label":"Antes","x":0.25,"y":0.3,"kind":"app"},{"label":"Agora","x":0.75,"y":0.68,"kind":"app"}]}
+'''

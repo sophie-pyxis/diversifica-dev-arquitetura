@@ -1,0 +1,217 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um processo em segundo plano continua depois que a pessoa vai embora. Por isso ele precisa de três coisas escritas antes de começar: quem responde por ele, quanto tempo pode durar e como termina."
+imagine = """
+Você põe feijão no fogo e vai para a sala. Se ninguém mais sabe da panela, se não há relógio marcando e se você sair para a rua, o feijão queima sem fazer barulho.
+
+O bilhete na porta da cozinha resolve: "feijão no fogo, Iara cuida, desligar às 11h". Quem passar sabe de quem é, quando acaba e o que fazer se passar da hora.
+"""
+
+[preveja]
+intro = "Duas cópias começam em segundo plano. Uma é curta. A outra tem 100 mil partes e levaria mais de 16 minutos."
+codigo = '''
+import asyncio
+
+async def copiar(partes):
+    for _ in range(partes):
+        await asyncio.sleep(0.01)
+    return f"{partes} partes copiadas"
+
+async def acompanhar(nome, time, trabalho, limite):
+    try:
+        fim = await asyncio.wait_for(trabalho, limite)
+    except TimeoutError:
+        fim = f"parada no limite de {limite} s, avisar {time}"
+    print(f"{nome}: {fim}")
+
+async def principal():
+    async with asyncio.TaskGroup() as grupo:
+        grupo.create_task(acompanhar("fotos", "acervo", copiar(3), 2))
+        grupo.create_task(acompanhar("arquivo", "dados", copiar(100_000), 0.5))
+
+asyncio.run(principal())
+'''
+pergunta = "O que acontece com a cópia do arquivo: ela termina, é parada ou continua rodando depois do fim do programa?"
+resposta = "É parada em meio segundo, e a tela diz a quem avisar. O limite estava combinado antes de começar. Sem ele, o programa ficaria preso por mais de 16 minutos, sem mostrar nada."
+
+[rodar]
+intro = "Olhe a tela: duas tarefas começaram juntas e as duas chegaram a um fim, cada uma do seu jeito. Os tempos são de frações de segundo para a aula rodar depressa."
+
+[[linhas]]
+n = 1
+faz = "Traz o `asyncio`."
+porque = "Ele deixa várias esperas andarem ao mesmo tempo."
+[[linhas]]
+n = 3
+faz = "Cria a tarefa que copia partes."
+porque = "Ela faz o papel de um trabalho longo."
+[[linhas]]
+n = 4
+faz = "Repete uma vez por parte."
+porque = "A quantidade de partes decide a duração."
+[[linhas]]
+n = 5
+faz = "Espera um centésimo de segundo."
+porque = "A espera imita disco ou rede e deixa as outras tarefas andarem."
+[[linhas]]
+n = 6
+faz = "Devolve quantas partes copiou."
+porque = "Terminar bem também precisa ser contado."
+[[linhas]]
+n = 8
+faz = "Cria a função que acompanha uma tarefa."
+porque = "Nome, responsável e limite são parâmetros. Não dá para começar sem eles."
+[[linhas]]
+n = 9
+faz = "Abre o bloco que pode passar do tempo."
+porque = "O limite só ajuda se alguém trata o que acontece depois."
+[[linhas]]
+n = 10
+faz = "Espera o trabalho até o limite."
+porque = "Quando o tempo acaba, `wait_for` cancela a tarefa. Ela não continua escondida."
+[[linhas]]
+n = 11
+faz = "Trata o fim do tempo."
+porque = "É um fim previsto, e não um acidente."
+[[linhas]]
+n = 12
+faz = "Anota a parada e quem avisar."
+porque = "O aviso precisa de um destino."
+[[linhas]]
+n = 13
+faz = "Mostra como a tarefa terminou."
+porque = "Os dois fins passam por esta linha. Nenhum fica em silêncio."
+[[linhas]]
+n = 15
+faz = "Cria a função principal."
+porque = "Ela é a dona do grupo de tarefas."
+[[linhas]]
+n = 16
+faz = "Abre um grupo de tarefas."
+porque = "O bloco só termina quando todas terminam. Nada sobra solto."
+[[linhas]]
+n = 17
+faz = "Começa a cópia das fotos, com limite de 2 segundos."
+porque = "São 3 partes: cabe com folga."
+[[linhas]]
+n = 18
+faz = "Começa a cópia do arquivo, com limite de meio segundo."
+porque = "São 100 mil partes: não cabe."
+[[linhas]]
+n = 20
+faz = "Roda tudo."
+porque = "O programa termina quando a função principal termina."
+
+[quebre]
+intro = "Um serviço recebe um pedido, começa o envio em segundo plano e responde na hora. Ninguém guarda a tarefa nem espera por ela. Procure a linha `relatório enviado`."
+codigo = '''
+import asyncio
+
+async def enviar():
+    await asyncio.sleep(0.05)
+    print("relatório enviado")
+
+async def atender():
+    asyncio.create_task(enviar())
+    return "pedido aceito"
+
+async def principal():
+    print(await atender())
+
+asyncio.run(principal())
+'''
+ler = """
+Só aparece `pedido aceito`. O relatório nunca foi enviado, e não há mensagem de erro. Quando a função principal acaba, `asyncio.run` cancela o que ainda estava rodando.
+
+A pessoa recebeu uma promessa que ninguém estava encarregado de cumprir.
+"""
+conserto = '''
+import asyncio
+
+async def enviar():
+    await asyncio.sleep(0.05)
+    print("relatório enviado")
+
+async def atender(grupo):
+    grupo.create_task(enviar())
+    return "pedido aceito"
+
+async def principal():
+    async with asyncio.TaskGroup() as grupo:
+        print(await atender(grupo))
+
+asyncio.run(principal())
+'''
+porque = "O grupo é o responsável: guarda a tarefa, espera por ela e mostra o erro se ela falhar. Isso vale dentro de um processo. Se a máquina cair, a tarefa se perde. Trabalho que não pode sumir vai para uma fila que guarda em disco."
+
+[agora]
+pedido = "Escreva a ronda. Para cada tarefa em andamento, decida nesta ordem: passou do limite, `encerrar`; sem sinal de vida há mais de 10 minutos, `investigar`; sem time, `achar responsável`; senão, `seguir`."
+dica = "Uma função com quatro `return` resolve. A ordem dos testes é a ordem da urgência."
+solucao = '''
+tarefas = [
+    {"nome": "carga diária", "time": "dados", "rodando": 40, "limite": 60, "sinal": 1},
+    {"nome": "limpeza", "time": "dados", "rodando": 300, "limite": 60, "sinal": 2},
+    {"nome": "exportação", "time": "acervo", "rodando": 50, "limite": 90, "sinal": 35},
+    {"nome": "teste do João", "time": "", "rodando": 5, "limite": 30, "sinal": 1},
+]
+
+def ronda(t):
+    if t["rodando"] > t["limite"]:
+        return "encerrar"
+    if t["sinal"] > 10:
+        return "investigar"
+    if not t["time"]:
+        return "achar responsável"
+    return "seguir"
+
+for t in tarefas:
+    print(f"{t['nome']}: {ronda(t)}")
+'''
+explica = "A exportação está dentro do limite, mas calada há 35 minutos: o sinal de vida avisa antes do prazo. A limpeza ainda dá sinal e mesmo assim passou do combinado. Encerrar precisa ser seguro, com uma parada que deixe o trabalho em um ponto conhecido."
+
+[lembrar]
+resumo = "Responsável, limite e fim. Os três antes de começar, e o fim sempre registrado."
+[[lembrar.perguntas]]
+p = "O que registrar ao começar um processo longo?"
+r = "Nome, time responsável, hora de início, limite, onde está o log e como parar com segurança."
+[[lembrar.perguntas]]
+p = "Por que o limite de tempo, sozinho, não diz se o processo está vivo?"
+r = "Porque ele pode travar no primeiro minuto e só ser notado no limite. Um sinal de vida, gravado de tempos em tempos, mostra o travamento antes."
+[[lembrar.perguntas]]
+p = "O que o cancelamento não garante?"
+r = "Que o trabalho pela metade foi desfeito. A tarefa precisa poder parar em um ponto seguro e ser rodada de novo sem duplicar o efeito."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Python: corrotinas e tarefas, com `TaskGroup`, `wait_for` e `create_task`"
+url = "https://docs.python.org/pt-br/3/library/asyncio-task.html"
+apoia = "`wait_for` cancela a tarefa quando o tempo acaba; é preciso guardar a referência de uma tarefa criada com `create_task`; o grupo espera todas."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes, CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "Como uma tarefa agendada declara prazo para começar e regra para execuções que se encontram."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "A ideia de dar um direito com prazo: se quem o tem some, ele acaba sozinho. DOI 10.1145/74850.74870."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "O bilhete diz de quem é, até quando e o que fazer"
+como = "Ilustração. A panela está no fogo e não há ninguém por perto. O bilhete na parede traz as três informações."
+alt = "Panela com vapor sobre o fogão, ao lado de um bilhete preso na parede com responsável, hora de desligar e quem avisar"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="14" y="196" width="190" height="64" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g fill="#94a3b8"><circle cx="50" cy="228" r="9"/><circle cx="90" cy="228" r="9"/><circle cx="130" cy="228" r="9"/></g><path d="M66 194q-6-12 4-20 0 8 6 8 0-10 8-14 0 12 8 14 4-8 2-14 14 10 6 26z" fill="#fb8b8b"/><path d="M112 194q-6-12 4-20 0 8 6 8 0-10 8-14 0 12 8 14 4-8 2-14 14 10 6 26z" fill="#facc15"/><path d="M44 108h130v52q0 12-12 12H56q-12 0-12-12z" fill="#64748b"/><path d="M36 100h146v12H36z" fill="#94a3b8"/><path d="M100 90h18v10h-18z" fill="#cbd5e1"/><path d="M28 122h16v12H28zM174 122h16v12h-16z" fill="#94a3b8"/><g class="move" fill="none" stroke="#a9bdd3" stroke-width="3.5" stroke-linecap="round"><path d="M76 78q-8-12 0-22t0-22M109 74q-8-12 0-22t0-22M142 78q-8-12 0-22t0-22"/><animateTransform attributeName="transform" type="translate" values="0 4;0 -4;0 4" dur="3.6s" repeatCount="indefinite"/></g><g transform="rotate(2 300 120)"><rect x="216" y="42" width="168" height="140" rx="4" fill="#efe6d0"/><circle cx="300" cy="52" r="6" fill="#fb8b8b"/><g fill="#3b2f14" font-size="17"><text x="230" y="84" font-weight="700">feijão no fogo</text><text x="230" y="112">cuida: Iara</text><text x="230" y="138">desligar: 11h</text><text x="230" y="164">avisar: Davi</text></g></g></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Todo caminho leva a um fim registrado"
+como = "Estados. Comece em Rodando e siga as setas. Todo caminho acaba em Terminada ou Encerrada."
+alt = "A tarefa em Rodando pode ir para Terminada, ou para Calada quando fica sem sinal, e desta para Encerrada; também vai de Rodando para Encerrada no limite"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M156 52H234M86 80V170M156 198H234M140 80L250 168"/></g><g fill="#a9bdd3"><path d="M230 45v14l12-7zM79 164h14l-7 12zM230 191v14l12-7z"/></g><g stroke-width="2.5"><rect x="16" y="24" width="140" height="56" rx="26" fill="#1f3350" stroke="#6aaeff"/><rect x="244" y="24" width="140" height="56" rx="26" fill="#173a30" stroke="#34d399"/><rect x="16" y="178" width="140" height="56" rx="26" fill="#3d3617" stroke="#facc15"/><rect x="244" y="170" width="140" height="64" rx="26" fill="#3f2530" stroke="#fb8b8b"/></g><path d="M245 158l3 13-13-3z" fill="#a9bdd3"/><g font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="86" y="58">Rodando</text><text x="314" y="58">Terminada</text><text x="86" y="212">Calada</text><text x="314" y="208">Encerrada</text></g><g font-size="15" fill="#cbd5e1"><text x="196" y="42" text-anchor="middle">acaba</text><text x="78" y="128" text-anchor="end">sem sinal</text><text x="212" y="122">limite</text><text x="196" y="220" text-anchor="middle">parar</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M156 52H234"/></circle></svg>
+'''

@@ -1,0 +1,246 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "To follow a request across services, every call carries a header with the trace number and the number of the span that made the call. OpenTelemetry is the open standard that creates and carries those numbers."
+imagine = """
+A torn jumper arrives at a repair shop. The person at the counter pins a numbered tag to it. The tailor writes the time on the tag and passes the jumper on for pressing, with the tag still attached.
+
+At the end of the day, putting together the notes with the same number tells the whole journey. If someone drops the tag halfway, the second half of the journey becomes a jumper with no history.
+"""
+
+[preveja]
+intro = "This code imitates, in plain Python, the part of OpenTelemetry that carries the trace. It does not measure time, export data or use a network. The numbers were chosen for the lesson."
+codigo = '''
+new_traces = iter(["a" * 32, "b" * 32])
+new_spans = iter(["1" * 16, "2" * 16, "3" * 16])
+stored = []
+
+def open_span(name, headers):
+    received = headers.get("traceparent")
+    if received:
+        version, trace, parent, flag = received.split("-")
+    else:
+        trace, parent = next(new_traces), "none"
+    mine = next(new_spans)
+    stored.append((trace[:4], name, "parent: " + parent[:6]))
+    return {"traceparent": f"00-{trace}-{mine}-01"}
+
+outgoing = open_span("shop", {})
+open_span("stock", outgoing)
+for span in stored:
+    print(*span)
+'''
+pergunta = "Stock opens a span of its own. Does its trace start with `aaaa` or with `bbbb`? And who is the parent?"
+resposta = "It starts with `aaaa`, the same as the shop, because the number came in the header. The parent is `111111`, the shop's span. The second trace number was never used."
+
+[rodar]
+intro = "Look at the third column on each line: it is the parent of the span. Then check whether the first column, the trace, is the same on both lines."
+
+[[linhas]]
+n = 1
+faz = "Prepares two trace numbers."
+porque = "They are fixed here so that the output is always the same. The standard recommends random numbers."
+[[linhas]]
+n = 2
+faz = "Prepares three span numbers."
+porque = "A span is a piece of work with a start, an end and a name."
+[[linhas]]
+n = 3
+faz = "Creates the list where finished spans are kept."
+porque = "In a real system, they go to a collector."
+[[linhas]]
+n = 5
+faz = "Defines the function that opens a span."
+porque = "It receives the headers of the incoming request."
+[[linhas]]
+n = 6
+faz = "Looks for the `traceparent` header."
+porque = "The name comes from Trace Context, a W3C Recommendation."
+[[linhas]]
+n = 7
+faz = "Separates the two cases: with and without a header."
+porque = "The service does not know beforehand whether it is the first on the path."
+[[linhas]]
+n = 8
+faz = "Copies the trace and the caller's number."
+porque = "Copying the trace is what joins the two services."
+[[linhas]]
+n = 9
+faz = "Handles the case with no header."
+porque = "This may be the first service on the path."
+[[linhas]]
+n = 10
+faz = "Starts a new trace, with no parent."
+porque = "Whoever starts the path is the root."
+[[linhas]]
+n = 11
+faz = "Takes a number of its own for this span."
+porque = "Every span has one, even inside the same trace."
+[[linhas]]
+n = 12
+faz = "Stores the trace, name and parent, with shortened numbers."
+porque = "The parent lets you rebuild the tree later."
+[[linhas]]
+n = 13
+faz = "Returns the header for the next call."
+porque = "It has four parts: version, trace, span and a flag. The flag `01` says that the caller may have recorded the trace."
+[[linhas]]
+n = 15
+faz = "The shop receives a request with no header."
+porque = "The person's browser did not send a trace."
+[[linhas]]
+n = 16
+faz = "The shop calls stock and passes the header on."
+porque = "This is the step most often forgotten."
+[[linhas]]
+n = 17
+faz = "Goes through the stored spans."
+porque = "The order here is the order in which they opened."
+[[linhas]]
+n = 18
+faz = "Shows each span."
+porque = "The parent of stock is the shop's number."
+
+[arquitetura]
+decisao = "The fictional shop receives 2 million requests a day and cannot pay to keep every trace. It decided to choose at the end: a collector gathers the spans, keeps every trace with an error or above 1 second, and 1% of the rest. The price is running the collector and giving it memory for the spans that are waiting."
+validade = """
+Review the decision if the volume is so small that keeping everything costs less than running the collector.
+
+Review it too if the spans of one trace start to arrive at different collectors. Choosing at the end only works when something sees the whole trace.
+"""
+[[arquitetura.opcoes]]
+nome = "Choose at the end, in a collector"
+ganha = "Keeps the traces with errors and the slow ones."
+custa = "Memory, waiting and one more piece to operate."
+motivo = "Chosen: the rare cases are the ones the team needs to open."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Choose at the start, 1% at random"
+ganha = "Cheap and stateless."
+custa = "The decision comes before the error. Most traces with failures are lost."
+motivo = "Turned down: with rare failures, 1% almost never brings the right case."
+[[arquitetura.opcoes]]
+nome = "Keep every trace"
+ganha = "Nothing is lost."
+custa = "Network and storage costs for every request."
+motivo = "Turned down on price at this volume. It suits small systems."
+
+[quebre]
+intro = "The shop now calls stock through a queue, and nobody copied the header into the message. Nothing fails. Count the traces."
+codigo = '''
+new_traces = iter(["a" * 32, "b" * 32])
+
+def receive(headers):
+    received = headers.get("traceparent")
+    return received.split("-")[1] if received else next(new_traces)
+
+shop_trace = receive({})
+message = {"product": "notebook", "headers": {}}
+stock_trace = receive(message["headers"])
+print("shop:", shop_trace[:4])
+print("stock:", stock_trace[:4])
+print("same path?", shop_trace == stock_trace)
+'''
+ler = """
+There is no error message. There are two traces, `aaaa` and `bbbb`, for a single request. On the trace screen, the shop looks fast and stock seems to work without anyone having asked.
+
+A trace that starts in the middle of the path is the sign of a lost header.
+"""
+conserto = '''
+new_traces = iter(["a" * 32, "b" * 32])
+
+def receive(headers):
+    received = headers.get("traceparent")
+    return received.split("-")[1] if received else next(new_traces)
+
+shop_trace = receive({})
+passed_on = {"traceparent": f"00-{shop_trace}-{'1' * 16}-01"}
+message = {"product": "notebook", "headers": passed_on}
+stock_trace = receive(message["headers"])
+print("shop:", shop_trace[:4])
+print("stock:", stock_trace[:4])
+print("same path?", shop_trace == stock_trace)
+'''
+porque = "The header has to travel with the work, whether in an HTTP request or in a message. In OpenTelemetry for Python, `tracer.start_as_current_span` opens the span, and `TraceContextTextMapPropagator().inject(headers)` writes the `traceparent`. Instrumentation libraries do this for the most common HTTP clients; for a queue of your own, check."
+
+[agora]
+pedido = "The collector received four spans out of order. Each one has a number, a parent, a name and a duration. Show the **tree**, with indentation, and the **own time** of each span: its duration minus that of its direct children."
+dica = "Write a function that takes the parent's number and the level, goes through its children and calls itself. Assume that the children run one after another."
+solucao = '''
+spans = [
+    ("3", "2", "database", 610),
+    ("1", None, "shop", 700),
+    ("4", "1", "delivery", 40),
+    ("2", "1", "stock", 640),
+]
+
+def show(parent=None, level=0):
+    for number, belongs_to, name, duration in spans:
+        if belongs_to == parent:
+            children = sum(d for _, p, _, d in spans if p == number)
+            print("  " * level + f"{name}: {duration} ms, own {duration - children} ms")
+            show(number, level + 1)
+
+show()
+'''
+explica = "The shop took 700 ms, but only 20 are its own. The database spent 610. If the children ran at the same time, the subtraction would be wrong: you would need the start and end times."
+
+[lembrar]
+resumo = "Open a span, pass the header on, join everything by the trace number."
+[[lembrar.perguntas]]
+p = "What does the `traceparent` header carry?"
+r = "The version, the trace number, the number of the calling span and a flag that says whether the trace was chosen for recording."
+[[lembrar.perguntas]]
+p = "Why does a trace appear split in two?"
+r = "Some point on the path did not pass the header on. It often happens with queues, background tasks and services that are not instrumented."
+[[lembrar.perguntas]]
+p = "What changes between sampling at the start and sampling at the end?"
+r = "At the start, the choice is cheap but is made before you know whether there will be an error. At the end, you can keep the traces with errors, at the price of holding every span for a while."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Trace Context, Recommendation of 23 November 2021"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "The `traceparent` header, its four parts and what to do when it is missing or invalid."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, documentation for Python"
+url = "https://opentelemetry.io/docs/languages/python/"
+apoia = "On 26 December 2026, traces and metrics are listed as stable in Python, and logs as in development."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, Sampling"
+url = "https://opentelemetry.io/docs/concepts/sampling/"
+apoia = "Sampling at the start (head) and at the end (tail), with the advantages and limits of each."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sigelman and others (2010), Dapper, a Large-Scale Distributed Systems Tracing Infrastructure"
+url = "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/"
+apoia = "Google's report on tracing in production, with sampling and instrumentation concentrated in a few common libraries."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "The tag travels pinned to the jumper"
+como = "Illustration. The jumper passes three tables. The yellow tag, with the same number, stays with it."
+alt = "A jumper with a tag numbered 4712 moves along a bench with three stops: counter, sewing and pressing"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="168" width="372" height="12" rx="4" fill="#8a6a45"/><g fill="#6b5135"><rect x="18" y="180" width="10" height="44"/><rect x="372" y="180" width="10" height="44"/></g><g stroke="#a9bdd3" stroke-width="2.5" fill="none"><path d="M42 168v-26h44v26M52 142v-14h24v14"/><path d="M168 168v-14h64v14M178 154v-34h42v12h-28v22M188 132v18"/><path d="M308 168l8-26h44q8 0 8 10v16zM324 142v-14h30v14"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="64" y="206">counter</text><text x="200" y="206">sewing</text><text x="334" y="206">pressing</text></g><g><animateTransform attributeName="transform" type="translate" values="-136 0;-136 0;0 0;0 0;134 0;134 0;-136 0" keyTimes="0;.15;.35;.5;.7;.94;1" dur="8s" repeatCount="indefinite"/><path d="M168 42l20-10q12 10 24 0l20 10 14 24-16 9-6-9v36h-48V66l-6 9-16-9z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/><path d="M224 60q14 4 20 16" stroke="#e6edf3" stroke-width="2" fill="none"/><path d="M236 76h56v26h-56l-8-13z" fill="#facc15"/><text x="266" y="95" text-anchor="middle" font-family="monospace" font-size="17" font-weight="700" fill="#14181d">4712</text></g></svg>
+'''
+[[visuais]]
+id = "cabecalho"
+secao = "linhas"
+titulo = "The traceparent header has four parts"
+como = "Read from top to bottom. Each colour is one part of the header, in the order in which it appears."
+alt = "Four bands: version 00, trace with 32 digits, span with 16 digits and flag 01"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="200" y="36" text-anchor="middle" font-family="monospace" font-size="19" fill="#e6edf3"><tspan fill="#a9b7c6">00</tspan>-<tspan fill="#6aaeff">aaaa…</tspan>-<tspan fill="#facc15">1111…</tspan>-<tspan fill="#34d399">01</tspan></text><g stroke-width="2"><rect x="16" y="58" width="368" height="42" rx="8" fill="#2a3139" stroke="#94a3b8"/><rect x="16" y="108" width="368" height="42" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="16" y="158" width="368" height="42" rx="8" fill="#3d3617" stroke="#facc15"/><rect x="16" y="208" width="368" height="42" rx="8" fill="#173a30" stroke="#34d399"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="30" y="85">version</text><text x="30" y="135">trace</text><text x="30" y="185">span</text><text x="30" y="235">flag</text></g><g font-size="16" fill="#cbd5e1"><text x="112" y="85">2 digits</text><text x="112" y="135">32 digits, the same for all</text><text x="112" y="185">16 digits, from the caller</text><text x="112" y="235">says if it may be recorded</text></g></svg>
+'''
+[[visuais]]
+id = "cascata"
+secao = "agora"
+titulo = "The waterfall shows where the 700 ms went"
+como = "Each bar is a span. The start and the length follow the clock, from left to right. The indentation of the name shows who called whom."
+alt = "Four bars: shop with 700 ms, stock with 640, database with 610 inside stock, and delivery with 40 at the end"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g stroke="#2c3947" stroke-width="1.5"><path d="M110 24V196M190 24V196M270 24V196M350 24V196"/></g><g><rect x="110" y="32" width="280" height="28" rx="5" fill="#6aaeff"/><rect x="114" y="74" width="256" height="28" rx="5" fill="#facc15"/><rect x="122" y="116" width="244" height="28" rx="5" fill="#f472b6"/><rect x="372" y="158" width="16" height="28" rx="4" fill="#34d399"/></g><g font-size="16" fill="#e6edf3"><text x="10" y="52">shop</text><text x="20" y="94">stock</text><text x="32" y="136">database</text><text x="20" y="178">delivery</text></g><g font-size="16" font-weight="700" fill="#14181d"><text x="122" y="52">700 ms</text><text x="126" y="94">640 ms</text><text x="134" y="136">610 ms</text></g><text x="364" y="178" text-anchor="end" font-size="16" fill="#34d399">40 ms</text><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="110" y="218">0</text><text x="190" y="218">200</text><text x="270" y="218">400</text><text x="350" y="218">600 ms</text></g></svg>
+'''

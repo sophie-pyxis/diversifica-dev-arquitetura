@@ -1,0 +1,199 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um checkpoint é o resumo do log até uma versão. Quem lê começa por ele e aplica só os commits que vieram depois. Ele resume a lista de arquivos, não os dados."
+imagine = """
+Em uma travessia, alguém anota no diário do barco cada mudança: "duas milhas para o norte, uma para o leste". Ao meio-dia, a pessoa marca a posição no mapa.
+
+Às três da tarde, ninguém volta ao porto para refazer a viagem no papel. Parte da marca do meio-dia e aplica só as três últimas horas. A marca é o checkpoint.
+"""
+
+[preveja]
+intro = "O código grava nove commits, das versões 0 a 8, e cria um checkpoint na versão 6. Depois usa `_last_checkpoint`, um arquivinho que diz onde está o checkpoint mais recente."
+codigo = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+log = Path("viagem/_delta_log")
+for hora in range(9):
+    write_deltalake("viagem", pa.table({"hora": [hora], "milhas": [6]}), mode="append")
+    if hora == 6:
+        DeltaTable("viagem").create_checkpoint()
+marca = json.loads((log / "_last_checkpoint").read_text())["version"]
+depois = [int(c.stem) for c in sorted(log.glob("*.json")) if int(c.stem) > marca]
+print("checkpoint na versão", marca)
+print("commits que faltam aplicar:", depois)
+print("linhas na tabela:", DeltaTable("viagem").count())
+'''
+pergunta = "Quantos arquivos do log um leitor novo precisa abrir para chegar à versão 8, contando o checkpoint: 2, 3 ou 9?"
+resposta = "Três: o checkpoint da versão 6 e os commits 7 e 8. Sem o checkpoint, seriam os nove commits. O pequeno `_last_checkpoint` só indica o caminho e não entrou na conta."
+
+[rodar]
+intro = "Olhe a variável `depois`, na linha 12. Ela tem os commits que o checkpoint ainda não conhece. A tabela continua com as nove linhas."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de JSON."
+porque = "O arquivo `_last_checkpoint` é um JSON pequeno."
+[[linhas]]
+n = 2
+faz = "Traz `Path`, para olhar a pasta do log."
+porque = "Vamos fazer à mão o que todo leitor Delta faz por dentro."
+[[linhas]]
+n = 3
+faz = "Traz o PyArrow."
+porque = "Ele monta a linha de cada hora."
+[[linhas]]
+n = 4
+faz = "Traz as peças do Delta."
+porque = "O pacote cria os commits e o checkpoint."
+[[linhas]]
+n = 6
+faz = "Guarda o caminho da pasta do log."
+porque = "Commits e checkpoints moram na mesma pasta."
+[[linhas]]
+n = 7
+faz = "Repete para nove horas."
+porque = "Cada hora gera uma versão, de 0 a 8."
+[[linhas]]
+n = 8
+faz = "Acrescenta uma linha."
+porque = "Um fluxo que grava a cada minuto faria isto 1.440 vezes por dia."
+[[linhas]]
+n = 9
+faz = "Verifica se chegou à hora 6."
+porque = "Criamos o checkpoint à mão para ver o efeito. Na prática, quem grava cria checkpoints sozinho, de tempos em tempos."
+[[linhas]]
+n = 10
+faz = "Grava o checkpoint da versão 6."
+porque = "O pacote aplica os commits de 0 a 6 e salva o resultado em um arquivo Parquet."
+[[linhas]]
+n = 11
+faz = "Lê a versão do checkpoint mais recente."
+porque = "Sem esse ponteiro, o leitor teria de listar a pasta inteira, que pode ter milhares de arquivos."
+[[linhas]]
+n = 12
+faz = "Separa os commits depois da marca."
+porque = "O checkpoint já contém o efeito dos anteriores."
+[[linhas]]
+n = 13
+faz = "Mostra a versão do checkpoint."
+porque = "É o ponto de partida."
+[[linhas]]
+n = 14
+faz = "Mostra os commits que faltam."
+porque = "Este é o trabalho que sobra para o leitor."
+[[linhas]]
+n = 15
+faz = "Conta as linhas da tabela."
+porque = "O atalho não muda o resultado: são nove linhas dos dois jeitos."
+
+[quebre]
+intro = "A pasta do log cresceu. Para economizar espaço, alguém apaga o commit mais antigo, sem ter criado um checkpoint."
+codigo = '''
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for hora in range(4):
+    write_deltalake("viagem", pa.table({"hora": [hora]}), mode="append")
+Path("viagem/_delta_log/00000000000000000000.json").unlink()
+print(DeltaTable("viagem").count())
+'''
+ler = """
+A mensagem diz `No table metadata or protocol found in delta log`: o leitor não achou o esquema nem as regras de leitura.
+
+Os dois estavam no commit 0, que foi apagado. Os quatro arquivos de dados continuam no disco, inteiros, e mesmo assim a tabela não abre. O log é uma corrente: sem um checkpoint, falta o primeiro elo.
+"""
+conserto = '''
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for hora in range(4):
+    write_deltalake("viagem", pa.table({"hora": [hora]}), mode="append")
+DeltaTable("viagem").create_checkpoint()
+Path("viagem/_delta_log/00000000000000000000.json").unlink()
+print("linhas:", DeltaTable("viagem").count())
+'''
+porque = "Com o checkpoint da versão 3, o começo do log deixou de ser necessário para ler a versão atual. O preço é não voltar mais à versão 0. No trabalho, não apague à mão: use a limpeza do próprio Delta, que respeita o prazo e sempre deixa um checkpoint para a versão mais antiga mantida."
+
+[agora]
+pedido = "Abra um checkpoint por dentro. Grave três horas, compacte, crie o checkpoint e conte quantas ações `add` e `remove` ele tem. Depois responda: há alguma linha da viagem ali?"
+dica = "O checkpoint é um Parquet com uma coluna para cada tipo de ação. Em cada linha, só uma delas não é nula. `coluna.null_count` diz quantas são nulas."
+solucao = '''
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+for hora in range(3):
+    write_deltalake("viagem", pa.table({"hora": [hora]}), mode="append")
+tabela = DeltaTable("viagem")
+tabela.optimize.compact()
+tabela.create_checkpoint()
+arquivo = next(Path("viagem/_delta_log").glob("*.checkpoint.parquet"))
+resumo = pq.read_table(arquivo)
+for acao in ["protocol", "metaData", "add", "remove"]:
+    print(acao, resumo.num_rows - resumo[acao].null_count)
+print("tem coluna hora?", "hora" in resumo.column_names)
+'''
+explica = "Há 1 `add`, o arquivo que vale, e 3 `remove`, que ficam até o prazo de limpeza terminar. As linhas da viagem não estão ali. Se os arquivos de dados sumirem, o checkpoint não recupera nada: ele não é cópia de segurança."
+
+[lembrar]
+resumo = "Comece do resumo mais recente e aplique só o que veio depois."
+[[lembrar.perguntas]]
+p = "De quantos em quantos commits aparece um checkpoint?"
+r = "Depende de quem grava. O protocolo diz que o leitor não deve supor frequência nenhuma. Em um teste local com o Delta 4.5.0 no Spark 4.3.0, o primeiro surgiu na versão 10; a Databricks avisa que a frequência dela pode mudar."
+[[lembrar.perguntas]]
+p = "O que acontece se `_last_checkpoint` estiver atrasado?"
+r = "Nada grave. O leitor parte daquele ponto, lista o que vem depois e encontra os commits ou o checkpoint mais novos."
+[[lembrar.perguntas]]
+p = "Um fluxo grava a cada 15 segundos. Quantos commits por dia? E a cada minuto?"
+r = "São 5.760 a cada 15 segundos e 1.440 a cada minuto. O intervalo do fluxo também decide o tamanho do log."
+[[lembrar.perguntas]]
+p = "O que um checkpoint deixa de fora?"
+r = "O `commitInfo`, que diz quem fez cada mudança, e as mudanças linha a linha. Para isso, é preciso o commit original."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do Delta: checkpoints e limpeza do log"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "O que um checkpoint contém, o ponteiro para o mais recente e a regra de deixar um checkpoint para a versão mais antiga mantida."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: checkpoints do log de transações"
+url = "https://docs.databricks.com/aws/en/tables/history"
+apoia = "O motivo do checkpoint e o aviso de que a frequência pode mudar. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mohan e outros (1992), ARIES: a transaction recovery method"
+url = "https://doi.org/10.1145/128765.128770"
+apoia = "Um método clássico de bancos de dados para recuperar o estado a partir de um log. DOI 10.1145/128765.128770."
+
+[[visuais]]
+id = "mapa"
+secao = "imagine"
+titulo = "Da marca do meio-dia em diante, faltam dois trechos"
+como = "Ilustração. A linha tracejada é a viagem já resumida. A bandeira é a posição marcada. A linha amarela é o que ainda precisa ser aplicado para achar o barco."
+alt = "Mapa com um porto à esquerda, uma rota tracejada até uma bandeira com o texto meio-dia, e dois trechos amarelos da bandeira até um barco à vela"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#12303f"/><path d="M0 170q30-26 56-10t34 44q4 30-20 46H0z" fill="#3f6b4f"/><path d="M330 0q-10 30 20 44t50 10V0z" fill="#3f6b4f"/><g fill="none" stroke="#1d4a5e" stroke-width="2"><path d="M120 40q10-8 20 0t20 0M230 220q10-8 20 0t20 0M300 130q10-8 20 0t20 0M140 220q10-8 20 0t20 0"/></g><path d="M64 176L104 150L122 104L168 118L206 84" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><g fill="#a9b7c6"><circle cx="104" cy="150" r="4"/><circle cx="122" cy="104" r="4"/><circle cx="168" cy="118" r="4"/></g><path d="M206 84L262 104L322 176" fill="none" stroke="#facc15" stroke-width="4"/><circle cx="262" cy="104" r="5" fill="#facc15"/><g><rect x="36" y="172" width="28" height="22" fill="#e9d8b4"/><path d="M32 172h36l-18-14z" fill="#b4533c"/></g><g><path d="M206 86V40" stroke="#e6edf3" stroke-width="3"/><path d="M207 40h34l-8 10 8 10h-34z" fill="#34d399"/><circle cx="206" cy="86" r="6" fill="#34d399"/></g><g transform="translate(326 176)"><path d="M-22 14h48l-10 14h-28z" fill="#8a5a35"/><path d="M0 12V-24" stroke="#e6edf3" stroke-width="3"/><path d="M3-24q22 14 20 32H3zM-3-16q-14 10-14 24h14z" fill="#f8fafc"/></g><g font-size="16" fill="#e6edf3"><text x="20" y="222">porto</text><text x="162" y="30">meio-dia</text><text x="272" y="92" fill="#facc15">faltam 2</text><text x="60" y="80" fill="#cbd5e1">resumido</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M206 84L262 104L322 176"/></circle></svg>
+'''
+[[visuais]]
+id = "pasta"
+secao = "linhas"
+titulo = "O checkpoint cobre os commits de 0 a 6"
+como = "Corte da pasta do log. Leia da esquerda para a direita. Os blocos apagados já estão dentro do checkpoint; os amarelos ainda precisam ser lidos."
+alt = "Sete blocos cinza numerados de 0 a 6 estão ligados a um bloco verde chamado checkpoint 6. Depois dele vêm os blocos amarelos 7 e 8. Uma seta de _last_checkpoint aponta para o bloco verde"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g fill="#1b2430" stroke="#64748b" stroke-width="2"><rect x="14" y="30" width="34" height="40" rx="5"/><rect x="54" y="30" width="34" height="40" rx="5"/><rect x="94" y="30" width="34" height="40" rx="5"/><rect x="134" y="30" width="34" height="40" rx="5"/><rect x="174" y="30" width="34" height="40" rx="5"/><rect x="214" y="30" width="34" height="40" rx="5"/><rect x="254" y="30" width="34" height="40" rx="5"/></g><g fill="#3b3417" stroke="#facc15" stroke-width="3"><rect x="304" y="30" width="36" height="40" rx="5"/><rect x="350" y="30" width="36" height="40" rx="5"/></g><g font-size="18" text-anchor="middle" fill="#8b98a8"><text x="31" y="56">0</text><text x="71" y="56">1</text><text x="111" y="56">2</text><text x="151" y="56">3</text><text x="191" y="56">4</text><text x="231" y="56">5</text><text x="271" y="56">6</text><g fill="#facc15" font-weight="700"><text x="322" y="56">7</text><text x="368" y="56">8</text></g></g><path d="M14 80v10h274V80M151 90v16" fill="none" stroke="#34d399" stroke-width="3"/><path d="M143 104h16l-8 12z" fill="#34d399"/><rect x="66" y="118" width="170" height="44" rx="8" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="151" y="146" text-anchor="middle" font-size="18" font-weight="700" fill="#e6edf3">checkpoint 6</text><path d="M151 200V174" stroke="#c084fc" stroke-width="3"/><path d="M143 176h16l-8-12z" fill="#c084fc"/><text x="151" y="218" text-anchor="middle" font-size="16" fill="#d8b4fe">_last_checkpoint</text><text x="345" y="94" text-anchor="middle" font-size="16" fill="#facc15">ler depois</text><path d="M236 140H345V104" fill="none" stroke="#facc15" stroke-width="3"/><path d="M337 112h16l-8-12z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M236 140H345V104"/></circle></svg>
+'''
+[[visuais]]
+id = "serra"
+secao = "lembrar"
+titulo = "Com checkpoints, o trabalho de quem lê volta a cair"
+como = "Linhas. O eixo de baixo é a versão pedida; a altura é a quantidade de arquivos do log a abrir. Conta feita com um checkpoint a cada 10 versões, só para comparar."
+alt = "Gráfico de linhas: sem checkpoint, os arquivos a abrir sobem de 1 para 25; com checkpoint a cada 10 versões, voltam a 1 nas versões 10 e 20 e nunca passam de 10"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "arquivos do log a abrir", "x": ["v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20", "v21", "v22", "v23", "v24"], "series": [{"name": "Sem", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]}, {"name": "Com", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5]}]}'''

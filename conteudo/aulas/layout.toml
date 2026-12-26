@@ -1,0 +1,229 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Compactar junta arquivos pequenos e reduz quantos são abertos. Agrupar põe valores parecidos no mesmo arquivo e reduz quantas linhas são lidas. São problemas diferentes, com remédios diferentes."
+imagine = """
+A cooperativa de costura guarda botões em trinta potinhos, todos misturados. Para achar os azuis, alguém abre pote por pote.
+
+Juntar tudo em um balde acaba com o abre e fecha de tampas, mas agora é preciso revirar o balde inteiro. O que resolve é separar por cor em poucos potes bons: abre um, e quase tudo ali serve.
+"""
+
+[preveja]
+intro = """
+O log do Delta guarda o menor e o maior valor de cada arquivo. O código usa esses números para responder, sem abrir nenhum dado: para achar a loja 3, quantos arquivos preciso abrir e quantas linhas vou ler?
+
+As mesmas 800 linhas são gravadas de dois jeitos: na ordem de chegada, com as lojas misturadas, e em ordem de loja.
+"""
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def custo(tabela):
+    arquivos = DeltaTable(tabela).get_add_actions(flatten=True)
+    filtro = 'WHERE 3 BETWEEN "min.loja" AND "max.loja"'
+    return duckdb.sql(f"SELECT count(*), sum(num_records) FROM arquivos {filtro}").fetchall()[0]
+
+vendas = pa.table({"loja": list(range(8)) * 100})
+for parte in range(4):
+    write_deltalake("chegada", vendas.slice(parte * 200, 200), mode="append")
+    write_deltalake("agrupada", vendas.sort_by("loja").slice(parte * 200, 200), mode="append")
+print("misturada:", custo("chegada"))
+DeltaTable("chegada").optimize.compact()
+print("compactada:", custo("chegada"))
+print("agrupada:", custo("agrupada"))
+'''
+pergunta = "Depois de compactar a tabela misturada, quantas linhas a busca pela loja 3 ainda lê: 100, 200 ou 800?"
+resposta = "As 800. A compactação levou de 4 arquivos para 1, mas esse arquivo tem todas as lojas. Na tabela agrupada, a busca abre 1 arquivo de 200 linhas. Só 100 são da loja 3, e mesmo assim é um quarto do trabalho."
+
+[rodar]
+intro = "Cada resultado é um par: arquivos a abrir e linhas a ler. Veja qual dos dois números cada técnica derruba."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Vamos consultar as estatísticas do log com SQL."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Monta e ordena as vendas."
+[[linhas]]
+n = 3
+faz = "Traz as peças do Delta."
+porque = "Elas gravam, compactam e mostram o log."
+[[linhas]]
+n = 5
+faz = "Cria a função que calcula o custo da busca."
+porque = "É a mesma decisão que um motor de consulta toma antes de ler."
+[[linhas]]
+n = 6
+faz = "Pega a lista de arquivos ativos com as estatísticas."
+porque = "`flatten=True` cria uma coluna para cada número, como `min.loja`."
+[[linhas]]
+n = 7
+faz = "Escreve o filtro: a loja 3 cabe entre o menor e o maior."
+porque = "Quem não passa neste filtro é descartado sem ser aberto."
+[[linhas]]
+n = 8
+faz = "Conta os arquivos que sobram e soma as linhas deles."
+porque = "Dois custos diferentes: abrir arquivo e ler linha."
+[[linhas]]
+n = 10
+faz = "Monta 800 vendas de 8 lojas."
+porque = "As lojas se alternam, como em um dia normal."
+[[linhas]]
+n = 11
+faz = "Repete para quatro partes."
+porque = "Cada parte vira um commit e um arquivo."
+[[linhas]]
+n = 12
+faz = "Grava uma parte na ordem de chegada."
+porque = "Cada arquivo recebe as oito lojas. O mínimo é 0 e o máximo é 7 em todos."
+[[linhas]]
+n = 13
+faz = "Grava uma parte das vendas em ordem de loja."
+porque = "Cada arquivo recebe só duas lojas."
+[[linhas]]
+n = 14
+faz = "Mostra o custo da tabela misturada."
+porque = "Quatro arquivos, 800 linhas: o pior caso."
+[[linhas]]
+n = 15
+faz = "Compacta a tabela misturada."
+porque = "Os quatro arquivos viram um. A ordem das linhas não muda."
+[[linhas]]
+n = 16
+faz = "Mostra o custo depois de compactar."
+porque = "Abrir ficou mais barato. Ler, não."
+[[linhas]]
+n = 17
+faz = "Mostra o custo da tabela agrupada."
+porque = "Os dois números caem, porque a ordem dos dados combina com a pergunta."
+
+[quebre]
+intro = "Uma equipe particionou por minuto e, vendo muitos arquivos pequenos, mandou compactar."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for minuto in range(6):
+    venda = pa.table({"minuto": [minuto], "valor": [10]})
+    write_deltalake("vendas", venda, mode="append", partition_by=["minuto"])
+DeltaTable("vendas").optimize.compact()
+print("arquivos depois de compactar:", len(DeltaTable("vendas").file_uris()))
+'''
+ler = """
+Continuam seis arquivos. O comando rodou, não reclamou e não fez nada.
+
+A compactação só junta arquivos da **mesma partição**. Com uma partição por minuto, cada uma tem um arquivo só, e não há par para juntar. O problema é a divisão, e nenhum comando de compactação o resolve.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for minuto in range(6):
+    venda = pa.table({"minuto": [minuto], "valor": [10]})
+    write_deltalake("vendas", venda, mode="append")
+DeltaTable("vendas").optimize.compact()
+print("arquivos depois de compactar:", len(DeltaTable("vendas").file_uris()))
+'''
+porque = "Sem a partição, os seis arquivos viram um. O minuto continua na tabela como coluna, e as estatísticas do log ainda ajudam a filtrar por ele."
+
+[agora]
+pedido = """
+Um fluxo grava 50 GB por dia e espalha cada lote em 8 arquivos. Calcule quantos arquivos nascem por dia e o tamanho médio de cada um, para lotes a cada 1, 15 e 60 minutos. Os números são inventados para a aula.
+"""
+dica = "Um dia tem 1.440 minutos. O tamanho médio em MB é `50 * 1000 / arquivos`."
+solucao = '''
+gb_por_dia = 50
+arquivos_por_lote = 8
+for minutos in [1, 15, 60]:
+    lotes = 1440 // minutos
+    arquivos = lotes * arquivos_por_lote
+    media = gb_por_dia * 1000 / arquivos
+    print(f"a cada {minutos} min: {arquivos} arquivos de {media:.1f} MB")
+'''
+explica = "A cada minuto, são 11.520 arquivos de 4,3 MB. A cada hora, 192 de 260 MB. Parte do problema nasce no intervalo escolhido. Antes de agendar mais compactações, pergunte quem precisa mesmo do dado a cada minuto."
+
+[lembrar]
+resumo = "Compactar cuida do número de arquivos. Agrupar cuida do que há dentro deles."
+[[lembrar.perguntas]]
+p = "Como partição, Z-order e liquid clustering se diferenciam em uma frase cada?"
+r = "Partição separa por um valor exato. Z-order reorganiza por várias colunas quando você manda. Liquid clustering guarda as chaves na tabela e agrupa aos poucos, e as chaves podem mudar depois."
+[[lembrar.perguntas]]
+p = "Compactar libera espaço?"
+r = "Não na hora. Os arquivos antigos ficam até a limpeza, então o disco cresce primeiro."
+[[lembrar.perguntas]]
+p = "Vale compactar de hora em hora, por garantia?"
+r = "Só se os arquivos pequenos voltarem nesse ritmo e alguma consulta sofrer. Cada rodada gasta computação, deixa arquivos antigos para trás e pode disputar com outras gravações."
+[[lembrar.perguntas]]
+p = "Que número você mede antes de mexer?"
+r = "Os bytes lidos pelas consultas mais importantes, e quantos arquivos foram abertos contra quantos existem. Sem isso, você não sabe se o problema é quantidade ou ordem."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem uma tabela de lançamentos de 3 TB na Databricks, consultada por data e por conta. A decisão é agrupar com liquid clustering por data e conta, e deixar a compactação automática. O preço é gastar computação todo dia para manter o agrupamento e depender de programas de gravação que entendam o recurso."
+validade = """
+Reveja se um programa que não conhece o recurso precisar gravar na tabela. Ele será recusado.
+
+Reveja também se as consultas mudarem de filtro. As chaves podem ser trocadas, mas os dados antigos só são reagrupados quando alguém pede e paga por isso.
+"""
+[[arquitetura.opcoes]]
+nome = "Liquid clustering por data e conta"
+ganha = "Pula arquivos nos dois filtros e permite trocar as chaves."
+custa = "Computação de manutenção e exigência sobre quem grava."
+motivo = "Escolhida: conta tem milhões de valores, e a documentação recomenda agrupar, e não particionar, tabelas de 1 a 100 TB."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Partição por data"
+ganha = "Filtro por data exato, entendido por qualquer motor."
+custa = "Não ajuda a busca por conta, e mudar depois regrava tudo."
+motivo = "Recusada: metade das consultas é por conta."
+[[arquitetura.opcoes]]
+nome = "Z-order por data e conta"
+ganha = "Agrupa pelas duas colunas e não muda o protocolo da tabela."
+custa = "Precisa ser agendado, e pode disputar com outras gravações."
+motivo = "Recusada aqui. Continua sendo a saída para motores sem liquid clustering."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: quando partir uma tabela"
+url = "https://docs.databricks.com/aws/en/tables/partitions"
+apoia = "As faixas de tamanho, a recomendação de agrupar e o limite do Z-order dentro da partição. Página atualizada em 15 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: liquid clustering"
+url = "https://docs.databricks.com/aws/en/tables/clustering"
+apoia = "Chaves que mudam sem regravar tudo e a incompatibilidade com partição e Z-order. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: compactar e pular dados"
+url = "https://docs.delta.io/optimizations-oss/"
+apoia = "O que a compactação faz e como as estatísticas ajudam a leitura no Delta de código aberto."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sun e outros (2014), Fine-grained partitioning for aggressive data skipping"
+url = "https://doi.org/10.1145/2588555.2610515"
+apoia = "Pular blocos com metadados só funciona bem quando a divisão combina com os filtros das consultas. DOI 10.1145/2588555.2610515."
+
+[[visuais]]
+id = "botoes"
+secao = "imagine"
+titulo = "Um balde só tem menos tampas e a mesma bagunça"
+como = "Ilustração. À esquerda, potinhos com cores misturadas. No meio, um balde com tudo. À direita, um pote por cor. Procure os botões azuis marcados com um A em cada um."
+alt = "Quatro potes pequenos com botões misturados, um balde com botões misturados, e três potes separados por cor: rosa, azul com a letra A e amarelo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="10" y="190" width="380" height="8" fill="#8a5a35"/><g fill="#24303f" stroke="#a9b7c6" stroke-width="2"><rect x="16" y="78" width="46" height="48" rx="6"/><rect x="70" y="78" width="46" height="48" rx="6"/><rect x="16" y="140" width="46" height="50" rx="6"/><rect x="70" y="140" width="46" height="50" rx="6"/></g><g fill="#a9b7c6"><rect x="20" y="70" width="38" height="9" rx="2"/><rect x="74" y="70" width="38" height="9" rx="2"/><rect x="20" y="132" width="38" height="9" rx="2"/><rect x="74" y="132" width="38" height="9" rx="2"/></g><path d="M144 96h100l-10 94h-80z" fill="#24303f" stroke="#a9b7c6" stroke-width="2"/><path d="M148 96q46-62 92 0" fill="none" stroke="#a9b7c6" stroke-width="3"/><g fill="#24303f" stroke="#a9b7c6" stroke-width="2"><rect x="268" y="92" width="34" height="98" rx="6"/><rect x="310" y="92" width="34" height="98" rx="6" stroke="#34d399" stroke-width="4"/><rect x="352" y="92" width="34" height="98" rx="6"/></g><g fill="#a9b7c6"><rect x="272" y="84" width="26" height="9" rx="2"/><rect x="314" y="82" width="26" height="9" rx="2" fill="#34d399"/><rect x="356" y="84" width="26" height="9" rx="2"/></g><g fill="#f472b6"><circle cx="29" cy="114" r="8"/><circle cx="104" cy="96" r="8"/><circle cx="50" cy="176" r="8"/><circle cx="82" cy="158" r="8"/><circle cx="172" cy="176" r="9"/><circle cx="212" cy="156" r="9"/><circle cx="194" cy="118" r="9"/><circle cx="285" cy="176" r="9"/><circle cx="285" cy="154" r="9"/><circle cx="285" cy="132" r="9"/></g><g fill="#facc15"><circle cx="30" cy="94" r="8"/><circle cx="84" cy="114" r="8"/><circle cx="30" cy="156" r="8"/><circle cx="104" cy="176" r="8"/><circle cx="170" cy="118" r="9"/><circle cx="194" cy="176" r="9"/><circle cx="222" cy="132" r="9"/><circle cx="369" cy="176" r="9"/><circle cx="369" cy="154" r="9"/><circle cx="369" cy="132" r="9"/></g><g fill="#6aaeff"><circle cx="50" cy="104" r="8"/><circle cx="84" cy="95" r="8"/><circle cx="30" cy="176" r="8"/><circle cx="104" cy="158" r="8"/><circle cx="170" cy="146" r="10"/><circle cx="216" cy="178" r="10"/><circle cx="194" cy="146" r="10"/><circle cx="327" cy="176" r="10"/><circle cx="327" cy="153" r="10"/><circle cx="327" cy="130" r="10"/></g><g font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle"><text x="170" y="151">A</text><text x="216" y="183">A</text><text x="194" y="151">A</text><text x="327" y="181">A</text><text x="327" y="158">A</text><text x="327" y="135">A</text></g><g font-size="16" text-anchor="middle" fill="#e6edf3"><text x="66" y="222">abre 4</text><text x="194" y="222">revira tudo</text><text x="327" y="222" fill="#34d399">abre 1</text><text x="66" y="42">soltos</text><text x="194" y="42">compactado</text><text x="327" y="42">agrupado</text></g></svg>
+'''
+[[visuais]]
+id = "medida"
+secao = "rodar"
+titulo = "Só o agrupamento reduziu as linhas lidas"
+como = "Barras com as linhas lidas para achar a loja 3. São os números impressos pelo programa."
+alt = "Barras: misturada 800, compactada 800, agrupada 200"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"linhas lidas para a loja 3","x":["Misturada","Compactada","Agrupada"],"series":[{"name":"Linhas lidas","values":[800,800,200]}]}'''
+[[visuais]]
+id = "remedio"
+secao = "lembrar"
+titulo = "Olhe o sintoma antes de escolher o remédio"
+como = "Árvore. Comece na consulta lenta. O número que está alto aponta o ramo."
+alt = "Árvore: consulta lenta; muitos arquivos leva a compactar; muitas linhas lidas leva a agrupar pelo filtro"
+spec = '''{"type":"tree","title":"","represents":"o caminho do sintoma ao remédio","tipos":{"risk":"Sintoma","decision":"Medida alta","gold":"Remédio"},"nodes":[{"id":"q","label":"Consulta lenta","kind":"risk"},{"id":"a","label":"Arquivos abertos","parent":"q","kind":"decision"},{"id":"l","label":"Linhas lidas","parent":"q","kind":"decision"},{"id":"c","label":"Compactar","parent":"a","kind":"gold"},{"id":"g","label":"Agrupar pelo filtro","parent":"l","kind":"gold"}]}'''

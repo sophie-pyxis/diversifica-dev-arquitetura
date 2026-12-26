@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "At its end, a Parquet file keeps the smallest and largest value of each chunk. A reader checks that summary and skips the chunks that cannot hold the answer. It works only if similar values sit together."
+imagine = """
+A local archive keeps photographs in cardboard boxes. Each box has a label: "1990 to 1992". If you want a photo from 1997, you read the label and never open the box.
+
+Now imagine that someone stored the photos in the order they arrived. Every label says "1990 to 1999". The labels are still correct, but they no longer help: you open every box.
+"""
+
+[preveja]
+intro = """
+A Parquet file is divided into **row groups**. Inside each group, the values of each column are stored together. At the end of the file comes the **footer**, with the minimum and maximum of each column in each group.
+
+The code writes the same 1,000 photos twice, in 10 groups of 100. First with the years mixed up, then in order.
+"""
+codigo = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def groups_to_read(years, wanted):
+    file = io.BytesIO()
+    photos = pa.table({"year": years, "photo": range(len(years))})
+    pq.write_table(photos, file, row_group_size=100)
+    footer = pq.ParquetFile(file).metadata
+    groups = [footer.row_group(g).column(0).statistics for g in range(footer.num_row_groups)]
+    return sum(group.min <= wanted <= group.max for group in groups)
+
+mixed = list(range(1990, 2000)) * 100
+print("mixed:", groups_to_read(mixed, 1997), "of 10 groups")
+print("in order:", groups_to_read(sorted(mixed), 1997), "of 10 groups")
+'''
+pergunta = "With the years mixed up, how many of the 10 groups could hold a photo from 1997: 1, 5 or 10?"
+resposta = "All 10. The years repeat from 1990 to 1999, so every group has minimum 1990 and maximum 1999, and 1997 fits in all of them. In order, each group holds a single year, and only 1 group is left to read."
+
+[rodar]
+intro = "Both files hold the same photos and the same kind of footer. Compare the two numbers on the screen: the only difference is the order of the rows."
+
+[[linhas]]
+n = 1
+faz = "Brings in `io`, which creates files in memory."
+porque = "The content is the same as it would be on disk. This way the lesson leaves no files behind."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow, which builds the table."
+porque = "It keeps data by column, as Parquet does."
+[[linhas]]
+n = 3
+faz = "Brings in the part of PyArrow that reads and writes Parquet."
+porque = "This is what works out the minimum and maximum while writing."
+[[linhas]]
+n = 5
+faz = "Creates a function that takes the years and the year you want."
+porque = "The same measurement will run on both orders, so the comparison is fair."
+[[linhas]]
+n = 6
+faz = "Opens an empty file in memory."
+porque = "Each call starts from scratch."
+[[linhas]]
+n = 7
+faz = "Builds the table with the year and number of each photo."
+porque = "The year is column 0. That is where we will search."
+[[linhas]]
+n = 8
+faz = "Writes in groups of 100 rows."
+porque = "A thousand rows become 10 groups. The size here is tiny so that it fits a lesson: the Parquet documentation recommends groups of 512 MB to 1 GB."
+[[linhas]]
+n = 9
+faz = "Reads only the footer."
+porque = "No photo has been read so far. The reader decides with the summary in hand."
+[[linhas]]
+n = 10
+faz = "Takes the statistics of column 0 in each group."
+porque = "Each item has `min` and `max`, the label on the box."
+[[linhas]]
+n = 11
+faz = "Counts the groups where the wanted year fits between the minimum and the maximum."
+porque = "`True` counts as 1 in the sum. A group that passes only **might** hold the year. One that fails certainly does not."
+[[linhas]]
+n = 13
+faz = "Repeats the list from 1990 to 1999 a hundred times."
+porque = "This is what happens when data arrives from several sources in no order."
+[[linhas]]
+n = 14
+faz = "Measures with the years mixed up."
+porque = "The statistics exist and rule nothing out."
+[[linhas]]
+n = 15
+faz = "Measures with the same years in order."
+porque = "Now each group covers a narrow range, and nine are skipped."
+
+[quebre]
+intro = "The write stopped halfway, and someone published the file anyway. The code cuts the file in half to imitate the crash."
+codigo = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+file = io.BytesIO()
+pq.write_table(pa.table({"year": [1990, 1997]}), file)
+whole = file.getvalue()
+half = io.BytesIO(whole[: len(whole) // 2])
+print(pq.ParquetFile(half).metadata.num_rows)
+'''
+ler = """
+The message says `Parquet magic bytes not found in footer`. Every Parquet file starts and ends with the four letters `PAR1`. The reader went straight to the end, did not find the letters and stopped.
+
+The footer is at the end on purpose: the writer knows the minimums, maximums and sizes only after writing everything. So half a file has no footer, and half of the data is of no use.
+"""
+conserto = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+file = io.BytesIO()
+pq.write_table(pa.table({"year": [1990, 1997]}), file)
+whole = file.getvalue()
+if whole[-4:] == b"PAR1":
+    print(pq.ParquetFile(io.BytesIO(whole)).metadata.num_rows, "rows")
+'''
+porque = "Publish the file only after the write has finished. Checking the four letters catches a cut file, but does not prove that the data is right. A table with a log does better: the file joins the table only when the commit happens."
+
+[agora]
+pedido = "Write the photos in year order and read from the file **only** the groups that could hold 1997. Show how many rows were read and how many are really from 1997."
+dica = "`ParquetFile(file).read_row_groups([3, 4])` reads only groups 3 and 4."
+solucao = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+years = sorted(list(range(1990, 2000)) * 100)
+file = io.BytesIO()
+pq.write_table(pa.table({"year": years}), file, row_group_size=150)
+reader = pq.ParquetFile(file)
+chosen = []
+for g in range(reader.metadata.num_row_groups):
+    summary = reader.metadata.row_group(g).column(0).statistics
+    if summary.min <= 1997 <= summary.max:
+        chosen.append(g)
+rows = reader.read_row_groups(chosen)["year"].to_pylist()
+print("groups read:", chosen)
+print("rows read:", len(rows), "| from 1997:", rows.count(1997))
+'''
+explica = "With groups of 150 rows, the year 1997 spans two groups. The program read 300 rows to find 100. The summary rules out whole groups; inside a group that remains, you still have to filter row by row."
+
+[lembrar]
+resumo = "The summary says what can be skipped. The order of the data decides whether there is anything to skip."
+[[lembrar.perguntas]]
+p = "Why is the footer at the end of the file?"
+r = "Because sizes, positions and statistics are known only after writing. This way the file is written in a single pass."
+[[lembrar.perguntas]]
+p = "The minimum is 1990 and the maximum is 1999. Does the group hold 1997?"
+r = "You cannot tell. The value fits the range, so the group has to be read. Statistics give certainty only when the value falls outside."
+[[lembrar.perguntas]]
+p = "Is there a summary smaller than the one for a row group?"
+r = "Yes. The page index is optional and keeps the minimum and maximum of each page, an even smaller piece of the column. The reader has to know how to use it."
+[[lembrar.perguntas]]
+p = "Are a thousand small files with perfect statistics a good idea?"
+r = "No. Each file has a footer to fetch, and each fetch from object storage has a fixed cost. That is one reason why Delta copies the statistics into the log."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Parquet: the file format"
+url = "https://parquet.apache.org/docs/file-format/"
+apoia = "The letters `PAR1`, the order of the blocks and the footer written after the data."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Parquet: the page index"
+url = "https://parquet.apache.org/docs/file-format/pageindex/"
+apoia = "The optional summary per page, for skipping pieces smaller than a group."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeng and others (2023), An Empirical Evaluation of Columnar Storage Formats"
+url = "https://doi.org/10.14778/3626292.3626298"
+apoia = "An evaluation of the internals of Parquet and ORC, with measurements of reads and of space. DOI 10.14778/3626292.3626298."
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik and others (2010), Dremel: interactive analysis of web-scale datasets"
+url = "https://doi.org/10.14778/1920841.1920886"
+apoia = "The columnar representation for records with fields inside fields. DOI 10.14778/1920841.1920886."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "The label helps only when the box covers a short period"
+como = "Illustration. At the top, the photos are in order and a single box is opened to find 1997. At the bottom, every label covers every year, and all three boxes are opened."
+alt = "Two shelves with three photo boxes each. On the top one, the labels are 90 to 92, 93 to 95 and 96 to 99, and only the last box is open. On the bottom one, all three labels say 90 to 99 and all are open"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><text x="20" y="26" font-size="16" fill="#e6edf3">in order: open 1 box</text><text x="20" y="156" font-size="16" fill="#e6edf3">mixed: open all 3</text><g fill="#8a5a35"><rect x="14" y="120" width="372" height="8"/><rect x="14" y="250" width="372" height="8"/></g><g fill="#b98a57" stroke="#7a5630" stroke-width="2"><rect x="28" y="62" width="100" height="58"/><rect x="150" y="62" width="100" height="58"/><rect x="272" y="62" width="100" height="58"/><rect x="28" y="192" width="100" height="58"/><rect x="150" y="192" width="100" height="58"/><rect x="272" y="192" width="100" height="58"/></g><g fill="#946b3d" stroke="#7a5630" stroke-width="2"><path d="M24 50h108v14H24zM146 50h108v14H146z"/><path d="M272 62l-14-16h36l12 16zM372 62l14-16h-36l-12 16z"/><path d="M28 192l-12-16h34l12 16zM128 192l12-16h-34l-12 16zM150 192l-6-16h30l12 16zM250 192l6-16h-30l-12 16zM272 192l-12-16h34l12 16zM372 192l12-16h-34l-12 16z"/></g><g><rect x="306" y="36" width="32" height="26" fill="#e6edf3" transform="rotate(-6 322 50)"/><circle cx="321" cy="47" r="6" fill="#f472b6"/><path d="M311 60q10-14 21-2z" fill="#6aaeff"/></g><g fill="#f3ead2"><rect x="40" y="80" width="76" height="26" rx="3"/><rect x="162" y="80" width="76" height="26" rx="3"/><rect x="284" y="80" width="76" height="26" rx="3"/><rect x="40" y="210" width="76" height="26" rx="3"/><rect x="162" y="210" width="76" height="26" rx="3"/><rect x="284" y="210" width="76" height="26" rx="3"/></g><g font-size="17" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="78" y="99">90 to 92</text><text x="200" y="99">93 to 95</text><text x="322" y="99">96 to 99</text><text x="78" y="229">90 to 99</text><text x="200" y="229">90 to 99</text><text x="322" y="229">90 to 99</text></g></svg>
+'''
+[[visuais]]
+id = "bytes"
+secao = "linhas"
+titulo = "The reader starts from the end of the file"
+como = "A cut through the file, from the first byte (top) to the last (bottom). Follow the numbers: 1, the reader reads the footer; 2, it jumps straight to the group that matters."
+alt = "An upright file with the letters PAR1 at the top, three row groups with the columns year and photo, the footer with minimums and maximums, and PAR1 at the end. An arrow leaves the footer and points only to the third group"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g stroke-width="2"><rect x="24" y="14" width="230" height="26" rx="4" fill="#322a46" stroke="#c084fc"/><g fill="#1b2430" stroke="#64748b"><rect x="24" y="48" width="230" height="52" rx="4"/><rect x="24" y="108" width="230" height="52" rx="4"/></g><rect x="24" y="168" width="230" height="52" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><rect x="24" y="228" width="230" height="56" rx="4" fill="#3b3417" stroke="#facc15" stroke-width="3"/><rect x="24" y="292" width="230" height="26" rx="4" fill="#322a46" stroke="#c084fc"/></g><g stroke="#64748b"><path d="M139 72v22M139 132v22M139 192v22"/></g><g font-size="15" fill="#e6edf3"><text x="118" y="32" fill="#d8b4fe" font-weight="700">PAR1</text><text x="118" y="310" fill="#d8b4fe" font-weight="700">PAR1</text><text x="34" y="66">group 0</text><text x="34" y="126">group 1</text><text x="34" y="186" font-weight="700">group 2</text><text x="34" y="248" font-weight="700" fill="#facc15">footer</text><text x="34" y="272">minimum, maximum, place</text></g><g font-size="15" fill="#a9b7c6"><text x="60" y="90">year</text><text x="170" y="90">photo</text><text x="60" y="150">year</text><text x="170" y="150">photo</text><text x="60" y="210">year</text><text x="170" y="210">photo</text><text x="290" y="80">skipped</text><text x="290" y="140">skipped</text></g><path d="M254 262H322V196H262" fill="none" stroke="#facc15" stroke-width="3"/><path d="M270 189v14l-14-7z" fill="#facc15"/><g><circle cx="372" cy="262" r="14" fill="#facc15"/><text x="372" y="268" text-anchor="middle" font-size="17" font-weight="700" fill="#14181d">1</text><circle cx="372" cy="196" r="14" fill="#34d399"/><text x="372" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#14181d">2</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M254 262H322V196H262"/></circle></svg>
+'''
+[[visuais]]
+id = "contagem"
+secao = "lembrar"
+titulo = "Same data, same query: 10 groups against 1"
+como = "Bars. The height is the number of groups the reader has to open to find 1997. These are the values the program printed."
+alt = "Bar chart: mixed, 10 groups; in order, 1 group"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"groups opened to find 1997","x":["Mixed","In order"],"series":[{"name":"Groups read","values":[10,1]}]}'''

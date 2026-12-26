@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Métrica, log e trace são três formas de contar a mesma história. Cada pergunta tem um sinal que responde melhor, e quem escolhe pela pergunta procura menos."
+imagine = """
+Uma biblioteca de bairro quer entender o seu dia. O contador da porta diz quantas pessoas entraram, mas não diz quem. O caderno do balcão guarda cada acontecimento: "14h10, impressora travou". O mapa de um livro mostra o caminho dele: devolução, conserto, estante.
+
+O contador é a **métrica**, um número que se acompanha no tempo. O caderno é o **log**, o registro de um fato. O mapa é o **trace**, o caminho de um pedido com o tempo gasto em cada parada.
+"""
+
+[preveja]
+intro = "Uma loja fictícia recebeu três pedidos. O mesmo registro vira métrica, log e trace."
+codigo = '''
+from collections import Counter
+
+pedidos = [
+    {"id": "p1", "passos": {"app": 20, "estoque": 30}, "codigo": 200},
+    {"id": "p2", "passos": {"app": 20, "estoque": 900}, "codigo": 504},
+    {"id": "p3", "passos": {"app": 25, "estoque": 35}, "codigo": 200},
+]
+metrica = Counter(p["codigo"] for p in pedidos)
+print("métrica:", dict(metrica))
+for p in pedidos:
+    if p["codigo"] >= 500:
+        print("log:", p["id"], "o prazo acabou")
+passos = pedidos[1]["passos"]
+print("trace de p2:", max(passos, key=passos.get), max(passos.values()), "ms")
+'''
+pergunta = "O alarme tocou e você quer saber em qual serviço o tempo de `p2` foi gasto. Qual saída responde: a métrica, o log ou o trace?"
+resposta = "O trace. A métrica conta 1 falha em 3 pedidos, mas não diz qual. O log diz que foi `p2` e que o prazo acabou. Só o trace mostra que 900 ms ficaram no estoque."
+
+[rodar]
+intro = "Olhe as três saídas. Elas nascem dos mesmos três pedidos e respondem a perguntas diferentes. Os tempos são inventados para a aula."
+
+[[linhas]]
+n = 1
+faz = "Traz o `Counter`, que conta repetições."
+porque = "A métrica desta aula é uma contagem."
+[[linhas]]
+n = 3
+faz = "Começa a lista de pedidos."
+porque = "Em um serviço real, estes dados sairiam do próprio serviço enquanto ele roda."
+[[linhas]]
+n = 4
+faz = "Guarda o pedido `p1`, que deu certo."
+porque = "`passos` tem o tempo de cada parada, em milissegundos."
+[[linhas]]
+n = 5
+faz = "Guarda o pedido `p2`, que passou do prazo."
+porque = "O código 504 avisa que quem estava no meio do caminho desistiu de esperar."
+[[linhas]]
+n = 6
+faz = "Guarda o pedido `p3`, que deu certo."
+porque = "Sem os casos bons, não dá para saber se a falha é rara ou geral."
+[[linhas]]
+n = 8
+faz = "Conta quantos pedidos terminaram com cada código."
+porque = "A conta joga fora quem pediu e por onde passou. Por isso ocupa pouco espaço."
+[[linhas]]
+n = 9
+faz = "Mostra a métrica."
+porque = "Ela responde \"quanto\" e serve para alarme e painel."
+[[linhas]]
+n = 10
+faz = "Passa por cada pedido."
+porque = "O log é escrito fato a fato."
+[[linhas]]
+n = 11
+faz = "Escolhe os pedidos que falharam no servidor."
+porque = "Códigos de 500 em diante são falha de quem atende."
+[[linhas]]
+n = 12
+faz = "Escreve o log com o identificador do pedido."
+porque = "O identificador liga esta linha ao trace do mesmo pedido."
+[[linhas]]
+n = 13
+faz = "Pega as paradas do pedido `p2`."
+porque = "O trace guarda o pedido inteiro, dividido em partes."
+[[linhas]]
+n = 14
+faz = "Mostra a parada mais demorada e o tempo dela."
+porque = "Ele responde \"onde\": o tempo foi gasto no estoque."
+
+[quebre]
+intro = "Alguém quer ver tudo no painel e coloca o identificador da pessoa na métrica. Conte quantas **séries** nascem. Série é a sequência de valores no tempo de uma combinação de etiquetas."
+codigo = '''
+rotas = ["saldo", "extrato", "ajuda"]
+pessoas = range(100)
+series = {(rota, pessoa) for rota in rotas for pessoa in pessoas}
+print("séries guardadas:", len(series))
+'''
+ler = """
+O programa não dá erro. O número é o aviso: 300 séries para 100 pessoas e três rotas. Cada pessoa nova cria até três séries. Com 5.000 pessoas seriam até 15.000, e o sistema de métricas guarda todas.
+
+O defeito aparece semanas depois, como conta alta ou painel que não abre.
+"""
+conserto = '''
+rotas = ["saldo", "extrato", "ajuda"]
+resultados = ["ok", "erro"]
+series = {(rota, resultado) for rota in rotas for resultado in resultados}
+print("séries guardadas:", len(series))
+'''
+porque = "Etiqueta de métrica precisa ter poucos valores possíveis. Quem fez o pedido vai para o log ou para o trace, com um identificador que não exponha a pessoa."
+
+[agora]
+pedido = "Comece pelo log. A partir da lista de linhas, calcule a **métrica** de falhas por rota e mostre quais **traces** abrir, do pedido mais lento para o menos lento."
+dica = "Some falhas e totais em dois `Counter`. Para os traces, filtre as falhas e ordene por tempo."
+solucao = '''
+from collections import Counter
+
+log = [
+    {"trace": "a1", "rota": "saldo", "ok": True, "ms": 40},
+    {"trace": "b2", "rota": "extrato", "ok": False, "ms": 700},
+    {"trace": "c3", "rota": "extrato", "ok": False, "ms": 1900},
+    {"trace": "d4", "rota": "extrato", "ok": True, "ms": 90},
+]
+total = Counter(linha["rota"] for linha in log)
+falhas = Counter(linha["rota"] for linha in log if not linha["ok"])
+for rota in total:
+    print(f"{rota}: {falhas[rota]} falhas em {total[rota]}")
+ruins = sorted((x for x in log if not x["ok"]), key=lambda x: -x["ms"])
+print("abrir os traces:", [x["trace"] for x in ruins])
+'''
+explica = "O `extrato` falhou 2 vezes em 3, e o primeiro trace a abrir é `c3`. Um log com campos separados e identificador do trace permite calcular uma métrica depois. O caminho contrário não existe: da contagem não se volta ao pedido."
+
+[lembrar]
+resumo = "Quanto? Métrica. O que aconteceu? Log. Onde, no caminho? Trace."
+[[lembrar.perguntas]]
+p = "Qual sinal você usa para tocar um alarme, e por quê?"
+r = "Em geral a métrica. Ela é pequena, chega rápido e mostra uma tendência. O log e o trace entram depois, para explicar."
+[[lembrar.perguntas]]
+p = "Por que o identificador da pessoa não deve ser etiqueta de métrica?"
+r = "Cada valor novo cria uma série nova. O número de séries cresce com o número de pessoas. Além disso, a métrica passa a carregar um dado que identifica alguém."
+[[lembrar.perguntas]]
+p = "O que o log precisa ter para levar ao trace?"
+r = "O identificador do trace daquele pedido. Sem ele, sobra procurar por horário aproximado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, Signals"
+url = "https://opentelemetry.io/docs/concepts/signals/"
+apoia = "A definição de sinal e a lista atual: traces, métricas, logs, baggage e perfis. Página lida em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Prometheus, Metric and label naming"
+url = "https://prometheus.io/docs/practices/naming/"
+apoia = "Cada combinação de etiquetas cria uma série nova; não use identificador de pessoa como etiqueta."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 6: Monitoring Distributed Systems"
+url = "https://sre.google/sre-book/monitoring-distributed-systems/"
+apoia = "Os quatro sinais de ouro: latência, tráfego, erros e saturação."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kaldor e outros (2017), Canopy: An End-to-End Performance Tracing And Analysis System"
+url = "https://doi.org/10.1145/3132747.3132749"
+apoia = "Um sistema publicado que registra o caminho de pedidos entre serviços para analisar desempenho. DOI 10.1145/3132747.3132749."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "Três registros do mesmo dia na biblioteca"
+como = "Ilustração. Da esquerda para a direita: o contador da porta, o caderno do balcão e o caminho de um livro. O ponto amarelo é o livro."
+alt = "Um contador com o número 128, um caderno com linhas e horários, e um caminho com três paradas ligadas por uma linha"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g stroke-width="2"><rect x="10" y="40" width="118" height="150" rx="12" fill="#1f3350" stroke="#6aaeff"/><rect x="141" y="40" width="118" height="150" rx="6" fill="#efe6d0" stroke="#facc15"/><rect x="272" y="40" width="118" height="150" rx="12" fill="#173a30" stroke="#34d399"/></g><rect x="24" y="82" width="90" height="50" rx="6" fill="#0a0e12"/><text x="69" y="118" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#6aaeff">128</text><text x="69" y="160" text-anchor="middle" font-size="16" fill="#e6edf3">entradas</text><path d="M153 40V190" stroke="#c9b98f" stroke-width="4"/><g stroke="#b9ab86" stroke-width="1.5"><path d="M162 80H250M162 108H250M162 136H250M162 164H250"/></g><g font-family="monospace" font-size="15" fill="#3b2f14"><text x="162" y="75">9h chuva</text><text x="162" y="103">14h papel</text><text x="162" y="131">15h luz</text></g><path d="M300 70H362V115H300V162H362" fill="none" stroke="#a9bdd3" stroke-width="3"/><g fill="#34d399"><circle cx="300" cy="70" r="9"/><circle cx="331" cy="115" r="9"/><circle cx="362" cy="162" r="9"/></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M300 70H362V115H300V162H362"/></circle><g text-anchor="middle" font-size="18" font-weight="700"><text x="69" y="218" fill="#6aaeff">métrica</text><text x="200" y="218" fill="#facc15">log</text><text x="331" y="218" fill="#34d399">trace</text></g><g text-anchor="middle" font-size="15" fill="#a9b7c6"><text x="69" y="242">quanto?</text><text x="200" y="242">o que houve?</text><text x="331" y="242">por onde?</text></g></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "A pergunta escolhe o sinal"
+como = "Árvore. Comece na pergunta de cima, desça pelo ramo que combina com a sua dúvida e leia o sinal na ponta."
+alt = "Árvore com três ramos: quantos falharam leva à métrica, o que aconteceu leva ao log, onde demorou leva ao trace"
+spec = '''
+{"type":"tree","title":"","represents":"a escolha do sinal","tipos":{"decision":"Dúvida","env":"Pergunta","app":"Sinal"},"nodes":[{"id":"r","label":"O que quero saber?","kind":"decision"},{"id":"a","label":"Quantos falharam?","parent":"r","kind":"env"},{"id":"b","label":"O que aconteceu?","parent":"r","kind":"env"},{"id":"c","label":"Onde demorou?","parent":"r","kind":"env"},{"id":"a1","label":"Métrica","parent":"a","kind":"app"},{"id":"b1","label":"Log","parent":"b","kind":"app"},{"id":"c1","label":"Trace","parent":"c","kind":"app"}]}
+'''

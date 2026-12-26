@@ -1,0 +1,175 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Metrics, logs and traces are three ways of telling the same story. Each question has a signal that answers it best, and choosing by the question means less searching."
+imagine = """
+A local library wants to understand its day. The counter at the door says how many people came in, but not who they were. The notebook on the desk records each event: "2.10 pm, printer jammed". The map of one book shows its journey: returns, repairs, shelf.
+
+The counter is the **metric**, a number followed over time. The notebook is the **log**, the record of one event. The map is the **trace**, the path of one request with the time spent at each stop.
+"""
+
+[preveja]
+intro = "A fictional shop received three requests. The same record becomes a metric, a log and a trace."
+codigo = '''
+from collections import Counter
+
+requests = [
+    {"id": "p1", "steps": {"app": 20, "stock": 30}, "code": 200},
+    {"id": "p2", "steps": {"app": 20, "stock": 900}, "code": 504},
+    {"id": "p3", "steps": {"app": 25, "stock": 35}, "code": 200},
+]
+metric = Counter(r["code"] for r in requests)
+print("metric:", dict(metric))
+for r in requests:
+    if r["code"] >= 500:
+        print("log:", r["id"], "ran out of time")
+steps = requests[1]["steps"]
+print("trace of p2:", max(steps, key=steps.get), max(steps.values()), "ms")
+'''
+pergunta = "The alarm has gone off and you want to know in which service `p2` spent its time. Which output answers that: the metric, the log or the trace?"
+resposta = "The trace. The metric counts 1 failure in 3 requests, but does not say which. The log says it was `p2` and that time ran out. Only the trace shows that 900 ms went to stock."
+
+[rodar]
+intro = "Look at the three outputs. They come from the same three requests and answer different questions. The times are invented for the lesson."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Counter`, which counts repeated values."
+porque = "The metric in this lesson is a count."
+[[linhas]]
+n = 3
+faz = "Starts the list of requests."
+porque = "In a real service, this data would come from the service itself while it runs."
+[[linhas]]
+n = 4
+faz = "Stores request `p1`, which worked."
+porque = "`steps` holds the time spent at each stop, in milliseconds."
+[[linhas]]
+n = 5
+faz = "Stores request `p2`, which ran out of time."
+porque = "Code 504 says that whoever was in the middle gave up waiting."
+[[linhas]]
+n = 6
+faz = "Stores request `p3`, which worked."
+porque = "Without the good cases, you cannot tell whether the failure is rare or widespread."
+[[linhas]]
+n = 8
+faz = "Counts how many requests ended with each code."
+porque = "The count throws away who asked and where the request went. That is why it takes up little space."
+[[linhas]]
+n = 9
+faz = "Shows the metric."
+porque = "It answers \"how many\" and suits alarms and dashboards."
+[[linhas]]
+n = 10
+faz = "Goes through each request."
+porque = "A log is written one event at a time."
+[[linhas]]
+n = 11
+faz = "Picks the requests that failed on the server."
+porque = "Codes from 500 upwards are failures on the serving side."
+[[linhas]]
+n = 12
+faz = "Writes the log line with the request identifier."
+porque = "The identifier links this line to the trace of the same request."
+[[linhas]]
+n = 13
+faz = "Takes the stops of request `p2`."
+porque = "The trace keeps the whole request, divided into parts."
+[[linhas]]
+n = 14
+faz = "Shows the slowest stop and its time."
+porque = "It answers \"where\": the time was spent in stock."
+
+[quebre]
+intro = "Someone wants to see everything on the dashboard and puts the person's identifier in the metric. Count how many **series** appear. A series is the sequence of values over time for one combination of labels."
+codigo = '''
+routes = ["balance", "statement", "help"]
+people = range(100)
+series = {(route, person) for route in routes for person in people}
+print("series stored:", len(series))
+'''
+ler = """
+The program shows no error. The number is the warning: 300 series for 100 people and three routes. Each new person creates up to three series. With 5,000 people there could be 15,000, and the metrics system stores them all.
+
+The defect shows up weeks later, as a high bill or a dashboard that will not open.
+"""
+conserto = '''
+routes = ["balance", "statement", "help"]
+results = ["ok", "error"]
+series = {(route, result) for route in routes for result in results}
+print("series stored:", len(series))
+'''
+porque = "A metric label needs a small set of possible values. Who made the request belongs in the log or the trace, with an identifier that does not expose the person."
+
+[agora]
+pedido = "Start from the log. Using the list of lines, work out the **metric** of failures per route and show which **traces** to open, from the slowest request to the least slow."
+dica = "Add up failures and totals in two `Counter` objects. For the traces, filter the failures and sort by time."
+solucao = '''
+from collections import Counter
+
+log = [
+    {"trace": "a1", "route": "balance", "ok": True, "ms": 40},
+    {"trace": "b2", "route": "statement", "ok": False, "ms": 700},
+    {"trace": "c3", "route": "statement", "ok": False, "ms": 1900},
+    {"trace": "d4", "route": "statement", "ok": True, "ms": 90},
+]
+total = Counter(line["route"] for line in log)
+failures = Counter(line["route"] for line in log if not line["ok"])
+for route in total:
+    print(f"{route}: {failures[route]} failures in {total[route]}")
+bad = sorted((x for x in log if not x["ok"]), key=lambda x: -x["ms"])
+print("open these traces:", [x["trace"] for x in bad])
+'''
+explica = "`statement` failed 2 times out of 3, and the first trace to open is `c3`. A log with separate fields and a trace identifier lets you work out a metric later. The reverse is not possible: a count cannot take you back to the request."
+
+[lembrar]
+resumo = "How many? Metric. What happened? Log. Where along the path? Trace."
+[[lembrar.perguntas]]
+p = "Which signal do you use to raise an alarm, and why?"
+r = "Usually the metric. It is small, arrives quickly and shows a trend. The log and the trace come next, to explain."
+[[lembrar.perguntas]]
+p = "Why should a person's identifier not be a metric label?"
+r = "Every new value creates a new series, so the number of series grows with the number of people. The metric also starts to carry data that identifies someone."
+[[lembrar.perguntas]]
+p = "What does a log line need in order to lead you to the trace?"
+r = "The trace identifier of that request. Without it, you are left searching by approximate time."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, Signals"
+url = "https://opentelemetry.io/docs/concepts/signals/"
+apoia = "The definition of a signal and the current list: traces, metrics, logs, baggage and profiles. Page read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Prometheus, Metric and label naming"
+url = "https://prometheus.io/docs/practices/naming/"
+apoia = "Every combination of labels creates a new series; do not use a person's identifier as a label."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 6: Monitoring Distributed Systems"
+url = "https://sre.google/sre-book/monitoring-distributed-systems/"
+apoia = "The four golden signals: latency, traffic, errors and saturation."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kaldor and others (2017), Canopy: An End-to-End Performance Tracing And Analysis System"
+url = "https://doi.org/10.1145/3132747.3132749"
+apoia = "A published system that records the path of requests across services to analyse performance. DOI 10.1145/3132747.3132749."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "Three records of the same day at the library"
+como = "Illustration. From left to right: the counter at the door, the notebook on the desk and the path of one book. The yellow dot is the book."
+alt = "A counter showing the number 128, a notebook with lines and times, and a path with three stops joined by a line"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g stroke-width="2"><rect x="10" y="40" width="118" height="150" rx="12" fill="#1f3350" stroke="#6aaeff"/><rect x="141" y="40" width="118" height="150" rx="6" fill="#efe6d0" stroke="#facc15"/><rect x="272" y="40" width="118" height="150" rx="12" fill="#173a30" stroke="#34d399"/></g><rect x="24" y="82" width="90" height="50" rx="6" fill="#0a0e12"/><text x="69" y="118" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#6aaeff">128</text><text x="69" y="160" text-anchor="middle" font-size="16" fill="#e6edf3">visits</text><path d="M153 40V190" stroke="#c9b98f" stroke-width="4"/><g stroke="#b9ab86" stroke-width="1.5"><path d="M162 80H250M162 108H250M162 136H250M162 164H250"/></g><g font-family="monospace" font-size="15" fill="#3b2f14"><text x="162" y="75">9am rain</text><text x="162" y="103">2pm paper</text><text x="162" y="131">3pm light</text></g><path d="M300 70H362V115H300V162H362" fill="none" stroke="#a9bdd3" stroke-width="3"/><g fill="#34d399"><circle cx="300" cy="70" r="9"/><circle cx="331" cy="115" r="9"/><circle cx="362" cy="162" r="9"/></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M300 70H362V115H300V162H362"/></circle><g text-anchor="middle" font-size="18" font-weight="700"><text x="69" y="218" fill="#6aaeff">metric</text><text x="200" y="218" fill="#facc15">log</text><text x="331" y="218" fill="#34d399">trace</text></g><g text-anchor="middle" font-size="15" fill="#a9b7c6"><text x="69" y="242">how many?</text><text x="200" y="242">what happened?</text><text x="331" y="242">which path?</text></g></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "The question chooses the signal"
+como = "Tree. Start with the question at the top, go down the branch that matches your doubt and read the signal at the end."
+alt = "Tree with three branches: how many failed leads to the metric, what happened leads to the log, where was it slow leads to the trace"
+spec = '''
+{"type":"tree","title":"","represents":"choosing the signal","tipos":{"decision":"Doubt","env":"Question","app":"Signal"},"nodes":[{"id":"r","label":"What do I ask?","kind":"decision"},{"id":"a","label":"How many failed?","parent":"r","kind":"env"},{"id":"b","label":"What happened?","parent":"r","kind":"env"},{"id":"c","label":"Where was it slow?","parent":"r","kind":"env"},{"id":"a1","label":"Metric","parent":"a","kind":"app"},{"id":"b1","label":"Log","parent":"b","kind":"app"},{"id":"c1","label":"Trace","parent":"c","kind":"app"}]}
+'''

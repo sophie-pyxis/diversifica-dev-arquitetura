@@ -1,0 +1,210 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A slow query, a slow `MERGE` and a conflict between writes are the three most common problems of a Delta table. Each one leaves a different number in the history. Read the number before choosing the remedy."
+imagine = """
+A bicycle arrives at the workshop with a noise. Someone in a hurry replaces the chain, because last time it was the chain. The noise is still there, and now there is a bill.
+
+Someone else spins the wheel in the air, then turns only the pedals, then squeezes the brake. In a minute they know where the sound comes from. The table's history lets you do the same: isolate the cause before opening the toolbox.
+"""
+
+[preveja]
+intro = """
+The table has 600 bicycles in 6 files, 100 in each. The code updates 6 bicycles at a time. First, neighbours in the same file. Then, one from each range.
+
+After each `MERGE`, it reads from the history how many rows changed and how many were **copied without changing**, only because they lived in the same file.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def update(bikes):
+    new = pa.table({"bike": bikes, "km": [5] * 6})
+    joined = DeltaTable("workshop").merge(new, "w.bike = n.bike", source_alias="n", target_alias="w")
+    joined.when_matched_update_all().execute()
+    metrics = list(DeltaTable("workshop").history(1))[0]["operationMetrics"]
+    return metrics["num_target_rows_updated"], metrics["num_target_rows_copied"]
+
+for start in range(0, 600, 100):
+    part = pa.table({"bike": range(start, start + 100), "km": [0] * 100})
+    write_deltalake("workshop", part, mode="append")
+print("neighbours: changed, copied =", update(range(10, 16)))
+print("scattered:  changed, copied =", update(range(5, 600, 100)))
+'''
+pergunta = "Both updates change 6 rows. How many rows does the second copy without changing: 6, 94 or 594?"
+resposta = "It copies 594. The six bicycles were in six files, and all six were rewritten whole. In the first, only one file was touched, and 94 rows were copied. Changing 1% of the rows rewrote 100% of the table."
+
+[rodar]
+intro = "The second number in each pair is the evidence. It is called write amplification: how much is written beyond what changed."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "It builds the bicycles and the changes."
+[[linhas]]
+n = 2
+faz = "Brings in the Delta pieces."
+porque = "The history is part of the table."
+[[linhas]]
+n = 4
+faz = "Creates the function that updates and measures."
+porque = "Changing and measuring together avoids mistaking one operation for another."
+[[linhas]]
+n = 5
+faz = "Builds six changes."
+porque = "The amount is the same in both calls."
+[[linhas]]
+n = 6
+faz = "Prepares the `MERGE` by the key `bike`."
+porque = "The package will look for the files that hold those keys."
+[[linhas]]
+n = 7
+faz = "Updates the rows that match."
+porque = "Every file with at least one matching row is rewritten whole."
+[[linhas]]
+n = 8
+faz = "Takes the metrics of the last operation in the history."
+porque = "Delta itself noted what it did. On Spark, `DESCRIBE HISTORY` shows these metrics, under other names."
+[[linhas]]
+n = 9
+faz = "Returns rows changed and rows copied."
+porque = "Comparing the two tells you whether the work was well spent."
+[[linhas]]
+n = 11
+faz = "Goes through six ranges of a hundred."
+porque = "Each range becomes a file of neighbouring bicycles."
+[[linhas]]
+n = 12
+faz = "Builds a hundred bicycles."
+porque = "The numbers are consecutive, so the minimum and maximum of each file are close together."
+[[linhas]]
+n = 13
+faz = "Writes the file for the range."
+porque = "That makes six commits and six files."
+[[linhas]]
+n = 14
+faz = "Updates six neighbours."
+porque = "They are all in the first file."
+[[linhas]]
+n = 15
+faz = "Updates six scattered ones."
+porque = "One in each file: the worst case."
+
+[quebre]
+intro = "The `MERGE` is slow. Someone remembers that compacting improved another table and applies the same remedy here."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for start in range(0, 600, 100):
+    part = pa.table({"bike": range(start, start + 100), "km": [0] * 100})
+    write_deltalake("workshop", part, mode="append")
+DeltaTable("workshop").optimize.compact()
+new = pa.table({"bike": range(10, 16), "km": [5] * 6})
+joined = DeltaTable("workshop").merge(new, "w.bike = n.bike", source_alias="n", target_alias="w")
+metrics = joined.when_matched_update_all().execute()
+print("copied:", metrics["num_target_rows_copied"])
+'''
+ler = """
+The same six neighbours, which used to cost 94 copies, now cost 594. Compaction merged everything into one file, and any change rewrites the whole table.
+
+Compacting is a remedy for **many small files when reading**. Here the problem was rows copied when writing. The symptoms look alike, because both are slowness. The numbers do not.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for start in range(0, 600, 100):
+    part = pa.table({"bike": range(start, start + 100), "km": [0] * 100})
+    write_deltalake("workshop", part, mode="append")
+new = pa.table({"bike": range(10, 16), "km": [5] * 6})
+joined = DeltaTable("workshop").merge(new, "w.bike = n.bike", source_alias="n", target_alias="w")
+metrics = joined.when_matched_update_all().execute()
+print("copied:", metrics["num_target_rows_copied"])
+'''
+porque = "Keeping the data clustered by the key of the `MERGE`, in files of a reasonable size, confines the changes to a few files. In engines that accept them, deletion vectors avoid much of the copying. The example is tiny: in a real table, the right file size has to be measured."
+
+[agora]
+pedido = """
+Write `diagnose(e)`, which takes the evidence from a table and returns the most likely cause and the first step. Use three rules: there was a conflict; more than 10 rows copied for each row changed; an average below 16 MB with more than a thousand files. The limits are made up for the lesson.
+"""
+dica = "Start with the conflict, which has its own message and does not depend on a limit."
+solucao = '''
+def diagnose(e):
+    if e["conflicts"] > 0:
+        return "conflict: see who writes at the same time"
+    if e["copied"] > 10 * max(e["changed"], 1):
+        return "too much writing: cluster by the MERGE key"
+    if e["files"] > 1000 and e["mb"] / e["files"] < 16:
+        return "small files: compact"
+    return "nothing here: look at the query plan"
+
+tables = {
+    "clicks": {"files": 11520, "mb": 50000, "changed": 0, "copied": 0, "conflicts": 0},
+    "customers": {"files": 400, "mb": 60000, "changed": 6, "copied": 594, "conflicts": 0},
+    "balances": {"files": 90, "mb": 9000, "changed": 50, "copied": 200, "conflicts": 7},
+    "branches": {"files": 3, "mb": 60, "changed": 0, "copied": 0, "conflicts": 0},
+}
+for name, evidence in tables.items():
+    print(f"{name}: {diagnose(evidence)}")
+'''
+explica = "Notice the last case: the function admits that it does not know and says where to look. A diagnosis that always finds a culprit is no use. And each answer is a hypothesis: change one thing, measure again and only then close the matter."
+
+[lembrar]
+resumo = "Read the number, choose a hypothesis, change one thing, measure again."
+[[lembrar.perguntas]]
+p = "Slow query: what is the first piece of evidence?"
+r = "How many files it opened, against how many exist, and their average size. On Spark, `DESCRIBE DETAIL` gives the number and the size, and the plan shows what was read."
+[[lembrar.perguntas]]
+p = "Slow `MERGE`: what do you look at in the history?"
+r = "Rows copied against rows changed, and files removed. Then, whether the arriving list has a repeated key and whether there is a clause that deletes or changes everything that did not arrive."
+[[lembrar.perguntas]]
+p = "Conflict: where do you start?"
+r = "With the type of message and the neighbouring versions in the history. They tell you which operation won. With two loads at the same time, the way out is usually to separate what each one touches, or to repeat with a fresh read."
+[[lembrar.perguntas]]
+p = "The director wants an answer now, and you have not measured yet. What do you say?"
+r = "I say what I know, what is missing and when I will have the number. \"It has been slow since Tuesday. In twenty minutes I can tell you whether it is reading or writing.\" That beats a guess that turns into a plan."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: table history and operation metrics"
+url = "https://docs.databricks.com/aws/en/tables/history"
+apoia = "The history by version, with the operation, its parameters and its metrics. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: deletion vectors and what MERGE rewrites"
+url = "https://docs.databricks.com/aws/en/tables/features/deletion-vectors"
+apoia = "Comparing rows copied with rows changed to find out whether the `MERGE` rewrote files. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: update, delete and merge rows"
+url = "https://docs.delta.io/delta-update/"
+apoia = "The performance advice for `MERGE`: narrowing the search and compacting files."
+[[fontes]]
+tipo = "cientifica"
+texto = "Camacho-Rodríguez and others (2024), LST-Bench: Benchmarking Log-Structured Tables in the Cloud"
+url = "https://doi.org/10.1145/3639314"
+apoia = "A method for measuring tables such as Delta's under frequent changes and maintenance. DOI 10.1145/3639314."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Three tests separate three causes"
+como = "Illustration. Each label points to a part of the bicycle and the matching number in the table. Test one part at a time."
+alt = "A bicycle raised on a stand. Three labels: wheel, files opened; chain, rows copied; brake, conflicts"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M196 162V238M160 240h74" stroke="#64748b" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#a9b7c6" stroke-width="6"><circle cx="118" cy="158" r="46"/><circle cx="282" cy="158" r="46"/></g><g class="move" stroke="#64748b" stroke-width="2"><path d="M118 114v88M74 158h88M87 127l62 62M149 127l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 118 158" to="360 118 158" dur="7s" repeatCount="indefinite"/></g><path d="M282 114v88M238 158h88M251 127l62 62M313 127l-62 62" stroke="#64748b" stroke-width="2"/><g fill="none" stroke="#f472b6" stroke-width="7" stroke-linejoin="round"><path d="M118 158L160 98H258L200 162zM200 162L156 88M282 158L252 78"/></g><path d="M140 86h32" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M252 78h24q8 0 8 9" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="5 4"><path d="M118 148L200 148M118 168L200 176"/></g><circle cx="200" cy="162" r="14" fill="none" stroke="#facc15" stroke-width="5"/><circle cx="118" cy="158" r="8" fill="#a9b7c6"/><circle cx="282" cy="158" r="8" fill="#a9b7c6"/><g stroke-width="2"><rect x="8" y="12" width="126" height="44" rx="7" fill="#152a44" stroke="#6aaeff"/><rect x="138" y="12" width="130" height="44" rx="7" fill="#3b3417" stroke="#facc15"/><rect x="276" y="12" width="116" height="44" rx="7" fill="#3a2226" stroke="#fb8b8b"/></g><g font-size="15" text-anchor="middle"><g fill="#a9b7c6"><text x="71" y="30">wheel</text><text x="203" y="30">chain</text><text x="334" y="30">brake</text></g><g fill="#e6edf3"><text x="71" y="49">files opened</text><text x="203" y="49">rows copied</text><text x="334" y="49">conflicts</text></g></g><g fill="none" stroke-width="2"><path d="M60 56V126H82" stroke="#6aaeff"/><path d="M203 56V142" stroke="#facc15"/><path d="M332 56V72H288" stroke="#fb8b8b"/></g></svg>
+'''
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "Six changed rows can cost 94 or 594 copies"
+como = "Bars with the rows copied without changing. The first and second come from the main program; the third, from the broken example."
+alt = "Bars: neighbours 94, scattered 594, neighbours after compacting 594"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"rows copied without changing","x":["Neighbours","Scattered","Neighbours, compacted"],"series":[{"name":"Copied","values":[94,594,594]}]}'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Four places to look before touching anything"
+como = "Fishbone. The head is the symptom. Each bone is a place, with the evidence you look for there."
+alt = "Fishbone with the symptom slow table and four bones: files, many and small; writing, rows copied; source, repeated key; schedule, two loads"
+spec = '''{"type":"fishbone","title":"","represents":"where to look for the cause","effect":"Slow table","categories":[{"label":"Files","causes":["Many and small"]},{"label":"Writing","causes":["Rows copied"]},{"label":"Source","causes":["Repeated key"]},{"label":"Schedule","causes":["Two loads"]}]}'''

@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O alarme não precisa tocar a cada falha. Ele precisa tocar quando o orçamento de erro está acabando depressa demais. A velocidade do gasto, em inglês `burn rate`, mede isso em uma só conta."
+imagine = """
+A caixa d'água do prédio foi enchida para durar 30 dias. Se o nível cai um trinta avos por dia, tudo bem. Se cai quinze vezes mais depressa, um cano estourou, e alguém precisa sair da cama. Se cai três vezes mais depressa, há uma torneira pingando: dá para consertar amanhã, mas não dá para esquecer.
+
+Olhar só o nível avisa tarde. Olhar a **velocidade** da queda avisa a tempo.
+"""
+
+[preveja]
+intro = "A meta é 99,9% em 30 dias. Três situações, com números inventados, passam pela mesma regra."
+codigo = '''
+ORCAMENTO = 0.001
+
+def velocidade(falhas, total):
+    return falhas / total / ORCAMENTO
+
+casos = {
+    "continua": [(1500, 100_000), (136, 8_000)],
+    "acabou": [(1500, 100_000), (0, 8_000)],
+    "susto": [(130, 100_000), (130, 8_000)],
+}
+for nome, (hora, agora) in casos.items():
+    longa, curta = velocidade(*hora), velocidade(*agora)
+    acorda = longa > 14.4 and curta > 14.4
+    print(f"{nome}: {longa:.1f} e {curta:.1f}, acorda: {acorda}")
+'''
+pergunta = "Quantos dos três casos acordam alguém: 1, 2 ou 3?"
+resposta = "Só 1. `continua` passa do limite nas duas janelas. Em `acabou`, a janela curta está em zero: tocar agora só tiraria alguém da cama para ver um gráfico normal. Em `susto`, a hora inteira ainda gastou pouco."
+
+[rodar]
+intro = "Olhe os dois números de cada linha. O primeiro é a última hora. O segundo são os últimos cinco minutos. Só acorda alguém quando os dois passam do limite."
+
+[[linhas]]
+n = 1
+faz = "Define o orçamento: 0,1% dos pedidos pode falhar."
+porque = "Ele vem do SLO de 99,9%, em janela de 30 dias."
+[[linhas]]
+n = 3
+faz = "Cria a função que mede a velocidade."
+porque = "Ela recebe falhas e total de um período qualquer."
+[[linhas]]
+n = 4
+faz = "Divide a taxa de falha pelo orçamento."
+porque = "Resultado 1 quer dizer que, nesse ritmo, o orçamento acaba junto com os 30 dias. Resultado 15 quer dizer que acaba em dois dias."
+[[linhas]]
+n = 6
+faz = "Começa os casos para testar."
+porque = "Cada caso tem duas medidas: última hora e últimos cinco minutos."
+[[linhas]]
+n = 7
+faz = "Um caso com muitas falhas na hora e agora."
+porque = "O problema é grande e continua."
+[[linhas]]
+n = 8
+faz = "Um caso com muitas falhas na hora e nenhuma agora."
+porque = "O problema já acabou."
+[[linhas]]
+n = 9
+faz = "Um caso com poucas falhas na hora e muitas agora."
+porque = "Pode ser um susto de poucos minutos."
+[[linhas]]
+n = 11
+faz = "Passa pelos casos."
+porque = "A mesma regra vale para todos."
+[[linhas]]
+n = 12
+faz = "Calcula a velocidade nas duas janelas."
+porque = "O asterisco abre o par de números nos dois parâmetros."
+[[linhas]]
+n = 13
+faz = "Compara as duas com 14,4."
+porque = "Uma hora nesse ritmo gasta 2% do orçamento de 30 dias: 14,4 dividido por 720 horas."
+[[linhas]]
+n = 14
+faz = "Mostra as velocidades e a decisão."
+porque = "Quem recebe o alarme precisa ver a medida, e não só a cor vermelha."
+
+[arquitetura]
+decisao = "O time de um banco fictício, com 5 pessoas no plantão e meta de 99,9%, adotou os três níveis sugeridos pelo Google: 14,4 em 1 hora e 6 em 6 horas acordam alguém; 1 em 3 dias abre uma tarefa. O preço é explicar uma conta nova ao time e manter as falhas contadas em cinco janelas de tempo."
+validade = """
+Os valores são um ponto de partida para meta de 99,9% e tráfego alto. Refaça a conta se a meta mudar: com 90%, nem uma queda total chega a gastar 2% do orçamento em uma hora, e o alarme nunca tocaria.
+
+Reveja também se o serviço receber poucos pedidos ou se quase todo o tráfego cair em um horário só.
+"""
+[[arquitetura.opcoes]]
+nome = "Velocidade do gasto em duas janelas"
+ganha = "Toca pelo que ameaça a meta e para logo depois do conserto."
+custa = "Mais janelas para guardar e uma conta para ensinar."
+motivo = "Escolhida: menos despertares falsos sem perder o vazamento lento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Taxa de erro fixa: mais de 1% em 5 minutos"
+ganha = "Qualquer pessoa entende."
+custa = "Não vê falha pequena e longa, e toca por susto."
+motivo = "Recusada: 0,3% de falha por 10 dias gasta o mês inteiro sem um alarme."
+[[arquitetura.opcoes]]
+nome = "Avisar a cada falha"
+ganha = "Nada passa sem aviso."
+custa = "Centenas de avisos por semana, e o time aprende a ignorar."
+motivo = "Recusada: com 1 milhão de pedidos, a própria meta aceita 1.000 falhas."
+
+[quebre]
+intro = "O alarme antigo toca quando a taxa de falha passa de 1%. Uma versão nova fez 0,3% dos pedidos falharem, sem parar. Veja em que dia o orçamento acaba e quantas vezes o alarme tocou."
+codigo = '''
+ORCAMENTO = 0.001
+taxa = 0.003
+toques = 0
+for dia in range(1, 31):
+    gasto = taxa / ORCAMENTO * dia / 30
+    if taxa > 0.01:
+        toques += 1
+    if gasto >= 1:
+        print(f"Dia {dia}: orçamento no fim, {toques} toques")
+        break
+'''
+ler = """
+O programa mostra dia 10 e 0 toques. A taxa nunca passou de 1%, então o alarme nunca teve motivo para tocar. Mesmo assim, o mês inteiro de folga sumiu em um terço do tempo.
+
+O limite de 1% não veio da meta. Foi escolhido por parecer redondo.
+"""
+conserto = '''
+ORCAMENTO = 0.001
+taxa = 0.003
+for dia in range(1, 31):
+    velocidade = taxa / ORCAMENTO
+    gasto = velocidade * dia / 30
+    if dia >= 3 and velocidade > 1:
+        print(f"Dia {dia}: abrir tarefa, {gasto:.0%} do orçamento gasto")
+        break
+'''
+porque = "Um gasto lento não precisa acordar ninguém, mas precisa virar tarefa. Três dias acima da velocidade 1 separam o vazamento de um dia ruim, e ainda sobram 70% do orçamento para agir."
+
+[agora]
+pedido = "Junte os três níveis em uma tabela de regras: 14,4 em 1 hora e 5 minutos, `acorda`; 6 em 6 horas e 30 minutos, `acorda`; 1 em 3 dias e 6 horas, `tarefa`. Escreva a função que devolve a primeira regra que vale, ou `nada`, e mostre em quantos dias o orçamento acabaria no ritmo da última hora."
+dica = "Guarde as velocidades em um dicionário por janela. Uma regra vale quando as duas janelas dela passam do limite. Os dias são 30 divididos pela velocidade."
+solucao = '''
+REGRAS = [("acorda", "1h", "5m", 14.4), ("acorda", "6h", "30m", 6), ("tarefa", "3d", "6h", 1)]
+
+def decidir(v):
+    for acao, longa, curta, limite in REGRAS:
+        if v[longa] > limite and v[curta] > limite:
+            return acao
+    return "nada"
+
+situacoes = {
+    "queda": {"5m": 20, "30m": 20, "1h": 20, "6h": 4, "3d": 0.4},
+    "vazamento": {"5m": 3, "30m": 3, "1h": 3, "6h": 3, "3d": 3},
+    "resolvido": {"5m": 0, "30m": 5, "1h": 16, "6h": 3, "3d": 0.3},
+}
+for nome, v in situacoes.items():
+    print(f"{nome}: {decidir(v)}. Neste ritmo, {30 / v['1h']:.1f} dias")
+'''
+explica = "A queda acorda alguém: o mês acabaria em um dia e meio. O vazamento vira tarefa: há dez dias. O caso resolvido ainda mostra 16 na última hora, mas a janela curta em zero segura o alarme."
+
+[lembrar]
+resumo = "Velocidade = taxa de falha dividida pelo orçamento. Alta em duas janelas, acorda; baixa e longa, vira tarefa."
+[[lembrar.perguntas]]
+p = "O que significa velocidade 1?"
+r = "O gasto está no ritmo exato da meta: o orçamento acaba no último dia da janela."
+[[lembrar.perguntas]]
+p = "Para que serve a janela curta?"
+r = "Para confirmar que o problema ainda acontece. Assim o alarme para de tocar poucos minutos depois do conserto, e não uma hora depois."
+[[lembrar.perguntas]]
+p = "Por que essa regra falha em serviço com poucos pedidos?"
+r = "Com 10 pedidos por hora, uma falha já é 10% de erro, velocidade 100. O número é alto e o fato é pequeno. É preciso juntar serviços, alongar a janela ou rever a meta."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, cap. 5: Alerting on SLOs"
+url = "https://sre.google/workbook/alerting-on-slos/"
+apoia = "A definição de burn rate, as janelas longa e curta e os valores iniciais 14,4, 6 e 1 para uma meta de 99,9%."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 6: Monitoring Distributed Systems"
+url = "https://sre.google/sre-book/monitoring-distributed-systems/"
+apoia = "Todo chamado que acorda alguém precisa ser urgente e pedir uma ação."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhao e outros (2020), Understanding and handling alert storm for online service systems"
+url = "https://doi.org/10.1145/3377813.3381363"
+apoia = "Estudo com alertas reais: muitos alertas juntos atrapalham quem precisa achar a falha. DOI 10.1145/3377813.3381363."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "O mesmo nível pode cair devagar ou depressa"
+como = "Ilustração. As duas caixas têm a mesma água. À esquerda pinga uma torneira; à direita um cano estourou. As gotas mostram a diferença de velocidade."
+alt = "Duas caixas d'água no mesmo nível: uma perde água em gotas e pede uma tarefa, a outra perde em jato e pede alguém agora"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#1f4f86"><path d="M42 92h116v46H42zM242 92h116v46H242z"/></g><g fill="none" stroke="#a9bdd3" stroke-width="4"><path d="M40 50l4 90h112l4-90M240 50l4 90h112l4-90"/></g><g stroke="#6aaeff" stroke-width="3"><path d="M42 92h116M242 92h116"/></g><g fill="#a9bdd3"><rect x="32" y="42" width="136" height="10" rx="4"/><rect x="232" y="42" width="136" height="10" rx="4"/><path d="M92 140h16v14H92zM280 140h40v14h-40z"/></g><g fill="#6aaeff"><circle cx="100" cy="164" r="5"/><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 158V200"/></circle><path d="M284 154h32l8 48h-48z" opacity=".85"/></g><g fill="#d6e8ff"><circle class="pulso" r="4"><animateMotion dur=".9s" repeatCount="indefinite" path="M292 156L288 200"/></circle><circle class="pulso" r="4"><animateMotion dur=".9s" begin="-.45s" repeatCount="indefinite" path="M308 156L312 200"/></circle></g><g text-anchor="middle" font-size="18" font-weight="700"><text x="100" y="226" fill="#34d399">velocidade 3</text><text x="300" y="226" fill="#fb8b8b">velocidade 15</text></g><g text-anchor="middle" font-size="16" fill="#cbd5e1"><text x="100" y="248">vira tarefa</text><text x="300" y="248">acorda alguém</text></g></svg>
+'''
+[[visuais]]
+id = "janelas"
+secao = "linhas"
+titulo = "A janela curta faz o alarme parar cedo"
+como = "Linha do tempo da esquerda para a direita. A falha dura do começo até o conserto. A linha azul é a última hora; a rosa, os últimos cinco minutos. O alarme toca só na faixa amarela, onde as duas passam do limite tracejado."
+alt = "A linha da última hora sobe e continua alta depois do conserto; a dos últimos cinco minutos cai logo; o alarme toca apenas enquanto as duas estão acima de 14,4"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="152" y="40" width="68" height="170" fill="#facc15" opacity=".22"/><text x="186" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">toca</text><path d="M40 210H388M40 40V210" stroke="#64748b" stroke-width="2"/><path d="M40 150H388" stroke="#e6edf3" stroke-width="2" stroke-dasharray="7 5"/><text x="384" y="143" text-anchor="end" font-size="15" fill="#e6edf3">limite 14,4</text><path d="M40 210L60 210L80 60H200L225 210H388" fill="none" stroke="#f472b6" stroke-width="3.5"/><path d="M40 210L60 210L200 119H388" fill="none" stroke="#6aaeff" stroke-width="3.5"/><text x="90" y="54" font-size="15" fill="#f472b6">5 min</text><text x="384" y="111" text-anchor="end" font-size="15" fill="#6aaeff">1 hora</text><path d="M60 210V218M200 210V218" stroke="#a9b7c6" stroke-width="2"/><g font-size="15" fill="#a9b7c6"><text x="60" y="236" text-anchor="middle">começa</text><text x="210" y="236" text-anchor="middle">conserto</text><text x="384" y="258" text-anchor="end">tempo</text></g></svg>
+'''

@@ -1,0 +1,246 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Para seguir um pedido entre serviços, cada chamada leva um cabeçalho com o número do trace e o número do trecho que chamou. OpenTelemetry é o padrão aberto que cria e transporta esses números."
+imagine = """
+Uma malha rasgada chega ao ateliê de consertos. A atendente prende nela uma etiqueta com um número. A costureira anota a hora na etiqueta e passa a peça para quem passa a ferro, com a etiqueta presa.
+
+No fim do dia, juntar as anotações do mesmo número conta o caminho inteiro. Se alguém solta a etiqueta no meio, a segunda metade do caminho vira uma peça sem história.
+"""
+
+[preveja]
+intro = "Este código imita, em Python puro, a parte do OpenTelemetry que transporta o trace. Ele não mede tempo, não exporta dados e não usa rede. Os números foram escolhidos para a aula."
+codigo = '''
+novos_traces = iter(["a" * 32, "b" * 32])
+novos_trechos = iter(["1" * 16, "2" * 16, "3" * 16])
+guardados = []
+
+def abrir(nome, cabecalhos):
+    recebido = cabecalhos.get("traceparent")
+    if recebido:
+        versao, trace, pai, marca = recebido.split("-")
+    else:
+        trace, pai = next(novos_traces), "nenhum"
+    meu = next(novos_trechos)
+    guardados.append((trace[:4], nome, "pai: " + pai[:6]))
+    return {"traceparent": f"00-{trace}-{meu}-01"}
+
+saida = abrir("loja", {})
+abrir("estoque", saida)
+for trecho in guardados:
+    print(*trecho)
+'''
+pergunta = "O estoque abre um trecho próprio. O trace dele começa com `aaaa` ou com `bbbb`? E quem é o pai?"
+resposta = "Começa com `aaaa`, o mesmo da loja, porque o número veio no cabeçalho. O pai é `111111`, o trecho da loja. O segundo número de trace nem foi usado."
+
+[rodar]
+intro = "Olhe a terceira coluna de cada linha: é o pai do trecho. E veja se a primeira coluna, o trace, é igual nas duas linhas."
+
+[[linhas]]
+n = 1
+faz = "Prepara dois números de trace."
+porque = "Aqui são fixos, para a saída ser sempre a mesma. O padrão recomenda números sorteados."
+[[linhas]]
+n = 2
+faz = "Prepara três números de trecho."
+porque = "O trecho, ou `span`, é um pedaço do trabalho com começo, fim e nome."
+[[linhas]]
+n = 3
+faz = "Cria a lista onde os trechos terminados ficam."
+porque = "Em um sistema real, eles vão para um coletor."
+[[linhas]]
+n = 5
+faz = "Define a função que abre um trecho."
+porque = "Ela recebe os cabeçalhos do pedido que chegou."
+[[linhas]]
+n = 6
+faz = "Procura o cabeçalho `traceparent`."
+porque = "Esse nome vem da recomendação Trace Context, do W3C."
+[[linhas]]
+n = 7
+faz = "Separa os dois casos: com e sem cabeçalho."
+porque = "O serviço não sabe de antemão se é o primeiro do caminho."
+[[linhas]]
+n = 8
+faz = "Copia o trace e o número de quem chamou."
+porque = "Copiar o trace é o que une os dois serviços."
+[[linhas]]
+n = 9
+faz = "Trata o caso sem cabeçalho."
+porque = "Pode ser o primeiro serviço do caminho."
+[[linhas]]
+n = 10
+faz = "Começa um trace novo, sem pai."
+porque = "Quem começa o caminho é a raiz."
+[[linhas]]
+n = 11
+faz = "Pega um número próprio para este trecho."
+porque = "Todo trecho tem o seu, mesmo dentro do mesmo trace."
+[[linhas]]
+n = 12
+faz = "Guarda trace, nome e pai, com os números encurtados."
+porque = "O pai permite remontar a árvore depois."
+[[linhas]]
+n = 13
+faz = "Devolve o cabeçalho para a próxima chamada."
+porque = "São quatro partes: versão, trace, trecho e uma marca. A marca `01` diz que quem chamou pode ter gravado o trace."
+[[linhas]]
+n = 15
+faz = "A loja recebe um pedido sem cabeçalho."
+porque = "O navegador da pessoa não mandou trace."
+[[linhas]]
+n = 16
+faz = "A loja chama o estoque e repassa o cabeçalho."
+porque = "Este é o passo que mais se esquece."
+[[linhas]]
+n = 17
+faz = "Passa pelos trechos guardados."
+porque = "A ordem aqui é a de abertura."
+[[linhas]]
+n = 18
+faz = "Mostra cada trecho."
+porque = "O pai do estoque é o número da loja."
+
+[arquitetura]
+decisao = "A loja fictícia recebe 2 milhões de pedidos por dia e não pode pagar para guardar todos os traces. Ela decidiu escolher no fim: um coletor junta os trechos, guarda todos os traces com erro ou acima de 1 segundo e 1% dos demais. O preço é operar o coletor e dar a ele memória para os trechos que esperam."
+validade = """
+Reveja a decisão se o volume for pequeno a ponto de guardar tudo custar menos que operar o coletor.
+
+Reveja também se os trechos de um mesmo trace passarem a chegar a coletores diferentes. A escolha no fim só funciona quando alguém vê o trace inteiro.
+"""
+[[arquitetura.opcoes]]
+nome = "Escolher no fim, em um coletor"
+ganha = "Guarda os traces com erro e os lentos."
+custa = "Memória, espera e mais uma peça para operar."
+motivo = "Escolhida: os casos raros são os que o time precisa abrir."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Escolher no começo, 1% ao acaso"
+ganha = "Barata e sem estado."
+custa = "A decisão vem antes do erro. A maioria dos traces com falha se perde."
+motivo = "Recusada: com falha rara, 1% quase nunca traz o caso certo."
+[[arquitetura.opcoes]]
+nome = "Guardar todos os traces"
+ganha = "Nada se perde."
+custa = "Custo de rede e de armazenamento para cada pedido."
+motivo = "Recusada pelo preço neste volume. Serve para sistemas pequenos."
+
+[quebre]
+intro = "A loja passou a chamar o estoque por uma fila, e ninguém copiou o cabeçalho para a mensagem. Nada falha. Conte os traces."
+codigo = '''
+novos_traces = iter(["a" * 32, "b" * 32])
+
+def receber(cabecalhos):
+    recebido = cabecalhos.get("traceparent")
+    return recebido.split("-")[1] if recebido else next(novos_traces)
+
+trace_loja = receber({})
+mensagem = {"produto": "caderno", "cabecalhos": {}}
+trace_estoque = receber(mensagem["cabecalhos"])
+print("loja:", trace_loja[:4])
+print("estoque:", trace_estoque[:4])
+print("mesmo caminho?", trace_loja == trace_estoque)
+'''
+ler = """
+Não há mensagem de erro. São dois traces, `aaaa` e `bbbb`, para um só pedido. Na tela de traces, a loja parece rápida e o estoque parece trabalhar sem que ninguém tenha pedido.
+
+Trace que começa no meio do caminho é o sinal de cabeçalho perdido.
+"""
+conserto = '''
+novos_traces = iter(["a" * 32, "b" * 32])
+
+def receber(cabecalhos):
+    recebido = cabecalhos.get("traceparent")
+    return recebido.split("-")[1] if recebido else next(novos_traces)
+
+trace_loja = receber({})
+passar = {"traceparent": f"00-{trace_loja}-{'1' * 16}-01"}
+mensagem = {"produto": "caderno", "cabecalhos": passar}
+trace_estoque = receber(mensagem["cabecalhos"])
+print("loja:", trace_loja[:4])
+print("estoque:", trace_estoque[:4])
+print("mesmo caminho?", trace_loja == trace_estoque)
+'''
+porque = "O cabeçalho precisa viajar com o trabalho, seja em um pedido HTTP, seja em uma mensagem. No OpenTelemetry para Python, `tracer.start_as_current_span` abre o trecho, e `TraceContextTextMapPropagator().inject(cabecalhos)` escreve o `traceparent`. Bibliotecas de instrumentação fazem isso para os clientes HTTP mais usados; para uma fila própria, confira."
+
+[agora]
+pedido = "O coletor recebeu quatro trechos fora de ordem. Cada um tem número, pai, nome e duração. Mostre a **árvore**, com recuo, e o **tempo próprio** de cada trecho: a duração dele menos a dos filhos diretos."
+dica = "Escreva uma função que recebe o número do pai e o nível, passa pelos filhos dele e chama a si mesma. Suponha que os filhos rodam um depois do outro."
+solucao = '''
+trechos = [
+    ("3", "2", "banco", 610),
+    ("1", None, "loja", 700),
+    ("4", "1", "frete", 40),
+    ("2", "1", "estoque", 640),
+]
+
+def mostrar(pai=None, nivel=0):
+    for numero, de_quem, nome, duracao in trechos:
+        if de_quem == pai:
+            filhos = sum(d for _, p, _, d in trechos if p == numero)
+            print("  " * nivel + f"{nome}: {duracao} ms, próprio {duracao - filhos} ms")
+            mostrar(numero, nivel + 1)
+
+mostrar()
+'''
+explica = "A loja levou 700 ms, mas só 20 são dela. O banco gastou 610. Se os filhos rodassem ao mesmo tempo, a subtração daria errado: seria preciso usar os horários de começo e fim."
+
+[lembrar]
+resumo = "Abrir um trecho, repassar o cabeçalho, juntar pelo número do trace."
+[[lembrar.perguntas]]
+p = "O que o cabeçalho `traceparent` leva?"
+r = "A versão, o número do trace, o número do trecho que chamou e uma marca que diz se o trace foi escolhido para gravação."
+[[lembrar.perguntas]]
+p = "Por que um trace aparece partido em dois?"
+r = "Algum ponto do caminho não repassou o cabeçalho. É comum em filas, em tarefas de segundo plano e em serviços sem instrumentação."
+[[lembrar.perguntas]]
+p = "O que muda entre amostrar no começo e amostrar no fim?"
+r = "No começo, a escolha é barata, mas é feita antes de saber se haverá erro. No fim, dá para guardar os traces com erro, ao preço de manter todos os trechos por um tempo."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Trace Context, recomendação de 23/11/2021"
+url = "https://www.w3.org/TR/trace-context/"
+apoia = "O cabeçalho `traceparent`, suas quatro partes e o que fazer quando ele falta ou é inválido."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, documentação para Python"
+url = "https://opentelemetry.io/docs/languages/python/"
+apoia = "Em 26/12/2026, traces e métricas constam como estáveis em Python, e logs como em desenvolvimento."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry, Sampling"
+url = "https://opentelemetry.io/docs/concepts/sampling/"
+apoia = "Amostragem no começo e no fim, com as vantagens e os limites de cada uma."
+[[fontes]]
+tipo = "tecnica"
+texto = "Sigelman e outros (2010), Dapper, a Large-Scale Distributed Systems Tracing Infrastructure"
+url = "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/"
+apoia = "O relato do Google sobre tracing em produção, com amostragem e instrumentação concentrada em poucas bibliotecas comuns."
+
+[[visuais]]
+id = "etiqueta"
+secao = "imagine"
+titulo = "A etiqueta viaja presa à peça"
+como = "Ilustração. A malha passa por três mesas. A etiqueta amarela, com o mesmo número, acompanha a peça."
+alt = "Uma malha com etiqueta de número 4712 anda por uma bancada com três paradas: balcão, costura e ferro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="168" width="372" height="12" rx="4" fill="#8a6a45"/><g fill="#6b5135"><rect x="18" y="180" width="10" height="44"/><rect x="372" y="180" width="10" height="44"/></g><g stroke="#a9bdd3" stroke-width="2.5" fill="none"><path d="M42 168v-26h44v26M52 142v-14h24v14"/><path d="M168 168v-14h64v14M178 154v-34h42v12h-28v22M188 132v18"/><path d="M308 168l8-26h44q8 0 8 10v16zM324 142v-14h30v14"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="64" y="206">balcão</text><text x="200" y="206">costura</text><text x="334" y="206">ferro</text></g><g><animateTransform attributeName="transform" type="translate" values="-136 0;-136 0;0 0;0 0;134 0;134 0;-136 0" keyTimes="0;.15;.35;.5;.7;.94;1" dur="8s" repeatCount="indefinite"/><path d="M168 42l20-10q12 10 24 0l20 10 14 24-16 9-6-9v36h-48V66l-6 9-16-9z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/><path d="M224 60q14 4 20 16" stroke="#e6edf3" stroke-width="2" fill="none"/><path d="M236 76h56v26h-56l-8-13z" fill="#facc15"/><text x="266" y="95" text-anchor="middle" font-family="monospace" font-size="17" font-weight="700" fill="#14181d">4712</text></g></svg>
+'''
+[[visuais]]
+id = "cabecalho"
+secao = "linhas"
+titulo = "O cabeçalho traceparent tem quatro partes"
+como = "Leia de cima para baixo. Cada cor é uma parte do cabeçalho, na ordem em que ela aparece."
+alt = "Quatro faixas: versão 00, trace com 32 dígitos, trecho com 16 dígitos e marca 01"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="200" y="36" text-anchor="middle" font-family="monospace" font-size="19" fill="#e6edf3"><tspan fill="#a9b7c6">00</tspan>-<tspan fill="#6aaeff">aaaa…</tspan>-<tspan fill="#facc15">1111…</tspan>-<tspan fill="#34d399">01</tspan></text><g stroke-width="2"><rect x="16" y="58" width="368" height="42" rx="8" fill="#2a3139" stroke="#94a3b8"/><rect x="16" y="108" width="368" height="42" rx="8" fill="#1f3350" stroke="#6aaeff"/><rect x="16" y="158" width="368" height="42" rx="8" fill="#3d3617" stroke="#facc15"/><rect x="16" y="208" width="368" height="42" rx="8" fill="#173a30" stroke="#34d399"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="30" y="85">versão</text><text x="30" y="135">trace</text><text x="30" y="185">trecho</text><text x="30" y="235">marca</text></g><g font-size="16" fill="#cbd5e1"><text x="112" y="85">2 dígitos</text><text x="112" y="135">32 dígitos, igual em todos</text><text x="112" y="185">16 dígitos, de quem chamou</text><text x="112" y="235">diz se pode ter sido gravado</text></g></svg>
+'''
+[[visuais]]
+id = "cascata"
+secao = "agora"
+titulo = "A cascata mostra onde os 700 ms foram gastos"
+como = "Cada barra é um trecho. O começo e o tamanho seguem o relógio, da esquerda para a direita. O recuo no nome mostra quem chamou quem."
+alt = "Quatro barras: loja com 700 ms, estoque com 640, banco com 610 dentro do estoque e frete com 40 no fim"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g stroke="#2c3947" stroke-width="1.5"><path d="M110 24V196M190 24V196M270 24V196M350 24V196"/></g><g><rect x="110" y="32" width="280" height="28" rx="5" fill="#6aaeff"/><rect x="114" y="74" width="256" height="28" rx="5" fill="#facc15"/><rect x="122" y="116" width="244" height="28" rx="5" fill="#f472b6"/><rect x="372" y="158" width="16" height="28" rx="4" fill="#34d399"/></g><g font-size="16" fill="#e6edf3"><text x="10" y="52">loja</text><text x="20" y="94">estoque</text><text x="32" y="136">banco</text><text x="20" y="178">frete</text></g><g font-size="16" font-weight="700" fill="#14181d"><text x="122" y="52">700 ms</text><text x="126" y="94">640 ms</text><text x="134" y="136">610 ms</text></g><text x="364" y="178" text-anchor="end" font-size="16" fill="#34d399">40 ms</text><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="110" y="218">0</text><text x="190" y="218">200</text><text x="270" y="218">400</text><text x="350" y="218">600 ms</text></g></svg>
+'''

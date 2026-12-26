@@ -1,0 +1,203 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O log não guarda a lista pronta de arquivos. Ele guarda as mudanças. Quem lê parte do começo, aplica uma mudança de cada vez e chega à lista que vale."
+imagine = """
+Uma partida de xadrez pode ser anotada só com os lances: "peão vai para b2", "torre vai para d2", "torre captura b2". Quem tem a folha arma o tabuleiro inicial, repete os lances e chega à posição exata. Parando no segundo lance, vê a posição daquele momento.
+
+A peça capturada sai do tabuleiro, mas continua na caixa. Guarde esse detalhe: no Delta, `remove` também é assim.
+"""
+
+[preveja]
+intro = """
+Cada commit é um arquivo de texto com uma **ação** por linha, em JSON. `add` põe um arquivo na tabela e `remove` tira. `commitInfo` conta quem fez, `metaData` traz o esquema e `protocol` diz o que é preciso saber para ler.
+
+O código grava três lances, junta os três arquivos em um e depois relê o log.
+"""
+codigo = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for lance in [1, 2, 3]:
+    write_deltalake("partida", pa.table({"lance": [lance]}), mode="append")
+DeltaTable("partida").optimize.compact()
+ativos = 0
+for commit in sorted(Path("partida/_delta_log").glob("*.json")):
+    nomes = [list(json.loads(linha))[0] for linha in commit.read_text().splitlines()]
+    ativos = ativos + nomes.count("add") - nomes.count("remove")
+    print(int(commit.stem), sorted(nomes), "->", ativos)
+print("o pacote conta:", len(DeltaTable("partida").file_uris()))
+'''
+pergunta = "Depois da compactação, quantos arquivos fazem parte da tabela: 1, 3 ou 4?"
+resposta = "Um. O último commit traz três `remove` e um `add`: 3 - 3 + 1. Os quatro arquivos continuam no disco, mas só um está na tabela. A nossa conta e a do pacote dão o mesmo número."
+
+[rodar]
+intro = "Avance pelo laço da linha 10. A variável `nomes` mostra as ações de cada commit, e `ativos` muda conforme elas são aplicadas."
+
+[[linhas]]
+n = 1
+faz = "Traz o leitor de JSON."
+porque = "Cada linha de um commit é um documento JSON separado."
+[[linhas]]
+n = 2
+faz = "Traz `Path`, para achar os arquivos do log."
+porque = "O log é uma pasta comum. Você pode abrir e ler sem ferramenta especial."
+[[linhas]]
+n = 3
+faz = "Traz o PyArrow, para montar as tabelas."
+porque = "É o formato que o `deltalake` recebe."
+[[linhas]]
+n = 4
+faz = "Traz as peças que gravam e leem Delta."
+porque = "O pacote vai criar o log. Nós vamos ler o log sem ele."
+[[linhas]]
+n = 6
+faz = "Repete para os lances 1, 2 e 3."
+porque = "Cada volta vira um commit."
+[[linhas]]
+n = 7
+faz = "Acrescenta uma linha à tabela."
+porque = "O primeiro commit também traz `metaData` e `protocol`. Os seguintes só precisam do `add`, porque o resto não mudou."
+[[linhas]]
+n = 8
+faz = "Junta os três arquivos pequenos em um."
+porque = "Os dados são os mesmos. O commit registra a troca: saem três arquivos, entra um."
+[[linhas]]
+n = 9
+faz = "Começa com zero arquivos."
+porque = "É o tabuleiro antes do primeiro lance."
+[[linhas]]
+n = 10
+faz = "Percorre os commits em ordem de versão."
+porque = "O nome tem 20 dígitos com zeros à esquerda. Por isso a ordem alfabética é igual à ordem das versões."
+[[linhas]]
+n = 11
+faz = "Pega o nome da ação de cada linha do commit."
+porque = "Cada linha tem uma chave só no nível de fora, e essa chave é o nome da ação."
+[[linhas]]
+n = 12
+faz = "Soma os `add` e subtrai os `remove`."
+porque = "Aqui contar funciona, porque nenhum arquivo aparece duas vezes. Um leitor de verdade guarda o caminho de cada arquivo e fica com a ação mais recente."
+[[linhas]]
+n = 13
+faz = "Mostra a versão, as ações e quantos arquivos valem."
+porque = "Você vê o estado depois de cada lance, não só o final."
+[[linhas]]
+n = 14
+faz = "Pergunta ao pacote quantos arquivos valem."
+porque = "Confere a nossa conta com um leitor de verdade."
+
+[quebre]
+intro = "Uma pessoa quer pôr mais um lance na tabela e copia um arquivo Parquet direto para a pasta."
+codigo = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("partida", pa.table({"lance": [1]}))
+pq.write_table(pa.table({"lance": [2]}), "partida/lance-2.parquet")
+print("lances:", DeltaTable("partida").count())
+'''
+ler = """
+Não há mensagem de erro, e esse é o perigo. O arquivo está na pasta, tem o formato certo e a coluna certa. A tabela continua com 1 lance.
+
+Nenhum commit fala desse arquivo. Para quem lê a tabela, ele não existe. Pior: uma limpeza futura pode apagá-lo, porque ele parece sobra.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("partida", pa.table({"lance": [1]}))
+write_deltalake("partida", pa.table({"lance": [2]}), mode="append")
+print("lances:", DeltaTable("partida").count())
+'''
+porque = "Quem grava os dados também precisa gravar o commit. O caminho inverso tem o mesmo problema: apagar um arquivo da pasta à mão deixa o log apontando para algo que sumiu, e a leitura falha."
+
+[agora]
+pedido = "Escreva a função `ativos(ate)`, que devolve o **conjunto de caminhos** válidos em uma versão. Aplique também o `remove`. Compare a quantidade com a do pacote nas versões 1 e 2."
+dica = "Em cada ação, o caminho está em `acao[\"add\"][\"path\"]` ou `acao[\"remove\"][\"path\"]`. Um conjunto tem `add` e `discard`."
+solucao = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def ativos(ate):
+    caminhos = set()
+    for v in range(ate + 1):
+        commit = Path(f"partida/_delta_log/{v:020}.json")
+        for linha in commit.read_text().splitlines():
+            acao = json.loads(linha)
+            if "add" in acao:
+                caminhos.add(acao["add"]["path"])
+            if "remove" in acao:
+                caminhos.discard(acao["remove"]["path"])
+    return caminhos
+
+for lance in [1, 2]:
+    write_deltalake("partida", pa.table({"lance": [lance]}), mode="append")
+DeltaTable("partida").delete("lance = 1")
+for v in [1, 2]:
+    do_pacote = DeltaTable("partida", version=v).file_uris()
+    print(f"versão {v}: {len(ativos(v))} pela conta, {len(do_pacote)} pelo pacote")
+print("ficou da versão 1:", len(ativos(1) & ativos(2)))
+'''
+explica = "Parar em `ate` é a viagem no tempo: a mesma regra, com menos commits. A última linha mostra que a versão 2 reaproveita um arquivo da versão 1. O pacote só tirou o arquivo do lance apagado."
+
+[lembrar]
+resumo = "O estado é o que sobra depois de aplicar todas as ações em ordem."
+[[lembrar.perguntas]]
+p = "O que o leitor faz com uma ação que ele não conhece?"
+r = "Ignora. O protocolo garante que uma mudança que atrapalhe a leitura vem com aumento de versão ou com um recurso listado em `protocol`."
+[[lembrar.perguntas]]
+p = "Uma compactação troca todos os arquivos. Quem consome a tabela como fluxo precisa ler tudo de novo?"
+r = "Não. Os `add` e `remove` da compactação levam `dataChange` falso: os dados mudaram de lugar, não de conteúdo. Quem segue o log pode pular."
+[[lembrar.perguntas]]
+p = "Para que serve o `remove`, se a leitura só usa os `add`?"
+r = "Para a limpeza. Ele guarda a data da saída, e o `VACUUM` só apaga o arquivo depois do prazo combinado."
+[[lembrar.perguntas]]
+p = "E se dois commits tiverem `metaData`?"
+r = "Vale o mais recente, inteiro. Ele não se mistura com o anterior."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do Delta: ações e reconciliação"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "O formato dos commits, o significado de cada ação e a regra para juntar as ações em um estado."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "O desenho original: um log de transações guardado junto dos dados. DOI 10.14778/3415478.3415560."
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2015), Immutability Changes Everything"
+url = "https://doi.org/10.1145/2857274.2884038"
+apoia = "Por que guardar dados que não mudam se repete em várias camadas da computação. DOI 10.1145/2857274.2884038."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "A folha de lances contém o tabuleiro inteiro"
+como = "Ilustração. À esquerda, a folha com três lances. À direita, a posição depois do terceiro: a torre ficou em b2, e o peão capturado está fora do tabuleiro, ao lado."
+alt = "Uma folha com os lances 1, peão b1 para b2; 2, torre d4 para d2; 3, torre captura b2. Ao lado, um tabuleiro de quatro por quatro casas com uma torre em b2 e um peão fora dele"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="16" y="22" width="150" height="190" rx="6" fill="#f3ead2"/><g stroke="#c9b98f" stroke-width="1.5"><path d="M28 84h126M28 126h126M28 168h126"/></g><g fill="#1d2630" font-size="16"><text x="30" y="50" font-weight="700">Lances</text><text x="30" y="78">1  peão b1-b2</text><text x="30" y="120">2  torre d4-d2</text><text x="30" y="162">3  torre x b2</text></g><g><rect x="196" y="26" width="168" height="168" fill="#e9d8b4"/><g fill="#8a6242"><path d="M238 26h42v42h-42zM322 26h42v42h-42zM196 68h42v42h-42zM280 68h42v42h-42zM238 110h42v42h-42zM322 110h42v42h-42zM196 152h42v42h-42zM280 152h42v42h-42z"/></g></g><g fill="#a9b7c6" font-size="15" text-anchor="middle"><text x="217" y="212">a</text><text x="259" y="212">b</text><text x="301" y="212">c</text><text x="343" y="212">d</text><text x="184" y="52">4</text><text x="184" y="94">3</text><text x="184" y="136">2</text><text x="184" y="178">1</text></g><path d="M343 40V131H282" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><path d="M290 124v14l-12-7z" fill="#facc15"/><g fill="#14181d" stroke="#e6edf3" stroke-width="1.5"><path d="M246 147h26v-6h-4l-2-15h4v-11h-5v4h-4v-4h-5v4h-4v-4h-5v11h4l-2 15h-4z"/></g><g transform="translate(300 222)" fill="#f8fafc" stroke="#1d2630" stroke-width="1.5"><circle cx="0" cy="4" r="7"/><path d="M-5 11h10l4 18h-18z"/></g><text x="318" y="246" font-size="15" fill="#fb8b8b">capturado</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M343 40V131H282"/></circle></svg>
+'''
+[[visuais]]
+id = "acoes"
+secao = "linhas"
+titulo = "Um commit é um arquivo de texto com uma ação por linha"
+como = "Retrato do commit 3, a compactação. Cada faixa é uma linha do arquivo. As vermelhas tiram, a verde põe, a cinza explica quem fez."
+alt = "Arquivo 00000000000000000003.json com cinco linhas: commitInfo, três remove e um add"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="ui-monospace,monospace"><rect width="400" height="268" fill="#0f1419"/><path d="M20 14h320l40 40v202H20z" fill="#17202c" stroke="#64748b" stroke-width="2"/><path d="M340 14v40h40" fill="none" stroke="#64748b" stroke-width="2"/><text x="34" y="42" font-size="15" fill="#a9b7c6">...00003.json</text><g font-size="16"><rect x="34" y="62" width="332" height="32" rx="5" fill="#2a3139"/><text x="46" y="84" fill="#cbd5e1">commitInfo</text><text x="190" y="84" fill="#a9b7c6">OPTIMIZE</text><g fill="#3a2226"><rect x="34" y="100" width="332" height="32" rx="5"/><rect x="34" y="138" width="332" height="32" rx="5"/><rect x="34" y="176" width="332" height="32" rx="5"/></g><g fill="#fb8b8b"><text x="46" y="122">- remove</text><text x="46" y="160">- remove</text><text x="46" y="198">- remove</text></g><g fill="#e6edf3"><text x="190" y="122">arquivo A</text><text x="190" y="160">arquivo B</text><text x="190" y="198">arquivo C</text></g><rect x="34" y="214" width="332" height="32" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="46" y="236" fill="#34d399">+ add</text><text x="190" y="236" fill="#e6edf3">arquivo D</text></g></svg>
+'''
+[[visuais]]
+id = "estado"
+secao = "rodar"
+titulo = "Na compactação, a tabela encolhe e o disco cresce"
+como = "Linhas. O eixo de baixo é a versão. Uma linha conta os arquivos da tabela; a outra, os arquivos no disco. Elas se separam na versão 3."
+alt = "Gráfico de linhas: arquivos na tabela 1, 2, 3 e 1; arquivos no disco 1, 2, 3 e 4, nas versões 0 a 3"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"arquivos por versão","x":["v0","v1","v2","v3"],"series":[{"name":"Na tabela","values":[1,2,3,1]},{"name":"No disco","values":[1,2,3,4]}]}'''

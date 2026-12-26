@@ -1,0 +1,238 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "A plain order favours a single column. Z-order and liquid clustering share the benefit among several. The right choice comes from the queries people really run, not from the columns that look important."
+imagine = """
+A community library arranged its books by author. Anyone looking for an author finds her at once. Anyone looking for a subject walks past every shelf.
+
+Someone proposes another floor plan: the room divided into blocks, each with a slice of the alphabet **and** a slice of the subjects. Now every search visits a few blocks. Nobody gets the best case, and nobody gets the worst.
+"""
+
+[preveja]
+intro = """
+**Z-order** creates that floor plan with a trick: it writes the day and the shop in binary and interleaves the digits, one from each. Sorting by that code keeps rows together when they are close in **both** columns.
+
+The code writes 4,096 sales (64 days, 64 shops) to 16 Delta files and counts how many files would be opened to find day 7 and to find shop 7.
+"""
+codigo = '''
+from itertools import product
+from tempfile import TemporaryDirectory
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def interleave(sale):
+    day, shop = (f"{number:06b}" for number in sale)
+    return "".join(d + s for d, s in zip(day, shop))
+
+def opened(sales, column):
+    with TemporaryDirectory() as place:
+        for i in range(16):
+            days, shops = zip(*sales[i * 256 : i * 256 + 256])
+            write_deltalake(place, pa.table({"day": days, "shop": shops}), mode="append")
+        return len(DeltaTable(place).file_uris(file_pruning_predicate=[(column, "=", 7)]))
+
+by_day = list(product(range(64), repeat=2))
+in_z = sorted(by_day, key=interleave)
+print("order by day | day:", opened(by_day, "day"), "| shop:", opened(by_day, "shop"))
+print("Z-order      | day:", opened(in_z, "day"), "| shop:", opened(in_z, "shop"))
+'''
+pergunta = "In order by day, the search by shop opens all 16 files. With Z-order, how many does it open: 1, 4 or 16?"
+resposta = "Four. The search by day got worse, from 1 to 4, and the search by shop got better, from 16 to 4. Z-order does no magic: it splits the advantage between the two columns."
+
+[rodar]
+intro = "Compare the two lines on the screen as a trade. What is lost in the day column, and what is gained in the shop column?"
+
+[[linhas]]
+n = 1
+faz = "Brings in `product`, which generates every pair."
+porque = "We want each day with each shop."
+[[linhas]]
+n = 2
+faz = "Brings in a temporary folder."
+porque = "There are 16 files per measurement, which disappear at the end."
+[[linhas]]
+n = 3
+faz = "Brings in PyArrow."
+porque = "It builds the tables."
+[[linhas]]
+n = 4
+faz = "Brings in the Delta pieces."
+porque = "It is the log's statistics that decide what to open."
+[[linhas]]
+n = 6
+faz = "Creates the function that works out the code of a sale."
+porque = "This is the heart of Z-order, in three lines."
+[[linhas]]
+n = 7
+faz = "Writes the day and the shop with six binary digits."
+porque = "Six digits are enough for the numbers from 0 to 63."
+[[linhas]]
+n = 8
+faz = "Joins the digits, one from the day and one from the shop, alternating."
+porque = "The first digits give the rough region in both columns. Rows that agree on them end up close together."
+[[linhas]]
+n = 10
+faz = "Creates the function that measures an order."
+porque = "The data is the same. Only the writing order changes."
+[[linhas]]
+n = 11
+faz = "Opens a temporary folder."
+porque = "Each measurement uses a new table."
+[[linhas]]
+n = 12
+faz = "Repeats for 16 files."
+porque = "One commit per file keeps the count clear to check."
+[[linhas]]
+n = 13
+faz = "Takes 256 sales and separates days and shops."
+porque = "`zip(*...)` turns a list of pairs into two sequences."
+[[linhas]]
+n = 14
+faz = "Writes the file."
+porque = "The package notes the smallest and largest day, and the smallest and largest shop."
+[[linhas]]
+n = 15
+faz = "Counts the files that could hold the value 7."
+porque = "The count uses only the log, as a query engine would."
+[[linhas]]
+n = 17
+faz = "Generates the 4,096 pairs, in day order."
+porque = "This is the natural order of a table that grows over time."
+[[linhas]]
+n = 18
+faz = "Sorts again by the interleaved code."
+porque = "Each file now covers a square of 16 days by 16 shops."
+[[linhas]]
+n = 19
+faz = "Measures the order by day."
+porque = "Excellent for day, terrible for shop."
+[[linhas]]
+n = 20
+faz = "Measures Z-order."
+porque = "Reasonable for both."
+
+[quebre]
+intro = "The package does Z-order with one command. Someone uses it on a table partitioned by day, with both filter columns."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for day in range(3):
+    sales = pa.table({"day": [day] * 4, "shop": [4, 2, 3, 1]})
+    write_deltalake("sales", sales, mode="append", partition_by=["day"])
+DeltaTable("sales").optimize.z_order(["day", "shop"])
+'''
+ler = """
+The message says `Z-order columns cannot be partition columns` and points to `day`. Inside a partition by day, every row has the same day. There is nothing left to sort.
+
+Z-order works **inside** each partition and never merges data from two of them. Partitioning and then clustering by the same column is asking for the same thing twice.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for day in range(3):
+    sales = pa.table({"day": [day] * 4, "shop": [4, 2, 3, 1]})
+    write_deltalake("sales", sales, mode="append", partition_by=["day"])
+summary = DeltaTable("sales").optimize.z_order(["shop"])
+print("files rewritten:", summary["numFilesAdded"])
+'''
+porque = "The partition looks after the day, and Z-order looks after the shop within each day. Notice the cost: the command rewrote all three files. That is why it is scheduled, not run at every load."
+
+[agora]
+pedido = """
+Choose the order from the queries. In one week, the team ran 70 searches by day and 30 by shop. Add up the files opened in three designs, with the lesson's measurements: by day (1 and 16), by shop (16 and 1) and Z-order (4 and 4).
+
+Then redo it with 95 searches by day and 5 by shop. Does the choice change?
+"""
+dica = "The cost of a design is searches by day times the day cost, plus searches by shop times the shop cost."
+solucao = '''
+designs = {"by day": (1, 16), "by shop": (16, 1), "Z-order": (4, 4)}
+for day_searches, shop_searches in [(70, 30), (95, 5)]:
+    costs = {}
+    for name, (day_cost, shop_cost) in designs.items():
+        costs[name] = day_searches * day_cost + shop_searches * shop_cost
+    best = min(costs, key=costs.get)
+    print(f"{day_searches} by day, {shop_searches} by shop: {costs} -> {best}")
+'''
+explica = "With 70 and 30, Z-order wins: 400 files against 550. With 95 and 5, the plain order by day wins, with 175. The same table calls for different designs for different uses. Keep the query count next to the decision, so that you know when to redo it."
+
+[lembrar]
+resumo = "Count the queries first. Then choose the columns. Only then choose the technique."
+[[lembrar.perguntas]]
+p = "What does liquid clustering change compared with Z-order?"
+r = "The keys are stored in the table, and the work is incremental. You can change the keys without rewriting the old data at that moment. In a local test, with Delta 4.5.0 on Spark 4.3.0, a second run in a row rewrote nothing, and changing the key touched no files."
+[[lembrar.perguntas]]
+p = "Can you use both on the same table?"
+r = "No. A table with liquid clustering refuses Z-order and cannot have partitions."
+[[lembrar.perguntas]]
+p = "Can I put six columns in the clustering?"
+r = "In Databricks liquid clustering, the limit is four. In Z-order, each extra column dilutes the effect. Start with one or two."
+[[lembrar.perguntas]]
+p = "I clustered by a column and nothing improved. What do I check?"
+r = "Whether it has statistics. By default, only the first 32 columns have a minimum and maximum in the log. Then, whether the query really filters by that column, without applying a function to it."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, measures a week of queries: 70% filter by date, 25% by account and 5% by both. The table is new and lives on Databricks. The decision is liquid clustering by date and account. The price is spending compute on maintenance and accepting that a search by date alone opens more files than in a plain order."
+validade = """
+Review this every six months, with a new count. If almost everything starts filtering by date, a single key gains more.
+
+Review it too if writing moves from Databricks to an engine that does not maintain the clustering. On 26 December 2026, `deltalake` 1.7 refuses to write to tables with this feature.
+"""
+[[arquitetura.opcoes]]
+nome = "Liquid clustering by date and account"
+ganha = "Serves both filters, with incremental maintenance and keys that can change."
+custa = "Maintenance compute and one more feature in the protocol."
+motivo = "Chosen: the table is new, and the programs that write to it know the feature."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A weekly Z-order"
+ganha = "Works in open source Delta and does not change the protocol."
+custa = "A scheduled job, and recent data out of order between runs."
+motivo = "Refused here. It is the choice if another engine has to write."
+[[arquitetura.opcoes]]
+nome = "Leave it in order of arrival"
+ganha = "No cost, and searches by date are already good."
+custa = "A search by account reads almost everything."
+motivo = "Refused: 30% of the queries use the account, and they come from customer service, which is in a hurry."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Orenstein and Merrett (1984), A class of data structures for associative searching"
+url = "https://doi.org/10.1145/588011.588037"
+apoia = "Interleaving the binary digits of several columns to store data with many dimensions in a single order. DOI 10.1145/588011.588037."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: liquid clustering"
+url = "https://docs.databricks.com/aws/en/tables/clustering"
+apoia = "Keys stored in the table, up to four columns, changing them without a rewrite and the incompatibility with Z-order and partitions. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: data skipping and Z-order"
+url = "https://docs.databricks.com/aws/en/tables/data-skipping"
+apoia = "The first 32 columns with statistics and the loss of effect with each extra column in Z-order. Page updated on 23 December 2026."
+
+[[visuais]]
+id = "quadras"
+secao = "imagine"
+titulo = "Strips serve one question; blocks serve two"
+como = "Two maps of the same table, with 16 files each. Shops run from left to right, and days from top to bottom. The dashed pink line is the search for one shop; in yellow, the files it opens."
+alt = "On the left, 16 horizontal strips, all yellow, crossed by a vertical line. On the right, a grid of four by four squares in which only the four in the first column are yellow"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g transform="translate(26 44)"><g fill="#8a6d10" stroke="#facc15" stroke-width="1.5"><path d="M0 0h150v10H0zM0 10h150v10H0zM0 20h150v10H0zM0 30h150v10H0zM0 40h150v10H0zM0 50h150v10H0zM0 60h150v10H0zM0 70h150v10H0zM0 80h150v10H0zM0 90h150v10H0zM0 100h150v10H0zM0 110h150v10H0zM0 120h150v10H0zM0 130h150v10H0zM0 140h150v10H0zM0 150h150v10H0z"/></g><path d="M18 -8v176" stroke="#f472b6" stroke-width="4" stroke-dasharray="7 5"/></g><g transform="translate(224 44)"><g fill="#1b2430" stroke="#64748b" stroke-width="1.5"><path d="M38 0h37v40H38zM75 0h38v40H75zM113 0h37v40h-37zM38 40h37v40H38zM75 40h38v40H75zM113 40h37v40h-37zM38 80h37v40H38zM75 80h38v40H75zM113 80h37v40h-37zM38 120h37v40H38zM75 120h38v40H75zM113 120h37v40h-37z"/></g><g fill="#8a6d10" stroke="#facc15" stroke-width="2.5"><path d="M0 0h38v40H0zM0 40h38v40H0zM0 80h38v40H0zM0 120h38v40H0z"/></g><path d="M18 -8v176" stroke="#f472b6" stroke-width="4" stroke-dasharray="7 5"/></g><g font-size="16" text-anchor="middle"><text x="101" y="24" fill="#e6edf3">order by day</text><text x="299" y="24" fill="#e6edf3">Z-order</text><text x="101" y="236" fill="#facc15">shop 7: opens 16</text><text x="299" y="236" fill="#facc15">shop 7: opens 4</text></g><circle class="pulso" r="5" fill="#f472b6"><animateMotion dur="3s" repeatCount="indefinite" path="M44 38V210"/></circle><circle class="pulso" r="5" fill="#f472b6"><animateMotion dur="3s" repeatCount="indefinite" path="M242 38V210"/></circle></svg>
+'''
+[[visuais]]
+id = "intercala"
+secao = "linhas"
+titulo = "One digit from the day, one digit from the shop"
+como = "Follow from top to bottom. The blue digits belong to day 5, and the pink ones to shop 3, with three digits so that they fit. At the bottom, they appear alternating."
+alt = "Day 5 in binary is 101 and shop 3 is 011; interleaved they form 10 01 11"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="ui-monospace,monospace"><rect width="400" height="230" fill="#0f1419"/><g font-family="system-ui" font-size="17"><text x="20" y="48" fill="#6aaeff">day 5</text><text x="20" y="106" fill="#f472b6">shop 3</text><text x="20" y="198" fill="#e6edf3">code</text></g><g stroke-width="2"><g fill="#152a44" stroke="#6aaeff"><rect x="112" y="24" width="40" height="38" rx="5"/><rect x="202" y="24" width="40" height="38" rx="5"/><rect x="292" y="24" width="40" height="38" rx="5"/><rect x="112" y="172" width="40" height="38" rx="5"/><rect x="202" y="172" width="40" height="38" rx="5"/><rect x="292" y="172" width="40" height="38" rx="5"/></g><g fill="#3d2033" stroke="#f472b6"><rect x="156" y="82" width="40" height="38" rx="5"/><rect x="246" y="82" width="40" height="38" rx="5"/><rect x="336" y="82" width="40" height="38" rx="5"/><rect x="156" y="172" width="40" height="38" rx="5"/><rect x="246" y="172" width="40" height="38" rx="5"/><rect x="336" y="172" width="40" height="38" rx="5"/></g></g><g stroke="#6aaeff" stroke-width="2"><path d="M132 62v100M222 62v100M312 62v100"/></g><g stroke="#f472b6" stroke-width="2"><path d="M176 120v42M266 120v42M356 120v42"/></g><g fill="#6aaeff"><path d="M126 160h12l-6 10zM216 160h12l-6 10zM306 160h12l-6 10z"/></g><g fill="#f472b6"><path d="M170 160h12l-6 10zM260 160h12l-6 10zM350 160h12l-6 10z"/></g><g font-size="22" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="132" y="51">1</text><text x="222" y="51">0</text><text x="312" y="51">1</text><text x="176" y="109">0</text><text x="266" y="109">1</text><text x="356" y="109">1</text><text x="132" y="199">1</text><text x="176" y="199">0</text><text x="222" y="199">0</text><text x="266" y="199">1</text><text x="312" y="199">1</text><text x="356" y="199">1</text></g></svg>
+'''
+[[visuais]]
+id = "consultas"
+secao = "agora"
+titulo = "Usage decides: with 70 and 30, Z-order opens fewer files"
+como = "Bars with the total files opened in a week, with 70 searches by day and 30 by shop. Lower is better."
+alt = "Bars: by day 550, by shop 1,150, Z-order 400"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"files opened in the week","x":["By day","By shop","Z-order"],"series":[{"name":"Files opened","values":[550,1150,400]}]}'''

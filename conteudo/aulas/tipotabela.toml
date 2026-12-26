@@ -1,0 +1,230 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O tipo da tabela responde a duas perguntas: quem apaga os arquivos quando ela é removida, e quem a mantém em dia. Na gerenciada, a plataforma. Na externa, você. Na de fluxo, um pipeline traz só o que chegou de novo."
+imagine = """
+Uma escola tem dois tipos de instrumento na sala de música. Os violões são dela: quando um sai do inventário, a escola espera uma semana e o descarta. O piano é emprestado por um clube: se sair do inventário, continua na sala, e o clube é quem decide.
+
+Os dois aparecem na mesma lista e tocam igual. A diferença só aparece no dia em que alguém risca o nome.
+"""
+
+[preveja]
+intro = """
+Este é um **modelo** em Python do que a Databricks documenta para o Unity Catalog. O catálogo é um dicionário, e as tabelas são pastas Delta de verdade no seu disco. O modelo não reproduz permissões nem a limpeza real da plataforma.
+
+As duas tabelas são removidas do catálogo, e o tempo avança 8 dias. O prazo padrão de recuperação é de 7 dias.
+"""
+codigo = '''
+import shutil
+from pathlib import Path
+import pyarrow as pa
+from deltalake import write_deltalake
+
+catalogo = {"violoes": "gerenciada", "piano": "externa"}
+for nome in catalogo:
+    write_deltalake(nome, pa.table({"instrumento": [1, 2]}))
+
+def remover(nome, dias_depois):
+    tipo = catalogo.pop(nome)
+    if tipo == "gerenciada" and dias_depois > 7:
+        shutil.rmtree(nome)
+
+for nome in ["violoes", "piano"]:
+    remover(nome, dias_depois=8)
+    print(nome, "| no catálogo:", nome in catalogo, "| arquivos:", Path(nome).exists())
+'''
+pergunta = "Oito dias depois, quais tabelas ainda têm arquivos no disco: nenhuma, só o piano ou as duas?"
+resposta = "Só o piano. As duas saíram do catálogo, e nenhuma aparece mais em uma busca. Os arquivos da gerenciada foram apagados depois do prazo. Os da externa ficaram, porque a plataforma nunca foi dona deles."
+
+[rodar]
+intro = "Olhe a caixa Disco na última volta do laço. A tabela externa sumiu do catálogo e continua inteira na pasta."
+
+[[linhas]]
+n = 1
+faz = "Traz `shutil`, que apaga pastas."
+porque = "Ele faz o papel da limpeza da plataforma."
+[[linhas]]
+n = 2
+faz = "Traz `Path`, para olhar o disco."
+porque = "O catálogo e o disco contam histórias diferentes. Precisamos dos dois."
+[[linhas]]
+n = 3
+faz = "Traz o PyArrow."
+porque = "Monta os dados."
+[[linhas]]
+n = 4
+faz = "Traz a gravação Delta."
+porque = "Os dois tipos usam o mesmo formato. O tipo não está nos arquivos."
+[[linhas]]
+n = 6
+faz = "Cria o catálogo com o tipo de cada tabela."
+porque = "É aqui que mora a diferença: em um registro, fora dos dados."
+[[linhas]]
+n = 7
+faz = "Percorre as duas tabelas."
+porque = "As duas nascem do mesmo jeito."
+[[linhas]]
+n = 8
+faz = "Grava uma tabela Delta para cada nome."
+porque = "Até aqui, não dá para distinguir uma da outra pelo disco."
+[[linhas]]
+n = 10
+faz = "Cria a função que remove uma tabela."
+porque = "Ela imita o `DROP TABLE` e a passagem do tempo."
+[[linhas]]
+n = 11
+faz = "Tira o nome do catálogo e guarda o tipo."
+porque = "Isso acontece com os dois tipos, na hora."
+[[linhas]]
+n = 12
+faz = "Verifica se é gerenciada e se o prazo passou."
+porque = "Durante o prazo, um `UNDROP` ainda recupera a tabela."
+[[linhas]]
+n = 13
+faz = "Apaga a pasta."
+porque = "Na plataforma, isso é feito por um processo em segundo plano, um tempo depois do prazo."
+[[linhas]]
+n = 15
+faz = "Percorre os dois nomes."
+porque = "Mesmo comando para os dois."
+[[linhas]]
+n = 16
+faz = "Remove e avança oito dias."
+porque = "Um dia a mais do que o prazo padrão."
+[[linhas]]
+n = 17
+faz = "Mostra o catálogo e o disco."
+porque = "Uma auditoria que olha só o catálogo erra sobre o piano."
+
+[quebre]
+intro = "Alguém removeu a tabela externa e, uma semana depois, tentou criar uma nova no mesmo lugar, achando que ele estava vazio."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+catalogo = {"piano": "externa"}
+write_deltalake("piano", pa.table({"instrumento": [1, 2]}))
+catalogo.pop("piano")
+write_deltalake("piano", pa.table({"instrumento": [9]}))
+'''
+ler = """
+A última linha diz `A table already exists at`, seguida do caminho. Remover do catálogo não esvaziou a pasta.
+
+O erro protege. Se a gravação fosse um `append`, os instrumentos antigos voltariam misturados com o novo. Se houvesse dados pessoais ali, eles teriam ficado guardados sem dono e sem ninguém saber.
+"""
+conserto = '''
+import shutil
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+catalogo = {"piano": "externa"}
+write_deltalake("piano", pa.table({"instrumento": [1, 2]}))
+catalogo.pop("piano")
+print("sobrou algo?", Path("piano").exists())
+shutil.rmtree("piano")
+write_deltalake("piano", pa.table({"instrumento": [9]}))
+print("linhas na tabela nova:", DeltaTable("piano").count())
+'''
+porque = "Em tabela externa, apagar os arquivos é um segundo passo, seu, com dono e registro. Confira o caminho duas vezes: apagar a pasta não tem prazo de recuperação."
+
+[agora]
+pedido = """
+Escreva `escolher(so_acrescenta, leitor_por_caminho, arquivos_de_outro)`, que devolve o tipo de tabela. Comece pelas condições que obrigam: arquivos de outra equipe ou leitor que só entende caminho pedem externa. Se a origem só acrescenta e um pipeline cuida dela, use a de fluxo. No resto, gerenciada.
+
+Teste com três casos inventados.
+"""
+dica = "A ordem dos `if` é a ordem das perguntas. O padrão fica por último."
+solucao = '''
+def escolher(so_acrescenta, leitor_por_caminho, arquivos_de_outro):
+    if arquivos_de_outro or leitor_por_caminho:
+        return "externa"
+    if so_acrescenta:
+        return "de fluxo"
+    return "gerenciada"
+
+casos = {
+    "cliques do aplicativo": (True, False, False),
+    "cadastro de clientes": (False, False, False),
+    "arquivos do parceiro": (False, True, True),
+}
+for nome, respostas in casos.items():
+    print(f"{nome}: {escolher(*respostas)}")
+'''
+explica = "A externa aparece por necessidade, e não por preferência. O padrão é a gerenciada, porque ela recebe manutenção automática. A de fluxo também é gerida pela plataforma: o que muda é que um pipeline processa cada linha de entrada uma vez."
+
+[lembrar]
+resumo = "Pergunte quem apaga e quem atualiza. O tipo sai das respostas."
+[[lembrar.perguntas]]
+p = "O que se ganha com a gerenciada, além da limpeza?"
+r = "Manutenção que a plataforma faz sozinha, como compactar e limpar, e recursos que a externa não tem. Em troca, o acesso é pelo nome, com as permissões do catálogo, e não pelo caminho dos arquivos."
+[[lembrar.perguntas]]
+p = "Gerenciada prende os dados à plataforma?"
+r = "O formato continua aberto, e há interfaces abertas para outros motores. A dependência fica no catálogo: é ele que autoriza e localiza. Avalie a saída por aí, e não pela extensão do arquivo."
+[[lembrar.perguntas]]
+p = "Mudei a consulta de uma tabela de fluxo. As linhas antigas mudam?"
+r = "Não. Cada linha de entrada é processada uma vez, com a consulta que valia na época. Para refazer tudo, é preciso uma atualização completa, e a origem ainda precisa ter os dados."
+[[lembrar.perguntas]]
+p = "Alguém removeu uma tabela por engano há três dias. E agora?"
+r = "Use `UNDROP`. O prazo padrão é de 7 dias e vale para gerenciadas e externas. Confira se o seu catálogo mudou o prazo: ele pode estar desligado."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, adota a gerenciada como padrão. Só fica externa a pasta em que um parceiro grava arquivos todo dia. Cliques do aplicativo entram por uma tabela de fluxo. O preço é migrar 40 tabelas externas antigas e fazer os programas usarem nomes no lugar de caminhos."
+validade = """
+Reveja se um motor importante precisar ler e só aceitar caminho de arquivo. A plataforma oferece uma cópia de leitura para esse caso, e ela tem custo.
+
+Reveja também se uma regra exigir que o banco controle sozinho a exclusão física. O processo automático tem um prazo que precisa caber na regra.
+"""
+[[arquitetura.opcoes]]
+nome = "Gerenciada por padrão, com exceções escritas"
+ganha = "Limpeza e manutenção sem uma equipe para isso."
+custa = "Migração das antigas e acesso só pelo catálogo."
+motivo = "Escolhida: ninguém no banco cuida hoje da compactação das 40 tabelas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo externo"
+ganha = "Controle completo do local e do momento de apagar."
+custa = "Cada tabela precisa de manutenção própria, e arquivos órfãos se acumulam."
+motivo = "Recusada: foi assim que o banco acabou com pastas sem dono."
+[[arquitetura.opcoes]]
+nome = "Tudo como tabela de fluxo"
+ganha = "Carga incremental em todas."
+custa = "Correções no passado viram atualização completa."
+motivo = "Recusada: o cadastro muda linhas antigas todos os dias."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: tabelas gerenciadas no Unity Catalog"
+url = "https://docs.databricks.com/aws/en/tables/managed"
+apoia = "Quem cuida da gravação e da limpeza, o prazo de 7 dias depois do `DROP` e os recursos exclusivos. Página atualizada em 16 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: tabelas externas"
+url = "https://docs.databricks.com/aws/en/tables/external"
+apoia = "O `DROP` não apaga os arquivos, e os casos em que a externa é indicada. Página atualizada em 15 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: tabelas de fluxo"
+url = "https://docs.databricks.com/aws/en/ldp/concepts/streaming-tables"
+apoia = "Cada linha é tratada uma vez, e mudar a consulta não refaz o passado. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra e outros (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "O desenho do catálogo, contado por quem o construiu. DOI 10.1145/3722212.3724459."
+
+[[visuais]]
+id = "musica"
+secao = "imagine"
+titulo = "Riscar da lista não tira o piano da sala"
+como = "Ilustração. Os dois nomes foram riscados no inventário. O violão, da escola, vai para o descarte. O piano, do clube, continua no lugar."
+alt = "Uma prancheta com violão e piano riscados. Ao lado, um violão tracejado que sumiu e um piano inteiro com a etiqueta do clube"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect y="206" width="400" height="44" fill="#3b2a1e"/><rect x="14" y="34" width="116" height="140" rx="6" fill="#8a5a35"/><rect x="22" y="46" width="100" height="120" fill="#f3ead2"/><rect x="50" y="26" width="44" height="16" rx="4" fill="#a9b7c6"/><g font-size="17" fill="#1d2630"><text x="32" y="72" font-weight="700">Lista</text><text x="32" y="106">violão</text><text x="32" y="142">piano</text></g><g stroke="#d14545" stroke-width="3"><path d="M28 101h60M28 137h56"/></g><g fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"><path d="M176 134q-14 8-14 22 0 12-10 20 0 24 34 24t34-24q-10-8-10-20 0-14-14-22z"/><circle cx="186" cy="164" r="9"/><path d="M181 134V70h10v64M178 70h16V52h-16z"/></g><g><path d="M262 92h112v114H262z" fill="#2a1a12"/><path d="M256 84h124v12H256z" fill="#4a2f20"/><path d="M252 142h132v16H252z" fill="#f8fafc"/><g stroke="#14181d" stroke-width="1.5"><path d="M266 142v16M280 142v16M294 142v16M308 142v16M322 142v16M336 142v16M350 142v16M364 142v16"/></g><g fill="#14181d"><path d="M263 142h6v9h-6zM277 142h6v9h-6zM305 142h6v9h-6zM319 142h6v9h-6zM333 142h6v9h-6zM361 142h6v9h-6z"/></g><path d="M252 158h132v7H252z" fill="#4a2f20"/><rect x="286" y="106" width="64" height="24" rx="3" fill="#facc15"/><text x="318" y="124" font-size="16" font-weight="700" text-anchor="middle" fill="#14181d">clube</text></g><g font-size="16" text-anchor="middle"><text x="186" y="232" fill="#fb8b8b">descartado</text><text x="318" y="232" fill="#34d399">continua aqui</text></g></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "linhas"
+titulo = "Duas perguntas separam os três tipos"
+como = "Matriz. Leia por linha: o tipo da tabela. As colunas são as duas perguntas da aula."
+alt = "Matriz: gerenciada, a plataforma apaga e seus programas atualizam; externa, você apaga e seus programas atualizam; de fluxo, a plataforma apaga e um pipeline atualiza"
+spec = '''{"type":"matrix","title":"","represents":"quem apaga e quem atualiza","width":640,"labelWidth":150,"rows":["Gerenciada","Externa","De fluxo"],"cols":["Quem apaga","Quem atualiza"],"cells":{"Gerenciada|Quem apaga":"plataforma","Gerenciada|Quem atualiza":"você","Externa|Quem apaga":"você","Externa|Quem atualiza":"você","De fluxo|Quem apaga":"plataforma","De fluxo|Quem atualiza":"pipeline"},"values":{"plataforma":"platform","você":"app","pipeline":"gold"},"legend":{"plataforma":"a plataforma","você":"você e seus programas","pipeline":"o pipeline"}}'''

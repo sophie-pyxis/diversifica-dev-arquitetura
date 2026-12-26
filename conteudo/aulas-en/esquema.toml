@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A Delta table can refuse a wrong row before writing it, and it can gain a column without rewriting the old data. Both rules live in the log and apply to every program that writes."
+imagine = """
+At the entrance to a ride at the amusement park there is a ruler painted on the wall: "1.20 m and above". The ruler does not depend on who is at the turnstile that day. It is on the wall, and it applies to the whole queue.
+
+If the park also wants to note the number on the wristband, it starts today. Nobody phones the people who have already been through. In the book, their number stays blank.
+"""
+
+[preveja]
+intro = """
+The code creates a table of visits and hangs a ruler on it: a **CHECK** constraint, a condition that every new row must meet. Then it tries to write a good height and an impossible one.
+
+At the end, it writes a visit with one more column, `wristband`, and asks for the schema to grow.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import DeltaError
+
+write_deltalake("park", pa.table({"visit": [1, 2], "height": [120, 135]}))
+DeltaTable("park").alter.add_constraint({"valid_height": "height BETWEEN 40 AND 250"})
+for height in [128, -5]:
+    try:
+        write_deltalake("park", pa.table({"visit": [3], "height": [height]}), mode="append")
+        print(height, "went in")
+    except DeltaError:
+        print(height, "was refused")
+new = pa.table({"visit": [4], "height": [140], "wristband": [7]})
+write_deltalake("park", new, mode="append", schema_mode="merge")
+final = DeltaTable("park").to_pyarrow_table(engine="datafusion").sort_by("visit")
+print("wristbands:", final["wristband"].to_pylist())
+'''
+pergunta = "The old visits had no wristband. What does the table show for them: 0, 7 or None?"
+resposta = "`None`, which is Python's null. The package neither makes up a value nor rewrites the old files: the reader fills the missing column with null. The height -5 was refused and left no trace in the table."
+
+[rodar]
+intro = "Look at the Disk box when the height -5 is tried. No new version appears."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "It builds the visits."
+[[linhas]]
+n = 2
+faz = "Brings in the Delta pieces."
+porque = "The schema and the constraints are part of the table."
+[[linhas]]
+n = 3
+faz = "Brings in the general Delta error."
+porque = "It is the one that appears when a row breaks the rule."
+[[linhas]]
+n = 5
+faz = "Creates the table with two visits."
+porque = "The first commit already sets the names and types of the columns."
+[[linhas]]
+n = 6
+faz = "Hangs the constraint, with a name."
+porque = "Before accepting it, the package checks the rows that already exist. The name appears in the error, so choose one that explains the rule."
+[[linhas]]
+n = 7
+faz = "Goes through a good height and an impossible one."
+porque = "Always test both sides of a rule."
+[[linhas]]
+n = 8
+faz = "Opens a block that can take a refusal."
+porque = "A refusal is expected here."
+[[linhas]]
+n = 9
+faz = "Tries to write the visit."
+porque = "The check happens before the commit."
+[[linhas]]
+n = 10
+faz = "Says that it went in."
+porque = "Only the height 128 gets this far."
+[[linhas]]
+n = 11
+faz = "Catches the refusal."
+porque = "If one row in the batch breaks the rule, the whole batch stays out."
+[[linhas]]
+n = 12
+faz = "Says that it was refused."
+porque = "At work, this is the place to send the batch to quarantine."
+[[linhas]]
+n = 13
+faz = "Builds a visit with the `wristband` column."
+porque = "The table does not know this column yet."
+[[linhas]]
+n = 14
+faz = "Writes it and allows the schema to grow."
+porque = "Without `schema_mode`, the write would be refused. Growing is a choice said out loud, not an accident."
+[[linhas]]
+n = 15
+faz = "Reads the table in visit order."
+porque = "We want to see the old ones and the new one together."
+[[linhas]]
+n = 16
+faz = "Shows the wristbands."
+porque = "Three nulls and one 7."
+
+[quebre]
+intro = "Another table already has years of data. Someone hangs the ruler without looking at what is inside."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("park", pa.table({"visit": [1, 2, 3], "height": [120, 0, 135]}))
+DeltaTable("park").alter.add_constraint({"valid_height": "height BETWEEN 40 AND 250"})
+'''
+ler = """
+The message says that 1 row failed, gives the name of the rule and shows the row: visit 2, with height 0. The constraint was **not** created.
+
+Delta accepts only a rule that is already true for all the data. That is what lets you trust it later: if the rule is on the table, no current row breaks it.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("park", pa.table({"visit": [1, 2, 3], "height": [120, 0, 135]}))
+table = DeltaTable("park").to_pyarrow_table(engine="datafusion")
+bad = [row for row in table.to_pylist() if not 40 <= row["height"] <= 250]
+write_deltalake("quarantine", pa.Table.from_pylist(bad))
+DeltaTable("park").delete("height NOT BETWEEN 40 AND 250")
+DeltaTable("park").alter.add_constraint({"valid_height": "height BETWEEN 40 AND 250"})
+print("in quarantine:", bad)
+print("left:", DeltaTable("park").count(), "visits, with the rule on")
+'''
+porque = "Find the bad rows, keep a copy, take them out of the table and only then turn on the rule. The copy matters: the height 0 may be a \"not measured\" that someone can correct at the source."
+
+[agora]
+pedido = "A constraint looks at **one row at a time**. Show what it lets through: write visit 1 again, with a valid height, and write a test that finds repeated visits."
+dica = "With DuckDB, group by `visit` and keep the groups with `count(*) > 1`."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("park", pa.table({"visit": [1, 2], "height": [120, 135]}))
+DeltaTable("park").alter.add_constraint({"valid_height": "height BETWEEN 40 AND 250"})
+write_deltalake("park", pa.table({"visit": [1], "height": [121]}), mode="append")
+visits = DeltaTable("park").to_pyarrow_table(engine="datafusion")
+print("rows accepted:", visits.num_rows)
+test = "SELECT visit, count(*) FROM visits GROUP BY visit HAVING count(*) > 1"
+print("repeated visits:", duckdb.sql(test).fetchall())
+'''
+explica = "The repeated row went in, because on its own it is valid. Uniqueness, relations between tables and arrival deadlines need a separate test. Use both defences: the constraint stops errors at the door, and the test looks at the whole set."
+
+[lembrar]
+resumo = "The rule lives in the table. The schema grows only when someone asks."
+[[lembrar.perguntas]]
+p = "What happens to a null height in this table?"
+r = "It is refused. The condition has to be true, and null is not true. If absence is allowed, write that into the rule: `height IS NULL OR height BETWEEN 40 AND 250`."
+[[lembrar.perguntas]]
+p = "On Databricks, I declared a primary key. Does it prevent repetition?"
+r = "No. Primary and foreign keys are informational there: they document and may help the optimiser, but nobody enforces them. `NOT NULL` and `CHECK` are enforced."
+[[lembrar.perguntas]]
+p = "Does renaming a column rewrite the data?"
+r = "With column mapping, no: the name becomes a label on a fixed identifier. But that feature changes the protocol, and old readers may stop opening the table."
+[[lembrar.perguntas]]
+p = "Should I let the schema grow by itself on every load?"
+r = "In the bronze layer it can be useful, with a warning. In tables that other people use, no: a typing mistake at the source would create a new column for ever."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: constraints"
+url = "https://docs.delta.io/delta-constraints/"
+apoia = "`NOT NULL` and `CHECK`, the check on existing data and the higher writer version."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: constraints on tables"
+url = "https://docs.databricks.com/aws/en/tables/constraints"
+apoia = "Which constraints are enforced and which are only informational. Page read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta protocol: missing columns and constraints"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "The reader fills a column missing from the file with null, and every row must meet the constraint."
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker (1975), Implementation of integrity constraints and views by query modification"
+url = "https://doi.org/10.1145/500080.500091"
+apoia = "An early proposal for having the database itself prevent changes that break a rule. DOI 10.1145/500080.500091."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "The ruler is on the wall, not in the attendant's memory"
+como = "Illustration. The green mark is the lower limit. Anyone above the mark goes in; anyone who does not reach it stays out, whoever is at the turnstile."
+alt = "A ruler on the wall with a mark at 120. A person taller than the mark has a tick, and a shorter person has a cross. In the background, a big wheel"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#14263a"/><g stroke="#5b7a9a" stroke-width="3" fill="none"><circle cx="316" cy="86" r="58"/><path d="M316 28v116M258 86h116M275 45l82 82M357 45l-82 82M316 86l-34 126M316 86l34 126"/><g class="move"><animateTransform attributeName="transform" type="rotate" from="0 316 86" to="45 316 86" dur="8s" repeatCount="indefinite"/><circle cx="316" cy="28" r="7" fill="#facc15" stroke="none"/><circle cx="316" cy="144" r="7" fill="#f472b6" stroke="none"/><circle cx="258" cy="86" r="7" fill="#34d399" stroke="none"/><circle cx="374" cy="86" r="7" fill="#c084fc" stroke="none"/></g></g><rect y="212" width="400" height="48" fill="#3a4a3a"/><g><rect x="20" y="40" width="44" height="172" fill="#f3ead2" stroke="#8a6d3b" stroke-width="3"/><g stroke="#6b5a3a" stroke-width="2"><path d="M20 62h14M20 84h20M20 128h20M20 150h14M20 172h20M20 194h14"/></g></g><path d="M20 106H240" stroke="#34d399" stroke-width="4" stroke-dasharray="9 6"/><text x="70" y="98" font-size="17" font-weight="700" fill="#34d399">120 cm</text><g transform="translate(160 0)"><circle cx="0" cy="98" r="16" fill="#8a5a3c"/><path d="M-22 178v-34q0-26 22-26t22 26v34z" fill="#6aaeff"/><path d="M-14 178h11v34h-11zM3 178h11v34H3z" fill="#24507f"/><path d="M-8 238l6 7 12-15" fill="none" stroke="#34d399" stroke-width="5"/></g><g transform="translate(222 0)"><circle cx="0" cy="142" r="14" fill="#c98f63"/><path d="M-17 194v-18q0-20 17-20t17 20v18z" fill="#f472b6"/><path d="M-11 194h9v18h-9zM2 194h9v18H2z" fill="#7a2f55"/><path d="M-8 230l14 14M6 230l-14 14" stroke="#fb8b8b" stroke-width="5"/></g></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "linhas"
+titulo = "The old file does not change; the reader fills in null"
+como = "Two files on the left and the table as read on the right. The first file has no `wristband` column. When it is read, its rows get null."
+alt = "Old file with the columns visit and height, new file with visit, height and wristband; the table as read shows a null wristband for visits 1 and 2 and 7 for visit 4"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="14" y="24">old file</text><text x="14" y="148">new file</text><text x="214" y="58">table as read</text></g><g stroke="#6aaeff" stroke-width="2" fill="#152a44"><rect x="14" y="34" width="110" height="82" rx="4"/></g><g stroke="#34d399" stroke-width="2" fill="#173a30"><rect x="14" y="158" width="150" height="56" rx="4"/></g><g stroke="#a9b7c6" stroke-width="2" fill="#17202c"><rect x="214" y="68" width="174" height="114" rx="4"/></g><g stroke="#64748b" stroke-width="1.5"><path d="M14 60h110M69 34v82M14 184h150M64 158v56M114 158v56M214 96h174M272 68v114M330 68v114M214 125h174M214 153h174"/></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="41" y="53">visit</text><text x="96" y="53">height</text><text x="39" y="177">visit</text><text x="89" y="177">height</text><text x="139" y="177">band</text><text x="243" y="88">visit</text><text x="301" y="88">height</text><text x="359" y="88">band</text></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="41" y="81">1</text><text x="96" y="81">120</text><text x="41" y="106">2</text><text x="96" y="106">135</text><text x="39" y="204">4</text><text x="89" y="204">140</text><text x="139" y="204">7</text><text x="243" y="116">1</text><text x="301" y="116">120</text><text x="243" y="145">2</text><text x="301" y="145">135</text><text x="243" y="174">4</text><text x="301" y="174">140</text><text x="359" y="174">7</text></g><g font-size="15" font-style="italic" fill="#facc15" text-anchor="middle"><text x="359" y="116">null</text><text x="359" y="145">null</text></g><g fill="none" stroke-width="3"><path d="M124 86H206" stroke="#6aaeff"/><path d="M164 190H188V166H206" stroke="#34d399"/></g><path d="M202 79v14l11-7z" fill="#6aaeff"/><path d="M202 159v14l11-7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 86H206"/></circle></svg>
+'''
+[[visuais]]
+id = "defesas"
+secao = "lembrar"
+titulo = "Each defence sees one kind of error"
+como = "Pyramid. At the bottom, what is checked on every write. At the top, what needs a view of the whole set and runs later."
+alt = "Pyramid with three levels: test of the whole set at the top, constraint per row in the middle and schema with names and types at the base"
+spec = '''{"type":"pyramid","title":"","represents":"the defences of a table","levels":[{"label":"Test of the set","sub":"repeats, delays"},{"label":"Constraint per row","sub":"range, absence"},{"label":"Schema","sub":"name and type"}]}'''

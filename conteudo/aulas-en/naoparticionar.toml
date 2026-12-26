@@ -1,0 +1,224 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A partition is one folder per value. With many values, it trades a quick search for thousands of tiny files. In most tables, ordered data and statistics in the log do the same work with a few files."
+imagine = """
+A health centre bought a plastic folder for every person seen in the neighbourhood. That is nine thousand folders, nearly all holding one sheet. Filing a visit takes longer than the visit.
+
+Reception replaced them with forty ring binders in number order, with "1 to 225" on the spine of the first. To find record 7, you read the spines and open one binder. Nobody needed a folder per person.
+"""
+
+[preveja]
+intro = """
+The same 2,000 orders, from 100 customers, are written in two ways. In the first, one partition per customer. In the second, no partition, in customer order.
+
+There are four loads in each case. The function returns how many files the table has and how many the search for customer 7 opens.
+"""
+codigo = '''
+from tempfile import TemporaryDirectory
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def measure(data, folders):
+    with TemporaryDirectory() as place:
+        for load in range(4):
+            part = data.slice(load * 500, 500)
+            write_deltalake(place, part, mode="append", partition_by=folders)
+        table = DeltaTable(place)
+        opened = table.file_uris(file_pruning_predicate=[("customer", "=", 7)])
+        return len(table.file_uris()), len(opened)
+
+orders = pa.table({"customer": list(range(100)) * 20, "amount": [5] * 2000})
+print("one folder per customer:", measure(orders, ["customer"]))
+print("in order, no folders:", measure(orders.sort_by("customer"), None))
+'''
+pergunta = "With one folder per customer, how many files does the table have after the four loads: 4, 100 or 400?"
+resposta = "It has 400: each load creates one file for each of the 100 customers, with 5 rows. The search opens 4 of them. In order and without folders, there are 4 files, and the search opens 1. The second way wins even in the query the partition was created for."
+
+[rodar]
+intro = "Each pair shows files in the table and files opened. Think about what happens to the first number when there are a million customers."
+
+[[linhas]]
+n = 1
+faz = "Brings in a temporary folder."
+porque = "There are hundreds of files. The folder disappears when the measurement ends."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow."
+porque = "It builds and sorts the orders."
+[[linhas]]
+n = 3
+faz = "Brings in the Delta pieces."
+porque = "We are going to measure real tables, only small ones."
+[[linhas]]
+n = 5
+faz = "Creates the measuring function."
+porque = "Only the division and the order change. Everything else stays the same."
+[[linhas]]
+n = 6
+faz = "Opens a temporary folder."
+porque = "`with` guarantees that it will be deleted at the end."
+[[linhas]]
+n = 7
+faz = "Repeats for four loads."
+porque = "A table grows little by little. The effect of the partition multiplies with each load."
+[[linhas]]
+n = 8
+faz = "Takes 500 orders."
+porque = "Each load carries a quarter of the data."
+[[linhas]]
+n = 9
+faz = "Writes the load, with or without a partition."
+porque = "`partition_by=None` means no folders."
+[[linhas]]
+n = 10
+faz = "Opens the finished table."
+porque = "The log already has the partition values and the statistics."
+[[linhas]]
+n = 11
+faz = "Asks only for the files that could hold customer 7."
+porque = "The package uses the partition value in one case and the minimum and maximum in the other. The question is the same."
+[[linhas]]
+n = 12
+faz = "Returns the total number of files and the ones that would be opened."
+porque = "The first number weighs on the log and on maintenance. The second weighs on the query."
+[[linhas]]
+n = 14
+faz = "Builds 2,000 orders from 100 customers."
+porque = "Each customer has 20 orders, spread over the loads."
+[[linhas]]
+n = 15
+faz = "Measures with one folder per customer."
+porque = "It is the idea that tends to come up when the query filters by customer."
+[[linhas]]
+n = 16
+faz = "Measures without folders, with the data in order."
+porque = "The order makes each file cover a narrow range of customers."
+
+[quebre]
+intro = "The team noticed the mistake and tried to switch the partition from customer to month in the next load."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+orders = pa.table({"customer": [1, 2], "month": [1, 1], "amount": [5, 8]})
+write_deltalake("orders", orders, partition_by=["customer"])
+write_deltalake("orders", orders, mode="append", partition_by=["month"])
+'''
+ler = """
+The message says that the requested partition, `month`, does not match the table's, `customer`. It also explains the way out: overwrite the **whole** table, with the new schema.
+
+A partition applies to every file. You cannot change it only from now on. That is why this choice weighs more than it seems to on the first day.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+orders = pa.table({"customer": [1, 2], "month": [1, 1], "amount": [5, 8]})
+write_deltalake("orders", orders, partition_by=["customer"])
+everything = DeltaTable("orders").to_pyarrow_table(engine="datafusion").sort_by("customer")
+write_deltalake("orders", everything, mode="overwrite", schema_mode="overwrite", partition_by=[])
+table = DeltaTable("orders")
+print("partitions:", table.metadata().partition_columns)
+print("files:", len(table.file_uris()), "| rows:", table.count())
+'''
+porque = "The code reads everything and writes everything, without a partition and in order. The empty list in `partition_by` is needed: without it, the package keeps the old partition. With two rows it is instant. With terabytes it is a project with a time window and a cost. On Databricks, recent versions have a command that converts partitions into clustering with less downtime."
+
+[agora]
+pedido = """
+Write `suggest(tb, gb_per_partition)` with the limits Databricks published on 15 December 2026: under 1 TB, do not partition; from 1 to 100 TB, cluster; from 100 TB, cluster first and only test partitions if each one holds at least 1 GB. Apply it to three made-up tables.
+"""
+dica = "Start with the size of the table. The size of the partition matters only in the last case."
+solucao = '''
+def suggest(tb, gb_per_partition):
+    if tb < 1:
+        return "do not partition"
+    if tb < 100:
+        return "cluster"
+    if gb_per_partition >= 1:
+        return "cluster first; partitions can be tested"
+    return "cluster; partitions too small"
+
+tables = {"orders": (0.2, 0.5), "transactions": (8, 7.3), "clicks": (400, 0.04)}
+for name, (tb, gb) in tables.items():
+    print(f"{name} ({tb} TB): {suggest(tb, gb)}")
+'''
+explica = "None of the three should be born partitioned. The limits are guidance from one platform, for its own engine, and they change over time. In another engine, measure first: partitioning by date may still be what it makes best use of."
+
+[lembrar]
+resumo = "One folder per value is worth it only with few values and plenty of data in each."
+[[lembrar.perguntas]]
+p = "The query always filters by customer. Why not partition by customer?"
+r = "Because there are too many customers, and each folder ends up with tiny files. Clustering by customer skips files in the same way without creating a folder per person."
+[[lembrar.perguntas]]
+p = "Do I need a partition to replace a whole day at once?"
+r = "Not because of the transaction: in Delta, it covers the table, with or without partitions. You can delete and write the day in one commit by using a filter."
+[[lembrar.perguntas]]
+p = "When does a partition still make sense?"
+r = "In very large tables, with a column of few values that appears in almost every filter, and with many gigabytes in each value. Date is the typical case."
+[[lembrar.perguntas]]
+p = "I inherited a partitioned table that works well. Do I convert it?"
+r = "Measure first. If the queries read little and the files are a good size, converting costs money and gives nothing back."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, has an 8 TB table partitioned by branch and day: 4 thousand branches times 1,095 days makes more than 4 million folders. The decision is to rewrite it clustered by day and account, without partitions, in a weekend window. The price is rewriting 8 TB once and warning three teams that read the folders directly."
+validade = """
+Review this if the table goes past 100 TB. It would then be worth measuring a partition by month against clustering.
+
+Review it too if an important reader can only skip data by folder. In that case, the partition is its requirement, not our taste.
+"""
+[[arquitetura.opcoes]]
+nome = "Rewrite without partitions, clustered by day and account"
+ganha = "A few good files and quick searches by both filters."
+custa = "One complete rewrite and an agreed window."
+motivo = "Chosen: the current average is about 2 MB per folder, far below 1 GB."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Partition by day only"
+ganha = "Fewer folders and an exact filter by date."
+custa = "The same rewrite, and a search by account still reads the whole day."
+motivo = "Refused: it pays the price of the change and solves half of it."
+[[arquitetura.opcoes]]
+nome = "Keep it and compact every night"
+ganha = "No change for anyone who reads."
+custa = "Compaction does not merge files from different folders."
+motivo = "Refused: the average size per folder leaves no room."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: when to partition a table"
+url = "https://docs.databricks.com/aws/en/tables/partitions"
+apoia = "The limits of 1 TB, 100 TB and 1 GB per partition, and the warning that a poor division may demand a full rewrite. Page updated on 15 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta protocol: per-file statistics"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "The partition values and the minimum and maximum per column in each `add`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ziauddin and others (2017), Dimensions based data clustering and zone maps"
+url = "https://doi.org/10.14778/3137765.3137769"
+apoia = "Skipping parts of a table by minimum and maximum works well when it is clustered by the columns in the filter. DOI 10.14778/3137765.3137769."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "Four binders in order beat hundreds of folders"
+como = "Illustration. On the left, one folder per person. On the right, binders with the range written on the spine. The green one is the only one opened to find record 7."
+alt = "A wall of thin stacked folders and, next to it, four thick binders with the ranges 1 to 25, 26 to 50, 51 to 75 and 76 to 100, the first in green"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(16 40)"><rect width="156" height="156" rx="4" fill="#10161f" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><path d="M8 10h8v26H8zM20 10h8v26h-8zM32 10h8v26h-8zM44 10h8v26h-8zM56 10h8v26h-8zM68 10h8v26h-8zM80 10h8v26h-8zM92 10h8v26h-8zM104 10h8v26h-8zM116 10h8v26h-8zM128 10h8v26h-8zM140 10h8v26h-8z"/><path d="M8 82h8v26H8zM20 82h8v26h-8zM32 82h8v26h-8zM44 82h8v26h-8zM56 82h8v26h-8zM68 82h8v26h-8zM80 82h8v26h-8zM92 82h8v26h-8zM104 82h8v26h-8zM116 82h8v26h-8zM128 82h8v26h-8zM140 82h8v26h-8z"/></g><g fill="#c084fc"><path d="M8 46h8v26H8zM20 46h8v26h-8zM32 46h8v26h-8zM44 46h8v26h-8zM56 46h8v26h-8zM68 46h8v26h-8zM80 46h8v26h-8zM92 46h8v26h-8zM104 46h8v26h-8zM116 46h8v26h-8zM128 46h8v26h-8zM140 46h8v26h-8z"/><path d="M8 118h8v26H8zM20 118h8v26h-8zM32 118h8v26h-8zM44 118h8v26h-8zM56 118h8v26h-8zM68 118h8v26h-8zM80 118h8v26h-8zM92 118h8v26h-8zM104 118h8v26h-8zM116 118h8v26h-8zM128 118h8v26h-8zM140 118h8v26h-8z"/></g><g stroke="#8a5a35" stroke-width="4"><path d="M2 38h152M2 74h152M2 110h152M2 146h152"/></g></g><g stroke="#0b0f14" stroke-width="2"><rect x="206" y="36" width="40" height="156" rx="4" fill="#34d399"/><rect x="250" y="44" width="40" height="148" rx="4" fill="#8b98a8"/><rect x="294" y="44" width="40" height="148" rx="4" fill="#8b98a8"/><rect x="338" y="44" width="40" height="148" rx="4" fill="#8b98a8"/></g><g fill="#f3ead2"><rect x="211" y="58" width="30" height="92" rx="2"/><rect x="255" y="58" width="30" height="92" rx="2"/><rect x="299" y="58" width="30" height="92" rx="2"/><rect x="343" y="58" width="30" height="92" rx="2"/></g><g fill="#1d2630" font-size="17" font-weight="700" text-anchor="middle"><text transform="translate(232 104) rotate(-90)">1 to 25</text><text transform="translate(276 104) rotate(-90)">26 to 50</text><text transform="translate(320 104) rotate(-90)">51 to 75</text><text transform="translate(364 104) rotate(-90)">76 to 100</text></g><g fill="#0b0f14"><circle cx="226" cy="172" r="7"/><circle cx="270" cy="172" r="7"/><circle cx="314" cy="172" r="7"/><circle cx="358" cy="172" r="7"/></g><path d="M200 196h188" stroke="#8a5a35" stroke-width="8"/><g font-size="16" text-anchor="middle"><text x="94" y="226" fill="#fb8b8b">one folder each</text><text x="294" y="226" fill="#34d399">record 7: open 1</text></g></svg>
+'''
+[[visuais]]
+id = "medida"
+secao = "rodar"
+titulo = "A hundred times more files for the same table"
+como = "Bars with the total number of files the program measured, for the same 2,000 rows."
+alt = "Bars: with folders, 400 files; in order, 4 files"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"files in the table","x":["One folder per customer","In order, no folders"],"series":[{"name":"Files","values":[400,4]}]}'''
+[[visuais]]
+id = "limites"
+secao = "lembrar"
+titulo = "The size of the table already rules out most cases"
+como = "Staircase. Climb according to the size of the table. The marker shows the bank's table, at 8 TB."
+alt = "Staircase with three steps: under 1 TB, do not partition; 1 to 100 TB, cluster; over 100 TB, measure. The 8 TB marker is on the second"
+spec = '''{"type":"staircase","title":"","represents":"the guidance by size","width":640,"steps":[{"label":"Under 1 TB: don't"},{"label":"1 to 100 TB: cluster"},{"label":"100 TB up: measure"}],"markers":[{"at":1,"label":"8 TB"}]}'''

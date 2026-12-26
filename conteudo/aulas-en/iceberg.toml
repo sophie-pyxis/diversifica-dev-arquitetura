@@ -1,0 +1,247 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Delta, Iceberg and Hudi keep data in open files, usually Parquet. What changes is how each one records which files count. That is why you can have one copy of the data and more than one record, and the second record may lag behind."
+imagine = """
+A radio station's archive has a wall of records and two catalogues: one in print and one in braille. The records are the same. Whoever uses either catalogue finds the same music.
+
+When a record arrives, it goes on the wall and into the printed catalogue straight away. The other is updated soon after. In between, anyone using the second is not wrong: they see the archive as it was a moment ago.
+"""
+
+[preveja]
+intro = """
+This is a **model** in Python. It imitates a Delta table that also publishes Iceberg metadata, a feature Databricks calls Iceberg reads, or UniForm. The translation happens after the commit and may combine several commits into one.
+
+The model writes no files and measures no time. It only shows the consequence: two records over the same data.
+"""
+codigo = '''
+delta_log = []
+iceberg = {"delta_version": None, "files": []}
+
+def write(file):
+    previous = delta_log[-1] if delta_log else []
+    delta_log.append(previous + [file])
+
+def translate():
+    iceberg["delta_version"] = len(delta_log) - 1
+    iceberg["files"] = delta_log[-1]
+
+write("a.parquet")
+write("b.parquet")
+translate()
+write("c.parquet")
+print("Delta reader:  ", delta_log[-1])
+print("Iceberg reader:", iceberg["files"])
+print("lag in versions:", len(delta_log) - 1 - iceberg["delta_version"])
+'''
+pergunta = "Right after the third file, how many files does the Iceberg reader see: 1, 2 or 3?"
+resposta = "Two. The translation ran after the second file, and the third has not been translated yet. The Iceberg reader sees a complete, coherent version, only one version behind."
+
+[rodar]
+intro = "Compare the two lists at the end. No file was copied: the names repeat in both records."
+
+[[linhas]]
+n = 1
+faz = "Creates the Delta log, empty."
+porque = "In the model, each position in the list is a version."
+[[linhas]]
+n = 2
+faz = "Creates the Iceberg record, empty."
+porque = "It keeps the list of files and the Delta version it came from."
+[[linhas]]
+n = 4
+faz = "Creates the function that writes a file."
+porque = "Only the Delta side writes. With UniForm, Iceberg clients only read."
+[[linhas]]
+n = 5
+faz = "Takes the list of the previous version."
+porque = "On the first write, there is none yet."
+[[linhas]]
+n = 6
+faz = "Adds a version with the new file."
+porque = "The Delta commit ends here, without waiting for the translation."
+[[linhas]]
+n = 8
+faz = "Creates the function that translates the metadata."
+porque = "It reads the Delta log and rewrites only the record. The data stays where it is."
+[[linhas]]
+n = 9
+faz = "Notes which Delta version the translation came from."
+porque = "This number is what lets you measure the lag."
+[[linhas]]
+n = 10
+faz = "Copies the list of files of the current version."
+porque = "These are the names of the files, not their contents."
+[[linhas]]
+n = 12
+faz = "Writes the first file."
+porque = "Delta version 0."
+[[linhas]]
+n = 13
+faz = "Writes the second."
+porque = "Version 1. Both commits will be translated together."
+[[linhas]]
+n = 14
+faz = "Translates."
+porque = "The Iceberg record now reflects version 1."
+[[linhas]]
+n = 15
+faz = "Writes the third file."
+porque = "Delta is already at version 2, and Iceberg does not know yet."
+[[linhas]]
+n = 16
+faz = "Shows what the Delta reader sees."
+porque = "Three files."
+[[linhas]]
+n = 17
+faz = "Shows what the Iceberg reader sees."
+porque = "Two files, from a version that really existed."
+[[linhas]]
+n = 18
+faz = "Works out the lag."
+porque = "This is the measure to watch when another team depends on this read."
+
+[quebre]
+intro = """
+In Iceberg, a commit is the **swap of a pointer** in the catalogue: it now points to a new metadata file. This toy catalogue swaps the pointer without checking whether someone swapped it first.
+"""
+codigo = '''
+catalogue = {"current": ["a.parquet"]}
+
+ana = catalogue["current"] + ["ana.parquet"]
+bento = catalogue["current"] + ["bento.parquet"]
+catalogue["current"] = ana
+catalogue["current"] = bento
+print("the table has:", catalogue["current"])
+'''
+ler = """
+Ana's file vanished from the table, and nobody got an error. Bento prepared his list from an old state and published it on top.
+
+It is the same conflict as in the lesson on two writes, in another format. In Delta, the protection is the creation of the next log file. In Iceberg, it is the catalogue, which has to check before swapping.
+"""
+conserto = '''
+catalogue = {"current": ["a.parquet"]}
+
+def swap(expected, new):
+    if catalogue["current"] != expected:
+        return False
+    catalogue["current"] = new
+    return True
+
+base = catalogue["current"]
+print("Ana:", swap(base, base + ["ana.parquet"]))
+print("Bento:", swap(base, base + ["bento.parquet"]))
+base = catalogue["current"]
+print("Bento, again:", swap(base, base + ["bento.parquet"]))
+print("the table has:", catalogue["current"])
+'''
+porque = "The swap counts only if the pointer is still the expected one. In a real catalogue, checking and swapping are a single operation that nobody can interrupt. That is why, in Iceberg, the choice of catalogue is part of keeping the data safe."
+
+[agora]
+pedido = """
+In Iceberg, a partition can be a calculation on a column, hidden from whoever queries. Write a reader that takes a filter by **moment in time** and works out the partition's day by itself.
+
+Then make the rule change: new files are divided by month. The old ones stay by day, without being rewritten.
+"""
+dica = "Each file keeps the rule and the value: `(\"day\", \"2026-12-24\")` or `(\"month\", \"2026-12\")`. Apply the file's rule to the moment you want."
+solucao = '''
+rules = {"day": lambda moment: moment[:10], "month": lambda moment: moment[:7]}
+files = [
+    ("old-1.parquet", "day", "2026-11-30"),
+    ("old-2.parquet", "day", "2026-12-01"),
+    ("new-1.parquet", "month", "2026-12"),
+    ("new-2.parquet", "month", "2027-01"),
+]
+
+def to_open(moment):
+    return [name for name, rule, value in files if rules[rule](moment) == value]
+
+for moment in ["2026-12-01 09:30", "2027-01-15 18:00"]:
+    print(moment, "->", to_open(moment))
+'''
+explica = "Whoever ran the query wrote only the moment. The reader applied each file's rule, and the two rules lived side by side. Compare this with a Delta partition, which is a visible column and applies to the whole table."
+
+[lembrar]
+resumo = "The files are alike. The record, the catalogue and who may write make the difference."
+[[lembrar.perguntas]]
+p = "Where does each format keep the truth about the table?"
+r = "Delta, in a numbered log of actions. Iceberg, in a tree: a metadata file points to lists of manifests, and those point to the data. Hudi, in a timeline of operations."
+[[lembrar.perguntas]]
+p = "Does a deleted row force a file rewrite in all three?"
+r = "No. Delta and Iceberg v3 have deletion vectors. Iceberg v2 uses delete files. Hudi offers a type of table that writes the change separately and merges it later."
+[[lembrar.perguntas]]
+p = "Does UniForm solve interoperability?"
+r = "For reading, to a large extent. Iceberg clients cannot write through it, the translation may lag and some features have restrictions. With Iceberg v2 metadata, for example, deletion vectors are not accepted."
+[[lembrar.perguntas]]
+p = "A vendor shows that its format is three times faster. What do you do?"
+r = "I ask for the test and repeat it with my own queries and data. The engine, the version and the maintenance weigh heavily on the result. The choice usually comes from who writes, who reads and which catalogue governs."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, writes with Databricks, and the risk team reads with another engine, which speaks Iceberg. The decision is to keep Delta and publish Iceberg metadata for the 12 tables that team uses. The price is watching the lag of the translation and keeping those tables within the feature's restrictions."
+validade = """
+Review this if the other engine needs to **write**. The feature is read-only for Iceberg clients, and the conversation moves to managed Iceberg tables.
+
+Review it too if the lag goes beyond what the risk team accepts, 15 minutes in this case.
+"""
+[[arquitetura.opcoes]]
+nome = "Delta with Iceberg metadata for reading"
+ganha = "A single copy of the data and two engines reading it."
+custa = "A lag in the translation and restricted features in those tables."
+motivo = "Chosen: only one engine writes, and a 15-minute lag is good enough."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Migrate everything to Iceberg"
+ganha = "A single format, with several engines writing."
+custa = "Rewriting or converting hundreds of tables that already work."
+motivo = "Refused: nobody outside Databricks needs to write today."
+[[arquitetura.opcoes]]
+nome = "Copy the 12 tables every night"
+ganha = "Complete isolation between the teams."
+custa = "Yesterday's data, twice the space and one more place from which to erase personal data."
+motivo = "Refused: the risk team needs the current day."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Iceberg specification"
+url = "https://iceberg.apache.org/spec/"
+apoia = "The atomic swap of the metadata file, the tree of manifests, partition transforms and the deletion vectors of version 3."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: read Delta Lake tables with Iceberg clients"
+url = "https://docs.databricks.com/aws/en/delta/iceberg-reads"
+apoia = "Metadata generated after the commit, reading without writing and the limits. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Hudi: overview"
+url = "https://hudi.apache.org/docs/overview/"
+apoia = "Hudi's timeline and its two types of table, at version 1.2.1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Camacho-Rodríguez and others (2024), LST-Bench: Benchmarking Log-Structured Tables in the Cloud"
+url = "https://doi.org/10.1145/3639314"
+apoia = "Why comparing Delta, Iceberg and Hudi calls for tests of their own, not the usual query benchmarks. DOI 10.1145/3639314."
+
+[[visuais]]
+id = "discos"
+secao = "imagine"
+titulo = "One wall of records, two catalogues"
+como = "Illustration. In the middle, the same three records. The catalogue on the left already lists all three. The one on the right still lists two."
+alt = "Three vinyl records marked A, B and C. On the left, a catalogue with A, B and C. On the right, another catalogue with A and B and an empty line"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g><g fill="#0b0f14" stroke="#64748b" stroke-width="2"><circle cx="200" cy="54" r="36"/><circle cx="200" cy="130" r="36"/><circle cx="200" cy="206" r="36"/></g><g fill="none" stroke="#2a3441" stroke-width="2"><circle cx="200" cy="54" r="28"/><circle cx="200" cy="130" r="28"/><circle cx="200" cy="206" r="28"/></g><circle cx="200" cy="54" r="15" fill="#f472b6"/><circle cx="200" cy="130" r="15" fill="#34d399"/><circle cx="200" cy="206" r="15" fill="#facc15"/><g font-size="18" font-weight="700" fill="#14181d" text-anchor="middle"><text x="200" y="60">A</text><text x="200" y="136">B</text><text x="200" y="212">C</text></g></g><g><rect x="14" y="48" width="104" height="152" rx="5" fill="#6aaeff"/><rect x="22" y="56" width="90" height="136" fill="#f8fafc"/><text x="67" y="80" font-size="16" font-weight="700" text-anchor="middle" fill="#1d2630">Delta</text></g><g><rect x="282" y="48" width="104" height="152" rx="5" fill="#c084fc"/><rect x="290" y="56" width="90" height="136" fill="#f8fafc"/><text x="335" y="80" font-size="16" font-weight="700" text-anchor="middle" fill="#1d2630">Iceberg</text></g><g font-size="20" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="67" y="112">A</text><text x="67" y="144">B</text><text x="67" y="176">C</text><text x="335" y="112">A</text><text x="335" y="144">B</text></g><path d="M314 172h42" stroke="#d14545" stroke-width="3" stroke-dasharray="6 5"/><g fill="none" stroke-width="2.5"><g stroke="#6aaeff"><path d="M118 106L160 64M118 138L160 132M118 170L160 200"/></g><g stroke="#c084fc"><path d="M282 106L240 64M282 138L240 132"/></g></g><g font-size="16" text-anchor="middle"><text x="66" y="224" fill="#6aaeff">up to date</text><text x="334" y="224" fill="#d8b4fe">1 behind</text></g></svg>
+'''
+[[visuais]]
+id = "registros"
+secao = "linhas"
+titulo = "Delta adds lines to a log; Iceberg points to a tree"
+como = "Two records side by side. On the left, Delta's numbered commits. On the right, Iceberg's chain, read from top to bottom. Both arrive at the same files."
+alt = "On the left, three commits numbered 0, 1 and 2. On the right, catalogue, metadata, manifest list and manifest, in sequence. Both point to Parquet files at the bottom"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><g font-size="17" font-weight="700" text-anchor="middle"><text x="96" y="26" fill="#6aaeff">Delta</text><text x="298" y="26" fill="#d8b4fe">Iceberg</text></g><g fill="#152a44" stroke="#6aaeff" stroke-width="2"><rect x="24" y="44" width="144" height="36" rx="6"/><rect x="24" y="96" width="144" height="36" rx="6"/><rect x="24" y="148" width="144" height="36" rx="6"/></g><g fill="#2c2140" stroke="#c084fc" stroke-width="2"><rect x="214" y="44" width="168" height="34" rx="6"/><rect x="214" y="96" width="168" height="34" rx="6"/><rect x="214" y="148" width="168" height="34" rx="6"/><rect x="214" y="200" width="168" height="34" rx="6"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="96" y="67">commit 0</text><text x="96" y="119">commit 1</text><text x="96" y="171">commit 2</text><text x="298" y="66">catalogue</text><text x="298" y="118">metadata</text><text x="298" y="170">manifest list</text><text x="298" y="222">manifest</text></g><g stroke="#6aaeff" stroke-width="2.5"><path d="M96 80v8M96 132v8M96 184v72"/></g><g fill="#6aaeff"><path d="M89 86h14l-7 9zM89 138h14l-7 9zM89 254h14l-7 10z"/></g><g stroke="#c084fc" stroke-width="2.5"><path d="M298 78v10M298 130v10M298 182v10M298 234v22"/></g><g fill="#c084fc"><path d="M291 86h14l-7 9zM291 138h14l-7 9zM291 190h14l-7 9zM291 254h14l-7 10z"/></g><rect x="24" y="266" width="358" height="42" rx="8" fill="#3b3417" stroke="#facc15" stroke-width="3"/><text x="203" y="293" font-size="17" font-weight="700" fill="#facc15" text-anchor="middle">the same Parquet files</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M298 234V262"/></circle></svg>
+'''
+[[visuais]]
+id = "criterios"
+secao = "lembrar"
+titulo = "At this bank, reading today's data without migrating decided it"
+como = "Weighted decision. The circles go from empty (nothing) to full (total). The weights belong to the fictional case: change them for yours."
+alt = "Decision table with three criteria and three options; Delta with Iceberg reads adds up to the most"
+spec = '''{"type":"decision","title":"","represents":"scores from 0 to 4 in the fictional case","criteria":[{"name":"Today's data","weight":3},{"name":"Little change","weight":3},{"name":"Others write","weight":1}],"options":[{"name":"Delta + reads","scores":[3,4,0],"chosen":true},{"name":"Iceberg only","scores":[4,0,4]},{"name":"Nightly copy","scores":[0,3,1]}]}'''

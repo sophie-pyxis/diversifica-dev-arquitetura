@@ -1,0 +1,210 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Consulta lenta, `MERGE` lento e conflito entre gravações são os três problemas mais comuns de uma tabela Delta. Cada um deixa um número diferente no histórico. Leia o número antes de escolher o remédio."
+imagine = """
+Uma bicicleta chega à oficina com um barulho. Uma pessoa apressada troca a corrente, porque da última vez era a corrente. O barulho continua, e agora há uma conta.
+
+Outra pessoa gira a roda no ar, depois só o pedal, depois aperta o freio. Em um minuto sabe de onde vem o som. O histórico da tabela permite fazer o mesmo: isolar a causa antes de abrir a caixa de ferramentas.
+"""
+
+[preveja]
+intro = """
+A tabela tem 600 bicicletas em 6 arquivos, 100 em cada um. O código atualiza 6 bicicletas de cada vez. Na primeira, são vizinhas, no mesmo arquivo. Na segunda, uma de cada faixa.
+
+Depois de cada `MERGE`, ele lê no histórico quantas linhas mudaram e quantas foram **copiadas sem mudar**, só porque moravam no mesmo arquivo.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def atualizar(bicis):
+    novas = pa.table({"bici": bicis, "km": [5] * 6})
+    juncao = DeltaTable("oficina").merge(novas, "o.bici = n.bici", source_alias="n", target_alias="o")
+    juncao.when_matched_update_all().execute()
+    medidas = list(DeltaTable("oficina").history(1))[0]["operationMetrics"]
+    return medidas["num_target_rows_updated"], medidas["num_target_rows_copied"]
+
+for faixa in range(0, 600, 100):
+    parte = pa.table({"bici": range(faixa, faixa + 100), "km": [0] * 100})
+    write_deltalake("oficina", parte, mode="append")
+print("vizinhas:  mudou, copiou =", atualizar(range(10, 16)))
+print("espalhadas: mudou, copiou =", atualizar(range(5, 600, 100)))
+'''
+pergunta = "As duas atualizações mudam 6 linhas. Quantas linhas a segunda copia sem mudar: 6, 94 ou 594?"
+resposta = "São 594. As seis bicicletas estavam em seis arquivos, e os seis foram regravados inteiros. Na primeira, só um arquivo foi tocado, e a cópia foi de 94 linhas. Mudar 1% das linhas regravou 100% da tabela."
+
+[rodar]
+intro = "O segundo número de cada par é a evidência. Ele se chama amplificação de escrita: quanto se grava além do que mudou."
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Monta as bicicletas e as mudanças."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "O histórico faz parte da tabela."
+[[linhas]]
+n = 4
+faz = "Cria a função que atualiza e mede."
+porque = "Mudar e medir juntos evita confundir uma operação com outra."
+[[linhas]]
+n = 5
+faz = "Monta seis mudanças."
+porque = "A quantidade é igual nas duas chamadas."
+[[linhas]]
+n = 6
+faz = "Prepara o `MERGE` pela chave `bici`."
+porque = "O pacote vai procurar em quais arquivos essas chaves estão."
+[[linhas]]
+n = 7
+faz = "Atualiza as linhas que casarem."
+porque = "Cada arquivo com ao menos uma linha casada é regravado inteiro."
+[[linhas]]
+n = 8
+faz = "Pega as medidas da última operação do histórico."
+porque = "O próprio Delta anotou o que fez. No Spark, `DESCRIBE HISTORY` mostra essas medidas, com outros nomes."
+[[linhas]]
+n = 9
+faz = "Devolve linhas mudadas e linhas copiadas."
+porque = "A comparação entre as duas diz se o trabalho foi bem gasto."
+[[linhas]]
+n = 11
+faz = "Percorre seis faixas de cem."
+porque = "Cada faixa vira um arquivo com bicicletas vizinhas."
+[[linhas]]
+n = 12
+faz = "Monta cem bicicletas."
+porque = "Os números são seguidos, então o mínimo e o máximo de cada arquivo são estreitos."
+[[linhas]]
+n = 13
+faz = "Grava o arquivo da faixa."
+porque = "São seis commits e seis arquivos."
+[[linhas]]
+n = 14
+faz = "Atualiza seis vizinhas."
+porque = "Todas estão no primeiro arquivo."
+[[linhas]]
+n = 15
+faz = "Atualiza seis espalhadas."
+porque = "Uma em cada arquivo: o pior caso."
+
+[quebre]
+intro = "O `MERGE` está lento. Alguém lembra que compactar melhorou outra tabela e aplica o mesmo remédio aqui."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for faixa in range(0, 600, 100):
+    parte = pa.table({"bici": range(faixa, faixa + 100), "km": [0] * 100})
+    write_deltalake("oficina", parte, mode="append")
+DeltaTable("oficina").optimize.compact()
+novas = pa.table({"bici": range(10, 16), "km": [5] * 6})
+juncao = DeltaTable("oficina").merge(novas, "o.bici = n.bici", source_alias="n", target_alias="o")
+medidas = juncao.when_matched_update_all().execute()
+print("copiou:", medidas["num_target_rows_copied"])
+'''
+ler = """
+As mesmas seis vizinhas, que antes custavam 94 cópias, agora custam 594. A compactação juntou tudo em um arquivo, e qualquer mudança regrava a tabela inteira.
+
+Compactar é remédio para **muitos arquivos pequenos na leitura**. Aqui o problema era linha copiada na escrita. Os sintomas se parecem, porque os dois são lentidão. Os números, não.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for faixa in range(0, 600, 100):
+    parte = pa.table({"bici": range(faixa, faixa + 100), "km": [0] * 100})
+    write_deltalake("oficina", parte, mode="append")
+novas = pa.table({"bici": range(10, 16), "km": [5] * 6})
+juncao = DeltaTable("oficina").merge(novas, "o.bici = n.bici", source_alias="n", target_alias="o")
+medidas = juncao.when_matched_update_all().execute()
+print("copiou:", medidas["num_target_rows_copied"])
+'''
+porque = "Manter os dados agrupados pela chave do `MERGE`, em arquivos de tamanho razoável, deixa as mudanças em poucos arquivos. Em motores que aceitam, vetores de exclusão evitam boa parte da cópia. O exemplo é minúsculo: em uma tabela real, o tamanho bom do arquivo se mede."
+
+[agora]
+pedido = """
+Escreva `diagnosticar(e)`, que recebe as evidências de uma tabela e devolve a causa mais provável e o primeiro passo. Use três regras: houve conflito; mais de 10 linhas copiadas para cada linha mudada; média menor que 16 MB com mais de mil arquivos. Os limites são inventados para a aula.
+"""
+dica = "Comece pelo conflito, que tem uma mensagem própria e não depende de limite."
+solucao = '''
+def diagnosticar(e):
+    if e["conflitos"] > 0:
+        return "conflito: ver quem grava no mesmo horário"
+    if e["copiadas"] > 10 * max(e["mudadas"], 1):
+        return "escrita demais: agrupar pela chave do MERGE"
+    if e["arquivos"] > 1000 and e["mb"] / e["arquivos"] < 16:
+        return "arquivos pequenos: compactar"
+    return "nada aqui: olhar o plano da consulta"
+
+tabelas = {
+    "cliques": {"arquivos": 11520, "mb": 50000, "mudadas": 0, "copiadas": 0, "conflitos": 0},
+    "clientes": {"arquivos": 400, "mb": 60000, "mudadas": 6, "copiadas": 594, "conflitos": 0},
+    "saldos": {"arquivos": 90, "mb": 9000, "mudadas": 50, "copiadas": 200, "conflitos": 7},
+    "agencias": {"arquivos": 3, "mb": 60, "mudadas": 0, "copiadas": 0, "conflitos": 0},
+}
+for nome, evidencias in tabelas.items():
+    print(f"{nome}: {diagnosticar(evidencias)}")
+'''
+explica = "Repare no último caso: a função admite que não sabe e diz onde olhar. Um diagnóstico que sempre acha culpado não serve. E cada resposta é uma hipótese: mude uma coisa, meça de novo e só então feche o assunto."
+
+[lembrar]
+resumo = "Leia o número, escolha uma hipótese, mude uma coisa, meça de novo."
+[[lembrar.perguntas]]
+p = "Consulta lenta: qual é a primeira evidência?"
+r = "Quantos arquivos ela abriu, contra quantos existem, e o tamanho médio deles. No Spark, `DESCRIBE DETAIL` dá a quantidade e o tamanho, e o plano mostra o que foi lido."
+[[lembrar.perguntas]]
+p = "`MERGE` lento: o que olhar no histórico?"
+r = "Linhas copiadas contra linhas mudadas, e arquivos removidos. Depois, se a lista que chega tem chave repetida e se há uma cláusula que apaga ou muda tudo o que não veio."
+[[lembrar.perguntas]]
+p = "Conflito: por onde começar?"
+r = "Pelo tipo da mensagem e pelas versões vizinhas no histórico. Elas dizem qual operação ganhou. Com duas cargas no mesmo horário, a saída costuma ser separar o que cada uma toca, ou repetir com releitura."
+[[lembrar.perguntas]]
+p = "O diretor quer uma resposta agora, e você ainda não mediu. O que dizer?"
+r = "Digo o que sei, o que falta e quando terei o número. \"Está lento desde terça. Em vinte minutos digo se é leitura ou escrita.\" É melhor do que um palpite que vira plano."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: histórico da tabela e medidas das operações"
+url = "https://docs.databricks.com/aws/en/tables/history"
+apoia = "O histórico por versão, com a operação, os parâmetros e as medidas. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: vetores de exclusão e o que o MERGE regrava"
+url = "https://docs.databricks.com/aws/en/tables/features/deletion-vectors"
+apoia = "Comparar linhas copiadas com linhas mudadas para saber se o `MERGE` regravou arquivos. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: mudar, apagar e juntar linhas"
+url = "https://docs.delta.io/delta-update/"
+apoia = "As orientações de desempenho para o `MERGE`: reduzir a busca e compactar arquivos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Camacho-Rodríguez e outros (2024), LST-Bench: Benchmarking Log-Structured Tables in the Cloud"
+url = "https://doi.org/10.1145/3639314"
+apoia = "Um método para medir tabelas como as do Delta sob mudanças frequentes e manutenção. DOI 10.1145/3639314."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Três testes separam três causas"
+como = "Ilustração. Cada etiqueta aponta uma parte da bicicleta e o número correspondente na tabela. Teste uma parte por vez."
+alt = "Uma bicicleta suspensa em um cavalete. Três etiquetas: roda, arquivos abertos; corrente, linhas copiadas; freio, conflitos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M196 162V238M160 240h74" stroke="#64748b" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#a9b7c6" stroke-width="6"><circle cx="118" cy="158" r="46"/><circle cx="282" cy="158" r="46"/></g><g class="move" stroke="#64748b" stroke-width="2"><path d="M118 114v88M74 158h88M87 127l62 62M149 127l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 118 158" to="360 118 158" dur="7s" repeatCount="indefinite"/></g><path d="M282 114v88M238 158h88M251 127l62 62M313 127l-62 62" stroke="#64748b" stroke-width="2"/><g fill="none" stroke="#f472b6" stroke-width="7" stroke-linejoin="round"><path d="M118 158L160 98H258L200 162zM200 162L156 88M282 158L252 78"/></g><path d="M140 86h32" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M252 78h24q8 0 8 9" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="5 4"><path d="M118 148L200 148M118 168L200 176"/></g><circle cx="200" cy="162" r="14" fill="none" stroke="#facc15" stroke-width="5"/><circle cx="118" cy="158" r="8" fill="#a9b7c6"/><circle cx="282" cy="158" r="8" fill="#a9b7c6"/><g stroke-width="2"><rect x="8" y="12" width="126" height="44" rx="7" fill="#152a44" stroke="#6aaeff"/><rect x="138" y="12" width="130" height="44" rx="7" fill="#3b3417" stroke="#facc15"/><rect x="276" y="12" width="116" height="44" rx="7" fill="#3a2226" stroke="#fb8b8b"/></g><g font-size="15" text-anchor="middle"><g fill="#a9b7c6"><text x="71" y="30">roda</text><text x="203" y="30">corrente</text><text x="334" y="30">freio</text></g><g fill="#e6edf3"><text x="71" y="49">arquivos abertos</text><text x="203" y="49">linhas copiadas</text><text x="334" y="49">conflitos</text></g></g><g fill="none" stroke-width="2"><path d="M60 56V126H82" stroke="#6aaeff"/><path d="M203 56V142" stroke="#facc15"/><path d="M332 56V72H288" stroke="#fb8b8b"/></g></svg>
+'''
+[[visuais]]
+id = "copias"
+secao = "rodar"
+titulo = "Seis linhas mudadas podem custar 94 ou 594 cópias"
+como = "Barras com as linhas copiadas sem mudar. A primeira e a segunda vêm do programa principal; a terceira, do exemplo com defeito."
+alt = "Barras: vizinhas 94, espalhadas 594, vizinhas depois de compactar 594"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"linhas copiadas sem mudar","x":["Vizinhas","Espalhadas","Vizinhas, compactada"],"series":[{"name":"Copiadas","values":[94,594,594]}]}'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "Quatro lugares para procurar antes de mexer"
+como = "Espinha de peixe. A cabeça é o sintoma. Cada osso é um lugar, com a evidência que você procura ali."
+alt = "Espinha de peixe com o sintoma tabela lenta e quatro ossos: arquivos, muitos e pequenos; escrita, linhas copiadas; origem, chave repetida; horário, duas cargas"
+spec = '''{"type":"fishbone","title":"","represents":"onde procurar a causa","effect":"Tabela lenta","categories":[{"label":"Arquivos","causes":["Muitos e pequenos"]},{"label":"Escrita","causes":["Linhas copiadas"]},{"label":"Origem","causes":["Chave repetida"]},{"label":"Horário","causes":["Duas cargas"]}]}'''

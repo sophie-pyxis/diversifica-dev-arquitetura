@@ -1,0 +1,203 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The log does not keep a ready-made list of files. It keeps the changes. A reader starts at the beginning, applies one change at a time and arrives at the list that counts."
+imagine = """
+A game of chess can be recorded with nothing but the moves: "pawn to b2", "rook to d2", "rook takes b2". Anyone with the score sheet sets up the opening position, repeats the moves and reaches the exact board. Stop at the second move and you see the position at that moment.
+
+A captured piece leaves the board, but it is still in the box. Hold on to that detail: in Delta, `remove` works the same way.
+"""
+
+[preveja]
+intro = """
+Each commit is a text file with one **action** per line, in JSON. `add` puts a file into the table and `remove` takes one out. `commitInfo` says who did it, `metaData` carries the schema and `protocol` says what a client must understand to read.
+
+The code writes three moves, merges the three files into one and then rereads the log.
+"""
+codigo = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for move in [1, 2, 3]:
+    write_deltalake("game", pa.table({"move": [move]}), mode="append")
+DeltaTable("game").optimize.compact()
+active = 0
+for commit in sorted(Path("game/_delta_log").glob("*.json")):
+    names = [list(json.loads(line))[0] for line in commit.read_text().splitlines()]
+    active = active + names.count("add") - names.count("remove")
+    print(int(commit.stem), sorted(names), "->", active)
+print("the package counts:", len(DeltaTable("game").file_uris()))
+'''
+pergunta = "After the compaction, how many files are part of the table: 1, 3 or 4?"
+resposta = "One. The last commit brings three `remove` actions and one `add`: 3 - 3 + 1. All four files are still on the disk, but only one is in the table. Our count and the package's count agree."
+
+[rodar]
+intro = "Step through the loop on line 10. The variable `names` shows the actions in each commit, and `active` changes as they are applied."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON reader."
+porque = "Each line of a commit is a separate JSON document."
+[[linhas]]
+n = 2
+faz = "Brings in `Path`, to find the log files."
+porque = "The log is an ordinary folder. You can open and read it without a special tool."
+[[linhas]]
+n = 3
+faz = "Brings in PyArrow, to build the tables."
+porque = "It is the format that `deltalake` takes."
+[[linhas]]
+n = 4
+faz = "Brings in the pieces that write and read Delta."
+porque = "The package will create the log. We will read the log without it."
+[[linhas]]
+n = 6
+faz = "Repeats for moves 1, 2 and 3."
+porque = "Each turn becomes a commit."
+[[linhas]]
+n = 7
+faz = "Appends a row to the table."
+porque = "The first commit also carries `metaData` and `protocol`. The next ones need only the `add`, because the rest has not changed."
+[[linhas]]
+n = 8
+faz = "Merges the three small files into one."
+porque = "The data is the same. The commit records the swap: three files out, one in."
+[[linhas]]
+n = 9
+faz = "Starts with zero files."
+porque = "This is the board before the first move."
+[[linhas]]
+n = 10
+faz = "Goes through the commits in version order."
+porque = "The name has 20 digits padded with zeros. That is why alphabetical order matches version order."
+[[linhas]]
+n = 11
+faz = "Takes the name of the action on each line of the commit."
+porque = "Each line has a single key at the outer level, and that key is the name of the action."
+[[linhas]]
+n = 12
+faz = "Adds the `add` actions and subtracts the `remove` actions."
+porque = "Counting works here because no file appears twice. A real reader keeps the path of each file and holds on to the latest action for it."
+[[linhas]]
+n = 13
+faz = "Shows the version, the actions and how many files count."
+porque = "You see the state after every move, not only the final one."
+[[linhas]]
+n = 14
+faz = "Asks the package how many files count."
+porque = "It checks our sum against a real reader."
+
+[quebre]
+intro = "Someone wants one more move in the table and copies a Parquet file straight into the folder."
+codigo = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("game", pa.table({"move": [1]}))
+pq.write_table(pa.table({"move": [2]}), "game/move-2.parquet")
+print("moves:", DeltaTable("game").count())
+'''
+ler = """
+There is no error message, and that is the danger. The file is in the folder, with the right format and the right column. The table still has 1 move.
+
+No commit mentions that file. To anyone reading the table, it does not exist. Worse, a future clean-up may delete it, because it looks like a leftover.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("game", pa.table({"move": [1]}))
+write_deltalake("game", pa.table({"move": [2]}), mode="append")
+print("moves:", DeltaTable("game").count())
+'''
+porque = "Whoever writes the data must also write the commit. The reverse has the same problem: deleting a file from the folder by hand leaves the log pointing at something that has gone, and the read fails."
+
+[agora]
+pedido = "Write the function `active(up_to)`, which returns the **set of paths** that count at a version. Apply `remove` as well. Compare the number with the package's at versions 1 and 2."
+dica = "In each action, the path is in `action[\"add\"][\"path\"]` or `action[\"remove\"][\"path\"]`. A set has `add` and `discard`."
+solucao = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def active(up_to):
+    paths = set()
+    for v in range(up_to + 1):
+        commit = Path(f"game/_delta_log/{v:020}.json")
+        for line in commit.read_text().splitlines():
+            action = json.loads(line)
+            if "add" in action:
+                paths.add(action["add"]["path"])
+            if "remove" in action:
+                paths.discard(action["remove"]["path"])
+    return paths
+
+for move in [1, 2]:
+    write_deltalake("game", pa.table({"move": [move]}), mode="append")
+DeltaTable("game").delete("move = 1")
+for v in [1, 2]:
+    from_package = DeltaTable("game", version=v).file_uris()
+    print(f"version {v}: {len(active(v))} by our sum, {len(from_package)} by the package")
+print("kept from version 1:", len(active(1) & active(2)))
+'''
+explica = "Stopping at `up_to` is time travel: the same rule with fewer commits. The last line shows that version 2 reuses a file from version 1. The package only took out the file with the deleted move."
+
+[lembrar]
+resumo = "The state is what remains after every action has been applied in order."
+[[lembrar.perguntas]]
+p = "What does a reader do with an action it does not know?"
+r = "It ignores it. The protocol guarantees that a change that would spoil the read comes with a higher version or with a feature listed in `protocol`."
+[[lembrar.perguntas]]
+p = "A compaction swaps every file. Does a consumer that follows the table as a stream have to read it all again?"
+r = "No. The `add` and `remove` actions of a compaction carry `dataChange` set to false: the data moved, but its content did not change. Anyone following the log can skip them."
+[[lembrar.perguntas]]
+p = "What is `remove` for, if reads use only the `add` actions?"
+r = "For the clean-up. It keeps the date of removal, and `VACUUM` deletes the file only after the agreed period."
+[[lembrar.perguntas]]
+p = "What if two commits have a `metaData`?"
+r = "The latest one counts, as a whole. It does not blend with the earlier one."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta protocol: actions and reconciliation"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "The format of commits, the meaning of each action and the rule for turning actions into a state."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "The original design: a transaction log kept next to the data. DOI 10.14778/3415478.3415560."
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2015), Immutability Changes Everything"
+url = "https://doi.org/10.1145/2857274.2884038"
+apoia = "Why storing data that does not change recurs across the layers of computing. DOI 10.1145/2857274.2884038."
+
+[[visuais]]
+id = "xadrez"
+secao = "imagine"
+titulo = "The score sheet contains the whole board"
+como = "Illustration. On the left, the sheet with three moves. On the right, the position after the third: the rook stands on b2, and the captured pawn is off the board, beside it."
+alt = "A sheet with move 1, pawn b1 to b2; 2, rook d4 to d2; 3, rook takes b2. Next to it, a board of four by four squares with a rook on b2 and a pawn off the board"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="16" y="22" width="150" height="190" rx="6" fill="#f3ead2"/><g stroke="#c9b98f" stroke-width="1.5"><path d="M28 84h126M28 126h126M28 168h126"/></g><g fill="#1d2630" font-size="16"><text x="30" y="50" font-weight="700">Moves</text><text x="30" y="78">1  pawn b1-b2</text><text x="30" y="120">2  rook d4-d2</text><text x="30" y="162">3  rook x b2</text></g><g><rect x="196" y="26" width="168" height="168" fill="#e9d8b4"/><g fill="#8a6242"><path d="M238 26h42v42h-42zM322 26h42v42h-42zM196 68h42v42h-42zM280 68h42v42h-42zM238 110h42v42h-42zM322 110h42v42h-42zM196 152h42v42h-42zM280 152h42v42h-42z"/></g></g><g fill="#a9b7c6" font-size="15" text-anchor="middle"><text x="217" y="212">a</text><text x="259" y="212">b</text><text x="301" y="212">c</text><text x="343" y="212">d</text><text x="184" y="52">4</text><text x="184" y="94">3</text><text x="184" y="136">2</text><text x="184" y="178">1</text></g><path d="M343 40V131H282" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><path d="M290 124v14l-12-7z" fill="#facc15"/><g fill="#14181d" stroke="#e6edf3" stroke-width="1.5"><path d="M246 147h26v-6h-4l-2-15h4v-11h-5v4h-4v-4h-5v4h-4v-4h-5v11h4l-2 15h-4z"/></g><g transform="translate(300 222)" fill="#f8fafc" stroke="#1d2630" stroke-width="1.5"><circle cx="0" cy="4" r="7"/><path d="M-5 11h10l4 18h-18z"/></g><text x="318" y="246" font-size="15" fill="#fb8b8b">captured</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M343 40V131H282"/></circle></svg>
+'''
+[[visuais]]
+id = "acoes"
+secao = "linhas"
+titulo = "A commit is a text file with one action per line"
+como = "Portrait of commit 3, the compaction. Each band is a line of the file. The red ones take out, the green one puts in, the grey one explains who did it."
+alt = "File 00000000000000000003.json with five lines: commitInfo, three remove actions and one add"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="ui-monospace,monospace"><rect width="400" height="268" fill="#0f1419"/><path d="M20 14h320l40 40v202H20z" fill="#17202c" stroke="#64748b" stroke-width="2"/><path d="M340 14v40h40" fill="none" stroke="#64748b" stroke-width="2"/><text x="34" y="42" font-size="15" fill="#a9b7c6">...00003.json</text><g font-size="16"><rect x="34" y="62" width="332" height="32" rx="5" fill="#2a3139"/><text x="46" y="84" fill="#cbd5e1">commitInfo</text><text x="190" y="84" fill="#a9b7c6">OPTIMIZE</text><g fill="#3a2226"><rect x="34" y="100" width="332" height="32" rx="5"/><rect x="34" y="138" width="332" height="32" rx="5"/><rect x="34" y="176" width="332" height="32" rx="5"/></g><g fill="#fb8b8b"><text x="46" y="122">- remove</text><text x="46" y="160">- remove</text><text x="46" y="198">- remove</text></g><g fill="#e6edf3"><text x="190" y="122">file A</text><text x="190" y="160">file B</text><text x="190" y="198">file C</text></g><rect x="34" y="214" width="332" height="32" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="46" y="236" fill="#34d399">+ add</text><text x="190" y="236" fill="#e6edf3">file D</text></g></svg>
+'''
+[[visuais]]
+id = "estado"
+secao = "rodar"
+titulo = "In a compaction, the table shrinks and the disk grows"
+como = "Lines. The bottom axis is the version. One line counts the files in the table; the other, the files on the disk. They part at version 3."
+alt = "Line chart: files in the table 1, 2, 3 and 1; files on the disk 1, 2, 3 and 4, at versions 0 to 3"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"files per version","x":["v0","v1","v2","v3"],"series":[{"name":"In the table","values":[1,2,3,1]},{"name":"On the disk","values":[1,2,3,4]}]}'''

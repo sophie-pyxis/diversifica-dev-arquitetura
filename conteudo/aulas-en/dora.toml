@@ -1,0 +1,175 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "The five DORA metrics look at how a service is delivered: how fast a change arrives and how often it goes wrong. They let a team compare itself with itself. They become a problem when they turn into someone's target."
+imagine = """
+A neighbourhood bakery wants to improve. It notes how long the dough takes to reach the window, how many batches come out a day, how many burn and how long it takes to replace a burnt batch.
+
+The numbers help to find the bottleneck: the oven, the queue at the scales. If the manager rewards whoever bakes the most batches, there will be batches of a single roll.
+"""
+
+[preveja]
+intro = "Ten deployments of a fictional service, over four weeks."
+codigo = '''
+from statistics import median
+
+deployments = [
+    (5, 0, False), (8, 0, False), (30, 50, False), (6, 0, False),
+    (2, 0, True), (12, 0, False), (9, 0, False),
+    (7, 0, False), (48, 20, False), (10, 0, False),
+]
+rescues = [recovery for _, recovery, _ in deployments if recovery]
+total = len(deployments)
+print("to production:", median(h for h, _, _ in deployments), "h")
+print("per week:", total / 4)
+print("recovery:", median(rescues), "min")
+print(f"fail rate: {len(rescues) / total:.0%}")
+print(f"rework: {sum(urgent for _, _, urgent in deployments) / total:.0%}")
+'''
+pergunta = "What is the change fail rate: 10%, 20% or 30%?"
+resposta = "It is 20%: two of the ten needed immediate intervention. The urgent deployment does not go into that sum. It is rework, 10%, and has had its own metric since 2024."
+
+[rodar]
+intro = "Look at where each number comes from. The metrics come from the same list of ten deployments, and no line stores anyone's name."
+
+[[linhas]]
+n = 1
+faz = "Brings in the median."
+porque = "One deployment that took two days should not hide the other nine."
+[[linhas]]
+n = 3
+faz = "Starts the list of deployments."
+porque = "Each one has hours from commit to production, minutes to recover and whether an incident caused it."
+[[linhas]]
+n = 4
+faz = "Four deployments; the third needed rescuing."
+porque = "The 50 minutes are the time until the service came back."
+[[linhas]]
+n = 5
+faz = "Three more; the first was done in a hurry because of an incident."
+porque = "It is unplanned work."
+[[linhas]]
+n = 6
+faz = "The last three; the middle one needed rescuing."
+porque = "The numbers are invented for the lesson."
+[[linhas]]
+n = 8
+faz = "Separates the recovery times."
+porque = "Zero means that nobody had to step in."
+[[linhas]]
+n = 9
+faz = "Counts the deployments."
+porque = "It is the total that divides the two rates."
+[[linhas]]
+n = 10
+faz = "Shows the time to production."
+porque = "DORA calls it change lead time."
+[[linhas]]
+n = 11
+faz = "Shows the frequency per week."
+porque = "The record covers four weeks."
+[[linhas]]
+n = 12
+faz = "Shows the recovery time."
+porque = "It counts only failures caused by a deployment, and not every outage."
+[[linhas]]
+n = 13
+faz = "Shows the fail rate."
+porque = "These are deployments that needed immediate intervention."
+[[linhas]]
+n = 14
+faz = "Shows the rework rate."
+porque = "These are unplanned deployments, made because of an incident."
+
+[quebre]
+intro = "The board set two targets: double the deployments and halve the fail rate. The bonus depends on it. The following month, the team started to release empty versions."
+codigo = '''
+before = [("change", False)] * 8 + [("change", True)] * 2
+after = before + [("empty", False)] * 10
+
+for name, month in [("before", before), ("after", after)]:
+    failures = sum(failed for _, failed in month)
+    print(f"{name}: {len(month) / 4} per week, {failures / len(month):.0%} failed")
+'''
+ler = """
+From 2.5 to 5 a week, and from 20% to 10% failed. Both targets were met. Nobody received one more change, and the same two failures happened.
+
+It does not take bad faith to end up here. When the number becomes the goal, the shortest way to it does not always go through the service.
+"""
+conserto = '''
+before = [("change", False)] * 8 + [("change", True)] * 2
+after = before + [("empty", False)] * 10
+
+for name, month in [("before", before), ("after", after)]:
+    useful = [failed for kind, failed in month if kind == "change"]
+    print(f"{name}: {len(useful) / 4} per week, {sum(useful) / len(useful):.0%} failed")
+'''
+porque = "Filtering out the empty ones corrects the sum this time. The lasting fix is another one: take the bonus off the number and use it as a question for the team. \"What delays our changes most?\" cannot be gamed."
+
+[agora]
+pedido = "Compare the service with itself over two quarters. Show whether each metric got better or worse. Only the frequency is better when it grows. Warn if throughput improved at the expense of stability."
+dica = "Keep the two quarters in dictionaries with the same keys. The frequency reverses the comparison."
+solucao = '''
+before = {"to production (h)": 30, "per week": 2, "recovery (min)": 60, "fail (%)": 10, "rework (%)": 5}
+now = {"to production (h)": 9, "per week": 5, "recovery (min)": 45, "fail (%)": 18, "rework (%)": 12}
+
+improved = {}
+for name in before:
+    rose = now[name] > before[name]
+    improved[name] = rose if name == "per week" else now[name] < before[name]
+    print(f"{name}: {before[name]} -> {now[name]}, {'better' if improved[name] else 'worse'}")
+if improved["per week"] and not improved["fail (%)"]:
+    print("faster and less stable: look at tests and the size of changes")
+'''
+explica = "The team got faster and started to break more. Looking at one metric would tell half of this. DORA reports that, for most teams, speed and stability go together, so the loss of stability is a sign to investigate, and not a normal price."
+
+[lembrar]
+resumo = "Three for throughput, two for instability, one service at a time, and never a person's name."
+[[lembrar.perguntas]]
+p = "What are the five metrics and which groups do they belong to?"
+r = "Throughput: change lead time, deployment frequency and failed deployment recovery time. Instability: change fail rate and deployment rework rate."
+[[lembrar.perguntas]]
+p = "What happened to MTTR?"
+r = "In 2023, DORA changed the name and the definition to failed deployment recovery time. The old term mixed failures caused by a change with failures from outside, such as a data centre outage."
+[[lembrar.perguntas]]
+p = "What do DORA's studies allow you to claim?"
+r = "They analyse answers to questionnaires and show relationships between practices, delivery and results. They are strong at showing where to look. They do not guarantee that changing a number in your team will cause the same result."
+
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, DORA's software delivery performance metrics, updated on 5 January 2026"
+url = "https://dora.dev/guides/dora-metrics/"
+apoia = "The current definitions of the five metrics and the pitfalls, such as turning a metric into a goal and comparing different services."
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, A history of DORA's software delivery metrics, 2 January 2026"
+url = "https://dora.dev/insights/dora-metrics-history/"
+apoia = "The change to MTTR in 2023 and the arrival of the rework rate in 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "DORA, questions from the 2024 survey"
+url = "https://dora.dev/research/2024/questions/"
+apoia = "The data in the report comes from answers to a questionnaire."
+[[fontes]]
+tipo = "cientifica"
+texto = "Forsgren, Storey, Maddila, Zimmermann, Houck and Butler (2021), The SPACE of Developer Productivity"
+url = "https://doi.org/10.1145/3454122.3454124"
+apoia = "Productivity does not fit in a single metric or a single dimension. DOI 10.1145/3454122.3454124."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "The five metrics cover the way to production and back"
+como = "Read from left to right. The blue line is the way there: time and frequency. The pink line is what happens when it goes wrong."
+alt = "Commit linked to production by an arrow with time and frequency; from production a failure path goes through rescue and back, with fail rate, recovery and rework"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><g stroke-width="2.5"><rect x="14" y="70" width="104" height="54" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="282" y="70" width="104" height="54" rx="10" fill="#173a30" stroke="#34d399"/><rect x="146" y="196" width="112" height="54" rx="10" fill="#3f2530" stroke="#f472b6"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="66" y="103">commit</text><text x="334" y="103">production</text><text x="202" y="229">rescue</text></g><g fill="none" stroke-width="3"><path d="M118 97H270" stroke="#6aaeff"/><path d="M352 124V223H270" stroke="#f472b6"/><path d="M202 196V160H312V136" stroke="#f472b6"/></g><path d="M268 89l14 8-14 8z" fill="#6aaeff"/><g fill="#f472b6"><path d="M272 215v16l-14-8zM304 138h16l-8-14z"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="200" y="60">1 lead time</text><text x="200" y="84">2 frequency</text></g><g font-size="16" fill="#fbcfe8"><text x="306" y="250">4 fail rate</text><text x="190" y="152">3 recovery</text><text x="14" y="218">5 rework</text></g><g font-size="16" font-weight="700"><text x="14" y="30" fill="#6aaeff">1–3: throughput</text><text x="386" y="30" text-anchor="end" fill="#f472b6">4–5: instability</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 97H270"/></circle></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "agora"
+titulo = "Going faster and breaking more calls for attention"
+como = "Quadrant. Further right means more throughput. Further up means more instability. The best place is bottom right."
+alt = "Quadrant with two points for the same service: before, on the left and low; now, on the right and higher"
+spec = '''
+{"type":"quadrant","title":"","tipos":{"app":"Quarter"},"represents":"the same service over two quarters","x":{"label":"Throughput","low":"low","high":"high"},"y":{"label":"Instability","low":"low","high":"high"},"points":[{"label":"Before","x":0.25,"y":0.3,"kind":"app"},{"label":"Now","x":0.75,"y":0.68,"kind":"app"}]}
+'''

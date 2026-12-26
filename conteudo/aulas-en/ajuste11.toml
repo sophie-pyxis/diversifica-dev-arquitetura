@@ -1,0 +1,204 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Every practice in this level costs hours of care each month. Adopt the one that solves a problem you have and that fits your team's hours. What the law requires goes in first, whatever your size."
+imagine = """
+For an afternoon in the park, you take water and a snack. For a week in the mountains, you take a tent, a rope and a stove. Anyone who takes the mountain backpack to the park spends the afternoon carrying weight.
+
+Some items do not depend on your taste: if the trail requires a registered guide, it requires one from people with a lot of luggage and from people with little.
+"""
+
+[preveja]
+intro = "The hours and minimums were invented for you to discuss. They are not a market standard. The only condition that comes from a regulation is the one for the incident plan."
+codigo = '''
+practices = [
+    ("pipeline and rollback", 6, lambda c: True),
+    ("target and alarm", 10, lambda c: c["services"] >= 3),
+    ("required incident plan", 40, lambda c: c["supervised"]),
+    ("own Kubernetes cluster", 160, lambda c: c["services"] >= 30),
+]
+cases = {
+    "cooperative": {"hours": 12, "services": 1, "supervised": False},
+    "school network": {"hours": 60, "services": 8, "supervised": False},
+    "bank": {"hours": 900, "services": 120, "supervised": True},
+}
+for name, case in cases.items():
+    adopted = [(p, hours) for p, hours, holds in practices if holds(case)]
+    spent = sum(hours for _, hours in adopted)
+    print(f"{name}: adopts {len(adopted)}, {spent} of {case['hours']} hours")
+'''
+pergunta = "How many practices does the school network adopt: 1, 2 or 4?"
+resposta = "Two: the pipeline and the target with an alarm. That is 16 of its 60 hours. A cluster of its own would ask for 160 hours by itself, to solve a problem that eight services do not have yet."
+
+[rodar]
+intro = "Look at the `adopted` list on each turn and compare the hours spent with the hours the team has."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of practices."
+porque = "Each one has a name, hours of care per month and the condition that justifies it."
+[[linhas]]
+n = 2
+faz = "A pipeline and rollback suit everyone."
+porque = "Whoever releases something needs to be able to undo it."
+[[linhas]]
+n = 3
+faz = "A target and alarm come in from three services upwards."
+porque = "With a single service, the person who looks after it notices the failure by watching it."
+[[linhas]]
+n = 4
+faz = "The incident plan comes in for supervised institutions."
+porque = "Here the condition is not size. It is article 6 of Resolução CMN 4.893, a rule from Brazil's monetary council."
+[[linhas]]
+n = 5
+faz = "A cluster of your own comes in from thirty services upwards."
+porque = "It swaps repeated work for a platform that needs people."
+[[linhas]]
+n = 7
+faz = "Starts the cases."
+porque = "These are three fictional organisations."
+[[linhas]]
+n = 8
+faz = "A cooperative with one service."
+porque = "It has 12 hours a month to look after technology."
+[[linhas]]
+n = 9
+faz = "A school network with eight services."
+porque = "It has 60 hours a month."
+[[linhas]]
+n = 10
+faz = "A bank with 120 services."
+porque = "It has many people and a rule that the other two do not have."
+[[linhas]]
+n = 12
+faz = "Goes through each case."
+porque = "The list of practices is the same. What changes is the context."
+[[linhas]]
+n = 13
+faz = "Picks the practices whose condition holds."
+porque = "`lambda` stores the condition as a small function, which is called here."
+[[linhas]]
+n = 14
+faz = "Adds up the hours of care."
+porque = "The cost of installing goes away. The cost of caring comes back every month."
+[[linhas]]
+n = 15
+faz = "Shows how many came in and how much they weigh."
+porque = "If the spending goes over what is available, something will be left without care."
+
+[arquitetura]
+decisao = "The fictional school network, with eight services and 60 hours a month, releases through a pipeline with rollback, measures two services against a target and runs everything on a managed container service. The price is accepting the provider's limits and paying more per machine hour than it would on its own cluster."
+validade = """
+Review it when there are more than thirty services, when the limits of the managed service block a real need, or if the network creates a financial service that needs authorisation from the central bank.
+
+Review it too if the team shrinks. A practice with nobody to look after it is worse than not having it, because people rely on something that is no longer there.
+"""
+[[arquitetura.opcoes]]
+nome = "Pipeline, two targets and managed containers"
+ganha = "Fits in 16 hours a month and leaves room for the schools."
+custa = "The provider's limits and a dearer machine hour."
+motivo = "Chosen: it tackles the two problems measured, fear of releasing and failures reported by phone."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Copy the bank's platform"
+ganha = "Full control and room to grow."
+custa = "More than 170 hours a month, almost three times what the team has."
+motivo = "Turned down: the team would end up looking after the platform, and not the schools."
+[[arquitetura.opcoes]]
+nome = "Keep releasing by hand"
+ganha = "No new cost."
+custa = "Each release depends on one person and has no rehearsed way back."
+motivo = "Turned down: two of the last six releases stopped enrolment."
+
+[quebre]
+intro = "The cooperative read a bank's story and copied the list. It left out only the required plan, because it is not supervised. See the bill for the month."
+codigo = '''
+team_hours = 12
+copied = {"pipeline": 6, "target and alarm": 10, "own cluster": 160}
+spent = sum(copied.values())
+print(f"care per month: {spent} hours")
+print(f"the team has {team_hours}. Left without care: {spent - team_hours} hours")
+'''
+ler = """
+That is 176 hours of care for a team with 12. The program runs, and the cooperative would run too, for a few weeks.
+
+The 164 missing hours do not vanish. They become versions without updates, alarms without a response and a cluster nobody knows how to mend.
+"""
+conserto = '''
+team_hours = 12
+candidates = {"pipeline": 6, "target and alarm": 10, "own cluster": 160}
+adopted, free = [], team_hours
+for practice, hours in candidates.items():
+    if hours <= free:
+        adopted.append(practice)
+        free -= hours
+print("adopt now:", adopted)
+print("free hours:", free)
+'''
+porque = "Practices come in by order of problem and stop when the hours run out. The 6 free hours are not waste: they are the slack for the day something goes wrong."
+
+[agora]
+pedido = "The context has changed. The cooperative was authorised to operate as a **credit cooperative**, a financial institution supervised by the central bank, and now has four services. Use the same four practices, show what now applies and how many hours are missing."
+dica = "Copy the list of practices from the prediction. Compare what is adopted before and after using two cases."
+solucao = '''
+practices = [
+    ("pipeline and rollback", 6, lambda c: True),
+    ("target and alarm", 10, lambda c: c["services"] >= 3),
+    ("required incident plan", 40, lambda c: c["supervised"]),
+    ("own Kubernetes cluster", 160, lambda c: c["services"] >= 30),
+]
+before = {"services": 1, "supervised": False}
+now = {"services": 4, "supervised": True}
+for name, hours, holds in practices:
+    if holds(now) and not holds(before):
+        print(f"comes in: {name} ({hours} h)")
+total = sum(hours for _, hours, holds in practices if holds(now))
+print(f"needs {total} h, has 12, missing {total - 12}")
+'''
+explica = "There are 44 hours missing. The required plan cannot be cut for lack of time, so the decision is to hire, share the service with other cooperatives or postpone the operation. It is better to find this out before asking for authorisation."
+
+[lembrar]
+resumo = "First the law, then the problem you have measured, and only what the team can keep up."
+[[lembrar.perguntas]]
+p = "What should you ask before adopting a practice from a large company?"
+r = "Which problem did it solve there? Do I have that problem, and with what number? Who looks after it here, and for how many hours a month?"
+[[lembrar.perguntas]]
+p = "Why should a maturity model not become a target?"
+r = "Because the highest level may solve nothing in your case. The useful question is which result needs to change, and not which step is still to be climbed."
+[[lembrar.perguntas]]
+p = "What can a small organisation not do without?"
+r = "Rolling back a version, a backup that restores and protection for personal data. The LGPD, Brazil's data protection law, applies to small organisations too, even though the regulator, ANPD, treats them more lightly on some points."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, 26 February 2021, as amended by Resolução CMN nº 5.274, 18 December 2025 (in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Article 6 requires an action and incident response plan from the institutions it covers; article 3 requires relevant incidents to be recorded and their cause analysed."
+[[fontes]]
+tipo = "norma"
+texto = "ANPD, Brazil's data protection authority: security incident reporting, Resolução CD/ANPD nº 15, 24 April 2024 (in Portuguese)"
+url = "https://www.gov.br/anpd/pt-br/assuntos/incidente-de-seguranca"
+apoia = "When reporting is due, the deadline is three working days, unless specific legislation sets another."
+[[fontes]]
+tipo = "cientifica"
+texto = "Marnewick and Langerman (2021), DevOps and Organizational Performance: The Fallacy of Chasing Maturity"
+url = "https://doi.org/10.1109/MS.2020.3023298"
+apoia = "A discussion of whether maturity models really improve the performance of organisations. DOI 10.1109/MS.2020.3023298."
+
+[[visuais]]
+id = "mochilas"
+secao = "imagine"
+titulo = "The right luggage depends on the path"
+como = "Illustration. On the left, the backpack for the park. On the right, the one for the mountains. The badge is the required item, which does not depend on weight."
+alt = "A small backpack with a bottle and a large backpack with a rope and a tent, and between them a guide's badge"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M220 210L300 60L342 128L362 100L400 170V210z" fill="#22303f"/><path d="M300 60l18 30-12 8-10-8-12 10z" fill="#cbd5e1"/><rect y="210" width="400" height="50" fill="#0f1419"/><path d="M20 210q0-46 26-46 4-26 30-20 24-6 28 20 26 0 26 46z" fill="#1d3a2c"/><g><path d="M54 150q0-28 24-28t24 28v60H54z" fill="#6aaeff"/><path d="M68 124q0-14 10-14t10 14" fill="none" stroke="#6aaeff" stroke-width="5"/><rect x="62" y="168" width="32" height="26" rx="5" fill="#2f6fb5"/><rect x="104" y="172" width="14" height="38" rx="4" fill="#34d399"/><rect x="107" y="164" width="8" height="8" fill="#e6edf3"/></g><g><path d="M272 116q0-34 34-34t34 34v94h-68z" fill="#f472b6"/><rect x="262" y="66" width="88" height="22" rx="11" fill="#facc15"/><rect x="284" y="150" width="44" height="42" rx="6" fill="#b83f80"/><circle cx="352" cy="160" r="18" fill="none" stroke="#fb8b8b" stroke-width="6"/><circle cx="352" cy="160" r="8" fill="none" stroke="#fb8b8b" stroke-width="4"/></g><g><path d="M184 88l16 30 16-30" fill="none" stroke="#c084fc" stroke-width="4"/><rect x="168" y="118" width="64" height="70" rx="6" fill="#efe6d0"/><circle cx="200" cy="142" r="10" fill="#6b5135"/><path d="M184 164q0-10 16-10t16 10z" fill="#6b5135"/><text x="200" y="182" text-anchor="middle" font-size="15" font-weight="700" fill="#3b2f14">guide</text></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="78" y="238">park</text><text x="200" y="238" fill="#c084fc">required</text><text x="322" y="238">mountain</text></g></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Three questions, in this order"
+como = "Funnel, from top to bottom. What the law requires goes straight in. The rest needs a measured problem and someone with hours to look after it."
+alt = "Three narrowing bands: the law requires it, it solves a measured problem, it fits the team's hours; at the bottom, adopt"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><g stroke-width="2"><path d="M20 20H380L352 84H48z" fill="#322a46" stroke="#c084fc"/><path d="M52 94H348L320 158H80z" fill="#1f3350" stroke="#6aaeff"/><path d="M84 168H316L288 232H112z" fill="#3d3617" stroke="#facc15"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="200" y="48" font-weight="700">1. Legally required?</text><text x="200" y="70" font-size="16">always goes in</text><text x="200" y="122" font-weight="700">2. Which problem?</text><text x="200" y="144" font-size="16">with a number</text><text x="200" y="196" font-weight="700">3. Who looks after it?</text><text x="200" y="218" font-size="16">hours a month</text><text x="200" y="274" font-weight="700" fill="#34d399">adopt</text></g><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M330 30L262 226L200 254"/></circle></svg>
+'''

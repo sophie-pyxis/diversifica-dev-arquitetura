@@ -1,0 +1,164 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A percentile tells you how long the person at a certain place in the queue waited, from fastest to slowest. The p99 shows the service that 1 in 100 receives, and that the average hides."
+imagine = """
+At a health centre, 94 people were seen within two minutes at triage. Six waited a long time, two of them almost an hour. The poster says "average wait: 3 minutes", and those two do not recognise themselves in it.
+
+Put everyone in order of waiting time. The person in the middle is the **p50**, also called the median. Number 95 is the **p95**. Number 99 is the **p99**. Each one tells you a wait that really happened.
+"""
+
+[preveja]
+intro = "These are 100 requests to the same service, in milliseconds."
+codigo = '''
+from math import ceil
+
+times = [80] * 60 + [120] * 34 + [900] * 4 + [3000] * 2
+times.sort()
+
+def percentile(p):
+    position = ceil(p * len(times) / 100)
+    return times[position - 1]
+
+average = sum(times) / len(times)
+print(f"average: {average:.0f} ms")
+for p in (50, 95, 99):
+    print(f"p{p}: {percentile(p)} ms")
+'''
+pergunta = "The average is 185 ms. What is the p99: 185, 900 or 3000?"
+resposta = "It is 3000 ms. In order, positions 99 and 100 are the two very slow times. The average, 185, describes nobody: 94 requests were faster than it, and 6 were much slower."
+
+[rodar]
+intro = "Compare the average with the three lines that follow. Look in the list of times for anyone who waited close to 185 ms."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that rounds up."
+porque = "A place in the queue has to be a whole number."
+[[linhas]]
+n = 3
+faz = "Creates 100 response times, using repetition."
+porque = "There are 60 fast ones, 34 normal, 4 slow and 2 very slow. The numbers are invented."
+[[linhas]]
+n = 4
+faz = "Puts the times in order."
+porque = "A percentile is a position. Without order, the position means nothing."
+[[linhas]]
+n = 6
+faz = "Creates the percentile function."
+porque = "This is the nearest-rank method. There are others, which give slightly different values."
+[[linhas]]
+n = 7
+faz = "Works out the position, counting from 1."
+porque = "With 100 times, the p95 sits at position 95."
+[[linhas]]
+n = 8
+faz = "Returns the time at that position."
+porque = "Lists in Python start at 0, which explains the `- 1`."
+[[linhas]]
+n = 10
+faz = "Works out the average."
+porque = "It adds everything up and divides. Two huge times pull the result upwards."
+[[linhas]]
+n = 11
+faz = "Shows the average."
+porque = "No request took that long."
+[[linhas]]
+n = 12
+faz = "Goes through the three most common percentiles."
+porque = "The p50 shows the typical case; the other two show the tail."
+[[linhas]]
+n = 13
+faz = "Shows each percentile."
+porque = "The distance between p50 and p99 tells you the size of the problem."
+
+[quebre]
+intro = "The service has two servers. The dashboard shows the average of the two p99 values. Server `b` receives fewer requests and has a faulty disk."
+codigo = '''
+from math import ceil
+
+def p99(times):
+    return sorted(times)[ceil(0.99 * len(times)) - 1]
+
+a = [50] * 900
+b = [50] * 60 + [1000] * 40
+print("p99 of the service:", (p99(a) + p99(b)) / 2)
+'''
+ler = """
+The program shows 525.0. Nobody waited 525 ms: the times are 50 or 1000. The number also does not know that `a` served nine times more requests.
+
+A finished percentile does not carry the data it came from. That is why you do not add or average them.
+"""
+conserto = '''
+from math import ceil
+
+def p99(times):
+    return sorted(times)[ceil(0.99 * len(times)) - 1]
+
+a = [50] * 900
+b = [50] * 60 + [1000] * 40
+print("p99 of the service:", p99(a + b))
+'''
+porque = "Combine first, work it out afterwards. Keeping every time is expensive, so systems keep counts per band, which can be added across servers. The result is approximate, with an error as wide as the band."
+
+[agora]
+pedido = "A screen calls several services at the same time and waits for all of them. Each one answers fast 99% of the time. Show the chance that the screen gets **at least one** slow answer when it calls 1, 5, 20 and 100 services. Assume that one does not affect another."
+dica = "All of them being fast is 0.99 multiplied by itself, once per service. The chance you want is 1 minus that."
+solucao = '''
+fast = 0.99
+for services in (1, 5, 20, 100):
+    all_fast = fast ** services
+    print(f"calling {services}: {1 - all_fast:.0%} of screens slow")
+'''
+explica = "With 100 services, 63% of screens wait for a slow one. What is rare for each service becomes normal for the screen. Dean and Barroso use this same sum in the article cited below. If the slow moments come together, for example because they share a database, the chance will be different."
+
+[lembrar]
+resumo = "Sort, count to the position and read. The average belongs to nobody; the percentile belongs to someone."
+[[lembrar.perguntas]]
+p = "What does a p95 of 900 ms mean?"
+r = "That 95% of requests took 900 ms or less. The other 5% took at least that long."
+[[lembrar.perguntas]]
+p = "Why do you not average the p99 of several servers?"
+r = "Because each p99 has lost the shape of its distribution and the size of its group. Combine the times, or the counts per band, and work it out again."
+[[lembrar.perguntas]]
+p = "When is the p99 a poor number to decide with?"
+r = "When there are few requests. With 50 requests, the p99 is the worst of them, and a single case changes the result."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Why the tail of each server dominates when a request depends on many. DOI 10.1145/2408776.2408794."
+[[fontes]]
+tipo = "cientifica"
+texto = "Masson, Rim and Lee (2019), DDSketch: A fast and fully-mergeable quantile sketch with relative-error guarantees"
+url = "https://doi.org/10.14778/3352063.3352135"
+apoia = "A way to summarise times that can be combined across servers before the percentile is worked out. DOI 10.14778/3352063.3352135."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 4: Service Level Objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "Prefer percentiles to the average, because times tend to have a long tail."
+[[fontes]]
+tipo = "oficial"
+texto = "Prometheus, Histograms and summaries"
+url = "https://prometheus.io/docs/practices/histograms/"
+apoia = "Counts per band can be added together; finished percentiles cannot."
+
+[[visuais]]
+id = "fila"
+secao = "linhas"
+titulo = "A percentile is a place in the ordered queue"
+como = "Illustration. The bars are the program's 100 times, from shortest to longest. Each bar groups five and shows the longest of them. The flags mark positions 50, 95 and 99. The dashed line is the average."
+alt = "Twenty bars in rising order; almost all are low and only the last is very tall, with flags at p50, p95 and p99 and an average line above most of them"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M20 210H384" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><rect x="24" y="205.5" width="13" height="4.5"/><rect x="42" y="205.5" width="13" height="4.5"/><rect x="60" y="205.5" width="13" height="4.5"/><rect x="78" y="205.5" width="13" height="4.5"/><rect x="96" y="205.5" width="13" height="4.5"/><rect x="114" y="205.5" width="13" height="4.5"/><rect x="132" y="205.5" width="13" height="4.5"/><rect x="150" y="205.5" width="13" height="4.5"/><rect x="168" y="205.5" width="13" height="4.5"/><rect x="186" y="205.5" width="13" height="4.5"/><rect x="204" y="205.5" width="13" height="4.5"/><rect x="222" y="205.5" width="13" height="4.5"/></g><g fill="#34d399"><rect x="240" y="203" width="13" height="7"/><rect x="258" y="203" width="13" height="7"/><rect x="276" y="203" width="13" height="7"/><rect x="294" y="203" width="13" height="7"/><rect x="312" y="203" width="13" height="7"/><rect x="330" y="203" width="13" height="7"/></g><rect x="348" y="159" width="13" height="51" fill="#facc15"/><rect x="366" y="40" width="13" height="170" fill="#fb8b8b"/><path d="M20 199.5H346" stroke="#e6edf3" stroke-width="2" stroke-dasharray="6 5"/><text x="24" y="190" font-size="16" fill="#e6edf3">average</text><g stroke-width="2.5" fill="none"><path d="M193 204V120" stroke="#6aaeff"/><path d="M354 158V96" stroke="#facc15"/><path d="M366 48H346" stroke="#fb8b8b"/></g><g font-size="17" font-weight="700" text-anchor="end"><text x="190" y="132" fill="#6aaeff">p50</text><text x="350" y="108" fill="#facc15">p95</text><text x="342" y="54" fill="#fb8b8b">p99</text></g><text x="24" y="238" font-size="16" fill="#a9b7c6">fastest</text><text x="380" y="238" text-anchor="end" font-size="16" fill="#a9b7c6">slowest</text></svg>
+'''
+[[visuais]]
+id = "leque"
+secao = "agora"
+titulo = "The more calls, the more slow screens"
+como = "Bars. Each bar is a screen that calls a certain number of services. The height is the percentage of screens with at least one slow answer."
+alt = "Rising bars: 1, 5, 18 and 63 per cent for 1, 5, 20 and 100 services"
+spec = '''
+{"type":"chart","mode":"bar","title":"","represents":"slow screens, in %","x":["1 service","5","20","100"],"series":[{"name":"Slow screens (%)","values":[1,5,18,63]}]}
+'''

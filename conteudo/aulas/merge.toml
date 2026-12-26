@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O `MERGE` compara as linhas que chegam com as que já existem, por uma chave. O que casa é atualizado, o que não casa é inserido, tudo em um commit só."
+imagine = """
+A secretaria de uma escola de natação recebe uma lista com os níveis novos da turma. Para cada nome, alguém procura a matrícula na pasta. Se a ficha existe, corrige o nível. Se não existe, abre uma ficha.
+
+Se a mesma lista chegar duas vezes, a segunda leitura não estraga nada: as fichas já estão lá, com o nível certo. O problema começa quando a **lista** traz a mesma pessoa duas vezes.
+"""
+
+[preveja]
+intro = "A tabela tem três pessoas. A lista que chegou muda o nível da matrícula 2 e traz a 4, que é nova. O código aplica a mesma lista duas vezes, como acontece quando uma carga cai e é refeita."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def aplicar(lista):
+    juncao = DeltaTable("turma").merge(
+        lista, "alvo.matricula = nova.matricula", source_alias="nova", target_alias="alvo"
+    )
+    resumo = juncao.when_matched_update_all().when_not_matched_insert_all().execute()
+    return resumo["num_target_rows_updated"], resumo["num_target_rows_inserted"]
+
+write_deltalake("turma", pa.table({"matricula": [1, 2, 3], "nivel": [1, 1, 2]}))
+lista = pa.table({"matricula": [2, 4], "nivel": [3, 1]})
+for vez in ["primeira vez", "segunda vez"]:
+    mudou, entrou = aplicar(lista)
+    print(f"{vez}: atualizadas {mudou}, inseridas {entrou}")
+print("pessoas na turma:", DeltaTable("turma").count())
+'''
+pergunta = "Depois de aplicar a mesma lista duas vezes, quantas pessoas a turma tem: 4, 5 ou 7?"
+resposta = "Quatro. Na primeira vez, a matrícula 2 foi atualizada e a 4 entrou. Na segunda, as duas já existiam, então foram duas atualizações e nenhuma inserção. Com um `append` simples, a turma teria 7 linhas."
+
+[rodar]
+intro = "Compare as duas linhas da tela. O trabalho muda de uma vez para a outra, e o resultado final não."
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Monta a turma e a lista."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "`DeltaTable` tem o método `merge`."
+[[linhas]]
+n = 4
+faz = "Cria a função que aplica uma lista."
+porque = "Vamos chamá-la duas vezes, para imitar uma carga repetida."
+[[linhas]]
+n = 5
+faz = "Abre a turma e começa a junção."
+porque = "Abrir dentro da função garante a versão mais recente a cada chamada."
+[[linhas]]
+n = 6
+faz = "Diz qual é a origem, qual é a condição e que apelido cada lado tem."
+porque = "A **chave** é a matrícula. A escolha da chave decide o que é a mesma pessoa. Nome não serviria: duas pessoas podem ter o mesmo."
+[[linhas]]
+n = 8
+faz = "Se casou, atualiza tudo; se não casou, insere tudo. Depois executa."
+porque = "Nada acontece antes do `execute()`. As duas regras entram no mesmo commit."
+[[linhas]]
+n = 9
+faz = "Devolve quantas linhas mudaram e quantas entraram."
+porque = "Estes números são a primeira prova de que a carga fez o esperado. Guarde-os em cada execução."
+[[linhas]]
+n = 11
+faz = "Cria a turma com três pessoas."
+porque = "É a versão 0."
+[[linhas]]
+n = 12
+faz = "Monta a lista que chegou."
+porque = "A matrícula 2 já existe. A 4, não."
+[[linhas]]
+n = 13
+faz = "Repete a aplicação."
+porque = "Uma rede que cai no meio faz isto na vida real."
+[[linhas]]
+n = 14
+faz = "Aplica e guarda os dois números."
+porque = "Cada chamada cria uma versão da tabela, mesmo quando o conteúdo fica igual."
+[[linhas]]
+n = 15
+faz = "Mostra o que aconteceu."
+porque = "A segunda vez atualiza 2 linhas com os mesmos valores."
+[[linhas]]
+n = 16
+faz = "Conta as pessoas."
+porque = "Quatro: repetir não duplicou ninguém."
+
+[quebre]
+intro = "Agora a lista traz a matrícula 5, nova, **duas vezes**: uma às 9h com nível 1 e outra às 11h com nível 2."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("turma", pa.table({"matricula": [1, 2], "nivel": [1, 1]}))
+lista = pa.table({"matricula": [5, 5], "nivel": [1, 2]})
+juncao = DeltaTable("turma").merge(
+    lista, "alvo.matricula = nova.matricula", source_alias="nova", target_alias="alvo"
+)
+juncao.when_matched_update_all().when_not_matched_insert_all().execute()
+turma = DeltaTable("turma").to_pyarrow_table(engine="datafusion")
+print("linhas com a matrícula 5:", turma["matricula"].to_pylist().count(5))
+'''
+ler = """
+Não houve erro, e a matrícula 5 aparece duas vezes. O `MERGE` comparou cada linha da lista com a tabela. As duas não encontraram par, e as duas entraram.
+
+Se a matrícula repetida já existisse na tabela, haveria um erro, porque duas linhas disputariam a mesma ficha. O caso silencioso é o da pessoa nova. O `MERGE` evita duplicar em relação à tabela, não dentro da lista.
+"""
+conserto = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("turma", pa.table({"matricula": [1, 2], "nivel": [1, 1]}))
+lista = pa.table({"matricula": [5, 5], "hora": [9, 11], "nivel": [1, 2]})
+unica = duckdb.sql(
+    "SELECT matricula, arg_max(nivel, hora) AS nivel FROM lista GROUP BY matricula"
+).to_arrow_table()
+juncao = DeltaTable("turma").merge(
+    unica, "alvo.matricula = nova.matricula", source_alias="nova", target_alias="alvo"
+)
+juncao.when_matched_update_all().when_not_matched_insert_all().execute()
+turma = DeltaTable("turma").to_pyarrow_table(engine="datafusion")
+print("linhas com a matrícula 5:", turma["matricula"].to_pylist().count(5))
+'''
+porque = "Deixe uma linha por chave **antes** do `MERGE`. `arg_max(nivel, hora)` pega o nível da hora mais recente. A regra de qual linha vence precisa ser uma decisão, não um acaso: aqui, a mais nova."
+
+[agora]
+pedido = "Uma lista atrasada, das 8h, chega depois de a tabela já ter a mudança das 10h. Faça o `MERGE` só atualizar quando a linha que chega for **mais nova**, e mostre que a atrasada não estraga a ficha."
+dica = "`when_matched_update_all(predicate=\"nova.hora > alvo.hora\")` acrescenta uma condição."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def aplicar(matricula, hora, nivel):
+    lista = pa.table({"matricula": [matricula], "hora": [hora], "nivel": [nivel]})
+    juncao = DeltaTable("turma").merge(
+        lista, "alvo.matricula = nova.matricula", source_alias="nova", target_alias="alvo"
+    )
+    juncao = juncao.when_matched_update_all(predicate="nova.hora > alvo.hora")
+    juncao.when_not_matched_insert_all().execute()
+    turma = DeltaTable("turma").to_pyarrow_table(engine="datafusion")
+    print(f"chegou a das {hora}h:", turma.to_pylist())
+
+write_deltalake("turma", pa.table({"matricula": [2], "hora": [9], "nivel": [1]}))
+aplicar(2, 10, 3)
+aplicar(2, 8, 1)
+'''
+explica = "A mudança das 10h entrou e a das 8h foi ignorada. Agora a ordem de chegada não importa, só a hora do fato. Repare que a linha atrasada também não foi inserida: ela casou com a ficha, só não passou na condição."
+
+[lembrar]
+resumo = "Uma chave certa na tabela, uma linha por chave na lista."
+[[lembrar.perguntas]]
+p = "Mudei 8 linhas em uma tabela de 1 bilhão. O `MERGE` grava 8 linhas?"
+r = "Em geral, muito mais. Arquivos Parquet não mudam, então cada arquivo tocado é reescrito inteiro. Vetores de exclusão reduzem isso em motores que sabem usá-los."
+[[lembrar.perguntas]]
+p = "Como deixar um `MERGE` grande mais barato?"
+r = "Ajude-o a descartar arquivos: ponha na condição um filtro conhecido, como a data, e mantenha a tabela agrupada pela chave ou por algo que acompanhe a chave."
+[[lembrar.perguntas]]
+p = "O que faz `WHEN NOT MATCHED BY SOURCE`?"
+r = "Trata as linhas da tabela que não vieram na lista. Com exclusão, a tabela vira cópia da lista. Só use se a lista for completa: com uma lista parcial, ele apaga o resto."
+[[lembrar.perguntas]]
+p = "O que conferir depois de cada `MERGE`?"
+r = "Linhas atualizadas, inseridas e apagadas, e se a chave continua única. São três números e uma consulta, e pegam a maioria dos enganos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: mudar, apagar e juntar linhas"
+url = "https://docs.delta.io/delta-update/"
+apoia = "As cláusulas do `MERGE`, o erro quando várias linhas da origem disputam uma linha e as dicas de desempenho."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs: juntar tabelas por chave"
+url = "https://delta-io.github.io/delta-rs/latest/usage/merging-tables/"
+apoia = "Os métodos usados na aula, no pacote `deltalake`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust e outros (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "Por que atualizar uma tabela de arquivos imutáveis pede transação e troca de arquivos inteiros. DOI 10.14778/3415478.3415560."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "Quem tem ficha é corrigido; quem não tem ganha uma"
+como = "Ilustração. À esquerda, a lista que chegou. À direita, a gaveta de fichas. A seta amarela corrige a ficha 2; a seta verde abre a ficha 4."
+alt = "Uma lista com as linhas 2, nível 3 e 4, nível 1. Setas levam a linha 2 até a ficha 2, que muda de nível 1 para 3, e a linha 4 até uma ficha nova"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="14" y="62" width="126" height="140" rx="6" fill="#f3ead2"/><rect x="52" y="52" width="50" height="18" rx="5" fill="#8b98a8"/><g fill="#1d2630" font-size="17"><text x="28" y="96" font-weight="700">Chegou</text><text x="28" y="130">2: nível 3</text><text x="28" y="172">4: nível 1</text></g><path d="M28 140h96" stroke="#c9b98f" stroke-width="2"/><g fill="#6b4428"><rect x="230" y="18" width="156" height="238" rx="8"/></g><g font-size="17" fill="#1d2630"><rect x="242" y="30" width="132" height="44" rx="4" fill="#e9d8b4"/><text x="254" y="58">1: nível 1</text><rect x="242" y="84" width="132" height="54" rx="4" fill="#fff3b0" stroke="#facc15" stroke-width="4"/><text x="254" y="106" fill="#6b5a1a" text-decoration="line-through">2: nível 1</text><text x="254" y="129" font-weight="700">2: nível 3</text><rect x="242" y="148" width="132" height="44" rx="4" fill="#e9d8b4"/><text x="254" y="176">3: nível 2</text><rect x="242" y="202" width="132" height="44" rx="4" fill="#d3f5e4" stroke="#34d399" stroke-width="4"/><text x="254" y="230" font-weight="700">4: nível 1</text></g><g fill="none" stroke-width="3"><path d="M140 124H186V111H228" stroke="#facc15"/><path d="M140 166H186V224H228" stroke="#34d399" stroke-dasharray="7 5"/></g><path d="M226 104v14l12-7z" fill="#facc15"/><path d="M226 217v14l12-7z" fill="#34d399"/><g font-size="15"><text x="146" y="98" fill="#facc15">atualiza</text><text x="146" y="248" fill="#34d399">insere</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 124H186V111H228"/></circle><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M140 166H186V224H228"/></circle></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "linhas"
+titulo = "Cada linha que chega tem dois destinos possíveis"
+como = "Árvore. Comece na linha que chega. A chave decide o ramo, e o resultado é um commit com as duas coisas."
+alt = "Árvore: linha da lista; a chave existe leva a atualizar a linha; a chave não existe leva a inserir a linha"
+spec = '''{"type":"tree","title":"","represents":"o destino de cada linha da lista","tipos":{"source":"Origem","decision":"Comparação","gold":"Resultado"},"nodes":[{"id":"l","label":"Linha da lista","kind":"source"},{"id":"s","label":"Chave existe","parent":"l","kind":"decision"},{"id":"n","label":"Chave não existe","parent":"l","kind":"decision"},{"id":"u","label":"Atualizar","parent":"s","kind":"gold"},{"id":"i","label":"Inserir","parent":"n","kind":"gold"}]}'''

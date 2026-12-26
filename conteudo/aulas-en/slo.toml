@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The SLI measures how many requests worked. The SLO says how many need to work. The gap between the SLO and 100% is the error budget: the amount of failure the team can spend on changing the service."
+imagine = """
+A swimming school makes a promise to families: out of every 100 lessons in the year, 98 will take place. Two may be cancelled because of a storm, maintenance or a trial of a new timetable.
+
+If both have gone by March, the timetable trial waits. If none has gone by November, there is room to experiment. The promise is there to guide decisions, not to decorate the noticeboard.
+"""
+
+[preveja]
+intro = "The statement service of a fictional bank has a target of 99.9% over four weeks. In the third week, an incident made 500 requests out of 250,000 fail, twice what the target would allow for that week alone."
+codigo = '''
+target = 0.999
+weeks = [
+    (250_000, 60), (250_000, 40),
+    (250_000, 500), (250_000, 90),
+]
+total = sum(valid for valid, failures in weeks)
+bad = sum(failures for valid, failures in weeks)
+sli = (total - bad) / total
+budget = round(total * (1 - target))
+print(f"SLI: {sli:.3%}")
+print(f"Budget: {budget} failures. Spent: {bad}")
+print("Changes:", "go on" if bad <= budget else "stop")
+'''
+pergunta = "After the incident, do changes go on or stop?"
+resposta = "They go on. The four weeks add up to 690 failures, and the budget is 1,000. But the incident alone spent 500, half of it. Under Google's example rule, going over 20% already calls for a review of what happened."
+
+[rodar]
+intro = "Look at the `bad` box against `budget`. The decision on the last line comes from that comparison, and not from the worst week."
+
+[[linhas]]
+n = 1
+faz = "Sets the SLO: 99.9% of requests need to work."
+porque = "SLO stands for service level objective, a target chosen by whoever answers for the product."
+[[linhas]]
+n = 2
+faz = "Starts the list of the four weeks."
+porque = "A four-week window is a common choice: it always holds the same number of weekends."
+[[linhas]]
+n = 3
+faz = "Stores the first two weeks: valid requests and failures."
+porque = "The numbers are invented for the lesson."
+[[linhas]]
+n = 4
+faz = "Stores the last two. The third had 500 failures."
+porque = "It was the week of an incident."
+[[linhas]]
+n = 6
+faz = "Adds up the valid requests."
+porque = "You need to define what counts. A request with a wrong password, for example, is not a failure of the service."
+[[linhas]]
+n = 7
+faz = "Adds up the failures."
+porque = "These are the valid requests that did not work."
+[[linhas]]
+n = 8
+faz = "Works out the SLI: good requests divided by valid ones."
+porque = "SLI stands for service level indicator, the measurement you compare with the target."
+[[linhas]]
+n = 9
+faz = "Works out the budget: the share the target allows to fail."
+porque = "With 1 million requests and 0.1%, that is 1,000 failures."
+[[linhas]]
+n = 10
+faz = "Shows the SLI with three decimal places."
+porque = "99.9% and 99.93% are different for the person deciding."
+[[linhas]]
+n = 11
+faz = "Shows the budget and how much has been spent."
+porque = "Failures spent are clearer than a percentage full of nines."
+[[linhas]]
+n = 12
+faz = "Decides whether changes go on."
+porque = "The rule was written before the incident, so nobody negotiates it in a panic."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, chose 99.9% for statements, over a four-week window, with one person from product and one from engineering responsible for the rule. A statement can be requested again minutes later, and the team releases every week. The price is accepting up to 1,000 failures per million requests and stopping releases when they run out."
+validade = """
+The target stops being right when people start to use the service differently. If the statement begins to authorise a payment on the spot, 1,000 failures per million may be too many.
+
+Review it too if an outside rule sets a minimum, if the service depends on another with a lower target, or if the whole budget is left over for months: the target may be loose, or the team may be changing too little.
+"""
+[[arquitetura.opcoes]]
+nome = "99.9% over four weeks"
+ganha = "Room to release every week and a clear point to stop."
+custa = "Up to 1,000 failures per million requests."
+motivo = "Chosen: it fits what people tolerate in an enquiry they can repeat."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "99.99%"
+ganha = "Ten times fewer failures."
+custa = "More copies, more on-call work and fewer changes. That is 100 failures per million."
+motivo = "Turned down: statements depend on a service that promises 99.95%, and the target would not fit inside it."
+[[arquitetura.opcoes]]
+nome = "100%"
+ganha = "It looks like the safest promise."
+custa = "Every change becomes a forbidden risk."
+motivo = "Turned down: no chain of services delivers that, and with no slack there is no improvement."
+
+[quebre]
+intro = "The dashboard says the target was met, but people are complaining. The load balancer tests the service every second with a health request, and someone counted those tests as valid requests."
+codigo = '''
+target = 0.999
+people = {"valid": 10_000, "failures": 30}
+checks = {"valid": 90_000, "failures": 0}
+valid = people["valid"] + checks["valid"]
+failures = people["failures"] + checks["failures"]
+sli = 1 - failures / valid
+print(f"SLI: {sli:.2%}. Met? {sli >= target}")
+'''
+ler = """
+The program shows 99.97% and `True`. The sum is right and the question is wrong: 9 out of every 10 requests are the system talking to itself.
+
+When the number says all is well and people say it is not, question what went into the division.
+"""
+conserto = '''
+target = 0.999
+people = {"valid": 10_000, "failures": 30}
+sli = 1 - people["failures"] / people["valid"]
+print(f"SLI: {sli:.2%}. Met? {sli >= target}")
+'''
+porque = "The SLI has to measure what people feel, as close to them as you can get. Write down what a valid request is and what a good request is before you choose the target."
+
+[agora]
+pedido = "Turn the target into **time**. For 99%, 99.9% and 99.99% over 30 days, show how many minutes the service can be completely down. Also show how many hours a failure that affects 1% of requests can last. Assume steady traffic."
+dica = "Thirty days have 43,200 minutes. A failure that affects 1% of requests spends the budget a hundred times more slowly."
+solucao = '''
+minutes = 30 * 24 * 60
+for target in (0.99, 0.999, 0.9999):
+    down = minutes * (1 - target)
+    partial = down / 0.01 / 60
+    print(f"{target:.2%}: {down:.1f} min down, or {partial:.1f} h with 1% failing")
+'''
+explica = "At 99.9% you get 43.2 minutes of total downtime or 72 hours with 1% failing. Both spend the same. That is why a small, long failure needs an alarm too, which is the subject of the next lesson."
+
+[lembrar]
+resumo = "The SLI is the measurement, the SLO is the target, and what is left up to 100% is what you can spend."
+[[lembrar.perguntas]]
+p = "What is the difference between an SLI, an SLO and an SLA?"
+r = "The SLI is the measurement. The SLO is the internal target for it. The SLA is the contract with the people who use the service, with a consequence if it is broken. The SLO is usually stricter than the SLA, so that it warns you first."
+[[lembrar.perguntas]]
+p = "Why not choose 100%?"
+r = "Because 100% leaves no room to change anything, and people still depend on networks, devices and other services that fail. Each extra nine costs more and is noticed less."
+[[lembrar.perguntas]]
+p = "What gives an SLO its effect?"
+r = "An agreed rule about what happens when the budget runs out, and a person with the authority to apply it."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 2: Implementing SLOs"
+url = "https://sre.google/workbook/implementing-slos/"
+apoia = "The SLI as good events over the total, reasons not to aim for 100% and the four-week window."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, appendix B: Example Error Budget Policy"
+url = "https://sre.google/workbook/error-budget-policy/"
+apoia = "An example of a rule: stop changes when the four-week budget runs out, except for emergencies and security, and review every incident that spends more than 20%."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 3: Embracing Risk"
+url = "https://sre.google/sre-book/embracing-risk/"
+apoia = "Where the error budget comes from and what each nine costs."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mogul and Wilkes (2019), Nines are Not Enough: Meaningful Metrics for Clouds"
+url = "https://doi.org/10.1145/3317550.3321432"
+apoia = "Why it is hard to define an SLO that represents what people feel. DOI 10.1145/3317550.3321432."
+
+[[visuais]]
+id = "orcamento"
+secao = "rodar"
+titulo = "The week of the incident spent half the budget"
+como = "The whole bar is the 1,000 failures the target allows. Each colour is a week. The dashed part is what is left to spend."
+alt = "A bar of 1,000 failures divided into weeks with 60, 40, 500 and 90 failures, with 310 left"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="20" y="34" font-size="17" fill="#e6edf3">Budget: 1,000 failures</text><g><rect x="20" y="62" width="21.6" height="64" fill="#6aaeff"/><rect x="41.6" y="62" width="14.4" height="64" fill="#34d399"/><rect x="56" y="62" width="180" height="64" fill="#f472b6"/><rect x="236" y="62" width="32.4" height="64" fill="#facc15"/><rect x="268.4" y="62" width="111.6" height="64" fill="#17202c" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/></g><g font-size="18" font-weight="700" text-anchor="middle"><text x="146" y="101" fill="#14181d">500</text><text x="252" y="101" fill="#14181d" font-size="16">90</text><text x="324" y="101" fill="#e6edf3">310</text></g><g stroke="#a9b7c6" stroke-width="1.5" fill="none"><path d="M49 126V150M146 126V150M252 126V178M324 126V150"/></g><g font-size="15" fill="#cbd5e1"><text x="20" y="55">1st: 60</text><text x="22" y="168">2nd: 40</text><text x="146" y="168" text-anchor="middle">3rd: incident</text><text x="252" y="196" text-anchor="middle">4th week</text><text x="324" y="168" text-anchor="middle">left</text></g><text x="20" y="226" font-size="16" fill="#facc15">Spent: <tspan data-valor="bad" data-vazio="690">690</tspan></text></svg>
+'''
+[[visuais]]
+id = "custo"
+secao = "lembrar"
+titulo = "Each extra nine cuts the slack by ten"
+como = "Tiles. Compare the minutes of total downtime that each target allows in 30 days."
+alt = "Three tiles: 99 per cent allows 432 minutes, 99.9 allows 43.2 and 99.99 allows 4.3"
+spec = '''
+{"type":"kpis","title":"","represents":"total downtime in 30 days","items":[{"label":"Target 99%","value":"432","unit":"min"},{"label":"Target 99.9%","value":"43.2","unit":"min"},{"label":"Target 99.99%","value":"4.3","unit":"min"}]}
+'''

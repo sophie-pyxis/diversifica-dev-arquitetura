@@ -1,0 +1,206 @@
+minutos = 14
+conferido = "2026-12-26"
+ideia = "An alarm is ready only when it has a team to receive it and a written action. Without that it becomes noise, and noise teaches people to ignore the alarm that matters too."
+imagine = """
+A car alarm goes off in the street in the middle of the night. On the first night, neighbours come to the window. On the fifth, nobody gets up. On the tenth, the car really is stolen, and the sound is the same as ever.
+
+The alarm worked on all ten nights. What was missing was an agreement about who goes to look, what that person does and when the device should stay quiet.
+"""
+
+[preveja]
+intro = "Four alarms at a fictional bank, with the alerts of one quarter. `useful` counts the alerts in which someone had to act. The numbers are invented."
+codigo = '''
+alarms = [
+    {"name": "error budget", "team": "statements", "action": "roll back", "alerts": 4, "useful": 4},
+    {"name": "processor at 80%", "team": "statements", "action": "", "alerts": 60, "useful": 1},
+    {"name": "cloud bill", "team": "", "action": "review spending", "alerts": 2, "useful": 0},
+    {"name": "disk filling up", "team": "platform", "action": "extend disk", "alerts": 10, "useful": 3},
+]
+for a in alarms:
+    missing = [field for field in ("team", "action") if not a[field]]
+    useful = a["useful"] / a["alerts"]
+    if missing:
+        decision = "complete or delete, missing " + missing[0]
+    elif useful < 0.5:
+        decision = "adjust"
+    else:
+        decision = "keep"
+    print(f"{a['name']}: {useful:.0%} useful, {decision}")
+'''
+pergunta = "How many of the four alarms stay as they are: 1, 2 or 3?"
+resposta = "Only 1, the error budget. The processor alarm does not say what to do. The bill alarm reaches nobody. The disk alarm has a team and an action, but 7 out of every 10 alerts called for nothing."
+
+[rodar]
+intro = "Look at the `missing` box on each turn. It is checked before the percentage, because an alarm with no team or no action has no way of being useful."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of alarms."
+porque = "A single list lets you review everything at once, instead of alarm by alarm."
+[[linhas]]
+n = 2
+faz = "An alarm tied to the service target."
+porque = "It went off 4 times in the quarter, and all 4 times someone had to act."
+[[linhas]]
+n = 3
+faz = "A processor usage alarm, with no written action."
+porque = "A busy processor may only mean that the service is working well."
+[[linhas]]
+n = 4
+faz = "An alarm for the cloud bill, with no team."
+porque = "Someone created it, and it warns a mailbox that nobody opens."
+[[linhas]]
+n = 5
+faz = "A disk alarm, with a team and an action."
+porque = "Only 3 of the 10 alerts called for action."
+[[linhas]]
+n = 7
+faz = "Goes through each alarm."
+porque = "The same yardstick applies to all of them."
+[[linhas]]
+n = 8
+faz = "Notes which required fields are empty."
+porque = "Empty text counts as false in `if not`."
+[[linhas]]
+n = 9
+faz = "Works out the share of alerts that called for action."
+porque = "It is the most direct measure of noise."
+[[linhas]]
+n = 10
+faz = "First checks whether something is missing."
+porque = "There is no point in adjusting the limit of an alarm nobody receives."
+[[linhas]]
+n = 11
+faz = "Asks to complete or delete it."
+porque = "Deleting is a valid answer."
+[[linhas]]
+n = 12
+faz = "If it is complete, checks the noise."
+porque = "Cutting at half is a choice made for this lesson. Agree on your team's own."
+[[linhas]]
+n = 13
+faz = "Asks for an adjustment."
+porque = "It may be a better limit, a longer window or a task instead of a call."
+[[linhas]]
+n = 14
+faz = "Handles the remaining case."
+porque = "The alarm is complete and almost always calls for action."
+[[linhas]]
+n = 15
+faz = "Keeps it as it is."
+porque = "It is worth reviewing again next quarter."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "The list of decisions becomes the agenda for a short meeting."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, keeps its alarms in files in the repository. The pipeline rejects an alarm with no team, no action or no link to the response guide, and each team reviews its own every quarter. The price is a few extra minutes to create an alarm and one hour of review per team."
+validade = """
+The rule stops helping if it becomes a form: an action written as "check" passes the pipeline and helps nobody at 3 am. Review by people is still necessary.
+
+A team that has no alarms yet should start with a single one, tied to the service target. The checking pipeline comes later.
+"""
+[[arquitetura.opcoes]]
+nome = "Alarms in files, with required fields"
+ganha = "No alarm gets in without a team and an action, and the history of changes is kept."
+custa = "More steps to create one and a review every quarter."
+motivo = "Chosen: the bank has 40 teams and nobody knows every alarm."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each person creates alarms on the tool's own screen"
+ganha = "Creating one takes a minute."
+custa = "Alarms with no owner pile up, and nobody knows which can be deleted."
+motivo = "Turned down: that is how the bill alarm went unread for a year."
+[[arquitetura.opcoes]]
+nome = "One central team receives everything"
+ganha = "A single place to look."
+custa = "Those who receive it do not know the service and pass it on. Every handover delays the response."
+motivo = "Turned down: whoever can fix it should be the one who receives it."
+
+[quebre]
+intro = "The disk alarm was created to warn Caio. He moved to another department in March. Today the disk filled up."
+codigo = '''
+on_call = {"statements": "Iara", "platform": "Davi"}
+alarm = {"name": "disk full", "warn": "Caio"}
+who = on_call.get(alarm["warn"])
+print(f"{alarm['name']}: warning sent to {who}")
+'''
+ler = """
+The output says that the warning was sent to `None`, which means nobody. The program ended normally, and that is the problem: `get` silently returns `None` when it cannot find the key.
+
+An alarm that fails in silence is worse than no alarm, because the team relies on it.
+"""
+conserto = '''
+on_call = {"statements": "Iara", "platform": "Davi"}
+alarm = {"name": "disk full", "warn": "platform"}
+team = alarm["warn"]
+if team not in on_call:
+    raise SystemExit(f"alarm with no team on call: {team}")
+print(f"{alarm['name']}: warning sent to {on_call[team]}")
+'''
+porque = "The alarm points to a team, and the rota says who is on call today. The check runs when the alarm is created, and not at the moment of trouble. It is also worth sending a test alert now and then, to prove that the warning arrives."
+
+[agora]
+pedido = "Turn the noise into hours. Each alert interrupts someone for a few minutes. Work out how many hours a week go on alerts **with no action**, and which alarm weighs most. The numbers are invented."
+dica = "For each alarm, the alerts with no action are the alerts minus the useful ones. Multiply by the minutes and keep the result in a dictionary."
+solucao = '''
+week = [
+    ("processor at 80%", 60, 1, 10),
+    ("disk filling up", 10, 8, 15),
+    ("error budget", 4, 4, 45),
+]
+wasted = {name: (alerts - useful) * minutes for name, alerts, useful, minutes in week}
+total = sum(alerts * minutes for _, alerts, _, minutes in week)
+print(f"time spent on alarms: {total / 60:.1f} h")
+print(f"with no action: {sum(wasted.values()) / 60:.1f} h")
+print("start with:", max(wasted, key=wasted.get))
+'''
+explica = "That is 15.5 hours of interruption, and 10.3 of them called for no action. A single alarm accounts for almost all of it. The sum does not measure lost sleep or the time it takes to get back to a task, so the real cost is higher."
+
+[lembrar]
+resumo = "Every alarm has a team, an action and a reason to go off now. If one of the three is missing, complete it or delete it."
+[[lembrar.perguntas]]
+p = "Which questions should you ask before creating an alarm?"
+r = "Who receives it? What does that person do? Does it have to be now? If the answer to the last one is no, it is a task or a line on the dashboard."
+[[lembrar.perguntas]]
+p = "Why should the owner be a team with a rota, and not a person?"
+r = "Because people go on holiday, change departments and sleep. The rota always points to someone who is on call."
+[[lembrar.perguntas]]
+p = "What do you do with an alarm that goes off a lot and almost never calls for action?"
+r = "Adjust the limit or the window, turn it into a task or delete it. Leaving it as it is has a cost: it uses up the attention of whoever needs to hear the others."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 6: Monitoring Distributed Systems"
+url = "https://sre.google/sre-book/monitoring-distributed-systems/"
+apoia = "Every page needs to call for an action and require intelligence; too many pages make people ignore warnings."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 11: Being On-Call"
+url = "https://sre.google/sre-book/being-on-call/"
+apoia = "Load limits for on-call work and what to do when the load goes over the limit."
+[[fontes]]
+tipo = "cientifica"
+texto = "Voutsas, Violos and Leivadeas (2024), Mitigating Alert Fatigue in Cloud Monitoring Systems: A Machine Learning Perspective"
+url = "https://doi.org/10.1016/j.comnet.2024.110543"
+apoia = "What alert fatigue is: a volume so high that people stop responding. DOI 10.1016/j.comnet.2024.110543."
+
+[[visuais]]
+id = "rua"
+secao = "imagine"
+titulo = "The same sound, night after night, stops being heard"
+como = "Illustration. The car alarm sounds in the street. On the first night the windows light up; on the tenth, all of them stay dark."
+alt = "A car with sound waves between two buildings: the one on the left with three lit windows, the one on the right completely dark"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="206" width="400" height="54" fill="#0f1419"/><g fill="#2a3a4d" stroke="#64748b" stroke-width="2"><rect x="14" y="50" width="104" height="156"/><rect x="282" y="50" width="104" height="156"/></g><g fill="#facc15"><rect x="30" y="68" width="28" height="32"/><rect x="74" y="68" width="28" height="32"/><rect x="30" y="118" width="28" height="32"/></g><g fill="#0f1419"><rect x="74" y="118" width="28" height="32"/><rect x="298" y="68" width="28" height="32"/><rect x="342" y="68" width="28" height="32"/><rect x="298" y="118" width="28" height="32"/><rect x="342" y="118" width="28" height="32"/></g><g fill="#17202c"><circle cx="44" cy="82" r="7"/><path d="M34 100q0-12 10-12t10 12z"/><circle cx="88" cy="82" r="7"/><path d="M78 100q0-12 10-12t10 12z"/><circle cx="44" cy="132" r="7"/><path d="M34 150q0-12 10-12t10 12z"/></g><path d="M140 200v-20l16-4 14-22h50l18 22 22 4v20z" fill="#fb8b8b"/><path d="M174 160h20v16h-31zM200 160h17l12 16h-29z" fill="#17202c"/><g fill="#0a0e12" stroke="#a9b7c6" stroke-width="3"><circle cx="166" cy="201" r="11"/><circle cx="234" cy="201" r="11"/></g><g class="move" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"><path d="M182 136q18-12 36 0M172 122q28-18 56 0M162 108q38-24 76 0"/><animate attributeName="opacity" values="1;.35;1" dur="2.6s" repeatCount="indefinite"/></g><g text-anchor="middle" font-size="17" fill="#e6edf3"><text x="66" y="236">1st night</text><text x="334" y="236">10th night</text></g></svg>
+'''
+[[visuais]]
+id = "destino"
+secao = "lembrar"
+titulo = "Three questions decide where a warning goes"
+como = "Flow from top to bottom. Answer each question. The first \"no\" takes the warning off the on-call path."
+alt = "Three questions in sequence: does it call for action, is it urgent, does it have a team. Each no leads to delete, open a task and assign a team; three yeses lead to calling the on-call person"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M100 64V92M100 142V170M100 220V252M184 40H238M184 118H238M184 196H238"/></g><g fill="#a9bdd3"><path d="M93 86h14l-7 11zM93 164h14l-7 11zM93 246h14l-7 11zM232 33v14l12-7zM232 111v14l12-7zM232 189v14l12-7z"/></g><g stroke-width="2"><g fill="#322a46" stroke="#c084fc"><rect x="16" y="16" width="168" height="48" rx="10"/><rect x="16" y="96" width="168" height="46" rx="10"/><rect x="16" y="174" width="168" height="46" rx="10"/></g><rect x="246" y="16" width="140" height="48" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="246" y="96" width="140" height="46" rx="10" fill="#1f3350" stroke="#6aaeff"/><rect x="246" y="174" width="140" height="46" rx="10" fill="#3d3617" stroke="#facc15"/><rect x="16" y="258" width="168" height="50" rx="10" fill="#173a30" stroke="#34d399"/></g><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="100" y="46">Needs action?</text><text x="100" y="125">Needed now?</text><text x="100" y="203">Has a team?</text><text x="316" y="46">Delete</text><text x="316" y="125">Open a task</text><text x="316" y="203">Assign team</text><text x="100" y="289" font-weight="700">Call on-call</text></g><g font-size="15" fill="#fb8b8b" text-anchor="middle"><text x="210" y="32">no</text><text x="210" y="110">no</text><text x="210" y="188">no</text></g><g font-size="15" fill="#34d399"><text x="110" y="84">yes</text><text x="110" y="162">yes</text><text x="110" y="242">yes</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.6s" repeatCount="indefinite" path="M100 64V252"/></circle></svg>
+'''

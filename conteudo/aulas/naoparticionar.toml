@@ -1,0 +1,224 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Partição é uma pasta por valor. Com muitos valores, ela troca uma busca rápida por milhares de arquivos minúsculos. Na maioria das tabelas, dados em ordem e estatísticas no log fazem o mesmo trabalho com poucos arquivos."
+imagine = """
+Um posto de saúde pôs uma pasta de plástico para cada pessoa atendida no bairro. São nove mil pastas, quase todas com uma folha. Guardar uma visita leva mais tempo do que atender.
+
+A recepção trocou por quarenta fichários em ordem de número, com "1 a 225" na lombada do primeiro. Quem procura a ficha 7 lê as lombadas e abre um fichário. Ninguém precisou de uma pasta por pessoa.
+"""
+
+[preveja]
+intro = """
+Os mesmos 2.000 pedidos, de 100 clientes, são gravados de dois jeitos. No primeiro, uma partição por cliente. No segundo, sem partição, em ordem de cliente.
+
+São quatro cargas em cada caso. A função devolve quantos arquivos a tabela tem e quantos a busca pelo cliente 7 abre.
+"""
+codigo = '''
+from tempfile import TemporaryDirectory
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def medir(dados, pastas):
+    with TemporaryDirectory() as local:
+        for carga in range(4):
+            parte = dados.slice(carga * 500, 500)
+            write_deltalake(local, parte, mode="append", partition_by=pastas)
+        tabela = DeltaTable(local)
+        abertos = tabela.file_uris(file_pruning_predicate=[("cliente", "=", 7)])
+        return len(tabela.file_uris()), len(abertos)
+
+pedidos = pa.table({"cliente": list(range(100)) * 20, "valor": [5] * 2000})
+print("uma pasta por cliente:", medir(pedidos, ["cliente"]))
+print("em ordem, sem pastas:", medir(pedidos.sort_by("cliente"), None))
+'''
+pergunta = "Com uma pasta por cliente, quantos arquivos a tabela tem depois das quatro cargas: 4, 100 ou 400?"
+resposta = "São 400: cada carga cria um arquivo para cada um dos 100 clientes, com 5 linhas. A busca abre 4 deles. Em ordem e sem pastas, são 4 arquivos, e a busca abre 1. O segundo jeito ganha até na consulta para a qual a partição foi criada."
+
+[rodar]
+intro = "Cada par mostra arquivos na tabela e arquivos abertos. Pense no que acontece com o primeiro número quando houver um milhão de clientes."
+
+[[linhas]]
+n = 1
+faz = "Traz uma pasta temporária."
+porque = "São centenas de arquivos. A pasta some quando a medição acaba."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Monta e ordena os pedidos."
+[[linhas]]
+n = 3
+faz = "Traz as peças do Delta."
+porque = "Vamos medir tabelas de verdade, só que pequenas."
+[[linhas]]
+n = 5
+faz = "Cria a função de medição."
+porque = "Muda só a divisão e a ordem. O resto fica igual."
+[[linhas]]
+n = 6
+faz = "Abre uma pasta temporária."
+porque = "`with` garante que ela será apagada no fim."
+[[linhas]]
+n = 7
+faz = "Repete para quatro cargas."
+porque = "Uma tabela cresce aos poucos. O efeito da partição se multiplica por carga."
+[[linhas]]
+n = 8
+faz = "Separa 500 pedidos."
+porque = "Cada carga leva um quarto dos dados."
+[[linhas]]
+n = 9
+faz = "Grava a carga, com ou sem partição."
+porque = "`partition_by=None` quer dizer sem pastas."
+[[linhas]]
+n = 10
+faz = "Abre a tabela pronta."
+porque = "O log já tem os valores de partição e as estatísticas."
+[[linhas]]
+n = 11
+faz = "Pede só os arquivos que podem ter o cliente 7."
+porque = "O pacote usa o valor da partição em um caso e o mínimo e o máximo no outro. A pergunta é a mesma."
+[[linhas]]
+n = 12
+faz = "Devolve o total de arquivos e os que seriam abertos."
+porque = "O primeiro número pesa no log e na manutenção. O segundo pesa na consulta."
+[[linhas]]
+n = 14
+faz = "Monta 2.000 pedidos de 100 clientes."
+porque = "Cada cliente tem 20 pedidos, espalhados pelas cargas."
+[[linhas]]
+n = 15
+faz = "Mede com uma pasta por cliente."
+porque = "É a ideia que costuma surgir quando a consulta filtra por cliente."
+[[linhas]]
+n = 16
+faz = "Mede sem pastas, com os dados em ordem."
+porque = "A ordem faz cada arquivo cobrir uma faixa estreita de clientes."
+
+[quebre]
+intro = "A equipe percebeu o erro e tentou trocar a partição de cliente para mês na carga seguinte."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+pedidos = pa.table({"cliente": [1, 2], "mes": [1, 1], "valor": [5, 8]})
+write_deltalake("pedidos", pedidos, partition_by=["cliente"])
+write_deltalake("pedidos", pedidos, mode="append", partition_by=["mes"])
+'''
+ler = """
+A mensagem diz que a partição pedida, `mes`, não combina com a da tabela, `cliente`. Ela também explica a saída: sobrescrever a tabela **inteira**, com o esquema novo.
+
+Uma partição vale para todos os arquivos. Não dá para mudar só daqui em diante. É por isso que esta escolha pesa mais do que parece no primeiro dia.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+pedidos = pa.table({"cliente": [1, 2], "mes": [1, 1], "valor": [5, 8]})
+write_deltalake("pedidos", pedidos, partition_by=["cliente"])
+tudo = DeltaTable("pedidos").to_pyarrow_table(engine="datafusion").sort_by("cliente")
+write_deltalake("pedidos", tudo, mode="overwrite", schema_mode="overwrite", partition_by=[])
+tabela = DeltaTable("pedidos")
+print("partições:", tabela.metadata().partition_columns)
+print("arquivos:", len(tabela.file_uris()), "| linhas:", tabela.count())
+'''
+porque = "O código lê tudo e grava tudo, sem partição e em ordem. A lista vazia em `partition_by` é necessária: sem ela, o pacote mantém a partição antiga. Com duas linhas, é instantâneo. Com terabytes, é um projeto com janela e custo. Na Databricks, versões novas têm um comando que converte a partição em agrupamento com menos parada."
+
+[agora]
+pedido = """
+Escreva `sugerir(tb, gb_por_particao)` com os limites publicados pela Databricks em 15 de dezembro de 2026: abaixo de 1 TB, não partir; de 1 a 100 TB, agrupar; a partir de 100 TB, agrupar primeiro e só testar partição se cada uma tiver ao menos 1 GB. Aplique a três tabelas inventadas.
+"""
+dica = "Comece pelo tamanho da tabela. O tamanho da partição só importa no último caso."
+solucao = '''
+def sugerir(tb, gb_por_particao):
+    if tb < 1:
+        return "não partir"
+    if tb < 100:
+        return "agrupar"
+    if gb_por_particao >= 1:
+        return "agrupar primeiro; partição pode ser testada"
+    return "agrupar; partição pequena demais"
+
+tabelas = {"pedidos": (0.2, 0.5), "lancamentos": (8, 7.3), "cliques": (400, 0.04)}
+for nome, (tb, gb) in tabelas.items():
+    print(f"{nome} ({tb} TB): {sugerir(tb, gb)}")
+'''
+explica = "Nenhuma das três deveria nascer particionada. Os limites são orientação de uma plataforma, para o motor dela, e mudam com o tempo. Em outro motor, meça antes: talvez a partição por data ainda seja o que ele sabe aproveitar melhor."
+
+[lembrar]
+resumo = "Uma pasta por valor só vale com poucos valores e muitos dados em cada um."
+[[lembrar.perguntas]]
+p = "A consulta sempre filtra por cliente. Por que não partir por cliente?"
+r = "Porque há clientes demais, e cada pasta fica com arquivos minúsculos. Agrupar por cliente dá o mesmo salto de arquivos sem criar uma pasta por pessoa."
+[[lembrar.perguntas]]
+p = "Preciso de partição para substituir um dia inteiro de uma vez?"
+r = "Não por causa da transação: no Delta, ela vale para a tabela, com ou sem partição. Você pode apagar e gravar o dia em um commit usando um filtro."
+[[lembrar.perguntas]]
+p = "Quando a partição ainda faz sentido?"
+r = "Em tabelas muito grandes, com uma coluna de poucos valores que aparece em quase todo filtro, e com muitos gigabytes em cada valor. Data é o caso típico."
+[[lembrar.perguntas]]
+p = "Herdei uma tabela particionada que funciona bem. Converto?"
+r = "Meça antes. Se as consultas leem pouco e os arquivos têm bom tamanho, converter custa e não devolve nada."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, tem uma tabela de 8 TB partida por agência e dia: 4 mil agências por 1.095 dias dão mais de 4 milhões de pastas. A decisão é regravá-la agrupada por dia e conta, sem partição, em uma janela de fim de semana. O preço é regravar 8 TB uma vez e avisar três equipes que liam as pastas direto."
+validade = """
+Reveja se a tabela passar de 100 TB. Aí vale medir uma partição por mês contra o agrupamento.
+
+Reveja também se um leitor importante só souber pular dados por pasta. Nesse caso, a partição é um requisito dele, e não um gosto nosso.
+"""
+[[arquitetura.opcoes]]
+nome = "Regravar sem partição, agrupada por dia e conta"
+ganha = "Poucos arquivos bons e busca rápida pelos dois filtros."
+custa = "Uma regravação completa e uma janela combinada."
+motivo = "Escolhida: a média atual é de cerca de 2 MB por pasta, muito abaixo de 1 GB."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Partir só por dia"
+ganha = "Menos pastas e filtro por data exato."
+custa = "A mesma regravação, e a busca por conta continua lendo o dia todo."
+motivo = "Recusada: paga o preço da mudança e resolve metade."
+[[arquitetura.opcoes]]
+nome = "Manter e compactar toda noite"
+ganha = "Nenhuma mudança para quem lê."
+custa = "A compactação não junta arquivos de pastas diferentes."
+motivo = "Recusada: o tamanho médio por pasta não deixa margem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: quando partir uma tabela"
+url = "https://docs.databricks.com/aws/en/tables/partitions"
+apoia = "Os limites de 1 TB, 100 TB e 1 GB por partição, e o aviso de que uma divisão ruim pode exigir regravação completa. Página atualizada em 15 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do Delta: estatísticas por arquivo"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Os valores de partição e o mínimo e o máximo por coluna em cada `add`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ziauddin e outros (2017), Dimensions based data clustering and zone maps"
+url = "https://doi.org/10.14778/3137765.3137769"
+apoia = "Pular partes de uma tabela por mínimo e máximo funciona bem quando ela está agrupada pelas colunas do filtro. DOI 10.14778/3137765.3137769."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "Quatro fichários em ordem vencem centenas de pastas"
+como = "Ilustração. À esquerda, uma pasta por pessoa. À direita, fichários com a faixa escrita na lombada. O verde é o único aberto para achar a ficha 7."
+alt = "Uma parede de pastas finas empilhadas e, ao lado, quatro fichários grossos com as faixas 1 a 25, 26 a 50, 51 a 75 e 76 a 100, o primeiro em verde"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(16 40)"><rect width="156" height="156" rx="4" fill="#10161f" stroke="#64748b" stroke-width="2"/><g fill="#6aaeff"><path d="M8 10h8v26H8zM20 10h8v26h-8zM32 10h8v26h-8zM44 10h8v26h-8zM56 10h8v26h-8zM68 10h8v26h-8zM80 10h8v26h-8zM92 10h8v26h-8zM104 10h8v26h-8zM116 10h8v26h-8zM128 10h8v26h-8zM140 10h8v26h-8z"/><path d="M8 82h8v26H8zM20 82h8v26h-8zM32 82h8v26h-8zM44 82h8v26h-8zM56 82h8v26h-8zM68 82h8v26h-8zM80 82h8v26h-8zM92 82h8v26h-8zM104 82h8v26h-8zM116 82h8v26h-8zM128 82h8v26h-8zM140 82h8v26h-8z"/></g><g fill="#c084fc"><path d="M8 46h8v26H8zM20 46h8v26h-8zM32 46h8v26h-8zM44 46h8v26h-8zM56 46h8v26h-8zM68 46h8v26h-8zM80 46h8v26h-8zM92 46h8v26h-8zM104 46h8v26h-8zM116 46h8v26h-8zM128 46h8v26h-8zM140 46h8v26h-8z"/><path d="M8 118h8v26H8zM20 118h8v26h-8zM32 118h8v26h-8zM44 118h8v26h-8zM56 118h8v26h-8zM68 118h8v26h-8zM80 118h8v26h-8zM92 118h8v26h-8zM104 118h8v26h-8zM116 118h8v26h-8zM128 118h8v26h-8zM140 118h8v26h-8z"/></g><g stroke="#8a5a35" stroke-width="4"><path d="M2 38h152M2 74h152M2 110h152M2 146h152"/></g></g><g stroke="#0b0f14" stroke-width="2"><rect x="206" y="36" width="40" height="156" rx="4" fill="#34d399"/><rect x="250" y="44" width="40" height="148" rx="4" fill="#8b98a8"/><rect x="294" y="44" width="40" height="148" rx="4" fill="#8b98a8"/><rect x="338" y="44" width="40" height="148" rx="4" fill="#8b98a8"/></g><g fill="#f3ead2"><rect x="211" y="58" width="30" height="92" rx="2"/><rect x="255" y="58" width="30" height="92" rx="2"/><rect x="299" y="58" width="30" height="92" rx="2"/><rect x="343" y="58" width="30" height="92" rx="2"/></g><g fill="#1d2630" font-size="17" font-weight="700" text-anchor="middle"><text transform="translate(232 104) rotate(-90)">1 a 25</text><text transform="translate(276 104) rotate(-90)">26 a 50</text><text transform="translate(320 104) rotate(-90)">51 a 75</text><text transform="translate(364 104) rotate(-90)">76 a 100</text></g><g fill="#0b0f14"><circle cx="226" cy="172" r="7"/><circle cx="270" cy="172" r="7"/><circle cx="314" cy="172" r="7"/><circle cx="358" cy="172" r="7"/></g><path d="M200 196h188" stroke="#8a5a35" stroke-width="8"/><g font-size="16" text-anchor="middle"><text x="94" y="226" fill="#fb8b8b">uma pasta cada</text><text x="294" y="226" fill="#34d399">ficha 7: abre 1</text></g></svg>
+'''
+[[visuais]]
+id = "medida"
+secao = "rodar"
+titulo = "Cem vezes mais arquivos para a mesma tabela"
+como = "Barras com o total de arquivos medido pelo programa, nas mesmas 2.000 linhas."
+alt = "Barras: com pastas, 400 arquivos; em ordem, 4 arquivos"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"arquivos na tabela","x":["Uma pasta por cliente","Em ordem, sem pastas"],"series":[{"name":"Arquivos","values":[400,4]}]}'''
+[[visuais]]
+id = "limites"
+secao = "lembrar"
+titulo = "O tamanho da tabela já elimina a maioria dos casos"
+como = "Escada. Suba conforme o tamanho da tabela. A marca mostra a tabela do banco, com 8 TB."
+alt = "Escada com três degraus: menos de 1 TB, não partir; de 1 a 100 TB, agrupar; mais de 100 TB, medir. A marca de 8 TB está no segundo"
+spec = '''{"type":"staircase","title":"","represents":"a orientação por tamanho","width":640,"steps":[{"label":"Até 1 TB: não partir"},{"label":"1 a 100 TB: agrupar"},{"label":"100 TB ou mais: medir"}],"markers":[{"at":1,"label":"8 TB"}]}'''

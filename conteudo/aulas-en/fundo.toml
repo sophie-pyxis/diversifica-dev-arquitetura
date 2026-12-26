@@ -1,0 +1,217 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A background process carries on after the person has left. That is why three things need to be written down before it starts: who answers for it, how long it may take and how it ends."
+imagine = """
+You put beans on the stove and go to the living room. If nobody else knows about the pan, if no timer is running and if you go out, the beans burn without making a sound.
+
+A note on the kitchen door solves it: "beans on the stove, Iara is watching, turn off at 11". Anyone who passes knows whose it is, when it ends and what to do if the time is up.
+"""
+
+[preveja]
+intro = "Two copies start in the background. One is short. The other has 100,000 parts and would take more than 16 minutes."
+codigo = '''
+import asyncio
+
+async def copy(parts):
+    for _ in range(parts):
+        await asyncio.sleep(0.01)
+    return f"{parts} parts copied"
+
+async def follow(name, team, work, limit):
+    try:
+        end = await asyncio.wait_for(work, limit)
+    except TimeoutError:
+        end = f"stopped at the {limit} s limit, tell {team}"
+    print(f"{name}: {end}")
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        group.create_task(follow("photos", "collections", copy(3), 2))
+        group.create_task(follow("archive", "data", copy(100_000), 0.5))
+
+asyncio.run(main())
+'''
+pergunta = "What happens to the archive copy: does it finish, is it stopped or does it carry on after the program ends?"
+resposta = "It is stopped after half a second, and the screen says who to tell. The limit was agreed before the start. Without it, the program would be stuck for more than 16 minutes, showing nothing."
+
+[rodar]
+intro = "Look at the screen: two tasks started together and both reached an end, each in its own way. The times are fractions of a second so that the lesson runs quickly."
+
+[[linhas]]
+n = 1
+faz = "Brings in `asyncio`."
+porque = "It lets several waits move forward at the same time."
+[[linhas]]
+n = 3
+faz = "Creates the task that copies parts."
+porque = "It plays the role of a long job."
+[[linhas]]
+n = 4
+faz = "Repeats once per part."
+porque = "The number of parts decides how long it takes."
+[[linhas]]
+n = 5
+faz = "Waits for a hundredth of a second."
+porque = "The wait imitates a disk or a network and lets the other tasks move."
+[[linhas]]
+n = 6
+faz = "Returns how many parts it copied."
+porque = "Ending well needs to be reported too."
+[[linhas]]
+n = 8
+faz = "Creates the function that follows a task."
+porque = "Name, team and limit are parameters. You cannot start without them."
+[[linhas]]
+n = 9
+faz = "Opens the block that may run out of time."
+porque = "The limit only helps if something handles what comes next."
+[[linhas]]
+n = 10
+faz = "Waits for the work up to the limit."
+porque = "When the time is up, `wait_for` cancels the task. It does not carry on in hiding."
+[[linhas]]
+n = 11
+faz = "Handles the end of the time."
+porque = "It is a planned ending, and not an accident."
+[[linhas]]
+n = 12
+faz = "Notes the stop and who to tell."
+porque = "The warning needs a destination."
+[[linhas]]
+n = 13
+faz = "Shows how the task ended."
+porque = "Both endings go through this line. Neither is silent."
+[[linhas]]
+n = 15
+faz = "Creates the main function."
+porque = "It owns the group of tasks."
+[[linhas]]
+n = 16
+faz = "Opens a task group."
+porque = "The block ends only when all of them end. Nothing is left loose."
+[[linhas]]
+n = 17
+faz = "Starts copying the photos, with a limit of 2 seconds."
+porque = "There are 3 parts: it fits with room to spare."
+[[linhas]]
+n = 18
+faz = "Starts copying the archive, with a limit of half a second."
+porque = "There are 100,000 parts: it does not fit."
+[[linhas]]
+n = 20
+faz = "Runs everything."
+porque = "The program ends when the main function ends."
+
+[quebre]
+intro = "A service receives a request, starts the sending in the background and answers straight away. Nobody keeps the task or waits for it. Look for the line `report sent`."
+codigo = '''
+import asyncio
+
+async def send():
+    await asyncio.sleep(0.05)
+    print("report sent")
+
+async def handle():
+    asyncio.create_task(send())
+    return "request accepted"
+
+async def main():
+    print(await handle())
+
+asyncio.run(main())
+'''
+ler = """
+Only `request accepted` appears. The report was never sent, and there is no error message. When the main function ends, `asyncio.run` cancels whatever was still running.
+
+The person received a promise that nobody was in charge of keeping.
+"""
+conserto = '''
+import asyncio
+
+async def send():
+    await asyncio.sleep(0.05)
+    print("report sent")
+
+async def handle(group):
+    group.create_task(send())
+    return "request accepted"
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        print(await handle(group))
+
+asyncio.run(main())
+'''
+porque = "The group is the owner: it keeps the task, waits for it and shows the error if it fails. This holds inside one process. If the machine goes down, the task is lost. Work that must not disappear goes to a queue that stores it on disk."
+
+[agora]
+pedido = "Write the patrol. For each running task, decide in this order: over the limit, `stop`; no sign of life for more than 10 minutes, `investigate`; no team, `find an owner`; otherwise, `carry on`."
+dica = "A function with four `return` statements will do. The order of the tests is the order of urgency."
+solucao = '''
+tasks = [
+    {"name": "daily load", "team": "data", "running": 40, "limit": 60, "signal": 1},
+    {"name": "clean-up", "team": "data", "running": 300, "limit": 60, "signal": 2},
+    {"name": "export", "team": "collections", "running": 50, "limit": 90, "signal": 35},
+    {"name": "João's test", "team": "", "running": 5, "limit": 30, "signal": 1},
+]
+
+def patrol(t):
+    if t["running"] > t["limit"]:
+        return "stop"
+    if t["signal"] > 10:
+        return "investigate"
+    if not t["team"]:
+        return "find an owner"
+    return "carry on"
+
+for t in tasks:
+    print(f"{t['name']}: {patrol(t)}")
+'''
+explica = "The export is within its limit, but has been silent for 35 minutes: the sign of life warns you before the deadline. The clean-up still sends signals and has gone past what was agreed all the same. Stopping has to be safe, and leave the work at a known point."
+
+[lembrar]
+resumo = "Owner, limit and end. All three before you start, and the end always recorded."
+[[lembrar.perguntas]]
+p = "What should you record when a long process starts?"
+r = "Its name, the team responsible, the start time, the limit, where the log is and how to stop it safely."
+[[lembrar.perguntas]]
+p = "Why is a time limit not enough to know whether the process is alive?"
+r = "Because it may freeze in the first minute and only be noticed at the limit. A sign of life, written every so often, shows the freeze earlier."
+[[lembrar.perguntas]]
+p = "What does cancelling not guarantee?"
+r = "That half-finished work has been undone. The task needs to be able to stop at a safe point and run again without duplicating the effect."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: coroutines and tasks, with `TaskGroup`, `wait_for` and `create_task`"
+url = "https://docs.python.org/3/library/asyncio-task.html"
+apoia = "`wait_for` cancels the task when time runs out; you need to keep a reference to a task created with `create_task`; the group waits for them all."
+[[fontes]]
+tipo = "oficial"
+texto = "Kubernetes, CronJob"
+url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+apoia = "How a scheduled task declares a deadline for starting and a rule for runs that overlap."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and Cheriton (1989), Leases: an efficient fault-tolerant mechanism for distributed file cache consistency"
+url = "https://doi.org/10.1145/74850.74870"
+apoia = "The idea of granting a right with a deadline: if the holder disappears, it ends by itself. DOI 10.1145/74850.74870."
+
+[[visuais]]
+id = "panela"
+secao = "imagine"
+titulo = "The note says whose it is, until when and what to do"
+como = "Illustration. The pan is on the stove and nobody is near. The note on the wall carries the three pieces of information."
+alt = "A steaming pan on a stove, next to a note pinned to the wall with the person responsible, the time to turn it off and who to tell"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="14" y="196" width="190" height="64" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><g fill="#94a3b8"><circle cx="50" cy="228" r="9"/><circle cx="90" cy="228" r="9"/><circle cx="130" cy="228" r="9"/></g><path d="M66 194q-6-12 4-20 0 8 6 8 0-10 8-14 0 12 8 14 4-8 2-14 14 10 6 26z" fill="#fb8b8b"/><path d="M112 194q-6-12 4-20 0 8 6 8 0-10 8-14 0 12 8 14 4-8 2-14 14 10 6 26z" fill="#facc15"/><path d="M44 108h130v52q0 12-12 12H56q-12 0-12-12z" fill="#64748b"/><path d="M36 100h146v12H36z" fill="#94a3b8"/><path d="M100 90h18v10h-18z" fill="#cbd5e1"/><path d="M28 122h16v12H28zM174 122h16v12h-16z" fill="#94a3b8"/><g class="move" fill="none" stroke="#a9bdd3" stroke-width="3.5" stroke-linecap="round"><path d="M76 78q-8-12 0-22t0-22M109 74q-8-12 0-22t0-22M142 78q-8-12 0-22t0-22"/><animateTransform attributeName="transform" type="translate" values="0 4;0 -4;0 4" dur="3.6s" repeatCount="indefinite"/></g><g transform="rotate(2 300 120)"><rect x="216" y="42" width="168" height="140" rx="4" fill="#efe6d0"/><circle cx="300" cy="52" r="6" fill="#fb8b8b"/><g fill="#3b2f14" font-size="17"><text x="230" y="84" font-weight="700">beans on stove</text><text x="230" y="112">owner: Iara</text><text x="230" y="138">off at: 11 am</text><text x="230" y="164">tell: Davi</text></g></g></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Every path leads to a recorded end"
+como = "States. Start at Running and follow the arrows. Every path ends in Finished or Stopped."
+alt = "A task in Running can go to Finished, or to Silent when it gives no signal, and from there to Stopped; it also goes from Running to Stopped at the limit"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M156 52H234M86 80V170M156 198H234M140 80L250 168"/></g><g fill="#a9bdd3"><path d="M230 45v14l12-7zM79 164h14l-7 12zM230 191v14l12-7z"/></g><g stroke-width="2.5"><rect x="16" y="24" width="140" height="56" rx="26" fill="#1f3350" stroke="#6aaeff"/><rect x="244" y="24" width="140" height="56" rx="26" fill="#173a30" stroke="#34d399"/><rect x="16" y="178" width="140" height="56" rx="26" fill="#3d3617" stroke="#facc15"/><rect x="244" y="170" width="140" height="64" rx="26" fill="#3f2530" stroke="#fb8b8b"/></g><path d="M245 158l3 13-13-3z" fill="#a9bdd3"/><g font-size="18" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="86" y="58">Running</text><text x="314" y="58">Finished</text><text x="86" y="212">Silent</text><text x="314" y="208">Stopped</text></g><g font-size="15" fill="#cbd5e1"><text x="196" y="42" text-anchor="middle">ends</text><text x="78" y="128" text-anchor="end">no signal</text><text x="212" y="122">limit</text><text x="196" y="220" text-anchor="middle">stop</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.8s" repeatCount="indefinite" path="M156 52H234"/></circle></svg>
+'''

@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O SLI mede quantos pedidos deram certo. O SLO diz quantos precisam dar certo. A diferença entre o SLO e 100% é o orçamento de erro: a quantidade de falha que o time pode gastar para mudar o serviço."
+imagine = """
+Uma escola de natação combina com as famílias: em cada 100 aulas do ano, 98 vão acontecer. Duas podem ser canceladas por chuva, manutenção ou um teste de horário novo.
+
+Se em março as duas já foram gastas, o teste de horário espera. Se em novembro nenhuma foi gasta, dá para experimentar. O combinado serve para decidir, e não para enfeitar o mural.
+"""
+
+[preveja]
+intro = "O serviço de extrato de um banco fictício tem meta de 99,9% em quatro semanas. Na terceira, um incidente fez falhar 500 pedidos de 250 mil, o dobro do que a meta permitiria para aquela semana sozinha."
+codigo = '''
+meta = 0.999
+semanas = [
+    (250_000, 60), (250_000, 40),
+    (250_000, 500), (250_000, 90),
+]
+total = sum(validos for validos, falhas in semanas)
+ruins = sum(falhas for validos, falhas in semanas)
+sli = (total - ruins) / total
+orcamento = round(total * (1 - meta))
+print(f"SLI: {sli:.3%}")
+print(f"Orçamento: {orcamento} falhas. Gasto: {ruins}")
+print("Mudanças:", "seguem" if ruins <= orcamento else "param")
+'''
+pergunta = "Depois do incidente, as mudanças seguem ou param?"
+resposta = "Seguem. As quatro semanas somam 690 falhas, e o orçamento é de 1.000. Mas o incidente sozinho gastou 500, a metade. Pela regra de exemplo do Google, passar de 20% já pede uma análise do que houve."
+
+[rodar]
+intro = "Olhe a caixa `ruins` contra `orcamento`. A decisão da última linha sai dessa comparação, e não da pior semana."
+
+[[linhas]]
+n = 1
+faz = "Define o SLO: 99,9% dos pedidos precisam dar certo."
+porque = "SLO é a meta de nível de serviço, escolhida por quem responde pelo produto."
+[[linhas]]
+n = 2
+faz = "Começa a lista das quatro semanas."
+porque = "A janela de quatro semanas é uma escolha comum: ela tem sempre a mesma quantidade de fins de semana."
+[[linhas]]
+n = 3
+faz = "Guarda as duas primeiras semanas: pedidos válidos e falhas."
+porque = "São números inventados para a aula."
+[[linhas]]
+n = 4
+faz = "Guarda as duas últimas. A terceira teve 500 falhas."
+porque = "Foi a semana de um incidente."
+[[linhas]]
+n = 6
+faz = "Soma os pedidos válidos."
+porque = "É preciso definir o que conta. Um pedido com senha errada, por exemplo, não é falha do serviço."
+[[linhas]]
+n = 7
+faz = "Soma as falhas."
+porque = "São os pedidos válidos que não deram certo."
+[[linhas]]
+n = 8
+faz = "Calcula o SLI: bons divididos por válidos."
+porque = "SLI é o indicador de nível de serviço, a medida que se compara com a meta."
+[[linhas]]
+n = 9
+faz = "Calcula o orçamento: a parte que a meta deixa falhar."
+porque = "Com 1 milhão de pedidos e 0,1%, são 1.000 falhas."
+[[linhas]]
+n = 10
+faz = "Mostra o SLI com três casas."
+porque = "99,9% e 99,93% são diferentes para quem decide."
+[[linhas]]
+n = 11
+faz = "Mostra o orçamento e quanto já foi gasto."
+porque = "Falhas gastas são mais claras que uma porcentagem com muitos noves."
+[[linhas]]
+n = 12
+faz = "Decide se as mudanças seguem."
+porque = "A regra foi escrita antes do incidente. Assim ninguém a negocia no susto."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, escolheu 99,9% para o extrato, em janela de quatro semanas, com uma pessoa de produto e uma de engenharia responsáveis pela regra. O extrato pode ser consultado de novo minutos depois, e o time publica toda semana. O preço é aceitar até 1.000 falhas por milhão de pedidos e parar entregas quando elas acabam."
+validade = """
+A meta deixa de valer quando muda o que a pessoa faz com o serviço. Se o extrato passar a autorizar um pagamento na hora, 1.000 falhas por milhão pode ser muito.
+
+Reveja também se uma regra externa fixar um piso, se o serviço depender de outro com meta menor, ou se o orçamento sobrar inteiro por meses: a meta pode estar frouxa, ou o time pode estar mudando pouco.
+"""
+[[arquitetura.opcoes]]
+nome = "99,9% em quatro semanas"
+ganha = "Espaço para publicar toda semana e uma parada clara."
+custa = "Até 1.000 falhas por milhão de pedidos."
+motivo = "Escolhida: cabe no que a pessoa tolera em uma consulta que pode ser repetida."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "99,99%"
+ganha = "Dez vezes menos falhas."
+custa = "Mais cópias, mais plantão e menos mudanças. São 100 falhas por milhão."
+motivo = "Recusada: o extrato depende de um serviço que promete 99,95%, e a meta não caberia nele."
+[[arquitetura.opcoes]]
+nome = "100%"
+ganha = "Parece a promessa mais segura."
+custa = "Qualquer mudança vira risco proibido."
+motivo = "Recusada: nenhuma cadeia de serviços entrega isso, e sem folga não há melhoria."
+
+[quebre]
+intro = "O painel diz que a meta foi cumprida, mas as pessoas reclamam. O balanceador testa o serviço a cada segundo com um pedido de saúde, e alguém contou esses testes como pedidos válidos."
+codigo = '''
+meta = 0.999
+pessoas = {"validos": 10_000, "falhas": 30}
+testes = {"validos": 90_000, "falhas": 0}
+validos = pessoas["validos"] + testes["validos"]
+falhas = pessoas["falhas"] + testes["falhas"]
+sli = 1 - falhas / validos
+print(f"SLI: {sli:.2%}. Cumpriu? {sli >= meta}")
+'''
+ler = """
+O programa mostra 99,97% e `True`. A conta está certa e a pergunta está errada: 9 de cada 10 pedidos são do próprio sistema falando consigo.
+
+Quando o número diz que vai bem e as pessoas dizem que não, desconfie do que entrou na divisão.
+"""
+conserto = '''
+meta = 0.999
+pessoas = {"validos": 10_000, "falhas": 30}
+sli = 1 - pessoas["falhas"] / pessoas["validos"]
+print(f"SLI: {sli:.2%}. Cumpriu? {sli >= meta}")
+'''
+porque = "O SLI precisa medir o que a pessoa sente, o mais perto dela que der. Escreva o que é pedido válido e o que é pedido bom antes de escolher a meta."
+
+[agora]
+pedido = "Traduza a meta em **tempo**. Para 99%, 99,9% e 99,99% em 30 dias, mostre quantos minutos o serviço pode ficar fora do ar por completo. Mostre também quantas horas pode durar uma falha que atinge 1% dos pedidos. Suponha tráfego constante."
+dica = "Trinta dias têm 43.200 minutos. Uma falha que atinge 1% dos pedidos gasta o orçamento cem vezes mais devagar."
+solucao = '''
+minutos = 30 * 24 * 60
+for meta in (0.99, 0.999, 0.9999):
+    fora = minutos * (1 - meta)
+    parcial = fora / 0.01 / 60
+    print(f"{meta:.2%}: {fora:.1f} min fora do ar, ou {parcial:.1f} h com 1% falhando")
+'''
+explica = "Com 99,9% são 43,2 minutos de queda total ou 72 horas com 1% de falha. As duas gastam o mesmo. Por isso uma falha pequena e longa também precisa de alarme, assunto da próxima aula."
+
+[lembrar]
+resumo = "SLI é a medida, SLO é a meta, e a sobra até 100% é o que se pode gastar."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre SLI, SLO e SLA?"
+r = "SLI é a medida. SLO é a meta interna para essa medida. SLA é o contrato com quem usa, com consequência se não for cumprido. O SLO costuma ser mais exigente que o SLA, para avisar antes."
+[[lembrar.perguntas]]
+p = "Por que não escolher 100%?"
+r = "Porque 100% não deixa espaço para mudar nada, e a pessoa ainda depende de rede, aparelho e outros serviços que falham. Cada nove a mais custa mais e se percebe menos."
+[[lembrar.perguntas]]
+p = "O que faz um SLO ter efeito?"
+r = "Uma regra combinada sobre o que acontece quando o orçamento acaba, e uma pessoa com autoridade para aplicá-la."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, cap. 2: Implementing SLOs"
+url = "https://sre.google/workbook/implementing-slos/"
+apoia = "SLI como eventos bons sobre o total, motivos para não mirar 100% e a janela de quatro semanas."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, apêndice B: Example Error Budget Policy"
+url = "https://sre.google/workbook/error-budget-policy/"
+apoia = "Um exemplo de regra: parar mudanças quando o orçamento de quatro semanas acaba, com exceção de urgências e segurança, e analisar todo incidente que gastar mais de 20%."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 3: Embracing Risk"
+url = "https://sre.google/sre-book/embracing-risk/"
+apoia = "A origem do orçamento de erro e o custo de cada nove."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mogul e Wilkes (2019), Nines are Not Enough: Meaningful Metrics for Clouds"
+url = "https://doi.org/10.1145/3317550.3321432"
+apoia = "Por que é difícil definir um SLO que represente o que a pessoa sente. DOI 10.1145/3317550.3321432."
+
+[[visuais]]
+id = "orcamento"
+secao = "rodar"
+titulo = "A semana do incidente gastou metade do orçamento"
+como = "A barra inteira são as 1.000 falhas que a meta permite. Cada cor é uma semana. A parte tracejada é o que sobra para gastar."
+alt = "Barra de 1.000 falhas dividida em semanas com 60, 40, 500 e 90 falhas, e uma sobra de 310"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="20" y="34" font-size="17" fill="#e6edf3">Orçamento: 1.000 falhas</text><g><rect x="20" y="62" width="21.6" height="64" fill="#6aaeff"/><rect x="41.6" y="62" width="14.4" height="64" fill="#34d399"/><rect x="56" y="62" width="180" height="64" fill="#f472b6"/><rect x="236" y="62" width="32.4" height="64" fill="#facc15"/><rect x="268.4" y="62" width="111.6" height="64" fill="#17202c" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 5"/></g><g font-size="18" font-weight="700" text-anchor="middle"><text x="146" y="101" fill="#14181d">500</text><text x="252" y="101" fill="#14181d" font-size="16">90</text><text x="324" y="101" fill="#e6edf3">310</text></g><g stroke="#a9b7c6" stroke-width="1.5" fill="none"><path d="M49 126V150M146 126V150M252 126V178M324 126V150"/></g><g font-size="15" fill="#cbd5e1"><text x="20" y="55">1ª: 60</text><text x="22" y="168">2ª: 40</text><text x="146" y="168" text-anchor="middle">3ª: incidente</text><text x="252" y="196" text-anchor="middle">4ª semana</text><text x="324" y="168" text-anchor="middle">sobra</text></g><text x="20" y="226" font-size="16" fill="#facc15">Gasto: <tspan data-valor="ruins" data-vazio="690">690</tspan></text></svg>
+'''
+[[visuais]]
+id = "custo"
+secao = "lembrar"
+titulo = "Cada nove a mais corta a folga por dez"
+como = "Quadros. Compare os minutos de queda total que cada meta permite em 30 dias."
+alt = "Três quadros: 99 por cento permite 432 minutos, 99,9 permite 43,2 e 99,99 permite 4,3"
+spec = '''
+{"type":"kpis","title":"","represents":"queda total em 30 dias","items":[{"label":"Meta 99%","value":"432","unit":"min"},{"label":"Meta 99,9%","value":"43,2","unit":"min"},{"label":"Meta 99,99%","value":"4,3","unit":"min"}]}
+'''

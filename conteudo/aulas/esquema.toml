@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A tabela Delta pode recusar uma linha errada antes de gravar, e pode ganhar uma coluna sem regravar os dados antigos. As duas regras ficam no log e valem para todo programa que grava."
+imagine = """
+Na entrada do brinquedo do parque há uma régua pintada na parede: "de 1,20 m para cima". A régua não depende de quem está na catraca naquele dia. Ela está na parede, e vale para toda a fila.
+
+Se o parque quiser também anotar o número da pulseira, começa hoje. Ninguém liga para quem já passou. No caderno, o número dessas pessoas fica em branco.
+"""
+
+[preveja]
+intro = """
+O código cria uma tabela de visitas e pendura uma régua nela: uma restrição **CHECK**, uma condição que toda linha nova precisa cumprir. Depois tenta gravar uma altura boa e uma impossível.
+
+No fim, grava uma visita com uma coluna a mais, `pulseira`, e pede para o esquema crescer.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import DeltaError
+
+write_deltalake("parque", pa.table({"visita": [1, 2], "altura": [120, 135]}))
+DeltaTable("parque").alter.add_constraint({"altura_valida": "altura BETWEEN 40 AND 250"})
+for altura in [128, -5]:
+    try:
+        write_deltalake("parque", pa.table({"visita": [3], "altura": [altura]}), mode="append")
+        print(altura, "entrou")
+    except DeltaError:
+        print(altura, "foi recusada")
+nova = pa.table({"visita": [4], "altura": [140], "pulseira": [7]})
+write_deltalake("parque", nova, mode="append", schema_mode="merge")
+final = DeltaTable("parque").to_pyarrow_table(engine="datafusion").sort_by("visita")
+print("pulseiras:", final["pulseira"].to_pylist())
+'''
+pergunta = "As visitas antigas não tinham pulseira. O que a tabela mostra para elas: 0, 7 ou None?"
+resposta = "`None`, que é o nulo do Python. O pacote não inventa valor nem regrava os arquivos antigos: quem lê preenche a coluna que falta com nulo. A altura -5 foi recusada e não deixou rastro na tabela."
+
+[rodar]
+intro = "Olhe a caixa Disco quando a altura -5 é tentada. Nenhuma versão nova aparece."
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Monta as visitas."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "O esquema e as restrições fazem parte da tabela."
+[[linhas]]
+n = 3
+faz = "Traz o erro geral do Delta."
+porque = "É ele que aparece quando uma linha viola a regra."
+[[linhas]]
+n = 5
+faz = "Cria a tabela com duas visitas."
+porque = "O primeiro commit já define nomes e tipos das colunas."
+[[linhas]]
+n = 6
+faz = "Pendura a restrição com um nome."
+porque = "Antes de aceitar, o pacote confere as linhas que já existem. O nome aparece no erro, então escolha um que explique a regra."
+[[linhas]]
+n = 7
+faz = "Percorre uma altura boa e uma impossível."
+porque = "Teste sempre os dois lados de uma regra."
+[[linhas]]
+n = 8
+faz = "Abre um bloco que aceita recusa."
+porque = "Uma recusa é esperada aqui."
+[[linhas]]
+n = 9
+faz = "Tenta gravar a visita."
+porque = "A conferência acontece antes do commit."
+[[linhas]]
+n = 10
+faz = "Avisa que entrou."
+porque = "Só chega aqui a altura 128."
+[[linhas]]
+n = 11
+faz = "Captura a recusa."
+porque = "Se uma linha do lote viola a regra, o lote inteiro fica de fora."
+[[linhas]]
+n = 12
+faz = "Avisa que foi recusada."
+porque = "No trabalho, este é o lugar de mandar o lote para a quarentena."
+[[linhas]]
+n = 13
+faz = "Monta uma visita com a coluna `pulseira`."
+porque = "A tabela ainda não conhece essa coluna."
+[[linhas]]
+n = 14
+faz = "Grava e permite que o esquema cresça."
+porque = "Sem `schema_mode`, a gravação seria recusada. Crescer é uma escolha dita em voz alta, não um acidente."
+[[linhas]]
+n = 15
+faz = "Lê a tabela em ordem de visita."
+porque = "Vamos ver as antigas e a nova juntas."
+[[linhas]]
+n = 16
+faz = "Mostra as pulseiras."
+porque = "Três nulos e um 7."
+
+[quebre]
+intro = "Outra tabela já tem anos de dados. Alguém pendura a régua sem olhar o que está lá dentro."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("parque", pa.table({"visita": [1, 2, 3], "altura": [120, 0, 135]}))
+DeltaTable("parque").alter.add_constraint({"altura_valida": "altura BETWEEN 40 AND 250"})
+'''
+ler = """
+A mensagem diz que 1 linha falhou, dá o nome da regra e mostra a linha: a visita 2, com altura 0. A restrição **não** foi criada.
+
+O Delta só aceita uma regra que já seja verdade para todos os dados. É isso que permite confiar nela depois: se a regra está na tabela, nenhuma linha atual a viola.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("parque", pa.table({"visita": [1, 2, 3], "altura": [120, 0, 135]}))
+tabela = DeltaTable("parque").to_pyarrow_table(engine="datafusion")
+ruins = [linha for linha in tabela.to_pylist() if not 40 <= linha["altura"] <= 250]
+write_deltalake("quarentena", pa.Table.from_pylist(ruins))
+DeltaTable("parque").delete("altura NOT BETWEEN 40 AND 250")
+DeltaTable("parque").alter.add_constraint({"altura_valida": "altura BETWEEN 40 AND 250"})
+print("em quarentena:", ruins)
+print("ficaram:", DeltaTable("parque").count(), "visitas, com a regra ligada")
+'''
+porque = "Ache as linhas ruins, guarde uma cópia, tire da tabela e só então ligue a regra. A cópia importa: a altura 0 pode ser um \"não medido\" que alguém consegue corrigir na origem."
+
+[agora]
+pedido = "Uma restrição olha **uma linha por vez**. Mostre o que ela deixa passar: grave a visita 1 de novo, com uma altura válida, e escreva um teste que encontre visitas repetidas."
+dica = "Com o DuckDB, agrupe por `visita` e fique com os grupos que têm `count(*) > 1`."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("parque", pa.table({"visita": [1, 2], "altura": [120, 135]}))
+DeltaTable("parque").alter.add_constraint({"altura_valida": "altura BETWEEN 40 AND 250"})
+write_deltalake("parque", pa.table({"visita": [1], "altura": [121]}), mode="append")
+tabela = DeltaTable("parque").to_pyarrow_table(engine="datafusion")
+print("linhas aceitas:", tabela.num_rows)
+teste = "SELECT visita, count(*) FROM tabela GROUP BY visita HAVING count(*) > 1"
+print("visitas repetidas:", duckdb.sql(teste).fetchall())
+'''
+explica = "A linha repetida entrou, porque sozinha ela é válida. Unicidade, relação entre tabelas e prazo de chegada pedem um teste à parte. Use as duas defesas: a restrição barra na porta, e o teste olha o conjunto."
+
+[lembrar]
+resumo = "A regra mora na tabela. O esquema cresce só quando alguém pede."
+[[lembrar.perguntas]]
+p = "O que acontece com uma altura nula nesta tabela?"
+r = "É recusada. A condição precisa dar verdadeiro, e nulo não é verdadeiro. Se a ausência for permitida, escreva isso na regra: `altura IS NULL OR altura BETWEEN 40 AND 250`."
+[[lembrar.perguntas]]
+p = "Na Databricks, declarei uma chave primária. Ela impede repetição?"
+r = "Não. Chaves primárias e estrangeiras são informativas ali: documentam e podem ajudar o otimizador, mas ninguém as impõe. `NOT NULL` e `CHECK` são impostas."
+[[lembrar.perguntas]]
+p = "Renomear uma coluna regrava os dados?"
+r = "Com o mapeamento de colunas, não: o nome vira uma etiqueta sobre um identificador fixo. Mas esse recurso muda o protocolo, e leitores antigos podem parar de abrir a tabela."
+[[lembrar.perguntas]]
+p = "Deixo o esquema crescer sozinho em todas as cargas?"
+r = "Na camada bronze, pode ser útil, com aviso. Nas tabelas que outras pessoas usam, não: um erro de digitação na origem criaria uma coluna nova para sempre."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: restrições"
+url = "https://docs.delta.io/delta-constraints/"
+apoia = "`NOT NULL` e `CHECK`, a conferência dos dados existentes e o aumento da versão de escritor."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: restrições em tabelas"
+url = "https://docs.databricks.com/aws/en/tables/constraints"
+apoia = "Quais restrições são impostas e quais são só informativas. Página lida em 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do Delta: colunas ausentes e restrições"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Quem lê preenche com nulo a coluna que falta no arquivo, e toda linha precisa cumprir a restrição."
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker (1975), Implementation of integrity constraints and views by query modification"
+url = "https://doi.org/10.1145/500080.500091"
+apoia = "Uma proposta antiga de fazer o próprio banco impedir mudanças que violem uma regra. DOI 10.1145/500080.500091."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "A régua está na parede, não na memória de quem atende"
+como = "Ilustração. A marca verde é o limite de baixo. Quem passa da marca entra; quem não chega nela fica de fora, seja quem for que esteja na catraca."
+alt = "Uma régua na parede com a marca de 120. Uma pessoa mais alta que a marca tem um sinal de certo, e uma pessoa mais baixa tem um X. Ao fundo, uma roda-gigante"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#14263a"/><g stroke="#5b7a9a" stroke-width="3" fill="none"><circle cx="316" cy="86" r="58"/><path d="M316 28v116M258 86h116M275 45l82 82M357 45l-82 82M316 86l-34 126M316 86l34 126"/><g class="move"><animateTransform attributeName="transform" type="rotate" from="0 316 86" to="45 316 86" dur="8s" repeatCount="indefinite"/><circle cx="316" cy="28" r="7" fill="#facc15" stroke="none"/><circle cx="316" cy="144" r="7" fill="#f472b6" stroke="none"/><circle cx="258" cy="86" r="7" fill="#34d399" stroke="none"/><circle cx="374" cy="86" r="7" fill="#c084fc" stroke="none"/></g></g><rect y="212" width="400" height="48" fill="#3a4a3a"/><g><rect x="20" y="40" width="44" height="172" fill="#f3ead2" stroke="#8a6d3b" stroke-width="3"/><g stroke="#6b5a3a" stroke-width="2"><path d="M20 62h14M20 84h20M20 128h20M20 150h14M20 172h20M20 194h14"/></g></g><path d="M20 106H240" stroke="#34d399" stroke-width="4" stroke-dasharray="9 6"/><text x="70" y="98" font-size="17" font-weight="700" fill="#34d399">120 cm</text><g transform="translate(160 0)"><circle cx="0" cy="98" r="16" fill="#8a5a3c"/><path d="M-22 178v-34q0-26 22-26t22 26v34z" fill="#6aaeff"/><path d="M-14 178h11v34h-11zM3 178h11v34H3z" fill="#24507f"/><path d="M-8 238l6 7 12-15" fill="none" stroke="#34d399" stroke-width="5"/></g><g transform="translate(222 0)"><circle cx="0" cy="142" r="14" fill="#c98f63"/><path d="M-17 194v-18q0-20 17-20t17 20v18z" fill="#f472b6"/><path d="M-11 194h9v18h-9zM2 194h9v18H2z" fill="#7a2f55"/><path d="M-8 230l14 14M6 230l-14 14" stroke="#fb8b8b" stroke-width="5"/></g></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "linhas"
+titulo = "O arquivo antigo não muda; quem lê completa com nulo"
+como = "Dois arquivos à esquerda e a tabela lida à direita. O primeiro arquivo não tem a coluna `pulseira`. Na leitura, as linhas dele recebem nulo."
+alt = "Arquivo antigo com as colunas visita e altura, arquivo novo com visita, altura e pulseira; a tabela lida mostra pulseira nula para as visitas 1 e 2 e 7 para a visita 4"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="14" y="24">arquivo antigo</text><text x="14" y="148">arquivo novo</text><text x="214" y="58">tabela lida</text></g><g stroke="#6aaeff" stroke-width="2" fill="#152a44"><rect x="14" y="34" width="110" height="82" rx="4"/></g><g stroke="#34d399" stroke-width="2" fill="#173a30"><rect x="14" y="158" width="150" height="56" rx="4"/></g><g stroke="#a9b7c6" stroke-width="2" fill="#17202c"><rect x="214" y="68" width="174" height="114" rx="4"/></g><g stroke="#64748b" stroke-width="1.5"><path d="M14 60h110M69 34v82M14 184h150M64 158v56M114 158v56M214 96h174M272 68v114M330 68v114M214 125h174M214 153h174"/></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="41" y="53">vis.</text><text x="96" y="53">alt.</text><text x="39" y="177">vis.</text><text x="89" y="177">alt.</text><text x="139" y="177">pul.</text><text x="243" y="88">vis.</text><text x="301" y="88">alt.</text><text x="359" y="88">pul.</text></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="41" y="81">1</text><text x="96" y="81">120</text><text x="41" y="106">2</text><text x="96" y="106">135</text><text x="39" y="204">4</text><text x="89" y="204">140</text><text x="139" y="204">7</text><text x="243" y="116">1</text><text x="301" y="116">120</text><text x="243" y="145">2</text><text x="301" y="145">135</text><text x="243" y="174">4</text><text x="301" y="174">140</text><text x="359" y="174">7</text></g><g font-size="15" font-style="italic" fill="#facc15" text-anchor="middle"><text x="359" y="116">nulo</text><text x="359" y="145">nulo</text></g><g fill="none" stroke-width="3"><path d="M124 86H206" stroke="#6aaeff"/><path d="M164 190H188V166H206" stroke="#34d399"/></g><path d="M202 79v14l11-7z" fill="#6aaeff"/><path d="M202 159v14l11-7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M124 86H206"/></circle></svg>
+'''
+[[visuais]]
+id = "defesas"
+secao = "lembrar"
+titulo = "Cada defesa enxerga um tipo de erro"
+como = "Pirâmide. Embaixo, o que é conferido em cada gravação. No alto, o que pede uma visão do conjunto e roda depois."
+alt = "Pirâmide com três níveis: teste do conjunto no alto, restrição por linha no meio e esquema com nomes e tipos na base"
+spec = '''{"type":"pyramid","title":"","represents":"as defesas de uma tabela","levels":[{"label":"Teste do conjunto","sub":"repetição, atraso"},{"label":"Restrição por linha","sub":"faixa, ausência"},{"label":"Esquema","sub":"nome e tipo"}]}'''

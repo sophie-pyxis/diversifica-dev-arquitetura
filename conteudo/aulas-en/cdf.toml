@@ -1,0 +1,208 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "The Change Data Feed records **which rows** changed in each version, with the value before and the value after. Anyone consuming the table processes only those rows, instead of reading everything again."
+imagine = """
+A cookery book has a second edition. The publisher can send the whole book to the kitchens and let each one work out what changed. Or it can send half a page of corrections: "recipe 2, for 45 minutes read 50; recipe 3, withdrawn".
+
+The corrections slip is for those who already own the first edition. It exists only if someone wrote it during the revision.
+"""
+
+[preveja]
+intro = "The code creates a book with three recipes and turns on the record of changes, the **Change Data Feed** or CDF. Then it corrects recipe 2, withdraws recipe 3 and asks for the changes from version 1 onwards."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def corrections(since):
+    changes = DeltaTable("book").load_cdf(starting_version=since).read_all()
+    columns = "_commit_version, _change_type, recipe, minutes"
+    return duckdb.sql(f"SELECT {columns} FROM changes ORDER BY ALL").fetchall()
+
+recipes = pa.table({"recipe": [1, 2, 3], "minutes": [30, 45, 60]})
+write_deltalake("book", recipes, configuration={"delta.enableChangeDataFeed": "true"})
+DeltaTable("book").update(predicate="recipe = 2", updates={"minutes": "50"})
+DeltaTable("book").delete("recipe = 3")
+for row in corrections(since=1):
+    print(row)
+'''
+pergunta = "One recipe was corrected and another was withdrawn. How many rows does the slip show: 2, 3 or 5?"
+resposta = "Three. The correction produces two rows: `update_preimage`, with the value before, and `update_postimage`, with the value after. The withdrawal produces one, `delete`. Recipe 1 does not appear, because nothing about it changed."
+
+[rodar]
+intro = "Read each line on the screen as a sentence: version, kind of change, recipe, minutes."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "We are going to choose the columns and sort with SQL."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow."
+porque = "It builds the recipes."
+[[linhas]]
+n = 3
+faz = "Brings in the Delta pieces."
+porque = "`load_cdf` is a method of `DeltaTable`."
+[[linhas]]
+n = 5
+faz = "Creates the function that fetches the changes since a version."
+porque = "A consumer keeps the last version it read and asks only for what came after."
+[[linhas]]
+n = 6
+faz = "Reads the record of changes."
+porque = "The package returns the table's columns plus three more: kind of change, version and time of the commit."
+[[linhas]]
+n = 7
+faz = "Chooses four columns."
+porque = "The commit time is left out, because it differs on every run of the lesson."
+[[linhas]]
+n = 8
+faz = "Sorts and returns the rows."
+porque = "`ORDER BY ALL` sorts by every column, from left to right. DuckDB finds `changes` by its name."
+[[linhas]]
+n = 10
+faz = "Builds three recipes."
+porque = "This is the first edition."
+[[linhas]]
+n = 11
+faz = "Creates the table with the record turned on."
+porque = "It is off by default. Changes made before you turn it on are not recorded."
+[[linhas]]
+n = 12
+faz = "Corrects recipe 2 and creates version 1."
+porque = "The package writes the new file and one more, in the `_change_data` folder, with the before and the after."
+[[linhas]]
+n = 13
+faz = "Withdraws recipe 3 and creates version 2."
+porque = "The deleted row also goes to `_change_data`. Remember this for the lesson on deleting data."
+[[linhas]]
+n = 14
+faz = "Goes through the changes since version 1."
+porque = "Version 0 is the initial load. Anyone who owns the first edition does not need it."
+[[linhas]]
+n = 15
+faz = "Shows each change."
+porque = "There are three rows, whether the table has 3 recipes or 3 million."
+
+[quebre]
+intro = "Someone created the table without turning on the record and asked for the changes anyway."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+recipes = pa.table({"recipe": [1, 2, 3], "minutes": [30, 45, 60]})
+write_deltalake("book", recipes)
+DeltaTable("book").update(predicate="recipe = 2", updates={"minutes": "50"})
+changes = DeltaTable("book").load_cdf(starting_version=1).read_all()
+total = duckdb.sql("SELECT _change_type, count(*) FROM changes GROUP BY ALL ORDER BY ALL")
+print(total.fetchall())
+'''
+ler = """
+One recipe changed, and the result speaks of 3 deletions and 3 insertions. Without the corrections slip, the package knows only that one file went out and another came in. It counts every row in each of them.
+
+This is how `deltalake` 1.7 behaves. The documentation for Delta on Spark says that the request ends in an error there. Silence is worse: the consumer reprocesses everything and may send three false deletion notices.
+"""
+conserto = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+recipes = pa.table({"recipe": [1, 2, 3], "minutes": [30, 45, 60]})
+write_deltalake("book", recipes, configuration={"delta.enableChangeDataFeed": "true"})
+if DeltaTable("book").metadata().configuration.get("delta.enableChangeDataFeed") != "true":
+    raise SystemExit("turn on the record before reading the changes")
+DeltaTable("book").update(predicate="recipe = 2", updates={"minutes": "50"})
+changes = DeltaTable("book").load_cdf(starting_version=1).read_all()
+total = duckdb.sql("SELECT _change_type, count(*) FROM changes GROUP BY ALL ORDER BY ALL")
+print(total.fetchall())
+'''
+porque = "Turn on the record at creation and make the consumer check the setting before it starts. Turning it on later counts only from then on; for the past, the consumer needs a full load."
+
+[agora]
+pedido = "A dashboard shows the total minutes in the book, 135 in the first edition. Update the total using **only** the changes, without adding up the table again. At the end, compare it with the real sum."
+dica = "What comes in is added: `insert` and `update_postimage`. What goes out is subtracted: `delete` and `update_preimage`."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+recipes = pa.table({"recipe": [1, 2, 3], "minutes": [30, 45, 60]})
+write_deltalake("book", recipes, configuration={"delta.enableChangeDataFeed": "true"})
+total = 135
+DeltaTable("book").update(predicate="recipe = 2", updates={"minutes": "50"})
+DeltaTable("book").delete("recipe = 3")
+write_deltalake("book", pa.table({"recipe": [4], "minutes": [20]}), mode="append")
+changes = DeltaTable("book").load_cdf(starting_version=1).read_all()
+query = "SELECT _change_type, minutes FROM changes ORDER BY _commit_version, _change_type"
+for kind, minutes in duckdb.sql(query).fetchall():
+    sign = 1 if kind in ("insert", "update_postimage") else -1
+    total = total + sign * minutes
+current = DeltaTable("book").to_pyarrow_table(engine="datafusion")
+print("total from the changes:", total)
+print("total from the table:", sum(current["minutes"].to_pylist()))
+'''
+explica = "The sum was 135 + 50 - 45 - 60 + 20 = 100. This is why the slip also carries the value before: without it, you cannot undo the old part. Compare with the full sum now and then, because one lost change leaves the total wrong for ever."
+
+[lembrar]
+resumo = "The log says which files changed. The record of changes says which rows."
+[[lembrar.perguntas]]
+p = "What is the difference between CDC and CDF?"
+r = "CDC captures changes in the source database by reading its log. CDF records the changes in a Delta table. One usually feeds the first table; the other feeds the tables that come after."
+[[lembrar.perguntas]]
+p = "Does the record work as a five-year audit history?"
+r = "No. It depends on the files and on the log, and the clean-up deletes both. If it has to last, copy the changes into a table of their own."
+[[lembrar.perguntas]]
+p = "Does a compaction appear in the slip?"
+r = "No. It changes files, and no row changes its value."
+[[lembrar.perguntas]]
+p = "When is it not worth turning on?"
+r = "When the table is rebuilt in full on every load, or when nobody consumes the changes. The record takes up space and adds work to every update."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: Change Data Feed"
+url = "https://docs.delta.io/delta-change-data-feed/"
+apoia = "How to turn it on, the kinds of change, the error when asking for versions without a record, and the clean-up together with `VACUUM`."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta protocol: change data files"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "The `cdc` action and the rule: if it exists in a version, the reader of changes uses only that."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: Change Data Feed"
+url = "https://docs.databricks.com/aws/en/tables/features/change-data-feed"
+apoia = "The warning that the record is not a permanent history, and the advice to archive the changes. Page read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lindsay and others (1986), A snapshot differential refresh algorithm"
+url = "https://doi.org/10.1145/16856.16860"
+apoia = "Early work on refreshing a copy with nothing but the differences. DOI 10.1145/16856.16860."
+
+[[visuais]]
+id = "errata"
+secao = "imagine"
+titulo = "Half a page of corrections instead of the whole book"
+como = "Illustration. The book on the left is the table. The sheet on the right holds only the two recipes that changed, with the old value crossed out."
+alt = "A thick recipe book next to a small sheet titled Corrections, with recipe 2 going from 45 to 50 minutes and recipe 3 crossed out"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><g><path d="M24 40h138l14 12v156H38l-14-12z" fill="#7a2f2f"/><path d="M34 48h132v150H34z" fill="#b4453f"/><g stroke="#e9d8b4" stroke-width="2"><path d="M166 56h8M166 68h8M166 80h8M166 92h8M166 104h8M166 116h8M166 128h8M166 140h8M166 152h8M166 164h8M166 176h8M166 188h8"/></g><rect x="50" y="66" width="98" height="40" rx="4" fill="#f3ead2"/><text x="99" y="92" text-anchor="middle" font-size="18" font-weight="700" fill="#5b2323">Recipes</text><g fill="#e9d8b4"><path d="M72 140h54v12q0 24-27 24t-27-24z"/><rect x="122" y="144" width="26" height="6" rx="3"/></g><g class="move" stroke="#f3ead2" stroke-width="3" fill="none" stroke-linecap="round"><path d="M86 132q-6-8 0-14M100 132q-6-8 0-14M114 132q-6-8 0-14"/><animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/></g></g><g transform="rotate(2 298 120)"><rect x="212" y="46" width="172" height="146" rx="4" fill="#f8f3e3"/><text x="226" y="74" font-size="19" font-weight="700" fill="#1d2630">Corrections</text><path d="M226 82h144" stroke="#c9b98f" stroke-width="2"/><g font-size="17"><text x="226" y="110" fill="#1d2630">2:</text><text x="248" y="110" fill="#b4453f" text-decoration="line-through">45 min</text><text x="312" y="110" fill="#1f7a53" font-weight="700">50 min</text><text x="226" y="146" fill="#1d2630">3:</text><text x="248" y="146" fill="#b4453f" text-decoration="line-through">60 min</text><text x="312" y="146" fill="#b4453f">gone</text></g><path d="M226 170h100" stroke="#d8cfae" stroke-width="3"/></g></svg>
+'''
+[[visuais]]
+id = "tipos"
+secao = "linhas"
+titulo = "One correction becomes two rows: the before and the after"
+como = "Portrait of the program's slip. Each band is a row. The sign on the left shows whether the value goes out of a sum (-) or into it (+)."
+alt = "Three bands: minus, update_preimage, recipe 2, 45; plus, update_postimage, recipe 2, 50; minus, delete, recipe 3, 60"
+svg = '''
+<svg viewBox="0 0 400 216" font-family="system-ui"><rect width="400" height="216" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="14" y="26">version</text><text x="112" y="26">kind</text><text x="262" y="26">recipe</text><text x="336" y="26">min</text></g><g stroke-width="2"><rect x="10" y="38" width="380" height="50" rx="7" fill="#3a2226" stroke="#fb8b8b"/><rect x="10" y="96" width="380" height="50" rx="7" fill="#173a30" stroke="#34d399"/><rect x="10" y="154" width="380" height="50" rx="7" fill="#3a2226" stroke="#fb8b8b"/></g><g font-size="24" font-weight="700" text-anchor="middle"><text x="76" y="71" fill="#fb8b8b">-</text><text x="76" y="129" fill="#34d399">+</text><text x="76" y="187" fill="#fb8b8b">-</text></g><g font-size="17" fill="#e6edf3"><text x="28" y="69">1</text><text x="28" y="127">1</text><text x="28" y="185">2</text><g font-family="ui-monospace,monospace" font-size="15"><text x="104" y="69">update_preimage</text><text x="104" y="127">update_postimage</text><text x="104" y="185">delete</text></g><text x="286" y="69">2</text><text x="286" y="127">2</text><text x="286" y="185">3</text><text x="344" y="69">45</text><text x="344" y="127">50</text><text x="344" y="185">60</text></g></svg>
+'''
+[[visuais]]
+id = "soma"
+secao = "agora"
+titulo = "The total reaches 100 without adding up the book again"
+como = "Waterfall. Start at 135. Each bar is a row of the slip. The last one is the new total."
+alt = "Waterfall: 135, plus 50, minus 45, minus 60, plus 20, total 100"
+spec = '''{"type":"waterfall","title":"","represents":"the total minutes","steps":[{"label":"Before","value":135,"total":true},{"label":"R2 new","value":50},{"label":"R2 old","value":-45},{"label":"R3 out","value":-60},{"label":"R4 in","value":20},{"label":"After","value":100,"total":true}]}'''

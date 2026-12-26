@@ -1,0 +1,248 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um `DELETE` tira a linha da tabela, mas não do disco. Para atender um pedido de eliminação, você precisa saber em quantos lugares o dado está, tratar cada um e guardar a prova."
+imagine = """
+Uma pessoa pede para sair do álbum da associação de moradores. Alguém arranca a foto da página e considera o assunto resolvido.
+
+Mas o negativo está na gaveta. Uma cópia foi para o mural, outra para o jornalzinho. E o índice no fim do álbum ainda diz: "página 12, Rui". Tirar a foto da página foi o primeiro passo, não o último.
+"""
+
+[preveja]
+intro = "A tabela tem o registro de mudanças ligado. O código apaga o Rui e depois abre **cada arquivo de dados do disco** para ver em quantos o nome dele ainda aparece."
+codigo = '''
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+def arquivos_com(nome):
+    arquivos = Path("clientes").rglob("*.parquet")
+    return sum(nome in pq.read_table(a)["nome"].to_pylist() for a in arquivos)
+
+pessoas = pa.table({"id": [1, 2], "nome": ["Rui", "Bia"]})
+write_deltalake("clientes", pessoas, configuration={"delta.enableChangeDataFeed": "true"})
+DeltaTable("clientes").delete("id = 1")
+print("linhas na tabela:", DeltaTable("clientes").count())
+print("arquivos com Rui:", arquivos_com("Rui"))
+opcoes = {"retention_hours": 0, "enforce_retention_duration": False, "dry_run": False}
+DeltaTable("clientes").vacuum(full=True, **opcoes)
+print("depois da limpeza:", arquivos_com("Rui"))
+'''
+pergunta = "Logo depois do `delete`, em quantos arquivos o nome do Rui ainda está: 0, 1 ou 2?"
+resposta = "Dois. O arquivo antigo continua no disco, para a viagem no tempo. E o registro de mudanças gravou a linha apagada em `_change_data`. Só a limpeza completa zerou a conta."
+
+[rodar]
+intro = "Olhe a caixa Disco depois da linha 13. A tabela já diz que o Rui não existe, e dois arquivos dizem o contrário."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`, para achar arquivos."
+porque = "Quem prova uma eliminação olha o disco, não a tabela."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Monta a tabela de clientes."
+[[linhas]]
+n = 3
+faz = "Traz o leitor de Parquet."
+porque = "Ele abre cada arquivo sem passar pelo log. É o que alguém com acesso ao disco conseguiria ver."
+[[linhas]]
+n = 4
+faz = "Traz as peças do Delta."
+porque = "Apagar e limpar são operações da tabela."
+[[linhas]]
+n = 6
+faz = "Cria a função que procura um nome."
+porque = "A mesma busca vai servir de prova antes e depois."
+[[linhas]]
+n = 7
+faz = "Lista todos os arquivos Parquet, inclusive em subpastas."
+porque = "`rglob` entra em `_change_data`, um lugar esquecido com frequência."
+[[linhas]]
+n = 8
+faz = "Conta em quantos arquivos o nome aparece."
+porque = "`True` vale 1 na soma."
+[[linhas]]
+n = 10
+faz = "Monta duas pessoas inventadas."
+porque = "Nunca use dados reais em teste."
+[[linhas]]
+n = 11
+faz = "Cria a tabela com o registro de mudanças."
+porque = "É comum em tabelas que alimentam outras. Ele também guarda cópias dos dados."
+[[linhas]]
+n = 12
+faz = "Apaga a linha do Rui."
+porque = "O pacote grava um arquivo novo só com a Bia e anota a troca."
+[[linhas]]
+n = 13
+faz = "Conta as linhas da tabela."
+porque = "Uma. Quem parasse aqui diria que terminou."
+[[linhas]]
+n = 14
+faz = "Procura o nome nos arquivos."
+porque = "Dois arquivos ainda têm o dado."
+[[linhas]]
+n = 15
+faz = "Guarda as opções de uma limpeza imediata."
+porque = "O prazo zero só cabe aqui, em uma tabela sem mais ninguém. No trabalho, espere o prazo da tabela."
+[[linhas]]
+n = 16
+faz = "Limpa, no modo completo."
+porque = "No `deltalake` 1.7, sem `full=True` a limpeza segue só o log e deixa `_change_data` para trás. Na Databricks, o modo completo é o padrão."
+[[linhas]]
+n = 17
+faz = "Procura o nome de novo."
+porque = "Zero. Esta segunda busca é a prova que você guarda."
+
+[quebre]
+intro = "Os arquivos de dados estão limpos. Antes de responder ao pedido, alguém resolve procurar também no log. Desta vez a exclusão foi feita pelo nome."
+codigo = '''
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+pessoas = pa.table({"id": [1, 2], "nome": ["Rui", "Bia"]})
+write_deltalake("clientes", pessoas)
+DeltaTable("clientes").delete("nome = 'Rui'")
+opcoes = {"retention_hours": 0, "enforce_retention_duration": False, "dry_run": False}
+DeltaTable("clientes").vacuum(full=True, **opcoes)
+commits = sorted(Path("clientes/_delta_log").glob("*.json"))
+print("commits com o nome:", [int(c.stem) for c in commits if "Rui" in c.read_text()])
+'''
+ler = """
+O nome ainda está em dois commits, mesmo depois da limpeza completa. No commit 0, ele é o **valor máximo** da coluna `nome`: o log guarda mínimo e máximo de cada arquivo para acelerar consultas. No commit 1, ele está na condição do `DELETE`, que fica no histórico.
+
+O `VACUUM` não mexe no log. As entradas do log saem por outra limpeza, com prazo próprio. Na Databricks, o padrão é 30 dias.
+"""
+conserto = '''
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+pessoas = pa.table({"id": [1, 2], "nome": ["Rui", "Bia"]})
+so_id = {"delta.dataSkippingStatsColumns": "id"}
+write_deltalake("clientes", pessoas, configuration=so_id)
+DeltaTable("clientes").delete("id = 1")
+opcoes = {"retention_hours": 0, "enforce_retention_duration": False, "dry_run": False}
+DeltaTable("clientes").vacuum(full=True, **opcoes)
+commits = sorted(Path("clientes/_delta_log").glob("*.json"))
+print("commits com o nome:", [int(c.stem) for c in commits if "Rui" in c.read_text()])
+'''
+porque = "Duas escolhas de desenho resolvem. As estatísticas ficam só no `id`, que é um número sem significado fora do banco. E a exclusão usa o `id`, nunca o nome. Decida isso na criação da tabela: depois, resta esperar o prazo do log."
+
+[agora]
+pedido = "O nome também foi copiado para uma tabela de relatório. Escreva `eliminar(tabelas, id)`, que apaga e limpa em **todas**, e mostre uma linha de prova por tabela: linhas que sobraram e arquivos em que o nome ainda aparece."
+dica = "Percorra a lista de tabelas. A prova deve usar a mesma busca nos arquivos que você fez antes."
+solucao = '''
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+from deltalake import DeltaTable, write_deltalake
+
+def arquivos_com(tabela, nome):
+    arquivos = Path(tabela).rglob("*.parquet")
+    return sum(nome in pq.read_table(a)["nome"].to_pylist() for a in arquivos)
+
+def eliminar(tabelas, id):
+    for tabela in tabelas:
+        DeltaTable(tabela).delete(f"id = {int(id)}")
+        DeltaTable(tabela).vacuum(
+            retention_hours=0, enforce_retention_duration=False, dry_run=False, full=True
+        )
+
+tabelas = ["clientes", "relatorio"]
+for tabela in tabelas:
+    write_deltalake(tabela, pa.table({"id": [1, 2], "nome": ["Rui", "Bia"]}))
+eliminar(tabelas, id=1)
+for tabela in tabelas:
+    linhas = DeltaTable(tabela).count()
+    print(f"pedido 77 | {tabela} | sobraram {linhas} | arquivos com o nome: {arquivos_com(tabela, 'Rui')}")
+'''
+explica = "A lista de tabelas é a parte difícil na vida real: ela vem da linhagem. `int(id)` impede que um texto estranho vire parte da condição. A prova usa o número do pedido, e não o nome da pessoa, para não criar mais um lugar com o dado."
+
+[lembrar]
+resumo = "Apagar é um processo com prazo e prova, não um comando."
+[[lembrar.perguntas]]
+p = "A tabela usa vetores de exclusão. O que muda?"
+r = "A linha apagada continua até no arquivo **atual**, só marcada para ser ignorada. É preciso regravar o arquivo, com `REORG TABLE ... APPLY (PURGE)`, e só depois esperar o prazo e limpar. Conferimos isso com o Delta 4.5.0 no Spark 4.3.0: o arquivo atual ainda tinha a linha até o `REORG`."
+[[lembrar.perguntas]]
+p = "Em que ordem apagar em bronze, silver e gold?"
+r = "Primeiro em bronze. Se a origem ainda tiver o dado, a próxima carga o traz de volta. Depois, propague para as tabelas derivadas."
+[[lembrar.perguntas]]
+p = "Todo pedido obriga a apagar tudo?"
+r = "Não. O artigo 16 da LGPD permite conservar dados em alguns casos, entre eles o cumprimento de obrigação legal ou regulatória. Separe o que a lei manda guardar e registre a base. Essa decisão é do jurídico, não do programa."
+[[lembrar.perguntas]]
+p = "Uma auditora pergunta: como você sabe que apagou?"
+r = "Mostro o número do pedido, a versão em que cada tabela mudou, o resultado da limpeza e uma busca posterior pelos arquivos e pelo log. E digo o que ficou fora: backups, versões que o armazenamento guarda e cópias enviadas têm prazo próprio."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, escolhe um processo diário: uma tabela de pedidos por `id`, exclusão em bronze e nas derivadas, regravação onde há vetores de exclusão, prazo de 7 dias nas tabelas com dados pessoais e uma busca de prova no fim. Nome e documento ficam fora das estatísticas. O preço é declarar um atraso: do pedido ao desaparecimento físico passam alguns dias, e o log leva até 30."
+validade = """
+Reveja se o jurídico ou a autoridade de proteção de dados exigir um prazo menor do que a soma da retenção com a limpeza.
+
+Reveja também se surgir uma cópia que ninguém consegue localizar por `id`. Sem essa chave, o processo deixa de cobrir tudo, e a cópia precisa sair ou ganhar a chave.
+"""
+[[arquitetura.opcoes]]
+nome = "Processo com chave, prazo curto e prova"
+ganha = "Cada pedido tem início, fim e evidência."
+custa = "Menos dias de histórico e um processo para operar."
+motivo = "Escolhida: cobre as cópias e consegue mostrar o resultado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "`DELETE` e `VACUUM` imediato, com prazo zero"
+ganha = "O arquivo some na hora."
+custa = "Pode apagar arquivos de cargas em andamento, e não alcança derivadas nem o log."
+motivo = "Recusada: troca um risco por outro e continua incompleta."
+[[arquitetura.opcoes]]
+nome = "Cifrar por pessoa e destruir a chave"
+ganha = "Alcança até backups que ninguém consegue reescrever."
+custa = "Uma chave por pessoa para gerir, e consultas mais difíceis."
+motivo = "Recusada como solução única: não achamos norma que a reconheça como eliminação. Pode complementar, se o jurídico aceitar."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), artigos 16 e 18"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O direito à eliminação de dados tratados com consentimento e os casos em que a conservação é autorizada."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: apagar registros de tabelas Delta Lake"
+url = "https://docs.databricks.com/aws/en/ldp/gdpr"
+apoia = "Começar por bronze, propagar e regravar arquivos com vetores de exclusão. Página atualizada em 23 de dezembro de 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Shastri e outros (2020), Understanding and benchmarking the impact of GDPR on database systems"
+url = "https://doi.org/10.14778/3384345.3384354"
+apoia = "O que uma lei de proteção de dados exige de um banco de dados, com medições. DOI 10.14778/3384345.3384354."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sarkar e outros (2020), Lethe: A Tunable Delete-Aware LSM Engine"
+url = "https://doi.org/10.1145/3318464.3389757"
+apoia = "Em outro tipo de armazenamento, o mesmo problema: marcar como apagado não diz quando o dado some de verdade. DOI 10.1145/3318464.3389757."
+
+[[visuais]]
+id = "album"
+secao = "imagine"
+titulo = "A foto saiu da página, e quatro cópias ficaram"
+como = "Ilustração. No centro, o álbum com o espaço vazio. Em volta, os lugares esquecidos: o negativo, o mural, o jornal e o índice."
+alt = "Um álbum aberto com um retângulo vazio tracejado. Ao redor, um negativo de filme, uma foto em um mural, um jornal com a foto e um índice com o nome Rui"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g><path d="M126 86q38-14 74 0v110q-36-14-74 0z" fill="#f3ead2"/><path d="M274 86q-38-14-74 0v110q36-14 74 0z" fill="#e9d8b4"/><path d="M200 86v110" stroke="#a9987a" stroke-width="3"/><rect x="140" y="104" width="46" height="56" fill="none" stroke="#d14545" stroke-width="3" stroke-dasharray="6 5"/><g><rect x="216" y="104" width="44" height="54" fill="#6aaeff"/><circle cx="238" cy="124" r="10" fill="#c98f63"/><path d="M222 158q2-20 16-20t16 20z" fill="#34d399"/></g></g><g><rect x="18" y="26" width="96" height="44" fill="#0b0f14" stroke="#64748b"/><g fill="#e6edf3"><path d="M24 30h6v5h-6zM38 30h6v5h-6zM52 30h6v5h-6zM66 30h6v5h-6zM80 30h6v5h-6zM94 30h6v5h-6zM24 61h6v5h-6zM38 61h6v5h-6zM52 61h6v5h-6zM66 61h6v5h-6zM80 61h6v5h-6zM94 61h6v5h-6z"/></g><rect x="50" y="38" width="32" height="20" fill="#c2621f"/><circle cx="66" cy="45" r="4" fill="#f8d9b8"/><path d="M58 58q2-8 8-8t8 8z" fill="#f8d9b8"/></g><g><rect x="290" y="20" width="92" height="60" rx="3" fill="#b98a57" stroke="#8a5a35" stroke-width="4"/><rect x="320" y="30" width="32" height="40" fill="#fbbf77"/><circle cx="336" cy="44" r="7" fill="#7a4a2b"/><path d="M325 70q2-14 11-14t11 14z" fill="#f472b6"/><circle cx="336" cy="30" r="3" fill="#d14545"/></g><g><rect x="18" y="186" width="92" height="56" fill="#dfe4ea"/><path d="M24 196h80" stroke="#1d2630" stroke-width="5"/><rect x="24" y="206" width="30" height="30" fill="#fbbf77"/><circle cx="39" cy="216" r="6" fill="#7a4a2b"/><path d="M29 236q2-12 10-12t10 12z" fill="#f472b6"/><path d="M60 210h44M60 218h44M60 226h30" stroke="#8b98a8" stroke-width="3"/></g><g><rect x="292" y="180" width="92" height="62" fill="#f8f3e3"/><text x="302" y="200" font-size="15" font-weight="700" fill="#1d2630">Índice</text><text x="302" y="220" font-size="15" fill="#1d2630">Bia  11</text><rect x="298" y="223" width="60" height="17" fill="#ffd6d6"/><text x="302" y="237" font-size="15" fill="#b42323" font-weight="700">Rui  12</text></g><g font-size="15" fill="#cbd5e1" text-anchor="middle"><text x="66" y="90">negativo</text><text x="336" y="100">mural</text><text x="64" y="260">jornal</text><text x="338" y="260">índice</text><text x="200" y="224" fill="#fb8b8b">só a página mudou</text></g></svg>
+'''
+[[visuais]]
+id = "lugares"
+secao = "linhas"
+titulo = "Onde o dado ainda pode estar depois do `DELETE`"
+como = "Lista de lugares e do que limpa cada um. As três primeiras faixas moram na pasta da tabela. As duas últimas, fora dela."
+alt = "Cinco faixas: arquivos antigos, VACUUM; _change_data, VACUUM completo; log, prazo do log; tabelas derivadas, repetir o processo; backups, prazo próprio"
+svg = '''
+<svg viewBox="0 0 400 312" font-family="system-ui"><rect width="400" height="312" fill="#0f1419"/><g font-size="15" fill="#a9b7c6"><text x="18" y="24">onde está</text><text x="222" y="24">o que resolve</text></g><rect x="8" y="34" width="384" height="162" rx="10" fill="none" stroke="#64748b" stroke-dasharray="6 5" stroke-width="2"/><g stroke-width="2"><g fill="#1f2a3a" stroke="#6aaeff"><rect x="16" y="42" width="186" height="42" rx="7"/><rect x="16" y="94" width="186" height="42" rx="7"/><rect x="16" y="146" width="186" height="42" rx="7"/></g><g fill="#322a46" stroke="#c084fc"><rect x="16" y="208" width="186" height="42" rx="7"/><rect x="16" y="260" width="186" height="42" rx="7"/></g></g><g font-size="16" fill="#e6edf3"><text x="28" y="69">arquivos antigos</text><text x="28" y="121">_change_data</text><text x="28" y="173">log: máximo e filtro</text><text x="28" y="235">tabelas derivadas</text><text x="28" y="287">backups</text></g><g font-size="16" fill="#34d399"><text x="222" y="69">VACUUM</text><text x="222" y="121">VACUUM completo</text><text x="222" y="173">prazo do log</text><text x="222" y="235">repetir tudo nelas</text><text x="222" y="287">prazo próprio</text></g></svg>
+'''
+[[visuais]]
+id = "processo"
+secao = "lembrar"
+titulo = "Do pedido à prova são cinco etapas"
+como = "Ciclo. Comece no pedido e siga as setas. A última etapa devolve a resposta e fecha o pedido."
+alt = "Ciclo com cinco etapas: pedido por id, apagar em bronze e derivadas, regravar, esperar e limpar, procurar e responder"
+spec = '''{"type":"cycle","title":"","represents":"o caminho de um pedido de eliminação","width":760,"radius":150,"center":"1 pedido","tipos":{"source":"Entrada","app":"Ação","env":"Espera","gold":"Prova"},"steps":[{"label":"Pedido","sub":"por id","kind":"source"},{"label":"Apagar","sub":"e propagar","kind":"app"},{"label":"Regravar","sub":"se há vetores","kind":"app"},{"label":"Limpar","sub":"após o prazo","kind":"env"},{"label":"Procurar","sub":"e responder","kind":"gold"}]}'''

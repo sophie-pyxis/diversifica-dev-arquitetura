@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The alarm does not need to go off at every failure. It needs to go off when the error budget is running out too fast. The burn rate measures that in a single sum."
+imagine = """
+The water tank of a block of flats was filled to last 30 days. If the level drops by one thirtieth a day, all is well. If it drops fifteen times faster, a pipe has burst and someone has to get out of bed. If it drops three times faster, a tap is dripping: it can be fixed tomorrow, but it cannot be forgotten.
+
+Watching only the level warns you late. Watching the **speed** of the drop warns you in time.
+"""
+
+[preveja]
+intro = "The target is 99.9% over 30 days. Three situations, with invented numbers, go through the same rule."
+codigo = '''
+BUDGET = 0.001
+
+def burn_rate(failures, total):
+    return failures / total / BUDGET
+
+cases = {
+    "ongoing": [(1500, 100_000), (136, 8_000)],
+    "over": [(1500, 100_000), (0, 8_000)],
+    "scare": [(130, 100_000), (130, 8_000)],
+}
+for name, (hour, now) in cases.items():
+    long, short = burn_rate(*hour), burn_rate(*now)
+    wakes = long > 14.4 and short > 14.4
+    print(f"{name}: {long:.1f} and {short:.1f}, wakes: {wakes}")
+'''
+pergunta = "How many of the three cases wake someone up: 1, 2 or 3?"
+resposta = "Only 1. `ongoing` is over the limit in both windows. In `over`, the short window is at zero: an alarm now would only get someone out of bed to look at a normal graph. In `scare`, the whole hour has still spent little."
+
+[rodar]
+intro = "Look at the two numbers on each line. The first is the last hour. The second is the last five minutes. Someone is woken up only when both are over the limit."
+
+[[linhas]]
+n = 1
+faz = "Sets the budget: 0.1% of requests may fail."
+porque = "It comes from the 99.9% SLO, over a 30-day window."
+[[linhas]]
+n = 3
+faz = "Creates the function that measures the speed."
+porque = "It takes the failures and the total of any period."
+[[linhas]]
+n = 4
+faz = "Divides the failure rate by the budget."
+porque = "A result of 1 means that, at this pace, the budget runs out together with the 30 days. A result of 15 means it runs out in two days."
+[[linhas]]
+n = 6
+faz = "Starts the cases to test."
+porque = "Each case has two measurements: the last hour and the last five minutes."
+[[linhas]]
+n = 7
+faz = "A case with many failures over the hour and right now."
+porque = "The problem is large and still going on."
+[[linhas]]
+n = 8
+faz = "A case with many failures over the hour and none right now."
+porque = "The problem is already over."
+[[linhas]]
+n = 9
+faz = "A case with few failures over the hour and many right now."
+porque = "It may be a scare that lasts a few minutes."
+[[linhas]]
+n = 11
+faz = "Goes through the cases."
+porque = "The same rule applies to all of them."
+[[linhas]]
+n = 12
+faz = "Works out the burn rate in the two windows."
+porque = "The asterisk opens the pair of numbers into the two parameters."
+[[linhas]]
+n = 13
+faz = "Compares both with 14.4."
+porque = "One hour at that pace spends 2% of the 30-day budget: 14.4 divided by 720 hours."
+[[linhas]]
+n = 14
+faz = "Shows the burn rates and the decision."
+porque = "Whoever receives the alarm needs to see the measurement, and not only the colour red."
+
+[arquitetura]
+decisao = "The team at a fictional bank, with 5 people on call and a 99.9% target, adopted the three levels suggested by Google: 14.4 over 1 hour and 6 over 6 hours wake someone up; 1 over 3 days opens a task. The price is explaining a new sum to the team and keeping failures counted in five time windows."
+validade = """
+The values are a starting point for a 99.9% target and high traffic. Redo the sum if the target changes: at 90%, not even a total outage spends 2% of the budget in an hour, and the alarm would never go off.
+
+Review it too if the service receives few requests, or if almost all its traffic falls in a single part of the day.
+"""
+[[arquitetura.opcoes]]
+nome = "Burn rate in two windows"
+ganha = "Goes off for what threatens the target and stops soon after the fix."
+custa = "More windows to store and a sum to teach."
+motivo = "Chosen: fewer false wake-ups without missing the slow leak."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fixed error rate: over 1% for 5 minutes"
+ganha = "Anyone understands it."
+custa = "Misses a small, long failure and goes off for a scare."
+motivo = "Turned down: 0.3% of failures for 10 days spends the whole month without one alarm."
+[[arquitetura.opcoes]]
+nome = "Warn at every failure"
+ganha = "Nothing goes by without a warning."
+custa = "Hundreds of warnings a week, and the team learns to ignore them."
+motivo = "Turned down: with 1 million requests, the target itself accepts 1,000 failures."
+
+[quebre]
+intro = "The old alarm goes off when the failure rate passes 1%. A new version made 0.3% of requests fail, without stopping. See on which day the budget runs out and how many times the alarm went off."
+codigo = '''
+BUDGET = 0.001
+rate = 0.003
+alarms = 0
+for day in range(1, 31):
+    spent = rate / BUDGET * day / 30
+    if rate > 0.01:
+        alarms += 1
+    if spent >= 1:
+        print(f"Day {day}: budget gone, {alarms} alarms")
+        break
+'''
+ler = """
+The program shows day 10 and 0 alarms. The rate never passed 1%, so the alarm never had a reason to go off. Even so, a whole month of slack vanished in a third of the time.
+
+The 1% limit did not come from the target. It was chosen because it looked like a round number.
+"""
+conserto = '''
+BUDGET = 0.001
+rate = 0.003
+for day in range(1, 31):
+    burn_rate = rate / BUDGET
+    spent = burn_rate * day / 30
+    if day >= 3 and burn_rate > 1:
+        print(f"Day {day}: open a task, {spent:.0%} of the budget spent")
+        break
+'''
+porque = "Slow spending does not need to wake anyone, but it does need to become a task. Three days above a burn rate of 1 tell a leak apart from a bad day, and 70% of the budget is still there to act with."
+
+[agora]
+pedido = "Put the three levels into a table of rules: 14.4 over 1 hour and 5 minutes, `wake`; 6 over 6 hours and 30 minutes, `wake`; 1 over 3 days and 6 hours, `task`. Write the function that returns the first rule that applies, or `nothing`, and show in how many days the budget would run out at the pace of the last hour."
+dica = "Keep the burn rates in a dictionary by window. A rule applies when both its windows are over the limit. The days are 30 divided by the burn rate."
+solucao = '''
+RULES = [("wake", "1h", "5m", 14.4), ("wake", "6h", "30m", 6), ("task", "3d", "6h", 1)]
+
+def decide(b):
+    for action, long, short, limit in RULES:
+        if b[long] > limit and b[short] > limit:
+            return action
+    return "nothing"
+
+situations = {
+    "outage": {"5m": 20, "30m": 20, "1h": 20, "6h": 4, "3d": 0.4},
+    "leak": {"5m": 3, "30m": 3, "1h": 3, "6h": 3, "3d": 3},
+    "resolved": {"5m": 0, "30m": 5, "1h": 16, "6h": 3, "3d": 0.3},
+}
+for name, b in situations.items():
+    print(f"{name}: {decide(b)}. At this pace, {30 / b['1h']:.1f} days")
+'''
+explica = "The outage wakes someone: the month would be gone in a day and a half. The leak becomes a task: there are ten days. The resolved case still shows 16 for the last hour, but the short window at zero holds the alarm back."
+
+[lembrar]
+resumo = "Burn rate = failure rate divided by the budget. High in two windows, wake someone; low and long, open a task."
+[[lembrar.perguntas]]
+p = "What does a burn rate of 1 mean?"
+r = "Spending is exactly at the pace of the target: the budget runs out on the last day of the window."
+[[lembrar.perguntas]]
+p = "What is the short window for?"
+r = "To confirm that the problem is still happening. That way the alarm stops a few minutes after the fix, and not an hour later."
+[[lembrar.perguntas]]
+p = "Why does this rule fail for a service with few requests?"
+r = "With 10 requests an hour, one failure is already a 10% error rate, a burn rate of 100. The number is high and the event is small. You need to combine services, lengthen the window or review the target."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 5: Alerting on SLOs"
+url = "https://sre.google/workbook/alerting-on-slos/"
+apoia = "The definition of burn rate, the long and short windows and the starting values 14.4, 6 and 1 for a 99.9% target."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 6: Monitoring Distributed Systems"
+url = "https://sre.google/sre-book/monitoring-distributed-systems/"
+apoia = "Every page that wakes someone up needs to be urgent and to call for an action."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zhao and others (2020), Understanding and handling alert storm for online service systems"
+url = "https://doi.org/10.1145/3377813.3381363"
+apoia = "A study with real alerts: many alerts at once get in the way of whoever needs to find the failure. DOI 10.1145/3377813.3381363."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "The same level can drop slowly or fast"
+como = "Illustration. Both tanks hold the same water. On the left a tap drips; on the right a pipe has burst. The drops show the difference in speed."
+alt = "Two water tanks at the same level: one loses water in drops and calls for a task, the other loses it in a jet and calls for someone now"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#1f4f86"><path d="M42 92h116v46H42zM242 92h116v46H242z"/></g><g fill="none" stroke="#a9bdd3" stroke-width="4"><path d="M40 50l4 90h112l4-90M240 50l4 90h112l4-90"/></g><g stroke="#6aaeff" stroke-width="3"><path d="M42 92h116M242 92h116"/></g><g fill="#a9bdd3"><rect x="32" y="42" width="136" height="10" rx="4"/><rect x="232" y="42" width="136" height="10" rx="4"/><path d="M92 140h16v14H92zM280 140h40v14h-40z"/></g><g fill="#6aaeff"><circle cx="100" cy="164" r="5"/><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 158V200"/></circle><path d="M284 154h32l8 48h-48z" opacity=".85"/></g><g fill="#d6e8ff"><circle class="pulso" r="4"><animateMotion dur=".9s" repeatCount="indefinite" path="M292 156L288 200"/></circle><circle class="pulso" r="4"><animateMotion dur=".9s" begin="-.45s" repeatCount="indefinite" path="M308 156L312 200"/></circle></g><g text-anchor="middle" font-size="18" font-weight="700"><text x="100" y="226" fill="#34d399">burn rate 3</text><text x="300" y="226" fill="#fb8b8b">burn rate 15</text></g><g text-anchor="middle" font-size="16" fill="#cbd5e1"><text x="100" y="248">open a task</text><text x="300" y="248">wake someone</text></g></svg>
+'''
+[[visuais]]
+id = "janelas"
+secao = "linhas"
+titulo = "The short window makes the alarm stop early"
+como = "Time runs from left to right. The failure lasts from the start until the fix. The blue line is the last hour; the pink one, the last five minutes. The alarm goes off only in the yellow band, where both are over the dashed limit."
+alt = "The line for the last hour rises and stays high after the fix; the one for the last five minutes drops soon; the alarm goes off only while both are above 14.4"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="152" y="40" width="68" height="170" fill="#facc15" opacity=".22"/><text x="186" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">alarm</text><path d="M40 210H388M40 40V210" stroke="#64748b" stroke-width="2"/><path d="M40 150H388" stroke="#e6edf3" stroke-width="2" stroke-dasharray="7 5"/><text x="384" y="143" text-anchor="end" font-size="15" fill="#e6edf3">limit 14.4</text><path d="M40 210L60 210L80 60H200L225 210H388" fill="none" stroke="#f472b6" stroke-width="3.5"/><path d="M40 210L60 210L200 119H388" fill="none" stroke="#6aaeff" stroke-width="3.5"/><text x="90" y="54" font-size="15" fill="#f472b6">5 min</text><text x="384" y="111" text-anchor="end" font-size="15" fill="#6aaeff">1 hour</text><path d="M60 210V218M200 210V218" stroke="#a9b7c6" stroke-width="2"/><g font-size="15" fill="#a9b7c6"><text x="60" y="236" text-anchor="middle">starts</text><text x="210" y="236" text-anchor="middle">fix</text><text x="384" y="258" text-anchor="end">time</text></g></svg>
+'''

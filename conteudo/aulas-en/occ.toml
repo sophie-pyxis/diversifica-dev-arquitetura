@@ -1,0 +1,233 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Delta, nobody locks the table in order to write. Each writer prepares a change and checks only at the end whether someone changed the same files first. If so, the write fails and has to be redone with the new data."
+imagine = """
+In the hallway of a block of flats there is a nail for each rota sheet: sheet 1, sheet 2, sheet 3. A new sheet always goes on the next empty nail.
+
+Ana and Bento copy sheet 1 and take it home. Each of them changes Monday. Ana comes back first and hangs sheet 2. When Bento arrives, nail 2 is taken. He has to read Ana's sheet before going on: if she changed the same Monday, his version is no longer any use.
+"""
+
+[preveja]
+intro = """
+Two people open the same table at version 0. Stall 1 at the market has 10 places. Ana books 3. Then Bento tries to book 4, still holding the old snapshot.
+
+This way of working is called **optimistic concurrency control**: it bets that there will be no conflict and checks at the end.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import CommitFailedError
+
+write_deltalake("market", pa.table({"stall": [1, 2], "places": [10, 10]}))
+ana = DeltaTable("market")
+bento = DeltaTable("market")
+ana.update(predicate="stall = 1", updates={"places": "places - 3"})
+try:
+    bento.update(predicate="stall = 1", updates={"places": "places - 4"})
+except CommitFailedError:
+    print("Bento: someone wrote before me")
+final = DeltaTable("market").to_pyarrow_table(engine="datafusion").sort_by("stall")
+print("places:", final["places"].to_pylist())
+'''
+pergunta = "How many places does stall 1 show at the end: 3, 6 or 7?"
+resposta = "It shows 7. Ana's booking counted: 10 - 3. Bento's was refused as a whole. Had Delta accepted it, the stall would show 6, and Ana's booking would have vanished."
+
+[rodar]
+intro = "Look at the Disk box on line 8 and on line 10. Only one new commit appears. Bento's attempt does not become a version."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "It builds the market table."
+[[linhas]]
+n = 2
+faz = "Brings in the Delta pieces."
+porque = "Each `DeltaTable` remembers the version at which it was opened."
+[[linhas]]
+n = 3
+faz = "Brings in the error for a refused commit."
+porque = "So that you handle only the conflict and let other errors show."
+[[linhas]]
+n = 5
+faz = "Creates the table with two stalls in one file."
+porque = "Both rows live in the same file. This will matter in the challenge."
+[[linhas]]
+n = 6
+faz = "Ana opens the table at version 0."
+porque = "It is the copy she takes home."
+[[linhas]]
+n = 7
+faz = "Bento opens the same version 0."
+porque = "Nobody had to wait. Reading locks nothing."
+[[linhas]]
+n = 8
+faz = "Ana books 3 places and creates version 1."
+porque = "The old file leaves the list and a new one comes in, with 7 places at stall 1."
+[[linhas]]
+n = 9
+faz = "Opens a block that can take a refusal."
+porque = "A conflict is a normal event when several people write."
+[[linhas]]
+n = 10
+faz = "Bento tries to book 4 places with the snapshot of version 0."
+porque = "He works out 10 - 4 and, before publishing, the package sees that version 1 already exists and has swapped the file he read."
+[[linhas]]
+n = 11
+faz = "Catches the refusal."
+porque = "The commit failed as a whole. The table was not left half done."
+[[linhas]]
+n = 12
+faz = "Reports the conflict."
+porque = "Reporting is only the start. At work, this is the place to try again."
+[[linhas]]
+n = 13
+faz = "Reads the current state, in stall order."
+porque = "A fresh read gets the latest version."
+[[linhas]]
+n = 14
+faz = "Shows the places at both stalls."
+porque = "Stall 2 still has 10. Stall 1 has the result of a single booking."
+
+[quebre]
+intro = "The same conflict, in a program that never considered it."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("market", pa.table({"stall": [1, 2], "places": [10, 10]}))
+ana, bento = DeltaTable("market"), DeltaTable("market")
+ana.update(predicate="stall = 1", updates={"places": "places - 3"})
+bento.update(predicate="stall = 1", updates={"places": "places - 4"})
+'''
+ler = """
+The message says `Commit failed: a concurrent transactions added new data` and asks you to redo the operation with the new data. That is what we should do.
+
+It also suggests lowering the isolation level. Be careful: that does not fix the cause. Bento's sum used an old number.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import CommitFailedError
+
+write_deltalake("market", pa.table({"stall": [1, 2], "places": [10, 10]}))
+ana, bento = DeltaTable("market"), DeltaTable("market")
+ana.update(predicate="stall = 1", updates={"places": "places - 3"})
+for attempt in range(1, 4):
+    try:
+        bento.update(predicate="stall = 1", updates={"places": "places - 4"})
+        print("booked on attempt", attempt)
+        break
+    except CommitFailedError:
+        bento = DeltaTable("market")
+final = bento.to_pyarrow_table(engine="datafusion").sort_by("stall")
+print("places:", final["places"].to_pylist())
+'''
+porque = "The key is to open the table again before repeating. The second attempt works out 7 - 4 and arrives at 3. The number of attempts has a limit, so that a constant conflict shows up instead of running for ever."
+
+[agora]
+pedido = "Show two cases in which both people write **without** a conflict, even with the old snapshot: both only append rows; and each changes a stall that is in a different file."
+dica = "To append, pass the open table to `write_deltalake(ana, data, mode=\"append\")`. To split into files, write each stall in its own commit."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def stall(number):
+    return pa.table({"stall": [number], "places": [10]})
+
+write_deltalake("market", stall(1))
+ana, bento = DeltaTable("market"), DeltaTable("market")
+write_deltalake(ana, stall(2), mode="append")
+write_deltalake(bento, stall(3), mode="append")
+print("after the appends:", DeltaTable("market").count(), "stalls")
+
+ana, bento = DeltaTable("market"), DeltaTable("market")
+ana.update(predicate="stall = 1", updates={"places": "places - 3"})
+bento.update(predicate="stall = 2", updates={"places": "places - 4"})
+final = DeltaTable("market").to_pyarrow_table(engine="datafusion").sort_by("stall")
+print("places:", final["places"].to_pylist())
+'''
+explica = "Someone who only appends has read nothing that could have changed. And changes in different files do not cross. The conflict here is per **file**: with both stalls in the same file, even changing different stalls would fail. On Databricks, under certain conditions, the check goes down to the row."
+
+[lembrar]
+resumo = "Prepare, check, publish. If you lost your turn, read again and redo it."
+[[lembrar.perguntas]]
+p = "What guarantees that only one of the two creates version 11?"
+r = "Creating the file `11.json` succeeds only if it does not exist yet. The storage has to offer that operation, or a separate service has to coordinate it."
+[[lembrar.perguntas]]
+p = "A long delete and an insert start together, and the insert finishes first. Does the delete fail?"
+r = "It depends on the isolation level. On Databricks, with the default `WriteSerializable`, it completes and the new rows stay. With `Serializable`, it fails and has to be redone. `deltalake` 1.7, used here, refuses it too."
+[[lembrar.perguntas]]
+p = "Your job fails with a conflict every night. Does retrying fix it?"
+r = "It hides it. Look in the history for who writes at the same time. Separate the schedules, the files or the partitions. Retrying is for the rare conflict."
+[[lembrar.perguntas]]
+p = "Is Delta the best choice for selling tickets with thousands of bookings per second?"
+r = "Generally not. Each booking would become a commit, and the rate of commits is limited by the time it takes to create a file in the log. A transactional database handles the contest row by row."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, has a load of changes every 5 minutes and a daily correction on the same table. The decision is to handle a conflict with up to three new attempts, always rereading the table, and to move the correction to a quiet hour. The price is that a load may take twice as long when it loses its turn."
+validade = """
+Review this if more than 1 in 20 loads needs a new attempt, a limit the team chose for this case. By then conflict is no longer rare, and the optimistic bet becomes expensive.
+
+Review it too if the operation cannot be repeated safely. In that case, sort out the repetition first.
+"""
+[[arquitetura.opcoes]]
+nome = "Retry, with a limit and a fresh read"
+ganha = "Nobody waits when there is no conflict."
+custa = "Work is redone when there is."
+motivo = "Chosen: there are few writes per hour and they rarely touch the same files."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A queue with a single program that writes"
+ganha = "The conflict disappears, because there is only one hand."
+custa = "One more part to operate, and it becomes a bottleneck."
+motivo = "Refused for now: it is the way out if conflicts become routine."
+[[arquitetura.opcoes]]
+nome = "Lower the isolation so that the write goes through"
+ganha = "The error disappears from the screen."
+custa = "A change worked out from old data can get in."
+motivo = "Refused: with amounts of money, silence is worse than an error."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kung and Robinson (1981), On optimistic methods for concurrency control"
+url = "https://doi.org/10.1145/319566.319567"
+apoia = "The idea of working without locks and checking before confirming, for when conflicts are rare. DOI 10.1145/319566.319567."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake: concurrency control"
+url = "https://docs.delta.io/concurrency-control/"
+apoia = "The three stages, read, write and validate, and the kinds of conflict."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: isolation levels"
+url = "https://docs.databricks.com/aws/en/optimizations/isolation/isolation-levels"
+apoia = "The default `WriteSerializable` and the case of a delete and an insert at the same time. Page updated on 23 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: row-level concurrency"
+url = "https://docs.databricks.com/aws/en/optimizations/isolation/row-level-concurrency"
+apoia = "The conditions for conflicts to be per row: a table without partitions, with deletion vectors, and version 14.3 LTS or newer. Page updated on 23 December 2026."
+
+[[visuais]]
+id = "pregos"
+secao = "imagine"
+titulo = "Nail 2 takes only one sheet"
+como = "Illustration. Ana has already hung sheet 2. Bento is holding another sheet 2 and finds the nail taken. He will have to read hers before preparing sheet 3."
+alt = "A board with three numbered nails. Nails 1 and 2 hold sheets, and nail 3 is empty. On the right, a person holds another sheet with the number 2 and a red cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="14" y="24" width="262" height="150" rx="8" fill="#8a5a35"/><rect x="24" y="34" width="242" height="130" fill="#b98a57"/><g><rect x="36" y="58" width="62" height="84" rx="3" fill="#f3ead2"/><rect x="114" y="58" width="62" height="84" rx="3" fill="#f3ead2"/><g stroke="#a9987a" stroke-width="3"><path d="M44 104h46M44 116h46M44 128h30M122 116h46M122 128h30"/></g><path d="M122 104h46" stroke="#34a06f" stroke-width="5"/><g font-size="24" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="67" y="92">1</text><text x="145" y="92">2</text></g></g><g fill="#cbd5e1" stroke="#1d2630" stroke-width="1.5"><circle cx="67" cy="54" r="6"/><circle cx="145" cy="54" r="6"/><circle cx="223" cy="54" r="6"/></g><text x="223" y="92" font-size="24" fill="#6b4428" text-anchor="middle">3</text><text x="145" y="196" font-size="16" fill="#34d399" text-anchor="middle">Ana's sheet</text><g><circle cx="338" cy="92" r="20" fill="#c98f63"/><path d="M318 90q0-24 20-24t20 24q-8-12-20-12t-20 12z" fill="#2b1d14"/><path d="M306 190v-40q0-32 32-32t32 32v40z" fill="#6aaeff"/><path d="M314 140l-22 14" stroke="#c98f63" stroke-width="10" stroke-linecap="round"/></g><g class="move"><rect x="252" y="124" width="50" height="66" rx="3" fill="#f3ead2" stroke="#fb8b8b" stroke-width="3"/><text x="277" y="152" font-size="22" font-weight="700" fill="#1d2630" text-anchor="middle">2</text><path d="M268 164l18 16M286 164l-18 16" stroke="#d14545" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;-12 -6;0 0" dur="2.6s" repeatCount="indefinite"/></g><text x="318" y="216" font-size="16" fill="#fb8b8b" text-anchor="middle">Bento: taken</text></svg>
+'''
+[[visuais]]
+id = "disputa"
+secao = "linhas"
+titulo = "Whoever arrives later checks before publishing"
+como = "Sequence. Time runs downwards. Both read the same version, and the refusal appears only at the last stage."
+alt = "Sequence between Ana, the log and Bento: both read version 0; Ana creates version 1; Bento tries to create version 1 and gets a conflict"
+spec = '''{"type":"sequence","title":"","represents":"two writes from the same version","width":640,"tipos":{"app":"Person","platform":"Record","external":"Other person"},"participants":[{"id":"a","label":"Ana","kind":"app"},{"id":"l","label":"_delta_log","kind":"platform"},{"id":"b","label":"Bento","kind":"external"}],"messages":[{"from":"a","to":"l","label":"reads version 0","kind":"sync"},{"from":"b","to":"l","label":"reads version 0","kind":"sync"},{"from":"a","to":"l","label":"creates 1.json","kind":"sync"},{"from":"b","to":"l","label":"tries 1.json","kind":"sync"},{"from":"l","to":"b","label":"conflict","kind":"return"}]}'''
+[[visuais]]
+id = "pares"
+secao = "lembrar"
+titulo = "What reads can conflict; what only appends cannot"
+como = "Map of two operations at the same time, with the Databricks default and without row-level checks. An empty cell means they never conflict. A cell with 1 means they can."
+alt = "Map: the cells for insert with insert and insert with change are empty; only the cell for change with change holds the number 1"
+spec = '''{"type":"heatmap","title":"","represents":"possible conflict between pairs","rows":["Insert","Change or delete"],"cols":["Insert","Change or delete"],"values":[[0,0],[0,1]]}'''

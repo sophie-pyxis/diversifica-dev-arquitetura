@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um arquivo Parquet guarda, no fim, o menor e o maior valor de cada pedaço. Quem lê consulta esse resumo e pula os pedaços que não podem ter a resposta. Isso só funciona se valores parecidos estiverem juntos."
+imagine = """
+Um arquivo histórico guarda fotos em caixas de papelão. Em cada caixa há uma etiqueta: "de 1990 a 1992". Se você procura uma foto de 1997, lê a etiqueta e nem abre a caixa.
+
+Agora imagine que alguém guardou as fotos na ordem em que chegaram. Toda etiqueta diz "de 1990 a 1999". As etiquetas continuam certas, mas já não ajudam: você abre todas as caixas.
+"""
+
+[preveja]
+intro = """
+Um arquivo Parquet é dividido em **grupos de linhas**. Dentro de cada grupo, cada coluna fica guardada junta. No fim do arquivo vem o **rodapé**, com o mínimo e o máximo de cada coluna em cada grupo.
+
+O código grava as mesmas 1.000 fotos duas vezes, em 10 grupos de 100. Primeiro com os anos misturados, depois em ordem.
+"""
+codigo = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def grupos_a_ler(anos, procurado):
+    arquivo = io.BytesIO()
+    fotos = pa.table({"ano": anos, "foto": range(len(anos))})
+    pq.write_table(fotos, arquivo, row_group_size=100)
+    rodape = pq.ParquetFile(arquivo).metadata
+    grupos = [rodape.row_group(g).column(0).statistics for g in range(rodape.num_row_groups)]
+    return sum(grupo.min <= procurado <= grupo.max for grupo in grupos)
+
+misturados = list(range(1990, 2000)) * 100
+print("misturado:", grupos_a_ler(misturados, 1997), "de 10 grupos")
+print("em ordem:", grupos_a_ler(sorted(misturados), 1997), "de 10 grupos")
+'''
+pergunta = "Com os anos misturados, quantos dos 10 grupos podem ter uma foto de 1997: 1, 5 ou 10?"
+resposta = "Os 10. Os anos se repetem de 1990 a 1999, então todo grupo tem mínimo 1990 e máximo 1999, e 1997 cabe em todos. Em ordem, cada grupo tem um ano só, e resta 1 grupo para ler."
+
+[rodar]
+intro = "As duas gravações têm as mesmas fotos e o mesmo tipo de rodapé. Compare os dois números na tela: a única diferença é a ordem das linhas."
+
+[[linhas]]
+n = 1
+faz = "Traz `io`, que cria arquivos na memória."
+porque = "O conteúdo é o mesmo que iria para o disco. Assim a aula não deixa arquivos para trás."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow, que monta a tabela."
+porque = "Ele guarda os dados por coluna, como o Parquet."
+[[linhas]]
+n = 3
+faz = "Traz a parte do PyArrow que lê e grava Parquet."
+porque = "É ela que calcula o mínimo e o máximo na gravação."
+[[linhas]]
+n = 5
+faz = "Cria uma função que recebe os anos e o ano procurado."
+porque = "A mesma medida vai rodar nas duas ordens, e a comparação fica justa."
+[[linhas]]
+n = 6
+faz = "Abre um arquivo vazio na memória."
+porque = "Cada chamada começa do zero."
+[[linhas]]
+n = 7
+faz = "Monta a tabela com o ano e o número de cada foto."
+porque = "O ano é a coluna 0. É nela que vamos procurar."
+[[linhas]]
+n = 8
+faz = "Grava em grupos de 100 linhas."
+porque = "Mil linhas viram 10 grupos. O tamanho aqui é minúsculo, para caber na aula: a documentação do Parquet recomenda grupos de 512 MB a 1 GB."
+[[linhas]]
+n = 9
+faz = "Lê só o rodapé."
+porque = "Nenhuma foto foi lida até aqui. O leitor decide com o resumo na mão."
+[[linhas]]
+n = 10
+faz = "Pega as estatísticas da coluna 0 em cada grupo."
+porque = "Cada item tem `min` e `max`, a etiqueta da caixa."
+[[linhas]]
+n = 11
+faz = "Conta os grupos em que o ano procurado cabe entre o mínimo e o máximo."
+porque = "`True` vale 1 na soma. O grupo que passa só **pode** ter o ano. O que não passa com certeza não tem."
+[[linhas]]
+n = 13
+faz = "Repete 100 vezes a lista de 1990 a 1999."
+porque = "É o que acontece quando os dados chegam de várias fontes, sem ordem."
+[[linhas]]
+n = 14
+faz = "Mede com os anos misturados."
+porque = "As estatísticas existem e não eliminam nada."
+[[linhas]]
+n = 15
+faz = "Mede com os mesmos anos em ordem."
+porque = "Agora cada grupo cobre uma faixa estreita, e nove são pulados."
+
+[quebre]
+intro = "A gravação caiu no meio, e alguém publicou o arquivo assim mesmo. O código corta o arquivo pela metade para imitar a queda."
+codigo = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+arquivo = io.BytesIO()
+pq.write_table(pa.table({"ano": [1990, 1997]}), arquivo)
+inteiro = arquivo.getvalue()
+metade = io.BytesIO(inteiro[: len(inteiro) // 2])
+print(pq.ParquetFile(metade).metadata.num_rows)
+'''
+ler = """
+A mensagem diz `Parquet magic bytes not found in footer`. Todo arquivo Parquet começa e termina com as quatro letras `PAR1`. O leitor foi direto ao fim, não achou as letras e parou.
+
+O rodapé fica no fim de propósito: quem grava só conhece os mínimos, os máximos e os tamanhos depois de gravar tudo. Por isso um arquivo pela metade não tem rodapé, e metade dos dados não serve para nada.
+"""
+conserto = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+arquivo = io.BytesIO()
+pq.write_table(pa.table({"ano": [1990, 1997]}), arquivo)
+inteiro = arquivo.getvalue()
+if inteiro[-4:] == b"PAR1":
+    print(pq.ParquetFile(io.BytesIO(inteiro)).metadata.num_rows, "linhas")
+'''
+porque = "Publique o arquivo só depois que a gravação terminou. A conferência das quatro letras pega o arquivo cortado, mas não prova que os dados estão certos. Uma tabela com log resolve melhor: o arquivo só entra na tabela quando o commit acontece."
+
+[agora]
+pedido = "Grave as fotos em ordem de ano e leia do arquivo **só** os grupos que podem ter 1997. Mostre quantas linhas foram lidas e quantas são mesmo de 1997."
+dica = "`ParquetFile(arquivo).read_row_groups([3, 4])` lê só os grupos 3 e 4."
+solucao = '''
+import io
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+anos = sorted(list(range(1990, 2000)) * 100)
+arquivo = io.BytesIO()
+pq.write_table(pa.table({"ano": anos}), arquivo, row_group_size=150)
+leitor = pq.ParquetFile(arquivo)
+escolhidos = []
+for g in range(leitor.metadata.num_row_groups):
+    resumo = leitor.metadata.row_group(g).column(0).statistics
+    if resumo.min <= 1997 <= resumo.max:
+        escolhidos.append(g)
+lidas = leitor.read_row_groups(escolhidos)["ano"].to_pylist()
+print("grupos lidos:", escolhidos)
+print("linhas lidas:", len(lidas), "| de 1997:", lidas.count(1997))
+'''
+explica = "Com grupos de 150 linhas, o ano de 1997 atravessa dois grupos. O programa leu 300 linhas para achar 100. O resumo elimina grupos inteiros; dentro do grupo que sobra, ainda é preciso filtrar linha por linha."
+
+[lembrar]
+resumo = "O resumo diz o que dá para pular. A ordem dos dados decide se há algo para pular."
+[[lembrar.perguntas]]
+p = "Por que o rodapé fica no fim do arquivo?"
+r = "Porque os tamanhos, as posições e as estatísticas só são conhecidos depois da gravação. Assim o arquivo é escrito em uma passada só."
+[[lembrar.perguntas]]
+p = "O mínimo é 1990 e o máximo é 1999. O grupo tem 1997?"
+r = "Não dá para saber. O valor cabe na faixa, então é preciso ler o grupo. A estatística só dá certeza quando o valor fica de fora."
+[[lembrar.perguntas]]
+p = "Existe resumo menor do que o do grupo de linhas?"
+r = "Existe. O índice de páginas é opcional e guarda o mínimo e o máximo de cada página, um pedaço ainda menor da coluna. Quem lê precisa saber usá-lo."
+[[lembrar.perguntas]]
+p = "Mil arquivos pequenos com estatísticas perfeitas são uma boa ideia?"
+r = "Não. Cada arquivo tem um rodapé para buscar, e cada busca em armazenamento de objetos tem um custo fixo. É um dos motivos para o Delta copiar as estatísticas para o log."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Parquet: o formato do arquivo"
+url = "https://parquet.apache.org/docs/file-format/"
+apoia = "As letras `PAR1`, a ordem dos blocos e o rodapé gravado depois dos dados."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Parquet: o índice de páginas"
+url = "https://parquet.apache.org/docs/file-format/pageindex/"
+apoia = "O resumo opcional por página, para pular pedaços menores que um grupo."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeng e outros (2023), An Empirical Evaluation of Columnar Storage Formats"
+url = "https://doi.org/10.14778/3626292.3626298"
+apoia = "Uma avaliação por dentro dos formatos Parquet e ORC, com medições de leitura e de espaço. DOI 10.14778/3626292.3626298."
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik e outros (2010), Dremel: interactive analysis of web-scale datasets"
+url = "https://doi.org/10.14778/1920841.1920886"
+apoia = "A representação em colunas para registros com campos dentro de campos. DOI 10.14778/1920841.1920886."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "A etiqueta só ajuda quando a caixa tem um período curto"
+como = "Ilustração. Em cima, as fotos estão em ordem e só uma caixa é aberta para achar 1997. Embaixo, toda etiqueta cobre todos os anos, e as três caixas são abertas."
+alt = "Duas prateleiras com três caixas de fotos cada uma. Na de cima, as etiquetas são 90 a 92, 93 a 95 e 96 a 99, e só a última está aberta. Na de baixo, as três etiquetas dizem 90 a 99 e todas estão abertas"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><text x="20" y="26" font-size="16" fill="#e6edf3">em ordem: abre 1 caixa</text><text x="20" y="156" font-size="16" fill="#e6edf3">misturado: abre as 3</text><g fill="#8a5a35"><rect x="14" y="120" width="372" height="8"/><rect x="14" y="250" width="372" height="8"/></g><g fill="#b98a57" stroke="#7a5630" stroke-width="2"><rect x="28" y="62" width="100" height="58"/><rect x="150" y="62" width="100" height="58"/><rect x="272" y="62" width="100" height="58"/><rect x="28" y="192" width="100" height="58"/><rect x="150" y="192" width="100" height="58"/><rect x="272" y="192" width="100" height="58"/></g><g fill="#946b3d" stroke="#7a5630" stroke-width="2"><path d="M24 50h108v14H24zM146 50h108v14H146z"/><path d="M272 62l-14-16h36l12 16zM372 62l14-16h-36l-12 16z"/><path d="M28 192l-12-16h34l12 16zM128 192l12-16h-34l-12 16zM150 192l-6-16h30l12 16zM250 192l6-16h-30l-12 16zM272 192l-12-16h34l12 16zM372 192l12-16h-34l-12 16z"/></g><g><rect x="306" y="36" width="32" height="26" fill="#e6edf3" transform="rotate(-6 322 50)"/><circle cx="321" cy="47" r="6" fill="#f472b6"/><path d="M311 60q10-14 21-2z" fill="#6aaeff"/></g><g fill="#f3ead2"><rect x="40" y="80" width="76" height="26" rx="3"/><rect x="162" y="80" width="76" height="26" rx="3"/><rect x="284" y="80" width="76" height="26" rx="3"/><rect x="40" y="210" width="76" height="26" rx="3"/><rect x="162" y="210" width="76" height="26" rx="3"/><rect x="284" y="210" width="76" height="26" rx="3"/></g><g font-size="17" font-weight="700" fill="#1d2630" text-anchor="middle"><text x="78" y="99">90 a 92</text><text x="200" y="99">93 a 95</text><text x="322" y="99">96 a 99</text><text x="78" y="229">90 a 99</text><text x="200" y="229">90 a 99</text><text x="322" y="229">90 a 99</text></g></svg>
+'''
+[[visuais]]
+id = "bytes"
+secao = "linhas"
+titulo = "O leitor começa pelo fim do arquivo"
+como = "Corte do arquivo, do primeiro byte (em cima) ao último (embaixo). Siga os números: 1, o leitor lê o rodapé; 2, ele salta direto para o grupo que interessa."
+alt = "Um arquivo em pé com as letras PAR1 no topo, três grupos de linhas com as colunas ano e foto, o rodapé com mínimos e máximos e PAR1 no fim. Uma seta sai do rodapé e aponta só para o terceiro grupo"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g stroke-width="2"><rect x="24" y="14" width="230" height="26" rx="4" fill="#322a46" stroke="#c084fc"/><g fill="#1b2430" stroke="#64748b"><rect x="24" y="48" width="230" height="52" rx="4"/><rect x="24" y="108" width="230" height="52" rx="4"/></g><rect x="24" y="168" width="230" height="52" rx="4" fill="#173a30" stroke="#34d399" stroke-width="3"/><rect x="24" y="228" width="230" height="56" rx="4" fill="#3b3417" stroke="#facc15" stroke-width="3"/><rect x="24" y="292" width="230" height="26" rx="4" fill="#322a46" stroke="#c084fc"/></g><g stroke="#64748b"><path d="M139 72v22M139 132v22M139 192v22"/></g><g font-size="15" fill="#e6edf3"><text x="118" y="32" fill="#d8b4fe" font-weight="700">PAR1</text><text x="118" y="310" fill="#d8b4fe" font-weight="700">PAR1</text><text x="34" y="66">grupo 0</text><text x="34" y="126">grupo 1</text><text x="34" y="186" font-weight="700">grupo 2</text><text x="34" y="248" font-weight="700" fill="#facc15">rodapé</text><text x="34" y="272">mínimo, máximo, posição</text></g><g font-size="15" fill="#a9b7c6"><text x="60" y="90">ano</text><text x="170" y="90">foto</text><text x="60" y="150">ano</text><text x="170" y="150">foto</text><text x="60" y="210">ano</text><text x="170" y="210">foto</text><text x="290" y="80">pulado</text><text x="290" y="140">pulado</text></g><path d="M254 262H322V196H262" fill="none" stroke="#facc15" stroke-width="3"/><path d="M270 189v14l-14-7z" fill="#facc15"/><g><circle cx="372" cy="262" r="14" fill="#facc15"/><text x="372" y="268" text-anchor="middle" font-size="17" font-weight="700" fill="#14181d">1</text><circle cx="372" cy="196" r="14" fill="#34d399"/><text x="372" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#14181d">2</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M254 262H322V196H262"/></circle></svg>
+'''
+[[visuais]]
+id = "contagem"
+secao = "lembrar"
+titulo = "Mesmos dados, mesma consulta: 10 grupos contra 1"
+como = "Barras. A altura é o número de grupos que o leitor precisa abrir para achar 1997. São os valores impressos pelo programa."
+alt = "Gráfico de barras: misturado, 10 grupos; em ordem, 1 grupo"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"grupos abertos para achar 1997","x":["Misturado","Em ordem"],"series":[{"name":"Grupos lidos","values":[10,1]}]}'''

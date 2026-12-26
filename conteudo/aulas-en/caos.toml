@@ -1,0 +1,216 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A chaos experiment causes a small, controlled failure to test a hypothesis: the service stays well without this part. What sets it apart from an accident is the measurement, the limited reach and an agreed point to stop."
+imagine = """
+The school holds a fire drill. Everyone knows it is a drill, the date was agreed, there are people on the stairs and a whistle ends everything if someone gets hurt.
+
+During the drill, they find out that the back door sticks. It was already sticking before. The difference is that they found out on a calm Tuesday, and not in the middle of the smoke.
+"""
+
+[preveja]
+intro = "This code is a model: there is no network, no servers and no real traffic. The failure affects 1 in every 20 requests, and the test stops at the fifth error."
+codigo = '''
+def serve(stock_up, plan_b):
+    if stock_up:
+        return "current number"
+    return "last known number" if plan_b else "error"
+
+def experiment(plan_b, limit=5):
+    errors = 0
+    for request in range(1, 1001):
+        in_group = request % 20 == 0
+        answer = serve(not in_group, plan_b)
+        errors += answer == "error"
+        if errors == limit:
+            return f"stopped at request {request}"
+    return f"ran to the end, {errors} errors"
+
+print("with plan B:", experiment(True))
+print("without plan B:", experiment(False))
+'''
+pergunta = "Without a plan B, at which request does the test stop: 5, 100 or 1000?"
+resposta = "At 100. Only requests 20, 40, 60, 80 and 100 feel the failure, and the fifth error ends everything. With a plan B, 50 requests go through the failure and none becomes an error."
+
+[rodar]
+intro = "Compare the two outputs. In the first, the failure is there and nobody outside notices. In the second, the error limit ends the test."
+
+[[linhas]]
+n = 1
+faz = "Creates the pretend service."
+porque = "It imitates a shop that asks stock before answering."
+[[linhas]]
+n = 2
+faz = "Checks whether stock is up."
+porque = "It is the part the experiment will take down."
+[[linhas]]
+n = 3
+faz = "Answers with the current number."
+porque = "This is the normal path."
+[[linhas]]
+n = 4
+faz = "Answers with the last known number or with an error."
+porque = "The plan B is what is being tested, and not stock."
+[[linhas]]
+n = 6
+faz = "Creates the experiment, with a limit of five errors."
+porque = "The limit is chosen beforehand. In the middle of the test, everyone wants to wait a little longer."
+[[linhas]]
+n = 7
+faz = "Starts counting errors."
+porque = "This is the measurement that says whether the service is still well."
+[[linhas]]
+n = 8
+faz = "Goes through a thousand requests."
+porque = "The numbers are invented for the lesson."
+[[linhas]]
+n = 9
+faz = "Picks one request in every 20."
+porque = "Only 5% of requests feel the failure. The other 95% serve as a comparison."
+[[linhas]]
+n = 10
+faz = "Serves the request, with stock down only for the chosen group."
+porque = "The failure is simulated in the call. Nothing has to be switched off for real."
+[[linhas]]
+n = 11
+faz = "Counts the error, if there was one."
+porque = "`True` is worth 1 in the sum."
+[[linhas]]
+n = 12
+faz = "Checks the limit at every request."
+porque = "Stopping is automatic. Nobody has to be watching the graph."
+[[linhas]]
+n = 13
+faz = "Ends and says where it stopped."
+porque = "Ending returns every request to the normal path."
+[[linhas]]
+n = 14
+faz = "If the limit was not reached, reports the end."
+porque = "A hypothesis that held raises confidence. It does not prove that nothing will fail."
+[[linhas]]
+n = 16
+faz = "Runs with a plan B."
+porque = "You expect nobody to notice."
+[[linhas]]
+n = 17
+faz = "Runs without a plan B."
+porque = "You expect the limit to contain the damage."
+
+[arquitetura]
+decisao = "The fictional shop, with 300,000 requests a day, starts in the test environment and takes to production only a hypothesis that passed there. In production it uses 1% of requests, during working hours, with the team present and an automatic stop. The price is a failure injection mechanism to maintain and about two days of work per experiment."
+validade = """
+The decision depends on an error budget with room to spare. If it runs out, experiments in production stop until the next window.
+
+It also does not suit parts with no way back, such as sending a payment. In those cases, stay in the test environment and in simulations with fictional data.
+"""
+[[arquitetura.opcoes]]
+nome = "Test first, then 1% in production"
+ganha = "Finds the plain faults cheaply and the rest with little harm."
+custa = "Two environments to prepare and a longer wait for the answer."
+motivo = "Chosen: the shop has a measurement, a way back and room in the budget."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only in the test environment"
+ganha = "No real person feels the failure."
+custa = "Traffic, size and settings differ from the real ones."
+motivo = "Turned down as a destination: passing there does not show how production behaves. It is the starting point."
+[[arquitetura.opcoes]]
+nome = "Switch off production servers without warning"
+ganha = "Shows the real reaction."
+custa = "Unlimited reach and a frightened team."
+motivo = "Turned down: with no hypothesis and no stop, that is an incident."
+
+[quebre]
+intro = "Someone was in a hurry and ran the experiment on every request, with no error limit. The plan B that everyone swore existed was not switched on."
+codigo = '''
+def experiment(slice, limit):
+    errors = 0
+    for request in range(1, 301):
+        if request % slice == 0:
+            errors += 1
+        if errors == limit:
+            break
+    return errors
+
+print("people with an error:", experiment(slice=1, limit=None))
+'''
+ler = """
+There are 300 requests and 300 errors. The command did not fail: it did what it was asked. `slice=1` takes everyone, and the count is never equal to `None`, so there is no stop.
+
+The lesson learnt would be the same with five errors. The other 295 people paid for nothing.
+"""
+conserto = '''
+def experiment(slice, limit):
+    errors = 0
+    for request in range(1, 301):
+        if request % slice == 0:
+            errors += 1
+        if errors == limit:
+            break
+    return errors
+
+print("people with an error:", experiment(slice=20, limit=5))
+'''
+porque = "Reach and stopping are not details: they are what makes this an experiment. A function that accepts running without a limit will run without a limit one day. It is worth rejecting `None` right at the entrance."
+
+[agora]
+pedido = "A slow part often does more damage than a stopped one. Inject **slowness**: stock takes 2000 ms instead of 50. Measure the percentage of requests answered within 300 ms, with no time limit and with a 200 ms limit followed by plan B. The hypothesis is to stay at 99% or more."
+dica = "With a time limit, the wait is the smaller of stock's delay and the limit. Add 20 ms for the shop's own work."
+solucao = '''
+def duration(delay, limit=None):
+    wait = delay if limit is None else min(delay, limit)
+    return 20 + wait
+
+requests = [2000 if n % 20 == 0 else 50 for n in range(1, 201)]
+for limit in (None, 200):
+    good = sum(duration(delay, limit) <= 300 for delay in requests)
+    share = good / len(requests)
+    print(f"limit {limit}: {share:.0%} within 300 ms, hypothesis: {share >= 0.99}")
+'''
+explica = "With no limit, 5% of requests get stuck and the hypothesis falls. With a limit and a plan B, all of them answer within 220 ms. The model does not show the most serious effect of real slowness: stuck requests hold connections and can bring down whoever is waiting."
+
+[lembrar]
+resumo = "A measure of normal, a hypothesis, a small failure, a stopping limit. Then fix what turned up."
+[[lembrar.perguntas]]
+p = "What is the steady state in an experiment?"
+r = "A measurement of the system's output that shows it is well, such as the percentage of requests served. You use something people feel, and not processor usage."
+[[lembrar.perguntas]]
+p = "When should you not run the experiment?"
+r = "When you already know it will fail: fix that first. Also when there is no measurement, no way to stop or no error budget left."
+[[lembrar.perguntas]]
+p = "Why reach production one day?"
+r = "Because real traffic, settings and size exist only there. You get there little by little, after passing in the test environment, with minimal reach and an automatic stop."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Basiri and others (2016), Chaos Engineering"
+url = "https://doi.org/10.1109/MS.2016.60"
+apoia = "The principles the Netflix team drew from its experiments on distributed systems. DOI 10.1109/MS.2016.60."
+[[fontes]]
+tipo = "cientifica"
+texto = "Basiri and others (2019), Automating Chaos Experiments in Production"
+url = "https://doi.org/10.1109/ICSE-SEIP.2019.00012"
+apoia = "A platform that generates and runs failure and slowness experiments in production. DOI 10.1109/ICSE-SEIP.2019.00012."
+[[fontes]]
+tipo = "tecnica"
+texto = "Principles of Chaos Engineering, March 2019 version"
+url = "https://principlesofchaos.org/"
+apoia = "The four steps of the experiment and the care taken to reduce its reach."
+
+[[visuais]]
+id = "treino"
+secao = "imagine"
+titulo = "The drill finds the stuck door before the fire does"
+como = "Illustration. People follow the exit arrow. The door on the right, with the red mark, is the fault the drill revealed. The whistle is the agreed way to stop."
+alt = "School corridor with an exit sign, three people walking, a stuck door with a red X and a whistle"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="206" width="400" height="54" fill="#0f1419"/><rect x="236" y="28" width="132" height="34" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="288" y="51" text-anchor="middle" font-size="18" font-weight="700" fill="#34d399">EXIT</text><path d="M326 45h22M341 38l8 7-8 7" fill="none" stroke="#34d399" stroke-width="3"/><rect x="288" y="80" width="80" height="126" fill="#6b5135" stroke="#a9b7c6" stroke-width="3"/><circle cx="300" cy="146" r="5" fill="#facc15"/><path d="M314 122l30 34M344 122l-30 34" stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"/><g><animateTransform attributeName="transform" type="translate" values="0 0;22 0;22 0;0 0" keyTimes="0;.5;.8;1" dur="4s" repeatCount="indefinite"/><g fill="#6aaeff"><circle cx="60" cy="122" r="14"/><path d="M42 178v-16q0-22 18-22t18 22v16z"/></g><g fill="#facc15"><circle cx="124" cy="116" r="14"/><path d="M106 178v-22q0-22 18-22t18 22v22z"/></g><g fill="#f472b6"><circle cx="188" cy="122" r="14"/><path d="M170 178v-16q0-22 18-22t18 22v16z"/></g><g stroke-width="7" stroke-linecap="round" fill="none"><path d="M54 178l-8 26M66 178l8 26" stroke="#6aaeff"/><path d="M118 178l-8 26M130 178l8 26" stroke="#facc15"/><path d="M182 178l-8 26M194 178l8 26" stroke="#f472b6"/></g></g><g fill="#cbd5e1"><circle cx="52" cy="54" r="18"/><path d="M52 36h44v14H64z"/></g><circle cx="52" cy="54" r="7" fill="#17202c"/><text x="106" y="60" font-size="17" fill="#e6edf3">whistle: stop</text><text x="328" y="234" text-anchor="middle" font-size="17" fill="#fb8b8b">stuck</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "linhas"
+titulo = "Each experiment is a lap of four steps"
+como = "Cycle. Start at the top and follow the arrows. The fix changes the system, and the next lap tests it again."
+alt = "Cycle with four steps: measure normal, predict, fail a little and fix"
+spec = '''
+{"type":"cycle","title":"","represents":"one lap of the experiment","width":640,"radius":110,"center":"with a stop","steps":[{"label":"Measure normal","sub":"before","kind":"env"},{"label":"Predict","sub":"hypothesis","kind":"app"},{"label":"Fail a little","sub":"5% of requests","kind":"risk"},{"label":"Fix","sub":"what turned up","kind":"gold"}]}
+'''

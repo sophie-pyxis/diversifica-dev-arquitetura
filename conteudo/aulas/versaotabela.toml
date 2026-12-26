@@ -1,0 +1,219 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Toda tabela Delta diz, no próprio log, o que um programa precisa entender para ler e para gravar. Quem não entende deve parar com um erro, em vez de devolver um resultado errado."
+imagine = """
+Um jogo de tabuleiro ganhou uma expansão. Agora algumas casas têm uma tampa preta, que significa "casa vazia, ignore a peça embaixo". Quem só conhece as regras antigas olha a mesa e conta peças que já saíram do jogo.
+
+A caixa resolve isso com um aviso: "para jogar, conheça a regra das tampas". Outras regras novas só importam para quem move as peças. Quem está assistindo entende a mesa sem elas.
+"""
+
+[preveja]
+intro = """
+A ação `protocol` traz dois números: a versão mínima de **leitor** e a versão mínima de **escritor**. A partir do leitor 3 e do escritor 7, os números dão lugar a uma lista de **recursos** com nome.
+
+O código cria três tabelas com os mesmos dados. A segunda liga o registro de mudanças. A terceira liga os **vetores de exclusão**: uma lista de linhas que devem ser ignoradas, guardada fora do arquivo de dados.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def exigencias(nome):
+    regra = DeltaTable(nome).protocol()
+    return regra.min_reader_version, regra.min_writer_version, regra.reader_features
+
+escolhas = {
+    "basica": {},
+    "mudancas": {"delta.enableChangeDataFeed": "true"},
+    "vetores": {"delta.enableDeletionVectors": "true"},
+}
+for nome, opcoes in escolhas.items():
+    write_deltalake(nome, pa.table({"casa": [1, 2]}), configuration=opcoes)
+    leitor, escritor, recursos = exigencias(nome)
+    print(f"{nome}: leitor {leitor}, escritor {escritor}, recursos de leitura {recursos}")
+'''
+pergunta = "Um programa antigo só conhece a versão 1 de leitor. Quantas das três tabelas ele pode ler: 1, 2 ou 3?"
+resposta = "Duas. A básica e a de mudanças pedem leitor 1. A de mudanças só exige mais de quem grava, escritor 4. A tabela com vetores pede leitor 3 e o recurso `deletionVectors`, então o programa antigo tem de recusar."
+
+[rodar]
+intro = "Compare as colunas leitor e escritor na tela. Uma opção pode mudar só o lado de quem grava ou os dois lados."
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Monta a tabela de exemplo."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "É o pacote que escolhe a versão do protocolo na criação."
+[[linhas]]
+n = 4
+faz = "Cria uma função que recebe o nome da tabela."
+porque = "Vamos fazer a mesma pergunta três vezes."
+[[linhas]]
+n = 5
+faz = "Abre a tabela e pega a regra."
+porque = "A ação `protocol` é o primeiro lugar a olhar quando um consumidor para de ler."
+[[linhas]]
+n = 6
+faz = "Devolve as duas versões mínimas e os recursos de leitura."
+porque = "São exigências diferentes para ler e para gravar."
+[[linhas]]
+n = 8
+faz = "Abre um dicionário com três configurações."
+porque = "Configurações de tabela ficam no log e valem para todo programa que abrir a tabela."
+[[linhas]]
+n = 9
+faz = "Deixa a primeira sem opção nenhuma."
+porque = "É a base de comparação."
+[[linhas]]
+n = 10
+faz = "Liga o registro de mudanças na segunda."
+porque = "Quem grava passa a produzir arquivos extras. Quem lê a tabela não precisa saber disso."
+[[linhas]]
+n = 11
+faz = "Liga os vetores de exclusão na terceira."
+porque = "Agora uma linha pode estar no arquivo e não valer mais. Quem lê precisa saber."
+[[linhas]]
+n = 13
+faz = "Percorre as três configurações."
+porque = "`items()` entrega o nome e as opções juntos."
+[[linhas]]
+n = 14
+faz = "Cria a tabela com aquelas opções."
+porque = "Os dados são iguais nas três. O pacote grava a ação `protocol` com o mínimo necessário."
+[[linhas]]
+n = 15
+faz = "Guarda as três exigências."
+porque = "`leitor` e `escritor` são números; `recursos` é uma lista ou `None`."
+[[linhas]]
+n = 16
+faz = "Mostra o resultado."
+porque = "`None` quer dizer que a tabela usa só os números. Com o leitor 3, a lista de nomes passa a mandar."
+
+[quebre]
+intro = "Outra equipe, com um programa mais novo, ligou um recurso que o nosso não conhece. Para imitar isso, o código acrescenta um commit com um nome inventado, `casasGiratorias`."
+codigo = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("jogo", pa.table({"casa": [1, 2]}))
+novo = {"minReaderVersion": 3, "minWriterVersion": 7,
+        "readerFeatures": ["casasGiratorias"], "writerFeatures": ["casasGiratorias"]}
+Path("jogo/_delta_log/00000000000000000001.json").write_text(json.dumps({"protocol": novo}))
+print(DeltaTable("jogo").count())
+'''
+ler = """
+A última linha diz `Unsupported: Feature 'casasGiratorias' is not supported`. O pacote leu a ação `protocol`, achou um nome que não conhece e parou antes de ler os dados.
+
+Este erro é bom. Os arquivos estão ali e poderiam ser lidos, mas o resultado talvez estivesse errado sem ninguém perceber.
+"""
+conserto = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("jogo", pa.table({"casa": [1, 2]}))
+conheco = {"deletionVectors", "columnMapping"}
+pedidos = {"deletionVectors", "casasGiratorias"}
+faltam = sorted(pedidos - conheco)
+print("Antes de ligar, atualize quem lê. Falta:", faltam)
+print("tabela sem mudança:", DeltaTable("jogo").count(), "linhas")
+'''
+porque = "O conserto vem antes: compare o que o recurso exige com o que cada leitor conhece e só depois ligue. Ler os arquivos Parquet direto, para fugir do erro, é pior: o programa voltaria a contar linhas apagadas."
+
+[agora]
+pedido = "Agora o recurso novo está **só** na lista de escritores, com o nome real `clustering`. Tente ler e tente gravar. Mostre o que acontece em cada caso, sem deixar o programa parar."
+dica = "Use `minReaderVersion` 1 e `minWriterVersion` 7, com `writerFeatures` e sem `readerFeatures`. Ponha a gravação em um `try` com `CommitFailedError`."
+solucao = '''
+import json
+from pathlib import Path
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+from deltalake.exceptions import CommitFailedError
+
+jogo = pa.table({"casa": [1, 2]})
+write_deltalake("jogo", jogo)
+novo = {"minReaderVersion": 1, "minWriterVersion": 7, "writerFeatures": ["clustering"]}
+Path("jogo/_delta_log/00000000000000000001.json").write_text(json.dumps({"protocol": novo}))
+print("leitura:", DeltaTable("jogo").count(), "linhas")
+try:
+    write_deltalake("jogo", jogo, mode="append")
+except CommitFailedError as erro:
+    print("gravação recusada:", erro)
+'''
+explica = "O recurso só muda o trabalho de quem grava, então a leitura continua. O `deltalake` 1.7 não sabe manter o agrupamento e recusa a gravação, como o protocolo pede. Se ele gravasse assim mesmo, deixaria arquivos fora da regra."
+
+[lembrar]
+resumo = "Ligar um recurso é mudar o contrato com todo mundo que lê ou grava."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre recurso de leitor e recurso de escritor?"
+r = "O de escritor só obriga quem grava. O de leitor muda o jeito de interpretar os dados, por isso obriga os dois, e aparece nas duas listas."
+[[lembrar.perguntas]]
+p = "Um recurso listado está em uso?"
+r = "Não necessariamente. Listado quer dizer suportado. Ele fica ativo quando a configuração dele também está ligada. `appendOnly` pode estar na lista sem proibir exclusões."
+[[lembrar.perguntas]]
+p = "Se eu desligar a opção, a versão mínima volta?"
+r = "Não sozinha. Na Databricks existe um comando para remover alguns recursos, com reescrita de dados e regras próprias. Trate a ligação como difícil de desfazer."
+[[lembrar.perguntas]]
+p = "Um relatório externo parou ontem com erro de leitura. O que você olha primeiro?"
+r = "A ação `protocol` mais recente e o commit que a mudou. Ele diz qual recurso apareceu, quando e, no `commitInfo`, por qual operação."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, quer ligar vetores de exclusão na tabela de lançamentos para acelerar mudanças. Três programas leem a tabela, e um deles não conhece o recurso. A decisão é ligar primeiro em uma cópia, atualizar o leitor atrasado e só então mudar a tabela principal, com data marcada. O preço é esperar um mês pelo ganho."
+validade = """
+Reveja se todos os leitores já conhecem o recurso: a espera deixa de ter motivo.
+
+Reveja também se o leitor atrasado não puder ser atualizado. Nesse caso, publique para ele uma cópia sem o recurso e aceite o custo de mantê-la.
+"""
+[[arquitetura.opcoes]]
+nome = "Testar em cópia e ligar com data marcada"
+ganha = "Nenhum leitor é pego de surpresa."
+custa = "Um mês de espera e o trabalho de levantar quem lê."
+motivo = "Escolhida: o banco sabe quem são os três leitores e consegue atualizar o que falta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ligar já e consertar quem reclamar"
+ganha = "O ganho de velocidade aparece hoje."
+custa = "O relatório de risco para, e voltar atrás exige reescrever dados."
+motivo = "Recusada: a mudança é difícil de desfazer e o relatório tem prazo legal neste caso."
+[[arquitetura.opcoes]]
+nome = "Nunca ligar"
+ganha = "Compatibilidade com qualquer leitor."
+custa = "Cada exclusão continua reescrevendo arquivos inteiros."
+motivo = "Recusada: o custo de escrita cresce com a tabela, e a restrição é de um leitor só."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do Delta: evolução e recursos de tabela"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "As versões mínimas, as duas listas de recursos e a diferença entre suportado e ativo."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: compatibilidade de recursos do Delta Lake"
+url = "https://docs.databricks.com/aws/en/tables/features/feature-compatibility"
+apoia = "Quais recursos mudam o protocolo na plataforma e o cuidado com outros programas."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 6709: cuidados ao desenhar extensões de protocolo"
+url = "https://www.rfc-editor.org/rfc/rfc6709"
+apoia = "Por que uma extensão precisa de versão e de um comportamento combinado para quem não a conhece."
+
+[[visuais]]
+id = "tampas"
+secao = "imagine"
+titulo = "Quem não conhece a tampa conta uma peça que já saiu"
+como = "Ilustração. As duas pessoas olham a mesma mesa. A de cima conhece a regra e conta 2 peças. A de baixo não conhece e conta 3."
+alt = "Um tabuleiro com três peças, uma delas coberta por uma tampa com um X. Um balão diz 2 peças, com um sinal de certo; outro balão diz 3 peças, com um sinal de erro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(14 46)"><rect width="196" height="160" rx="10" fill="#6b4428"/><rect x="12" y="12" width="172" height="136" fill="#e9d8b4"/><g stroke="#8a6242" stroke-width="2"><path d="M69 12v136M127 12v136M12 57h172M12 103h172"/></g><g stroke="#14181d" stroke-width="2"><g fill="#34d399"><circle cx="40" cy="28" r="8"/><path d="M32 36h16l5 16H27z"/></g><g fill="#6aaeff"><circle cx="156" cy="74" r="8"/><path d="M148 82h16l5 16h-26z"/></g><g fill="#f472b6"><circle cx="98" cy="119" r="8"/><path d="M90 127h16l5 16H85z"/></g></g><rect x="74" y="106" width="48" height="40" rx="5" fill="#14181d" opacity=".86"/><path d="M88 116l20 20M108 116l-20 20" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></g><g><circle cx="248" cy="82" r="16" fill="#8a5a3c"/><path d="M224 128q2-28 24-28t24 28z" fill="#6aaeff"/><rect x="284" y="50" width="104" height="54" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M285 80l-12 6 12 6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="296" y="83" font-size="17" fill="#e6edf3">2 peças</text><path d="M362 76l6 7 10-14" fill="none" stroke="#34d399" stroke-width="3"/></g><g><circle cx="248" cy="182" r="16" fill="#c98f63"/><path d="M224 228q2-28 24-28t24 28z" fill="#f472b6"/><rect x="284" y="150" width="104" height="54" rx="10" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><path d="M285 180l-12 6 12 6" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="296" y="183" font-size="17" fill="#e6edf3">3 peças</text><path d="M364 170l12 12M376 170l-12 12" stroke="#fb8b8b" stroke-width="3"/></g></svg>
+'''
+[[visuais]]
+id = "porta"
+secao = "linhas"
+titulo = "O programa confere a regra antes de abrir os dados"
+como = "Árvore de decisão. Comece no alto. Cada pergunta usa só a ação `protocol`, e a tabela só é lida no ramo da esquerda."
+alt = "Árvore: a pergunta conheço todos os recursos leva a sim, ler os dados, ou a não, parar com erro; de parar sai pedir atualização"
+spec = '''{"type":"tree","title":"","represents":"a conferência feita por um leitor","tipos":{"decision":"Pergunta","gold":"Segue","risk":"Para","app":"Depois"},"nodes":[{"id":"q","label":"Conheço tudo?","kind":"decision"},{"id":"s","label":"Sim: ler","parent":"q","kind":"gold"},{"id":"n","label":"Não: erro","parent":"q","kind":"risk"},{"id":"a","label":"Atualizar leitor","parent":"n","kind":"app"}]}'''

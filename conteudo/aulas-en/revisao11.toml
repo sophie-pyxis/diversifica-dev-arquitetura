@@ -1,0 +1,188 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cluster, infrastructure code, pipeline and operations turn up on the same day and the same screen. This review mixes the blocks so that you find out what you already choose from memory and what you need to redo."
+imagine = """
+The choir rehearsed each song in a different week. At the dress rehearsal, the conductor draws the order at random. Some people come in on the note of the previous song, and that is what a dress rehearsal is there to show.
+
+Here the order has been shuffled too. Close the other lessons, answer out loud and only then run it.
+"""
+
+[preveja]
+intro = """
+**Before you look at the code**, answer on paper, without checking. What does the cluster do when a container disappears? Why read the plan before applying it? What is the canary compared with? What does a burn rate of 3 mean? The answers are at the end.
+
+Now read the morning of a fictional team, in a Python model. The alarm rule is the one from the lesson on burn rate: above 14.4, it wakes someone.
+"""
+codigo = '''
+code = {"app": 3, "queue": 1}
+running = {"app": 3, "dashboard": 1}
+create = sorted(code.keys() - running.keys())
+delete = sorted(running.keys() - code.keys())
+print("plan: create", create, "and delete", delete)
+print("needs approval:", bool(delete))
+
+canary, current = (40, 1_000), (20, 19_000)
+canary_rate = canary[0] / canary[1]
+current_rate = current[0] / current[1]
+go_back = canary_rate > 2 * current_rate
+burn_rate = (canary[0] + current[0]) / (canary[1] + current[1]) / 0.001
+print(f"canary {canary_rate:.1%}, current {current_rate:.1%}")
+print(f"canary goes back: {go_back}, burn rate: {burn_rate:.1f}")
+'''
+pergunta = "The 14.4 alarm did not go off. Should the canary go on or go back?"
+resposta = "Go back. The burn rate of the whole service is 3, below the alarm, because the canary is small. But inside it 4 in every 100 requests fail, against 1 in every thousand in the current version. If it went on to everyone, the burn rate would reach 40."
+
+[rodar]
+intro = "For each line on the screen, say which block it came from: containers, infrastructure as code, pipeline or operations."
+
+[[linhas]]
+n = 1
+faz = "Declares what should exist."
+porque = "It is the desired state, written in the repository."
+[[linhas]]
+n = 2
+faz = "Records what really exists."
+porque = "Someone created the dashboard by hand, outside the code."
+[[linhas]]
+n = 3
+faz = "Finds what still has to be created."
+porque = "It is in the code and not running. This is the sum that a plan does."
+[[linhas]]
+n = 4
+faz = "Finds what would be deleted."
+porque = "It is running and not in the code."
+[[linhas]]
+n = 5
+faz = "Shows the plan."
+porque = "You read the plan before applying it, with special attention to what it deletes."
+[[linhas]]
+n = 6
+faz = "Says whether the plan needs approval."
+porque = "Creating can be undone. Deleting may take data with it."
+[[linhas]]
+n = 8
+faz = "Stores the failures and total of the canary and the current version."
+porque = "The canary receives 5% of requests. The numbers are invented."
+[[linhas]]
+n = 9
+faz = "Works out the canary's failure rate."
+porque = "Each group has its own sum, divided by its own total."
+[[linhas]]
+n = 10
+faz = "Works out the current version's rate."
+porque = "It is the fair comparison: same time, same traffic."
+[[linhas]]
+n = 11
+faz = "Decides whether the canary goes back."
+porque = "Twice the current version is the criterion of this lesson, chosen beforehand."
+[[linhas]]
+n = 12
+faz = "Works out the burn rate of the whole service."
+porque = "It adds the two groups and divides by the 0.1% budget."
+[[linhas]]
+n = 13
+faz = "Shows the two rates."
+porque = "4.0% against 0.1%."
+[[linhas]]
+n = 14
+faz = "Shows the decision and the burn rate."
+porque = "The two measurements answer different questions."
+
+[quebre]
+intro = "Someone simplified the pipeline: if less than 1% of all requests fail, the new version moves forward. Try it with this morning's numbers."
+codigo = '''
+canary = {"failures": 40, "total": 1_000}
+current = {"failures": 20, "total": 19_000}
+rate = (canary["failures"] + current["failures"]) / (canary["total"] + current["total"])
+print(f"rate: {rate:.2%}")
+print("decision:", "move forward" if rate < 0.01 else "go back")
+'''
+ler = """
+The total rate is 0.30%, and the pipeline moves forward a version that fails in 4% of requests. The sum is right. The large, healthy group diluted the small, faulty one.
+
+It is the same mistake as averaging times with a long tail: combining what needed to stay apart.
+"""
+conserto = '''
+canary = {"failures": 40, "total": 1_000}
+current = {"failures": 20, "total": 19_000}
+rates = [g["failures"] / g["total"] for g in (canary, current)]
+print(f"canary: {rates[0]:.2%}, current: {rates[1]:.2%}")
+print("decision:", "move forward" if rates[0] <= 2 * rates[1] else "go back")
+'''
+porque = "Compare group with group. The total rate is still useful for another question: how much of the budget the whole service is spending."
+
+[agora]
+pedido = "Four tickets have arrived with measurements, and not with the name of the problem. Write the function that reads the measurements and gives the **first step**: memory above the limit, `review limit or leak`; running different from the code, `read the plan`; canary above double, `roll back`; burn rate above 1, `open a task`."
+dica = "Each ticket has only some of the measurements. Check that the key exists with `in` before comparing."
+solucao = '''
+def first_step(m):
+    if "memory" in m and m["memory"] > m["limit"]:
+        return "review limit or leak"
+    if "code" in m and m["code"] != m["running"]:
+        return "read the plan"
+    if "canary" in m and m["canary"] > 2 * m["current"]:
+        return "roll back"
+    if m.get("burn_rate", 0) > 1:
+        return "open a task"
+    return "watch"
+
+tickets = {
+    "container keeps restarting": {"memory": 600, "limit": 512},
+    "the network rule has gone": {"code": {"port": 443}, "running": {}},
+    "the new version looks slow": {"canary": 0.04, "current": 0.001},
+    "complaints for three days": {"burn_rate": 3},
+}
+for text, measurements in tickets.items():
+    print(f"{text}: {first_step(measurements)}")
+'''
+explica = "The text of the tickets does not name the block, and the measurements do. Write down the ones you got wrong or took long to decide. Redo those lessons in two days, and not now: the gap is part of the training."
+
+[lembrar]
+resumo = "Read the plan, compare the canary with its neighbour and look at the burn rate. Three questions, three sums."
+[[lembrar.perguntas]]
+p = "What does the cluster do when a container disappears?"
+r = "It compares the desired state with what exists and creates another. That is reconciliation. If you missed it, redo \"The loop that closes the gap\" and \"Pods, Deployments and other controllers\"."
+[[lembrar.perguntas]]
+p = "Why read the plan before applying it?"
+r = "Because it shows what will be created, changed and destroyed. A change of name can become a destroy and a create. If you missed it, redo \"Terraform: plan and apply\"."
+[[lembrar.perguntas]]
+p = "Why is the canary compared with the current version, and not with yesterday?"
+r = "Because traffic changes during the day. At the same moment, the difference between the two groups is more likely to come from the version."
+[[lembrar.perguntas]]
+p = "What does a burn rate of 3 mean?"
+r = "That the 30-day budget runs out in 10 days. It wakes nobody under this rule, but becomes a task. If you missed it, redo \"Alert on burn rate\"."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger and Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "Remembering in a test improved retention after two days and after a week, compared with rereading. DOI 10.1111/j.1467-9280.2006.01693.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer (2012), Interleaving Helps Students Distinguish among Similar Concepts"
+url = "https://doi.org/10.1007/s10648-012-9201-3"
+apoia = "Mixing topics trains the choice between them. DOI 10.1007/s10648-012-9201-3."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 16: Canarying Releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "Judging the canary against a control group, and why the total rate hides the defect."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "At the dress rehearsal, the order is drawn at random"
+como = "Illustration. The conductor takes a score from the shuffled pile. Each colour is one block of the level."
+alt = "A conductor with a baton in front of four coloured scores out of order, labelled cluster, code, pipeline and operations"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect y="214" width="400" height="46" fill="#0f1419"/><g><circle cx="70" cy="86" r="24" fill="#c084fc"/><path d="M32 214v-60q0-38 38-38t38 38v60z" fill="#c084fc"/><path d="M98 138l40-30" stroke="#c084fc" stroke-width="13" stroke-linecap="round"/><g class="move"><path d="M136 108l38-36" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-8 136 108;12 136 108;-8 136 108" dur="2.4s" repeatCount="indefinite"/></g></g><g font-size="16" font-weight="700" text-anchor="middle" fill="#14181d"><g transform="rotate(-9 226 74)"><rect x="182" y="36" width="94" height="72" rx="5" fill="#6aaeff"/><text x="229" y="98">pipeline</text><path d="M194 52h68M194 64h68" stroke="#14181d" stroke-width="2"/><circle cx="212" cy="64" r="5"/><circle cx="240" cy="54" r="5"/></g><g transform="rotate(7 334 82)"><rect x="290" y="44" width="94" height="72" rx="5" fill="#facc15"/><text x="337" y="106">cluster</text><path d="M302 60h68M302 72h68" stroke="#14181d" stroke-width="2"/><circle cx="320" cy="62" r="5"/><circle cx="350" cy="72" r="5"/></g><g transform="rotate(5 220 164)"><rect x="174" y="126" width="98" height="72" rx="5" fill="#34d399"/><text x="223" y="188">operate</text><path d="M186 142h72M186 154h72" stroke="#14181d" stroke-width="2"/><circle cx="206" cy="144" r="5"/><circle cx="238" cy="154" r="5"/></g><g transform="rotate(-6 336 172)"><rect x="290" y="134" width="94" height="72" rx="5" fill="#f472b6"/><text x="337" y="196">code</text><path d="M302 150h68M302 162h68" stroke="#14181d" stroke-width="2"/><circle cx="318" cy="162" r="5"/><circle cx="352" cy="152" r="5"/></g></g></svg>
+'''
+[[visuais]]
+id = "diluir"
+secao = "quebre"
+titulo = "The total hides the defect of the small group"
+como = "Bars on the same scale, in percentage of failures. Compare the canary's bar with the total."
+alt = "Three horizontal bars: canary with 4 per cent, current version with 0.1 and total with 0.3"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M110 24V186" stroke="#64748b" stroke-width="2"/><path d="M170 24V186" stroke="#e6edf3" stroke-width="2" stroke-dasharray="6 5"/><g><rect x="111" y="36" width="240" height="36" rx="4" fill="#fb8b8b"/><rect x="111" y="88" width="6" height="36" fill="#34d399"/><rect x="111" y="140" width="18" height="36" fill="#6aaeff"/></g><g font-size="17" fill="#e6edf3"><text x="14" y="60">canary</text><text x="14" y="112">current</text><text x="14" y="164">total</text></g><g font-size="17" font-weight="700"><text x="328" y="60" text-anchor="middle" fill="#14181d">4%</text><text x="124" y="112" fill="#34d399">0.1%</text><text x="178" y="164" fill="#6aaeff">0.3%: goes on</text></g><text x="176" y="204" font-size="15" fill="#cbd5e1">limit 1%</text></svg>
+'''
