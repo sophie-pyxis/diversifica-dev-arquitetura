@@ -1,0 +1,205 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 210
+ideia = "A **route** connects an address to a screen. When the address changes along with the screen, the back button, a shared link and a reloaded page all work."
+imagine = """
+In a museum, each room has a sign with a number. You can tell someone “meet me in room 12”, go out for a coffee and come back to the same place. If the rooms swapped their paintings without changing the signs, that arrangement would be useless.
+
+The address is the sign. The screen is what is in the room.
+"""
+
+[preveja]
+intro = "We use the part of the address that comes after the `#`. Changing it does not reload the page, and the browser records each change in its history."
+codigo = '''
+<nav><a href="#/classes">Classes</a> · <a href="#/notices">Notices</a></nav>
+<h2></h2>
+<p></p>
+<script>
+  const screens = { "#/classes": "Open classes", "#/notices": "Notices this week" };
+  function draw() {
+    document.querySelector("h2").textContent = screens[location.hash] ?? "Home";
+    document.querySelector("p").textContent = `Address: ${location.hash || "no route"}`;
+  }
+  document.querySelectorAll("a").forEach((link) => link.addEventListener("click", (event) => {
+    event.preventDefault();
+    location.hash = link.hash;
+  }));
+  addEventListener("hashchange", draw);
+  draw();
+</script>
+'''
+pergunta = "You click Classes, then Notices, and press the browser's back button. Does the frame show Classes, Notices or Home?"
+resposta = "It shows Classes. Each change of address became a stop in the history. Going back changes the address to the previous stop, the `hashchange` event announces it, and `draw` picks the screen from the address."
+
+[rodar]
+intro = "Click both links **before** using the browser's back button. Go back only as many times as you clicked, so that you do not leave this lesson."
+
+[[linhas]]
+n = 1
+faz = "Creates two real links, each with its own address."
+porque = "An `<a>` with an `href` can be opened in another tab, copied and reached by keyboard. A `<div>` with a click cannot."
+[[linhas]]
+n = 2
+faz = "Reserves the screen's heading."
+porque = "It is the part that changes with the route."
+[[linhas]]
+n = 3
+faz = "Reserves the place that shows the address."
+porque = "Inside the frame you cannot see the browser's address bar, so the program shows the address here."
+[[linhas]]
+n = 4
+faz = "Starts the program."
+porque = "The links already exist."
+[[linhas]]
+n = 5
+faz = "Connects each route to the heading of a screen."
+porque = "All the routes in one place: this is the site map."
+[[linhas]]
+n = 6
+faz = "Creates the function that draws the screen for the current address."
+porque = "It takes nothing. The route is part of the state, and it lives in the address."
+[[linhas]]
+n = 7
+faz = "Looks up the heading for the route; if there is none, uses Home."
+porque = "`location.hash` holds the part of the address that starts at `#`."
+[[linhas]]
+n = 8
+faz = "Shows the current address."
+porque = "An empty text counts as false, so `||` picks the phrase on the right."
+[[linhas]]
+n = 10
+faz = "Registers the click on each link."
+porque = "This is needed only because of the lesson's frame. In a file of your own, the browser changes the address by itself, and lines 10 to 13 can go."
+[[linhas]]
+n = 11
+faz = "Cancels what the browser would do."
+porque = "In the frame, it would try to open the lesson page inside itself."
+[[linhas]]
+n = 12
+faz = "Changes the address."
+porque = "Notice that the click draws nothing. It changes the address, and the rest follows."
+[[linhas]]
+n = 14
+faz = "Asks for a redraw on every change of address."
+porque = "It covers clicks, going back, going forward and typing in the address bar."
+[[linhas]]
+n = 15
+faz = "Draws on opening."
+porque = "Someone who arrives through a shared link lands on the right screen at once."
+
+[quebre]
+intro = "This version changes the screen on a click and forgets the address. Click Classes."
+codigo = '''
+<button type="button">Classes</button>
+<h2>Home</h2>
+<p>Address: no route</p>
+<script>
+  document.querySelector("button").addEventListener("click", () => {
+    document.querySelector("h2").textContent = "Open classes";
+    document.querySelector("p").textContent = `Address: ${location.hash || "no route"}`;
+  });
+</script>
+'''
+ler = """
+The screen changed, and the address is still “no route”. As far as the browser knows, nothing happened.
+
+Three things break without warning: going back leaves the whole site, reloading returns to the start, and the link someone sends to a colleague opens a different screen.
+"""
+conserto = '''
+<button type="button">Classes</button>
+<h2>Home</h2>
+<p>Address: no route</p>
+<script>
+  document.querySelector("button").addEventListener("click", () => {
+    location.hash = "#/classes";
+  });
+  addEventListener("hashchange", () => {
+    const onClasses = location.hash === "#/classes";
+    document.querySelector("h2").textContent = onClasses ? "Open classes" : "Home";
+    document.querySelector("p").textContent = `Address: ${location.hash || "no route"}`;
+  });
+</script>
+'''
+porque = "The order is now click, address, screen. The address is the source of truth for navigation. If the piece takes people somewhere else, also use a link instead of a button."
+
+[agora]
+pedido = "Complete the navigation for everybody. On each route, change `document.title`, mark the current link with `aria-current=\"page\"` and move focus to the screen's heading. An unknown address must show “Page not found”."
+dica = "An `<h2>` takes focus only with `tabindex=\"-1\"`. Move focus after a navigation, but not when the page opens, so as not to interrupt someone who has only now arrived."
+solucao = '''
+<style>[aria-current] { font-weight: bold; text-decoration-thickness: 3px; }</style>
+<nav><a href="#/classes">Classes</a> · <a href="#/notices">Notices</a> · <a href="#/party">Old link</a></nav>
+<h2 tabindex="-1"></h2>
+<script>
+  const screens = { "": "Home", "#/classes": "Open classes", "#/notices": "Notices this week" };
+  const links = [...document.querySelectorAll("a")];
+  function draw() {
+    const title = screens[location.hash] ?? "Page not found";
+    document.querySelector("h2").textContent = document.title = title;
+    for (const link of links) {
+      if (link.hash === location.hash) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  links.forEach((link) => link.addEventListener("click", (event) => {
+    event.preventDefault();
+    location.hash = link.hash;
+  }));
+  addEventListener("hashchange", () => {
+    draw();
+    document.querySelector("h2").focus();
+  });
+  draw();
+</script>
+'''
+explica = "On an ordinary change of page, the browser announces the new title to screen reader users. When a program makes the change, that announcement vanishes, and focus on the heading brings it back. Many sites use addresses with no `#`, through the **History API** (`pushState` and the `popstate` event). The idea is the same, but the server has to answer for all of those addresses."
+
+[lembrar]
+resumo = "The click changes the address, and the address chooses the screen."
+[[lembrar.perguntas]]
+p = "Why not change the screen straight away on the click?"
+r = "Because going back, reloading and sharing depend on the address, which would stay the same."
+[[lembrar.perguntas]]
+p = "When should you use a link and when a button?"
+r = "A link takes you to a place with an address. A button performs an action."
+[[lembrar.perguntas]]
+p = "What is missing for screen reader users when a program changes the route?"
+r = "The news that the screen has changed. Change the title and move focus to the heading of the new screen."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cockburn and McKenzie (2001), What do web users do? An empirical analysis of web use"
+url = "https://doi.org/10.1006/ijhc.2001.0459"
+apoia = "A study based on data about what people do when browsing. It is here as further reading; we checked the record of the work, not the full text. DOI 10.1006/ijhc.2001.0459."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML Standard: navigation and history"
+url = "https://html.spec.whatwg.org/multipage/nav-history-apis.html"
+apoia = "The `location` and `history` objects and the event for a change of `#`."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: hashchange event"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Window/hashchange_event"
+apoia = "When the event fires."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: History API"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/History_API"
+apoia = "Changing the address with no `#` and no reload."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "Each room has a sign you can share"
+como = "Illustration. The footprints are the history: going to the room on the right and back."
+alt = "Two museum rooms, with the signs classes and notices above the door and a painting in each; footprints connect them"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#24314a" stroke="#64748b" stroke-width="3"><rect x="14" y="52" width="176" height="150"/><rect x="210" y="52" width="176" height="150"/></g><rect x="184" y="112" width="32" height="90" fill="#24314a"/><g fill="#0f1419" stroke="#facc15" stroke-width="3"><rect x="38" y="14" width="128" height="32" rx="5"/><rect x="234" y="14" width="128" height="32" rx="5"/></g><g font-family="monospace" font-size="17" text-anchor="middle" fill="#facc15"><text x="102" y="36">#/classes</text><text x="298" y="36">#/notices</text></g><g stroke="#b98557" stroke-width="7"><rect x="56" y="76" width="92" height="66" fill="#6aaeff"/><rect x="252" y="76" width="92" height="66" fill="#f472b6"/></g><path d="M60 138l24-34 18 22 12-14 30 26z" fill="#34d399"/><circle cx="130" cy="94" r="8" fill="#facc15"/><path d="M276 128a22 22 0 0 1 44 0zM298 106V92M288 128q10 14 20 0" fill="#facc15" stroke="#14181d" stroke-width="3"/><g fill="#e6edf3"><ellipse cx="70" cy="180" rx="9" ry="5"/><ellipse cx="96" cy="190" rx="9" ry="5"/><ellipse cx="122" cy="180" rx="9" ry="5"/><ellipse cx="148" cy="190" rx="9" ry="5"/><ellipse cx="174" cy="180" rx="9" ry="5"/><ellipse cx="200" cy="190" rx="9" ry="5"/><ellipse cx="226" cy="180" rx="9" ry="5"/><ellipse cx="252" cy="190" rx="9" ry="5"/><ellipse cx="278" cy="180" rx="9" ry="5"/></g><circle class="pulso" r="7" fill="#facc15"><animateMotion dur="5s" repeatCount="indefinite" path="M60 214H300H60"/></circle><path d="M60 214H300" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5"/><g font-size="16" fill="#a9b7c6"><text x="60" y="242">← back</text><text x="240" y="242">forward →</text></g></svg>
+'''
+[[visuais]]
+id = "historico"
+secao = "rodar"
+titulo = "Going back is one more change of address"
+como = "State diagram. The labels say what the person did."
+alt = "From Home to Classes with a click, from Classes to Notices with a click, from Notices to Classes by going back"
+spec = '''{"type":"state","title":"","represents":"the history during the lesson","states":[{"id":"i","label":"Home","col":0,"row":0,"initial":true},{"id":"t","label":"Classes","col":1,"row":0},{"id":"a","label":"Notices","col":1,"row":1}],"transitions":[{"from":"i","to":"t","label":"click"},{"from":"t","to":"a","label":"click"},{"from":"a","to":"t","label":"back"}]}'''

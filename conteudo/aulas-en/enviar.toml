@@ -1,0 +1,179 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "Submitting a form is a `POST` request with the data in the body. The service checks everything again and may reject it. The screen must say which field to correct."
+imagine = """
+At the health centre desk, you hand in a completed form. The clerk checks it. If a date is missing, they give back **the same form**, with that field circled. Nobody throws the form away and asks you to start from scratch.
+
+A good rejection has three parts: it says the form was not accepted, points to the field and gives back what was already written.
+"""
+
+[preveja]
+intro = "The program starts a small server **on your own computer** (`127.0.0.1` is the machine's address for itself) and sends it two bookings with the real `fetch`. Nothing goes out to the internet."
+codigo = '''
+import { createServer } from "node:http";
+const server = createServer(async (request, response) => {
+  const { places } = await new Response(request).json();
+  const accepted = Number.isInteger(places) && places >= 1 && places <= 4;
+  response.writeHead(accepted ? 201 : 422, { "Content-Type": "application/json" });
+  response.end(JSON.stringify(accepted ? { booking: 7 } : { field: "places", reason: "choose from 1 to 4" }));
+});
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+async function send(data) {
+  const url = `http://127.0.0.1:${server.address().port}/bookings`;
+  const options = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) };
+  const r = await fetch(url, options);
+  console.log(r.status, await r.json());
+}
+await send({ places: 2 });
+await send({ places: 9 });
+server.close();
+'''
+pergunta = "The second booking asks for 9 places. Does `fetch` raise an error that stops the program, or does the program receive a response?"
+resposta = "It receives a response: status 422 and a body with the field and the reason. For `fetch`, a rejection is a conversation that ended normally. It is up to your code to turn that body into a message next to the field."
+
+[rodar]
+intro = "Compare the two bodies. The first brings the booking number; the second says where the problem is."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that creates a server."
+porque = "It comes with Node. The server here exists only for the lesson."
+[[linhas]]
+n = 2
+faz = "Creates the server and says what to do with each request."
+porque = "It is a registered function, like those for page events."
+[[linhas]]
+n = 3
+faz = "Reads the body of the request and picks out `places`."
+porque = "`new Response(...)` lends its `json()` method to read the incoming text."
+[[linhas]]
+n = 4
+faz = "Checks that it is a whole number from 1 to 4."
+porque = "The screen may already have checked. The service checks again, because any program can send a request without going through the screen."
+[[linhas]]
+n = 5
+faz = "Writes the status code: 201 or 422."
+porque = "201 means “created”. 422 means “I understood the format, but I do not accept the content”."
+[[linhas]]
+n = 6
+faz = "Writes the body and ends the response."
+porque = "The rejection has separate parts, `field` and `reason`, so that the screen knows where to put the message."
+[[linhas]]
+n = 8
+faz = "Starts the server and waits until it is ready."
+porque = "Port 0 asks the system for any free port."
+[[linhas]]
+n = 9
+faz = "Creates the function that sends the data."
+porque = "On a page, it would be called in the `submit` event, after `preventDefault`."
+[[linhas]]
+n = 10
+faz = "Builds the address with the port it was given."
+porque = "On a page, `/bookings` would be enough: the browser completes it with the address of the site."
+[[linhas]]
+n = 11
+faz = "Describes the request: method, type of body and body."
+porque = "The body travels as text, hence `JSON.stringify`. The header tells the server that the text is JSON."
+[[linhas]]
+n = 12
+faz = "Sends it and waits for the response."
+porque = "Without the second argument, `fetch` would make a `GET`."
+[[linhas]]
+n = 13
+faz = "Shows the status code and the body."
+porque = "In both cases the body is JSON, with different shapes."
+[[linhas]]
+n = 15
+faz = "Sends a valid booking."
+porque = "The `await` makes the second one wait for the first to finish."
+[[linhas]]
+n = 16
+faz = "Sends a booking with too many places."
+porque = "Testing the rejection on purpose shows the screen the person will see."
+[[linhas]]
+n = 17
+faz = "Stops the server."
+porque = "Without this, the program would stay on, waiting for requests."
+
+[quebre]
+intro = "From here on, the function `send` imitates the rejection without a server, to keep the code short. This version celebrates too soon."
+codigo = '''
+const send = async () => new Response('{"field":"places","reason":"choose from 1 to 4"}', { status: 422 });
+await send({ places: 9 });
+console.log("Booking confirmed!");
+'''
+ler = """
+The service said no, and the screen says it is confirmed. No error appears, because the program did not even look at the response.
+
+The person will find out only at the door of the event. This defect gets past the tests of anyone who sends only valid data.
+"""
+conserto = '''
+const send = async () => new Response('{"field":"places","reason":"choose from 1 to 4"}', { status: 422 });
+const r = await send({ places: 9 });
+const body = await r.json();
+console.log(r.ok ? "Booking confirmed!" : `${body.field}: ${body.reason}`);
+'''
+porque = "The success message may come only after a success status. On the page, show the reason next to the field, connect the two with `aria-describedby`, mark the field with `aria-invalid=\"true\"` and do not erase what the person typed."
+
+[agora]
+pedido = "The service can now reject several fields at once, with an array: `[{ field, reason }, ...]`. Write `buildNotices(list)`, which returns an object with the reason for each field. The screen will use `notices.name` and `notices.places`. Also show which field should receive focus: the first one with a problem."
+dica = "`Object.fromEntries` turns an array of pairs into an object. A `map` produces the pairs `[field, reason]`."
+solucao = '''
+const rejection = [
+  { field: "name", reason: "write the name" },
+  { field: "places", reason: "choose from 1 to 4" },
+];
+function buildNotices(list) {
+  return Object.fromEntries(list.map((e) => [e.field, e.reason]));
+}
+const notices = buildNotices(rejection);
+console.log(notices.name, "|", notices.places);
+console.log("Focus on:", rejection[0].field);
+'''
+explica = "Showing every problem at once saves going back and forth. Moving focus to the first field with a problem helps keyboard and screen reader users to find it. The order of the array should match the order of the fields on the page."
+
+[lembrar]
+resumo = "Send with `POST`, look at the status before celebrating and return the rejection to the right field, with the person's text preserved."
+[[lembrar.perguntas]]
+p = "Why does the service check again what the screen has already checked?"
+r = "Because a request can arrive without going through the screen. The check on the screen is a comfort; the one in the service is the rule."
+[[lembrar.perguntas]]
+p = "What does the `Content-Type: application/json` header say?"
+r = "That the body is JSON text, so that the other side knows how to read it."
+[[lembrar.perguntas]]
+p = "What does a good rejection contain?"
+r = "The status code, the field and the reason, in parts the screen can use."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110: HTTP Semantics"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "The `POST` method and status codes 201 and 422."
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9457: Problem Details for HTTP APIs"
+url = "https://www.rfc-editor.org/rfc/rfc9457.html"
+apoia = "A standard format for describing problems in JSON. The lesson uses a smaller shape of its own."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: using the Fetch API"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "How to set the method, headers and body."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "The rejection returns the form with the field circled"
+como = "Illustration. The name is still written. Only the places need correcting."
+alt = "Form with the name Iara filled in and ticked; the places field has the number 9 circled in red and the phrase from 1 to 4"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="70" y="26" width="220" height="214" rx="5" fill="#f3ead2" transform="rotate(-2 180 133)"/><rect x="140" y="16" width="80" height="22" rx="5" fill="#64748b"/><g fill="#1d2630"><text x="96" y="78" font-size="17">Name</text><text x="96" y="152" font-size="17">Places</text></g><g fill="#fff" stroke="#8a6d3b" stroke-width="2"><rect x="96" y="86" width="150" height="34" rx="4"/><rect x="96" y="160" width="150" height="34" rx="4"/></g><g font-size="21" fill="#1d4ed8" font-style="italic"><text x="108" y="110">Iara</text><text x="112" y="185">9</text></g><path d="M216 102l8 9 15-19" fill="none" stroke="#15803d" stroke-width="5"/><ellipse cx="118" cy="177" rx="25" ry="21" fill="none" stroke="#dc2626" stroke-width="4"/><text x="96" y="221" font-size="17" font-weight="700" fill="#b91c1c">choose from 1 to 4</text><g transform="rotate(9 338 90)"><rect x="304" y="66" width="70" height="46" rx="6" fill="none" stroke="#fb8b8b" stroke-width="4"/><text x="339" y="98" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#fb8b8b">422</text></g><path d="M372 176H306" stroke="#fb8b8b" stroke-width="4"/><path d="M316 166l-12 10 12 10" fill="none" stroke="#fb8b8b" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M372 176H308"/></circle></svg>
+'''
+[[visuais]]
+id = "ida"
+secao = "rodar"
+titulo = "The same door accepts one booking and rejects the other"
+como = "Sequence. Solid arrows are requests, and dashed ones are responses."
+alt = "POST with 2 places gets 201; POST with 9 places gets 422 and goes back to the screen to be corrected"
+spec = '''{"type":"sequence","title":"","represents":"two bookings, one rejected","width":640,"tipos":{"app":"Sender","platform":"Decides"},"participants":[{"id":"t","label":"Screen","kind":"app"},{"id":"s","label":"Service","kind":"platform"}],"messages":[{"from":"t","to":"s","label":"POST places: 2","kind":"sync"},{"from":"s","to":"t","label":"201 booking 7","kind":"return"},{"from":"t","to":"s","label":"POST places: 9","kind":"sync"},{"from":"s","to":"t","label":"422 field and reason","kind":"return"}]}'''

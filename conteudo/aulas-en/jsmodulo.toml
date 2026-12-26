@@ -1,0 +1,159 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "A **module** is a file that shows only what it has chosen to export. Whoever needs something imports it by name, and the rest stays hidden."
+imagine = """
+The counter of a dispensing chemist hands over finished bottles. The stock, the scales and the formulas stay behind the door. If the team replaces the scales, customers do not even notice.
+
+`export` puts something on the counter. `import` asks for it by name. Whatever nobody exported stays behind the door, and can change without breaking the other files.
+"""
+
+[preveja]
+intro = "As this lesson needs two files, it runs in the terminal. `cat > name <<'EOF'` writes to a file everything up to the `EOF` line. The `.mjs` ending tells Node that the file is a module."
+codigo = '''
+cat > delivery.mjs <<'EOF'
+const base = 5;
+export function delivery(kilos) {
+  return base + kilos * 2;
+}
+EOF
+cat > till.mjs <<'EOF'
+import { delivery } from "./delivery.mjs";
+console.log(`Delivery for 3 kg: ${delivery(3)}`);
+console.log(typeof base);
+EOF
+node till.mjs
+'''
+pergunta = "What does `typeof base` show inside `till.mjs`: `number` or `undefined`?"
+resposta = "It shows `undefined`. The constant `base` exists in `delivery.mjs` and takes part in the sum, which gives 11. But it was not exported, and no other file can see it."
+
+[rodar]
+intro = "Only the last command runs JavaScript. The first two write files and show nothing."
+
+[[linhas]]
+n = 1
+faz = "Starts writing the file `delivery.mjs`."
+porque = "The file deals with a single subject: what a delivery costs."
+[[linhas]]
+n = 2
+faz = "Creates the base charge, with no `export`."
+porque = "It is an internal detail. The name does not clash with the same name in other files."
+[[linhas]]
+n = 3
+faz = "Creates and exports the function `delivery`."
+porque = "The `export` is the file's promise to the others. The fewer the promises, the more freedom to change."
+[[linhas]]
+n = 4
+faz = "Works out the price using the base charge."
+porque = "Inside the module, everything is visible."
+[[linhas]]
+n = 7
+faz = "Starts writing the file `till.mjs`."
+porque = "It uses the delivery price without knowing how the sum is done."
+[[linhas]]
+n = 8
+faz = "Imports `delivery` from the other file."
+porque = "The braces bring in the exported name. The `./` means “in the same folder as this file”."
+[[linhas]]
+n = 9
+faz = "Shows the delivery price for 3 kilos: 11."
+porque = "That is 5 for the base charge plus 3 times 2."
+[[linhas]]
+n = 10
+faz = "Asks for the type of `base` in this file."
+porque = "`typeof` accepts a name that does not exist without an error. Using `base` in a sum would give a `ReferenceError`."
+[[linhas]]
+n = 12
+faz = "Runs `till.mjs`."
+porque = "Node reads the `import` lines, loads `delivery.mjs` first and only then runs the main file."
+
+[quebre]
+intro = "Someone asked at the counter for a name that is not there. The ending `2>&1 | grep Error` merges error messages into the output and keeps only the line that matters."
+codigo = '''
+echo 'export function delivery(kg) { return 5 + kg * 2; }' > delivery.mjs
+cat > till.mjs <<'EOF'
+import { getDelivery } from "./delivery.mjs";
+console.log(getDelivery(3));
+EOF
+node till.mjs 2>&1 | grep Error
+'''
+ler = """
+The message says that the module `./delivery.mjs` does not provide an export named `getDelivery`. It is a `SyntaxError`: the program did not even start, because the links between files are checked before running.
+
+That is a good thing. The mistake shows up at the start, not in the middle of a sale.
+"""
+conserto = '''
+echo 'export function delivery(kg) { return 5 + kg * 2; }' > delivery.mjs
+cat > till.mjs <<'EOF'
+import { delivery } from "./delivery.mjs";
+console.log(delivery(3));
+EOF
+node till.mjs 2>&1
+'''
+porque = "The imported name must match the exported one, including capitals. If you want another name in your file, write `import { delivery as getDelivery }`. And do not forget the `./`: without it, Node looks for an installed package with that name."
+
+[agora]
+pedido = "Create a third file, `discount.mjs`, that exports one function: orders of 100 or more get 10 off. Use both functions at the till and show the total for an order of 120, weighing 3 kg."
+dica = "You need two `import` lines, one per file. The discount module does not need to know that delivery exists."
+solucao = '''
+echo 'export const delivery = (kg) => 5 + kg * 2;' > delivery.mjs
+echo 'export const discount = (order) => (order >= 100 ? 10 : 0);' > discount.mjs
+cat > till.mjs <<'EOF'
+import { delivery } from "./delivery.mjs";
+import { discount } from "./discount.mjs";
+const order = 120;
+console.log(`Total: ${order - discount(order) + delivery(3)}`);
+EOF
+node till.mjs
+'''
+explica = "120 minus 10 plus 11 gives 121. If the discount rule changes, only one file changes. On a page, the story starts with `<script type=\"module\" src=\"till.js\">`: the browser fetches the other files by itself. That needs a local server, because modules do not load from a page opened straight from the disk."
+
+[lembrar]
+resumo = "Export little, import by name and leave the rest behind the door."
+[[lembrar.perguntas]]
+p = "What happens to a name that was not exported?"
+r = "It exists only inside its own file."
+[[lembrar.perguntas]]
+p = "Why does a mistake in an `import` show up before the program runs?"
+r = "Because the links between modules are checked before anything runs."
+[[lembrar.perguntas]]
+p = "What sets a good module apart from any other file?"
+r = "It deals with one subject and hides a decision that may change."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "The criterion used to divide a system decides whether it will be flexible and understandable. DOI 10.1145/361598.361623."
+[[fontes]]
+tipo = "norma"
+texto = "ECMA-262, the ECMAScript language specification"
+url = "https://tc39.es/ecma262/"
+apoia = "The link between `import` and `export` is resolved before execution."
+[[fontes]]
+tipo = "oficial"
+texto = "Node.js: ECMAScript modules"
+url = "https://nodejs.org/api/esm.html"
+apoia = "The `.mjs` extension and the difference between a path with `./` and a package name."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: JavaScript modules"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+apoia = "Using `type=\"module\"` on a page and the need for a local server."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "The counter shows the function; the base charge stays behind"
+como = "Illustration. The bottle on the counter was exported. What sits behind the partition was not."
+alt = "Chemist's counter: a bottle labelled with the function stands in front; behind a partition, in the dark, are the base charge and some scales"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="16" y="24" width="176" height="150" rx="6" fill="#0f1419" stroke="#64748b" stroke-width="3" stroke-dasharray="8 6"/><g stroke="#64748b" stroke-width="5" fill="none"><path d="M60 156h48M84 156V94M56 100l56-12"/><path d="M42 122a14 10 0 0 0 28 0zM98 110a14 10 0 0 0 28 0z" fill="#334155"/><path d="M56 100l-13 22M56 100l13 22M112 88l-13 22M112 88l13 22" stroke-width="2"/></g><rect x="130" y="112" width="50" height="46" rx="5" fill="#334155"/><text x="155" y="140" text-anchor="middle" font-family="monospace" font-size="16" fill="#a9b7c6">base</text><text x="104" y="50" text-anchor="middle" font-size="16" fill="#a9b7c6">inside only</text><path d="M8 174h384v14H8z" fill="#b98557"/><path d="M16 188h368v50H16z" fill="#8a5a35"/><g><rect x="236" y="90" width="92" height="84" rx="12" fill="#6aaeff"/><rect x="262" y="64" width="40" height="28" rx="4" fill="#e6edf3"/><rect x="240" y="112" width="84" height="38" rx="3" fill="#f3ead2"/><text x="282" y="137" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#1d2630">delivery</text></g><text x="282" y="46" text-anchor="middle" font-family="monospace" font-size="18" fill="#34d399">export</text><path d="M336 132h50" stroke="#34d399" stroke-width="4"/><path d="M378 124l10 8-10 8" fill="none" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M336 132h50"/></circle><text x="200" y="220" text-anchor="middle" font-family="monospace" font-size="17" fill="#f3ead2">delivery.mjs</text></svg>
+'''
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "The till depends on both; they do not know each other"
+como = "Flow of the three files in the challenge. The arrow goes from the file that imports to the one that exports."
+alt = "till.mjs imports delivery from delivery.mjs and discount from discount.mjs"
+spec = '''{"title":"","represents":"who imports from whom","layout":"flow","tipos":{"app":"Main file","gold":"One rule"},"nodes":[{"id":"c","label":"till.mjs","sub":"adds it all up","kind":"app","col":0,"icon":false},{"id":"f","label":"delivery.mjs","sub":"5 + 2 x kg","kind":"gold","col":1,"icon":false},{"id":"d","label":"discount.mjs","sub":"100 or more: 10","kind":"gold","col":1,"icon":false}],"edges":[{"from":"c","to":"f","label":"imports"},{"from":"c","to":"d","label":"imports"}]}'''

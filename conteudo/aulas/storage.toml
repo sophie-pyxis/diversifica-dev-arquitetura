@@ -1,0 +1,198 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 200
+ideia = "O `localStorage` guarda textos curtos no navegador, para aquele site, mesmo depois de fechar a página. Ele pode falhar ou não existir, e a página precisa continuar útil sem ele."
+imagine = """
+A cafeteria do bairro anota em um cartãozinho que você prefere pão sem manteiga. O cartão fica na gaveta daquela loja: outra loja não o lê. Se a gaveta emperrar, a pessoa do balcão pergunta de novo. Ninguém fica sem café por causa disso.
+
+O `localStorage` é a gaveta. Serve para preferências, coisas que melhoram a visita e que podem ser perdidas sem prejuízo.
+"""
+
+[preveja]
+intro = "O programa guarda o tamanho da letra escolhido. O quadro desta aula é isolado de propósito e **não tem** `localStorage`. É uma chance de ver o plano B funcionar de verdade."
+codigo = '''
+<p id="receita">Misture o polvilho e o queijo.</p>
+<button type="button">Letra maior</button>
+<p id="aviso"></p>
+<script>
+  function ler() {
+    try { return localStorage.getItem("letra"); } catch { return null; }
+  }
+  function guardar(valor) {
+    try { localStorage.setItem("letra", valor); return true; } catch { return false; }
+  }
+  let letra = Number(ler() ?? 16);
+  document.querySelector("button").addEventListener("click", () => {
+    letra = Math.min(letra + 4, 32);
+    document.querySelector("#receita").style.fontSize = `${letra}px`;
+    document.querySelector("#aviso").textContent = guardar(letra) ? "Preferência guardada." : "Vale até você fechar a página.";
+  });
+</script>
+'''
+pergunta = "Neste quadro, sem `localStorage`, o que acontece ao clicar: a letra cresce ou nada muda?"
+resposta = "A letra cresce, de 16 para 20 pixels, e o aviso diz que a escolha vale até fechar a página. A tentativa de guardar falhou, o `catch` devolveu `false`, e a tela contou a verdade à pessoa."
+
+[rodar]
+intro = "Clique quatro ou cinco vezes: a letra para em 32. Depois salve o código em um arquivo `.html`, abra no seu navegador e recarregue a página. O aviso costuma mudar para “guardada”. O tamanho guardado ainda não volta sozinho: esse é o desafio."
+
+[[linhas]]
+n = 1
+faz = "Mostra um passo da receita."
+porque = "É o texto cujo tamanho muda. O conteúdo não depende de preferência nenhuma."
+[[linhas]]
+n = 2
+faz = "Cria o botão."
+porque = "Ele funciona com ou sem gaveta."
+[[linhas]]
+n = 3
+faz = "Reserva o lugar do aviso."
+porque = "Ali a pessoa descobre se a escolha vai durar."
+[[linhas]]
+n = 4
+faz = "Começa o programa."
+porque = "Os elementos já foram lidos."
+[[linhas]]
+n = 5
+faz = "Cria a função que lê a preferência."
+porque = "Um lugar só conversa com o `localStorage`, e o resto do programa não precisa saber dele."
+[[linhas]]
+n = 6
+faz = "Tenta ler; se falhar, devolve `null`."
+porque = "`try` e `catch` fazem o papel do `try` e `except`. `getItem` também devolve `null` quando a chave não existe, então as duas ausências são tratadas igual."
+[[linhas]]
+n = 8
+faz = "Cria a função que guarda."
+porque = "Ela devolve se deu certo, em vez de esconder a falha."
+[[linhas]]
+n = 9
+faz = "Tenta guardar e responde `true` ou `false`."
+porque = "Pode falhar por bloqueio do navegador ou por falta de espaço."
+[[linhas]]
+n = 11
+faz = "Usa o valor guardado ou, se não houver, 16."
+porque = "O `localStorage` só guarda textos, por isso o `Number`. O `??` usa o valor da direita quando o da esquerda é `null` ou `undefined`."
+[[linhas]]
+n = 12
+faz = "Registra o que fazer no clique."
+porque = "A preferência muda quando a pessoa pede."
+[[linhas]]
+n = 13
+faz = "Aumenta 4 pixels, sem passar de 32."
+porque = "`Math.min` fica com o menor dos dois números."
+[[linhas]]
+n = 14
+faz = "Aplica o tamanho ao texto."
+porque = "A tela muda antes de guardar. Assim a falha da gaveta não atrapalha o que a pessoa vê."
+[[linhas]]
+n = 15
+faz = "Guarda e escreve o aviso conforme o resultado."
+porque = "`condição ? a : b` escolhe entre dois valores, como o `a if condição else b` do Python."
+
+[quebre]
+intro = "A mesma página, sem o cuidado do `try`. Clique no botão."
+codigo = '''
+<p>Misture o polvilho e o queijo.</p>
+<button type="button">Letra maior</button>
+<script>
+  let letra = Number(localStorage.getItem("letra") ?? 16);
+  document.querySelector("button").addEventListener("click", () => {
+    letra = letra + 4;
+    document.querySelector("p").style.fontSize = `${letra}px`;
+    localStorage.setItem("letra", letra);
+  });
+</script>
+'''
+ler = """
+O botão está na tela e não faz nada. No console há um `SecurityError`: o quadro não pode usar o `localStorage`, e a primeira linha do programa parou tudo.
+
+A linha que registra o clique vem depois e nunca chegou a rodar. Uma preferência, que era um extra, derrubou a função principal da página.
+"""
+conserto = '''
+<p>Misture o polvilho e o queijo.</p>
+<button type="button">Letra maior</button>
+<script>
+  let letra = 16;
+  try { letra = Number(localStorage.getItem("letra") ?? 16); } catch { }
+  document.querySelector("button").addEventListener("click", () => {
+    letra = letra + 4;
+    document.querySelector("p").style.fontSize = `${letra}px`;
+    try { localStorage.setItem("letra", letra); } catch { }
+  });
+</script>
+'''
+porque = "Aqui o `catch` vazio é uma decisão consciente: perder o tamanho da letra não prejudica ninguém. Para dado importante, avise a pessoa, como faz o programa da previsão. E o que não pode se perder nem ser lido por outros scripts não deve ir para o `localStorage`."
+
+[agora]
+pedido = """
+O valor guardado pode estar velho ou estragado: outra versão do site pode ter escrito `"grande"`. Faça uma função `lerLetra` que só aceita números de 12 a 32 e, fora disso, devolve 16. Mostre o resultado para `"24"`, `"grande"`, `"400"` e nada guardado.
+
+Como o quadro não tem gaveta, use um `Map` para imitá-la. Ele guarda pares e tem `get` e `set`.
+"""
+dica = "`Number(\"grande\")` dá `NaN`, e toda comparação com `NaN` é falsa. Então `n >= 12 && n <= 32` já recusa esse caso."
+solucao = '''
+<ul></ul>
+<script>
+  const gaveta = new Map();
+  function lerLetra() {
+    const n = Number(gaveta.get("letra"));
+    return n >= 12 && n <= 32 ? n : 16;
+  }
+  function mostrar(rotulo) {
+    const li = document.createElement("li");
+    li.textContent = `${rotulo}: ${lerLetra()} px`;
+    document.querySelector("ul").append(li);
+  }
+  mostrar("nada guardado");
+  for (const valor of ["24", "grande", "400"]) {
+    gaveta.set("letra", valor);
+    mostrar(valor);
+  }
+</script>
+'''
+explica = "Só o `24` passa; os outros viram 16. O que está no navegador da pessoa é um dado de fora, como um arquivo ou um campo de formulário, e merece a mesma conferência. No programa de verdade, chame `lerLetra` ao abrir a página e aplique o tamanho."
+
+[lembrar]
+resumo = "Guarde só preferências, confira o que leu e deixe a página funcionar quando a gaveta falha."
+[[lembrar.perguntas]]
+p = "Que tipo de valor o `localStorage` guarda?"
+r = "Só texto. Para um objeto, use `JSON.stringify` ao guardar e `JSON.parse` ao ler."
+[[lembrar.perguntas]]
+p = "Por que envolver o acesso em `try`?"
+r = "Porque o navegador pode bloquear o uso ou estar sem espaço, e a falha pararia o resto do programa."
+[[lembrar.perguntas]]
+p = "Outro site pode ler o que o seu guardou?"
+r = "Não. O armazenamento é separado por origem: protocolo, endereço e porta. Mas qualquer script que rode dentro da sua página pode ler."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, HTML Standard: Web Storage (em inglês)"
+url = "https://html.spec.whatwg.org/multipage/webstorage.html"
+apoia = "Os métodos `getItem` e `setItem`, a separação por origem e os erros previstos."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: Window.localStorage (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+apoia = "Os dados não têm prazo, e o acesso pode gerar `SecurityError`."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: segurança em HTML5 (em inglês)"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+apoia = "Não guardar informação sensível nem identificador de sessão no armazenamento local."
+
+[[visuais]]
+id = "gaveta"
+secao = "imagine"
+titulo = "Gaveta aberta ou emperrada, o café sai"
+como = "Ilustração. À esquerda, a gaveta guarda o cartão. À direita, ela está trancada, e a xícara está servida do mesmo jeito."
+alt = "Dois balcões com uma xícara fumegante em cada um. O da esquerda tem a gaveta aberta com um cartão de 20 pixels; o da direita tem a gaveta trancada com um cadeado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g fill="#8a5a35"><rect x="20" y="110" width="160" height="130" rx="4"/><rect x="220" y="110" width="160" height="130" rx="4"/></g><g fill="#b98557"><rect x="12" y="98" width="176" height="14" rx="4"/><rect x="212" y="98" width="176" height="14" rx="4"/></g><g fill="#e6edf3"><path d="M70 58h56v24a16 16 0 0 1-16 16H86a16 16 0 0 1-16-16z"/><path d="M270 58h56v24a16 16 0 0 1-16 16h-24a16 16 0 0 1-16-16z"/></g><g fill="none" stroke="#e6edf3" stroke-width="5"><path d="M126 64q18 2 14 14t-18 8M326 64q18 2 14 14t-18 8"/></g><g class="move" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round"><path d="M88 46q-6-8 0-16t0-16M108 46q-6-8 0-16t0-16M288 46q-6-8 0-16t0-16M308 46q-6-8 0-16t0-16"/><animateTransform attributeName="transform" type="translate" values="0 3;0 -3;0 3" dur="3s" repeatCount="indefinite"/></g><path d="M32 136h136v26H32z" fill="#3b2412"/><rect x="58" y="126" width="84" height="38" rx="3" fill="#f3ead2"/><text x="100" y="151" text-anchor="middle" font-size="17" fill="#1d2630">letra: 20</text><rect x="26" y="160" width="148" height="50" rx="4" fill="#c99561"/><circle cx="100" cy="185" r="7" fill="#3b2412"/><rect x="232" y="140" width="136" height="50" rx="4" fill="#c99561" stroke="#3b2412" stroke-width="3"/><rect x="284" y="160" width="32" height="26" rx="4" fill="#facc15"/><path d="M290 160v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#facc15" stroke-width="5"/><g font-size="16" text-anchor="middle" fill="#e6edf3"><text x="100" y="232">guardou</text><text x="300" y="222">falhou, e segue</text></g></svg>
+'''
+[[visuais]]
+id = "leitura"
+secao = "linhas"
+titulo = "Só um valor bom sai da gaveta; o resto vira 16"
+como = "Funil de quatro tentativas de leitura do desafio."
+alt = "Quatro leituras feitas, três encontram algo guardado, duas são números, uma está entre 12 e 32"
+spec = '''{"type":"funnel","title":"","represents":"as quatro leituras do desafio","stages":[{"label":"Leituras","value":4},{"label":"Achou algo","value":3},{"label":"É número","value":2},{"label":"De 12 a 32","value":1}]}'''

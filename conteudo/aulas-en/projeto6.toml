@@ -1,0 +1,253 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 300
+ideia = "The class dashboard brings the whole level together: it loads data, keeps one state, draws the screen from it and works for people using a mouse, a keyboard or a screen reader."
+imagine = """
+By the school office door there is a board with the class: names, absences and a filter made of coloured tags. But the board hangs too high for wheelchair users, and the tags say nothing to people who cannot tell the colours apart.
+
+A good dashboard answers the same question for everybody: “who needs attention today?”
+"""
+
+[preveja]
+intro = "This is the heart of the project. The people are invented. The service is **imitated** inside the page, because the frame has no network: `load` waits 0.6 seconds and returns a `Response`, as `fetch` would. In your own file, replace that line with `fetch(\"/class\")`."
+codigo = '''
+<h2>Class dashboard</h2>
+<label><input type="checkbox"> Only those with 3 or more absences</label>
+<p role="status"></p>
+<ul></ul>
+<script>
+  let state = { phase: "Loading...", people: [], filter: false };
+  const data = [{ name: "Iara", absences: 0 }, { name: "Davi", absences: 4 }, { name: "Bia", absences: 3 }];
+  const load = () => new Promise((ok) => setTimeout(() => ok(Response.json(data)), 600));
+  const toItem = (p) => Object.assign(document.createElement("li"), { textContent: `${p.name}: ${p.absences} absences${p.absences >= 3 ? " (needs attention)" : ""}` });
+  function change(part) {
+    state = { ...state, ...part };
+    const list = state.people.filter((p) => !state.filter || p.absences >= 3);
+    document.querySelector("[role=status]").textContent = state.phase || `Showing ${list.length} of ${state.people.length}`;
+    document.querySelector("ul").replaceChildren(...list.map(toItem));
+  }
+  document.querySelector("input").addEventListener("change", (event) => change({ filter: event.target.checked }));
+  change({});
+  load().then(async (r) => change(r.ok ? { phase: "", people: await r.json() } : { phase: "The service failed." }));
+</script>
+'''
+pergunta = "You tick the filter. How many people appear, and what does the sentence say: “1 of 3”, “2 of 3” or “2 of 2”?"
+resposta = "“Showing 2 of 3”: Davi, with 4, and Bia, with 3. The boundary counts, because of `>=`. The whole class is still in the state; the filter only changes what is drawn."
+
+[rodar]
+intro = "Use only the keyboard: Tab to the checkbox, Space to tick it. The sentence with the count changes, and focus does not leave the checkbox."
+
+[[linhas]]
+n = 1
+faz = "Writes the heading."
+porque = "It says where the person is."
+[[linhas]]
+n = 2
+faz = "Creates the checkbox inside its label."
+porque = "The label names the checkbox and enlarges the click area. Keyboard and screen reader already work."
+[[linhas]]
+n = 3
+faz = "Creates the live region, empty."
+porque = "It will say “loading”, the count or the failure."
+[[linhas]]
+n = 4
+faz = "Reserves the list."
+porque = "It sits apart from the checkbox, so that redrawing does not disturb focus."
+[[linhas]]
+n = 5
+faz = "Starts the program."
+porque = "Everything it looks for already exists."
+[[linhas]]
+n = 6
+faz = "Creates the state: phase, people and filter."
+porque = "Three pieces of data. The count stays out, because it is worked out."
+[[linhas]]
+n = 7
+faz = "Stores the sample data."
+porque = "It is what the API would return as JSON."
+[[linhas]]
+n = 8
+faz = "Imitates the service."
+porque = "`Response.json` builds a response with status 200 and a JSON body."
+[[linhas]]
+n = 9
+faz = "Creates the component for one person."
+porque = "“Needs attention” is in words, not only in colour. `textContent` protects against names with HTML in them."
+[[linhas]]
+n = 10
+faz = "Creates the only function that changes and redraws."
+porque = "You cannot change the state and forget the screen."
+[[linhas]]
+n = 11
+faz = "Joins the old state with the new part."
+porque = "Whatever is not in `part` stays as it was."
+[[linhas]]
+n = 12
+faz = "Works out who appears."
+porque = "With no filter, everyone passes. With the filter, those with 3 or more pass."
+[[linhas]]
+n = 13
+faz = "Writes the phase or the count."
+porque = "An empty text counts as false, so `||` picks the count when everything is ready."
+[[linhas]]
+n = 14
+faz = "Redraws the list."
+porque = "Always from the list worked out above."
+[[linhas]]
+n = 16
+faz = "Connects the checkbox to the filter."
+porque = "The `change` event happens with a click and with Space."
+[[linhas]]
+n = 17
+faz = "Draws the first screen."
+porque = "It shows “Loading...” before any response."
+[[linhas]]
+n = 18
+faz = "Loads the data and stores the result or the failure."
+porque = "`then` takes the function that runs when the promise is fulfilled. It checks `ok` before reading the body."
+
+[quebre]
+intro = "A colleague replaced the checkbox with clickable text, which looks nicer. Click it and it works. Now try to reach it with Tab."
+codigo = '''
+<h2>Class dashboard</h2>
+<span style="border: 1px solid; border-radius: 99px; padding: 6px 14px">Only with absences</span>
+<p role="status">Showing 3 of 3</p>
+<script>
+  let filter = false;
+  document.querySelector("span").addEventListener("click", (event) => {
+    filter = !filter;
+    event.target.style.background = filter ? "#1d4ed8" : "";
+    document.querySelector("p").textContent = filter ? "Showing 2 of 3" : "Showing 3 of 3";
+  });
+</script>
+'''
+ler = """
+Tab goes straight past the filter. A `<span>` takes no focus, does not respond to Space and does not tell a screen reader whether it is on. The background colour is the only signal.
+
+None of this shows up in a test done only with the mouse.
+"""
+conserto = '''
+<h2>Class dashboard</h2>
+<button type="button" aria-pressed="false" style="border-radius: 99px; padding: 6px 14px">Only with absences</button>
+<p role="status">Showing 3 of 3</p>
+<script>
+  let filter = false;
+  document.querySelector("button").addEventListener("click", (event) => {
+    filter = !filter;
+    event.target.setAttribute("aria-pressed", filter);
+    event.target.textContent = filter ? "✓ Only with absences" : "Only with absences";
+    document.querySelector("p").textContent = filter ? "Showing 2 of 3" : "Showing 3 of 3";
+  });
+</script>
+'''
+porque = "The `<button>` brings focus and keyboard, `aria-pressed` says whether it is on, and the tick shows the state without relying on colour. The rounded style stayed: accessible does not mean ugly."
+
+[agora]
+pedido = """
+Finish the dashboard. Each person gets a **Mark absent** button, with an optimistic response: the count goes up at once, as “confirming”. The imitation service refuses Bia's absence, and the screen undoes only hers, with the reason. After redrawing, focus must stay on the button where the person was.
+
+Check your delivery: with keyboard only, at 200% zoom, with a screen reader and with the service down.
+"""
+dica = "Give each button an `aria-label` with the person's name and a `data-name`. Before redrawing, keep which button has focus, in `document.activeElement.dataset.name`. Afterwards, find the new button with the same name and call `focus()`."
+solucao = '''
+<h2>Class dashboard</h2>
+<p role="status">Class of 3 people</p>
+<ul></ul>
+<script>
+  let people = [{ name: "Iara", absences: 0 }, { name: "Davi", absences: 4 }, { name: "Bia", absences: 3 }];
+  const service = (name) => new Promise((ok) => setTimeout(() => ok(name !== "Bia"), 1000));
+  const announce = (sentence) => { document.querySelector("[role=status]").textContent = sentence; };
+
+  function Person({ name, absences }) {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Mark absent";
+    button.setAttribute("aria-label", `Mark absent: ${name}`);
+    button.dataset.name = name;
+    button.addEventListener("click", () => mark(name));
+    li.append(`${name}: ${absences} absences `, button);
+    return li;
+  }
+  function draw() {
+    const focused = document.activeElement?.dataset.name;
+    document.querySelector("ul").replaceChildren(...people.map(Person));
+    if (focused) document.querySelector(`[data-name="${focused}"]`).focus();
+  }
+  function add(name, amount) {
+    people = people.map((p) => (p.name === name ? { ...p, absences: p.absences + amount } : p));
+    draw();
+  }
+  async function mark(name) {
+    add(name, 1);
+    announce(`${name}: marked absent (confirming)`);
+    if (await service(name)) return announce(`${name}: absence confirmed`);
+    add(name, -1);
+    announce(`${name}: absence refused, there is a doctor's note`);
+  }
+  draw();
+</script>
+'''
+explica = """
+Undoing adds -1 to the **current** value, so another absence marked during the wait is not lost. Focus returns because the old button was replaced by a new one. The `aria-label` includes the visible text, for people who control the page by voice.
+
+Next steps for your portfolio: connect it to a real service in the back-end level, write tests by role and name, and put a weight budget in your automatic checks.
+"""
+
+[lembrar]
+resumo = "One state, one function that draws, four phases, elements that are accessible from birth and a test done with the keyboard only."
+[[lembrar.perguntas]]
+p = "Why is the count not stored in the state?"
+r = "Because it is worked out from the people and the filter. Stored, it could disagree with them."
+[[lembrar.perguntas]]
+p = "What is lost when you replace an `<input>` or `<button>` with a clickable `<span>`?"
+r = "Focus, keyboard use and the announcement of role and state."
+[[lembrar.perguntas]]
+p = "Does meeting the guidelines guarantee that the page is good for everybody?"
+r = "No. They are the floor. Test also with people who use assistive technology."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, WCAG 2.2"
+url = "https://www.w3.org/TR/WCAG22/"
+apoia = "Keyboard use, focus, component names, use of colour and status messages."
+[[fontes]]
+tipo = "cientifica"
+texto = "Power, Freire, Petrie and Swallow (2012), Guidelines are only half of the story"
+url = "https://doi.org/10.1145/2207676.2207736"
+apoia = "In tests with 32 blind users, only 50.4% of the problems were covered by the WCAG 2.0 criteria. DOI 10.1145/2207676.2207736."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: using the Fetch API"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "How to replace the imitation service with a real one."
+[[fontes]]
+tipo = "oficial"
+texto = "React: Thinking in React"
+url = "https://react.dev/learn/thinking-in-react"
+apoia = "The same route, components, minimal state and events, in a library."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "The same information by three routes"
+como = "Illustration. Mouse, keyboard and voice reach the same dashboard."
+alt = "A dashboard with three names, two of them with an attention sign; below, a mouse, a Tab key and a loudspeaker connected to it by lines"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="70" y="14" width="260" height="146" rx="10" fill="#0f1419" stroke="#6aaeff" stroke-width="4"/><rect x="86" y="28" width="16" height="16" rx="3" fill="#34d399"/><path d="M89 36l4 4 7-9" fill="none" stroke="#14181d" stroke-width="3"/><text x="112" y="42" font-size="16" fill="#e6edf3">3 or more absences</text><path d="M82 54h236" stroke="#334155" stroke-width="2"/><g font-size="18"><text x="90" y="82" fill="#64748b">Iara</text><text x="90" y="112" fill="#e6edf3">Davi</text><text x="90" y="142" fill="#e6edf3">Bia</text><text x="176" y="82" fill="#64748b">0</text><text x="176" y="112" fill="#e6edf3">4</text><text x="176" y="142" fill="#e6edf3">3</text></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-linejoin="round"><path d="M216 97l11 18h-22zM216 127l11 18h-22z"/></g><g font-size="16" fill="#facc15"><text x="236" y="112">attention</text><text x="236" y="142">attention</text></g><g stroke="#64748b" stroke-width="3" stroke-dasharray="6 5"><path d="M86 206L130 166M200 204V166M314 206L270 166"/></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 204V166"/></circle><rect x="62" y="206" width="38" height="52" rx="19" fill="#e6edf3"/><path d="M81 208v18M62 228h38" stroke="#64748b" stroke-width="3"/><rect x="164" y="208" width="72" height="46" rx="8" fill="#e6edf3"/><rect x="170" y="211" width="60" height="35" rx="6" fill="#fff"/><text x="200" y="235" text-anchor="middle" font-size="18" font-weight="700" fill="#14181d">Tab</text><path d="M292 222h14l18-14v48l-18-14h-14z" fill="#c084fc"/><path d="M334 220q8 12 0 24M344 212q14 20 0 40" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "Everything goes through `change`"
+como = "Flow. Read from top to bottom. The service and the person reach the screen only by the same route."
+alt = "Service and filter call the function change, which updates the state and draws the list and the sentence"
+spec = '''{"title":"","represents":"where each change on the screen comes from","layout":"flow","tipos":{"source":"Trigger","app":"One function","gold":"What you see"},"nodes":[{"id":"s","label":"Service","sub":"brings the people","kind":"source","col":0,"icon":false},{"id":"f","label":"Filter","sub":"checkbox","kind":"source","col":0,"icon":false},{"id":"m","label":"change","sub":"new state","kind":"app","col":1,"focus":true,"icon":false},{"id":"l","label":"List","sub":"who appears","kind":"gold","col":2,"icon":false},{"id":"r","label":"Sentence","sub":"phase or count","kind":"gold","col":2,"icon":false}],"edges":[{"from":"s","to":"m","label":"calls"},{"from":"f","to":"m","label":"calls"},{"from":"m","to":"l","label":"draws"},{"from":"m","to":"r","label":"writes"}]}'''
+[[visuais]]
+id = "entrega"
+secao = "lembrar"
+titulo = "The delivery has five tests"
+como = "Steps. Do one test at a time and note what failed."
+alt = "Five tests: keyboard, zoom, screen reader, service down and a name with HTML"
+spec = '''{"type":"chevrons","title":"","represents":"tests before publishing","steps":[{"label":"Keyboard","sub":"no mouse"},{"label":"Zoom","sub":"200%"},{"label":"Reader","sub":"of screens"},{"label":"Failure","sub":"service down"},{"label":"HTML","sub":"inside a name"}]}'''

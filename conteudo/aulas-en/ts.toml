@@ -1,0 +1,155 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "TypeScript is JavaScript with type annotations. A checker reads those annotations **before** the program runs; when it runs, they vanish."
+imagine = """
+The ingredients list on a packet helps at the shelf: you find out about the peanuts before buying. But the list does not watch what goes into the pan. If someone swapped the contents of the packet, only tasting will tell you.
+
+Types are the printed list. They help whoever writes the code. Data that arrives over the network is the content of the packet, and has to be checked on the spot.
+"""
+
+[preveja]
+intro = "Node runs `.ts` files by **erasing** the types, without checking them. The one that checks is the TypeScript compiler, `tsc`, which this lesson does not use. So what you will see here is what happens when nobody has checked."
+codigo = '''
+cat > student.ts <<'EOF'
+type Student = { name: string; absences: number; email?: string };
+function withOneMore(student: Student): string {
+  return `${student.name}: ${student.absences + 1}`;
+}
+const response = '{"name": "Iara", "absences": "2"}';
+const iara: Student = JSON.parse(response);
+console.log(withOneMore(iara));
+console.log(typeof iara.absences);
+EOF
+node student.ts
+'''
+pergunta = "The type says that `absences` is a `number`. The service sent `\"2\"`, a piece of text. What appears: `Iara: 3`, `Iara: 21` or a type error?"
+resposta = "It shows `Iara: 21`. Node erased the annotations and ran ordinary JavaScript. And there is a surprise: the checker would not complain either, because `JSON.parse` returns a value of type `any`, which it accepts without question. The type was a promise that nobody checked."
+
+[rodar]
+intro = "Look at the second line on the screen: `string`. The file says one thing, and the data is another."
+
+[[linhas]]
+n = 1
+faz = "Starts writing the file `student.ts`."
+porque = "The `.ts` ending says that there are types to erase."
+[[linhas]]
+n = 2
+faz = "Gives the name `Student` to a shape of object."
+porque = "It resembles a `dataclass`, but it only describes: it creates nothing. The `?` in `email?` says that the property may be missing."
+[[linhas]]
+n = 3
+faz = "Creates the function and annotates input and output."
+porque = "The notation is close to Python's: name, colon, type. The return type also uses a colon."
+[[linhas]]
+n = 4
+faz = "Joins the name and the absences plus one."
+porque = "If `absences` is a number, it adds. If it is text, it joins. The annotation does not change that."
+[[linhas]]
+n = 6
+faz = "Imitates the response of a service."
+porque = "The `\"2\"` in quotation marks is text, as happens in many old systems."
+[[linhas]]
+n = 7
+faz = "Turns the text into an object and claims that it is a `Student`."
+porque = "This is where the promise enters the program unchecked."
+[[linhas]]
+n = 8
+faz = "Calls the function and shows the result."
+porque = "The error appears only far from where it started."
+[[linhas]]
+n = 9
+faz = "Shows the real type."
+porque = "`typeof` asks the data, not the annotation."
+[[linhas]]
+n = 11
+faz = "Runs the file."
+porque = "In a project, before this you would run `tsc --noEmit`, which only checks and produces no file."
+
+[quebre]
+intro = "Now the data is written in the code itself, with a typing mistake: `absence` instead of `absences`."
+codigo = '''
+cat > student.ts <<'EOF'
+type Student = { name: string; absences: number };
+const withOneMore = (a: Student): string => `${a.name}: ${a.absences + 1}`;
+console.log(withOneMore({ name: "Davi", absence: 2 }));
+EOF
+node student.ts
+'''
+ler = """
+The result is `Davi: NaN`. The property `absences` does not exist, so it is `undefined`, and `undefined + 1` is not a number.
+
+This is the case where the checker helps. `tsc`, or your code editor, would refuse line 3 of the file before running it, because the object does not have the shape of `Student`. Node does not check and carried on.
+"""
+conserto = '''
+cat > student.ts <<'EOF'
+type Student = { name: string; absences: number };
+const withOneMore = (a: Student): string => `${a.name}: ${a.absences + 1}`;
+console.log(withOneMore({ name: "Davi", absences: 2 }));
+EOF
+node student.ts
+'''
+porque = "Running is not checking. Keep the checker on in your editor and in the automatic checks for each push, as you do with `mypy` in Python. That way the typing mistake shows up in seconds, not on someone's screen."
+
+[agora]
+pedido = "Check the data at the front door. Write `isStudent(value)`, which returns true only when `name` is text and `absences` is a number. Try it with a good response and with the one that had `\"2\"`."
+dica = "The return type `value is Student` tells the checker: if this is true, you may treat it as a `Student`. The type `any` on the parameter says that we do not know yet what it is. Use `typeof` and `&&`, and start by ruling out `null`."
+solucao = '''
+cat > door.ts <<'EOF'
+type Student = { name: string; absences: number };
+function isStudent(v: any): v is Student {
+  return v !== null && typeof v === "object" && typeof v.name === "string" && typeof v.absences === "number";
+}
+for (const text of ['{"name":"Iara","absences":2}', '{"name":"Iara","absences":"2"}']) {
+  const value = JSON.parse(text);
+  console.log(isStudent(value) ? `accepted: ${value.absences + 1}` : "rejected: unexpected shape");
+}
+EOF
+node door.ts
+'''
+explica = "This function is real JavaScript and is still there when the types vanish. A rule of thumb: types inside the program, checks at the border, where data arrives from the network, the form and storage. In large projects, validation libraries produce the check and the type from the same description."
+
+[lembrar]
+resumo = "Types help before running; outside data needs checking while running."
+[[lembrar.perguntas]]
+p = "What does Node do with the types in a `.ts` file?"
+r = "It erases them and runs the rest. It does not check them."
+[[lembrar.perguntas]]
+p = "Why does the checker accept `const x: Student = JSON.parse(text)`?"
+r = "Because `JSON.parse` returns `any`, and `any` is accepted anywhere."
+[[lembrar.perguntas]]
+p = "What does `email?: string` mean?"
+r = "That the property may be missing. If it exists, it is text."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gao, Bird and Barr (2017), To Type or Not to Type: Quantifying Detectable Bugs in JavaScript"
+url = "https://doi.org/10.1109/icse.2017.75"
+apoia = "With annotations added, TypeScript 2.0 and Flow 0.30 each reported 15% of the public bugs studied. DOI 10.1109/icse.2017.75."
+[[fontes]]
+tipo = "oficial"
+texto = "Node.js: TypeScript modules"
+url = "https://nodejs.org/api/typescript.html"
+apoia = "Node removes the types and does no type checking."
+[[fontes]]
+tipo = "oficial"
+texto = "TypeScript: Everyday Types"
+url = "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+apoia = "Object types, optional properties and the `any` type."
+
+[[visuais]]
+id = "pacote"
+secao = "imagine"
+titulo = "The label says number; inside there is text"
+como = "Illustration. On the left, what is printed. On the right, what came out of the packet."
+alt = "Packet with the label absences: number, tilted, with a grain bearing the text \"2\" in quotation marks falling out of it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M10 224H390" stroke="#8a5a35" stroke-width="10"/><g transform="rotate(14 130 130)"><path d="M56 50l12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10v160H56z" fill="#c084fc"/><rect x="70" y="86" width="106" height="78" rx="4" fill="#f3ead2"/><g font-family="monospace" fill="#1d2630" text-anchor="middle"><text x="123" y="116" font-size="17">absences:</text><text x="123" y="144" font-size="19" font-weight="700">number</text></g></g><path d="M212 62q86 6 98 96" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M212 62q86 6 98 96"/></circle><ellipse cx="312" cy="192" rx="42" ry="27" fill="#fb923c"/><text x="312" y="200" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#14181d">"2"</text><text x="312" y="36" text-anchor="middle" font-family="monospace" font-size="17" fill="#fb8b8b">typeof: string</text></svg>
+'''
+[[visuais]]
+id = "momentos"
+secao = "linhas"
+titulo = "Who checks what, and when"
+como = "Matrix. Each row is a mistake; each column, a moment when it can be caught."
+alt = "A typing mistake in the code is caught by tsc and not by Node; text from the network is caught by neither tsc nor Node, only by the checking function"
+spec = '''{"type":"matrix","title":"","represents":"where each mistake is caught","width":660,"labelWidth":200,"rows":["Mistyped name","Text from the network"],"cols":["tsc","Node","isStudent"],"cells":{"Mistyped name|tsc":"catches","Text from the network|isStudent":"catches"},"values":{"catches":"consumer"},"legend":{"catches":"the mistake shows here"}}'''

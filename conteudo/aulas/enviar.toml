@@ -1,0 +1,179 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "Enviar um formulário é um pedido `POST` com os dados no corpo. O serviço confere tudo de novo e pode recusar. A tela precisa dizer qual campo corrigir."
+imagine = """
+No guichê do posto de saúde, você entrega a ficha preenchida. A atendente confere. Se falta uma data, ela devolve **a mesma ficha**, com o campo circulado. Ninguém joga a ficha fora e pede para começar do zero.
+
+Uma boa recusa tem três partes: diz que não aceitou, aponta o campo e devolve o que já estava escrito.
+"""
+
+[preveja]
+intro = "O programa cria um servidor pequeno **no seu próprio computador** (`127.0.0.1` é o endereço da máquina para ela mesma) e envia duas reservas a ele com o `fetch` de verdade. Nada sai para a internet."
+codigo = '''
+import { createServer } from "node:http";
+const servidor = createServer(async (pedido, resposta) => {
+  const { vagas } = await new Response(pedido).json();
+  const aceito = Number.isInteger(vagas) && vagas >= 1 && vagas <= 4;
+  resposta.writeHead(aceito ? 201 : 422, { "Content-Type": "application/json" });
+  resposta.end(JSON.stringify(aceito ? { reserva: 7 } : { campo: "vagas", motivo: "escolha de 1 a 4" }));
+});
+await new Promise((pronto) => servidor.listen(0, "127.0.0.1", pronto));
+async function enviar(dados) {
+  const endereco = `http://127.0.0.1:${servidor.address().port}/reservas`;
+  const opcoes = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) };
+  const r = await fetch(endereco, opcoes);
+  console.log(r.status, await r.json());
+}
+await enviar({ vagas: 2 });
+await enviar({ vagas: 9 });
+servidor.close();
+'''
+pergunta = "A segunda reserva pede 9 vagas. O `fetch` gera um erro que para o programa, ou o programa recebe uma resposta?"
+resposta = "Recebe uma resposta: código 422 e um corpo com o campo e o motivo. Para o `fetch`, uma recusa é uma conversa que terminou bem. Cabe ao seu código transformar aquele corpo em uma mensagem ao lado do campo."
+
+[rodar]
+intro = "Compare os dois corpos. O primeiro traz o número da reserva; o segundo diz onde está o problema."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que cria um servidor."
+porque = "Ela vem com o Node. Aqui o servidor serve só para a aula."
+[[linhas]]
+n = 2
+faz = "Cria o servidor e diz o que fazer a cada pedido."
+porque = "É uma função registrada, como as dos eventos da página."
+[[linhas]]
+n = 3
+faz = "Lê o corpo do pedido e separa `vagas`."
+porque = "`new Response(...)` empresta o método `json()` para ler o texto que chega."
+[[linhas]]
+n = 4
+faz = "Confere se é um número inteiro de 1 a 4."
+porque = "A tela já pode ter conferido. O serviço confere de novo, porque qualquer programa pode mandar um pedido sem passar pela tela."
+[[linhas]]
+n = 5
+faz = "Escreve o código: 201 ou 422."
+porque = "201 quer dizer “criado”. 422 quer dizer “entendi o formato, mas não aceito o conteúdo”."
+[[linhas]]
+n = 6
+faz = "Escreve o corpo e encerra a resposta."
+porque = "A recusa tem partes separadas, `campo` e `motivo`, para a tela saber onde pôr a mensagem."
+[[linhas]]
+n = 8
+faz = "Liga o servidor e espera ele estar pronto."
+porque = "A porta 0 pede ao sistema uma porta livre qualquer."
+[[linhas]]
+n = 9
+faz = "Cria a função que envia os dados."
+porque = "Em uma página, ela seria chamada no evento `submit`, depois do `preventDefault`."
+[[linhas]]
+n = 10
+faz = "Monta o endereço com a porta sorteada."
+porque = "Em uma página, `/reservas` bastaria: o navegador completa com o endereço do site."
+[[linhas]]
+n = 11
+faz = "Descreve o pedido: método, tipo do corpo e corpo."
+porque = "O corpo viaja como texto, por isso `JSON.stringify`. O cabeçalho avisa o servidor de que o texto é JSON."
+[[linhas]]
+n = 12
+faz = "Envia e espera a resposta."
+porque = "Sem o segundo argumento, o `fetch` faria um `GET`."
+[[linhas]]
+n = 13
+faz = "Mostra o código e o corpo."
+porque = "Nos dois casos o corpo é JSON, com formas diferentes."
+[[linhas]]
+n = 15
+faz = "Envia uma reserva válida."
+porque = "O `await` faz a segunda esperar a primeira terminar."
+[[linhas]]
+n = 16
+faz = "Envia uma reserva com vagas demais."
+porque = "Testar a recusa de propósito mostra a tela que a pessoa vai ver."
+[[linhas]]
+n = 17
+faz = "Desliga o servidor."
+porque = "Sem isso, o programa ficaria ligado, esperando pedidos."
+
+[quebre]
+intro = "A partir daqui, a função `enviar` imita a recusa sem servidor, para o código caber na tela. Esta versão comemora cedo demais."
+codigo = '''
+const enviar = async () => new Response('{"campo":"vagas","motivo":"escolha de 1 a 4"}', { status: 422 });
+await enviar({ vagas: 9 });
+console.log("Reserva confirmada!");
+'''
+ler = """
+O serviço recusou, e a tela diz que confirmou. Nenhum erro aparece, porque o programa nem olhou a resposta.
+
+A pessoa só vai descobrir na porta do evento. Este defeito passa pelos testes de quem só envia dados válidos.
+"""
+conserto = '''
+const enviar = async () => new Response('{"campo":"vagas","motivo":"escolha de 1 a 4"}', { status: 422 });
+const r = await enviar({ vagas: 9 });
+const corpo = await r.json();
+console.log(r.ok ? "Reserva confirmada!" : `${corpo.campo}: ${corpo.motivo}`);
+'''
+porque = "A mensagem de sucesso só pode vir depois de um código de sucesso. Na página, mostre o motivo ao lado do campo, ligue os dois com `aria-describedby`, marque o campo com `aria-invalid=\"true\"` e não apague o que a pessoa digitou."
+
+[agora]
+pedido = "O serviço agora pode recusar vários campos de uma vez, com uma lista: `[{ campo, motivo }, ...]`. Escreva `montarAvisos(lista)`, que devolve um objeto com o motivo de cada campo. A tela vai usar `avisos.nome` e `avisos.vagas`. Mostre também qual campo deve receber o foco: o primeiro com problema."
+dica = "`Object.fromEntries` transforma uma lista de pares em objeto. Um `map` produz os pares `[campo, motivo]`."
+solucao = '''
+const recusa = [
+  { campo: "nome", motivo: "escreva o nome" },
+  { campo: "vagas", motivo: "escolha de 1 a 4" },
+];
+function montarAvisos(lista) {
+  return Object.fromEntries(lista.map((e) => [e.campo, e.motivo]));
+}
+const avisos = montarAvisos(recusa);
+console.log(avisos.nome, "|", avisos.vagas);
+console.log("Foco em:", recusa[0].campo);
+'''
+explica = "Mostrar todos os problemas de uma vez poupa idas e vindas. Levar o foco ao primeiro campo com problema ajuda quem usa teclado ou leitor de tela a encontrá-lo. A ordem da lista deve ser a mesma dos campos na página."
+
+[lembrar]
+resumo = "Envie com `POST`, olhe o código antes de comemorar e devolva a recusa ao campo certo, com o texto da pessoa preservado."
+[[lembrar.perguntas]]
+p = "Por que o serviço confere de novo o que a tela já conferiu?"
+r = "Porque um pedido pode chegar sem passar pela tela. A conferência na tela é um conforto; a do serviço é a regra."
+[[lembrar.perguntas]]
+p = "O que o cabeçalho `Content-Type: application/json` informa?"
+r = "Que o corpo é um texto em JSON, para o outro lado saber como ler."
+[[lembrar.perguntas]]
+p = "O que uma boa recusa contém?"
+r = "O código, o campo e o motivo, em partes que a tela consegue usar."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110: HTTP Semantics (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "O método `POST` e os códigos 201 e 422."
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9457: Problem Details for HTTP APIs (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc9457.html"
+apoia = "Um formato padrão para descrever problemas em JSON. A aula usa uma forma reduzida, própria."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: usar a API Fetch (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "Como definir método, cabeçalhos e corpo."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "A recusa devolve a ficha com o campo circulado"
+como = "Ilustração. O nome continua escrito. Só as vagas pedem correção."
+alt = "Ficha com nome Iara preenchido e marcado como certo; o campo vagas tem o número 9 circulado em vermelho e a frase de 1 a 4"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="70" y="26" width="220" height="214" rx="5" fill="#f3ead2" transform="rotate(-2 180 133)"/><rect x="140" y="16" width="80" height="22" rx="5" fill="#64748b"/><g fill="#1d2630"><text x="96" y="78" font-size="17">Nome</text><text x="96" y="152" font-size="17">Vagas</text></g><g fill="#fff" stroke="#8a6d3b" stroke-width="2"><rect x="96" y="86" width="150" height="34" rx="4"/><rect x="96" y="160" width="150" height="34" rx="4"/></g><g font-size="21" fill="#1d4ed8" font-style="italic"><text x="108" y="110">Iara</text><text x="112" y="185">9</text></g><path d="M216 102l8 9 15-19" fill="none" stroke="#15803d" stroke-width="5"/><ellipse cx="118" cy="177" rx="25" ry="21" fill="none" stroke="#dc2626" stroke-width="4"/><text x="96" y="221" font-size="17" font-weight="700" fill="#b91c1c">escolha de 1 a 4</text><g transform="rotate(9 338 90)"><rect x="304" y="66" width="70" height="46" rx="6" fill="none" stroke="#fb8b8b" stroke-width="4"/><text x="339" y="98" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#fb8b8b">422</text></g><path d="M372 176H306" stroke="#fb8b8b" stroke-width="4"/><path d="M316 166l-12 10 12 10" fill="none" stroke="#fb8b8b" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M372 176H308"/></circle></svg>
+'''
+[[visuais]]
+id = "ida"
+secao = "rodar"
+titulo = "A mesma porta aceita uma reserva e recusa a outra"
+como = "Sequência. As setas cheias são pedidos, e as tracejadas são respostas."
+alt = "POST com 2 vagas recebe 201; POST com 9 vagas recebe 422 e volta para a tela corrigir"
+spec = '''{"type":"sequence","title":"","represents":"duas reservas, uma recusada","width":640,"tipos":{"app":"Quem envia","platform":"Quem decide"},"participants":[{"id":"t","label":"Tela","kind":"app"},{"id":"s","label":"Serviço","kind":"platform"}],"messages":[{"from":"t","to":"s","label":"POST vagas: 2","kind":"sync"},{"from":"s","to":"t","label":"201 reserva 7","kind":"return"},{"from":"t","to":"s","label":"POST vagas: 9","kind":"sync"},{"from":"s","to":"t","label":"422 campo e motivo","kind":"return"}]}'''

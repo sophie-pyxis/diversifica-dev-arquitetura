@@ -1,0 +1,214 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 180
+ideia = "Toda tela que busca dados tem quatro estados: **carregando**, **vazio**, **erro** e **pronto**. Desenhe os quatro, porque a pessoa vai encontrar todos."
+imagine = """
+Você liga para uma pousada e pergunta se há quarto. Pode ouvir “um momento, vou olhar”, “temos o quarto 3”, “estamos lotados” ou um chiado na linha. Se só houver silêncio, você não sabe se espera, se desliga ou se liga de novo.
+
+Uma tela parada em branco é esse silêncio. Cada estado precisa de uma frase própria.
+"""
+
+[preveja]
+intro = "Em uma página real, a chamada seria `await fetch(\"/avisos\")`. O quadro desta aula não tem rede, então a função `buscar` **imita** o serviço: espera 0,8 segundo e devolve uma `Response`, o mesmo tipo de objeto que o `fetch` devolve."
+codigo = '''
+<button type="button" value="avisos">Avisos</button>
+<button type="button" value="vazio">Mural vazio</button>
+<button type="button" value="fora">Serviço fora do ar</button>
+<p id="tela">Escolha um botão.</p>
+<script>
+  const servico = { avisos: ['["Sarau na sexta"]', 200], vazio: ["[]", 200], fora: ["", 503] };
+  const buscar = (rota) => new Promise((ok) => setTimeout(() => ok(new Response(servico[rota][0], { status: servico[rota][1] })), 800));
+  const mostrar = (texto) => { document.querySelector("#tela").textContent = texto; };
+  async function carregar(rota) {
+    mostrar("Carregando...");
+    const resposta = await buscar(rota);
+    if (!resposta.ok) return mostrar(`O mural não respondeu (${resposta.status}). Tente de novo.`);
+    const avisos = await resposta.json();
+    mostrar(avisos.length === 0 ? "Nenhum aviso hoje." : avisos.join(", "));
+  }
+  document.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => carregar(b.value)));
+</script>
+'''
+pergunta = "“Mural vazio” responde com código 200 e uma lista sem itens. A tela deve mostrar uma mensagem de erro ou outra coisa?"
+resposta = "Outra coisa: “Nenhum aviso hoje.” O serviço funcionou e a resposta é verdadeira. Tratar vazio como erro faria a pessoa tentar de novo à toa; mostrar uma tela em branco a deixaria em dúvida."
+
+[rodar]
+intro = "Aperte os três botões, um de cada vez, e repare em “Carregando...” antes de cada resposta. Se clicar em dois botões depressa, vence a última resposta a chegar."
+
+[[linhas]]
+n = 1
+faz = "Cria o botão que pede avisos."
+porque = "O `value` guarda a rota que ele vai buscar."
+[[linhas]]
+n = 2
+faz = "Cria o botão do mural sem avisos."
+porque = "É o caso que mais se esquece de testar."
+[[linhas]]
+n = 3
+faz = "Cria o botão do serviço com falha."
+porque = "Provocar o erro de propósito é o único jeito de ver a tela dele com calma."
+[[linhas]]
+n = 4
+faz = "Reserva um lugar para o resultado."
+porque = "Os quatro estados usam o mesmo lugar, um de cada vez."
+[[linhas]]
+n = 5
+faz = "Começa o programa."
+porque = "Botões e parágrafo já existem."
+[[linhas]]
+n = 6
+faz = "Guarda o que o serviço de imitação responde: corpo e código."
+porque = "O corpo é texto em JSON, como viria pela rede."
+[[linhas]]
+n = 7
+faz = "Cria a imitação do `fetch`."
+porque = "Ela devolve uma promessa que se cumpre depois de 0,8 segundo. No seu projeto, troque esta linha por `fetch`."
+[[linhas]]
+n = 8
+faz = "Cria a função que escreve na tela."
+porque = "Um caminho só para a tela impede que dois estados apareçam juntos."
+[[linhas]]
+n = 9
+faz = "Cria a função que carrega uma rota."
+porque = "É `async` porque vai esperar duas vezes."
+[[linhas]]
+n = 10
+faz = "Estado 1: carregando."
+porque = "Vem antes da espera, para o clique ter resposta imediata."
+[[linhas]]
+n = 11
+faz = "Espera a resposta."
+porque = "Neste ponto chegaram o código e os cabeçalhos. O corpo ainda pode estar a caminho."
+[[linhas]]
+n = 12
+faz = "Estado 2: erro, se o código não for de sucesso."
+porque = "`ok` é verdadeiro de 200 a 299. O `fetch` **não** falha sozinho com 404 ou 503: quem confere é você."
+[[linhas]]
+n = 13
+faz = "Lê o corpo e o transforma em lista."
+porque = "`json()` também devolve uma promessa, por isso o segundo `await`."
+[[linhas]]
+n = 14
+faz = "Estados 3 e 4: vazio ou pronto."
+porque = "A diferença está nos dados, e não no código da resposta."
+[[linhas]]
+n = 16
+faz = "Liga cada botão à sua rota."
+porque = "`querySelectorAll` devolve todos os botões, e `forEach` chama a função uma vez para cada um."
+
+[quebre]
+intro = "Quem escreveu esta versão só testou com o serviço funcionando. Clique no botão e espere."
+codigo = '''
+<button type="button">Ver avisos</button>
+<p></p>
+<script>
+  const buscar = async () => new Response("", { status: 503 });
+  const p = document.querySelector("p");
+  document.querySelector("button").addEventListener("click", async () => {
+    p.textContent = "Carregando...";
+    const resposta = await buscar();
+    const avisos = await resposta.json();
+    p.textContent = avisos.join(", ");
+  });
+</script>
+'''
+ler = """
+A tela fica em “Carregando...” para sempre. O serviço respondeu 503 com o corpo vazio, `json()` não conseguiu ler um texto vazio, e a função parou ali.
+
+O console mostra um `SyntaxError` sobre JSON, que parece falar de dados malformados. A causa verdadeira é o código que ninguém conferiu.
+"""
+conserto = '''
+<button type="button">Ver avisos</button>
+<p></p>
+<script>
+  const buscar = async () => new Response("", { status: 503 });
+  const p = document.querySelector("p");
+  document.querySelector("button").addEventListener("click", async () => {
+    p.textContent = "Carregando...";
+    const resposta = await buscar();
+    if (!resposta.ok) {
+      p.textContent = `Não deu para ver os avisos (${resposta.status}).`;
+      return;
+    }
+    const avisos = await resposta.json();
+    p.textContent = avisos.join(", ");
+  });
+</script>
+'''
+porque = "Confira `ok` antes de ler o corpo. Todo caminho que começa em “Carregando...” precisa terminar em outra frase, também quando dá errado."
+
+[agora]
+pedido = "Existe um caso pior: a rede cai, e não chega resposta nenhuma. Aí o `fetch` **recusa** a promessa. Faça a tela mostrar “Sem conexão. Tente de novo.” e, aconteça o que acontecer, reative o botão, que fica desligado durante a espera."
+dica = "Use `try`, `catch` e `finally`. Para imitar a queda, `buscar` pode ser uma função `async` que espera e depois faz `throw new TypeError(\"sem rede\")`. `botao.disabled = true` desliga o botão."
+solucao = '''
+<button type="button">Ver avisos</button>
+<p></p>
+<script>
+  const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function buscar() {
+    await esperar(800);
+    throw new TypeError("sem rede");
+  }
+  const botao = document.querySelector("button");
+  const p = document.querySelector("p");
+  botao.addEventListener("click", async () => {
+    botao.disabled = true;
+    p.textContent = "Carregando...";
+    try {
+      const resposta = await buscar();
+      p.textContent = resposta.ok ? "Pronto" : `Erro ${resposta.status}`;
+    } catch {
+      p.textContent = "Sem conexão. Tente de novo.";
+    } finally {
+      botao.disabled = false;
+    }
+  });
+</script>
+'''
+explica = "São duas falhas diferentes: resposta com código ruim passa pelo `ok`, e falta de resposta passa pelo `catch`. O `finally` roda nos dois casos. Um cuidado: desligar o botão que está com o foco pode fazer quem usa teclado perder o lugar. Em telas importantes, prefira deixá-lo ligado e ignorar o segundo clique."
+
+[lembrar]
+resumo = "Mostre carregando antes de esperar, confira `ok`, trate a lista vazia e pegue a falta de conexão no `catch`."
+[[lembrar.perguntas]]
+p = "Quais são os quatro estados de uma tela que busca dados?"
+r = "Carregando, vazio, erro e pronto."
+[[lembrar.perguntas]]
+p = "O `fetch` recusa a promessa quando o servidor responde 404?"
+r = "Não. A resposta chegou. Você descobre o problema conferindo `ok` ou `status`."
+[[lembrar.perguntas]]
+p = "Por que há dois `await` em uma busca de JSON?"
+r = "O primeiro espera o código e os cabeçalhos. O segundo espera o corpo ser lido e transformado."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, Fetch Standard (em inglês)"
+url = "https://fetch.spec.whatwg.org/"
+apoia = "O que é uma `Response`, quando `ok` é verdadeiro e quando a promessa é recusada."
+[[fontes]]
+tipo = "cientifica"
+texto = "Miller (1968), Response time in man-computer conversational transactions"
+url = "https://doi.org/10.1145/1476589.1476628"
+apoia = "O tempo de resposta aceitável depende do propósito e da ação de quem usa. DOI 10.1145/1476589.1476628."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: usar a API Fetch (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "Conferir `ok` e tratar a promessa recusada."
+
+[[visuais]]
+id = "telas"
+secao = "ideia"
+titulo = "Quatro telas para uma mesma busca"
+como = "Ilustração. Cada celular mostra um estado, com símbolo e texto."
+alt = "Quatro celulares: carregando com pontos em movimento, vazio com uma caixa, erro com um triângulo de alerta e pronto com um cartaz"
+svg = '''
+<svg viewBox="0 0 440 240" font-family="system-ui"><rect width="440" height="240" fill="#17202c"/><g fill="#0f1419" stroke-width="4"><rect x="14" y="24" width="94" height="160" rx="12" stroke="#6aaeff"/><rect x="120" y="24" width="94" height="160" rx="12" stroke="#a9b7c6"/><rect x="226" y="24" width="94" height="160" rx="12" stroke="#fb8b8b"/><rect x="332" y="24" width="94" height="160" rx="12" stroke="#34d399"/></g><g class="move" fill="#6aaeff"><circle cx="41" cy="104" r="8"/><circle cx="61" cy="104" r="8"/><circle cx="81" cy="104" r="8"/><animateTransform attributeName="transform" type="translate" values="0 -8;0 8;0 -8" dur="2s" repeatCount="indefinite"/></g><g fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linejoin="round"><path d="M142 96h50v36h-50zM142 96l-10-18M192 96l10-18M142 96l12-18M192 96l-12-18"/></g><path d="M273 72l32 58h-64z" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linejoin="round"/><path d="M273 92v18M273 118v4" stroke="#fb8b8b" stroke-width="5"/><rect x="350" y="64" width="58" height="80" rx="3" fill="#f3ead2"/><g stroke="#1d2630" stroke-width="4"><path d="M360 82h38M360 96h38M360 110h24"/></g><circle cx="379" cy="64" r="5" fill="#fb8b8b"/><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="61" y="212">carregando</text><text x="167" y="212">vazio</text><text x="273" y="212">erro</text><text x="379" y="212">pronto</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "De “carregando” há sempre uma saída"
+como = "Diagrama de estados. Os rótulos dizem o que causa cada passagem."
+alt = "De parada para carregando ao clicar; de carregando para pronto com itens, para vazio sem itens, para erro com código ruim ou sem rede"
+spec = '''{"type":"state","title":"","represents":"a tela durante uma busca","states":[{"id":"i","label":"Parada","col":0,"row":1,"initial":true},{"id":"c","label":"Carregando","col":1,"row":1},{"id":"p","label":"Pronto","col":2,"row":0},{"id":"v","label":"Vazio","col":2,"row":1},{"id":"e","label":"Erro","col":2,"row":2}],"transitions":[{"from":"i","to":"c","label":"clica"},{"from":"c","to":"p","label":"com itens"},{"from":"c","to":"v","label":"sem itens"},{"from":"c","to":"e","label":"falhou"}]}'''

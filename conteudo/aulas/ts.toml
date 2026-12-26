@@ -1,0 +1,155 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "TypeScript é JavaScript com anotações de tipo. Um verificador lê essas anotações **antes** de o programa rodar; na hora de rodar, elas somem."
+imagine = """
+A lista de ingredientes de um pacote ajuda na prateleira: você descobre que há amendoim antes de comprar. Mas a lista não vigia o que entra na panela. Se alguém trocou o conteúdo do pacote, só provando você descobre.
+
+Os tipos são a lista impressa. Eles ajudam quem escreve o código. Um dado que chega da rede é o conteúdo do pacote, e precisa ser conferido na hora.
+"""
+
+[preveja]
+intro = "O Node executa arquivos `.ts` **apagando** os tipos, sem verificá-los. Quem verifica é o compilador do TypeScript, o `tsc`, que esta aula não usa. Então o que você vai ver aqui é o que acontece quando ninguém verificou."
+codigo = '''
+cat > aluna.ts <<'EOF'
+type Aluna = { nome: string; faltas: number; email?: string };
+function comMaisUma(aluna: Aluna): string {
+  return `${aluna.nome}: ${aluna.faltas + 1}`;
+}
+const resposta = '{"nome": "Iara", "faltas": "2"}';
+const iara: Aluna = JSON.parse(resposta);
+console.log(comMaisUma(iara));
+console.log(typeof iara.faltas);
+EOF
+node aluna.ts
+'''
+pergunta = "O tipo diz que `faltas` é `number`. O serviço mandou `\"2\"`, um texto. O que aparece: `Iara: 3`, `Iara: 21` ou um erro de tipo?"
+resposta = "Aparece `Iara: 21`. O Node apagou as anotações e rodou JavaScript comum. E há uma surpresa: o verificador também não reclamaria, porque `JSON.parse` devolve um valor do tipo `any`, que ele aceita sem perguntar. O tipo foi uma promessa que ninguém conferiu."
+
+[rodar]
+intro = "Olhe a segunda linha da tela: `string`. O arquivo diz uma coisa, e o dado é outra."
+
+[[linhas]]
+n = 1
+faz = "Começa a gravar o arquivo `aluna.ts`."
+porque = "O final `.ts` diz que há tipos para apagar."
+[[linhas]]
+n = 2
+faz = "Dá o nome `Aluna` a uma forma de objeto."
+porque = "Lembra uma `dataclass`, mas só descreve: não cria nada. O `?` em `email?` diz que a propriedade pode faltar."
+[[linhas]]
+n = 3
+faz = "Cria a função e anota entrada e saída."
+porque = "A escrita é parecida com a do Python: nome, dois-pontos, tipo. O tipo do retorno também usa dois-pontos."
+[[linhas]]
+n = 4
+faz = "Junta o nome e as faltas mais uma."
+porque = "Se `faltas` for número, soma. Se for texto, junta. A anotação não muda isso."
+[[linhas]]
+n = 6
+faz = "Imita a resposta de um serviço."
+porque = "O `\"2\"` entre aspas é um texto, como acontece em muitos sistemas antigos."
+[[linhas]]
+n = 7
+faz = "Transforma o texto em objeto e afirma que ele é uma `Aluna`."
+porque = "É aqui que a promessa entra no programa sem conferência."
+[[linhas]]
+n = 8
+faz = "Chama a função e mostra o resultado."
+porque = "O erro só aparece longe de onde nasceu."
+[[linhas]]
+n = 9
+faz = "Mostra o tipo verdadeiro."
+porque = "`typeof` pergunta ao dado, e não à anotação."
+[[linhas]]
+n = 11
+faz = "Executa o arquivo."
+porque = "Em um projeto, antes disso você rodaria `tsc --noEmit`, que só verifica e não gera arquivo."
+
+[quebre]
+intro = "Agora o dado é escrito no próprio código, com um erro de digitação: `falta` no lugar de `faltas`."
+codigo = '''
+cat > aluna.ts <<'EOF'
+type Aluna = { nome: string; faltas: number };
+const comMaisUma = (a: Aluna): string => `${a.nome}: ${a.faltas + 1}`;
+console.log(comMaisUma({ nome: "Davi", falta: 2 }));
+EOF
+node aluna.ts
+'''
+ler = """
+O resultado é `Davi: NaN`. A propriedade `faltas` não existe, então vale `undefined`, e `undefined + 1` não é um número.
+
+Este é o caso em que o verificador ajuda. O `tsc`, ou o editor de código, recusaria a linha 3 do arquivo antes de rodar, porque o objeto não tem a forma de `Aluna`. O Node não verifica e seguiu em frente.
+"""
+conserto = '''
+cat > aluna.ts <<'EOF'
+type Aluna = { nome: string; faltas: number };
+const comMaisUma = (a: Aluna): string => `${a.nome}: ${a.faltas + 1}`;
+console.log(comMaisUma({ nome: "Davi", faltas: 2 }));
+EOF
+node aluna.ts
+'''
+porque = "Rodar não é verificar. Deixe o verificador ligado no editor e na verificação automática de cada envio, como você faz com o `mypy` no Python. Assim o erro de digitação aparece em segundos, e não na tela de alguém."
+
+[agora]
+pedido = "Confira o dado na porta de entrada. Escreva `ehAluna(valor)`, que devolve verdadeiro só quando `nome` é texto e `faltas` é número. Teste com uma resposta boa e com a resposta que trazia `\"2\"`."
+dica = "O retorno `valor is Aluna` avisa ao verificador: se der verdadeiro, pode tratar como `Aluna`. O tipo `any` no parâmetro diz que ainda não sabemos o que é. Use `typeof` e `&&`, e comece descartando `null`."
+solucao = '''
+cat > porta.ts <<'EOF'
+type Aluna = { nome: string; faltas: number };
+function ehAluna(v: any): v is Aluna {
+  return v !== null && typeof v === "object" && typeof v.nome === "string" && typeof v.faltas === "number";
+}
+for (const texto of ['{"nome":"Iara","faltas":2}', '{"nome":"Iara","faltas":"2"}']) {
+  const valor = JSON.parse(texto);
+  console.log(ehAluna(valor) ? `aceita: ${valor.faltas + 1}` : "recusada: forma inesperada");
+}
+EOF
+node porta.ts
+'''
+explica = "Esta função é JavaScript de verdade e continua lá quando os tipos somem. Regra prática: tipos dentro do programa, conferência na fronteira, onde chegam dados da rede, do formulário e do armazenamento. Em projetos grandes, bibliotecas de validação geram a conferência e o tipo a partir da mesma descrição."
+
+[lembrar]
+resumo = "Os tipos ajudam antes de rodar; dado de fora precisa de conferência enquanto roda."
+[[lembrar.perguntas]]
+p = "O que o Node faz com os tipos de um arquivo `.ts`?"
+r = "Apaga e executa o resto. Ele não verifica."
+[[lembrar.perguntas]]
+p = "Por que o verificador aceita `const x: Aluna = JSON.parse(texto)`?"
+r = "Porque `JSON.parse` devolve `any`, e `any` é aceito em qualquer lugar."
+[[lembrar.perguntas]]
+p = "O que significa `email?: string`?"
+r = "Que a propriedade pode faltar. Se existir, é texto."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gao, Bird e Barr (2017), To Type or Not to Type: Quantifying Detectable Bugs in JavaScript"
+url = "https://doi.org/10.1109/icse.2017.75"
+apoia = "Com anotações acrescentadas, TypeScript 2.0 e Flow 0.30 acusaram, cada um, 15% dos defeitos públicos estudados. DOI 10.1109/icse.2017.75."
+[[fontes]]
+tipo = "oficial"
+texto = "Node.js: módulos TypeScript (em inglês)"
+url = "https://nodejs.org/api/typescript.html"
+apoia = "O Node remove os tipos e não faz verificação."
+[[fontes]]
+tipo = "oficial"
+texto = "TypeScript: tipos do dia a dia (em inglês)"
+url = "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+apoia = "Tipos de objeto, propriedades opcionais e o tipo `any`."
+
+[[visuais]]
+id = "pacote"
+secao = "imagine"
+titulo = "O rótulo diz número; dentro há um texto"
+como = "Ilustração. À esquerda, o que está impresso. À direita, o que saiu do pacote."
+alt = "Pacote com o rótulo faltas: number, inclinado, de onde cai um grão com o texto \"2\" entre aspas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M10 224H390" stroke="#8a5a35" stroke-width="10"/><g transform="rotate(14 130 130)"><path d="M56 50l12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10 12-10 12 10v160H56z" fill="#c084fc"/><rect x="70" y="86" width="106" height="78" rx="4" fill="#f3ead2"/><g font-family="monospace" fill="#1d2630" text-anchor="middle"><text x="123" y="116" font-size="17">faltas:</text><text x="123" y="144" font-size="19" font-weight="700">number</text></g></g><path d="M212 62q86 6 98 96" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6 6"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M212 62q86 6 98 96"/></circle><ellipse cx="312" cy="192" rx="42" ry="27" fill="#fb923c"/><text x="312" y="200" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#14181d">"2"</text><text x="312" y="36" text-anchor="middle" font-family="monospace" font-size="17" fill="#fb8b8b">typeof: string</text></svg>
+'''
+[[visuais]]
+id = "momentos"
+secao = "linhas"
+titulo = "Quem confere o quê, e quando"
+como = "Matriz. Cada linha é um erro; cada coluna, um momento em que ele pode ser pego."
+alt = "Erro de digitação no código é pego pelo tsc e não pelo Node; texto vindo da rede não é pego pelo tsc nem pelo Node, só pela função de conferência"
+spec = '''{"type":"matrix","title":"","represents":"onde cada erro é pego","width":660,"labelWidth":200,"rows":["Nome digitado errado","Texto vindo da rede"],"cols":["tsc","Node","ehAluna"],"cells":{"Nome digitado errado|tsc":"pega","Texto vindo da rede|ehAluna":"pega"},"values":{"pega":"consumer"},"legend":{"pega":"o erro aparece aqui"}}'''

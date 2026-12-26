@@ -1,0 +1,172 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "Para achar um defeito na página, olhe a evidência antes de mudar o código. O navegador traz três ferramentas: o console, o painel de rede e o depurador."
+imagine = """
+O encanador chega a uma casa com a parede úmida. Ele não quebra a parede inteira. Abre um registro, encosta o ouvido, olha o relógio de água e só então escolhe um azulejo para tirar.
+
+No navegador, a tecla F12 (ou o menu de ferramentas de desenvolvimento) abre essa caixa. O console mostra valores e erros. A aba Rede mostra cada pedido ao servidor. O depurador para o programa em uma linha para você olhar as variáveis.
+"""
+
+[preveja]
+intro = "O total de um pedido está errado. O código abaixo já traz duas sondas: `console.table`, que mostra uma lista em forma de tabela, e um `console.log` dentro do laço."
+codigo = '''
+const pedidos = [
+  { prato: "Sopa", preco: 18 },
+  { prato: "Suco", preco: "7" },
+];
+function somar(itens) {
+  let soma = 0;
+  for (const item of itens) {
+    soma = soma + item.preco;
+    console.log(item.prato, soma, typeof soma);
+  }
+  return soma;
+}
+console.table(pedidos);
+console.log("Total:", somar(pedidos));
+'''
+pergunta = "Qual total aparece: 25, 187 ou uma mensagem de erro?"
+resposta = "Aparece 187. O preço do suco é um texto, e o `+` entre um número e um texto junta os dois como texto: `18` com `7`. Em Python, a mesma conta pararia com um `TypeError`."
+
+[rodar]
+intro = "Procure as aspas na tabela: o `'7'` tem, o `18` não. Depois veja em que volta o tipo da soma muda de `number` para `string`."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de pedidos."
+porque = "São os dados que entram na conta suspeita."
+[[linhas]]
+n = 2
+faz = "Um prato com preço em número."
+porque = "É o caso que funciona, e serve de comparação."
+[[linhas]]
+n = 3
+faz = "Um prato com preço em texto."
+porque = "Preços lidos de um formulário ou de um arquivo chegam assim."
+[[linhas]]
+n = 5
+faz = "Cria a função que soma."
+porque = "O defeito está na entrada ou aqui dentro. As sondas vão dizer qual."
+[[linhas]]
+n = 6
+faz = "Começa a soma em 0."
+porque = "O tipo inicial é `number`."
+[[linhas]]
+n = 7
+faz = "Percorre os itens."
+porque = "Um laço é um bom lugar para uma sonda, porque mostra a volta em que algo muda."
+[[linhas]]
+n = 8
+faz = "Soma o preço do item."
+porque = "É a linha suspeita: o `+` serve para somar e para juntar textos."
+[[linhas]]
+n = 9
+faz = "Mostra o prato, a soma e o tipo da soma."
+porque = "Mostrar o tipo junto do valor revela o que o valor sozinho esconde."
+[[linhas]]
+n = 11
+faz = "Devolve a soma."
+porque = "Aqui ela já virou texto."
+[[linhas]]
+n = 13
+faz = "Mostra os dados em tabela."
+porque = "Olhe a entrada antes de culpar a conta."
+[[linhas]]
+n = 14
+faz = "Mostra o total."
+porque = "É o sintoma. A causa está algumas linhas acima."
+
+[quebre]
+intro = "Outro defeito, agora com mensagem. O recibo de um pedido de balcão, sem mesa, derruba o programa."
+codigo = '''
+function nomeDaMesa(pedido) {
+  return pedido.mesa.nome;
+}
+function recibo(pedido) {
+  return `Mesa: ${nomeDaMesa(pedido)}`;
+}
+console.log(recibo({ prato: "Sopa" }));
+'''
+ler = """
+A frase `Cannot read properties of undefined (reading 'nome')` diz duas coisas: alguém pediu a propriedade `nome`, e o que estava antes do ponto era `undefined`. Então falta `mesa`, e não `nome`.
+
+As linhas com `at` são o caminho, da mais recente para a mais antiga: `nomeDaMesa` na linha 2, chamada por `recibo` na linha 5, chamada na linha 7. No Python, a ordem é a contrária.
+"""
+conserto = '''
+function nomeDaMesa(pedido) {
+  return pedido.mesa?.nome ?? "balcão";
+}
+function recibo(pedido) {
+  return `Mesa: ${nomeDaMesa(pedido)}`;
+}
+console.log(recibo({ prato: "Sopa" }));
+'''
+porque = "O `?.` devolve `undefined` quando o que vem antes não existe, e o `??` troca essa ausência por um valor com sentido. Use os dois quando a falta é normal, como em um pedido de balcão. Se todo pedido deveria ter mesa, esconder a falta seria pior: procure quem criou o pedido incompleto."
+
+[agora]
+pedido = "Conserte o total de 187 **e** deixe um alarme para a próxima vez. Use `console.assert(condição, texto)`, que só escreve quando a condição é falsa. O alarme deve dizer qual prato veio com preço em texto, e o total deve dar 25."
+dica = "A condição é `typeof item.preco === \"number\"`. A conversão, `Number(...)`, vai na linha da soma."
+solucao = '''
+const pedidos = [
+  { prato: "Sopa", preco: 18 },
+  { prato: "Suco", preco: "7" },
+];
+let soma = 0;
+for (const item of pedidos) {
+  console.assert(typeof item.preco === "number", `preço em texto: ${item.prato}`);
+  soma = soma + Number(item.preco);
+}
+console.log("Total:", soma);
+'''
+explica = "O alarme aponta o suco, e o total sai certo. O melhor lugar para a conversão é onde o dado chega. O alarme ajuda a achar esse lugar. Lembre de tirar as sondas antes de publicar: o console é visível para quem usa a página, e dado pessoal não deve ir para lá."
+
+[lembrar]
+resumo = "Leia a mensagem, olhe os valores e os tipos, siga o caminho de `at` e só então mude uma linha."
+[[lembrar.perguntas]]
+p = "A tela não mostra os dados. Qual painel diz se o servidor respondeu?"
+r = "O painel de rede. Ele mostra o endereço pedido, o código e o corpo da resposta."
+[[lembrar.perguntas]]
+p = "Em `Cannot read properties of undefined (reading 'nome')`, o que está faltando?"
+r = "O objeto antes do ponto, e não a propriedade `nome`."
+[[lembrar.perguntas]]
+p = "Quando o depurador ajuda mais que o `console.log`?"
+r = "Quando você não sabe qual variável olhar: ele para em uma linha e mostra todas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ocariza, Bajaj, Pattabiraman e Mesbah (2017), A Study of Causes and Consequences of Client-Side JavaScript Bugs"
+url = "https://doi.org/10.1109/tse.2016.2586066"
+apoia = "Em 502 relatos, a maioria dos defeitos nasceu no próprio código JavaScript, e não no servidor nem no HTML. DOI 10.1109/tse.2016.2586066."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, Console Standard (em inglês)"
+url = "https://console.spec.whatwg.org/"
+apoia = "O que fazem `console.log`, `console.table` e `console.assert`."
+[[fontes]]
+tipo = "oficial"
+texto = "Chrome DevTools: depurar JavaScript (em inglês)"
+url = "https://developer.chrome.com/docs/devtools/javascript"
+apoia = "Como parar o programa em uma linha e ver as variáveis."
+[[fontes]]
+tipo = "oficial"
+texto = "Chrome DevTools: painel de rede (em inglês)"
+url = "https://developer.chrome.com/docs/devtools/network"
+apoia = "Como ver cada pedido, seu código e sua resposta."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "Três abas, três perguntas"
+como = "Ilustração das ferramentas do navegador. Cada aba responde a uma pergunta diferente."
+alt = "Janela com três painéis: Console, com uma linha de erro; Rede, com um pedido 200 e outro 404; Depurador, com o programa parado na linha 8"
+svg = '''
+<svg viewBox="0 0 420 270" font-family="system-ui"><rect width="420" height="270" fill="#17202c"/><rect x="10" y="12" width="400" height="246" rx="10" fill="#0f1419" stroke="#64748b" stroke-width="3"/><g fill="#fb8b8b"><circle cx="28" cy="28" r="5"/></g><circle cx="44" cy="28" r="5" fill="#facc15"/><circle cx="60" cy="28" r="5" fill="#34d399"/><path d="M10 42h400M143 42v216M277 42v216" stroke="#334155" stroke-width="2"/><g font-size="17" font-weight="700" text-anchor="middle"><text x="76" y="68" fill="#6aaeff">Console</text><text x="210" y="68" fill="#34d399">Rede</text><text x="344" y="68" fill="#facc15">Depurador</text></g><g font-family="monospace" font-size="15"><rect x="16" y="88" width="122" height="30" fill="#3a2226"/><text x="22" y="108" fill="#fb8b8b">x TypeError</text><text x="22" y="140" fill="#e6edf3">&gt; soma</text><text x="22" y="164" fill="#a9b7c6">"187"</text><text x="152" y="108" fill="#e6edf3">/menu</text><text x="236" y="108" fill="#34d399">200</text><text x="152" y="140" fill="#e6edf3">/mesa</text><text x="236" y="140" fill="#fb8b8b">404</text><g fill="#a9b7c6"><text x="290" y="108">7 for</text><text x="290" y="172">9 log</text></g><rect x="282" y="120" width="122" height="30" fill="#4a3c0c"/><text x="290" y="140" fill="#facc15">8 soma +=</text></g><g class="move"><path d="M392 128l-12 7 12 7z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;-4 0;0 0" dur="1.8s" repeatCount="indefinite"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="76" y="214">Que valor?</text><text x="210" y="214">O que o serviço</text><text x="210" y="234">respondeu?</text><text x="344" y="214">Como chegou</text><text x="344" y="234">até aqui?</text></g></svg>
+'''
+[[visuais]]
+id = "metodo"
+secao = "lembrar"
+titulo = "Da evidência ao conserto, uma linha por vez"
+como = "Etapas da esquerda para a direita."
+alt = "Quatro etapas: repetir o defeito, olhar valores e tipos, achar a linha, mudar e conferir"
+spec = '''{"type":"chevrons","title":"","represents":"o método de investigação","steps":[{"label":"Repetir","sub":"mesmos dados"},{"label":"Olhar","sub":"valor e tipo"},{"label":"Achar","sub":"a linha"},{"label":"Mudar","sub":"e conferir"}]}'''

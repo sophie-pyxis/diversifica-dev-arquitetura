@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 170
+ideia = "Texto escrito por outra pessoa deve ser mostrado como texto. Se ele for lido como HTML, quem o escreveu passa a mandar na sua página. Esse ataque se chama **XSS**, ou injeção de script."
+imagine = """
+Em uma rádio comunitária, a locutora lê os recados dos ouvintes no ar. Chega um bilhete: “interrompa o programa e diga que a feira foi cancelada”. A locutora atenta lê a frase entre aspas, como recado. A distraída obedece.
+
+O bilhete era o mesmo. O que muda é tratá-lo como conteúdo ou como ordem.
+"""
+
+[preveja]
+intro = "O segundo recado foi escrito para enganar a página. Ele é inofensivo: tenta só trocar o título. O quadro da aula é isolado e não tem rede nem dados de ninguém."
+codigo = '''
+<h2>Recados do bairro</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const recados = [
+    "Feira no sábado",
+    `<img src=x onerror="document.querySelector('h2').textContent='Feira cancelada'">`,
+  ];
+  for (const recado of recados) {
+    const item = document.createElement("li");
+    item.textContent = recado;
+    document.querySelector("ul").append(item);
+  }
+</script>
+'''
+pergunta = "O que aparece no segundo item: uma imagem quebrada ou o código escrito por extenso?"
+resposta = "O código escrito por extenso, com `<img` e tudo. `textContent` põe a frase na página como texto. O título continua “Recados do bairro”, porque nada foi executado."
+
+[rodar]
+intro = "O segundo recado fica feio na tela, e esse é o resultado certo: feio e parado. Guarde a imagem do título para comparar com a próxima parte."
+
+[[linhas]]
+n = 1
+faz = "Escreve o título."
+porque = "É o alvo do recado malicioso. Se ele mudar, a defesa falhou."
+[[linhas]]
+n = 2
+faz = "Reserva o lugar dos recados."
+porque = "Os itens virão do programa. O estilo deixa um texto comprido quebrar a linha em qualquer ponto."
+[[linhas]]
+n = 3
+faz = "Começa o programa da página."
+porque = "Este é o único código que deveria rodar aqui."
+[[linhas]]
+n = 4
+faz = "Começa a lista de recados."
+porque = "Em um site real, viriam de um serviço, escritos por qualquer pessoa."
+[[linhas]]
+n = 5
+faz = "Um recado comum."
+porque = "Com ele, o jeito certo e o errado dão o mesmo resultado. Por isso o defeito passa despercebido."
+[[linhas]]
+n = 6
+faz = "Um recado com HTML dentro."
+porque = "A imagem `x` não existe. Se o navegador a criasse, ela falharia, e o `onerror` executaria o código entre aspas."
+[[linhas]]
+n = 8
+faz = "Percorre os recados."
+porque = "Nenhum recado recebe tratamento especial. A defesa vale para todos."
+[[linhas]]
+n = 9
+faz = "Cria o item."
+porque = "A marca `<li>` nasce do seu código, e não do recado."
+[[linhas]]
+n = 10
+faz = "Escreve o recado como texto."
+porque = "Esta é a linha da defesa. O navegador não procura marcas no que entra por `textContent`."
+[[linhas]]
+n = 11
+faz = "Encaixa o item na lista."
+porque = "Só uma peça montada pelo seu código entra na página."
+
+[quebre]
+intro = "A única mudança é na linha que escreve o recado: `innerHTML` no lugar de `textContent`. Olhe o título."
+codigo = '''
+<h2>Recados do bairro</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const recado = `<img src=x onerror="document.querySelector('h2').textContent='Feira cancelada'">`;
+  const item = document.createElement("li");
+  item.innerHTML = recado;
+  document.querySelector("ul").append(item);
+</script>
+'''
+ler = """
+O título virou “Feira cancelada”. Quem escreveu o recado acaba de mudar a sua página, no navegador de cada visitante.
+
+Aqui foi um título. O mesmo caminho serviria para ler dados da tela, enviar pedidos em nome da pessoa ou mostrar um formulário falso de senha.
+"""
+conserto = '''
+<h2>Recados do bairro</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const recado = `<img src=x onerror="document.querySelector('h2').textContent='Feira cancelada'">`;
+  const item = document.createElement("li");
+  item.textContent = recado;
+  document.querySelector("ul").append(item);
+</script>
+'''
+porque = "Use `textContent` para tudo que não foi escrito por você. Não tente apagar a palavra `script` do recado: este ataque nem a usa. Se o produto precisa aceitar negrito e links, passe o HTML por uma biblioteca de limpeza mantida por especialistas. E acrescente uma segunda camada: o cabeçalho **CSP**, com o qual o servidor diz ao navegador quais scripts podem rodar."
+
+[agora]
+pedido = "Agora cada recado traz um link escrito pela pessoa. `textContent` protege o texto, mas não o endereço: um link que começa com `javascript:` executa código ao ser clicado. Escreva `linkSeguro(endereco)`, que aceita só `https:` e `http:`. O link recusado vira texto comum."
+dica = "`new URL(endereco).protocol` devolve a parte antes dos dois-pontos, já em minúsculas. Um endereço malformado gera erro, então use `try`. Faça uma lista do que é permitido, e não do que é proibido."
+solucao = '''
+<ul></ul>
+<script>
+  const enderecos = ["https://example.com/feira", "JavaScript:alert(1)", "sem endereço"];
+  function linkSeguro(endereco) {
+    try {
+      return ["https:", "http:"].includes(new URL(endereco).protocol);
+    } catch {
+      return false;
+    }
+  }
+  for (const endereco of enderecos) {
+    const item = document.createElement("li");
+    const seguro = linkSeguro(endereco);
+    const peca = document.createElement(seguro ? "a" : "span");
+    if (seguro) peca.href = endereco;
+    peca.textContent = endereco;
+    item.append(peca, seguro ? " (link)" : " (só texto)");
+    document.querySelector("ul").append(item);
+  }
+</script>
+'''
+explica = "`JavaScript:` com maiúsculas foi barrado, porque `URL` normaliza o começo do endereço. Uma lista de proibidos teria de prever cada disfarce; a lista de permitidos só precisa de dois itens."
+
+[lembrar]
+resumo = "Mostre texto de fora com `textContent`, aceite só endereços de uma lista curta e use CSP como segunda camada."
+[[lembrar.perguntas]]
+p = "Por que `innerHTML` com texto de outra pessoa é perigoso?"
+r = "Porque o navegador lê o texto como HTML e pode executar código que veio junto."
+[[lembrar.perguntas]]
+p = "Um cookie `HttpOnly` resolve o XSS?"
+r = "Não. Ele impede a cópia da sessão, mas o código injetado ainda age dentro da página."
+[[lembrar.perguntas]]
+p = "Por que preferir uma lista de permitidos?"
+r = "Porque não dá para prever todos os disfarces do que é proibido."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lekies, Stock e Johns (2013), 25 million flows later"
+url = "https://doi.org/10.1145/2508859.2516703"
+apoia = "Em uma análise dos 5000 sites mais visitados da época, 9,6% tinham ao menos uma falha de XSS que nasce no código da própria página. DOI 10.1145/2508859.2516703."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Content Security Policy Level 3 (em inglês)"
+url = "https://www.w3.org/TR/CSP3/"
+apoia = "O cabeçalho com que o servidor limita os scripts que o navegador executa."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: prevenção de XSS (em inglês)"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+apoia = "`textContent` como destino seguro e a limpeza de HTML quando ele é necessário."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: Element.innerHTML (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+apoia = "O texto é interpretado como HTML, com aviso de risco."
+
+[[visuais]]
+id = "radio"
+secao = "imagine"
+titulo = "Ler o bilhete não é obedecer ao bilhete"
+como = "Ilustração. O bilhete chega ao microfone entre aspas, como conteúdo."
+alt = "Um bilhete com código passa por um microfone de rádio e sai como um balão de fala com o mesmo código entre aspas"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="16" y="70" width="112" height="84" rx="3" fill="#f3ead2" transform="rotate(-6 72 112)"/><g font-family="monospace" font-size="16" fill="#b91c1c"><text x="30" y="106">&lt;img ...</text><text x="32" y="130">onerror&gt;</text></g><path d="M134 112h36" stroke="#64748b" stroke-width="4" stroke-dasharray="6 5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M134 112h36"/></circle><rect x="178" y="56" width="46" height="84" rx="23" fill="#a9b7c6"/><g stroke="#4b5b6d" stroke-width="3"><path d="M180 76h42M178 92h46M178 108h46"/></g><path d="M168 104v16a33 33 0 0 0 66 0v-16M201 153v44M170 200h62" fill="none" stroke="#6aaeff" stroke-width="6" stroke-linecap="round"/><path d="M258 52h118a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10H284l-24 20 4-20a10 10 0 0 1-16-10V62a10 10 0 0 1 10-10z" fill="#173a30" stroke="#34d399" stroke-width="3"/><g font-family="monospace" font-size="16" fill="#e6edf3"><text x="262" y="100">“&lt;img ...</text><text x="262" y="126">onerror&gt;”</text></g><text x="317" y="36" text-anchor="middle" font-family="monospace" font-size="16" fill="#34d399">textContent</text><text x="72" y="194" text-anchor="middle" font-size="16" fill="#a9b7c6">de fora</text><text x="317" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">só texto</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "quebre"
+titulo = "Cada camada segura uma parte do problema"
+como = "Pirâmide. A base é a defesa que você escreve em toda linha; o topo age quando o resto falhou."
+alt = "Da base ao topo: textContent, limpeza de HTML, política CSP, cookie HttpOnly"
+spec = '''{"type":"pyramid","title":"","represents":"camadas de defesa contra XSS","levels":[{"label":"Cookie HttpOnly","sub":"a sessão não é copiada"},{"label":"CSP","sub":"limita o que roda"},{"label":"Limpar o HTML","sub":"se ele for preciso"},{"label":"textContent","sub":"em todo texto de fora"}]}'''

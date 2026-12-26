@@ -1,0 +1,206 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 230
+ideia = "Keep everything the screen shows in one place, the **state**. When something changes, change the state and redraw the screen from it."
+imagine = """
+The board at an airport decides nothing. It shows what is in the flight system. If each member of staff walked up to the board and changed a letter by hand, within an hour one flight would be “boarding” and “cancelled” at the same time.
+
+With a single source, you can even switch the board off and on again: it comes back right, because it is always the result of the data.
+"""
+
+[preveja]
+codigo = '''
+<p id="summary"></p>
+<ul id="queue"></ul>
+<button type="button">Finish the first one</button>
+<script>
+  let state = { queue: ["Red", "Blue", "Green"], done: 0 };
+  const toItem = (name) => Object.assign(document.createElement("li"), { textContent: name });
+  function draw() {
+    document.querySelector("#summary").textContent = `In the queue: ${state.queue.length}. Done: ${state.done}.`;
+    document.querySelector("#queue").replaceChildren(...state.queue.map(toItem));
+  }
+  document.querySelector("button").addEventListener("click", () => {
+    if (state.queue.length === 0) return;
+    state = { queue: state.queue.slice(1), done: state.done + 1 };
+    draw();
+  });
+  draw();
+</script>
+'''
+pergunta = "There are three bicycles in the workshop. After four clicks, does the summary show 3 or 4 done?"
+resposta = "It shows 3. On the fourth click the queue is already empty, and `return` ends the function before it touches the state. Notice that the click function does not touch the list or the summary: it changes the state and asks for a new drawing."
+
+[rodar]
+intro = "Click the button and check each time: the summary and the list change together, because they come from the same object."
+
+[[linhas]]
+n = 1
+faz = "Reserves the place for the summary."
+porque = "It starts empty. The program does the writing."
+[[linhas]]
+n = 2
+faz = "Reserves the place for the queue."
+porque = "No data is stored in the HTML."
+[[linhas]]
+n = 3
+faz = "Creates the button."
+porque = "It sits outside the part that is redrawn, so it does not lose keyboard focus."
+[[linhas]]
+n = 4
+faz = "Starts the program."
+porque = "The three elements already exist when it runs."
+[[linhas]]
+n = 5
+faz = "Creates the state: the queue and the number done."
+porque = "It is the single source of truth. The length of the queue is not stored, because it can be worked out."
+[[linhas]]
+n = 6
+faz = "Creates a function that turns a name into an `<li>`."
+porque = "`Object.assign` copies the `textContent` property onto the element and returns the element, all in one line."
+[[linhas]]
+n = 7
+faz = "Creates the function that draws the whole screen."
+porque = "It alone writes to the page. When the screen is wrong, you know where to look."
+[[linhas]]
+n = 8
+faz = "Writes the summary from the state."
+porque = "Both numbers are read at that moment, not counted separately."
+[[linhas]]
+n = 9
+faz = "Replaces all the items in the list with those in the state."
+porque = "`replaceChildren` removes the old ones and puts in the new ones. The three dots hand over the items one by one."
+[[linhas]]
+n = 11
+faz = "Registers what to do on a click."
+porque = "The event is the only moment when the state changes."
+[[linhas]]
+n = 12
+faz = "Leaves the function if the queue is empty."
+porque = "The rule protects the data: there is no bicycle to finish."
+[[linhas]]
+n = 13
+faz = "Creates a new state: the queue without its first name and one more done."
+porque = "`slice(1)` returns a copy from position 1 onwards. The old queue stays whole, which helps when comparing and undoing."
+[[linhas]]
+n = 14
+faz = "Redraws the screen."
+porque = "Changing the variable does not change the page by itself. This call makes the connection."
+[[linhas]]
+n = 16
+faz = "Draws for the first time."
+porque = "The first screen and the later ones use the same function, so they cannot drift apart."
+
+[quebre]
+intro = "This version has no state. The click removes the item straight from the page. Click twice and compare the sentence with the list."
+codigo = '''
+<p>In the queue: 3.</p>
+<ul><li>Red</li><li>Blue</li><li>Green</li></ul>
+<button type="button">Finish the first one</button>
+<script>
+  document.querySelector("button").addEventListener("click", () => {
+    document.querySelector("li")?.remove();
+  });
+</script>
+'''
+ler = """
+The list shrinks, and the sentence still says 3. The screen now claims two things that do not match, and no error appears in the console.
+
+The number of bicycles was kept in two places, in the text and in the list, and only one of them was updated. The `?.` before `remove` means “call this only if it exists”.
+"""
+conserto = '''
+<p></p>
+<ul></ul>
+<button type="button">Finish the first one</button>
+<script>
+  let queue = ["Red", "Blue", "Green"];
+  function draw() {
+    document.querySelector("p").textContent = `In the queue: ${queue.length}.`;
+    document.querySelector("ul").replaceChildren(...queue.map((n) => {
+      const li = document.createElement("li");
+      li.textContent = n;
+      return li;
+    }));
+  }
+  document.querySelector("button").addEventListener("click", () => {
+    queue = queue.slice(1);
+    draw();
+  });
+  draw();
+</script>
+'''
+porque = "The array in memory is the only source, and the sentence is worked out from it. The code is longer, but each new part of the screen goes into `draw` and agrees with the others from the start."
+
+[agora]
+pedido = "Add an **Undo** button that puts the last finished bicycle back in the queue. It must work several times in a row, all the way back to the start."
+dica = "As each click creates a new state, the old one stays whole. Keep the old ones in an array with `push` and get the last one back with `pop`."
+solucao = '''
+<p></p>
+<button type="button" id="finish">Finish the first one</button>
+<button type="button" id="undo">Undo</button>
+<script>
+  let state = { queue: ["Red", "Blue", "Green"], done: 0 };
+  const past = [];
+  function draw() {
+    document.querySelector("p").textContent = `Queue: ${state.queue.join(", ") || "empty"}. Done: ${state.done}.`;
+  }
+  document.querySelector("#finish").addEventListener("click", () => {
+    if (state.queue.length === 0) return;
+    past.push(state);
+    state = { queue: state.queue.slice(1), done: state.done + 1 };
+    draw();
+  });
+  document.querySelector("#undo").addEventListener("click", () => {
+    state = past.pop() ?? state;
+    draw();
+  });
+  draw();
+</script>
+'''
+explica = "When there is nothing left to undo, `pop` returns `undefined`, and `??` picks the value on the right: the current state. If the click changed the original queue with `shift`, all the stored states would point to the same altered array, and undoing would not bring the bicycle back."
+
+[lembrar]
+resumo = "The event changes the state, the state produces the screen, and nobody writes to the screen by any other route."
+[[lembrar.perguntas]]
+p = "Why not store the length of the queue in the state?"
+r = "Because it can be worked out. Storing both creates the chance that they disagree."
+[[lembrar.perguntas]]
+p = "You changed the state variable and the screen did not change. What was missing?"
+r = "Calling the function that draws. Component libraries make that call for you."
+[[lembrar.perguntas]]
+p = "What should you watch for with the keyboard when redrawing?"
+r = "Replacing the element that has focus makes the person lose their place. Keep the button outside the replaced part or give the focus back."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Czaplicki and Chong (2013), Asynchronous functional reactive programming for GUIs"
+url = "https://doi.org/10.1145/2491956.2462161"
+apoia = "Presents the Elm language, in which the screen is described declaratively from values that change over time. DOI 10.1145/2491956.2462161."
+[[fontes]]
+tipo = "oficial"
+texto = "React: Thinking in React"
+url = "https://react.dev/learn/thinking-in-react"
+apoia = "Find the smallest possible state and work out the rest."
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, DOM Standard"
+url = "https://dom.spec.whatwg.org/"
+apoia = "`replaceChildren` replaces all the children of an element."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "The board shows; the system knows"
+como = "Illustration. The dot carries the data from the system to the board. Nothing comes back from the board."
+alt = "A data store with the state, at the bottom, feeds an airport board with two pieces of information: queue 2 and done 1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M90 0v24M310 0v24" stroke="#64748b" stroke-width="6"/><rect x="50" y="22" width="300" height="112" rx="8" fill="#0a0e12" stroke="#64748b" stroke-width="4"/><path d="M62 78h276" stroke="#334155" stroke-width="2"/><g font-family="monospace" font-size="22" font-weight="700" fill="#facc15"><text x="74" y="62">QUEUE</text><text x="74" y="114">DONE</text><text x="308" y="62">2</text><text x="308" y="114">1</text></g><path d="M200 182V138" stroke="#34d399" stroke-width="4"/><path d="M192 146l8-10 8 10" fill="none" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 184V140"/></circle><g fill="#173a30" stroke="#34d399" stroke-width="3"><path d="M70 196v36c0 10 260 10 260 0v-36"/><ellipse cx="200" cy="196" rx="130" ry="13"/></g><text x="200" y="230" text-anchor="middle" font-family="monospace" font-size="16" fill="#e6edf3">{ queue: [..], done: 1 }</text><text x="216" y="166" font-size="16" fill="#a9b7c6">draw()</text></svg>
+'''
+[[visuais]]
+id = "volta"
+secao = "linhas"
+titulo = "A change always goes round the same way"
+como = "Cycle. Start at the top and follow the arrows."
+alt = "Cycle of three steps: the person acts, the state changes, the screen is redrawn"
+spec = '''{"type":"cycle","title":"","represents":"one change on the screen","width":640,"radius":120,"center":"1 click","steps":[{"label":"Person acts","sub":"line 11","kind":"person"},{"label":"State changes","sub":"line 13","kind":"gold"},{"label":"Screen redraws","sub":"line 14","kind":"app"}]}'''

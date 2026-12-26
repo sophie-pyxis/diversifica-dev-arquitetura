@@ -1,0 +1,212 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 170
+ideia = "Um componente pode ter **estado**, que ele lembra entre um desenho e outro, e **efeito**, uma ação fora da tela, como buscar dados. O efeito só deve se repetir quando os valores de que depende mudam."
+imagine = """
+Você troca o canal da televisão, e o aparelho busca o sinal do canal novo. Mudar o volume não refaz a busca. Se cada pontinho de volume buscasse o sinal de novo, a tela piscaria sem parar.
+
+O canal é a **dependência** do efeito. O volume é estado também, mas não interessa a essa busca.
+"""
+
+[preveja]
+intro = "Em React, as funções que dão estado e efeito a um componente se chamam **hooks**: `useState` e `useEffect`. Sem a biblioteca, montamos uma imitação de `useEffect` em cinco linhas, para ver a regra por dentro. O React roda o efeito depois de desenhar e faz muito mais do que esta miniatura."
+codigo = '''
+<p></p>
+<button type="button" id="turma">Próxima turma</button>
+<button type="button" id="letra">Letra maior</button>
+<script>
+  let turma = 1, letra = 16, buscas = 0, anterior = [];
+  function efeito(acao, valores) {
+    const mudou = valores.some((v, i) => v !== anterior[i]);
+    anterior = valores;
+    if (mudou) acao();
+  }
+  function desenhar() {
+    efeito(() => { buscas = buscas + 1; }, [turma]);
+    document.querySelector("p").textContent = `Turma ${turma}. Buscas ao serviço: ${buscas}.`;
+    document.querySelector("p").style.fontSize = `${letra}px`;
+  }
+  document.querySelector("#turma").addEventListener("click", () => { turma += 1; desenhar(); });
+  document.querySelector("#letra").addEventListener("click", () => { letra += 2; desenhar(); });
+  desenhar();
+</script>
+'''
+pergunta = "A página abre com 1 busca. Você clica uma vez em “Próxima turma” e três vezes em “Letra maior”. Quantas buscas aparecem: 2 ou 5?"
+resposta = "Aparecem 2. A tela foi desenhada cinco vezes, mas o efeito depende só de `turma`, que mudou uma vez depois da abertura. Mudar a letra redesenha, sem buscar de novo."
+
+[rodar]
+intro = "Clique alternando os dois botões. O tamanho da letra muda a tela, e o número de buscas fica parado."
+
+[[linhas]]
+n = 1
+faz = "Reserva o lugar do texto."
+porque = "É o que será redesenhado."
+[[linhas]]
+n = 2
+faz = "Cria o botão da turma."
+porque = "Muda o valor de que o efeito depende."
+[[linhas]]
+n = 3
+faz = "Cria o botão da letra."
+porque = "Muda um valor que o efeito ignora."
+[[linhas]]
+n = 4
+faz = "Começa o programa."
+porque = "Botões e parágrafo já existem."
+[[linhas]]
+n = 5
+faz = "Cria o estado e guarda os valores do efeito anterior."
+porque = "Tudo fica fora de `desenhar`. Se ficasse dentro, voltaria ao início a cada desenho."
+[[linhas]]
+n = 6
+faz = "Cria a imitação de `useEffect`: uma ação e uma lista de valores."
+porque = "A lista diz de que o efeito depende."
+[[linhas]]
+n = 7
+faz = "Pergunta se algum valor mudou desde a última vez."
+porque = "`some` devolve verdadeiro se ao menos um item passar no teste. Na primeira vez, a lista antiga está vazia, então conta como mudança."
+[[linhas]]
+n = 8
+faz = "Guarda os valores de agora."
+porque = "Vão servir de comparação no próximo desenho."
+[[linhas]]
+n = 9
+faz = "Só executa a ação se houve mudança."
+porque = "É a linha que evita buscas repetidas."
+[[linhas]]
+n = 11
+faz = "Cria a função que desenha."
+porque = "Ela roda a cada mudança de estado."
+[[linhas]]
+n = 12
+faz = "Declara o efeito: buscar os dados da turma."
+porque = "Aqui a busca é só uma contagem. Em um projeto, seria um `fetch`. No React, a linha ficaria `useEffect(() => { ... }, [turma])`."
+[[linhas]]
+n = 13
+faz = "Escreve a turma e o número de buscas."
+porque = "A tela sai do estado, como sempre."
+[[linhas]]
+n = 14
+faz = "Aplica o tamanho da letra."
+porque = "Também sai do estado, mas nada precisa ser buscado."
+[[linhas]]
+n = 16
+faz = "Liga o botão da turma: muda o estado e redesenha."
+porque = "`+=` soma e guarda, como no Python."
+[[linhas]]
+n = 17
+faz = "Liga o botão da letra: muda outro estado e redesenha."
+porque = "O caminho é o mesmo. Quem decide se há busca é a lista do efeito."
+[[linhas]]
+n = 18
+faz = "Desenha pela primeira vez."
+porque = "E faz a primeira busca."
+
+[quebre]
+intro = "Agora a busca guarda o resultado e redesenha a tela, o que é normal. O erro está na lista: em vez de `[turma]`, alguém passou `[{ turma }]`. Pusemos um freio em 50 para o navegador não travar."
+codigo = '''
+<p></p>
+<script>
+  let turma = 1, buscas = 0, anterior = [];
+  function efeito(acao, valores) {
+    const mudou = valores.some((v, i) => v !== anterior[i]);
+    anterior = valores;
+    if (mudou && buscas < 50) acao();
+  }
+  function desenhar() {
+    document.querySelector("p").textContent = `Turma ${turma}. Buscas: ${buscas}.`;
+    efeito(() => { buscas += 1; desenhar(); }, [{ turma }]);
+  }
+  desenhar();
+</script>
+'''
+ler = """
+A turma é uma só, e já são 50 buscas, sem clique nenhum. Só o freio impediu mais.
+
+O ciclo é este: desenhar cria um objeto novo, o objeto novo é diferente do antigo, o efeito roda, o efeito redesenha. Para o JavaScript, `{ turma: 1 } !== { turma: 1 }`: são dois objetos, mesmo com o mesmo conteúdo.
+"""
+conserto = '''
+<p></p>
+<script>
+  let turma = 1, buscas = 0, anterior = [];
+  function efeito(acao, valores) {
+    const mudou = valores.some((v, i) => v !== anterior[i]);
+    anterior = valores;
+    if (mudou && buscas < 50) acao();
+  }
+  function desenhar() {
+    document.querySelector("p").textContent = `Turma ${turma}. Buscas: ${buscas}.`;
+    efeito(() => { buscas += 1; desenhar(); }, [turma]);
+  }
+  desenhar();
+</script>
+'''
+porque = "Ponha na lista valores simples: números, textos, verdadeiro ou falso. Objetos, listas e funções criados durante o desenho são sempre novos. Em um projeto, esse ciclo vira milhares de pedidos ao serviço. O React avisa e interrompe alguns desses ciclos, mas não os que passam por uma busca demorada."
+
+[agora]
+pedido = "Nem tudo precisa de efeito. Faça um campo que filtra uma lista de turmas enquanto a pessoa digita e mostra quantas foram achadas. Use **um** estado, o texto digitado, e **nenhum** efeito."
+dica = "A lista filtrada e a contagem podem ser calculadas dentro de `desenhar`. O evento `input` acontece a cada letra. Compare tudo em minúsculas, com `toLowerCase`."
+solucao = '''
+<label>Filtrar turmas <input></label>
+<p></p>
+<script>
+  const turmas = ["Violão", "Violino", "Costura"];
+  let busca = "";
+  function desenhar() {
+    const achadas = turmas.filter((t) => t.toLowerCase().includes(busca));
+    document.querySelector("p").textContent = `${achadas.length}: ${achadas.join(", ")}`;
+  }
+  document.querySelector("input").addEventListener("input", (evento) => {
+    busca = evento.target.value.toLowerCase();
+    desenhar();
+  });
+  desenhar();
+</script>
+'''
+explica = "Digite `vio` e sobram duas. Guardar a lista filtrada como estado e atualizá-la em um efeito desenharia a tela duas vezes e abriria espaço para as duas discordarem. Use efeito para falar com o que está fora da tela: rede, relógio, título da página."
+
+[lembrar]
+resumo = "O que pode ser calculado não é estado; o que fala com o mundo de fora é efeito, e a lista dele leva valores simples."
+[[lembrar.perguntas]]
+p = "Para que serve a lista de dependências de um efeito?"
+r = "Para dizer de quais valores ele depende. O efeito se repete quando algum deles muda."
+[[lembrar.perguntas]]
+p = "Por que um objeto criado no desenho causa um ciclo?"
+r = "Porque cada desenho cria outro objeto, e a comparação sempre diz que mudou."
+[[lembrar.perguntas]]
+p = "Um total de itens precisa de efeito?"
+r = "Não. Ele se calcula durante o desenho, a partir do estado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "React: useEffect (em inglês)"
+url = "https://react.dev/reference/react/useEffect"
+apoia = "A lista de dependências, a comparação dos valores e o caso do objeto criado a cada desenho."
+[[fontes]]
+tipo = "oficial"
+texto = "React: talvez você não precise de um efeito (em inglês)"
+url = "https://react.dev/learn/you-might-not-need-an-effect"
+apoia = "O que pode ser calculado durante o desenho não precisa de efeito."
+[[fontes]]
+tipo = "cientifica"
+texto = "Czaplicki e Chong (2013), Asynchronous functional reactive programming for GUIs"
+url = "https://doi.org/10.1145/2491956.2462161"
+apoia = "Separar a descrição da tela das tarefas demoradas mantém a interface respondendo. DOI 10.1145/2491956.2462161."
+
+[[visuais]]
+id = "televisao"
+secao = "imagine"
+titulo = "Trocar de canal busca sinal; mudar o volume não"
+como = "Ilustração. O ponto sai do botão do canal e sobe até a antena. O volume não tem ligação com ela."
+alt = "Televisão antiga com antena e dois botões: canal, ligado à antena por uma linha tracejada, e volume, sem ligação"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M150 78L104 22M150 78l46-56" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="22" r="6" fill="#facc15"/><circle cx="196" cy="22" r="6" fill="#facc15"/><rect x="36" y="78" width="328" height="150" rx="16" fill="#8a5a35"/><rect x="54" y="94" width="178" height="118" rx="14" fill="#0f1419"/><text x="143" y="166" text-anchor="middle" font-size="40" font-weight="700" fill="#34d399">2</text><g><circle cx="298" cy="122" r="24" fill="#f3ead2"/><path d="M298 122V102" stroke="#1d2630" stroke-width="5"/><circle cx="298" cy="186" r="24" fill="#f3ead2"/><path d="M298 186l14-14" stroke="#1d2630" stroke-width="5"/></g><g font-size="15" text-anchor="middle" fill="#f3ead2"><text x="298" y="161">canal</text><text x="298" y="224">volume</text></g><path d="M298 96Q296 26 204 22" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M298 96Q296 26 204 22"/></circle><path d="M70 228v16h28v-16M302 228v16h28v-16" fill="#5b3a20"/><text x="346" y="44" text-anchor="middle" font-size="16" fill="#facc15">busca</text></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "quebre"
+titulo = "O ciclo que não termina"
+como = "Ciclo. Cada passo causa o seguinte, e o último causa o primeiro."
+alt = "Desenha a tela, cria um objeto novo, o efeito vê uma mudança, busca e guarda, e volta a desenhar"
+spec = '''{"type":"cycle","title":"","represents":"o efeito com um objeto na lista","width":800,"radius":125,"center":"sem fim","steps":[{"label":"Desenha","sub":"a tela","kind":"app"},{"label":"Cria objeto","sub":"{ turma }","kind":"gold"},{"label":"Vê mudança","sub":"novo não é antigo","kind":"decision"},{"label":"Busca de novo","sub":"e guarda","kind":"risk"}]}'''

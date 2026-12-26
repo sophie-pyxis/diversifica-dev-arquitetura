@@ -1,0 +1,170 @@
+minutos = 16
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "HTTP é uma conversa de duas falas. O navegador faz um **pedido**, com método e endereço. O servidor devolve uma **resposta**, com código e corpo."
+imagine = """
+Na biblioteca, você preenche um papelzinho: “consultar, estante 42”. A pessoa do balcão volta com um carimbo e, se deu certo, com o livro. O carimbo pode dizer “aqui está”, “não existe” ou “esta ação não é permitida”.
+
+O papel é o pedido. “Consultar” é o método, “estante 42” é o endereço. O carimbo é o código, e o livro é o corpo.
+"""
+
+[preveja]
+intro = "A função `atender` faz o papel de um servidor de horários de ônibus. É uma simulação sem rede: só a primeira linha do pedido é lida, e os cabeçalhos ficam de fora. Os horários são inventados."
+codigo = '''
+const linhas = { 42: { destino: "Centro", minutos: 6 } };
+function atender(pedido) {
+  const [metodo, caminho] = pedido.split(" ");
+  if (metodo !== "GET") {
+    return { codigo: 405, corpo: null };
+  }
+  const numero = caminho.split("/")[2];
+  if (linhas[numero] === undefined) {
+    return { codigo: 404, corpo: { erro: "linha não existe" } };
+  }
+  return { codigo: 200, corpo: linhas[numero] };
+}
+console.log(atender("GET /linhas/42 HTTP/1.1"));
+console.log(atender("GET /linhas/7 HTTP/1.1"));
+console.log(atender("DELETE /linhas/42 HTTP/1.1"));
+'''
+pergunta = "O segundo pedido procura a linha 7, que não existe. O servidor fica sem responder ou responde com um código?"
+resposta = "Responde, com o código 404 e um corpo que explica o motivo. Um “não encontrei” é uma resposta completa, e bem diferente de um servidor que não responde."
+
+[rodar]
+intro = "Leia as três respostas e ligue cada código ao pedido que o causou."
+
+[[linhas]]
+n = 1
+faz = "Guarda os dados do servidor."
+porque = "Cada linha de ônibus tem um número, que vai aparecer no endereço."
+[[linhas]]
+n = 2
+faz = "Cria a função que faz o papel do servidor."
+porque = "Ela recebe um pedido e sempre devolve uma resposta."
+[[linhas]]
+n = 3
+faz = "Separa o método e o caminho."
+porque = "A primeira linha de um pedido HTTP/1.1 tem três partes: método, caminho e versão."
+[[linhas]]
+n = 4
+faz = "Pergunta se o método é diferente de `GET`."
+porque = "`GET` pede para ler. `POST` envia algo novo, e `DELETE` pede para apagar."
+[[linhas]]
+n = 5
+faz = "Responde 405, sem corpo."
+porque = "Quer dizer “este método não vale para este endereço”. Um servidor real também precisa dizer quais métodos valem, no cabeçalho `Allow`."
+[[linhas]]
+n = 7
+faz = "Tira o número do caminho."
+porque = "O texto começa com `/`, então a posição 0 fica vazia, a 1 é `linhas` e a 2 é o número."
+[[linhas]]
+n = 8
+faz = "Pergunta se a linha não existe."
+porque = "Uma propriedade que falta em um objeto vale `undefined`."
+[[linhas]]
+n = 9
+faz = "Responde 404, com a explicação no corpo."
+porque = "O código serve ao programa; o corpo ajuda a pessoa."
+[[linhas]]
+n = 11
+faz = "Responde 200, com os dados."
+porque = "Os códigos de 200 a 299 dizem que deu certo."
+[[linhas]]
+n = 13
+faz = "Pede a linha 42."
+porque = "Existe, então vem 200."
+[[linhas]]
+n = 14
+faz = "Pede a linha 7."
+porque = "Não existe, então vem 404. Os códigos 400 a 499 apontam um problema no pedido."
+[[linhas]]
+n = 15
+faz = "Pede para apagar a linha 42."
+porque = "A recusa acontece antes de olhar os dados. Os códigos 500 a 599, que não aparecem aqui, dizem que a falha foi do servidor."
+
+[quebre]
+intro = "Quem escreveu a tela usou o corpo sem olhar o código."
+codigo = '''
+const resposta = { codigo: 404, corpo: { erro: "linha não existe" } };
+console.log(`O ônibus chega em ${resposta.corpo.minutos} minutos`);
+'''
+ler = """
+A frase traz `undefined` no lugar do número. O corpo existe, mas é o corpo de um erro, com outra forma: tem `erro` e não tem `minutos`.
+
+Quando `undefined` aparece em uma tela, desconfie de uma resposta que não foi conferida.
+"""
+conserto = '''
+const resposta = { codigo: 404, corpo: { erro: "linha não existe" } };
+if (resposta.codigo === 200) {
+  console.log(`O ônibus chega em ${resposta.corpo.minutos} minutos`);
+} else {
+  console.log(`Não deu: ${resposta.corpo.erro}`);
+}
+'''
+porque = "Leia o código primeiro e o corpo depois. O código decide que forma o corpo tem."
+
+[agora]
+pedido = "Escreva `explicar(codigo)`, que transforma um código em uma frase para a pessoa. Trate as três famílias: 200 a 299 deu certo, 400 a 499 há algo a corrigir no pedido, 500 a 599 o problema é do serviço. Teste com 201, 404 e 503."
+dica = "Uma cadeia de `if` com `return` resolve. Comece pelo maior número e desça: assim cada pergunta precisa de um limite só."
+solucao = '''
+function explicar(codigo) {
+  if (codigo >= 500) return "O serviço falhou. Tente mais tarde.";
+  if (codigo >= 400) return "Confira o pedido e corrija.";
+  if (codigo >= 200 && codigo < 300) return "Deu certo.";
+  return "Ainda não acabou.";
+}
+for (const codigo of [201, 404, 503]) {
+  console.log(codigo, explicar(codigo));
+}
+'''
+explica = "A família muda o conselho. Em um erro 400 e poucos, repetir o mesmo pedido costuma dar no mesmo. Em um 500 e poucos, esperar e tentar de novo pode funcionar. O último `return` cobre as famílias 100 e 300, que são avisos e desvios."
+
+[lembrar]
+resumo = "O pedido leva método e endereço; a resposta traz código e corpo, e o código se lê primeiro."
+[[lembrar.perguntas]]
+p = "Quais são as duas partes principais de um pedido e as duas de uma resposta?"
+r = "Pedido: método e endereço. Resposta: código e corpo. As duas também levam cabeçalhos."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre 404 e 503?"
+r = "404 diz que o endereço pedido não foi encontrado. 503 diz que o serviço não consegue atender agora."
+[[lembrar.perguntas]]
+p = "Por que `GET` não deve apagar nada?"
+r = "Porque é um método de leitura. Navegadores e robôs podem fazer um `GET` sem a pessoa pedir."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 9110: HTTP Semantics (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc9110.html"
+apoia = "O sentido dos métodos e dos códigos, o cabeçalho `Allow` obrigatório no 405 e o `GET` como método seguro."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fielding e Taylor (2002), Principled design of the modern Web architecture"
+url = "https://doi.org/10.1145/514183.514185"
+apoia = "Os princípios de arquitetura que orientaram o desenho do HTTP e dos endereços da web. DOI 10.1145/514183.514185."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: visão geral do HTTP (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+apoia = "As partes de um pedido e de uma resposta."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: códigos de resposta do HTTP (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+apoia = "As famílias de códigos, de 100 a 599."
+
+[[visuais]]
+id = "papel"
+secao = "imagine"
+titulo = "O papel vai com um pedido; volta com carimbo e livro"
+como = "Ilustração. Em cima, o pedido que vai. Embaixo, a resposta que volta."
+alt = "Em cima, um papel com GET e o endereço 42 segue para a direita; embaixo, um carimbo 200 e um livro voltam para a esquerda"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="30" y="34" width="170" height="78" rx="4" fill="#f3ead2" transform="rotate(-3 115 73)"/><g font-family="monospace" fill="#1d2630"><text x="48" y="68" font-size="24" font-weight="700">GET</text><text x="48" y="96" font-size="18">/linhas/42</text></g><path d="M216 72h140" stroke="#6aaeff" stroke-width="5"/><path d="M346 60l14 12-14 12" fill="none" stroke="#6aaeff" stroke-width="5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M216 72h136"/></circle><path d="M20 130H380" stroke="#334155" stroke-width="2"/><path d="M44 188h140" stroke="#34d399" stroke-width="5"/><path d="M54 176l-14 12 14 12" fill="none" stroke="#34d399" stroke-width="5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M184 188H46"/></circle><g transform="rotate(-8 242 188)"><rect x="206" y="164" width="72" height="46" rx="6" fill="none" stroke="#34d399" stroke-width="4"/><text x="242" y="196" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#34d399">200</text></g><g><path d="M304 150h62a8 8 0 0 1 8 8v66h-62a8 8 0 0 1-8-8z" fill="#c084fc"/><path d="M304 216a8 8 0 0 1 8-8h62v16h-62a8 8 0 0 1-8-8z" fill="#e6edf3"/><text x="340" y="186" text-anchor="middle" font-size="20" font-weight="700" fill="#14181d">6 min</text></g><g font-size="16" fill="#a9b7c6"><text x="216" y="46">método e endereço</text><text x="206" y="246">código</text><text x="312" y="246">corpo</text></g></svg>
+'''
+[[visuais]]
+id = "conversa"
+secao = "rodar"
+titulo = "Todo pedido recebe uma resposta, até o recusado"
+como = "Sequência. Cada par é um pedido e sua resposta."
+alt = "Três pedidos: GET 42 recebe 200, GET 7 recebe 404, DELETE 42 recebe 405"
+spec = '''{"type":"sequence","title":"","represents":"os três pedidos da aula","width":640,"tipos":{"app":"Quem pede","platform":"Quem responde"},"participants":[{"id":"n","label":"Navegador","kind":"app"},{"id":"s","label":"Servidor","kind":"platform"}],"messages":[{"from":"n","to":"s","label":"GET /linhas/42","kind":"sync"},{"from":"s","to":"n","label":"200","kind":"return"},{"from":"n","to":"s","label":"GET /linhas/7","kind":"sync"},{"from":"s","to":"n","label":"404","kind":"return"},{"from":"n","to":"s","label":"DELETE /linhas/42","kind":"sync"},{"from":"s","to":"n","label":"405","kind":"return"}]}'''

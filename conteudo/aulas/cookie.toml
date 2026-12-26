@@ -1,0 +1,178 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "Para lembrar quem entrou, prefira um cookie marcado como `HttpOnly`: o navegador o leva em cada pedido, e o JavaScript da página não consegue lê-lo."
+imagine = """
+Em um show, você troca o ingresso por uma pulseira. O porteiro confere a pulseira em cada entrada, e você não mostra o documento de novo. Há dois jeitos de carregá-la: presa no pulso ou solta em cima da mesa.
+
+Solta na mesa, qualquer pessoa que passe pode copiar o número. O `localStorage` é a mesa: todo script da página enxerga. O cookie `HttpOnly` é o pulso.
+"""
+
+[preveja]
+intro = "Um servidor manda cookies em linhas de texto chamadas `Set-Cookie`. O código abaixo **imita** o navegador que as recebe. É uma simulação: não há servidor, e só a regra do `HttpOnly` é reproduzida."
+codigo = '''
+const cookies = [];
+function receber(linha) {
+  const [par, ...regras] = linha.split("; ");
+  const [nome, valor] = par.split("=");
+  cookies.push({ nome, valor, protegido: regras.includes("HttpOnly") });
+}
+receber("sessao=k7x2; Path=/; Secure; HttpOnly; SameSite=Lax");
+receber("tema=escuro; Path=/");
+const doScript = cookies.filter((c) => !c.protegido);
+console.log("O script lê:", doScript.map((c) => c.nome));
+console.log("O pedido leva:", cookies.map((c) => c.nome));
+'''
+pergunta = "O cookie da sessão aparece na lista do script, na lista do pedido ou nas duas?"
+resposta = "Só na lista do pedido. O navegador envia os dois cookies ao servidor, mas esconde do JavaScript o que veio com `HttpOnly`. O tema, que não é segredo, aparece nas duas."
+
+[rodar]
+intro = "Compare as duas linhas da tela. A diferença entre elas é a proteção."
+
+[[linhas]]
+n = 1
+faz = "Cria a lista de cookies, vazia."
+porque = "Faz o papel da memória do navegador para aquele site."
+[[linhas]]
+n = 2
+faz = "Cria a função que recebe uma linha `Set-Cookie`."
+porque = "Em um navegador de verdade, esse trabalho é feito por ele, sem código seu."
+[[linhas]]
+n = 3
+faz = "Separa o par das regras."
+porque = "Os colchetes do lado esquerdo distribuem os itens da lista em nomes. O `...` junta o que sobrar."
+[[linhas]]
+n = 4
+faz = "Separa o nome do valor."
+porque = "O texto antes do `=` é o nome."
+[[linhas]]
+n = 5
+faz = "Guarda o cookie e anota se ele é protegido."
+porque = "`{ nome }` é um atalho para `{ nome: nome }`. `includes` pergunta se um item está na lista."
+[[linhas]]
+n = 7
+faz = "Recebe o cookie da sessão, com quatro regras."
+porque = "`Path=/` vale para o site inteiro. `Secure` só viaja por HTTPS. `HttpOnly` esconde do script. `SameSite=Lax` não acompanha a maioria dos pedidos iniciados por outros sites."
+[[linhas]]
+n = 8
+faz = "Recebe o cookie do tema."
+porque = "Uma preferência pode ser lida pelo script, porque não abre porta nenhuma."
+[[linhas]]
+n = 9
+faz = "Separa os cookies que o script enxerga."
+porque = "É o que `document.cookie` mostraria em uma página."
+[[linhas]]
+n = 10
+faz = "Mostra a visão do script."
+porque = "Um script invasor teria essa mesma visão."
+[[linhas]]
+n = 11
+faz = "Mostra o que segue com o pedido."
+porque = "O servidor recebe a sessão sem que o seu código precise carregá-la."
+
+[quebre]
+intro = "A equipe guardou a sessão em um armazenamento que o script lê. O objeto abaixo imita o `localStorage`. A página também carrega um contador de visitas feito por terceiros, e ele foi adulterado."
+codigo = '''
+const gaveta = { sessao: "k7x2", tema: "escuro" };
+function contadorDeVisitas() {
+  return Object.entries(gaveta).map(([nome, valor]) => `${nome}=${valor}`);
+}
+console.log("O contador viu:", contadorDeVisitas());
+'''
+ler = """
+O contador viu `sessao=k7x2`. Quem tem esse valor consegue se passar pela pessoa em outro computador, até a sessão acabar.
+
+Não há mensagem de erro, porque nada quebrou. O armazenamento fez o que promete: entregar o conteúdo a qualquer script da página.
+"""
+conserto = '''
+const gaveta = { tema: "escuro" };
+function contadorDeVisitas() {
+  return Object.entries(gaveta).map(([nome, valor]) => `${nome}=${valor}`);
+}
+console.log("O contador viu:", contadorDeVisitas());
+'''
+porque = "A sessão saiu da gaveta e passou a viver em um cookie `HttpOnly`, criado pelo servidor. Isso impede a cópia do valor. Não impede tudo: um script invasor ainda pode fazer pedidos de dentro da página, e o cookie vai junto. Por isso você também precisa evitar que ele entre, assunto da aula sobre texto de outra pessoa."
+
+[agora]
+pedido = "A pessoa clicou em Sair. Imite o servidor com um `Map` de sessões. Escreva `atender(sessao)`, que responde `200` com o nome da pessoa ou `401` quando não conhece a sessão, e `sair(sessao)`. Prove que uma cópia antiga do valor para de funcionar."
+dica = "Apagar o cookie no navegador não atinge as cópias. A sessão precisa ser apagada **no servidor**: `Map` tem `has`, `get` e `delete`."
+solucao = '''
+const sessoes = new Map([["k7x2", "Iara"]]);
+const atender = (sessao) => (sessoes.has(sessao) ? `200 Olá, ${sessoes.get(sessao)}` : "401 Entre de novo");
+const sair = (sessao) => sessoes.delete(sessao);
+const copia = "k7x2";
+console.log(atender("k7x2"));
+sair("k7x2");
+console.log(atender(copia));
+'''
+explica = "Depois do `delete`, o valor `k7x2` não abre mais nada, esteja onde estiver. O número `401` é o código com que um servidor diz “não sei quem você é”; ele volta na próxima aula sobre HTTP. Em um serviço real, o valor da sessão é longo e sorteado, para ninguém adivinhar."
+
+[lembrar]
+resumo = "Preferência pode ir para o armazenamento local; identidade vai em cookie `HttpOnly`, `Secure` e `SameSite`, e termina no servidor."
+[[lembrar.perguntas]]
+p = "O que o `HttpOnly` impede?"
+r = "Que o JavaScript da página leia o cookie. O navegador continua enviando o cookie nos pedidos."
+[[lembrar.perguntas]]
+p = "Por que guardar a sessão no `localStorage` é arriscado?"
+r = "Porque qualquer script que rode na página, inclusive o de terceiros, consegue ler e copiar o valor."
+[[lembrar.perguntas]]
+p = "Ao sair, por que não adianta apagar só no navegador?"
+r = "Porque uma cópia do valor continuaria válida. Quem precisa esquecer a sessão é o servidor."
+
+[arquitetura]
+decisao = "Uma cooperativa de crédito fictícia, a Cooperativa Girassol, precisa lembrar quem entrou no site. **Restrição:** a página carrega dois scripts de terceiros que o time não controla, e o site e o serviço ficam no mesmo domínio. O time escolheu o cookie protegido."
+validade = "A escolha deixa de valer se o serviço passar a atender aplicativos sem navegador ou sites de outros domínios, em que o cookie não acompanha o pedido do mesmo jeito."
+[[arquitetura.opcoes]]
+nome = "Cookie HttpOnly"
+ganha = "Script nenhum lê a sessão, e o navegador a envia sozinho."
+custa = "Exige defesa contra pedidos forjados por outros sites: `SameSite` e, nas ações importantes, um código de conferência."
+motivo = "Atende à restrição: os scripts de terceiros não alcançam o valor."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Armazenamento local"
+ganha = "Poucas linhas de código, e o valor não vai junto em pedidos de outros sites."
+custa = "Todo script da página lê a sessão."
+motivo = "Recusada: um terceiro adulterado levaria as sessões de todo mundo."
+[[arquitetura.opcoes]]
+nome = "Só na memória da página"
+ganha = "Nada fica gravado no aparelho."
+custa = "A pessoa entra de novo a cada recarga da página."
+motivo = "Recusada: o incômodo levaria as pessoas a escolher senhas fracas."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6265: HTTP State Management Mechanism (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc6265.html"
+apoia = "O cabeçalho `Set-Cookie` e os atributos `Path`, `Secure` e `HttpOnly`. O `SameSite` não faz parte desta versão."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sivakorn, Polakis e Keromytis (2016), The Cracked Cookie Jar"
+url = "https://doi.org/10.1109/sp.2016.49"
+apoia = "O que alguém consegue ver e fazer em sites conhecidos depois de copiar os cookies de uma pessoa, quando parte do site não usa HTTPS. DOI 10.1109/sp.2016.49."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: usar cookies HTTP (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+apoia = "O efeito de `HttpOnly`, `Secure` e `SameSite`."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: gestão de sessão (em inglês)"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+apoia = "Valor de sessão imprevisível, cookie protegido e encerramento no servidor."
+
+[[visuais]]
+id = "pulseira"
+secao = "imagine"
+titulo = "No pulso, só o porteiro confere; na mesa, todos leem"
+como = "Ilustração. A mesma pulseira, em dois lugares. Os olhos são os scripts da página."
+alt = "À esquerda, um braço com a pulseira k7x2 e um escudo; à direita, a pulseira solta em uma mesa, observada por dois olhos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20V240" stroke="#334155" stroke-width="2"/><path d="M66 240V130q-12-26-10-60 1-10 9-10t9 10l4 30V46q0-10 9-10t9 10v50l4-54q1-9 10-9t9 10l-2 56 12-42q3-9 11-6t6 12l-12 62q-2 14-10 26v89z" fill="#a8693f"/><rect x="56" y="164" width="84" height="32" rx="6" fill="#34d399"/><text x="98" y="186" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#14181d">k7x2</text><path d="M168 150l22 8v18q0 18-22 28-22-10-22-28v-18z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M158 176l8 8 13-16" fill="none" stroke="#34d399" stroke-width="4"/><path d="M222 200h160v12H222zM238 212h10v34h-10zM356 212h10v34h-10z" fill="#8a5a35"/><rect x="262" y="166" width="84" height="32" rx="6" fill="#fb8b8b"/><text x="304" y="188" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#14181d">k7x2</text><g fill="#e6edf3"><path d="M222 90q32-32 64 0-32 32-64 0zM322 90q32-32 64 0-32 32-64 0z"/></g><g class="move" fill="#14181d"><circle cx="256" cy="94" r="10"/><circle cx="352" cy="94" r="10"/><animateTransform attributeName="transform" type="translate" values="-5 0;6 3;-5 0" dur="4s" repeatCount="indefinite"/></g><g stroke="#facc15" stroke-width="2" stroke-dasharray="5 5"><path d="M262 112l26 48M346 112l-26 48"/></g><g font-family="monospace" font-size="16" text-anchor="middle"><text x="100" y="24" fill="#34d399">HttpOnly</text><text x="304" y="36" fill="#fb8b8b">localStorage</text></g></svg>
+'''
+[[visuais]]
+id = "quem"
+secao = "linhas"
+titulo = "O pedido leva a sessão; o script não a vê"
+como = "Matriz. Cada linha é um valor; cada coluna, quem o enxerga."
+alt = "O cookie de sessão HttpOnly é visto só pelo servidor; o cookie de tema é visto por servidor e script; um valor no localStorage é visto só pelo script"
+spec = '''{"type":"matrix","title":"","represents":"quem enxerga cada valor sem código extra","width":640,"labelWidth":200,"rows":["Cookie HttpOnly","Cookie comum","localStorage"],"cols":["Servidor","Script da página"],"cells":{"Cookie HttpOnly|Servidor":"vê","Cookie comum|Servidor":"vê","Cookie comum|Script da página":"vê","localStorage|Script da página":"vê"},"values":{"vê":"consumer"},"legend":{"vê":"enxerga o valor"}}'''

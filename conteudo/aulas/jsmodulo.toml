@@ -1,0 +1,159 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Um **módulo** é um arquivo que mostra só o que decidiu exportar. Quem precisa de algo importa pelo nome, e o resto fica escondido."
+imagine = """
+O balcão de uma farmácia de manipulação entrega frascos prontos. O estoque, as balanças e as fórmulas ficam atrás da porta. Se a equipe trocar a balança, quem compra nem percebe.
+
+`export` põe algo no balcão. `import` pede pelo nome. O que ninguém exportou continua atrás da porta, e pode mudar sem quebrar os outros arquivos.
+"""
+
+[preveja]
+intro = "Como a aula precisa de dois arquivos, ela roda no terminal. `cat > nome <<'EOF'` grava em um arquivo tudo o que vem até a linha `EOF`. O final `.mjs` diz ao Node que o arquivo é um módulo."
+codigo = '''
+cat > frete.mjs <<'EOF'
+const taxa = 5;
+export function frete(quilos) {
+  return taxa + quilos * 2;
+}
+EOF
+cat > caixa.mjs <<'EOF'
+import { frete } from "./frete.mjs";
+console.log(`Frete de 3 kg: ${frete(3)}`);
+console.log(typeof taxa);
+EOF
+node caixa.mjs
+'''
+pergunta = "O que mostra `typeof taxa` dentro de `caixa.mjs`: `number` ou `undefined`?"
+resposta = "Mostra `undefined`. A constante `taxa` existe em `frete.mjs` e entra na conta, que dá 11. Mas ela não foi exportada, e nenhum outro arquivo a enxerga."
+
+[rodar]
+intro = "Só o último comando roda JavaScript. Os dois primeiros gravam arquivos e não mostram nada."
+
+[[linhas]]
+n = 1
+faz = "Começa a gravar o arquivo `frete.mjs`."
+porque = "O arquivo trata de um assunto só: quanto custa entregar."
+[[linhas]]
+n = 2
+faz = "Cria a taxa fixa, sem `export`."
+porque = "É um detalhe interno. O nome não se mistura com nomes iguais de outros arquivos."
+[[linhas]]
+n = 3
+faz = "Cria e exporta a função `frete`."
+porque = "O `export` é a promessa do arquivo aos outros. Quanto menos promessas, mais liberdade para mudar."
+[[linhas]]
+n = 4
+faz = "Calcula o valor com a taxa."
+porque = "Dentro do módulo, tudo é visível."
+[[linhas]]
+n = 7
+faz = "Começa a gravar o arquivo `caixa.mjs`."
+porque = "Ele usa o frete sem saber como a conta é feita."
+[[linhas]]
+n = 8
+faz = "Importa `frete` do outro arquivo."
+porque = "As chaves trazem o nome exportado. O `./` quer dizer “na mesma pasta que este arquivo”."
+[[linhas]]
+n = 9
+faz = "Mostra o frete de 3 quilos: 11."
+porque = "São 5 da taxa mais 3 vezes 2."
+[[linhas]]
+n = 10
+faz = "Pergunta o tipo de `taxa` neste arquivo."
+porque = "`typeof` aceita um nome inexistente sem erro. Usar `taxa` em uma conta daria `ReferenceError`."
+[[linhas]]
+n = 12
+faz = "Executa `caixa.mjs`."
+porque = "O Node lê os `import`, carrega `frete.mjs` primeiro e só então executa o arquivo principal."
+
+[quebre]
+intro = "Alguém pediu no balcão um nome que não está nele. O final `2>&1 | grep Error` junta as mensagens de erro à saída e deixa só a linha que interessa."
+codigo = '''
+echo 'export function frete(kg) { return 5 + kg * 2; }' > frete.mjs
+cat > caixa.mjs <<'EOF'
+import { calcularFrete } from "./frete.mjs";
+console.log(calcularFrete(3));
+EOF
+node caixa.mjs 2>&1 | grep Error
+'''
+ler = """
+A mensagem diz que o módulo `./frete.mjs` não oferece um `export` chamado `calcularFrete`. É um `SyntaxError`: o programa nem começou, porque as ligações entre arquivos são conferidas antes de executar.
+
+Isso é bom. O engano aparece na partida, e não no meio de uma venda.
+"""
+conserto = '''
+echo 'export function frete(kg) { return 5 + kg * 2; }' > frete.mjs
+cat > caixa.mjs <<'EOF'
+import { frete } from "./frete.mjs";
+console.log(frete(3));
+EOF
+node caixa.mjs 2>&1
+'''
+porque = "O nome importado precisa ser igual ao exportado, inclusive maiúsculas. Se quiser outro nome no seu arquivo, escreva `import { frete as calcularFrete }`. E não esqueça o `./`: sem ele, o Node procura um pacote instalado com aquele nome."
+
+[agora]
+pedido = "Crie um terceiro arquivo, `desconto.mjs`, que exporta uma função: compras de 100 ou mais ganham 10 de desconto. Use as duas funções no caixa e mostre o total de uma compra de 120, com 3 kg."
+dica = "São dois `import`, um por arquivo. O módulo de desconto não precisa saber que o frete existe."
+solucao = '''
+echo 'export const frete = (kg) => 5 + kg * 2;' > frete.mjs
+echo 'export const desconto = (compra) => (compra >= 100 ? 10 : 0);' > desconto.mjs
+cat > caixa.mjs <<'EOF'
+import { frete } from "./frete.mjs";
+import { desconto } from "./desconto.mjs";
+const compra = 120;
+console.log(`Total: ${compra - desconto(compra) + frete(3)}`);
+EOF
+node caixa.mjs
+'''
+explica = "120 menos 10 mais 11 dá 121. Se a regra do desconto mudar, só um arquivo muda. Na página, o começo da história é `<script type=\"module\" src=\"caixa.js\">`: o navegador busca os outros arquivos sozinho. Isso pede um servidor local, porque módulos não carregam de uma página aberta direto do disco."
+
+[lembrar]
+resumo = "Exporte pouco, importe pelo nome e deixe o resto atrás da porta."
+[[lembrar.perguntas]]
+p = "O que acontece com um nome que não foi exportado?"
+r = "Ele só existe dentro do próprio arquivo."
+[[lembrar.perguntas]]
+p = "Por que o engano em um `import` aparece antes de o programa rodar?"
+r = "Porque as ligações entre os módulos são conferidas antes da execução."
+[[lembrar.perguntas]]
+p = "O que separa um bom módulo de um arquivo qualquer?"
+r = "Ele trata de um assunto e esconde uma decisão que pode mudar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "O critério usado para dividir um sistema decide se ele será flexível e compreensível. DOI 10.1145/361598.361623."
+[[fontes]]
+tipo = "norma"
+texto = "ECMA-262, especificação da linguagem ECMAScript (em inglês)"
+url = "https://tc39.es/ecma262/"
+apoia = "A ligação entre `import` e `export` é resolvida antes da execução."
+[[fontes]]
+tipo = "oficial"
+texto = "Node.js: módulos ECMAScript (em inglês)"
+url = "https://nodejs.org/api/esm.html"
+apoia = "A extensão `.mjs` e a diferença entre caminho com `./` e nome de pacote."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: módulos em JavaScript (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+apoia = "O uso de `type=\"module\"` na página e a necessidade de um servidor local."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "O balcão mostra a função; a taxa fica atrás"
+como = "Ilustração. O frasco no balcão foi exportado. O que está atrás da divisória não foi."
+alt = "Balcão de farmácia: um frasco com o rótulo da função está à frente; atrás de uma divisória, em penumbra, ficam a taxa e uma balança"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="16" y="24" width="176" height="150" rx="6" fill="#0f1419" stroke="#64748b" stroke-width="3" stroke-dasharray="8 6"/><g stroke="#64748b" stroke-width="5" fill="none"><path d="M60 156h48M84 156V94M56 100l56-12"/><path d="M42 122a14 10 0 0 0 28 0zM98 110a14 10 0 0 0 28 0z" fill="#334155"/><path d="M56 100l-13 22M56 100l13 22M112 88l-13 22M112 88l13 22" stroke-width="2"/></g><rect x="130" y="112" width="50" height="46" rx="5" fill="#334155"/><text x="155" y="140" text-anchor="middle" font-family="monospace" font-size="16" fill="#a9b7c6">taxa</text><text x="104" y="50" text-anchor="middle" font-size="16" fill="#a9b7c6">só aqui dentro</text><path d="M8 174h384v14H8z" fill="#b98557"/><path d="M16 188h368v50H16z" fill="#8a5a35"/><g><rect x="236" y="90" width="92" height="84" rx="12" fill="#6aaeff"/><rect x="262" y="64" width="40" height="28" rx="4" fill="#e6edf3"/><rect x="240" y="112" width="84" height="38" rx="3" fill="#f3ead2"/><text x="282" y="137" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#1d2630">frete</text></g><text x="282" y="46" text-anchor="middle" font-family="monospace" font-size="18" fill="#34d399">export</text><path d="M336 132h50" stroke="#34d399" stroke-width="4"/><path d="M378 124l10 8-10 8" fill="none" stroke="#34d399" stroke-width="4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M336 132h50"/></circle><text x="200" y="220" text-anchor="middle" font-family="monospace" font-size="17" fill="#f3ead2">frete.mjs</text></svg>
+'''
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "O caixa depende dos dois; eles não se conhecem"
+como = "Fluxo dos três arquivos do desafio. A seta vai de quem importa para quem exporta."
+alt = "caixa.mjs importa frete de frete.mjs e desconto de desconto.mjs"
+spec = '''{"title":"","represents":"quem importa de quem","layout":"flow","tipos":{"app":"Principal","gold":"Uma regra"},"nodes":[{"id":"c","label":"caixa.mjs","sub":"soma tudo","kind":"app","col":0,"icon":false},{"id":"f","label":"frete.mjs","sub":"5 + 2 x kg","kind":"gold","col":1,"icon":false},{"id":"d","label":"desconto.mjs","sub":"100 ou mais: 10","kind":"gold","col":1,"icon":false}],"edges":[{"from":"c","to":"f","label":"importa"},{"from":"c","to":"d","label":"importa"}]}'''

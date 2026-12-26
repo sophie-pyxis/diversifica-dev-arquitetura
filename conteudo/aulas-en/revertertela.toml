@@ -1,0 +1,222 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 200
+ideia = "To undo a change that the server refused, keep beforehand the value of **the thing you are about to change**, not a copy of the whole screen."
+imagine = """
+Before moving the bookcase, you take a photo of it. Meanwhile, someone else in the house changes the curtains. The bookcase does not fit its new corner. You look at the photo and put the bookcase back, and only that. The new curtains stay.
+
+Anyone who restored the whole room from the morning photo would throw away the other person's work.
+"""
+
+[preveja]
+intro = "The community kitchen ticks off items as they are packed. One click sends two requests almost together. The imitation service **refuses** the beans and **accepts** the rice, one second later."
+codigo = '''
+<ul></ul>
+<button type="button">Tick beans and rice</button>
+<p></p>
+<script>
+  let items = { beans: "to do", rice: "to do" };
+  const line = ([name, value]) => Object.assign(document.createElement("li"), { textContent: `${name}: ${value}` });
+  const change = (name, value) => {
+    items = { ...items, [name]: value };
+    document.querySelector("ul").replaceChildren(...Object.entries(items).map(line));
+  };
+  async function tick(name, accepts) {
+    const before = items[name];
+    change(name, "packed (confirming)");
+    await new Promise((ok) => setTimeout(ok, 1000));
+    change(name, accepts ? "packed" : before);
+    if (!accepts) document.querySelector("p").textContent = `Could not pack ${name}: none left in the pantry.`;
+  }
+  document.querySelector("button").addEventListener("click", () => { tick("beans", false); tick("rice", true); });
+  change("rice", "to do");
+</script>
+'''
+pergunta = "The beans are refused. At the end, does the rice appear as “packed” or go back to “to do”?"
+resposta = "It appears as “packed”. Each call to `tick` kept only the value of its own item. Undoing the beans does not touch the rice."
+
+[rodar]
+intro = "Click once. First both are “confirming”. One second later, one is confirmed and the other goes back, with the reason in writing."
+
+[[linhas]]
+n = 1
+faz = "Reserves the place for the list."
+porque = "It is drawn from the state."
+[[linhas]]
+n = 2
+faz = "Creates the button that ticks both items."
+porque = "Two actions almost together are common: people do not wait for one to finish before starting another."
+[[linhas]]
+n = 3
+faz = "Reserves the place for the reason."
+porque = "Going back without explaining looks like a defect."
+[[linhas]]
+n = 4
+faz = "Starts the program."
+porque = "The elements already exist."
+[[linhas]]
+n = 5
+faz = "Creates the state, with one value per item."
+porque = "One name per item lets you change and undo them one at a time."
+[[linhas]]
+n = 6
+faz = "Creates the function that draws one line."
+porque = "It takes the pair of name and value."
+[[linhas]]
+n = 7
+faz = "Creates the function that changes one item."
+porque = "Every change goes through here, including the undo."
+[[linhas]]
+n = 8
+faz = "Copies the state **as it is now** and replaces one value."
+porque = "The square brackets in `[name]` use the value of the variable as the property name."
+[[linhas]]
+n = 9
+faz = "Redraws the list."
+porque = "`Object.entries` turns the object into pairs."
+[[linhas]]
+n = 11
+faz = "Creates the optimistic action of ticking."
+porque = "`accepts` plays the part of the server's decision."
+[[linhas]]
+n = 12
+faz = "Keeps the previous value of this item."
+porque = "It comes before the change. After it, the old value would be gone."
+[[linhas]]
+n = 13
+faz = "Shows the expected result, as pending."
+porque = "The screen responds at once."
+[[linhas]]
+n = 14
+faz = "Waits for the imitation answer."
+porque = "During this wait, other parts of the state may change."
+[[linhas]]
+n = 15
+faz = "Confirms or restores the previous value."
+porque = "Only this item is touched."
+[[linhas]]
+n = 16
+faz = "If there was a refusal, writes the reason."
+porque = "The person learns what went back and why."
+[[linhas]]
+n = 18
+faz = "Connects the button to both actions."
+porque = "Without `await`, the second starts before the first has finished."
+[[linhas]]
+n = 19
+faz = "Draws for the first time."
+porque = "Writing the same value serves to build the screen."
+
+[quebre]
+intro = "This version keeps the whole state before changing and restores it on a refusal. The rice answers a little before the beans. Click and watch the rice."
+codigo = '''
+<p></p>
+<button type="button">Tick beans and rice</button>
+<script>
+  let items = { beans: "to do", rice: "to do" };
+  const draw = () => { document.querySelector("p").textContent = `Beans: ${items.beans}. Rice: ${items.rice}.`; };
+  async function tick(name, accepts, ms) {
+    const snapshot = items;
+    items = { ...items, [name]: "packed" };
+    draw();
+    await new Promise((ok) => setTimeout(ok, ms));
+    if (!accepts) items = snapshot;
+    draw();
+  }
+  document.querySelector("button").addEventListener("click", () => { tick("beans", false, 1200); tick("rice", true, 600); });
+  draw();
+</script>
+'''
+ler = """
+Both end as “to do”. The server accepted the rice, and the screen says the opposite.
+
+The snapshot was taken before the rice changed. Restoring the whole snapshot erased a change that had nothing to do with the refusal. If you test one item at a time, this defect never appears.
+"""
+conserto = '''
+<p></p>
+<button type="button">Tick beans and rice</button>
+<script>
+  let items = { beans: "to do", rice: "to do" };
+  const draw = () => { document.querySelector("p").textContent = `Beans: ${items.beans}. Rice: ${items.rice}.`; };
+  async function tick(name, accepts, ms) {
+    const before = items[name];
+    items = { ...items, [name]: "packed" };
+    draw();
+    await new Promise((ok) => setTimeout(ok, ms));
+    if (!accepts) items = { ...items, [name]: before };
+    draw();
+  }
+  document.querySelector("button").addEventListener("click", () => { tick("beans", false, 1200); tick("rice", true, 600); });
+  draw();
+</script>
+'''
+porque = "Undoing means applying the opposite change to the **current** state. One case remains: two actions in a row on the **same** item. There, the safest course is to ask the server for the true value after the refusal, or to prevent the second action until the first has finished."
+
+[agora]
+pedido = "Answers can also arrive out of order. The server numbers each version of the stock. Write `receive({ version, sacks })`, which accepts only a version **greater** than the current one. Deliver versions 1, 3 and 2, in that order, and show what was accepted and what was ignored."
+dica = "Keep the version in the state along with the value. One comparison decides everything. Start with version 0."
+solucao = '''
+<ol></ol>
+<p></p>
+<script>
+  let stock = { version: 0, sacks: 0 };
+  function receive(next) {
+    const valid = next.version > stock.version;
+    if (valid) stock = next;
+    const li = document.createElement("li");
+    li.textContent = `Version ${next.version}, ${next.sacks} sacks: ${valid ? "accepted" : "ignored, it is old"}`;
+    document.querySelector("ol").append(li);
+    document.querySelector("p").textContent = `On screen: ${stock.sacks} sacks`;
+  }
+  receive({ version: 1, sacks: 10 });
+  receive({ version: 3, sacks: 6 });
+  receive({ version: 2, sacks: 8 });
+</script>
+'''
+explica = "Version 2 arrived last, but it is older than version 3. Without the number, the screen would go back to 8 sacks, a past that no longer exists. The server creates the number. Each device's clock will not do, because clocks disagree."
+
+[lembrar]
+resumo = "Keep only the value about to change, undo on top of the current state, explain the reason and ignore old versions."
+[[lembrar.perguntas]]
+p = "Why is it risky to restore a copy of the whole state?"
+r = "Because other changes may have happened during the wait, and the old copy would erase them."
+[[lembrar.perguntas]]
+p = "When should you keep the previous value?"
+r = "Before applying the optimistic change."
+[[lembrar.perguntas]]
+p = "What is the version number from the server for?"
+r = "To ignore an old answer that arrived late."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina and Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "The idea of undoing with a compensating action, rather than restoring everything, in long database transactions. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kung and Robinson (1981), On optimistic methods for concurrency control"
+url = "https://doi.org/10.1145/319566.319567"
+apoia = "Acting in the hope that there will be no conflict requires a way of backing up. DOI 10.1145/319566.319567."
+[[fontes]]
+tipo = "oficial"
+texto = "React: useOptimistic"
+url = "https://react.dev/reference/react/useOptimistic"
+apoia = "The temporary state gives way to the real value when the action ends."
+
+[[visuais]]
+id = "estante"
+secao = "imagine"
+titulo = "The bookcase goes back; the new curtains stay"
+como = "Illustration. The photo shows only the bookcase, which is what may have to go back."
+alt = "Room with a window and new green curtains; a bookcase with books slides back to the place marked on the floor; in the corner, a photo of the bookcase"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#24314a"/><rect y="214" width="400" height="46" fill="#5b3a20"/><rect x="262" y="40" width="104" height="104" fill="#6aaeff" stroke="#e6edf3" stroke-width="5"/><path d="M314 40v104M262 92h104" stroke="#e6edf3" stroke-width="4"/><path d="M250 28h36q6 70-18 132h-18zM378 28h-36q-6 70 18 132h18z" fill="#34d399"/><path d="M242 28h144" stroke="#b98557" stroke-width="7" stroke-linecap="round"/><rect x="26" y="84" width="84" height="130" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><g><rect x="26" y="84" width="84" height="130" fill="#8a5a35"/><path d="M34 92h68v32H34zM34 132h68v32H34zM34 172h68v34H34z" fill="#3b2412"/><g><path d="M38 98h9v26h-9zM66 102h9v22h-9z" fill="#fb8b8b"/><path d="M50 95h11v29H50zM42 138h10v26H42z" fill="#6aaeff"/><path d="M56 141h12v23H56zM80 178h10v28H80z" fill="#facc15"/><path d="M78 96h10v28H78zM40 180h12v26H40z" fill="#c084fc"/></g><animateTransform attributeName="transform" type="translate" values="110 0;110 0;0 0;0 0" keyTimes="0;.25;.65;1" dur="4.5s" repeatCount="indefinite"/></g><g transform="translate(-92 -8) scale(.88) rotate(8 176 58)"><rect x="142" y="18" width="70" height="80" fill="#f3ead2"/><rect x="150" y="26" width="54" height="52" fill="#24314a"/><rect x="164" y="34" width="26" height="42" fill="#8a5a35"/><path d="M164 48h26M164 62h26" stroke="#3b2412" stroke-width="3"/></g><path d="M196 190h-72" stroke="#facc15" stroke-width="4"/><path d="M134 181l-12 9 12 9" fill="none" stroke="#facc15" stroke-width="4"/><text x="160" y="244" text-anchor="middle" font-size="17" fill="#e6edf3">undo only this</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "The two actions overlap in time"
+como = "Sequence. Read from top to bottom. The rice is sent while the beans are still waiting for an answer."
+alt = "Screen sends beans, then rice; the service refuses the beans and the screen restores only the beans; the service accepts the rice"
+spec = '''{"type":"sequence","title":"","represents":"two requests almost together","width":640,"tipos":{"app":"Bets","platform":"Decides"},"participants":[{"id":"t","label":"Screen","kind":"app"},{"id":"s","label":"Service","kind":"platform"}],"messages":[{"from":"t","to":"s","label":"tick beans","kind":"sync"},{"from":"t","to":"s","label":"tick rice","kind":"sync"},{"from":"s","to":"t","label":"beans: no. Undo","kind":"return"},{"from":"s","to":"t","label":"rice: yes. Keep","kind":"return"}]}'''

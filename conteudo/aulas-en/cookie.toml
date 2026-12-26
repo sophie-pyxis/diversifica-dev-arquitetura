@@ -1,0 +1,178 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "js"
+ideia = "To remember who has signed in, prefer a cookie marked `HttpOnly`: the browser carries it with each request, and the JavaScript on the page cannot read it."
+imagine = """
+At a concert, you swap your ticket for a wristband. The steward checks the wristband at each door, and you do not show your ID again. There are two ways to carry it: fastened to your wrist or loose on the table.
+
+Loose on the table, anyone passing can copy the number. `localStorage` is the table: every script on the page can see it. An `HttpOnly` cookie is the wrist.
+"""
+
+[preveja]
+intro = "A server sends cookies in lines of text called `Set-Cookie`. The code below **imitates** the browser that receives them. It is a simulation: there is no server, and only the `HttpOnly` rule is reproduced."
+codigo = '''
+const cookies = [];
+function receive(line) {
+  const [pair, ...rules] = line.split("; ");
+  const [name, value] = pair.split("=");
+  cookies.push({ name, value, guarded: rules.includes("HttpOnly") });
+}
+receive("session=k7x2; Path=/; Secure; HttpOnly; SameSite=Lax");
+receive("theme=dark; Path=/");
+const forScript = cookies.filter((c) => !c.guarded);
+console.log("The script reads:", forScript.map((c) => c.name));
+console.log("The request carries:", cookies.map((c) => c.name));
+'''
+pergunta = "Does the session cookie appear in the script's list, in the request's list or in both?"
+resposta = "Only in the request's list. The browser sends both cookies to the server, but hides from JavaScript the one that came with `HttpOnly`. The theme, which is no secret, appears in both."
+
+[rodar]
+intro = "Compare the two lines on the screen. The difference between them is the protection."
+
+[[linhas]]
+n = 1
+faz = "Creates the array of cookies, empty."
+porque = "It plays the part of the browser's memory for that site."
+[[linhas]]
+n = 2
+faz = "Creates the function that receives a `Set-Cookie` line."
+porque = "In a real browser, the browser does this work, with no code from you."
+[[linhas]]
+n = 3
+faz = "Separates the pair from the rules."
+porque = "The square brackets on the left share out the items of the array between names. The `...` gathers whatever is left."
+[[linhas]]
+n = 4
+faz = "Separates the name from the value."
+porque = "The text before the `=` is the name."
+[[linhas]]
+n = 5
+faz = "Stores the cookie and notes whether it is guarded."
+porque = "`{ name }` is a shortcut for `{ name: name }`. `includes` asks whether an item is in the array."
+[[linhas]]
+n = 7
+faz = "Receives the session cookie, with four rules."
+porque = "`Path=/` covers the whole site. `Secure` travels only over HTTPS. `HttpOnly` hides it from scripts. `SameSite=Lax` stays out of most requests started by other sites."
+[[linhas]]
+n = 8
+faz = "Receives the theme cookie."
+porque = "A preference may be read by the script, because it opens no doors."
+[[linhas]]
+n = 9
+faz = "Picks out the cookies the script can see."
+porque = "It is what `document.cookie` would show on a page."
+[[linhas]]
+n = 10
+faz = "Shows the script's view."
+porque = "An intruding script would have this same view."
+[[linhas]]
+n = 11
+faz = "Shows what goes with the request."
+porque = "The server receives the session without your code having to carry it."
+
+[quebre]
+intro = "The team kept the session in storage that scripts can read. The object below imitates `localStorage`. The page also loads a visitor counter made by a third party, and it has been tampered with."
+codigo = '''
+const drawer = { session: "k7x2", theme: "dark" };
+function visitCounter() {
+  return Object.entries(drawer).map(([name, value]) => `${name}=${value}`);
+}
+console.log("The counter saw:", visitCounter());
+'''
+ler = """
+The counter saw `session=k7x2`. Anyone with that value can pass for the person on another computer, until the session ends.
+
+There is no error message, because nothing broke. The storage did what it promises: hand its content to any script on the page.
+"""
+conserto = '''
+const drawer = { theme: "dark" };
+function visitCounter() {
+  return Object.entries(drawer).map(([name, value]) => `${name}=${value}`);
+}
+console.log("The counter saw:", visitCounter());
+'''
+porque = "The session left the drawer and now lives in an `HttpOnly` cookie, created by the server. That stops the value from being copied. It does not stop everything: an intruding script can still make requests from inside the page, and the cookie goes with them. That is why you also need to keep it out, the subject of the lesson on someone else's text."
+
+[agora]
+pedido = "The person clicked Sign out. Imitate the server with a `Map` of sessions. Write `handle(session)`, which answers `200` with the person's name or `401` when it does not know the session, and `signOut(session)`. Prove that an old copy of the value stops working."
+dica = "Deleting the cookie in the browser does not deal with copies. The session has to be deleted **on the server**: `Map` has `has`, `get` and `delete`."
+solucao = '''
+const sessions = new Map([["k7x2", "Iara"]]);
+const handle = (session) => (sessions.has(session) ? `200 Hello, ${sessions.get(session)}` : "401 Sign in again");
+const signOut = (session) => sessions.delete(session);
+const copy = "k7x2";
+console.log(handle("k7x2"));
+signOut("k7x2");
+console.log(handle(copy));
+'''
+explica = "After the `delete`, the value `k7x2` no longer opens anything, wherever it is. The number `401` is the code a server uses to say “I do not know who you are”; it comes back in the coming lesson on HTTP. In a real service, the session value is long and random, so that nobody can guess it."
+
+[lembrar]
+resumo = "A preference may go into local storage; identity goes into an `HttpOnly`, `Secure` and `SameSite` cookie, and is ended on the server."
+[[lembrar.perguntas]]
+p = "What does `HttpOnly` prevent?"
+r = "It prevents the JavaScript on the page from reading the cookie. The browser still sends the cookie with requests."
+[[lembrar.perguntas]]
+p = "Why is it risky to keep the session in `localStorage`?"
+r = "Because any script running on the page, including third-party ones, can read and copy the value."
+[[lembrar.perguntas]]
+p = "When signing out, why is deleting only in the browser not enough?"
+r = "Because a copy of the value would still be valid. The server is the one that has to forget the session."
+
+[arquitetura]
+decisao = "A fictional credit union, Sunflower Credit Union, needs to remember who has signed in to its website. **Constraint:** the page loads two third-party scripts that the team does not control, and the site and the service share one domain. The team chose the protected cookie."
+validade = "The choice stops holding if the service starts to serve apps with no browser or sites on other domains, where the cookie does not go with the request in the same way."
+[[arquitetura.opcoes]]
+nome = "HttpOnly cookie"
+ganha = "No script can read the session, and the browser sends it by itself."
+custa = "It needs a defence against requests forged by other sites: `SameSite` and, for important actions, a check code."
+motivo = "It meets the constraint: the third-party scripts cannot reach the value."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Local storage"
+ganha = "Few lines of code, and the value does not go along with requests from other sites."
+custa = "Every script on the page can read the session."
+motivo = "Turned down: one tampered third party would take everybody's sessions."
+[[arquitetura.opcoes]]
+nome = "Page memory only"
+ganha = "Nothing is written to the device."
+custa = "The person signs in again on every page reload."
+motivo = "Turned down: the nuisance would push people towards weak passwords."
+
+[[fontes]]
+tipo = "norma"
+texto = "IETF, RFC 6265: HTTP State Management Mechanism"
+url = "https://www.rfc-editor.org/rfc/rfc6265.html"
+apoia = "The `Set-Cookie` header and the `Path`, `Secure` and `HttpOnly` attributes. `SameSite` is not part of this version."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sivakorn, Polakis and Keromytis (2016), The Cracked Cookie Jar"
+url = "https://doi.org/10.1109/sp.2016.49"
+apoia = "What someone can see and do on well-known sites after copying a person's cookies, when part of the site does not use HTTPS. DOI 10.1109/sp.2016.49."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: using HTTP cookies"
+url = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+apoia = "The effect of `HttpOnly`, `Secure` and `SameSite`."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: Session Management Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+apoia = "An unpredictable session value, a protected cookie and ending the session on the server."
+
+[[visuais]]
+id = "pulseira"
+secao = "imagine"
+titulo = "On the wrist, only the steward checks it; on the table, everyone reads it"
+como = "Illustration. The same wristband, in two places. The eyes are the scripts on the page."
+alt = "On the left, an arm wearing the wristband k7x2 and a shield; on the right, the wristband loose on a table, watched by two eyes"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M200 20V240" stroke="#334155" stroke-width="2"/><path d="M66 240V130q-12-26-10-60 1-10 9-10t9 10l4 30V46q0-10 9-10t9 10v50l4-54q1-9 10-9t9 10l-2 56 12-42q3-9 11-6t6 12l-12 62q-2 14-10 26v89z" fill="#a8693f"/><rect x="56" y="164" width="84" height="32" rx="6" fill="#34d399"/><text x="98" y="186" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#14181d">k7x2</text><path d="M168 150l22 8v18q0 18-22 28-22-10-22-28v-18z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M158 176l8 8 13-16" fill="none" stroke="#34d399" stroke-width="4"/><path d="M222 200h160v12H222zM238 212h10v34h-10zM356 212h10v34h-10z" fill="#8a5a35"/><rect x="262" y="166" width="84" height="32" rx="6" fill="#fb8b8b"/><text x="304" y="188" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#14181d">k7x2</text><g fill="#e6edf3"><path d="M222 90q32-32 64 0-32 32-64 0zM322 90q32-32 64 0-32 32-64 0z"/></g><g class="move" fill="#14181d"><circle cx="256" cy="94" r="10"/><circle cx="352" cy="94" r="10"/><animateTransform attributeName="transform" type="translate" values="-5 0;6 3;-5 0" dur="4s" repeatCount="indefinite"/></g><g stroke="#facc15" stroke-width="2" stroke-dasharray="5 5"><path d="M262 112l26 48M346 112l-26 48"/></g><g font-family="monospace" font-size="16" text-anchor="middle"><text x="100" y="24" fill="#34d399">HttpOnly</text><text x="304" y="36" fill="#fb8b8b">localStorage</text></g></svg>
+'''
+[[visuais]]
+id = "quem"
+secao = "linhas"
+titulo = "The request carries the session; the script cannot see it"
+como = "Matrix. Each row is a value; each column, who can see it."
+alt = "The HttpOnly session cookie is seen only by the server; the theme cookie is seen by server and script; a value in localStorage is seen only by the script"
+spec = '''{"type":"matrix","title":"","represents":"who sees each value with no extra code","width":640,"labelWidth":200,"rows":["HttpOnly cookie","Ordinary cookie","localStorage"],"cols":["Server","Page script"],"cells":{"HttpOnly cookie|Server":"sees","Ordinary cookie|Server":"sees","Ordinary cookie|Page script":"sees","localStorage|Page script":"sees"},"values":{"sees":"consumer"},"legend":{"sees":"sees the value"}}'''

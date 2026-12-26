@@ -1,0 +1,222 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 200
+ideia = "Para desfazer uma mudança que o servidor recusou, guarde antes o valor **daquilo que vai mudar**, e não uma cópia da tela inteira."
+imagine = """
+Antes de mudar a estante de lugar, você tira uma foto dela. Enquanto isso, outra pessoa da casa troca as cortinas. A estante não coube no canto novo. Você olha a foto e devolve a estante, e só ela. As cortinas novas ficam.
+
+Quem restaurasse o quarto inteiro pela foto da manhã jogaria fora o trabalho da outra pessoa.
+"""
+
+[preveja]
+intro = "A cozinha comunitária marca itens separados. Um clique dispara dois pedidos quase juntos. O serviço de imitação **recusa** o feijão e **aceita** o arroz, um segundo depois."
+codigo = '''
+<ul></ul>
+<button type="button">Marcar feijão e arroz</button>
+<p></p>
+<script>
+  let itens = { feijão: "falta", arroz: "falta" };
+  const linha = ([nome, valor]) => Object.assign(document.createElement("li"), { textContent: `${nome}: ${valor}` });
+  const mudar = (nome, valor) => {
+    itens = { ...itens, [nome]: valor };
+    document.querySelector("ul").replaceChildren(...Object.entries(itens).map(linha));
+  };
+  async function marcar(nome, aceita) {
+    const antes = itens[nome];
+    mudar(nome, "separado (confirmando)");
+    await new Promise((ok) => setTimeout(ok, 1000));
+    mudar(nome, aceita ? "separado" : antes);
+    if (!aceita) document.querySelector("p").textContent = `Não deu para separar ${nome}: acabou na despensa.`;
+  }
+  document.querySelector("button").addEventListener("click", () => { marcar("feijão", false); marcar("arroz", true); });
+  mudar("arroz", "falta");
+</script>
+'''
+pergunta = "O feijão é recusado. No fim, o arroz aparece como “separado” ou volta para “falta”?"
+resposta = "Aparece como “separado”. Cada chamada de `marcar` guardou só o valor do próprio item. Desfazer o feijão não encosta no arroz."
+
+[rodar]
+intro = "Clique uma vez. Primeiro os dois ficam “confirmando”. Um segundo depois, um confirma e o outro volta, com o motivo escrito."
+
+[[linhas]]
+n = 1
+faz = "Reserva o lugar da lista."
+porque = "Ela é desenhada a partir do estado."
+[[linhas]]
+n = 2
+faz = "Cria o botão que marca os dois itens."
+porque = "Duas ações quase juntas são comuns: as pessoas não esperam uma acabar para começar outra."
+[[linhas]]
+n = 3
+faz = "Reserva o lugar do motivo."
+porque = "Voltar atrás sem explicar parece defeito."
+[[linhas]]
+n = 4
+faz = "Começa o programa."
+porque = "Os elementos já existem."
+[[linhas]]
+n = 5
+faz = "Cria o estado, com um valor por item."
+porque = "Um nome por item permite mudar e desfazer um de cada vez."
+[[linhas]]
+n = 6
+faz = "Cria a função que desenha uma linha."
+porque = "Ela recebe o par nome e valor."
+[[linhas]]
+n = 7
+faz = "Cria a função que muda um item."
+porque = "Toda mudança passa por aqui, inclusive a de desfazer."
+[[linhas]]
+n = 8
+faz = "Copia o estado **de agora** e troca um valor."
+porque = "Os colchetes em `[nome]` usam o valor da variável como nome da propriedade."
+[[linhas]]
+n = 9
+faz = "Redesenha a lista."
+porque = "`Object.entries` transforma o objeto em pares."
+[[linhas]]
+n = 11
+faz = "Cria a ação otimista de marcar."
+porque = "`aceita` faz o papel da decisão do servidor."
+[[linhas]]
+n = 12
+faz = "Guarda o valor anterior deste item."
+porque = "Vem antes da mudança. Depois dela, o valor antigo já teria sumido."
+[[linhas]]
+n = 13
+faz = "Mostra o resultado esperado, como pendente."
+porque = "A tela responde na hora."
+[[linhas]]
+n = 14
+faz = "Espera a resposta de imitação."
+porque = "Durante esta espera, outras partes do estado podem mudar."
+[[linhas]]
+n = 15
+faz = "Confirma ou devolve o valor anterior."
+porque = "Só este item é tocado."
+[[linhas]]
+n = 16
+faz = "Se houve recusa, escreve o motivo."
+porque = "A pessoa fica sabendo o que voltou e por quê."
+[[linhas]]
+n = 18
+faz = "Liga o botão às duas ações."
+porque = "Sem `await`, a segunda começa antes de a primeira terminar."
+[[linhas]]
+n = 19
+faz = "Desenha pela primeira vez."
+porque = "Escrever o mesmo valor serve para montar a tela."
+
+[quebre]
+intro = "Esta versão guarda o estado inteiro antes de mudar e o restaura quando há recusa. O arroz responde um pouco antes do feijão. Clique e olhe o arroz."
+codigo = '''
+<p></p>
+<button type="button">Marcar feijão e arroz</button>
+<script>
+  let itens = { feijão: "falta", arroz: "falta" };
+  const desenhar = () => { document.querySelector("p").textContent = `Feijão: ${itens.feijão}. Arroz: ${itens.arroz}.`; };
+  async function marcar(nome, aceita, ms) {
+    const foto = itens;
+    itens = { ...itens, [nome]: "separado" };
+    desenhar();
+    await new Promise((ok) => setTimeout(ok, ms));
+    if (!aceita) itens = foto;
+    desenhar();
+  }
+  document.querySelector("button").addEventListener("click", () => { marcar("feijão", false, 1200); marcar("arroz", true, 600); });
+  desenhar();
+</script>
+'''
+ler = """
+Os dois terminam em “falta”. O servidor aceitou o arroz, e a tela diz o contrário.
+
+A foto foi tirada antes de o arroz mudar. Restaurar a foto inteira apagou uma mudança que não tinha nada a ver com a recusa. Testando um item por vez, este defeito nunca aparece.
+"""
+conserto = '''
+<p></p>
+<button type="button">Marcar feijão e arroz</button>
+<script>
+  let itens = { feijão: "falta", arroz: "falta" };
+  const desenhar = () => { document.querySelector("p").textContent = `Feijão: ${itens.feijão}. Arroz: ${itens.arroz}.`; };
+  async function marcar(nome, aceita, ms) {
+    const antes = itens[nome];
+    itens = { ...itens, [nome]: "separado" };
+    desenhar();
+    await new Promise((ok) => setTimeout(ok, ms));
+    if (!aceita) itens = { ...itens, [nome]: antes };
+    desenhar();
+  }
+  document.querySelector("button").addEventListener("click", () => { marcar("feijão", false, 1200); marcar("arroz", true, 600); });
+  desenhar();
+</script>
+'''
+porque = "Desfazer é aplicar a mudança contrária sobre o estado **atual**. Ainda sobra um caso: duas ações seguidas no **mesmo** item. Nele, o mais seguro é pedir ao servidor o valor verdadeiro depois da recusa, ou impedir a segunda ação enquanto a primeira não termina."
+
+[agora]
+pedido = "As respostas também podem chegar fora de ordem. O servidor numera cada versão do estoque. Escreva `receber({ versao, sacos })`, que só aceita uma versão **maior** que a atual. Entregue as versões 1, 3 e 2, nessa ordem, e mostre o que foi aceito e o que foi ignorado."
+dica = "Guarde no estado a versão junto com o valor. Uma comparação decide tudo. Comece com a versão 0."
+solucao = '''
+<ol></ol>
+<p></p>
+<script>
+  let estoque = { versao: 0, sacos: 0 };
+  function receber(nova) {
+    const vale = nova.versao > estoque.versao;
+    if (vale) estoque = nova;
+    const li = document.createElement("li");
+    li.textContent = `Versão ${nova.versao}, ${nova.sacos} sacos: ${vale ? "aceita" : "ignorada, é antiga"}`;
+    document.querySelector("ol").append(li);
+    document.querySelector("p").textContent = `Na tela: ${estoque.sacos} sacos`;
+  }
+  receber({ versao: 1, sacos: 10 });
+  receber({ versao: 3, sacos: 6 });
+  receber({ versao: 2, sacos: 8 });
+</script>
+'''
+explica = "A versão 2 chegou por último, mas é mais velha que a 3. Sem o número, a tela voltaria para 8 sacos, um passado que já não existe. Quem cria o número é o servidor. O relógio de cada aparelho não serve, porque eles discordam."
+
+[lembrar]
+resumo = "Guarde só o valor que vai mudar, desfaça sobre o estado atual, explique o motivo e ignore versões antigas."
+[[lembrar.perguntas]]
+p = "Por que restaurar a cópia do estado inteiro é arriscado?"
+r = "Porque outras mudanças podem ter acontecido durante a espera, e a cópia antiga as apagaria."
+[[lembrar.perguntas]]
+p = "Quando guardar o valor anterior?"
+r = "Antes de aplicar a mudança otimista."
+[[lembrar.perguntas]]
+p = "Para que serve o número de versão que vem do servidor?"
+r = "Para ignorar uma resposta antiga que chegou atrasada."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Garcia-Molina e Salem (1987), Sagas"
+url = "https://doi.org/10.1145/38713.38742"
+apoia = "A ideia de desfazer com uma ação de compensação, e não restaurando tudo, em transações longas de banco de dados. DOI 10.1145/38713.38742."
+[[fontes]]
+tipo = "cientifica"
+texto = "Kung e Robinson (1981), On optimistic methods for concurrency control"
+url = "https://doi.org/10.1145/319566.319567"
+apoia = "Agir contando que não haverá conflito exige um jeito de voltar atrás. DOI 10.1145/319566.319567."
+[[fontes]]
+tipo = "oficial"
+texto = "React: useOptimistic (em inglês)"
+url = "https://react.dev/reference/react/useOptimistic"
+apoia = "O estado temporário dá lugar ao valor verdadeiro quando a ação termina."
+
+[[visuais]]
+id = "estante"
+secao = "imagine"
+titulo = "Volta a estante; as cortinas novas ficam"
+como = "Ilustração. A foto mostra só a estante, que é o que pode precisar voltar."
+alt = "Quarto com janela de cortinas verdes novas; uma estante com livros desliza de volta para o lugar marcado no chão; no canto, uma foto da estante"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#24314a"/><rect y="214" width="400" height="46" fill="#5b3a20"/><rect x="262" y="40" width="104" height="104" fill="#6aaeff" stroke="#e6edf3" stroke-width="5"/><path d="M314 40v104M262 92h104" stroke="#e6edf3" stroke-width="4"/><path d="M250 28h36q6 70-18 132h-18zM378 28h-36q-6 70 18 132h18z" fill="#34d399"/><path d="M242 28h144" stroke="#b98557" stroke-width="7" stroke-linecap="round"/><rect x="26" y="84" width="84" height="130" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><g><rect x="26" y="84" width="84" height="130" fill="#8a5a35"/><path d="M34 92h68v32H34zM34 132h68v32H34zM34 172h68v34H34z" fill="#3b2412"/><g><path d="M38 98h9v26h-9zM66 102h9v22h-9z" fill="#fb8b8b"/><path d="M50 95h11v29H50zM42 138h10v26H42z" fill="#6aaeff"/><path d="M56 141h12v23H56zM80 178h10v28H80z" fill="#facc15"/><path d="M78 96h10v28H78zM40 180h12v26H40z" fill="#c084fc"/></g><animateTransform attributeName="transform" type="translate" values="110 0;110 0;0 0;0 0" keyTimes="0;.25;.65;1" dur="4.5s" repeatCount="indefinite"/></g><g transform="translate(-92 -8) scale(.88) rotate(8 176 58)"><rect x="142" y="18" width="70" height="80" fill="#f3ead2"/><rect x="150" y="26" width="54" height="52" fill="#24314a"/><rect x="164" y="34" width="26" height="42" fill="#8a5a35"/><path d="M164 48h26M164 62h26" stroke="#3b2412" stroke-width="3"/></g><path d="M196 190h-72" stroke="#facc15" stroke-width="4"/><path d="M134 181l-12 9 12 9" fill="none" stroke="#facc15" stroke-width="4"/><text x="160" y="244" text-anchor="middle" font-size="17" fill="#e6edf3">desfazer só isto</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "linhas"
+titulo = "As duas ações se cruzam no tempo"
+como = "Sequência. Leia de cima para baixo. O arroz é enviado enquanto o feijão ainda espera a resposta."
+alt = "Tela envia feijão, depois arroz; o serviço recusa o feijão e a tela devolve só o feijão; o serviço aceita o arroz"
+spec = '''{"type":"sequence","title":"","represents":"dois pedidos quase juntos","width":640,"tipos":{"app":"Quem aposta","platform":"Quem decide"},"participants":[{"id":"t","label":"Tela","kind":"app"},{"id":"s","label":"Serviço","kind":"platform"}],"messages":[{"from":"t","to":"s","label":"marcar feijão","kind":"sync"},{"from":"t","to":"s","label":"marcar arroz","kind":"sync"},{"from":"s","to":"t","label":"feijão: não. Volta","kind":"return"},{"from":"s","to":"t","label":"arroz: sim. Fica","kind":"return"}]}'''

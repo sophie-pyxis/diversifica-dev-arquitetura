@@ -1,0 +1,253 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 300
+ideia = "O painel da turma junta o nível inteiro: busca os dados, guarda um estado, desenha a tela a partir dele e funciona para quem usa mouse, teclado ou leitor de tela."
+imagine = """
+Na porta da secretaria há um quadro com a turma: nomes, faltas e um filtro feito de etiquetas coloridas. Só que o quadro fica alto demais para quem usa cadeira de rodas, e as etiquetas não dizem nada a quem não distingue as cores.
+
+Um bom painel responde à mesma pergunta para todo mundo: “quem precisa de atenção hoje?”
+"""
+
+[preveja]
+intro = "Este é o coração do projeto. As pessoas são inventadas. O serviço é **imitado** dentro da página, porque o quadro não tem rede: `buscar` espera 0,6 segundo e devolve uma `Response`, como o `fetch` faria. No seu arquivo, troque aquela linha por `fetch(\"/turma\")`."
+codigo = '''
+<h2>Painel da turma</h2>
+<label><input type="checkbox"> Só quem tem 3 faltas ou mais</label>
+<p role="status"></p>
+<ul></ul>
+<script>
+  let estado = { fase: "Carregando...", turma: [], filtro: false };
+  const dados = [{ nome: "Iara", faltas: 0 }, { nome: "Davi", faltas: 4 }, { nome: "Bia", faltas: 3 }];
+  const buscar = () => new Promise((ok) => setTimeout(() => ok(Response.json(dados)), 600));
+  const item = (p) => Object.assign(document.createElement("li"), { textContent: `${p.nome}: ${p.faltas} faltas${p.faltas >= 3 ? " (atenção)" : ""}` });
+  function mudar(parte) {
+    estado = { ...estado, ...parte };
+    const lista = estado.turma.filter((p) => !estado.filtro || p.faltas >= 3);
+    document.querySelector("[role=status]").textContent = estado.fase || `Mostrando ${lista.length} de ${estado.turma.length}`;
+    document.querySelector("ul").replaceChildren(...lista.map(item));
+  }
+  document.querySelector("input").addEventListener("change", (evento) => mudar({ filtro: evento.target.checked }));
+  mudar({});
+  buscar().then(async (r) => mudar(r.ok ? { fase: "", turma: await r.json() } : { fase: "O serviço falhou." }));
+</script>
+'''
+pergunta = "Você marca o filtro. Quantas pessoas aparecem, e o que diz a frase: “1 de 3”, “2 de 3” ou “2 de 2”?"
+resposta = "“Mostrando 2 de 3”: Davi, com 4, e Bia, com 3. O limite conta, por causa do `>=`. A turma inteira continua no estado; o filtro só muda o que é desenhado."
+
+[rodar]
+intro = "Use só o teclado: Tab até a caixa, Espaço para marcar. A frase com a contagem muda, e o foco não sai da caixa."
+
+[[linhas]]
+n = 1
+faz = "Escreve o título."
+porque = "Diz onde a pessoa está."
+[[linhas]]
+n = 2
+faz = "Cria a caixa de marcar dentro do rótulo."
+porque = "O rótulo dá nome à caixa e aumenta a área de clique. Teclado e leitor de tela já funcionam."
+[[linhas]]
+n = 3
+faz = "Cria a região ativa, vazia."
+porque = "Vai dizer “carregando”, a contagem ou a falha."
+[[linhas]]
+n = 4
+faz = "Reserva a lista."
+porque = "Fica separada da caixa, para o desenho novo não mexer no foco."
+[[linhas]]
+n = 5
+faz = "Começa o programa."
+porque = "Tudo o que ele procura já existe."
+[[linhas]]
+n = 6
+faz = "Cria o estado: fase, turma e filtro."
+porque = "São três dados. A contagem fica de fora, porque é calculada."
+[[linhas]]
+n = 7
+faz = "Guarda os dados de exemplo."
+porque = "É o que a API devolveria em JSON."
+[[linhas]]
+n = 8
+faz = "Imita o serviço."
+porque = "`Response.json` monta uma resposta com código 200 e corpo em JSON."
+[[linhas]]
+n = 9
+faz = "Cria o componente de uma pessoa."
+porque = "“Atenção” está em palavra, e não só em cor. `textContent` protege contra nomes com HTML."
+[[linhas]]
+n = 10
+faz = "Cria a única função que muda e redesenha."
+porque = "Não dá para mudar o estado e esquecer a tela."
+[[linhas]]
+n = 11
+faz = "Junta o estado antigo com a parte nova."
+porque = "O que não veio em `parte` fica como estava."
+[[linhas]]
+n = 12
+faz = "Calcula quem aparece."
+porque = "Sem filtro, passam todos. Com filtro, passa quem tem 3 ou mais."
+[[linhas]]
+n = 13
+faz = "Escreve a fase ou a contagem."
+porque = "Um texto vazio conta como falso, então `||` escolhe a contagem quando está tudo pronto."
+[[linhas]]
+n = 14
+faz = "Redesenha a lista."
+porque = "Sempre a partir da lista calculada."
+[[linhas]]
+n = 16
+faz = "Liga a caixa ao filtro."
+porque = "O evento `change` acontece com clique e com Espaço."
+[[linhas]]
+n = 17
+faz = "Desenha a primeira tela."
+porque = "Mostra “Carregando...” antes de qualquer resposta."
+[[linhas]]
+n = 18
+faz = "Busca os dados e guarda o resultado ou a falha."
+porque = "`then` recebe a função que roda quando a promessa se cumpre. Confere `ok` antes de ler o corpo."
+
+[quebre]
+intro = "Uma colega trocou a caixa por um texto clicável, mais bonito. Clique nele e funciona. Agora tente chegar até ele com Tab."
+codigo = '''
+<h2>Painel da turma</h2>
+<span style="border: 1px solid; border-radius: 99px; padding: 6px 14px">Só com faltas</span>
+<p role="status">Mostrando 3 de 3</p>
+<script>
+  let filtro = false;
+  document.querySelector("span").addEventListener("click", (evento) => {
+    filtro = !filtro;
+    evento.target.style.background = filtro ? "#1d4ed8" : "";
+    document.querySelector("p").textContent = filtro ? "Mostrando 2 de 3" : "Mostrando 3 de 3";
+  });
+</script>
+'''
+ler = """
+O Tab passa direto pelo filtro. Um `<span>` não recebe foco, não responde ao Espaço e não diz ao leitor de tela se está ligado. A cor de fundo é o único sinal.
+
+Nada disso aparece em um teste feito só com o mouse.
+"""
+conserto = '''
+<h2>Painel da turma</h2>
+<button type="button" aria-pressed="false" style="border-radius: 99px; padding: 6px 14px">Só com faltas</button>
+<p role="status">Mostrando 3 de 3</p>
+<script>
+  let filtro = false;
+  document.querySelector("button").addEventListener("click", (evento) => {
+    filtro = !filtro;
+    evento.target.setAttribute("aria-pressed", filtro);
+    evento.target.textContent = filtro ? "✓ Só com faltas" : "Só com faltas";
+    document.querySelector("p").textContent = filtro ? "Mostrando 2 de 3" : "Mostrando 3 de 3";
+  });
+</script>
+'''
+porque = "O `<button>` traz foco e teclado, `aria-pressed` diz se está ligado, e o sinal de visto mostra o estado sem depender de cor. O estilo arredondado continuou: acessível não quer dizer feio."
+
+[agora]
+pedido = """
+Termine o painel. Cada pessoa ganha um botão **Marcar falta**, com resposta otimista: a contagem sobe na hora, como “confirmando”. O serviço de imitação recusa a falta da Bia, e a tela desfaz só a dela, com o motivo. Depois de redesenhar, o foco deve continuar no botão em que a pessoa estava.
+
+Confira a entrega: só com teclado, com zoom de 200%, com leitor de tela e com o serviço fora do ar.
+"""
+dica = "Dê a cada botão um `aria-label` com o nome da pessoa e um `data-nome`. Antes de redesenhar, guarde qual botão tem o foco, em `document.activeElement.dataset.nome`. Depois, procure o botão novo com o mesmo nome e chame `focus()`."
+solucao = '''
+<h2>Painel da turma</h2>
+<p role="status">Turma com 3 pessoas</p>
+<ul></ul>
+<script>
+  let turma = [{ nome: "Iara", faltas: 0 }, { nome: "Davi", faltas: 4 }, { nome: "Bia", faltas: 3 }];
+  const servico = (nome) => new Promise((ok) => setTimeout(() => ok(nome !== "Bia"), 1000));
+  const avisar = (frase) => { document.querySelector("[role=status]").textContent = frase; };
+
+  function Pessoa({ nome, faltas }) {
+    const li = document.createElement("li");
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = "Marcar falta";
+    botao.setAttribute("aria-label", `Marcar falta de: ${nome}`);
+    botao.dataset.nome = nome;
+    botao.addEventListener("click", () => marcar(nome));
+    li.append(`${nome}: ${faltas} faltas `, botao);
+    return li;
+  }
+  function desenhar() {
+    const comFoco = document.activeElement?.dataset.nome;
+    document.querySelector("ul").replaceChildren(...turma.map(Pessoa));
+    if (comFoco) document.querySelector(`[data-nome="${comFoco}"]`).focus();
+  }
+  function somar(nome, quanto) {
+    turma = turma.map((p) => (p.nome === nome ? { ...p, faltas: p.faltas + quanto } : p));
+    desenhar();
+  }
+  async function marcar(nome) {
+    somar(nome, 1);
+    avisar(`${nome}: falta marcada (confirmando)`);
+    if (await servico(nome)) return avisar(`${nome}: falta confirmada`);
+    somar(nome, -1);
+    avisar(`${nome}: falta recusada, há atestado`);
+  }
+  desenhar();
+</script>
+'''
+explica = """
+Desfazer soma -1 ao valor **atual**, então outra falta marcada durante a espera não se perde. O foco volta porque o botão antigo foi substituído por um novo. O `aria-label` inclui o texto visível, para quem comanda a página pela voz.
+
+Próximos passos para o seu portfólio: ligar a um serviço de verdade no nível de back-end, escrever testes por papel e nome e pôr um orçamento de peso na verificação automática.
+"""
+
+[lembrar]
+resumo = "Um estado, uma função que desenha, quatro fases, elementos que já nascem acessíveis e uma prova feita só com o teclado."
+[[lembrar.perguntas]]
+p = "Por que a contagem não fica guardada no estado?"
+r = "Porque se calcula a partir da turma e do filtro. Guardada, poderia discordar deles."
+[[lembrar.perguntas]]
+p = "O que se perde ao trocar um `<input>` ou `<button>` por um `<span>` clicável?"
+r = "O foco, o uso pelo teclado e o anúncio do papel e do estado."
+[[lembrar.perguntas]]
+p = "Cumprir as diretrizes garante que a página é boa para todo mundo?"
+r = "Não. Elas são o piso. Teste também com pessoas que usam tecnologia assistiva."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, WCAG 2.2 (em inglês)"
+url = "https://www.w3.org/TR/WCAG22/"
+apoia = "Uso pelo teclado, foco, nome dos componentes, uso da cor e mensagens de status."
+[[fontes]]
+tipo = "cientifica"
+texto = "Power, Freire, Petrie e Swallow (2012), Guidelines are only half of the story"
+url = "https://doi.org/10.1145/2207676.2207736"
+apoia = "Em testes com 32 pessoas cegas, só 50,4% dos problemas estavam cobertos pelos critérios da WCAG 2.0. DOI 10.1145/2207676.2207736."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: usar a API Fetch (em inglês)"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "Como trocar o serviço de imitação por um de verdade."
+[[fontes]]
+tipo = "oficial"
+texto = "React: pensar em React (em inglês)"
+url = "https://react.dev/learn/thinking-in-react"
+apoia = "O mesmo caminho, componentes, estado mínimo e eventos, em uma biblioteca."
+
+[[visuais]]
+id = "painel"
+secao = "imagine"
+titulo = "A mesma informação por três caminhos"
+como = "Ilustração. Mouse, teclado e voz chegam ao mesmo painel."
+alt = "Um painel com três nomes, dois deles com um sinal de atenção; embaixo, um mouse, uma tecla Tab e um alto-falante ligados a ele por linhas"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="70" y="14" width="260" height="146" rx="10" fill="#0f1419" stroke="#6aaeff" stroke-width="4"/><rect x="86" y="28" width="16" height="16" rx="3" fill="#34d399"/><path d="M89 36l4 4 7-9" fill="none" stroke="#14181d" stroke-width="3"/><text x="112" y="42" font-size="16" fill="#e6edf3">3 faltas ou mais</text><path d="M82 54h236" stroke="#334155" stroke-width="2"/><g font-size="18"><text x="90" y="82" fill="#64748b">Iara</text><text x="90" y="112" fill="#e6edf3">Davi</text><text x="90" y="142" fill="#e6edf3">Bia</text><text x="176" y="82" fill="#64748b">0</text><text x="176" y="112" fill="#e6edf3">4</text><text x="176" y="142" fill="#e6edf3">3</text></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-linejoin="round"><path d="M216 97l11 18h-22zM216 127l11 18h-22z"/></g><g font-size="16" fill="#facc15"><text x="236" y="112">atenção</text><text x="236" y="142">atenção</text></g><g stroke="#64748b" stroke-width="3" stroke-dasharray="6 5"><path d="M86 206L130 166M200 204V166M314 206L270 166"/></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 204V166"/></circle><rect x="62" y="206" width="38" height="52" rx="19" fill="#e6edf3"/><path d="M81 208v18M62 228h38" stroke="#64748b" stroke-width="3"/><rect x="164" y="208" width="72" height="46" rx="8" fill="#e6edf3"/><rect x="170" y="211" width="60" height="35" rx="6" fill="#fff"/><text x="200" y="235" text-anchor="middle" font-size="18" font-weight="700" fill="#14181d">Tab</text><path d="M292 222h14l18-14v48l-18-14h-14z" fill="#c084fc"/><path d="M334 220q8 12 0 24M344 212q14 20 0 40" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "Tudo passa por `mudar`"
+como = "Fluxo. Leia de cima para baixo. O serviço e a pessoa só chegam à tela pelo mesmo caminho."
+alt = "Serviço e filtro chamam a função mudar, que atualiza o estado e desenha a lista e a frase"
+spec = '''{"title":"","represents":"de onde vem cada mudança da tela","layout":"flow","tipos":{"source":"Quem provoca","app":"Função única","gold":"O que se vê"},"nodes":[{"id":"s","label":"Serviço","sub":"traz a turma","kind":"source","col":0,"icon":false},{"id":"f","label":"Filtro","sub":"caixa de marcar","kind":"source","col":0,"icon":false},{"id":"m","label":"mudar","sub":"estado novo","kind":"app","col":1,"focus":true,"icon":false},{"id":"l","label":"Lista","sub":"quem aparece","kind":"gold","col":2,"icon":false},{"id":"r","label":"Frase","sub":"fase ou contagem","kind":"gold","col":2,"icon":false}],"edges":[{"from":"s","to":"m","label":"chama"},{"from":"f","to":"m","label":"chama"},{"from":"m","to":"l","label":"desenha"},{"from":"m","to":"r","label":"escreve"}]}'''
+[[visuais]]
+id = "entrega"
+secao = "lembrar"
+titulo = "A entrega tem cinco provas"
+como = "Etapas. Faça uma prova de cada vez e anote o que falhou."
+alt = "Cinco provas: teclado, zoom, leitor de tela, serviço fora e nome com HTML"
+spec = '''{"type":"chevrons","title":"","represents":"provas antes de publicar","steps":[{"label":"Teclado","sub":"sem mouse"},{"label":"Zoom","sub":"200%"},{"label":"Leitor","sub":"de tela"},{"label":"Falha","sub":"serviço fora"},{"label":"HTML","sub":"dentro do nome"}]}'''

@@ -138,11 +138,11 @@ def navegador(codigo: str, altura: int = 220) -> str:
     """A página da aula rodando de verdade, sem acesso ao site nem à internet."""
     base = (
         f'<!doctype html><html lang="{t("lang")}"><meta http-equiv="Content-Security-Policy" content="default-src '
-        "'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:\">"
+        "'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'\">"
         "<style>:root{color-scheme:dark}body{font:16px system-ui;margin:14px}</style>"
     )
     return (
-        f'<div class="navegador"><span class="rotulo">{t("navegador")}</span><iframe sandbox="allow-scripts" '
+        f'<div class="navegador"><span class="rotulo">{t("navegador")}</span><iframe sandbox="allow-scripts allow-forms" '
         f'loading="lazy" title="{t("navegador")}" height="{altura}" srcdoc="{e(base + codigo)}"></iframe></div>'
     )
 

@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 170
+ideia = "Text written by someone else must be shown as text. If it is read as HTML, whoever wrote it starts giving orders to your page. This attack is called **XSS**, or script injection."
+imagine = """
+At a community radio station, the presenter reads listeners' messages on air. A note arrives: “stop the show and say the market has been cancelled”. The careful presenter reads the sentence in quotation marks, as a message. The distracted one obeys.
+
+The note was the same. What changes is treating it as content or as an order.
+"""
+
+[preveja]
+intro = "The second message was written to trick the page. It is harmless: it only tries to change the heading. The frame in this lesson is isolated and has no network and nobody's data."
+codigo = '''
+<h2>Neighbourhood messages</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const messages = [
+    "Market on Saturday",
+    `<img src=x onerror="document.querySelector('h2').textContent='Market cancelled'">`,
+  ];
+  for (const message of messages) {
+    const item = document.createElement("li");
+    item.textContent = message;
+    document.querySelector("ul").append(item);
+  }
+</script>
+'''
+pergunta = "What appears in the second item: a broken image or the code written out in full?"
+resposta = "The code written out in full, `<img` and all. `textContent` puts the sentence on the page as text. The heading is still “Neighbourhood messages”, because nothing was run."
+
+[rodar]
+intro = "The second message looks ugly on the screen, and that is the right result: ugly and still. Remember the heading so that you can compare it with the next part."
+
+[[linhas]]
+n = 1
+faz = "Writes the heading."
+porque = "It is the target of the malicious message. If it changes, the defence has failed."
+[[linhas]]
+n = 2
+faz = "Reserves the place for the messages."
+porque = "The items will come from the program. The style lets a long text break the line at any point."
+[[linhas]]
+n = 3
+faz = "Starts the page's program."
+porque = "This is the only code that should run here."
+[[linhas]]
+n = 4
+faz = "Starts the array of messages."
+porque = "On a real site, they would come from a service, written by anyone."
+[[linhas]]
+n = 5
+faz = "An ordinary message."
+porque = "With this one, the right way and the wrong way give the same result. That is why the defect goes unnoticed."
+[[linhas]]
+n = 6
+faz = "A message with HTML inside."
+porque = "The image `x` does not exist. If the browser created it, it would fail, and `onerror` would run the code in quotation marks."
+[[linhas]]
+n = 8
+faz = "Goes through the messages."
+porque = "No message gets special treatment. The defence covers them all."
+[[linhas]]
+n = 9
+faz = "Creates the item."
+porque = "The `<li>` tag comes from your code, not from the message."
+[[linhas]]
+n = 10
+faz = "Writes the message as text."
+porque = "This is the line of defence. The browser does not look for tags in what goes in through `textContent`."
+[[linhas]]
+n = 11
+faz = "Fits the item into the list."
+porque = "Only a piece built by your code goes into the page."
+
+[quebre]
+intro = "The only change is in the line that writes the message: `innerHTML` in place of `textContent`. Look at the heading."
+codigo = '''
+<h2>Neighbourhood messages</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const message = `<img src=x onerror="document.querySelector('h2').textContent='Market cancelled'">`;
+  const item = document.createElement("li");
+  item.innerHTML = message;
+  document.querySelector("ul").append(item);
+</script>
+'''
+ler = """
+The heading has become “Market cancelled”. Whoever wrote the message has changed your page, in every visitor's browser.
+
+Here it was a heading. The same route could be used to read data from the screen, send requests in the person's name or show a fake password form.
+"""
+conserto = '''
+<h2>Neighbourhood messages</h2>
+<ul style="overflow-wrap: anywhere"></ul>
+<script>
+  const message = `<img src=x onerror="document.querySelector('h2').textContent='Market cancelled'">`;
+  const item = document.createElement("li");
+  item.textContent = message;
+  document.querySelector("ul").append(item);
+</script>
+'''
+porque = "Use `textContent` for everything you did not write yourself. Do not try to delete the word `script` from the message: this attack does not even use it. If the product has to accept bold text and links, pass the HTML through a cleaning library maintained by specialists. And add a second layer: the **CSP** header, with which the server tells the browser which scripts may run."
+
+[agora]
+pedido = "Now each message brings a link written by the person. `textContent` protects the text, but not the address: a link that starts with `javascript:` runs code when clicked. Write `safeLink(address)`, which accepts only `https:` and `http:`. A refused link becomes plain text."
+dica = "`new URL(address).protocol` returns the part before the colon, already in lower case. A badly formed address raises an error, so use `try`. Make a list of what is allowed, not of what is forbidden."
+solucao = '''
+<ul></ul>
+<script>
+  const addresses = ["https://example.com/market", "JavaScript:alert(1)", "no address"];
+  function safeLink(address) {
+    try {
+      return ["https:", "http:"].includes(new URL(address).protocol);
+    } catch {
+      return false;
+    }
+  }
+  for (const address of addresses) {
+    const item = document.createElement("li");
+    const safe = safeLink(address);
+    const piece = document.createElement(safe ? "a" : "span");
+    if (safe) piece.href = address;
+    piece.textContent = address;
+    item.append(piece, safe ? " (link)" : " (text only)");
+    document.querySelector("ul").append(item);
+  }
+</script>
+'''
+explica = "`JavaScript:` with capitals was stopped, because `URL` puts the start of the address into a standard form. A list of forbidden items would have to foresee every disguise; the list of allowed ones needs only two items."
+
+[lembrar]
+resumo = "Show outside text with `textContent`, accept only addresses from a short list and use CSP as a second layer."
+[[lembrar.perguntas]]
+p = "Why is `innerHTML` with someone else's text dangerous?"
+r = "Because the browser reads the text as HTML and may run code that came with it."
+[[lembrar.perguntas]]
+p = "Does an `HttpOnly` cookie solve XSS?"
+r = "No. It stops the session from being copied, but the injected code still acts inside the page."
+[[lembrar.perguntas]]
+p = "Why prefer a list of allowed items?"
+r = "Because you cannot foresee every disguise of what is forbidden."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lekies, Stock and Johns (2013), 25 million flows later"
+url = "https://doi.org/10.1145/2508859.2516703"
+apoia = "In a study of the 5,000 most visited sites of the time, 9.6% had at least one XSS flaw arising in the page's own code. DOI 10.1145/2508859.2516703."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, Content Security Policy Level 3"
+url = "https://www.w3.org/TR/CSP3/"
+apoia = "The header with which the server limits the scripts the browser runs."
+[[fontes]]
+tipo = "oficial"
+texto = "OWASP: Cross Site Scripting Prevention Cheat Sheet"
+url = "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+apoia = "`textContent` as a safe destination, and cleaning HTML when it is needed."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: Element.innerHTML"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+apoia = "The text is parsed as HTML, with a warning about the risk."
+
+[[visuais]]
+id = "radio"
+secao = "imagine"
+titulo = "Reading the note is not obeying it"
+como = "Illustration. The note reaches the microphone in quotation marks, as content."
+alt = "A note with code goes through a radio microphone and comes out as a speech bubble with the same code in quotation marks"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#17202c"/><rect x="16" y="70" width="112" height="84" rx="3" fill="#f3ead2" transform="rotate(-6 72 112)"/><g font-family="monospace" font-size="16" fill="#b91c1c"><text x="30" y="106">&lt;img ...</text><text x="32" y="130">onerror&gt;</text></g><path d="M134 112h36" stroke="#64748b" stroke-width="4" stroke-dasharray="6 5"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M134 112h36"/></circle><rect x="178" y="56" width="46" height="84" rx="23" fill="#a9b7c6"/><g stroke="#4b5b6d" stroke-width="3"><path d="M180 76h42M178 92h46M178 108h46"/></g><path d="M168 104v16a33 33 0 0 0 66 0v-16M201 153v44M170 200h62" fill="none" stroke="#6aaeff" stroke-width="6" stroke-linecap="round"/><path d="M258 52h118a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10H284l-24 20 4-20a10 10 0 0 1-16-10V62a10 10 0 0 1 10-10z" fill="#173a30" stroke="#34d399" stroke-width="3"/><g font-family="monospace" font-size="16" fill="#e6edf3"><text x="262" y="100">“&lt;img ...</text><text x="262" y="126">onerror&gt;”</text></g><text x="317" y="36" text-anchor="middle" font-family="monospace" font-size="16" fill="#34d399">textContent</text><text x="72" y="194" text-anchor="middle" font-size="16" fill="#a9b7c6">from outside</text><text x="317" y="204" text-anchor="middle" font-size="16" fill="#a9b7c6">only text</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "quebre"
+titulo = "Each layer holds back part of the problem"
+como = "Pyramid. The base is the defence you write on every line; the top acts when the rest has failed."
+alt = "From base to top: textContent, HTML cleaning, CSP policy, HttpOnly cookie"
+spec = '''{"type":"pyramid","title":"","represents":"layers of defence against XSS","levels":[{"label":"Cookie HttpOnly","sub":"session is not copied"},{"label":"CSP","sub":"limits what runs"},{"label":"Clean the HTML","sub":"if HTML is needed"},{"label":"textContent","sub":"for all outside text"}]}'''

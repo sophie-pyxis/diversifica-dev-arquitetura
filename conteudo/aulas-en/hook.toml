@@ -1,0 +1,212 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 170
+ideia = "A component can have **state**, which it remembers from one drawing to the next, and an **effect**, an action outside the screen, such as loading data. The effect should repeat only when the values it depends on change."
+imagine = """
+You change the TV channel, and the set tunes in to the new one. Changing the volume does not tune in again. If every notch of volume did, the screen would never settle.
+
+The channel is the **dependency** of the effect. The volume is state too, but it does not matter to that search.
+"""
+
+[preveja]
+intro = "In React, the functions that give a component state and effects are called **hooks**: `useState` and `useEffect`. Without the library, we build an imitation of `useEffect` in five lines, to see the rule from the inside. React runs the effect after drawing and does far more than this miniature."
+codigo = '''
+<p></p>
+<button type="button" id="class">Next class</button>
+<button type="button" id="size">Larger text</button>
+<script>
+  let group = 1, size = 16, loads = 0, previous = [];
+  function effect(action, values) {
+    const changed = values.some((v, i) => v !== previous[i]);
+    previous = values;
+    if (changed) action();
+  }
+  function draw() {
+    effect(() => { loads = loads + 1; }, [group]);
+    document.querySelector("p").textContent = `Class ${group}. Loads from the service: ${loads}.`;
+    document.querySelector("p").style.fontSize = `${size}px`;
+  }
+  document.querySelector("#class").addEventListener("click", () => { group += 1; draw(); });
+  document.querySelector("#size").addEventListener("click", () => { size += 2; draw(); });
+  draw();
+</script>
+'''
+pergunta = "The page opens with 1 load. You click “Next class” once and “Larger text” three times. How many loads appear: 2 or 5?"
+resposta = "It shows 2. The screen was drawn five times, but the effect depends only on `group`, which changed once after opening. Changing the text size redraws without loading again."
+
+[rodar]
+intro = "Click the two buttons in turn. The text size changes the screen, and the number of loads stays put."
+
+[[linhas]]
+n = 1
+faz = "Reserves the place for the text."
+porque = "It is what will be redrawn."
+[[linhas]]
+n = 2
+faz = "Creates the class button."
+porque = "It changes the value the effect depends on."
+[[linhas]]
+n = 3
+faz = "Creates the text size button."
+porque = "It changes a value the effect ignores."
+[[linhas]]
+n = 4
+faz = "Starts the program."
+porque = "The buttons and the paragraph already exist."
+[[linhas]]
+n = 5
+faz = "Creates the state and keeps the values from the previous effect."
+porque = "Everything stays outside `draw`. Inside, it would go back to the start on every drawing."
+[[linhas]]
+n = 6
+faz = "Creates the imitation of `useEffect`: an action and an array of values."
+porque = "The array says what the effect depends on."
+[[linhas]]
+n = 7
+faz = "Asks whether any value has changed since last time."
+porque = "`some` returns true if at least one item passes the test. The first time, the old array is empty, so it counts as a change."
+[[linhas]]
+n = 8
+faz = "Keeps the current values."
+porque = "They will be the comparison for the next drawing."
+[[linhas]]
+n = 9
+faz = "Runs the action only if something changed."
+porque = "This is the line that avoids repeated loads."
+[[linhas]]
+n = 11
+faz = "Creates the function that draws."
+porque = "It runs on every change of state."
+[[linhas]]
+n = 12
+faz = "Declares the effect: load the data for the class."
+porque = "Here the load is only a count. In a project, it would be a `fetch`. In React, the line would be `useEffect(() => { ... }, [group])`."
+[[linhas]]
+n = 13
+faz = "Writes the class and the number of loads."
+porque = "The screen comes from the state, as always."
+[[linhas]]
+n = 14
+faz = "Applies the text size."
+porque = "It comes from the state too, but nothing has to be loaded."
+[[linhas]]
+n = 16
+faz = "Connects the class button: changes the state and redraws."
+porque = "`+=` adds and stores, as in Python."
+[[linhas]]
+n = 17
+faz = "Connects the text size button: changes another state and redraws."
+porque = "The route is the same. The effect's array decides whether there is a load."
+[[linhas]]
+n = 18
+faz = "Draws for the first time."
+porque = "And makes the first load."
+
+[quebre]
+intro = "Now the load stores its result and redraws the screen, which is normal. The mistake is in the array: instead of `[group]`, someone passed `[{ group }]`. We added a brake at 50 so that the browser does not freeze."
+codigo = '''
+<p></p>
+<script>
+  let group = 1, loads = 0, previous = [];
+  function effect(action, values) {
+    const changed = values.some((v, i) => v !== previous[i]);
+    previous = values;
+    if (changed && loads < 50) action();
+  }
+  function draw() {
+    document.querySelector("p").textContent = `Class ${group}. Loads: ${loads}.`;
+    effect(() => { loads += 1; draw(); }, [{ group }]);
+  }
+  draw();
+</script>
+'''
+ler = """
+There is only one class, and there are already 50 loads, with no click at all. Only the brake prevented more.
+
+The cycle goes like this: drawing creates a new object, the new object is different from the old one, the effect runs, the effect redraws. To JavaScript, `{ group: 1 } !== { group: 1 }`: they are two objects, even with the same content.
+"""
+conserto = '''
+<p></p>
+<script>
+  let group = 1, loads = 0, previous = [];
+  function effect(action, values) {
+    const changed = values.some((v, i) => v !== previous[i]);
+    previous = values;
+    if (changed && loads < 50) action();
+  }
+  function draw() {
+    document.querySelector("p").textContent = `Class ${group}. Loads: ${loads}.`;
+    effect(() => { loads += 1; draw(); }, [group]);
+  }
+  draw();
+</script>
+'''
+porque = "Put plain values in the array: numbers, text, true or false. Objects, arrays and functions created while drawing are always new. In a project, this cycle becomes thousands of requests to the service. React warns about and stops some of these cycles, but not those that go through a slow load."
+
+[agora]
+pedido = "Not everything needs an effect. Build a field that filters a list of classes while the person types, and shows how many were found. Use **one** state, the text typed in, and **no** effect."
+dica = "The filtered list and the count can be worked out inside `draw`. The `input` event happens at each letter. Compare everything in lower case, with `toLowerCase`."
+solucao = '''
+<label>Filter classes <input></label>
+<p></p>
+<script>
+  const classes = ["Viola", "Violin", "Sewing"];
+  let search = "";
+  function draw() {
+    const found = classes.filter((t) => t.toLowerCase().includes(search));
+    document.querySelector("p").textContent = `${found.length}: ${found.join(", ")}`;
+  }
+  document.querySelector("input").addEventListener("input", (event) => {
+    search = event.target.value.toLowerCase();
+    draw();
+  });
+  draw();
+</script>
+'''
+explica = "Type `vio` and two are left. Keeping the filtered list as state and updating it in an effect would draw the screen twice and leave room for the two to disagree. Use an effect to talk to what lies outside the screen: network, clock, page title."
+
+[lembrar]
+resumo = "What can be worked out is not state; what talks to the outside world is an effect, and its array takes plain values."
+[[lembrar.perguntas]]
+p = "What is an effect's dependency array for?"
+r = "To say which values it depends on. The effect repeats when any of them changes."
+[[lembrar.perguntas]]
+p = "Why does an object created while drawing cause a cycle?"
+r = "Because each drawing creates another object, and the comparison always says it has changed."
+[[lembrar.perguntas]]
+p = "Does a total of items need an effect?"
+r = "No. It is worked out while drawing, from the state."
+
+[[fontes]]
+tipo = "oficial"
+texto = "React: useEffect"
+url = "https://react.dev/reference/react/useEffect"
+apoia = "The dependency array, the comparison of values and the case of an object created on every render."
+[[fontes]]
+tipo = "oficial"
+texto = "React: You Might Not Need an Effect"
+url = "https://react.dev/learn/you-might-not-need-an-effect"
+apoia = "What can be worked out while rendering does not need an effect."
+[[fontes]]
+tipo = "cientifica"
+texto = "Czaplicki and Chong (2013), Asynchronous functional reactive programming for GUIs"
+url = "https://doi.org/10.1145/2491956.2462161"
+apoia = "Separating the description of the screen from slow tasks keeps the interface responsive. DOI 10.1145/2491956.2462161."
+
+[[visuais]]
+id = "televisao"
+secao = "imagine"
+titulo = "Changing channel tunes in; changing volume does not"
+como = "Illustration. The dot leaves the channel knob and goes up to the aerial. The volume has no link to it."
+alt = "Old television with an aerial and two knobs: channel, connected to the aerial by a dashed line, and volume, with no connection"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M150 78L104 22M150 78l46-56" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="22" r="6" fill="#facc15"/><circle cx="196" cy="22" r="6" fill="#facc15"/><rect x="36" y="78" width="328" height="150" rx="16" fill="#8a5a35"/><rect x="54" y="94" width="178" height="118" rx="14" fill="#0f1419"/><text x="143" y="166" text-anchor="middle" font-size="40" font-weight="700" fill="#34d399">2</text><g><circle cx="298" cy="122" r="24" fill="#f3ead2"/><path d="M298 122V102" stroke="#1d2630" stroke-width="5"/><circle cx="298" cy="186" r="24" fill="#f3ead2"/><path d="M298 186l14-14" stroke="#1d2630" stroke-width="5"/></g><g font-size="15" text-anchor="middle" fill="#f3ead2"><text x="298" y="161">channel</text><text x="298" y="224">volume</text></g><path d="M298 96Q296 26 204 22" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M298 96Q296 26 204 22"/></circle><path d="M70 228v16h28v-16M302 228v16h28v-16" fill="#5b3a20"/><text x="346" y="44" text-anchor="middle" font-size="16" fill="#facc15">load</text></svg>
+'''
+[[visuais]]
+id = "ciclo"
+secao = "quebre"
+titulo = "The cycle that never ends"
+como = "Cycle. Each step causes the next, and the last one causes the first."
+alt = "Draws the screen, creates a new object, the effect sees a change, loads and stores, and draws again"
+spec = '''{"type":"cycle","title":"","represents":"the effect with an object in its array","width":800,"radius":125,"center":"no end","steps":[{"label":"Draws","sub":"the screen","kind":"app"},{"label":"New object","sub":"{ group }","kind":"gold"},{"label":"Sees change","sub":"new is not old","kind":"decision"},{"label":"Loads again","sub":"and stores","kind":"risk"}]}'''

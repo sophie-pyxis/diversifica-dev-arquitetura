@@ -1,0 +1,214 @@
+minutos = 19
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 180
+ideia = "Every screen that loads data has four states: **loading**, **empty**, **error** and **ready**. Draw all four, because people will meet every one of them."
+imagine = """
+You ring a guest house and ask whether there is a room. You may hear “one moment, let me look”, “room 3 is free”, “we are full” or a crackle on the line. If there is only silence, you do not know whether to wait, hang up or ring again.
+
+A blank, frozen screen is that silence. Each state needs a sentence of its own.
+"""
+
+[preveja]
+intro = "On a real page, the call would be `await fetch(\"/notices\")`. The frame in this lesson has no network, so the function `load` **imitates** the service: it waits 0.8 seconds and returns a `Response`, the same type of object that `fetch` returns."
+codigo = '''
+<button type="button" value="notices">Notices</button>
+<button type="button" value="empty">Empty board</button>
+<button type="button" value="down">Service down</button>
+<p id="screen">Choose a button.</p>
+<script>
+  const service = { notices: ['["Poetry night on Friday"]', 200], empty: ["[]", 200], down: ["", 503] };
+  const load = (route) => new Promise((ok) => setTimeout(() => ok(new Response(service[route][0], { status: service[route][1] })), 800));
+  const show = (text) => { document.querySelector("#screen").textContent = text; };
+  async function refresh(route) {
+    show("Loading...");
+    const response = await load(route);
+    if (!response.ok) return show(`The board did not answer (${response.status}). Try again.`);
+    const notices = await response.json();
+    show(notices.length === 0 ? "No notices today." : notices.join(", "));
+  }
+  document.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => refresh(b.value)));
+</script>
+'''
+pergunta = "“Empty board” answers with status 200 and an array with no items. Should the screen show an error message or something else?"
+resposta = "Something else: “No notices today.” The service worked and the answer is true. Treating empty as an error would make people try again for nothing; a blank screen would leave them in doubt."
+
+[rodar]
+intro = "Press the three buttons, one at a time, and notice “Loading...” before each answer. If you click two buttons quickly, the last answer to arrive wins."
+
+[[linhas]]
+n = 1
+faz = "Creates the button that asks for notices."
+porque = "The `value` holds the route it will load."
+[[linhas]]
+n = 2
+faz = "Creates the button for the board with no notices."
+porque = "This is the case people most often forget to test."
+[[linhas]]
+n = 3
+faz = "Creates the button for the failing service."
+porque = "Causing the error on purpose lets you look at its screen without a rush."
+[[linhas]]
+n = 4
+faz = "Reserves a place for the result."
+porque = "All four states use the same place, one at a time."
+[[linhas]]
+n = 5
+faz = "Starts the program."
+porque = "The buttons and the paragraph already exist."
+[[linhas]]
+n = 6
+faz = "Stores what the imitation service answers: body and status."
+porque = "The body is JSON text, as it would come over the network."
+[[linhas]]
+n = 7
+faz = "Creates the imitation of `fetch`."
+porque = "It returns a promise that is fulfilled after 0.8 seconds. In your project, replace this line with `fetch`."
+[[linhas]]
+n = 8
+faz = "Creates the function that writes on the screen."
+porque = "A single route to the screen prevents two states from appearing together."
+[[linhas]]
+n = 9
+faz = "Creates the function that loads a route."
+porque = "It is `async` because it will wait twice."
+[[linhas]]
+n = 10
+faz = "State 1: loading."
+porque = "It comes before the wait, so that the click gets an immediate answer."
+[[linhas]]
+n = 11
+faz = "Waits for the response."
+porque = "At this point the status code and the headers have arrived. The body may still be on its way."
+[[linhas]]
+n = 12
+faz = "State 2: error, if the status is not a success."
+porque = "`ok` is true from 200 to 299. `fetch` does **not** fail by itself on 404 or 503: checking is up to you."
+[[linhas]]
+n = 13
+faz = "Reads the body and turns it into an array."
+porque = "`json()` also returns a promise, hence the second `await`."
+[[linhas]]
+n = 14
+faz = "States 3 and 4: empty or ready."
+porque = "The difference lies in the data, not in the status code."
+[[linhas]]
+n = 16
+faz = "Connects each button to its route."
+porque = "`querySelectorAll` returns all the buttons, and `forEach` calls the function once for each."
+
+[quebre]
+intro = "Whoever wrote this version tested it only while the service was working. Click the button and wait."
+codigo = '''
+<button type="button">See notices</button>
+<p></p>
+<script>
+  const load = async () => new Response("", { status: 503 });
+  const p = document.querySelector("p");
+  document.querySelector("button").addEventListener("click", async () => {
+    p.textContent = "Loading...";
+    const response = await load();
+    const notices = await response.json();
+    p.textContent = notices.join(", ");
+  });
+</script>
+'''
+ler = """
+The screen stays on “Loading...” for ever. The service answered 503 with an empty body, `json()` could not read an empty text, and the function stopped there.
+
+The console shows a `SyntaxError` about JSON, which seems to be about badly formed data. The real cause is the status code that nobody checked.
+"""
+conserto = '''
+<button type="button">See notices</button>
+<p></p>
+<script>
+  const load = async () => new Response("", { status: 503 });
+  const p = document.querySelector("p");
+  document.querySelector("button").addEventListener("click", async () => {
+    p.textContent = "Loading...";
+    const response = await load();
+    if (!response.ok) {
+      p.textContent = `The notices could not be loaded (${response.status}).`;
+      return;
+    }
+    const notices = await response.json();
+    p.textContent = notices.join(", ");
+  });
+</script>
+'''
+porque = "Check `ok` before reading the body. Every path that starts at “Loading...” must end in another sentence, also when things go wrong."
+
+[agora]
+pedido = "There is a worse case: the network drops and no response arrives at all. Then `fetch` **rejects** the promise. Make the screen show “No connection. Try again.” and, whatever happens, switch the button back on, as it is switched off during the wait."
+dica = "Use `try`, `catch` and `finally`. To imitate the drop, `load` may be an `async` function that waits and then does `throw new TypeError(\"no network\")`. `button.disabled = true` switches the button off."
+solucao = '''
+<button type="button">See notices</button>
+<p></p>
+<script>
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function load() {
+    await wait(800);
+    throw new TypeError("no network");
+  }
+  const button = document.querySelector("button");
+  const p = document.querySelector("p");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    p.textContent = "Loading...";
+    try {
+      const response = await load();
+      p.textContent = response.ok ? "Ready" : `Error ${response.status}`;
+    } catch {
+      p.textContent = "No connection. Try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+'''
+explica = "These are two different failures: a response with a bad status goes through `ok`, and a missing response goes through `catch`. `finally` runs in both cases. One caution: switching off the button that has focus can make keyboard users lose their place. On important screens, prefer to leave it on and ignore the second click."
+
+[lembrar]
+resumo = "Show loading before you wait, check `ok`, handle the empty array and catch the missing connection in `catch`."
+[[lembrar.perguntas]]
+p = "What are the four states of a screen that loads data?"
+r = "Loading, empty, error and ready."
+[[lembrar.perguntas]]
+p = "Does `fetch` reject the promise when the server answers 404?"
+r = "No. The response arrived. You find the problem by checking `ok` or `status`."
+[[lembrar.perguntas]]
+p = "Why are there two `await` words when loading JSON?"
+r = "The first waits for the status code and headers. The second waits for the body to be read and converted."
+
+[[fontes]]
+tipo = "norma"
+texto = "WHATWG, Fetch Standard"
+url = "https://fetch.spec.whatwg.org/"
+apoia = "What a `Response` is, when `ok` is true and when the promise is rejected."
+[[fontes]]
+tipo = "cientifica"
+texto = "Miller (1968), Response time in man-computer conversational transactions"
+url = "https://doi.org/10.1145/1476589.1476628"
+apoia = "The acceptable response time depends on the user's purpose and action. DOI 10.1145/1476589.1476628."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: using the Fetch API"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+apoia = "Checking `ok` and handling the rejected promise."
+
+[[visuais]]
+id = "telas"
+secao = "ideia"
+titulo = "Four screens for one search"
+como = "Illustration. Each phone shows one state, with a symbol and text."
+alt = "Four phones: loading with moving dots, empty with a box, error with a warning triangle and ready with a poster"
+svg = '''
+<svg viewBox="0 0 440 240" font-family="system-ui"><rect width="440" height="240" fill="#17202c"/><g fill="#0f1419" stroke-width="4"><rect x="14" y="24" width="94" height="160" rx="12" stroke="#6aaeff"/><rect x="120" y="24" width="94" height="160" rx="12" stroke="#a9b7c6"/><rect x="226" y="24" width="94" height="160" rx="12" stroke="#fb8b8b"/><rect x="332" y="24" width="94" height="160" rx="12" stroke="#34d399"/></g><g class="move" fill="#6aaeff"><circle cx="41" cy="104" r="8"/><circle cx="61" cy="104" r="8"/><circle cx="81" cy="104" r="8"/><animateTransform attributeName="transform" type="translate" values="0 -8;0 8;0 -8" dur="2s" repeatCount="indefinite"/></g><g fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linejoin="round"><path d="M142 96h50v36h-50zM142 96l-10-18M192 96l10-18M142 96l12-18M192 96l-12-18"/></g><path d="M273 72l32 58h-64z" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linejoin="round"/><path d="M273 92v18M273 118v4" stroke="#fb8b8b" stroke-width="5"/><rect x="350" y="64" width="58" height="80" rx="3" fill="#f3ead2"/><g stroke="#1d2630" stroke-width="4"><path d="M360 82h38M360 96h38M360 110h24"/></g><circle cx="379" cy="64" r="5" fill="#fb8b8b"/><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="61" y="212">loading</text><text x="167" y="212">empty</text><text x="273" y="212">error</text><text x="379" y="212">ready</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "There is always a way out of “loading”"
+como = "State diagram. The labels say what causes each move."
+alt = "From idle to loading on a click; from loading to ready with items, to empty with no items, to error with a bad status or no network"
+spec = '''{"type":"state","title":"","represents":"the screen during a search","states":[{"id":"i","label":"Idle","col":0,"row":1,"initial":true},{"id":"c","label":"Loading","col":1,"row":1},{"id":"p","label":"Ready","col":2,"row":0},{"id":"v","label":"Empty","col":2,"row":1},{"id":"e","label":"Error","col":2,"row":2}],"transitions":[{"from":"i","to":"c","label":"click"},{"from":"c","to":"p","label":"items"},{"from":"c","to":"v","label":"none"},{"from":"c","to":"e","label":"failed"}]}'''

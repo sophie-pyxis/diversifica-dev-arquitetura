@@ -1,0 +1,202 @@
+minutos = 17
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 220
+ideia = "When something changes on the screen while the person stays in the same place, a screen reader user may never know. A **live region** announces the change without moving focus."
+imagine = """
+On a bus, the display shows the next stop, and a voice says its name. The voice speaks in the gaps, does not shout over a conversation and does not repeat the same stop every metre.
+
+`role="status"` is that voice: it waits its turn. `role="alert"` is the driver calling “hold on tight”: it interrupts, and so it is rare.
+"""
+
+[preveja]
+intro = "The frame has an **imitation** screen reader: a `MutationObserver`, which calls a function when an element changes, copies the notice to the last line. Real screen readers vary. Test with one of them too, such as VoiceOver or NVDA."
+codigo = '''
+<button type="button">Add bread to the basket</button>
+<p id="basket">Basket: 0</p>
+<p id="notice" role="status"></p>
+<p>Screen reader (imitation): <strong id="voice">silence</strong></p>
+<script>
+  const get = (id) => document.getElementById(id);
+  const listener = new MutationObserver(() => { get("voice").textContent = get("notice").textContent; });
+  listener.observe(get("notice"), { childList: true });
+  let loaves = 0;
+  document.querySelector("button").addEventListener("click", () => {
+    loaves = loaves + 1;
+    get("basket").textContent = `Basket: ${loaves}`;
+    get("notice").textContent = `Bread added. Total: ${loaves}.`;
+  });
+</script>
+'''
+pergunta = "The click changes two paragraphs: the basket and the notice. Which one does the reader announce: the basket, the notice or both?"
+resposta = "Only the notice, because it alone has `role=\"status\"`. The number in the basket changes in silence. Focus stays on the button, so the person can press again without getting lost."
+
+[rodar]
+intro = "Click three times. Compare what changed on the screen with what was said on the last line."
+
+[[linhas]]
+n = 1
+faz = "Creates the button."
+porque = "Focus stays on it before and after the click."
+[[linhas]]
+n = 2
+faz = "Shows the basket total."
+porque = "People who can see it notice the change. It is an ordinary paragraph, with no announcement."
+[[linhas]]
+n = 3
+faz = "Creates the live region, empty."
+porque = "It already exists when the page opens. The reader has to know about it beforehand, to notice when text goes in."
+[[linhas]]
+n = 4
+faz = "Shows what the imitation reader would say."
+porque = "It is only for the lesson, so that you can see the voice."
+[[linhas]]
+n = 5
+faz = "Starts the program."
+porque = "The four elements already exist."
+[[linhas]]
+n = 6
+faz = "Creates a shortcut to find an element by its `id`."
+porque = "`getElementById` takes the name without the `#`."
+[[linhas]]
+n = 7
+faz = "Creates the imitation: copies the notice to the voice."
+porque = "In a project, you do not write this. The screen reader does the job."
+[[linhas]]
+n = 8
+faz = "Tells it to watch the notice region."
+porque = "`childList` means: tell me when the content is replaced."
+[[linhas]]
+n = 9
+faz = "Starts the count."
+porque = "It is the state of the page."
+[[linhas]]
+n = 10
+faz = "Registers the click."
+porque = "The person's action causes the notice."
+[[linhas]]
+n = 11
+faz = "Adds one loaf."
+porque = "The data comes first."
+[[linhas]]
+n = 12
+faz = "Updates the number on the screen."
+porque = "This is the information for the eyes."
+[[linhas]]
+n = 13
+faz = "Writes a short, complete sentence in the region."
+porque = "“3” on its own would mean nothing to a listener. The sentence says what happened and the total."
+
+[quebre]
+intro = "Here the region is born together with the notice, at the moment of the click. On the screen, everything looks right."
+codigo = '''
+<button type="button">Add bread to the basket</button>
+<p>Screen reader (imitation): <strong id="voice">silence</strong></p>
+<script>
+  for (const region of document.querySelectorAll("[role=status]")) {
+    new MutationObserver(() => { document.querySelector("#voice").textContent = region.textContent; }).observe(region, { childList: true });
+  }
+  document.querySelector("button").addEventListener("click", () => {
+    const notice = document.createElement("p");
+    notice.setAttribute("role", "status");
+    notice.textContent = "Bread added.";
+    document.body.append(notice);
+  });
+</script>
+'''
+ler = """
+The notice appears for the eyes, and the voice stays silent. The imitation listens only to regions that existed when the page opened.
+
+Real readers vary: some announce a newly created region, and others do not. A notice that depends on luck is a defect that sighted testers do not notice.
+"""
+conserto = '''
+<button type="button">Add bread to the basket</button>
+<p role="status"></p>
+<p>Screen reader (imitation): <strong id="voice">silence</strong></p>
+<script>
+  for (const region of document.querySelectorAll("[role=status]")) {
+    new MutationObserver(() => { document.querySelector("#voice").textContent = region.textContent; }).observe(region, { childList: true });
+  }
+  document.querySelector("button").addEventListener("click", () => {
+    document.querySelector("[role=status]").textContent = "Bread added.";
+  });
+</script>
+'''
+porque = "Keep the region empty in the HTML from the start and change only its text. Do not create it, do not hide it with `display: none` and do not replace the whole element."
+
+[agora]
+pedido = "A file upload goes from 0 to 100, in steps of 10. Showing every step on the screen is good; **speaking** every step is unbearable. Always update the visible number and announce only halfway and at the end. Count how many notices were spoken."
+dica = "Use two places: an ordinary paragraph for the number and the region for the milestones. A loop with `await` inside an `async` function makes the steps."
+solucao = '''
+<button type="button">Upload photo</button>
+<p id="number">0%</p>
+<p role="status"></p>
+<p id="spoken">Notices spoken: 0</p>
+<script>
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const milestones = { 50: "Halfway there.", 100: "Photo uploaded." };
+  document.querySelector("button").addEventListener("click", async () => {
+    let spoken = 0;
+    for (let part = 10; part <= 100; part += 10) {
+      await wait(200);
+      document.querySelector("#number").textContent = `${part}%`;
+      if (milestones[part]) {
+        document.querySelector("[role=status]").textContent = milestones[part];
+        spoken += 1;
+      }
+    }
+    document.querySelector("#spoken").textContent = `Notices spoken: ${spoken}`;
+  });
+</script>
+'''
+explica = "Ten changes on the screen, two notices spoken. The three-part `for` says where to start, how long to go on and how much to advance. If the upload failed and the person had to act, that would be the place for `role=\"alert\"`, which interrupts the current speech."
+
+[lembrar]
+resumo = "An empty region from the start, a short and complete sentence, only what matters, and `alert` for urgent news only."
+[[lembrar.perguntas]]
+p = "What is the difference between `role=\"status\"` and `role=\"alert\"`?"
+r = "`status` waits for a pause before announcing. `alert` announces at once and may interrupt."
+[[lembrar.perguntas]]
+p = "Why not move focus to the notice?"
+r = "Because the person would lose the place where they were working. A live region exists to tell people without moving focus."
+[[lembrar.perguntas]]
+p = "A price changes three times a second. What should you announce?"
+r = "Not every change. Announce a summary from time to time or when the person asks, and offer a pause."
+
+[[fontes]]
+tipo = "norma"
+texto = "W3C, WAI-ARIA 1.2"
+url = "https://www.w3.org/TR/wai-aria-1.2/"
+apoia = "The definition of a live region and of the roles `status`, which is polite, and `alert`, which is assertive."
+[[fontes]]
+tipo = "cientifica"
+texto = "Thiessen and Chen (2007), Ajax live regions"
+url = "https://doi.org/10.1145/1243441.1243450"
+apoia = "A chat built with live regions shows them working and also their limits. DOI 10.1145/1243441.1243450."
+[[fontes]]
+tipo = "oficial"
+texto = "MDN: ARIA live regions"
+url = "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions"
+apoia = "Creating the region empty first and changing its content later."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, WCAG 2.2"
+url = "https://www.w3.org/TR/WCAG22/"
+apoia = "Success criterion 4.1.3, Status Messages, asks for them to be perceivable without receiving focus."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The voice waits for a gap and says only the next stop"
+como = "Illustration. The display is for the eyes. The bubble from the loudspeaker is for the ears."
+alt = "Inside a bus, a display reads next: Square, and a loudspeaker gives out a bubble with the same information spoken; two people are seated, one of them with a white cane"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#24314a"/><path d="M0 14H400" stroke="#64748b" stroke-width="14"/><g fill="#6aaeff" opacity=".45"><rect x="20" y="92" width="110" height="74" rx="8"/><rect x="146" y="92" width="110" height="74" rx="8"/><rect x="272" y="92" width="110" height="74" rx="8"/></g><rect x="20" y="30" width="176" height="44" rx="6" fill="#0a0e12" stroke="#64748b" stroke-width="3"/><text x="108" y="59" text-anchor="middle" font-family="monospace" font-size="18" fill="#facc15">Next: Square</text><circle cx="226" cy="50" r="16" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><g fill="#a9b7c6"><circle cx="221" cy="46" r="2"/><circle cx="231" cy="46" r="2"/><circle cx="226" cy="54" r="2"/></g><path class="move" d="M250 40q8 10 0 20M259 34q12 16 0 32" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"><animate attributeName="stroke-width" values="3;5;3" dur="2.4s" repeatCount="indefinite"/></path><path d="M288 28h92a8 8 0 0 1 8 8v28a8 8 0 0 1-8 8h-92a8 8 0 0 1-8-8v-6l-10-6 10-6V36a8 8 0 0 1 8-8z" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="334" y="56" text-anchor="middle" font-size="17" fill="#e6edf3">“Square”</text><rect y="226" width="400" height="34" fill="#17202c"/><g><circle cx="110" cy="136" r="19" fill="#8d5a3a"/><path d="M92 132q2-20 20-19t18 16q-20 2-38 3z" fill="#1d1512"/><path d="M84 228v-46q0-24 26-24t26 24v46z" fill="#c084fc"/><path d="M140 176l22 50" stroke="#e6edf3" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="236" cy="136" r="19" fill="#e0ac84"/><circle cx="236" cy="124" r="17" fill="#6b3f22"/><circle cx="236" cy="140" r="15" fill="#e0ac84"/><path d="M210 228v-46q0-24 26-24t26 24v46z" fill="#fb923c"/></g></svg>
+'''
+[[visuais]]
+id = "tom"
+secao = "lembrar"
+titulo = "The tone depends on the urgency"
+como = "Two options side by side. The recommended one suits most notices."
+alt = "role status for saved, arrived, found 3 items; role alert for failed and must act now"
+spec = '''{"type":"options","title":"","represents":"which role to use","options":[{"title":"role=\"status\"","points":["Waits for a pause","Saved, found 3 items"],"recommended":true},{"title":"role=\"alert\"","points":["Interrupts speech","Failed, must act"]}]}'''

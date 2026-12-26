@@ -1,0 +1,211 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "html"
+altura = 180
+ideia = "In an **optimistic update**, the screen shows the expected result before the server confirms it. It has to say that it is still confirming, and undo if a rejection comes."
+imagine = """
+In a restaurant, the waiter writes down your order and says at once “one dish of the day, coming up”. They have not yet spoken to the kitchen. It nearly always works out. When the food has run out, they come back, apologise and offer the menu again.
+
+They do not say “it is already on your table”. The bet is worth making when it usually works, when you can go back and when nobody is harmed.
+"""
+
+[preveja]
+intro = "The service is imitated: it answers after 1.2 seconds, and each button chooses whether it accepts or refuses."
+codigo = '''
+<p id="trip">You are not on the list.</p>
+<button type="button" value="yes">Join (places left)</button>
+<button type="button" value="no">Join (bus full)</button>
+<script>
+  const text = document.querySelector("#trip");
+  const service = (accepts) => new Promise((ok) => setTimeout(() => ok(accepts), 1200));
+  async function join(accepts) {
+    text.textContent = "You are on the list (confirming...).";
+    if (await service(accepts)) {
+      text.textContent = "You are on the list.";
+    } else {
+      text.textContent = "You are not on the list: the bus is full.";
+    }
+  }
+  document.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => join(b.value === "yes")));
+</script>
+'''
+pergunta = "You click “bus full”. What does the screen show during the first second: that you are on the list, that you are not, or nothing?"
+resposta = "It shows “You are on the list (confirming...)”. The screen bet that it would work. When the rejection arrives, it goes back and explains why. The “confirming” is what keeps the bet honest."
+
+[rodar]
+intro = "Press one button, wait for the answer and only then press the other. Compare the sentences before and after the 1.2 seconds."
+
+[[linhas]]
+n = 1
+faz = "Shows the starting situation."
+porque = "This is where the screen returns if there is a rejection."
+[[linhas]]
+n = 2
+faz = "Creates the button for which the service accepts."
+porque = "It is the common case, where the bet pays off."
+[[linhas]]
+n = 3
+faz = "Creates the button for which the service refuses."
+porque = "It is the rare case, which shows whether the screen was well thought out."
+[[linhas]]
+n = 4
+faz = "Starts the program."
+porque = "The buttons already exist."
+[[linhas]]
+n = 5
+faz = "Keeps the paragraph."
+porque = "All three texts appear in the same place."
+[[linhas]]
+n = 6
+faz = "Imitates the service, with a delay of 1.2 seconds."
+porque = "The delay is there so that the bet makes a difference."
+[[linhas]]
+n = 7
+faz = "Creates the function that joins the list."
+porque = "It is `async` because it waits for the service's decision."
+[[linhas]]
+n = 8
+faz = "Shows the expected result, marked as pending."
+porque = "It comes before the `await`. That order is what makes the screen respond at once."
+[[linhas]]
+n = 9
+faz = "Waits for the decision."
+porque = "The server decides. The screen only offered its guess early."
+[[linhas]]
+n = 10
+faz = "Confirms: removes the pending mark."
+porque = "The text hardly changes, and the person did not even have to wait."
+[[linhas]]
+n = 11
+faz = "If a rejection came, goes this way."
+porque = "This branch is compulsory in every optimistic update."
+[[linhas]]
+n = 12
+faz = "Undoes and says why."
+porque = "Going back without explaining looks like a defect: the person would click again."
+[[linhas]]
+n = 15
+faz = "Connects the buttons."
+porque = "The button's `value` tells the imitation service how to answer."
+
+[quebre]
+intro = "A version that is very fast and very wrong. Click and wait a few seconds."
+codigo = '''
+<p>You are not on the list.</p>
+<button type="button">Join (bus full)</button>
+<script>
+  const service = () => new Promise((ok) => setTimeout(() => ok(false), 1200));
+  document.querySelector("button").addEventListener("click", () => {
+    document.querySelector("p").textContent = "Done, you are on the list!";
+    service();
+  });
+</script>
+'''
+ler = """
+The service refused, and the screen is still celebrating. The answer arrived and was thrown away, because nobody waited for it.
+
+The person will find out at the door of the bus. The screen responded quickly, but claimed something it did not know.
+"""
+conserto = '''
+<p>You are not on the list.</p>
+<button type="button">Join (bus full)</button>
+<script>
+  const service = () => new Promise((ok) => setTimeout(() => ok(false), 1200));
+  document.querySelector("button").addEventListener("click", async () => {
+    const p = document.querySelector("p");
+    p.textContent = "You are on the list (confirming...).";
+    const accepted = await service();
+    p.textContent = accepted ? "You are on the list." : "Sorry: the bus is full.";
+  });
+</script>
+'''
+porque = "Every bet needs three things: the pending mark, the wait for the answer and the way back with a reason. Without all three, use the ordinary screen, which shows “sending” and waits."
+
+[agora]
+pedido = "There is a third outcome: the answer **does not arrive**. Make the screen wait 1 second at most. After that, it may not say that it worked or that it failed: it must show “We do not know yet. Checking...” and ask the service what happened."
+dica = "`Promise.race([a, b])` keeps whichever finishes first. Race the service against a clock that returns `\"unknown\"`."
+solucao = '''
+<p>You are not on the list.</p>
+<button type="button">Join (slow network)</button>
+<script>
+  const after = (ms, value) => new Promise((ok) => setTimeout(() => ok(value), ms));
+  const send = () => after(5000, "yes");
+  const check = () => after(1000, "yes");
+  const p = document.querySelector("p");
+  document.querySelector("button").addEventListener("click", async () => {
+    p.textContent = "You are on the list (confirming...).";
+    let result = await Promise.race([send(), after(1000, "unknown")]);
+    if (result === "unknown") {
+      p.textContent = "We do not know yet. Checking...";
+      result = await check();
+    }
+    p.textContent = result === "yes" ? "You are on the list." : "You are not on the list.";
+  });
+</script>
+'''
+explica = "The request may have reached the server, even with no answer. That is why the right thing is to check, not to send again blindly. In a real service, the request carries a code of its own, and the check uses that code to find out what happened to it."
+
+[lembrar]
+resumo = "Show the expected result as pending, wait for the decision, confirm or undo with a reason, and handle “unknown”."
+[[lembrar.perguntas]]
+p = "When is an optimistic update a good choice?"
+r = "When the action nearly always works, can be undone at no cost and has no serious effect: liking, adding to a list, reordering."
+[[lembrar.perguntas]]
+p = "May a payment appear as “completed” before the answer?"
+r = "No. Show “sending” and say it is complete only after confirmation."
+[[lembrar.perguntas]]
+p = "What are the three possible outcomes of a bet?"
+r = "Confirmed, refused and “unknown”, when the answer does not arrive."
+
+[arquitetura]
+decisao = "The case is fictional. Banco Alameda receives complaints about slowness: the service takes 1.8 seconds to answer, a number invented for the lesson. **Constraint:** the screen may never claim that money has gone out before the service confirms it. The decision was to use the optimistic response only for things that can be undone at no cost, such as marking a contact as a favourite, and to show “Sending...” for payments."
+validade = "The decision should be reviewed if the service becomes almost immediate, because the bet stops paying off, or if rejections become common."
+[[arquitetura.opcoes]]
+nome = "Optimistic only where reversible"
+ganha = "Common actions respond at once."
+custa = "Two ways of responding, with a list saying which action uses which."
+motivo = "It respects the constraint and improves what people do most."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Optimistic everywhere"
+ganha = "Everything seems fast."
+custa = "A rejected payment would turn from “sent” into “not sent”."
+motivo = "Turned down: it breaks the constraint."
+[[arquitetura.opcoes]]
+nome = "Always wait"
+ganha = "The screen never has to go back."
+custa = "Each tap costs a wait of 1.8 seconds."
+motivo = "Turned down: people tap twice, and the complaints go on."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kung and Robinson (1981), On optimistic methods for concurrency control"
+url = "https://doi.org/10.1145/319566.319567"
+apoia = "The same idea in databases: act in the hope that there will be no conflict, and back up when there is one. DOI 10.1145/319566.319567."
+[[fontes]]
+tipo = "oficial"
+texto = "React: useOptimistic"
+url = "https://react.dev/reference/react/useOptimistic"
+apoia = "How a component library shows a temporary state while the action is unfinished."
+[[fontes]]
+tipo = "cientifica"
+texto = "Miller (1968), Response time in man-computer conversational transactions"
+url = "https://doi.org/10.1145/1476589.1476628"
+apoia = "Different actions tolerate different waits. DOI 10.1145/1476589.1476628."
+
+[[visuais]]
+id = "garcom"
+secao = "imagine"
+titulo = "“Coming up” does not mean “delivered”"
+como = "Illustration. The order slip on the left is the screen. The kitchen, on the right, has still to decide."
+alt = "Order slip with the words dish of the day, confirming; a dashed line takes the order to a chef's hat, from which either yes or no may come"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M24 30h140v186l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="#f3ead2"/><text x="94" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2630">Dish of the day</text><path d="M44 86h100" stroke="#8a6d3b" stroke-width="2"/><rect x="38" y="106" width="112" height="34" rx="17" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/><text x="94" y="129" text-anchor="middle" font-size="16" fill="#92400e">confirming</text><path d="M172 124h74" stroke="#64748b" stroke-width="4" stroke-dasharray="7 6"/><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M172 124h74"/></circle><g fill="#e6edf3"><circle cx="284" cy="76" r="24"/><circle cx="318" cy="62" r="28"/><circle cx="352" cy="76" r="24"/><path d="M276 80h84v54h-84z"/><rect x="272" y="124" width="92" height="20" rx="3" fill="#a9b7c6"/></g><g stroke-width="4" fill="none"><path d="M296 150l-20 26" stroke="#34d399"/><path d="M340 150l20 26" stroke="#fb8b8b"/></g><rect x="240" y="180" width="66" height="36" rx="18" fill="#173a30" stroke="#34d399" stroke-width="3"/><rect x="328" y="180" width="66" height="36" rx="18" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><g font-size="17" font-weight="700" text-anchor="middle"><text x="273" y="204" fill="#34d399">yes</text><text x="361" y="204" fill="#fb8b8b">no</text></g></svg>
+'''
+[[visuais]]
+id = "saidas"
+secao = "linhas"
+titulo = "One bet, three outcomes"
+como = "State diagram. “Checking” is the way out when nobody has answered."
+alt = "Pending goes to Confirmed, to Undone or to Checking; Checking leads to Confirmed or to Undone"
+spec = '''{"type":"state","title":"","represents":"an optimistic update","states":[{"id":"p","label":"Pending","col":0,"row":0,"initial":true},{"id":"q","label":"Checking","col":1,"row":1},{"id":"c","label":"Confirmed","col":2,"row":0,"final":true},{"id":"d","label":"Undone","col":0,"row":2,"final":true}],"transitions":[{"from":"p","to":"c","label":"accepted"},{"from":"p","to":"d","label":"refused"},{"from":"p","to":"q","label":"silence"},{"from":"q","to":"c","label":"yes"},{"from":"q","to":"d","label":"no"}]}'''
