@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "To find a defect, repeat the failure, shrink the case to the smallest one that still fails, and only then look at the values inside with the debugger."
+imagine = """
+The water bill has doubled, and there is a leak somewhere in the house. Knocking a wall down on a guess is expensive. Someone who knows the job closes one valve at a time and watches the meter. If it still turns with the kitchen closed, the kitchen is innocent.
+
+Each closed valve shrinks the part that has to be examined. At the right wall, you open a small hole. The **debugger** is that hole: it stops the program at one line and lets you look.
+"""
+preparo = '''
+cat > average.py <<'END'
+def average(marks):
+    total = 0
+    for mark in marks:
+        total = mark
+    return total / len(marks)
+
+if __name__ == "__main__":
+    print(average([8, 6, 10]))
+END
+'''
+
+[preveja]
+intro = "This lesson runs in the terminal. The file `average.py`, which you can open below, should give 8.0 for the marks 8, 6 and 10. `python3 -c` runs a short piece of code written on the spot. On Windows, the command may be `python`."
+codigo = '''
+python3 average.py
+python3 -c "from average import average; print(average([8]))"
+python3 -c "from average import average; print(average([8, 6]))"
+echo 'from average import average; average([8, 6])' > case.py
+python3 -m pdb \
+  -c "break average.py:4" \
+  -c "continue" \
+  -c "p mark, total" \
+  -c "continue" \
+  -c "p mark, total" \
+  -c "next" \
+  -c "p total" \
+  -c "quit" case.py
+'''
+pergunta = "At the last question, `p total`, the marks 8 and 6 have already gone through line 4. What is `total`: 6, 8 or 14?"
+resposta = "It is 6. It should be 14. Before line 4, `total` was 8; after it, it became 6. Line 4 replaces the value instead of adding to it: `total +` is missing."
+
+[rodar]
+intro = "Read the output in three parts. 3.33 is the failure, repeated. 8.0 and 3.0 are the smaller cases: with one mark it works, with two it does not. The lines after `Breakpoint` are the values seen from inside."
+
+[[linhas]]
+n = 1
+faz = "**Reproduce.** Runs the program and shows the wrong result."
+porque = "Without repeating the failure, you would have no way of knowing whether you had fixed it. The expected result was 8.0."
+[[linhas]]
+n = 2
+faz = "**Reduce.** Tests with a single mark."
+porque = "8.0 is right. So the division and the start of the calculation work."
+[[linhas]]
+n = 3
+faz = "Tests with two marks."
+porque = "3.0 is wrong; it should be 7.0. This is the smallest case that fails, and the defect needs a second mark."
+[[linhas]]
+n = 4
+faz = "Keeps the smallest case in a file."
+porque = "The debugger will run this file, and the case is saved for checking the fix."
+[[linhas]]
+n = 5
+faz = "**Locate.** Opens `pdb`, the debugger that comes with Python."
+porque = "The backslash at the end says that the command carries on in the line below. Each `-c` is an order that you would type."
+[[linhas]]
+n = 6
+faz = "Marks a stop at line 4 of `average.py`."
+porque = "This mark is called a **breakpoint**. It is the line that changes `total`."
+[[linhas]]
+n = 7
+faz = "Runs up to the stop."
+porque = "The program stops **before** it carries out line 4."
+[[linhas]]
+n = 8
+faz = "Shows `mark` and `total`."
+porque = "`(8, 0)`: first mark, empty total. This is right."
+[[linhas]]
+n = 9
+faz = "Continues to the next stop."
+porque = "The same line, on the next turn of the loop."
+[[linhas]]
+n = 10
+faz = "Shows both values again."
+porque = "`(6, 8)`: the first mark was kept. This is still right."
+[[linhas]]
+n = 11
+faz = "Runs only the current line."
+porque = "`next` moves one line. Now line 4 has run with the second mark."
+[[linhas]]
+n = 12
+faz = "Shows `total`."
+porque = "6, not 14. The value was right before this line and wrong after it. The defect is here."
+[[linhas]]
+n = 13
+faz = "Leaves the debugger and says which file it runs."
+porque = "You found the line without changing anything in the program."
+
+[quebre]
+intro = "Somebody stopped at line 2 and asked for the value of `total`."
+codigo = '''
+echo 'from average import average; average([8, 6])' > case.py
+python3 -m pdb \
+  -c "break average.py:2" \
+  -c "continue" \
+  -c "p total" \
+  -c "quit" case.py
+'''
+ler = """
+The debugger answers that the name `total` is not defined, with a `NameError`. The program did not break: only the question had no answer.
+
+Line 2 is `total = 0`. The breakpoint stops before it, so `total` has not been born yet.
+"""
+conserto = '''
+echo 'from average import average; average([8, 6])' > case.py
+python3 -m pdb \
+  -c "break average.py:2" \
+  -c "continue" \
+  -c "next" \
+  -c "p total" \
+  -c "quit" case.py
+'''
+porque = "The line where the debugger stops is the **next** one to run. To see its effect, move on with `next` and ask afterwards."
+
+[agora]
+pedido = "`highest.py` should find the highest temperature. With `[-5, -2, -8]`, it shows 0. Reproduce, reduce, locate with the debugger and fix. At the end, run the failing case again, and also a case with positive numbers."
+dica = "Create the file with the defect: `highest = 0` before the loop, and `if t > highest`. The smallest case is a list with one negative temperature. Stop at the line of the `if` and see which value `highest` starts with."
+solucao = '''
+cat > highest.py <<'END'
+def find_highest(temperatures):
+    highest = 0
+    for t in temperatures:
+        if t > highest:
+            highest = t
+    return highest
+END
+python3 -c "from highest import find_highest; print('failure:', find_highest([-5, -2, -8]))"
+python3 -c "from highest import find_highest; print('smallest case:', find_highest([-5]))"
+echo 'from highest import find_highest; find_highest([-5])' > case.py
+python3 -m pdb -c "break highest.py:4" -c "continue" -c "p t, highest" -c "quit" case.py
+cat > highest.py <<'END'
+def find_highest(temperatures):
+    highest = temperatures[0]
+    for t in temperatures:
+        if t > highest:
+            highest = t
+    return highest
+END
+python3 -c "from highest import find_highest; print('cold:', find_highest([-5, -2, -8]))"
+python3 -c "from highest import find_highest; print('warm:', find_highest([21, 30, 25]))"
+'''
+explica = "The debugger showed `(-5, 0)`: the comparison starts with a 0 that is not in the list, and no negative number beats it. Starting from the first temperature solves it. The positive case shows that the fix did not damage what already worked. An empty list would still fail: decide what it should mean."
+
+[lembrar]
+resumo = "Reproduce, reduce, locate, fix, and run the same case again."
+[[lembrar.perguntas]]
+p = "Why does reproducing come before fixing?"
+r = "Because only by repeating the failure can you prove that the fix worked."
+[[lembrar.perguntas]]
+p = "What does reducing the case mean?"
+r = "Taking away data or lines while the failure persists, until you have the smallest example that still fails."
+[[lembrar.perguntas]]
+p = "The program stopped at a breakpoint on line 4. Has line 4 already run?"
+r = "No. It is the next one. `next` runs it."
+[[lembrar.perguntas]]
+p = "How do you open the debugger without a terminal full of `-c`?"
+r = "Run `python3 -m pdb file.py` and type the orders, or put `breakpoint()` on the line where you want to stop. Take that line out afterwards."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: pdb, the debugger"
+url = "https://docs.python.org/3/library/pdb.html"
+apoia = "The orders `break`, `continue`, `next`, `p` and `quit` and the `-c` option."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeller and Hildebrandt (2002), Simplifying and isolating failure-inducing input"
+url = "https://doi.org/10.1109/32.988498"
+apoia = "Reducing the input systematically: in one case, 896 lines of HTML became the single line that caused the failure. DOI 10.1109/32.988498."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "Each closed valve rules out one part of the house"
+como = "Illustration. The pipes with ✓ have been tested and are fine. The one left has the drop."
+alt = "A main pipe with three branches: kitchen and bathroom with a closed valve and a tick; garden with a leaking drop and a magnifying glass"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><circle cx="46" cy="60" r="32" fill="#e6edf3" stroke="#a9b7c6" stroke-width="5"/><g class="move"><path d="M46 60V38" stroke="#c62828" stroke-width="4" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 46 60" to="360 46 60" dur="4s" repeatCount="indefinite"/></g><circle cx="46" cy="60" r="4" fill="#14181d"/><g fill="none" stroke="#6aaeff" stroke-width="14"><path d="M78 60H352"/><path d="M134 60v96M238 60v96M345 60v96"/></g><g stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"><path d="M116 100h36M220 100h36"/></g><path d="M345 86v28" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><g><circle cx="134" cy="172" r="19" fill="#173a30" stroke="#34d399" stroke-width="3"/><circle cx="238" cy="172" r="19" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M125 172l7 8 12-15M229 172l7 8 12-15" fill="none" stroke="#34d399" stroke-width="5"/></g><g class="move"><path d="M345 162q-13 18 0 26 13-8 0-26z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 -4;0 14;0 -4" keyTimes="0;.8;1" dur="2s" repeatCount="indefinite"/></g><circle cx="345" cy="176" r="30" fill="none" stroke="#facc15" stroke-width="6"/><path d="M366 198l20 22" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="134" y="218">kitchen</text><text x="238" y="218">bathroom</text><text x="332" y="244">garden</text></g><text x="24" y="118" font-size="15" fill="#a9b7c6">meter</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "lembrar"
+titulo = "Guesswork stays out; the case stays from start to finish"
+como = "Stages. Read from left to right. Below each one, what happened in this lesson."
+alt = "Four stages: reproduce with 3.33, reduce to two marks, locate at line 4, and fix, running it again"
+spec = '''{"type":"chevrons","title":"","represents":"the path of the investigation","steps":[{"label":"Reproduce","sub":"3.33, not 8.0"},{"label":"Reduce","sub":"only 8 and 6"},{"label":"Locate","sub":"line 4"},{"label":"Fix","sub":"repeat the case"}]}'''

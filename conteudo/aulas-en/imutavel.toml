@@ -1,0 +1,167 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "An immutable object does not change after it is created. To get another value, you create another object, and the old one goes on meaning what it always meant."
+imagine = """
+A theatre ticket says: row C, seat 7. If you change seats, the box office does not scribble on the paper. It prints another ticket, and the person at the door can trust what they read.
+
+If the ticket could change by itself in your pocket, the list of taken seats would no longer match the papers.
+"""
+
+[preveja]
+codigo = '''
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Seat:
+    row: str
+    number: int
+
+old = Seat("C", 7)
+bookings = {old: "Davi"}
+new = replace(old, number=8)
+bookings[new] = bookings.pop(old)
+print(old)
+print(bookings)
+'''
+pergunta = "After the `replace` on line 10, what is the number of `old`: 7 or 8?"
+resposta = "It is still 7. `replace` does not alter the object: it creates another one with the same data, except for what you asked to replace."
+
+[rodar]
+intro = "Watch `old` from beginning to end: it never appears as changed. What changes is the dictionary `bookings`."
+
+[[linhas]]
+n = 1
+faz = "Brings `dataclass` and `replace`."
+porque = "`replace` is the ticket printer: it copies while replacing fields."
+[[linhas]]
+n = 3
+faz = "Asks for a frozen dataclass."
+porque = "`frozen=True` refuses any change of fields after creation and lets the object be used as a dictionary key."
+[[linhas]]
+n = 4
+faz = "Starts the class `Seat`."
+porque = "A seat is defined by its data, not by a history."
+[[linhas]]
+n = 5
+faz = "Declares the row."
+porque = "Text does not change inside, so it suits a frozen object."
+[[linhas]]
+n = 6
+faz = "Declares the number."
+porque = "Numbers do not change inside either."
+[[linhas]]
+n = 8
+faz = "Creates seat C 7."
+porque = "From here on, this object means C 7 for ever."
+[[linhas]]
+n = 9
+faz = "Creates a dictionary with the seat as the key."
+porque = "The dictionary keeps each key in a position worked out from its value. If the key changed, the search would look in the wrong place."
+[[linhas]]
+n = 10
+faz = "Creates an equal seat, but with number 8."
+porque = "The old one stays as it was."
+[[linhas]]
+n = 11
+faz = "Takes the booking out of the old seat and puts it in the new one."
+porque = "`pop` removes the key and returns the value. The change happens in the dictionary, in plain sight."
+[[linhas]]
+n = 12
+faz = "Shows the old seat."
+porque = "It is still C 7."
+[[linhas]]
+n = 13
+faz = "Shows the bookings."
+porque = "Davi is now in C 8."
+
+[quebre]
+intro = "Without `frozen=True`, the same idea fails when the seat is used as a key."
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass
+class Seat:
+    row: str
+    number: int
+
+bookings = {Seat("C", 7): "Davi"}
+print(bookings)
+'''
+ler = """
+`unhashable type` means that Python cannot work out the **hash** of the object. A hash is a number taken from the value, which tells the dictionary where to keep the key.
+
+An ordinary dataclass compares by data, and the data can change. The hash would change with it, and the key would be lost. That is why Python refuses straight away.
+"""
+conserto = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Seat:
+    row: str
+    number: int
+
+bookings = {Seat("C", 7): "Davi"}
+print(bookings[Seat("C", 7)])
+'''
+porque = "Once frozen, the object gets a hash worked out from its fields. A second `Seat(\"C\", 7)`, created on the spot, finds the same booking, because it has the same data and the same hash."
+
+[agora]
+pedido = "Investigate the limit of `frozen`. Create a frozen `Booking` with a `friends` field, a list. Try to replace the field and handle `FrozenInstanceError`. Then try to append a name to the list. What does `frozen` protect, and what does it not?"
+dica = "`FrozenInstanceError` comes from the `dataclasses` module. Replacing the field uses `=`. Appending uses `append` and does not replace the field."
+solucao = '''
+from dataclasses import FrozenInstanceError, dataclass
+
+@dataclass(frozen=True)
+class Booking:
+    name: str
+    friends: list[str]
+
+booking = Booking("Davi", ["Noa"])
+try:
+    booking.friends = []
+except FrozenInstanceError as error:
+    print(error)
+booking.friends.append("Zuri")
+print(booking)
+'''
+explica = "Replacing the field was refused, but the list grew. `frozen` protects the field, not what is inside it. For an object that is immutable all the way through, use immutable fields: a tuple, `tuple[str, ...]`, instead of the list."
+
+[lembrar]
+resumo = "Freeze whatever serves as a key or passes through many hands; to change it, create another."
+[[lembrar.perguntas]]
+p = "Why must a dictionary key not change?"
+r = "Because its position was worked out from the old value. After the change, the search would look in another position."
+[[lembrar.perguntas]]
+p = "What does `replace` return?"
+r = "A new object. If you do not keep the result, nothing changes."
+[[lembrar.perguntas]]
+p = "What is the cost of immutability?"
+r = "Creating an object for each change. It is usually small, but it adds up with large objects or with millions of changes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python standard library: frozen instances"
+url = "https://docs.python.org/3/library/dataclasses.html"
+apoia = "`frozen=True` refuses writes to the fields, `replace` creates another object, and combined with `eq` it generates the hash."
+[[fontes]]
+tipo = "cientifica"
+texto = "Coblenz and others (2017), Glacier: Transitive Class Immutability for Java"
+url = "https://doi.org/10.1109/ICSE.2017.52"
+apoia = "In a study with twenty people, those who used only Java's `final` could not express immutability correctly. Protecting the field does not protect its contents. DOI 10.1109/ICSE.2017.52."
+
+[[visuais]]
+id = "ingressos"
+secao = "imagine"
+titulo = "Changing seats means printing another ticket"
+como = "Illustration. The ticket at the top is not scribbled on. The `replace` arrow leads to a new ticket."
+alt = "A C 7 ticket and an arrow with the word replace to a second ticket C 8; the first one stays whole"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(30 26)"><path d="M0 8q0-8 8-8h144q8 0 8 8v20a10 10 0 0 0 0 20v20q0 8-8 8h-144q-8 0-8-8v-20a10 10 0 0 0 0-20z" fill="#facc15"/><path d="M112 8v60" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><text x="56" y="32" font-size="16" fill="#14181d" text-anchor="middle">Theatre</text><text x="56" y="58" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">C 7</text><text x="135" y="47" font-size="22" fill="#14181d" text-anchor="middle">★</text></g><g transform="translate(210 146)"><path d="M0 8q0-8 8-8h144q8 0 8 8v20a10 10 0 0 0 0 20v20q0 8-8 8h-144q-8 0-8-8v-20a10 10 0 0 0 0-20z" fill="#34d399"/><path d="M112 8v60" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><text x="56" y="32" font-size="16" fill="#14181d" text-anchor="middle">Theatre</text><text x="56" y="58" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">C 8</text><text x="135" y="47" font-size="22" fill="#14181d" text-anchor="middle">★</text></g><path d="M110 110V184H196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M185 177v14l12-7z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 110V184H196"/></circle><text x="120" y="146" font-size="17" fill="#e6edf3" font-family="monospace">replace</text><text x="206" y="70" font-size="16" fill="#a9b7c6">still C 7</text></svg>
+'''
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "What does not change can be a key"
+como = "Matrix. Each row is a type. The mark says whether it can change and whether it can be a dictionary key."
+alt = "List and ordinary dataclass change and cannot be keys; a tuple of texts and a frozen dataclass do not change and can"
+spec = '''{"type":"matrix","title":"","represents":"change and key","width":460,"labelWidth":190,"rows":["List","plain dataclass","Tuple of texts","frozen dataclass"],"cols":["Changes","Is a key"],"cells":{"List|Changes":"yes","plain dataclass|Changes":"yes","Tuple of texts|Is a key":"yes","frozen dataclass|Is a key":"yes"},"values":{"yes":"consumer"},"legend":{"yes":"yes; empty means no"}}'''

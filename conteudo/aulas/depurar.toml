@@ -1,0 +1,195 @@
+minutos = 18
+conferido = "2026-12-26"
+linguagem = "shell"
+ideia = "Para achar um defeito, repita a falha, diminua o caso até o menor que ainda falha e só então olhe os valores por dentro com o depurador."
+imagine = """
+A conta de água dobrou, e há um vazamento em algum lugar da casa. Quebrar uma parede por palpite custa caro. Quem entende fecha um registro de cada vez e olha o relógio. Se ele ainda gira com a cozinha fechada, a cozinha está inocente.
+
+Cada registro fechado diminui a parte que precisa ser examinada. Na parede certa, abre-se um buraco pequeno. O **depurador** é esse buraco: ele para o programa em uma linha e deixa você olhar.
+"""
+preparo = '''
+cat > media.py <<'FIM'
+def media(notas):
+    soma = 0
+    for nota in notas:
+        soma = nota
+    return soma / len(notas)
+
+if __name__ == "__main__":
+    print(media([8, 6, 10]))
+FIM
+'''
+
+[preveja]
+intro = "Esta aula roda no terminal. O arquivo `media.py`, que você pode abrir logo abaixo, deveria dar 8.0 para as notas 8, 6 e 10. `python3 -c` roda um código curto escrito ali mesmo. No Windows, o comando pode ser `python`."
+codigo = '''
+python3 media.py
+python3 -c "from media import media; print(media([8]))"
+python3 -c "from media import media; print(media([8, 6]))"
+echo 'from media import media; media([8, 6])' > caso.py
+python3 -m pdb \
+  -c "break media.py:4" \
+  -c "continue" \
+  -c "p nota, soma" \
+  -c "continue" \
+  -c "p nota, soma" \
+  -c "next" \
+  -c "p soma" \
+  -c "quit" caso.py
+'''
+pergunta = "Na última consulta, `p soma`, as notas 8 e 6 já passaram pela linha 4. Quanto vale `soma`: 6, 8 ou 14?"
+resposta = "Vale 6. Deveria valer 14. Antes da linha 4, `soma` era 8; depois dela, virou 6. A linha 4 troca o valor em vez de somar: falta o `soma +`."
+
+[rodar]
+intro = "Leia a saída em três partes. 3.33 é a falha repetida. 8.0 e 3.0 são os casos menores: com uma nota dá certo, com duas não. As linhas depois de `Breakpoint` são os valores vistos por dentro."
+
+[[linhas]]
+n = 1
+faz = "**Reproduz.** Roda o programa e mostra o resultado errado."
+porque = "Sem repetir a falha, você não teria como saber se consertou. O esperado era 8.0."
+[[linhas]]
+n = 2
+faz = "**Reduz.** Testa com uma nota só."
+porque = "8.0 está certo. Então a divisão e o começo da conta funcionam."
+[[linhas]]
+n = 3
+faz = "Testa com duas notas."
+porque = "3.0 está errado, o certo seria 7.0. Este é o menor caso que falha, e o defeito precisa de uma segunda nota."
+[[linhas]]
+n = 4
+faz = "Guarda o menor caso em um arquivo."
+porque = "O depurador vai rodar esse arquivo, e o caso fica salvo para conferir o conserto."
+[[linhas]]
+n = 5
+faz = "**Localiza.** Abre o `pdb`, o depurador que vem com o Python."
+porque = "A barra no fim diz que o comando continua na linha de baixo. Cada `-c` é uma ordem que você digitaria."
+[[linhas]]
+n = 6
+faz = "Marca uma parada na linha 4 de `media.py`."
+porque = "Essa marca se chama **ponto de parada**, em inglês breakpoint. É a linha que mexe em `soma`."
+[[linhas]]
+n = 7
+faz = "Roda até a parada."
+porque = "O programa para **antes** de executar a linha 4."
+[[linhas]]
+n = 8
+faz = "Mostra `nota` e `soma`."
+porque = "`(8, 0)`: primeira nota, soma vazia. Está certo."
+[[linhas]]
+n = 9
+faz = "Continua até a próxima parada."
+porque = "A mesma linha, na volta seguinte do laço."
+[[linhas]]
+n = 10
+faz = "Mostra os dois valores de novo."
+porque = "`(6, 8)`: a primeira nota foi guardada. Ainda está certo."
+[[linhas]]
+n = 11
+faz = "Executa só a linha atual."
+porque = "`next` anda uma linha. Agora a linha 4 rodou com a segunda nota."
+[[linhas]]
+n = 12
+faz = "Mostra `soma`."
+porque = "6, e não 14. O valor estava certo antes desta linha e errado depois. O defeito está nela."
+[[linhas]]
+n = 13
+faz = "Sai do depurador e diz qual arquivo ele roda."
+porque = "Você achou a linha sem mudar nada no programa."
+
+[quebre]
+intro = "Alguém parou na linha 2 e pediu o valor de `soma`."
+codigo = '''
+echo 'from media import media; media([8, 6])' > caso.py
+python3 -m pdb \
+  -c "break media.py:2" \
+  -c "continue" \
+  -c "p soma" \
+  -c "quit" caso.py
+'''
+ler = """
+O depurador responde que o nome `soma` não está definido, com um `NameError`. O programa não quebrou: só a pergunta não tinha resposta.
+
+A linha 2 é `soma = 0`. O ponto de parada para antes dela, então `soma` ainda não nasceu.
+"""
+conserto = '''
+echo 'from media import media; media([8, 6])' > caso.py
+python3 -m pdb \
+  -c "break media.py:2" \
+  -c "continue" \
+  -c "next" \
+  -c "p soma" \
+  -c "quit" caso.py
+'''
+porque = "A linha mostrada pelo depurador é a **próxima** a rodar. Para ver o efeito dela, ande com `next` e pergunte depois."
+
+[agora]
+pedido = "`maior.py` deveria achar a maior temperatura. Com `[-5, -2, -8]`, mostra 0. Reproduza, reduza, localize com o depurador e conserte. No fim, rode de novo o caso que falhava e um caso com números positivos."
+dica = "Crie o arquivo com o defeito: `maior = 0` antes do laço, e `if t > maior`. O menor caso é uma lista com uma temperatura negativa. Pare na linha do `if` e veja com que valor `maior` começa."
+solucao = '''
+cat > maior.py <<'FIM'
+def achar_maior(temperaturas):
+    maior = 0
+    for t in temperaturas:
+        if t > maior:
+            maior = t
+    return maior
+FIM
+python3 -c "from maior import achar_maior; print('falha:', achar_maior([-5, -2, -8]))"
+python3 -c "from maior import achar_maior; print('menor caso:', achar_maior([-5]))"
+echo 'from maior import achar_maior; achar_maior([-5])' > caso.py
+python3 -m pdb -c "break maior.py:4" -c "continue" -c "p t, maior" -c "quit" caso.py
+cat > maior.py <<'FIM'
+def achar_maior(temperaturas):
+    maior = temperaturas[0]
+    for t in temperaturas:
+        if t > maior:
+            maior = t
+    return maior
+FIM
+python3 -c "from maior import achar_maior; print('frio:', achar_maior([-5, -2, -8]))"
+python3 -c "from maior import achar_maior; print('calor:', achar_maior([21, 30, 25]))"
+'''
+explica = "O depurador mostrou `(-5, 0)`: a comparação começa com um 0 que não está na lista, e nenhum negativo passa dele. Começar pela primeira temperatura resolve. O caso positivo mostra que o conserto não estragou o que já funcionava. Uma lista vazia ainda falharia: decida o que ela deve significar."
+
+[lembrar]
+resumo = "Reproduza, reduza, localize, conserte e rode de novo o mesmo caso."
+[[lembrar.perguntas]]
+p = "Por que reproduzir vem antes de consertar?"
+r = "Porque só repetindo a falha você consegue provar que o conserto funcionou."
+[[lembrar.perguntas]]
+p = "O que quer dizer reduzir o caso?"
+r = "Tirar dados ou linhas enquanto a falha continuar, até ficar o menor exemplo que ainda falha."
+[[lembrar.perguntas]]
+p = "O programa parou em um ponto de parada na linha 4. A linha 4 já rodou?"
+r = "Não. Ela é a próxima. `next` a executa."
+[[lembrar.perguntas]]
+p = "Como abrir o depurador sem o terminal cheio de `-c`?"
+r = "Rode `python3 -m pdb arquivo.py` e digite as ordens, ou ponha `breakpoint()` na linha em que quer parar. Tire essa linha depois."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: pdb, o depurador"
+url = "https://docs.python.org/pt-br/3/library/pdb.html"
+apoia = "As ordens `break`, `continue`, `next`, `p` e `quit` e a opção `-c`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Zeller e Hildebrandt (2002), Simplifying and isolating failure-inducing input"
+url = "https://doi.org/10.1109/32.988498"
+apoia = "Reduzir a entrada de forma sistemática: em um caso, 896 linhas de HTML viraram a única linha que causava a falha. DOI 10.1109/32.988498."
+
+[[visuais]]
+id = "registros"
+secao = "imagine"
+titulo = "Cada registro fechado elimina uma parte da casa"
+como = "Ilustração. Os canos com ✓ foram testados e estão bons. O que sobrou tem a gota."
+alt = "Um cano principal com três ramos: cozinha e banheiro com registro fechado e marca de certo; quintal com uma gota vazando e uma lupa"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><circle cx="46" cy="60" r="32" fill="#e6edf3" stroke="#a9b7c6" stroke-width="5"/><g class="move"><path d="M46 60V38" stroke="#c62828" stroke-width="4" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" from="0 46 60" to="360 46 60" dur="4s" repeatCount="indefinite"/></g><circle cx="46" cy="60" r="4" fill="#14181d"/><g fill="none" stroke="#6aaeff" stroke-width="14"><path d="M78 60H352"/><path d="M134 60v96M238 60v96M345 60v96"/></g><g stroke="#fb8b8b" stroke-width="7" stroke-linecap="round"><path d="M116 100h36M220 100h36"/></g><path d="M345 86v28" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><g><circle cx="134" cy="172" r="19" fill="#173a30" stroke="#34d399" stroke-width="3"/><circle cx="238" cy="172" r="19" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M125 172l7 8 12-15M229 172l7 8 12-15" fill="none" stroke="#34d399" stroke-width="5"/></g><g class="move"><path d="M345 162q-13 18 0 26 13-8 0-26z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 -4;0 14;0 -4" keyTimes="0;.8;1" dur="2s" repeatCount="indefinite"/></g><circle cx="345" cy="176" r="30" fill="none" stroke="#facc15" stroke-width="6"/><path d="M366 198l20 22" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><g font-size="17" fill="#e6edf3" text-anchor="middle"><text x="134" y="218">cozinha</text><text x="238" y="218">banheiro</text><text x="332" y="244">quintal</text></g><text x="24" y="118" font-size="15" fill="#a9b7c6">relógio</text></svg>
+'''
+[[visuais]]
+id = "etapas"
+secao = "lembrar"
+titulo = "O palpite fica de fora; o caso fica do começo ao fim"
+como = "Etapas. Leia da esquerda para a direita. Embaixo de cada uma, o que aconteceu nesta aula."
+alt = "Quatro etapas: reproduzir com 3.33, reduzir para duas notas, localizar na linha 4 e consertar rodando de novo"
+spec = '''{"type":"chevrons","title":"","represents":"o caminho da investigação","steps":[{"label":"Reproduzir","sub":"3.33, não 8.0"},{"label":"Reduzir","sub":"só 8 e 6"},{"label":"Localizar","sub":"linha 4"},{"label":"Consertar","sub":"e repetir o caso"}]}'''

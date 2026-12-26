@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Se falta uma configuração obrigatória, o programa deve parar no começo e dizer o que falta. Inventar um valor só empurra o problema para mais longe."
+imagine = """
+Antes de sair do cais, a responsável por um barco confere a lista: coletes, combustível, rádio. Se faltam coletes, o barco não sai. É um incômodo pequeno, em terra firme, com tempo para resolver.
+
+Anotar "coletes: ok" para não atrasar seria um remendo. O problema continuaria lá e apareceria no meio do rio.
+"""
+
+[preveja]
+intro = "Uma cooperativa de café guarda em um dicionário a **configuração**, os valores que mudam de um lugar para outro sem mudar o código. Um deles sumiu."
+codigo = '''
+OBRIGATORIAS = ["preco_kg", "moeda"]
+
+def carregar(config):
+    faltam = [nome for nome in OBRIGATORIAS if nome not in config]
+    if faltam:
+        raise ValueError(f"falta configurar: {faltam}")
+    return config
+
+try:
+    config = carregar({"moeda": "R$"})
+    print("Caixa aberto")
+except ValueError as erro:
+    print(f"Caixa fechado. {erro}")
+'''
+pergunta = "Falta o preço do quilo. O que aparece: `Caixa aberto`, `Caixa fechado...` ou uma venda com preço 0?"
+resposta = "Aparece `Caixa fechado. falta configurar: ['preco_kg']`. Nenhuma venda chegou a acontecer, e a mensagem já diz qual linha da configuração completar."
+
+[rodar]
+intro = "Na linha 10, o programa salta para a linha 12. `Caixa aberto` não aparece. A caixa `config` também não: um valor incompleto não chegou ao resto do programa."
+
+[[linhas]]
+n = 1
+faz = "Lista os nomes que não podem faltar."
+porque = "A regra fica visível em um lugar só. Letras maiúsculas avisam que o valor não muda durante o programa."
+[[linhas]]
+n = 3
+faz = "Define a função que confere a configuração."
+porque = "Ela é chamada uma vez, antes de qualquer trabalho."
+[[linhas]]
+n = 4
+faz = "Monta a lista do que falta."
+porque = "Junta todas as faltas de uma vez. Assim a pessoa não corrige uma por uma, rodando de novo a cada vez."
+[[linhas]]
+n = 5
+faz = "Pergunta se falta alguma coisa."
+porque = "Lista vazia vale como falso."
+[[linhas]]
+n = 6
+faz = "Para e diz os nomes que faltam."
+porque = "A mensagem mostra o nome, não o valor. Uma configuração pode conter senha."
+[[linhas]]
+n = 7
+faz = "Devolve a configuração conferida."
+porque = "Quem recebe pode confiar que os dois nomes existem."
+[[linhas]]
+n = 9
+faz = "Abre o trecho em que a recusa é esperada."
+porque = "Aqui há um lugar único para decidir o que fazer."
+[[linhas]]
+n = 10
+faz = "Tenta carregar uma configuração sem o preço."
+porque = "A falha acontece no começo, antes da primeira venda."
+[[linhas]]
+n = 11
+faz = "Diria que o caixa abriu."
+porque = "É pulada, porque a conferência não passou."
+[[linhas]]
+n = 12
+faz = "Recebe o erro."
+porque = "Tratar aqui não é esconder: o programa não segue como se estivesse tudo bem."
+[[linhas]]
+n = 13
+faz = "Mostra que o caixa não abriu e o motivo."
+porque = "Quem lê sabe o que falta e onde mexer."
+
+[quebre]
+intro = 'Para o programa "não quebrar", alguém pôs 0 no lugar do preço que falta.'
+codigo = '''
+config = {"moeda": "R$"}
+preco = config.get("preco_kg", 0)
+total = 0
+for quilos in [2, 5, 1]:
+    total = total + quilos * preco
+print(f"Vendas do dia: {config['moeda']} {total:.2f}")
+'''
+ler = """
+Não há mensagem de erro. O café saiu, 8 quilos ao todo, e o relatório diz `R$ 0.00`.
+
+O defeito está na linha 2, mas só aparece no fim do dia, quando alguém estranha o total. O 0 inventado parece um preço de verdade para todas as linhas depois dele.
+"""
+conserto = '''
+config = {"moeda": "R$"}
+try:
+    if "preco_kg" not in config:
+        raise ValueError("falta configurar: preco_kg")
+    total = 0
+    for quilos in [2, 5, 1]:
+        total = total + quilos * config["preco_kg"]
+    print(f"Vendas do dia: {config['moeda']} {total:.2f}")
+except ValueError as erro:
+    print(f"Caixa fechado. {erro}")
+'''
+porque = "O programa não sabe o preço, e 0 é uma resposta errada, não uma resposta ausente. Falhar cedo não conserta a configuração. Deixa o defeito perto da causa, onde é mais barato achar."
+
+[agora]
+pedido = 'Nem tudo é obrigatório. Escreva `carregar(config)` com `preco_kg` obrigatório e `cor_do_recibo` opcional, com padrão `"preto"`. Recuse também preço que não seja maior que zero. Quando o padrão for usado, avise na tela. Teste com três configurações: completa, sem cor e com preço 0.'
+dica = "A pergunta que separa os dois casos: se eu usar um valor que ninguém escolheu, alguém sai prejudicado? Cor errada, não. Preço errado, sim."
+solucao = '''
+def carregar(config):
+    if "preco_kg" not in config:
+        raise ValueError("falta configurar: preco_kg")
+    if config["preco_kg"] <= 0:
+        raise ValueError("preco_kg deve ser maior que zero")
+    if "cor_do_recibo" not in config:
+        print("Aviso: cor_do_recibo não definida, usando preto")
+    return {"preco_kg": config["preco_kg"], "cor": config.get("cor_do_recibo", "preto")}
+
+casos = [{"preco_kg": 40, "cor_do_recibo": "azul"}, {"preco_kg": 40}, {"preco_kg": 0}]
+for caso in casos:
+    try:
+        print(f"Pronto: {carregar(caso)}")
+    except ValueError as erro:
+        print(f"Caixa fechado. {erro}")
+'''
+explica = "Um padrão é legítimo quando foi uma decisão, serve para todo mundo e fica visível. Ele vira remendo quando está ali só para o erro não aparecer."
+
+[lembrar]
+resumo = "Obrigatório que falta para o programa no começo, com o nome do que falta."
+[[lembrar.perguntas]]
+p = "Por que conferir a configuração no começo, e não na hora de usar?"
+r = "Porque a hora de usar pode ser no meio do trabalho, ou só no dia em que algo raro acontece. No começo, nada foi feito ainda."
+[[lembrar.perguntas]]
+p = "Quando um valor padrão é aceitável?"
+r = "Quando o item é opcional, o padrão foi escolhido de propósito e usá-lo não engana ninguém."
+[[lembrar.perguntas]]
+p = 'Como responder a "é melhor continuar do que parar"?'
+r = "Continuar é bom quando o resultado ainda é verdadeiro. Com um valor inventado, o programa continua a produzir resultados errados."
+[[lembrar.perguntas]]
+p = "O que a mensagem de falha deve mostrar?"
+r = "O nome da configuração e a regra. Nunca o valor de uma senha."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shore (2004), Fail fast"
+url = "https://doi.org/10.1109/ms.2004.1331296"
+apoia = "Construir o programa para falhar cedo não reduz o número de defeitos de início, mas torna a maioria deles mais rápida de achar. DOI 10.1109/ms.2004.1331296."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu e outros (2013), Do not blame users for misconfigurations"
+url = "https://doi.org/10.1145/2517349.2522727"
+apoia = "Erros de configuração são uma das principais causas de falha, e cabe também a quem programa tratá-los bem. DOI 10.1145/2517349.2522727."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu e outros (2016), Early Detection of Configuration Errors to Reduce Failure Damage"
+url = "https://www.usenix.org/conference/osdi16/technical-sessions/presentation/xu"
+apoia = "Vários sistemas maduros e muito usados não conferem configurações críticas ao iniciar, e o erro só aparece depois, com dano maior."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação de Python: o método get dos dicionários"
+url = "https://docs.python.org/pt-br/3/library/stdtypes.html"
+apoia = "`get` devolve o padrão quando a chave não existe, sem gerar erro."
+
+[[visuais]]
+id = "cais"
+secao = "imagine"
+titulo = "Sem coletes, o barco fica no cais"
+como = "Ilustração. A lista é a conferência do começo. O item com ✗ impede a saída, e a corda continua presa."
+alt = "Um barco amarrado ao cais ao lado de uma lista com combustível e rádio marcados e coletes com um x"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 196q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v64H0z" fill="#1f3d63"/><rect x="0" y="172" width="112" height="16" fill="#8a5a35"/><path d="M18 188v56M88 188v56" stroke="#6b4426" stroke-width="12"/><path d="M96 172v-22" stroke="#a9b7c6" stroke-width="10" stroke-linecap="round"/><g class="move"><path d="M136 168h232l-26 44H160z" fill="#fb8b8b"/><path d="M142 178h220" stroke="#fff" stroke-width="4"/><path d="M190 168v-36h84l18 36z" fill="#e6edf3"/><rect x="202" y="142" width="22" height="16" rx="2" fill="#6aaeff"/><rect x="234" y="142" width="22" height="16" rx="2" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="3.2s" repeatCount="indefinite"/></g><path d="M96 154q20 26 48 18" fill="none" stroke="#facc15" stroke-width="4"/><rect x="236" y="12" width="152" height="108" rx="6" fill="#f3ead2"/><rect x="288" y="4" width="48" height="16" rx="4" fill="#a9b7c6"/><g font-size="16" fill="#1d2630"><text x="272" y="46">combustível</text><text x="272" y="74">rádio</text><text x="272" y="102" font-weight="700">coletes</text></g><path d="M248 41l5 6 9-12M248 69l5 6 9-12" fill="none" stroke="#15803d" stroke-width="4"/><path d="M249 91l11 11M260 91l-11 11" stroke="#c62828" stroke-width="4"/><g font-size="17" fill="#fb8b8b" font-weight="700"><text x="20" y="60">não sai</text></g><text x="20" y="84" font-size="16" fill="#a9b7c6">falta: coletes</text></svg>
+'''
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "Só o que é opcional pode ter um valor pronto"
+como = "Fluxo. Comece no alto. O caminho da esquerda para o programa; o da direita segue e avisa."
+alt = "Falta um valor leva à pergunta se é obrigatório; sim leva a parar e dizer o nome; não leva a usar o padrão e avisar"
+spec = '''{"title":"","represents":"o que fazer quando falta um valor","layout":"flow","tipos":{"source":"Situação","decision":"Pergunta","risk":"Parada","gold":"Continuação"},"nodes":[{"id":"f","label":"Falta um valor","sub":"na configuração","kind":"source","col":0,"icon":false},{"id":"o","label":"É obrigatório?","sub":"errar prejudica alguém?","kind":"decision","col":1,"icon":false},{"id":"p","label":"raise","sub":"diz o nome que falta","kind":"risk","col":2,"icon":false},{"id":"u","label":"Usa o padrão","sub":"e avisa na tela","kind":"gold","col":2,"icon":false}],"edges":[{"from":"f","to":"o","label":"pergunte"},{"from":"o","to":"p","label":"sim"},{"from":"o","to":"u","label":"não"}]}'''

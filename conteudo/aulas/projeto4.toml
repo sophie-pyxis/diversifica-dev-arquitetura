@@ -1,0 +1,230 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fila chama primeiro quem tem a menor prioridade em número e, no empate, quem chegou antes. Os testes provam as duas regras."
+imagine = """
+Na recepção do Posto Jatobá, que é fictício, há duas senhas. A senha 1 é de quem tem hora marcada. A senha 2 é de quem veio sem marcar. Quem tem a senha 1 é chamado antes. Entre duas pessoas com a mesma senha, vale a ordem de chegada.
+
+Este critério foi inventado para a aula. Ele organiza uma recepção e não decide urgência médica. Em um serviço de verdade, a regra vem de profissionais de saúde e de normas, e o programa só a executa.
+"""
+
+[preveja]
+codigo = '''
+from heapq import heappop, heappush
+
+class Fila:
+    def __init__(self) -> None:
+        self._itens: list[tuple[int, int, str]] = []
+        self._chegadas = 0
+    def entrar(self, nome: str, prioridade: int) -> None:
+        self._chegadas = self._chegadas + 1
+        heappush(self._itens, (prioridade, self._chegadas, nome))
+    def chamar(self) -> str:
+        return heappop(self._itens)[2]
+
+fila = Fila()
+for nome, prioridade in [("Téo", 2), ("Íris", 1), ("Caio", 2), ("Bia", 1)]:
+    fila.entrar(nome, prioridade)
+print([fila.chamar() for vez in range(4)])
+'''
+pergunta = "Téo chegou primeiro, com a senha 2. Quem é chamado primeiro: Téo, Íris ou Bia?"
+resposta = "Íris. Ela e Bia têm a senha 1, e Íris chegou antes. Depois vêm Bia, Téo e Caio."
+
+[rodar]
+intro = "Acompanhe `nome` e `prioridade` a cada volta. A caixa `fila` mostra só `<Fila>`: o que está dentro aparece na ordem da última linha da tela."
+
+[[linhas]]
+n = 1
+faz = "Traz duas funções do módulo `heapq`."
+porque = "Elas mantêm uma lista arrumada como **heap**, em que o menor item está sempre na posição 0."
+[[linhas]]
+n = 3
+faz = "Começa a classe `Fila`."
+porque = "Ela tem uma lista dentro. Não herda de `list`, então ninguém fura a fila com `insert`."
+[[linhas]]
+n = 4
+faz = "Define a criação."
+porque = "`-> None` diz que o método não devolve valor."
+[[linhas]]
+n = 5
+faz = "Cria a lista vazia de tuplas."
+porque = "Cada tupla guarda prioridade, número de chegada e nome, nessa ordem."
+[[linhas]]
+n = 6
+faz = "Começa a contar as chegadas."
+porque = "É o que vai resolver os empates."
+[[linhas]]
+n = 7
+faz = "Define a entrada na fila."
+porque = "Quem chama informa só o nome e a prioridade."
+[[linhas]]
+n = 8
+faz = "Soma 1 às chegadas."
+porque = "Cada pessoa recebe um número que não se repete."
+[[linhas]]
+n = 9
+faz = "Guarda a tupla no lugar certo do heap."
+porque = "Tuplas são comparadas da esquerda para a direita: primeiro a prioridade e, no empate, a chegada."
+[[linhas]]
+n = 10
+faz = "Define a chamada da próxima pessoa."
+porque = "Este esqueleto não trata a fila vazia. O desafio cuida disso."
+[[linhas]]
+n = 11
+faz = "Tira a menor tupla e devolve o nome."
+porque = "O nome está na posição 2 da tupla."
+[[linhas]]
+n = 13
+faz = "Cria a fila."
+porque = "Um posto pode ter várias filas, e cada uma conta as próprias chegadas."
+[[linhas]]
+n = 14
+faz = "Percorre quatro chegadas."
+porque = "As senhas vêm misturadas de propósito."
+[[linhas]]
+n = 15
+faz = "Põe cada pessoa na fila."
+porque = "O heap se arruma a cada entrada."
+[[linhas]]
+n = 16
+faz = "Chama quatro vezes e mostra a ordem."
+porque = "É a prova visível das duas regras."
+
+[quebre]
+intro = "Alguém achou o número de chegada desnecessário e guardou só prioridade e nome."
+codigo = '''
+from heapq import heappop, heappush
+
+itens: list[tuple[int, str]] = []
+for nome, prioridade in [("Téo", 2), ("Íris", 1), ("Caio", 2)]:
+    heappush(itens, (prioridade, nome))
+print([heappop(itens)[1] for vez in range(3)])
+'''
+ler = """
+Não há erro, e a senha 1 foi respeitada. Mas Caio passou na frente de Téo, que chegou antes.
+
+Com a prioridade empatada, a tupla compara o próximo campo, que agora é o nome. A fila virou ordem alfabética. Com a mesma senha, quem se chama Zilda esperaria mais do que os outros, e ninguém saberia explicar por quê.
+"""
+conserto = '''
+from heapq import heappop, heappush
+
+itens: list[tuple[int, int, str]] = []
+chegada = 0
+for nome, prioridade in [("Téo", 2), ("Íris", 1), ("Caio", 2)]:
+    chegada = chegada + 1
+    heappush(itens, (prioridade, chegada, nome))
+print([heappop(itens)[2] for vez in range(3)])
+'''
+porque = "O número de chegada nunca empata, então a comparação para ali e o nome não entra na decisão. Este é um defeito que só um teste com empate revela."
+
+[agora]
+pedido = "Monte a versão completa. Use um `Enum` para a senha e uma dataclass congelada para a pessoa. A fila deve responder a `len`, e chamar com a fila vazia deve lançar o seu próprio erro, `FilaVazia`. Escreva três testes: prioridade, empate e fila vazia."
+dica = "Guarde na tupla `senha.value`, o número de chegada e a pessoa. Escreva os testes antes da classe. Em um projeto, o `pytest` acha as funções `test_`; aqui, um laço as chama."
+solucao = '''
+from dataclasses import dataclass
+from enum import Enum
+from heapq import heappop, heappush
+
+class Senha(Enum):
+    COM_HORA = 1
+    SEM_HORA = 2
+
+@dataclass(frozen=True)
+class Pessoa:
+    nome: str
+    senha: Senha
+
+class FilaVazia(Exception):
+    pass
+
+class Fila:
+    def __init__(self) -> None:
+        self._itens: list[tuple[int, int, Pessoa]] = []
+        self._chegadas = 0
+
+    def __len__(self) -> int:
+        return len(self._itens)
+
+    def entrar(self, pessoa: Pessoa) -> None:
+        self._chegadas = self._chegadas + 1
+        heappush(self._itens, (pessoa.senha.value, self._chegadas, pessoa))
+
+    def chamar(self) -> Pessoa:
+        if not self._itens:
+            raise FilaVazia("ninguém está esperando")
+        return heappop(self._itens)[2]
+
+def ordem_de_chamada(chegadas: list[tuple[str, Senha]]) -> list[str]:
+    fila = Fila()
+    for nome, senha in chegadas:
+        fila.entrar(Pessoa(nome, senha))
+    return [fila.chamar().nome for vez in range(len(fila))]
+
+def test_hora_marcada_passa_antes() -> None:
+    chegadas = [("Téo", Senha.SEM_HORA), ("Íris", Senha.COM_HORA)]
+    assert ordem_de_chamada(chegadas) == ["Íris", "Téo"]
+
+def test_empate_segue_a_chegada() -> None:
+    chegadas = [("Téo", Senha.SEM_HORA), ("Caio", Senha.SEM_HORA)]
+    assert ordem_de_chamada(chegadas) == ["Téo", "Caio"]
+
+def test_fila_vazia_avisa() -> None:
+    try:
+        Fila().chamar()
+    except FilaVazia:
+        return
+    raise AssertionError("deveria ter avisado")
+
+for teste in [test_hora_marcada_passa_antes, test_empate_segue_a_chegada, test_fila_vazia_avisa]:
+    teste()
+    print(f"passou: {teste.__name__}")
+'''
+explica = "Os três testes passam, e os nomes contam as regras. A senha é uma opção fechada, a pessoa não muda depois de entrar, e só dois métodos mexem na fila. Tire o número de chegada da tupla e rode de novo: com a senha empatada, a tupla tentaria comparar duas pessoas, e o Python pararia com `TypeError`. O teste de empate pega o engano."
+
+[lembrar]
+resumo = "Prioridade primeiro, chegada no empate, e um teste para cada regra."
+[[lembrar.perguntas]]
+p = "Por que um heap em vez de ordenar a lista a cada chegada?"
+r = "O heap mantém o menor à mão com pouco trabalho por entrada e por saída. Para uma fila pequena, ordenar também serviria. A diferença aparece quando há muita gente."
+[[lembrar.perguntas]]
+p = "Que problema esta regra ainda tem?"
+r = "Se chegar gente com a senha 1 sem parar, quem tem a senha 2 pode nunca ser chamado. Uma saída é alternar as senhas ou melhorar a prioridade de quem espera há muito tempo. Quem decide é o serviço, não o programa."
+[[lembrar.perguntas]]
+p = "Por que `Fila` guarda a lista em vez de herdar de `list`?"
+r = "Para que só existam as ações permitidas. Com herança, `insert` e `sort` deixariam qualquer código quebrar a ordem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca padrão do Python: heapq (página em inglês; o site tem menu de idiomas)"
+url = "https://docs.python.org/3/library/heapq.html"
+apoia = "O menor item fica na posição 0, e um contador de entrada na tupla resolve os empates de prioridade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cobham (1954), Priority Assignment in Waiting Line Problems"
+url = "https://doi.org/10.1287/opre.2.1.70"
+apoia = "Um estudo de filas em que a posição depende de uma prioridade, e não da hora de chegada, com o cálculo do tempo médio de espera. DOI 10.1287/opre.2.1.70."
+
+[[visuais]]
+id = "recepcao"
+secao = "imagine"
+titulo = "Duas senhas, uma ordem de chamada"
+como = "Ilustração. As pessoas estão na ordem em que chegaram. O número no alto é a senha, e a seta mostra quem é chamada primeiro."
+alt = "Téo, Íris, Caio e Bia esperam em fila com as senhas 2, 1, 2 e 1; uma seta sai de Íris até o balcão"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="188" width="400" height="62" rx="0" fill="#22303d"/><rect x="14" y="124" width="74" height="66" rx="8" fill="#33465a" stroke="#a9b7c6" stroke-width="2"/><text x="51" y="164" font-size="15" fill="#e6edf3" text-anchor="middle">balcão</text><circle cx="140" cy="132" r="14" fill="#6aaeff"/><path d="M118 188q0-38 22-38t22 38z" fill="#6aaeff"/><text x="140" y="214" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Téo</text><rect x="125" y="78" width="30" height="32" rx="4" fill="#f3ead2" stroke="#a9b7c6" stroke-width="3"/><text x="140" y="101" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">2</text><circle cx="208" cy="132" r="14" fill="#f472b6"/><path d="M186 188q0-38 22-38t22 38z" fill="#f472b6"/><text x="208" y="214" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Íris</text><rect x="193" y="78" width="30" height="32" rx="4" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="208" y="101" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">1</text><circle cx="276" cy="132" r="14" fill="#34d399"/><path d="M254 188q0-38 22-38t22 38z" fill="#34d399"/><text x="276" y="214" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Caio</text><rect x="261" y="78" width="30" height="32" rx="4" fill="#f3ead2" stroke="#a9b7c6" stroke-width="3"/><text x="276" y="101" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">2</text><circle cx="344" cy="132" r="14" fill="#c084fc"/><path d="M322 188q0-38 22-38t22 38z" fill="#c084fc"/><text x="344" y="214" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Bia</text><rect x="329" y="78" width="30" height="32" rx="4" fill="#f3ead2" stroke="#facc15" stroke-width="3"/><text x="344" y="101" font-size="19" fill="#1d2630" text-anchor="middle" font-weight="700">1</text><path d="M208 70V40H51V108" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 101h14l-7 12z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M208 70V40H51V108"/></circle><text x="276" y="46" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">primeira</text><text x="234" y="240" font-size="15" fill="#a9b7c6" text-anchor="middle">ordem de chegada →</text></svg>
+'''
+[[visuais]]
+id = "cruzamento"
+secao = "rodar"
+titulo = "A senha muda a ordem; o empate não"
+como = "Linhas. À esquerda, a ordem de chegada. À direita, a ordem de chamada. Linhas da mesma senha nunca se cruzam."
+alt = "Téo vai do 1º para o 3º lugar, Íris do 2º para o 1º, Caio do 3º para o 4º e Bia do 4º para o 2º"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><text x="82" y="32" font-size="17" fill="#a9b7c6" text-anchor="middle">chegada</text><text x="318" y="32" font-size="17" fill="#a9b7c6" text-anchor="middle">chamada</text><path d="M138 72C200 72 200 172 262 172" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 172C200 172 200 222 262 222" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 122C200 122 200 72 262 72" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 222C200 222 200 122 262 122" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="53" width="112" height="38" rx="8" fill="#1c2f4a" stroke="#6aaeff" stroke-width="2"/><text x="82" y="78" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Téo (2)</text><rect x="26" y="103" width="112" height="38" rx="8" fill="#3f3618" stroke="#facc15" stroke-width="2"/><text x="82" y="128" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Íris (1)</text><rect x="26" y="153" width="112" height="38" rx="8" fill="#1c2f4a" stroke="#6aaeff" stroke-width="2"/><text x="82" y="178" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Caio (2)</text><rect x="26" y="203" width="112" height="38" rx="8" fill="#3f3618" stroke="#facc15" stroke-width="2"/><text x="82" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4. Bia (1)</text><rect x="262" y="53" width="112" height="38" rx="8" fill="#3f3618" stroke="#facc15" stroke-width="2"/><text x="318" y="78" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Íris (1)</text><rect x="262" y="103" width="112" height="38" rx="8" fill="#3f3618" stroke="#facc15" stroke-width="2"/><text x="318" y="128" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Bia (1)</text><rect x="262" y="153" width="112" height="38" rx="8" fill="#1c2f4a" stroke="#6aaeff" stroke-width="2"/><text x="318" y="178" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Téo (2)</text><rect x="262" y="203" width="112" height="38" rx="8" fill="#1c2f4a" stroke="#6aaeff" stroke-width="2"/><text x="318" y="228" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">4. Caio (2)</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M138 122C200 122 200 72 262 72"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M138 72C200 72 200 172 262 172"/></circle></svg>
+'''
+[[visuais]]
+id = "partes"
+secao = "agora"
+titulo = "Cada parte do projeto vem de uma aula que você já fez"
+como = "Árvore. A fila está no topo; embaixo, as peças que ela usa e o papel de cada uma."
+alt = "Fila no topo, ligada a Pessoa, que é ligada a Senha, e a FilaVazia"
+spec = '''{"type":"tree","title":"","represents":"as partes do projeto","tipos":{"platform":"Classe","gold":"Dado congelado","app":"Opções","risk":"Erro próprio"},"nodes":[{"id":"f","label":"Fila","sub":"entrar, chamar","kind":"platform"},{"id":"p","label":"Pessoa","sub":"dataclass","parent":"f","kind":"gold"},{"id":"v","label":"FilaVazia","sub":"Exception","parent":"f","kind":"risk"},{"id":"s","label":"Senha","sub":"Enum","parent":"p","kind":"app"}]}'''

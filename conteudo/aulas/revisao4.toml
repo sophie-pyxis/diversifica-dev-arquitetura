@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Nesta aula não há assunto novo. Você responde de memória, com os assuntos do nível embaralhados, e descobre o que refazer."
+imagine = """
+Quem treina para tocar em roda de choro não sabe qual música vem a seguir. Alguém puxa a primeira nota e é preciso reconhecer, lembrar e entrar no tempo. Tocar com a partitura aberta parece mais seguro, mas esconde o que ainda não está na memória.
+
+Aqui a partitura fica fechada por alguns minutos. O que você errar vira a lista do que estudar.
+"""
+
+[preveja]
+intro = """
+**Antes de olhar o código**, responda no papel, sem consultar nada. O que `self` recebe em `ana.ensaiar()`? Que três métodos `@dataclass` escreve? Quando o corpo de um gerador começa a rodar? Quando a herança é a ferramenta errada? Deixe em branco o que não lembrar. As respostas estão no fim da aula.
+
+Agora leia o programa. Ele junta dataclass, objeto que muda e gerador.
+"""
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass
+class Caixa:
+    fruta: str
+    quilos: int
+
+def pesadas(caixas):
+    for caixa in caixas:
+        if caixa.quilos >= 10:
+            yield caixa
+
+carga = [Caixa("manga", 12), Caixa("uva", 4)]
+fila = pesadas(carga)
+carga[1].quilos = 15
+print([caixa.fruta for caixa in fila])
+'''
+pergunta = "A caixa de uva tinha 4 quilos quando `pesadas(carga)` foi chamada. A lista final mostra só `manga` ou mostra `manga` e `uva`?"
+resposta = "Mostra as duas. A chamada da linha 14 só criou o gerador. A comparação dos quilos aconteceu na linha 16, quando a uva já tinha 15."
+
+[rodar]
+intro = "Antes de cada passo, diga o nome do assunto que a linha usa. Olhe a caixa `carga` mudar na linha 15, com `fila` já criada."
+
+[[linhas]]
+n = 1
+faz = "Traz `dataclass`."
+porque = "Assunto: biblioteca padrão."
+[[linhas]]
+n = 3
+faz = "Pede os métodos prontos para a classe abaixo."
+porque = "Assunto: decorador, aqui aplicado a uma classe."
+[[linhas]]
+n = 4
+faz = "Começa a classe `Caixa`."
+porque = "Assunto: classe e objeto."
+[[linhas]]
+n = 5
+faz = "Declara a fruta."
+porque = "Campo sem valor padrão: é obrigatório na criação."
+[[linhas]]
+n = 6
+faz = "Declara os quilos."
+porque = "Sem `frozen=True`, o campo pode mudar depois. Isso importa na linha 15."
+[[linhas]]
+n = 8
+faz = "Define uma função geradora."
+porque = "O `yield` da linha 11 é o sinal."
+[[linhas]]
+n = 9
+faz = "Percorre as caixas."
+porque = "Assunto: iterador. O `for` pede uma por vez."
+[[linhas]]
+n = 10
+faz = "Pergunta se a caixa tem 10 quilos ou mais."
+porque = "A pergunta é feita na hora em que alguém pede a próxima caixa."
+[[linhas]]
+n = 11
+faz = "Entrega a caixa e faz uma pausa."
+porque = "Entrega o próprio objeto, e não uma cópia."
+[[linhas]]
+n = 13
+faz = "Cria uma lista com duas caixas."
+porque = "São dois objetos independentes."
+[[linhas]]
+n = 14
+faz = "Chama a função e recebe um gerador."
+porque = "Nada foi comparado ainda."
+[[linhas]]
+n = 15
+faz = "Muda os quilos da segunda caixa."
+porque = "O gerador vai encontrar o mesmo objeto, já mudado."
+[[linhas]]
+n = 16
+faz = "Junta as frutas entregues pelo gerador e mostra."
+porque = "Só aqui o corpo de `pesadas` roda."
+
+[quebre]
+intro = "Antes de rodar, diga qual linha está errada e de qual aula é o defeito. Dois caminhões deveriam ter cargas separadas."
+codigo = '''
+class Caminhao:
+    carga = []
+
+    def carregar(self, fruta):
+        self.carga.append(fruta)
+
+azul = Caminhao()
+verde = Caminhao()
+azul.carregar("manga")
+verde.carregar("uva")
+print(len(azul.carga))
+'''
+ler = """
+O resultado é 2, e o caminhão azul recebeu uma caixa só. O programa não reclama.
+
+A linha 2 cria a lista na classe, uma para todos. É o assunto de atributo da classe. Se você apontou o `append`, chegou perto: ele está certo, mas acrescenta na lista compartilhada.
+"""
+conserto = '''
+class Caminhao:
+    def __init__(self):
+        self.carga = []
+
+    def carregar(self, fruta):
+        self.carga.append(fruta)
+
+azul = Caminhao()
+verde = Caminhao()
+azul.carregar("manga")
+verde.carregar("uva")
+print(len(azul.carga))
+'''
+porque = "Em `__init__`, cada caminhão ganha a própria lista. Uma dataclass teria recusado a lista como padrão e pedido `default_factory`."
+
+[agora]
+pedido = "De memória, escreva a classe `Carga`. O método `adicionar` recusa peso zero ou negativo com `ValueError`. `len(carga)` devolve quantas caixas há. `carga.total` é uma property com a soma dos pesos. E `for peso in carga` deve funcionar, com um `__iter__` que usa `yield`. Só abra as aulas anteriores depois de tentar."
+dica = "Guarde os pesos em uma lista criada em `__init__`. Em `__iter__`, percorra a lista e use `yield` em cada peso. Com `__iter__` pronto, `sum(self)` já funciona."
+solucao = '''
+class Carga:
+    def __init__(self):
+        self._pesos = []
+
+    def adicionar(self, peso):
+        if peso <= 0:
+            raise ValueError(f"peso inválido: {peso}")
+        self._pesos.append(peso)
+
+    def __len__(self):
+        return len(self._pesos)
+
+    def __iter__(self):
+        for peso in self._pesos:
+            yield peso
+
+    @property
+    def total(self):
+        return sum(self)
+
+carga = Carga()
+for peso in [12, 4, -1]:
+    try:
+        carga.adicionar(peso)
+    except ValueError as erro:
+        print(erro)
+print(len(carga), carga.total)
+print([peso for peso in carga if peso >= 10])
+'''
+explica = "Seis assuntos do nível em uma classe: método que protege a regra, composição, `__len__`, `__iter__`, gerador e property. Cada `for` cria um gerador novo, por isso a carga pode ser percorrida várias vezes. Marque o que você precisou consultar e refaça amanhã."
+
+[lembrar]
+resumo = "Lembrar primeiro, conferir depois, refazer o que faltou."
+[[lembrar.perguntas]]
+p = "O que `self` recebe em `ana.ensaiar()`?"
+r = "O objeto `ana`, que está antes do ponto. Se errou, volte para \"O que é self\"."
+[[lembrar.perguntas]]
+p = "Que três métodos `@dataclass` escreve por padrão?"
+r = "`__init__`, `__repr__` e `__eq__`. Se errou, volte para a aula de dataclass."
+[[lembrar.perguntas]]
+p = "Quando o corpo de um gerador começa a rodar?"
+r = "No primeiro pedido de valor, por `next` ou por um `for`. A chamada da função só cria o gerador."
+[[lembrar.perguntas]]
+p = "Quando a herança é a ferramenta errada?"
+r = "Quando a subclasse não cumpre o que a classe-mãe promete, como a fila que herda de `list` e aceita `insert`. Nesse caso, guarde o objeto dentro."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karpicke e Roediger (2008), The Critical Importance of Retrieval for Learning"
+url = "https://doi.org/10.1126/science.1152408"
+apoia = "Em um estudo com vocabulário, tentar lembrar repetidas vezes ajudou muito a memória posterior, e reler depois de já saber não ajudou. DOI 10.1126/science.1152408."
+[[fontes]]
+tipo = "oficial"
+texto = "Tutorial de Python: classes, iteradores e geradores (página em inglês; o site tem menu de idiomas)"
+url = "https://docs.python.org/3/tutorial/classes.html"
+apoia = "Os assuntos do nível em uma só página, para conferir as respostas."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "Os assuntos vêm fora de ordem"
+como = "Ilustração. Vire uma carta por vez e diga em voz alta o que ela faz antes de conferir."
+alt = "Seis cartas espalhadas com as palavras self, yield, with, Enum, @dataclass e super"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(78 66) rotate(-9)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#6aaeff" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">self</text></g><g transform="translate(198 60) rotate(5)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#34d399" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">yield</text></g><g transform="translate(322 74) rotate(-4)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#f472b6" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">with</text></g><g transform="translate(80 178) rotate(7)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#c084fc" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">Enum</text></g><g transform="translate(324 184) rotate(8)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#fb8b8b" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">super()</text></g><g class="move"><g transform="translate(202 178) rotate(-3)"><rect x="-54" y="-36" width="108" height="72" rx="8" fill="#f3ead2" stroke="#facc15" stroke-width="4"/><text x="0" y="6" font-size="17" fill="#1d2630" text-anchor="middle" font-weight="700" font-family="monospace">@data...</text></g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "lembrar"
+titulo = "O nível cabe em quatro ideias"
+como = "Mapa. Cubra um quadro por vez e tente lembrar os dois assuntos dele."
+alt = "Do centro, Objetos, saem quatro quadros: dados, regras, reuso e sob demanda, cada um com dois assuntos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M200 125L96 62M200 125L304 62M200 125L96 188M200 125L304 188" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M200 125L96 62"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-0.5s" repeatCount="indefinite" path="M200 125L304 62"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.0s" repeatCount="indefinite" path="M200 125L304 188"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" begin="-1.5s" repeatCount="indefinite" path="M200 125L96 188"/></circle><rect x="8" y="14" width="176" height="84" rx="12" fill="#1c2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="96" y="38" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">Dados</text><text x="96" y="62" font-size="16" fill="#e6edf3" text-anchor="middle">dataclass</text><text x="96" y="84" font-size="16" fill="#e6edf3" text-anchor="middle">Enum</text><rect x="216" y="14" width="176" height="84" rx="12" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="304" y="38" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">Regras</text><text x="304" y="62" font-size="16" fill="#e6edf3" text-anchor="middle">método</text><text x="304" y="84" font-size="16" fill="#e6edf3" text-anchor="middle">property</text><rect x="8" y="152" width="176" height="84" rx="12" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="96" y="176" font-size="17" fill="#c084fc" text-anchor="middle" font-weight="700">Reuso</text><text x="96" y="200" font-size="16" fill="#e6edf3" text-anchor="middle">composição</text><text x="96" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">Protocol</text><rect x="216" y="152" width="176" height="84" rx="12" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="304" y="176" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">Sob demanda</text><text x="304" y="200" font-size="16" fill="#e6edf3" text-anchor="middle">iterador</text><text x="304" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">gerador</text><ellipse cx="200" cy="125" rx="56" ry="21" fill="#3f3618" stroke="#facc15" stroke-width="3"/><text x="200" y="131" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">Objetos</text></svg>
+'''

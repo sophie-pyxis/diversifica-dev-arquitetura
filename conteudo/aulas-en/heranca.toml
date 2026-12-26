@@ -1,0 +1,208 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "To inherit is to say \"this object can stand in for that one\". If the swap breaks a promise, inheritance is the wrong tool."
+imagine = """
+Ten minutes from the end of the match, a player goes off injured. Whoever comes on may have another style, but has to do the job: hold the position and follow the rules. The team does not redo its plan at each substitution.
+
+With **inheritance**, a new class (the **subclass**) receives everything from the class it starts from (the **parent class**) and changes or adds something. Code that used the parent should go on working with the child.
+"""
+
+[preveja]
+codigo = '''
+class Scoreboard:
+    def __init__(self):
+        self.goals = 0
+
+    def score(self):
+        self.goals = self.goals + 1
+
+class LoudScoreboard(Scoreboard):
+    def score(self):
+        super().score()
+        print("Goal!")
+
+board = LoudScoreboard()
+board.score()
+board.score()
+print(board.goals, isinstance(board, Scoreboard))
+'''
+pergunta = "`LoudScoreboard` has no `__init__` and adds nothing up. What does the last line show for the goals: 0, 2 or an error?"
+resposta = "It shows 2. `__init__` came from the parent class, and `super().score()` asked the parent to add. The `True` says that a `LoudScoreboard` is also a `Scoreboard`."
+
+[rodar]
+intro = "The object `board` appears as `<LoudScoreboard>`. At each `score`, a new line appears on the screen, and the addition happens in the parent class."
+
+[[linhas]]
+n = 1
+faz = "Starts the class `Scoreboard`."
+porque = "It is the parent class, and it works on its own."
+[[linhas]]
+n = 2
+faz = "Defines creation."
+porque = "The subclass will receive this method without copying the text."
+[[linhas]]
+n = 3
+faz = "Starts with 0 goals."
+porque = "It is the data both scoreboards use."
+[[linhas]]
+n = 5
+faz = "Defines `score`."
+porque = "This is the promise: each call adds one goal."
+[[linhas]]
+n = 6
+faz = "Adds 1 to the goals."
+porque = "The rule is written in one place."
+[[linhas]]
+n = 8
+faz = "Creates a subclass of `Scoreboard`."
+porque = "The name in brackets is the parent class."
+[[linhas]]
+n = 9
+faz = "Writes another version of `score`."
+porque = "Python looks first in the object's own class. If it finds the method here, it does not use the parent's."
+[[linhas]]
+n = 10
+faz = "Calls the parent class's version."
+porque = "`super()` gives access to it. The promise to add one goal is still kept."
+[[linhas]]
+n = 11
+faz = "Shows the announcement."
+porque = "It is the new part, added after the original one."
+[[linhas]]
+n = 13
+faz = "Creates a loud scoreboard."
+porque = "With no `__init__` of its own, it uses the parent's, which puts 0 in `goals`."
+[[linhas]]
+n = 14
+faz = "Scores a goal."
+porque = "The caller does not need to know which kind of scoreboard it has."
+[[linhas]]
+n = 15
+faz = "Scores another."
+porque = "The total goes to 2."
+[[linhas]]
+n = 16
+faz = "Shows the goals and whether the object counts as a `Scoreboard`."
+porque = "`isinstance` answers yes for the object's own class and for its parent classes."
+
+[quebre]
+intro = "**When inheritance gets in the way.** A bakery wants a queue: join at the end, leave from the front. Somebody inherited from `list` to get `append` and `pop` for free."
+codigo = '''
+class BakeryQueue(list):
+    def join(self, name):
+        self.append(name)
+
+    def serve(self):
+        return self.pop(0)
+
+queue = BakeryQueue()
+queue.join("Nair")
+queue.join("Beto")
+queue.insert(0, "Impatient")
+print(queue.serve())
+'''
+ler = """
+No message. Nair arrived first, and somebody else was served, having jumped the queue with `insert`.
+
+Nobody wrote `insert` in the queue. It came with inheritance, along with `sort`, `reverse` and many others. A list promises "change any position". A queue promises "I respect the order of arrival". The two promises do not fit in the same object.
+"""
+conserto = '''
+class BakeryQueue:
+    def __init__(self):
+        self._names = []
+
+    def join(self, name):
+        self._names.append(name)
+
+    def serve(self):
+        return self._names.pop(0)
+
+queue = BakeryQueue()
+queue.join("Nair")
+queue.join("Beto")
+print(queue.serve())
+print(hasattr(queue, "insert"))
+'''
+porque = "Now the queue **has** a list, instead of **being** a list. Only the actions somebody wrote exist: `hasattr` asks whether the object has `insert`, and the answer is `False`. The next lesson starts from here."
+
+[agora]
+pedido = "Write a substitution test. The function `keeps_promise` receives a scoreboard, scores two goals and returns whether the total rose by 2. Also create `CappedScoreboard`, which stops counting at 1 goal. Which of the three scoreboards pass?"
+dica = "Keep the total before scoring and compare it with the total afterwards. In `CappedScoreboard`, call `super().score()` only while there is room."
+solucao = '''
+class Scoreboard:
+    def __init__(self):
+        self.goals = 0
+
+    def score(self):
+        self.goals = self.goals + 1
+
+class LoudScoreboard(Scoreboard):
+    def score(self):
+        super().score()
+        print("Goal!")
+
+class CappedScoreboard(Scoreboard):
+    def score(self):
+        if self.goals < 1:
+            super().score()
+
+def keeps_promise(board):
+    before = board.goals
+    board.score()
+    board.score()
+    return board.goals == before + 2
+
+for board in [Scoreboard(), LoudScoreboard(), CappedScoreboard()]:
+    result = keeps_promise(board)
+    print(type(board).__name__, result)
+'''
+explica = "The capped scoreboard fails: it is a subclass as far as Python is concerned, but it does not keep the promise of `Scoreboard`. Running the parent class's tests against each subclass is a practical way to check this."
+
+[lembrar]
+resumo = "Inherit when the child keeps everything the parent promises; if you only want to reuse code, keep the object inside."
+[[lembrar.perguntas]]
+p = "What does `super()` do?"
+r = "It gives access to the version of the method that comes next in the search order. With a single parent class, that is the parent's version."
+[[lembrar.perguntas]]
+p = "How can you tell whether inheritance makes sense?"
+r = "Ask whether all the code that uses the parent would work with the child, with no surprises. It is the idea of substitution, studied by Liskov and Wing."
+[[lembrar.perguntas]]
+p = "Why is it risky to inherit from `list` only to get `append`?"
+r = "Because all the other actions of a list come with it, including those that break your rule."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python tutorial: inheritance"
+url = "https://docs.python.org/3/tutorial/classes.html"
+apoia = "How a subclass is written, in what order methods are looked up and how to extend the parent's."
+[[fontes]]
+tipo = "cientifica"
+texto = "Liskov and Wing (1994), A behavioral notion of subtyping"
+url = "https://doi.org/10.1145/197320.197383"
+apoia = "Whatever is proved about objects of the supertype should also hold for objects of the subtype. DOI 10.1145/197320.197383."
+
+[[visuais]]
+id = "troca"
+secao = "imagine"
+titulo = "Whoever comes on does the job of whoever went off"
+como = "Illustration. The board shows the swap: 7 off, 14 on. The position on the pitch is the same."
+alt = "A substitution board with 7 in red and 14 in green above a pitch, and shirt 14 moving to the marked position"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="110" width="400" height="140" rx="0" fill="#1f5a44"/><path d="M0 110H400M200 110V250" fill="none" stroke="#7fc7a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 250a50 50 0 0 1 100 0" fill="none" stroke="#7fc7a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="110" y="16" width="180" height="74" rx="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><text x="158" y="68" font-size="42" fill="#fb8b8b" text-anchor="middle" font-weight="700">7</text><text x="238" y="68" font-size="42" fill="#34d399" text-anchor="middle" font-weight="700">14</text><text x="130" y="38" font-size="18" fill="#fb8b8b" text-anchor="middle">↓</text><text x="272" y="38" font-size="18" fill="#34d399" text-anchor="middle">↑</text><circle cx="300" cy="178" r="38" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="7 6"/><text x="300" y="238" font-size="16" fill="#facc15" text-anchor="middle">the position</text><g class="move"><path d="M276 158l16-10h16l16 10 8 16-12 6-4-6v32h-32v-32l-4 6-12-6z" fill="#6aaeff"/><text x="300" y="190" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">14</text><animateTransform attributeName="transform" type="translate" values="-200 10;0 0;0 0" keyTimes="0;.5;1" dur="4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "familia"
+secao = "linhas"
+titulo = "The loud scoreboard receives everything and changes one method"
+como = "Tree. At the top, the parent class. Below, the subclasses of the lesson and whether they keep the promise."
+alt = "Scoreboard at the top; below, LoudScoreboard, which keeps the promise, and CappedScoreboard, which does not"
+spec = '''{"type":"tree","title":"","represents":"the family of scoreboards","tipos":{"platform":"Parent class","consumer":"Keeps promise","risk":"Breaks promise"},"nodes":[{"id":"p","label":"Scoreboard","sub":"each goal adds 1","kind":"platform"},{"id":"s","label":"LoudScoreboard","sub":"adds and announces","parent":"p","kind":"consumer"},{"id":"t","label":"CappedScoreboard","sub":"stops at 1","parent":"p","kind":"risk"}]}'''
+[[visuais]]
+id = "iceberg"
+secao = "quebre"
+titulo = "Inheriting from list brings far more than you see"
+como = "Iceberg. Above the water, what was written. Below, part of what came along without anyone asking."
+alt = "Above the waterline, join and serve; below, insert, sort, reverse, clear and remove"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="96" width="400" height="154" rx="0" fill="#123253"/><path d="M120 96L172 26 206 58 234 96z" fill="#e6edf3"/><path d="M96 96H262L300 168 214 236 120 222 58 158z" fill="#5d7fa3"/><path d="M0 96H400" fill="none" stroke="#6aaeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/><text x="292" y="40" font-size="15" fill="#a9b7c6" text-anchor="middle">written in the class</text><text x="292" y="66" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700" font-family="monospace">join, serve</text><text x="178" y="130" font-size="19" fill="#ffffff" text-anchor="middle" font-weight="700" font-family="monospace">insert</text><text x="178" y="158" font-size="17" fill="#ffffff" text-anchor="middle" font-family="monospace">sort  reverse</text><text x="178" y="186" font-size="17" fill="#ffffff" text-anchor="middle" font-family="monospace">clear  remove</text><text x="178" y="212" font-size="17" fill="#ffffff" text-anchor="middle" font-family="monospace">...</text><text x="346" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">came along</text></svg>
+'''

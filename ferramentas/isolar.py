@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
+from pathlib import Path
 
 LOCAIS = {"localhost", "127.0.0.1", "::1", "", None}
 
@@ -11,7 +13,7 @@ LOCAIS = {"localhost", "127.0.0.1", "::1", "", None}
 def ambiente(casa: str) -> dict[str, str]:
     """Ambiente mínimo. Nenhum perfil, token ou pasta pessoal chega ao código da aula."""
     return {
-        "PATH": os.environ.get("PATH", ""),
+        "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', '')}",
         "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
         "HOME": casa,
         "USERPROFILE": casa,

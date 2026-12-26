@@ -1,0 +1,167 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um objeto imutável não muda depois de criado. Para ter outro valor, você cria outro objeto, e o antigo continua valendo o que sempre valeu."
+imagine = """
+Um ingresso de teatro diz: fileira C, lugar 7. Se você troca de lugar, a bilheteria não rabisca o papel. Ela imprime outro ingresso, e a pessoa da porta pode confiar no que lê.
+
+Se o ingresso pudesse mudar sozinho no seu bolso, a lista de lugares ocupados deixaria de bater com os papéis.
+"""
+
+[preveja]
+codigo = '''
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Assento:
+    fileira: str
+    numero: int
+
+antigo = Assento("C", 7)
+reservas = {antigo: "Davi"}
+novo = replace(antigo, numero=8)
+reservas[novo] = reservas.pop(antigo)
+print(antigo)
+print(reservas)
+'''
+pergunta = "Depois do `replace` na linha 10, qual é o número de `antigo`: 7 ou 8?"
+resposta = "Continua 7. `replace` não altera o objeto: cria outro, com os mesmos dados, menos o que você pediu para trocar."
+
+[rodar]
+intro = "Olhe `antigo` do começo ao fim: ele nunca aparece como mudado. O que muda é o dicionário `reservas`."
+
+[[linhas]]
+n = 1
+faz = "Traz `dataclass` e `replace`."
+porque = "`replace` é a impressora de ingressos: copia trocando campos."
+[[linhas]]
+n = 3
+faz = "Pede uma dataclass congelada."
+porque = "`frozen=True` recusa a troca de campos depois da criação e permite usar o objeto como chave de dicionário."
+[[linhas]]
+n = 4
+faz = "Começa a classe `Assento`."
+porque = "Um lugar é definido pelos dados dele, não por um histórico."
+[[linhas]]
+n = 5
+faz = "Declara a fileira."
+porque = "Texto não muda por dentro, então combina com um objeto congelado."
+[[linhas]]
+n = 6
+faz = "Declara o número."
+porque = "Número também não muda por dentro."
+[[linhas]]
+n = 8
+faz = "Cria o lugar C 7."
+porque = "Daqui em diante, este objeto vale C 7 para sempre."
+[[linhas]]
+n = 9
+faz = "Cria um dicionário com o lugar como chave."
+porque = "O dicionário guarda cada chave em uma posição calculada a partir do valor dela. Se a chave mudasse, a busca olharia no lugar errado."
+[[linhas]]
+n = 10
+faz = "Cria um lugar igual, mas com número 8."
+porque = "O antigo fica como estava."
+[[linhas]]
+n = 11
+faz = "Tira a reserva do lugar antigo e a põe no novo."
+porque = "`pop` remove a chave e devolve o valor. A mudança acontece no dicionário, à vista de todos."
+[[linhas]]
+n = 12
+faz = "Mostra o lugar antigo."
+porque = "Ainda é C 7."
+[[linhas]]
+n = 13
+faz = "Mostra as reservas."
+porque = "Davi agora está no C 8."
+
+[quebre]
+intro = "Sem `frozen=True`, a mesma ideia falha na hora de usar o lugar como chave."
+codigo = '''
+from dataclasses import dataclass
+
+@dataclass
+class Assento:
+    fileira: str
+    numero: int
+
+reservas = {Assento("C", 7): "Davi"}
+print(reservas)
+'''
+ler = """
+`unhashable type` quer dizer que o Python não consegue calcular o **hash** do objeto. Hash é um número tirado do valor, que diz ao dicionário onde guardar a chave.
+
+Uma dataclass comum compara por dados, e os dados podem mudar. O hash mudaria junto, e a chave se perderia. Por isso o Python recusa logo.
+"""
+conserto = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Assento:
+    fileira: str
+    numero: int
+
+reservas = {Assento("C", 7): "Davi"}
+print(reservas[Assento("C", 7)])
+'''
+porque = "Congelado, o objeto ganha um hash calculado dos campos. Um segundo `Assento(\"C\", 7)`, criado na hora, encontra a mesma reserva, porque tem os mesmos dados e o mesmo hash."
+
+[agora]
+pedido = "Investigue o limite do `frozen`. Crie uma `Reserva` congelada com um campo `amigos`, uma lista. Tente trocar o campo e trate `FrozenInstanceError`. Depois tente acrescentar um nome à lista. O que o `frozen` protege, e o que não protege?"
+dica = "`FrozenInstanceError` vem do módulo `dataclasses`. Trocar o campo usa `=`. Acrescentar usa `append` e não troca o campo."
+solucao = '''
+from dataclasses import FrozenInstanceError, dataclass
+
+@dataclass(frozen=True)
+class Reserva:
+    nome: str
+    amigos: list[str]
+
+reserva = Reserva("Davi", ["Noa"])
+try:
+    reserva.amigos = []
+except FrozenInstanceError as erro:
+    print(erro)
+reserva.amigos.append("Zuri")
+print(reserva)
+'''
+explica = "A troca do campo foi recusada, mas a lista cresceu. `frozen` protege o campo, não o que existe dentro dele. Para um objeto imutável por inteiro, use campos imutáveis: uma tupla, `tuple[str, ...]`, no lugar da lista."
+
+[lembrar]
+resumo = "Congele o que serve de chave ou passa por muitas mãos; para mudar, crie outro."
+[[lembrar.perguntas]]
+p = "Por que uma chave de dicionário não pode mudar?"
+r = "Porque a posição dela foi calculada pelo valor antigo. Depois da mudança, a busca procuraria em outra posição."
+[[lembrar.perguntas]]
+p = "O que `replace` devolve?"
+r = "Um objeto novo. Se você não guardar o resultado, nada muda."
+[[lembrar.perguntas]]
+p = "Qual é o custo da imutabilidade?"
+r = "Criar um objeto a cada mudança. Em geral é pouco, mas pesa em objetos grandes ou alterados milhões de vezes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Biblioteca padrão do Python: instâncias congeladas (página em inglês; o site tem menu de idiomas)"
+url = "https://docs.python.org/3/library/dataclasses.html"
+apoia = "`frozen=True` recusa a gravação nos campos, `replace` cria outro objeto, e a combinação com `eq` gera o hash."
+[[fontes]]
+tipo = "cientifica"
+texto = "Coblenz e outros (2017), Glacier: Transitive Class Immutability for Java"
+url = "https://doi.org/10.1109/ICSE.2017.52"
+apoia = "Em um estudo com vinte pessoas, quem usou só o `final` do Java não conseguiu expressar imutabilidade corretamente. Proteger o campo não protege o conteúdo. DOI 10.1109/ICSE.2017.52."
+
+[[visuais]]
+id = "ingressos"
+secao = "imagine"
+titulo = "Mudar de lugar é imprimir outro ingresso"
+como = "Ilustração. O ingresso de cima não é rabiscado. A seta `replace` leva a um ingresso novo."
+alt = "Um ingresso C 7 e uma seta com a palavra replace para um segundo ingresso C 8; o primeiro continua inteiro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g transform="translate(30 26)"><path d="M0 8q0-8 8-8h144q8 0 8 8v20a10 10 0 0 0 0 20v20q0 8-8 8h-144q-8 0-8-8v-20a10 10 0 0 0 0-20z" fill="#facc15"/><path d="M112 8v60" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><text x="56" y="32" font-size="16" fill="#14181d" text-anchor="middle">Teatro</text><text x="56" y="58" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">C 7</text><text x="135" y="47" font-size="22" fill="#14181d" text-anchor="middle">★</text></g><g transform="translate(210 146)"><path d="M0 8q0-8 8-8h144q8 0 8 8v20a10 10 0 0 0 0 20v20q0 8-8 8h-144q-8 0-8-8v-20a10 10 0 0 0 0-20z" fill="#34d399"/><path d="M112 8v60" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><text x="56" y="32" font-size="16" fill="#14181d" text-anchor="middle">Teatro</text><text x="56" y="58" font-size="22" fill="#14181d" text-anchor="middle" font-weight="700">C 8</text><text x="135" y="47" font-size="22" fill="#14181d" text-anchor="middle">★</text></g><path d="M110 110V184H196" fill="none" stroke="#a9bdd3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M185 177v14l12-7z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M110 110V184H196"/></circle><text x="120" y="146" font-size="17" fill="#e6edf3" font-family="monospace">replace</text><text x="206" y="70" font-size="16" fill="#a9b7c6">continua C 7</text></svg>
+'''
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "O que não muda pode ser chave"
+como = "Matriz. Em cada linha, um tipo. A marca diz se ele aceita mudança e se serve de chave de dicionário."
+alt = "Lista e dataclass comum mudam e não servem de chave; tupla de textos e dataclass congelada não mudam e servem"
+spec = '''{"type":"matrix","title":"","represents":"mudança e chave","width":460,"labelWidth":190,"rows":["Lista","dataclass comum","Tupla de textos","dataclass frozen"],"cols":["Muda","É chave"],"cells":{"Lista|Muda":"sim","dataclass comum|Muda":"sim","Tupla de textos|É chave":"sim","dataclass frozen|É chave":"sim"},"values":{"sim":"consumer"},"legend":{"sim":"sim; vazio quer dizer não"}}'''

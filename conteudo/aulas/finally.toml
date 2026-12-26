@@ -1,0 +1,187 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O que está no `finally` roda sempre, com erro ou sem erro. É o lugar de fechar, devolver e limpar."
+imagine = """
+Uma associação empresta o salão do bairro. A regra é uma só: quem abriu a porta tranca na saída. Vale para a festa que acabou bem e para a reunião que parou no meio por falta de luz.
+
+Trancar a porta é o `finally`. Ele não resolve a falta de luz. Garante que o salão não fique aberto por causa dela.
+"""
+
+[preveja]
+codigo = '''
+def usar_salao(evento):
+    print("abre a porta")
+    try:
+        if evento == "":
+            raise ValueError("evento sem nome")
+        print(f"acontece: {evento}")
+    finally:
+        print("tranca a porta")
+
+usar_salao("ensaio")
+try:
+    usar_salao("")
+except ValueError as erro:
+    print(f"problema: {erro}")
+'''
+pergunta = "Na segunda chamada há um erro. `tranca a porta` aparece antes de `problema`, depois de `problema` ou não aparece?"
+resposta = "Aparece antes. O erro sai do `try`, passa pelo `finally`, que tranca a porta, e só então chega ao `except` de quem chamou."
+
+[rodar]
+intro = 'Compare as saídas das linhas 10 e 12. As duas têm "abre" e "tranca". A diferença está no meio. As linhas de dentro da função não aparecem como passos, então acompanhe pela tela.'
+
+[[linhas]]
+n = 1
+faz = "Define `usar_salao`."
+porque = "A função abre um recurso e é responsável por fechá-lo."
+[[linhas]]
+n = 2
+faz = "Abre a porta."
+porque = "Fica fora do `try`: se a porta nem abrir, não há o que trancar."
+[[linhas]]
+n = 3
+faz = "Começa o trecho que precisa de limpeza no fim."
+porque = "Tudo aqui dentro está protegido pelo `finally`."
+[[linhas]]
+n = 4
+faz = "Confere o nome do evento."
+porque = "Um dado ruim pode aparecer com a porta já aberta."
+[[linhas]]
+n = 5
+faz = "Gera o erro."
+porque = "A função vai terminar aqui, mas não sem passar pelo `finally`."
+[[linhas]]
+n = 6
+faz = "Mostra o evento."
+porque = "Só acontece no caminho sem erro."
+[[linhas]]
+n = 7
+faz = "Abre o trecho que roda sempre."
+porque = "Não há `except` nesta função. O `finally` não trata o erro: ele limpa e deixa o erro seguir."
+[[linhas]]
+n = 8
+faz = "Tranca a porta."
+porque = "Está escrito uma vez e vale para os dois caminhos."
+[[linhas]]
+n = 10
+faz = "Usa o salão para um ensaio."
+porque = "Caminho normal: abre, acontece, tranca."
+[[linhas]]
+n = 11
+faz = "Abre um trecho em que o erro é esperado."
+porque = "Quem chamou é quem sabe o que fazer com o problema."
+[[linhas]]
+n = 12
+faz = "Usa o salão sem dizer o evento."
+porque = "Abre, falha, tranca. O erro sai da função depois da limpeza."
+[[linhas]]
+n = 13
+faz = "Recebe o erro."
+porque = "A porta já está trancada neste momento."
+[[linhas]]
+n = 14
+faz = "Mostra o problema."
+porque = "O erro não sumiu. Ele chegou a quem podia tratá-lo."
+
+[quebre]
+intro = "A ata de uma reunião é gravada em arquivo. Um número escrito por extenso gera um erro antes do `close`."
+codigo = '''
+from pathlib import Path
+
+try:
+    ata = open("ata.txt", "w", encoding="utf-8")
+    ata.write("Reunião aberta\n")
+    presentes = int("doze")
+    ata.close()
+except ValueError:
+    print("número inválido")
+print(f"Fechado? {ata.closed}")
+print(f"No arquivo: {Path('ata.txt').read_text(encoding='utf-8')!r}")
+'''
+ler = """
+O aviso aparece, mas há dois estragos silenciosos. `Fechado? False`: o arquivo ficou aberto. E o texto lido é `''`, vazio, embora o `write` tenha rodado.
+
+O erro pulou o `ata.close()`. O Python guarda o que você escreve em uma área de espera, o **buffer**, e só garante a gravação quando o arquivo é fechado ou quando você pede com `flush`. O `!r` no fim mostra o texto entre aspas, para o vazio ficar visível.
+"""
+conserto = '''
+from pathlib import Path
+
+try:
+    with open("ata.txt", "w", encoding="utf-8") as ata:
+        ata.write("Reunião aberta\n")
+        presentes = int("doze")
+except ValueError:
+    print("número inválido")
+print(f"Fechado? {ata.closed}")
+print(f"No arquivo: {Path('ata.txt').read_text(encoding='utf-8')!r}")
+'''
+porque = "O `with` já traz a limpeza junto: fecha o arquivo ao sair do bloco, com erro ou sem. Use `with` quando o recurso oferece isso, como os arquivos. Use `finally` quando a limpeza é um passo seu."
+
+[agora]
+pedido = "Um programa cria o arquivo `em_uso.txt` para avisar que está trabalhando e deve apagá-lo no fim. Escreva `trabalhar(valor)`, que cria o aviso, mostra `100 / valor` e apaga o aviso **sempre**. Chame com 4 e com 0, e mostre depois de cada chamada se o aviso ainda existe."
+dica = 'Dividir por zero gera `ZeroDivisionError`. `Path("em_uso.txt").unlink()` apaga o arquivo, e `.exists()` diz se ele existe.'
+solucao = '''
+from pathlib import Path
+
+aviso = Path("em_uso.txt")
+
+def trabalhar(valor):
+    aviso.write_text("ocupado", encoding="utf-8")
+    try:
+        print(100 / valor)
+    finally:
+        aviso.unlink()
+
+for valor in [4, 0]:
+    try:
+        trabalhar(valor)
+    except ZeroDivisionError:
+        print("não dá para dividir por zero")
+    print(f"Aviso existe? {aviso.exists()}")
+'''
+explica = "Nos dois casos o aviso foi apagado. Há um limite: se o computador desligar no meio, nem o `finally` roda. Por isso avisos desse tipo costumam guardar também a hora, para alguém reconhecer um que ficou esquecido."
+
+[lembrar]
+resumo = "Abriu, garanta o fechamento: `with` quando existe, `finally` quando a limpeza é sua."
+[[lembrar.perguntas]]
+p = "O `finally` faz o erro desaparecer?"
+r = "Não. Ele roda a limpeza, e o erro continua até encontrar um `except`."
+[[lembrar.perguntas]]
+p = "Por que não repetir a limpeza no fim do `try` e no `except`?"
+r = "Porque um erro de outro tipo escaparia dos dois. O `finally` cobre todos os caminhos."
+[[lembrar.perguntas]]
+p = "Por que não pôr `return` dentro do `finally`?"
+r = "Porque esse `return` descarta o erro que estava saindo, e quem chamou acha que deu certo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Referência de Python: try, finally e with"
+url = "https://docs.python.org/pt-br/3/reference/compound_stmts.html"
+apoia = "O `finally` roda na saída do `try`; um `return` nele descarta a exceção; e como o `with` faz a limpeza."
+[[fontes]]
+tipo = "oficial"
+texto = "Tutorial de Python: ações de limpeza"
+url = "https://docs.python.org/pt-br/3/tutorial/errors.html"
+apoia = "Exemplos de `finally` e de `with` com arquivos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Weimer e Necula (2004), Finding and preventing run-time error handling mistakes"
+url = "https://doi.org/10.1145/1028976.1029011"
+apoia = "Uma análise de quase 4 milhões de linhas de Java achou mais de 800 falhas no tratamento de erros, como recursos que não eram liberados. DOI 10.1145/1028976.1029011."
+
+[[visuais]]
+id = "salao"
+secao = "imagine"
+titulo = "Bem ou mal, a saída passa pela mesma chave"
+como = "Ilustração. Os dois caminhos saem do salão e se juntam na porta. O cadeado é o `finally`."
+alt = "Um salão com duas saídas de evento, uma com nota musical e outra com um raio, que se juntam em uma porta com cadeado fechado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M20 84L104 30l84 54z" fill="#b9793f"/><rect x="32" y="84" width="144" height="146" fill="#22304a" stroke="#6aaeff" stroke-width="3"/><g><rect x="46" y="98" width="116" height="52" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="46" y="164" width="116" height="52" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><path d="M62 134V110l18-5v24" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="58" cy="134" r="5" fill="#34d399"/><circle cx="76" cy="130" r="5" fill="#34d399"/><path d="M74 170l-16 22h11l-5 18 18-24H70z" fill="#facc15"/><g font-size="16" fill="#e6edf3"><text x="94" y="130">correu</text><text x="94" y="146" font-size="15">bem</text><text x="94" y="196">falhou</text></g></g><g fill="none" stroke="#a9bdd3" stroke-width="3"><path d="M162 124H226V152H262"/><path d="M162 190H226V164H262"/></g><path d="M260 145l12 7-12 7zM260 157l12 7-12 7z" fill="#a9bdd3"/><rect x="276" y="62" width="104" height="168" rx="3" fill="#8a5a35" stroke="#5d3b20" stroke-width="5"/><path d="M308 150v-18q0-20 20-20t20 20v18" fill="none" stroke="#e6edf3" stroke-width="7"/><rect x="298" y="148" width="60" height="48" rx="7" fill="#facc15"/><circle cx="328" cy="168" r="6" fill="#14181d"/><path d="M328 170v14" stroke="#14181d" stroke-width="5"/><text x="328" y="48" text-anchor="middle" font-family="monospace" font-size="19" font-weight="700" fill="#facc15">finally</text><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.8s" repeatCount="indefinite" path="M162 124H226V152H270"/></circle><circle class="pulso" r="5"><animateMotion dur="2.8s" begin="-1.4s" repeatCount="indefinite" path="M162 190H226V164H270"/></circle></g></svg>
+'''
+[[visuais]]
+id = "quadro"
+secao = "lembrar"
+titulo = "Só o `finally` aparece nas três situações"
+como = "Matriz. Escolha a linha da situação e veja quais trechos rodam."
+alt = "Matriz: sem erro rodam o try inteiro e o finally; com erro tratado rodam except e finally; com erro não tratado roda o finally"
+spec = '''{"type":"matrix","title":"","represents":"o que roda em cada situação, quando há try, except e finally","width":640,"labelWidth":200,"rows":["Sem erro","Erro tratado","Erro de outro tipo"],"cols":["try até o fim","except","finally"],"cells":{"Sem erro|try até o fim":"roda","Sem erro|finally":"roda","Erro tratado|except":"roda","Erro tratado|finally":"roda","Erro de outro tipo|finally":"roda"},"values":{"roda":"consumer"},"legend":{"roda":"roda nesta situação"}}'''

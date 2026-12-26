@@ -1,0 +1,160 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A function created inside another one can still see the variables of the place where it was born, even after the outer function has finished. This is called a closure."
+imagine = """
+A cook leaves work with a backpack. Inside there is a piece of paper: "portions: 4". The kitchen has closed and the lights are off, but she can open the backpack anywhere and do the right sum. A colleague left with a backpack of her own, and her paper says 10.
+
+The inner function is the one that leaves with the backpack. The **closure** is the function together with those stored variables.
+"""
+
+[preveja]
+codigo = '''
+def make_scaler(portions):
+    def scale(grams):
+        return grams * portions
+    return scale
+
+for_four = make_scaler(4)
+for_ten = make_scaler(10)
+print(for_four(50))
+print(for_ten(50))
+print(for_four.__closure__[0].cell_contents)
+'''
+pergunta = "`make_scaler(10)` ran after `make_scaler(4)`. What does `for_four(50)` show: 200, 500 or an error, because `portions` no longer exists?"
+resposta = "It shows 200. Each call to `make_scaler` creates its own `portions` variable, and the function it returns keeps that one. The last line opens the backpack and shows the 4."
+
+[rodar]
+intro = "The memory box does not show functions, so it stays empty here. Follow the screen. The last line is there so that you can see what was hidden."
+
+[[linhas]]
+n = 1
+faz = "Defines the outer function."
+porque = "It is a factory: it receives the portions and returns a made-to-measure function."
+[[linhas]]
+n = 2
+faz = "Defines a function inside the other."
+porque = "It is created anew at each call to `make_scaler`."
+[[linhas]]
+n = 3
+faz = "Uses `grams`, which is its own, and `portions`, which is from outside."
+porque = "As it does not find `portions` inside, Python looks in the function that surrounds it."
+[[linhas]]
+n = 4
+faz = "Returns the function, without calling it."
+porque = "Without brackets, `scale` is the \"function\" value. With them, it would be the result of the sum."
+[[linhas]]
+n = 6
+faz = "Creates a scaler for 4 portions."
+porque = "`make_scaler` has finished, but its `portions` variable lives on, because something still uses it."
+[[linhas]]
+n = 7
+faz = "Creates another, for 10."
+porque = "It is another call, with another `portions` variable."
+[[linhas]]
+n = 8
+faz = "Scales 50 grams to 4 portions."
+porque = "You supply only what changes. The rest is in the backpack."
+[[linhas]]
+n = 9
+faz = "Scales 50 grams to 10."
+porque = "Same function body, another stored variable."
+[[linhas]]
+n = 10
+faz = "Shows what `for_four` stores."
+porque = "`__closure__` lists the stored variables, and `cell_contents` is the value of the first. It is for investigating, not for daily use."
+
+[quebre]
+intro = "Somebody created the functions inside a loop, without the factory. Each one should use a different number."
+codigo = '''
+scalers = []
+for portions in [2, 4, 10]:
+    def scale(grams):
+        return grams * portions
+    scalers.append(scale)
+
+for scaler in scalers:
+    print(scaler(50))
+'''
+ler = """
+There is no error, but all three results are 500. We expected 100, 200 and 500.
+
+The three functions look at the **same** `portions` variable, and consult it only when they are called. By then the loop has finished and the variable is 10. A function keeps the variable, not a snapshot of the value.
+"""
+conserto = '''
+def make_scaler(portions):
+    def scale(grams):
+        return grams * portions
+    return scale
+
+scalers = []
+for portions in [2, 4, 10]:
+    scalers.append(make_scaler(portions))
+
+for scaler in scalers:
+    print(scaler(50))
+'''
+porque = "Each call to the factory creates a new variable, and each function keeps its own. The loop does not create a new variable at each turn: it replaces the value of the same one."
+
+[agora]
+pedido = "Make a factory of counters. `make_counter()` returns a function that, at each call, returns 1, 2, 3 and so on. Create two counters and show that one does not affect the other."
+dica = "To **replace** a variable of the outer function, the inner one needs the line `nonlocal total`. Without it, Python creates a local variable."
+solucao = '''
+def make_counter():
+    total = 0
+    def count():
+        nonlocal total
+        total = total + 1
+        return total
+    return count
+
+arrivals = make_counter()
+departures = make_counter()
+print(arrivals(), arrivals(), arrivals())
+print(departures())
+'''
+explica = "Arrivals go up to 3 and departures start at 1. An object with an attribute would do the same. Prefer a closure for one piece of data and one action; prefer a class when there is more than one action or when somebody needs to see the data."
+
+[lembrar]
+resumo = "A function carries the variables of the place where it was born."
+[[lembrar.perguntas]]
+p = "What does a closure keep: the value or the variable?"
+r = "The variable. If it changes before the call, the function will see the new value."
+[[lembrar.perguntas]]
+p = "What is `nonlocal` for?"
+r = "To replace, inside the inner function, the value of a variable of the surrounding function. Reading does not need it."
+[[lembrar.perguntas]]
+p = "Why do two calls to the factory not get mixed up?"
+r = "Because each call creates its own variables, as in any function."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python programming FAQ: functions created in a loop"
+url = "https://docs.python.org/3/faq/programming.html"
+apoia = "Functions created in a loop consult the variable at the time of the call, so they all see the last value."
+[[fontes]]
+tipo = "oficial"
+texto = "Python reference: names and scope"
+url = "https://docs.python.org/3/reference/executionmodel.html"
+apoia = "A name used in a function is looked up in the surrounding block, and `nonlocal` allows it to be replaced."
+[[fontes]]
+tipo = "cientifica"
+texto = "Landin (1964), The Mechanical Evaluation of Expressions"
+url = "https://doi.org/10.1093/comjnl/6.4.308"
+apoia = "A classic text on how to interpret, step by step, programming language expressions using lambda notation. DOI 10.1093/comjnl/6.4.308."
+
+[[visuais]]
+id = "mochilas"
+secao = "imagine"
+titulo = "Each function leaves with its own backpack"
+como = "Illustration. Both left the same kitchen. The paper inside each backpack is the stored variable."
+alt = "A closed kitchen and two backpacks leaving it, one with a paper saying 4 and the other 10"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="204" width="400" height="46" rx="0" fill="#22303d"/><rect x="18" y="74" width="116" height="130" rx="8" fill="#33465a" stroke="#a9b7c6" stroke-width="2"/><path d="M8 78L76 30l68 48z" fill="#475569"/><rect x="54" y="130" width="44" height="74" rx="3" fill="#0f1419" stroke="#a9b7c6" stroke-width="2"/><text x="76" y="110" font-size="16" fill="#fb8b8b" text-anchor="middle">closed</text><g><path d="M192 98q0-28 20-28t20 28" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="170" y="92" width="84" height="112" rx="20" fill="#6aaeff"/><rect x="182" y="134" width="60" height="54" rx="5" fill="#f3ead2"/><text x="212" y="172" font-size="30" fill="#1d2630" text-anchor="middle" font-weight="700">4</text><text x="212" y="234" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="monospace">for_four</text></g><g><path d="M316 98q0-28 20-28t20 28" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="294" y="92" width="84" height="112" rx="20" fill="#f472b6"/><rect x="306" y="134" width="60" height="54" rx="5" fill="#f3ead2"/><text x="336" y="172" font-size="30" fill="#1d2630" text-anchor="middle" font-weight="700">10</text><text x="336" y="234" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="monospace">for_ten</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" begin="-0s" repeatCount="indefinite" path="M100 160H164"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" begin="-0s" repeatCount="indefinite" path="M100 160V56H336V66"/></circle><text x="268" y="40" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700" font-family="monospace">portions</text></svg>
+'''
+[[visuais]]
+id = "fabrica"
+secao = "linhas"
+titulo = "The same factory returns functions with separate memories"
+como = "Tree. At the top, the outer function. Below, the functions it returned and what each one stores."
+alt = "make_scaler at the top; below, for_four with portions 4 and for_ten with portions 10"
+spec = '''{"type":"tree","title":"","represents":"the factory and the functions it returned","tipos":{"platform":"Factory","app":"Returned function"},"nodes":[{"id":"f","label":"make_scaler","sub":"runs and ends","kind":"platform"},{"id":"q","label":"for_four","sub":"keeps portions = 4","parent":"f","kind":"app"},{"id":"d","label":"for_ten","sub":"keeps portions = 10","parent":"f","kind":"app"}]}'''

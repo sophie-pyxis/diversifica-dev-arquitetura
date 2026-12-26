@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A context manager prepares something on the way into the `with` and undoes it on the way out, even when an error happens in between."
+imagine = """
+The neighbourhood art studio lends its room on one condition: the key comes off the hook when somebody goes in and goes back on the hook when they leave. If the power fails halfway through the workshop, the group goes home early, and the key still goes back.
+
+The `with` statement is that agreement. You have already used it with files. Now you will write your own, with one method for the way in and another for the way out.
+"""
+
+[preveja]
+codigo = '''
+class Room:
+    def __init__(self):
+        self.open = False
+    def __enter__(self):
+        self.open = True
+        return self
+    def __exit__(self, kind, error, trace):
+        self.open = False
+        return False
+room = Room()
+try:
+    with room:
+        print(f"inside, open: {room.open}")
+        raise ValueError("power cut")
+except ValueError as error:
+    print(f"{error}, open: {room.open}")
+'''
+pergunta = "The error happens inside the `with`, and nobody wrote a line there to close the room. What does the last line show for `open`: `True` or `False`?"
+resposta = "`False`. Before the error left the `with`, Python called `__exit__`, which closed the room. Only then did the `except` receive the error."
+
+[rodar]
+intro = "Follow the order: line 12 goes in and opens, line 14 raises the error, the way out closes the room and line 15 receives the error. The box shows only `<Room>`, so the program shows `open` with `print`."
+
+[[linhas]]
+n = 1
+faz = "Starts the class `Room`."
+porque = "It will know how to open and close itself."
+[[linhas]]
+n = 2
+faz = "Defines creation."
+porque = "Creating the room does not open it yet."
+[[linhas]]
+n = 3
+faz = "Starts closed."
+porque = "It is the state to which it should always return."
+[[linhas]]
+n = 4
+faz = "Defines the way into the `with`."
+porque = "Python calls this method before the first line of the block."
+[[linhas]]
+n = 5
+faz = "Opens the room."
+porque = "It is the preparation: taking the key off the hook."
+[[linhas]]
+n = 6
+faz = "Returns the object itself."
+porque = "It is the value that `with ... as name` stores in `name`."
+[[linhas]]
+n = 7
+faz = "Defines the way out of the `with`."
+porque = "The three parameters describe the error. If all went well, the three are `None`."
+[[linhas]]
+n = 8
+faz = "Closes the room."
+porque = "It runs with or without an error. It is the return of the key."
+[[linhas]]
+n = 9
+faz = "Returns `False`."
+porque = "It means \"I have not swallowed the error, let it go on\". With `True`, the error would vanish."
+[[linhas]]
+n = 10
+faz = "Creates the room."
+porque = "It stays in a variable so that we can look at it afterwards."
+[[linhas]]
+n = 11
+faz = "Prepares to handle the error."
+porque = "The `with` cleans up. The `try` decides what to do with the error."
+[[linhas]]
+n = 12
+faz = "Goes into the context."
+porque = "Here Python calls `__enter__`."
+[[linhas]]
+n = 13
+faz = "Shows that the room is open."
+porque = "Inside the block, the resource is ready for use."
+[[linhas]]
+n = 14
+faz = "Raises an error in the middle of the work."
+porque = "It is the power cut. The block stops, and the way out happens."
+[[linhas]]
+n = 15
+faz = "Receives the error, with the room already closed."
+porque = "The error went through the `with` because `__exit__` returned `False`."
+[[linhas]]
+n = 16
+faz = "Shows the reason and the state of the room."
+porque = "The clean-up and the news of the error both arrived."
+
+[quebre]
+intro = "Now with `as`. The way in opens the room, but forgot to return something."
+codigo = '''
+class Room:
+    def __enter__(self):
+        self.open = True
+
+    def __exit__(self, kind, error, trace):
+        self.open = False
+        return False
+
+with Room() as room:
+    print(room.open)
+'''
+ler = """
+The message mentions `NoneType`: the variable `room` is `None`, and `None` has no attribute `open`.
+
+The mistake is not on the line it points to. The `as` stores what `__enter__` **returns**, not the object that comes after `with`. Without `return`, `__enter__` returned `None`.
+"""
+conserto = '''
+class Room:
+    def __enter__(self):
+        self.open = True
+        return self
+
+    def __exit__(self, kind, error, trace):
+        self.open = False
+        return False
+
+with Room() as room:
+    print(room.open)
+print(room.open)
+'''
+porque = "With `return self`, the variable receives the room itself. Some contexts return something else: `open` returns the file ready for reading. The variable still exists after the block, but the resource has already been released."
+
+[agora]
+pedido = "There is a shorter way, which brings together a generator and a decorator. With `@contextmanager`, from the `contextlib` module, write the function `borrowed_room(name)`: the way in goes before the `yield`; the way out goes after it, in a `finally`. Cause an error inside the `with` and confirm that the key came back."
+dica = "The value of the `yield` is what `as` receives. The `try` and the `finally` go around the `yield`."
+solucao = '''
+from contextlib import contextmanager
+
+@contextmanager
+def borrowed_room(name):
+    print("key off the hook")
+    try:
+        yield name
+    finally:
+        print("key on the hook")
+
+try:
+    with borrowed_room("studio") as room:
+        print(f"using: {room}")
+        raise ValueError("power cut")
+except ValueError as error:
+    print(f"reason: {error}")
+'''
+explica = "The `with` block runs during the pause at the `yield`. The error goes back into the generator at that point, and the `finally` makes sure the key is on the hook. Without the `try` and the `finally`, the line that returns the key would be skipped."
+
+[lembrar]
+resumo = "`__enter__` prepares and returns; `__exit__` always undoes and lets the error through."
+[[lembrar.perguntas]]
+p = "What does the variable after `as` receive?"
+r = "The value returned by `__enter__`, or the value of the `yield` in the generator version."
+[[lembrar.perguntas]]
+p = "What happens if `__exit__` returns `True`?"
+r = "The error is swallowed and the program carries on after the `with`, as if nothing had failed. Do it only on purpose and for a specific error."
+[[lembrar.perguntas]]
+p = "When is it worth creating a context manager?"
+r = "When every opening requires a closing: a connection, a lock, a temporary folder, a setting that must go back to what it was."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Python reference: context managers"
+url = "https://docs.python.org/3/reference/datamodel.html"
+apoia = "The role of `__enter__` and `__exit__` and the effect of the value returned on the way out."
+[[fontes]]
+tipo = "oficial"
+texto = "Python standard library: contextlib"
+url = "https://docs.python.org/3/library/contextlib.html"
+apoia = "How `@contextmanager` turns a generator with a single `yield` into a context manager."
+[[fontes]]
+tipo = "cientifica"
+texto = "Weimer and Necula (2008), Exceptional situations and program reliability"
+url = "https://doi.org/10.1145/1330017.1330019"
+apoia = "More than 1,300 exception-handling defects, linked to resources not released, in more than 5 million lines of Java. DOI 10.1145/1330017.1330019."
+
+[[visuais]]
+id = "chave"
+secao = "imagine"
+titulo = "The key goes back on the hook even in a power cut"
+como = "Illustration. The key goes from the hook to the door and back. The lightning marks the error along the way."
+alt = "A board with a hook and the label exit, a room door and a key that goes back and forth between them; red lightning appears above the door"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="210" width="400" height="40" rx="0" fill="#22303d"/><rect x="24" y="40" width="120" height="96" rx="8" fill="#7a5230" stroke="#a8794f" stroke-width="4"/><path d="M84 56v14q0 8 8 8" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="84" y="160" font-size="16" fill="#a9b7c6" text-anchor="middle">hook</text><rect x="270" y="62" width="90" height="148" rx="8" fill="#234a7d" stroke="#6aaeff" stroke-width="3"/><circle cx="284" cy="140" r="6" fill="#facc15"/><text x="315" y="234" font-size="16" fill="#a9b7c6" text-anchor="middle">room</text><path d="M322 8l-22 30h14l-8 22 26-32h-15l11-20z" fill="#fb8b8b"/><path d="M150 86H254" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 79v14l12-7z" fill="#34d399"/><text x="204" y="74" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700" font-family="monospace">__enter__</text><path d="M258 186H156" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 179v14l-12-7z" fill="#f472b6"/><text x="204" y="176" font-size="16" fill="#f472b6" text-anchor="middle" font-weight="700" font-family="monospace">__exit__</text><g class="move"><circle cx="84" cy="92" r="12" fill="none" stroke="#facc15" stroke-width="6"/><path d="M84 105v24M84 118h9M84 128h9" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;196 30;196 30;0 0" keyTimes="0;.15;.4;.65;1" dur="5s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "The room ends up closed either way"
+como = "States. Start at the light circle. With or without an error, the way out goes through `__exit__`."
+alt = "Closed becomes open with __enter__; open goes to closed again with __exit__, with or without an error"
+spec = '''{"type":"state","title":"","represents":"the room in the with statement","width":440,"states":[{"id":"f","label":"Closed","col":0,"row":0,"initial":true},{"id":"a","label":"Open","col":0,"row":1},{"id":"z","label":"Closed again","col":0,"row":2,"final":true}],"transitions":[{"from":"f","to":"a","label":"__enter__"},{"from":"a","to":"z","label":"__exit__, error or not"}]}'''

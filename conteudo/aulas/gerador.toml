@@ -1,0 +1,176 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um gerador entrega um valor com `yield`, faz uma pausa e só continua quando alguém pede o próximo. Assim um arquivo grande passa linha por linha."
+imagine = """
+Depois do almoço na associação, há duas formas de lavar a louça. Na primeira, uma pessoa lava tudo, empilha cem pratos e só então chama quem enxuga. Falta espaço na pia. Na segunda, ela lava um prato, entrega, e só pega o próximo quando a outra pessoa estende a mão.
+
+Uma função com `return` trabalha do primeiro jeito quando devolve uma lista. Uma função com `yield` trabalha do segundo.
+"""
+
+[preveja]
+codigo = '''
+from pathlib import Path
+
+def ler_visitas(caminho):
+    with open(caminho, encoding="utf-8") as arquivo:
+        for linha in arquivo:
+            print(f"leu {linha.strip()}")
+            yield int(linha)
+
+Path("visitas.txt").write_text("12\n30\n45\n", encoding="utf-8")
+visitas = ler_visitas("visitas.txt")
+print("nada lido ainda")
+for quantidade in visitas:
+    print(f"usou {quantidade}")
+    if quantidade >= 30:
+        break
+'''
+pergunta = "O arquivo tem três linhas: 12, 30 e 45. Quantas vezes aparece `leu`: 3, 2 ou nenhuma?"
+resposta = "Duas. O gerador só anda quando o `for` pede. No 30, o `break` parou de pedir, e a linha do 45 não chegou a ser processada. Repare também na ordem: `nada lido ainda` aparece antes de qualquer leitura."
+
+[rodar]
+intro = "Veja na tela como `leu` e `usou` se alternam. É a entrega de um prato por vez. A caixa `visitas` mostra `<generator>`, e não uma lista."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`."
+porque = "Aqui ele serve só para criar o arquivo do exemplo."
+[[linhas]]
+n = 3
+faz = "Define a função."
+porque = "O `yield` da linha 7 transforma esta função em geradora."
+[[linhas]]
+n = 4
+faz = "Abre o arquivo."
+porque = "Ele fica aberto enquanto o gerador estiver em uso, e o `with` cuida do fechamento."
+[[linhas]]
+n = 5
+faz = "Percorre o arquivo linha por linha."
+porque = "Um arquivo aberto também é um iterador. Ele não carrega o conteúdo inteiro."
+[[linhas]]
+n = 6
+faz = "Avisa que leu uma linha."
+porque = "Este `print` existe para você ver a hora em que o trabalho acontece."
+[[linhas]]
+n = 7
+faz = "Entrega o número e faz uma pausa."
+porque = "Diferente de `return`, a função não acabou: ela guarda a posição e as variáveis."
+[[linhas]]
+n = 9
+faz = "Cria o arquivo com três números."
+porque = "Cada `\\n` termina uma linha."
+[[linhas]]
+n = 10
+faz = "Chama a função e recebe um gerador."
+porque = "Nenhuma linha do corpo rodou. Nem o arquivo foi aberto."
+[[linhas]]
+n = 11
+faz = "Mostra um aviso."
+porque = "Prova que a linha anterior não leu nada."
+[[linhas]]
+n = 12
+faz = "Pede um número por vez."
+porque = "Cada volta acorda o gerador até o próximo `yield`."
+[[linhas]]
+n = 13
+faz = "Mostra o número recebido."
+porque = "Neste momento, só um número está em uso."
+[[linhas]]
+n = 14
+faz = "Pergunta se já chegou a 30."
+porque = "Quem consome decide até onde ir."
+[[linhas]]
+n = 15
+faz = "Para de pedir."
+porque = "O trabalho que faltava não é feito."
+
+[quebre]
+intro = "Alguém soma as visitas e depois procura a maior, com o mesmo gerador."
+codigo = '''
+def ler_visitas(linhas):
+    for linha in linhas:
+        yield int(linha)
+
+visitas = ler_visitas(["12", "30", "45"])
+print(sum(visitas))
+print(max(visitas))
+'''
+ler = """
+A soma saiu certa: 87. O erro está na linha seguinte. `max() iterable argument is empty` quer dizer que `max` recebeu algo sem nenhum item.
+
+O gerador não estava vazio no começo. O `sum` pediu todos os valores, e um gerador só passa uma vez.
+"""
+conserto = '''
+def ler_visitas(linhas):
+    for linha in linhas:
+        yield int(linha)
+
+linhas = ["12", "30", "45"]
+print(sum(ler_visitas(linhas)))
+print(max(ler_visitas(linhas)))
+'''
+porque = "Cada chamada da função cria um gerador novo. Se os dados cabem na memória e serão usados várias vezes, `list(ler_visitas(linhas))` também resolve. Com um arquivo grande, prefira calcular tudo em uma só passagem."
+
+[agora]
+pedido = "Ligue dois geradores. O primeiro transforma textos em números e pula os que não são números. O segundo, `acima_de`, recebe os números e um mínimo e entrega só os maiores. Some o resultado para `[\"12\", \"?\", \"30\", \"45\"]` com mínimo 20."
+dica = "O segundo gerador tem um `for` sobre o primeiro. Texto que só tem dígitos responde `True` a `isdecimal()`."
+solucao = '''
+def numeros(textos):
+    for texto in textos:
+        if texto.isdecimal():
+            yield int(texto)
+
+def acima_de(valores, minimo):
+    for valor in valores:
+        if valor > minimo:
+            yield valor
+
+textos = ["12", "?", "30", "45"]
+print(sum(acima_de(numeros(textos), 20)))
+'''
+explica = "30 mais 45 dá 75. O `sum` puxa o segundo gerador, que puxa o primeiro. Cada valor atravessa a fila inteira antes de o próximo começar, e nenhuma lista intermediária é criada."
+
+[lembrar]
+resumo = "`yield` entrega um, pausa e espera o próximo pedido; o gerador passa uma vez só."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre `yield` e `return`?"
+r = "`return` termina a função. `yield` entrega um valor e a deixa pausada, pronta para continuar."
+[[lembrar.perguntas]]
+p = "Quando uma lista é melhor do que um gerador?"
+r = "Quando você precisa do tamanho, de uma posição qualquer ou de percorrer mais de uma vez, e os dados cabem na memória."
+[[lembrar.perguntas]]
+p = "Um gerador deixa o programa mais rápido?"
+r = "Nem sempre. O ganho garantido é não guardar todos os itens ao mesmo tempo. O tempo só cai quando parte do trabalho deixa de ser feita."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 255: Simple Generators, a proposta que trouxe o yield ao Python (em inglês)"
+url = "https://peps.python.org/pep-0255/"
+apoia = "No `yield`, a função é suspensa com o estado guardado e continua dali no próximo pedido."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia de programação funcional do Python: geradores (página em inglês; o site tem menu de idiomas)"
+url = "https://docs.python.org/3/howto/functional.html"
+apoia = "Chamar uma função geradora devolve um gerador, e o corpo só roda quando os valores são pedidos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Liskov e outros (1977), Abstraction mechanisms in CLU"
+url = "https://doi.org/10.1145/359763.359789"
+apoia = "A linguagem CLU já dava apoio próprio a abstrações de controle, a família de ideias da qual os geradores fazem parte. DOI 10.1145/359763.359789."
+
+[[visuais]]
+id = "louca"
+secao = "imagine"
+titulo = "Um prato por vez, só quando a mão pede"
+como = "Ilustração. Em cima, a pilha inteira antes de entregar. Embaixo, um prato passa de quem lava para quem enxuga."
+alt = "Em cima, uma pilha de oito pratos com a palavra return; embaixo, um único prato indo da pia para a pessoa que enxuga, com a palavra yield"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 128H400" fill="none" stroke="#33465a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="20" y="40" font-size="18" fill="#fb8b8b" font-weight="700" font-family="monospace">return</text><text x="20" y="66" font-size="16" fill="#a9b7c6">lava tudo antes</text><ellipse cx="290" cy="112" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="111" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="101" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="100" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="90" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="89" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="79" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="78" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="68" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="67" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="57" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="56" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="46" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="45" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="35" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="34" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="160" font-size="18" fill="#34d399" font-weight="700" font-family="monospace">yield</text><text x="20" y="184" font-size="16" fill="#a9b7c6">um por vez</text><rect x="128" y="196" width="84" height="40" rx="8" fill="#64748b" stroke="#a9b7c6" stroke-width="2"/><path d="M136 204h68v10q-34 8-68 0z" fill="#6aaeff"/><path d="M150 196V178h16" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="172" r="17" fill="#c084fc"/><path d="M322 236q0-42 26-42t26 42z" fill="#c084fc"/><path d="M326 214L300 208" fill="none" stroke="#c084fc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><ellipse cx="232" cy="196" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="232" cy="195" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><animateTransform attributeName="transform" type="translate" values="-50 12;46 2;46 2" keyTimes="0;.6;1" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "guardados"
+secao = "lembrar"
+titulo = "A lista acumula; o gerador fica em um"
+como = "Linhas. O eixo de baixo é quantos números já passaram. A altura é quantos o programa guarda ao mesmo tempo. É uma contagem de itens, e não uma medição de memória."
+alt = "A linha da lista sobe de 1 a 5 itens guardados; a do gerador fica em 1"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"itens guardados ao mesmo tempo","width":460,"x":["1","2","3","4","5"],"series":[{"name":"Lista","values":[1,2,3,4,5]},{"name":"Gerador","values":[1,1,1,1,1]}]}'''

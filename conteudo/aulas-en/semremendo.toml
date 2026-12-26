@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "If a required setting is missing, the program should stop at the start and say what is missing. Making up a value only pushes the problem further away."
+imagine = """
+Before leaving the quay, the person in charge of a boat goes through the list: life jackets, fuel, radio. If the life jackets are missing, the boat does not leave. It is a small nuisance, on dry land, with time to sort it out.
+
+Writing "life jackets: ok" to avoid a delay would be a patch. The problem would still be there and would turn up in the middle of the river.
+"""
+
+[preveja]
+intro = "A coffee cooperative keeps its **settings** in a dictionary: the values that change from one place to another without changing the code. One of them has gone missing."
+codigo = '''
+REQUIRED = ["price_per_kg", "currency"]
+
+def load(settings):
+    missing = [name for name in REQUIRED if name not in settings]
+    if missing:
+        raise ValueError(f"missing settings: {missing}")
+    return settings
+
+try:
+    settings = load({"currency": "£"})
+    print("Till open")
+except ValueError as error:
+    print(f"Till closed. {error}")
+'''
+pergunta = "The price per kilo is missing. What appears: `Till open`, `Till closed...` or a sale at a price of 0?"
+resposta = "You see `Till closed. missing settings: ['price_per_kg']`. No sale took place, and the message already says which setting to fill in."
+
+[rodar]
+intro = "On line 10, the program jumps to line 12. `Till open` does not appear. Neither does the `settings` box: an incomplete value never reached the rest of the program."
+
+[[linhas]]
+n = 1
+faz = "Lists the names that can't be missing."
+porque = "The rule is visible in one place. Capital letters tell the reader that the value does not change while the program runs."
+[[linhas]]
+n = 3
+faz = "Defines the function that checks the settings."
+porque = "It is called once, before any work."
+[[linhas]]
+n = 4
+faz = "Builds the list of what is missing."
+porque = "It gathers all the gaps at once. That way nobody has to fix them one by one, running the program again each time."
+[[linhas]]
+n = 5
+faz = "Asks whether anything is missing."
+porque = "An empty list counts as false."
+[[linhas]]
+n = 6
+faz = "Stops and gives the missing names."
+porque = "The message shows the name, not the value. Settings may contain a password."
+[[linhas]]
+n = 7
+faz = "Returns the checked settings."
+porque = "Whoever receives them can trust that both names exist."
+[[linhas]]
+n = 9
+faz = "Opens the stretch where a refusal is expected."
+porque = "Here there is a single place to decide what to do."
+[[linhas]]
+n = 10
+faz = "Tries to load settings without the price."
+porque = "The failure happens at the start, before the first sale."
+[[linhas]]
+n = 11
+faz = "Would say that the till is open."
+porque = "It is skipped, because the check did not pass."
+[[linhas]]
+n = 12
+faz = "Receives the error."
+porque = "Handling it here is not hiding it: the program does not carry on as if all were well."
+[[linhas]]
+n = 13
+faz = "Shows that the till did not open, and why."
+porque = "The reader knows what is missing and where to look."
+
+[quebre]
+intro = 'To stop the program from "breaking", somebody put 0 in place of the missing price.'
+codigo = '''
+settings = {"currency": "£"}
+price = settings.get("price_per_kg", 0)
+total = 0
+for kilos in [2, 5, 1]:
+    total = total + kilos * price
+print(f"Sales today: {settings['currency']}{total:.2f}")
+'''
+ler = """
+There is no error message. The coffee went out, 8 kilos in all, and the report says `£0.00`.
+
+The defect is on line 2, but it shows up only at the end of the day, when somebody finds the total odd. The made-up 0 looks like a real price to every line after it.
+"""
+conserto = '''
+settings = {"currency": "£"}
+try:
+    if "price_per_kg" not in settings:
+        raise ValueError("missing settings: price_per_kg")
+    total = 0
+    for kilos in [2, 5, 1]:
+        total = total + kilos * settings["price_per_kg"]
+    print(f"Sales today: {settings['currency']}{total:.2f}")
+except ValueError as error:
+    print(f"Till closed. {error}")
+'''
+porque = "The program does not know the price, and 0 is a wrong answer, not a missing one. Failing early does not repair the settings. It keeps the defect close to its cause, where it is cheaper to find."
+
+[agora]
+pedido = 'Not everything is required. Write `load(settings)` with `price_per_kg` required and `receipt_colour` optional, with the default `"black"`. Also refuse a price that is not greater than zero. When the default is used, say so on the screen. Test it with three sets of settings: complete, without a colour, and with a price of 0.'
+dica = "One question separates the two cases: if I use a value nobody chose, does anyone lose out? With a wrong colour, no. With a wrong price, yes."
+solucao = '''
+def load(settings):
+    if "price_per_kg" not in settings:
+        raise ValueError("missing settings: price_per_kg")
+    if settings["price_per_kg"] <= 0:
+        raise ValueError("price_per_kg must be greater than zero")
+    if "receipt_colour" not in settings:
+        print("Notice: receipt_colour not set, using black")
+    return {"price_per_kg": settings["price_per_kg"], "colour": settings.get("receipt_colour", "black")}
+
+cases = [{"price_per_kg": 12, "receipt_colour": "blue"}, {"price_per_kg": 12}, {"price_per_kg": 0}]
+for case in cases:
+    try:
+        print(f"Ready: {load(case)}")
+    except ValueError as error:
+        print(f"Till closed. {error}")
+'''
+explica = "A default is legitimate when it was a decision, suits everyone and stays visible. It becomes a patch when it is there only to keep the error from showing."
+
+[lembrar]
+resumo = "A missing required setting stops the program at the start, with the name of what is missing."
+[[lembrar.perguntas]]
+p = "Why check the settings at the start, and not when they are used?"
+r = "Because they may be used halfway through the work, or only on the day something rare happens. At the start, nothing has been done yet."
+[[lembrar.perguntas]]
+p = "When is a default value acceptable?"
+r = "When the item is optional, the default was chosen on purpose and using it misleads nobody."
+[[lembrar.perguntas]]
+p = 'How do you answer "it is better to carry on than to stop"?'
+r = "Carrying on is good when the result is still true. With a made-up value, the program keeps producing wrong results."
+[[lembrar.perguntas]]
+p = "What should the failure message show?"
+r = "The name of the setting and the rule. Never the value of a password."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shore (2004), Fail fast"
+url = "https://doi.org/10.1109/ms.2004.1331296"
+apoia = "Building a program to fail fast does not reduce the number of defects at first, but it makes most of them quicker to find. DOI 10.1109/ms.2004.1331296."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu and others (2013), Do not blame users for misconfigurations"
+url = "https://doi.org/10.1145/2517349.2522727"
+apoia = "Configuration errors are one of the major causes of failure, and programmers share the responsibility for handling them well. DOI 10.1145/2517349.2522727."
+[[fontes]]
+tipo = "cientifica"
+texto = "Xu and others (2016), Early Detection of Configuration Errors to Reduce Failure Damage"
+url = "https://www.usenix.org/conference/osdi16/technical-sessions/presentation/xu"
+apoia = "Several mature, widely used systems do not check critical settings when they start, and the error appears only later, with greater damage."
+[[fontes]]
+tipo = "oficial"
+texto = "Python documentation: the get method of dictionaries"
+url = "https://docs.python.org/3/library/stdtypes.html"
+apoia = "`get` returns the default when the key does not exist, without raising an error."
+
+[[visuais]]
+id = "cais"
+secao = "imagine"
+titulo = "Without life jackets, the boat stays at the quay"
+como = "Illustration. The list is the check at the start. The item with ✗ stops the departure, and the rope stays tied."
+alt = "A boat tied to the quay next to a list with fuel and radio ticked and life jackets marked with a cross"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 196q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v64H0z" fill="#1f3d63"/><rect x="0" y="172" width="112" height="16" fill="#8a5a35"/><path d="M18 188v56M88 188v56" stroke="#6b4426" stroke-width="12"/><path d="M96 172v-22" stroke="#a9b7c6" stroke-width="10" stroke-linecap="round"/><g class="move"><path d="M136 168h232l-26 44H160z" fill="#fb8b8b"/><path d="M142 178h220" stroke="#fff" stroke-width="4"/><path d="M190 168v-36h84l18 36z" fill="#e6edf3"/><rect x="202" y="142" width="22" height="16" rx="2" fill="#6aaeff"/><rect x="234" y="142" width="22" height="16" rx="2" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="3.2s" repeatCount="indefinite"/></g><path d="M96 154q20 26 48 18" fill="none" stroke="#facc15" stroke-width="4"/><rect x="236" y="12" width="152" height="108" rx="6" fill="#f3ead2"/><rect x="288" y="4" width="48" height="16" rx="4" fill="#a9b7c6"/><g font-size="16" fill="#1d2630"><text x="272" y="46">fuel</text><text x="272" y="74">radio</text><text x="272" y="102" font-weight="700">life jackets</text></g><path d="M248 41l5 6 9-12M248 69l5 6 9-12" fill="none" stroke="#15803d" stroke-width="4"/><path d="M249 91l11 11M260 91l-11 11" stroke="#c62828" stroke-width="4"/><g font-size="17" fill="#fb8b8b" font-weight="700"><text x="20" y="60">no departure</text></g><text x="20" y="84" font-size="16" fill="#a9b7c6">missing: life jackets</text></svg>
+'''
+[[visuais]]
+id = "decidir"
+secao = "agora"
+titulo = "Only what is optional can have a ready-made value"
+como = "Flow. Start at the top. The path on the left stops the program; the one on the right carries on and gives notice."
+alt = "A missing value leads to the question whether it is required; yes leads to stopping and giving the name; no leads to using the default and giving notice"
+spec = '''{"title":"","represents":"what to do when a value is missing","layout":"flow","tipos":{"source":"Situation","decision":"Question","risk":"Stop","gold":"Carry on"},"nodes":[{"id":"f","label":"A value is missing","sub":"in the settings","kind":"source","col":0,"icon":false},{"id":"o","label":"Is it required?","sub":"would a mistake hurt?","kind":"decision","col":1,"icon":false},{"id":"p","label":"raise","sub":"give the missing name","kind":"risk","col":2,"icon":false},{"id":"u","label":"Use the default","sub":"and say so","kind":"gold","col":2,"icon":false}],"edges":[{"from":"f","to":"o","label":"ask"},{"from":"o","to":"p","label":"yes"},{"from":"o","to":"u","label":"no"}]}'''

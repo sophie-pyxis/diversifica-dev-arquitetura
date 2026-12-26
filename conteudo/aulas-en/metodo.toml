@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A method that changes the object checks the rule before changing anything. The object then goes from one valid state to another valid state."
+imagine = """
+The gate on the bus checks the card before it turns. If the balance does not cover the fare, it stays locked and the balance stays as it was. It never turns first and complains later.
+
+The card has a rule that always holds: the balance does not go below zero. A rule like this is called an **invariant**. The method is the gate: the place where the rule is checked.
+"""
+
+[preveja]
+codigo = '''
+class Card:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def tap(self, fare):
+        if fare > self.balance:
+            return False
+        self.balance = self.balance - fare
+        return True
+
+card = Card(10)
+for trip in range(1, 4):
+    opened = card.tap(4)
+    print(f"Trip {trip}: {opened}, balance {card.balance}")
+'''
+pergunta = "The card starts with 10 pounds and each trip costs 4. What is the balance after the third attempt: -2, 2 or 0?"
+resposta = "The balance is 2. The first two trips take 8. On the third, 4 is greater than 2, so the method returns `False` and leaves before the line that changes the balance."
+
+[rodar]
+intro = "Follow the `opened` box and the balance on the screen. On the third turn, `opened` changes to `False` and the balance stays the same."
+
+[[linhas]]
+n = 1
+faz = "Starts the class `Card`."
+porque = "The data and the rule that protects it live in the same place."
+[[linhas]]
+n = 2
+faz = "Receives the opening balance."
+porque = "This example trusts whoever creates the card. A stricter version would also refuse a negative opening balance."
+[[linhas]]
+n = 3
+faz = "Keeps the balance in the object."
+porque = "It is the data that the rule protects."
+[[linhas]]
+n = 5
+faz = "Defines the method that tries to pay for a trip."
+porque = "The name states the everyday action, not \"reduce balance\"."
+[[linhas]]
+n = 6
+faz = "Asks whether the fare is greater than the balance."
+porque = "The check comes before any change."
+[[linhas]]
+n = 7
+faz = "Answers `False` and ends the method here."
+porque = "Refusing without touching anything leaves the card as it was."
+[[linhas]]
+n = 8
+faz = "Takes the fare out of the balance."
+porque = "Only a fare that passed the check gets here, so the result is never negative."
+[[linhas]]
+n = 9
+faz = "Answers `True`."
+porque = "The caller needs to know whether the trip was paid."
+[[linhas]]
+n = 11
+faz = "Creates a card with 10 pounds."
+porque = "That covers two trips at 4 and leaves 2."
+[[linhas]]
+n = 12
+faz = "Repeats for trips 1, 2 and 3."
+porque = "The third one is there to test the limit."
+[[linhas]]
+n = 13
+faz = "Calls the method and keeps the answer."
+porque = "The program asks. The object decides."
+[[linhas]]
+n = 14
+faz = "Shows the answer and the balance."
+porque = "Reading the balance from outside does not break the rule. Changing it does."
+
+[quebre]
+intro = "Here somebody is in a hurry and changes the balance from outside, without going through the gate."
+codigo = '''
+class Card:
+    def __init__(self, balance):
+        self.balance = balance
+
+card = Card(10)
+for trip in range(1, 4):
+    card.balance = card.balance - 4
+print(f"Final balance: {card.balance}")
+'''
+ler = """
+There is no error message. The sign is in the result: `-2`, a balance the card should never have.
+
+This defect is worse than a message. The program carries on, and the wrong value shows up far from here, in some other sum.
+"""
+conserto = '''
+class Card:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def tap(self, fare):
+        if fare > self.balance:
+            return False
+        self.balance = self.balance - fare
+        return True
+
+card = Card(10)
+for trip in range(1, 4):
+    card.tap(4)
+print(f"Final balance: {card.balance}")
+'''
+porque = "With the rule inside the method, it is written once and holds for everyone who uses the method. Python still allows the attribute to be changed from outside. The lesson on `property` shows how to protect that door too."
+
+[agora]
+pedido = "Write the method `top_up`, which adds an amount to the balance. A top-up of zero or of a negative amount must be refused with `raise ValueError`. Try to top up 20 and then -5, handle the error and show the final balance."
+dica = "Check first, change afterwards. The caller uses `try` and `except ValueError`."
+solucao = '''
+class Card:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def top_up(self, amount):
+        if amount <= 0:
+            raise ValueError(f"invalid top-up: {amount}")
+        self.balance = self.balance + amount
+
+card = Card(2)
+for amount in [20, -5]:
+    try:
+        card.top_up(amount)
+    except ValueError as error:
+        print(error)
+print(f"Balance: {card.balance}")
+'''
+explica = "The balance ends at 22. The top-up of -5 was refused before the addition. Returning `False` suits an expected \"no\", such as a low balance. `raise` suits a request that should not have been made."
+
+[lembrar]
+resumo = "Check first, change afterwards, and leave the object valid either way."
+[[lembrar.perguntas]]
+p = "What is an invariant?"
+r = "A rule about the object's data that holds before and after each method, such as \"the balance is not negative\"."
+[[lembrar.perguntas]]
+p = "Why check before changing?"
+r = "Because if the check fails halfway, the object is left half done: one part has changed and the other has not."
+[[lembrar.perguntas]]
+p = "When should you return `False` and when should you use `raise`?"
+r = "`False` for a refusal that is part of the routine. `raise` for wrong use, which must not go by in silence."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meyer (1992), Applying 'design by contract'"
+url = "https://doi.org/10.1109/2.161279"
+apoia = "Design by contract: writing down the conditions each operation requires and guarantees to obtain more reliable programs. DOI 10.1109/2.161279."
+[[fontes]]
+tipo = "oficial"
+texto = "Python tutorial: classes"
+url = "https://docs.python.org/3/tutorial/classes.html"
+apoia = "Methods can change the object's attributes, and nothing in Python stops outside code from changing them too."
+
+[[visuais]]
+id = "catraca"
+secao = "imagine"
+titulo = "The gate checks before it turns"
+como = "Illustration. The card moves closer, the reader checks the balance and only then can the arm turn."
+alt = "A card with balance 2 moves towards the reader of a gate that shows fare 4 and a red cross"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="0" y="220" width="400" height="30" rx="0" fill="#22303d"/><rect x="236" y="70" width="74" height="152" rx="8" fill="#33465a" stroke="#a9b7c6" stroke-width="2"/><rect x="248" y="84" width="50" height="60" rx="8" fill="#0f1419" stroke="#fb8b8b" stroke-width="2"/><text x="273" y="108" font-size="15" fill="#e6edf3" text-anchor="middle">fare</text><text x="273" y="132" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">4 ✗</text><path d="M236 172H130" fill="none" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="238" cy="172" r="12" fill="#64748b"/><path d="M310 120H372M310 172H372" fill="none" stroke="#64748b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><rect x="56" y="62" width="104" height="66" rx="8" fill="#234a7d" stroke="#6aaeff" stroke-width="2"/><text x="108" y="90" font-size="15" fill="#e6edf3" text-anchor="middle">balance</text><text x="108" y="116" font-size="22" fill="#facc15" text-anchor="middle" font-weight="700">2</text><animateTransform attributeName="transform" type="translate" values="0 0;62 0;62 0;0 0" keyTimes="0;.4;.7;1" dur="3.6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "queda"
+secao = "lembrar"
+titulo = "The balance stops at 2 and never drops below zero"
+como = "Waterfall. Each orange bar is a paid trip. The third trip was refused and takes nothing."
+alt = "Starts at 10, two trips take 4 each and the final balance is 2"
+spec = '''{"type":"waterfall","width":460,"title":"","represents":"the balance on the card","steps":[{"label":"Start","value":10,"total":true},{"label":"Trip 1","value":-4},{"label":"Trip 2","value":-4},{"label":"Balance","value":2,"total":true}]}'''

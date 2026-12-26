@@ -1,0 +1,176 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A generator hands over one value with `yield`, pauses and carries on only when somebody asks for the next. A large file can then go by line by line."
+imagine = """
+After lunch at the community club, there are two ways of doing the washing-up. In the first, one person washes everything, stacks a hundred plates and only then calls the person who dries. The sink runs out of room. In the second, they wash one plate, pass it on and pick up the next only when the other person holds out a hand.
+
+A function with `return` works the first way when it returns a list. A function with `yield` works the second way.
+"""
+
+[preveja]
+codigo = '''
+from pathlib import Path
+
+def read_visits(path):
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            print(f"read {line.strip()}")
+            yield int(line)
+
+Path("visits.txt").write_text("12\n30\n45\n", encoding="utf-8")
+visits = read_visits("visits.txt")
+print("nothing read yet")
+for number in visits:
+    print(f"used {number}")
+    if number >= 30:
+        break
+'''
+pergunta = "The file has three lines: 12, 30 and 45. How many times does `read` appear at the start of a line on the screen: 3, 2 or none?"
+resposta = "Two. The generator moves only when the `for` asks. At 30, `break` stopped asking, and the line with 45 was never processed. Notice the order too: `nothing read yet` appears before any reading."
+
+[rodar]
+intro = "See on the screen how `read` and `used` take turns. It is one plate handed over at a time. The `visits` box shows `<generator>`, not a list."
+
+[[linhas]]
+n = 1
+faz = "Brings `Path`."
+porque = "Here it only serves to create the example file."
+[[linhas]]
+n = 3
+faz = "Defines the function."
+porque = "The `yield` on line 7 turns this function into a generator function."
+[[linhas]]
+n = 4
+faz = "Opens the file."
+porque = "It stays open while the generator is in use, and `with` takes care of closing it."
+[[linhas]]
+n = 5
+faz = "Goes through the file line by line."
+porque = "An open file is an iterator too. It does not load the whole content."
+[[linhas]]
+n = 6
+faz = "Announces that it has read a line."
+porque = "This `print` is there so that you can see when the work happens."
+[[linhas]]
+n = 7
+faz = "Hands over the number and pauses."
+porque = "Unlike `return`, the function has not finished: it keeps its position and its variables."
+[[linhas]]
+n = 9
+faz = "Creates the file with three numbers."
+porque = "Each `\\n` ends a line."
+[[linhas]]
+n = 10
+faz = "Calls the function and receives a generator."
+porque = "No line of the body has run. Not even the file has been opened."
+[[linhas]]
+n = 11
+faz = "Shows a notice."
+porque = "It proves that the previous line read nothing."
+[[linhas]]
+n = 12
+faz = "Asks for one number at a time."
+porque = "Each turn wakes the generator up until the next `yield`."
+[[linhas]]
+n = 13
+faz = "Shows the number received."
+porque = "At this moment, only one number is in use."
+[[linhas]]
+n = 14
+faz = "Asks whether it has reached 30."
+porque = "The consumer decides how far to go."
+[[linhas]]
+n = 15
+faz = "Stops asking."
+porque = "The remaining work is not done."
+
+[quebre]
+intro = "Somebody adds up the visits and then looks for the largest, with the same generator."
+codigo = '''
+def read_visits(lines):
+    for line in lines:
+        yield int(line)
+
+visits = read_visits(["12", "30", "45"])
+print(sum(visits))
+print(max(visits))
+'''
+ler = """
+The sum came out right: 87. The error is on the next line. `max() iterable argument is empty` means that `max` received something with no items.
+
+The generator was not empty at the start. `sum` asked for all the values, and a generator goes by only once.
+"""
+conserto = '''
+def read_visits(lines):
+    for line in lines:
+        yield int(line)
+
+lines = ["12", "30", "45"]
+print(sum(read_visits(lines)))
+print(max(read_visits(lines)))
+'''
+porque = "Each call to the function creates a new generator. If the data fits in memory and will be used several times, `list(read_visits(lines))` works too. With a large file, prefer to work everything out in a single pass."
+
+[agora]
+pedido = "Connect two generators. The first turns texts into numbers and skips the ones that are not numbers. The second, `above`, receives the numbers and a minimum and hands over only the larger ones. Add up the result for `[\"12\", \"?\", \"30\", \"45\"]` with a minimum of 20."
+dica = "The second generator has a `for` over the first. A text made only of digits answers `True` to `isdecimal()`."
+solucao = '''
+def numbers(texts):
+    for text in texts:
+        if text.isdecimal():
+            yield int(text)
+
+def above(values, minimum):
+    for value in values:
+        if value > minimum:
+            yield value
+
+texts = ["12", "?", "30", "45"]
+print(sum(above(numbers(texts), 20)))
+'''
+explica = "30 plus 45 gives 75. `sum` pulls from the second generator, which pulls from the first. Each value goes all the way through before the next one starts, and no list is created in between."
+
+[lembrar]
+resumo = "`yield` hands over one, pauses and waits for the next request; the generator goes by only once."
+[[lembrar.perguntas]]
+p = "What is the difference between `yield` and `return`?"
+r = "`return` ends the function. `yield` hands over a value and leaves it paused, ready to carry on."
+[[lembrar.perguntas]]
+p = "When is a list better than a generator?"
+r = "When you need the length, any position, or more than one pass, and the data fits in memory."
+[[lembrar.perguntas]]
+p = "Does a generator make the program faster?"
+r = "Not always. The sure gain is not holding all the items at once. Time drops only when part of the work is not done."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PEP 255: Simple Generators, the proposal that brought yield to Python"
+url = "https://peps.python.org/pep-0255/"
+apoia = "At `yield`, the function is suspended with its state kept, and carries on from there at the next request."
+[[fontes]]
+tipo = "oficial"
+texto = "Python functional programming guide: generators"
+url = "https://docs.python.org/3/howto/functional.html"
+apoia = "Calling a generator function returns a generator, and the body runs only when values are requested."
+[[fontes]]
+tipo = "cientifica"
+texto = "Liskov and others (1977), Abstraction mechanisms in CLU"
+url = "https://doi.org/10.1145/359763.359789"
+apoia = "The CLU language already gave support of its own to control abstractions, the family of ideas that generators belong to. DOI 10.1145/359763.359789."
+
+[[visuais]]
+id = "louca"
+secao = "imagine"
+titulo = "One plate at a time, only when the hand asks"
+como = "Illustration. At the top, the whole stack before handing over. Below, one plate goes from the washer to the dryer."
+alt = "At the top, a stack of eight plates with the word return; below, a single plate going from the sink to the person drying, with the word yield"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 128H400" fill="none" stroke="#33465a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="20" y="40" font-size="18" fill="#fb8b8b" font-weight="700" font-family="monospace">return</text><text x="20" y="66" font-size="16" fill="#a9b7c6">washes all first</text><ellipse cx="290" cy="112" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="111" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="101" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="100" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="90" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="89" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="79" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="78" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="68" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="67" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="57" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="56" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="46" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="45" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="290" cy="35" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="290" cy="34" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="20" y="160" font-size="18" fill="#34d399" font-weight="700" font-family="monospace">yield</text><text x="20" y="184" font-size="16" fill="#a9b7c6">one at a time</text><rect x="128" y="196" width="84" height="40" rx="8" fill="#64748b" stroke="#a9b7c6" stroke-width="2"/><path d="M136 204h68v10q-34 8-68 0z" fill="#6aaeff"/><path d="M150 196V178h16" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="172" r="17" fill="#c084fc"/><path d="M322 236q0-42 26-42t26 42z" fill="#c084fc"/><path d="M326 214L300 208" fill="none" stroke="#c084fc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><ellipse cx="232" cy="196" rx="26" ry="9" fill="#e6edf3" stroke="#94a3b8" stroke-width="2"/><ellipse cx="232" cy="195" rx="13" ry="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><animateTransform attributeName="transform" type="translate" values="-50 12;46 2;46 2" keyTimes="0;.6;1" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "guardados"
+secao = "lembrar"
+titulo = "The list piles up; the generator stays at one"
+como = "Lines. The bottom axis is how many numbers have gone by. The height is how many the program holds at once. It is a count of items, not a memory measurement."
+alt = "The line for the list rises from 1 to 5 items held; the one for the generator stays at 1"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"items held at once","width":460,"x":["1","2","3","4","5"],"series":[{"name":"List","values":[1,2,3,4,5]},{"name":"Generator","values":[1,1,1,1,1]}]}'''
