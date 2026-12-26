@@ -72,7 +72,12 @@ def banco() -> dict:
 def guardar(chave: str, ficha: dict) -> None:
     with fila("banco"):
         dados = banco() | {chave: ficha | {"conferida": date.today().isoformat()}}
-        texto = json.dumps(dict(sorted(dados.items())), ensure_ascii=False, indent=1) + "\n"
+        texto = (
+            json.dumps(dict(sorted(dados.items())), ensure_ascii=False, indent=1).replace(
+                "\u00a0", " "
+            )
+            + "\n"
+        )
         novo = BANCO.with_suffix(".novo")
         novo.write_text(texto, encoding="utf-8")
         novo.replace(BANCO)
