@@ -51,7 +51,23 @@ def destino(idioma: str, nome: str) -> Path:
     return DESTINO / ("en" if idioma == "en" else "") / f"{nome}.svg"
 
 
+COM_ETIQUETA = (None, "tree", "sequence", "er", "timeline")
+
+
+def sem_nome(spec: dict) -> set[str]:
+    """Tipos usados em um desenho com etiquetas que não ganharam nome em `tipos`."""
+    if spec.get("type") not in COM_ETIQUETA:
+        return set()
+    caixas = spec.get("nodes", []) + spec.get("participants", [])
+    return {c["kind"] for c in caixas if c.get("kind")} - set(spec.get("tipos", {}))
+
+
 def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
+    marca = f"<!-- spec {impressao(spec)} -->"
+    spec = dict(spec)
+    for tipo, rotulo in spec.pop("tipos", {}).items():
+        motor.KIND_PT[tipo] = rotulo
+        motor.KINDS[tipo] = (rotulo, *motor.KINDS[tipo][1:])
     # O título e a legenda ficam no HTML da página, perto do desenho.
     svg = motor.figure_svg(motor.load({"lang": idioma, "width": 640, "icons": False, **spec}))
     svg = re.search(r"<svg.*</svg>", svg, re.S).group(0)
@@ -63,7 +79,6 @@ def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
                 f'<circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.6s" begin="-{atraso + i * 0.35:.2f}s" '
                 f'repeatCount="indefinite" path="{d}"/></circle>'
             )
-    marca = f"<!-- spec {impressao(spec)} -->"
     return (
         svg.replace("</svg>\n", "</svg>").removesuffix("</svg>")
         + "".join(pulsos)
@@ -79,14 +94,14 @@ def main() -> None:
     sys.path.insert(0, pasta)
     import diagram as motor
 
-    motor.KIND_PT.update(NOMES)
-    for tipo, resto in list(motor.KINDS.items()):
-        motor.KINDS[tipo] = (NAMES.get(tipo, resto[0]), *resto[1:])
     motor.add_key = lambda svg, *_, **__: svg  # a legenda fica no HTML da página
     DESTINO.mkdir(parents=True, exist_ok=True)
     pedidas = set(sys.argv[1:])
     (DESTINO / "en").mkdir(exist_ok=True)
     for idioma, nome, spec in specs(pedidas):
+        motor.KIND_PT.update(NOMES)
+        for tipo, resto in list(motor.KINDS.items()):
+            motor.KINDS[tipo] = (NAMES.get(tipo, resto[0]), *resto[1:])
         destino(idioma, nome).write_text(desenhar(motor, nome, spec, idioma), encoding="utf-8")
         print("desenhado", nome)
 

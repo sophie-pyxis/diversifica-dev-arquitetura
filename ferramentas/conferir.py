@@ -8,6 +8,7 @@ e uma imagem dela para olhar. A foto usa o Chrome apontado por NAVEGADOR.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -62,6 +63,10 @@ def conferir_uma(
         ruins.append(f"{nome}: {type(erro).__name__}: {str(erro)[-500:]}")
         return
     for v in aula["visuais"]:
+        if "spec" in v and (faltam := gerar.desenhar.sem_nome(json.loads(v["spec"]))):
+            ruins.append(
+                f"{nome}: dê nome aos tipos {sorted(faltam)} em `tipos` no desenho {v['id']}"
+            )
         letras = [float(x) for x in re.findall(r'font-size="([\d.]+)"', v.get("svg", ""))]
         if letras and min(letras) < 14:
             ruins.append(f"{nome}: letra menor que 14 no desenho {v['id']}")

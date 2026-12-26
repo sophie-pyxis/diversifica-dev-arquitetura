@@ -27,9 +27,11 @@ SEM_VALOR = (ModuleType, FunctionType, type)
 def _mostrar(valor: object) -> str:
     """Texto curto do valor. Objetos sem representação útil viram o nome do tipo."""
     texto = repr(valor)
-    if re.search(r" at 0x[0-9a-f]+>|\n", texto) or len(texto) > 80:
+    if re.search(r" at 0x[0-9a-f]+>|\n", texto):
         colunas = getattr(valor, "to_pydict", None)
         texto = repr(colunas()) if callable(colunas) else f"<{type(valor).__name__}>"
+    if len(texto) > 160:
+        texto = texto[:150].rstrip() + " …"
     return texto
 
 
