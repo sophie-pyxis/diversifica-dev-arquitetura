@@ -1,0 +1,217 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "You verify an access control by what happens today, not by what was requested once. Accounts, certificates and connections have an end date, and the proof is a checked list that shows what was removed."
+imagine = """
+A building gives a pass to the person who came to repair the roof. The work ends in November. In December, the pass still opens the door.
+
+Nobody did anything wrong that day. What was missing was someone to look at the list of passes and ask who still needs to get in.
+"""
+
+[preveja]
+intro = """
+**The case.** Cooperativa Girassol, a fictional credit union, reviews three accounts on 26 December 2026.
+
+**The text says** (Resolução CMN 4.893, art. 3, para. 9): limit the corporate network to accredited users and authorised devices; review permissions, especially those of outsourced staff; and use multiple factors to reach the corporate network from outside. **This lesson's reading:** a third party's account ends with the contract. **Who confirms:** information security.
+"""
+codigo = '''
+from datetime import date
+
+today = date(2026, 12, 26)
+accounts = [
+    ("Rui", date(2026, 11, 30), True),
+    ("Lia", date(2027, 3, 31), False),
+    ("Noa", None, True),
+]
+for name, contract_end, second_factor in accounts:
+    findings = []
+    if contract_end and contract_end < today:
+        findings.append("contract ended")
+    if not second_factor:
+        findings.append("gets in from outside with a password only")
+    print(name, "->", findings or "in order")
+'''
+pergunta = "Rui uses a second factor. Lia has a current contract. Noa is on the staff. How many accounts are in order: 1, 2 or 3?"
+resposta = "One, Noa's. The second factor gives good protection to an account that should no longer exist, and a current contract does not help if Lia's password leaks."
+
+[rodar]
+intro = "Watch `findings` for each account. The two questions are independent."
+
+[[linhas]]
+n = 1
+faz = "Brings in dates."
+porque = "Access with an end date needs a calendar."
+[[linhas]]
+n = 3
+faz = "Sets the review date."
+porque = "The proof is valid for this date."
+[[linhas]]
+n = 4
+faz = "Opens the list of accounts."
+porque = "It comes from the identity system, not from someone's memory."
+[[linhas]]
+n = 5
+faz = "Rui's account."
+porque = "The contract ended in November."
+[[linhas]]
+n = 6
+faz = "Lia's account."
+porque = "A current contract, with no second factor."
+[[linhas]]
+n = 7
+faz = "Noa's account."
+porque = "`None` means there is no contract with an end."
+[[linhas]]
+n = 9
+faz = "Goes through the accounts."
+porque = "All of them, with no sampling: the list is short."
+[[linhas]]
+n = 10
+faz = "Starts with no findings."
+porque = "An account can have both problems."
+[[linhas]]
+n = 11
+faz = "Asks whether there is an end and it has passed."
+porque = "The first part protects accounts with no date."
+[[linhas]]
+n = 12
+faz = "Records the ended contract."
+porque = "The account goes today, not at the next review."
+[[linhas]]
+n = 13
+faz = "Asks about the second factor."
+porque = "It is what holds back a leaked password."
+[[linhas]]
+n = 14
+faz = "Records the gap."
+porque = "Paragraph 9, III, covers this case."
+[[linhas]]
+n = 15
+faz = "Shows the result."
+porque = "An empty list counts as false, so `in order` appears."
+
+[arquitetura]
+decisao = "At Girassol, a third party's account is created with the contract's end date and switches itself off on that day. All access from outside uses a second factor through an app. Every three months, whoever is responsible for the contract confirms the accounts, one by one. The constraint: there are two people in security for 60 suppliers. The price is the support work when a contract is renewed without notice, some four times a month. The numbers are invented."
+validade = """
+**A machine account needs access.** It does not type a code. Use its own identity, a short-lived key and a restricted origin.
+
+**The review never finds anything.** Check that someone is looking: create an expired test account and see whether it shows up.
+
+**The text speaks of access from outside.** Asking for the second factor inside too is the house's choice.
+"""
+[[arquitetura.opcoes]]
+nome = "Account with an automatic end date"
+ganha = "Forgetting works in favour of security."
+custa = "A renewal without notice locks out someone at work."
+motivo = "Chosen: the error that remains shows up the same day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Yearly review by spreadsheet"
+ganha = "One task a year."
+custa = "Rui would keep access for months after the job."
+motivo = "Turned down: the text asks for periodic and timely review."
+[[arquitetura.opcoes]]
+nome = "One shared account per supplier"
+ganha = "Fewer accounts to review."
+custa = "Nobody knows which person got in."
+motivo = "Turned down: it breaks the trail of who did what."
+
+[quebre]
+intro = "A partner warned that the key for its certificate had leaked, and the certificate authority revoked it. The program checks only the date."
+codigo = '''
+from datetime import date
+
+today = date(2026, 12, 26)
+certificate = {"owner": "partner", "number": 71, "expires": date(2027, 9, 30)}
+print("Accept the connection?", certificate["expires"] >= today)
+'''
+ler = "It gave `True`. The date printed on the certificate is still good, like the expiry date on a card that has already been cancelled. Whoever has the leaked key gets in as if they were the partner. Paragraph 12, IV, asks for exactly this: timely validation of revoked certificates."
+conserto = '''
+from datetime import date
+
+def decide(certificate, today, revoked):
+    if certificate["expires"] < today:
+        return "refuse: expired"
+    if revoked is None:
+        return "refuse: could not check"
+    return "refuse: revoked" if certificate["number"] in revoked else "accept"
+
+today = date(2026, 12, 26)
+certificate = {"owner": "partner", "number": 71, "expires": date(2027, 9, 30)}
+for answer in ([], [71], None):
+    print(answer, "->", decide(certificate, today, answer))
+'''
+porque = "There are two questions, and the second may get no answer. Here the lack of an answer means refusal, and the price is stopping when the check is down. For a service that cannot stop, you keep the last list for a short time. The code simulates the list; the real check is done by the TLS library, over the whole chain."
+
+[agora]
+pedido = "Paragraph 11 asks for attention to connections and privileged access, especially at night and on non-working days. The credit union works from 7:00 to 20:00, Monday to Friday. There were four accesses: 22/12/2026 at 10:00; 22/12 at 23:00, with an approved change; 24/12 at 2:00; and 26/12, a Saturday, at 15:00. Show which ones need a person to look."
+dica = "`weekday()` returns 5 for Saturday. An out-of-hours access with an approved change already has an explanation."
+solucao = '''
+from datetime import datetime
+
+accesses = [
+    (datetime(2026, 12, 22, 10), None),
+    (datetime(2026, 12, 22, 23), "change 88"),
+    (datetime(2026, 12, 24, 2), None),
+    (datetime(2026, 12, 26, 15), None),
+]
+for when, change in accesses:
+    outside = when.weekday() >= 5 or not 7 <= when.hour < 20
+    if not outside:
+        reading = "normal hours"
+    elif change:
+        reading = f"out of hours, explained by {change}"
+    else:
+        reading = "INVESTIGATE"
+    print(f"{when:%d/%m %H:00}: {reading}")
+'''
+explica = "Two accesses need a person. \"Investigate\" is a question, not an accusation: it may be a legitimate shift that forgot to record it. In a real system, also check the time zone of the records, because 2:00 on a server can be 23:00 at the credit union."
+
+[lembrar]
+resumo = "Every access has an owner, an end date and recent proof, and whatever could not be checked does not get through."
+[[lembrar.perguntas]]
+p = "Does the rule require a second factor for every access?"
+r = "Article 3, para. 9, III, covers access to the corporate network from outside. Article 3-A asks for the same for administrative access to the Pix and STR environments. The rest is the house's choice."
+[[lembrar.perguntas]]
+p = "Why can a certificate within its dates be refused?"
+r = "Because it was revoked before expiring, for example after its key leaked."
+[[lembrar.perguntas]]
+p = "In an interview: what evidence would you show of an access review?"
+r = "The source list with its date, who confirmed each account, how many were removed and how quickly. A review that only says \"all fine\" proves little."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, of 26 February 2021, as amended by Resolução CMN nº 5.274, of 18 December 2025 (Brazilian rule on cyber security and cloud contracts for banks, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Art. 3, paras. 9 (access), 11 (network) and 12 (certificates). Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meyer and others (2023), How effective is multifactor authentication at deterring cyberattacks?"
+url = "https://doi.org/10.48550/arxiv.2305.00945"
+apoia = "In Microsoft commercial accounts with suspicious activity, the second factor cut the risk of compromise by more than 98%, even with a leaked password. A preprint with authors from the company itself. DOI 10.48550/arxiv.2305.00945."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Liu and others (2015), An End-to-End Measurement of Certificate Revocation in the Web's PKI"
+url = "https://doi.org/10.1145/2815675.2815685"
+apoia = "Found revoked certificates still in use and browsers that did not check revocation. A picture of 2015. DOI 10.1145/2815675.2815685."
+
+[[visuais]]
+id = "cracha"
+secao = "preveja"
+titulo = "The job is over and the door still opens"
+como = "Illustration. Compare the date on the pass with today's."
+alt = "Rui's pass valid until 30 November 2026, next to a door that still opens on 26 December"
+svg = '''
+<svg viewBox="0 0 400 268" font-family="system-ui"><rect width="400" height="268" fill="#0f1419"/><rect x="40" y="36" width="190" height="192" rx="12" fill="#e8edf3" stroke="#6aaeff" stroke-width="2.5"/><text x="135" y="62" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="700">PASS</text><circle cx="135" cy="98" r="22" fill="#94a3b8" stroke="none" stroke-width="2.5"/><path d="M101 150q34 -42 68 0z" fill="#94a3b8" stroke="none" stroke-width="2"/><text x="135" y="172" font-size="15" fill="#1f2937" text-anchor="middle">Rui, roof work</text><text x="135" y="195" font-size="15" fill="#1f2937" text-anchor="middle">valid until</text><text x="135" y="217" font-size="17" fill="#b91c1c" text-anchor="middle" font-weight="700">30 Nov 2026</text><rect x="280" y="60" width="86" height="150" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><circle cx="294" cy="138" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><path d="M236 138H270" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M236 138H276"/></circle><text x="135" y="254" font-size="16" fill="#a9b7c6" text-anchor="middle">today: 26 Dec 2026</text><text x="312" y="240" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">the door still opens</text></svg>
+'''
+
+[[visuais]]
+id = "revogado"
+secao = "quebre"
+titulo = "Being within its dates is only the first question"
+como = "Follow from top to bottom. The exits on the right lead to refusal, including when there is no answer."
+alt = "Two questions in sequence, dates and revocation; only what passes both is accepted"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><rect x="20" y="16" width="200" height="50" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="120" y="47" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Within its dates?</text><rect x="20" y="116" width="200" height="50" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="120" y="147" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Was it revoked?</text><rect x="20" y="216" width="200" height="50" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="120" y="247" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">accept</text><rect x="300" y="96" width="90" height="90" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="345" y="147" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">refuse</text><path d="M120 66V107" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 116l-7 -11h14z" fill="#34d399" stroke="none" stroke-width="2"/><text x="134" y="96" font-size="16" fill="#34d399" text-anchor="start">yes</text><path d="M120 166V207" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 216l-7 -11h14z" fill="#34d399" stroke="none" stroke-width="2"/><text x="134" y="196" font-size="16" fill="#34d399" text-anchor="start">no</text><path d="M220 41H345V86" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M345 96l-7 -11h14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><text x="282" y="32" font-size="16" fill="#fb8b8b" text-anchor="middle">no</text><path d="M220 128H291" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 128l-11 -7v14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><text x="258" y="120" font-size="16" fill="#fb8b8b" text-anchor="middle">yes</text><path d="M220 156H291" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 156l-11 -7v14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><text x="258" y="176" font-size="15" fill="#fb8b8b" text-anchor="middle">no</text><text x="258" y="194" font-size="15" fill="#fb8b8b" text-anchor="middle">answer</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M120 66V216"/></circle></svg>
+'''

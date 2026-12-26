@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A business impact analysis asks what happens to people and money with each hour of downtime. The answer gives each process a time limit, a place in the queue and a test."
+imagine = """
+The power goes out at home. The ice cream melts in an hour. The beans last the day. The book on the shelf feels nothing.
+
+You do not save the biggest thing first, or the most expensive. You save what spoils first.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Ipê-Roxo, a fictional bank, estimated the accumulated loss after 1, 4, 8 and 24 hours of downtime, in thousands of reais. The board tolerates up to 100. All invented.
+
+**The text says** (Resolução CMN 4.557, art. 20, I): identify, classify and document the critical processes, and assess the effects of an interruption. **This lesson's reading:** look at the curve over time, because the same process changes in importance during the day. **Who confirms:** the process owner and the risk area.
+"""
+codigo = '''
+tolerance = 100
+hours = [1, 4, 8, 24]
+loss = {
+    "payments": [30, 120, 300, 900],
+    "salaries": [0, 0, 110, 800],
+    "statement": [1, 5, 40, 90],
+}
+for process, curve in loss.items():
+    over = [h for h, amount in zip(hours, curve) if amount > tolerance]
+    if over:
+        print(f"{process}: back before {over[0]} h")
+    else:
+        print(f"{process}: can bear 24 h")
+'''
+pergunta = "In the first four hours, salaries lose nothing and the statement already loses a little. Which needs to come back first: salaries, the statement, or either?"
+resposta = "Salaries. They go past the tolerance near 8 hours, and the statement does not in 24. Whoever looks only at the first hour puts the queue in the wrong order."
+
+[rodar]
+intro = "Watch `over`: these are the hours when the loss is already above the tolerance. The first of them becomes the limit."
+
+[[linhas]]
+n = 1
+faz = "Keeps the tolerance."
+porque = "It is a decision of the board, not of technology."
+[[linhas]]
+n = 2
+faz = "Lists the moments measured."
+porque = "A short stop and a long one hurt in different ways."
+[[linhas]]
+n = 3
+faz = "Opens the loss curves."
+porque = "Each process has its own story."
+[[linhas]]
+n = 4
+faz = "Payments grow from the start."
+porque = "By the fourth hour they are past 100."
+[[linhas]]
+n = 5
+faz = "Salaries stay at zero and then jump."
+porque = "There is a cut-off time at the end of the day."
+[[linhas]]
+n = 6
+faz = "The statement rises slowly."
+porque = "It is a nuisance, and ends below the limit."
+[[linhas]]
+n = 8
+faz = "Goes through the processes."
+porque = "The yardstick is the same for all."
+[[linhas]]
+n = 9
+faz = "Gathers the hours above the tolerance."
+porque = "`zip` walks through hours and losses together."
+[[linhas]]
+n = 10
+faz = "Asks whether there was any."
+porque = "An empty list counts as false."
+[[linhas]]
+n = 11
+faz = "Shows the first bad hour."
+porque = "The real limit lies between the previous measurement and this one."
+[[linhas]]
+n = 12
+faz = "Handles whatever did not go over."
+porque = "That is a result too, and it is documented."
+[[linhas]]
+n = 13
+faz = "Shows that it can bear the day."
+porque = "This is where you save on redundancy."
+
+[arquitetura]
+decisao = "Ipê-Roxo interviews the owners of twelve processes, draws the curve for each and reviews them once a year. Three processes get a short limit and an exercise every six months; the others, one tabletop simulation a year. The constraint: the recovery team has four people. The price is two weeks of interviews and the hard conversation with those who hear that their process can wait. The numbers are invented."
+validade = """
+**The business changed.** A new product, a new payment date or twice the volume call for another curve.
+
+**An exercise contradicted the estimate.** The measurement wins.
+
+**The frequency has another rule.** Article 20, IV, says "periodicidade adequada", an adequate frequency, with no number. For securities intermediaries, Resolução CVM 35, art. 38, para. 2, caps it at one year.
+"""
+[[arquitetura.opcoes]]
+nome = "A curve per process, with its owner"
+ganha = "The limit has a reason and someone who answers for it."
+custa = "Two weeks of interviews a year."
+motivo = "Chosen: it separates the urgent from the noisy."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Marks from 1 to 5 given by technology"
+ganha = "Ready in an afternoon."
+custa = "It measures the system, not the effect on people."
+motivo = "Turned down: the text asks to assess the effects of the interruption."
+[[arquitetura.opcoes]]
+nome = "Declare everything critical"
+ganha = "No hard conversations."
+custa = "Four people for twelve emergencies."
+motivo = "Turned down: with no order, the loudest voice decides the queue."
+
+[quebre]
+intro = "The team measured the salaries loss on every day of the month and used the average."
+codigo = '''
+loss_per_day = [0] * 28 + [800, 700]
+average = sum(loss_per_day) / len(loss_per_day)
+print(f"Average loss with a day down: {average:.0f} thousand")
+print("Critical?", average > 100)
+'''
+ler = "The average came to 50 thousand, and the process left the critical list. On 28 days it does not matter. On the other two, thousands of families are waiting for their pay. The average describes a day that does not exist."
+conserto = '''
+loss_per_day = [0] * 28 + [800, 700]
+bad = [day for day, loss in enumerate(loss_per_day, start=1) if loss > 100]
+print("Worst day:", max(loss_per_day), "thousand")
+print("Critical on days:", bad)
+print("Plan: extra readiness on those days, normal on the others")
+'''
+porque = "The question became about the worst plausible day, and the answer brought the calendar. The bank strengthens readiness on two days, instead of paying for it all month."
+
+[agora]
+pedido = "A single team will recover three processes, one after the other. The statement takes 4 hours and can bear 24. Payments take 2 and can bear 4. Salaries take 3 and can bear 8. Compare two queues: the order in which the calls arrived, which is this one, and order of limit. Show which come back late in each."
+dica = "Add up the time as the queue moves and compare it with each limit."
+solucao = '''
+jobs = [("statement", 4, 24), ("payments", 2, 4), ("salaries", 3, 8)]
+
+def late(queue):
+    clock, over = 0, []
+    for name, takes, limit in queue:
+        clock += takes
+        if clock > limit:
+            over.append(f"{name} ({clock} h, limit {limit})")
+    return over or "nobody"
+
+print("By arrival:", late(jobs))
+print("By limit:", late(sorted(jobs, key=lambda j: j[2])))
+'''
+explica = "By arrival, two critical processes wait for the statement and run over: payments at 6 hours and salaries at 9. In order of limit, nobody is late, with the same team and the same work. The program assumes exact durations; in a real exercise they vary, and the slack in the statement absorbs part of that."
+
+[lembrar]
+resumo = "Draw the loss over time, use the worst plausible day and recover in order of limit."
+[[lembrar.perguntas]]
+p = "Who sets the tolerance?"
+r = "The business leadership, with the risk area. Technology says what each limit costs to meet."
+[[lembrar.perguntas]]
+p = "How often is the plan tested?"
+r = "Resolução CMN 4.557 says an adequate frequency. The institution chooses and justifies it. For intermediaries, CVM 35 sets a maximum of one year."
+[[lembrar.perguntas]]
+p = "In an interview: everything is critical to the department. What do you do?"
+r = "I ask for the curve: how much is lost in 1, 4, 8 and 24 hours, and on which day of the month. Then I show the queue a real team can handle."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução nº 4.557, of 23 February 2017, consolidated text published by the Central Bank (Brazilian rule on risk management, in Portuguese)"
+url = "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50344/Res_4557_v13_L.pdf"
+apoia = "Article 20: impact analysis, strategies, plans with estimated times and tests. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comissão de Valores Mobiliários, Resolução CVM nº 35, of 26 May 2021 (Brazilian securities regulator, rule for intermediaries, in Portuguese)"
+url = "https://conteudo.cvm.gov.br/cvm_institucional/export/sites/cvm/legislacao/resolucoes/anexos/001/resol035.pdf"
+apoia = "Article 38: the same analysis for intermediaries, with review and test within a year. Original text read on 26 December 2026; check for amendments."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Quinn and others (2022), Using Business Impact Analysis to Inform Risk Prioritization and Response"
+url = "https://doi.org/10.6028/nist.ir.8286d"
+apoia = "NIST report: impact analysis serves continuity and also helps to prioritise other risks. DOI 10.6028/nist.ir.8286d."
+
+[[visuais]]
+id = "curvas"
+secao = "rodar"
+titulo = "Salaries sleep and then shoot up"
+como = "Each line is a process. The dashed line is the tolerance. The vertical scale is compressed to fit."
+alt = "Loss curves at 1, 4, 8 and 24 hours: payments pass 100 at the fourth hour, salaries at the eighth, and the statement stays below"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><path d="M60 20V220H380" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 160H380" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="384" y="152.0" font-size="15" fill="#34d399" text-anchor="end">tolerance 100</text><path d="M80 187L150 154L230 116L350 40" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="187.13664654969003" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="150" cy="154.27329309938006" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="230" cy="116.07695154586737" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="350" cy="40.0" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><path d="M80 220L150 220L230 157L350 50" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="220.0" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="150" cy="220.0" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="230" cy="157.0714691097909" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="350" cy="50.29437251522859" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><path d="M80 214L150 207L230 182L350 163" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="214.0" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="150" cy="206.58359213500125" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="230" cy="182.05266807797943" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="350" cy="163.07900211696918" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="80" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">1 h</text><text x="150" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">4 h</text><text x="230" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">8 h</text><text x="350" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">24 h</text><circle cx="28" cy="268" r="7" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><text x="40" y="273" font-size="16" fill="#e6edf3" text-anchor="start">payments</text><circle cx="154" cy="268" r="7" fill="#facc15" stroke="none" stroke-width="2.5"/><text x="166" y="273" font-size="16" fill="#e6edf3" text-anchor="start">salaries</text><circle cx="280" cy="268" r="7" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="292" y="273" font-size="16" fill="#e6edf3" text-anchor="start">statement</text></svg>
+'''
+
+[[visuais]]
+id = "recuperar"
+secao = "agora"
+titulo = "In order of limit, everyone is in time"
+como = "The team's timeline. Each block starts when the previous one ends."
+alt = "Payments in hours 0 to 2, salaries from 2 to 5 and the statement from 5 to 9, all within the limits of 4, 8 and 24 hours"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="100" y="61" font-size="16" fill="#e6edf3" text-anchor="end">payments</text><rect x="110" y="40" width="60" height="32" rx="6" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="140" y="61" font-size="16" fill="#e6edf3" text-anchor="middle">2 h</text><path d="M230 34V78" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/><text x="238" y="61" font-size="15" fill="#fb8b8b" text-anchor="start">by 4 h</text><text x="100" y="121" font-size="16" fill="#e6edf3" text-anchor="end">salaries</text><rect x="170" y="100" width="90" height="32" rx="6" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="215" y="121" font-size="16" fill="#e6edf3" text-anchor="middle">3 h</text><text x="270" y="121" font-size="15" fill="#facc15" text-anchor="start">limit 8 h</text><text x="100" y="181" font-size="16" fill="#e6edf3" text-anchor="end">statement</text><rect x="260" y="160" width="120" height="32" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="320" y="181" font-size="16" fill="#e6edf3" text-anchor="middle">4 h</text><text x="250" y="181" font-size="15" fill="#6aaeff" text-anchor="end">limit 24 h</text><text x="200" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">one team, in order of limit</text></svg>
+'''

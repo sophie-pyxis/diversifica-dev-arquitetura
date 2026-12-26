@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Rastrear fim a fim é conseguir refazer o caminho de uma transação por todos os sistemas. Isso se prova com um teste que você repete: sorteie, reconstrua, conte os buracos."
+imagine = """
+Uma mala sai do balcão com uma etiqueta. Em cada esteira, alguém lê o código. Se ela some, você olha a última leitura e sabe em que trecho procurar.
+
+Se uma das esteiras não lê etiquetas, a mala passa por ali sem deixar rastro. Todas as outras leituras continuam certas, e a pergunta continua sem resposta.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Financeira Umbu, fictícia, sorteou três transações e procurou o código de cada uma em cinco sistemas.
+
+**O texto diz** (Resolução CMN 4.893, art. 3º, § 7º): trilhas de auditoria do processamento fim a fim, com logs que permitam identificar falhas e comportamentos atípicos, retenção definida por tipo de processamento e guarda segura. **Leitura desta aula:** um sistema sem o código quebra o "fim a fim". **Quem confirma:** a segurança e a auditoria interna.
+"""
+codigo = '''
+caminho = ["app", "pagamentos", "fachada", "sistema antigo", "mensagens"]
+vistos = {
+    "T-01": ["app", "pagamentos", "fachada", "sistema antigo", "mensagens"],
+    "T-02": ["app", "pagamentos", "fachada", "mensagens"],
+    "T-03": ["mensagens", "sistema antigo", "fachada", "pagamentos", "app"],
+}
+for codigo, sistemas in vistos.items():
+    buracos = [passo for passo in caminho if passo not in sistemas]
+    print(codigo, "completa" if not buracos else f"buraco em {buracos}")
+'''
+pergunta = "A T-02 chegou ao fim do caminho, e a T-03 foi achada em outra ordem. Quantas trilhas estão completas: 1, 2 ou 3?"
+resposta = "Duas. A T-03 está completa, porque a ordem em que você achou os registros não importa. A T-02 funcionou para o cliente e mesmo assim tem um buraco: o sistema antigo não gravou o código."
+
+[rodar]
+intro = "Veja `buracos` em cada volta. O teste compara com o caminho esperado, e não com o que apareceu."
+
+[[linhas]]
+n = 1
+faz = "Escreve o caminho esperado."
+porque = "Sem ele, ninguém percebe o passo que faltou."
+[[linhas]]
+n = 2
+faz = "Abre os achados do sorteio."
+porque = "Cada código leva à lista de sistemas onde ele apareceu."
+[[linhas]]
+n = 3
+faz = "A T-01 aparece nos cinco."
+porque = "É a trilha que se quer."
+[[linhas]]
+n = 4
+faz = "A T-02 pula o sistema antigo."
+porque = "A transação deu certo; o rastro, não."
+[[linhas]]
+n = 5
+faz = "A T-03 vem em outra ordem."
+porque = "Registros chegam fora de ordem, e isso é normal."
+[[linhas]]
+n = 7
+faz = "Percorre as transações sorteadas."
+porque = "O sorteio evita escolher só as bonitas."
+[[linhas]]
+n = 8
+faz = "Lista os passos que não apareceram."
+porque = "O nome do passo diz com que equipe falar."
+[[linhas]]
+n = 9
+faz = "Mostra o resultado de cada uma."
+porque = "Este texto, com a data, é a evidência do teste."
+
+[arquitetura]
+decisao = "A Umbu cria o código na entrada, exige que cada sistema o grave e repete o teste todo mês com 30 transações sorteadas. A restrição: o sistema antigo não aceita um campo novo na mensagem. A fachada guarda, então, o par entre o código e o número interno. O preço é essa tabela, que precisa de cópia e prazo de guarda, e um dia de trabalho por mês, estimativa inventada."
+validade = """
+**Entrou um sistema no caminho.** O caminho esperado muda antes da publicação, e não depois do primeiro buraco.
+
+**O sistema antigo saiu.** A tabela de pares deixa de crescer, e fica guardada até o fim da retenção.
+
+**O teste passa há um ano sem buraco.** Mantenha, com menos amostras, e sorteie mais nos casos raros, como estorno e madrugada.
+"""
+[[arquitetura.opcoes]]
+nome = "Código único e par guardado na fachada"
+ganha = "Refaz o caminho em minutos."
+custa = "Uma tabela a mais para proteger."
+motivo = "Escolhida: atravessa o sistema antigo sem mudá-lo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Procurar por valor e horário"
+ganha = "Nada para construir."
+custa = "Duas transações iguais se confundem."
+motivo = "Recusada: serve de pista, e não de prova."
+[[arquitetura.opcoes]]
+nome = "Guardar tudo de todos para sempre"
+ganha = "Nunca falta registro."
+custa = "Custo que só cresce e dado pessoal sem prazo."
+motivo = "Recusada: o texto pede tempo de retenção definido."
+
+[quebre]
+intro = "Sem o código no sistema antigo, alguém ligou os registros pelo valor e pelo horário."
+codigo = '''
+antigo = [
+    {"numero": 881, "valor": 50, "hora": "10:00:03", "conta": "Bia"},
+    {"numero": 882, "valor": 50, "hora": "10:00:03", "conta": "Rui"},
+]
+procurada = {"codigo": "T-02", "valor": 50, "hora": "10:00:03", "conta": "Rui"}
+iguais = [r for r in antigo if r["valor"] == procurada["valor"] and r["hora"] == procurada["hora"]]
+print("T-02 é o registro", iguais[0]["numero"])
+'''
+ler = "O programa responde 881, com segurança. Esse registro é da Bia, e a T-02 é do Rui. Havia dois candidatos, e o `[0]` escolheu o primeiro sem avisar. Uma trilha que aponta para a pessoa errada é pior que um buraco."
+conserto = '''
+pares = {"T-01": 881, "T-02": 882}
+antigo = {881: "Bia", 882: "Rui"}
+for codigo in ["T-02", "T-09"]:
+    numero = pares.get(codigo)
+    if numero is None:
+        print(codigo, "-> buraco: a fachada não gravou o par")
+    else:
+        print(codigo, "-> registro", numero, "de", antigo[numero])
+'''
+porque = "A fachada grava o par no momento em que chama o sistema antigo, quando ainda sabe quem é quem. E, se o par não existe, o programa diz que não sabe."
+
+[agora]
+pedido = "O § 8º pede correção **tempestiva** das vulnerabilidades, sem dar um número de dias. A Umbu escolheu os seus: crítica 7, alta 30, média 90. Se a falha já está sendo explorada por alguém, o limite cai para 7. As abertas são: V-1, alta, 19 dias; V-2, média, 12 dias, já explorada; V-3, média, 40 dias. Mostre as atrasadas."
+dica = "Calcule o limite de cada uma antes de comparar. `min` ajuda."
+solucao = '''
+limites = {"crítica": 7, "alta": 30, "média": 90}
+abertas = [("V-1", "alta", 19, False), ("V-2", "média", 12, True), ("V-3", "média", 40, False)]
+for nome, gravidade, dias, explorada in abertas:
+    limite = limites[gravidade]
+    if explorada:
+        limite = min(limite, 7)
+    situacao = "ATRASADA" if dias > limite else "no prazo"
+    print(f"{nome} ({gravidade}): {dias} de {limite} dias, {situacao}")
+'''
+explica = "A única atrasada é a V-2, de gravidade média. A nota sozinha a deixaria para depois. Jacobs e colegas mostram a troca por trás disso: corrigir tudo cobre mais e gasta esforço com risco baixo; escolher poucas gasta melhor e deixa outras abertas. Os dias são escolha da casa, com dono e registro."
+
+[lembrar]
+resumo = "Um código do começo ao fim, um teste sorteado todo mês e prazos de correção escritos."
+[[lembrar.perguntas]]
+p = "Por que comparar com o caminho esperado?"
+r = "Porque o registro que falta não aparece em nenhuma busca. Só a lista do que deveria existir mostra a ausência."
+[[lembrar.perguntas]]
+p = "Quantos dias a norma dá para corrigir uma vulnerabilidade?"
+r = "O texto lido diz \"correção tempestiva\", sem número. A instituição define, justifica e cumpre os seus prazos."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você prova rastreabilidade fim a fim?"
+r = "Sorteio transações, refaço o caminho por um código comum e mostro quantas ficaram completas, quanto demorou e o que foi feito com os buracos."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, de 26 de fevereiro de 2021, com a redação da Resolução CMN nº 5.274, de 18 de dezembro de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "O art. 3º, § 7º (trilhas, retenção e guarda segura) e § 8º (testes, varreduras e correção tempestiva). Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jacobs, Romanosky, Adjerid e Baker (2020), Improving vulnerability remediation through better exploit prediction"
+url = "https://doi.org/10.1093/cybsec/tyaa015"
+apoia = "Compara estratégias de correção pela troca entre cobertura e eficiência, usando falhas exploradas de verdade. DOI 10.1093/cybsec/tyaa015."
+
+[[visuais]]
+id = "trilhas"
+secao = "rodar"
+titulo = "Uma transação deu certo e deixou um buraco"
+como = "Três trilhos, de cima para baixo. Bola cheia é registro achado; bola vazia é passo sem registro."
+alt = "Três transações por cinco sistemas; a T-02 não tem registro no sistema antigo"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="120" y="34" font-size="16" fill="#e6edf3" text-anchor="end">app</text><text x="120" y="78" font-size="16" fill="#e6edf3" text-anchor="end">pagamentos</text><text x="120" y="122" font-size="16" fill="#e6edf3" text-anchor="end">fachada</text><text x="120" y="166" font-size="16" fill="#e6edf3" text-anchor="end">sistema antigo</text><text x="120" y="210" font-size="16" fill="#e6edf3" text-anchor="end">mensagens</text><path d="M170 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="238" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">T-01</text><circle cx="170" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="160" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><path d="M255 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="255" y="238" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">T-02</text><circle cx="255" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="160" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="255" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><path d="M340 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="340" y="238" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">T-03</text><circle cx="340" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="160" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><text x="270" y="166" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">buraco</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 28V204"/></circle></svg>
+'''
+
+[[visuais]]
+id = "prazos"
+secao = "agora"
+titulo = "A falha média já explorada venceu primeiro"
+como = "Barras de dias abertos. A linha amarela é o limite de cada falha."
+alt = "V-1 com 19 de 30 dias, V-2 com 12 de 7 dias, atrasada, e V-3 com 40 de 90 dias"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="20" y="52" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-1</text><rect x="70" y="32" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="34" width="47.5" height="24" rx="8" fill="#34d399"/><path d="M147.0 26V66" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="159.0" y="52" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">19/30</text><text x="320" y="52" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">no prazo</text><text x="20" y="114" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-2</text><rect x="70" y="94" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="96" width="30.0" height="24" rx="8" fill="#fb8b8b"/><path d="M89.5 88V128" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="114.0" y="114" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">12/7</text><text x="320" y="114" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">atrasada</text><text x="20" y="176" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-3</text><rect x="70" y="156" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="158" width="100.0" height="24" rx="8" fill="#34d399"/><path d="M297.0 150V190" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="186" y="176" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">40/90</text><text x="320" y="176" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">no prazo</text><text x="200" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">dias abertos / limite da casa</text></svg>
+'''

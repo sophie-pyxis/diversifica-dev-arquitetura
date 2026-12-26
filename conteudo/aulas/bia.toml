@@ -1,0 +1,197 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A análise de impacto no negócio pergunta o que acontece com as pessoas e com o dinheiro a cada hora parada. A resposta dá a cada processo um prazo, uma ordem na fila e um teste."
+imagine = """
+Falta luz na casa. O sorvete derrete em uma hora. O feijão aguenta o dia. O livro na estante não sente nada.
+
+Você não salva primeiro o que é maior nem o que é mais caro. Salva o que estraga antes.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Ipê-Roxo, fictício, estimou a perda acumulada com 1, 4, 8 e 24 horas paradas, em milhares de reais. A diretoria tolera até 100. Tudo inventado.
+
+**O texto diz** (Resolução CMN 4.557, art. 20, I): identificar, classificar e documentar os processos críticos e avaliar os efeitos da interrupção. **Leitura desta aula:** olhar a curva no tempo, porque o mesmo processo muda de importância ao longo do dia. **Quem confirma:** o dono do processo e a área de riscos.
+"""
+codigo = '''
+tolerancia = 100
+horas = [1, 4, 8, 24]
+perda = {
+    "pagamentos": [30, 120, 300, 900],
+    "salários": [0, 0, 110, 800],
+    "extrato": [1, 5, 40, 90],
+}
+for processo, curva in perda.items():
+    passa = [h for h, valor in zip(horas, curva) if valor > tolerancia]
+    if passa:
+        print(f"{processo}: voltar antes de {passa[0]} h")
+    else:
+        print(f"{processo}: aguenta 24 h")
+'''
+pergunta = "Nas primeiras quatro horas, os salários não perdem nada e o extrato já perde um pouco. Qual dos dois precisa voltar antes: salários, extrato ou tanto faz?"
+resposta = "Os salários. Eles passam da tolerância perto das 8 horas, e o extrato não passa em 24. Quem olha só a primeira hora põe a fila na ordem errada."
+
+[rodar]
+intro = "Veja `passa`: são as horas em que a perda já está acima da tolerância. A primeira delas vira o prazo."
+
+[[linhas]]
+n = 1
+faz = "Guarda a tolerância."
+porque = "É uma decisão da diretoria, e não da tecnologia."
+[[linhas]]
+n = 2
+faz = "Lista os momentos medidos."
+porque = "Uma parada curta e uma longa ferem de formas diferentes."
+[[linhas]]
+n = 3
+faz = "Abre as curvas de perda."
+porque = "Cada processo tem a sua história."
+[[linhas]]
+n = 4
+faz = "Pagamentos crescem desde o começo."
+porque = "Já na quarta hora passam de 100."
+[[linhas]]
+n = 5
+faz = "Salários ficam em zero e depois saltam."
+porque = "Há um horário de corte no fim do dia."
+[[linhas]]
+n = 6
+faz = "O extrato sobe devagar."
+porque = "Incomoda, e termina abaixo do limite."
+[[linhas]]
+n = 8
+faz = "Percorre os processos."
+porque = "A régua é a mesma para todos."
+[[linhas]]
+n = 9
+faz = "Junta as horas acima da tolerância."
+porque = "`zip` anda pelas horas e pelas perdas ao mesmo tempo."
+[[linhas]]
+n = 10
+faz = "Pergunta se houve alguma."
+porque = "Lista vazia conta como falso."
+[[linhas]]
+n = 11
+faz = "Mostra a primeira hora ruim."
+porque = "O prazo real fica entre a medida anterior e esta."
+[[linhas]]
+n = 12
+faz = "Trata quem não passou."
+porque = "Também é um resultado, e fica documentado."
+[[linhas]]
+n = 13
+faz = "Mostra que aguenta o dia."
+porque = "Aqui se economiza redundância."
+
+[arquitetura]
+decisao = "O Ipê-Roxo entrevista os donos de doze processos, desenha a curva de cada um e revisa uma vez por ano. Três processos recebem prazo curto e exercício a cada semestre; os outros, uma simulação de mesa por ano. A restrição: a equipe de recuperação tem quatro pessoas. O preço são duas semanas de entrevistas e a conversa difícil com quem ouve que o seu processo pode esperar. Os números são inventados."
+validade = """
+**O negócio mudou.** Produto novo, data de pagamento nova ou volume dobrado pedem outra curva.
+
+**Um exercício desmentiu a estimativa.** Vale a medida.
+
+**A periodicidade tem outra regra.** O art. 20, IV, diz "periodicidade adequada", sem número. Para intermediários de valores mobiliários, a Resolução CVM 35, art. 38, § 2º, limita a um ano.
+"""
+[[arquitetura.opcoes]]
+nome = "Curva por processo, com o dono"
+ganha = "O prazo tem motivo e alguém que responde."
+custa = "Duas semanas de entrevistas por ano."
+motivo = "Escolhida: separa o urgente do barulhento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Notas de 1 a 5 dadas pela tecnologia"
+ganha = "Pronto em uma tarde."
+custa = "Mede o sistema, e não o efeito nas pessoas."
+motivo = "Recusada: o texto pede avaliar os efeitos da interrupção."
+[[arquitetura.opcoes]]
+nome = "Declarar tudo crítico"
+ganha = "Nenhuma conversa difícil."
+custa = "Quatro pessoas para doze urgências."
+motivo = "Recusada: sem ordem, a fila se decide no grito."
+
+[quebre]
+intro = "A equipe mediu a perda dos salários em todos os dias do mês e usou a média."
+codigo = '''
+perda_por_dia = [0] * 28 + [800, 700]
+media = sum(perda_por_dia) / len(perda_por_dia)
+print(f"Perda média com um dia parado: {media:.0f} mil")
+print("Crítico?", media > 100)
+'''
+ler = "A média deu 50 mil, e o processo saiu da lista dos críticos. Em 28 dias ele não importa. Nos outros dois, milhares de famílias esperam o salário. A média descreve um dia que não existe."
+conserto = '''
+perda_por_dia = [0] * 28 + [800, 700]
+ruins = [dia for dia, perda in enumerate(perda_por_dia, start=1) if perda > 100]
+print("Pior dia:", max(perda_por_dia), "mil")
+print("Crítico nos dias:", ruins)
+print("Plano: prontidão reforçada nesses dias, normal nos outros")
+'''
+porque = "A pergunta passou a ser pelo pior dia plausível, e a resposta trouxe o calendário. O banco reforça a prontidão em dois dias, em vez de pagar por ela o mês inteiro."
+
+[agora]
+pedido = "Uma equipe só vai recuperar três processos, um depois do outro. O extrato leva 4 horas e aguenta 24. Os pagamentos levam 2 e aguentam 4. Os salários levam 3 e aguentam 8. Compare duas filas: a ordem em que os chamados chegaram, que é esta, e a ordem do prazo. Mostre quem volta fora do prazo em cada uma."
+dica = "Some o tempo conforme a fila anda e compare com o prazo de cada um."
+solucao = '''
+trabalhos = [("extrato", 4, 24), ("pagamentos", 2, 4), ("salários", 3, 8)]
+
+def atrasados(fila):
+    relogio, fora = 0, []
+    for nome, dura, prazo in fila:
+        relogio += dura
+        if relogio > prazo:
+            fora.append(f"{nome} ({relogio} h, prazo {prazo})")
+    return fora or "ninguém"
+
+print("Por chegada:", atrasados(trabalhos))
+print("Por prazo:", atrasados(sorted(trabalhos, key=lambda t: t[2])))
+'''
+explica = "Na ordem de chegada, dois processos críticos esperam o extrato e estouram: pagamentos em 6 horas e salários em 9. Na ordem do prazo, ninguém atrasa, com a mesma equipe e o mesmo trabalho. O programa supõe durações certas; em um exercício real, elas variam, e a folga do extrato absorve parte disso."
+
+[lembrar]
+resumo = "Desenhe a perda no tempo, use o pior dia plausível e recupere na ordem do prazo."
+[[lembrar.perguntas]]
+p = "Quem define a tolerância?"
+r = "A direção do negócio, com a área de riscos. A tecnologia diz quanto custa cumprir cada prazo."
+[[lembrar.perguntas]]
+p = "De quanto em quanto tempo se testa o plano?"
+r = "A Resolução CMN 4.557 diz periodicidade adequada. A instituição escolhe e justifica. Para intermediários, a CVM 35 fixa no máximo um ano."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: tudo é crítico para a área. O que você faz?"
+r = "Peço a curva: quanto se perde em 1, 4, 8 e 24 horas, e em que dia do mês. Depois mostro a fila que uma equipe real consegue atender."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução nº 4.557, de 23 de fevereiro de 2017, texto consolidado publicado pelo Banco Central"
+url = "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50344/Res_4557_v13_L.pdf"
+apoia = "O art. 20: análise de impacto, estratégias, planos com prazos estimados e testes. Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comissão de Valores Mobiliários, Resolução CVM nº 35, de 26 de maio de 2021"
+url = "https://conteudo.cvm.gov.br/cvm_institucional/export/sites/cvm/legislacao/resolucoes/anexos/001/resol035.pdf"
+apoia = "O art. 38: a mesma análise para intermediários, com revisão e teste em até um ano. Lido o texto original em 26/12/2026; confira se há alteração."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Quinn e outros (2022), Using Business Impact Analysis to Inform Risk Prioritization and Response"
+url = "https://doi.org/10.6028/nist.ir.8286d"
+apoia = "Relatório do NIST: a análise de impacto serve para a continuidade e também para priorizar outros riscos. DOI 10.6028/nist.ir.8286d."
+
+[[visuais]]
+id = "curvas"
+secao = "rodar"
+titulo = "Os salários dormem e depois disparam"
+como = "Cada linha é um processo. O tracejado é a tolerância. A escala vertical é comprimida para caber."
+alt = "Curvas de perda em 1, 4, 8 e 24 horas: pagamentos passam de 100 na quarta hora, salários na oitava e o extrato fica abaixo"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><path d="M60 20V220H380" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 160H380" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="384" y="152.0" font-size="15" fill="#34d399" text-anchor="end">tolerância 100</text><path d="M80 187L150 154L230 116L350 40" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="187.13664654969003" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="150" cy="154.27329309938006" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="230" cy="116.07695154586737" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><circle cx="350" cy="40.0" r="5" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><path d="M80 220L150 220L230 157L350 50" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="220.0" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="150" cy="220.0" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="230" cy="157.0714691097909" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><circle cx="350" cy="50.29437251522859" r="5" fill="#facc15" stroke="none" stroke-width="2.5"/><path d="M80 214L150 207L230 182L350 163" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="214.0" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="150" cy="206.58359213500125" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="230" cy="182.05266807797943" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><circle cx="350" cy="163.07900211696918" r="5" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="80" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">1 h</text><text x="150" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">4 h</text><text x="230" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">8 h</text><text x="350" y="242" font-size="15" fill="#a9b7c6" text-anchor="middle">24 h</text><circle cx="28" cy="268" r="7" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><text x="40" y="273" font-size="16" fill="#e6edf3" text-anchor="start">pagamentos</text><circle cx="154" cy="268" r="7" fill="#facc15" stroke="none" stroke-width="2.5"/><text x="166" y="273" font-size="16" fill="#e6edf3" text-anchor="start">salários</text><circle cx="280" cy="268" r="7" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="292" y="273" font-size="16" fill="#e6edf3" text-anchor="start">extrato</text></svg>
+'''
+
+[[visuais]]
+id = "recuperar"
+secao = "agora"
+titulo = "Na ordem do prazo, todos chegam a tempo"
+como = "Linha do tempo da equipe. Cada bloco começa quando o anterior termina."
+alt = "Pagamentos nas horas 0 a 2, salários de 2 a 5 e extrato de 5 a 9, todos dentro dos limites de 4, 8 e 24 horas"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><text x="100" y="61" font-size="16" fill="#e6edf3" text-anchor="end">pagamentos</text><rect x="110" y="40" width="60" height="32" rx="6" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="140" y="61" font-size="16" fill="#e6edf3" text-anchor="middle">2 h</text><path d="M230 34V78" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/><text x="238" y="61" font-size="15" fill="#fb8b8b" text-anchor="start">até 4 h</text><text x="100" y="121" font-size="16" fill="#e6edf3" text-anchor="end">salários</text><rect x="170" y="100" width="90" height="32" rx="6" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="215" y="121" font-size="16" fill="#e6edf3" text-anchor="middle">3 h</text><text x="270" y="121" font-size="15" fill="#facc15" text-anchor="start">limite 8 h</text><text x="100" y="181" font-size="16" fill="#e6edf3" text-anchor="end">extrato</text><rect x="260" y="160" width="120" height="32" rx="6" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="320" y="181" font-size="16" fill="#e6edf3" text-anchor="middle">4 h</text><text x="250" y="181" font-size="15" fill="#6aaeff" text-anchor="end">limite 24 h</text><text x="200" y="224" font-size="16" fill="#a9b7c6" text-anchor="middle">uma equipe só, em ordem de prazo</text></svg>
+'''

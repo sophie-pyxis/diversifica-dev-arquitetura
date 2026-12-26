@@ -1,0 +1,197 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Swapping the name for a code leaves the person's routine in place, and the routine identifies them. Before calling data anonymous, try to get back to the person with what an outsider could know."
+imagine = """
+At a fancy-dress party, everyone wears a mask. One person has a laugh the whole street knows, arrives by bicycle and leaves at ten to catch the last bus.
+
+Nobody took off the mask. Three clues did the job.
+"""
+
+[preveja]
+intro = """
+**The case.** The fictional town of Vila Aurora published trips from its shared bicycles. The names became codes. A colleague saw three of Ana's trips. All the data is invented.
+
+**The text says** (Lei 13.709, arts. 5 and 12): data is anonymised when the person **cannot be identified** by reasonable technical means; if the way back is possible with reasonable effort, it is still personal data. **This lesson's reading:** cross-checking what a colleague knows is a very reasonable means. **Who confirms:** the data protection officer.
+"""
+codigo = '''
+trips = {
+    "u71": ["Mon 7:00 Square", "Tue 19:00 Market", "Fri 8:00 Museum"],
+    "u72": ["Mon 7:00 Square", "Wed 12:00 Market", "Fri 8:00 Park"],
+    "u73": ["Mon 7:00 Square", "Tue 19:00 Market", "Sat 9:00 Museum"],
+}
+known = []
+for clue in ["Mon 7:00 Square", "Tue 19:00 Market", "Fri 8:00 Museum"]:
+    known.append(clue)
+    remain = [code for code, places in trips.items() if all(c in places for c in known)]
+    print(f"{len(known)} clue(s): {remain}")
+'''
+pergunta = "With one clue, all three people fit. With how many clues is only one left: 2, 3, or never, because there are no names?"
+resposta = "With three. The code `u71` is left, and whoever knew Ana's three trips now knows everything in `u71`, including what she never mentioned."
+
+[rodar]
+intro = "Watch `remain` shrink: 3, 2, 1. No name was used."
+
+[[linhas]]
+n = 1
+faz = "Opens the published data."
+porque = "The keys are meaningless codes, created when the names were swapped."
+[[linhas]]
+n = 2
+faz = "The trips of `u71`."
+porque = "Day, time and place stayed exact."
+[[linhas]]
+n = 3
+faz = "The trips of `u72`."
+porque = "It matches on Monday."
+[[linhas]]
+n = 4
+faz = "The trips of `u73`."
+porque = "It matches on two."
+[[linhas]]
+n = 6
+faz = "Starts knowing nothing."
+porque = "The list holds what the colleague saw."
+[[linhas]]
+n = 7
+faz = "Goes through the three clues."
+porque = "They are things anyone sees in the street."
+[[linhas]]
+n = 8
+faz = "Adds the new clue."
+porque = "Each is worth little on its own."
+[[linhas]]
+n = 9
+faz = "Keeps the codes that have all of them."
+porque = "It is a cross-check, with no break-in at all."
+[[linhas]]
+n = 10
+faz = "Shows who is left."
+porque = "When one remains, the code has gained a name."
+
+[arquitetura]
+decisao = "Vila Aurora publishes counts by district and part of the day, only when there are at least 10 people in the group, and keeps individual trips in a closed environment, under contract, for mobility researchers. Before each release, a team tries to re-identify people. The constraint: the town needs to show where cycle lanes are missing. The price is losing street-level detail and spending two days per release. The numbers are invented."
+validade = """
+**Another dataset about the same people came out.** The cross-check that was hard becomes possible. Redo the test.
+
+**The technique moved on.** Article 12, para. 1, tells you to look at cost, time and available technologies, and they change.
+
+**The authority gave guidance.** A draft guide on anonymisation went through consultation in 2024. In the list of publications read on 26 December 2026, this lesson did not find the final version.
+"""
+[[arquitetura.opcoes]]
+nome = "Counts with a minimum group"
+ganha = "Answers where cycle lanes are missing."
+custa = "The detail of each trip goes."
+motivo = "Chosen: it publishes the answer, not the people."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Trips with the name swapped"
+ganha = "All the richness for analysis."
+custa = "Three clues find the person."
+motivo = "Turned down: it is a pseudonym, and it is still personal data."
+[[arquitetura.opcoes]]
+nome = "Publish nothing"
+ganha = "No publication risk."
+custa = "Nobody outside can check the cycle-lane plan."
+motivo = "Turned down: the count answers with much less risk."
+
+[quebre]
+intro = "So that nobody could get back to the register, someone replaced the four-digit membership number with its `sha256` and wrote \"anonymous data\"."
+codigo = '''
+from hashlib import sha256
+
+def hide(number):
+    return sha256(number.encode()).hexdigest()
+
+def try_them_all(published):
+    return next(f"{n:04d}" for n in range(10000) if hide(f"{n:04d}") == published)
+
+published = hide("4821")
+print("Published:", published[:16])
+print("Found:", try_them_all(published))
+'''
+ler = "`sha256` cannot be reversed, and nobody needed to. The program worked out the digest of the ten thousand possible numbers and compared. With a taxpayer or phone number there are more to try, and an ordinary computer can manage. The digest of a predictable value is a nickname."
+conserto = '''
+trips = [("Centre", "morning")] * 14 + [("Centre", "night")] * 3 + [("Market", "morning")] * 11
+count = {}
+for group in trips:
+    count[group] = count.get(group, 0) + 1
+for (district, part), people in count.items():
+    print(district, part, people if people >= 10 else "fewer than 10, not published")
+'''
+porque = "The output no longer has a line per person. The small group does not appear, because three people at night in the Centre are too few to hide among. Here each trip belongs to a different person; in real data, count people, not trips. Counts published several times can also be cross-checked, so the test goes on."
+
+[agora]
+pedido = "Measure the risk in the whole dataset. With a fixed seed, create 300 people with 8 invented trips each: day from 0 to 4, hour from 6 to 21 and place from 0 to 5. For 1, 2 and 3 known trips, show the percentage of people who become unique. Then replace the exact hour with a part of the day (`hour // 8`) and compare."
+dica = "A person is unique when only one list of trips contains all the known ones."
+solucao = '''
+import random
+
+def unique(base, known):
+    alone = 0
+    for person in base:
+        clues = person[:known]
+        alone += sum(all(c in other for c in clues) for other in base) == 1
+    return round(100 * alone / len(base))
+
+def create(draw):
+    return [[(draw.randrange(5), draw.choice(range(6, 22)), draw.randrange(6)) for _ in range(8)] for _ in range(300)]
+
+def by_part_of_day(base):
+    return [[(day, hour // 8, place) for day, hour, place in person] for person in base]
+
+exact = create(random.Random(16))
+part = by_part_of_day(exact)
+print("Exact hour: ", [f"{unique(exact, n)}%" for n in (1, 2, 3)])
+print("Part of day:", [f"{unique(part, n)}%" for n in (1, 2, 3)])
+'''
+explica = "With the exact hour, two known trips already single out 95% of the people. With the part of the day it is 14%, and with a third trip the number rises to 78%. Less detail helped a lot and did not solve it. The simulation draws everything at random; real people repeat times and places, and you only know the result for a real dataset by measuring it."
+
+[lembrar]
+resumo = "Remove the name, try to get back to the person, and only then choose the word anonymous."
+[[lembrar.perguntas]]
+p = "What is the difference between pseudonymous and anonymous?"
+r = "With a pseudonym, information kept separately allows a return to the person (art. 13, para. 4). With anonymous data, that return is not possible by reasonable means."
+[[lembrar.perguntas]]
+p = "Why does deleting the table that links code and name not solve it?"
+r = "Because the routine itself, with day, time and place, is the link for anyone who knows something from outside."
+[[lembrar.perguntas]]
+p = "In an interview: how do you decide whether a dataset can be published?"
+r = "I state who might try and what they would know, measure how many people become unique, reduce the detail and repeat. If risk remains, I publish counts or give controlled access."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, of 14 August 2018 (LGPD, the Brazilian data protection law), updated text on the Chamber of Deputies site, including Lei nº 15.352, of 25 February 2026 (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Arts. 5, III and XI, 12 and 13, para. 4: anonymised data, reasonable effort and pseudonymisation. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Narayanan and Shmatikov (2008), Robust De-anonymization of Large Sparse Datasets"
+url = "https://doi.org/10.1109/sp.2008.33"
+apoia = "With little outside knowledge, they found people's records in a public dataset of film ratings with no names. DOI 10.1109/sp.2008.33."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sweeney (2002), k-anonymity: a model for protecting privacy"
+url = "https://doi.org/10.1142/s0218488502001648"
+apoia = "Proposes that each person be indistinguishable from at least k-1 others, and already describes attacks that remain. DOI 10.1142/s0218488502001648."
+
+[[visuais]]
+id = "pistas"
+secao = "rodar"
+titulo = "Three street clues find one person"
+como = "Each row adds a clue. The faded figures have been ruled out."
+alt = "Three figures with the first clue, two with the second and one, code u71, with the third"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="20" y="52" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ Mon 7:00</text><path d="M120 46H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 46l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M172 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="260" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M242 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="330" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M312 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="20" y="118" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ Tue 19:00</text><path d="M120 112H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 112l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="100" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M172 132q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="260" cy="100" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M242 132q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><circle cx="330" cy="100" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M312 132q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="20" y="184" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ Fri 8:00</text><path d="M120 178H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 178l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="166" r="11" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><path d="M172 198q18 -34 36 0z" fill="#fb8b8b" stroke="none" stroke-width="2"/><circle cx="260" cy="166" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M242 198q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><circle cx="330" cy="166" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M312 198q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><text x="190" y="234" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">u71</text><text x="200" y="254" font-size="16" fill="#a9b7c6" text-anchor="middle">three clues, one person</text></svg>
+'''
+
+[[visuais]]
+id = "unicas"
+secao = "agora"
+titulo = "Less detail lowers the risk and does not erase it"
+como = "Bars with the percentage of unique people in the simulation, for 1, 2 and 3 known trips."
+alt = "Comparison between exact hour and part of the day, with 1, 2 and 3 known trips"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><path d="M40 200H384" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="64" y="195" width="38" height="3" rx="3" fill="#fb8b8b"/><text x="83" y="187.0" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">2%</text><rect x="108" y="196" width="38" height="2" rx="3" fill="#6aaeff"/><text x="127" y="188" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">0%</text><text x="105" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">1 trip</text><rect x="176" y="56" width="38" height="142" rx="3" fill="#fb8b8b"/><text x="195" y="47.5" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">95%</text><rect x="220" y="177" width="38" height="21" rx="3" fill="#6aaeff"/><text x="239" y="169.0" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">14%</text><text x="217" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">2 trips</text><rect x="288" y="48" width="38" height="150" rx="3" fill="#fb8b8b"/><text x="307" y="40.0" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">100%</text><rect x="332" y="81" width="38" height="117" rx="3" fill="#6aaeff"/><text x="351" y="73.0" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">78%</text><text x="329" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">3 trips</text><circle cx="70" cy="243" r="7" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><text x="84" y="248" font-size="16" fill="#e6edf3" text-anchor="start">exact hour</text><circle cx="220" cy="243" r="7" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="234" y="248" font-size="16" fill="#e6edf3" text-anchor="start">part of day</text></svg>
+'''

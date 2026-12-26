@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um manual regulatório traz números com regra de medir: qual percentil, em que janela, contando o quê. O requisito é a regra inteira; o número sozinho leva a um painel verde e a um serviço fora do combinado."
+imagine = """
+A escola diz: para passar, venha a 90% das aulas, e nunca falte mais de dois dias seguidos. Um aluno conta que a média de presença dele é ótima.
+
+A média não foi o combinado. É preciso olhar as duas condições, no período certo.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Cais, fictício, mede uma API de saldo do Open Finance em um mês de 30 dias. O **percentil 95** de um dia é o tempo dentro do qual 95% das respostas chegaram.
+
+**O texto diz** (Manual de APIs, versão 7.0, seções 5.3.2 e 5.3.3): até 1.500 ms em alta frequência; o mês está conforme se isso valeu em ao menos 90% dos dias e se nenhum dos outros passou do limite em mais de 20%. **Leitura desta aula:** são duas condições. **Quem confirma:** a equipe de Open Finance do banco. Os tempos são inventados.
+"""
+codigo = '''
+limite = 1500
+p95_por_dia = [1200] * 27 + [1650, 1700, 1780]
+bons = [p for p in p95_por_dia if p <= limite]
+precisa = round(len(p95_por_dia) * 0.9)
+pior = max(p95_por_dia)
+teto = limite * 120 // 100
+print(f"Dias no limite: {len(bons)}, precisa de {precisa}")
+print(f"Pior dia: {pior} ms, teto de {teto}")
+print("Conforme:", len(bons) >= precisa and pior <= teto)
+'''
+pergunta = "Três dias passaram de 1.500 ms. O mês está conforme: sim, não ou só com justificativa?"
+resposta = "Sim, sem folga nenhuma: 27 dias bons para 27 exigidos, e o pior dia ficou 20 ms abaixo do teto de 1.800. Mais um dia ruim, ou um dia de 1.801, e a resposta muda."
+
+[rodar]
+intro = "Olhe as duas partes da última linha. O `and` exige as duas."
+
+[[linhas]]
+n = 1
+faz = "Guarda o limite, em milissegundos."
+porque = "Vale para alta e média-alta frequência; as outras têm limites maiores."
+[[linhas]]
+n = 2
+faz = "Monta os 30 dias."
+porque = "Cada número já é o percentil 95 de um dia."
+[[linhas]]
+n = 3
+faz = "Separa os dias no limite."
+porque = "É a primeira condição."
+[[linhas]]
+n = 4
+faz = "Calcula quantos são precisos."
+porque = "O manual manda arredondar para o inteiro mais próximo."
+[[linhas]]
+n = 5
+faz = "Acha o pior dia."
+porque = "A segunda condição olha para ele."
+[[linhas]]
+n = 6
+faz = "Calcula o teto, 20% acima."
+porque = "Um dia muito ruim derruba o mês."
+[[linhas]]
+n = 7
+faz = "Mostra a primeira condição."
+porque = "O número exigido fica ao lado do obtido."
+[[linhas]]
+n = 8
+faz = "Mostra a segunda."
+porque = "A folga aparece: 20 ms."
+[[linhas]]
+n = 9
+faz = "Junta as duas."
+porque = "Só passa quem cumpre ambas."
+
+[arquitetura]
+decisao = "O Banco Cais guarda a regra inteira em um só lugar: limite, percentil, janela, o que conta e a versão do manual. A meta interna é mais apertada, 1.200 ms, e o alerta toca com dois dias ruins no mês. A restrição: o saldo vem de um sistema antigo que atrasa no fechamento. O preço é uma cópia de leitura do saldo, com a hora do dado à vista, e o trabalho de mantê-la certa."
+validade = """
+**Saiu versão nova do manual.** Esta aula leu a versão 7.0 do Manual de APIs (Instrução Normativa BCB 615) e a 7.0 do Manual de Tempos do Pix em 26 de dezembro de 2026.
+
+**A API mudou de frequência ou de versão.** Cada versão principal é medida por conta própria.
+
+**A iniciação de pagamento.** Para disponibilidade, ela segue as regras do Pix, e não as desta tabela.
+"""
+[[arquitetura.opcoes]]
+nome = "Regra inteira como dado, meta mais apertada"
+ganha = "O alerta chega antes do descumprimento."
+custa = "Manter a cópia de leitura e a regra."
+motivo = "Escolhida: dá tempo de agir no mesmo mês."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mirar no limite do manual"
+ganha = "Custa menos infraestrutura."
+custa = "Qualquer dia ruim vira descumprimento."
+motivo = "Recusada: 27 de 27 não deixa margem."
+[[arquitetura.opcoes]]
+nome = "Esperar o aviso da estrutura central"
+ganha = "Nada para medir em casa."
+custa = "A apuração é mensal, e o mês já acabou."
+motivo = "Recusada: o manual pede acompanhamento próprio."
+
+[quebre]
+intro = "O painel resume o mês pela média."
+codigo = '''
+limite = 1500
+p95_por_dia = [900] * 26 + [4000] * 4
+media = sum(p95_por_dia) / len(p95_por_dia)
+print(f"Média do mês: {media:.0f} ms")
+print("Conforme:", media <= limite)
+'''
+ler = "A média, 1.313 ms, fica abaixo do limite. O mês descumpriu as duas condições: 26 dias bons em vez de 27, e um pior dia de 4.000 ms. A média deixa os dias rápidos pagarem pelos lentos, e quem esperou naqueles quatro dias não recebeu o troco."
+conserto = '''
+def conferir(dias, limite):
+    bons = sum(1 for p in dias if p <= limite)
+    precisa = round(len(dias) * 0.9)
+    teto = limite * 120 // 100
+    falhas = []
+    if bons < precisa:
+        falhas.append(f"{bons} dias bons, precisa de {precisa}")
+    if max(dias) > teto:
+        falhas.append(f"pior dia {max(dias)} ms, teto {teto}")
+    return falhas or ["conforme"]
+
+for falha in conferir([900] * 26 + [4000] * 4, 1500):
+    print("-", falha)
+'''
+porque = "A função tem o mesmo formato do texto: duas condições, cada uma com o seu motivo. Quem recebe o alerta sabe se o problema é frequência ou um dia isolado. Um percentil também não se tira da média de outros: o de cada dia sai das medidas daquele dia."
+
+[agora]
+pedido = "A equipe quer parar tudo por 4 horas em um domingo. Converta em minutos o que cada regra deixa parar: Pix para participante da categoria A, 99,5% em um mês de 30 dias; dados do Open Finance, 95% em um dia e 99,5% na média de 90 dias. A manutenção cabe em quais?"
+dica = "Um dia tem 1.440 minutos. O que pode parar é o que falta para 100%."
+solucao = '''
+manutencao = 4 * 60
+regras = [
+    ("Pix, categoria A, mês", 30, 99.5),
+    ("Open Finance, um dia", 1, 95.0),
+    ("Open Finance, média de 90 dias", 90, 99.5),
+]
+for nome, dias, meta in regras:
+    pode = round(dias * 1440 * (100 - meta) / 100)
+    print(f"{nome}: até {pode} min, {'cabe' if manutencao <= pode else 'NÃO cabe'}")
+'''
+explica = "Cabe só na janela longa, e estoura as outras duas. A manutenção precisa ser feita com o serviço no ar, por partes. O manual do Open Finance diz que a parada programada não sai da conta, e o do Pix não a lista entre as exclusões. A conta é aproximada: no Open Finance, só entram os minutos com requisições válidas."
+
+[lembrar]
+resumo = "Copie a regra inteira: número, percentil, janela, o que conta e versão do manual."
+[[lembrar.perguntas]]
+p = "Por que os manuais usam percentil, e não média?"
+r = "A média esconde as respostas lentas. O percentil diz quantas pessoas ficaram dentro do limite."
+[[lembrar.perguntas]]
+p = "A mesma API tem uma meta de disponibilidade ou duas?"
+r = "Nos dados do Open Finance, duas: 95% em cada dia e 99,5% na média móvel de 90 dias."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a meta interna deve ser igual à do regulador?"
+r = "Não. A do regulador é o piso. A interna precisa avisar antes, com folga para consertar, e o tamanho da folga depende do custo e do histórico."
+
+[[fontes]]
+tipo = "norma"
+texto = "Instrução Normativa BCB nº 615, de 6 de maio de 2025, Manual de APIs do Open Finance, versão 7.0"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Instru%C3%A7%C3%A3o%20Normativa%20BCB&numero=615"
+apoia = "As seções 5.3 (desempenho e aferição do mês) e 5.4 (disponibilidade). Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, versão 7.0"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "A seção 4.3: como se calcula o índice de disponibilidade e as metas por categoria. Lido em 26/12/2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean e Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Artigo de referência sobre técnicas para tolerar a variação do tempo de resposta em serviços grandes. DOI 10.1145/2408776.2408794."
+
+[[visuais]]
+id = "mes"
+secao = "rodar"
+titulo = "O mês passou sem sobrar um dia"
+como = "Cada quadro é um dia. O traço amarelo marca os dias acima do limite."
+alt = "Calendário com 27 dias dentro de 1.500 ms e 3 acima, todos abaixo do teto de 1.800 ms"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">30 dias, percentil 95 de cada dia</text><rect x="24" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M291 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M328 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M365 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M291 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M328 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M365 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M292 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M329 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M366 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="190" r="7" fill="#34d399" stroke="none" stroke-width="2.5"/><text x="54" y="195" font-size="16" fill="#e6edf3" text-anchor="start">27 até 1.500 ms</text><circle cx="40" cy="218" r="7" fill="#facc15" stroke="none" stroke-width="2.5"/><text x="54" y="223" font-size="16" fill="#e6edf3" text-anchor="start">3 acima, nenhum passa de 1.800 ms</text></svg>
+'''
+
+[[visuais]]
+id = "parada"
+secao = "agora"
+titulo = "Quatro horas só cabem na janela longa"
+como = "Cada barra é o tempo que a regra deixa parar. A linha amarela é a manutenção."
+alt = "72 minutos por dia, 216 por mês e 648 em 90 dias, comparados com 240 de manutenção"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="20" y="38" font-size="16" fill="#e6edf3" text-anchor="start">Open Finance, dia</text><rect x="20" y="44" width="36" height="22" rx="4" fill="#fb8b8b"/><path d="M140.0 43V69" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="64.0" y="61" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">72 min</text><text x="20" y="96" font-size="16" fill="#e6edf3" text-anchor="start">Pix, categoria A, mês</text><rect x="20" y="102" width="108" height="22" rx="4" fill="#fb8b8b"/><path d="M140.0 101V127" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="152" y="119" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">216 min</text><text x="20" y="154" font-size="16" fill="#e6edf3" text-anchor="start">Open Finance, 90 dias</text><rect x="20" y="160" width="324" height="22" rx="4" fill="#34d399"/><path d="M140.0 159V185" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="336.0" y="177" font-size="16" fill="#0f1419" text-anchor="end" font-weight="700">648 min</text><text x="200" y="216" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">linha amarela: manutenção, 240 min</text></svg>
+'''

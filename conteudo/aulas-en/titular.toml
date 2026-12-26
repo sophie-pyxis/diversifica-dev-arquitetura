@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "People's rights over their data become functions of the system: find, show, correct, erase and review a decision. Each answer depends on the legal basis in each place where the data lives."
+imagine = """
+You move out and ask the old letting agency to throw away your papers. It returns the spare key, shreds the viewing form and keeps the contract, because the law says to keep it.
+
+One request, three answers. What helps is the agency telling you which was which, and why.
+"""
+
+[preveja]
+intro = """
+**The case.** Verdejar, a fictional plant club, received from Rui a request to erase his data. He is still a subscriber. The data lives in four places.
+
+**The text says** (Lei 13.709, arts. 16 and 18): the person may ask for the erasure of what was processed with consent, with exceptions, such as meeting a legal obligation. **This lesson's reading:** the answer is given place by place. **Who confirms:** the data protection officer.
+"""
+codigo = '''
+places = [
+    ("account", "contract"),
+    ("newsletter", "consent"),
+    ("invoices", "legal obligation"),
+    ("taste survey", "consent"),
+]
+answers = {
+    "consent": "erase",
+    "contract": "keep while the subscription lasts",
+    "legal obligation": "keep and explain for how long",
+}
+for place, basis in places:
+    print(f"{place}: {answers[basis]}")
+'''
+pergunta = "Rui wrote \"erase everything\". In how many of the four places is the data erased now: 1, 2 or 4?"
+resposta = "In two, those that depend on consent. The account supports the subscription, and the invoices carry a legal obligation. Rui gets all four answers, not a \"done\" that hides two of them."
+
+[rodar]
+intro = "Follow `basis` on each pass: it is what picks the answer."
+
+[[linhas]]
+n = 1
+faz = "Opens the map of places."
+porque = "Without it, the answer covers only what someone remembered."
+[[linhas]]
+n = 2
+faz = "Account, under contract."
+porque = "Name and address to deliver the plants."
+[[linhas]]
+n = 3
+faz = "Newsletter, by consent."
+porque = "Rui said yes once, and now he has said no."
+[[linhas]]
+n = 4
+faz = "Invoices, by legal obligation."
+porque = "The period comes from another law."
+[[linhas]]
+n = 5
+faz = "Taste survey, by consent."
+porque = "It often sits in another tool, and is the one most forgotten."
+[[linhas]]
+n = 7
+faz = "Opens the answers per basis."
+porque = "The rule is written down, the same for everyone."
+[[linhas]]
+n = 8
+faz = "Consent: erase."
+porque = "The basis ended when he changed his mind."
+[[linhas]]
+n = 9
+faz = "Contract: keep."
+porque = "Erasing would stop the next delivery."
+[[linhas]]
+n = 10
+faz = "Legal obligation: keep."
+porque = "Explaining is part of the answer."
+[[linhas]]
+n = 12
+faz = "Goes through the places."
+porque = "One request visits them all."
+[[linhas]]
+n = 13
+faz = "Shows the answer for each."
+porque = "This text goes to Rui, in plain language."
+
+[arquitetura]
+decisao = "Verdejar keeps a map of where each piece of data lives and a single queue of requests, handled inside the person's account. Erasure is automatic where there is consent; the rest goes through someone. The constraint: there are some 40 requests a month for one and a half people in support. The price is maintaining the map and accepting that backups only forget when they expire, after 35 days. The numbers are invented."
+validade = """
+**A new tool arrived.** It only receives personal data after appearing on the map.
+
+**The volume grew.** With thousands of requests a month, the manual part needs another design.
+
+**The authority regulated time limits.** Article 19 gives up to 15 days for the full access statement and allows different periods by sector. Article 18, para. 5, leaves the others to regulation; check whether it exists by now.
+"""
+[[arquitetura.opcoes]]
+nome = "Map of places and a single queue"
+ganha = "A full answer, the same for everyone."
+custa = "Updating the map with each tool."
+motivo = "Chosen: 40 requests fit the team, with proof."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Delete the person's row everywhere"
+ganha = "A single command."
+custa = "The invoice the law says to keep disappears."
+motivo = "Turned down: art. 16 has exceptions."
+[[arquitetura.opcoes]]
+nome = "Answer case by case by email"
+ganha = "Nothing to build."
+custa = "Each person gets a different answer."
+motivo = "Turned down: it leaves no proof and does not protect identity."
+
+[quebre]
+intro = "An email arrived asking for a copy of all of Rui's data. Support wanted to be quick."
+codigo = '''
+accounts = {"rui": {"email": "rui@example.com", "address": "12 Fern Street"}}
+request = {"from": "rui.new@example.net", "about": "rui", "wants": "access"}
+data = accounts[request["about"]]
+print("Sending to", request["from"])
+print("Content:", data["address"])
+'''
+ler = "Rui's home address went to a mailbox nobody had checked. The right of access became a leak. In 2020, Bufalieri and colleagues tested more than 300 organisations and found flaws in identification or delivery in half of those that handled the request."
+conserto = '''
+accounts = {"rui": {"email": "rui@example.com", "address": "12 Fern Street"}}
+request = {"from": "rui.new@example.net", "about": "rui", "wants": "access"}
+account = accounts[request["about"]]
+if request["from"] == account["email"]:
+    print("Request opened: sign in to your account to see the answer")
+else:
+    print("Notice sent to the contact already on file:", account["email"])
+    print("No data left. The request waits for confirmation inside the account")
+'''
+porque = "The data only appears inside the account, on both paths, because an email's sender can be forged. If Rui has lost access, there is a path with a person. And asking for a new document in order to check creates one more piece of data to protect."
+
+[agora]
+pedido = "Article 20 gives the right to ask for a review of decisions made solely by a program. In March, Rui's instalment plan was refused by version 1, which required 12 months of subscription; he had 8. Version 2 applies today, and requires 6. Explain the decision with the rule **of the time** and say what today's would answer."
+dica = "Keep the version used in the log. The criterion comes from it, not from the current rule."
+solucao = '''
+rules = {1: 12, 2: 6}
+log = {"person": "Rui", "version": 1, "months": 8, "result": "refused"}
+current = max(rules)
+required = rules[log["version"]]
+print(f"In March: {log['result']}, version {log['version']} required {required} months and there were {log['months']}")
+redone = "approved" if log["months"] >= rules[current] else "refused"
+print(f"Under version {current}, with the same data: {redone}")
+print("Pass to a person with the power to change the result")
+'''
+explica = "Without the stored version, the answer would carry the wrong criterion. The current text of art. 20 guarantees the review and does not say it has to be done by a person. Passing it to someone is Verdejar's choice, because the decision denies a service."
+
+[lembrar]
+resumo = "A map of where data lives, an answer by basis, a confirmed identity and decisions with their version stored."
+[[lembrar.perguntas]]
+p = "What do you do when a partner also holds data that was corrected?"
+r = "Tell them at once so that they repeat the correction, erasure or blocking, unless it is impossible or disproportionate (art. 18, para. 6)."
+[[lembrar.perguntas]]
+p = "Does erasing from the database erase from the backups?"
+r = "Not at that moment. Set when backups expire, do not use the backup for anything else, and reapply the erasures if you ever restore."
+[[lembrar.perguntas]]
+p = "In an interview: does the LGPD require human review of automated decisions?"
+r = "Article 20, in its current text, guarantees the review and information about the criteria. It does not say who reviews. I propose review by a person when the decision weighs on someone's life, and I say it is a choice."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, of 14 August 2018 (LGPD, the Brazilian data protection law), updated text on the Chamber of Deputies site, including Lei nº 15.352, of 25 February 2026 (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Arts. 16 and 18 to 20: exceptions, rights, access period and review of automated decisions. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bufalieri and others (2020), GDPR: When the Right to Access Personal Data Becomes a Threat"
+url = "https://doi.org/10.1109/icws49710.2020.00017"
+apoia = "Requested access from more than 300 organisations in Europe; 50.4% of those that handled the request had flaws in identifying the person or sending the data. DOI 10.1109/icws49710.2020.00017."
+
+[[visuais]]
+id = "gavetas"
+secao = "rodar"
+titulo = "One request gets four answers"
+como = "Four drawers, one per place. A dashed border marks what is erased."
+alt = "Account kept, newsletter erased, invoices kept with an explanation and survey erased"
+svg = '''
+<svg viewBox="0 0 400 272" font-family="system-ui"><rect width="400" height="272" fill="#0f1419"/><rect x="20" y="10" width="360" height="230" rx="10" fill="#17202c" stroke="#a9b7c6" stroke-width="2.5"/><rect x="32" y="20" width="336" height="46" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="48" y="49" font-size="16" fill="#e6edf3" text-anchor="start">account</text><text x="352" y="49" font-size="16" fill="#6aaeff" text-anchor="end" font-weight="700">keep</text><rect x="32" y="74" width="336" height="46" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="48" y="103" font-size="16" fill="#e6edf3" text-anchor="start">newsletter</text><text x="352" y="103" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">erase</text><rect x="32" y="128" width="336" height="46" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="48" y="157" font-size="16" fill="#e6edf3" text-anchor="start">invoices</text><text x="352" y="157" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">keep, explain</text><rect x="32" y="182" width="336" height="46" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="48" y="211" font-size="16" fill="#e6edf3" text-anchor="start">taste survey</text><text x="352" y="211" font-size="16" fill="#fb8b8b" text-anchor="end" font-weight="700">erase</text><text x="200" y="262" font-size="16" fill="#a9b7c6" text-anchor="middle">one request opens every drawer</text></svg>
+'''
+
+[[visuais]]
+id = "revisao"
+secao = "agora"
+titulo = "The review starts from the log of the time"
+como = "Read from top to bottom. Solid arrows ask, and dashed ones answer."
+alt = "Rui asks for a review, support looks up the decision log and returns criteria and an answer"
+spec = '''{"type": "sequence", "title": "", "represents": "a review request", "width": 640, "participants": [{"id": "a", "label": "Rui", "kind": "person"}, {"id": "b", "label": "Support", "kind": "app"}, {"id": "c", "label": "Decisions", "kind": "silver"}], "messages": [{"from": "a", "to": "b", "label": "asks for review", "kind": "sync"}, {"from": "b", "to": "c", "label": "looks up the log", "kind": "sync"}, {"from": "c", "to": "b", "label": "version and reason", "kind": "return"}, {"from": "b", "to": "a", "label": "criteria, answer", "kind": "return"}], "tipos": {"person": "Customer", "app": "Team", "silver": "Log"}}'''

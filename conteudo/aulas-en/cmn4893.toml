@@ -1,0 +1,182 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "In Resolução CMN 4.893, contracting cloud services is a sequence with a fixed order: verify before, provide for it in the contract, report after. Abroad with no agreement, a request for authorisation comes in and changes the project calendar."
+imagine = """
+Someone renting a house visits first, signs next and, once they have the key, tells the building about the new tenant. Changing the order is costly: signing without a visit ties you to a damp wall.
+
+If the house is in another country, there may be a permit to ask for. It takes weeks, and being in a hurry to move does not shorten it.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Beira-Rio, a fictional bank, wants to keep old statements in the cloud. The service is relevant, and verifying the provider takes 15 days, an invented number.
+
+**The text says**, in art. 15, that the Central Bank must be told within ten days after contracting. Article 16 asks, where there is no agreement with the other country's authority, for authorisation requested at least sixty days before. **This lesson's reading:** the request goes out only after the verification. **Who confirms:** legal and compliance.
+"""
+codigo = '''
+verify = 15
+scenarios = [
+    ("in Brazil", False),
+    ("abroad, with agreement", False),
+    ("abroad, no agreement", True),
+]
+for name, needs_authorisation in scenarios:
+    day = verify
+    if needs_authorisation:
+        day += 60
+    print(f"{name}: sign from day {day}, report by day {day + 10}")
+'''
+pergunta = "The board wants to sign by day 45. In how many of the three scenarios does that fit: 1, 2 or 3?"
+resposta = "In two. In the third, signing cannot happen before day 75, and only once authorisation has been given. Sixty days is the minimum notice for the request; the text does not promise an answer within that time."
+
+[rodar]
+intro = "Watch `day` in the third scenario. The region chosen in the design changes the project date."
+
+[[linhas]]
+n = 1
+faz = "Sets the days for the verification."
+porque = "Article 12 asks for it to come before contracting."
+[[linhas]]
+n = 2
+faz = "Opens the scenarios."
+porque = "The same service can be provided from different places."
+[[linhas]]
+n = 3
+faz = "Service provided in Brazil."
+porque = "No request for authorisation; the other rules still apply."
+[[linhas]]
+n = 4
+faz = "Abroad, with an agreement."
+porque = "The agreement is between the Central Bank and the other country's authority."
+[[linhas]]
+n = 5
+faz = "Abroad, with no agreement."
+porque = "This is the only case that asks for authorisation."
+[[linhas]]
+n = 7
+faz = "Goes through the scenarios."
+porque = "Comparing early avoids finding the time limit on the eve."
+[[linhas]]
+n = 8
+faz = "Starts at the end of the verification."
+porque = "Before that there is nothing to sign."
+[[linhas]]
+n = 9
+faz = "Asks whether authorisation is needed."
+porque = "The answer depends on the country, not on the price."
+[[linhas]]
+n = 10
+faz = "Adds the 60 days of notice."
+porque = "It is a minimum, counted before contracting."
+[[linhas]]
+n = 11
+faz = "Shows the signing day and the reporting limit."
+porque = "The two periods run in opposite directions from the signature."
+
+[arquitetura]
+decisao = "Beira-Rio contracts the provider's region in Brazil, classes the service as relevant and records why. The constraint is the date: the contract for the current archive ends in 60 days. The price is a monthly fee 18% higher than in the foreign region, an invented number, and a new feature that has not reached Brazil yet."
+validade = """
+**The missing feature became essential.** Do the sum again with the authorisation request on the calendar.
+
+**There is an agreement with the country you want.** That information is not in the rule: confirm it with the Central Bank, with a date.
+
+**The rule changed.** This lesson read the wording with the December 2025 changes, on 26 December 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Region in Brazil"
+ganha = "Fits in 60 days and depends on no authorisation."
+custa = "18% more a month and one feature fewer."
+motivo = "Chosen: the old contract has an end date."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Foreign region with no agreement"
+ganha = "Lower price and the new feature."
+custa = "Verification plus 60 days at least, and an uncertain answer."
+motivo = "Turned down: signing could not happen before day 75."
+[[arquitetura.opcoes]]
+nome = "Renew the current archive for a year"
+ganha = "Time to decide calmly."
+custa = "A year of the old fee and the same work later."
+motivo = "Turned down: the decision already has what it needs."
+
+[quebre]
+intro = "Someone made a quick rule: a small contract is not relevant, so it skips the verification and the report."
+codigo = '''
+service = {"name": "sending statements", "monthly_price": 300, "critical": False, "sensitive_data": True}
+relevant = service["monthly_price"] > 10_000
+print(service["name"], "-> relevant?", relevant)
+'''
+ler = "The code runs and uses the wrong yardstick. Article 12, paragraph 1, says to consider how critical the service is and how sensitive the data are. Price is not there. A service costing 300 a month can carry every customer's statement."
+conserto = '''
+service = {"name": "sending statements", "monthly_price": 300, "critical": False, "sensitive_data": True}
+reasons = [field for field in ("critical", "sensitive_data") if service[field]]
+print(service["name"], "-> relevant?", bool(reasons), reasons)
+'''
+porque = "The yardstick now follows the text and returns the reason. Joining the two criteria with \"or\" is a cautious choice by Beira-Rio: the rule says to consider both and gives no formula. The classification and its reason are documented (paragraph 2)."
+
+[agora]
+pedido = "Article 23 asks for documents to be available to the Central Bank for five years, and the starting point varies. A contract counts from its end; a penetration test, from the day it was carried out. Work out how long to keep a contract signed on 1 February 2024 and ended on 30 June 2027, and a test done on 15 September 2026."
+dica = "`day.replace(year=day.year + 5)` moves five years on. Choose the right date before adding. A 29 February would need extra care."
+solucao = '''
+from datetime import date
+
+documents = [
+    ("contract", {"signed": date(2024, 2, 1), "ended": date(2027, 6, 30)}, "ended"),
+    ("penetration test", {"done": date(2026, 9, 15)}, "done"),
+]
+for name, dates, counts_from in documents:
+    start = dates[counts_from]
+    end = start.replace(year=start.year + 5)
+    print(f"{name}: keep until {end:%d/%m/%Y}, counting from '{counts_from}'")
+'''
+explica = "The contract is kept until 30 June 2032. Counting from the signature would give 2029, three years earlier than the text asks. Other laws may require longer: legal closes the table."
+
+[lembrar]
+resumo = "Verify before, provide for it in the contract, report after. Abroad with no agreement, ask sixty days ahead."
+[[lembrar.perguntas]]
+p = "Which periods run before and after signing?"
+r = "Before: the authorisation, requested at least sixty days ahead, abroad with no agreement (art. 16, para. 1). After: the report, within ten days (art. 15, para. 2)."
+[[lembrar.perguntas]]
+p = "Who decides whether a service is relevant?"
+r = "The institution, considering criticality and data sensitivity, on record. There is one exception: the service for communicating on the financial system network is already treated as relevant by art. 22-B."
+[[lembrar.perguntas]]
+p = "In an interview: if the provider fails, is it responsible?"
+r = "Before the rule, the contracting institution answers for the reliability, integrity, availability, security and secrecy of the contracted services (art. 14). The contract may provide for compensation, and that does not transfer the duty."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, of 26 February 2021, as amended by Resolução CMN nº 5.274, of 18 December 2025 (Brazilian rule on cyber security and cloud contracts for banks, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Arts. 12, 14, 15, 16, 17, 22-B and 23: verification, responsibility, reporting, services abroad, contract, relevant service and record keeping. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução BCB nº 85, of 8 April 2021, as amended up to Resolução BCB nº 552, of 3 March 2026 (the parallel rule for payment institutions and others, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20BCB&numero=85"
+apoia = "The parallel rule for payment institutions, brokers and others, with the same ten and sixty days in arts. 15 and 16. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hasan and Kruse (2023), The impact of regulatory requirements on German financial institutions’ outsourcing arrangements"
+url = "https://doi.org/10.1108/jfrc-03-2023-0033"
+apoia = "Interviews with 11 experts in Germany: tougher outsourcing rules weighed on efficiency and led firms to reorganise their management. The sample is small and concerns a different rule. DOI 10.1108/jfrc-03-2023-0033."
+
+[[visuais]]
+id = "casa"
+secao = "imagine"
+titulo = "Visiting, signing and telling have an order"
+como = "Illustration. Read from left to right: before, on the day and after."
+alt = "Three panels: a house to visit, a signed paper and a speech bubble telling the building"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="14" y="16" width="116" height="136" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="72" y="42" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">BEFORE</text><text x="72" y="140" font-size="15" fill="#e6edf3" text-anchor="middle">see the house</text><rect x="142" y="16" width="116" height="136" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="200" y="42" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">ON THE DAY</text><text x="200" y="140" font-size="15" fill="#e6edf3" text-anchor="middle">sign</text><rect x="270" y="16" width="116" height="136" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="328" y="42" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">AFTER</text><text x="328" y="140" font-size="15" fill="#e6edf3" text-anchor="middle">tell the building</text><path d="M42 88l30 -26l30 26v30h-60z" fill="#6aaeff" stroke="none" stroke-width="2"/><path d="M64 98h16v20h-16z" fill="#0f1419" stroke="none" stroke-width="2"/><rect x="170" y="58" width="60" height="62" rx="4" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="2.5"/><path d="M180 72h40M180 84h40" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 106c8 -12 12 8 20 -2s10 6 20 -2" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 60h56v44h-30l-12 12v-12h-14z" fill="#34d399" stroke="none" stroke-width="2"/><path d="M310 74h36M310 88h24" fill="none" stroke="#0f1419" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="186" font-size="16" fill="#a9b7c6" text-anchor="middle">If the house is in another country,</text><text x="200" y="210" font-size="16" fill="#a9b7c6" text-anchor="middle">asking for leave may come first.</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "rodar"
+titulo = "The signature sits in the middle, not at the start"
+como = "Timeline. Read from top to bottom. The dot moves in the order in which things happen."
+alt = "Vertical line with verify, ask permission sixty days before when abroad with no agreement, sign, and report within ten days"
+svg = '''
+<svg viewBox="0 0 400 306" font-family="system-ui"><rect width="400" height="306" fill="#0f1419"/><path d="M40 24V292" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="40" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="68" y="42" font-size="18" fill="#6aaeff" text-anchor="start" font-weight="700">Verify</text><text x="68" y="63" font-size="16" fill="#e6edf3" text-anchor="start">art. 12, before</text><circle cx="40" cy="108" r="11" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><text x="68" y="110" font-size="18" fill="#fb8b8b" text-anchor="start" font-weight="700">Ask permission</text><text x="68" y="131" font-size="16" fill="#e6edf3" text-anchor="start">art. 16, 60 days before</text><text x="68" y="151" font-size="16" fill="#a9b7c6" text-anchor="start">abroad, no agreement</text><circle cx="40" cy="192" r="11" fill="#facc15" stroke="none" stroke-width="2.5"/><text x="68" y="194" font-size="18" fill="#facc15" text-anchor="start" font-weight="700">Sign</text><text x="68" y="215" font-size="16" fill="#e6edf3" text-anchor="start">art. 17: clauses</text><circle cx="40" cy="262" r="11" fill="#34d399" stroke="none" stroke-width="2.5"/><text x="68" y="264" font-size="18" fill="#34d399" text-anchor="start" font-weight="700">Report</text><text x="68" y="285" font-size="16" fill="#e6edf3" text-anchor="start">art. 15, within 10 days</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M40 24V292"/></circle></svg>
+'''

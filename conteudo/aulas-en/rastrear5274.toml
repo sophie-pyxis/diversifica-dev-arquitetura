@@ -1,0 +1,173 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "End-to-end traceability means being able to rebuild a transaction's path through every system. You prove it with a test you can repeat: draw a sample, rebuild it, count the gaps."
+imagine = """
+A suitcase leaves the desk with a tag. At each belt, someone scans the code. If it goes missing, you look at the last scan and know which stretch to search.
+
+If one of the belts does not scan tags, the suitcase passes there without leaving a trace. All the other scans are still right, and the question still has no answer.
+"""
+
+[preveja]
+intro = """
+**The case.** Financeira Umbu, a fictional lender, drew three transactions and looked for each code in five systems.
+
+**The text says** (Resolução CMN 4.893, art. 3, para. 7): audit trails of end-to-end processing, with logs that make it possible to spot failures and unusual behaviour, retention defined by type of processing, and safe storage. **This lesson's reading:** one system without the code breaks the "end to end". **Who confirms:** security and internal audit.
+"""
+codigo = '''
+path = ["app", "payments", "front layer", "old system", "messages"]
+seen = {
+    "T-01": ["app", "payments", "front layer", "old system", "messages"],
+    "T-02": ["app", "payments", "front layer", "messages"],
+    "T-03": ["messages", "old system", "front layer", "payments", "app"],
+}
+for code, systems in seen.items():
+    gaps = [step for step in path if step not in systems]
+    print(code, "complete" if not gaps else f"gap in {gaps}")
+'''
+pergunta = "T-02 reached the end of the path, and T-03 was found in a different order. How many trails are complete: 1, 2 or 3?"
+resposta = "Two. T-03 is complete, because the order in which you found the records does not matter. T-02 worked for the customer and still has a gap: the old system did not record the code."
+
+[rodar]
+intro = "Watch `gaps` on each pass. The test compares with the expected path, not with whatever turned up."
+
+[[linhas]]
+n = 1
+faz = "Writes down the expected path."
+porque = "Without it, nobody notices the missing step."
+[[linhas]]
+n = 2
+faz = "Opens the findings from the sample."
+porque = "Each code leads to the list of systems where it appeared."
+[[linhas]]
+n = 3
+faz = "T-01 appears in all five."
+porque = "It is the trail you want."
+[[linhas]]
+n = 4
+faz = "T-02 skips the old system."
+porque = "The transaction worked; the trace did not."
+[[linhas]]
+n = 5
+faz = "T-03 comes in another order."
+porque = "Records arrive out of order, and that is normal."
+[[linhas]]
+n = 7
+faz = "Goes through the sampled transactions."
+porque = "Sampling avoids picking only the good ones."
+[[linhas]]
+n = 8
+faz = "Lists the steps that did not appear."
+porque = "The name of the step tells you which team to talk to."
+[[linhas]]
+n = 9
+faz = "Shows the result for each one."
+porque = "This text, with the date, is the evidence of the test."
+
+[arquitetura]
+decisao = "Umbu creates the code at the entrance, requires each system to record it and repeats the test every month with 30 sampled transactions. The constraint: the old system does not accept a new field in the message. So the front layer keeps the pair of code and internal number. The price is that table, which needs a backup and a retention period, and a day of work a month, an invented estimate."
+validade = """
+**A system joined the path.** The expected path changes before release, not after the first gap.
+
+**The old system left.** The table of pairs stops growing, and is kept until the end of its retention.
+
+**The test has passed for a year with no gap.** Keep it, with fewer samples, and draw more from rare cases, such as reversals and the small hours.
+"""
+[[arquitetura.opcoes]]
+nome = "One code, with the pair kept in the front layer"
+ganha = "Rebuilds the path in minutes."
+custa = "One more table to protect."
+motivo = "Chosen: it crosses the old system without changing it."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Search by amount and time"
+ganha = "Nothing to build."
+custa = "Two equal transactions get mixed up."
+motivo = "Turned down: it serves as a clue, not as proof."
+[[arquitetura.opcoes]]
+nome = "Keep everything from everyone for ever"
+ganha = "No record is ever missing."
+custa = "A cost that only grows, and personal data with no end date."
+motivo = "Turned down: the text asks for a defined retention time."
+
+[quebre]
+intro = "With no code in the old system, someone matched the records by amount and time."
+codigo = '''
+old_system = [
+    {"number": 881, "amount": 50, "time": "10:00:03", "account": "Bia"},
+    {"number": 882, "amount": 50, "time": "10:00:03", "account": "Rui"},
+]
+wanted = {"code": "T-02", "amount": 50, "time": "10:00:03", "account": "Rui"}
+matches = [r for r in old_system if r["amount"] == wanted["amount"] and r["time"] == wanted["time"]]
+print("T-02 is record", matches[0]["number"])
+'''
+ler = "The program answers 881, with confidence. That record is Bia's, and T-02 is Rui's. There were two candidates, and `[0]` took the first without a warning. A trail that points to the wrong person is worse than a gap."
+conserto = '''
+pairs = {"T-01": 881, "T-02": 882}
+old_system = {881: "Bia", 882: "Rui"}
+for code in ["T-02", "T-09"]:
+    number = pairs.get(code)
+    if number is None:
+        print(code, "-> gap: the front layer did not record the pair")
+    else:
+        print(code, "-> record", number, "for", old_system[number])
+'''
+porque = "The front layer records the pair at the moment it calls the old system, while it still knows which is which. And if the pair does not exist, the program says it does not know."
+
+[agora]
+pedido = "Paragraph 8 asks for vulnerabilities to be fixed **in good time**, without giving a number of days. Umbu chose its own: critical 7, high 30, medium 90. If someone is already exploiting the flaw, the limit drops to 7. The open ones are: V-1, high, 19 days; V-2, medium, 12 days, already exploited; V-3, medium, 40 days. Show the overdue ones."
+dica = "Work out each one's limit before comparing. `min` helps."
+solucao = '''
+limits = {"critical": 7, "high": 30, "medium": 90}
+open_flaws = [("V-1", "high", 19, False), ("V-2", "medium", 12, True), ("V-3", "medium", 40, False)]
+for name, severity, days, exploited in open_flaws:
+    limit = limits[severity]
+    if exploited:
+        limit = min(limit, 7)
+    status = "OVERDUE" if days > limit else "in time"
+    print(f"{name} ({severity}): {days} of {limit} days, {status}")
+'''
+explica = "The only overdue one is V-2, of medium severity. Its mark alone would leave it for later. Jacobs and colleagues show the trade-off behind this: fixing everything covers more and spends effort on low risk; choosing a few spends better and leaves others open. The days are the house's choice, with an owner and a record."
+
+[lembrar]
+resumo = "One code from start to finish, a sampled test every month and written time limits for fixes."
+[[lembrar.perguntas]]
+p = "Why compare with the expected path?"
+r = "Because the missing record shows up in no search. Only the list of what should exist reveals the absence."
+[[lembrar.perguntas]]
+p = "How many days does the rule give to fix a vulnerability?"
+r = "The text read says \"correção tempestiva\", timely correction, with no number. The institution sets, justifies and meets its own time limits."
+[[lembrar.perguntas]]
+p = "In an interview: how do you prove end-to-end traceability?"
+r = "I draw transactions, rebuild the path with a shared code and show how many were complete, how long it took and what was done about the gaps."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, of 26 February 2021, as amended by Resolução CMN nº 5.274, of 18 December 2025 (Brazilian rule on cyber security and cloud contracts for banks, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Art. 3, para. 7 (trails, retention and safe storage) and para. 8 (tests, scans and timely correction). Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jacobs, Romanosky, Adjerid and Baker (2020), Improving vulnerability remediation through better exploit prediction"
+url = "https://doi.org/10.1093/cybsec/tyaa015"
+apoia = "Compares ways of choosing what to fix by the trade-off between coverage and efficiency, using flaws exploited in the wild. DOI 10.1093/cybsec/tyaa015."
+
+[[visuais]]
+id = "trilhas"
+secao = "rodar"
+titulo = "One transaction worked and left a gap"
+como = "Three tracks, from top to bottom. A full circle is a record found; an empty one is a step with no record."
+alt = "Three transactions across five systems; T-02 has no record in the old system"
+svg = '''
+<svg viewBox="0 0 400 252" font-family="system-ui"><rect width="400" height="252" fill="#0f1419"/><text x="120" y="34" font-size="16" fill="#e6edf3" text-anchor="end">app</text><text x="120" y="78" font-size="16" fill="#e6edf3" text-anchor="end">payments</text><text x="120" y="122" font-size="16" fill="#e6edf3" text-anchor="end">front layer</text><text x="120" y="166" font-size="16" fill="#e6edf3" text-anchor="end">old system</text><text x="120" y="210" font-size="16" fill="#e6edf3" text-anchor="end">messages</text><path d="M170 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="238" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">T-01</text><circle cx="170" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="160" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="170" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><path d="M255 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="255" y="238" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">T-02</text><circle cx="255" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="255" cy="160" r="10" fill="#0f1419" stroke="#fb8b8b" stroke-width="2.5"/><circle cx="255" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><path d="M340 28V204" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="340" y="238" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">T-03</text><circle cx="340" cy="28" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="72" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="116" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="160" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><circle cx="340" cy="204" r="10" fill="#34d399" stroke="none" stroke-width="2.5"/><text x="270" y="166" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">gap</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 28V204"/></circle></svg>
+'''
+
+[[visuais]]
+id = "prazos"
+secao = "agora"
+titulo = "The medium flaw already exploited ran out first"
+como = "Bars of days open. The yellow line is each flaw's limit."
+alt = "V-1 at 19 of 30 days, V-2 at 12 of 7 days, overdue, and V-3 at 40 of 90 days"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><text x="20" y="52" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-1</text><rect x="70" y="32" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="34" width="47.5" height="24" rx="8" fill="#34d399"/><path d="M147.0 26V66" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="159.0" y="52" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">19/30</text><text x="320" y="52" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">in time</text><text x="20" y="114" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-2</text><rect x="70" y="94" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="96" width="30.0" height="24" rx="8" fill="#fb8b8b"/><path d="M89.5 88V128" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="114.0" y="114" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">12/7</text><text x="320" y="114" font-size="15" fill="#fb8b8b" text-anchor="start" font-weight="700">overdue</text><text x="20" y="176" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">V-3</text><rect x="70" y="156" width="240" height="28" rx="10" fill="#17202c" stroke="#475569" stroke-width="2.5"/><rect x="72" y="158" width="100.0" height="24" rx="8" fill="#34d399"/><path d="M297.0 150V190" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="186" y="176" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">40/90</text><text x="320" y="176" font-size="15" fill="#34d399" text-anchor="start" font-weight="700">in time</text><text x="200" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">days open / house limit</text></svg>
+'''

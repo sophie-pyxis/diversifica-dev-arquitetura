@@ -1,0 +1,167 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Applying the LGPD in the design means deciding, field by field, what it is for, who sees it and when it goes. Data that never came in does not leak, does not go stale and does not need erasing."
+imagine = """
+To lend you a book, the library writes down your name and the return date. It does not ask how much you earn.
+
+If it did, it would have to keep the answer somewhere safe, explain why and remember to throw it away. One extra field on the paper becomes three jobs.
+"""
+
+[preveja]
+intro = """
+**The case.** Compasso, a fictional music school, is redoing its enrolment form. The CPF is the Brazilian taxpayer number.
+
+**The text says** (Lei 13.709, the LGPD, art. 6): **purpose** is the legitimate, specific and stated aim; **necessity** is using the minimum for that aim. **This lesson's reading:** every field has to point to a use; whatever points to none leaves the form. **Who confirms:** the data protection officer and legal.
+"""
+codigo = '''
+uses = {
+    "enrol": ["name", "date of birth", "phone"],
+    "issue receipt": ["name", "CPF"],
+}
+form = ["name", "date of birth", "phone", "CPF", "religion", "income"]
+for field in form:
+    serves = [use for use, fields in uses.items() if field in fields]
+    print(f"{field}: {', '.join(serves) or 'NO USE, remove'}")
+'''
+pergunta = "The form has six fields and the school has two uses for them. How many fields go: none, 1 or 2?"
+resposta = "Two: religion and income. Religion is also **sensitive** personal data (art. 5, II), which has its own conditions in art. 11. The riskiest field on the form served no purpose."
+
+[rodar]
+intro = "Watch `serves` on each pass. An empty list is a field with no reason."
+
+[[linhas]]
+n = 1
+faz = "Opens the uses."
+porque = "Starting from the use avoids starting from \"it might be useful\"."
+[[linhas]]
+n = 2
+faz = "Enrolling needs three fields."
+porque = "The date of birth separates children's and adults' classes."
+[[linhas]]
+n = 3
+faz = "The receipt needs two."
+porque = "The name appears in both uses, which is fine."
+[[linhas]]
+n = 5
+faz = "Lists the old form."
+porque = "It is what the school collects today."
+[[linhas]]
+n = 6
+faz = "Goes through the fields on the form."
+porque = "The question starts from what is collected."
+[[linhas]]
+n = 7
+faz = "Looks for the uses of that field."
+porque = "There may be more than one."
+[[linhas]]
+n = 8
+faz = "Shows the uses or the removal."
+porque = "Empty text counts as false, and the `or` gives the warning."
+
+[arquitetura]
+decisao = "Compasso keeps the field map next to the form's code. A new field only goes in with a use, a legal basis, who sees it and a time limit, and the release fails without them. The constraint: the school has one part-time developer. The price is a half-hour conversation for each new field, and giving up future analyses with data nobody collected."
+validade = """
+**A new, legitimate use came up.** The field comes back, with the reason in writing, and people are told beforehand.
+
+**A law started to require some data.** A legal obligation is a basis of its own (art. 7, II), and the retention time comes from it.
+
+**The school began to serve children online.** Article 14 covers children and adolescents, and the design needs another reading.
+"""
+[[arquitetura.opcoes]]
+nome = "Field map with use and time limit"
+ganha = "Less data to protect and explain."
+custa = "Half an hour of conversation per new field."
+motivo = "Chosen: the rule lives where the field is born."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Collect everything and decide later"
+ganha = "No question is missing in the future."
+custa = "Keeping, protecting and justifying what is not used."
+motivo = "Turned down: it goes against the necessity principle."
+[[arquitetura.opcoes]]
+nome = "A longer privacy notice"
+ganha = "Nothing changes in the system."
+custa = "Telling people does not make the unnecessary necessary."
+motivo = "Turned down: transparency is another principle, on top of this one."
+
+[quebre]
+intro = "The receipts screen uses the function that returns the whole record."
+codigo = '''
+record = {"name": "Iara", "date of birth": "2015-04-02", "phone": "9999-0000", "CPF": "000.000.000-00"}
+
+def for_receipt(person):
+    return person
+
+print(sorted(for_receipt(record)))
+'''
+ler = "The receipt needed two fields and got four. The screen shows only two, and the others travelled all the same: they are in the response, in the logs and in the browser's memory. The form was cut down, and the access was not."
+conserto = '''
+uses = {"enrol": ["name", "date of birth", "phone"], "issue receipt": ["name", "CPF"]}
+record = {"name": "Iara", "date of birth": "2015-04-02", "phone": "9999-0000", "CPF": "000.000.000-00"}
+
+def view(person, use):
+    return {field: person[field] for field in uses[use]}
+
+print(sorted(view(record, "issue receipt")))
+print(sorted(view(record, "enrol")))
+'''
+porque = "Whoever asks says what for, and gets the fields for that use. The same map that cleaned up the form now limits reading. Article 46, para. 2, asks for measures from design to operation, and here the rule sits at both ends."
+
+[agora]
+pedido = "Article 15 says processing ends when the purpose is achieved, and art. 16 says to erase, with exceptions such as a legal obligation. The school keeps the phone number for 90 days after someone leaves and the receipt for 1,825 days, invented periods. Iara left on 30/06/2026. Show what should already have gone by 26/12/2026."
+dica = "Add the days to the leaving date and compare with today."
+solucao = '''
+from datetime import date, timedelta
+
+left_on, today = date(2026, 6, 30), date(2026, 12, 26)
+retention = {"phone": (90, "contact"), "receipt": (1825, "legal obligation")}
+for item, (days, reason) in retention.items():
+    end = left_on + timedelta(days=days)
+    action = "erase" if today > end else "keep"
+    print(f"{item}: {action}, kept until {end:%d/%m/%Y} ({reason})")
+'''
+explica = "The phone number expired in September and is still there. The receipt stays, with the reason in writing. Each piece of data about the same person has its own end, which is why the time limit lives in the field and not in the person. The true legal period is for legal to say."
+
+[lembrar]
+resumo = "For each field: use, who sees it and when it goes. With no use, the field stays out."
+[[lembrar.perguntas]]
+p = "What is the difference between purpose and necessity?"
+r = "Purpose is the what for, stated to the person beforehand. Necessity is using only what that aim requires."
+[[lembrar.perguntas]]
+p = "Can data with no use today be kept as a precaution?"
+r = "\"As a precaution\" is not a specific purpose. Either there is a use and a basis, or the data goes."
+[[lembrar.perguntas]]
+p = "In an interview: where does the LGPD enter the architecture?"
+r = "Before the database: in the field map, the view per use, the time limit of each item and the trail of who read it. Article 46, para. 2, speaks of design through to operation."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, of 14 August 2018 (LGPD, the Brazilian data protection law), updated text on the Chamber of Deputies site, including Lei nº 15.352, of 25 February 2026 (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Arts. 5, 6, 15, 16 and 46: concepts, principles, end of processing and security from design onwards. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shastri and others (2020), Understanding and benchmarking the impact of GDPR on database systems"
+url = "https://doi.org/10.14778/3384345.3384354"
+apoia = "Turns the European law into database capabilities and measures the cost: a lot of metadata and worse performance as volume grows. It covers the GDPR, not the LGPD. DOI 10.14778/3384345.3384354."
+
+[[visuais]]
+id = "ficha"
+secao = "rodar"
+titulo = "Two fields serve no purpose"
+como = "Paper form. On the right, the use of each field; a dashed border marks what goes."
+alt = "Form with name, date of birth, phone and CPF linked to uses, and religion and income marked with no use"
+svg = '''
+<svg viewBox="0 0 400 278" font-family="system-ui"><rect width="400" height="278" fill="#0f1419"/><rect x="30" y="8" width="340" height="262" rx="8" fill="#e8edf3" stroke="#cbd5e1" stroke-width="2.5"/><text x="200" y="36" font-size="17" fill="#0f1419" text-anchor="middle" font-weight="700">ENROLMENT FORM</text><text x="54" y="68" font-size="16" fill="#1f2937" text-anchor="start">name</text><text x="346" y="68" font-size="16" fill="#047857" text-anchor="end" font-weight="700">enrol, receipt</text><text x="54" y="102" font-size="16" fill="#1f2937" text-anchor="start">date of birth</text><text x="346" y="102" font-size="16" fill="#047857" text-anchor="end" font-weight="700">enrol</text><text x="54" y="136" font-size="16" fill="#1f2937" text-anchor="start">phone</text><text x="346" y="136" font-size="16" fill="#047857" text-anchor="end" font-weight="700">enrol</text><text x="54" y="170" font-size="16" fill="#1f2937" text-anchor="start">CPF</text><text x="346" y="170" font-size="16" fill="#047857" text-anchor="end" font-weight="700">receipt</text><rect x="42" y="183" width="316" height="30" rx="5" fill="#fecaca" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4"/><text x="54" y="204" font-size="16" fill="#7f1d1d" text-anchor="start" font-weight="700">religion</text><text x="346" y="204" font-size="16" fill="#b91c1c" text-anchor="end" font-weight="700">no use</text><rect x="42" y="217" width="316" height="30" rx="5" fill="#fecaca" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4"/><text x="54" y="238" font-size="16" fill="#7f1d1d" text-anchor="start" font-weight="700">income</text><text x="346" y="238" font-size="16" fill="#b91c1c" text-anchor="end" font-weight="700">no use</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "agora"
+titulo = "Every piece of data has a way out"
+como = "Follow the arrows from Collected to Erased."
+alt = "States of a piece of data: collected, in use, kept and erased"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="14" y="30" width="130" height="56" rx="28" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="79" y="64" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">collected</text><rect x="256" y="30" width="130" height="56" rx="28" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="321" y="64" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">in use</text><rect x="256" y="146" width="130" height="56" rx="28" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="321" y="180" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">kept</text><rect x="14" y="146" width="130" height="56" rx="28" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="79" y="180" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">erased</text><path d="M144 58H247" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 58l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><text x="200" y="48" font-size="15" fill="#a9b7c6" text-anchor="middle">has a use</text><path d="M321 86V137" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M321 146l-7 -11h14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><text x="310" y="121" font-size="15" fill="#a9b7c6" text-anchor="end">use ended</text><path d="M256 174H153" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M144 174l11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><text x="200" y="164" font-size="15" fill="#a9b7c6" text-anchor="middle">time is up</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M144 58H256"/></circle></svg>
+'''

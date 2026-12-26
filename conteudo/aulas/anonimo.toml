@@ -1,0 +1,197 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Trocar o nome por um código deixa a rotina da pessoa no lugar, e a rotina a identifica. Antes de chamar um dado de anônimo, tente voltar à pessoa com o que alguém de fora poderia saber."
+imagine = """
+Em uma festa à fantasia, todos usam máscara. Uma pessoa ri de um jeito que a rua inteira conhece, chega de bicicleta e sai às dez para pegar o último ônibus.
+
+Ninguém tirou a máscara dela. Três pistas resolveram.
+"""
+
+[preveja]
+intro = """
+**O caso.** A cidade fictícia de Vila Aurora publicou viagens das bicicletas compartilhadas. Os nomes viraram códigos. Um colega de trabalho viu três viagens de Ana. Todos os dados são inventados.
+
+**O texto diz** (Lei 13.709, arts. 5º e 12): é anonimizado o dado de quem **não pode ser identificado** por meios técnicos razoáveis; se a volta é possível com esforços razoáveis, ele continua sendo dado pessoal. **Leitura desta aula:** cruzar o que um colega sabe é um meio bem razoável. **Quem confirma:** a pessoa encarregada.
+"""
+codigo = '''
+viagens = {
+    "u71": ["seg 7h Praça", "ter 19h Feira", "sex 8h Museu"],
+    "u72": ["seg 7h Praça", "qua 12h Feira", "sex 8h Parque"],
+    "u73": ["seg 7h Praça", "ter 19h Feira", "sáb 9h Museu"],
+}
+sabe = []
+for pista in ["seg 7h Praça", "ter 19h Feira", "sex 8h Museu"]:
+    sabe.append(pista)
+    restam = [codigo for codigo, lista in viagens.items() if all(p in lista for p in sabe)]
+    print(f"{len(sabe)} pista(s): {restam}")
+'''
+pergunta = "Com uma pista, as três pessoas servem. Com quantas pistas sobra uma só: 2, 3 ou nunca, porque não há nomes?"
+resposta = "Com três. Sobra o código `u71`, e quem conhecia as três viagens de Ana agora sabe tudo o que está no `u71`, inclusive o que ela nunca contou."
+
+[rodar]
+intro = "Veja `restam` encolher: 3, 2, 1. Nenhum nome foi usado."
+
+[[linhas]]
+n = 1
+faz = "Abre a base publicada."
+porque = "As chaves são códigos sem sentido, criados na troca dos nomes."
+[[linhas]]
+n = 2
+faz = "As viagens do `u71`."
+porque = "Dia, hora e lugar ficaram exatos."
+[[linhas]]
+n = 3
+faz = "As viagens do `u72`."
+porque = "Coincide na segunda-feira."
+[[linhas]]
+n = 4
+faz = "As viagens do `u73`."
+porque = "Coincide em duas."
+[[linhas]]
+n = 6
+faz = "Começa sem saber nada."
+porque = "A lista guarda o que o colega viu."
+[[linhas]]
+n = 7
+faz = "Percorre as três pistas."
+porque = "São coisas que se veem na rua."
+[[linhas]]
+n = 8
+faz = "Junta a pista nova."
+porque = "Cada uma vale pouco sozinha."
+[[linhas]]
+n = 9
+faz = "Mantém os códigos que têm todas."
+porque = "É um cruzamento, sem invasão nenhuma."
+[[linhas]]
+n = 10
+faz = "Mostra quem resta."
+porque = "Quando sobra um, o código ganhou um nome."
+
+[arquitetura]
+decisao = "Vila Aurora publica contagens por bairro e turno, só quando há pelo menos 10 pessoas no grupo, e guarda as viagens individuais em ambiente fechado, com contrato, para quem pesquisa mobilidade. Antes de cada publicação, uma equipe tenta reidentificar. A restrição: a cidade precisa mostrar onde faltam ciclovias. O preço é perder o detalhe por rua e gastar dois dias por publicação. Os números são inventados."
+validade = """
+**Saiu outra base sobre as mesmas pessoas.** O cruzamento que era difícil fica possível. Refaça o teste.
+
+**A técnica avançou.** O art. 12, § 1º, manda olhar custo, tempo e tecnologias disponíveis, e eles mudam.
+
+**A ANPD orientou.** Uma minuta de guia sobre anonimização passou por consulta em 2024. Na lista de publicações lida em 26 de dezembro de 2026, esta aula não encontrou a versão final.
+"""
+[[arquitetura.opcoes]]
+nome = "Contagens com grupo mínimo"
+ganha = "Responde onde faltam ciclovias."
+custa = "Some o detalhe de cada viagem."
+motivo = "Escolhida: publica a resposta, e não as pessoas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Viagens com o nome trocado"
+ganha = "Toda a riqueza para análise."
+custa = "Três pistas acham a pessoa."
+motivo = "Recusada: é pseudônimo, e continua sendo dado pessoal."
+[[arquitetura.opcoes]]
+nome = "Não publicar nada"
+ganha = "Risco de publicação zero."
+custa = "Ninguém de fora confere o plano de ciclovias."
+motivo = "Recusada: a contagem responde com risco bem menor."
+
+[quebre]
+intro = "Para ninguém voltar ao cadastro, alguém trocou a matrícula de quatro números pelo seu `sha256` e escreveu \"dado anônimo\"."
+codigo = '''
+from hashlib import sha256
+
+def esconder(matricula):
+    return sha256(matricula.encode()).hexdigest()
+
+def tentar_todas(publicado):
+    return next(f"{n:04d}" for n in range(10000) if esconder(f"{n:04d}") == publicado)
+
+publicado = esconder("4821")
+print("Publicado:", publicado[:16])
+print("Descoberto:", tentar_todas(publicado))
+'''
+ler = "O `sha256` não volta atrás, e ninguém precisou voltar. O programa calculou o resumo das dez mil matrículas possíveis e comparou. Com CPF ou telefone, há mais números para testar, e um computador comum dá conta. O resumo de um dado previsível é um apelido."
+conserto = '''
+viagens = [("Centro", "manhã")] * 14 + [("Centro", "noite")] * 3 + [("Feira", "manhã")] * 11
+contagem = {}
+for grupo in viagens:
+    contagem[grupo] = contagem.get(grupo, 0) + 1
+for (bairro, turno), pessoas in contagem.items():
+    print(bairro, turno, pessoas if pessoas >= 10 else "menos de 10, não publicado")
+'''
+porque = "A saída deixou de ter uma linha por pessoa. O grupo pequeno não aparece, porque três pessoas à noite no Centro são poucas demais para se esconder. Aqui cada viagem é de uma pessoa diferente; em dados reais, conte pessoas, e não viagens. Contagens publicadas várias vezes também podem ser cruzadas, e por isso o teste continua."
+
+[agora]
+pedido = "Meça o risco na base inteira. Crie, com semente fixa, 300 pessoas com 8 viagens inventadas cada: dia de 0 a 4, hora de 6 a 21 e lugar de 0 a 5. Para 1, 2 e 3 viagens conhecidas, mostre a porcentagem de pessoas que ficam únicas. Depois troque a hora exata por turno (`hora // 8`) e compare."
+dica = "Uma pessoa é única quando só uma base de viagens contém todas as conhecidas."
+solucao = '''
+import random
+
+def unicas(base, conhecidas):
+    sozinhas = 0
+    for pessoa in base:
+        pistas = pessoa[:conhecidas]
+        sozinhas += sum(all(p in outra for p in pistas) for outra in base) == 1
+    return round(100 * sozinhas / len(base))
+
+def criar(sorteio):
+    return [[(sorteio.randrange(5), sorteio.choice(range(6, 22)), sorteio.randrange(6)) for _ in range(8)] for _ in range(300)]
+
+def por_turno(base):
+    return [[(dia, hora // 8, lugar) for dia, hora, lugar in pessoa] for pessoa in base]
+
+exata = criar(random.Random(16))
+turno = por_turno(exata)
+print("Hora exata:", [f"{unicas(exata, n)}%" for n in (1, 2, 3)])
+print("Por turno: ", [f"{unicas(turno, n)}%" for n in (1, 2, 3)])
+'''
+explica = "Com a hora exata, duas viagens conhecidas já isolam 95% das pessoas. Com o turno, são 14%, e com a terceira viagem o número sobe para 78%. Reduzir o detalhe ajudou muito e não resolveu. A simulação sorteia tudo ao acaso; gente de verdade repete horários e lugares, e o resultado de uma base real só se conhece medindo."
+
+[lembrar]
+resumo = "Tire o nome, tente voltar à pessoa e só então escolha a palavra anônimo."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre pseudônimo e anônimo?"
+r = "No pseudônimo, uma informação guardada à parte permite voltar à pessoa (art. 13, § 4º). No anônimo, essa volta não é possível com meios razoáveis."
+[[lembrar.perguntas]]
+p = "Por que apagar a tabela que liga código e nome não resolve?"
+r = "Porque a própria rotina, com dia, hora e lugar, serve de ligação para quem sabe alguma coisa de fora."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você decide se uma base pode ser publicada?"
+r = "Digo quem poderia tentar e o que saberia, meço quantas pessoas ficam únicas, reduzo o detalhe e repito. Se ainda houver risco, publico contagens ou dou acesso controlado."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018 (LGPD), texto atualizado no portal da Câmara dos Deputados, com a Lei nº 15.352, de 25 de fevereiro de 2026"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Os arts. 5º, III e XI, 12 e 13, § 4º: dado anonimizado, esforços razoáveis e pseudonimização. Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Narayanan e Shmatikov (2008), Robust De-anonymization of Large Sparse Datasets"
+url = "https://doi.org/10.1109/sp.2008.33"
+apoia = "Com pouco conhecimento de fora, encontraram registros de pessoas em uma base pública de notas de filmes sem nomes. DOI 10.1109/sp.2008.33."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sweeney (2002), k-anonymity: a model for protecting privacy"
+url = "https://doi.org/10.1142/s0218488502001648"
+apoia = "Propõe que cada pessoa se confunda com pelo menos outras k-1, e já descreve ataques que restam. DOI 10.1142/s0218488502001648."
+
+[[visuais]]
+id = "pistas"
+secao = "rodar"
+titulo = "Três pistas de rua acham uma pessoa"
+como = "Cada linha soma uma pista. As figuras apagadas foram descartadas."
+alt = "Três figuras com a primeira pista, duas com a segunda e uma, o código u71, com a terceira"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="20" y="52" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ seg 7h</text><path d="M120 46H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 46l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M172 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="260" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M242 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="330" cy="34" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M312 66q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="20" y="118" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ ter 19h</text><path d="M120 112H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 112l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="100" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M172 132q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><circle cx="260" cy="100" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M242 132q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><circle cx="330" cy="100" r="11" fill="#6aaeff" stroke="none" stroke-width="2.5"/><path d="M312 132q18 -34 36 0z" fill="#6aaeff" stroke="none" stroke-width="2"/><text x="20" y="184" font-size="16" fill="#facc15" text-anchor="start" font-weight="700">+ sex 8h</text><path d="M120 178H141" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 178l-11 -7v14z" fill="#a9b7c6" stroke="none" stroke-width="2"/><circle cx="190" cy="166" r="11" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><path d="M172 198q18 -34 36 0z" fill="#fb8b8b" stroke="none" stroke-width="2"/><circle cx="260" cy="166" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M242 198q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><circle cx="330" cy="166" r="11" fill="#334155" stroke="none" stroke-width="2.5"/><path d="M312 198q18 -34 36 0z" fill="#334155" stroke="none" stroke-width="2"/><text x="190" y="234" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">u71</text><text x="200" y="254" font-size="16" fill="#a9b7c6" text-anchor="middle">três pistas, uma pessoa</text></svg>
+'''
+
+[[visuais]]
+id = "unicas"
+secao = "agora"
+titulo = "Menos detalhe reduz o risco e não o apaga"
+como = "Barras com a porcentagem de pessoas únicas na simulação, para 1, 2 e 3 viagens conhecidas."
+alt = "Comparação entre hora exata e turno, com 1, 2 e 3 viagens conhecidas"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><path d="M40 200H384" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="64" y="195" width="38" height="3" rx="3" fill="#fb8b8b"/><text x="83" y="187.0" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">2%</text><rect x="108" y="196" width="38" height="2" rx="3" fill="#6aaeff"/><text x="127" y="188" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">0%</text><text x="105" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">1 viagem</text><rect x="176" y="56" width="38" height="142" rx="3" fill="#fb8b8b"/><text x="195" y="47.5" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">95%</text><rect x="220" y="177" width="38" height="21" rx="3" fill="#6aaeff"/><text x="239" y="169.0" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">14%</text><text x="217" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">2 viagens</text><rect x="288" y="48" width="38" height="150" rx="3" fill="#fb8b8b"/><text x="307" y="40.0" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">100%</text><rect x="332" y="81" width="38" height="117" rx="3" fill="#6aaeff"/><text x="351" y="73.0" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">78%</text><text x="329" y="222" font-size="16" fill="#e6edf3" text-anchor="middle">3 viagens</text><circle cx="70" cy="243" r="7" fill="#fb8b8b" stroke="none" stroke-width="2.5"/><text x="84" y="248" font-size="16" fill="#e6edf3" text-anchor="start">hora exata</text><circle cx="220" cy="243" r="7" fill="#6aaeff" stroke="none" stroke-width="2.5"/><text x="234" y="248" font-size="16" fill="#e6edf3" text-anchor="start">por turno</text></svg>
+'''

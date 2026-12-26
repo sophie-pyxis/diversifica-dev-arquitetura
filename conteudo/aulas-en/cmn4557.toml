@@ -1,0 +1,177 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The impact analysis says how long the business can bear to be down. The design is born when that limit goes down to each system and each supplier, without getting lost on the way."
+imagine = """
+The coach for the trip leaves at 7:00. The kitchen delivers the snacks at 6:50. The bakery, which is another company, promises the bread "in the morning".
+
+The coach's time has already set the bakery's. What is missing is someone telling the bakery, in writing.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Mandacaru, a fictional bank, already knows how many minutes each process can bear to be down. The numbers are invented.
+
+**The text says** (Resolução CMN 4.557, art. 20): analyse the impact, have plans with estimated restart times, test them, and consider third-party services when relevant. It applies to institutions in segments S1 to S4, the size bands of the Brazilian system. **This lesson's reading:** a system inherits the shortest limit among the processes that use it. **Who confirms:** the risk area.
+"""
+codigo = '''
+can_bear = {"pay salaries": 60, "open account": 480, "monthly report": 2880}
+used_by = {
+    "customer data": ["open account", "pay salaries"],
+    "messages (third party)": ["pay salaries"],
+    "files": ["monthly report"],
+}
+for system, processes in used_by.items():
+    limit = min(can_bear[p] for p in processes)
+    print(f"{system}: back within {limit} min")
+'''
+pergunta = "Customer data serves one process that can bear 480 minutes and another that can bear 60. Which limit does it get: 60, 270 or 480?"
+resposta = "60. Whoever pays salaries does not wait for the average. A system that looked secondary, seen from account opening, became critical because of its other use."
+
+[rodar]
+intro = "Watch `limit` for each system and work out which process it came from."
+
+[[linhas]]
+n = 1
+faz = "Keeps what each process can bear."
+porque = "It comes from the impact analysis, done with the business."
+[[linhas]]
+n = 2
+faz = "Opens the dependency map."
+porque = "Without it, the limit stays stuck on the business paper."
+[[linhas]]
+n = 3
+faz = "Customer data serves two processes."
+porque = "The most demanding one rules."
+[[linhas]]
+n = 4
+faz = "Messages come from a third party."
+porque = "The limit goes past the company's door."
+[[linhas]]
+n = 5
+faz = "Files serve the report."
+porque = "Two days down hurt nobody here."
+[[linhas]]
+n = 7
+faz = "Goes through the systems."
+porque = "Each one gets the same question."
+[[linhas]]
+n = 8
+faz = "Takes the shortest limit."
+porque = "`min` does the inheriting."
+[[linhas]]
+n = 9
+faz = "Shows the system's limit."
+porque = "It is the number the design and the contract have to meet."
+
+[arquitetura]
+decisao = "Banco Mandacaru gives automatic redundancy to customer data and messages, and leaves files on the nightly copy. The messages contract now promises 20 minutes, with a joint test every six months. The constraint: the budget pays for redundancy in two of the three systems. The price is paying for idle capacity and accepting up to two days without the report. The numbers are invented."
+validade = """
+**The users of the system changed.** A new process can shorten the limit of an old system. Article 7, V, asks for risks to be identified before relevant changes.
+
+**The institution is a different one.** Payment institutions and brokers follow the Central Bank's own rules for them.
+
+**The rule changed.** Resolução CMN 5.349, of November 2026, amends the 4.557 from 1 July 2027. In this lesson's reading, arts. 20, 32 and 33 are not among those amended.
+"""
+[[arquitetura.opcoes]]
+nome = "Spend according to the inherited limit"
+ganha = "The money goes where downtime hurts."
+custa = "Keeping the dependency map alive."
+motivo = "Chosen: each expense points to a process."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Maximum redundancy everywhere"
+ganha = "Nobody argues about priority."
+custa = "Doubles the cost of a report that could wait."
+motivo = "Turned down: the budget covers two out of three."
+[[arquitetura.opcoes]]
+nome = "Trust the supplier's standard time"
+ganha = "Nothing to negotiate."
+custa = "The standard is 4 hours, and the process can bear 1."
+motivo = "Turned down: the responsibility stays with the bank."
+
+[quebre]
+intro = "Each system comes back in under 60 minutes, and the plan was approved."
+codigo = '''
+limit = 60
+restart = {"customer data": 40, "messages": 35}
+fits = all(minutes <= limit for minutes in restart.values())
+print("Are salaries back in time?", fits)
+'''
+ler = "It gave `True`, and in the exercise it took 75 minutes. The messages service starts only after customer data. The program checked each piece and forgot that they come back in a queue."
+conserto = '''
+limit = 60
+restart = {"customer data": 40, "messages": 35}
+depends_on = {"customer data": None, "messages": "customer data"}
+
+def ready(system):
+    before = depends_on[system]
+    return restart[system] + (ready(before) if before else 0)
+
+total = max(ready(system) for system in restart)
+print(f"All back in {total} min, limit {limit}: {'fits' if total <= limit else 'does not fit'}")
+'''
+porque = "The sum follows the dependency: 40 for customer data plus 35 for messages. The fix in the design may be to start both together or to shorten the first. The exercise is there to find this before the bad day."
+
+[agora]
+pedido = "The messages service belongs to a third party. The contract promises to be back in 240 minutes. Article 33, para. 1, asks the IT contract to provide for the bank's access to data about the service, and the Central Bank's access to the signed terms, to the documentation and to the supplier's premises. The draft has the first three. Show the difference in time and what is missing."
+dica = "Compare what is promised with the inherited limit of 60 minutes."
+solucao = '''
+needs, promises = 60, 240
+asks = ["data about the service", "signed terms", "documentation", "supplier's premises"]
+draft = ["data about the service", "signed terms", "documentation"]
+missing = [item for item in asks if item not in draft]
+if promises > needs:
+    print(f"Time: promises {promises} min, needs {needs}. Short by {promises - needs}")
+print("Access missing from the draft:", missing)
+'''
+explica = "They are two different conversations. The time belongs to the design: negotiate 60 minutes or have another path ready. Access to the premises belongs to the text, and legal takes it to the supplier. The same paragraph 1 also requires the supplier to meet several points of the article, such as separating development, test and production."
+
+[lembrar]
+resumo = "The business limit goes down to systems and contracts, and the whole queue has to fit within it."
+[[lembrar.perguntas]]
+p = "Does Resolução CMN 4.557 use the terms RTO and RPO?"
+r = "Not in the articles read. Article 20, III, speaks of estimated times for restart and recovery. The acronyms are market vocabulary."
+[[lembrar.perguntas]]
+p = "Where does a system's limit come from?"
+r = "From the most demanding process among those that depend on it, directly or indirectly."
+[[lembrar.perguntas]]
+p = "In an interview: the supplier went down. Whose problem is it?"
+r = "The bank's, before customers and the supervisor. That is why the supplier's time goes into the contract, the test is a joint one and there is a plan to work without it."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução nº 4.557, of 23 February 2017, consolidated text published by the Central Bank (Brazilian rule on risk management, in Portuguese)"
+url = "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50344/Res_4557_v13_L.pdf"
+apoia = "Arts. 1, 2, 7, 20, 32 and 33. Read on 26 December 2026, together with Resolução CMN 5.349, of 25 November 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, of 26 February 2021, as amended by Resolução CMN nº 5.274, of 18 December 2025 (Brazilian rule on cyber security and cloud contracts for banks, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Article 14: whoever contracts remains responsible for the contracted service. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson and others (2010), Contingency Planning Guide for Federal Information Systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "NIST guide to contingency plans for systems. It is a reference, not a Brazilian rule. DOI 10.6028/nist.sp.800-34r1."
+
+[[visuais]]
+id = "heranca"
+secao = "rodar"
+titulo = "Customer data inherits the shortest limit"
+como = "Read from top to bottom. The processes are on top; the systems, below."
+alt = "Pay salaries, with 60 minutes, points to messages and customer data; open account also uses customer data; the report uses files"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="22" font-size="16" fill="#a9b7c6" text-anchor="middle">the limit goes from business to system</text><rect x="6" y="40" width="126" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="69.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">pay salaries</text><text x="69.0" y="85" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="140" y="40" width="120" height="56" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="200.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">open account</text><text x="200.0" y="85" font-size="16" fill="#facc15" text-anchor="middle">480 min</text><rect x="268" y="40" width="128" height="56" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">monthly report</text><text x="332.0" y="85" font-size="16" fill="#34d399" text-anchor="middle">2,880 min</text><rect x="6" y="180" width="126" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="69.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">messages</text><text x="69.0" y="225" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="140" y="180" width="120" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="200.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">customer data</text><text x="200.0" y="225" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="268" y="180" width="128" height="56" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">files</text><text x="332.0" y="225" font-size="16" fill="#34d399" text-anchor="middle">2,880 min</text><path d="M50 96V171" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 180l-7 -11h14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><path d="M100 96V130H180V170" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 180l-7 -11h14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><path d="M225 96V171" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M225 180l-7 -11h14z" fill="#facc15" stroke="none" stroke-width="2"/><path d="M332 96V171" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M332 180l-7 -11h14z" fill="#34d399" stroke="none" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 96V130H180V172"/></circle></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "quebre"
+titulo = "Two good times in a queue break the total"
+como = "Timeline in minutes. The yellow line is the limit."
+alt = "Customer data at 40 minutes followed by messages at 35, a total of 75, going 15 past the limit of 60"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">one starts only when the other is back</text><rect x="20" y="60" width="176" height="46" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="108" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">customer data, 40</text><rect x="196" y="60" width="154" height="46" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="273" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">messages, 35</text><path d="M284 44V60M284 106V124" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="296" y="144" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">limit 60</text><text x="308" y="144" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">total 75</text><path d="M284 160H350" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="317" y="182" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">+15</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 114H350"/></circle></svg>
+'''

@@ -1,0 +1,184 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Permission to use data applies to a purpose, not to the data. A new use is a new request, with its purpose and legal basis recorded beforehand."
+imagine = """
+You gave your neighbour the house key so that she could water the plants. One day she uses the same key to store boxes in your living room.
+
+The key is the same, so is the person, and the door opened without force. What differed was the agreement.
+"""
+
+[preveja]
+intro = """
+**The case.** Varanda, a fictional furniture shop, has a data gatekeeper: a program that only releases the pair of data and purpose found in the register.
+
+**The text says** (Lei 13.709, art. 7): processing may only take place under one of the listed conditions, among them consent, legal obligation, performance of a contract, legitimate interest and credit protection. **This lesson's reading:** the basis is recorded per purpose. **Who confirms:** the choice of basis belongs to legal and the data protection officer.
+"""
+codigo = '''
+register = {
+    ("address", "deliver"): "contract, art. 7, V",
+    ("email", "newsletter"): "consent, art. 7, I",
+}
+requests = [
+    ("address", "deliver"),
+    ("address", "sell to partners"),
+    ("email", "newsletter"),
+]
+for request in requests:
+    basis = register.get(request)
+    print(" to ".join(request), "->", basis or "REFUSED, not on record")
+'''
+pergunta = "The shop already has the address, and got it properly. Does the second request go through: yes, no, or only with a discount for the customer?"
+resposta = "No. The address came in for delivery. Selling to partners is another purpose, with no record and no basis. The data being in the database is not a permission."
+
+[rodar]
+intro = "Look at the dictionary key: it is the pair, not the name of the data."
+
+[[linhas]]
+n = 1
+faz = "Opens the register."
+porque = "The key is a tuple with data and purpose."
+[[linhas]]
+n = 2
+faz = "Address to deliver."
+porque = "Delivery is part of the purchase contract."
+[[linhas]]
+n = 3
+faz = "Email for the newsletter."
+porque = "Here the person said yes, and may change their mind."
+[[linhas]]
+n = 5
+faz = "Opens the requests."
+porque = "They come from different teams in the shop."
+[[linhas]]
+n = 6
+faz = "Delivery request."
+porque = "Equal to the recorded pair."
+[[linhas]]
+n = 7
+faz = "Sales team request."
+porque = "Same data, another purpose."
+[[linhas]]
+n = 8
+faz = "Marketing request."
+porque = "It is on record."
+[[linhas]]
+n = 10
+faz = "Goes through the requests."
+porque = "They all pass through the same door."
+[[linhas]]
+n = 11
+faz = "Looks for the pair."
+porque = "`get` returns `None` when it finds nothing."
+[[linhas]]
+n = 12
+faz = "Shows the basis or the refusal."
+porque = "The refusal says what is missing, so the conversation can go on."
+
+[arquitetura]
+decisao = "At Varanda, no access to personal data works without a stated purpose, and the register only accepts a line with a basis, an owner and a date. A new request is answered in two working days. The constraint: the data protection officer also serves three other shops in the group. The price is that every campaign idea waits those two days. The numbers are invented."
+validade = """
+**The person withdrew consent.** The line still exists, and that use stops, for that person only.
+
+**The purpose changed a little.** Article 6 speaks of compatible further processing. People assess compatibility, and the conclusion goes into the register.
+
+**The data is sensitive.** Article 11 has its own list. Legitimate interest and credit protection do not appear in it.
+"""
+[[arquitetura.opcoes]]
+nome = "Gatekeeper by data and purpose"
+ganha = "Improper use stops at the door."
+custa = "Each new use waits for an analysis."
+motivo = "Chosen: the rule acts before the damage."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask consent for everything"
+ganha = "A single basis to explain."
+custa = "Whoever withdraws would stop their own delivery."
+motivo = "Turned down: delivery rests on the contract."
+[[arquitetura.opcoes]]
+nome = "Release and review once a year"
+ganha = "Campaigns go out the same day."
+custa = "The error is found months later."
+motivo = "Turned down: art. 7 asks for the condition before the use."
+
+[quebre]
+intro = "The newsletter system keeps a yes and never asks again."
+codigo = '''
+customers = [
+    {"name": "Bia", "consented": "2025-02-10", "withdrew": None},
+    {"name": "Rui", "consented": "2025-03-01", "withdrew": "2026-08-19"},
+]
+print("Send to:", [c["name"] for c in customers if c["consented"]])
+'''
+ler = "Rui got the message four months after asking to leave. The withdrawal date was in the database, and the filter looked only at the first yes. Article 8, para. 5, allows withdrawal at any time, through a free and accessible procedure."
+conserto = '''
+customers = [
+    {"name": "Bia", "consented": "2025-02-10", "withdrew": None},
+    {"name": "Rui", "consented": "2025-03-01", "withdrew": "2026-08-19"},
+    {"name": "Noa", "consented": "2026-09-05", "withdrew": "2026-01-15"},
+]
+
+def is_valid(customer):
+    return customer["withdrew"] is None or customer["consented"] > customer["withdrew"]
+
+print("Send to:", [c["name"] for c in customers if is_valid(c)])
+'''
+porque = "The person's latest statement counts. Noa left in January and came back in September, which is why she is on the list. Dates in year-month-day format can be compared as text. The question is asked at every sending, not once in a lifetime."
+
+[agora]
+pedido = "The shop wants to prevent fraud on the basis of legitimate interest. Article 10, para. 1, limits it to strictly necessary data. The team asked for five fields: purchase amount, delivery address, returns history, religion and list of friends. The analysis showed the first three are necessary. Show what stays, what goes and why, knowing that religion is sensitive data."
+dica = "Test sensitive data first, because this basis is not even on its list."
+solucao = '''
+request = ["amount", "address", "returns", "religion", "friends"]
+necessary = ["amount", "address", "returns"]
+sensitive = ["religion"]
+for field in request:
+    if field in sensitive:
+        print(f"{field}: goes, art. 11 does not include legitimate interest")
+    elif field not in necessary:
+        print(f"{field}: goes, not strictly necessary")
+    else:
+        print(f"{field}: stays, with the reason on record")
+'''
+explica = "The program applies the analysis; it does not do it. Deciding that the returns history is necessary, and that it does not betray buyers' expectations, was people's work. The register keeps that conclusion, and art. 37 pays special attention to legitimate interest."
+
+[lembrar]
+resumo = "Record the pair of data and purpose, with its basis. New use, new request."
+[[lembrar.perguntas]]
+p = "Is consent the best legal basis?"
+r = "The law does not rank the conditions. Consent is good when the person can truly say no, and leave later."
+[[lembrar.perguntas]]
+p = "Who proves that consent was given?"
+r = "The controller, whoever decides about the processing (art. 8, para. 2). That is why you keep the text shown, the date and the withdrawal."
+[[lembrar.perguntas]]
+p = "In an interview: the team wants to train a model with data we already have. What now?"
+r = "It is a new use. I ask for the purpose, assess basis and compatibility with legal, cut down the fields and record it before releasing."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, of 14 August 2018 (LGPD, the Brazilian data protection law), updated text on the Chamber of Deputies site, including Lei nº 15.352, of 25 February 2026 (in Portuguese)"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Arts. 6 to 8, 10, 11 and 37: principles, conditions, consent, legitimate interest and sensitive data. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Koops (2021), The concept of function creep"
+url = "https://doi.org/10.1080/17579961.2021.1898299"
+apoia = "Defines function creep: an almost imperceptible, and therefore contestable, change in a data system's proper activity. DOI 10.1080/17579961.2021.1898299."
+
+[[visuais]]
+id = "porteiro"
+secao = "rodar"
+titulo = "The same data has two outcomes"
+como = "Follow the arrows from the data. The cross marks the request that stops at the door."
+alt = "Address released to deliver the bed and refused for selling to partners"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="84" width="110" height="60" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="75" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">address</text><rect x="210" y="20" width="176" height="70" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="298" y="50" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">deliver the bed</text><text x="298" y="74" font-size="15" fill="#34d399" text-anchor="middle">on record</text><rect x="210" y="140" width="176" height="70" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="298" y="170" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">sell to partners</text><text x="298" y="194" font-size="15" fill="#fb8b8b" text-anchor="middle">not on record</text><path d="M130 104H170V55H200" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 55l-11 -7v14z" fill="#34d399" stroke="none" stroke-width="2"/><path d="M130 124H170V175H182" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 168l14 14M200 168l-14 14" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 104H170V55H200"/></circle><text x="200" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">the same data, two requests</text></svg>
+'''
+
+[[visuais]]
+id = "bases"
+secao = "lembrar"
+titulo = "Each use carries its own basis"
+como = "Tree. The uses come from the record, and from each use comes its recorded basis."
+alt = "Deliver with contract, newsletter with consent and prevent fraud with legitimate interest"
+spec = '''{"type": "tree", "title": "", "represents": "the right basis for each use", "nodes": [{"id": "r", "label": "Customer data", "kind": "platform"}, {"id": "a", "label": "Deliver", "parent": "r", "kind": "app"}, {"id": "b", "label": "Newsletter", "parent": "r", "kind": "app"}, {"id": "c", "label": "Prevent fraud", "parent": "r", "kind": "app"}, {"id": "d", "label": "Contract", "parent": "a", "kind": "control"}, {"id": "e", "label": "Consent", "parent": "b", "kind": "control"}, {"id": "f", "label": "Legit. interest", "parent": "c", "kind": "control"}], "tipos": {"platform": "Record", "app": "Use", "control": "Legal basis"}}'''

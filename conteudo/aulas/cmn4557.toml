@@ -1,0 +1,177 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A análise de impacto diz quanto o negócio aguenta parado. O desenho nasce quando esse prazo desce para cada sistema e para cada fornecedor, sem se perder no caminho."
+imagine = """
+O ônibus da excursão sai às 7h. A cozinha entrega o lanche às 6h50. A padaria, que é outra empresa, promete o pão "de manhã".
+
+O horário do ônibus já decidiu o da padaria. Falta alguém dizer isso a ela, por escrito.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Mandacaru, fictício, já sabe quantos minutos cada processo aguenta parado. Os números são inventados.
+
+**O texto diz** (Resolução CMN 4.557, art. 20): analisar o impacto, ter planos com prazos estimados de reinício, testar, e considerar os serviços de terceiros quando relevantes. Vale para instituições dos segmentos S1 a S4. **Leitura desta aula:** um sistema herda o prazo mais curto entre os processos que o usam. **Quem confirma:** a área de riscos.
+"""
+codigo = '''
+aguenta = {"pagar salários": 60, "abrir conta": 480, "relatório mensal": 2880}
+usado_por = {
+    "cadastro": ["abrir conta", "pagar salários"],
+    "mensagens (terceiro)": ["pagar salários"],
+    "arquivos": ["relatório mensal"],
+}
+for sistema, processos in usado_por.items():
+    prazo = min(aguenta[p] for p in processos)
+    print(f"{sistema}: voltar em até {prazo} min")
+'''
+pergunta = "O cadastro serve a um processo que aguenta 480 minutos e a outro que aguenta 60. Que prazo ele recebe: 60, 270 ou 480?"
+resposta = "60. Quem paga salários não espera a média. Um sistema que parecia secundário, visto pela abertura de conta, virou crítico por causa do outro uso."
+
+[rodar]
+intro = "Veja `prazo` em cada sistema e procure de qual processo ele veio."
+
+[[linhas]]
+n = 1
+faz = "Guarda quanto cada processo aguenta."
+porque = "Vem da análise de impacto, feita com o negócio."
+[[linhas]]
+n = 2
+faz = "Abre o mapa de dependências."
+porque = "Sem ele, o prazo fica preso no papel do negócio."
+[[linhas]]
+n = 3
+faz = "O cadastro atende a dois processos."
+porque = "O mais exigente manda."
+[[linhas]]
+n = 4
+faz = "As mensagens vêm de um terceiro."
+porque = "O prazo atravessa a porta da empresa."
+[[linhas]]
+n = 5
+faz = "Os arquivos servem ao relatório."
+porque = "Dois dias parados não ferem ninguém aqui."
+[[linhas]]
+n = 7
+faz = "Percorre os sistemas."
+porque = "Cada um recebe a mesma pergunta."
+[[linhas]]
+n = 8
+faz = "Pega o menor prazo."
+porque = "`min` faz a herança."
+[[linhas]]
+n = 9
+faz = "Mostra o prazo do sistema."
+porque = "É o número que o desenho e o contrato precisam cumprir."
+
+[arquitetura]
+decisao = "O Banco Mandacaru dá redundância automática ao cadastro e às mensagens, e deixa os arquivos na cópia noturna. O contrato das mensagens passa a prometer 20 minutos, com teste conjunto por semestre. A restrição: o orçamento paga redundância para dois dos três sistemas. O preço é pagar por capacidade parada e aceitar até dois dias sem o relatório. Os números são inventados."
+validade = """
+**Mudou quem usa o sistema.** Um processo novo pode encurtar o prazo de um sistema antigo. O art. 7º, V, pede identificar os riscos antes de mudanças relevantes.
+
+**A instituição é outra.** Instituições de pagamento e corretoras seguem normas próprias do Banco Central.
+
+**A norma mudou.** A Resolução CMN 5.349, de novembro de 2026, altera a 4.557 a partir de 1º de julho de 2027. Na leitura desta aula, os arts. 20, 32 e 33 não estão entre os alterados.
+"""
+[[arquitetura.opcoes]]
+nome = "Investir conforme o prazo herdado"
+ganha = "O dinheiro vai para onde a parada fere."
+custa = "Manter o mapa de dependências vivo."
+motivo = "Escolhida: cada gasto aponta para um processo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Redundância máxima em tudo"
+ganha = "Ninguém discute prioridade."
+custa = "Dobra o custo do relatório que podia esperar."
+motivo = "Recusada: o orçamento cobre dois de três."
+[[arquitetura.opcoes]]
+nome = "Confiar no prazo padrão do fornecedor"
+ganha = "Nada para negociar."
+custa = "O padrão é 4 horas, e o processo aguenta 1."
+motivo = "Recusada: a responsabilidade continua no banco."
+
+[quebre]
+intro = "Cada sistema volta em menos de 60 minutos, e o plano foi aprovado."
+codigo = '''
+prazo = 60
+volta = {"cadastro": 40, "mensagens": 35}
+cabe = all(minutos <= prazo for minutos in volta.values())
+print("Salários voltam no prazo?", cabe)
+'''
+ler = "Deu `True`, e no exercício levou 75 minutos. O serviço de mensagens só sobe depois do cadastro. O programa conferiu cada peça e esqueceu que elas voltam em fila."
+conserto = '''
+prazo = 60
+volta = {"cadastro": 40, "mensagens": 35}
+depende = {"cadastro": None, "mensagens": "cadastro"}
+
+def pronto(sistema):
+    antes = depende[sistema]
+    return volta[sistema] + (pronto(antes) if antes else 0)
+
+total = max(pronto(sistema) for sistema in volta)
+print(f"Tudo de volta em {total} min, prazo {prazo}: {'cabe' if total <= prazo else 'não cabe'}")
+'''
+porque = "A conta segue a dependência: 40 do cadastro mais 35 das mensagens. O conserto do desenho pode ser subir os dois juntos ou encurtar o primeiro. O exercício serve para achar isso antes do dia ruim."
+
+[agora]
+pedido = "O serviço de mensagens é de um terceiro. O contrato promete voltar em 240 minutos. O art. 33, § 1º, pede que o contrato de TI estipule o acesso do banco aos dados sobre o serviço e o acesso do Banco Central aos termos firmados, à documentação e às dependências do contratado. A minuta traz os três primeiros. Mostre a diferença de prazo e o que falta."
+dica = "Compare o prometido com o prazo herdado, de 60 minutos."
+solucao = '''
+precisa, promete = 60, 240
+pede = ["dados do serviço", "termos firmados", "documentação", "dependências do contratado"]
+minuta = ["dados do serviço", "termos firmados", "documentação"]
+falta = [item for item in pede if item not in minuta]
+if promete > precisa:
+    print(f"Prazo: promete {promete} min, precisa de {precisa}. Faltam {promete - precisa}")
+print("Acesso ausente na minuta:", falta)
+'''
+explica = "São duas conversas diferentes. O prazo é do desenho: negociar 60 minutos ou ter outro caminho pronto. O acesso às dependências é do texto, e o jurídico leva ao fornecedor. O mesmo § 1º ainda manda o contratado atender a vários incisos do artigo, como a separação entre desenvolvimento, teste e produção."
+
+[lembrar]
+resumo = "O prazo do negócio desce para sistemas e contratos, e a soma da fila precisa caber nele."
+[[lembrar.perguntas]]
+p = "A Resolução CMN 4.557 usa as siglas RTO e RPO?"
+r = "Não nos artigos lidos. O art. 20, III, fala em prazos estimados para reinício e recuperação. As siglas são vocabulário de mercado."
+[[lembrar.perguntas]]
+p = "De onde vem o prazo de um sistema?"
+r = "Do processo mais exigente entre os que dependem dele, direta ou indiretamente."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o fornecedor caiu. De quem é o problema?"
+r = "Do banco, perante clientes e supervisor. Por isso o prazo dele entra no contrato, o teste é conjunto e existe um plano para funcionar sem ele."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução nº 4.557, de 23 de fevereiro de 2017, texto consolidado publicado pelo Banco Central"
+url = "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50344/Res_4557_v13_L.pdf"
+apoia = "Os arts. 1º, 2º, 7º, 20, 32 e 33. Lida em 26/12/2026, com a Resolução CMN 5.349, de 25 de novembro de 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893, de 26 de fevereiro de 2021, com a redação da Resolução CMN nº 5.274, de 18 de dezembro de 2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "O art. 14: quem contrata continua responsável pelo serviço contratado. Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson e outros (2010), Contingency Planning Guide for Federal Information Systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "Guia do NIST para planos de contingência de sistemas. É referência, não regra brasileira. DOI 10.6028/nist.sp.800-34r1."
+
+[[visuais]]
+id = "heranca"
+secao = "rodar"
+titulo = "O cadastro herda o prazo mais curto"
+como = "Leia de cima para baixo. Os processos estão em cima; os sistemas, embaixo."
+alt = "Pagar salários, com 60 minutos, aponta para mensagens e cadastro; abrir conta também usa o cadastro; o relatório usa os arquivos"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><text x="200" y="22" font-size="16" fill="#a9b7c6" text-anchor="middle">o prazo desce do negócio para o sistema</text><rect x="6" y="40" width="126" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="69.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">pagar salários</text><text x="69.0" y="85" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="140" y="40" width="120" height="56" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="200.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">abrir conta</text><text x="200.0" y="85" font-size="16" fill="#facc15" text-anchor="middle">480 min</text><rect x="268" y="40" width="128" height="56" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="64" font-size="15" fill="#e6edf3" text-anchor="middle">relatório mensal</text><text x="332.0" y="85" font-size="16" fill="#34d399" text-anchor="middle">2.880 min</text><rect x="6" y="180" width="126" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="69.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">mensagens</text><text x="69.0" y="225" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="140" y="180" width="120" height="56" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5"/><text x="200.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">cadastro</text><text x="200.0" y="225" font-size="16" fill="#fb8b8b" text-anchor="middle">60 min</text><rect x="268" y="180" width="128" height="56" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="204" font-size="15" fill="#e6edf3" text-anchor="middle">arquivos</text><text x="332.0" y="225" font-size="16" fill="#34d399" text-anchor="middle">2.880 min</text><path d="M50 96V171" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 180l-7 -11h14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><path d="M100 96V130H180V170" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 180l-7 -11h14z" fill="#fb8b8b" stroke="none" stroke-width="2"/><path d="M225 96V171" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M225 180l-7 -11h14z" fill="#facc15" stroke="none" stroke-width="2"/><path d="M332 96V171" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M332 180l-7 -11h14z" fill="#34d399" stroke="none" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 96V130H180V172"/></circle></svg>
+'''
+
+[[visuais]]
+id = "fila"
+secao = "quebre"
+titulo = "Dois prazos bons em fila estouram o total"
+como = "Linha do tempo em minutos. A linha amarela é o prazo."
+alt = "Cadastro com 40 minutos seguido de mensagens com 35, total 75, passando 15 do prazo de 60"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">um só começa quando o outro volta</text><rect x="20" y="60" width="176" height="46" rx="10" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><text x="108" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">cadastro, 40</text><rect x="196" y="60" width="154" height="46" rx="10" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><text x="273" y="89" font-size="16" fill="#e6edf3" text-anchor="middle">mensagens, 35</text><path d="M284 44V60M284 106V124" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="296" y="144" font-size="16" fill="#facc15" text-anchor="end" font-weight="700">prazo 60</text><text x="308" y="144" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">total 75</text><path d="M284 160H350" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="317" y="182" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">+15</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 114H350"/></circle></svg>
+'''

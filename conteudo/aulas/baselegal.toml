@@ -1,0 +1,184 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A permissão para usar um dado vale para um propósito, e não para o dado. Um uso novo é um pedido novo, com finalidade e base legal registradas antes."
+imagine = """
+Você deu a chave de casa à vizinha para regar as plantas. Um dia ela usa a mesma chave para guardar caixas na sua sala.
+
+A chave é a mesma, a pessoa também, e a porta abriu sem forçar. O combinado é que era outro.
+"""
+
+[preveja]
+intro = """
+**O caso.** A loja de móveis Varanda, fictícia, tem um porteiro de dados: um programa que só libera o par dado e finalidade que está no registro.
+
+**O texto diz** (Lei 13.709, art. 7º): o tratamento só pode ocorrer em uma das hipóteses listadas, entre elas consentimento, obrigação legal, execução de contrato, legítimo interesse e proteção do crédito. **Leitura desta aula:** a base se registra por finalidade. **Quem confirma:** a escolha da base é do jurídico e da pessoa encarregada.
+"""
+codigo = '''
+registro = {
+    ("endereço", "entregar"): "contrato, art. 7º, V",
+    ("e-mail", "novidades"): "consentimento, art. 7º, I",
+}
+pedidos = [
+    ("endereço", "entregar"),
+    ("endereço", "vender a parceiros"),
+    ("e-mail", "novidades"),
+]
+for pedido in pedidos:
+    base = registro.get(pedido)
+    print(" para ".join(pedido), "->", base or "RECUSADO, sem registro")
+'''
+pergunta = "A loja já tem o endereço, e o obteve de forma correta. O segundo pedido passa: sim, não ou só com desconto para a cliente?"
+resposta = "Não. O endereço entrou para a entrega. Vender a parceiros é outra finalidade, sem registro e sem base. O dado estar no banco não é uma permissão."
+
+[rodar]
+intro = "Olhe a chave do dicionário: ela é o par, e não o nome do dado."
+
+[[linhas]]
+n = 1
+faz = "Abre o registro."
+porque = "A chave é uma tupla com dado e finalidade."
+[[linhas]]
+n = 2
+faz = "Endereço para entregar."
+porque = "A entrega faz parte do contrato de compra."
+[[linhas]]
+n = 3
+faz = "E-mail para novidades."
+porque = "Aqui a pessoa disse sim, e pode mudar de ideia."
+[[linhas]]
+n = 5
+faz = "Abre os pedidos."
+porque = "Vêm de equipes diferentes da loja."
+[[linhas]]
+n = 6
+faz = "Pedido da entrega."
+porque = "Igual ao par registrado."
+[[linhas]]
+n = 7
+faz = "Pedido do comercial."
+porque = "Mesmo dado, outro propósito."
+[[linhas]]
+n = 8
+faz = "Pedido do marketing."
+porque = "Está no registro."
+[[linhas]]
+n = 10
+faz = "Percorre os pedidos."
+porque = "Todos passam pela mesma porta."
+[[linhas]]
+n = 11
+faz = "Procura o par."
+porque = "`get` devolve `None` quando não acha."
+[[linhas]]
+n = 12
+faz = "Mostra a base ou a recusa."
+porque = "A recusa diz o que falta, para a conversa continuar."
+
+[arquitetura]
+decisao = "Na Varanda, nenhum acesso a dado pessoal funciona sem finalidade declarada, e o registro só aceita linha com base, dona e data. Pedido novo é respondido em dois dias úteis. A restrição: a pessoa encarregada atende também outras três lojas do grupo. O preço é que toda ideia de campanha espera esses dois dias. Os números são inventados."
+validade = """
+**A pessoa revogou o consentimento.** A linha continua existindo, e aquele uso para, só para ela.
+
+**A finalidade mudou um pouco.** O art. 6º fala em tratamento posterior compatível. Quem avalia a compatibilidade é gente, e a conclusão entra no registro.
+
+**O dado é sensível.** O art. 11 tem a sua própria lista. Nela não aparecem o legítimo interesse nem a proteção do crédito.
+"""
+[[arquitetura.opcoes]]
+nome = "Porteiro por dado e finalidade"
+ganha = "O uso indevido para na porta."
+custa = "Cada uso novo espera uma análise."
+motivo = "Escolhida: a regra age antes do estrago."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pedir consentimento para tudo"
+ganha = "Uma base só para explicar."
+custa = "Quem revoga pararia a própria entrega."
+motivo = "Recusada: a entrega se apoia no contrato."
+[[arquitetura.opcoes]]
+nome = "Liberar e revisar todo ano"
+ganha = "Campanhas saem no mesmo dia."
+custa = "Descobre-se o erro meses depois."
+motivo = "Recusada: o art. 7º pede a hipótese antes do uso."
+
+[quebre]
+intro = "O sistema de novidades guarda um sim e nunca mais pergunta."
+codigo = '''
+clientes = [
+    {"nome": "Bia", "consentiu": "2025-02-10", "revogou": None},
+    {"nome": "Rui", "consentiu": "2025-03-01", "revogou": "2026-08-19"},
+]
+print("Enviar para:", [c["nome"] for c in clientes if c["consentiu"]])
+'''
+ler = "Rui recebeu a mensagem quatro meses depois de pedir para sair. A data da revogação estava no banco, e o filtro só olhou para o primeiro sim. O art. 8º, § 5º, permite revogar a qualquer momento, por procedimento gratuito e facilitado."
+conserto = '''
+clientes = [
+    {"nome": "Bia", "consentiu": "2025-02-10", "revogou": None},
+    {"nome": "Rui", "consentiu": "2025-03-01", "revogou": "2026-08-19"},
+    {"nome": "Noa", "consentiu": "2026-09-05", "revogou": "2026-01-15"},
+]
+
+def vale(cliente):
+    return cliente["revogou"] is None or cliente["consentiu"] > cliente["revogou"]
+
+print("Enviar para:", [c["nome"] for c in clientes if vale(c)])
+'''
+porque = "Vale a última manifestação da pessoa. Noa saiu em janeiro e voltou em setembro, e por isso está na lista. Datas no formato ano-mês-dia podem ser comparadas como texto. A pergunta é refeita a cada envio, e não uma vez na vida."
+
+[agora]
+pedido = "A loja quer prevenir fraude com base no legítimo interesse. O art. 10, § 1º, limita aos dados estritamente necessários. A equipe pediu cinco campos: valor da compra, endereço de entrega, histórico de devoluções, religião e lista de amigos. A análise mostrou que os três primeiros são necessários. Mostre o que fica, o que sai e por quê, sabendo que religião é dado sensível."
+dica = "Teste primeiro o dado sensível, porque para ele esta base nem está na lista."
+solucao = '''
+pedido = ["valor", "endereço", "devoluções", "religião", "amigos"]
+necessario = ["valor", "endereço", "devoluções"]
+sensivel = ["religião"]
+for campo in pedido:
+    if campo in sensivel:
+        print(f"{campo}: sai, o art. 11 não traz legítimo interesse")
+    elif campo not in necessario:
+        print(f"{campo}: sai, não é estritamente necessário")
+    else:
+        print(f"{campo}: fica, com o motivo registrado")
+'''
+explica = "O programa aplica a análise; ele não a faz. Decidir que o histórico de devoluções é necessário, e que não fere as expectativas de quem compra, foi trabalho de pessoas. O registro guarda essa conclusão, e o art. 37 dá atenção especial ao legítimo interesse."
+
+[lembrar]
+resumo = "Registre o par dado e finalidade, com a base. Uso novo, pedido novo."
+[[lembrar.perguntas]]
+p = "Consentimento é a melhor base legal?"
+r = "A lei não põe as hipóteses em ordem de importância. O consentimento é bom quando a pessoa pode mesmo dizer não, e sair depois."
+[[lembrar.perguntas]]
+p = "Quem prova que houve consentimento?"
+r = "O controlador, quem decide sobre o tratamento (art. 8º, § 2º). Por isso se guardam o texto mostrado, a data e a revogação."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o time quer treinar um modelo com dados que já temos. E agora?"
+r = "É um uso novo. Peço a finalidade, avalio com o jurídico a base e a compatibilidade, reduzo os campos e registro antes de liberar."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018 (LGPD), texto atualizado no portal da Câmara dos Deputados, com a Lei nº 15.352, de 25 de fevereiro de 2026"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Os arts. 6º a 8º, 10, 11 e 37: princípios, hipóteses, consentimento, legítimo interesse e dado sensível. Lida em 26/12/2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Koops (2021), The concept of function creep"
+url = "https://doi.org/10.1080/17579961.2021.1898299"
+apoia = "Define o desvio de função: uma mudança quase imperceptível, e por isso contestável, na atividade própria de um sistema de dados. DOI 10.1080/17579961.2021.1898299."
+
+[[visuais]]
+id = "porteiro"
+secao = "rodar"
+titulo = "O mesmo dado tem dois destinos"
+como = "Siga as setas a partir do dado. O xis marca o pedido que para na porta."
+alt = "Endereço liberado para entregar a cama e recusado para vender a parceiros"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="84" width="110" height="60" rx="10" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><text x="75" y="120" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">endereço</text><rect x="210" y="20" width="176" height="70" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><text x="298" y="50" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">entregar a cama</text><text x="298" y="74" font-size="15" fill="#34d399" text-anchor="middle">tem registro</text><rect x="210" y="140" width="176" height="70" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="298" y="170" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">vender a parceiros</text><text x="298" y="194" font-size="15" fill="#fb8b8b" text-anchor="middle">sem registro</text><path d="M130 104H170V55H200" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 55l-11 -7v14z" fill="#34d399" stroke="none" stroke-width="2"/><path d="M130 124H170V175H182" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 168l14 14M200 168l-14 14" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 104H170V55H200"/></circle><text x="200" y="238" font-size="16" fill="#a9b7c6" text-anchor="middle">o mesmo dado, dois pedidos</text></svg>
+'''
+
+[[visuais]]
+id = "bases"
+secao = "lembrar"
+titulo = "Cada uso leva a sua base"
+como = "Árvore. Do cadastro saem os usos, e de cada uso, a base registrada."
+alt = "Entregar com contrato, novidades com consentimento e evitar fraude com legítimo interesse"
+spec = '''{"type": "tree", "title": "", "represents": "a base certa para cada uso", "nodes": [{"id": "r", "label": "Dado da cliente", "kind": "platform"}, {"id": "a", "label": "Entregar", "parent": "r", "kind": "app"}, {"id": "b", "label": "Novidades", "parent": "r", "kind": "app"}, {"id": "c", "label": "Evitar fraude", "parent": "r", "kind": "app"}, {"id": "d", "label": "Contrato", "parent": "a", "kind": "control"}, {"id": "e", "label": "Consentimento", "parent": "b", "kind": "control"}, {"id": "f", "label": "Leg. interesse", "parent": "c", "kind": "control"}], "tipos": {"platform": "Cadastro", "app": "Uso", "control": "Base legal"}}'''

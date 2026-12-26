@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A regulatory manual brings numbers with a rule for measuring: which percentile, in which window, counting what. The requirement is the whole rule; the number alone leads to a green dashboard and a service outside the agreement."
+imagine = """
+The school says: to pass, come to 90% of the lessons, and never miss more than two days in a row. A student reports that his average attendance is great.
+
+The average was not the agreement. You have to look at both conditions, over the right period.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Cais, a fictional bank, measures an Open Finance balance API over a 30-day month. The **95th percentile** of a day is the time within which 95% of the answers arrived.
+
+**The text says** (Manual de APIs, version 7.0, sections 5.3.2 and 5.3.3): up to 1,500 ms for high frequency; the month complies if that held on at least 90% of the days and if none of the others went over the limit by more than 20%. **This lesson's reading:** there are two conditions. **Who confirms:** the bank's Open Finance team. The times are invented.
+"""
+codigo = '''
+limit = 1500
+p95_per_day = [1200] * 27 + [1650, 1700, 1780]
+good = [p for p in p95_per_day if p <= limit]
+needed = round(len(p95_per_day) * 0.9)
+worst = max(p95_per_day)
+ceiling = limit * 120 // 100
+print(f"Days within the limit: {len(good)}, needs {needed}")
+print(f"Worst day: {worst} ms, ceiling of {ceiling}")
+print("Compliant:", len(good) >= needed and worst <= ceiling)
+'''
+pergunta = "Three days went over 1,500 ms. Is the month compliant: yes, no, or only with an explanation?"
+resposta = "Yes, with no slack at all: 27 good days for 27 required, and the worst day was 20 ms under the ceiling of 1,800. One more bad day, or one day at 1,801, and the answer changes."
+
+[rodar]
+intro = "Look at the two parts of the last line. The `and` requires both."
+
+[[linhas]]
+n = 1
+faz = "Keeps the limit, in milliseconds."
+porque = "It applies to high and medium-high frequency; the others have larger limits."
+[[linhas]]
+n = 2
+faz = "Builds the 30 days."
+porque = "Each number is already a day's 95th percentile."
+[[linhas]]
+n = 3
+faz = "Picks the days within the limit."
+porque = "It is the first condition."
+[[linhas]]
+n = 4
+faz = "Works out how many are needed."
+porque = "The manual says to round to the nearest integer."
+[[linhas]]
+n = 5
+faz = "Finds the worst day."
+porque = "The second condition looks at it."
+[[linhas]]
+n = 6
+faz = "Works out the ceiling, 20% above."
+porque = "One very bad day brings down the month."
+[[linhas]]
+n = 7
+faz = "Shows the first condition."
+porque = "The number required sits next to the one achieved."
+[[linhas]]
+n = 8
+faz = "Shows the second."
+porque = "The slack is visible: 20 ms."
+[[linhas]]
+n = 9
+faz = "Joins the two."
+porque = "Only what meets both passes."
+
+[arquitetura]
+decisao = "Banco Cais keeps the whole rule in one place: limit, percentile, window, what counts and the version of the manual. The internal target is tighter, 1,200 ms, and the alert goes off with two bad days in the month. The constraint: the balance comes from an old system that slows down at month end. The price is a read copy of the balance, with the time of the data in view, and the work of keeping it right."
+validade = """
+**A new version of the manual came out.** This lesson read version 7.0 of the Manual de APIs (Instrução Normativa BCB 615) and 7.0 of the Pix Manual de Tempos on 26 December 2026.
+
+**The API changed frequency or version.** Each major version is measured on its own.
+
+**Payment initiation.** For availability, it follows the Pix rules, not the ones in this table.
+"""
+[[arquitetura.opcoes]]
+nome = "Whole rule as data, tighter target"
+ganha = "The alert arrives before the breach."
+custa = "Maintaining the read copy and the rule."
+motivo = "Chosen: there is time to act in the same month."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aim at the manual's limit"
+ganha = "Costs less infrastructure."
+custa = "Any bad day becomes a breach."
+motivo = "Turned down: 27 out of 27 leaves no margin."
+[[arquitetura.opcoes]]
+nome = "Wait for the central body's notice"
+ganha = "Nothing to measure at home."
+custa = "The assessment is monthly, and the month is over."
+motivo = "Turned down: the manual asks for your own monitoring."
+
+[quebre]
+intro = "The dashboard sums up the month with the average."
+codigo = '''
+limit = 1500
+p95_per_day = [900] * 26 + [4000] * 4
+average = sum(p95_per_day) / len(p95_per_day)
+print(f"Average for the month: {average:.0f} ms")
+print("Compliant:", average <= limit)
+'''
+ler = "The average, 1,313 ms, is below the limit. The month broke both conditions: 26 good days instead of 27, and a worst day of 4,000 ms. The average lets the fast days pay for the slow ones, and whoever waited on those four days got nothing back."
+conserto = '''
+def check(days, limit):
+    good = sum(1 for p in days if p <= limit)
+    needed = round(len(days) * 0.9)
+    ceiling = limit * 120 // 100
+    failures = []
+    if good < needed:
+        failures.append(f"{good} good days, needs {needed}")
+    if max(days) > ceiling:
+        failures.append(f"worst day {max(days)} ms, ceiling {ceiling}")
+    return failures or ["compliant"]
+
+for failure in check([900] * 26 + [4000] * 4, 1500):
+    print("-", failure)
+'''
+porque = "The function has the same shape as the text: two conditions, each with its reason. Whoever gets the alert knows whether the problem is frequency or a single day. Nor can you get a percentile by averaging others: each day's comes from that day's measurements."
+
+[agora]
+pedido = "The team wants to stop everything for 4 hours on a Sunday. Convert into minutes what each rule allows to be down: Pix for a category A participant, 99.5% in a 30-day month; Open Finance data, 95% in a day and 99.5% as the 90-day average. Which ones does the maintenance fit?"
+dica = "A day has 1,440 minutes. What may be down is what is left to 100%."
+solucao = '''
+maintenance = 4 * 60
+rules = [
+    ("Pix, category A, month", 30, 99.5),
+    ("Open Finance, one day", 1, 95.0),
+    ("Open Finance, 90-day average", 90, 99.5),
+]
+for name, days, target in rules:
+    allowed = round(days * 1440 * (100 - target) / 100)
+    print(f"{name}: up to {allowed} min, {'fits' if maintenance <= allowed else 'does NOT fit'}")
+'''
+explica = "It fits only the long window, and breaks the other two. The maintenance has to be done with the service running, in parts. The Open Finance manual says planned downtime is not left out of the calculation, and the Pix one does not list it among the exclusions. The sum is approximate: in Open Finance, only minutes with valid requests count."
+
+[lembrar]
+resumo = "Copy the whole rule: number, percentile, window, what counts and version of the manual."
+[[lembrar.perguntas]]
+p = "Why do the manuals use a percentile and not an average?"
+r = "The average hides the slow answers. The percentile says how many people were within the limit."
+[[lembrar.perguntas]]
+p = "Does the same API have one availability target or two?"
+r = "For Open Finance data, two: 95% on each day and 99.5% on the 90-day moving average."
+[[lembrar.perguntas]]
+p = "In an interview: should the internal target equal the regulator's?"
+r = "No. The regulator's is the floor. The internal one has to warn earlier, with slack to fix things, and the size of that slack depends on cost and history."
+
+[[fontes]]
+tipo = "norma"
+texto = "Instrução Normativa BCB nº 615, of 6 May 2025, Manual de APIs do Open Finance, version 7.0 (Central Bank manual, in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Instru%C3%A7%C3%A3o%20Normativa%20BCB&numero=615"
+apoia = "Sections 5.3 (performance and monthly assessment) and 5.4 (availability). Read on 26 December 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Tempos do Pix, version 7.0 (Pix timing manual, in Portuguese)"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/IX_ManualdeTemposdoPix.pdf"
+apoia = "Section 4.3: how the availability index is worked out and the targets per category. Read on 26 December 2026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Dean and Barroso (2013), The tail at scale"
+url = "https://doi.org/10.1145/2408776.2408794"
+apoia = "Reference article on techniques for tolerating variation in response time in large services. DOI 10.1145/2408776.2408794."
+
+[[visuais]]
+id = "mes"
+secao = "rodar"
+titulo = "The month passed without a day to spare"
+como = "Each square is a day. The yellow dash marks the days above the limit."
+alt = "Calendar with 27 days within 1,500 ms and 3 above, all below the ceiling of 1,800 ms"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="200" y="24" font-size="16" fill="#a9b7c6" text-anchor="middle">30 days, 95th percentile of each day</text><rect x="24" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M291 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M328 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="42" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M365 59l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M291 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M328 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="84" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M365 101l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M32 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="61" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M69 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M106 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="135" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M143 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="172" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M180 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="209" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M217 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="246" y="126" width="32" height="34" rx="5" fill="#10352a" stroke="#34d399" stroke-width="2.5"/><path d="M254 143l6 7l11 -14" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="283" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M292 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M329 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="357" y="126" width="32" height="34" rx="5" fill="#3f3310" stroke="#facc15" stroke-width="2.5"/><path d="M366 143h14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="190" r="7" fill="#34d399" stroke="none" stroke-width="2.5"/><text x="54" y="195" font-size="16" fill="#e6edf3" text-anchor="start">27 up to 1,500 ms</text><circle cx="40" cy="218" r="7" fill="#facc15" stroke="none" stroke-width="2.5"/><text x="54" y="223" font-size="16" fill="#e6edf3" text-anchor="start">3 above, none beyond 1,800 ms</text></svg>
+'''
+
+[[visuais]]
+id = "parada"
+secao = "agora"
+titulo = "Four hours fit only the long window"
+como = "Each bar is the downtime the rule allows. The yellow line is the maintenance."
+alt = "72 minutes a day, 216 a month and 648 in 90 days, compared with 240 of maintenance"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="20" y="38" font-size="16" fill="#e6edf3" text-anchor="start">Open Finance, day</text><rect x="20" y="44" width="36" height="22" rx="4" fill="#fb8b8b"/><path d="M140.0 43V69" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="64.0" y="61" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">72 min</text><text x="20" y="96" font-size="16" fill="#e6edf3" text-anchor="start">Pix, category A, month</text><rect x="20" y="102" width="108" height="22" rx="4" fill="#fb8b8b"/><path d="M140.0 101V127" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="152" y="119" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">216 min</text><text x="20" y="154" font-size="16" fill="#e6edf3" text-anchor="start">Open Finance, 90 days</text><rect x="20" y="160" width="324" height="22" rx="4" fill="#34d399"/><path d="M140.0 159V185" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="336.0" y="177" font-size="16" fill="#0f1419" text-anchor="end" font-weight="700">648 min</text><text x="200" y="216" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">yellow line: maintenance, 240 min</text></svg>
+'''
