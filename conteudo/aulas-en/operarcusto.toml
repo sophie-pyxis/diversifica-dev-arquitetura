@@ -1,0 +1,162 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Cost control works when it becomes routine: what changes daily is checked by a machine, what needs a conversation has a set day, and every alert has someone to answer it."
+imagine = """
+A bakery cashes up every day, counts stock every week and discusses the rent once a year. Counting flour every hour would stop the oven. Opening the till once a year would hide a mistake for months.
+
+Each check follows the speed at which that thing changes and the price of finding out late.
+"""
+
+[preveja]
+intro = "**The case.** The fictional bakery chain Wheatfield uses the cloud for orders. In a typical month, two resources are left running, and each costs 30 a day. A review done by a person costs 40. The oversight is seen, on average, halfway through the interval between reviews. The numbers are made up."
+codigo = '''
+leaks, per_day = 2, 30
+review = 40
+for interval in [1, 7, 30]:
+    loss = leaks * per_day * interval / 2
+    routine = review * 30 / interval
+    print(f"every {interval} days: loss {loss:.0f}, routine {routine:.0f}, total {loss + routine:.0f}")
+'''
+pergunta = "Which rhythm is cheapest: reviewing every day, every week or every month?"
+resposta = "Every week, at 381. Daily, the loss nearly vanishes and the work costs 1,200. Monthly, the work nearly vanishes and the loss reaches 900. Reviewing more is not always better control."
+
+[rodar]
+intro = "Compare loss and routine on each line. One falls as the other rises."
+
+[[linhas]]
+n = 1
+faz = "Stores how many oversights there are a month and the daily cost."
+porque = "It comes from history. Without it, start with a week of observation."
+[[linhas]]
+n = 2
+faz = "Stores the price of one review."
+porque = "People's time is a cost too, although it is not on the bill."
+[[linhas]]
+n = 3
+faz = "Tests three intervals."
+porque = "These are the rhythms teams usually propose."
+[[linhas]]
+n = 4
+faz = "Works out the loss until someone sees it."
+porque = "Half the interval assumes that the oversight happens on any day at random."
+[[linhas]]
+n = 5
+faz = "Works out the cost of reviews in the month."
+porque = "Thirty days divided by the interval give the number of meetings."
+[[linhas]]
+n = 6
+faz = "Shows the parts and the total."
+porque = "The total picks the rhythm; the parts explain the choice."
+
+[arquitetura]
+decisao = "Wheatfield checks resources by program every day, stops only test ones automatically and keeps a weekly twenty-minute meeting with the owners. The price is keeping the program and the list of exceptions up to date."
+validade = "Review the rhythm if a month goes by with no decision at the meeting, if there are more than ten exceptions, or if a wrong shutdown reaches production."
+[[arquitetura.opcoes]]
+nome = "Daily program and weekly meeting"
+ganha = "Sees early and saves people for deciding."
+custa = "One more program to maintain."
+motivo = "Chosen: the daily check costs little."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Monthly review by one person"
+ganha = "Almost no work."
+custa = "Loses 900 a month before seeing."
+motivo = "Rejected: it finds out late."
+[[arquitetura.opcoes]]
+nome = "Stop everything automatically"
+ganha = "An immediate response."
+custa = "It can stop payroll."
+motivo = "Rejected in production: the mistake costs more than the saving."
+
+[quebre]
+intro = "To avoid relying on meetings, the team automates: everything with usage below 5% is stopped at night."
+codigo = '''
+resources = [
+    ("test report", "test", 2),
+    ("payroll", "production", 1),
+    ("shop", "production", 70),
+]
+stop = [name for name, environment, usage in resources if usage < 5]
+print("stop:", stop)
+'''
+ler = "The list includes payroll. It runs once a month and is almost idle on the other days. The rule read low usage as low importance, and the mistake would only show up on payday."
+conserto = '''
+resources = [
+    ("test report", "test", 2),
+    ("payroll", "production", 1),
+    ("shop", "production", 70),
+]
+low = [(name, environment) for name, environment, usage in resources if usage < 5]
+print("stop:", [name for name, environment in low if environment == "test"])
+print("notify:", [name for name, environment in low if environment != "test"])
+'''
+porque = "The machine acts alone only where a mistake is cheap and reversible. In production, it notifies the owner. Add an exception tag, with a reason and an expiry date, or the exception becomes permanent."
+
+[agora]
+pedido = "A program now checks the resources for 1 per run, instead of the person, who cost 40. Redo the sum for the three intervals and say which rhythm wins now."
+dica = "Change only the price of the review. Then compare the totals."
+solucao = '''
+leaks, per_day = 2, 30
+automatic = 1
+for interval in [1, 7, 30]:
+    loss = leaks * per_day * interval / 2
+    routine = automatic * 30 / interval
+    print(f"every {interval} days: total {loss + routine:.0f}")
+'''
+explica = "The daily rhythm now wins, at 60 a month. Automation makes the check cheaper, so it can happen more often. The sum leaves out writing and maintaining the program. The weekly meeting stays, but shorter, for what needs a decision."
+
+[lembrar]
+resumo = "Give each check a rhythm, an owner and a limit for acting alone."
+[[lembrar.perguntas]]
+p = "What are the three types of control?"
+r = "What prevents beforehand, what detects during and what corrects afterwards. A dashboard alone only detects, and only when someone looks."
+[[lembrar.perguntas]]
+p = "Does a budget limit in the cloud switch everything off by itself?"
+r = "Not by default. In AWS, you have to configure a budget action, which can run automatically or wait for approval. Checked on 26 December 2026."
+[[lembrar.perguntas]]
+p = "In an interview: what FinOps cadence would you set up?"
+r = "An automatic check every day, with an alert to the owner. Twenty minutes a week for what strayed. Once a month, unit cost and forecast against actual. Each quarter, contracts and the split rule. I drop any meeting that produces no decision."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, workload management and automation (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/workload-management-automation.md"
+apoia = "Starting and stopping by tag, with another tag to justify the exception. Public copy from April 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Configuring budget actions"
+url = "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"
+apoia = "Actions that run automatically or after approval when a cost or usage threshold is exceeded."
+[[fontes]]
+tipo = "cientifica"
+texto = "Deochake (2025), ABACUS: A FinOps Service for Cloud Cost Optimization"
+url = "https://doi.org/10.48550/arxiv.2501.14753"
+apoia = "A service that combines budgets, alerts to teams and blocking of new deployments. It describes one case and is not yet peer reviewed. DOI 10.48550/arxiv.2501.14753."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Each check has its own rhythm"
+como = "Illustration. The till changes fast, the stock changes slowly and the contract hardly changes."
+alt = "A bakery counter with a till checked daily, a bread shelf checked weekly and a rental contract checked yearly"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M50 24h30v24q-15 14-30 0z" fill="#e8edf2"/><path d="M80 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M110 24h30v24q-15 14-30 0z" fill="#e8edf2"/><path d="M140 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M170 24h30v24q-15 14-30 0z" fill="#e8edf2"/><path d="M200 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M230 24h30v24q-15 14-30 0z" fill="#e8edf2"/><path d="M260 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M290 24h30v24q-15 14-30 0z" fill="#e8edf2"/><path d="M320 24h30v24q-15 14-30 0z" fill="#facc15"/><path d="M350 24h30v24q-15 14-30 0z" fill="#e8edf2"/><rect x="30" y="92" width="96" height="66" rx="6" fill="#2a3139" stroke="#6aaeff" stroke-width="3"/><rect x="44" y="102" width="68" height="20" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="78" y="118" font-size="15" text-anchor="middle" fill="#34d399">0.00</text><circle cx="50" cy="140" r="4" fill="#e6edf3" stroke="none" stroke-width="2"/><circle cx="64" cy="140" r="4" fill="#e6edf3" stroke="none" stroke-width="2"/><circle cx="78" cy="140" r="4" fill="#e6edf3" stroke="none" stroke-width="2"/><circle cx="92" cy="140" r="4" fill="#e6edf3" stroke="none" stroke-width="2"/><circle cx="106" cy="140" r="4" fill="#e6edf3" stroke="none" stroke-width="2"/><rect x="150" y="92" width="100" height="66" rx="4" fill="#5b4a3a" stroke="#d8a15c" stroke-width="3"/><path d="M150 125H250" fill="none" stroke="#d8a15c" stroke-width="3"/><ellipse cx="170" cy="116" rx="12" ry="8" fill="#d8a15c"/><ellipse cx="200" cy="116" rx="12" ry="8" fill="#d8a15c"/><ellipse cx="230" cy="116" rx="12" ry="8" fill="#d8a15c"/><ellipse cx="170" cy="150" rx="12" ry="8" fill="#d8a15c"/><rect x="274" y="92" width="96" height="66" rx="4" fill="#e8edf2" stroke="#8794a3" stroke-width="3"/><path d="M284 108H358" fill="none" stroke="#8794a3" stroke-width="4"/><path d="M284 122H350" fill="none" stroke="#8794a3" stroke-width="4"/><path d="M284 136H340" fill="none" stroke="#8794a3" stroke-width="4"/><path d="M322 150q10-10 16 0t18-4" fill="none" stroke="#2f5f9e" stroke-width="3"/><text x="78" y="186" font-size="16" text-anchor="middle" fill="#e6edf3">till</text><text x="78" y="210" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">daily</text><text x="200" y="186" font-size="16" text-anchor="middle" fill="#e6edf3">stock</text><text x="200" y="210" font-size="16" text-anchor="middle" fill="#d8a15c" font-weight="700">weekly</text><text x="322" y="186" font-size="16" text-anchor="middle" fill="#e6edf3">rent</text><text x="322" y="210" font-size="16" text-anchor="middle" fill="#a9b7c6" font-weight="700">yearly</text></svg>
+'''
+[[visuais]]
+id = "ritmos"
+secao = "rodar"
+titulo = "In the middle, both losses stay small"
+como = "Stacked bars. Blue is the review work. Red is what is lost until someone sees it."
+alt = "Daily adds up to 1,230, weekly to 381 and monthly to 940"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="50" y="62.0" width="70" height="144.0" fill="#6aaeff"/><rect x="50" y="58.400000000000006" width="70" height="3.5999999999999996" fill="#fb8b8b"/><text x="85" y="48.400000000000006" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">1,230</text><rect x="165" y="185.48" width="70" height="20.52" fill="#6aaeff"/><rect x="165" y="160.28" width="70" height="25.2" fill="#fb8b8b"/><text x="200" y="150.28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">381</text><rect x="280" y="201.2" width="70" height="4.8" fill="#6aaeff"/><rect x="280" y="93.2" width="70" height="108.0" fill="#fb8b8b"/><text x="315" y="83.2" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">940</text><path d="M30 206H380" fill="none" stroke="#64748b" stroke-width="2"/><text x="85" y="230" font-size="16" text-anchor="middle" fill="#e6edf3">daily</text><text x="200" y="230" font-size="16" text-anchor="middle" fill="#e6edf3">weekly</text><text x="315" y="230" font-size="16" text-anchor="middle" fill="#e6edf3">monthly</text><rect x="40" y="258" width="14" height="14" fill="#6aaeff"/><text x="62" y="271" font-size="15" text-anchor="start" fill="#e6edf3">review work</text><rect x="226" y="258" width="14" height="14" fill="#fb8b8b"/><text x="248" y="271" font-size="15" text-anchor="start" fill="#e6edf3">loss until seen</text></svg>
+'''
+[[visuais]]
+id = "controles"
+secao = "quebre"
+titulo = "Three moments to act on cost"
+como = "List in three bands, from the earliest to the latest."
+alt = "Prevent before creating, detect while it runs and correct after the alert, with an example of each"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="20" y="20" width="150" height="64" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="95.0" y="48.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Prevent</text><text x="95.0" y="69.0" font-size="15" text-anchor="middle" fill="#c3ceda">before creating</text><rect x="20" y="102" width="150" height="64" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="2"/><text x="95.0" y="130.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Detect</text><text x="95.0" y="151.0" font-size="15" text-anchor="middle" fill="#c3ceda">while it runs</text><rect x="20" y="184" width="150" height="64" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="95.0" y="212.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Correct</text><text x="95.0" y="233.0" font-size="15" text-anchor="middle" fill="#c3ceda">after the alert</text><path d="M170 52H206" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M199 45v14L210 52z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 52H206"/></circle><text x="220" y="58" font-size="16" text-anchor="start" fill="#e6edf3">type and owner set</text><path d="M170 134H206" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M199 127v14L210 134z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 134H206"/></circle><text x="220" y="140" font-size="16" text-anchor="start" fill="#e6edf3">daily check</text><path d="M170 216H206" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M199 209v14L210 216z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M170 216H206"/></circle><text x="220" y="222" font-size="16" text-anchor="start" fill="#e6edf3">stop, with exceptions</text></svg>
+'''

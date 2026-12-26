@@ -1,0 +1,156 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE bill (
+    BillingPeriodStart DATE, ServiceProviderName TEXT, ServiceName TEXT,
+    ChargeCategory TEXT, BilledCost INT, EffectiveCost INT, ListCost INT
+);
+INSERT INTO bill VALUES
+    ('2026-01-01', 'Cloud A', 'Annual commitment', 'Purchase', 1200, 0, 1200),
+    ('2026-01-01', 'Cloud A', 'Compute', 'Usage', 0, 100, 140),
+    ('2026-01-01', 'Cloud B', 'Files', 'Usage', 50, 50, 50),
+    ('2026-02-01', 'Cloud A', 'Compute', 'Usage', 0, 100, 140),
+    ('2026-02-01', 'Cloud B', 'Files', 'Usage', 50, 50, 50);
+'''
+ideia = "FOCUS is an open specification that gives the same names and meanings to billing columns from different suppliers. It separates what was charged from what was consumed, and mixing up the two changes the conclusion."
+imagine = """
+Someone travelling through three countries finds three kinds of socket. The device is the same and the power is similar; what changes is the plug. A universal adaptor saves carrying three chargers.
+
+Cloud bills are like that. Each supplier picks its own column names, and the team spends days translating before asking the first question. A common format is the adaptor.
+"""
+
+[preveja]
+intro = "On 1 January, the fictional publisher Tide paid 1,200 upfront for a year of compute at Cloud A. Cloud B charges for files by the month. The table uses cost columns from FOCUS 1.5 and leaves out many mandatory ones. The amounts are made up."
+codigo = '''
+SELECT
+    BillingPeriodStart AS month,
+    SUM(BilledCost) AS billed,
+    SUM(EffectiveCost) AS effective
+FROM bill
+GROUP BY BillingPeriodStart
+ORDER BY month;
+'''
+pergunta = "How much did February cost: 50 or 150?"
+resposta = "Both numbers are right, for different questions. February's charge was 50, because compute had already been paid for. The consumption was 150, because one twelfth of the commitment, 100, was used that month. In January the gap is wider: 1,250 charged and 150 consumed."
+
+[rodar]
+intro = "Compare the two columns for each month. The first follows the money that went out. The second follows the usage."
+
+[[linhas]]
+n = 1
+faz = "Starts choosing the columns."
+porque = "The same query works for both suppliers."
+[[linhas]]
+n = 2
+faz = "Takes the start of the billing period."
+porque = "It is the column that says which bill the row belongs to."
+[[linhas]]
+n = 3
+faz = "Adds up `BilledCost`, the cost as invoiced."
+porque = "The sum per invoice has to match the amount payable. It is the cash view."
+[[linhas]]
+n = 4
+faz = "Adds up `EffectiveCost`, the effective cost."
+porque = "It spreads the upfront purchase over the usage it covered. It is the view for anyone who wants to know the month's cost."
+[[linhas]]
+n = 5
+faz = "Reads the bill table."
+porque = "The rows from Cloud A and Cloud B are together."
+[[linhas]]
+n = 6
+faz = "Groups the rows of the same month."
+porque = "Without this there would be a single total."
+[[linhas]]
+n = 7
+faz = "Sorts by month."
+porque = "It keeps the reading in calendar order."
+
+[quebre]
+intro = "Someone wants the cost of usage over the two months. They keep only the usage rows and add up the billed cost."
+codigo = '''
+SELECT SUM(BilledCost) AS usage_cost
+FROM bill
+WHERE ChargeCategory = 'Usage';
+'''
+ler = "The result is 100, files only. Compute has vanished: the usage rows covered by the commitment have a `BilledCost` of 0, and the purchase of 1,200 sits in a `Purchase` row, which the filter removed."
+conserto = '''
+SELECT SUM(EffectiveCost) AS usage_cost
+FROM bill
+WHERE ChargeCategory = 'Usage';
+'''
+porque = "For the cost of usage, add up `EffectiveCost`: 300. To check against the invoice, add up `BilledCost` over **all** the rows, including purchases, taxes, credits and adjustments. Pick the column by the question and write in the report which one you used."
+
+[agora]
+pedido = "The `ListCost` column holds the list price, with no discount. For the usage rows only, work out the list total, the effective total and the saving as a percentage with one decimal place."
+dica = "The saving is `1 - effective / list`. Use `ROUND(..., 1)` after multiplying by 100."
+solucao = '''
+SELECT
+    SUM(ListCost) AS list_total,
+    SUM(EffectiveCost) AS effective,
+    ROUND(100 * (1 - SUM(EffectiveCost) / SUM(ListCost)), 1) AS saving_pct
+FROM bill
+WHERE ChargeCategory = 'Usage';
+'''
+explica = "From 380 to 300, a saving of 21.1%. Here the whole commitment was used. In a real bill, the unused part appears in usage rows with `CommitmentDiscountStatus` equal to `Unused`. Leaving those rows out inflates the saving."
+
+[lembrar]
+resumo = "The same names for every supplier; billed cost for the invoice, effective cost for the usage."
+[[lembrar.perguntas]]
+p = "Is FOCUS a tool?"
+r = "No. It is a data specification: it says which columns exist, what they mean and which values they accept. Version 1.5 was released on 3 December 2026."
+[[lembrar.perguntas]]
+p = "Does having the data in FOCUS solve allocation?"
+r = "No. The `Tags` column carries whatever tags exist. Whatever was not tagged still has no owner, now in a better format."
+[[lembrar.perguntas]]
+p = "In an interview: finance says 1,250 and engineering says 150 for the same month. Who is wrong?"
+r = "Perhaps nobody. I ask which column each of them added up. Cash uses billed, cost for the period uses effective. Then I check that both start from the same rows and record which number applies to each decision."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS, version 1.5 of the specification (public repository)"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5"
+apoia = "The version in force on 26 December 2026, published on 3 December."
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS 1.5, Effective Cost column"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/v1.5/specification/datasets/cost_and_usage/columns/effectivecost.md"
+apoia = "The effective cost includes the part of the purchase that covered the usage and is 0 on the row of a purchase that covers other usage."
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS 1.5, Billed Cost column"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/v1.5/specification/datasets/cost_and_usage/columns/billedcost.md"
+apoia = "The billed cost is 0 for fully covered usage, and the sum matches the issued invoice."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vo and others (2025), FinOps Agent -- A Use-Case for IT Infrastructure and Cost Optimization"
+url = "https://doi.org/10.48550/arxiv.2510.25914"
+apoia = "Billing data in different formats and taxonomies is treated as a central challenge. It is a paper not yet peer reviewed. DOI 10.48550/arxiv.2510.25914."
+
+[[visuais]]
+id = "adaptador"
+secao = "imagine"
+titulo = "Three plugs, one format"
+como = "Illustration. Each socket is a supplier. The yellow dots are billing rows."
+alt = "Three different sockets connected to a box called FOCUS, which feeds a single table"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#6aaeff" stroke-width="4"/><circle cx="50" cy="59" r="6" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="80" cy="59" r="6" fill="#22303d" stroke="none" stroke-width="2"/><rect x="165" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#34d399" stroke-width="4"/><circle cx="183" cy="50" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="217" cy="50" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="200" cy="72" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><rect x="300" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#f472b6" stroke-width="4"/><rect x="318" y="48" width="8" height="20" fill="#22303d"/><rect x="344" y="48" width="8" height="20" fill="#22303d"/><path d="M65 88V128H150" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M200 88V120" fill="none" stroke="#34d399" stroke-width="4"/><path d="M335 88V128H250" fill="none" stroke="#f472b6" stroke-width="4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M65 88V128H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M335 88V128H250"/></circle><rect x="150" y="112" width="100" height="52" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="3"/><text x="200" y="144" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">FOCUS</text><path d="M200 164V188" fill="none" stroke="#facc15" stroke-width="4"/><path d="M193 187h14L200 198z" fill="#facc15"/><rect x="110" y="198" width="180" height="40" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="224" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">a single table</text><text x="65" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">cloud A</text><text x="200" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">cloud B</text><text x="335" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">service C</text></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "rodar"
+titulo = "Cash jumps; consumption stays flat"
+como = "Bars by month. Blue is billed; yellow is effective."
+alt = "January with 1,250 billed and 150 effective; February with 50 billed and 150 effective"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M14 214H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="42.0" y="50.0" width="66" height="164.0" fill="#6aaeff"/><text x="75.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">1,250</text><rect x="112.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="145.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="110.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">January</text><rect x="222.0" y="207.4" width="66" height="6.6" fill="#6aaeff"/><text x="255.0" y="199.4" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">50</text><rect x="292.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="325.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="290.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">February</text><rect x="82" y="262" width="14" height="14" fill="#6aaeff"/><text x="104" y="275" font-size="15" text-anchor="start" fill="#e6edf3">billed</text><rect x="226" y="262" width="14" height="14" fill="#facc15"/><text x="248" y="275" font-size="15" text-anchor="start" fill="#e6edf3">effective</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "The question picks the column"
+como = "Matrix. Read the row with your question and see which column is marked."
+alt = "Checking the invoice uses BilledCost; the month's cost uses EffectiveCost; measuring a discount uses ListCost and EffectiveCost"
+spec = '''
+{"type": "matrix", "title": "", "represents": "the cost column for each question", "width": 640, "labelWidth": 190, "rows": ["Check the invoice", "Cost of the month", "Measure a discount"], "cols": ["BilledCost", "EffectiveCost", "ListCost"], "cells": {"Check the invoice|BilledCost": "u", "Cost of the month|EffectiveCost": "u", "Measure a discount|EffectiveCost": "u", "Measure a discount|ListCost": "u"}, "values": {"u": "consumer"}, "legend": {"u": "use this one"}}
+'''

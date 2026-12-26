@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Showing an area its cost creates awareness; charging takes the money out of its budget. In both cases, shared cost needs a rule agreed before the first bill."
+imagine = """
+A three-storey building has to share the cost of its lift. Whoever lives on the ground floor hardly uses it. Whoever lives on the third floor uses it every day. Equal shares seem fair until the first meeting.
+
+Nobody argues about the price of the repair. The argument is about the rule, and it is shorter when the rule is chosen before the bill arrives.
+"""
+
+[preveja]
+intro = "**The case.** Clearhill Council is fictional. Three departments use the same cloud network, which costs 900 a month. Each one's direct spending and traffic are made up."
+codigo = '''
+shared = 900
+direct = {"education": 3000, "transport": 800, "culture": 200}
+traffic = {"education": 20, "transport": 70, "culture": 10}
+def split(basis):
+    overall = sum(basis.values())
+    return {area: round(shared * weight / overall) for area, weight in basis.items()}
+print("equal:", split({area: 1 for area in direct}))
+print("by spending:", split(direct))
+print("by use:", split(traffic))
+'''
+pergunta = "Culture spends 200 of its own. How much of the network does it get if the split is equal: 45, 90 or 300?"
+resposta = "It gets 300, more than all its direct spending. By spending, it would be 45. By use, 90. All three splits add up to 900 and no sum is wrong. What changes is what each rule treats as fair."
+
+[rodar]
+intro = "Read one department at a time across the three lines. Transport goes from 180 to 630 without changing anything in its own work."
+
+[[linhas]]
+n = 1
+faz = "Stores the cost of the shared network."
+porque = "It cannot take a single tag, because it serves all three."
+[[linhas]]
+n = 2
+faz = "Stores each department's direct spending."
+porque = "It is the basis closest to hand: it already came out of allocation."
+[[linhas]]
+n = 3
+faz = "Stores each one's traffic."
+porque = "Measuring use takes work, and everyone has to accept the measurement."
+[[linhas]]
+n = 4
+faz = "Creates the function that splits by any basis."
+porque = "With a single function, the discussion stays on the basis and not on the arithmetic."
+[[linhas]]
+n = 5
+faz = "Adds up the weights."
+porque = "The total of the weights becomes the 100%."
+[[linhas]]
+n = 6
+faz = "Gives each area its slice, rounded."
+porque = "Rounding can leave a few pennies over. A real rule says who gets them."
+[[linhas]]
+n = 7
+faz = "Splits with a weight of 1 for all."
+porque = "It is the shortest rule to explain and weighs most on whoever is small."
+[[linhas]]
+n = 8
+faz = "Splits by direct spending."
+porque = "It works like a proportional tax: whoever spends more contributes more."
+[[linhas]]
+n = 9
+faz = "Splits by traffic."
+porque = "It is the rule closest to what causes the cost."
+
+[arquitetura]
+decisao = "The council will show the cost for two quarters, with the fixed part of the network by annual quota and the variable part by traffic. The budget stays central. The price is that, during this time, an area can see a high number and do nothing."
+validade = "Start discussing charging once all three departments accept the numbers for two months in a row. Review the quota if a department joins or leaves, or if the network contract no longer has a fixed part."
+[[arquitetura.opcoes]]
+nome = "Show, with fixed and variable"
+ganha = "Errors show up without touching anyone's budget."
+custa = "Six months with no direct financial incentive."
+motivo = "Chosen: 20% of the spending is still disputed."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Charge from the first month"
+ganha = "Immediate attention from the areas."
+custa = "A dispute over data nobody has checked."
+motivo = "Rejected for now: a wrong charge burns trust."
+[[arquitetura.opcoes]]
+nome = "Keep the network in the central budget only"
+ganha = "No monthly calculation."
+custa = "Nobody sees that their own traffic costs money."
+motivo = "Rejected: traffic doubled in a year."
+
+[quebre]
+intro = "The council chose to split by use. Transport cut its traffic from 70 to 35 and asked for a reward for the saving."
+codigo = '''
+shared = 900
+before = {"education": 20, "transport": 70, "culture": 10}
+after = {"education": 20, "transport": 35, "culture": 10}
+for traffic in [before, after]:
+    overall = sum(traffic.values())
+    shares = {area: round(shared * weight / overall) for area, weight in traffic.items()}
+    print(shares, "total", sum(shares.values()))
+'''
+ler = "Transport pays 145 less, and the council still pays 900. The difference landed on education and culture, which did nothing. Here the network has a price that is fixed in the short term, and the rule pretended it was variable."
+conserto = '''
+fixed, rate = 700, 2
+quota = {"education": 0.3, "transport": 0.5, "culture": 0.2}
+before = {"education": 20, "transport": 70, "culture": 10}
+after = {"education": 20, "transport": 35, "culture": 10}
+for traffic in [before, after]:
+    bill = {area: round(fixed * quota[area] + rate * traffic[area]) for area in quota}
+    print(bill, "total", sum(bill.values()))
+'''
+porque = "The contract was separated into 700 fixed and 2 per unit of traffic. The fixed part follows a quota agreed for the year. The variable part follows use, at a known rate. Now the cut is worth 70 to transport, worth 70 to the council and touches nobody else's bill."
+
+[agora]
+pedido = "Support has three layers. The basic one costs 300 and serves all three departments. Night cover costs 240 more, and only education and transport need it. Real time costs 100 more, only for transport. Split each layer among those who need it."
+dica = "Go through the layers and add `price / number of users` to each area."
+solucao = '''
+layers = [
+    (300, ["culture", "education", "transport"]),
+    (240, ["education", "transport"]),
+    (100, ["transport"]),
+]
+share = {}
+for price, users in layers:
+    for area in users:
+        share[area] = share.get(area, 0) + price / len(users)
+print(share, "total", sum(share.values()))
+'''
+explica = "Culture pays 100, education 220 and transport 320, and it adds up to 640. It is the same idea studied for sharing the cost of a runway between small and large aircraft: nobody pays for the stretch they do not need."
+
+[lembrar]
+resumo = "Show first, agree the rule for shared cost, and charge only when the area recognises the number."
+[[lembrar.perguntas]]
+p = "What is the difference between showing and charging?"
+r = "With showback, the area sees the cost and a central budget pays. With chargeback, the expense goes to the area's budget."
+[[lembrar.perguntas]]
+p = "Is charging more mature than showing?"
+r = "Not in itself. The public copy of the framework says the choice depends on the organisation's accounting policy."
+[[lembrar.perguntas]]
+p = "In an interview: how do you split a platform used by twenty teams?"
+r = "I separate fixed from variable. The fixed part goes by an agreed quota or stays central; the variable part goes by a measure the team can change. I show it for a few months, fix the disputed data and only then discuss charging."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, chargeback and finance integration (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/chargeback.md"
+apoia = "The difference between showing and charging, and the statement that neither is more mature. Public copy from April 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, managing shared cost (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/manage-shared-cloud-costs.md"
+apoia = "The fixed, proportional and even-split models, and the option of keeping the cost central by explicit decision."
+[[fontes]]
+tipo = "cientifica"
+texto = "Littlechild and Owen (1973), A Simple Expression for the Shapley Value in a Special Case"
+url = "https://doi.org/10.1287/mnsc.20.3.370"
+apoia = "A rule used for landing charges matches the Shapley value when the cost of a group is that of its largest member. DOI 10.1287/mnsc.20.3.370."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "Everyone uses the lift, each in their own way"
+como = "Illustration. The yellow car goes up and down. On the right, what each floor would pay in a split by use."
+alt = "A three-storey building with a person on each floor and a lift; the third floor pays a lot, the second less and the ground floor very little"
+svg = '''
+<svg viewBox="0 0 400 264" font-family="system-ui"><rect width="400" height="264" fill="#0f1419"/><text x="330" y="28" font-size="16" text-anchor="middle" fill="#a9b7c6">pays</text><rect x="30" y="40" width="210" height="56" rx="4" fill="#17202c" stroke="#64748b" stroke-width="2"/><g transform="translate(70 56) scale(0.85)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#f472b6"/></g><text x="150" y="74" font-size="16" text-anchor="middle" fill="#e6edf3">3rd floor</text><text x="330" y="76" font-size="18" text-anchor="middle" fill="#f472b6" font-weight="700">a lot</text><rect x="30" y="100" width="210" height="56" rx="4" fill="#17202c" stroke="#64748b" stroke-width="2"/><g transform="translate(70 116) scale(0.85)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#6aaeff"/></g><text x="150" y="134" font-size="16" text-anchor="middle" fill="#e6edf3">2nd floor</text><text x="330" y="136" font-size="18" text-anchor="middle" fill="#6aaeff" font-weight="700">less</text><rect x="30" y="160" width="210" height="56" rx="4" fill="#17202c" stroke="#64748b" stroke-width="2"/><g transform="translate(70 176) scale(0.85)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><text x="150" y="194" font-size="16" text-anchor="middle" fill="#e6edf3">ground</text><text x="330" y="196" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">very little</text><rect x="210" y="40" width="42" height="176" rx="4" fill="#22303d" stroke="#facc15" stroke-width="2"/><path d="M231 44V96" fill="none" stroke="#facc15" stroke-width="3"/><rect x="215" y="96" width="32" height="44" rx="4" fill="#3b3413" stroke="#facc15" stroke-width="2"/><path d="M231 96V140" fill="none" stroke="#facc15" stroke-width="2"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.2s" repeatCount="indefinite" path="M231 200V60"/></circle><rect x="20" y="216" width="236" height="6" fill="#64748b"/><text x="140" y="248" font-size="16" text-anchor="middle" fill="#a9b7c6">the lift belongs to everyone</text></svg>
+'''
+[[visuais]]
+id = "regras"
+secao = "rodar"
+titulo = "The same network, three different bills"
+como = "Bars. Each group is a rule and adds up to 900. Follow one colour from group to group."
+alt = "Equal shares: 300 each. By spending: 675, 180 and 45. By use: 180, 630 and 90"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><path d="M14 212H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="29.0" y="142.6" width="31.3" height="69.4" fill="#6aaeff"/><text x="44.7" y="134.6" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">300</text><rect x="64.3" y="142.6" width="31.3" height="69.4" fill="#facc15"/><text x="80.0" y="134.6" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">300</text><rect x="99.7" y="142.6" width="31.3" height="69.4" fill="#f472b6"/><text x="115.3" y="134.6" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">300</text><text x="80.0" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">equal</text><rect x="149.0" y="55.8" width="31.3" height="156.2" fill="#6aaeff"/><text x="164.7" y="47.8" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">675</text><rect x="184.3" y="170.3" width="31.3" height="41.7" fill="#facc15"/><text x="200.0" y="162.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">180</text><rect x="219.7" y="201.6" width="31.3" height="10.4" fill="#f472b6"/><text x="235.3" y="193.6" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">45</text><text x="200.0" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">by spend</text><rect x="269.0" y="170.3" width="31.3" height="41.7" fill="#6aaeff"/><text x="284.7" y="162.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">180</text><rect x="304.3" y="66.2" width="31.3" height="145.8" fill="#facc15"/><text x="320.0" y="58.2" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">630</text><rect x="339.7" y="191.2" width="31.3" height="20.8" fill="#f472b6"/><text x="355.3" y="183.2" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">90</text><text x="320.0" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">by use</text><rect x="20" y="264" width="14" height="14" fill="#6aaeff"/><text x="40" y="277" font-size="15" text-anchor="start" fill="#e6edf3">Education</text><rect x="150" y="264" width="14" height="14" fill="#facc15"/><text x="170" y="277" font-size="15" text-anchor="start" fill="#e6edf3">Transport</text><rect x="290" y="264" width="14" height="14" fill="#f472b6"/><text x="310" y="277" font-size="15" text-anchor="start" fill="#e6edf3">Culture</text></svg>
+'''
+[[visuais]]
+id = "verba"
+secao = "lembrar"
+titulo = "Charging changes which budget the money leaves"
+como = "Flow in two rows. Compare the box on the right."
+alt = "When showing, the central budget pays the bill and the area gets a report; when charging, the area's budget pays"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="20" y="30" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">Showing</text><rect x="20" y="44" width="120" height="56" rx="10" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="80.0" y="78.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Bill</text><rect x="230" y="44" width="150" height="56" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="305.0" y="78.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Central budget</text><path d="M140 72H224" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M217 65v14L228 72z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 72H224"/></circle><text x="183" y="62" font-size="15" text-anchor="middle" fill="#a9b7c6">paid by</text><text x="200" y="122" font-size="15" text-anchor="middle" fill="#c3ceda">the area gets a report</text><text x="20" y="160" font-size="17" text-anchor="start" fill="#facc15" font-weight="700">Charging</text><rect x="20" y="174" width="120" height="56" rx="10" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="80.0" y="208.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Bill</text><rect x="230" y="174" width="150" height="56" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="2"/><text x="305.0" y="208.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Area's budget</text><path d="M140 202H224" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M217 195v14L228 202z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 202H224"/></circle><text x="183" y="192" font-size="15" text-anchor="middle" fill="#a9b7c6">paid by</text></svg>
+'''

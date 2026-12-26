@@ -1,0 +1,167 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Almost every FinOps mistake comes from acting in the wrong phase: cutting before knowing who uses what, or celebrating before measuring. A saving is the distance to what would have happened without the change."
+imagine = """
+A school replaces a tap in June. In July the water bill falls 30%, and the head sends a letter praising the repair. In July there was nobody in the school.
+
+The tap may have helped. To know how much, you need to compare with a holiday July without the new tap, not with a June full of people.
+"""
+
+[preveja]
+intro = "**The case.** The fictional online school Cactus spent 1,000 in June and 700 in July. The team says it saved 300 by stopping servers. But active students fell from 5,000 to 2,500 in the holidays. The cost has 600 fixed and 0.08 per student. The numbers are made up."
+codigo = '''
+fixed, per_student = 600, 0.08
+june = fixed + per_student * 5_000
+july_expected = fixed + per_student * 2_500
+july_actual = 700
+print(f"total fall: {june - july_actual:.0f}")
+print(f"from the holidays: {june - july_expected:.0f}")
+print(f"from the work: {july_expected - july_actual:.0f}")
+'''
+pergunta = "Of the fall of 300, how much came from the team's work: 300, 200 or 100?"
+resposta = "It was 100. With half the students, July would have cost 800 even if nobody had touched anything. The saving is real and deserves credit, but it is a third of what was announced. And in August the students come back."
+
+[rodar]
+intro = "Look at the third line of code. It works out a month that did not happen, and that is the one to compare with."
+
+[[linhas]]
+n = 1
+faz = "Stores the fixed cost and the cost per student."
+porque = "Separating the two is what allows a month with fewer people to be predicted."
+[[linhas]]
+n = 2
+faz = "Works out June, with 5,000 students."
+porque = "It matches the bill: 1,000. If it did not, the model would be wrong."
+[[linhas]]
+n = 3
+faz = "Works out the expected July, without the change."
+porque = "This is the baseline. It is an estimate, and should be written before the cut."
+[[linhas]]
+n = 4
+faz = "Stores what the bill showed."
+porque = "It is the only observed number of the three."
+[[linhas]]
+n = 5
+faz = "Shows the whole fall."
+porque = "It is the number that usually goes into the presentation."
+[[linhas]]
+n = 6
+faz = "Shows the part from the holidays."
+porque = "It would have happened anyway."
+[[linhas]]
+n = 7
+faz = "Shows the part from the work."
+porque = "It is the saving you can defend to Finance."
+
+[arquitetura]
+decisao = "Cactus only records savings with a baseline written beforehand, an owner and a measurement after a month of term. Cuts come from measured slack. The price is announcing smaller numbers, later."
+validade = "Redo the baseline if the cost per student changes by more than 10%, if a new system comes in, or every six months. In a cash emergency, a quick cut can come before the measurement, provided someone signs for the risk."
+[[arquitetura.opcoes]]
+nome = "Cut the slack, with measurement"
+ganha = "The same saving without hurting enrolment."
+custa = "Two weeks to measure the need."
+motivo = "Chosen: the slack is more than three times the target."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Flat cut of 10%"
+ganha = "One message, and done."
+custa = "Enrolment ends up with 30 less than it needs."
+motivo = "Rejected: it cuts from those with no slack."
+[[arquitetura.opcoes]]
+nome = "Do not cut, and wait for August"
+ganha = "No risk now."
+custa = "320 a month of slack still gets paid for."
+motivo = "Rejected: the slack in tests serves nobody."
+
+[quebre]
+intro = "The board liked it and asked for another 10%, the same for every area. It looks fair and needs no conversation."
+codigo = '''
+areas = [("enrolment", 400, 390), ("videos", 300, 150), ("tests", 200, 40)]
+for name, spending, needed in areas:
+    new = spending * 0.9
+    missing = max(0, needed - new)
+    print(f"{name}: {new:.0f}", f"short by {missing:.0f}" if missing else "ok")
+'''
+ler = "The flat cut saves 90 and leaves enrolment with 30 less than it needs. Tests and videos still have slack. Whoever was already efficient suffered most, and the saving walks out through failed enrolments."
+conserto = '''
+areas = [("enrolment", 400, 390), ("videos", 300, 150), ("tests", 200, 40)]
+target = 90
+slack = sorted(((spending - needed, name) for name, spending, needed in areas), reverse=True)
+for spare, name in slack:
+    cut = min(spare, target)
+    target = target - cut
+    print(f"{name}: cut {cut} of {spare}")
+'''
+porque = "The same 90 comes out of the largest slack, and nobody falls below what is needed. This required measuring each area's need and talking to whoever is accountable for it. That is the part the flat cut skipped."
+
+[agora]
+pedido = "The yearly report lists three initiatives, with the claimed saving, the owner and the measured saving. Add up what was claimed and what has an owner and a measurement. Also show which ones have no proof."
+dica = "Use `None` for what is missing and filter with `if owner and measured`."
+solucao = '''
+initiatives = [
+    ("stop tests", 160, "Lia", 150),
+    ("new format", 300, None, None),
+    ("discount", 120, "Caio", 130),
+]
+claimed = sum(amount for _, amount, _, _ in initiatives)
+proven = sum(measured for _, _, owner, measured in initiatives if owner and measured)
+print(f"claimed: {claimed}, proven: {proven}")
+print("without proof:", [name for name, _, owner, measured in initiatives if not (owner and measured)])
+'''
+explica = "580 was claimed and 280 proven. The largest promise is the one with no owner and no measurement. It may be true. Until someone takes it on and measures it, it stays out of the total. A negative measurement should go in too: hiding what got worse repeats the mistake."
+
+[lembrar]
+resumo = "Write the baseline beforehand, cut where there is slack and only add up savings with an owner and a measurement."
+[[lembrar.perguntas]]
+p = "What is a baseline?"
+r = "It is the estimate of the cost without the change, with the volume that actually happened. The previous month only works when nothing else has changed."
+[[lembrar.perguntas]]
+p = "What are the signs of an anti-pattern?"
+r = "The same cut for everyone, resources with no owner, savings with no measurement, charging on disputed data and an automatic rule that nobody adjusts."
+[[lembrar.perguntas]]
+p = "In an interview: the board demands a 20% cut in 30 days. What do you do?"
+r = "Within a day I show what is evident slack and how much it yields. Then I show what the 20% would reach beyond that and which service would be affected. I bring two or three options with an owner, a risk and a way to measure, and the board chooses knowing the price."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, Adopting FinOps: Pitfalls to Avoid (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_resources/project--adopting-finops-avoiding-pitfalls.md"
+apoia = "The guide is in the resources folder and separates cutting waste from redesigning for the business need. Public copy from April 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, phases (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_pages/framework/phases.md"
+apoia = "The inform, optimise and operate phases, which a cut with no owner and a saving with no measurement skip."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fowlie, Greenstone and Wolfram (2018), Do Energy Efficiency Investments Deliver? Evidence from the Weatherization Assistance Program"
+url = "https://doi.org/10.1093/qje/qjy005"
+apoia = "In an energy programme with about 30,000 homes, projected savings were more than three times those measured. The study is not about the cloud; it is a warning about trusting projections. DOI 10.1093/qje/qjy005."
+
+[[visuais]]
+id = "torneira"
+secao = "imagine"
+titulo = "An empty school lowers the bill too"
+como = "Illustration. Compare who is at the school in the two months, not only the water."
+alt = "In June, a running tap and three people; in July, one drop and an empty room"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><text x="100" y="34" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">June: term</text><text x="300" y="34" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">July: holidays</text><path d="M200 46V206" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 5"/><path d="M24 92H76q14 0 14 14v14" fill="none" stroke="#a9b7c6" stroke-width="13"/><rect x="46" y="70" width="12" height="18" fill="#a9b7c6"/><rect x="34" y="62" width="36" height="10" fill="#6aaeff"/><path d="M90 136q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M90 158q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M90 180q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M224 92H276q14 0 14 14v14" fill="none" stroke="#a9b7c6" stroke-width="13"/><rect x="246" y="70" width="12" height="18" fill="#a9b7c6"/><rect x="234" y="62" width="36" height="10" fill="#6aaeff"/><path d="M290 136q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><g transform="translate(128 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#f472b6"/></g><g transform="translate(152 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#e0ac86"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><g transform="translate(176 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#5a3825"/><path d="M-22 46q0-28 22-28t22 28z" fill="#c084fc"/></g><rect x="322" y="96" width="56" height="70" rx="3" fill="#22303d" stroke="#6aaeff" stroke-width="2"/><path d="M350 96V166M322 131H378" fill="none" stroke="#6aaeff" stroke-width="2"/><text x="350" y="190" font-size="16" text-anchor="middle" fill="#a9b7c6">empty</text><text x="200" y="232" font-size="16" text-anchor="middle" fill="#a9b7c6">the bill fell; fewer people were there</text></svg>
+'''
+[[visuais]]
+id = "cascata"
+secao = "rodar"
+titulo = "One third of the fall is the team's doing"
+como = "Waterfall. Read from left to right. The yellow part would have happened with nobody acting."
+alt = "From 1,000 in June, minus 200 from the holidays, minus 100 from the work, to 700 in July"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M20 210H384" fill="none" stroke="#64748b" stroke-width="2"/><rect x="34" y="42" width="74" height="168" fill="#6aaeff"/><rect x="122" y="42" width="74" height="33.6" fill="#facc15"/><rect x="210" y="75.6" width="74" height="16.8" fill="#34d399"/><rect x="298" y="92.4" width="74" height="117.6" fill="#6aaeff"/><path d="M108 42H122M196 75.6H210M284 92.4H298" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"/><text x="71" y="130" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">1,000</text><text x="159" y="65" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">−200</text><text x="247" y="64" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">−100</text><text x="335" y="156" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">700</text><text x="71" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">June</text><text x="159" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">holidays</text><text x="247" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">work</text><text x="335" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">July</text><text x="200" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">only the green part is the team's doing</text></svg>
+'''
+[[visuais]]
+id = "trocas"
+secao = "lembrar"
+titulo = "Four bad habits and what to put in their place"
+como = "Pairs. On the left, the anti-pattern. On the right, the fix."
+alt = "Flat cut becomes cutting the slack; no owner becomes a name and a date; claimed saving becomes measured saving; total only becomes unit cost"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="14" y="16" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="50.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Flat cut</text><path d="M180 44H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 37v14L216 44z" fill="#a9bdd3"/><rect x="220" y="16" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="50.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cut the slack</text><rect x="14" y="84" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="118.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">No owner</text><path d="M180 112H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 105v14L216 112z" fill="#a9bdd3"/><rect x="220" y="84" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="118.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Name and date</text><rect x="14" y="152" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="186.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Claimed saving</text><path d="M180 180H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 173v14L216 180z" fill="#a9bdd3"/><rect x="220" y="152" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="186.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Measured saving</text><rect x="14" y="220" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="254.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Total only</text><path d="M180 248H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 241v14L216 248z" fill="#a9bdd3"/><rect x="220" y="220" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="254.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Unit cost</text></svg>
+'''

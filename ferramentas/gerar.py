@@ -24,6 +24,7 @@ from textos import CONTEUDO, IDIOMAS, TEXTOS
 
 RAIZ = mapa.RAIZ
 SECOES = ("ideia", "imagine", "preveja", "rodar", "linhas", "quebre", "agora", "lembrar", "fontes")
+SITE = "https://sophie-pyxis.github.io/diversifica-dev-arquitetura/"
 TIPOS_DE_FONTE = ("cientifica", "tese", "norma", "oficial", "tecnica", "autora")
 IDIOMA = "en"
 
@@ -160,9 +161,8 @@ def resultado(aula: dict, codigo: str, rodada: dict, rotulo: str = "") -> str:
 def visual(aula: dict, v: dict) -> str:
     nome = f"{aula['chave']}-{v['id']}"
     if "imagem" in v:
-        arte = (
-            f'<img src="{SUBIR[IDIOMA]}assets/{e(v["imagem"])}" alt="{e(v["alt"])}" loading="lazy">'
-        )
+        medida = f' width="{v["largura"]}" height="{v["altura"]}"' if "largura" in v else ""
+        arte = f'<img src="{SUBIR[IDIOMA]}assets/{e(v["imagem"])}" alt="{e(v["alt"])}"{medida} loading="lazy">'
     elif "svg" in v:
         arte = v["svg"].strip().replace("<svg ", f'<svg role="img" aria-label="{e(v["alt"])}" ', 1)
     else:
@@ -174,6 +174,20 @@ def visual(aula: dict, v: dict) -> str:
         f'<div class="arte" tabindex="0" role="group" aria-label="{e(v["alt"])}">{arte}</div>'
         f'<figcaption>{titulo}<span class="como">{linha_rica(v["como"])}</span>{credito}</figcaption></figure>'
     )
+
+
+def ilustracoes(chave: str) -> list[dict]:
+    """Fotos e ilustrações dos artigos da autora escolhidas para esta aula, com o crédito."""
+    arts = mapa.artigos()
+    return [
+        {
+            "id": f"arte-{x['id']}", "secao": x["secao"], "imagem": f"artigos/{x['id']}.webp",
+            "largura": x["largura"], "altura": x["altura"], **x[IDIOMA],
+            "credito": t("credito_arte", titulo=arts[x["artigo"]]["titulo"], url=arts[x["artigo"]]["url"]),
+        }
+        for x in mapa.imagens()
+        if x["aula"] == chave
+    ]  # fmt: skip
 
 
 def carregar_aula(caminho: Path) -> dict:
@@ -227,7 +241,7 @@ def pagina_aula(
     aula: dict, ficha: mapa.Aula, vizinhas: tuple, prontas: dict, nivel: mapa.Nivel, outra: str = ""
 ) -> str:
     por_secao: dict[str, str] = {}
-    for v in aula.get("visuais", []):
+    for v in [*aula.get("visuais", []), *ilustracoes(ficha.chave)]:
         por_secao[v["secao"]] = por_secao.get(v["secao"], "") + visual(aula, v)
     fig = lambda s: por_secao.get(s, "")  # noqa: E731
 
@@ -427,6 +441,16 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 <meta name="description" content="{e(descricao)}">
 <meta name="color-scheme" content="dark">
 <link rel="alternate" hreflang="{codigo}" href="{raiz}{outra}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{t("site")}">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(descricao)}">
+<meta property="og:locale" content="{t("local")}">
+<meta property="og:image" content="{SITE}assets/img/capa-{IDIOMA}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{t("capa_alt")}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{raiz}assets/img/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{raiz}assets/css/curso.css">
 </head>

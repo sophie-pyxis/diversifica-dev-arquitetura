@@ -1,0 +1,156 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "sql"
+preparo = '''
+CREATE TABLE fatura (
+    BillingPeriodStart DATE, ServiceProviderName TEXT, ServiceName TEXT,
+    ChargeCategory TEXT, BilledCost INT, EffectiveCost INT, ListCost INT
+);
+INSERT INTO fatura VALUES
+    ('2026-01-01', 'Nuvem A', 'Compromisso anual', 'Purchase', 1200, 0, 1200),
+    ('2026-01-01', 'Nuvem A', 'Computação', 'Usage', 0, 100, 140),
+    ('2026-01-01', 'Nuvem B', 'Arquivos', 'Usage', 50, 50, 50),
+    ('2026-02-01', 'Nuvem A', 'Computação', 'Usage', 0, 100, 140),
+    ('2026-02-01', 'Nuvem B', 'Arquivos', 'Usage', 50, 50, 50);
+'''
+ideia = "O FOCUS é uma especificação aberta que dá os mesmos nomes e significados às colunas de cobrança de fornecedores diferentes. Ele separa o que foi cobrado do que foi consumido, e confundir os dois muda a conclusão."
+imagine = """
+Quem viaja por três países encontra três tomadas. O aparelho é o mesmo e a energia é parecida; o que muda é o encaixe. Um adaptador universal evita levar três carregadores.
+
+Faturas de nuvem são assim. Cada fornecedor escolhe o nome das colunas, e a equipe gasta dias traduzindo antes da primeira pergunta. Um formato comum é o adaptador.
+"""
+
+[preveja]
+intro = "Em 1º de janeiro, a editora fictícia Maré pagou 1.200 à vista por um ano de computação na Nuvem A. A Nuvem B cobra os arquivos por mês. A tabela usa quatro colunas de custo do FOCUS 1.5 e deixa de fora muitas obrigatórias. Os valores são inventados."
+codigo = '''
+SELECT
+    BillingPeriodStart AS mes,
+    SUM(BilledCost) AS faturado,
+    SUM(EffectiveCost) AS efetivo
+FROM fatura
+GROUP BY BillingPeriodStart
+ORDER BY mes;
+'''
+pergunta = "Quanto custou fevereiro: 50 ou 150?"
+resposta = "Os dois números estão certos, para perguntas diferentes. A cobrança de fevereiro foi 50, porque a computação já estava paga. O consumo foi 150, porque um doze avos do compromisso, 100, foi usado naquele mês. Em janeiro a diferença é maior: 1.250 cobrados e 150 consumidos."
+
+[rodar]
+intro = "Compare as duas colunas de cada mês. A primeira segue o dinheiro que saiu. A segunda segue o uso."
+
+[[linhas]]
+n = 1
+faz = "Começa a escolher as colunas."
+porque = "A mesma consulta serve para os dois fornecedores."
+[[linhas]]
+n = 2
+faz = "Pega o início do período de cobrança."
+porque = "É a coluna que diz a qual fatura a linha pertence."
+[[linhas]]
+n = 3
+faz = "Soma o `BilledCost`, o custo faturado."
+porque = "A soma por fatura precisa bater com o valor a pagar. É a visão de caixa."
+[[linhas]]
+n = 4
+faz = "Soma o `EffectiveCost`, o custo efetivo."
+porque = "Ele espalha a compra antecipada pelos usos que ela cobriu. É a visão de quem quer saber o custo do mês."
+[[linhas]]
+n = 5
+faz = "Lê a tabela da fatura."
+porque = "As linhas da Nuvem A e da Nuvem B estão juntas."
+[[linhas]]
+n = 6
+faz = "Junta as linhas do mesmo mês."
+porque = "Sem isso, haveria um total único."
+[[linhas]]
+n = 7
+faz = "Ordena por mês."
+porque = "Deixa a leitura na ordem do calendário."
+
+[quebre]
+intro = "Alguém quer o custo do uso nos dois meses. Filtra só as linhas de uso e soma o custo faturado."
+codigo = '''
+SELECT SUM(BilledCost) AS custo_do_uso
+FROM fatura
+WHERE ChargeCategory = 'Usage';
+'''
+ler = "O resultado é 100, só os arquivos. A computação sumiu: as linhas de uso cobertas pelo compromisso têm `BilledCost` igual a 0, e a compra de 1.200 está em uma linha `Purchase`, que o filtro tirou."
+conserto = '''
+SELECT SUM(EffectiveCost) AS custo_do_uso
+FROM fatura
+WHERE ChargeCategory = 'Usage';
+'''
+porque = "Para o custo do uso, some o `EffectiveCost`: 300. Para conferir com a nota fiscal, some o `BilledCost` de **todas** as linhas, com compras, impostos, créditos e ajustes. Escolha a coluna pela pergunta e escreva no relatório qual foi usada."
+
+[agora]
+pedido = "A coluna `ListCost` traz o preço de tabela, sem desconto. Calcule, só para as linhas de uso, o total de tabela, o total efetivo e a economia em porcentagem com uma casa."
+dica = "A economia é `1 - efetivo / tabela`. Use `ROUND(..., 1)` depois de multiplicar por 100."
+solucao = '''
+SELECT
+    SUM(ListCost) AS tabela,
+    SUM(EffectiveCost) AS efetivo,
+    ROUND(100 * (1 - SUM(EffectiveCost) / SUM(ListCost)), 1) AS economia_pct
+FROM fatura
+WHERE ChargeCategory = 'Usage';
+'''
+explica = "De 380 para 300, uma economia de 21,1%. Aqui todo o compromisso foi usado. Em uma fatura real, a parte não usada aparece em linhas de uso com `CommitmentDiscountStatus` igual a `Unused`. Deixar essas linhas de fora infla a economia."
+
+[lembrar]
+resumo = "Mesmos nomes para todos os fornecedores; custo faturado para a nota, custo efetivo para o uso."
+[[lembrar.perguntas]]
+p = "O FOCUS é uma ferramenta?"
+r = "Não. É uma especificação de dados: diz que colunas existem, o que significam e que valores aceitam. A versão 1.5 saiu em 3 de dezembro de 2026."
+[[lembrar.perguntas]]
+p = "Ter os dados em FOCUS resolve a alocação?"
+r = "Não. A coluna `Tags` leva as etiquetas que existirem. Quem não etiquetou continua sem dono, agora em um formato melhor."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: finanças diz 1.250 e engenharia diz 150 para o mesmo mês. Quem errou?"
+r = "Talvez ninguém. Pergunto que coluna cada um somou. Caixa usa o faturado, custo do período usa o efetivo. Depois confiro se os dois partem das mesmas linhas e registro qual número vale para cada decisão."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS, versão 1.5 da especificação (repositório público, em inglês)"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5"
+apoia = "A versão vigente em 26 de dezembro de 2026, publicada em 3 de dezembro."
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS 1.5, coluna Effective Cost (em inglês)"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/v1.5/specification/datasets/cost_and_usage/columns/effectivecost.md"
+apoia = "O custo efetivo inclui a parte da compra que cobriu o uso e vale 0 na linha da compra que cobre outros usos."
+[[fontes]]
+tipo = "oficial"
+texto = "FOCUS 1.5, coluna Billed Cost (em inglês)"
+url = "https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/v1.5/specification/datasets/cost_and_usage/columns/billedcost.md"
+apoia = "O custo faturado é 0 no uso totalmente coberto, e a soma confere com a fatura emitida."
+[[fontes]]
+tipo = "cientifica"
+texto = "Vo e outros (2025), FinOps Agent -- A Use-Case for IT Infrastructure and Cost Optimization"
+url = "https://doi.org/10.48550/arxiv.2510.25914"
+apoia = "Dados de cobrança em formatos e taxonomias diferentes são tratados como um desafio central. É um artigo ainda sem revisão por pares. DOI 10.48550/arxiv.2510.25914."
+
+[[visuais]]
+id = "adaptador"
+secao = "imagine"
+titulo = "Três encaixes, um formato"
+como = "Ilustração. Cada tomada é um fornecedor. Os pontos amarelos são linhas de cobrança."
+alt = "Três tomadas diferentes ligadas a uma caixa chamada FOCUS, que alimenta uma tabela só"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="30" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#6aaeff" stroke-width="4"/><circle cx="50" cy="59" r="6" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="80" cy="59" r="6" fill="#22303d" stroke="none" stroke-width="2"/><rect x="165" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#34d399" stroke-width="4"/><circle cx="183" cy="50" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="217" cy="50" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><circle cx="200" cy="72" r="5.5" fill="#22303d" stroke="none" stroke-width="2"/><rect x="300" y="30" width="70" height="58" rx="10" fill="#e8edf2" stroke="#f472b6" stroke-width="4"/><rect x="318" y="48" width="8" height="20" fill="#22303d"/><rect x="344" y="48" width="8" height="20" fill="#22303d"/><path d="M65 88V128H150" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M200 88V120" fill="none" stroke="#34d399" stroke-width="4"/><path d="M335 88V128H250" fill="none" stroke="#f472b6" stroke-width="4"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M65 88V128H150"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M335 88V128H250"/></circle><rect x="150" y="112" width="100" height="52" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="3"/><text x="200" y="144" font-size="18" text-anchor="middle" fill="#facc15" font-weight="700">FOCUS</text><path d="M200 164V188" fill="none" stroke="#facc15" stroke-width="4"/><path d="M193 187h14L200 198z" fill="#facc15"/><rect x="110" y="198" width="180" height="40" rx="8" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="224" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">uma tabela só</text><text x="65" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">nuvem A</text><text x="200" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">nuvem B</text><text x="335" y="22" font-size="15" text-anchor="middle" fill="#a9b7c6">serviço C</text></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "rodar"
+titulo = "O caixa dá um salto; o consumo fica plano"
+como = "Barras por mês. Azul é o faturado; amarelo é o efetivo."
+alt = "Janeiro com 1.250 faturados e 150 efetivos; fevereiro com 50 faturados e 150 efetivos"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M14 214H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="42.0" y="50.0" width="66" height="164.0" fill="#6aaeff"/><text x="75.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">1.250</text><rect x="112.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="145.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="110.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">janeiro</text><rect x="222.0" y="207.4" width="66" height="6.6" fill="#6aaeff"/><text x="255.0" y="199.4" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">50</text><rect x="292.0" y="194.3" width="66" height="19.7" fill="#facc15"/><text x="325.0" y="186.3" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">150</text><text x="290.0" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">fevereiro</text><rect x="82" y="262" width="14" height="14" fill="#6aaeff"/><text x="104" y="275" font-size="15" text-anchor="start" fill="#e6edf3">faturado</text><rect x="226" y="262" width="14" height="14" fill="#facc15"/><text x="248" y="275" font-size="15" text-anchor="start" fill="#e6edf3">efetivo</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "lembrar"
+titulo = "A pergunta escolhe a coluna"
+como = "Matriz. Leia a linha da sua pergunta e veja a coluna marcada."
+alt = "Conferir a nota usa BilledCost; custo do mês usa EffectiveCost; medir desconto usa ListCost e EffectiveCost"
+spec = '''
+{"type": "matrix", "title": "", "represents": "a coluna de custo para cada pergunta", "width": 640, "labelWidth": 190, "rows": ["Conferir a nota", "Custo do mês", "Medir desconto"], "cols": ["BilledCost", "EffectiveCost", "ListCost"], "cells": {"Conferir a nota|BilledCost": "u", "Custo do mês|EffectiveCost": "u", "Medir desconto|EffectiveCost": "u", "Medir desconto|ListCost": "u"}, "values": {"u": "consumer"}, "legend": {"u": "use esta"}}
+'''

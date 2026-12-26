@@ -1,0 +1,206 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Alocar é dar um dono a cada custo com uma regra que qualquer pessoa consegue repetir. A conta decide primeiro, a etiqueta decide depois, e o que sobrar aparece com o nome de sem dono."
+imagine = """
+Em uma casa com vários moradores, cada um tem a sua prateleira na geladeira. O que está ali já tem dono. Nas prateleiras comuns, vale o nome escrito no pote.
+
+O problema mora no pote sem nome e naquele em que alguém escreveu um apelido. E há o leite, que é de todos e precisa de um acordo próprio.
+"""
+
+[preveja]
+intro = "**O caso.** A rede de clínicas Sabiá é fictícia. A agenda tem uma conta de nuvem só dela. Os outros sistemas dividem uma conta comum e dependem de etiqueta. Os custos são inventados."
+codigo = '''
+contas = {"conta-agenda": "agenda"}
+validos = ["agenda", "exames"]
+linhas = [
+    ("conta-agenda", None, 500),
+    ("conta-comum", "exames", 300),
+    ("conta-comum", "Exame", 120),
+    ("conta-comum", None, 80),
+]
+total = {}
+for conta, etiqueta, custo in linhas:
+    dono = contas.get(conta, etiqueta)
+    if dono not in validos:
+        dono = "sem dono"
+    total[dono] = total.get(dono, 0) + custo
+print(total)
+print(f"coberto: {1 - total['sem dono'] / sum(total.values()):.0%}")
+'''
+pergunta = "Duas linhas não têm etiqueta nenhuma. Que parte do gasto fica com dono: 42%, 80% ou 92%?"
+resposta = "São 80%. A linha de 500 não tem etiqueta, e a conta resolve sozinha. A linha `Exame` tem etiqueta, só que fora da lista combinada. Ela vai para sem dono, junto com os 80, e soma 200 de 1.000."
+
+[rodar]
+intro = "Siga a variável `dono` nas quatro voltas. Repare em qual delas a etiqueta nem é usada."
+
+[[linhas]]
+n = 1
+faz = "Liga a conta da agenda ao seu dono."
+porque = "Uma conta separada é a fronteira mais forte: não depende de alguém lembrar da etiqueta."
+[[linhas]]
+n = 2
+faz = "Lista os donos aceitos."
+porque = "Uma lista fechada evita que o mesmo time apareça com três nomes."
+[[linhas]]
+n = 3
+faz = "Abre as linhas de custo."
+porque = "Cada linha traz conta, etiqueta e valor, como em um relatório detalhado."
+[[linhas]]
+n = 4
+faz = "Um custo na conta da agenda, sem etiqueta."
+porque = "A regra da conta vai resolver."
+[[linhas]]
+n = 5
+faz = "Um custo na conta comum, com etiqueta correta."
+porque = "A conta não diz nada, então a etiqueta decide."
+[[linhas]]
+n = 6
+faz = "Uma etiqueta escrita de outro jeito."
+porque = "Maiúscula e singular bastam para virar outro texto."
+[[linhas]]
+n = 7
+faz = "Um custo sem nada."
+porque = "Acontece com recurso criado às pressas."
+[[linhas]]
+n = 9
+faz = "Começa os totais vazios."
+porque = "Cada dono entra quando aparecer."
+[[linhas]]
+n = 10
+faz = "Percorre as linhas."
+porque = "A mesma regra vale para todas."
+[[linhas]]
+n = 11
+faz = "Procura a conta; se ela não estiver no mapa, usa a etiqueta."
+porque = "A ordem é parte da regra. Trocar a ordem muda o resultado quando as duas discordam."
+[[linhas]]
+n = 12
+faz = "Confere se o dono está na lista."
+porque = "Aqui caem a etiqueta errada e a ausente."
+[[linhas]]
+n = 13
+faz = "Dá um nome ao que sobrou."
+porque = "Com nome, a sobra vira tarefa."
+[[linhas]]
+n = 14
+faz = "Soma o custo ao dono."
+porque = "Nenhuma linha é descartada, então o total bate com a fatura."
+[[linhas]]
+n = 15
+faz = "Mostra os totais."
+porque = "É o que cada área vai ler."
+[[linhas]]
+n = 16
+faz = "Mostra a parte coberta, em dinheiro."
+porque = "É a medida que diz se dá para confiar na repartição."
+
+[arquitetura]
+decisao = "A rede dá uma conta própria aos sistemas grandes ou com dados sensíveis e usa etiquetas obrigatórias na conta comum. A lista de donos é fechada e muda por pedido. O preço é administrar mais contas e recusar, às vezes, um recurso urgente por falta de etiqueta."
+validade = "Reveja a regra se o custo sem dono passar de 10% por dois meses, se um sistema da conta comum virar o maior gasto dela, ou se a empresa reorganizar as áreas. Donos devem ser times, e não pessoas, para a regra sobreviver a mudanças de equipe."
+[[arquitetura.opcoes]]
+nome = "Conta e etiqueta juntas"
+ganha = "Fronteira forte no que é grande e flexibilidade no resto."
+custa = "Duas regras para manter e uma ordem entre elas."
+motivo = "Escolhida: poucos sistemas concentram o gasto."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma conta por sistema"
+ganha = "Quase tudo já nasce com dono."
+custa = "Dezenas de contas, redes e permissões para cuidar."
+motivo = "Recusada: a equipe de plataforma tem três pessoas."
+[[arquitetura.opcoes]]
+nome = "Só etiquetas"
+ganha = "Começa em um dia."
+custa = "Depende de disciplina, e etiqueta esquecida não volta no tempo."
+motivo = "Recusada: o maior sistema ficaria à mercê de um campo vazio."
+
+[quebre]
+intro = "Para subir a cobertura, alguém tirou a lista fechada. Qualquer etiqueta passou a valer."
+codigo = '''
+linhas = [("exames", 300), ("Exame", 120), ("exame", 60)]
+total = {}
+for etiqueta, custo in linhas:
+    total[etiqueta] = total.get(etiqueta, 0) + custo
+print(f"coberto: 100%, donos: {total}")
+'''
+ler = "A cobertura chegou a 100% e a informação piorou. O mesmo sistema aparece três vezes, e quem lê a linha `exames` acha que gasta 300 em vez de 480."
+conserto = '''
+apelidos = {"Exame": "exames", "exame": "exames"}
+linhas = [("exames", 300), ("Exame", 120), ("exame", 60)]
+total = {}
+for etiqueta, custo in linhas:
+    nome = apelidos.get(etiqueta, etiqueta)
+    dono = nome if nome in ["agenda", "exames"] else "sem dono"
+    total[dono] = total.get(dono, 0) + custo
+print(f"donos: {total}")
+'''
+porque = "Uma tabela de apelidos corrige o passado sem adivinhar, e a lista fechada continua valendo para o que for novo. O conserto definitivo é recusar a etiqueta errada quando o recurso é criado."
+
+[agora]
+pedido = "A equipe comemora: 90 de 100 recursos têm etiqueta. Os 90 custam 10 cada um. Os outros 10 custam 210 cada um. Calcule a cobertura por recurso e por custo."
+dica = "Some o dinheiro dos dois grupos antes de dividir."
+solucao = '''
+pequenos, custo_pequeno = 90, 10
+outros, custo_outro = 10, 210
+custo_etiquetado = pequenos * custo_pequeno
+custo_total = custo_etiquetado + outros * custo_outro
+print(f"por recurso: {pequenos / (pequenos + outros):.0%}")
+print(f"por custo: {custo_etiquetado / custo_total:.0%}")
+'''
+explica = "São 90% dos recursos e 30% do dinheiro. Meça a cobertura por custo e comece pelos recursos caros sem dono. Dez etiquetas resolvem mais do que as noventa anteriores."
+
+[lembrar]
+resumo = "Conta primeiro, etiqueta depois, lista fechada sempre, e a sobra com nome."
+[[lembrar.perguntas]]
+p = "Conta separada ou etiqueta?"
+r = "Conta para o que também precisa de isolamento, permissão e limite próprios. Etiqueta para dividir por projeto ou área dentro da mesma conta. Muitas empresas usam as duas."
+[[lembrar.perguntas]]
+p = "Dá para etiquetar tudo?"
+r = "Não. Há cobranças que não aceitam etiqueta, como suporte e parte da rede. Elas pedem uma regra de custo comum."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você sai de 60% para 90% do custo alocado?"
+r = "Ordeno o custo sem dono do maior para o menor, resolvo o que cabe em conta própria, corrijo etiquetas antigas com uma tabela revisada e passo a recusar recurso novo sem etiqueta válida. O que não aceita etiqueta vai para a regra de custo comum."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, alocação de custos (repositório público, em inglês)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/cost-allocation.md"
+apoia = "Hierarquia de contas e etiquetas como base da repartição, e a necessidade de uma estratégia de metadados. Cópia pública de abril de 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, etiquetas de alocação de custo (em inglês)"
+url = "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html"
+apoia = "Os dois tipos de etiqueta precisam ser ativados antes de aparecer nos relatórios."
+[[fontes]]
+tipo = "cientifica"
+texto = "Drury (1998), Temporal Analysis of Information Technology Chargeback Systems"
+url = "https://doi.org/10.4018/irmj.1998040101"
+apoia = "Responsabilizar quem usa pelos custos que gera é uma prática anterior à nuvem. DOI 10.4018/irmj.1998040101."
+
+[[visuais]]
+id = "geladeira"
+secao = "imagine"
+titulo = "Potes com nome, com apelido e sem nome"
+como = "Ilustração. Em cima, potes com dono. No meio, um apelido e um pote sem nome. Embaixo, o que é de todos."
+alt = "Geladeira aberta com potes de Ana e Rui, um pote escrito rui com interrogação, um pote sem nome e o leite de todos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="70" y="14" width="260" height="226" rx="16" fill="#d5dee7" stroke="#8794a3" stroke-width="4"/><rect x="84" y="28" width="232" height="198" rx="8" fill="#22303d" stroke="#8794a3" stroke-width="2"/><rect x="84" y="92" width="232" height="5" fill="#8794a3"/><rect x="84" y="158" width="232" height="5" fill="#8794a3"/><rect x="100" y="52" width="52" height="40" rx="6" fill="#2f5f9e" stroke="#6aaeff" stroke-width="2"/><text x="126" y="78" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Ana</text><rect x="172" y="44" width="40" height="48" rx="6" fill="#2b7a5b" stroke="#34d399" stroke-width="2"/><text x="192" y="74" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Rui</text><rect x="236" y="56" width="60" height="36" rx="6" fill="#2f5f9e" stroke="#6aaeff" stroke-width="2"/><text x="266" y="80" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Ana</text><rect x="104" y="112" width="70" height="46" rx="6" fill="#5d5432" stroke="#facc15" stroke-width="2"/><text x="139" y="142" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">rui?</text><rect x="206" y="104" width="88" height="54" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="140" font-size="30" text-anchor="middle" fill="#fb8b8b" font-weight="700">?</text><rect x="110" y="176" width="180" height="40" rx="6" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="202" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">leite de todos</text></svg>
+'''
+[[visuais]]
+id = "regra"
+secao = "linhas"
+titulo = "Cada custo desce até achar um dono"
+como = "Fluxo. Leia de cima para baixo. A saída à direita acontece quando a resposta é sim."
+alt = "Duas perguntas em sequência: a conta tem dono, a etiqueta está na lista; quem não passa em nenhuma vai para sem dono"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="20" y="20" width="190" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="56.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">A conta tem dono?</text><rect x="20" y="116" width="190" height="60" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="115.0" y="152.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Etiqueta na lista?</text><rect x="20" y="212" width="190" height="60" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><text x="115.0" y="238.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Sem dono</text><text x="115.0" y="259.0" font-size="15" text-anchor="middle" fill="#c3ceda">200 de 1.000</text><path d="M115 80V114" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108 105h14L115 116z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M115 80V114"/></circle><path d="M115 176V210" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M108 201h14L115 212z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M115 176V210"/></circle><path d="M210 50H272" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M265 43v14L276 50z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M210 50H272"/></circle><path d="M210 146H272" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M265 139v14L276 146z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M210 146H272"/></circle><rect x="278" y="20" width="110" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="333.0" y="46.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Agenda</text><text x="333.0" y="67.0" font-size="15" text-anchor="middle" fill="#c3ceda">500</text><rect x="278" y="116" width="110" height="60" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="333.0" y="142.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Exames</text><text x="333.0" y="163.0" font-size="15" text-anchor="middle" fill="#c3ceda">300</text><text x="243" y="42" font-size="15" text-anchor="middle" fill="#a9b7c6">sim</text><text x="243" y="138" font-size="15" text-anchor="middle" fill="#a9b7c6">sim</text><text x="140" y="104" font-size="15" text-anchor="middle" fill="#a9b7c6">não</text><text x="140" y="200" font-size="15" text-anchor="middle" fill="#a9b7c6">não</text></svg>
+'''
+[[visuais]]
+id = "cobertura"
+secao = "agora"
+titulo = "Contar recursos esconde o dinheiro"
+como = "Barras. A parte verde tem etiqueta. Compare as duas alturas."
+alt = "Duas barras de 100 por cento: por recurso, 90 por cento com etiqueta; por custo, 30 por cento"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="70" y="30" width="90" height="18" fill="#fb8b8b"/><rect x="70" y="48" width="90" height="162" fill="#34d399"/><rect x="240" y="30" width="90" height="126" fill="#fb8b8b"/><rect x="240" y="156" width="90" height="54" fill="#34d399"/><path d="M40 210H360" fill="none" stroke="#64748b" stroke-width="2"/><text x="115" y="134" font-size="20" text-anchor="middle" fill="#14181d" font-weight="700">90%</text><text x="285" y="190" font-size="20" text-anchor="middle" fill="#14181d" font-weight="700">30%</text><text x="285" y="98" font-size="20" text-anchor="middle" fill="#14181d" font-weight="700">70%</text><text x="115" y="236" font-size="16" text-anchor="middle" fill="#e6edf3">por recurso</text><text x="285" y="236" font-size="16" text-anchor="middle" fill="#e6edf3">por custo</text><text x="200" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">verde: com etiqueta</text></svg>
+'''

@@ -1,0 +1,171 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Encerrar cedo uma iniciativa que não vai se pagar devolve gente e dinheiro para outra. A regra de parada precisa ser escrita antes de começar, quando ninguém ainda se apegou."
+imagine = """
+Uma vila começa a construir uma ponte de madeira. Na metade, abre uma estrada nova que leva ao mesmo lugar. "Já usamos sessenta tábuas", diz alguém. "Agora temos de terminar."
+
+As sessenta tábuas já foram usadas, com ponte ou sem ponte. A decisão é sobre as próximas sessenta e sobre quem ainda vai atravessar.
+"""
+
+[preveja]
+intro = "**O caso.** O Banco Alameda é fictício, com valores inventados em milhares de reais. Três iniciativas chegaram ao ponto de revisão. Cada uma traz o que já foi gasto, o que falta gastar e o benefício que ainda pode vir. O programa aplica a regra combinada: continuar se o benefício restante for pelo menos 1,2 vez o custo restante."
+codigo = '''
+iniciativas = {
+    "assistente": {"gasto": 540, "falta": 300, "beneficio": 240},
+    "portal": {"gasto": 60, "falta": 100, "beneficio": 180},
+    "relatórios": {"gasto": 400, "falta": 50, "beneficio": 90},
+}
+MARGEM = 1.2
+
+for nome, i in iniciativas.items():
+    continua = i["beneficio"] >= i["falta"] * MARGEM
+    print(nome, "-", "continuar" if continua else "encerrar", "- já gastou", i["gasto"])
+'''
+pergunta = "O assistente já consumiu 540, mais que os outros dois. Isso ajuda, atrapalha ou não entra na conta de continuar?"
+resposta = "Não entra. Para o assistente faltam 300 e viriam 240, e a regra manda encerrar. O `gasto` só aparece no texto. Os relatórios gastaram 400 e continuam, porque faltam 50 e viriam 90."
+
+[rodar]
+intro = "Procure `gasto` dentro da linha que decide. Ele não está lá."
+
+[[linhas]]
+n = 1
+faz = "Abre as iniciativas."
+porque = "A ficha é igual para todas, o que evita uma defesa sob medida."
+[[linhas]]
+n = 2
+faz = "Guarda os números do assistente."
+porque = "O piloto mostrou menos uso que o previsto, e o benefício foi revisto."
+[[linhas]]
+n = 3
+faz = "Guarda os números do portal."
+porque = "Gastou pouco e ainda promete mais do que custa."
+[[linhas]]
+n = 4
+faz = "Guarda os números dos relatórios."
+porque = "Falta pouco para entregar."
+[[linhas]]
+n = 6
+faz = "Define a margem combinada."
+porque = "O 1,2 cobre parte do otimismo das estimativas. É uma escolha, feita antes."
+[[linhas]]
+n = 8
+faz = "Percorre as iniciativas."
+porque = "A mesma regra vale para a favorita de alguém e para as outras."
+[[linhas]]
+n = 9
+faz = "Compara o benefício com o custo que falta."
+porque = "Olha para a frente. O passado é igual em qualquer das escolhas."
+[[linhas]]
+n = 10
+faz = "Mostra a decisão e o gasto."
+porque = "O gasto fica visível para a prestação de contas, sem mandar na decisão."
+
+[arquitetura]
+decisao = "O banco encerra o assistente, guarda o que foi aprendido e passa as pessoas para o portal. Quem trabalhou nele apresenta o resultado do piloto como uma entrega."
+validade = "Vale com as estimativas de hoje. Reabra se surgir um uso com evidência nova. Antes de encerrar, confira multas de contrato, dados a guardar e pessoas que dependem do piloto."
+[[arquitetura.opcoes]]
+nome = "Encerrar agora"
+ganha = "Libera 300 mil e a equipe."
+custa = "Frustração de quem construiu e trabalho para desligar com cuidado."
+motivo = "Faltam 300 para buscar 240: terminar perde 60 a mais."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Terminar porque falta pouco"
+ganha = "Evita uma conversa difícil."
+custa = "Mais 300 mil com retorno esperado de 240."
+motivo = "O argumento usa o que já foi gasto, que não volta em nenhuma das opções."
+[[arquitetura.opcoes]]
+nome = "Reduzir para um caso de uso"
+ganha = "Aproveita uma parte do que foi feito."
+custa = "Exige nova estimativa e um dono."
+motivo = "Foi avaliado, e nenhuma área tinha um caso com benefício acima do custo."
+
+[quebre]
+intro = "**O próximo passo sempre parece barato.** A regra só olha o que falta. A cada mês, a equipe diz que faltam 100 e que viriam 130. A regra aprova sempre."
+codigo = '''
+gasto = 0
+for mes in range(1, 7):
+    falta, beneficio = 100, 130
+    if beneficio >= falta * 1.2:
+        gasto += falta
+print("gasto", gasto, "para buscar", beneficio)
+'''
+ler = "O programa imprime `gasto 600 para buscar 130`. Cada decisão, sozinha, seguiu a regra. A estimativa do que falta é que nunca diminuiu, e ninguém conferiu a promessa do mês anterior."
+conserto = '''
+gasto = 0
+TETO = 250
+for mes in range(1, 7):
+    falta, beneficio = 100, 130
+    if gasto + falta > TETO:
+        print("mês", mes, "- parar e rever: passaria do teto de", TETO)
+        break
+    gasto += falta
+print("gasto", gasto)
+'''
+porque = "O teto combinado no início para a sequência em 200 e obriga uma revisão. Ignorar o passado na decisão de investir continua certo; o passado serve para outra coisa, julgar se as estimativas merecem confiança. Combine o teto, a medida e a data antes do primeiro gasto."
+
+[agora]
+pedido = "Nem todo caso é continuar ou encerrar. Faça uma função com três saídas: continuar, reduzir (quando só a parte principal se paga) e encerrar."
+dica = "Teste primeiro o conjunto inteiro. Se ele não passar, teste só a parte principal, com o custo e o benefício dela."
+solucao = '''
+def saida(tudo, principal):
+    for nome, (falta, beneficio) in [("continuar", tudo), ("reduzir", principal)]:
+        if beneficio >= falta * 1.2:
+            return nome
+    return "encerrar"
+print("portal:", saida((100, 180), (60, 120)))
+print("agenda:", saida((200, 210), (80, 150)))
+print("assistente:", saida((300, 240), (150, 100)))
+'''
+explica = "A agenda não se paga inteira, mas a parte principal passa: 150 contra 96. Existem outras saídas, como adiar até uma dependência ficar pronta ou mudar o objetivo. Cada uma precisa de dono e data."
+
+[lembrar]
+resumo = "Escreva a regra de parada antes de começar e decida pelo que falta, com um teto."
+[[lembrar.perguntas]]
+p = "O que é custo irrecuperável?"
+r = "É o que já foi gasto e não volta em nenhuma das opções. Por ser igual em todas, não ajuda a escolher entre elas."
+[[lembrar.perguntas]]
+p = "Por que definir a regra antes?"
+r = "Porque depois há orgulho, medo e carreira em jogo. Uma regra combinada antes protege quem precisa dizer que não deu certo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você encerra um projeto sem queimar as pessoas?"
+r = "Mostro a regra que todos aceitaram e os números de hoje. Separo a qualidade do trabalho do resultado da aposta, registro o que aprendemos, dou destino claro à equipe e desligo com cuidado o que alguém ainda usa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Keil (1995), Pulling the Plug: Software Project Management and the Problem of Project Escalation"
+url = "https://doi.org/10.2307/249627"
+apoia = "Estudo de caso de um projeto de tecnologia que seguia consumindo recursos sem chegar ao objetivo. Aponta uma combinação de fatores do projeto, psicológicos, sociais e organizacionais. DOI 10.2307/249627."
+[[fontes]]
+tipo = "cientifica"
+texto = "Arkes e Blumer (1985), The psychology of sunk cost"
+url = "https://doi.org/10.1016/0749-5978(85)90049-4"
+apoia = "O artigo clássico sobre o efeito do custo irrecuperável. O resumo não estava aberto; só o título e os dados da obra foram conferidos. DOI 10.1016/0749-5978(85)90049-4."
+
+[[visuais]]
+id = "ponte"
+secao = "imagine"
+titulo = "A decisão é sobre as próximas tábuas"
+como = "Ilustração. Em madeira, o que já foi feito; tracejado, o que falta."
+alt = "Uma ponte pela metade sobre um rio, uma pessoa na ponta e uma placa com interrogação"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="0" y="0" width="400" height="186" rx="0" fill="#16222e"/><rect x="0" y="110" width="70" height="76" rx="0" fill="#334155"/><rect x="330" y="110" width="70" height="76" rx="0" fill="#334155"/><path d="M70 160Q135 146 200 160T330 160" fill="none" stroke="#6aaeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="100" width="130" height="14" rx="3" fill="#8a5a35"/><path d="M90 114V150" fill="none" stroke="#8a5a35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 114V150" fill="none" stroke="#8a5a35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 114V150" fill="none" stroke="#8a5a35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M206 107H326" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><g transform="translate(168 54) scale(0.85)"><path d="M-26 52q0-28 26-28t26 28z" fill="#34d399"/><circle r="17" fill="#c68863"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#3b2417"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="228" y="56" width="56" height="34" rx="5" fill="#facc15"/><path d="M256 90v14" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="79" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">?</text><text x="120" y="34" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">já feito</text><text x="300" y="44" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">ainda falta</text><text x="200" y="214" font-size="15" text-anchor="middle" fill="#a9b7c6">quem ainda vai atravessar?</text></svg>
+'''
+[[visuais]]
+id = "resto"
+secao = "rodar"
+titulo = "Só o assistente custa mais do que ainda traz"
+como = "Barras por iniciativa. Compare o que falta gastar com o que pode vir."
+alt = "Assistente 300 contra 240, portal 100 contra 180, relatórios 50 contra 90"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><rect x="16" y="12" width="14" height="14" rx="3" fill="#fb8b8b"/><text x="36" y="25" font-size="15" text-anchor="start" fill="#fb8b8b">Falta gastar</text><rect x="206" y="12" width="14" height="14" rx="3" fill="#34d399"/><text x="226" y="25" font-size="15" text-anchor="start" fill="#34d399">Pode vir</text><text x="16" y="75" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Assistente</text><rect x="130" y="48" width="190.0" height="17" rx="4" fill="#fb8b8b"/><text x="326.0" y="62" font-size="15" text-anchor="start" fill="#fb8b8b">300</text><rect x="130" y="70" width="152.0" height="17" rx="4" fill="#34d399"/><text x="288.0" y="84" font-size="15" text-anchor="start" fill="#34d399">240</text><text x="16" y="137" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Portal</text><rect x="130" y="110" width="63.3" height="17" rx="4" fill="#fb8b8b"/><text x="199.3" y="124" font-size="15" text-anchor="start" fill="#fb8b8b">100</text><rect x="130" y="132" width="114.0" height="17" rx="4" fill="#34d399"/><text x="250.0" y="146" font-size="15" text-anchor="start" fill="#34d399">180</text><text x="16" y="199" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">Relatórios</text><rect x="130" y="172" width="31.7" height="17" rx="4" fill="#fb8b8b"/><text x="167.7" y="186" font-size="15" text-anchor="start" fill="#fb8b8b">50</text><rect x="130" y="194" width="57.0" height="17" rx="4" fill="#34d399"/><text x="193.0" y="208" font-size="15" text-anchor="start" fill="#34d399">90</text><text x="200" y="246" font-size="15" text-anchor="middle" fill="#a9b7c6">milhares de reais daqui para a frente</text></svg>
+'''
+[[visuais]]
+id = "teto"
+secao = "quebre"
+titulo = "Sem teto, cada mês parece o último"
+como = "Degraus. O gasto acumulado sobe 100 por mês; a linha é o teto."
+alt = "Gasto de 100 a 600 em seis meses, com teto em 250 cruzado no terceiro mês"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="40" y="165" width="44" height="25" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="62" y="184" font-size="15" text-anchor="middle" fill="#34d399">100</text><text x="62" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><rect x="96" y="140" width="44" height="50" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="118" y="184" font-size="15" text-anchor="middle" fill="#34d399">200</text><text x="118" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><rect x="152" y="115" width="44" height="75" rx="3" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="174" y="184" font-size="15" text-anchor="middle" fill="#fb8b8b">300</text><text x="174" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">3</text><rect x="208" y="90" width="44" height="100" rx="3" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="230" y="184" font-size="15" text-anchor="middle" fill="#fb8b8b">400</text><text x="230" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><rect x="264" y="65" width="44" height="125" rx="3" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="286" y="184" font-size="15" text-anchor="middle" fill="#fb8b8b">500</text><text x="286" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">5</text><rect x="320" y="40" width="44" height="150" rx="3" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="342" y="184" font-size="15" text-anchor="middle" fill="#fb8b8b">600</text><text x="342" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><path d="M30 127.5H384" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="34" y="118" font-size="15" text-anchor="start" fill="#facc15" font-weight="700">teto 250</text><text x="200" y="230" font-size="15" text-anchor="middle" fill="#a9b7c6">mês</text></svg>
+'''

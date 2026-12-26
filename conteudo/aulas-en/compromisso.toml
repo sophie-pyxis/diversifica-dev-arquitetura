@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A usage commitment trades flexibility for price: you pay what you promised, used or not. The best level is usually close to the floor of your consumption, well below the peak."
+imagine = """
+A monthly bus pass costs less than a ticket every day, for someone who travels nearly every day. Someone who works from home most of the week pays for the days spent at home.
+
+The pass does not take the bus for you. It is a promise to pay, and the discount only exists on the days you get on board.
+"""
+
+[preveja]
+intro = "**The case.** The fictional community radio High Tide broadcasts live in the evening. The list shows how many servers it uses at eight moments of the day. The supplier gives 30% off a quantity promised for every hour. Each server costs 1 per moment, at full price. The numbers are made up."
+codigo = '''
+usage = [4, 4, 4, 6, 10, 10, 8, 5]
+discount = 0.30
+def cost(commitment):
+    fixed = commitment * (1 - discount) * len(usage)
+    excess = sum(max(0, u - commitment) for u in usage)
+    return fixed + excess
+for c in [0, 4, 6, 10]:
+    covered = sum(min(u, c) for u in usage)
+    print(f"{c}: cost {cost(c):.1f}, coverage {covered / sum(usage):.0%}")
+'''
+pergunta = "Which promise is cheapest: 4, 6 or 10 servers?"
+resposta = "The promise of 4, with a cost of 41.4 and 63% coverage. Promising 10 covers 100% of the usage and costs 56, more than promising nothing, which costs 51. High coverage is not a goal: it is only worth having when what was promised gets used."
+
+[rodar]
+intro = "Read the two columns together. Coverage always rises; cost falls and then rises again."
+
+[[linhas]]
+n = 1
+faz = "Stores the usage at eight moments of the day."
+porque = "The floor is 4 and the peak is 10. The distance between them decides the purchase."
+[[linhas]]
+n = 2
+faz = "Stores the discount."
+porque = "A larger discount tolerates more idle time."
+[[linhas]]
+n = 3
+faz = "Creates the cost function for one level of promise."
+porque = "It lets you test levels before signing."
+[[linhas]]
+n = 4
+faz = "Works out the fixed part."
+porque = "It is charged at every moment, including in the middle of the night."
+[[linhas]]
+n = 5
+faz = "Adds up the usage above the promise."
+porque = "This excess pays full price. The `max` stops spare capacity in one hour from making up for a shortage in another."
+[[linhas]]
+n = 6
+faz = "Returns the sum of the two parts."
+porque = "It is the bill that arrives."
+[[linhas]]
+n = 7
+faz = "Tests four levels."
+porque = "Zero is the honest comparison: promising nothing."
+[[linhas]]
+n = 8
+faz = "Adds up the usage covered by the promise."
+porque = "Coverage is measured on usage, hour by hour."
+[[linhas]]
+n = 9
+faz = "Shows level, cost and coverage."
+porque = "Apart, each number misleads. Together, they show the right point."
+
+[arquitetura]
+decisao = "The radio promises 4 servers per hour, for one year, and leaves the evening at full price. The price is being tied to that floor for twelve months and paying more during the live hours."
+validade = "Review it if utilisation of the promise falls below 90% for a month, if there is a plan to change systems before the fifth month, or three months before it ends. With another discount, redo the sum: the cut-off point moves."
+[[arquitetura.opcoes]]
+nome = "Promise 4 for one year"
+ganha = "The lowest cost, with the promise always used."
+custa = "Twelve months tied to the floor."
+motivo = "Chosen: the floor has been stable for a year."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Promise 10 and cover everything"
+ganha = "No hour at full price."
+custa = "Costs 56, more than promising nothing."
+motivo = "Rejected: it pays for idle servers at night."
+[[arquitetura.opcoes]]
+nome = "Promise nothing"
+ganha = "Freedom to change tomorrow."
+custa = "9.6 more a day."
+motivo = "Rejected: no change is planned before the fifth month."
+
+[quebre]
+intro = "The team decides to promise the average usage, which looks balanced."
+codigo = '''
+usage = [4, 4, 4, 6, 10, 10, 8, 5]
+def cost(c):
+    return c * 0.7 * len(usage) + sum(max(0, u - c) for u in usage)
+average = round(sum(usage) / len(usage))
+print(f"promise {average}: {cost(average):.1f}")
+'''
+ler = "The cost is 43.6, above the 41.4 of level 4. The average blends full and empty hours, and the supplier does not: spare capacity at dawn does not cover the evening."
+conserto = '''
+usage = [4, 4, 4, 6, 10, 10, 8, 5]
+def cost(c):
+    return c * 0.7 * len(usage) + sum(max(0, u - c) for u in usage)
+best = min(range(max(usage) + 1), key=cost)
+print(f"promise {best}: {cost(best):.1f}")
+'''
+porque = "Test the levels against hourly usage. There is a rule behind it: with a 30% discount, one more server in the promise only pays off if it is used in more than 70% of the hours. The fifth server is used in 5 out of 8, or 62.5%, and stays out."
+
+[agora]
+pedido = "The radio promises 4 servers for twelve months. It may change systems and start using only 2. Compare the cost with and without the promise if the change comes after 3, 5 or 6 months. Use 1 per server per month."
+dica = "With the promise, the cost does not depend on the date. Without it, it is 4 a month before the change and 2 after."
+solucao = '''
+term = 12
+committed = 4 * 0.7 * term
+for exit_month in [3, 5, 6]:
+    without = 4 * exit_month + 2 * (term - exit_month)
+    print(f"leaves in month {exit_month}: with promise {committed:.1f}, without promise {without}")
+'''
+explica = "With the promise it is 33.6 in every case. Without it, 30, 34 or 36. If the change comes in month 3, promising loses money; from month 5 onwards, it pays off. Before signing, ask whoever plans the architecture what will change during the contract."
+
+[lembrar]
+resumo = "Promise the floor hour by hour, check what will change during the term and follow how much of the promise is used."
+[[lembrar.perguntas]]
+p = "What is the difference between coverage and utilisation?"
+r = "Coverage is the part of the usage that gets the discount. Utilisation is the part of the promise that was used. Promising 10 gives 100% on the first and 64% on the second."
+[[lembrar.perguntas]]
+p = "What does AWS call Savings Plans?"
+r = "A commitment to usage, measured per hour, for one or three years, in exchange for a lower price. The Compute type applies across instance families, sizes and Regions. Checked on 26 December 2026."
+[[lembrar.perguntas]]
+p = "In an interview: the tool recommends 95% coverage. Do you buy?"
+r = "Only after looking at hourly usage, planned changes and the term. The recommendation looks backwards. I buy in instalments with different end dates, so that one mistake does not last three years."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, commitment based discounts (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/manage-commitment-based-discounts.md"
+apoia = "Centralised purchasing, with input from technology and finance, and alerts when utilisation falls. Public copy from April 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What are Savings Plans?"
+url = "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+apoia = "Terms of one or three years, hourly measurement and payment options."
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang, Li and Liang (2013), To Reserve or Not to Reserve: Optimal Online Multi-Instance Acquisition in IaaS Clouds"
+url = "https://doi.org/10.48550/arxiv.1305.5608"
+apoia = "Combining reserved and on-demand use without knowing the future, with a mathematical bound on the cost of being wrong. DOI 10.48550/arxiv.1305.5608."
+
+[[visuais]]
+id = "passe"
+secao = "imagine"
+titulo = "A day with no trip was paid for too"
+como = "Illustration. Each square is a day of the pass. Green ones have a trip; dashed ones do not."
+alt = "A bus pass with fourteen days: five with a person on board and nine empty"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="14" y="16" width="372" height="166" rx="12" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="42" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">monthly pass: all paid</text><rect x="32" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(54 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="81" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(103 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="130" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="152" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="179" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(201 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="228" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="277" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="299" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="326" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="348" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="32" y="114" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(54 124) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="81" y="114" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(103 124) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="130" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="152" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="179" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="201" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="228" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="277" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="299" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="326" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="348" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><text x="200" y="212" font-size="16" text-anchor="middle" fill="#a9b7c6">the empty days cost money too</text></svg>
+'''
+[[visuais]]
+id = "horas"
+secao = "rodar"
+titulo = "The promise of 4 is used all day long"
+como = "Bars by moment of the day. Green gets the discount. Blue, above the line, pays full price."
+alt = "Usage of 4, 4, 4, 6, 10, 10, 8 and 5 servers, with a promise line at 4"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M30 214H390" fill="none" stroke="#64748b" stroke-width="2"/><rect x="36" y="146" width="36" height="68" fill="#34d399"/><text x="54" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="54" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">0h</text><rect x="80" y="146" width="36" height="68" fill="#34d399"/><text x="98" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="98" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">3h</text><rect x="124" y="146" width="36" height="68" fill="#34d399"/><text x="142" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="142" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">6h</text><rect x="168" y="146" width="36" height="68" fill="#34d399"/><rect x="168" y="112" width="36" height="34" fill="#6aaeff"/><text x="186" y="104" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">6</text><text x="186" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">9h</text><rect x="212" y="146" width="36" height="68" fill="#34d399"/><rect x="212" y="44" width="36" height="102" fill="#6aaeff"/><text x="230" y="36" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">10</text><text x="230" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">12h</text><rect x="256" y="146" width="36" height="68" fill="#34d399"/><rect x="256" y="44" width="36" height="102" fill="#6aaeff"/><text x="274" y="36" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">10</text><text x="274" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">15h</text><rect x="300" y="146" width="36" height="68" fill="#34d399"/><rect x="300" y="78" width="36" height="68" fill="#6aaeff"/><text x="318" y="70" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><text x="318" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">18h</text><rect x="344" y="146" width="36" height="68" fill="#34d399"/><rect x="344" y="129" width="36" height="17" fill="#6aaeff"/><text x="362" y="121" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><text x="362" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">21h</text><path d="M26 146H394" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><rect x="24" y="258" width="14" height="14" fill="#34d399"/><text x="44" y="271" font-size="15" text-anchor="start" fill="#e6edf3">covered</text><rect x="150" y="258" width="14" height="14" fill="#6aaeff"/><text x="170" y="271" font-size="15" text-anchor="start" fill="#e6edf3">full price</text><path d="M286 265H312" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><text x="320" y="271" font-size="15" text-anchor="start" fill="#e6edf3">promise</text></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "rodar"
+titulo = "Cost falls down to the floor and then rises"
+como = "Bars. Each one is a level of promise. Look for the shortest."
+alt = "No promise costs 51; with 4, 41.4; with 6, 43.6; with 10, 56"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 186H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="36.0" y="62.1" width="58" height="123.9" fill="#6aaeff"/><text x="65.0" y="54.1" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">51.0</text><text x="65.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><rect x="126.0" y="85.5" width="58" height="100.5" fill="#34d399"/><text x="155.0" y="77.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">41.4</text><text x="155.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><rect x="216.0" y="80.1" width="58" height="105.9" fill="#6aaeff"/><text x="245.0" y="72.1" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">43.6</text><text x="245.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><rect x="306.0" y="50.0" width="58" height="136.0" fill="#fb8b8b"/><text x="335.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">56.0</text><text x="335.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="200" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">servers promised per hour</text></svg>
+'''

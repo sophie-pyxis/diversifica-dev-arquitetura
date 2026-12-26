@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cost of delay is what you lose each week without the delivery. Divided by duration, it tells you who goes first in the queue. That ratio is WSJF (weighted shortest job first), and it is worth as much as the numbers you put in."
+imagine = """
+At the stationer's, three people are waiting for the only photocopier. One wants 1 page, another has 4 minutes of copying and the last has half an hour. If the half-hour job goes first, the other two wait for it.
+
+Letting through whoever is quick and in a hurry reduces the total wait, without buying another machine.
+"""
+
+[preveja]
+intro = "**The case.** Sunflower Stores is fictional and has a single team. For each job, it estimated how much is lost per week of waiting, in thousands of pounds, and how many weeks the job takes. Invented numbers. `cost` adds up what is lost until the last delivery."
+codigo = '''
+from itertools import permutations
+
+jobs = {"delivery": (80, 4), "accounts": (40, 8), "coupon": (30, 1)}
+
+def cost(order):
+    week = total = 0
+    for name in order:
+        loss, duration = jobs[name]
+        week += duration
+        total += loss * week
+    return total
+
+by_loss = sorted(jobs, key=lambda n: -jobs[n][0])
+by_ratio = sorted(jobs, key=lambda n: -jobs[n][0] / jobs[n][1])
+print(by_loss, cost(by_loss))
+print(by_ratio, cost(by_ratio))
+print("lowest possible:", min(cost(o) for o in permutations(jobs)))
+'''
+pergunta = "The coupon has the smallest loss per week: 30. Where does it land when the shop orders by the ratio: first, second or third?"
+resposta = "First. Its ratio is 30 ÷ 1 = 30, against 20 for delivery and 5 for accounts. The order by ratio costs 950, against 1,190 for the order by loss, and none of the six orders costs less."
+
+[rodar]
+intro = "Compare the two totals and then the last line. The computer tried every order and confirmed the one given by the ratio."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that generates every order."
+porque = "Three jobs give six orders, few enough to check one by one."
+[[linhas]]
+n = 3
+faz = "Stores the loss per week and the duration."
+porque = "These are the two inputs. Whoever controls them controls the queue."
+[[linhas]]
+n = 5
+faz = "Creates the sum for one order."
+porque = "The same yardstick works for any queue."
+[[linhas]]
+n = 6
+faz = "Sets the calendar and the total to zero."
+porque = "The two move forward together."
+[[linhas]]
+n = 7
+faz = "Goes through the jobs in the order received."
+porque = "There is a single team, so one starts when the other ends."
+[[linhas]]
+n = 8
+faz = "Takes the loss and the duration."
+porque = "The loss is in pounds per week, the duration in weeks."
+[[linhas]]
+n = 9
+faz = "Moves the calendar forward."
+porque = "A job stops costing money only when it is finished."
+[[linhas]]
+n = 10
+faz = "Adds the loss up to the week of delivery."
+porque = "Whoever is at the end of the queue collects the wait of all those before."
+[[linhas]]
+n = 11
+faz = "Returns the total."
+porque = "This is the number the queue wants to reduce."
+[[linhas]]
+n = 13
+faz = "Orders by the largest loss."
+porque = "It is the intuitive choice: what hurts most goes first."
+[[linhas]]
+n = 14
+faz = "Orders by the loss divided by the duration."
+porque = "This is WSJF: how much the shop stops losing per week of team time."
+[[linhas]]
+n = 15
+faz = "Shows the first order and its cost."
+porque = "1,190: the one-week coupon waited twelve."
+[[linhas]]
+n = 16
+faz = "Shows the second."
+porque = "950, with the same work and the same team."
+[[linhas]]
+n = 17
+faz = "Looks for the lowest cost among all the orders."
+porque = "It checks the rule instead of trusting it."
+
+[quebre]
+intro = "**The wrong input.** Someone on the team used effort in place of duration. The dashboard needs 6 weeks of work, done by 3 people at the same time. Search needs 4, done by one person."
+codigo = '''
+jobs = {"dashboard": (30, 6, 3), "search": (40, 4, 1)}
+queue = sorted(jobs, key=lambda n: -jobs[n][0] / jobs[n][1])
+week = total = 0
+for name in queue:
+    loss, effort, people = jobs[name]
+    week += effort / people
+    total += loss * week
+print(queue, total)
+'''
+ler = """
+The queue starts with search and costs 340. It looks reasonable: 40 ÷ 4 = 10, against 30 ÷ 6 = 5 for the dashboard.
+
+But the dashboard takes up the calendar for 2 weeks, not 6. What delays the others is how long the queue is held up. Dividing by effort measures the cost of the team, and the question here was about waiting.
+"""
+conserto = '''
+jobs = {"dashboard": (30, 6, 3), "search": (40, 4, 1)}
+queue = sorted(jobs, key=lambda n: -jobs[n][0] / (jobs[n][1] / jobs[n][2]))
+week = total = 0
+for name in queue:
+    loss, effort, people = jobs[name]
+    week += effort / people
+    total += loss * week
+print(queue, total)
+'''
+porque = "With the right duration, the dashboard rises to 15 and goes first. The total falls to 300. Before arguing about the order, ask where each number came from and what unit it is in."
+
+[agora]
+pedido = "A legal change has arrived: 3 weeks of work, no loss until week 5 and a fine of 1,000 if it finishes after that. By the ratio, it comes last. Find the cheapest order."
+dica = "Add the fine inside the function when `name` is the legal job and the week is past 5. Then look for the lowest cost in `permutations`."
+solucao = '''
+from itertools import permutations
+
+jobs = {"delivery": (80, 4), "accounts": (40, 8), "coupon": (30, 1), "law": (0, 3)}
+
+def cost(order):
+    week = total = 0
+    for name in order:
+        loss, duration = jobs[name]
+        week += duration
+        total += loss * week + (1000 if name == "law" and week > 5 else 0)
+    return total
+
+by_ratio = ("coupon", "delivery", "accounts", "law")
+print("by ratio:", cost(by_ratio))
+best = min(permutations(jobs), key=cost)
+print("best:", best, cost(best))
+'''
+explica = "By the ratio, the total is 1,950. The best order puts the law second and costs 1,310. WSJF assumes the same loss every week; a fixed deadline breaks that assumption. An obligation with a date comes in as a constraint, before any score."
+
+[lembrar]
+resumo = "Divide the loss per week by the duration, be wary of the inputs and treat a fixed deadline as a constraint."
+[[lembrar.perguntas]]
+p = "Why does the highest cost of delay not always go first?"
+r = "Because it may occupy the team for a long time and make short jobs wait. The ratio takes both sides into account."
+[[lembrar.perguntas]]
+p = "What can the ratio not see?"
+r = "Fixed deadlines, dependencies between jobs and losses that change over time. It also assumes a single queue."
+[[lembrar.perguntas]]
+p = "In an interview: how do you challenge a finished WSJF?"
+r = "I ask where the loss came from, what unit the duration is in and who estimated it. I set apart anything with a legal date, check dependencies and test whether the order changes with nearby estimates. Then I talk about order."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Smith (1956), Various optimizers for single-stage production"
+url = "https://doi.org/10.1002/nav.3800030106"
+apoia = "The 1956 study of rules for ordering jobs through a single production stage. No abstract is available; the lesson checks the rule by trying every order. DOI 10.1002/nav.3800030106."
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A Proof for the Queuing Formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "A mathematical result linking the number waiting, the arrival rate and the time in the system. It helps you think about a queue, but does not set its order. DOI 10.1287/opre.9.3.383."
+
+[[visuais]]
+id = "fila"
+secao = "imagine"
+titulo = "Quick jobs first shorten everyone's wait"
+como = "Illustration. Three people queue for the photocopier. The pile at their feet shows the size of the job."
+alt = "A photocopier and three people in a queue, with small, medium and large piles of paper"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="196" width="400" height="54" rx="0" fill="#17202c"/><rect x="22" y="96" width="96" height="100" rx="8" fill="#334155"/><rect x="34" y="82" width="72" height="18" rx="4" fill="#475569"/><rect x="38" y="112" width="64" height="10" rx="3" fill="#0f1419"/><circle cx="100" cy="134" r="5" fill="#34d399"/><g class="move"><rect x="48" y="116" width="44" height="26" rx="2" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 22;0 0" dur="2s" repeatCount="indefinite"/></g><g transform="translate(180 130) scale(1)"><path d="M-26 52q0-28 26-28t26 28z" fill="#34d399"/><circle r="17" fill="#c98a5e"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(260 130) scale(1)"><path d="M-26 52q0-28 26-28t26 28z" fill="#6aaeff"/><circle r="17" fill="#5b3a29"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(340 130) scale(1)"><path d="M-26 52q0-28 26-28t26 28z" fill="#f472b6"/><circle r="17" fill="#8d5a3b"/><path d="M-17 -2q0-18 17-18t17 18q-8-9-17-9t-17 9z" fill="#1f1410"/><circle cx="-6" cy="2" r="2" fill="#14181d"/><circle cx="6" cy="2" r="2" fill="#14181d"/><path d="M-6 9q6 4 12 0" fill="none" stroke="#14181d" stroke-width="2" stroke-linecap="round"/></g><rect x="163" y="194" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="243" y="194" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="243" y="190" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="243" y="186" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="243" y="182" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="243" y="178" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="194" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="190" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="186" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="182" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="178" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="174" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="170" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="166" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="162" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="158" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="154" width="34" height="3" rx="0" fill="#94a3b8"/><rect x="323" y="150" width="34" height="3" rx="0" fill="#e6edf3"/><rect x="323" y="146" width="34" height="3" rx="0" fill="#94a3b8"/><text x="180" y="220" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">1 page</text><text x="260" y="220" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">4 min</text><text x="340" y="220" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">30 min</text><text x="180" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">goes now</text><text x="260" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">then</text><text x="340" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">last</text></svg>
+'''
+[[visuais]]
+id = "ordens"
+secao = "rodar"
+titulo = "The same team, the same work, 240 less"
+como = "Calendar. The width is how long each job takes. The total is what was lost by waiting."
+alt = "By ratio: coupon, delivery, accounts, cost 950. By loss: delivery, accounts, coupon, cost 1,190"
+svg = '''
+<svg viewBox="0 0 400 212" font-family="system-ui"><rect width="400" height="212" fill="#0f1419"/><text x="16" y="30" font-size="15" text-anchor="start" fill="#a9b7c6">by ratio</text><text x="384" y="30" font-size="16" text-anchor="end" fill="#34d399" font-weight="700">cost 950</text><rect x="16" y="40" width="26" height="36" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="42" y="40" width="104" height="36" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="94.0" y="64" font-size="15" text-anchor="middle" fill="#e6edf3">delivery</text><rect x="146" y="40" width="208" height="36" rx="4" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="250.0" y="64" font-size="15" text-anchor="middle" fill="#e6edf3">accounts</text><text x="16" y="120" font-size="15" text-anchor="start" fill="#a9b7c6">by loss</text><text x="384" y="120" font-size="16" text-anchor="end" fill="#fb8b8b" font-weight="700">cost 1,190</text><rect x="16" y="130" width="104" height="36" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="68.0" y="154" font-size="15" text-anchor="middle" fill="#e6edf3">delivery</text><rect x="120" y="130" width="208" height="36" rx="4" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="224.0" y="154" font-size="15" text-anchor="middle" fill="#e6edf3">accounts</text><rect x="328" y="130" width="26" height="36" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><rect x="16" y="186" width="14" height="14" rx="3" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="38" y="198" font-size="15" text-anchor="start" fill="#e6edf3">coupon, 1 week</text></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "agora"
+titulo = "A fixed deadline does not fit in the ratio"
+como = "Bars. The total cost of each order, fine included."
+alt = "By the ratio 1,950; with the law second 1,310"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "the cost of two orders", "x": ["Law last", "Law second"], "series": [{"name": "Cost", "values": [1950, 1310]}]}'''

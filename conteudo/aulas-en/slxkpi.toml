@@ -1,0 +1,178 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Each acronym exists for a decision. The SLI measures, the SLO says when the team changes priority, the SLA says when the company owes the customer something, and the KPI says whether the business is doing well."
+imagine = """
+At the stop, you check your watch when the bus arrives. That note is the measurement. The depot agrees among its own people that 95 in every 100 buses arrive on time, and changes the rota when it falls short.
+
+The contract with the city is less demanding and carries a penalty. And the council wants to know something else: are more people taking the bus?
+"""
+
+[preveja]
+intro = "**The case.** Ticket Now, which sells bus tickets by phone, is fictional, with invented numbers. Over four weeks 200,000 valid requests arrived and 1,300 failed. The internal target is 99.5% success. The contract with the bus companies promises 99.0%, with a discount on the invoice if it falls short."
+codigo = '''
+requests = 200_000
+failures = 1_300
+SLO = 99.5
+SLA = 99.0
+
+sli = 100 * (requests - failures) / requests
+allowed = requests * (100 - SLO) / 100
+print("SLI:", sli)
+print("failures allowed:", allowed, "- used:", f"{failures / allowed:.0%}")
+print("SLO:", "met" if sli >= SLO else "pause new features and stabilise")
+print("SLA:", "met" if sli >= SLA else "give the discount")
+'''
+pergunta = "With 1,300 failures in 200,000, what happens: nothing, only the team acts, or the team acts and the customer gets a discount?"
+resposta = "Only the team acts. Success was 99.35%: below the 99.5% internal target and above the 99.0% in the contract. The gap between the two numbers gave time to act before owing money."
+
+[rodar]
+intro = "One measure, 99.35, feeds two decisions. Compare the last two lines."
+
+[[linhas]]
+n = 1
+faz = "Stores the valid requests."
+porque = "The definition of valid is part of the measure: internal tests stay out."
+[[linhas]]
+n = 2
+faz = "Stores the failures."
+porque = "This needs a definition too: an error, a delay or a wrong answer."
+[[linhas]]
+n = 3
+faz = "Sets the internal target."
+porque = "Those who run the product and those who operate it agree it together."
+[[linhas]]
+n = 4
+faz = "Sets the promise in the contract."
+porque = "It is a business and legal decision, with technical support."
+[[linhas]]
+n = 6
+faz = "Works out the success percentage."
+porque = "This is the SLI, the service level indicator."
+[[linhas]]
+n = 7
+faz = "Works out how many failures fit the target."
+porque = "This is the error budget: 0.5% of 200,000."
+[[linhas]]
+n = 8
+faz = "Shows the measure."
+porque = "99.35."
+[[linhas]]
+n = 9
+faz = "Shows the budget and how much was used."
+porque = "1,300 out of 1,000 is 130%."
+[[linhas]]
+n = 10
+faz = "Decides by the internal target."
+porque = "The action was agreed beforehand, so it does not depend on the mood of the day."
+[[linhas]]
+n = 11
+faz = "Decides by the contract."
+porque = "The consequence is financial and involves another company."
+
+[arquitetura]
+decisao = "Ticket Now uses 99.5% as its internal target and 99.0% in the contract. When the error budget runs out, the team swaps new features for stability until the measure recovers."
+validade = "It holds for today's volume and technology. Review it when customers complain while the target is met, or when nobody notices while it is missed."
+[[arquitetura.opcoes]]
+nome = "Internal target stricter than the contract"
+ganha = "There is time to act before the penalty."
+custa = "Some new features wait."
+motivo = "The gap turns a warning into action."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The same number in both"
+ganha = "One sum to explain."
+custa = "The team discovers the problem together with the penalty."
+motivo = "There is no warning before the consequence."
+[[arquitetura.opcoes]]
+nome = "Promise 100%"
+ganha = "It sounds good in a proposal."
+custa = "No failure allowed; every change becomes a risk."
+motivo = "The customer also depends on the network and on their own phone, and the cost rises steeply."
+
+[quebre]
+intro = "**The average of averages.** Someone works out the success of each day and takes the average. On a Sunday with few requests, half of them failed."
+codigo = '''
+days = [(10_000, 10), (10_000, 10), (10_000, 10), (100, 50)]
+rates = [100 * (total - failures) / total for total, failures in days]
+print([round(r, 1) for r in rates])
+print("success:", round(sum(rates) / len(rates), 2))
+'''
+ler = "The program shows `success: 87.43`. It looks like a disaster, but only 80 of 30,100 requests failed. Sunday, with 100 requests, weighed as much as a day of 10,000."
+conserto = '''
+days = [(10_000, 10), (10_000, 10), (10_000, 10), (100, 50)]
+total = sum(t for t, _ in days)
+failures = sum(f for _, f in days)
+print("success:", round(100 * (total - failures) / total, 2))
+'''
+porque = "Adding everything before dividing gives 99.73. Each request weighs the same. The bad Sunday still deserves attention: the half that failed may be a serious fault at a quiet time. Show it alongside, without bending the main measure."
+
+[agora]
+pedido = "Test four results: 99.7, 99.3, 98.8 and 99.5. Say who acts in each: nobody, the team, or the team and the legal department."
+dica = "Start with the contract, which is the larger consequence. Hitting the target exactly counts as met."
+solucao = '''
+def who_acts(sli):
+    if sli < 99.0:
+        return "team and legal"
+    if sli < 99.5:
+        return "team"
+    return "nobody"
+for sli in [99.7, 99.3, 98.8, 99.5]:
+    print(sli, "-", who_acts(sli))
+'''
+explica = "Only 98.8 involves the contract. The KPI is missing: tickets sold per active customer, for example. It may fall with every level met, because the price went up or a route changed. Each acronym answers its own question."
+
+[lembrar]
+resumo = "An SLI measures, an SLO shifts the team's priority, an SLA brings a contract consequence and a KPI speaks of the business."
+[[lembrar.perguntas]]
+p = "How do you tell an SLO from an SLA?"
+r = "Ask what happens if the number is missed. If there is a consequence agreed with the customer, it is an SLA."
+[[lembrar.perguntas]]
+p = "What is the error budget for?"
+r = "For deciding. While some is left, the team can risk changes; when it runs out, stability comes first."
+[[lembrar.perguntas]]
+p = "In an interview: every SLO is green and customers complain. What do you do?"
+r = "I question the measure. I check whether the SLI follows what people feel, such as the whole journey on the phone, and whether a small group vanishes in the total. I adjust the indicator before tightening the target."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mogul and Wilkes (2019), Nines are Not Enough: Meaningful Metrics for Clouds"
+url = "https://doi.org/10.1145/3317550.3321432"
+apoia = "A paper on how hard it is to define SLOs in the cloud. It proposes service expectations and customer behaviour expectations, with the risk shared. DOI 10.1145/3317550.3321432."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Site Reliability Engineering: Service Level Objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "Defines SLI, SLO and SLA and suggests the question that separates the last two: what happens if the target is not met?"
+[[fontes]]
+tipo = "oficial"
+texto = "Google, The Site Reliability Workbook: Implementing SLOs"
+url = "https://sre.google/workbook/implementing-slos/"
+apoia = "Shows how to work out the error budget and names a four-week rolling window as a good general-purpose interval."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "The watch measures; the depot and the city decide"
+como = "Illustration. The bus's arrival is measured at the stop."
+alt = "A bus arriving at a stop with a clock"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="0" y="0" width="400" height="182" rx="0" fill="#16222e"/><rect x="0" y="152" width="400" height="30" rx="0" fill="#263238"/><g class="move"><rect x="24" y="72" width="176" height="78" rx="10" fill="#6aaeff"/><rect x="36" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="76" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="116" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="158" y="84" width="30" height="58" rx="4" fill="#0f1419"/><circle cx="64" cy="152" r="14" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><circle cx="152" cy="152" r="14" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><circle cx="286" cy="70" r="34" fill="#0f1419" stroke="#facc15" stroke-width="4"/><path d="M286 70V46M286 70h18" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M348 152V66" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="332" y="42" width="34" height="28" rx="5" fill="#34d399"/><text x="349" y="62" font-size="17" text-anchor="middle" fill="#0f1419" font-weight="700">P</text><text x="110" y="44" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">arrival</text><text x="286" y="134" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">measure</text><text x="200" y="212" font-size="15" text-anchor="middle" fill="#a9b7c6">one measure, different decisions</text></svg>
+'''
+[[visuais]]
+id = "faixa"
+secao = "rodar"
+titulo = "99.35 landed in the gap between target and contract"
+como = "Success ruler. Right of the green line, all is well; left of the red one, a discount is due."
+alt = "Contract at 99.0, measure at 99.35 and target at 99.5"
+svg = '''
+<svg viewBox="0 0 400 196" font-family="system-ui"><rect width="400" height="196" fill="#0f1419"/><rect x="20" y="80" width="80" height="30" rx="4" fill="#3f2529"/><rect x="100" y="80" width="150" height="30" rx="0" fill="#3d3517"/><rect x="250" y="80" width="130" height="30" rx="4" fill="#173a30"/><path d="M100 66V124" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 66V124" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="205" cy="95" r="10" fill="#facc15"/><text x="100" y="54" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">SLA 99.0</text><text x="290" y="54" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">SLO 99.5</text><text x="205" y="146" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">SLI 99.35</text><text x="175" y="180" font-size="15" text-anchor="middle" fill="#a9b7c6">in the gap: the team acts</text></svg>
+'''
+[[visuais]]
+id = "siglas"
+secao = "agora"
+titulo = "Four acronyms, four decisions"
+como = "Cards. Each acronym carries the decision it supports."
+alt = "SLI measures, SLO shifts priority, SLA triggers the contract, KPI guides the business"
+svg = '''
+<svg viewBox="0 0 400 196" font-family="system-ui"><rect width="400" height="196" fill="#0f1419"/><rect x="14" y="14" width="178" height="76" rx="10" fill="#3d3517" stroke="#facc15" stroke-width="2"/><text x="103.0" y="49.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLI</text><text x="103.0" y="69.0" font-size="15" text-anchor="middle" fill="#b9c5d2">measures the service</text><rect x="208" y="14" width="178" height="76" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="297.0" y="49.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLO</text><text x="297.0" y="69.0" font-size="15" text-anchor="middle" fill="#b9c5d2">shifts the priority</text><rect x="14" y="106" width="178" height="76" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="103.0" y="141.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLA</text><text x="103.0" y="161.0" font-size="15" text-anchor="middle" fill="#b9c5d2">triggers the contract</text><rect x="208" y="106" width="178" height="76" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="297.0" y="141.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">KPI</text><text x="297.0" y="161.0" font-size="15" text-anchor="middle" fill="#b9c5d2">guides the business</text></svg>
+'''

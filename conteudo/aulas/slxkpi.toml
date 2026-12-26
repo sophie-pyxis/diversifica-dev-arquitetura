@@ -1,0 +1,178 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada sigla existe para uma decisão. O SLI mede, o SLO diz quando a equipe muda de prioridade, o SLA diz quando a empresa deve algo ao cliente, e o KPI diz se o negócio vai bem."
+imagine = """
+No ponto, você olha o relógio quando o ônibus chega. Essa anotação é a medida. A garagem combina entre si que 95 de cada 100 ônibus cheguem na hora, e muda a escala quando fica abaixo.
+
+O contrato com a cidade é menos exigente e tem multa. E a prefeitura ainda quer saber outra coisa: mais gente está usando o ônibus?
+"""
+
+[preveja]
+intro = "**O caso.** A Bilhete Já, que vende passagens pelo celular, é fictícia, com números inventados. Em quatro semanas chegaram 200.000 pedidos válidos, e 1.300 falharam. A meta interna é 99,5% de sucesso. O contrato com as empresas de ônibus promete 99,0%, com desconto na fatura se falhar."
+codigo = '''
+pedidos = 200_000
+falhas = 1_300
+SLO = 99.5
+SLA = 99.0
+
+sli = 100 * (pedidos - falhas) / pedidos
+permitidas = pedidos * (100 - SLO) / 100
+print("SLI:", sli)
+print("falhas permitidas:", permitidas, "- usado:", f"{falhas / permitidas:.0%}")
+print("SLO:", "cumprido" if sli >= SLO else "pausar novidades e estabilizar")
+print("SLA:", "cumprido" if sli >= SLA else "conceder desconto")
+'''
+pergunta = "Com 1.300 falhas em 200.000, o que acontece: nada, só a equipe age, ou a equipe age e o cliente recebe desconto?"
+resposta = "Só a equipe age. O sucesso foi de 99,35%: abaixo dos 99,5% da meta interna e acima dos 99,0% do contrato. A folga entre os dois números deu tempo de agir antes de dever dinheiro."
+
+[rodar]
+intro = "Uma medida, 99,35, alimenta duas decisões. Compare as duas últimas linhas."
+
+[[linhas]]
+n = 1
+faz = "Guarda os pedidos válidos."
+porque = "A definição de válido faz parte da medida: testes internos ficam fora."
+[[linhas]]
+n = 2
+faz = "Guarda as falhas."
+porque = "Também precisa de definição: erro, demora ou resposta errada."
+[[linhas]]
+n = 3
+faz = "Define a meta interna."
+porque = "Quem cuida do produto e quem opera combinam juntos."
+[[linhas]]
+n = 4
+faz = "Define a promessa do contrato."
+porque = "É decisão de negócio e jurídico, com apoio técnico."
+[[linhas]]
+n = 6
+faz = "Calcula a porcentagem de sucesso."
+porque = "É o SLI, o indicador do nível de serviço."
+[[linhas]]
+n = 7
+faz = "Calcula quantas falhas cabem na meta."
+porque = "É o orçamento de erro: 0,5% de 200.000."
+[[linhas]]
+n = 8
+faz = "Mostra a medida."
+porque = "99,35."
+[[linhas]]
+n = 9
+faz = "Mostra o orçamento e quanto foi usado."
+porque = "1.300 de 1.000 dá 130%."
+[[linhas]]
+n = 10
+faz = "Decide pela meta interna."
+porque = "A ação foi combinada antes, para não depender do humor do dia."
+[[linhas]]
+n = 11
+faz = "Decide pelo contrato."
+porque = "A consequência é financeira e envolve outra empresa."
+
+[arquitetura]
+decisao = "A Bilhete Já usa 99,5% como meta interna e 99,0% no contrato. Quando o orçamento de erro acaba, a equipe troca novidades por estabilidade até a medida voltar."
+validade = "Vale para o volume e a tecnologia de hoje. Reveja quando clientes reclamarem com a meta cumprida, ou quando ninguém sentir falta com a meta furada."
+[[arquitetura.opcoes]]
+nome = "Meta interna mais exigente que o contrato"
+ganha = "Sobra tempo para agir antes da multa."
+custa = "Algumas novidades esperam."
+motivo = "A folga transforma um aviso em ação."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mesmo número nos dois"
+ganha = "Uma só conta para explicar."
+custa = "A equipe descobre o problema junto com a multa."
+motivo = "Não há aviso antes da consequência."
+[[arquitetura.opcoes]]
+nome = "Prometer 100%"
+ganha = "Soa bem em uma proposta."
+custa = "Nenhuma falha permitida; qualquer mudança vira risco."
+motivo = "O cliente depende também da rede e do próprio celular, e o custo cresce muito."
+
+[quebre]
+intro = "**A média das médias.** Alguém calcula o sucesso de cada dia e tira a média. Em um domingo com poucos pedidos, metade falhou."
+codigo = '''
+dias = [(10_000, 10), (10_000, 10), (10_000, 10), (100, 50)]
+taxas = [100 * (total - falhas) / total for total, falhas in dias]
+print([round(t, 1) for t in taxas])
+print("sucesso:", round(sum(taxas) / len(taxas), 2))
+'''
+ler = "O programa mostra `sucesso: 87.43`. Parece um desastre, mas só 80 de 30.100 pedidos falharam. O domingo, com 100 pedidos, pesou tanto quanto um dia de 10.000."
+conserto = '''
+dias = [(10_000, 10), (10_000, 10), (10_000, 10), (100, 50)]
+total = sum(t for t, _ in dias)
+falhas = sum(f for _, f in dias)
+print("sucesso:", round(100 * (total - falhas) / total, 2))
+'''
+porque = "Somar tudo antes de dividir dá 99,73. Cada pedido pesa igual. O domingo ruim continua merecendo atenção: a metade que falhou pode ser um defeito sério em um horário calmo. Mostre-o ao lado, sem deformar a medida principal."
+
+[agora]
+pedido = "Teste quatro resultados: 99,7, 99,3, 98,8 e 99,5. Diga quem age em cada um: ninguém, a equipe, ou a equipe e o jurídico."
+dica = "Comece pelo contrato, que é a consequência maior. Cumprir exatamente a meta conta como cumprida."
+solucao = '''
+def quem_age(sli):
+    if sli < 99.0:
+        return "equipe e jurídico"
+    if sli < 99.5:
+        return "equipe"
+    return "ninguém"
+for sli in [99.7, 99.3, 98.8, 99.5]:
+    print(sli, "-", quem_age(sli))
+'''
+explica = "Só 98,8 envolve o contrato. Falta o KPI: passagens vendidas por cliente ativo, por exemplo. Ele pode cair com todos os níveis cumpridos, porque o preço subiu ou a rota mudou. Cada sigla responde à sua pergunta."
+
+[lembrar]
+resumo = "SLI mede, SLO muda a prioridade da equipe, SLA gera consequência no contrato e KPI fala do negócio."
+[[lembrar.perguntas]]
+p = "Como distinguir um SLO de um SLA?"
+r = "Pergunte o que acontece se o número não for atingido. Se há uma consequência acordada com o cliente, é SLA."
+[[lembrar.perguntas]]
+p = "Para que serve o orçamento de erro?"
+r = "Para decidir. Enquanto sobra, a equipe pode arriscar mudanças; quando acaba, prioriza estabilidade."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: todos os SLOs estão verdes e os clientes reclamam. O que você faz?"
+r = "Desconfio da medida. Verifico se o SLI acompanha o que a pessoa sente, como a jornada inteira no celular, e se um grupo pequeno some no total. Ajusto o indicador antes de apertar a meta."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mogul e Wilkes (2019), Nines are Not Enough: Meaningful Metrics for Clouds"
+url = "https://doi.org/10.1145/3317550.3321432"
+apoia = "Artigo sobre como é difícil definir SLOs em nuvem. Propõe expectativas de serviço e de comportamento do cliente, com o risco repartido. DOI 10.1145/3317550.3321432."
+[[fontes]]
+tipo = "oficial"
+texto = "Google, Site Reliability Engineering: Service Level Objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "Define SLI, SLO e SLA e sugere a pergunta que separa os dois últimos: o que acontece se a meta não for cumprida?"
+[[fontes]]
+tipo = "oficial"
+texto = "Google, The Site Reliability Workbook: Implementing SLOs"
+url = "https://sre.google/workbook/implementing-slos/"
+apoia = "Mostra o cálculo do orçamento de erro e indica uma janela móvel de quatro semanas como intervalo de uso geral."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "O relógio mede; a garagem e a cidade decidem"
+como = "Ilustração. A chegada do ônibus é medida no ponto."
+alt = "Um ônibus chegando a um ponto com um relógio"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="0" y="0" width="400" height="182" rx="0" fill="#16222e"/><rect x="0" y="152" width="400" height="30" rx="0" fill="#263238"/><g class="move"><rect x="24" y="72" width="176" height="78" rx="10" fill="#6aaeff"/><rect x="36" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="76" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="116" y="84" width="30" height="26" rx="4" fill="#0f1419"/><rect x="158" y="84" width="30" height="58" rx="4" fill="#0f1419"/><circle cx="64" cy="152" r="14" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><circle cx="152" cy="152" r="14" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><circle cx="286" cy="70" r="34" fill="#0f1419" stroke="#facc15" stroke-width="4"/><path d="M286 70V46M286 70h18" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M348 152V66" fill="none" stroke="#a9b7c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="332" y="42" width="34" height="28" rx="5" fill="#34d399"/><text x="349" y="62" font-size="17" text-anchor="middle" fill="#0f1419" font-weight="700">P</text><text x="110" y="44" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">chegada</text><text x="286" y="134" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">medida</text><text x="200" y="212" font-size="15" text-anchor="middle" fill="#a9b7c6">uma medida, decisões diferentes</text></svg>
+'''
+[[visuais]]
+id = "faixa"
+secao = "rodar"
+titulo = "99,35 caiu na folga entre a meta e o contrato"
+como = "Régua do sucesso. À direita da linha verde, tudo bem; à esquerda da vermelha, há desconto."
+alt = "Contrato em 99,0, medida em 99,35 e meta em 99,5"
+svg = '''
+<svg viewBox="0 0 400 196" font-family="system-ui"><rect width="400" height="196" fill="#0f1419"/><rect x="20" y="80" width="80" height="30" rx="4" fill="#3f2529"/><rect x="100" y="80" width="150" height="30" rx="0" fill="#3d3517"/><rect x="250" y="80" width="130" height="30" rx="4" fill="#173a30"/><path d="M100 66V124" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 66V124" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="205" cy="95" r="10" fill="#facc15"/><text x="100" y="54" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">SLA 99,0</text><text x="290" y="54" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">SLO 99,5</text><text x="205" y="146" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">SLI 99,35</text><text x="175" y="180" font-size="15" text-anchor="middle" fill="#a9b7c6">na folga: a equipe age</text></svg>
+'''
+[[visuais]]
+id = "siglas"
+secao = "agora"
+titulo = "Quatro siglas, quatro decisões"
+como = "Cartões. Cada sigla traz a decisão que ela apoia."
+alt = "SLI mede, SLO muda a prioridade, SLA aciona o contrato, KPI guia o negócio"
+svg = '''
+<svg viewBox="0 0 400 196" font-family="system-ui"><rect width="400" height="196" fill="#0f1419"/><rect x="14" y="14" width="178" height="76" rx="10" fill="#3d3517" stroke="#facc15" stroke-width="2"/><text x="103.0" y="49.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLI</text><text x="103.0" y="69.0" font-size="15" text-anchor="middle" fill="#b9c5d2">mede o serviço</text><rect x="208" y="14" width="178" height="76" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="297.0" y="49.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLO</text><text x="297.0" y="69.0" font-size="15" text-anchor="middle" fill="#b9c5d2">muda a prioridade</text><rect x="14" y="106" width="178" height="76" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="103.0" y="141.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">SLA</text><text x="103.0" y="161.0" font-size="15" text-anchor="middle" fill="#b9c5d2">aciona o contrato</text><rect x="208" y="106" width="178" height="76" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="297.0" y="141.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">KPI</text><text x="297.0" y="161.0" font-size="15" text-anchor="middle" fill="#b9c5d2">guia o negócio</text></svg>
+'''

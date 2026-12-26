@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A nota de um item conta a história dele sozinho. O portfólio olha o conjunto: o que destrava outra coisa, quanto da equipe já está ocupada e quantos pedidos pequenos somam um grande."
+imagine = """
+Dia de mudança. A caixa mais urgente é a da cozinha, porque todo mundo quer jantar. Só que ela está atrás do sofá, e o sofá não passa sem tirar a estante.
+
+Se você só pergunta "o que é mais importante?", fica olhando para a caixa. A pergunta que faz o caminhão andar é "o que precisa sair primeiro para o resto sair?".
+"""
+
+[preveja]
+intro = "**O caso.** A rede de farmácias Raiz é fictícia, com números inventados. Três iniciativas usam a mesma equipe, uma por vez. Cada uma traz a perda por semana de espera, em milhares de reais, e a duração em semanas. A receita digital só pode começar depois do cadastro único."
+codigo = '''
+from itertools import permutations
+
+itens = {"cadastro": (30, 10), "receita": (45, 5), "loja": (20, 5)}
+
+def custo(ordem):
+    semana = total = 0
+    for nome in ordem:
+        perda, prazo = itens[nome]
+        semana += prazo
+        total += perda * semana
+    return total
+
+for ordem in sorted(permutations(itens), key=custo):
+    if ordem.index("cadastro") < ordem.index("receita"):
+        print(custo(ordem), ordem)
+'''
+pergunta = "Pela razão entre perda e prazo, sozinhos: receita 9, loja 4, cadastro 3. A receita está travada. O melhor é começar pela loja, que tem a maior razão entre as livres, ou pelo cadastro?"
+resposta = "Pelo cadastro: 1.375 mil contra 1.450 mil começando pela loja. O cadastro tem a menor razão, mas libera a receita. Os dois juntos valem (30 + 45) ÷ 15 = 5, mais que os 4 da loja."
+
+[rodar]
+intro = "As ordens saem da mais barata para a mais cara. Só aparecem as que respeitam a dependência."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que gera todas as ordens."
+porque = "Com três itens são seis ordens. Com vinte, o número explode, e é preciso outro método."
+[[linhas]]
+n = 3
+faz = "Guarda perda por semana e prazo."
+porque = "A perda corre até o item ficar pronto."
+[[linhas]]
+n = 5
+faz = "Cria a função que soma a perda de uma ordem."
+porque = "Compara conjuntos inteiros, e não itens soltos."
+[[linhas]]
+n = 6
+faz = "Zera a semana e o total."
+porque = "O relógio é um só, porque a equipe é uma só."
+[[linhas]]
+n = 7
+faz = "Percorre a ordem."
+porque = "A posição decide quanto cada item espera."
+[[linhas]]
+n = 8
+faz = "Pega perda e prazo do item."
+porque = "São as duas estimativas que precisam de dono."
+[[linhas]]
+n = 9
+faz = "Avança o relógio."
+porque = "O item termina depois de todos os anteriores."
+[[linhas]]
+n = 10
+faz = "Soma a perda até a entrega."
+porque = "Quem espera mais perde mais."
+[[linhas]]
+n = 11
+faz = "Devolve o total."
+porque = "Serve para comparar, com a mesma unidade."
+[[linhas]]
+n = 13
+faz = "Percorre as ordens da mais barata à mais cara."
+porque = "`key=custo` manda ordenar pelo resultado da função."
+[[linhas]]
+n = 14
+faz = "Deixa passar só as ordens possíveis."
+porque = "A dependência é uma regra, e não uma nota a mais."
+[[linhas]]
+n = 15
+faz = "Mostra o custo e a ordem."
+porque = "1.375, 1.450 e 1.500."
+
+[arquitetura]
+decisao = "A rede começa pelo cadastro, segue com a receita e deixa a loja por último. Antes de iniciar, separa 30% da equipe para manter o que já funciona."
+validade = "Vale enquanto a dependência existir e a equipe for uma só. Refaça se um contrato entre os sistemas permitir trabalhar em paralelo, ou se a perda da loja subir."
+[[arquitetura.opcoes]]
+nome = "Cadastro, receita, loja"
+ganha = "Destrava a maior perda mais cedo: 1.375 mil no total."
+custa = "Dez semanas sem nenhuma novidade visível para o público."
+motivo = "Tem a menor perda entre as ordens possíveis."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Loja, cadastro, receita"
+ganha = "Mostra um resultado em cinco semanas."
+custa = "1.450 mil: 75 mil a mais de espera."
+motivo = "A entrega cedo é boa, e aqui custa mais do que rende."
+[[arquitetura.opcoes]]
+nome = "Fazer os três ao mesmo tempo"
+ganha = "Ninguém ouve um não."
+custa = "Três frentes pela metade e troca constante de assunto."
+motivo = "A equipe é uma só; dividir não cria horas."
+
+[quebre]
+intro = "**O plano sem a rotina.** A equipe tem 8 pessoas por 3 meses. O plano ocupa todas elas com projetos e esquece incidentes, correções e atualizações."
+codigo = '''
+pessoas = 8
+meses = 3
+capacidade = pessoas * meses
+projetos = {"cadastro": 12, "receita": 7, "loja": 5}
+print("cabe" if sum(projetos.values()) <= capacidade else "não cabe", "- uso", sum(projetos.values()), "de", capacidade)
+'''
+ler = "O programa diz `cabe - uso 24 de 24`. A soma está certa e o plano já nasceu atrasado: 100% de uso com projeto significa que o primeiro incidente tira alguém de uma entrega."
+conserto = '''
+capacidade = 8 * 3
+sustentacao = capacidade * 0.30
+livre = capacidade - sustentacao
+projetos = {"cadastro": 12, "receita": 7, "loja": 5}
+for nome, tamanho in projetos.items():
+    print(nome, "entra" if tamanho <= livre else "espera", "- livre", round(livre, 1))
+    livre -= tamanho if tamanho <= livre else 0
+'''
+porque = "Com 30% para sustentação, sobram 16,8 pessoas-mês: o cadastro entra, e receita e loja esperam. Os 30% são inventados; meça a sua equipe por alguns meses. Separar a capacidade deixa o atraso visível antes de alguém prometer."
+
+[agora]
+pedido = "Some os pedidos pequenos por área. Marque a área cujos pedidos, juntos, passam do tamanho da loja, que é 5."
+dica = "Use um dicionário com o total de cada área. Cada pedido pequeno tem 1 ou 2 pessoas-mês."
+solucao = '''
+pedidos = [("vendas", 1), ("estoque", 2), ("vendas", 2), ("vendas", 1), ("estoque", 1), ("vendas", 2)]
+total = {}
+for area, tamanho in pedidos:
+    total[area] = total.get(area, 0) + tamanho
+for area, soma in total.items():
+    print(area, soma, "- vira iniciativa" if soma > 5 else "- segue na fila")
+'''
+explica = "Vendas soma 6, mais que a loja inteira, em quatro pedidos que pareciam detalhes. Trate a soma como uma iniciativa: ela pode ser a melhor escolha, desde que concorra com as outras à luz do dia."
+
+[lembrar]
+resumo = "Decida o conjunto: dependência primeiro, sustentação reservada e pedidos pequenos somados."
+[[lembrar.perguntas]]
+p = "Como dar valor a algo que só habilita outra entrega?"
+r = "Calcule o pacote: some a perda dos dois e divida pelo prazo dos dois. O habilitador herda o valor do que ele libera."
+[[lembrar.perguntas]]
+p = "Por que reservar capacidade para a sustentação?"
+r = "Porque ela acontece com ou sem plano. Sem reserva, sai dos projetos sem que ninguém tenha decidido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: uma diretoria quer passar um projeto na frente. O que você mostra?"
+r = "Mostro o que sai para ele entrar, quanto custa a troca e quais itens dependem do que foi adiado. Pergunto se dá para quebrar a dependência com um contrato ou uma fatia menor. A decisão é de quem responde pelo portfólio, com o custo na mesa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Achimugu, Selamat, Ibrahim e Mahrin (2014), A systematic literature review of software requirements prioritization research"
+url = "https://doi.org/10.1016/j.infsof.2014.02.001"
+apoia = "Revisão sistemática sobre priorização de requisitos. Entre as limitações das técnicas existentes, um resumo automático da obra cita escala, mudança de posição e dependência entre requisitos. O texto completo não foi lido. DOI 10.1016/j.infsof.2014.02.001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A Proof for the Queuing Formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "Prova da relação entre itens no sistema, taxa de chegada e tempo de permanência. Ela ajuda a ver por que abrir muitas frentes, com a mesma taxa de saída, aumenta a espera. DOI 10.1287/opre.9.3.383."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "A ordem de saída manda no resto"
+como = "Ilustração. O que já está no caminhão e o que ainda espera."
+alt = "Um caminhão com caixas e móveis e uma pilha de objetos na calçada"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="0" y="0" width="400" height="186" rx="0" fill="#16222e"/><rect x="30" y="96" width="150" height="60" rx="6" fill="#334155"/><rect x="180" y="112" width="46" height="44" rx="6" fill="#6aaeff"/><rect x="192" y="118" width="24" height="18" rx="3" fill="#0f1419"/><circle cx="64" cy="160" r="13" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><circle cx="196" cy="160" r="13" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><rect x="42" y="74" width="60" height="40" rx="4" fill="#8a5a35"/><rect x="106" y="84" width="60" height="30" rx="4" fill="#c084fc"/><rect x="56" y="46" width="44" height="28" rx="4" fill="#facc15"/><rect x="262" y="96" width="52" height="60" rx="4" fill="#8a5a35"/><rect x="322" y="120" width="46" height="36" rx="4" fill="#f472b6"/><rect x="270" y="64" width="36" height="32" rx="4" fill="#34d399"/><text x="104" y="30" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">já saiu</text><text x="314" y="50" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">na fila</text><text x="200" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">primeiro o que libera a passagem</text></svg>
+'''
+[[visuais]]
+id = "pacote"
+secao = "rodar"
+titulo = "O cadastro herda o valor do que libera"
+como = "Comparação. Cada caixa é um pacote que a equipe pode começar agora."
+alt = "Cadastro e receita juntos valem 75 por 15 semanas, razão 5; loja vale 20 por 5, razão 4"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="16" y="16" width="220" height="150" rx="12" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><rect x="30" y="34" width="192" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="126.0" y="63.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">cadastro 30 / 10</text><path d="M126 80L126 97" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 106L120 97L132 97z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M126 80L126 97"/></circle><rect x="30" y="108" width="192" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="126.0" y="137.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">receita 45 / 5</text><rect x="262" y="62" width="122" height="66" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="323.0" y="101.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">loja 20 / 5</text><text x="126" y="194" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">75 / 15 = 5</text><text x="323" y="194" font-size="16" text-anchor="middle" fill="#f472b6" font-weight="700">20 / 5 = 4</text></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "quebre"
+titulo = "A rotina ocupa quase um terço antes do primeiro projeto"
+como = "Cascata em pessoas-mês. Começa na capacidade total e termina no que sobra."
+alt = "De 24, menos 7,2 de rotina, menos 12 do cadastro, sobram 4,8"
+spec = '''{"type": "waterfall", "title": "", "represents": "pessoas-mês", "steps": [{"label": "Total", "value": 24, "total": true}, {"label": "Rotina", "value": -7.2}, {"label": "Cadastro", "value": -12}, {"label": "Sobra", "value": 4.8, "total": true}]}'''

@@ -1,0 +1,174 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A conta de dados tem quatro partes: guardar, transformar, ler e mover. Antes de cortar, descubra qual delas pesa, porque apagar cópias pode mudar pouco quando o caro é ler a tabela inteira a cada pergunta."
+imagine = """
+Para achar a capital de um país, você abre a enciclopédia na página certa. Ninguém copia o livro inteiro para ler uma linha. Só que muitas consultas a dados fazem isso, centenas de vezes por dia.
+
+Jogar fora um exemplar repetido libera a estante. O tempo gasto copiando o livro continua igual.
+"""
+
+[preveja]
+intro = "**O caso.** O museu fictício das Águas guarda três cópias de uma tabela de visitas com 4 TB e faz 600 consultas por mês. Guardar custa 20 por TB. A leitura custa 5 por TB lido, o valor usado nos exemplos da página de preços do Amazon Athena em 26 de dezembro de 2026. O resto é inventado."
+codigo = '''
+tb, preco_guarda = 4, 20
+consultas, preco_leitura = 600, 5
+def conta(copias, fracao_lida):
+    guarda = copias * tb * preco_guarda
+    leitura = consultas * tb * fracao_lida * preco_leitura
+    return f"guarda {guarda}, leitura {leitura:.0f}, total {guarda + leitura:.0f}"
+print("hoje:", conta(3, 1))
+print("uma cópia:", conta(1, 1))
+print("uma coluna em oito:", conta(3, 1 / 8))
+'''
+pergunta = "O que baixa mais a conta: apagar duas cópias ou ler só uma coluna em oito?"
+resposta = "Ler menos. Apagar duas cópias tira 160 de 12.240. Ler uma coluna em oito tira 10.500. A cópia repetida ainda merece sair, por organização e segurança, mas não vai salvar o orçamento."
+
+[rodar]
+intro = "Compare a guarda e a leitura na primeira linha, antes de olhar os totais."
+
+[[linhas]]
+n = 1
+faz = "Guarda o tamanho da tabela e o preço de guardar."
+porque = "A guarda é cobrada por mês, usada ou não."
+[[linhas]]
+n = 2
+faz = "Guarda o número de consultas e o preço por TB lido."
+porque = "A leitura é cobrada a cada pergunta, inclusive as repetidas."
+[[linhas]]
+n = 3
+faz = "Cria a função com as duas alavancas."
+porque = "Cada alavanca mexe em uma parte da conta."
+[[linhas]]
+n = 4
+faz = "Calcula a guarda."
+porque = "Cresce com o número de cópias."
+[[linhas]]
+n = 5
+faz = "Calcula a leitura."
+porque = "Aqui o tamanho é multiplicado por 600, e por isso domina."
+[[linhas]]
+n = 6
+faz = "Devolve as partes e o total."
+porque = "Mostrar só o total esconde onde agir."
+[[linhas]]
+n = 7
+faz = "Mostra a conta de hoje."
+porque = "Três cópias, lidas por inteiro."
+[[linhas]]
+n = 8
+faz = "Mostra o efeito de apagar cópias."
+porque = "É a ideia que aparece primeiro na reunião."
+[[linhas]]
+n = 9
+faz = "Mostra o efeito de ler uma coluna em oito."
+porque = "Supõe um formato por colunas, oito colunas de tamanho igual e nenhuma compressão."
+
+[arquitetura]
+decisao = "O museu converte a tabela para um formato por colunas, publica um resumo diário para os painéis e apaga duas cópias. O preço é o trabalho de conversão e painéis com o dado de ontem."
+validade = "Reveja se alguém precisar decidir durante o dia com esses números, se as consultas caírem para menos de 30 por mês, ou se o fornecedor passar a cobrar por tempo de máquina."
+[[arquitetura.opcoes]]
+nome = "Colunas e resumo diário"
+ganha = "Ataca a leitura, que é 98% da conta."
+custa = "Conversão e um atraso de um dia."
+motivo = "Escolhida: nenhuma decisão do museu muda em minutos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só apagar cópias"
+ganha = "Feito em uma tarde."
+custa = "Quase nenhuma economia: 160 por mês."
+motivo = "Recusada sozinha; entra como complemento."
+[[arquitetura.opcoes]]
+nome = "Limitar quem consulta"
+ganha = "Conta menor já no mês seguinte."
+custa = "Menos gente usando o dado."
+motivo = "Recusada: corta o valor junto com o custo."
+
+[quebre]
+intro = "Para poupar as consultas, a equipe cria uma tabela-resumo e a recalcula a cada cinco minutos, lendo meio TB por vez."
+codigo = '''
+tb, preco = 0.5, 5
+consultas = 600
+atualizacoes = 12 * 24 * 30
+direto = consultas * tb * preco
+resumo = atualizacoes * tb * preco
+print(f"direto na tabela: {direto:.0f}")
+print(f"com resumo: {resumo:.0f}")
+'''
+ler = "O resumo custa 21.600, contra 1.500 sem ele. São 8.640 atualizações por mês para atender 600 consultas. A maioria das versões é recalculada sem que ninguém olhe."
+conserto = '''
+tb, preco = 0.5, 5
+consultas = 600
+atualizacoes = 30
+direto = consultas * tb * preco
+resumo = atualizacoes * tb * preco
+print(f"direto na tabela: {direto:.0f}")
+print(f"com resumo: {resumo:.0f}")
+'''
+porque = "Com uma atualização por dia, o resumo custa 75, mais a leitura dele, que é pequena e ficou fora da conta. O preço é o dado de ontem. Combine o atraso com quem usa: pagar por minuto só se justifica quando uma decisão muda em minutos. Ler só o que mudou é outro caminho."
+
+[agora]
+pedido = "O museu recebe 1 TB de registros por mês e nunca apaga nada. Compare o custo de guarda, somado em 24 meses, entre guardar 24 meses e guardar 3."
+dica = "No mês `m`, o volume guardado é `min(m, meses)`."
+solucao = '''
+preco_guarda = 20
+for guardar in [24, 3]:
+    total = sum(min(m, guardar) for m in range(1, 25)) * preco_guarda
+    print(f"{guardar} meses: {total} em dois anos")
+'''
+explica = "São 6.000 contra 1.380. Guardar para sempre custa cada mês mais. O prazo, porém, não sai da conta de custo: ele vem da finalidade do dado e das normas que obrigam a guardar ou a apagar. Confira com a área responsável antes de ligar a exclusão."
+
+[lembrar]
+resumo = "Separe guardar, transformar, ler e mover; ataque a parte que pesa e deixe a retenção com prazo e dono."
+[[lembrar.perguntas]]
+p = "Por que o formato por colunas baixa a conta?"
+r = "Quando se paga por dado lido, ler só as colunas pedidas reduz a cobrança. A compressão reduz de novo. Em cobrança por tempo de máquina, o ganho vem pelo tempo menor."
+[[lembrar.perguntas]]
+p = "O que fica fora deste modelo?"
+r = "Transformação, transferência, número de requisições, arquivos pequenos e o preço de converter a tabela. A página do Athena também cobra um mínimo de 10 MB por consulta."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a conta de dados dobrou. O que você olha primeiro?"
+r = "As consultas mais caras e quantas vezes cada uma roda. Costuma haver painéis que releem tudo a cada abertura. Depois olho formato, partições, frequência das cargas e, por último, a guarda."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon Athena, página de preços (em inglês)"
+url = "https://aws.amazon.com/athena/pricing/"
+apoia = "Cobrança por dado lido, exemplos a US$ 5 por TB, mínimo de 10 MB e a redução ao ler uma coluna. Consulta de 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, utilização e eficiência de recursos (repositório público, em inglês)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/utilization-efficiency.md"
+apoia = "O dado guardado também tem ineficiência escondida, que varia de um conjunto para outro."
+[[fontes]]
+tipo = "cientifica"
+texto = "Srivastava e Fernandez (2024), Saving Money for Analytical Workloads in the Cloud"
+url = "https://doi.org/10.14778/3681954.3682018"
+apoia = "Consultas são cobradas por tempo de máquina ou por dado processado, e cada tipo sai mais barato em um modelo diferente. DOI 10.14778/3681954.3682018."
+
+[[visuais]]
+id = "livro"
+secao = "imagine"
+titulo = "Uma linha responde; o livro inteiro foi copiado"
+como = "Ilustração. A lupa mostra a única linha de que a pergunta precisa."
+alt = "Livro aberto com uma lupa sobre uma linha destacada em amarelo"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M200 60Q150 30 40 44V190Q150 176 200 206z" fill="#e8edf2"/><path d="M200 60Q250 30 360 44V190Q250 176 200 206z" fill="#d5dee7"/><path d="M200 60V206" fill="none" stroke="#8794a3" stroke-width="3"/><path d="M62 74Q130 66 184 82" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M62 94Q130 86 184 102" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M62 114Q130 106 184 122" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M62 134Q130 126 184 142" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M62 154Q130 146 184 162" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M62 174Q130 166 184 182" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 82Q270 66 338 74" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 102Q270 86 338 94" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 142Q270 126 338 134" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 162Q270 146 338 154" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 182Q270 166 338 174" fill="none" stroke="#9aa8b8" stroke-width="4"/><path d="M216 122Q270 106 338 114" fill="none" stroke="#facc15" stroke-width="13"/><circle cx="300" cy="112" r="34" fill="none" stroke="#6aaeff" stroke-width="6"/><path d="M324 136L356 170" fill="none" stroke="#6aaeff" stroke-width="8"/><text x="200" y="230" font-size="16" text-anchor="middle" fill="#a9b7c6">uma linha responde</text><text x="200" y="24" font-size="16" text-anchor="middle" fill="#e6edf3">para que copiar o livro?</text></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "linhas"
+titulo = "O mesmo dado, um oitavo da leitura"
+como = "Duas tabelas. Os quadrados coloridos são o que a consulta leu e pagou."
+alt = "À esquerda, oito colunas lidas, 4 TB; à direita, só uma coluna colorida, 0,5 TB"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><text x="110" y="28" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">ler tudo</text><text x="300" y="28" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">ler uma coluna</text><rect x="24" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="24" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="24" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="24" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="24" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="24" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="216" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="45" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="237" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="66" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="44" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="66" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="68" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="66" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="92" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="66" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="116" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="66" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="140" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="66" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="258" y="164" width="18" height="20" rx="3" fill="#34d399" stroke="#0f1419" stroke-width="1"/><rect x="87" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="87" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="87" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="87" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="87" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="87" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="279" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="108" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="300" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="129" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="321" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="150" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="342" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="44" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="44" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="68" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="68" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="92" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="92" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="116" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="116" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="140" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="140" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><rect x="171" y="164" width="18" height="20" rx="3" fill="#fb8b8b" stroke="#0f1419" stroke-width="1"/><rect x="363" y="164" width="18" height="20" rx="3" fill="#2a3139" stroke="#0f1419" stroke-width="1"/><text x="108" y="216" font-size="20" text-anchor="middle" fill="#fb8b8b" font-weight="700">4 TB</text><text x="300" y="216" font-size="20" text-anchor="middle" fill="#34d399" font-weight="700">0,5 TB</text><text x="200" y="248" font-size="15" text-anchor="middle" fill="#a9b7c6">a mesma pergunta, uma coluna em oito</text></svg>
+'''
+[[visuais]]
+id = "contas"
+secao = "rodar"
+titulo = "Apagar cópias muda pouco; ler menos muda tudo"
+como = "Barras com o custo do mês. Compare a primeira com as outras duas."
+alt = "Hoje 12.240; com menos cópias 12.080; com menos leitura 1.740"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M14 216H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="44.0" y="50.0" width="72" height="166.0" fill="#fb8b8b"/><text x="80.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">12.240</text><text x="80.0" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">hoje</text><rect x="164.0" y="52.2" width="72" height="163.8" fill="#facc15"/><text x="200.0" y="44.2" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">12.080</text><text x="200.0" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">menos cópias</text><rect x="284.0" y="192.4" width="72" height="23.6" fill="#34d399"/><text x="320.0" y="184.4" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">1.740</text><text x="320.0" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">menos leitura</text><text x="200" y="268" font-size="15" text-anchor="middle" fill="#a9b7c6">custo do mês, guarda mais leitura</text></svg>
+'''

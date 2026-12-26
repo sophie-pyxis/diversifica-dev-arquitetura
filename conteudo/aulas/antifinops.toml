@@ -1,0 +1,167 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Quase todo erro de FinOps vem de agir na fase errada: cortar antes de saber quem usa, ou comemorar antes de medir. Economia é a distância até o que teria acontecido sem a mudança."
+imagine = """
+Uma escola troca uma torneira em junho. Em julho, a conta de água cai 30%, e a direção manda uma carta agradecendo a obra. Em julho não havia ninguém na escola.
+
+A torneira pode ter ajudado. Para saber quanto, é preciso comparar com um julho de férias sem torneira nova, e não com um junho cheio de gente.
+"""
+
+[preveja]
+intro = "**O caso.** A escola on-line fictícia Mandacaru gastou 1.000 em junho e 700 em julho. A equipe diz que economizou 300 desligando servidores. Só que os alunos ativos caíram de 5.000 para 2.500 nas férias. O custo tem 600 fixos e 0,08 por aluno. Os números são inventados."
+codigo = '''
+fixo, por_aluno = 600, 0.08
+junho = fixo + por_aluno * 5_000
+julho_esperado = fixo + por_aluno * 2_500
+julho_real = 700
+print(f"queda total: {junho - julho_real:.0f}")
+print(f"das férias: {junho - julho_esperado:.0f}")
+print(f"do trabalho: {julho_esperado - julho_real:.0f}")
+'''
+pergunta = "Da queda de 300, quanto veio do trabalho da equipe: 300, 200 ou 100?"
+resposta = "Vieram 100. Com metade dos alunos, julho custaria 800 mesmo sem ninguém mexer em nada. A economia é real e merece crédito, só que é um terço do que foi anunciado. E em agosto os alunos voltam."
+
+[rodar]
+intro = "Olhe a terceira linha do código. Ela calcula um mês que não aconteceu, e é ele que serve de comparação."
+
+[[linhas]]
+n = 1
+faz = "Guarda o custo fixo e o custo por aluno."
+porque = "Separar os dois é o que permite prever um mês com menos gente."
+[[linhas]]
+n = 2
+faz = "Calcula junho, com 5.000 alunos."
+porque = "Confere com a fatura: 1.000. Se não conferisse, o modelo estaria errado."
+[[linhas]]
+n = 3
+faz = "Calcula o julho esperado, sem a mudança."
+porque = "Esta é a linha de base. Ela é uma estimativa, e deve ser escrita antes do corte."
+[[linhas]]
+n = 4
+faz = "Guarda o que a fatura mostrou."
+porque = "É o único número observado dos três."
+[[linhas]]
+n = 5
+faz = "Mostra a queda inteira."
+porque = "É o número que costuma ir para a apresentação."
+[[linhas]]
+n = 6
+faz = "Mostra a parte das férias."
+porque = "Aconteceria de qualquer jeito."
+[[linhas]]
+n = 7
+faz = "Mostra a parte do trabalho."
+porque = "É a economia que se pode defender diante de Finanças."
+
+[arquitetura]
+decisao = "A Mandacaru só registra economia com linha de base escrita antes, dono e medida depois de um mês de aulas. Os cortes saem da folga medida. O preço é anunciar números menores e mais tarde."
+validade = "Refaça a linha de base se o custo por aluno mudar mais de 10%, se um sistema novo entrar, ou a cada seis meses. Em uma emergência de caixa, um corte rápido pode vir antes da medida, desde que alguém assine o risco."
+[[arquitetura.opcoes]]
+nome = "Cortar a folga, com medida"
+ganha = "Mesma economia sem ferir as matrículas."
+custa = "Duas semanas para medir a necessidade."
+motivo = "Escolhida: a sobra passa de três vezes a meta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Corte linear de 10%"
+ganha = "Uma mensagem, e pronto."
+custa = "Matrículas ficam com 30 a menos do que precisam."
+motivo = "Recusada: corta de quem não tem sobra."
+[[arquitetura.opcoes]]
+nome = "Não cortar e esperar agosto"
+ganha = "Nenhum risco agora."
+custa = "320 por mês de sobra continuam pagos."
+motivo = "Recusada: a sobra em testes não serve a ninguém."
+
+[quebre]
+intro = "A direção gostou e pediu mais 10%, igual para todas as áreas. Parece justo e dispensa conversa."
+codigo = '''
+areas = [("matrículas", 400, 390), ("vídeos", 300, 150), ("testes", 200, 40)]
+for nome, gasto, necessario in areas:
+    novo = gasto * 0.9
+    falta = max(0, necessario - novo)
+    print(f"{nome}: {novo:.0f}", f"falta {falta:.0f}" if falta else "ok")
+'''
+ler = "O corte linear poupa 90 e deixa as matrículas com 30 a menos do que precisam. Testes e vídeos continuam com sobra. Quem já era eficiente foi quem mais sofreu, e a economia sai pela porta das matrículas que falham."
+conserto = '''
+areas = [("matrículas", 400, 390), ("vídeos", 300, 150), ("testes", 200, 40)]
+meta = 90
+folga = sorted(((gasto - necessario, nome) for nome, gasto, necessario in areas), reverse=True)
+for sobra, nome in folga:
+    cortar = min(sobra, meta)
+    meta = meta - cortar
+    print(f"{nome}: cortar {cortar} de {sobra}")
+'''
+porque = "Os mesmos 90 saem da maior sobra, e ninguém fica abaixo do necessário. Para isso foi preciso medir a necessidade de cada área e falar com quem responde por ela. É a parte que o corte linear pulou."
+
+[agora]
+pedido = "O relatório do ano lista três iniciativas, com a economia alegada, o dono e a economia medida. Some o que foi alegado e o que tem dono e medida. Mostre também quais ficaram sem prova."
+dica = "Use `None` para o que falta e filtre com `if dono and medido`."
+solucao = '''
+iniciativas = [
+    ("desligar testes", 160, "Lia", 150),
+    ("novo formato", 300, None, None),
+    ("desconto", 120, "Caio", 130),
+]
+alegado = sum(valor for _, valor, _, _ in iniciativas)
+comprovado = sum(medido for _, _, dono, medido in iniciativas if dono and medido)
+print(f"alegado: {alegado}, comprovado: {comprovado}")
+print("sem prova:", [nome for nome, _, dono, medido in iniciativas if not (dono and medido)])
+'''
+explica = "Foram alegados 580 e comprovados 280. A maior promessa é a que não tem dono nem medida. Ela pode ser verdadeira. Até alguém assumir e medir, fica fora da soma. Uma medida negativa também deve entrar: esconder o que piorou repete o erro."
+
+[lembrar]
+resumo = "Escreva a linha de base antes, corte onde sobra e só some economia com dono e medida."
+[[lembrar.perguntas]]
+p = "O que é uma linha de base?"
+r = "É a estimativa do custo sem a mudança, com o volume que de fato aconteceu. O mês anterior só serve quando nada mais mudou."
+[[lembrar.perguntas]]
+p = "Quais são os sinais de um anti-padrão?"
+r = "Corte igual para todos, recurso sem dono, economia sem medida, cobrança sobre dado contestado e regra automática sem ninguém que a ajuste."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a diretoria exige 20% de corte em 30 dias. O que você faz?"
+r = "Mostro em um dia o que é sobra evidente e quanto ela rende. Depois mostro o que os 20% alcançariam além disso e que serviço seria afetado. Levo duas ou três opções com dono, risco e forma de medir, e a diretoria escolhe sabendo o preço."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, armadilhas ao adotar FinOps (repositório público, em inglês)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_resources/project--adopting-finops-avoiding-pitfalls.md"
+apoia = "O guia fica na pasta de recursos e separa cortar desperdício de redesenhar para a necessidade do negócio. Cópia pública de abril de 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, fases (repositório público, em inglês)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_pages/framework/phases.md"
+apoia = "As fases de informar, otimizar e operar, que o corte sem dono e a economia sem medida pulam."
+[[fontes]]
+tipo = "cientifica"
+texto = "Fowlie, Greenstone e Wolfram (2018), Do Energy Efficiency Investments Deliver? Evidence from the Weatherization Assistance Program"
+url = "https://doi.org/10.1093/qje/qjy005"
+apoia = "Em um programa de energia com cerca de 30 mil casas, a economia projetada passou do triplo da medida. O estudo não é sobre nuvem; serve de aviso sobre confiar na projeção. DOI 10.1093/qje/qjy005."
+
+[[visuais]]
+id = "torneira"
+secao = "imagine"
+titulo = "A escola vazia também baixa a conta"
+como = "Ilustração. Compare quem está na escola nos dois meses, e não só a água."
+alt = "Em junho, torneira aberta e três pessoas; em julho, uma gota e uma sala vazia"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><text x="100" y="34" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">junho: aulas</text><text x="300" y="34" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">julho: férias</text><path d="M200 46V206" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 5"/><path d="M24 92H76q14 0 14 14v14" fill="none" stroke="#a9b7c6" stroke-width="13"/><rect x="46" y="70" width="12" height="18" fill="#a9b7c6"/><rect x="34" y="62" width="36" height="10" fill="#6aaeff"/><path d="M90 136q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M90 158q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M90 180q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><path d="M224 92H276q14 0 14 14v14" fill="none" stroke="#a9b7c6" stroke-width="13"/><rect x="246" y="70" width="12" height="18" fill="#a9b7c6"/><rect x="234" y="62" width="36" height="10" fill="#6aaeff"/><path d="M290 136q-7 12 0 14q7-2 0-14z" fill="#6aaeff"/><g transform="translate(128 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#f472b6"/></g><g transform="translate(152 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#e0ac86"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><g transform="translate(176 130) scale(0.8)"><circle cx="0" cy="0" r="13" fill="#5a3825"/><path d="M-22 46q0-28 22-28t22 28z" fill="#c084fc"/></g><rect x="322" y="96" width="56" height="70" rx="3" fill="#22303d" stroke="#6aaeff" stroke-width="2"/><path d="M350 96V166M322 131H378" fill="none" stroke="#6aaeff" stroke-width="2"/><text x="350" y="190" font-size="16" text-anchor="middle" fill="#a9b7c6">vazia</text><text x="200" y="232" font-size="16" text-anchor="middle" fill="#a9b7c6">a conta caiu; havia menos gente</text></svg>
+'''
+[[visuais]]
+id = "cascata"
+secao = "rodar"
+titulo = "Um terço da queda é mérito da equipe"
+como = "Cascata. Leia da esquerda para a direita. O amarelo aconteceria sem ninguém agir."
+alt = "De 1.000 em junho, menos 200 das férias, menos 100 do trabalho, chega a 700 em julho"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M20 210H384" fill="none" stroke="#64748b" stroke-width="2"/><rect x="34" y="42" width="74" height="168" fill="#6aaeff"/><rect x="122" y="42" width="74" height="33.6" fill="#facc15"/><rect x="210" y="75.6" width="74" height="16.8" fill="#34d399"/><rect x="298" y="92.4" width="74" height="117.6" fill="#6aaeff"/><path d="M108 42H122M196 75.6H210M284 92.4H298" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"/><text x="71" y="130" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">1.000</text><text x="159" y="65" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">−200</text><text x="247" y="64" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">−100</text><text x="335" y="156" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">700</text><text x="71" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">junho</text><text x="159" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">férias</text><text x="247" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">trabalho</text><text x="335" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">julho</text><text x="200" y="260" font-size="15" text-anchor="middle" fill="#a9b7c6">só a parte verde é mérito da equipe</text></svg>
+'''
+[[visuais]]
+id = "trocas"
+secao = "lembrar"
+titulo = "Quatro vícios e o que pôr no lugar"
+como = "Pares. À esquerda, o anti-padrão. À direita, a correção."
+alt = "Corte linear vira cortar a folga; sem dono vira nome e data; economia dita vira economia medida; só o total vira custo por unidade"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="14" y="16" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="50.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Corte linear</text><path d="M180 44H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 37v14L216 44z" fill="#a9bdd3"/><rect x="220" y="16" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="50.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cortar a folga</text><rect x="14" y="84" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="118.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Sem dono</text><path d="M180 112H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 105v14L216 112z" fill="#a9bdd3"/><rect x="220" y="84" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="118.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Nome e data</text><rect x="14" y="152" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="186.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Economia dita</text><path d="M180 180H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 173v14L216 180z" fill="#a9bdd3"/><rect x="220" y="152" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="186.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Economia medida</text><rect x="14" y="220" width="166" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="97.0" y="254.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Só o total</text><path d="M180 248H212" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M205 241v14L216 248z" fill="#a9bdd3"/><rect x="220" y="220" width="166" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="303.0" y="254.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Custo por unidade</text></svg>
+'''

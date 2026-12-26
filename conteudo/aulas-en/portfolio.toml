@@ -1,0 +1,185 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "An item's score tells its story alone. A portfolio looks at the whole: what unlocks something else, how much of the team is already busy and how many small requests add up to a large one."
+imagine = """
+Moving day. The most urgent box is the kitchen one, because everybody wants dinner. But it is behind the sofa, and the sofa cannot get past until the bookcase goes.
+
+If all you ask is "what matters most?", you stand staring at the box. The question that gets the van moving is "what has to leave first so the rest can leave?".
+"""
+
+[preveja]
+intro = "**The case.** Root is a fictional chain of pharmacies, with invented numbers. Three initiatives use the same team, one at a time. Each has a loss per week of waiting, in thousands of pounds, and a duration in weeks. Digital prescriptions can start only after the single customer record."
+codigo = '''
+from itertools import permutations
+
+items = {"record": (30, 10), "prescription": (45, 5), "shop": (20, 5)}
+
+def cost(order):
+    week = total = 0
+    for name in order:
+        loss, length = items[name]
+        week += length
+        total += loss * week
+    return total
+
+for order in sorted(permutations(items), key=cost):
+    if order.index("record") < order.index("prescription"):
+        print(cost(order), order)
+'''
+pergunta = "By the ratio of loss to length, taken alone: prescription 9, shop 4, record 3. The prescription is blocked. Is it better to start with the shop, the highest ratio among the free ones, or with the record?"
+resposta = "With the record: 1,375 thousand against 1,450 thousand when starting with the shop. The record has the lowest ratio, but it unlocks the prescription. Together they are worth (30 + 45) ÷ 15 = 5, more than the shop's 4."
+
+[rodar]
+intro = "The orders come out from cheapest to dearest. Only those that respect the dependency appear."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that builds every order."
+porque = "Three items give six orders. With twenty the number explodes, and you need another method."
+[[linhas]]
+n = 3
+faz = "Stores the weekly loss and the length."
+porque = "The loss runs until the item is ready."
+[[linhas]]
+n = 5
+faz = "Creates the function that adds up the loss of an order."
+porque = "It compares whole sets, not loose items."
+[[linhas]]
+n = 6
+faz = "Sets the week and the total to zero."
+porque = "There is one clock because there is one team."
+[[linhas]]
+n = 7
+faz = "Goes through the order."
+porque = "The position decides how long each item waits."
+[[linhas]]
+n = 8
+faz = "Takes the item's loss and length."
+porque = "These are the two estimates that need an owner."
+[[linhas]]
+n = 9
+faz = "Moves the clock forward."
+porque = "The item finishes after all the earlier ones."
+[[linhas]]
+n = 10
+faz = "Adds the loss up to delivery."
+porque = "Whatever waits longer loses more."
+[[linhas]]
+n = 11
+faz = "Returns the total."
+porque = "It allows comparison, in the same unit."
+[[linhas]]
+n = 13
+faz = "Goes through the orders from cheapest to dearest."
+porque = "`key=cost` sorts by the result of the function."
+[[linhas]]
+n = 14
+faz = "Lets through only the possible orders."
+porque = "A dependency is a rule, not one more score."
+[[linhas]]
+n = 15
+faz = "Shows the cost and the order."
+porque = "1,375, 1,450 and 1,500."
+
+[arquitetura]
+decisao = "The chain starts with the record, moves on to the prescription and leaves the shop until last. Before starting, it sets aside 30% of the team to maintain what already works."
+validade = "It holds while the dependency exists and there is a single team. Redo it if a contract between the systems allows parallel work, or if the shop's loss rises."
+[[arquitetura.opcoes]]
+nome = "Record, prescription, shop"
+ganha = "Unlocks the largest loss sooner: 1,375 thousand in total."
+custa = "Ten weeks with nothing new for the public to see."
+motivo = "It has the smallest loss among the possible orders."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Shop, record, prescription"
+ganha = "Shows a result in five weeks."
+custa = "1,450 thousand: 75 thousand more in waiting."
+motivo = "Early delivery is good, and here it costs more than it earns."
+[[arquitetura.opcoes]]
+nome = "All three at the same time"
+ganha = "Nobody hears a no."
+custa = "Three half-finished fronts and constant switching."
+motivo = "There is one team; splitting it does not create hours."
+
+[quebre]
+intro = "**The plan without the routine.** The team has 8 people for 3 months. The plan fills all of them with projects and forgets incidents, fixes and updates."
+codigo = '''
+people = 8
+months = 3
+capacity = people * months
+projects = {"record": 12, "prescription": 7, "shop": 5}
+print("fits" if sum(projects.values()) <= capacity else "does not fit", "- uses", sum(projects.values()), "of", capacity)
+'''
+ler = "The program says `fits - uses 24 of 24`. The sum is right and the plan is late from birth: 100% of the time on projects means the first incident pulls somebody away from a delivery."
+conserto = '''
+capacity = 8 * 3
+support = capacity * 0.30
+free = capacity - support
+projects = {"record": 12, "prescription": 7, "shop": 5}
+for name, size in projects.items():
+    print(name, "goes in" if size <= free else "waits", "- free", round(free, 1))
+    free -= size if size <= free else 0
+'''
+porque = "With 30% for support, 16.8 person-months are left: the record goes in, and the prescription and the shop wait. The 30% is invented; measure your own team for a few months. Setting capacity aside makes the delay visible before anyone makes a promise."
+
+[agora]
+pedido = "Add up the small requests by department. Flag the department whose requests together exceed the size of the shop, which is 5."
+dica = "Use a dictionary with the total for each department. Each small request takes 1 or 2 person-months."
+solucao = '''
+requests = [("sales", 1), ("stock", 2), ("sales", 2), ("sales", 1), ("stock", 1), ("sales", 2)]
+total = {}
+for department, size in requests:
+    total[department] = total.get(department, 0) + size
+for department, amount in total.items():
+    print(department, amount, "- becomes an initiative" if amount > 5 else "- stays in the queue")
+'''
+explica = "Sales adds up to 6, more than the whole shop, in four requests that looked like details. Treat the sum as an initiative: it may be the best choice, as long as it competes with the others in the open."
+
+[lembrar]
+resumo = "Decide on the whole set: dependency first, support capacity set aside and small requests added up."
+[[lembrar.perguntas]]
+p = "How do you value something that only enables another delivery?"
+r = "Work out the package: add the losses of both and divide by the length of both. The enabler inherits the value of what it unlocks."
+[[lembrar.perguntas]]
+p = "Why set aside capacity for support?"
+r = "Because it happens with or without a plan. Without a reserve, it comes out of the projects and nobody has decided that."
+[[lembrar.perguntas]]
+p = "In an interview: a director wants a project moved to the front. What do you show?"
+r = "I show what leaves so it can enter, what the swap costs and which items depend on whatever is postponed. I ask whether a contract or a smaller slice could break the dependency. The decision belongs to whoever answers for the portfolio, with the cost on the table."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Achimugu, Selamat, Ibrahim and Mahrin (2014), A systematic literature review of software requirements prioritization research"
+url = "https://doi.org/10.1016/j.infsof.2014.02.001"
+apoia = "A systematic review of requirements prioritisation. Among the limits of existing techniques, an automatic summary of the work lists scale, changes of rank and dependencies between requirements. The full text was not read. DOI 10.1016/j.infsof.2014.02.001."
+[[fontes]]
+tipo = "cientifica"
+texto = "Little (1961), A Proof for the Queuing Formula: L = λW"
+url = "https://doi.org/10.1287/opre.9.3.383"
+apoia = "Proves the relation between items in a system, arrival rate and time spent in it. It helps show why opening many fronts, at the same rate of completion, lengthens the wait. DOI 10.1287/opre.9.3.383."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "The order of leaving rules the rest"
+como = "Illustration. What is already on the van and what still waits."
+alt = "A van with boxes and furniture and a pile of items on the pavement"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="0" y="0" width="400" height="186" rx="0" fill="#16222e"/><rect x="30" y="96" width="150" height="60" rx="6" fill="#334155"/><rect x="180" y="112" width="46" height="44" rx="6" fill="#6aaeff"/><rect x="192" y="118" width="24" height="18" rx="3" fill="#0f1419"/><circle cx="64" cy="160" r="13" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><circle cx="196" cy="160" r="13" fill="#0b0f14" stroke="#a9b7c6" stroke-width="4"/><rect x="42" y="74" width="60" height="40" rx="4" fill="#8a5a35"/><rect x="106" y="84" width="60" height="30" rx="4" fill="#c084fc"/><rect x="56" y="46" width="44" height="28" rx="4" fill="#facc15"/><rect x="262" y="96" width="52" height="60" rx="4" fill="#8a5a35"/><rect x="322" y="120" width="46" height="36" rx="4" fill="#f472b6"/><rect x="270" y="64" width="36" height="32" rx="4" fill="#34d399"/><text x="104" y="30" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">loaded</text><text x="314" y="50" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">waiting</text><text x="200" y="216" font-size="15" text-anchor="middle" fill="#a9b7c6">first, whatever clears the way</text></svg>
+'''
+[[visuais]]
+id = "pacote"
+secao = "rodar"
+titulo = "The record inherits the value of what it unlocks"
+como = "Comparison. Each box is a package the team can start now."
+alt = "Record and prescription together are worth 75 over 15 weeks, ratio 5; the shop is worth 20 over 5, ratio 4"
+svg = '''
+<svg viewBox="0 0 400 222" font-family="system-ui"><rect width="400" height="222" fill="#0f1419"/><rect x="16" y="16" width="220" height="150" rx="12" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><rect x="30" y="34" width="192" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="126.0" y="63.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">record 30 / 10</text><path d="M126 80L126 97" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 106L120 97L132 97z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M126 80L126 97"/></circle><rect x="30" y="108" width="192" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="126.0" y="137.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">prescription 45 / 5</text><rect x="262" y="62" width="122" height="66" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="323.0" y="101.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">shop 20 / 5</text><text x="126" y="194" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">75 / 15 = 5</text><text x="323" y="194" font-size="16" text-anchor="middle" fill="#f472b6" font-weight="700">20 / 5 = 4</text></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "quebre"
+titulo = "Routine takes almost a third before the first project"
+como = "Waterfall in person-months. It starts at total capacity and ends at what is left."
+alt = "From 24, less 7.2 of routine, less 12 for the record, 4.8 is left"
+spec = '''{"type": "waterfall", "title": "", "represents": "person-months", "steps": [{"label": "Total", "value": 24, "total": true}, {"label": "Routine", "value": -7.2}, {"label": "Record", "value": -12}, {"label": "Left", "value": 4.8, "total": true}]}'''

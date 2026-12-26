@@ -272,3 +272,20 @@ def test_todo_artigo_da_autora_tem_aula():
         pagina = (RAIZ / arquivo).read_text(encoding="utf-8")
         assert all(html.escape(a["url"]) in pagina for a in artigos)
         assert pagina.count("Sophie Pyxis, DEV Community") == len(artigos)
+
+
+def test_ilustracoes_da_autora():
+    fichas, artigos, vistas = mapa.todas(), mapa.artigos(), set()
+    usadas = set()
+    for x in mapa.imagens():
+        assert x["id"] not in vistas, f"{x['id']} repetida"
+        vistas.add(x["id"])
+        assert x["aula"] in fichas and x["secao"] in gerar.SECOES[:-1]
+        assert 0 <= x["artigo"] < len(artigos)
+        assert (RAIZ / "assets" / "artigos" / f"{x['id']}.webp").exists()
+        usadas.add(f"{x['id']}.webp")
+        for lingua in ("pt", "en"):
+            texto = x[lingua]
+            assert all(texto[campo].strip() for campo in ("titulo", "como", "alt"))
+            assert not re.findall(PROIBIDAS[lingua], " ".join(texto.values()), re.I), x["id"]
+    assert usadas == {p.name for p in (RAIZ / "assets" / "artigos").glob("*.webp")}

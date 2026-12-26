@@ -1,0 +1,176 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Processar e guardar aparecem no desenho da arquitetura; mover o dado entre as caixas costuma ficar de fora, e também é cobrado. O caminho mais caro nem sempre é o de maior preço por gigabyte."
+imagine = """
+Duas estradas ligam as mesmas cidades. Uma tem pedágio, a outra não. Quem faz a viagem uma vez por ano nem percebe. Uma frota que passa trinta vezes por dia paga uma fortuna por ter seguido a placa errada.
+
+Na nuvem, a placa é a tabela de rotas. O dado chega ao mesmo lugar pelos dois caminhos, e só um deles cobra por gigabyte.
+"""
+
+[preveja]
+intro = "**O caso.** A loja de plantas Jardim Norte é fictícia. A lista mostra quatro caminhos de dados e os gigabytes por mês. Os preços, em centavos por GB, são inventados. O que é cobrado e o que é gratuito segue as regras gerais da AWS consultadas em 26 de dezembro de 2026. **NAT** é a peça por onde uma rede privada alcança endereços de fora dela."
+codigo = '''
+precos = {"mesma zona": 0, "entre zonas": 1, "entre regiões": 2, "NAT": 5, "internet": 9}
+caminhos = [
+    ("fotos para o site", "internet", 400),
+    ("cópia em outra região", "entre regiões", 900),
+    ("relatório lê arquivos", "NAT", 3_000),
+    ("banco e aplicação", "entre zonas", 2_000),
+]
+custos = [(gb * precos[tipo] / 100, nome) for nome, tipo, gb in caminhos]
+for custo, nome in sorted(custos, reverse=True):
+    print(f"{nome}: {custo:.0f}")
+print(f"total: {sum(c for c, _ in custos):.0f}")
+'''
+pergunta = "A internet tem o maior preço por GB. As fotos são o caminho mais caro?"
+resposta = "Não. As fotos custam 36. O relatório que lê arquivos pelo NAT custa 150, dois terços do total de 224. O preço por GB dele é menor, mas o volume é mais de sete vezes maior. E esse caminho nem sai da região."
+
+[rodar]
+intro = "Veja a ordem da lista impressa. Ela vem do custo, e não do preço por GB."
+
+[[linhas]]
+n = 1
+faz = "Guarda o preço de cada tipo de caminho."
+porque = "Dentro da mesma zona, a AWS não cobra. Entre zonas, entre regiões e para a internet, cobra."
+[[linhas]]
+n = 2
+faz = "Abre a lista de caminhos."
+porque = "Cada seta do desenho da arquitetura vira uma linha."
+[[linhas]]
+n = 3
+faz = "Fotos servidas a clientes."
+porque = "A entrada de dados é gratuita; a saída para a internet é cobrada."
+[[linhas]]
+n = 4
+faz = "Uma cópia de segurança em outra região."
+porque = "O preço depende da origem e do destino."
+[[linhas]]
+n = 5
+faz = "O relatório lê arquivos passando pelo NAT."
+porque = "O NAT cobra por GB processado, mesmo com o serviço na mesma região."
+[[linhas]]
+n = 6
+faz = "O banco conversa com a aplicação em outra zona."
+porque = "É o preço de aguentar a queda de uma zona."
+[[linhas]]
+n = 8
+faz = "Multiplica volume por preço em cada caminho."
+porque = "Preço e volume só dizem algo juntos."
+[[linhas]]
+n = 9
+faz = "Ordena do mais caro para o mais barato."
+porque = "A primeira linha é onde investigar."
+[[linhas]]
+n = 10
+faz = "Mostra cada caminho."
+porque = "Um nome claro ajuda a achar quem cuida dele."
+[[linhas]]
+n = 11
+faz = "Mostra o total."
+porque = "Serve para dizer quanto cada caminho pesa."
+
+[arquitetura]
+decisao = "A loja cria a rota direta até os arquivos, mantém o banco em duas zonas e guarda a cópia em outra região. O preço é revisar rotas e permissões, e seguir pagando 38 por mês pela resiliência."
+validade = "Reveja se o relatório passar a ler arquivos de outra região, onde a rota direta não vale, se as fotos passarem de 2.000 GB por mês, ou se a meta de recuperação mudar."
+[[arquitetura.opcoes]]
+nome = "Rota direta até os arquivos"
+ganha = "Tira 150 de 224 sem mexer no programa."
+custa = "Mudança de rota e de permissão, com teste."
+motivo = "Escolhida: o maior custo com o menor risco."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Levar tudo para uma zona"
+ganha = "Economiza 20."
+custa = "A loja cai se a zona cair."
+motivo = "Recusada: troca centavos por uma parada."
+[[arquitetura.opcoes]]
+nome = "Mudar para a região barata"
+ganha = "Máquina 30% mais barata."
+custa = "60 de tráfego por mês enquanto os dados ficarem para trás."
+motivo = "Recusada: o total sobe."
+
+[quebre]
+intro = "Outra região oferece máquinas 30% mais baratas. A equipe compara só o preço da máquina e decide mudar o relatório para lá. Os arquivos ficam onde estão."
+codigo = '''
+maquina_aqui, maquina_la = 100, 70
+print(f"aqui: {maquina_aqui}, lá: {maquina_la}")
+print("mudar" if maquina_la < maquina_aqui else "ficar")
+'''
+ler = "O programa manda mudar. Faltou perguntar onde estão os dados. O relatório lê 3.000 GB por mês, e agora cada um deles atravessa de uma região para outra."
+conserto = '''
+maquina_aqui, maquina_la = 100, 70
+trafego = 3_000 * 2 / 100
+print(f"aqui: {maquina_aqui}, lá: {maquina_la + trafego:.0f}")
+print("mudar" if maquina_la + trafego < maquina_aqui else "ficar")
+'''
+porque = "Com 60 de tráfego, a mudança custa 130 contra 100. Leve o processamento até o dado, ou mova os dois. A conta compara a leitura dentro da região sem taxa de rede, o que exige a rota certa, assunto do desafio."
+
+[agora]
+pedido = "A equipe cria uma rota direta do relatório até os arquivos, sem passar pelo NAT e sem taxa por GB. Também reduz as fotos à metade do tamanho. Qual é o novo total e a economia em porcentagem?"
+dica = "Refaça a soma com o relatório a zero e as fotos com 200 GB."
+solucao = '''
+antes = 224
+fotos = 200 * 9 / 100
+copia = 900 * 2 / 100
+relatorio = 0
+banco = 2_000 * 1 / 100
+depois = fotos + copia + relatorio + banco
+print(f"total: {depois:.0f}, economia {1 - depois / antes:.0%}")
+'''
+explica = "Cai de 224 para 56, 75% a menos, e quase tudo veio da rota. Na AWS, essa rota se chama gateway endpoint: não tem cobrança adicional e serve ao S3 e ao DynamoDB na mesma região. O NAT ainda cobra por hora se continuar ligado para outros usos."
+
+[lembrar]
+resumo = "Dê a cada seta do desenho um volume e um preço, e comece pela multiplicação maior."
+[[lembrar.perguntas]]
+p = "O que é cobrado e o que não é, em geral, na AWS?"
+r = "Entrada pela internet e tráfego na mesma zona não são cobrados. Entre zonas, entre regiões e saída para a internet são. Há exceções por serviço: confira a página de preços dele."
+[[lembrar.perguntas]]
+p = "Vale tirar a segunda zona para economizar?"
+r = "Raramente. Aqui seriam 20 por mês em troca de cair junto com a zona. Compare com o custo de uma parada antes de decidir."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você acha tráfego caro que ninguém desenhou?"
+r = "Abro a fatura por tipo de uso, separo as linhas de transferência e de NAT, e cruzo com os registros de fluxo da rede para achar origem e destino. Depois procuro o dono de cada par."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, custos de transferência em arquiteturas comuns (em inglês)"
+url = "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+apoia = "O que é cobrado por origem e destino, inclusive o processamento por GB no NAT."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, gateway endpoints (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+apoia = "A rota até S3 e DynamoDB sem NAT e sem cobrança adicional."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sfiligoi e outros (2021), Managing Cloud networking costs for data-intensive applications by provisioning dedicated network links"
+url = "https://doi.org/10.1145/3437359.3465563"
+apoia = "Em aplicações com muitos dados, a saída de rede pode custar mais do que o processamento. DOI 10.1145/3437359.3465563."
+
+[[visuais]]
+id = "pedagio"
+secao = "imagine"
+titulo = "O mesmo destino, com e sem pedágio"
+como = "Ilustração. O carro amarelo dá a volta e paga. O azul segue direto."
+alt = "Duas estradas entre A e B: a de cima passa por um pedágio e a de baixo vai direto"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M50 196V80H350V196" fill="none" stroke="#4b5563" stroke-width="30"/><path d="M50 196H350" fill="none" stroke="#4b5563" stroke-width="30"/><path d="M66 196H334" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="12 10"/><path d="M50 180V80H350V180" fill="none" stroke="#e6edf3" stroke-width="2" stroke-dasharray="12 10"/><rect x="160" y="40" width="80" height="30" rx="5" fill="#fb8b8b" stroke="#7f1d1d" stroke-width="2"/><text x="200" y="61" font-size="16" text-anchor="middle" fill="#14181d" font-weight="700">pedágio</text><path d="M168 70V104" fill="none" stroke="#a9b7c6" stroke-width="5"/><path d="M168 84L232 76" fill="none" stroke="#fb8b8b" stroke-width="6"/><g class="move"><rect x="90" y="66" width="44" height="15" rx="5" fill="#facc15" stroke="#facc15" stroke-width="2"/><path d="M99 67l7-11h14l8 11z" fill="#facc15"/><circle cx="101" cy="82" r="5" fill="#0f1419" stroke="#e6edf3" stroke-width="2"/><circle cx="123" cy="82" r="5" fill="#0f1419" stroke="#e6edf3" stroke-width="2"/></g><g class="move"><rect x="130" y="182" width="44" height="15" rx="5" fill="#6aaeff" stroke="#6aaeff" stroke-width="2"/><path d="M139 183l7-11h14l8 11z" fill="#6aaeff"/><circle cx="141" cy="198" r="5" fill="#0f1419" stroke="#e6edf3" stroke-width="2"/><circle cx="163" cy="198" r="5" fill="#0f1419" stroke="#e6edf3" stroke-width="2"/></g><rect x="8" y="184" width="40" height="34" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="28" y="207" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">A</text><rect x="352" y="184" width="40" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="372" y="207" font-size="18" text-anchor="middle" fill="#e6edf3" font-weight="700">B</text><text x="200" y="128" font-size="16" text-anchor="middle" fill="#fb8b8b">paga por viagem</text><text x="200" y="164" font-size="16" text-anchor="middle" fill="#34d399">caminho direto, sem taxa</text><text x="200" y="232" font-size="15" text-anchor="middle" fill="#e6edf3"></text></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "rodar"
+titulo = "A seta mais cara está dentro de casa"
+como = "Mapa. Cada número é o custo do mês naquela seta. A vermelha passa pelo NAT."
+alt = "Aplicação ligada ao banco por 20; arquivos ligados ao relatório pelo NAT por 150; arquivos para a internet por 36 e para outra região por 18"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="12" y="12" width="376" height="226" rx="12" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="28" y="34" font-size="15" text-anchor="start" fill="#a9b7c6">região</text><rect x="28" y="48" width="140" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="98.0" y="81.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Aplicação</text><rect x="236" y="48" width="136" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="304.0" y="81.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Banco</text><rect x="28" y="166" width="140" height="54" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="2"/><text x="98.0" y="199.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Relatório</text><rect x="236" y="166" width="136" height="54" rx="10" fill="#3b3413" stroke="#facc15" stroke-width="2"/><text x="304.0" y="199.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Arquivos</text><path d="M168 75H230" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M223 68v14L234 75z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M168 75H230"/></circle><text x="201" y="64" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">20</text><path d="M236 193H172" fill="none" stroke="#fb8b8b" stroke-width="8"/><path d="M179 186v14L168 193z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M236 193H172"/></circle><text x="202" y="176" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">150</text><text x="202" y="222" font-size="15" text-anchor="middle" fill="#fb8b8b" font-weight="700">NAT</text><rect x="28" y="286" width="140" height="50" rx="10" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="98.0" y="317.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Internet</text><rect x="236" y="286" width="136" height="50" rx="10" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="304.0" y="317.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Outra região</text><path d="M264 220V254H98V280" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M91 273h14L98 284z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M264 220V254H98V280"/></circle><text x="180" y="274" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">36</text><path d="M330 220V280" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M323 273h14L330 284z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M330 220V280"/></circle><text x="350" y="268" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">18</text></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "rodar"
+titulo = "Um caminho responde por dois terços"
+como = "Barras deitadas, do maior custo para o menor."
+alt = "Relatório pelo NAT 150, fotos 36, banco entre zonas 20, cópia em outra região 18"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><text x="20" y="30" font-size="16" text-anchor="start" fill="#e6edf3">relatório pelo NAT</text><rect x="20" y="38" width="300.0" height="22" fill="#fb8b8b"/><text x="328.0" y="55" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">150</text><text x="20" y="94" font-size="16" text-anchor="start" fill="#e6edf3">fotos para a internet</text><rect x="20" y="102" width="72.0" height="22" fill="#6aaeff"/><text x="100.0" y="119" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">36</text><text x="20" y="158" font-size="16" text-anchor="start" fill="#e6edf3">banco entre zonas</text><rect x="20" y="166" width="40.0" height="22" fill="#6aaeff"/><text x="68.0" y="183" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">20</text><text x="20" y="222" font-size="16" text-anchor="start" fill="#e6edf3">cópia em outra região</text><rect x="20" y="230" width="36.0" height="22" fill="#6aaeff"/><text x="64.0" y="247" font-size="17" text-anchor="start" fill="#6aaeff" font-weight="700">18</text></svg>
+'''

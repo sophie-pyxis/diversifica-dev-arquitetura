@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A useful access policy fits into one sentence: this role sees this field, for this purpose. Whatever is not written is denied. A test checks both those who should get in and those who should stay out."
+imagine = """
+The theatre pass says: "sound, stage and corridor, until Sunday". Whoever is at the door does not need to know the person or guess their intentions. They read the pass.
+
+Before opening night, someone tests it: does the sound pass open the stage? And does it stay shut out of the dressing room? Both questions matter.
+"""
+
+[preveja]
+intro = "**The case.** A fictional veterinary practice wrote the rule: \"reception sees the pet owner's phone number to confirm appointments; the vet sees the animal's history to treat it; the rest is denied\". The code holds the rule and three test cases with the expected answer."
+codigo = '''
+rules = [
+    ("reception", "client.phone"),
+    ("vet", "animal.history"),
+]
+def allowed(role, field):
+    return (role, field) in rules
+
+cases = [
+    ("reception", "client.phone", True),
+    ("reception", "animal.history", False),
+    ("trainee", "client.phone", False),
+]
+for role, field, expected in cases:
+    result = "passed" if allowed(role, field) == expected else "FAILED"
+    print(f"{role} on {field}: {result}")
+'''
+pergunta = "The role \"trainee\" does not appear in any rule. Does the third test pass or fail?"
+resposta = "It passes. The test expects `False`, and the function returns `False`, because nothing was written for the trainee. \"Passed\" means that the policy behaved as agreed, not that the person got in."
+
+[rodar]
+intro = "Separate two things in each line: whether access was granted and whether that was expected."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of rules."
+porque = "A short list can be read aloud by someone who does not program."
+[[linhas]]
+n = 2
+faz = "Reception sees the phone number."
+porque = "The purpose is confirming appointments, and the number is enough for that."
+[[linhas]]
+n = 3
+faz = "The vet sees the history."
+porque = "They need it to treat the animal."
+[[linhas]]
+n = 5
+faz = "Creates the function that decides."
+porque = "A single place decides, so a single place is tested."
+[[linhas]]
+n = 6
+faz = "Answers whether the pair is on the list."
+porque = "Whatever is not written gives `False`."
+[[linhas]]
+n = 8
+faz = "Opens the test cases."
+porque = "They are the rule told through examples."
+[[linhas]]
+n = 9
+faz = "An access that should be granted."
+porque = "If it fails, reception cannot work."
+[[linhas]]
+n = 10
+faz = "An access that should be denied."
+porque = "A known role, the wrong field."
+[[linhas]]
+n = 11
+faz = "A role the rule does not know."
+porque = "This is the case that turns up when someone new arrives."
+[[linhas]]
+n = 13
+faz = "Goes through the cases."
+porque = "The same test runs every time the rule changes."
+[[linhas]]
+n = 14
+faz = "Compares the answer with the expected one."
+porque = "A correct refusal is a success too."
+[[linhas]]
+n = 15
+faz = "Shows the result."
+porque = "The word FAILED in capitals catches the eye."
+
+[arquitetura]
+decisao = "The practice keeps the rule in a file with a history, and every change must pass the tests and be approved by the data owner. Access is given to the role, not to the person. The price is waiting for approval, usually until the next day, and maintaining the list of who holds each role."
+validade = """
+Review the choice if one of these conditions appears:
+
+**The rule needs context, such as "only animals treated today".** Role and field are not enough, and other conditions will have to be added.
+
+**Half of the requests become exceptions.** The roles no longer describe the work.
+
+**Someone changes jobs and keeps their old access.** A regular review is missing.
+"""
+[[arquitetura.opcoes]]
+nome = "Role and field, with a test"
+ganha = "A readable rule, denial by default and proof that it works."
+custa = "A list of roles to keep up to date."
+motivo = "Chosen: there are few roles and few fields."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Grant to each person, request by request"
+ganha = "It responds straight away."
+custa = "Within a year, nobody knows why each access exists."
+motivo = "Turned down: when a person leaves, their access is left behind."
+[[arquitetura.opcoes]]
+nome = "A 20-page document, with no code"
+ganha = "It covers many situations."
+custa = "Nobody checks that the system does what is written."
+motivo = "Turned down: rule and system drift apart over time."
+
+[quebre]
+intro = "**Testing only who gets in.** To write less, someone granted by the start of the name: reception sees everything that begins with \"client\". And they tested whether reception can work."
+codigo = '''
+rules = {"reception": "client"}
+
+def allowed(role, field):
+    return role in rules and field.startswith(rules[role])
+
+cases = [("reception", "client.phone", True)]
+right = sum(1 for role, field, expected in cases if allowed(role, field) == expected)
+print(f"Tests: {right} of {len(cases)} passed")
+print("Reception sees the tax number:", allowed("reception", "client.tax_id"))
+'''
+ler = "The test passed, and the last line says `True`: reception sees the tax number. Nobody asked for that. The only test asks whether the door opens, and none asks whether it shuts."
+conserto = '''
+rules = [("reception", "client.phone")]
+
+def allowed(role, field):
+    return (role, field) in rules
+
+cases = [("reception", "client.phone", True), ("reception", "client.tax_id", False)]
+right = sum(1 for role, field, expected in cases if allowed(role, field) == expected)
+print(f"Tests: {right} of {len(cases)} passed")
+print("Reception sees the tax number:", allowed("reception", "client.tax_id"))
+'''
+porque = "The rule names the whole field again, and now there is a test for refusal. If someone takes a shortcut again tomorrow, the second test fails before the change reaches the practice."
+
+[agora]
+pedido = "Neide, the accountant, needs to see `billing.amount` until 31 December 2026, to close the year. Give the rule an end date and test two days: 30 December 2026 and 2 January 2027."
+dica = "Store the end date with the rule and compare it with the day of the request using `<=`."
+solucao = '''
+from datetime import date
+
+exceptions = {("accounting", "billing.amount"): date(2026, 12, 31)}
+
+def allowed(role, field, day):
+    end = exceptions.get((role, field))
+    return end is not None and day <= end
+
+for day in [date(2026, 12, 30), date(2027, 1, 2)]:
+    print(f"{day:%d/%m/%Y}: {allowed('accounting', 'billing.amount', day)}")
+'''
+explica = "On the 30th the answer is `True`, and on 2 January it is `False`. Nobody had to remember to close it. The rule applies to the accounting role, and Neide gets in because she holds it. The model does not authenticate anyone or log the access: a real system needs both."
+
+[lembrar]
+resumo = "Write down role, field and purpose, deny the rest and test both answers."
+[[lembrar.perguntas]]
+p = "Why deny whatever is not written?"
+r = "Because an oversight then produces a request, which someone sees. If the default were to allow, the oversight would produce an access nobody notices."
+[[lembrar.perguntas]]
+p = "Why test a refused access?"
+r = "Because too much permission gets in nobody's way, so nobody complains. Only the test raises the alarm."
+[[lembrar.perguntas]]
+p = "In an interview: how would you write an access policy for personal data?"
+r = "I start with the purpose and the smallest set of fields that serves it. I give access to the role, with the data owner's approval, an end date on exceptions and a regular review. I put the rule in code, with tests for permission and for refusal that run at every change, and I log the accesses."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Its design principles include denying by default and giving only the privilege needed to do the job. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), Brazil's data protection law, arts. 6, III, and 46, text from the Chamber of Deputies"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "It limits processing to the minimum needed for the purpose and asks for measures against unauthorised access. The law gives no policy template; the format belongs to this lesson."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Policy Agent, Policy Testing"
+url = "https://www.openpolicyagent.org/docs/policy-testing"
+apoia = "It shows policy tests with allowed cases and denied cases."
+
+[[visuais]]
+id = "cracha"
+secao = "imagine"
+titulo = "The pass says what it opens and until when"
+como = "Illustration. The sound pass opens the stage door and does not open the dressing room."
+alt = "A pass reading sound, until Sunday, between an open green stage door and a red dressing room door with a padlock"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="22" y="38" width="84" height="146" rx="4" fill="#0f2a21" stroke="#34d399" stroke-width="4"/><path d="M22 38L74 56V200L22 184Z" fill="#34d399"/><circle cx="64" cy="126" r="4" fill="#0f1419"/><rect x="294" y="38" width="84" height="146" rx="4" fill="#7f1d1d" stroke="#fb8b8b" stroke-width="4"/><path d="M325 108v-10a11 11 0 0 1 22 0v10" fill="none" stroke="#cbd5e1" stroke-width="5"/><rect x="318" y="107" width="36" height="30" rx="4" fill="#facc15"/><circle cx="336" cy="121" r="4" fill="#3f2814"/><path d="M166 14L200 62L234 14" fill="none" stroke="#c084fc" stroke-width="7"/><rect x="148" y="62" width="104" height="112" rx="9" fill="#f3ead2"/><rect x="186" y="68" width="28" height="7" rx="3" fill="#94a3b8"/><path d="M176 98v22h12l16 13V85l-16 13z" fill="#1d2630"/><path d="M212 98q9 11 0 22M221 90q16 19 0 38" fill="none" stroke="#1d2630" stroke-width="4" stroke-linecap="round"/><text x="200" y="154" font-size="15" text-anchor="middle" fill="#1d2630" font-weight="700">until Sunday</text><text x="64" y="222" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">stage: opens</text><text x="314" y="222" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">dressing room: shut</text></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "rodar"
+titulo = "The answer comes from the list, and the rest is denied"
+como = "Flow. The request reaches the rule. There is one path for what is written and another for everything else."
+alt = "Flow of a request with role and field to the rule, which leads to access granted when it is on the list and access denied when it is not"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="110" y="12" width="180" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="35" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Request</text><text x="200" y="54" font-size="15" text-anchor="middle" fill="#b9c5d2">role and field</text><path d="M200 66L200 98" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200.0 98.0L204.8 89.2L195.2 89.2z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 66L200 98"/></circle><rect x="100" y="100" width="200" height="54" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="123" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">On the list?</text><text x="200" y="142" font-size="15" text-anchor="middle" fill="#b9c5d2">a single function</text><path d="M150 154L100 190" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M100.0 190.0L109.9 188.8L104.3 181.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 154L100 190"/></circle><path d="M250 154L300 190" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M300.0 190.0L295.7 181.0L290.1 188.8z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 154L300 190"/></circle><text x="96" y="172" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">yes</text><text x="304" y="172" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">no</text><rect x="14" y="192" width="170" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Granted</text><rect x="216" y="192" width="170" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="301" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Denied</text></svg>
+'''

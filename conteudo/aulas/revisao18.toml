@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Uma decisão de verdade mistura dinheiro, risco, carga e gente na mesma reunião. Esta revisão faz o mesmo: quatro perguntas de blocos diferentes, sem o título para dar a pista."
+imagine = """
+Quem estuda um baralho em ordem, naipe por naipe, sabe sempre qual carta vem depois. Embaralhado, precisa reconhecer cada uma pelo que ela é.
+
+A diretoria também não avisa: "agora vem uma pergunta de finanças". Você vira a carta e descobre.
+"""
+
+[preveja]
+intro = """
+**Antes de olhar o código**, responda em um papel, sem consultar. Por que 100 reais daqui a dois anos valem menos do que 100 hoje? O que falta em um risco que só tem nome? Por que reservar tempo para imprevisto? Um time com poucos erros relatados é um time que erra pouco?
+
+Depois, leia as quatro contas do Museu do Rio, fictício. Os números são inventados, em milhares de reais e em horas.
+"""
+codigo = '''
+fluxo, taxa = [-100, 60, 60], 0.10
+vpl = sum(valor / (1 + taxa) ** ano for ano, valor in enumerate(fluxo))
+print(f"Soma simples: {sum(fluxo)}, VPL: {vpl:.1f}")
+
+riscos = [("fornecedor fecha", 0.10, 400), ("integração atrasa", 0.50, 60)]
+print("Maior perda esperada:", max(riscos, key=lambda r: r[1] * r[2])[0])
+
+planejado, imprevisto = 90, 34
+print(f"Trabalho não planejado: {imprevisto / (planejado + imprevisto):.0%}")
+
+relatados = {"acervo": 3, "bilheteria": 19}
+print("Visitar primeiro:", min(relatados, key=relatados.get))
+'''
+pergunta = "A soma simples do projeto dá 20. Com taxa de 10% ao ano, o VPL fica em 20, perto de 4 ou abaixo de zero?"
+resposta = "Perto de 4: 4,1. As outras respostas: o fornecedor, com perda esperada de 40 contra 30; 27% de trabalho não planejado; e o acervo, onde três relatos podem significar cuidado ou silêncio. A última não é uma conta. É uma visita para ouvir."
+
+[rodar]
+intro = "Para cada linha da saída, diga o bloco do nível: finanças, risco, carga ou cultura. Depois diga que pergunta você faria antes de confiar no número."
+
+[[linhas]]
+n = 1
+faz = "Guarda o fluxo e a taxa."
+porque = "O primeiro valor é o gasto de hoje."
+[[linhas]]
+n = 2
+faz = "Desconta cada valor pelo ano em que chega."
+porque = "`enumerate` numera os anos a partir de zero, e o gasto de hoje não é descontado."
+[[linhas]]
+n = 3
+faz = "Mostra a soma e o VPL."
+porque = "A distância entre 20 e 4,1 é o preço do tempo."
+[[linhas]]
+n = 5
+faz = "Lista dois riscos, com chance e perda."
+porque = "As chances são opiniões combinadas."
+[[linhas]]
+n = 6
+faz = "Acha a maior perda esperada."
+porque = "O menos provável pesa mais. Uma perda que fecha o museu pediria atenção mesmo com chance menor."
+[[linhas]]
+n = 8
+faz = "Guarda as horas do mês."
+porque = "Uma parte veio do plano, e a outra chegou no meio."
+[[linhas]]
+n = 9
+faz = "Calcula a parte não planejada."
+porque = "O total inclui as duas."
+[[linhas]]
+n = 11
+faz = "Guarda os erros relatados."
+porque = "São relatos, e não erros."
+[[linhas]]
+n = 12
+faz = "Escolhe a área com menos relatos."
+porque = "É onde você sabe menos."
+
+[arquitetura]
+decisao = "O museu aprova só a primeira metade do projeto, com o fornecedor reserva já contratado, 30% da capacidade livre e uma conversa com o acervo antes de começar. O preço é adiar parte do ganho por um ano."
+validade = """
+**A taxa mudou.** Com 14% ao ano, este VPL já fica abaixo de zero. Um projeto que depende tanto da taxa merece outra rodada de premissas.
+
+**O fornecedor deu garantia.** A perda de 400 cai, e o atraso da integração passa a liderar.
+
+**O acervo contou o que não aparecia.** Refaça a conta dos imprevistos com o que você ouviu.
+"""
+[[arquitetura.opcoes]]
+nome = "Metade agora, com reserva e escuta"
+ganha = "Aprende antes de gastar tudo."
+custa = "O ganho completo demora."
+motivo = "Escolhida: o VPL é positivo por pouco."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aprovar tudo pela soma de 20"
+ganha = "Ganho inteiro mais cedo."
+custa = "Ignora o tempo, os riscos e a falta de folga."
+motivo = "Recusada: três das quatro contas pedem cautela."
+[[arquitetura.opcoes]]
+nome = "Não fazer"
+ganha = "Nenhum risco novo."
+custa = "O problema que motivou o projeto continua custando."
+motivo = "Recusada: ainda há valor, mesmo descontado."
+
+[quebre]
+intro = "**O projeto que chega tarde.** Dois projetos custam 100. Alguém escolheu pela soma do que volta."
+codigo = '''
+projetos = {"painel tátil": [-100, 10, 10, 130], "ingresso digital": [-100, 70, 60, 0]}
+totais = {nome: sum(fluxo) for nome, fluxo in projetos.items()}
+print(totais)
+print("Escolha:", max(totais, key=totais.get))
+'''
+ler = "A soma escolhe o painel, por 50 a 30. Quase todo o retorno dele chega no terceiro ano, e a soma trata esse dinheiro como se fosse de hoje. O programa não avisa que o tempo ficou de fora."
+conserto = '''
+projetos = {"painel tátil": [-100, 10, 10, 130], "ingresso digital": [-100, 70, 60, 0]}
+for taxa in [0.10, 0.15]:
+    vpls = {n: round(sum(v / (1 + taxa) ** a for a, v in enumerate(f)), 1) for n, f in projetos.items()}
+    print(f"{taxa:.0%}: {vpls}, escolha {max(vpls, key=vpls.get)}")
+'''
+porque = "Com 10%, o painel ainda ganha por pouco. Com 15%, vence o ingresso. A decisão depende da taxa, e isso é a informação mais útil para a diretoria. O painel tátil também atende visitantes que hoje ficam sem acesso, um valor que não está nesta conta e precisa ser dito."
+
+[agora]
+pedido = "Monte sua próxima revisão. Embaralhe oito perguntas, duas de cada bloco, sem deixar duas do mesmo bloco seguidas. Use semente 18, para repetir a ordem."
+dica = "Dentro de uma função, embaralhe em um `while True` e só devolva quando nenhum vizinho for do mesmo bloco."
+solucao = '''
+from random import Random
+
+def ordem_misturada(blocos, sorteio):
+    perguntas = [(bloco, numero) for bloco in blocos for numero in (1, 2)]
+    while True:
+        sorteio.shuffle(perguntas)
+        if all(a[0] != b[0] for a, b in zip(perguntas, perguntas[1:])):
+            return perguntas
+
+for bloco, numero in ordem_misturada(["dinheiro", "risco", "carga", "cultura"], Random(18)):
+    print(f"{bloco} {numero}")
+'''
+explica = "Responda nessa ordem e espalhe por alguns dias, em vez de fazer tudo hoje. As respostas do começo: o dinheiro de hoje pode render e corre menos risco; faltam causa, efeito, dono e prazo; porque o imprevisto chega toda semana; e não, pode ser um time que não se sente seguro para contar."
+
+[lembrar]
+resumo = "Vire a carta, reconheça o tipo de pergunta, responda antes de reler."
+[[lembrar.perguntas]]
+p = "Um projeto tem soma positiva e VPL negativo. O que isso diz?"
+r = "Que o retorno existe e chega tarde demais para compensar a taxa. Vale rever prazo, tamanho ou a própria taxa."
+[[lembrar.perguntas]]
+p = "Que frase transforma um nome em um risco?"
+r = "\"Se isto acontecer, por causa disto, o efeito será este\", com dono, prazo e resposta combinada."
+[[lembrar.perguntas]]
+p = "Um indicador de pessoas melhorou depois de virar meta. Você comemora?"
+r = "Primeiro investigo o que mudou no comportamento e procuro um segundo sinal que não dependa da mesma contagem."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"conte uma decisão difícil de negócio\""
+r = "Situação, restrição, duas opções recusadas, a conta com a premissa mais frágil, quem foi afetado e o que me faria mudar de ideia."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cepeda e outros (2006), Distributed practice in verbal recall tasks: a review and quantitative synthesis"
+url = "https://doi.org/10.1037/0033-2909.132.3.354"
+apoia = "Uma síntese de 317 experimentos de memória verbal: a distância entre as sessões de estudo muda o quanto se lembra, e a melhor distância cresce com o tempo até a prova. DOI 10.1037/0033-2909.132.3.354."
+[[fontes]]
+tipo = "cientifica"
+texto = "Flyvbjerg (2021), Top Ten Behavioral Biases in Project Management: An Overview"
+url = "https://doi.org/10.1177/87569728211049046"
+apoia = "Uma lista de dez vieses em projetos, entre eles o otimismo, a âncora e insistir em um caminho ruim. DOI 10.1177/87569728211049046."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "Quatro cartas, sem ordem combinada"
+como = "Ilustração. Cada carta é um bloco, com o resultado da aula. Cubra os nomes e tente reconhecer pelo número."
+alt = "Quatro cartas de baralho em leque: dinheiro 4,1; risco 40; carga 27%; cultura 3"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="0" y="0" width="400" height="200" rx="0" fill="#14532d"/><g transform="translate(70 112) rotate(-15)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#1b2f4a"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">VPL</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">4,1</text></g><g transform="translate(156 100) rotate(-5)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#3d3517"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Risco</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">40</text></g><g transform="translate(244 100) rotate(5)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#173a30"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Carga</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">27%</text></g><g transform="translate(330 112) rotate(15)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#3d2738"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Cultura</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">3</text></g><text x="200" y="226" font-size="15" text-anchor="middle" fill="#a9b7c6">embaralhe antes de responder</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "quebre"
+titulo = "O painel devolve quase tudo no terceiro ano"
+como = "Gráfico de linhas, com um ponto por ano. O painel tátil espera; o ingresso digital devolve cedo."
+alt = "Linhas por ano: painel 10, 10 e 130; ingresso 70, 60 e 0"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "retorno por ano, em milhares", "x": ["Ano 1", "Ano 2", "Ano 3"], "series": [{"name": "Painel tátil", "values": [10, 10, 130]}, {"name": "Ingresso digital", "values": [70, 60, 0]}]}'''

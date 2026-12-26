@@ -131,6 +131,12 @@ def artigos() -> list[dict]:
     return json.loads((RAIZ / "conteudo" / "artigos.json").read_text(encoding="utf-8"))
 
 
+def imagens() -> list[dict]:
+    """Ilustrações dos artigos da autora e a aula em que cada uma entra."""
+    caminho = RAIZ / "conteudo" / "imagens.json"
+    return json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else []
+
+
 def manual() -> dict:
     return json.loads((RAIZ / "conteudo" / "manual.json").read_text(encoding="utf-8"))
 

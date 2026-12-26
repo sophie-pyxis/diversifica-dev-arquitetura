@@ -1,0 +1,157 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma classe de armazenamento mais barata por gigabyte cobra em outro lugar: por leitura, por tempo mínimo e, às vezes, por tamanho mínimo. A escolha depende de quantas vezes o dado volta a ser lido."
+imagine = """
+Um armário em casa ocupa espaço caro, e abrir a porta não custa nada. Um depósito do outro lado da cidade tem aluguel baixo, mas cada visita custa a viagem. Ele também cobra um mês inteiro de quem sai na primeira semana.
+
+O enfeite de festa vai bem para o depósito. O casaco de todo dia, não.
+"""
+
+[preveja]
+intro = "**O caso.** A produtora de vídeo fictícia Ipê guarda 1.000 GB de gravações. A classe padrão custa 0,10 por GB no mês. A classe fria custa 0,05 por GB e cobra 0,04 por GB lido. Os preços são inventados; as regras seguem o desenho de classes reais."
+codigo = '''
+gb = 1_000
+padrao = gb * 0.10
+def fria(leituras):
+    return gb * 0.05 + gb * leituras * 0.04
+for leituras in [0, 1, 1.25, 2]:
+    print(f"{leituras} leituras: padrão {padrao:.0f}, fria {fria(leituras):.0f}")
+'''
+pergunta = "O arquivo inteiro é lido duas vezes por mês. A classe fria, com metade do preço por GB, sai mais barata?"
+resposta = "Não. Com duas leituras, a fria custa 130 e a padrão, 100. As duas empatam em 1,25 leitura por mês. Abaixo disso a fria ganha; acima, perde."
+
+[rodar]
+intro = "Siga só a coluna da classe fria. A padrão fica parada em 100."
+
+[[linhas]]
+n = 1
+faz = "Guarda o volume."
+porque = "Leitura é contada como fração deste volume: 2 significa ler tudo duas vezes."
+[[linhas]]
+n = 2
+faz = "Calcula o custo da classe padrão."
+porque = "Neste modelo, ler não custa. Na vida real há um preço por requisição."
+[[linhas]]
+n = 3
+faz = "Cria a função da classe fria."
+porque = "O custo dela depende do uso, e por isso precisa de um parâmetro."
+[[linhas]]
+n = 4
+faz = "Soma a guarda e a leitura."
+porque = "A segunda parcela é a que ninguém vê na comparação por GB."
+[[linhas]]
+n = 5
+faz = "Testa quatro frequências."
+porque = "O 1,25 vem da divisão da diferença de guarda, 0,05, pelo preço de leitura, 0,04."
+[[linhas]]
+n = 6
+faz = "Mostra as duas classes lado a lado."
+porque = "A decisão está no cruzamento, e não no preço de tabela."
+
+[arquitetura]
+decisao = "A Ipê move para a classe fria as gravações com mais de 60 dias e mais de 1 MB, que são lidas menos de uma vez por mês. As miniaturas ficam na classe padrão. O preço é uma conta maior no mês em que alguém pedir o arquivo inteiro."
+validade = "Reveja se as leituras do arquivo passarem de uma por mês, se um projeto for reler tudo, ou se os preços mudarem. O ponto de empate precisa ser recalculado a cada mudança de preço."
+[[arquitetura.opcoes]]
+nome = "Mover por idade e tamanho"
+ganha = "Metade do preço no que quase não é lido."
+custa = "Uma regra para manter e leituras cobradas."
+motivo = "Escolhida: o uso cai muito depois de 60 dias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Mover tudo"
+ganha = "Uma regra só."
+custa = "Miniaturas cobradas a 128 KB e gravações novas lidas todo dia."
+motivo = "Recusada: a conta sobe."
+[[arquitetura.opcoes]]
+nome = "Deixar tudo na classe padrão"
+ganha = "Nenhuma surpresa ao ler."
+custa = "O dobro do preço no arquivo parado."
+motivo = "Recusada: o arquivo cresce todo mês."
+
+[quebre]
+intro = "A Ipê manda para a classe fria 10 milhões de miniaturas de 8 KB, quase nunca lidas. A classe cobra no mínimo 128 KB por objeto."
+codigo = '''
+objetos = 10_000_000
+kb_real, kb_minimo = 8, 128
+gb = objetos * kb_real / 1_000_000
+cobrado = objetos * kb_minimo / 1_000_000
+print(f"padrão: {gb * 0.10:.0f} / {gb:.0f} GB")
+print(f"fria: {cobrado * 0.05:.0f} / {cobrado:.0f} GB")
+'''
+ler = "São 80 GB de dados cobrados como 1.280 GB. A conta sobe de 8 para 64, na classe que deveria ser a mais barata. O mínimo de 128 KB é real em duas classes de acesso pouco frequente do Amazon S3, segundo a página de preços de 26 de dezembro de 2026."
+conserto = '''
+objetos = 10_000_000
+kb_real = 8
+gb = objetos * kb_real / 1_000_000
+print(f"padrão: {gb * 0.10:.0f}")
+print(f"fria, juntos em arquivos grandes: {gb * 0.05:.0f}")
+'''
+porque = "Juntar as miniaturas em arquivos grandes, antes de mover, faz o tamanho mínimo deixar de importar: a conta cai de 8 para 4. O preço é perder o acesso direto a cada imagem. Se ele fizer falta, deixe os objetos pequenos na classe padrão."
+
+[agora]
+pedido = "A classe fria cobra pelo menos 30 dias, mesmo de quem apaga antes. Compare as duas classes para 1.000 GB guardados por 10, 20 e 40 dias, sem leitura."
+dica = "Na classe fria, os dias cobrados são `max(dias, 30)`."
+solucao = '''
+gb, minimo = 1_000, 30
+for dias in [10, 20, 40]:
+    padrao = gb * 0.10 * dias / 30
+    fria = gb * 0.05 * max(dias, minimo) / 30
+    print(f"{dias} dias: padrão {padrao:.0f}, fria {fria:.0f}")
+'''
+explica = "Por 10 dias, a padrão custa 33 e a fria, 50. Por 20 dias, a fria já ganha, mesmo pagando 30: são 50 contra 67. Com metade do preço por GB, o empate fica em 15 dias. Arquivo temporário não vai para classe fria."
+
+[lembrar]
+resumo = "Some guarda, leitura, tempo mínimo e tamanho mínimo antes de mudar de classe."
+[[lembrar.perguntas]]
+p = "Como se calcula o ponto de empate?"
+r = "Divida a diferença de preço de guarda pelo preço de leitura. O resultado é o número de leituras completas por mês em que as duas classes custam o mesmo."
+[[lembrar.perguntas]]
+p = "O que mais entra na conta real?"
+r = "Requisições, a taxa para mover objetos entre classes, a demora para recuperar arquivos das classes mais frias e a transferência para fora."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você define uma regra de ciclo de vida?"
+r = "Meço idade, tamanho e leituras por conjunto de dados. Movo o que é antigo, grande e pouco lido, com prazo de exclusão definido por quem responde pelo dado. Testo em um conjunto e comparo a fatura antes e depois."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3, página de preços (em inglês)"
+url = "https://aws.amazon.com/s3/pricing/"
+apoia = "Cobrança por guarda, requisição e recuperação; mínimos de 30 dias e de 128 KB nas classes Standard-IA e One Zone-IA. Consulta de 26 de dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3, classes de armazenamento (em inglês)"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+apoia = "Para que padrão de acesso cada classe foi desenhada."
+[[fontes]]
+tipo = "cientifica"
+texto = "Mukherjee e outros (2023), Towards Optimizing Storage Costs on the Cloud"
+url = "https://doi.org/10.48550/arxiv.2305.14818"
+apoia = "Escolher a classe a partir da previsão de acessos, somando guarda e leitura e mantendo o desempenho pedido. DOI 10.48550/arxiv.2305.14818."
+
+[[visuais]]
+id = "deposito"
+secao = "imagine"
+titulo = "Aluguel baixo, visita cobrada"
+como = "Ilustração. À esquerda, o armário de casa. À direita, o depósito com cadeado."
+alt = "Armário em casa com aluguel caro e abertura grátis; depósito com aluguel barato e visita cobrada"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><text x="95" y="30" font-size="17" text-anchor="middle" fill="#6aaeff" font-weight="700">em casa</text><text x="300" y="30" font-size="17" text-anchor="middle" fill="#c084fc" font-weight="700">no depósito</text><rect x="35" y="44" width="120" height="142" rx="6" fill="#5b4a3a" stroke="#d8a15c" stroke-width="4"/><path d="M95 46V184" fill="none" stroke="#d8a15c" stroke-width="3"/><circle cx="86" cy="116" r="5" fill="#facc15" stroke="none" stroke-width="2"/><circle cx="104" cy="116" r="5" fill="#facc15" stroke="none" stroke-width="2"/><rect x="230" y="44" width="140" height="142" rx="6" fill="#2a3139" stroke="#c084fc" stroke-width="4"/><path d="M234 62H366" fill="none" stroke="#4b5563" stroke-width="3"/><path d="M234 78H366" fill="none" stroke="#4b5563" stroke-width="3"/><path d="M234 94H366" fill="none" stroke="#4b5563" stroke-width="3"/><path d="M234 110H366" fill="none" stroke="#4b5563" stroke-width="3"/><path d="M234 126H366" fill="none" stroke="#4b5563" stroke-width="3"/><path d="M234 142H366" fill="none" stroke="#4b5563" stroke-width="3"/><rect x="282" y="146" width="36" height="28" rx="5" fill="#facc15" stroke="#a16207" stroke-width="2"/><path d="M290 146v-9a10 10 0 0 1 20 0v9" fill="none" stroke="#facc15" stroke-width="5"/><text x="95" y="212" font-size="16" text-anchor="middle" fill="#e6edf3">aluguel caro</text><text x="95" y="234" font-size="16" text-anchor="middle" fill="#a9b7c6">abrir é grátis</text><text x="300" y="212" font-size="16" text-anchor="middle" fill="#e6edf3">aluguel barato</text><text x="300" y="234" font-size="16" text-anchor="middle" fill="#a9b7c6">cada visita custa</text></svg>
+'''
+[[visuais]]
+id = "empate"
+secao = "rodar"
+titulo = "As duas classes se cruzam em 1,25 leitura"
+como = "Linhas. A azul é a classe padrão. A roxa é a fria, que sobe a cada leitura."
+alt = "Linha reta em 100 para a classe padrão; linha da fria sobe de 50 e cruza a outra em 1,25 leitura por mês"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#0f1419"/><path d="M60 30V216H384" fill="none" stroke="#64748b" stroke-width="2"/><path d="M60 86.0H376" fill="none" stroke="#6aaeff" stroke-width="4"/><path d="M60 151.0L368.0 36.599999999999994" fill="none" stroke="#c084fc" stroke-width="4"/><circle cx="235.0" cy="86.0" r="8" fill="#facc15" stroke="#e6edf3" stroke-width="2"/><text x="239.0" y="114.0" font-size="16" text-anchor="start" fill="#facc15" font-weight="700">1,25 leitura</text><text x="100" y="74.0" font-size="16" text-anchor="middle" fill="#6aaeff" font-weight="700">padrão</text><text x="96" y="177.0" font-size="16" text-anchor="middle" fill="#c084fc" font-weight="700">fria</text><text x="60" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><text x="200" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">1</text><text x="340" y="238" font-size="15" text-anchor="middle" fill="#a9b7c6">2</text><text x="220" y="264" font-size="15" text-anchor="middle" fill="#a9b7c6">leituras completas por mês</text><text x="52" y="91.0" font-size="15" text-anchor="end" fill="#a9b7c6">100</text><text x="52" y="156.0" font-size="15" text-anchor="end" fill="#a9b7c6">50</text></svg>
+'''
+[[visuais]]
+id = "pequenos"
+secao = "quebre"
+titulo = "Objeto pequeno paga por espaço vazio"
+como = "Esquema fora de escala. O tracejado é o que se paga; o azul é o dado."
+alt = "Seis caixas quase vazias, cada uma cobrada como 128 KB, e embaixo um arquivo grande cheio de dados"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="24" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="28" y="108" width="40" height="12" fill="#6aaeff"/><rect x="86" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="90" y="108" width="40" height="12" fill="#6aaeff"/><rect x="148" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="152" y="108" width="40" height="12" fill="#6aaeff"/><rect x="210" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="214" y="108" width="40" height="12" fill="#6aaeff"/><rect x="272" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="276" y="108" width="40" height="12" fill="#6aaeff"/><rect x="334" y="52" width="48" height="72" rx="5" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 5"/><rect x="338" y="108" width="40" height="12" fill="#6aaeff"/><text x="200" y="34" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">8 KB guardados, 128 KB cobrados</text><rect x="24" y="160" width="358" height="46" rx="6" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5"/><rect x="28" y="164" width="350" height="38" fill="#6aaeff"/><text x="200" y="189" font-size="16" text-anchor="middle" fill="#14181d" font-weight="700">muitos registros em um arquivo</text><text x="200" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">azul: dado; tracejado: o que se paga</text></svg>
+'''

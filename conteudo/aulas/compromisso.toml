@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um compromisso de uso troca flexibilidade por preço: você paga o que prometeu, use ou não. O melhor nível costuma ficar perto do piso do consumo, bem abaixo do pico."
+imagine = """
+O passe mensal de ônibus custa menos do que comprar a passagem de cada dia, para quem anda quase todo dia. Quem trabalha de casa na maior parte da semana paga pelos dias em que ficou parado.
+
+O passe não anda de ônibus por você. Ele é uma promessa de pagamento, e o desconto só existe nos dias em que você embarca.
+"""
+
+[preveja]
+intro = "**O caso.** A rádio comunitária fictícia Maré Alta transmite ao vivo à noite. A lista traz quantos servidores ela usa em oito momentos do dia. O fornecedor dá 30% de desconto sobre uma quantidade prometida para todas as horas. Cada servidor custa 1 por momento, a preço cheio. Os números são inventados."
+codigo = '''
+uso = [4, 4, 4, 6, 10, 10, 8, 5]
+desconto = 0.30
+def custo(compromisso):
+    fixo = compromisso * (1 - desconto) * len(uso)
+    excesso = sum(max(0, u - compromisso) for u in uso)
+    return fixo + excesso
+for c in [0, 4, 6, 10]:
+    coberto = sum(min(u, c) for u in uso)
+    print(f"{c}: custo {custo(c):.1f}, cobertura {coberto / sum(uso):.0%}")
+'''
+pergunta = "Que promessa sai mais barata: 4, 6 ou 10 servidores?"
+resposta = "A de 4, com custo 41,4 e cobertura de 63%. Prometer 10 cobre 100% do uso e custa 56, mais do que não prometer nada, que custa 51. Cobertura alta não é meta: ela só vale quando o que foi prometido é usado."
+
+[rodar]
+intro = "Leia as duas colunas juntas. A cobertura sobe sempre; o custo cai e depois volta a subir."
+
+[[linhas]]
+n = 1
+faz = "Guarda o uso em oito momentos do dia."
+porque = "O piso é 4 e o pico é 10. A distância entre os dois decide a compra."
+[[linhas]]
+n = 2
+faz = "Guarda o desconto."
+porque = "Um desconto maior aceita mais tempo ocioso."
+[[linhas]]
+n = 3
+faz = "Cria a função de custo para um nível de promessa."
+porque = "Ela permite testar níveis antes de assinar."
+[[linhas]]
+n = 4
+faz = "Calcula a parte fixa."
+porque = "Ela é cobrada em todos os momentos, inclusive de madrugada."
+[[linhas]]
+n = 5
+faz = "Soma o uso acima da promessa."
+porque = "Esse excedente paga preço cheio. O `max` impede que a sobra de uma hora compense a falta de outra."
+[[linhas]]
+n = 6
+faz = "Devolve a soma das duas partes."
+porque = "É a conta que chega."
+[[linhas]]
+n = 7
+faz = "Testa quatro níveis."
+porque = "O zero é a comparação honesta: não prometer nada."
+[[linhas]]
+n = 8
+faz = "Soma o uso coberto pela promessa."
+porque = "A cobertura é medida sobre o uso, hora a hora."
+[[linhas]]
+n = 9
+faz = "Mostra nível, custo e cobertura."
+porque = "Separados, cada número engana. Juntos, mostram o ponto certo."
+
+[arquitetura]
+decisao = "A rádio promete 4 servidores por hora, por um ano, e deixa a noite a preço cheio. O preço é ficar presa a esse piso por doze meses e pagar mais caro no horário ao vivo."
+validade = "Reveja se a utilização da promessa cair abaixo de 90% por um mês, se houver plano de trocar de sistema antes do quinto mês, ou três meses antes do vencimento. Com outro desconto, refaça a conta: o ponto de corte muda."
+[[arquitetura.opcoes]]
+nome = "Prometer 4 por um ano"
+ganha = "O menor custo, com a promessa sempre usada."
+custa = "Doze meses presos ao piso."
+motivo = "Escolhida: o piso é estável há um ano."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Prometer 10 e cobrir tudo"
+ganha = "Nenhuma hora a preço cheio."
+custa = "Custa 56, mais do que não prometer."
+motivo = "Recusada: paga servidores parados de madrugada."
+[[arquitetura.opcoes]]
+nome = "Não prometer nada"
+ganha = "Liberdade para mudar amanhã."
+custa = "9,6 a mais por dia."
+motivo = "Recusada: não há mudança prevista antes do quinto mês."
+
+[quebre]
+intro = "A equipe resolve prometer a média de uso, que parece equilibrada."
+codigo = '''
+uso = [4, 4, 4, 6, 10, 10, 8, 5]
+def custo(c):
+    return c * 0.7 * len(uso) + sum(max(0, u - c) for u in uso)
+media = round(sum(uso) / len(uso))
+print(f"prometer {media}: {custo(media):.1f}")
+'''
+ler = "O custo é 43,6, acima dos 41,4 do nível 4. A média junta horas cheias e vazias, e o fornecedor não junta: a sobra da madrugada não cobre a noite."
+conserto = '''
+uso = [4, 4, 4, 6, 10, 10, 8, 5]
+def custo(c):
+    return c * 0.7 * len(uso) + sum(max(0, u - c) for u in uso)
+melhor = min(range(max(uso) + 1), key=custo)
+print(f"prometer {melhor}: {custo(melhor):.1f}")
+'''
+porque = "Teste os níveis com o uso hora a hora. Há uma regra por trás: com 30% de desconto, um servidor a mais na promessa só compensa se for usado em mais de 70% das horas. O quinto servidor é usado em 5 de 8, ou 62,5%, e fica de fora."
+
+[agora]
+pedido = "A rádio promete 4 servidores por doze meses. Ela talvez mude de sistema e passe a usar só 2. Compare o custo com e sem promessa se a mudança vier depois de 3, 5 ou 6 meses. Use 1 por servidor e por mês."
+dica = "Com a promessa, o custo não depende da data. Sem ela, são 4 por mês antes da saída e 2 depois."
+solucao = '''
+prazo = 12
+com = 4 * 0.7 * prazo
+for saida in [3, 5, 6]:
+    sem = 4 * saida + 2 * (prazo - saida)
+    print(f"sai no mês {saida}: com promessa {com:.1f}, sem promessa {sem}")
+'''
+explica = "Com a promessa são 33,6 em qualquer caso. Sem ela, 30, 34 ou 36. Se a mudança vier no mês 3, prometer dá prejuízo; do mês 5 em diante, compensa. Antes de assinar, pergunte a quem planeja a arquitetura o que vai mudar no prazo do contrato."
+
+[lembrar]
+resumo = "Prometa o piso hora a hora, confira o que vai mudar no prazo e acompanhe o uso da promessa."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre cobertura e utilização?"
+r = "Cobertura é a parte do uso que tem desconto. Utilização é a parte da promessa que foi usada. Prometer 10 dá 100% na primeira e 64% na segunda."
+[[lembrar.perguntas]]
+p = "O que a AWS chama de Savings Plans?"
+r = "Um compromisso de uso, medido por hora, por um ou três anos, em troca de preço menor. O plano do tipo Compute vale para várias famílias, tamanhos e regiões. Consulta de 26 de dezembro de 2026."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a ferramenta recomenda cobrir 95%. Você compra?"
+r = "Só depois de olhar o uso por hora, as mudanças previstas e o prazo. A recomendação olha para trás. Eu compro em parcelas, com vencimentos diferentes, para que um erro não dure três anos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, descontos por compromisso (repositório público, em inglês)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/manage-commitment-based-discounts.md"
+apoia = "Compra centralizada, com dados de tecnologia e de finanças, e aviso quando a utilização cai. Cópia pública de abril de 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, o que são Savings Plans (em inglês)"
+url = "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+apoia = "Prazos de um ou três anos, medida por hora e formas de pagamento."
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang, Li e Liang (2013), To Reserve or Not to Reserve: Optimal Online Multi-Instance Acquisition in IaaS Clouds"
+url = "https://doi.org/10.48550/arxiv.1305.5608"
+apoia = "Combinar reserva e uso sob demanda sem conhecer o futuro, com um limite matemático para o custo do erro. DOI 10.48550/arxiv.1305.5608."
+
+[[visuais]]
+id = "passe"
+secao = "imagine"
+titulo = "Dia sem viagem também foi pago"
+como = "Ilustração. Cada quadrado é um dia do passe. Os verdes têm viagem; os tracejados não."
+alt = "Passe de ônibus com catorze dias: cinco com uma pessoa a bordo e nove vazios"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="14" y="16" width="372" height="166" rx="12" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="200" y="42" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">passe do mês: tudo pago</text><rect x="32" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(54 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="81" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(103 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="130" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="152" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="179" y="56" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(201 66) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="228" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="277" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="299" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="326" y="56" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="348" y="83" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="32" y="114" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(54 124) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="81" y="114" width="44" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><g transform="translate(103 124) scale(0.55)"><circle cx="0" cy="0" r="13" fill="#8d5a3b"/><path d="M-22 46q0-28 22-28t22 28z" fill="#34d399"/></g><rect x="130" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="152" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="179" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="201" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="228" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="277" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="299" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><rect x="326" y="114" width="44" height="40" rx="6" fill="#17202c" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><text x="348" y="141" font-size="17" text-anchor="middle" fill="#94a3b8">0</text><text x="200" y="212" font-size="16" text-anchor="middle" fill="#a9b7c6">o passe vazio também custou</text></svg>
+'''
+[[visuais]]
+id = "horas"
+secao = "rodar"
+titulo = "A promessa de 4 é usada o dia inteiro"
+como = "Barras por momento do dia. O verde tem desconto. O azul, acima da linha, paga preço cheio."
+alt = "Uso de 4, 4, 4, 6, 10, 10, 8 e 5 servidores, com uma linha de promessa em 4"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M30 214H390" fill="none" stroke="#64748b" stroke-width="2"/><rect x="36" y="146" width="36" height="68" fill="#34d399"/><text x="54" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="54" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">0h</text><rect x="80" y="146" width="36" height="68" fill="#34d399"/><text x="98" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="98" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">3h</text><rect x="124" y="146" width="36" height="68" fill="#34d399"/><text x="142" y="138" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">4</text><text x="142" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">6h</text><rect x="168" y="146" width="36" height="68" fill="#34d399"/><rect x="168" y="112" width="36" height="34" fill="#6aaeff"/><text x="186" y="104" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">6</text><text x="186" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">9h</text><rect x="212" y="146" width="36" height="68" fill="#34d399"/><rect x="212" y="44" width="36" height="102" fill="#6aaeff"/><text x="230" y="36" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">10</text><text x="230" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">12h</text><rect x="256" y="146" width="36" height="68" fill="#34d399"/><rect x="256" y="44" width="36" height="102" fill="#6aaeff"/><text x="274" y="36" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">10</text><text x="274" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">15h</text><rect x="300" y="146" width="36" height="68" fill="#34d399"/><rect x="300" y="78" width="36" height="68" fill="#6aaeff"/><text x="318" y="70" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">8</text><text x="318" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">18h</text><rect x="344" y="146" width="36" height="68" fill="#34d399"/><rect x="344" y="129" width="36" height="17" fill="#6aaeff"/><text x="362" y="121" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">5</text><text x="362" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">21h</text><path d="M26 146H394" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><rect x="24" y="258" width="14" height="14" fill="#34d399"/><text x="44" y="271" font-size="15" text-anchor="start" fill="#e6edf3">coberto</text><rect x="150" y="258" width="14" height="14" fill="#6aaeff"/><text x="170" y="271" font-size="15" text-anchor="start" fill="#e6edf3">preço cheio</text><path d="M286 265H312" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><text x="320" y="271" font-size="15" text-anchor="start" fill="#e6edf3">promessa</text></svg>
+'''
+[[visuais]]
+id = "niveis"
+secao = "rodar"
+titulo = "O custo cai até o piso e depois sobe"
+como = "Barras. Cada uma é um nível de promessa. Procure a menor."
+alt = "Sem promessa custa 51; com 4, 41,4; com 6, 43,6; com 10, 56"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 186H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="36.0" y="62.1" width="58" height="123.9" fill="#6aaeff"/><text x="65.0" y="54.1" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">51,0</text><text x="65.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">0</text><rect x="126.0" y="85.5" width="58" height="100.5" fill="#34d399"/><text x="155.0" y="77.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">41,4</text><text x="155.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">4</text><rect x="216.0" y="80.1" width="58" height="105.9" fill="#6aaeff"/><text x="245.0" y="72.1" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">43,6</text><text x="245.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">6</text><rect x="306.0" y="50.0" width="58" height="136.0" fill="#fb8b8b"/><text x="335.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">56,0</text><text x="335.0" y="210" font-size="15" text-anchor="middle" fill="#a9b7c6">10</text><text x="200" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">servidores prometidos por hora</text></svg>
+'''

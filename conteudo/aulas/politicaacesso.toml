@@ -1,0 +1,201 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma política de acesso útil cabe em uma frase: este papel vê este campo, para este fim. O que não está escrito é negado. Um teste confere tanto quem deve entrar quanto quem deve ficar de fora."
+imagine = """
+O crachá do teatro diz: "som, palco e corredor, até domingo". Quem está na porta não precisa conhecer a pessoa nem adivinhar a intenção. Lê o crachá.
+
+Antes da estreia, alguém testa: o crachá do som abre o palco? E não abre o camarim? As duas perguntas importam.
+"""
+
+[preveja]
+intro = "**O caso.** Uma clínica veterinária fictícia escreveu a regra: \"a recepção vê o telefone do tutor para confirmar consulta; a veterinária vê o histórico do animal para atender; o resto é negado\". O código guarda a regra e três casos de teste com a resposta esperada."
+codigo = '''
+regras = [
+    ("recepção", "tutor.telefone"),
+    ("veterinária", "animal.histórico"),
+]
+def pode(papel, campo):
+    return (papel, campo) in regras
+
+casos = [
+    ("recepção", "tutor.telefone", True),
+    ("recepção", "animal.histórico", False),
+    ("estágio", "tutor.telefone", False),
+]
+for papel, campo, esperado in casos:
+    resultado = "passou" if pode(papel, campo) == esperado else "FALHOU"
+    print(f"{papel} em {campo}: {resultado}")
+'''
+pergunta = "O papel \"estágio\" não aparece em regra nenhuma. O terceiro teste passa ou falha?"
+resposta = "Passa. O teste espera `False`, e a função devolve `False`, porque nada foi escrito para o estágio. \"Passou\" quer dizer que a política se comportou como o combinado, e não que a pessoa entrou."
+
+[rodar]
+intro = "Separe duas coisas em cada linha: se o acesso foi dado e se isso era o esperado."
+
+[[linhas]]
+n = 1
+faz = "Abre a lista de regras."
+porque = "Uma lista curta pode ser lida em voz alta por quem não programa."
+[[linhas]]
+n = 2
+faz = "A recepção vê o telefone."
+porque = "O fim é confirmar consulta, e o telefone é suficiente para isso."
+[[linhas]]
+n = 3
+faz = "A veterinária vê o histórico."
+porque = "Ela precisa dele para atender."
+[[linhas]]
+n = 5
+faz = "Cria a função que decide."
+porque = "Um só lugar decide, e por isso um só lugar é testado."
+[[linhas]]
+n = 6
+faz = "Responde se o par está na lista."
+porque = "O que não está escrito dá `False`."
+[[linhas]]
+n = 8
+faz = "Abre os casos de teste."
+porque = "Eles são a regra contada por exemplos."
+[[linhas]]
+n = 9
+faz = "Um acesso que deve ser dado."
+porque = "Se falhar, a recepção não consegue trabalhar."
+[[linhas]]
+n = 10
+faz = "Um acesso que deve ser negado."
+porque = "Papel conhecido, campo errado."
+[[linhas]]
+n = 11
+faz = "Um papel que a regra não conhece."
+porque = "É o caso que aparece quando chega gente nova."
+[[linhas]]
+n = 13
+faz = "Percorre os casos."
+porque = "O mesmo teste roda a cada mudança de regra."
+[[linhas]]
+n = 14
+faz = "Compara o obtido com o esperado."
+porque = "Uma negação correta também é um acerto."
+[[linhas]]
+n = 15
+faz = "Mostra o resultado."
+porque = "A palavra FALHOU em maiúsculas chama a atenção."
+
+[arquitetura]
+decisao = "A clínica guarda a regra em um arquivo com histórico, e toda mudança precisa passar nos testes e ter o sim da dona do dado. O acesso é dado ao papel, e não à pessoa. O preço é esperar a aprovação, em geral até o dia seguinte, e manter a lista de quem está em cada papel."
+validade = """
+Reveja a escolha se uma destas condições aparecer:
+
+**A regra precisar de contexto, como "só os animais atendidos hoje".** Papel e campo não bastam, e será preciso incluir outras condições.
+
+**Metade dos pedidos virar exceção.** Os papéis não descrevem mais o trabalho.
+
+**Alguém mudar de função e manter o acesso antigo.** Falta uma revisão periódica.
+"""
+[[arquitetura.opcoes]]
+nome = "Papel e campo, com teste"
+ganha = "Regra legível, negação por padrão e prova de que funciona."
+custa = "Uma lista de papéis para manter em dia."
+motivo = "Escolhida: são poucos papéis e poucos campos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Liberar por pessoa, a cada pedido"
+ganha = "Atende na hora."
+custa = "Em um ano, ninguém sabe por que cada acesso existe."
+motivo = "Recusada: a saída de uma pessoa deixa acessos soltos."
+[[arquitetura.opcoes]]
+nome = "Documento de 20 páginas, sem código"
+ganha = "Cobre muitas situações."
+custa = "Ninguém confere se o sistema faz o que está escrito."
+motivo = "Recusada: regra e sistema se separam aos poucos."
+
+[quebre]
+intro = "**Só o teste de quem entra.** Para escrever menos, alguém liberou por começo de nome: a recepção vê tudo o que começa com \"tutor\". E testou se a recepção consegue trabalhar."
+codigo = '''
+regras = {"recepção": "tutor"}
+
+def pode(papel, campo):
+    return papel in regras and campo.startswith(regras[papel])
+
+casos = [("recepção", "tutor.telefone", True)]
+certos = sum(1 for papel, campo, esperado in casos if pode(papel, campo) == esperado)
+print(f"Testes: {certos} de {len(casos)} passaram")
+print("Recepção vê o CPF:", pode("recepção", "tutor.cpf"))
+'''
+ler = "O teste passou, e a última linha diz `True`: a recepção vê o CPF. Ninguém pediu isso. O único teste pergunta se a porta abre, e nenhum pergunta se ela fecha."
+conserto = '''
+regras = [("recepção", "tutor.telefone")]
+
+def pode(papel, campo):
+    return (papel, campo) in regras
+
+casos = [("recepção", "tutor.telefone", True), ("recepção", "tutor.cpf", False)]
+certos = sum(1 for papel, campo, esperado in casos if pode(papel, campo) == esperado)
+print(f"Testes: {certos} de {len(casos)} passaram")
+print("Recepção vê o CPF:", pode("recepção", "tutor.cpf"))
+'''
+porque = "A regra voltou a citar o campo inteiro, e agora há um teste de negação. Se amanhã alguém usar um atalho de novo, o segundo teste falha antes de a mudança chegar à clínica."
+
+[agora]
+pedido = "A contadora Neide precisa ver `cobrança.valor` até 31/12/2026, para fechar o ano. Dê um prazo à regra e teste dois dias: 30/12/2026 e 02/01/2027."
+dica = "Guarde a data final junto da regra e compare com o dia do pedido usando `<=`."
+solucao = '''
+from datetime import date
+
+excecoes = {("contabilidade", "cobrança.valor"): date(2026, 12, 31)}
+
+def pode(papel, campo, dia):
+    fim = excecoes.get((papel, campo))
+    return fim is not None and dia <= fim
+
+for dia in [date(2026, 12, 30), date(2027, 1, 2)]:
+    print(f"{dia:%d/%m/%Y}: {pode('contabilidade', 'cobrança.valor', dia)}")
+'''
+explica = "No dia 30 a resposta é `True`, e em 2 de janeiro é `False`. Ninguém precisou lembrar de fechar. A regra vale para o papel contabilidade, e Neide entra por estar nele. O modelo não autentica ninguém nem registra o acesso: um sistema real precisa das duas coisas."
+
+[lembrar]
+resumo = "Escreva papel, campo e fim, negue o resto e teste as duas respostas."
+[[lembrar.perguntas]]
+p = "Por que negar o que não está escrito?"
+r = "Porque um esquecimento gera um pedido, que alguém vê. Se o padrão fosse permitir, o esquecimento geraria um acesso que ninguém percebe."
+[[lembrar.perguntas]]
+p = "Por que testar um acesso negado?"
+r = "Porque o excesso de permissão não atrapalha o trabalho de ninguém, então ninguém reclama. Só o teste avisa."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você escreveria uma política de acesso a dados pessoais?"
+r = "Começo pela finalidade e pelo menor conjunto de campos que a atende. Dou o acesso ao papel, com aprovação da dona do dado, prazo nas exceções e revisão periódica. Ponho a regra em código, com testes de permissão e de negação que rodam a cada mudança, e registro os acessos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "Entre os princípios de projeto estão negar por padrão e dar só o privilégio necessário para o trabalho. DOI 10.1109/PROC.1975.9939."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD), arts. 6º, III, e 46, texto da Câmara dos Deputados"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Limita o tratamento ao mínimo necessário para a finalidade e pede medidas contra acesso não autorizado. A lei não traz modelo de política; o formato é desta aula."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Policy Agent, Policy Testing"
+url = "https://www.openpolicyagent.org/docs/policy-testing"
+apoia = "Mostra testes de política com casos permitidos e casos negados."
+
+[[visuais]]
+id = "cracha"
+secao = "imagine"
+titulo = "O crachá diz o que abre e até quando"
+como = "Ilustração. O crachá do som abre a porta do palco e não abre a do camarim."
+alt = "Um crachá escrito som, até domingo, entre uma porta verde aberta do palco e uma porta vermelha com cadeado do camarim"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="22" y="38" width="84" height="146" rx="4" fill="#0f2a21" stroke="#34d399" stroke-width="4"/><path d="M22 38L74 56V200L22 184Z" fill="#34d399"/><circle cx="64" cy="126" r="4" fill="#0f1419"/><rect x="294" y="38" width="84" height="146" rx="4" fill="#7f1d1d" stroke="#fb8b8b" stroke-width="4"/><path d="M325 108v-10a11 11 0 0 1 22 0v10" fill="none" stroke="#cbd5e1" stroke-width="5"/><rect x="318" y="107" width="36" height="30" rx="4" fill="#facc15"/><circle cx="336" cy="121" r="4" fill="#3f2814"/><path d="M166 14L200 62L234 14" fill="none" stroke="#c084fc" stroke-width="7"/><rect x="148" y="62" width="104" height="112" rx="9" fill="#f3ead2"/><rect x="186" y="68" width="28" height="7" rx="3" fill="#94a3b8"/><path d="M176 98v22h12l16 13V85l-16 13z" fill="#1d2630"/><path d="M212 98q9 11 0 22M221 90q16 19 0 38" fill="none" stroke="#1d2630" stroke-width="4" stroke-linecap="round"/><text x="200" y="154" font-size="15" text-anchor="middle" fill="#1d2630" font-weight="700">até domingo</text><text x="64" y="222" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">palco: abre</text><text x="314" y="222" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">camarim: fechado</text></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "rodar"
+titulo = "A resposta sai da lista, e o resto é negado"
+como = "Fluxo. O pedido chega à regra. Há um caminho para o que está escrito e outro para todo o resto."
+alt = "Fluxo de um pedido com papel e campo até a regra, que leva a acesso dado quando está na lista e a acesso negado quando não está"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="110" y="12" width="180" height="54" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="200" y="35" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pedido</text><text x="200" y="54" font-size="15" text-anchor="middle" fill="#b9c5d2">papel e campo</text><path d="M200 66L200 98" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M200.0 98.0L204.8 89.2L195.2 89.2z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 66L200 98"/></circle><rect x="100" y="100" width="200" height="54" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200" y="123" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Está na lista?</text><text x="200" y="142" font-size="15" text-anchor="middle" fill="#b9c5d2">uma só função</text><path d="M150 154L100 190" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M100.0 190.0L109.9 188.8L104.3 181.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 154L100 190"/></circle><path d="M250 154L300 190" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M300.0 190.0L295.7 181.0L290.1 188.8z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M250 154L300 190"/></circle><text x="96" y="172" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">sim</text><text x="304" y="172" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">não</text><rect x="14" y="192" width="170" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="99" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Acesso dado</text><rect x="216" y="192" width="170" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="301" y="221.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Acesso negado</text></svg>
+'''

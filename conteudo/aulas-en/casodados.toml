@@ -1,0 +1,183 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Data is worth what it changes in a decision. Compare the expected result without it and with it: the difference is the most it is worth paying."
+imagine = """
+Are you going to the seaside tomorrow, with or without a weather forecast? If the ticket is already paid for and you will go in any case, knowing about the rain changes nothing.
+
+If you can still switch days, the forecast has value. And nobody would pay more for it than they would lose on a bad day.
+"""
+
+[preveja]
+intro = "**The case.** A fictional ice cream factory chooses the size of its batch before summer. If demand is high, the large batch makes 90 thousand. If it is low, it loses 30 thousand. The small batch makes 40 or 30 thousand. The chance of high demand is 40%, as estimated by the team. The numbers are invented."
+codigo = '''
+chance_high = 40
+large = (90, -30)
+small = (40, 30)
+
+def expected(if_high, if_low):
+    return (chance_high * if_high + (100 - chance_high) * if_low) / 100
+
+without_data = max(expected(*large), expected(*small))
+with_data = expected(max(large[0], small[0]), max(large[1], small[1]))
+print(f"Large batch: {expected(*large)} thousand. Small: {expected(*small)} thousand.")
+print(f"Without the data: {without_data} thousand")
+print(f"With perfect data: {with_data} thousand")
+print(f"Ceiling to pay each summer: {with_data - without_data} thousand")
+'''
+pergunta = "A forecasting project costs 35 thousand each summer. Does this decision alone pay for the project: yes or no?"
+resposta = "No. Without the data, the best choice is the small batch, with 34 thousand expected. With a perfect forecast it would be 54 thousand. The difference, 20 thousand, is the ceiling, and no real forecast is perfect."
+
+[rodar]
+intro = "Look at the last three lines. The value of the data appears as the difference between two decisions, not as the quality of the table."
+
+[[linhas]]
+n = 1
+faz = "Stores the chance of high demand, as a percentage."
+porque = "It is an estimate, and the result depends on it."
+[[linhas]]
+n = 2
+faz = "Stores the large batch's result in both scenarios."
+porque = "The second value is negative: a loss is possible."
+[[linhas]]
+n = 3
+faz = "Stores the small batch's result."
+porque = "It earns less and does not lose."
+[[linhas]]
+n = 5
+faz = "Creates the expected value function."
+porque = "It joins the two scenarios into one number you can compare."
+[[linhas]]
+n = 6
+faz = "Weights each scenario by its chance."
+porque = "The expected value is an average over many summers, not a promise for one."
+[[linhas]]
+n = 8
+faz = "Chooses the best batch without knowing demand."
+porque = "This is the decision the factory already makes today."
+[[linhas]]
+n = 9
+faz = "Chooses the best batch in each scenario and then weights them."
+porque = "With the data, the choice changes with demand."
+[[linhas]]
+n = 10
+faz = "Shows both batches."
+porque = "It lets you check why the small one wins."
+[[linhas]]
+n = 11
+faz = "Shows the result without the data."
+porque = "This is the line of comparison."
+[[linhas]]
+n = 12
+faz = "Shows the result with a perfect forecast."
+porque = "It is a limit, because no perfect forecast exists."
+[[linhas]]
+n = 13
+faz = "Shows the difference."
+porque = "A budget request above it needs other decisions that add value."
+
+[arquitetura]
+decisao = "The team does not ask for the 35 thousand. It asks for 6 thousand for a test this summer: comparing a forecast based on supermarket orders with real sales, without changing the batch. If accuracy goes above 80%, it comes back with a request that adds up the decisions on batch, freight and hiring. The price is a summer of waiting."
+validade = """
+Review the choice if one of these conditions appears:
+
+**The chance of high demand changes.** Redo the sum: at 10% or at 90%, the data is worth less.
+
+**Other decisions use the same forecast.** Add up the value of each, without counting the same gain twice.
+
+**The test has low accuracy.** Close the request.
+"""
+[[arquitetura.opcoes]]
+nome = "A 6 thousand test before the larger request"
+ganha = "It replaces doubt about accuracy with a measurement."
+custa = "One summer without the possible gain."
+motivo = "Chosen: this decision's ceiling is 20 thousand, and accuracy is unknown."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ask for the 35 thousand now"
+ganha = "It starts straight away."
+custa = "It costs more than this decision's ceiling."
+motivo = "Turned down: other decisions are missing from the sum."
+[[arquitetura.opcoes]]
+nome = "Do nothing"
+ganha = "No cost and a small batch every year."
+custa = "You still do not know whether demand can be forecast."
+motivo = "Turned down by a small margin: it is the right option if the 6 thousand is needed elsewhere."
+
+[quebre]
+intro = "**An hour saved is not money in the bank.** Another request promised to save 100 hours a month, at 50 an hour, and added it all up as cash."
+codigo = '''
+hours_per_month = 100
+hourly_rate = 50
+spending_cut = 8000
+benefit = hours_per_month * hourly_rate * 12 + spending_cut
+print(f"Cash gained in a year: {benefit}")
+'''
+ler = "The output promises 68,000 in cash. Of that, 60,000 is the time of people who are still on the payroll. The company's spending only falls by the 8,000 from a contract that will end."
+conserto = '''
+hours_per_month = 100
+spending_cut = 8000
+hours_in_year = hours_per_month * 12
+print(f"Cash gained in a year: {spending_cut}")
+print(f"Time released: {hours_in_year} hours. Agreed use: serving new shops.")
+'''
+porque = "The case separates money from time. Released time has value when someone says what it will be used for. Finance people spot the difference on the first reading."
+
+[agora]
+pedido = """
+The real forecast is right 80% of the time, whether demand is high or low. The factory chooses the large batch when the forecast says "high" and the small one when it says "low".
+
+Work out the expected result and how much this forecast is worth above today's 34 thousand.
+"""
+dica = "There are four cases: high and forecast right (40 x 80), high and wrong (40 x 20), low and right (60 x 80) and low and wrong (60 x 20). Divide by 10,000 at the end."
+solucao = '''
+cases = [
+    ("high, forecast high", 40 * 80, 90),
+    ("high, forecast low", 40 * 20, 40),
+    ("low, forecast low", 60 * 80, 30),
+    ("low, forecast high", 60 * 20, -30),
+]
+total = sum(weight * profit for _, weight, profit in cases) / 10000
+print(f"With an 80% forecast: {total} thousand")
+print(f"Worth an extra: {round(total - 34, 1)} thousand each summer")
+'''
+explica = "It is 42.8 thousand, or 8.8 thousand more than today. The 20 thousand ceiling fell to less than half with a 20% error rate. A project costing 6 thousand each summer would still pay for itself in expected value, and one costing 10 thousand would not. The sum ignores other decisions and the caution of those who cannot accept losing 30 thousand."
+
+[lembrar]
+resumo = "Ask for a budget starting from the decision the data changes, with a ceiling, a test and time kept apart from cash."
+[[lembrar.perguntas]]
+p = "When is correct data worth nothing to a decision?"
+r = "When the choice would be the same whatever the answer."
+[[lembrar.perguntas]]
+p = "Why is the value of a perfect forecast useful if it does not exist?"
+r = "Because it is a ceiling. If the project costs more than that, you can already turn it down or look for other decisions that use the data."
+[[lembrar.perguntas]]
+p = "In an interview: how do you defend a data budget?"
+r = "I start with a decision that has an owner and a date. I show today's result, the possible gain as a range and what happens if nothing is done. I separate cash, time and benefits with no money value. I ask in stages, with a rule for stopping."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Howard (1966), Information Value Theory"
+url = "https://doi.org/10.1109/TSSC.1966.300074"
+apoia = "It shows that reducing an uncertainty has a value that can be calculated, combining the chances with the economic effect on the decision. DOI 10.1109/TSSC.1966.300074."
+[[fontes]]
+tipo = "oficial"
+texto = "The Green Book (2026), HM Treasury"
+url = "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026"
+apoia = "For UK government proposals, it compares options with the situation without the proposal and treats separately the effects that cannot be put in money."
+
+[[visuais]]
+id = "praia"
+secao = "imagine"
+titulo = "The forecast is only worth something if the day can still change"
+como = "Illustration. On the left, the ticket already bought makes the forecast useless. On the right, there are two days to choose from."
+alt = "On the left, a stamped ticket next to a rain cloud. On the right, a calendar with a rainy day and a sunny one and an arrow to the sun"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M200 16V196" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/><path d="M74 58a13 13 0 0 1 3-26a19 19 0 0 1 36-3a15 15 0 0 1 11 29z" fill="#94a3b8"/><path class="move" d="M86 66l-5 14M100 66l-5 14M114 66l-5 14" stroke="#6aaeff" stroke-width="4" stroke-linecap="round"/><rect x="28" y="104" width="144" height="70" rx="7" fill="#f3ead2"/><path d="M128 104v70" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 5"/><text x="74" y="128" font-size="16" text-anchor="middle" fill="#1d2630" font-weight="700">Saturday</text><text x="62" y="150" font-size="15" text-anchor="middle" fill="#475569">seaside</text><g transform="rotate(-14 148 152)"><rect x="106" y="136" width="84" height="30" rx="4" fill="none" stroke="#dc2626" stroke-width="3"/></g><text x="148" y="158" font-size="18" text-anchor="middle" fill="#dc2626" font-weight="700" transform="rotate(-14 148 152)">paid</text><rect x="222" y="30" width="156" height="144" rx="8" fill="#f3ead2"/><path d="M222 38a8 8 0 0 1 8-8h140a8 8 0 0 1 8 8v20h-156z" fill="#dc2626"/><path d="M300 58v116" stroke="#c9b27c" stroke-width="3"/><text x="261" y="50" font-size="16" text-anchor="middle" fill="#fff" font-weight="700">Sat</text><text x="339" y="50" font-size="16" text-anchor="middle" fill="#fff" font-weight="700">Sun</text><path d="M234 112a13 13 0 0 1 3-26a19 19 0 0 1 36-3a15 15 0 0 1 11 29z" fill="#94a3b8"/><path class="move" d="M246 120l-5 14M260 120l-5 14M274 120l-5 14" stroke="#6aaeff" stroke-width="4" stroke-linecap="round"/><circle cx="339" cy="102" r="17" fill="#f59e0b"/><path d="M339 74v-7M339 130v7M311 102h-7M367 102h7M319 82l-5-5M359 82l5-5M319 122l-5 5M359 122l5 5" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><path d="M258 156L330 156" fill="none" stroke="#15803d" stroke-width="2.5"/><path d="M330.0 156.0L321.2 151.2L321.2 160.8z" fill="#15803d"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M258 156L330 156"/></circle><text x="100" y="220" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">worth nothing</text><text x="300" y="220" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">changes the choice</text></svg>
+'''
+[[visuais]]
+id = "teto"
+secao = "agora"
+titulo = "From today's batch to the ceiling"
+como = "Bars. Each bar is the expected profit, in thousands, with one level of information."
+alt = "Bar chart with 34 without the data, 42.8 with an 80% forecast and 54 with a perfect forecast"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"expected profit, in thousands","x":["No data","80% right","Perfect"],"series":[{"name":"Expected profit","values":[34,42.8,54]}]}'''

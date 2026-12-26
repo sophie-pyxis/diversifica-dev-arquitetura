@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A lever is an action that lowers a cost you know how to measure. Start with the ones that carry little risk and pay back early, and leave the big rebuild for an investment decision."
+imagine = """
+The water bill has gone up. Before replacing the pipes in the whole house, someone closes the garden tap that has been dripping. Then they check the toilet cistern. Only after that do they ask for a quote for the building work.
+
+The building work may save more. It is also expensive, slow and able to leave the house without water for a week.
+"""
+
+[preveja]
+intro = "**The case.** Strong Root is a fictional credit union. Four proposals have arrived for reducing technology spending. Each has a yearly saving and a cost to carry out, in thousands of pounds, and a risk from 1 (low) to 3 (high). All the numbers are invented."
+codigo = '''
+levers = [
+    ("rewrite the system", 900, 1800, 3),
+    ("reserve capacity", 300, 25, 2),
+    ("resize the servers", 360, 60, 1),
+    ("switch off what is idle", 240, 10, 1),
+]
+
+def order(lever):
+    name, saving, cost, risk = lever
+    return risk, cost / saving
+
+for name, saving, cost, risk in sorted(levers, key=order):
+    months = cost / saving * 12
+    print(f"{name}: risk {risk}, pays back in {months:.1f} months")
+'''
+pergunta = "Reserving capacity pays back in 1 month, and resizing in 2. Which of the two comes first in the list: reserving or resizing?"
+resposta = "Resizing comes first. The function `order` compares risk first and uses the payback only to break a tie. Reserving has risk 2, because it ties the credit union to a commitment."
+
+[rodar]
+intro = "Look at the order of the lines and then at the months. The proposal that saves the most came last, at 24 months."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of proposals."
+porque = "Putting them side by side avoids approving the first one somebody argued for."
+[[linhas]]
+n = 2
+faz = "Rewrite: saves 900, costs 1,800, risk 3."
+porque = "It is the largest saving on the list and also the one most likely to go wrong."
+[[linhas]]
+n = 3
+faz = "Reserve: saves 300, costs 25, risk 2."
+porque = "The discount comes in exchange for a usage commitment."
+[[linhas]]
+n = 4
+faz = "Resize: saves 360, costs 60, risk 1."
+porque = "A smaller server can go back to its old size."
+[[linhas]]
+n = 5
+faz = "Switch off: saves 240, costs 10, risk 1."
+porque = "With a copy kept, it can be switched on again."
+[[linhas]]
+n = 8
+faz = "Creates the ordering rule."
+porque = "A written rule can be challenged. The preference of the loudest voice cannot."
+[[linhas]]
+n = 9
+faz = "Splits the four values of the proposal."
+porque = "The names make the next line readable."
+[[linhas]]
+n = 10
+faz = "Returns the risk, and the cost divided by the saving."
+porque = "Python compares the first value and, if there is a tie, the second."
+[[linhas]]
+n = 12
+faz = "Goes through the proposals in the order of the rule."
+porque = "`key=order` asks the function how to compare."
+[[linhas]]
+n = 13
+faz = "Turns the ratio into months."
+porque = "This is the payback: how long the saving takes to cover the cost."
+[[linhas]]
+n = 14
+faz = "Shows risk and payback together."
+porque = "Whoever decides needs to see both."
+
+[arquitetura]
+decisao = "The credit union switches off what is idle this month, resizes next month and reserves capacity only after 30 days of measurements at the new size. Rewriting the system leaves the list of savings and becomes an investment case, with scenarios. The price is waiting two months for the reservation discount."
+validade = """
+Redo the order if one of these conditions appears:
+
+**Usage changes.** A campaign or a new branch may take up what is idle today.
+
+**The contract has a date.** A renewal in 20 days puts the negotiation first.
+
+**The system loses support.** Rewriting or replacing it then stops being a saving and becomes an obligation.
+"""
+[[arquitetura.opcoes]]
+nome = "Low risk first, payback as the tie-breaker"
+ganha = "Early savings and a way back."
+custa = "The largest saving has to wait."
+motivo = "Chosen: the first two actions pay for measuring the others."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Largest saving first"
+ganha = "It goes for the biggest number on the sheet."
+custa = "1,800 before the first pound is saved, and a two-year wait."
+motivo = "Turned down: this year's budget does not cover the cost."
+[[arquitetura.opcoes]]
+nome = "Cut 10% from every area"
+ganha = "It looks fair and needs no analysis."
+custa = "It cuts equally where there is slack and where there is already a shortage."
+motivo = "Turned down: it ignores which spending is idle."
+
+[quebre]
+intro = "**The handsome total.** Switching off removes 20% of the server bill, resizing removes 30% and reserving removes 25%. The bill is 1,200 a year. Somebody adds the three percentages."
+codigo = '''
+bill = 1200
+cuts = [0.20, 0.30, 0.25]
+saving = bill * sum(cuts)
+print(f"promised saving: {saving:.0f}")
+print(f"final bill: {bill - saving:.0f}")
+'''
+ler = """
+The program runs and promises a saving of 900, with a final bill of 300.
+
+All three actions touch the same bill. After switching off 20%, 960 is left, and the next 30% applies to 960, not to 1,200. Adding percentages counts the same money twice.
+"""
+conserto = '''
+bill = 1200
+cuts = [0.20, 0.30, 0.25]
+left = bill
+for cut in cuts:
+    left = left * (1 - cut)
+print(f"possible saving: {bill - left:.0f}")
+print(f"final bill: {left:.0f}")
+'''
+porque = "Each cut applies to what the previous one left. The target you can defend is 696, not 900. Even that exists only when the bill falls: the spreadsheet promises, the bill confirms."
+
+[agora]
+pedido = "The credit union uses 100 units of capacity at 1 pound each. Reserving costs 0.75 per unit, used or not. Switching off 20% and then resizing by 30% changes the need. Compare three paths: reserve 100 today, never reserve, and reserve only after reducing."
+dica = "The final need is 100 × 0.8 × 0.7. An early reservation charges for all 100 units anyway."
+solucao = '''
+today = 100
+later = today * 0.8 * 0.7
+paths = {
+    "reserve before": today * 0.75,
+    "never reserve": later * 1.00,
+    "reserve after": later * 0.75,
+}
+for name, cost in paths.items():
+    print(f"{name}: {cost:.0f}")
+'''
+explica = "Reserving before costs 75, more than never reserving, which costs 56. Reserving after costs 42. The same discount helps or harms depending on the order. The model assumes steady usage; when usage varies, reserve only the part that never switches off."
+
+[lembrar]
+resumo = "Order by risk and payback, allow for the overlap and believe only the saving that showed up on the bill."
+[[lembrar.perguntas]]
+p = "Why not add up the savings of all the levers?"
+r = "Because several of them touch the same spending. The second applies to what the first left behind."
+[[lembrar.perguntas]]
+p = "Why does reserving capacity come after resizing?"
+r = "The reservation charges for the size in the contract. If the need falls later, the credit union pays for something it does not use."
+[[lembrar.perguntas]]
+p = "In an interview: you have been asked for a 15% cut in a year. Where do you start?"
+r = "I open up the spending by category and owner, order the actions by risk and payback, allow for overlap and measure on the bill. A big rebuild becomes a separate investment case. I also show quality and incidents, so that the cut does not hide a decline."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barroso and Hölzle (2007), The Case for Energy-Proportional Computing"
+url = "https://doi.org/10.1109/mc.2007.443"
+apoia = "In real-life use, making servers' energy consumption proportional to their load could double their efficiency. DOI 10.1109/mc.2007.443."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cortez and others (2017), Resource Central"
+url = "https://doi.org/10.1145/3132747.3132772"
+apoia = "At a large cloud provider, the history of a virtual machine helps to predict its behaviour. That is a reason to measure before resizing. DOI 10.1145/3132747.3132772."
+
+[[visuais]]
+id = "torneira"
+secao = "imagine"
+titulo = "The tap first, the building work later"
+como = "Illustration. On the left, the quick fix. On the right, the rebuild with scaffolding."
+alt = "A tap drips into a bowl; beside it, a whole set of pipes surrounded by scaffolding"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="400" height="196" rx="0" fill="#16222e"/><rect x="0" y="196" width="400" height="54" rx="0" fill="#0f1419"/><path d="M40 60H120V92" fill="none" stroke="#94a3b8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="38" width="32" height="16" rx="6" fill="#cbd5e1"/><path d="M120 38V30" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g class="move"><circle cx="120" cy="112" r="6" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 62;0 62" dur="1.8s" repeatCount="indefinite"/></g><path d="M76 176h88l-10 18h-68z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="120" y="220" font-size="16" text-anchor="middle" fill="#34d399" font-weight="700">Close the tap</text><text x="120" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">today, almost free</text><path d="M236 20V190M286 20V190M336 20V190M236 62H336M236 128H336" fill="none" stroke="#94a3b8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M222 194l24-60M350 194l-24-60" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 100h144" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="286" y="220" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">Replace the pipes</text><text x="286" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">costly, slow, risky</text></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "rodar"
+titulo = "The order goes from reversible to hard to undo"
+como = "Staircase. Each step is an action, with its payback."
+alt = "Staircase with four steps: switch off, 0.5 months; resize, 2 months; reserve, 1 month; rewrite, 24 months"
+spec = '''{"type": "staircase", "title": "", "represents": "the order of the four actions", "width": 640, "steps": [{"label": "Switch off", "sub": "0.5 months"}, {"label": "Resize", "sub": "2 months"}, {"label": "Reserve", "sub": "1 month"}, {"label": "Rewrite", "sub": "24 months"}]}'''
+[[visuais]]
+id = "cascata"
+secao = "quebre"
+titulo = "Each cut applies to what is left"
+como = "Waterfall. From the full bill on the left to the final bill on the right."
+alt = "Waterfall: 1,200, minus 240, minus 288, minus 168, leaves 504"
+spec = '''{"type": "waterfall", "title": "", "represents": "the server bill after three cuts", "steps": [{"label": "Today", "value": 1200, "total": true}, {"label": "Switch off", "value": -240}, {"label": "Resize", "value": -288}, {"label": "Reserve", "value": -168}, {"label": "End", "value": 504, "total": true}]}'''

@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A real decision mixes money, risk, workload and people in the same meeting. This review does the same: four questions from different blocks, with no title to give the clue away."
+imagine = """
+Someone who studies a pack of cards in order, suit by suit, always knows which card comes next. Shuffled, they have to recognise each one for what it is.
+
+The board gives no warning either: "now comes a finance question". You turn the card over and find out.
+"""
+
+[preveja]
+intro = """
+**Before you look at the code**, answer on paper, without checking. Why is 100 pounds in two years worth less than 100 today? What is missing from a risk that has only a name? Why set time aside for the unexpected? Is a team with few reported mistakes a team that makes few mistakes?
+
+Then read the four sums from the River Museum, which is fictional. The figures are invented, in thousands of pounds and in hours.
+"""
+codigo = '''
+flow, rate = [-100, 60, 60], 0.10
+npv = sum(value / (1 + rate) ** year for year, value in enumerate(flow))
+print(f"Plain sum: {sum(flow)}, NPV: {npv:.1f}")
+
+risks = [("supplier closes", 0.10, 400), ("integration slips", 0.50, 60)]
+print("Largest expected loss:", max(risks, key=lambda r: r[1] * r[2])[0])
+
+planned, unplanned = 90, 34
+print(f"Unplanned work: {unplanned / (planned + unplanned):.0%}")
+
+reported = {"collection": 3, "ticket office": 19}
+print("Visit first:", min(reported, key=reported.get))
+'''
+pergunta = "The plain sum of the project is 20. At a rate of 10% a year, is the NPV 20, close to 4 or below zero?"
+resposta = "Close to 4: 4.1. The other answers: the supplier, with an expected loss of 40 against 30; 27% unplanned work; and the collection, where three reports may mean care or silence. The last one is not a sum. It is a visit, to listen."
+
+[rodar]
+intro = "For each line of the output, name the block of the level: finance, risk, workload or culture. Then say which question you would ask before trusting the number."
+
+[[linhas]]
+n = 1
+faz = "Stores the flow and the rate."
+porque = "The first value is today's spending."
+[[linhas]]
+n = 2
+faz = "Discounts each value by the year it arrives."
+porque = "`enumerate` numbers the years from zero, so today's spending is not discounted."
+[[linhas]]
+n = 3
+faz = "Shows the sum and the NPV."
+porque = "The gap between 20 and 4.1 is the price of time."
+[[linhas]]
+n = 5
+faz = "Lists two risks, with chance and loss."
+porque = "The chances are agreed opinions."
+[[linhas]]
+n = 6
+faz = "Finds the largest expected loss."
+porque = "The less likely one weighs more. A loss that would close the museum would deserve attention even at a lower chance."
+[[linhas]]
+n = 8
+faz = "Stores the month's hours."
+porque = "Part came from the plan and part arrived midway."
+[[linhas]]
+n = 9
+faz = "Works out the unplanned share."
+porque = "The total includes both."
+[[linhas]]
+n = 11
+faz = "Stores the reported mistakes."
+porque = "They are reports, not mistakes."
+[[linhas]]
+n = 12
+faz = "Picks the department with the fewest reports."
+porque = "It is where you know the least."
+
+[arquitetura]
+decisao = "The museum approves only the first half of the project, with a back-up supplier already under contract, 30% of capacity free and a talk with the collection team before starting. The price is delaying part of the gain by a year."
+validade = """
+**The rate changed.** At 14% a year, this NPV is already below zero. A project that depends so much on the rate deserves another round of assumptions.
+
+**The supplier gave a guarantee.** The loss of 400 falls, and the slip in integration takes the lead.
+
+**The collection team shared what was not showing.** Redo the sum of unplanned work with what you heard.
+"""
+[[arquitetura.opcoes]]
+nome = "Half now, with a back-up and listening"
+ganha = "Learns before spending everything."
+custa = "The full gain takes longer."
+motivo = "Chosen: the NPV is positive by a small margin."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Approve it all on the sum of 20"
+ganha = "The whole gain sooner."
+custa = "Ignores time, risks and the lack of slack."
+motivo = "Turned down: three of the four sums call for caution."
+[[arquitetura.opcoes]]
+nome = "Do nothing"
+ganha = "No new risk."
+custa = "The problem behind the project keeps costing money."
+motivo = "Turned down: there is still value, even after discounting."
+
+[quebre]
+intro = "**The project that pays late.** Two projects cost 100. Someone chose by the sum of what comes back."
+codigo = '''
+projects = {"tactile panel": [-100, 10, 10, 130], "digital ticket": [-100, 70, 60, 0]}
+totals = {name: sum(flow) for name, flow in projects.items()}
+print(totals)
+print("Choice:", max(totals, key=totals.get))
+'''
+ler = "The sum picks the panel, by 50 to 30. Almost all its return arrives in the third year, and the sum treats that money as if it were today's. The program does not warn you that time was left out."
+conserto = '''
+projects = {"tactile panel": [-100, 10, 10, 130], "digital ticket": [-100, 70, 60, 0]}
+for rate in [0.10, 0.15]:
+    npvs = {n: round(sum(v / (1 + rate) ** y for y, v in enumerate(f)), 1) for n, f in projects.items()}
+    print(f"{rate:.0%}: {npvs}, choice {max(npvs, key=npvs.get)}")
+'''
+porque = "At 10%, the panel still wins by a little. At 15%, the ticket wins. The decision depends on the rate, and that is the most useful fact for the board. The tactile panel also serves visitors who have no access today, a value that is not in this sum and has to be said."
+
+[agora]
+pedido = "Build your next review. Shuffle eight questions, two from each block, without leaving two from the same block in a row. Use seed 18, so the order can be repeated."
+dica = "Inside a function, shuffle in a `while True` and return only when no neighbours come from the same block."
+solucao = '''
+from random import Random
+
+def mixed_order(blocks, draw):
+    questions = [(block, number) for block in blocks for number in (1, 2)]
+    while True:
+        draw.shuffle(questions)
+        if all(a[0] != b[0] for a, b in zip(questions, questions[1:])):
+            return questions
+
+for block, number in mixed_order(["money", "risk", "workload", "culture"], Random(18)):
+    print(f"{block} {number}")
+'''
+explica = "Answer in that order and spread it over a few days, instead of doing it all today. The answers from the beginning: today's money can earn and carries less risk; cause, effect, owner and deadline are missing; because the unexpected arrives every week; and no, it may be a team that does not feel safe to speak up."
+
+[lembrar]
+resumo = "Turn the card, recognise the kind of question, answer before you read again."
+[[lembrar.perguntas]]
+p = "A project has a positive sum and a negative NPV. What does that say?"
+r = "That the return exists and arrives too late to make up for the rate. Review the timing, the size or the rate itself."
+[[lembrar.perguntas]]
+p = "Which sentence turns a name into a risk?"
+r = "\"If this happens, because of this, the effect will be this\", with an owner, a deadline and an agreed response."
+[[lembrar.perguntas]]
+p = "A people indicator improved after it became a target. Do you celebrate?"
+r = "First I look into what changed in behaviour, and seek a second signal that does not depend on the same count."
+[[lembrar.perguntas]]
+p = "In an interview: \"tell me about a hard business decision\""
+r = "Situation, constraint, two options turned down, the sum with its weakest assumption, who was affected and what would change my mind."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cepeda and others (2006), Distributed practice in verbal recall tasks: a review and quantitative synthesis"
+url = "https://doi.org/10.1037/0033-2909.132.3.354"
+apoia = "A synthesis of 317 experiments on verbal memory: the gap between study sessions changes how much is remembered, and the best gap grows with the time until the test. DOI 10.1037/0033-2909.132.3.354."
+[[fontes]]
+tipo = "cientifica"
+texto = "Flyvbjerg (2021), Top Ten Behavioral Biases in Project Management: An Overview"
+url = "https://doi.org/10.1177/87569728211049046"
+apoia = "A list of ten biases in projects, among them optimism, anchoring and persisting on a bad path. DOI 10.1177/87569728211049046."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "Four cards, in no agreed order"
+como = "Illustration. Each card is a block, with the lesson's result. Cover the names and try to recognise them by the number."
+alt = "Four playing cards in a fan: money 4.1; risk 40; load 27%; culture 3"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="0" y="0" width="400" height="200" rx="0" fill="#14532d"/><g transform="translate(70 112) rotate(-15)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#1b2f4a"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">NPV</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">4.1</text></g><g transform="translate(156 100) rotate(-5)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#3d3517"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#facc15" font-weight="700">Risk</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">40</text></g><g transform="translate(244 100) rotate(5)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#173a30"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#34d399" font-weight="700">Load</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">27%</text></g><g transform="translate(330 112) rotate(15)"><rect x="-40" y="-62" width="80" height="124" rx="8" fill="#f8fafc"/><rect x="-34" y="-56" width="68" height="34" rx="5" fill="#3d2738"/><text x="0" y="-33" font-size="15" text-anchor="middle" fill="#f472b6" font-weight="700">Culture</text><text x="0" y="18" font-size="26" text-anchor="middle" fill="#14181d" font-weight="700">3</text></g><text x="200" y="226" font-size="15" text-anchor="middle" fill="#a9b7c6">shuffle before you answer</text></svg>
+'''
+[[visuais]]
+id = "tempo"
+secao = "quebre"
+titulo = "The panel pays back almost everything in year three"
+como = "Line chart, with one point per year. The tactile panel waits; the digital ticket pays back early."
+alt = "Lines per year: panel 10, 10 and 130; ticket 70, 60 and 0"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "return per year, in thousands", "x": ["Year 1", "Year 2", "Year 3"], "series": [{"name": "Tactile panel", "values": [10, 10, 130]}, {"name": "Digital ticket", "values": [70, 60, 0]}]}'''

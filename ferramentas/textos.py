@@ -108,6 +108,15 @@ TEXTOS: dict[str, dict[str, str]] = {
         "en": "Optional. These articles go further into the topic, in Portuguese. The lesson does not depend on them.",
         "pt": "Opcional. Estes artigos aprofundam o assunto. A aula não depende deles.",
     },
+    "local": {"en": "en_GB", "pt": "pt_BR"},
+    "capa_alt": {
+        "en": "A lit path climbs from a small computer to a city, with the title From first print to architecture",
+        "pt": "Um caminho iluminado sobe de um computador pequeno até uma cidade, com o título Do primeiro print à arquitetura",
+    },
+    "credito_arte": {
+        "en": "Illustration from [an article by Sophie Pyxis]({url}), in Portuguese: {titulo}",
+        "pt": "Ilustração do artigo de Sophie Pyxis: [{titulo}]({url})",
+    },
     "autoria": {
         "en": "By Sophie Pyxis, DEV Community, {data}. In Portuguese.",
         "pt": "Por Sophie Pyxis, DEV Community, {data}.",

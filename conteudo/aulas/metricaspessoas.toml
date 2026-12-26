@@ -1,0 +1,164 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Dá para medir como o trabalho anda sem medir o que cada pessoa faz. Observe o cartão, e não quem o carrega: quanto tempo leva, onde para e quanto entra e sai."
+imagine = """
+A câmera de uma avenida conta carros por minuto e mostra onde o trânsito para. Com isso, a prefeitura muda um semáforo.
+
+Seguir um carro o dia inteiro diria aonde a motorista foi, com quem falou e quanto demorou no almoço. O semáforo continuaria errado, e ninguém mais dirigiria à vontade.
+"""
+
+[preveja]
+intro = "**O caso.** O time de cadastro do Banco Alameda, fictício, tem sete cartões prontos e dois abertos. Cada par traz o dia em que o cartão começou e o dia em que terminou. O nome das pessoas nem entra no programa. Os dias são inventados."
+codigo = '''
+from statistics import mean, median
+
+prontos = [(1, 4), (2, 5), (3, 15), (6, 9), (8, 12), (9, 30), (11, 14)]
+abertos = [20, 31]
+hoje = 34
+tempos = sorted(fim - inicio for inicio, fim in prontos)
+print("Tempos:", tempos)
+print(f"Mediana {median(tempos)}, média {mean(tempos):.0f}, maior {tempos[-1]}")
+print("Idade dos abertos:", [hoje - inicio for inicio in abertos])
+'''
+pergunta = "A maioria dos cartões termina rápido, e dois demoraram muito. O tempo do meio, a mediana, é 3, 7 ou 12 dias?"
+resposta = "É 3 dias. A média dá 7, puxada pelos dois cartões de 12 e 21. Dizer \"levamos 7 dias\" não descreve nem o cartão comum nem o demorado. As duas informações úteis são o 3 e a pergunta sobre o que segurou o 21."
+
+[rodar]
+intro = "Olhe a última linha. Um cartão aberto há 14 dias já passou de quase todos os prontos, e ainda dá para ajudar."
+
+[[linhas]]
+n = 1
+faz = "Traz a média e a mediana."
+porque = "Cada uma conta uma parte."
+[[linhas]]
+n = 3
+faz = "Guarda começo e fim de cada cartão."
+porque = "Sem nome, porque a pergunta é sobre o caminho."
+[[linhas]]
+n = 4
+faz = "Guarda o começo dos que seguem abertos."
+porque = "Eles somem de quem só olha o que terminou."
+[[linhas]]
+n = 5
+faz = "Fixa o dia de hoje."
+porque = "Assim o resultado não muda a cada execução."
+[[linhas]]
+n = 6
+faz = "Calcula e ordena os tempos."
+porque = "Em ordem, a mediana é o valor do meio."
+[[linhas]]
+n = 7
+faz = "Mostra a lista."
+porque = "Com poucos cartões, a lista vale mais do que qualquer resumo."
+[[linhas]]
+n = 8
+faz = "Mostra mediana, média e maior."
+porque = "A distância entre 3 e 7 avisa que há casos longos."
+[[linhas]]
+n = 9
+faz = "Mostra há quanto tempo os abertos esperam."
+porque = "É o único número sobre o qual ainda se pode agir."
+
+[arquitetura]
+decisao = "O time publica tempo por cartão, idade dos abertos, fila e uma pergunta curta de carga com grupo mínimo. Não registra tela, teclado nem ranking. O preço é responder \"como está cada um?\" com conversas, e não com um painel."
+validade = """
+**O número começou a ser usado para avaliar alguém.** Pare de publicar e recombine. Um painel do time perde o valor no dia em que vira nota.
+
+**O time encolheu.** Com três pessoas, quase todo número aponta para alguém.
+
+**Há uma suspeita séria sobre uma conduta.** Isso é apuração, com jurídico e regra própria. Não é métrica de fluxo.
+"""
+[[arquitetura.opcoes]]
+nome = "Fluxo do time e pergunta anônima com mínimo"
+ganha = "Mostra onde o trabalho para, sem expor pessoas."
+custa = "Não responde perguntas sobre indivíduos."
+motivo = "Escolhida: a dúvida era por que os prazos escapam."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Programa que registra tela e teclado"
+ganha = "Muitos dados por pessoa."
+custa = "Mais estresse, dado pessoal em excesso e pouca informação sobre o cartão de 21 dias."
+motivo = "Recusada: uma síntese de 94 amostras não achou ganho de desempenho."
+[[arquitetura.opcoes]]
+nome = "Não medir nada"
+ganha = "Nenhum risco de mau uso."
+custa = "A fila cresce por três semanas e ninguém vê."
+motivo = "Recusada: o time também quer saber."
+
+[quebre]
+intro = "**A resposta que escapou.** O time respondeu, sem nome, quanto a carga pesa, de 1 a 5. O relatório publicou a média das cinco pessoas e, em outra página, a média das quatro que não fazem plantão."
+codigo = '''
+media_time, pessoas = 2.8, 5
+media_sem_plantao, sem_plantao = 2.25, 4
+resposta = media_time * pessoas - media_sem_plantao * sem_plantao
+print(f"Quem faz plantão respondeu: {resposta:.0f}")
+'''
+ler = "A conta mostra 5, a resposta exata da única pessoa de plantão. Cada média parecia segura sozinha. Juntas, as duas entregam quem respondeu o quê, e a promessa de anonimato foi quebrada sem ninguém perceber."
+conserto = '''
+def publicar(grupos, total, minimo=5):
+    for nome, quantas in grupos.items():
+        resto = total - quantas
+        pode = quantas >= minimo and (resto == 0 or resto >= minimo)
+        print(f"{nome} ({quantas}): {'publicar' if pode else 'não publicar'}")
+
+publicar({"time inteiro": 5, "sem plantão": 4}, total=5)
+'''
+porque = "A regra olha o grupo e também quem sobra fora dele. Com cinco pessoas, só o time inteiro pode aparecer. O mínimo de 5 é um exemplo; em uma empresa pequena, prefira uma conversa aberta a uma pesquisa que não consegue proteger ninguém."
+
+[agora]
+pedido = "Compare, por semana, quantos cartões chegaram e quantos saíram. Mostre a fila no fim de cada semana, começando com 6, e diga se ela cresceu três semanas seguidas."
+dica = "Guarde a fila de cada semana em uma lista e compare cada valor com o anterior."
+solucao = '''
+chegaram = [8, 9, 10, 11]
+sairam = [8, 8, 7, 6]
+fila = [6]
+for entrou, saiu in zip(chegaram, sairam):
+    fila.append(fila[-1] + entrou - saiu)
+cresceu = [depois > antes for antes, depois in zip(fila, fila[1:])]
+print("Fila:", fila)
+print("Cresceu por três semanas seguidas?", all(cresceu[-3:]))
+'''
+explica = "A fila vai de 6 a 15. Chega mais e sai menos, e nenhum nome precisou aparecer. A conversa seguinte é com o time: o que mudou na entrada, e o que está segurando a saída?"
+
+[lembrar]
+resumo = "Meça o caminho do trabalho, proteja quem responde e use o número para fazer perguntas."
+[[lembrar.perguntas]]
+p = "Que números ajudam a ver o fluxo?"
+r = "Tempo por cartão, idade dos abertos, entradas e saídas por semana e trabalho parado. Todos falam do trabalho, e não da pessoa."
+[[lembrar.perguntas]]
+p = "Uma pesquisa sem nome é anônima?"
+r = "Só se o grupo for grande o bastante e os recortes não puderem ser subtraídos. Cargo, turno e cidade também identificam."
+[[lembrar.perguntas]]
+p = "Vigiar melhora o desempenho?"
+r = "Uma síntese de 94 amostras não encontrou prova disso e viu mais estresse. Transparência e menos invasão apareceram ligadas a atitudes melhores."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: \"como você mede a produtividade do seu time?\""
+r = "Combino sinais de mais de um tipo: satisfação, resultado, fluxo e colaboração. Nunca um número só, e nunca ranking. Digo também o que cada medida não mostra."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Forsgren e outros (2021), The SPACE of Developer Productivity"
+url = "https://doi.org/10.1145/3454122.3454124"
+apoia = "Produtividade não cabe em uma medida só nem no nível de atividade de uma pessoa. O artigo propõe olhar várias dimensões. DOI 10.1145/3454122.3454124."
+[[fontes]]
+tipo = "cientifica"
+texto = "Ravid e outros (2022), A meta-analysis of the effects of electronic performance monitoring on work outcomes"
+url = "https://doi.org/10.1111/peps.12514"
+apoia = "Uma síntese de 94 amostras independentes: sem prova de que o monitoramento eletrônico melhore o desempenho, e com mais estresse. DOI 10.1111/peps.12514."
+
+[[visuais]]
+id = "avenida"
+secao = "imagine"
+titulo = "A câmera vê o fluxo, e isso conserta o semáforo"
+como = "Ilustração. As linhas amarelas mostram o que a câmera cobre: o trecho inteiro, e não um carro."
+alt = "Uma avenida com seis carros nos dois sentidos e uma câmera em um poste apontada para a pista"
+svg = '''
+<svg viewBox="0 0 400 242" font-family="system-ui"><rect width="400" height="242" fill="#0f1419"/><rect x="0" y="0" width="400" height="196" rx="0" fill="#1c2b22"/><rect x="0" y="86" width="400" height="76" rx="0" fill="#334155"/><path d="M0 124L400 124" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><g class="move"><rect x="30" y="96" width="44" height="18" rx="6" fill="#6aaeff"/><rect x="40" y="89" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="3.0s" repeatCount="indefinite"/></g><g class="move"><rect x="110" y="96" width="44" height="18" rx="6" fill="#f472b6"/><rect x="120" y="89" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="3.2s" repeatCount="indefinite"/></g><g class="move"><rect x="196" y="96" width="44" height="18" rx="6" fill="#34d399"/><rect x="206" y="89" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;14 0;0 0" dur="3.4s" repeatCount="indefinite"/></g><g class="move"><rect x="60" y="134" width="44" height="18" rx="6" fill="#c084fc"/><rect x="70" y="127" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="3.6s" repeatCount="indefinite"/></g><g class="move"><rect x="170" y="134" width="44" height="18" rx="6" fill="#facc15"/><rect x="180" y="127" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="3.8s" repeatCount="indefinite"/></g><g class="move"><rect x="300" y="134" width="44" height="18" rx="6" fill="#fb8b8b"/><rect x="310" y="127" width="22" height="9" rx="3" fill="#cbd5e1"/><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="4.0s" repeatCount="indefinite"/></g><rect x="326" y="20" width="5" height="76" rx="0" fill="#94a3b8"/><rect x="290" y="16" width="44" height="22" rx="5" fill="#e6edf3"/><circle cx="294" cy="27" r="7" fill="#0f1419"/><path d="M284 34L150 84M284 38L262 84" fill="none" stroke="#facc15" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="110" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">carros por minuto</text><text x="110" y="52" font-size="15" text-anchor="middle" fill="#a9b7c6">onde o trânsito para</text><text x="200" y="224" font-size="15" text-anchor="middle" fill="#a9b7c6">quem dirige não aparece no número</text></svg>
+'''
+[[visuais]]
+id = "tempos"
+secao = "rodar"
+titulo = "Cinco cartões rápidos e dois que pedem conversa"
+como = "Barras. Cada uma é um cartão, do mais rápido ao mais demorado, em dias. A mediana é a quarta barra."
+alt = "Barras com 3, 3, 3, 3, 4, 12 e 21 dias"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "dias por cartão pronto", "x": ["1º", "2º", "3º", "4º", "5º", "6º", "7º"], "series": [{"name": "Dias", "values": [3, 3, 3, 3, 4, 12, 21]}]}'''

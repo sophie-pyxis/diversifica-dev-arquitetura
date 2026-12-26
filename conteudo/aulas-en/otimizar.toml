@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "There are two ways to lower the bill: use less and pay less per unit. The order matters, because a price commitment made on inflated usage locks in the waste for a year."
+imagine = """
+You are moving house and need to hire a lorry. The company offers 30% off the large one. Half of it travels empty. A smaller lorry, with the same discount, carries everything and costs much less.
+
+The discount is real in both cases. But with the large one, you signed for space you do not use.
+"""
+
+[preveja]
+intro = "**The case.** The fictional haulier Swallow uses 1,000 a month in servers, at full price. Measurement shows that 600 would meet demand. The supplier gives 30% off a monthly amount promised for a year. The numbers are made up."
+codigo = '''
+usage, needed = 1_000, 600
+discount = 0.30
+def pay(usage, commitment):
+    covered = min(usage, commitment)
+    return commitment * (1 - discount) + (usage - covered)
+print(f"today: {usage}")
+print(f"discount first, resizing later: {pay(needed, 1_000):.0f}")
+print(f"resizing first, discount later: {pay(needed, 600):.0f}")
+'''
+pergunta = "Both orders end up with the same usage of 600. Do they end up with the same bill?"
+resposta = "No. With the commitment made first, the bill is stuck at 700, even after the servers are reduced. With resizing first, it falls to 420. That is a difference of 280 a month for the whole term of the contract."
+
+[rodar]
+intro = "Look at the second argument of `pay`. It is the promise, and the promise is charged with or without usage."
+
+[[linhas]]
+n = 1
+faz = "Stores today's usage and the usage needed."
+porque = "The usage needed comes from measurement over a period long enough to include the peaks."
+[[linhas]]
+n = 2
+faz = "Stores the discount."
+porque = "Real discounts vary by service, term and payment method."
+[[linhas]]
+n = 3
+faz = "Creates the function that works out the month's bill."
+porque = "It takes usage and promise separately, because they can drift apart."
+[[linhas]]
+n = 4
+faz = "Works out the part of the usage covered by the promise."
+porque = "It never goes over the usage or the promise."
+[[linhas]]
+n = 5
+faz = "Adds the discounted promise and the excess at full price."
+porque = "The promise goes into the bill in full, used or not."
+[[linhas]]
+n = 6
+faz = "Shows today's bill."
+porque = "It is the basis for comparison."
+[[linhas]]
+n = 7
+faz = "Works out the bill with a promise of 1,000 and usage of 600."
+porque = "400 are left promised and empty."
+[[linhas]]
+n = 8
+faz = "Works out the bill with a promise of 600."
+porque = "Everything promised is used."
+
+[arquitetura]
+decisao = "The haulier promises 600 a month now, for one year, and resizes the servers over three months. The price is paying 400 at full price during the resizing and assuming that usage will not fall below 600."
+validade = "Review it if a large system has a date to leave the cloud, if measurement starts to show a floor below 600, or if the resizing is more than three months late."
+[[arquitetura.opcoes]]
+nome = "Promise the floor now"
+ganha = "A discount from the first month on the part that is certain."
+custa = "A one-year contract on 600."
+motivo = "Chosen: lowest cost, with a known risk."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Wait for the resizing to finish"
+ganha = "No wrong promise."
+custa = "540 more over the year, or more if it runs late."
+motivo = "Rejected: the floor is already known."
+[[arquitetura.opcoes]]
+nome = "Promise current usage"
+ganha = "The largest discount on the first bill."
+custa = "400 a month promised and empty after the resizing."
+motivo = "Rejected: it cancels the usage saving."
+
+[quebre]
+intro = "A presentation adds up the savings: 40% on usage plus 30% on price, 70% in total."
+codigo = '''
+today = 1_000
+usage_saving = 0.40
+price_saving = 0.30
+total = usage_saving + price_saving
+print(f"expected bill: {today * (1 - total):.0f}")
+'''
+ler = "The promise is a bill of 300, and it will never arrive. The 30% applies to the 600 left after resizing, not to the original 1,000. The same money was counted twice."
+conserto = '''
+today = 1_000
+usage_saving = 0.40
+price_saving = 0.30
+bill = today * (1 - usage_saving) * (1 - price_saving)
+print(f"expected bill: {bill:.0f}, saving of {1 - bill / today:.0%}")
+'''
+porque = "Savings in sequence multiply: 0.6 times 0.7 gives 0.42, a saving of 58%. In the list of initiatives, apply each one to what the previous one left."
+
+[agora]
+pedido = "Resizing the servers takes three months. Compare the twelve-month cost of three plans: wait for the resizing and then promise 600; promise 600 now; promise 1,000 now."
+dica = "Add three months with usage of 1,000 and nine with usage of 600. Whoever waits has no promise in the first three."
+solucao = '''
+discount, resize_months = 0.30, 3
+def pay(usage, commitment):
+    return commitment * (1 - discount) + usage - min(usage, commitment)
+def year(before, after):
+    return resize_months * pay(1_000, before) + 9 * pay(600, after)
+print(f"wait: {year(0, 600):.0f}")
+print(f"floor now: {year(600, 600):.0f}")
+print(f"all now: {year(1_000, 1_000):.0f}")
+'''
+explica = "Promising the floor of 600 now costs 6,240 and beats both. Waiting for perfect optimisation costs 540 more. Promising everything costs 2,160 more. The floor is the part of usage that survives the resizing, and it does not need to wait."
+
+[lembrar]
+resumo = "Cut the evident waste, promise only the floor and never add percentages."
+[[lembrar.perguntas]]
+p = "What is reducing the rate and what is reducing usage?"
+r = "Reducing the rate is paying less for the same unit, through a discount or a commitment. Reducing usage is consuming fewer units: switching off, downsizing or redesigning."
+[[lembrar.perguntas]]
+p = "Does low average processor use prove the server is too large?"
+r = "Not by itself. Check memory, disk, network and the peaks. Sometimes the slack was bought on purpose, to survive a failure."
+[[lembrar.perguntas]]
+p = "In an interview: where do you start when reducing a cloud bill?"
+r = "With whatever is on with no owner and no use, which carries little risk. In parallel, I commit to the floor that will not change. Then I resize using measurements and look at coverage again. I show savings multiplied, not added."
+
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, resource utilization and efficiency (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/utilization-efficiency.md"
+apoia = "Utilisation, performance and cost are assessed together, and a change is made only where it is economically worthwhile. Public copy from April 2024."
+[[fontes]]
+tipo = "oficial"
+texto = "FinOps Foundation, commitment based discounts (public repository)"
+url = "https://github.com/finopsfoundation/framework/blob/main/_capabilities/manage-commitment-based-discounts.md"
+apoia = "An underused commitment reduces the effective saving, as does large usage with no coverage."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cortez and others (2017), Resource Central"
+url = "https://doi.org/10.1145/3132747.3132772"
+apoia = "In Azure, the history of certain virtual machine characteristics predicted future behaviour well, which supports resizing by measurement. DOI 10.1145/3132747.3132772."
+
+[[visuais]]
+id = "caminhao"
+secao = "imagine"
+titulo = "A discount on the wrong size is still expensive"
+como = "Illustration. Both lorries carry the same five boxes. Compare the empty space and the price."
+alt = "A large, nearly empty lorry with a discount for 700 and a smaller one, with the same load, for 420"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="20" y="34" width="190" height="66" rx="5" fill="#17202c" stroke="#fb8b8b" stroke-width="3"/><rect x="28" y="72" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="56" y="72" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="84" y="72" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="28" y="46" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="56" y="46" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><path d="M214 54h24l14 22v24h-38z" fill="#fb8b8b"/><rect x="222" y="61" width="14" height="13" rx="2" fill="#bcd3ea" stroke="#bcd3ea" stroke-width="2"/><circle cx="46" cy="104" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><circle cx="190" cy="104" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><circle cx="234" cy="104" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><text x="292" y="62" font-size="17" text-anchor="start" fill="#fb8b8b" font-weight="700">large,</text><text x="292" y="84" font-size="16" text-anchor="start" fill="#e6edf3">discounted</text><text x="292" y="108" font-size="20" text-anchor="start" fill="#fb8b8b" font-weight="700">700</text><rect x="10" y="117" width="270" height="4" fill="#64748b"/><rect x="20" y="150" width="96" height="66" rx="5" fill="#17202c" stroke="#34d399" stroke-width="3"/><rect x="28" y="188" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="56" y="188" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="84" y="188" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="28" y="162" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><rect x="56" y="162" width="24" height="22" rx="3" fill="#d8a15c" stroke="#f0cf9b" stroke-width="2"/><path d="M120 170h24l14 22v24h-38z" fill="#34d399"/><rect x="128" y="177" width="14" height="13" rx="2" fill="#bcd3ea" stroke="#bcd3ea" stroke-width="2"/><circle cx="46" cy="220" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><circle cx="96" cy="220" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><circle cx="140" cy="220" r="11" fill="#22303d" stroke="#a9b7c6" stroke-width="4"/><text x="292" y="178" font-size="15" text-anchor="start" fill="#34d399" font-weight="700">smaller,</text><text x="292" y="200" font-size="16" text-anchor="start" fill="#e6edf3">discounted</text><text x="292" y="224" font-size="20" text-anchor="start" fill="#34d399" font-weight="700">420</text><rect x="10" y="233" width="270" height="4" fill="#64748b"/></svg>
+'''
+[[visuais]]
+id = "queda"
+secao = "quebre"
+titulo = "Each saving acts on what is left"
+como = "Waterfall. Read from left to right. The second step is smaller because it starts from 600."
+alt = "From 1,000, minus 400 from using less, minus 180 from paying less, to 420"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M20 214H384" fill="none" stroke="#64748b" stroke-width="2"/><rect x="34" y="44" width="74" height="170" fill="#6aaeff"/><rect x="122" y="44" width="74" height="68" fill="#34d399"/><rect x="210" y="112" width="74" height="30.6" fill="#34d399"/><rect x="298" y="142.6" width="74" height="71.4" fill="#facc15"/><path d="M108 44H122M196 112H210M284 142.6H298" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="4 4"/><text x="71" y="134" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">1,000</text><text x="159" y="84" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">−400</text><text x="247" y="134" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">−180</text><text x="335" y="184" font-size="18" text-anchor="middle" fill="#14181d" font-weight="700">420</text><text x="71" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">today</text><text x="159" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">usage</text><text x="247" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">price</text><text x="335" y="238" font-size="16" text-anchor="middle" fill="#e6edf3">after</text><text x="200" y="262" font-size="15" text-anchor="middle" fill="#a9b7c6">the discount applies only to what is left</text></svg>
+'''
+[[visuais]]
+id = "planos"
+secao = "agora"
+titulo = "Promising the floor now beats both extremes"
+como = "Bars with the twelve-month cost. The shortest is the middle one."
+alt = "Waiting costs 6,780, promising the floor now costs 6,240 and promising everything now costs 8,400"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M14 204H386" fill="none" stroke="#64748b" stroke-width="2"/><rect x="42.0" y="79.7" width="76" height="124.3" fill="#6aaeff"/><text x="80.0" y="71.7" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">6,780</text><text x="80.0" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">wait</text><rect x="162.0" y="89.6" width="76" height="114.4" fill="#34d399"/><text x="200.0" y="81.6" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">6,240</text><text x="200.0" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">floor now</text><rect x="282.0" y="50.0" width="76" height="154.0" fill="#fb8b8b"/><text x="320.0" y="42.0" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">8,400</text><text x="320.0" y="228" font-size="15" text-anchor="middle" fill="#a9b7c6">all now</text><text x="200" y="256" font-size="15" text-anchor="middle" fill="#a9b7c6">cost over twelve months</text></svg>
+'''
