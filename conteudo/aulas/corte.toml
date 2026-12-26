@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Voltar o tráfego é uma coisa; voltar os dados é outra. A volta só existe enquanto o sistema antigo recebe tudo o que o novo grava. Quando essa cópia para, começa o ponto sem retorno."
+imagine = """
+Um barco sai do cais e atravessa o rio devagar, preso por uma corda. Enquanto a corda está amarrada, a equipe puxa o barco de volta se algo der errado.
+
+Em algum momento alguém solta a corda. A partir dali, o único jeito é chegar à outra margem. Ninguém deveria descobrir no meio do rio que a corda já estava solta, nem quem a soltou.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Rede Aroeira, fictícia, tem 40 clínicas e troca o sistema de agendamento. As consultas novas entram no sistema novo. Um **espelho** copia cada uma de volta para o antigo. A restrição: ninguém pode chegar à clínica e descobrir que a consulta sumiu.
+
+O código marca três consultas depois do corte. O espelho para antes da última.
+"""
+codigo = '''
+antigo = ["c1", "c2"]
+novo = list(antigo)
+espelho = True
+for consulta in ["c3", "c4", "c5"]:
+    if consulta == "c5":
+        espelho = False
+    novo.append(consulta)
+    if espelho:
+        antigo.append(consulta)
+perdidas = [c for c in novo if c not in antigo]
+print("Voltar agora perde:", perdidas)
+print("Volta segura?", len(perdidas) == 0)
+'''
+pergunta = "Se a rede voltar ao sistema antigo agora, quantas consultas somem: nenhuma, 1 ou 3?"
+resposta = "Some 1, a `c5`. As consultas `c3` e `c4` foram copiadas pelo espelho. Sem espelho nenhum, sumiriam as três. O número cresce a cada consulta marcada depois da parada."
+
+[rodar]
+intro = "Compare as listas `antigo` e `novo` a cada volta. Elas crescem juntas até o espelho parar."
+
+[[linhas]]
+n = 1
+faz = "Cria a agenda do sistema antigo."
+porque = "São as consultas marcadas antes do corte."
+[[linhas]]
+n = 2
+faz = "Copia a agenda para o sistema novo."
+porque = "O novo começa com o histórico inteiro."
+[[linhas]]
+n = 3
+faz = "Liga o espelho do novo para o antigo."
+porque = "Ele é a corda do barco: mantém o caminho de volta."
+[[linhas]]
+n = 4
+faz = "Percorre três consultas marcadas depois do corte."
+porque = "São dados que nascem só no sistema novo."
+[[linhas]]
+n = 5
+faz = "Procura o momento em que o espelho para."
+porque = "Na vida real pode ser um defeito ou uma decisão."
+[[linhas]]
+n = 6
+faz = "Desliga o espelho."
+porque = "Aqui começa o ponto sem retorno, mesmo que ninguém tenha anunciado."
+[[linhas]]
+n = 7
+faz = "Grava a consulta no sistema novo."
+porque = "Ele é o dono da agenda depois do corte."
+[[linhas]]
+n = 8
+faz = "Verifica se o espelho está ligado."
+porque = "A cópia depende dele, não do tráfego."
+[[linhas]]
+n = 9
+faz = "Copia a consulta para o antigo."
+porque = "Só assim o antigo continua pronto para assumir."
+[[linhas]]
+n = 10
+faz = "Lista o que existe no novo e falta no antigo."
+porque = "Esta é a pergunta que decide se dá para voltar."
+[[linhas]]
+n = 11
+faz = "Mostra o que a volta perderia."
+porque = "Uma lista com nomes permite ligar para as pessoas."
+[[linhas]]
+n = 12
+faz = "Responde se a volta é segura."
+porque = "A resposta vem dos dados, e não de uma opinião."
+
+[arquitetura]
+decisao = "A rede decidiu manter o espelho ligado por 30 dias depois da última clínica, ensaiar a volta em uma clínica real antes de ampliar e dar nome a quem autoriza o ponto sem retorno. A corda só é solta com 30 dias de contas conferidas e um ensaio aprovado. O preço é pagar o sistema antigo por mais um mês e manter uma cópia que ninguém vê funcionar até precisar dela."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O antigo não consegue guardar o dado novo.** Se o sistema novo cria um campo que o antigo não tem, o espelho perde informação. A volta deixa de ser completa e isso precisa ser dito.
+
+**O defeito é menor do que a volta.** Corrigir e seguir em frente, o **roll forward**, pode afetar menos gente.
+
+**A cópia de volta falha com frequência.** Um espelho sem alarme dá uma segurança que não existe.
+"""
+[[arquitetura.opcoes]]
+nome = "Espelho de volta com prazo e responsável"
+ganha = "A volta preserva as consultas marcadas depois do corte."
+custa = "Um mês a mais de sistema antigo e uma cópia para vigiar."
+motivo = "Escolhida: protege quem marcou consulta e tem data para acabar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só uma chave que devolve o tráfego"
+ganha = "Pronta em um dia e muda a rota em segundos."
+custa = "Tudo o que foi gravado no novo some da tela do antigo."
+motivo = "Recusada: a rota volta e a agenda não."
+[[arquitetura.opcoes]]
+nome = "Espelho sem data para acabar"
+ganha = "A volta parece possível para sempre."
+custa = "Dois sistemas pagos e testados sem prazo."
+motivo = "Recusada: o custo cresce e o desligamento nunca chega."
+
+[quebre]
+intro = "**\"Temos volta, é uma chave.\"** Esta frase aparece em muitos planos. Veja a tela da recepção depois que a chave volta."
+codigo = '''
+agenda = {"antigo": ["c1"], "novo": ["c1"]}
+rota = "novo"
+agenda[rota].append("c2")
+rota = "antigo"
+print("Rota:", rota)
+print("Recepção vê:", agenda[rota])
+'''
+ler = """
+Nenhum erro aparece, e a rota voltou como o plano prometia. Mas a recepção vê só a `c1`. A pessoa da `c2` tem um comprovante e não tem consulta.
+
+A chave desfaz a **rota**. Ela não desfaz nem copia as **gravações** feitas enquanto o novo estava no comando.
+"""
+conserto = '''
+agenda = {"antigo": ["c1"], "novo": ["c1"]}
+fila_do_espelho = []
+rota = "novo"
+agenda[rota].append("c2")
+fila_do_espelho.append("c2")
+for consulta in fila_do_espelho:
+    if consulta not in agenda["antigo"]:
+        agenda["antigo"].append(consulta)
+rota = "antigo"
+print("Rota:", rota)
+print("Recepção vê:", agenda[rota])
+'''
+porque = "A ordem importa: primeiro o antigo recebe tudo o que está na fila, depois a rota muda. O `if` permite repetir a cópia sem duplicar. Na prática, as gravações param por instantes enquanto a fila esvazia. O modelo não mostra essa pausa nem uma falha no meio da cópia."
+
+[agora]
+pedido = "A meta é voltar em 15 minutos. A equipe leva 4 minutos para perceber o defeito e 3 para decidir. Há 3.600 gravações na fila do espelho, que copia 8 por segundo. Trocar a rota leva 1 minuto. A meta é cumprida? E se a fila for copiada a 16 por segundo?"
+dica = "Some as quatro partes em minutos. A fila leva `gravações / velocidade / 60` minutos."
+solucao = '''
+perceber, decidir, trocar = 4, 3, 1
+fila = 3_600
+meta = 15
+for por_segundo in [8, 16]:
+    copiar = fila / por_segundo / 60
+    total = perceber + decidir + copiar + trocar
+    print(f"{por_segundo} por segundo: {total} minutos. Cumpre? {total <= meta}")
+'''
+explica = "Com 8 por segundo, a volta leva 15,5 minutos e não cumpre a meta. Com 16, leva 11,75. A troca da rota é a parte menor. Perceber, decidir e copiar tomam quase todo o tempo, e por isso o ensaio mede as quatro partes."
+
+[lembrar]
+resumo = "A rota volta com uma chave; os dados só voltam se alguém os copiou."
+[[lembrar.perguntas]]
+p = "O que marca o ponto sem retorno?"
+r = "O momento em que o sistema antigo deixa de receber o que o novo grava. A partir dali, voltar perde dados."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre voltar e seguir em frente?"
+r = "Voltar devolve o serviço ao sistema antigo. Seguir em frente corrige o defeito no novo, sem trocar de sistema."
+[[lembrar.perguntas]]
+p = "Por que ensaiar a volta se ela talvez nunca seja usada?"
+r = "Porque o ensaio mostra o tempo real e acha a cópia que não funciona. Sem ensaio, a volta é uma suposição."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: quem decide o ponto sem retorno?"
+r = "Uma pessoa nomeada antes do corte, com critérios escritos: dias de contas conferidas, ensaio aprovado e espelho em dia. A decisão fica registrada em um ADR."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Elmore, Das, Agrawal e El Abbadi (2011), Zephyr: live migration in shared nothing databases for elastic cloud platforms"
+url = "https://doi.org/10.1145/1989323.1989356"
+apoia = "Uma técnica publicada para mover um banco em uso sem indisponibilidade e com poucas ou nenhuma transação abortada. DOI 10.1145/1989323.1989356."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Cloud Adoption Framework: migration execution"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/execution-cutover"
+apoia = "Conferir a prontidão antes do corte e manter a origem disponível durante o período de volta. Lida em 26/12/2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "Voltar atrás como troca de rota para a versão antiga."
+
+[[visuais]]
+id = "barco"
+secao = "imagine"
+titulo = "Enquanto a corda está presa, o barco pode voltar"
+como = "Ilustração. O cais à esquerda é o sistema antigo; a margem verde é o novo. A corda amarela é o espelho."
+alt = "Um barco rosa no meio do rio, preso por uma corda amarela a um cais de pedra à esquerda, com uma margem verde à direita"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><rect y="164" width="400" height="86" fill="#17405a"/><path d="M0 140H92V250H0Z" fill="#5b4a3a"/><path d="M0 140H92" stroke="#c9a26b" stroke-width="6"/><path d="M318 140H400V250H318Z" fill="#1f5141"/><path d="M318 140H400" stroke="#34d399" stroke-width="6"/><rect x="66" y="116" width="12" height="26" fill="#94a3b8"/><path d="M72 124Q120 176 168 150" fill="none" stroke="#facc15" stroke-width="4"/><g class="move"><path d="M160 150H268L248 182H180Z" fill="#f472b6"/><path d="M212 150V78" stroke="#e6edf3" stroke-width="5"/><path d="M218 84L258 138H218Z" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;5 3;0 0" dur="3.5s" repeatCount="indefinite"/></g><path d="M20 212q15-10 30 0t30 0M120 212q15-10 30 0t30 0t30 0t30 0" fill="none" stroke="#6aaeff" stroke-width="3"/><g fill="#e6edf3" font-size="16"><text x="10" y="34">sistema antigo</text><text x="390" y="34" text-anchor="end">sistema novo</text></g><g font-size="16" text-anchor="middle"><text x="116" y="112" fill="#facc15">espelho</text><text x="200" y="238" fill="#a9b7c6">sem a corda, não há volta</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "Só existe seta de volta antes de desligar o espelho"
+como = "Estados. Siga as setas. Da caixa \"Novo sem volta\" não sai nenhuma seta para trás."
+alt = "Quatro estados: só antigo passa para novo com espelho ao cortar e pode voltar; de novo com espelho, soltar a corda leva a novo sem volta, e desligar leva a antigo fora"
+spec = '''{"type":"state","title":"","represents":"as fases do corte","states":[{"id":"a","label":"Só o antigo","col":0,"row":0,"initial":true},{"id":"e","label":"Novo com espelho","col":1,"row":0},{"id":"s","label":"Novo sem volta","col":1,"row":1},{"id":"f","label":"Antigo desligado","col":0,"row":1}],"transitions":[{"from":"a","to":"e","label":"corta"},{"from":"e","to":"a","label":"volta"},{"from":"e","to":"s","label":"solta"},{"from":"s","to":"f","label":"desliga"}]}'''

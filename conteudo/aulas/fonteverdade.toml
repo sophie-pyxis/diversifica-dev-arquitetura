@@ -1,0 +1,216 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Durante a migração, cada cliente tem um só sistema que pode gravar os dados dele. Uma tabela de rotas diz qual é, e o outro lado guarda uma cópia."
+imagine = """
+Uma biblioteca muda de prédio aos poucos. Cada livro tem uma única ficha de empréstimo. Enquanto a ficha está no prédio A, só o prédio A pode emprestar aquele livro. Quando ela muda para o B, o A deixa de poder.
+
+Na porta há uma lista: "a ficha da Ana está no A, a da Bia está no B". Se cada balcão confiasse na própria memória, dois balcões anotariam empréstimos diferentes do mesmo livro.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício e troca o sistema de contas. O desvio de pedidos você já conhece. A pergunta agora é outra: **quem manda no saldo de cada cliente hoje?** O sistema que manda é a **fonte da verdade**. A restrição: nenhum depósito pode se perder.
+
+A tabela `rotas` guarda o dono e a versão da rota. A versão sobe a cada mudança de dono.
+"""
+codigo = '''
+rotas = {"ana": ("antigo", 1), "bia": ("novo", 2)}
+saldos = {"antigo": {"ana": 100, "bia": 80}, "novo": {"ana": 100, "bia": 80}}
+
+def depositar(sistema, cliente, valor):
+    dono, versao = rotas[cliente]
+    if sistema != dono:
+        return f"{sistema} recusa: {cliente} é do {dono} desde a rota {versao}"
+    saldos[dono][cliente] += valor
+    return f"{sistema} grava: {cliente} tem {saldos[dono][cliente]}"
+
+print(depositar("novo", "bia", 20))
+print(depositar("antigo", "bia", 5))
+print(depositar("antigo", "ana", 30))
+print("Ana na cópia do novo:", saldos["novo"]["ana"])
+'''
+pergunta = "A última linha lê o saldo da Ana no sistema que não manda nela. Aparece 100 ou 130?"
+resposta = "Aparece 100. O depósito foi para o antigo, que é o dono da Ana, e a cópia do novo ainda não recebeu a mudança. Ler da cópia mostraria à Ana um saldo sem o depósito que ela acabou de fazer."
+
+[rodar]
+intro = "Olhe a caixa `saldos` a cada depósito. Um só lado muda por vez. A segunda chamada não muda nada: ela é recusada."
+
+[[linhas]]
+n = 1
+faz = "Guarda o dono de cada cliente e a versão da rota."
+porque = "A verdade é decidida por cliente, e não pela tabela inteira. Assim Ana e Bia podem estar em fases diferentes."
+[[linhas]]
+n = 2
+faz = "Cria o saldo dos dois clientes nos dois sistemas."
+porque = "Os dois lados têm o dado, mas só um deles vale. O outro é cópia."
+[[linhas]]
+n = 4
+faz = "Define o depósito, que recebe o sistema onde o pedido chegou."
+porque = "Todo pedido de escrita passa pela mesma regra."
+[[linhas]]
+n = 5
+faz = "Lê o dono e a versão da rota do cliente."
+porque = "Nenhum sistema decide sozinho que é o dono."
+[[linhas]]
+n = 6
+faz = "Verifica se o pedido chegou ao lado errado."
+porque = "Esta comparação é o que impede dois donos."
+[[linhas]]
+n = 7
+faz = "Recusa e diz quem é o dono."
+porque = "Recusar é mais seguro do que gravar no lugar errado e consertar depois."
+[[linhas]]
+n = 8
+faz = "Soma o valor no saldo do dono."
+porque = "A cópia não é alterada aqui. Ela muda depois, pela replicação."
+[[linhas]]
+n = 9
+faz = "Devolve a confirmação."
+porque = "O número vem do dono, então já inclui o depósito."
+[[linhas]]
+n = 11
+faz = "Deposita 20 para a Bia no sistema novo."
+porque = "O novo é o dono dela: a escrita passa."
+[[linhas]]
+n = 12
+faz = "Tenta depositar 5 para a Bia no sistema antigo."
+porque = "Simula um canal que não soube da mudança. A regra barra."
+[[linhas]]
+n = 13
+faz = "Deposita 30 para a Ana no antigo."
+porque = "Ela ainda não migrou."
+[[linhas]]
+n = 14
+faz = "Mostra o saldo da Ana na cópia."
+porque = "Uma cópia pode estar atrasada. Quem lê dela precisa saber disso."
+
+[arquitetura]
+decisao = "O banco decidiu ter um só sistema gravando por cliente, com uma tabela de rotas versionada que todos consultam. O outro sistema recebe uma cópia em um só sentido. Saldo depois de uma escrita é lido do dono. O preço é operar a tabela de rotas, que precisa estar sempre disponível, e aceitar um instante sem escrita para o cliente que está trocando de dono."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Não dá para separar por cliente.** Uma transferência entre um cliente do antigo e um do novo toca dois donos. Ela precisa de um desenho próprio, como uma saga, com compensação.
+
+**A tabela de rotas virou ponto único de falha.** Se ela cai e ninguém grava, a proteção custou a disponibilidade.
+
+**A migração terminou.** Com um só sistema, a tabela perde a função e deve sair.
+"""
+[[arquitetura.opcoes]]
+nome = "Um dono por cliente, com tabela de rotas"
+ganha = "Nunca há dois valores certos, e cada cliente migra no seu tempo."
+custa = "Uma peça crítica a mais e uma pausa curta na troca."
+motivo = "Escolhida: respeita a regra de não perder depósito."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "O aplicativo grava nos dois sistemas"
+ganha = "Os dois lados parecem sempre em dia."
+custa = "Se uma das gravações falha, os lados discordam e ninguém sabe qual vale."
+motivo = "Recusada: é o problema da escrita dupla, agora com dinheiro."
+[[arquitetura.opcoes]]
+nome = "O antigo manda em tudo até o último dia"
+ganha = "Uma regra só, sem tabela de rotas."
+custa = "O novo só prova que sabe gravar no dia da troca total."
+motivo = "Recusada: junta todo o risco de escrita em uma data."
+
+[quebre]
+intro = "**A rota lembrada.** Para ganhar tempo, um canal guarda uma cópia da tabela de rotas. A Bia muda de dono, mas o canal não sabe."
+codigo = '''
+rotas = {"bia": "antigo"}
+rota_do_canal = dict(rotas)
+saldos = {"antigo": {"bia": 80}, "novo": {"bia": 80}}
+rotas["bia"] = "novo"
+destino = rota_do_canal["bia"]
+saldos[destino]["bia"] += 20
+print("Canal gravou no", destino)
+print("Saldo que vale:", saldos[rotas["bia"]]["bia"])
+'''
+ler = """
+Não há mensagem de erro. O canal gravou no antigo, mas quem vale agora é o novo, que mostra 80. O depósito de 20 existe em algum lugar e não aparece para a Bia.
+
+A tabela de rotas estava certa. O defeito foi decidir com uma cópia velha dela e o sistema antigo ter aceitado.
+"""
+conserto = '''
+rotas = {"bia": ("antigo", 1)}
+rota_do_canal = dict(rotas)
+saldos = {"antigo": {"bia": 80}, "novo": {"bia": 80}}
+rotas["bia"] = ("novo", 2)
+if rota_do_canal["bia"] != rotas["bia"]:
+    print("Rota velha recusada. O canal busca a nova.")
+    rota_do_canal = dict(rotas)
+destino, versao = rota_do_canal["bia"]
+saldos[destino]["bia"] += 20
+print("Saldo que vale:", saldos["novo"]["bia"])
+'''
+porque = "O pedido leva a versão da rota, e quem recebe a escrita compara antes de gravar. No banco real, a comparação e a gravação precisam acontecer na mesma transação. O modelo mostra um pedido por vez e não reproduz dois pedidos disputando esse instante."
+
+[agora]
+pedido = "Ler sempre do dono sobrecarrega o antigo. Crie a função `onde_ler`: ela usa a cópia só quando a cópia já recebeu a última escrita daquele cliente. Teste com a Ana, que escreveu no evento 7, e com o Caio, que escreveu no evento 3. A cópia está no evento 5."
+dica = "Compare dois números: o evento da última escrita do cliente e o último evento que a cópia aplicou."
+solucao = '''
+copia_aplicou = 5
+ultima_escrita = {"ana": 7, "caio": 3}
+
+def onde_ler(cliente):
+    if ultima_escrita[cliente] <= copia_aplicou:
+        return "da cópia"
+    return "do dono"
+
+for cliente in ["ana", "caio"]:
+    print(cliente, "lê", onde_ler(cliente))
+copia_aplicou = 7
+print("Depois da réplica: ana lê", onde_ler("ana"))
+'''
+explica = "O Caio pode usar a cópia, porque a escrita dele já chegou lá. A Ana lê do dono até a cópia alcançar o evento 7. A garantia vale para as escritas do próprio cliente. Uma mudança feita por outra pessoa na mesma conta ainda pode demorar a aparecer."
+
+[lembrar]
+resumo = "Um dono por cliente em cada momento, uma tabela que diz quem é e cópias em um só sentido."
+[[lembrar.perguntas]]
+p = "Por que a fonte da verdade é definida por cliente, e não por tabela?"
+r = "Porque a migração anda por grupos. Na mesma tabela há clientes que já migraram e clientes que não."
+[[lembrar.perguntas]]
+p = "O que a versão da rota evita?"
+r = "Que um pedido decidido com uma rota velha seja gravado no sistema que já não manda."
+[[lembrar.perguntas]]
+p = "Se os dois sistemas têm o dado, por que não deixar os dois gravarem?"
+r = "Duas gravações podem acontecer ao mesmo tempo, falhar pela metade ou chegar em ordens diferentes. Depois disso, nenhum dos lados sabe qual valor é o certo."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o cliente deposita e não vê o dinheiro na tela. Por onde você começa?"
+r = "Pergunto de onde a tela lê. Se for da cópia, meço o atraso dela e leio do dono logo após uma escrita. Depois confirmo na tabela de rotas quem era o dono naquele instante."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray, Helland, O'Neil e Shasha (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "Quando qualquer nó atualiza qualquer dado, conflitos crescem muito com a escala; ter uma cópia principal reduz o problema. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: replicação contínua e bidirecional"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "A recomendação de que um dado alterado em um lado nunca seja alterado no outro. Lida em 26/12/2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn e Lewis (2022), Revert to Source"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/revert-to-source.html"
+apoia = "Como procurar a origem verdadeira de um dado antes de copiar o que o legado oferece."
+[[fontes]]
+tipo = "autora"
+texto = "BIAN. O que fazer quando dois domínios precisam do mesmo dado"
+url = "https://dev.to/sophie-pyxis/bian-o-que-fazer-quando-dois-dominios-precisam-do-mesmo-dado-j0o"
+apoia = "Separar quem tem autoridade sobre o dado de quem só o utiliza."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "A ficha está em um prédio só, e a lista na porta diz qual"
+como = "Ilustração. A ficha amarela é o direito de gravar. Ela atravessa de um prédio para o outro e nunca está nos dois."
+alt = "Dois prédios de biblioteca, A em cinza e B em verde, com uma lista entre eles que diz onde está a ficha de Ana e de Bia; uma ficha anda do prédio A para o B"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 226H400" stroke="#64748b" stroke-width="3"/><g stroke-width="2.5"><path d="M20 96L85 58L150 96Z" fill="#3b444e" stroke="#94a3b8"/><rect x="28" y="96" width="114" height="130" fill="#2a3139" stroke="#94a3b8"/><path d="M250 96L315 58L380 96Z" fill="#1f5141" stroke="#34d399"/><rect x="258" y="96" width="114" height="130" fill="#173a30" stroke="#34d399"/></g><g stroke="#8a5a35" stroke-width="6"><path d="M40 168H130M270 168H360"/></g><g><rect x="46" y="134" width="12" height="31" fill="#6aaeff"/><rect x="61" y="140" width="10" height="25" fill="#f472b6"/><rect x="74" y="130" width="13" height="35" fill="#facc15"/><rect x="276" y="136" width="12" height="29" fill="#c084fc"/><rect x="291" y="130" width="11" height="35" fill="#6aaeff"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="85" y="118">Prédio A</text><text x="315" y="118">Prédio B</text></g><rect x="158" y="112" width="84" height="104" rx="6" fill="#f3ead2" stroke="#8a6d3b" stroke-width="3"/><g fill="#1d2630" font-size="15" text-anchor="middle"><text x="200" y="134" font-weight="700">Lista</text><text x="200" y="162">Ana ← A</text><text x="200" y="190">Bia → B</text></g><rect class="move" x="88" y="188" width="34" height="22" rx="3" fill="#f3ead2" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;190 0;190 0" keyTimes="0;.2;.7;1" dur="4.5s" repeatCount="indefinite"/></rect><text x="200" y="36" text-anchor="middle" font-size="17" fill="#facc15">uma ficha, um só lugar</text></svg>
+'''
+[[visuais]]
+id = "fases"
+secao = "linhas"
+titulo = "Em cada fase, só um lado grava"
+como = "Matriz. Leia por linha. \"Grava\" marca o dono do cliente naquela fase; \"copia\" marca o lado que só recebe."
+alt = "Matriz com quatro fases: na sombra e na leitura o antigo grava e o novo copia; depois do corte o novo grava e o antigo copia; no fim só o novo grava"
+spec = '''{"type":"matrix","title":"","represents":"o papel de cada sistema para um cliente","width":640,"labelWidth":200,"rows":["1. Sombra","2. Leitura no novo","3. Escrita no novo","4. Antigo desligado"],"cols":["Antigo","Novo"],"cells":{"1. Sombra|Antigo":"grava","1. Sombra|Novo":"copia","2. Leitura no novo|Antigo":"grava","2. Leitura no novo|Novo":"copia","3. Escrita no novo|Antigo":"copia","3. Escrita no novo|Novo":"grava","4. Antigo desligado|Novo":"grava"},"values":{"grava":"gold","copia":"app"},"legend":{"grava":"é o dono e grava","copia":"recebe a cópia"}}'''

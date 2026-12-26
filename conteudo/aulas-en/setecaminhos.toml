@@ -1,0 +1,222 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A set of old systems has no single answer. Each application gets its own path, and the most expensive one, refactoring, has to be justified case by case."
+imagine = """
+When you move house, each box gets a label: throw away, leave here, take as it is, buy another one there. Nobody restores all the furniture in the week of the move.
+
+Without labels, two bad things happen. You pay to carry what you do not use, and you get rid of what you needed. The label forces you to look inside the box once.
+"""
+
+[preveja]
+intro = """
+**The case.** Rede Caminho Novo, a fictional network of 30 schools, will leave its own data centre in 40 weeks, when the lease ends. That is the constraint.
+
+The AWS documentation lists seven paths, known as the **7 Rs**. The code classifies four applications. It goes through the rules in order and uses the first one that matches the facts about each application.
+"""
+codigo = '''
+rules = [
+    ("unused", "retire"),
+    ("tied to a device", "retain"),
+    ("product on sale", "repurchase"),
+    ("common database", "replatform"),
+]
+applications = {
+    "2009 school reports": ["unused", "common database"],
+    "turnstiles": ["tied to a device"],
+    "payroll": ["product on sale", "common database"],
+    "enrolment": ["common database"],
+}
+for name, facts in applications.items():
+    path = next(p for fact, p in rules if fact in facts)
+    print(f"{name}: {path}")
+'''
+pergunta = "Payroll has a product on the market and also a common database. Which path does it get: `repurchase` or `replatform`?"
+resposta = "It gets `repurchase`, which means replacing it with a product, because that rule comes first. The order is a decision: asking first whether the application needs to exist and whether someone already sells it avoids spending work on moving something that will be thrown away."
+
+[rodar]
+intro = "Look at `2009 school reports`. It could also be replatformed, but nobody uses it."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of rules."
+porque = "A list keeps the order, and the order matters here."
+[[linhas]]
+n = 2
+faz = "First question: does anyone use it?"
+porque = "Retiring removes work instead of creating it."
+[[linhas]]
+n = 3
+faz = "Second: does it depend on a local device?"
+porque = "A turnstile does not go to the cloud."
+[[linhas]]
+n = 4
+faz = "Third: is there a product that does this?"
+porque = "Buying swaps the effort of maintaining for a subscription and less control."
+[[linhas]]
+n = 5
+faz = "Fourth: can the database become a managed service?"
+porque = "It is a limited adjustment, without redesigning the application."
+[[linhas]]
+n = 7
+faz = "Opens the applications with the facts about each one."
+porque = "A fact comes from a survey and has someone responsible for it."
+[[linhas]]
+n = 8
+faz = "The old reports have no use."
+porque = "They also have a common database, but the first rule already decides."
+[[linhas]]
+n = 9
+faz = "The turnstiles depend on the device."
+porque = "They stay where they are for now."
+[[linhas]]
+n = 10
+faz = "Payroll matches two rules."
+porque = "It is the case that shows the effect of the order."
+[[linhas]]
+n = 11
+faz = "Enrolment matches only the last one."
+porque = "The network uses it every day and needs to keep it."
+[[linhas]]
+n = 13
+faz = "Goes through the applications."
+porque = "Each one gets its own answer."
+[[linhas]]
+n = 14
+faz = "Takes the path of the first rule that matches."
+porque = "`next` stops at the first result. If no rule applied, it would raise an error, and that is good: a decision is left for a person."
+[[linhas]]
+n = 15
+faz = "Shows the path."
+porque = "The result is a proposal for the application's owner to confirm."
+
+[arquitetura]
+decisao = "The network decided to classify each application, with a default path (move with few adjustments) and exceptions justified in writing. Refactoring waits until after the move. Each classification has a person responsible and a review date. The price is doing the survey before moving anything and accepting that part of the technical debt comes along."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The deadline changes.** With the data centre guaranteed for two more years, refactoring one or two applications may pay off.
+
+**The facts change.** An "unused" application that a public body asks for again needs another path.
+
+**The list changes.** AWS showed seven paths on 26 December 2026. Microsoft splits them differently, so agree on the names before using both.
+"""
+[[arquitetura.opcoes]]
+nome = "Classify and use a default path"
+ganha = "Effort goes where there is a reason."
+custa = "A few weeks of survey and conversation with each department."
+motivo = "Chosen: it fits within the 40 weeks."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Refactor everything for the cloud"
+ganha = "Everything is new at the end."
+custa = "It changes the place and the workings at the same time."
+motivo = "Turned down: the sum goes past 40 weeks."
+[[arquitetura.opcoes]]
+nome = "Move everything as it is"
+ganha = "Fast and quick to explain."
+custa = "Pays to move what nobody uses and takes the problems along."
+motivo = "Turned down: the turnstiles cannot even go."
+
+[quebre]
+intro = "**The single answer.** A consultancy proposes refactoring all four applications. The weeks for each path are invented for the lesson, and a single team does the work in sequence."
+codigo = '''
+deadline = 40
+weeks = {"retire": 1, "retain": 2, "repurchase": 8,
+         "replatform": 10, "refactor": 24}
+plan = ["refactor", "refactor", "refactor", "refactor"]
+total = sum(weeks[path] for path in plan)
+print("Weeks:", total)
+print("Fits the deadline?", total <= deadline)
+'''
+ler = """
+The plan asks for 96 weeks, more than double the deadline. And it includes refactoring school reports that nobody opens.
+
+The program works. The defect is in the `plan` list: it answers before asking. When every application has the same path, probably nobody has looked at them.
+"""
+conserto = '''
+deadline = 40
+weeks = {"retire": 1, "retain": 2, "repurchase": 8,
+         "replatform": 10, "refactor": 24}
+plan = ["retire", "retain", "repurchase", "replatform"]
+total = sum(weeks[path] for path in plan)
+print("Weeks:", total)
+print("Fits the deadline?", total <= deadline)
+'''
+porque = "That makes 21 weeks, with time left for the unexpected. AWS does not recommend refactoring during large migrations, because it mixes modernising with migrating. The same page accepts refactoring when no other path will do."
+
+[agora]
+pedido = "AWS calls an application a zombie when its average processor and memory use is below 5%, and suggests that it **might** be retired. Apply that rule to three applications and protect those that have a legal obligation or were used in the last 400 days."
+dica = "Low use raises a suspicion. Propose retiring only if there is also no obligation and the last use was long ago."
+solucao = '''
+applications = [
+    ("2009 school reports", 2, 900, False),
+    ("school census", 3, 210, True),
+    ("enrolment", 38, 0, False),
+]
+for name, use, days_unused, obligation in applications:
+    if use >= 5:
+        proposal = "in use: follow the classification"
+    elif obligation or days_unused <= 400:
+        proposal = "low use but needed: do not retire"
+    else:
+        proposal = "propose retiring to its owner"
+    print(f"{name}: {proposal}")
+'''
+explica = "The census runs once a year. Its average use is close to zero, and switching it off would leave the network unable to meet an obligation. An idle processor measures the machine's effort, not importance. That is why the program proposes and the owner decides."
+
+[lembrar]
+resumo = "Look at each application, start with the cheapest path that solves the problem and justify the dearest one."
+[[lembrar.perguntas]]
+p = "What are the seven AWS paths?"
+r = "Retire, retain, rehost, relocate, repurchase, replatform and refactor. In plain words: switch off, keep, move as it is, transfer the platform, replace with a product, move with adjustments and redesign."
+[[lembrar.perguntas]]
+p = "Why ask first whether the application is still used?"
+r = "Because retiring avoids all the work that follows. Moving first and finding out later means paying twice."
+[[lembrar.perguntas]]
+p = "Does \"refactor\" mean the same thing at AWS and at Azure?"
+r = "No. At AWS it includes changing the architecture. In Microsoft's guide it changes the code and keeps the architecture, and the larger change is called rearchitect."
+[[lembrar.perguntas]]
+p = "In an interview: why not modernise everything, since we are touching it anyway?"
+r = "Because changing the place and the workings at the same time hides the cause of each defect and stretches the deadline. I move first and modernise later, except where no other path will do."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jamshidi, Ahmad and Pahl (2013), Cloud Migration Research: A Systematic Review"
+url = "https://doi.org/10.1109/TCC.2013.10"
+apoia = "A review of 23 studies that found a field still immature and with little automation at the time. DOI 10.1109/TCC.2013.10."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: about the migration strategies"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+apoia = "The seven paths, the band of use below 5% and the advice against refactoring in large migrations. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Cloud Adoption Framework: migration strategies"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/rationalization-strategies"
+apoia = "Another split: first decide whether the application moves, then choose among five ways of moving it. Read on 26 December 2026."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "Each box gets its label before the lorry leaves"
+como = "Illustration. The labels show different paths. Only what needs to go is loaded onto the lorry."
+alt = "Three moving boxes labelled keep, sell and give, next to a green lorry"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 206H400V250H0Z" fill="#2a3139"/><g stroke="#8a6d3b" stroke-width="2"><rect x="18" y="138" width="92" height="68" fill="#c9a26b"/><rect x="30" y="74" width="78" height="64" fill="#d9b680"/><rect x="118" y="150" width="82" height="56" fill="#d9b680"/></g><g fill="#a9834f"><rect x="58" y="138" width="12" height="68"/><rect x="63" y="74" width="12" height="64"/><rect x="153" y="150" width="12" height="56"/></g><g font-size="15" font-weight="700" text-anchor="middle"><rect x="24" y="160" width="80" height="24" rx="4" fill="#f3ead2"/><text x="64" y="177" fill="#1d2630">KEEP</text><rect x="34" y="94" width="70" height="24" rx="4" fill="#f3ead2"/><text x="69" y="111" fill="#1d2630">GIVE</text><rect x="123" y="166" width="72" height="24" rx="4" fill="#f3ead2"/><text x="159" y="183" fill="#1d2630">SELL</text></g><g class="move"><rect x="222" y="112" width="104" height="76" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M326 134H358L380 162V188H326Z" fill="#34d399"/><path d="M336 142H354L368 162H336Z" fill="#10202a"/><g fill="#0a0e12" stroke="#94a3b8" stroke-width="3"><circle cx="250" cy="194" r="13"/><circle cx="350" cy="194" r="13"/></g><text x="274" y="156" text-anchor="middle" font-size="16" fill="#e6edf3">GOES</text><animateTransform attributeName="transform" type="translate" values="0 0;6 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="200" y="40" text-anchor="middle" font-size="17" fill="#facc15">not everything goes on the lorry</text></svg>
+'''
+[[visuais]]
+id = "sete"
+secao = "linhas"
+titulo = "The seven paths fit into three questions"
+como = "List in three blocks. From top to bottom, work and risk tend to grow. The grouping belongs to this lesson, not to AWS."
+alt = "Three blocks: does not go, with retire and retain; goes as it is, with rehost and relocate; goes and changes, with repurchase, replatform and refactor"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><g stroke-width="2"><rect x="12" y="12" width="376" height="86" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="12" y="108" width="376" height="86" rx="10" fill="#1c3350" stroke="#6aaeff"/><rect x="12" y="204" width="376" height="114" rx="10" fill="#322a46" stroke="#c084fc"/></g><g font-size="16" font-weight="700"><text x="26" y="36" fill="#cbd5e1">Does not go</text><text x="26" y="132" fill="#6aaeff">Goes as it is</text><text x="26" y="228" fill="#c084fc">Goes and changes</text></g><g font-size="15" fill="#e6edf3"><text x="26" y="62">Retire: switch off and archive</text><text x="26" y="86">Retain: stays for now</text><text x="26" y="158">Rehost: nothing changes</text><text x="26" y="182">Relocate: the platform moves as a block</text><text x="26" y="254">Repurchase: replace with a product</text><text x="26" y="280">Replatform: move with adjustments</text><text x="26" y="306">Refactor: redesign, the dearest</text></g></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "quebre"
+titulo = "Refactoring everything misses the deadline; classifying fits"
+como = "Bars. The height is the total number of weeks in each plan. The deadline is 40. Numbers invented for the lesson."
+alt = "Chart with two bars and the deadline: refactoring everything takes 96 weeks, classifying takes 21, and the deadline is 40"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"weeks of work in each plan","x":["Refactor all","Deadline","Classify"],"series":[{"name":"Weeks","values":[96,40,21]}]}'''

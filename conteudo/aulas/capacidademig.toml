@@ -1,0 +1,186 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Migrar gasta a mesma máquina que atende as pessoas. A cópia dos dados deve usar só a folga de cada hora e ceder quando o movimento sobe."
+imagine = """
+Um posto de saúde precisa digitalizar milhares de fichas de papel. Quem digitaliza é a mesma recepção que atende a fila. Se ela digitaliza no horário cheio, a fila dobra.
+
+O combinado é outro: com pouca gente, várias fichas; com a sala cheia, nenhuma. O trabalho leva mais dias, e ninguém espera em pé por causa dele.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Vento Leste, transportadora fictícia, copia o histórico de entregas para um banco novo enquanto as pessoas rastreiam pacotes. O banco antigo aguenta 1.000 operações por segundo. A restrição: ele não pode passar de 800, para guardar folga.
+
+O código distribui 1.500 unidades de cópia em quatro períodos, usando só o que sobra. Uma unidade é uma operação por segundo mantida por um período inteiro. Os números são inventados para a aula.
+"""
+codigo = '''
+teto = 800
+faltam = 1_500
+periodos = [("22h", 500), ("2h", 200), ("10h", 900), ("22h", 450)]
+for hora, clientes in periodos:
+    folga = max(0, teto - clientes)
+    copia = min(faltam, folga)
+    faltam -= copia
+    print(f"{hora}: clientes {clientes}, cópia {copia}, faltam {faltam}")
+print("Terminou?", faltam == 0)
+'''
+pergunta = "Às 10h os clientes já usam 900, acima do teto. Quanto a cópia usa nesse período: 0, 100 ou 600?"
+resposta = "Usa 0. A folga até o teto seria negativa, e `max(0, ...)` a transforma em zero. Há 100 livres até o limite da máquina, mas essa parte é a reserva para imprevistos. A cópia não termina na segunda noite: faltam 250."
+
+[rodar]
+intro = "Olhe a cópia em cada período. Ela sobe de madrugada e some às 10h."
+
+[[linhas]]
+n = 1
+faz = "Define o teto de uso, abaixo do limite da máquina."
+porque = "Um banco perto do limite responde devagar antes de parar."
+[[linhas]]
+n = 2
+faz = "Guarda quanto falta copiar."
+porque = "O tamanho do trabalho é conhecido antes de começar."
+[[linhas]]
+n = 3
+faz = "Lista os períodos com a carga dos clientes."
+porque = "Vem da medição das últimas semanas, e não de uma média do dia."
+[[linhas]]
+n = 4
+faz = "Percorre os períodos em ordem."
+porque = "A cópia atravessa noites e dias."
+[[linhas]]
+n = 5
+faz = "Calcula a folga, que nunca é negativa."
+porque = "Sem o `max`, a cópia receberia um número negativo e a conta perderia o sentido."
+[[linhas]]
+n = 6
+faz = "Copia o menor entre o que falta e a folga."
+porque = "No fim do trabalho pode sobrar folga."
+[[linhas]]
+n = 7
+faz = "Desconta o que foi copiado."
+porque = "Permite prever em que noite termina."
+[[linhas]]
+n = 8
+faz = "Mostra o período."
+porque = "Quem está de plantão acompanha a mesma conta."
+[[linhas]]
+n = 9
+faz = "Responde se acabou."
+porque = "A resposta `False` avisa que o calendário precisa de mais noites."
+
+[arquitetura]
+decisao = "A transportadora decidiu copiar em lotes pequenos, com freio: a cópia mede o tempo de resposta e reduz o ritmo quando ele piora. Mudanças que travam tabelas têm espera máxima curta e desistem em vez de segurar a fila. O preço é um prazo maior e menos previsível, com noites de reserva no calendário."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A folga não existe.** Se o uso já encosta no teto de madrugada, primeiro aumente a capacidade ou leia de uma réplica.
+
+**As mudanças chegam mais rápido que a cópia.** Aí a cópia nunca alcança, e o plano precisa de outra forma de carga.
+
+**Uma parada combinada é aceitável.** Um sistema interno usado só em horário comercial pode parar no domingo e terminar em horas.
+"""
+[[arquitetura.opcoes]]
+nome = "Cópia com freio, usando a folga"
+ganha = "As pessoas não percebem a migração."
+custa = "Mais noites, e um freio que precisa ser testado."
+motivo = "Escolhida: o rastreio não pode ficar lento."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Parar o serviço e copiar tudo"
+ganha = "Prazo curto e dado parado, que é mais simples de conferir."
+custa = "Ninguém rastreia pacotes durante a cópia."
+motivo = "Recusada: o serviço é usado a qualquer hora."
+[[arquitetura.opcoes]]
+nome = "Aumentar a máquina durante a migração"
+ganha = "Mais folga sem mudar a cópia."
+custa = "Custo extra, e a troca de tamanho pode causar uma pausa."
+motivo = "Reserva: usada se faltarem noites."
+
+[quebre]
+intro = "**Ritmo fixo.** Para cumprir a data, alguém fixa a cópia em 400 por período e a deixa ligada."
+codigo = '''
+limite = 1_000
+periodos = [("22h", 500), ("2h", 200), ("10h", 900)]
+copia = 400
+for hora, clientes in periodos:
+    total = clientes + copia
+    recusados = max(0, total - limite)
+    print(f"{hora}: total {total}, pedidos recusados {recusados}")
+'''
+ler = """
+De madrugada tudo vai bem. Às 10h o total chega a 1.300 em uma máquina de 1.000, e 300 operações por segundo ficam sem resposta.
+
+Quem testou o ritmo às 2h concluiu que ele era seguro. O defeito não está no valor 400. Está em usar o mesmo valor em qualquer hora.
+"""
+conserto = '''
+limite = 1_000
+teto = 800
+periodos = [("22h", 500), ("2h", 200), ("10h", 900)]
+for hora, clientes in periodos:
+    copia = min(400, max(0, teto - clientes))
+    total = clientes + copia
+    recusados = max(0, total - limite)
+    print(f"{hora}: total {total}, pedidos recusados {recusados}")
+'''
+porque = "O ritmo agora depende da carga, com 400 como máximo. O modelo supõe que a carga é conhecida e que uma cópia custa o mesmo que um pedido. Em um banco real, meça o tempo de resposta das pessoas e use essa medida para frear."
+
+[agora]
+pedido = "Durante a convivência, o antigo atende 500 pedidos, envia mudanças para o novo (80) e é lido pela conferência (120). São 4 servidores de 250 cada. Se um cair, os outros aguentam com 20% de folga? E sem a conferência no horário de pico?"
+dica = "Capacidade com um servidor a menos: `3 * 250`. Folga é `capacidade / carga - 1`."
+solucao = '''
+servidores, cada = 4, 250
+capacidade = (servidores - 1) * cada
+cargas = {"com conferência": [500, 80, 120], "sem conferência": [500, 80]}
+for nome, partes in cargas.items():
+    carga = sum(partes)
+    folga = capacidade / carga - 1
+    print(f"{nome}: carga {carga} de {capacidade}, folga {folga:.1%}, passa? {folga >= 0.20}")
+'''
+explica = "Com a conferência no pico, a folga é de 7,1% e o plano não passa. Tirando a conferência do pico, ela sobe para 29,3%. Os pedidos das pessoas são 500 nos dois casos: o que mudou foi o peso da própria migração. Um teste de carga real ainda é necessário, porque cada peça tem um limite próprio."
+
+[lembrar]
+resumo = "As pessoas vêm primeiro; a migração usa a folga e freia quando ela acaba."
+[[lembrar.perguntas]]
+p = "Por que o teto fica abaixo do limite da máquina?"
+r = "Para sobrar capacidade em um pico ou na queda de um servidor. Perto do limite, o tempo de resposta sobe antes de aparecer erro."
+[[lembrar.perguntas]]
+p = "O que a convivência soma à carga?"
+r = "O envio de mudanças, a cópia do histórico, a leitura da conferência e o tráfego-sombra, além do serviço normal."
+[[lembrar.perguntas]]
+p = "Por que testar a cópia só de madrugada engana?"
+r = "Porque a folga da madrugada não existe no horário cheio. O teste precisa cobrir o pico."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a data está em risco e pedem para acelerar a cópia. O que você responde?"
+r = "Mostro a folga por hora e o que acontece com o tempo de resposta se ela for usada. Ofereço mais noites, uma réplica para leitura ou mais capacidade paga, e digo o preço de cada uma."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barker, Chi, Moon, Hacigümüş e Shenoy (2012), \"Cut me some slack\": latency-aware live migration for databases"
+url = "https://doi.org/10.1145/2247596.2247647"
+apoia = "Um sistema que usa a folga do banco para migrar e controla o ritmo pela latência; no protótipo, ficou a até 10% da meta. DOI 10.1145/2247596.2247647."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 22: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "Testar cada componente até o limite, porque não se sabe qual cede primeiro."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Cloud Adoption Framework: migration execution"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/execution-cutover"
+apoia = "Migração com parada combinada ou com parada quase nula, que exige sincronização contínua. Lida em 26/12/2026."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "Quem digitaliza as fichas é quem atende a fila"
+como = "Ilustração. À esquerda, as pessoas esperando. À direita, as fichas antigas. As duas coisas disputam a mesma recepção."
+alt = "Recepção de posto de saúde com três pessoas na fila à esquerda, uma atendente no balcão e uma pilha de fichas à direita"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 210H400V250H0Z" fill="#2a3139"/><rect x="146" y="124" width="128" height="86" rx="4" fill="#1f5141" stroke="#34d399" stroke-width="3"/><circle cx="210" cy="84" r="16" fill="#8a5a35"/><path d="M182 124q0-28 28-28t28 28z" fill="#e6edf3"/><g><circle cx="106" cy="118" r="13" fill="#c9a26b"/><path d="M86 210V158q0-22 20-22t20 22v52z" fill="#6aaeff"/><circle cx="62" cy="122" r="13" fill="#5b3a29"/><path d="M42 210V162q0-22 20-22t20 22v48z" fill="#f472b6"/><circle cx="20" cy="126" r="13" fill="#e0b28a"/><path d="M0 210V166q0-22 20-22t20 22v44z" fill="#c084fc"/></g><g stroke="#8a6d3b" stroke-width="2" fill="#f3ead2"><rect x="306" y="186" width="70" height="20"/><rect x="310" y="164" width="66" height="20"/><rect x="304" y="142" width="70" height="20"/><rect x="309" y="120" width="66" height="20"/></g><rect class="move" x="282" y="98" width="42" height="16" fill="#f3ead2" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="14 0;-36 6;-36 6;14 0" keyTimes="0;.4;.7;1" dur="4s" repeatCount="indefinite"/></rect><g font-size="16" text-anchor="middle"><text x="70" y="40" fill="#6aaeff">pessoas</text><text x="70" y="60" fill="#6aaeff">na fila</text><text x="330" y="40" fill="#facc15">fichas</text><text x="330" y="60" fill="#facc15">a digitalizar</text><text x="210" y="172" fill="#e6edf3">recepção</text><text x="200" y="236" fill="#a9b7c6">uma só equipe para os dois</text></g></svg>
+'''
+[[visuais]]
+id = "horas"
+secao = "linhas"
+titulo = "A cópia ocupa a madrugada e some às 10h"
+como = "Linhas. Compare as duas: quando a dos clientes sobe, a da cópia desce. As marcas seguem a ordem dos períodos do programa."
+alt = "Gráfico de linhas com a carga dos clientes em 500, 200, 900 e 450 e a cópia em 300, 600, 0 e 350"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"operações por segundo em cada período","x":["22h","2h","10h","22h "],"series":[{"name":"Clientes","values":[500,200,900,450]},{"name":"Cópia","values":[300,600,0,350]}]}'''

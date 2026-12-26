@@ -1,0 +1,195 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Separe uma parte do orçamento de erro só para a migração. Antes de cada onda, some o gasto previsto ao que já foi gasto: se passa da reserva, a onda espera."
+imagine = """
+Um grupo sobe uma trilha com a água contada. Em cada parada, a guia olha a garrafa e o próximo trecho. Se o trecho pede mais água do que resta, o grupo acampa ali.
+
+Ninguém discute se está com vontade de subir. A conta foi combinada na saída, com a cabeça fresca. E parte da água é reserva para a volta: não entra na conta da subida.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, aceita no máximo 0,05% de pedidos com erro por mês na conta corrente. É o orçamento de erro, que você já conhece. A migração recebeu uma parte dele: **700 falhas**. O resto fica para os outros imprevistos do mês.
+
+O sistema novo falha em 0,05% dos pedidos além do antigo, e cada onda dura o tempo de 2 milhões de pedidos. São números inventados para a aula.
+"""
+codigo = '''
+reserva = 700
+gasto = 0
+pedidos, erro_extra = 2_000_000, 0.0005
+for onda in [5, 25, 50, 100]:
+    previsto = round(pedidos * onda / 100 * erro_extra)
+    if gasto + previsto > reserva:
+        print(f"Onda de {onda}%: pede {previsto}, restam {reserva - gasto}. Espera.")
+        break
+    gasto += previsto
+    print(f"Onda de {onda}%: gasta {previsto}, restam {reserva - gasto}. Segue.")
+'''
+pergunta = "Qual é a primeira onda que precisa esperar: 25%, 50% ou 100%?"
+resposta = "A de 50%. Ela pede 500 falhas e só restam 400. As duas primeiras gastaram 300. O sistema novo não piorou: o mesmo erro pequeno custa mais quando atinge mais gente."
+
+[rodar]
+intro = "Acompanhe `gasto` e `previsto` a cada volta. A decisão acontece antes de a onda começar."
+
+[[linhas]]
+n = 1
+faz = "Define a reserva da migração, em falhas."
+porque = "Um número combinado antes tira a decisão do calor do momento."
+[[linhas]]
+n = 2
+faz = "Começa sem gasto."
+porque = "O gasto soma entre as ondas do mesmo mês."
+[[linhas]]
+n = 3
+faz = "Guarda os pedidos por onda e o erro a mais do sistema novo."
+porque = "O erro vem da onda anterior, comparado com o antigo no mesmo período."
+[[linhas]]
+n = 4
+faz = "Percorre as ondas em ordem."
+porque = "Cada onda usa o que a anterior ensinou."
+[[linhas]]
+n = 5
+faz = "Calcula quantas falhas a onda deve causar."
+porque = "O gasto cresce junto com a parte do tráfego."
+[[linhas]]
+n = 6
+faz = "Pergunta se cabe no que resta."
+porque = "Perguntar antes evita gastar para descobrir."
+[[linhas]]
+n = 7
+faz = "Mostra o pedido, o saldo e a decisão."
+porque = "Quem lê entende o motivo sem procurar a equipe."
+[[linhas]]
+n = 8
+faz = "Para por aqui."
+porque = "As ondas maiores pediriam ainda mais."
+[[linhas]]
+n = 9
+faz = "Registra o gasto da onda aprovada."
+porque = "Na vida real, entra o gasto medido, e não o previsto."
+[[linhas]]
+n = 10
+faz = "Mostra o avanço."
+porque = "Fica o histórico de cada decisão."
+
+[arquitetura]
+decisao = "O banco decidiu que uma onda só sobe com todos os critérios cumpridos: gasto previsto dentro da reserva, erro do novo comparado com o do antigo, contas conferidas e volta ensaiada. Critério sem medição conta como não cumprido. Se a reserva acaba, a migração para até o mês seguinte ou até o defeito ser corrigido. O preço é aceitar atraso e manter as medições dos dois lados."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A meta do serviço muda.** Com uma meta mais exigente, a reserva encolhe e as ondas precisam ser menores.
+
+**O pouco tráfego esconde o erro.** Em uma onda minúscula, zero falha pode ser sorte. Defina também um número mínimo de pedidos.
+
+**Um só erro é grave demais.** Um pagamento em dobro não cabe em orçamento. Ele para a onda na primeira ocorrência.
+"""
+[[arquitetura.opcoes]]
+nome = "Reserva para a migração e todos os critérios"
+ganha = "A decisão é a mesma, seja quem for de plantão."
+custa = "Atrasos e medição dos dois sistemas."
+motivo = "Escolhida: o limite de 0,05% não é negociável."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o calendário"
+ganha = "Data certa para todos."
+custa = "Sobe com o defeito conhecido."
+motivo = "Recusada: a data não mede erro."
+[[arquitetura.opcoes]]
+nome = "Um limite de erro para o serviço inteiro"
+ganha = "Um número só, já existente."
+custa = "Uma onda pequena e ruim se dilui na média."
+motivo = "Recusada: esconde o defeito, como mostra a parte a seguir."
+
+[quebre]
+intro = "**A média que aprova.** O painel mostra o erro do serviço inteiro, com limite de 2%. O sistema novo recebe 5% dos pedidos."
+codigo = '''
+antigo = {"pedidos": 95_000, "falhas": 0}
+novo = {"pedidos": 5_000, "falhas": 1_000}
+limite = 0.02
+total = antigo["pedidos"] + novo["pedidos"]
+falhas = antigo["falhas"] + novo["falhas"]
+erro = falhas / total
+print(f"Erro do serviço: {erro:.1%}")
+print("Pode subir?", erro <= limite)
+'''
+ler = """
+O painel mostra 1% e aprova. Mas o sistema novo falhou em 1.000 de 5.000 pedidos, ou seja, 20%. Com 100% do tráfego, um em cada cinco pedidos falharia.
+
+A conta está certa e responde à pergunta errada. Quanto menor a onda, mais a média esconde.
+"""
+conserto = '''
+antigo = {"pedidos": 95_000, "falhas": 0}
+novo = {"pedidos": 5_000, "falhas": 1_000}
+folga = 0.001
+erro_antigo = antigo["falhas"] / antigo["pedidos"]
+erro_novo = novo["falhas"] / novo["pedidos"]
+print(f"Antigo: {erro_antigo:.1%}. Novo: {erro_novo:.1%}")
+print("Pode subir?", erro_novo <= erro_antigo + folga)
+'''
+porque = "O novo é comparado com o antigo, no mesmo período e com pedidos parecidos. A onda pequena continua útil: ela limitou o dano a 1% do total. O que faltava era olhar para dentro dela."
+
+[agora]
+pedido = "Escreva o critério completo da onda. Os resultados são: contas conferidas `True`, erro comparado `True`, reserva suficiente `True` e volta ensaiada `None`, porque ninguém mediu. Mostre o que falta e a decisão."
+dica = "`None` não é `False`, mas também não é `True`. Compare com `is True`."
+solucao = '''
+criterios = {
+    "contas conferidas": True,
+    "erro comparado": True,
+    "reserva suficiente": True,
+    "volta ensaiada": None,
+}
+faltam = [nome for nome, resultado in criterios.items() if resultado is not True]
+for nome in faltam:
+    situacao = "sem medição" if criterios[nome] is None else "reprovado"
+    print(f"{nome}: {situacao}")
+print("Decisão:", "sobe" if not faltam else "espera")
+'''
+explica = "A onda espera. \"Não sei\" tem o mesmo efeito de \"não\", porque ninguém pode garantir a volta. Separar os dois textos ajuda a equipe: um pede correção, o outro pede uma medição."
+
+[lembrar]
+resumo = "Combine a reserva antes, compare novo com antigo e trate \"não sei\" como \"não\"."
+[[lembrar.perguntas]]
+p = "Por que separar uma reserva para a migração?"
+r = "Para que ela não consuma o orçamento de que o serviço precisa no resto do mês, e para que alguém responda por esse gasto."
+[[lembrar.perguntas]]
+p = "Por que o erro do serviço inteiro engana em uma onda pequena?"
+r = "Porque os pedidos do sistema antigo são maioria e diluem as falhas do novo."
+[[lembrar.perguntas]]
+p = "O que fazer quando um critério não foi medido?"
+r = "Esperar e medir. Um critério vazio não é um critério cumprido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a reserva acabou e a diretoria quer subir. O que você faz?"
+r = "Mostro quantas pessoas a onda atingiria e o que resta para o mês. Quem responde pelo serviço pode aceitar o risco por escrito, com prazo. Eu não mudo o limite para caber na data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Davidovič e Beyer (2018), Canary Analysis Service"
+url = "https://doi.org/10.1145/3194653.3194655"
+apoia = "No Google, comparar automaticamente a versão nova com a antiga provavelmente evitou centenas de incidentes graves. DOI 10.1145/3194653.3194655."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, cap. 16: Canarying Releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "O exemplo de 20% de erro em 5% do tráfego, que vira 1% no total, e a separação das medidas por grupo."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, apêndice B: Example Error Budget Policy"
+url = "https://sre.google/workbook/error-budget-policy/"
+apoia = "Uma política de exemplo que para mudanças quando o orçamento acaba."
+
+[[visuais]]
+id = "trilha"
+secao = "imagine"
+titulo = "A subida depende da água que resta, não da vontade"
+como = "Ilustração. A garrafa é a reserva; a linha amarela marca o que sobrou. Cada ponto da trilha é uma onda."
+alt = "Uma pessoa parada em uma trilha de montanha com quatro pontos marcados, ao lado de uma garrafa com água pela metade"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><path d="M0 250V206L92 172L164 176L236 118L296 122L366 52L400 70V250Z" fill="#1f5141"/><path d="M24 200L92 172L164 176L236 118L296 122L366 52" fill="none" stroke="#c9a26b" stroke-width="4" stroke-dasharray="10 7"/><path d="M366 52V20l26 9-26 9" fill="#f472b6" stroke="#f472b6" stroke-width="3"/><g fill="#facc15" stroke="#14181d" stroke-width="2"><circle cx="92" cy="172" r="9"/><circle cx="164" cy="176" r="9"/><circle cx="236" cy="118" r="9"/><circle cx="296" cy="122" r="9"/></g><g><circle cx="164" cy="112" r="12" fill="#8a5a35"/><path d="M146 166v-24q0-18 18-18t18 18v24z" fill="#6aaeff"/><rect x="134" y="132" width="13" height="26" rx="4" fill="#c084fc"/></g><g><rect x="28" y="36" width="54" height="104" rx="12" fill="#17202c" stroke="#a9bdd3" stroke-width="3"/><rect x="42" y="24" width="26" height="13" rx="3" fill="#a9bdd3"/><path class="move" d="M33 88H77V126Q77 135 68 135H42Q33 135 33 126Z" fill="#6aaeff"><animateTransform attributeName="transform" type="translate" values="0 0;0 1.5;0 0" dur="2.5s" repeatCount="indefinite"/></path><path d="M24 88H86" stroke="#facc15" stroke-width="3"/></g><g font-size="16"><text x="94" y="82" fill="#facc15">reserva</text><text x="94" y="62" fill="#6aaeff">água que resta</text><text x="200" y="236" text-anchor="middle" fill="#e6edf3">cada parada confere a garrafa</text></g></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "linhas"
+titulo = "Duas ondas gastam 300; a terceira pediria 500"
+como = "Cascata. A primeira barra é a reserva. Cada onda desconta uma parte. A última barra é o saldo antes da onda de 50%."
+alt = "Cascata que começa em 700 falhas, desconta 50 da onda de 5% e 250 da onda de 25% e termina em 400"
+spec = '''{"type":"waterfall","title":"","represents":"a reserva de falhas da migração","steps":[{"label":"Reserva","value":700,"total":true},{"label":"Onda 5%","value":-50},{"label":"Onda 25%","value":-250},{"label":"Resta","value":400,"total":true}]}'''

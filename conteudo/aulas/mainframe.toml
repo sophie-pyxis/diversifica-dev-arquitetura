@@ -1,0 +1,208 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O mainframe não é uma peça só. Ele junta telas, processos noturnos, cálculos e dados, e cada parte pode conviver, mudar de lugar ou ser substituída. O que decide é o risco de o resultado mudar."
+imagine = """
+Uma confeitaria tem um forno a lenha de quarenta anos. Ele dá conta dos pedidos, mas a lenha encarece e poucas pessoas sabem acendê-lo.
+
+A dona pode manter o forno e pôr um balcão novo na frente. Pode levar a mesma receita para um forno elétrico. Ou pode criar uma receita nova. Nos três casos, os clientes vão comparar o bolo de amanhã com o de ontem.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Seguradora Jequitibá, fictícia, calcula o valor dos seguros em um **mainframe**, um computador de grande porte que roda há décadas. O contrato dele vence em 18 meses. A restrição: nenhum cliente pode ver o preço mudar por causa da troca.
+
+A regra antiga corta as casas que sobram. A equipe reescreveu o cálculo e usou o arredondamento mais comum. O código compara os dois com `Decimal`, que guarda centavos sem erro de aproximação.
+"""
+codigo = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+centavo = Decimal("0.01")
+calculos = ["10.005", "20.014", "30.016", "40.025"]
+iguais = 0
+for texto in calculos:
+    valor = Decimal(texto)
+    antigo = valor.quantize(centavo, ROUND_DOWN)
+    novo = valor.quantize(centavo, ROUND_HALF_UP)
+    iguais += antigo == novo
+    print(texto, "antigo", antigo, "novo", novo)
+print("Iguais:", iguais, "de", len(calculos))
+'''
+pergunta = "Em quantos dos quatro cálculos os dois sistemas chegam ao mesmo centavo: 1, 2 ou 4?"
+resposta = "Em 1, o de `20.014`. Nos outros três, o novo sobe um centavo e o antigo corta. Nenhum dos programas tem defeito. Eles seguem regras diferentes, e a regra antiga não estava escrita em lugar nenhum além do código."
+
+[rodar]
+intro = "Compare as colunas \"antigo\" e \"novo\" em cada linha. A diferença é sempre de um centavo e sempre para o mesmo lado."
+
+[[linhas]]
+n = 1
+faz = "Traz o tipo `Decimal` e duas regras de arredondamento."
+porque = "Dinheiro com `float` traria um terceiro erro para a comparação."
+[[linhas]]
+n = 3
+faz = "Define a precisão de um centavo."
+porque = "As duas regras precisam parar na mesma casa."
+[[linhas]]
+n = 4
+faz = "Lista quatro resultados antes de arredondar."
+porque = "São números inventados, escolhidos para mostrar casos com sobra."
+[[linhas]]
+n = 5
+faz = "Começa a contagem em zero."
+porque = "A contagem vira a medida de equivalência."
+[[linhas]]
+n = 6
+faz = "Percorre os cálculos."
+porque = "Os dois sistemas recebem a mesma entrada."
+[[linhas]]
+n = 7
+faz = "Transforma o texto em número exato."
+porque = "`Decimal` a partir de texto não perde casas."
+[[linhas]]
+n = 8
+faz = "Aplica a regra antiga, que corta."
+porque = "É o comportamento que os clientes conhecem."
+[[linhas]]
+n = 9
+faz = "Aplica a regra nova, que sobe a partir da metade."
+porque = "Parece mais correta, e por isso ninguém desconfiou."
+[[linhas]]
+n = 10
+faz = "Soma 1 quando os dois batem."
+porque = "`True` vale 1 em uma soma."
+[[linhas]]
+n = 11
+faz = "Mostra os dois lados."
+porque = "O caso concreto ajuda a achar a regra escondida."
+[[linhas]]
+n = 12
+faz = "Mostra quantos bateram."
+porque = "É este número que libera ou barra a troca."
+
+[arquitetura]
+decisao = "A seguradora escolheu **mover primeiro e modernizar depois**. O código continua o mesmo e passa a rodar em servidores comuns antes do fim do contrato. Durante a mudança, os dois ambientes convivem com a mesma entrada e a saída é comparada. O preço é levar o código antigo junto, com as mesmas dificuldades de manutenção, e pagar os dois ambientes durante a comparação."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O código não roda fora de lá.** Se ele depende de uma peça sem equivalente, mover custa quase o mesmo que reescrever.
+
+**A regra de negócio vai mudar de qualquer forma.** Copiar com cuidado um cálculo que será abandonado é desperdício.
+
+**O fornecedor da ferramenta muda a oferta.** Em 26/12/2026, a documentação da AWS avisa que as duas experiências do Mainframe Modernization não aceitam clientes novos. Confirme a oferta antes de decidir.
+"""
+[[arquitetura.opcoes]]
+nome = "Mover o código como está"
+ganha = "Cabe no prazo e preserva o cálculo."
+custa = "A dívida técnica vai junto."
+motivo = "Escolhida: o contrato acaba em 18 meses e o preço não pode mudar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Conviver: manter e pôr APIs na frente"
+ganha = "Menor risco no curto prazo."
+custa = "O contrato e o custo continuam."
+motivo = "Recusada como destino, usada durante a mudança."
+[[arquitetura.opcoes]]
+nome = "Substituir por um sistema novo"
+ganha = "Código moderno e regras documentadas."
+custa = "Toda regra escondida precisa ser descoberta e testada antes do prazo."
+motivo = "Recusada agora: 18 meses não cobrem descobrir, escrever e comparar."
+
+[quebre]
+intro = "**O teste que só tem números redondos.** A equipe prova que os sistemas são iguais com três valores escolhidos à mão."
+codigo = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+centavo = Decimal("0.01")
+testes = ["10.00", "20.50", "100.00"]
+diferentes = 0
+for texto in testes:
+    valor = Decimal(texto)
+    if valor.quantize(centavo, ROUND_DOWN) != valor.quantize(centavo, ROUND_HALF_UP):
+        diferentes += 1
+print("Diferenças:", diferentes)
+print("Pode trocar?", diferentes == 0)
+'''
+ler = """
+O programa responde que pode trocar. Os três testes passam porque nenhum tem casas sobrando, e é só ali que as regras se separam.
+
+O teste não mentiu: ele respondeu a uma pergunta menor. "Iguais nestes três" virou "iguais".
+"""
+conserto = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+centavo = Decimal("0.01")
+testes = [Decimal(preco) / 3 for preco in ["10.00", "20.50", "100.00", "0.05"]]
+diferentes = 0
+for valor in testes:
+    if valor.quantize(centavo, ROUND_DOWN) != valor.quantize(centavo, ROUND_HALF_UP):
+        diferentes += 1
+print("Diferenças:", diferentes)
+print("Pode trocar?", diferentes == 0)
+'''
+porque = "Dividir em três parcelas cria sobras, e a diferença aparece no valor de 0,05: um terço dele é 0,01666, que uma regra corta e a outra sobe. Na prática, use entradas reais de um ciclo inteiro, com fim de mês, porque ninguém consegue inventar todos os casos. O modelo compara só o cálculo: não reproduz arquivos, telas, desempenho nem a ordem dos processos noturnos."
+
+[agora]
+pedido = "O processo noturno começa às 22h, dura 5 horas e precisa acabar até as 4h. Durante a convivência, copiar os dados para o ambiente novo soma 1 hora e meia. Calcule se cabe. Depois teste uma saída: copiar só o que mudou, em 30 minutos."
+dica = "A janela tem 6 horas. Some o processo e a cópia e veja quanto sobra."
+solucao = '''
+janela = 6.0
+processo = 5.0
+for nome, copia in [("Copiar tudo", 1.5), ("Copiar só mudanças", 0.5)]:
+    total = processo + copia
+    sobra = janela - total
+    situacao = "cabe" if sobra >= 0 else "não cabe"
+    print(f"{nome}: {total} h, sobra {sobra} h, {situacao}")
+'''
+explica = "Copiar tudo estoura a janela em meia hora, e a seguradora abriria com dados de ontem. Copiar só as mudanças cabe e deixa meia hora. É uma folga curta: um dia de volume maior já a consome. A convivência custa tempo de máquina, e não só dinheiro."
+
+[lembrar]
+resumo = "Separe as partes, escolha o caminho de cada uma e prove que o resultado não mudou."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre mover e reescrever?"
+r = "Mover mantém o código e troca o ambiente. Reescrever, à mão ou com conversão automática, cria código novo, que precisa provar que calcula igual."
+[[lembrar.perguntas]]
+p = "Por que a comparação usa entradas reais?"
+r = "Porque as regras escondidas aparecem em casos que ninguém lembraria de escrever."
+[[lembrar.perguntas]]
+p = "O que os três caminhos têm em comum?"
+r = "Todos passam por um período com dois ambientes e precisam comparar as saídas."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: a diretoria quer desligar o mainframe. Como você começa?"
+r = "Pergunto qual problema o desligamento resolve e até quando. Depois separo telas, processos, cálculos e dados, com o risco de cada parte, e proponho um caminho para cada uma."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "De Marco, Iancu e Asinofsky (2018), COBOL to Java and Newspapers Still Get Delivered"
+url = "https://doi.org/10.1109/ICSME.2018.00055"
+apoia = "Relato de uma conversão automática de COBOL para Java; testar a equivalência foi a parte mais trabalhosa. DOI 10.1109/ICSME.2018.00055."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khadka, Batlajery, Saeidi, Jansen e Hage (2014), How do professionals perceive legacy systems and software modernization?"
+url = "https://doi.org/10.1145/2568225.2568318"
+apoia = "Quem trabalha com sistemas antigos dá muito valor a eles, e os desafios são também de negócio e organização. DOI 10.1145/2568225.2568318."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is AWS Mainframe Modernization?"
+url = "https://docs.aws.amazon.com/m2/latest/userguide/what-is-m2.html"
+apoia = "Os dois padrões, trocar a plataforma ou converter o código, e o aviso de que não há entrada de clientes novos. Lida em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Dual Run overview"
+url = "https://docs.cloud.google.com/mainframe-dual-run/docs/dual-run-overview"
+apoia = "Rodar nos dois ambientes com a mesma entrada, comparar as saídas e só então trocar. Página atualizada em 10/12/2026."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "Trocar o forno só funciona se o bolo sair igual"
+como = "Ilustração. À esquerda, o forno antigo ainda aceso; à direita, o novo. Os dois assam a mesma receita para comparar."
+alt = "Um forno a lenha de tijolos com fogo ao lado de um forno elétrico moderno, cada um com um bolo dentro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 214H400V250H0Z" fill="#2a3139"/><path d="M96 66V28H126V66" fill="#7a4a34"/><path d="M28 214V130Q28 62 111 62T194 130V214Z" fill="#8a4b32" stroke="#c9825b" stroke-width="3"/><path d="M66 214V164Q66 128 111 128T156 164V214Z" fill="#14181d"/><path class="move" d="M84 212q-4-24 14-36 0 12 10 16 2-20 16-30 0 16 10 24 10 12 4 26z" fill="#fb8b3c"><animate attributeName="opacity" values="1;.7;1" dur="1.8s" repeatCount="indefinite"/></path><g fill="none" stroke="#5b3021" stroke-width="2"><path d="M40 118H72M150 118H182M54 90H88M134 90H168M34 146H62M160 146H188"/></g><rect x="250" y="104" width="116" height="110" rx="8" fill="#3b444e" stroke="#34d399" stroke-width="3"/><rect x="264" y="138" width="88" height="56" rx="4" fill="#14181d" stroke="#94a3b8" stroke-width="2"/><g fill="#34d399"><circle cx="276" cy="121" r="6"/><circle cx="296" cy="121" r="6"/></g><path d="M282 178q26-22 52 0z" fill="#c9a26b"/><path d="M92 206q19-16 38 0z" fill="#c9a26b"/><g font-size="16" text-anchor="middle"><text x="112" y="238" fill="#f0b08a">forno antigo</text><text x="308" y="238" fill="#34d399">forno novo</text><text x="270" y="52" fill="#facc15">a mesma receita</text><text x="270" y="76" fill="#facc15">nos dois</text></g></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "linhas"
+titulo = "Quanto mais se muda, mais há para provar"
+como = "Quadrante. Para a direita, muda mais código. Para cima, resolve mais do problema antigo. As posições são uma leitura desta aula, sem medição."
+alt = "Quadrante com três pontos: conviver muda pouco e resolve pouco, mover fica no meio, substituir muda muito e resolve muito"
+spec = '''{"type":"quadrant","tipos":{"app":"Caminho"},"title":"","represents":"os três caminhos do caso","x":{"label":"Código que muda","low":"pouco","high":"muito"},"y":{"label":"Problema resolvido","low":"pouco","high":"muito"},"points":[{"label":"Conviver","x":0.14,"y":0.2,"kind":"app"},{"label":"Mover","x":0.36,"y":0.6,"kind":"app"},{"label":"Substituir","x":0.74,"y":0.86,"kind":"app"}]}'''

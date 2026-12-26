@@ -1,0 +1,197 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Reconciliar é comparar os dois sistemas conta por conta, todos os dias, e explicar cada diferença. O total igual não serve como prova, porque um erro para mais pode esconder um erro para menos."
+imagine = """
+A cantina de uma escola fecha dois caixas. A soma dos dois bate com as vendas, e todo mundo vai para casa. No dia seguinte alguém percebe: um caixa tinha 5 a mais e o outro 5 a menos.
+
+A soma bateu porque os erros se anularam. Quem conferisse caixa por caixa teria visto os dois, ainda no mesmo dia, com a memória fresca.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE antigo (conta INTEGER, saldo INTEGER);
+INSERT INTO antigo VALUES (1, 1000), (2, 2500), (3, 4000), (4, 800), (5, 0);
+CREATE TABLE novo (conta INTEGER, saldo INTEGER);
+INSERT INTO novo VALUES (1, 1000), (2, 3000), (3, 3500), (4, 800);
+CREATE TABLE lancamento (conta INTEGER, valor INTEGER, dia_antigo INTEGER, dia_novo INTEGER);
+INSERT INTO lancamento VALUES (2, 500, 2, 1);
+'''
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, tem contas no sistema antigo e no novo. Toda noite, antes de abrir o dia seguinte, ele confere os dois. A restrição: diferença em dinheiro tem tolerância zero.
+
+As tabelas `antigo` e `novo` guardam o saldo em centavos. As duas primeiras consultas somam tudo; a terceira compara conta por conta. O código roda em DuckDB, um banco SQL de verdade.
+"""
+codigo = '''
+SELECT sum(saldo) AS total_antigo FROM antigo;
+SELECT sum(saldo) AS total_novo FROM novo;
+SELECT conta,
+       a.saldo AS no_antigo,
+       n.saldo AS no_novo
+FROM antigo a
+FULL JOIN novo n USING (conta)
+WHERE a.saldo IS DISTINCT FROM n.saldo
+ORDER BY conta;
+'''
+pergunta = "Os dois totais dão 8.300. Quantas contas a terceira consulta mostra: nenhuma, 2 ou 3?"
+resposta = "Mostra 3. A conta 2 tem 500 a mais e a 3 tem 500 a menos, e isso se anula no total. A conta 5 não existe no novo. Como o saldo dela é zero, a falta também não mexe na soma."
+
+[rodar]
+intro = "Compare os dois totais, que são iguais, com a lista de diferenças logo abaixo."
+
+[[linhas]]
+n = 1
+faz = "Soma os saldos do sistema antigo."
+porque = "É o primeiro filtro, rápido e barato."
+[[linhas]]
+n = 2
+faz = "Soma os saldos do sistema novo."
+porque = "Total diferente já prova que há problema. Total igual não prova que está certo."
+[[linhas]]
+n = 3
+faz = "Começa a comparação por conta."
+porque = "O número da conta permite investigar e avisar a pessoa certa."
+[[linhas]]
+n = 4
+faz = "Mostra o saldo no antigo."
+porque = "Ver os dois lados evita discutir qual dos dois a consulta usou."
+[[linhas]]
+n = 5
+faz = "Mostra o saldo no novo."
+porque = "Um valor vazio aqui significa que a conta não existe deste lado."
+[[linhas]]
+n = 6
+faz = "Começa pelas contas do antigo."
+porque = "O apelido `a` encurta as próximas linhas."
+[[linhas]]
+n = 7
+faz = "Junta com o novo e guarda as contas que só existem em um lado."
+porque = "`FULL JOIN` não descarta ninguém. É o que revela a conta que faltou migrar."
+[[linhas]]
+n = 8
+faz = "Fica só com as diferenças."
+porque = "`IS DISTINCT FROM` também compara com valor vazio. O sinal `<>` não daria verdadeiro nesse caso."
+[[linhas]]
+n = 9
+faz = "Ordena pela conta."
+porque = "A mesma lista na mesma ordem facilita comparar com a de ontem."
+
+[arquitetura]
+decisao = "O banco decidiu reconciliar por conta, todos os dias, antes de abrir o dia seguinte. Cada diferença recebe uma causa, uma pessoa responsável e um prazo. Uma diferença sem causa impede a próxima onda e zera a contagem de dias limpos. O preço é processar todas as contas toda noite e manter gente para investigar."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A comparação não termina a tempo.** Compare primeiro somas por grupos de contas e desça só aos grupos que divergem.
+
+**O dado não é dinheiro.** Um campo calculado, como uma nota de risco, pode ter tolerância declarada antes. Saldo não.
+
+**O antigo foi desligado.** Sem o segundo lado, a conferência passa a ser entre o saldo e os lançamentos do próprio sistema.
+"""
+[[arquitetura.opcoes]]
+nome = "Conta por conta, todo dia"
+ganha = "Acha erros que se anulam e contas que faltam."
+custa = "Processamento diário e uma equipe para tratar diferenças."
+motivo = "Escolhida: a tolerância em dinheiro é zero."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só os totais"
+ganha = "Roda em segundos."
+custa = "Não vê as contas 2, 3 e 5 deste exemplo."
+motivo = "Recusada como prova; fica como primeiro filtro."
+[[arquitetura.opcoes]]
+nome = "Uma amostra de contas"
+ganha = "Barata e boa para achar defeito que atinge muita gente."
+custa = "Uma conta errada fora da amostra passa sem ninguém ver."
+motivo = "Recusada: cada conta é de uma pessoa."
+
+[quebre]
+intro = "**A junção que esconde.** Alguém reescreve a comparação com `JOIN` e `<>`, que parecem dizer a mesma coisa."
+codigo = '''
+SELECT count(*) AS diferencas
+FROM antigo a
+JOIN novo n USING (conta)
+WHERE a.saldo <> n.saldo;
+'''
+ler = """
+A consulta roda e responde 2. A conta 5 sumiu do relatório. O `JOIN` comum só mantém contas presentes nos **dois** lados, e a conta que falta é justo a que não está em um deles.
+
+O relatório fica mais curto quando a migração perde contas. Isso é o contrário do que ele deveria fazer.
+"""
+conserto = '''
+SELECT count(*) AS diferencas
+FROM antigo a
+FULL JOIN novo n USING (conta)
+WHERE a.saldo IS DISTINCT FROM n.saldo;
+'''
+porque = "A conferência precisa partir da união dos dois lados. Para confiar nela, teste a própria conferência: apague uma conta de propósito em um ambiente de teste e veja se o relatório acusa."
+
+[agora]
+pedido = "A tabela `lancamento` diz em que dia cada lançamento entrou em cada sistema. O corte do dia é o fim do dia 1. Explique as diferenças: `falta no novo`, `data do lançamento` (o valor do lançamento é igual à diferença e os dias não batem) ou `investigar`."
+dica = "Use `LEFT JOIN` com `lancamento` pela conta e pela diferença, e um `CASE WHEN`. Trate primeiro a conta que falta."
+solucao = '''
+SELECT conta,
+       n.saldo - a.saldo AS diferenca,
+       CASE WHEN n.saldo IS NULL THEN 'falta no novo'
+            WHEN l.dia_antigo <> l.dia_novo THEN 'data do lançamento'
+            ELSE 'investigar' END AS causa
+FROM antigo a
+FULL JOIN novo n USING (conta)
+LEFT JOIN lancamento l
+       ON l.conta = a.conta AND l.valor = n.saldo - a.saldo
+WHERE a.saldo IS DISTINCT FROM n.saldo
+ORDER BY conta;
+'''
+explica = "A conta 2 está explicada: o lançamento de 500 caiu no dia 1 de um lado e no dia 2 do outro. Explicada não quer dizer aceita: a regra do fim do dia precisa ser igual nos dois. A conta 3 segue sem causa e impede a próxima onda. A consulta trata um lançamento por conta; com vários, some os valores antes de comparar."
+
+[lembrar]
+resumo = "Compare por conta, explique cada diferença e não siga com uma sem causa."
+[[lembrar.perguntas]]
+p = "Por que um total igual não prova que os sistemas batem?"
+r = "Porque erros de sinais opostos se anulam, e uma conta com saldo zero pode faltar sem mudar a soma."
+[[lembrar.perguntas]]
+p = "Por que usar `FULL JOIN` na conferência?"
+r = "Porque ele mantém as contas que existem em um lado só, que são as que a migração perdeu ou criou a mais."
+[[lembrar.perguntas]]
+p = "Por que a contagem de dias limpos volta a zero depois de uma diferença?"
+r = "Porque a correção mudou o sistema. Os dias anteriores provavam a versão de antes."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: apareceu um centavo de diferença em uma conta. Você ignora?"
+r = "Não. O centavo costuma indicar uma regra de arredondamento diferente, que atinge muitas contas. Procuro a causa, corrijo a regra e recomeço a contagem."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer, Reed e Clark (1984), End-to-end arguments in system design"
+url = "https://doi.org/10.1145/357401.357402"
+apoia = "O princípio de que certas garantias só ficam completas nas pontas; aqui, a cópia confiável não dispensa a conferência final. DOI 10.1145/357401.357402."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: validação de dados"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "Compara cada linha da origem com a do destino e gasta recursos extras nos dois lados. Lida em 26/12/2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, cap. 26: Data Integrity"
+url = "https://sre.google/sre-book/data-integrity/"
+apoia = "Conferências fora do caminho principal, dentro e entre os bancos, para achar o erro cedo."
+[[fontes]]
+tipo = "autora"
+texto = "Saúde. Concilie laudos diagnósticos com as solicitações de origem"
+url = "https://dev.to/sophie-pyxis/saude-concilie-laudos-diagnosticos-com-as-solicitacoes-de-origem-42o3"
+apoia = "A mesma ideia em outro setor: ligar cada registro à origem e dar dono ao que não casou."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "O total equilibra e esconde duas diferenças"
+como = "Ilustração. Leia as moedas em cada prato. A soma é 20 dos dois lados, mas nenhuma moeda é igual."
+alt = "Balança equilibrada; no prato esquerdo duas moedas de 10, no direito uma de 15 e outra de 5"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M200 60V206" stroke="#c9a26b" stroke-width="8"/><path d="M150 210H250" stroke="#c9a26b" stroke-width="10" stroke-linecap="round"/><path d="M84 74H316" stroke="#c9a26b" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="66" r="11" fill="#facc15"/><g stroke="#94a3b8" stroke-width="2"><path d="M90 76L46 150M90 76L134 150M310 76L266 150M310 76L354 150"/></g><path d="M38 150H142Q134 178 90 178T38 150Z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M258 150H362Q354 178 310 178T258 150Z" fill="#173a30" stroke="#34d399" stroke-width="2"/><g fill="#facc15" stroke="#a16207" stroke-width="2"><circle cx="72" cy="136" r="13"/><circle cx="108" cy="136" r="13"/></g><g stroke-width="2"><circle cx="292" cy="133" r="17" fill="#fb8b8b" stroke="#7f1d1d"/><circle cx="329" cy="139" r="10" fill="#6aaeff" stroke="#1e3a5f"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#14181d"><text x="72" y="141">10</text><text x="108" y="141">10</text><text x="292" y="138">15</text><text x="329" y="144">5</text></g><g font-size="16" text-anchor="middle"><text x="90" y="202" fill="#cbd5e1">antigo: 20</text><text x="310" y="202" fill="#34d399">novo: 20</text><text x="200" y="36" fill="#facc15">os totais batem</text><text x="200" y="240" fill="#e6edf3">as contas, não</text></g><circle class="move" cx="200" cy="66" r="4" fill="#14181d"><animate attributeName="cy" values="66;64;66" dur="2s" repeatCount="indefinite"/></circle></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "agora"
+titulo = "Quatro lugares para procurar a causa"
+como = "Espinha de peixe. A cabeça é a diferença; cada espinha é uma família de causas."
+alt = "Diagrama com quatro causas de uma diferença: data em dias diferentes, arredondamento, conta que faltou na carga e defeito na regra"
+spec = '''{"type":"fishbone","title":"","represents":"causas comuns de diferença","effect":"Saldo diferente","categories":[{"label":"Data","causes":["Fim do dia desigual"]},{"label":"Cálculo","causes":["Arredondamento"]},{"label":"Carga","causes":["Conta que faltou"]},{"label":"Regra","causes":["Tarifa em dobro"]}]}'''

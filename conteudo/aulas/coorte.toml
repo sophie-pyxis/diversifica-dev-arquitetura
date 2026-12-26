@@ -1,0 +1,228 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Escolher quem muda primeiro é escolher duas coisas: quanta gente sente uma falha e que tipo de falha você consegue ver. Domínio, grupo e percentual respondem a perguntas diferentes e podem ser combinados."
+imagine = """
+Um coral vai trocar o arranjo do repertório. O regente pode trocar uma música por vez, um naipe por vez ou uma parte dos cantores de cada naipe.
+
+Se troca só com os sopranos, o erro fica contido, mas ninguém descobre se os baixos conseguem cantar a parte nova. E o combinado precisa ser estável: quem canta o arranjo novo hoje não pode voltar ao antigo na estrofe seguinte.
+"""
+
+[preveja]
+intro = """
+**O caso.** A Rota Sul é uma empresa fictícia de ônibus com cartão recarregável. Primeiro ela cortou por **domínio**: só a consulta de saldo vai para o sistema novo. Agora precisa escolher os cartões. A restrição: o mesmo cartão não pode ver dois saldos no mesmo dia.
+
+O código transforma o número do cartão em um balde de 0 a 99. A conta é sempre a mesma para o mesmo cartão. O percentual diz até qual balde vai para o novo.
+"""
+codigo = '''
+import zlib
+
+def lado(cartao, percentual):
+    balde = zlib.crc32(cartao.encode()) % 100
+    return "novo" if balde < percentual else "antigo"
+
+def no_novo(percentual):
+    cartoes = [f"cartao-{n}" for n in range(1000)]
+    return [c for c in cartoes if lado(c, percentual) == "novo"]
+
+com_5 = no_novo(5)
+com_25 = no_novo(25)
+voltaram = [c for c in com_5 if c not in com_25]
+print("Onda de 5%:", len(com_5), "cartões")
+print("Onda de 25%:", len(com_25), "cartões")
+print("Voltaram ao antigo ao ampliar:", len(voltaram))
+'''
+pergunta = "Ao passar de 5% para 25%, quantos cartões que já estavam no novo voltam ao antigo: nenhum, alguns ou todos?"
+resposta = "Nenhum. Um cartão com balde menor que 5 também tem balde menor que 25. A onda maior contém a menor. Note também que 5% de 1.000 não deu 50 exatos: a divisão por baldes é aproximada."
+
+[rodar]
+intro = "Veja as três contagens. O desenho mostra por que a onda de 25% inclui a de 5%."
+
+[[linhas]]
+n = 1
+faz = "Traz `zlib`, que tem uma conta de verificação chamada CRC-32."
+porque = "Ela dá o mesmo número em qualquer máquina. O `hash()` do Python muda a cada execução para textos."
+[[linhas]]
+n = 3
+faz = "Define a função que escolhe o lado."
+porque = "A regra fica em um lugar só e todo canal usa a mesma."
+[[linhas]]
+n = 4
+faz = "Transforma o cartão em um balde de 0 a 99."
+porque = "`% 100` pega o resto da divisão por 100."
+[[linhas]]
+n = 5
+faz = "Manda para o novo os baldes abaixo do percentual."
+porque = "Ampliar a onda é mudar um número, sem mexer em quem já estava."
+[[linhas]]
+n = 7
+faz = "Define a função que lista os cartões de uma onda."
+porque = "Ela será usada para os dois percentuais."
+[[linhas]]
+n = 8
+faz = "Cria mil cartões inventados."
+porque = "Com poucos cartões, a divisão ficaria muito desigual."
+[[linhas]]
+n = 9
+faz = "Fica só com os cartões que caem no novo."
+porque = "O percentual vira uma lista de pessoas, e não uma média."
+[[linhas]]
+n = 11
+faz = "Separa quem vai para o novo com 5%."
+porque = "É a primeira onda por percentual."
+[[linhas]]
+n = 12
+faz = "Separa quem vai com 25%."
+porque = "É a onda seguinte, com a mesma regra."
+[[linhas]]
+n = 13
+faz = "Procura quem estava no novo e saiu dele."
+porque = "Trocar de lado sem motivo faria o cartão ver outro saldo."
+[[linhas]]
+n = 14
+faz = "Mostra o tamanho da primeira onda."
+porque = "O número real importa mais que o percentual planejado."
+[[linhas]]
+n = 15
+faz = "Mostra o tamanho da segunda."
+porque = "Dá para calcular quantas pessoas uma falha atinge."
+[[linhas]]
+n = 16
+faz = "Mostra quantos voltaram."
+porque = "Zero é a propriedade que a empresa precisa."
+
+[arquitetura]
+decisao = "A empresa combinou os três cortes: um domínio (consulta de saldo), depois um grupo (funcionários da garagem, que sabem relatar defeito) e então percentuais crescentes por balde. A volta é baixar o percentual. O preço é manter uma regra de divisão igual em todos os canais e esperar mais entre as ondas, porque cada corte prova uma coisa."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Os clientes se afetam.** Se dois cartões dividem um saldo de família, o corte tem de ser pela família, e não pelo cartão.
+
+**Um cliente grande pesa demais.** Quando uma empresa responde por metade das viagens, 5% dos cartões pode ser muito mais que 5% da carga.
+
+**A regra muda no meio.** Trocar a conta do balde sorteia todo mundo de novo.
+"""
+[[arquitetura.opcoes]]
+nome = "Domínio, depois grupo, depois percentual"
+ganha = "Falha pequena no início e amostra variada no fim."
+custa = "Mais ondas e uma regra comum a todos os canais."
+motivo = "Escolhida: cada etapa responde a uma dúvida diferente."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só percentual, desde o primeiro dia"
+ganha = "Mistura todos os tipos de cartão desde cedo."
+custa = "O primeiro defeito atinge clientes que não sabem que participam."
+motivo = "Recusada como começo, mantida nas ondas maiores."
+[[arquitetura.opcoes]]
+nome = "Uma garagem por vez"
+ganha = "Equipe, treino e suporte no mesmo lugar."
+custa = "Um cartão usado em duas garagens cruza os dois sistemas."
+motivo = "Recusada: fere a regra de um saldo por cartão."
+
+[quebre]
+intro = "**Sorteio a cada pedido.** Alguém implementa os 25% sorteando em cada consulta. A mesma pessoa consulta o saldo seis vezes."
+codigo = '''
+import random
+
+random.seed(7)
+visitas = []
+for consulta in range(6):
+    lado = "novo" if random.random() < 0.25 else "antigo"
+    visitas.append(lado)
+print(visitas)
+print("Sistemas vistos pela mesma pessoa:", len(sorted(set(visitas))))
+'''
+ler = """
+A média até pode chegar perto de 25%, mas a mesma pessoa passou pelos dois sistemas. Se a cópia entre eles está atrasada, o saldo dela muda a cada consulta.
+
+O percentual foi aplicado aos **pedidos**. A empresa precisava dele aplicado aos **cartões**.
+"""
+conserto = '''
+import zlib
+
+cartao = "cartao-17"
+visitas = []
+for consulta in range(6):
+    balde = zlib.crc32(cartao.encode()) % 100
+    lado = "novo" if balde < 25 else "antigo"
+    visitas.append(lado)
+print(visitas)
+print("Sistemas vistos pela mesma pessoa:", len(sorted(set(visitas))))
+'''
+porque = "O balde depende só do cartão, então a resposta não muda entre consultas. O custo aparece em outro lugar: quem caiu na onda com defeito continua nela até você baixar o percentual. Por isso a volta precisa ser rápida."
+
+[agora]
+pedido = "O defeito desta vez só atinge cartões de estudante. Compare duas ondas pequenas: os 50 funcionários da garagem e os cartões com balde menor que 5. Conte quantos estudantes há em cada uma. Qual onda mostraria o defeito?"
+dica = "Crie uma função que diz o tipo pelo número do cartão. Os 50 primeiros são funcionários; dos outros, um em cada quatro é estudante."
+solucao = '''
+import zlib
+
+def tipo_de(n):
+    if n < 50:
+        return "funcionário"
+    return "estudante" if n % 4 == 0 else "comum"
+
+def por_percentual(limite):
+    return [tipo_de(n) for n in range(1000) if zlib.crc32(f"cartao-{n}".encode()) % 100 < limite]
+
+grupo = [tipo_de(n) for n in range(50)]
+for nome, onda in [("Grupo", grupo), ("Percentual", por_percentual(5))]:
+    print(f"{nome}: {len(onda)} cartões, {onda.count('estudante')} estudantes")
+'''
+explica = "O grupo de funcionários tem zero estudantes: ele passaria sem mostrar o defeito. A onda por percentual tem alguns e mostraria. O grupo serve para começar com pessoas que relatam bem. Ele não prova que o sistema funciona para todos os tipos de cartão."
+
+[lembrar]
+resumo = "O grupo contém o risco, o percentual amplia a prova, e a mesma pessoa fica sempre do mesmo lado."
+[[lembrar.perguntas]]
+p = "Por que calcular o balde pelo cartão e não sortear a cada pedido?"
+r = "Para a mesma pessoa cair sempre no mesmo sistema. O sorteio por pedido mistura os dois lados na mesma jornada."
+[[lembrar.perguntas]]
+p = "O que uma onda só com funcionários deixa de provar?"
+r = "Tudo o que depende de tipos de cliente que não estão no grupo, como estudantes ou empresas."
+[[lembrar.perguntas]]
+p = "O que acontece se a fórmula do balde mudar entre as ondas?"
+r = "Pessoas trocam de lado sem motivo, e a comparação com a onda anterior perde o sentido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: por que não abrir para 50% logo depois dos funcionários?"
+r = "Porque o salto junta muita gente com pouca prova. Uma onda de 1% ou 5% já traz tipos variados e, se falhar, atinge pouca gente."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schermann, Cito, Leitner, Zdun e Gall (2018), We're doing it live: a multi-method empirical study on continuous experimentation"
+url = "https://doi.org/10.1016/j.infsof.2018.02.010"
+apoia = "Entrevistas e questionário com 187 respostas; muitas organizações decidem por intuição, sem regras claras. DOI 10.1016/j.infsof.2018.02.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "As formas de escolher quem recebe a versão nova: amostra, funcionários ou perfil."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, cap. 16: Canarying Releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "Comparar o grupo da mudança com um grupo de controle e limitar o dano pela parte do tráfego."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "Trocar um naipe por vez contém o erro e esconde o resto"
+como = "Ilustração. O tracejado amarelo marca o naipe que canta o arranjo novo. Os azuis ainda não provaram nada."
+alt = "Coral em três degraus, com cantores azuis à esquerda e rosas à direita; o grupo rosa está cercado por um tracejado amarelo"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g stroke="#8a5a35" stroke-width="8"><path d="M24 222H376M44 170H356M64 118H336"/></g><g fill="#6aaeff"><circle cx="90" cy="82" r="11"/><path d="M74 114q0-20 16-20t16 20z"/><circle cx="145" cy="82" r="11"/><path d="M129 114q0-20 16-20t16 20z"/><circle cx="70" cy="134" r="11"/><path d="M54 166q0-20 16-20t16 20z"/><circle cx="125" cy="134" r="11"/><path d="M109 166q0-20 16-20t16 20z"/><circle cx="50" cy="186" r="11"/><path d="M34 218q0-20 16-20t16 20z"/><circle cx="105" cy="186" r="11"/><path d="M89 218q0-20 16-20t16 20z"/></g><g fill="#f472b6"><circle cx="255" cy="82" r="11"/><path d="M239 114q0-20 16-20t16 20z"/><circle cx="310" cy="82" r="11"/><path d="M294 114q0-20 16-20t16 20z"/><circle cx="275" cy="134" r="11"/><path d="M259 166q0-20 16-20t16 20z"/><circle cx="330" cy="134" r="11"/><path d="M314 166q0-20 16-20t16 20z"/><circle cx="295" cy="186" r="11"/><path d="M279 218q0-20 16-20t16 20z"/><circle cx="350" cy="186" r="11"/><path d="M334 218q0-20 16-20t16 20z"/></g><rect x="222" y="62" width="156" height="158" rx="12" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><g class="move" fill="#facc15"><ellipse cx="200" cy="60" rx="8" ry="6"/><path d="M206 60V34l12 6v6l-8-4v18z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.2s" repeatCount="indefinite"/></g><g font-size="16" text-anchor="middle"><text x="98" y="36" fill="#6aaeff">arranjo antigo</text><text x="300" y="36" fill="#f472b6">arranjo novo</text><text x="200" y="244" fill="#a9b7c6">um naipe por vez</text></g></svg>
+'''
+[[visuais]]
+id = "baldes"
+secao = "rodar"
+titulo = "Quem entrou com 5% continua dentro com 25%"
+como = "Régua de baldes. Todo cartão cai em um ponto fixo da régua. Ampliar a onda só empurra a marca amarela para a direita."
+alt = "Régua de 0 a 99 com a parte de 0 a 5 em verde forte, de 5 a 25 em verde escuro e o resto em cinza; um ponto cai sempre no mesmo lugar"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="200" y="28" text-anchor="middle" font-size="17" fill="#e6edf3">o cartão cai sempre no mesmo balde</text><g stroke-width="2"><rect x="24" y="92" width="352" height="48" rx="6" fill="#2a3139" stroke="#94a3b8"/><rect x="24" y="92" width="88" height="48" rx="6" fill="#173a30" stroke="#34d399"/><rect x="24" y="92" width="18" height="48" rx="4" fill="#34d399" stroke="#34d399"/></g><g font-size="16" text-anchor="middle"><text x="76" y="122" fill="#34d399">novo</text><text x="244" y="122" fill="#cbd5e1">antigo</text></g><g stroke="#facc15" stroke-width="2"><path d="M42 84V148M112 84V148"/></g><g font-size="16" fill="#facc15" text-anchor="middle"><text x="42" y="168">5%</text><text x="112" y="168">25%</text></g><g font-size="15" fill="#a9b7c6"><text x="24" y="190">0</text><text x="376" y="190" text-anchor="end">99</text></g><text x="200" y="222" text-anchor="middle" font-size="16" fill="#e6edf3">a onda maior contém a menor</text><circle class="pulso" r="6" fill="#f472b6" cx="33" cy="70"><animateMotion dur="2.6s" repeatCount="indefinite" path="M167 -22L0 0L0 26"/></circle></svg>
+'''
+[[visuais]]
+id = "eixos"
+secao = "lembrar"
+titulo = "Cada corte responde a uma pergunta"
+como = "Árvore. Leia de cima para baixo: o tipo de corte e o que ele deixa provado."
+alt = "Árvore com três ramos: domínio limita a função, grupo contém a falha, percentual varia a amostra"
+spec = '''{"type":"tree","title":"","represents":"os três cortes e o que cada um prova","tipos":{"platform":"Decisão","app":"Tipo de corte","gold":"O que prova"},"nodes":[{"id":"r","label":"Quem muda antes?","kind":"platform"},{"id":"d","label":"Domínio","parent":"r","kind":"app"},{"id":"g","label":"Grupo","parent":"r","kind":"app"},{"id":"p","label":"Percentual","parent":"r","kind":"app"},{"id":"d1","label":"A função certa","parent":"d","kind":"gold"},{"id":"g1","label":"Falha contida","parent":"g","kind":"gold"},{"id":"p1","label":"Amostra variada","parent":"p","kind":"gold"}]}'''

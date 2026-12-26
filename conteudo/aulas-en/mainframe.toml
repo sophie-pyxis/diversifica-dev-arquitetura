@@ -1,0 +1,208 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The mainframe is not a single piece. It brings together screens, night-time processes, calculations and data, and each part can coexist, move or be replaced. What decides is the risk of the result changing."
+imagine = """
+A cake shop has a forty-year-old wood-fired oven. It copes with the orders, but wood is getting dearer and few people know how to light it.
+
+The owner can keep the oven and put a new counter in front of it. She can take the same recipe to an electric oven. Or she can create a new recipe. In all three cases, customers will compare tomorrow's cake with yesterday's.
+"""
+
+[preveja]
+intro = """
+**The case.** Seguradora Jequitibá, a fictional insurer, works out the price of its policies on a **mainframe**, a large computer that has been running for decades. Its contract ends in 18 months. The constraint: no customer may see a price change because of the switch.
+
+The old rule cuts off the extra decimal places. The team rewrote the calculation and used the most common rounding. The code compares the two with `Decimal`, which keeps pence without approximation errors.
+"""
+codigo = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+penny = Decimal("0.01")
+results = ["10.005", "20.014", "30.016", "40.025"]
+equal = 0
+for text in results:
+    value = Decimal(text)
+    old = value.quantize(penny, ROUND_DOWN)
+    new = value.quantize(penny, ROUND_HALF_UP)
+    equal += old == new
+    print(text, "old", old, "new", new)
+print("Equal:", equal, "of", len(results))
+'''
+pergunta = "In how many of the four calculations do both systems reach the same penny: 1, 2 or 4?"
+resposta = "In 1, the one for `20.014`. In the other three, the new one goes up a penny and the old one cuts. Neither program is defective. They follow different rules, and the old rule was written nowhere except in the code."
+
+[rodar]
+intro = "Compare the \"old\" and \"new\" columns on each line. The difference is always one penny and always in the same direction."
+
+[[linhas]]
+n = 1
+faz = "Brings in the `Decimal` type and two rounding rules."
+porque = "Money in `float` would add a third error to the comparison."
+[[linhas]]
+n = 3
+faz = "Sets the precision to one penny."
+porque = "Both rules have to stop at the same decimal place."
+[[linhas]]
+n = 4
+faz = "Lists four results before rounding."
+porque = "These are invented numbers, chosen to show cases with something left over."
+[[linhas]]
+n = 5
+faz = "Starts the count at zero."
+porque = "The count becomes the measure of equivalence."
+[[linhas]]
+n = 6
+faz = "Goes through the calculations."
+porque = "Both systems receive the same input."
+[[linhas]]
+n = 7
+faz = "Turns the text into an exact number."
+porque = "`Decimal` built from text loses no decimal places."
+[[linhas]]
+n = 8
+faz = "Applies the old rule, which cuts."
+porque = "It is the behaviour customers know."
+[[linhas]]
+n = 9
+faz = "Applies the new rule, which goes up from the half."
+porque = "It looks more correct, which is why nobody was suspicious."
+[[linhas]]
+n = 10
+faz = "Adds 1 when both match."
+porque = "`True` counts as 1 in a sum."
+[[linhas]]
+n = 11
+faz = "Shows both sides."
+porque = "A concrete case helps you find the hidden rule."
+[[linhas]]
+n = 12
+faz = "Shows how many matched."
+porque = "This is the number that allows or blocks the switch."
+
+[arquitetura]
+decisao = "The insurer chose to **move first and modernise later**. The code stays the same and starts running on ordinary servers before the contract ends. During the move, both environments run side by side with the same input and their output is compared. The price is taking the old code along, still as hard to maintain as before, and paying for both environments during the comparison."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The code does not run anywhere else.** If it depends on a part with no equivalent, moving costs nearly as much as rewriting.
+
+**The business rule is going to change anyway.** Carefully copying a calculation that will be abandoned is a waste.
+
+**The tool's supplier changes the offer.** On 26 December 2026, the AWS documentation warns that both Mainframe Modernization experiences are closed to new customers. Confirm the offer before deciding.
+"""
+[[arquitetura.opcoes]]
+nome = "Move the code as it is"
+ganha = "Fits the deadline and preserves the calculation."
+custa = "The technical debt comes along."
+motivo = "Chosen: the contract ends in 18 months and the price cannot change."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Coexist: keep it and put APIs in front"
+ganha = "Lowest risk in the short term."
+custa = "The contract and the cost continue."
+motivo = "Turned down as a destination, used during the move."
+[[arquitetura.opcoes]]
+nome = "Replace it with a new system"
+ganha = "Modern code and documented rules."
+custa = "Every hidden rule has to be found and tested before the deadline."
+motivo = "Turned down for now: 18 months do not cover finding, writing and comparing."
+
+[quebre]
+intro = "**The test with round numbers only.** The team proves that the systems are equal using three hand-picked values."
+codigo = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+penny = Decimal("0.01")
+tests = ["10.00", "20.50", "100.00"]
+different = 0
+for text in tests:
+    value = Decimal(text)
+    if value.quantize(penny, ROUND_DOWN) != value.quantize(penny, ROUND_HALF_UP):
+        different += 1
+print("Differences:", different)
+print("Can we switch?", different == 0)
+'''
+ler = """
+The program answers that you can switch. The three tests pass because none of them has decimal places left over, and that is the only place where the rules part ways.
+
+The test did not lie: it answered a smaller question. "Equal in these three" became "equal".
+"""
+conserto = '''
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+
+penny = Decimal("0.01")
+tests = [Decimal(price) / 3 for price in ["10.00", "20.50", "100.00", "0.05"]]
+different = 0
+for value in tests:
+    if value.quantize(penny, ROUND_DOWN) != value.quantize(penny, ROUND_HALF_UP):
+        different += 1
+print("Differences:", different)
+print("Can we switch?", different == 0)
+'''
+porque = "Splitting into three instalments leaves something over, and the difference shows in the 0.05 value: a third of it is 0.01666, which one rule cuts and the other raises. In practice, use real inputs from a whole cycle, including month end, because nobody can invent every case. The model compares the calculation only: it does not reproduce files, screens, performance or the order of the night-time processes."
+
+[agora]
+pedido = "The night-time process starts at 22:00, takes 5 hours and has to finish by 04:00. While both systems coexist, copying the data to the new environment adds an hour and a half. Work out whether it fits. Then test a way out: copying only what changed, in 30 minutes."
+dica = "The window is 6 hours long. Add the process and the copy, and see how much is left."
+solucao = '''
+window = 6.0
+process = 5.0
+for name, copying in [("Copy everything", 1.5), ("Copy changes only", 0.5)]:
+    total = process + copying
+    spare = window - total
+    status = "fits" if spare >= 0 else "does not fit"
+    print(f"{name}: {total} h, {spare} h spare, {status}")
+'''
+explica = "Copying everything overruns the window by half an hour, and the insurer would open with yesterday's data. Copying only the changes fits and leaves half an hour. That is a thin margin: one busier day uses it up. Coexistence costs machine time, and not only money."
+
+[lembrar]
+resumo = "Separate the parts, choose a path for each one and prove that the result did not change."
+[[lembrar.perguntas]]
+p = "What is the difference between moving and rewriting?"
+r = "Moving keeps the code and changes the environment. Rewriting, by hand or with automatic conversion, creates new code, which has to prove that it calculates the same."
+[[lembrar.perguntas]]
+p = "Why does the comparison use real inputs?"
+r = "Because hidden rules show up in cases nobody would remember to write down."
+[[lembrar.perguntas]]
+p = "What do the three paths have in common?"
+r = "All of them go through a period with two environments and need to compare the outputs."
+[[lembrar.perguntas]]
+p = "In an interview: the board wants to switch off the mainframe. How do you start?"
+r = "I ask which problem the shutdown solves, and by when. Then I separate screens, processes, calculations and data, with the risk of each part, and propose a path for each one."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "De Marco, Iancu and Asinofsky (2018), COBOL to Java and Newspapers Still Get Delivered"
+url = "https://doi.org/10.1109/ICSME.2018.00055"
+apoia = "A report on an automatic conversion from COBOL to Java; testing equivalence was the most troublesome part. DOI 10.1109/ICSME.2018.00055."
+[[fontes]]
+tipo = "cientifica"
+texto = "Khadka, Batlajery, Saeidi, Jansen and Hage (2014), How do professionals perceive legacy systems and software modernization?"
+url = "https://doi.org/10.1145/2568225.2568318"
+apoia = "People who work with legacy systems value them highly, and the challenges are also about business and organisation. DOI 10.1145/2568225.2568318."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: What is AWS Mainframe Modernization?"
+url = "https://docs.aws.amazon.com/m2/latest/userguide/what-is-m2.html"
+apoia = "The two patterns, changing the platform or converting the code, and the notice that new customers are not accepted. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Dual Run overview"
+url = "https://docs.cloud.google.com/mainframe-dual-run/docs/dual-run-overview"
+apoia = "Running in both environments with the same input, comparing the outputs and only then switching. Page updated on 10 December 2026."
+
+[[visuais]]
+id = "forno"
+secao = "imagine"
+titulo = "Changing the oven works only if the cake comes out the same"
+como = "Illustration. On the left, the old oven, still lit; on the right, the new one. Both bake the same recipe so that you can compare."
+alt = "A brick wood-fired oven with a fire next to a modern electric oven, each with a cake inside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 214H400V250H0Z" fill="#2a3139"/><path d="M96 66V28H126V66" fill="#7a4a34"/><path d="M28 214V130Q28 62 111 62T194 130V214Z" fill="#8a4b32" stroke="#c9825b" stroke-width="3"/><path d="M66 214V164Q66 128 111 128T156 164V214Z" fill="#14181d"/><path class="move" d="M84 212q-4-24 14-36 0 12 10 16 2-20 16-30 0 16 10 24 10 12 4 26z" fill="#fb8b3c"><animate attributeName="opacity" values="1;.7;1" dur="1.8s" repeatCount="indefinite"/></path><g fill="none" stroke="#5b3021" stroke-width="2"><path d="M40 118H72M150 118H182M54 90H88M134 90H168M34 146H62M160 146H188"/></g><rect x="250" y="104" width="116" height="110" rx="8" fill="#3b444e" stroke="#34d399" stroke-width="3"/><rect x="264" y="138" width="88" height="56" rx="4" fill="#14181d" stroke="#94a3b8" stroke-width="2"/><g fill="#34d399"><circle cx="276" cy="121" r="6"/><circle cx="296" cy="121" r="6"/></g><path d="M282 178q26-22 52 0z" fill="#c9a26b"/><path d="M92 206q19-16 38 0z" fill="#c9a26b"/><g font-size="16" text-anchor="middle"><text x="112" y="238" fill="#f0b08a">old oven</text><text x="308" y="238" fill="#34d399">new oven</text><text x="270" y="52" fill="#facc15">the same recipe</text><text x="270" y="76" fill="#facc15">in both</text></g></svg>
+'''
+[[visuais]]
+id = "caminhos"
+secao = "linhas"
+titulo = "The more you change, the more you have to prove"
+como = "Quadrant. Further right, more code changes. Further up, more of the old problem is solved. The positions are this lesson's reading, not a measurement."
+alt = "Quadrant with three points: coexist changes little and solves little, move sits in the middle, replace changes a lot and solves a lot"
+spec = '''{"type":"quadrant","tipos":{"app":"Path"},"title":"","represents":"the three paths in the case","x":{"label":"Code that changes","low":"little","high":"a lot"},"y":{"label":"Problem solved","low":"little","high":"a lot"},"points":[{"label":"Coexist","x":0.14,"y":0.2,"kind":"app"},{"label":"Move","x":0.36,"y":0.6,"kind":"app"},{"label":"Replace","x":0.74,"y":0.86,"kind":"app"}]}'''

@@ -1,0 +1,197 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Reconciling means comparing the two systems account by account, every day, and explaining each difference. A matching total is not enough as proof, because an error upwards can hide an error downwards."
+imagine = """
+A school canteen closes two tills. The sum of both matches the sales, and everyone goes home. The next day someone notices: one till had 5 too much and the other 5 too little.
+
+The sum matched because the errors cancelled out. Checking till by till would have shown both, on the same day, with memories still fresh.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE old_side (account INTEGER, balance INTEGER);
+INSERT INTO old_side VALUES (1, 1000), (2, 2500), (3, 4000), (4, 800), (5, 0);
+CREATE TABLE new_side (account INTEGER, balance INTEGER);
+INSERT INTO new_side VALUES (1, 1000), (2, 3000), (3, 3500), (4, 800);
+CREATE TABLE entry (account INTEGER, amount INTEGER, old_day INTEGER, new_day INTEGER);
+INSERT INTO entry VALUES (2, 500, 2, 1);
+'''
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, has accounts in the old system and in the new one. Every night, before opening the next day, it checks both. The constraint: differences in money have zero tolerance.
+
+The tables `old_side` and `new_side` hold the balance in pence. The first two queries add everything up; the third compares account by account. The code runs on DuckDB, a real SQL database.
+"""
+codigo = '''
+SELECT sum(balance) AS old_total FROM old_side;
+SELECT sum(balance) AS new_total FROM new_side;
+SELECT account,
+       o.balance AS in_old,
+       n.balance AS in_new
+FROM old_side o
+FULL JOIN new_side n USING (account)
+WHERE o.balance IS DISTINCT FROM n.balance
+ORDER BY account;
+'''
+pergunta = "Both totals come to 8,300. How many accounts does the third query show: none, 2 or 3?"
+resposta = "It shows 3. Account 2 has 500 too much and account 3 has 500 too little, which cancels out in the total. Account 5 does not exist in the new system. As its balance is zero, its absence does not change the sum either."
+
+[rodar]
+intro = "Compare the two totals, which are equal, with the list of differences right below."
+
+[[linhas]]
+n = 1
+faz = "Adds up the balances of the old system."
+porque = "It is the first filter, quick and cheap."
+[[linhas]]
+n = 2
+faz = "Adds up the balances of the new system."
+porque = "A different total already proves there is a problem. An equal total does not prove that all is well."
+[[linhas]]
+n = 3
+faz = "Starts the comparison by account."
+porque = "The account number lets you investigate and tell the right person."
+[[linhas]]
+n = 4
+faz = "Shows the balance in the old system."
+porque = "Seeing both sides avoids arguing about which one the query used."
+[[linhas]]
+n = 5
+faz = "Shows the balance in the new system."
+porque = "An empty value here means the account does not exist on this side."
+[[linhas]]
+n = 6
+faz = "Starts from the accounts in the old system."
+porque = "The alias `o` shortens the next lines."
+[[linhas]]
+n = 7
+faz = "Joins with the new system and keeps accounts that exist on one side only."
+porque = "`FULL JOIN` discards nobody. It is what reveals the account that was never migrated."
+[[linhas]]
+n = 8
+faz = "Keeps only the differences."
+porque = "`IS DISTINCT FROM` also compares with an empty value. The `<>` sign would not be true in that case."
+[[linhas]]
+n = 9
+faz = "Sorts by account."
+porque = "The same list in the same order is quicker to compare with yesterday's."
+
+[arquitetura]
+decisao = "The bank decided to reconcile by account, every day, before opening the next one. Each difference gets a cause, a person responsible and a deadline. A difference with no cause blocks the next wave and resets the count of clean days. The price is processing every account every night and keeping people to investigate."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The comparison does not finish in time.** Compare sums for groups of accounts first, and go down only into the groups that differ.
+
+**The data is not money.** A calculated field, such as a risk score, can have a tolerance declared in advance. A balance cannot.
+
+**The old system has been switched off.** Without the second side, the check becomes one between the balance and the entries of the same system.
+"""
+[[arquitetura.opcoes]]
+nome = "Account by account, every day"
+ganha = "Finds errors that cancel out and accounts that are missing."
+custa = "Daily processing and a team to deal with differences."
+motivo = "Chosen: the tolerance for money is zero."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Totals only"
+ganha = "Runs in seconds."
+custa = "Does not see accounts 2, 3 and 5 in this example."
+motivo = "Turned down as proof; it stays as the first filter."
+[[arquitetura.opcoes]]
+nome = "A sample of accounts"
+ganha = "Cheap, and good at finding defects that reach many people."
+custa = "A wrong account outside the sample goes unseen."
+motivo = "Turned down: each account belongs to a person."
+
+[quebre]
+intro = "**The join that hides.** Someone rewrites the comparison with `JOIN` and `<>`, which seem to say the same thing."
+codigo = '''
+SELECT count(*) AS differences
+FROM old_side o
+JOIN new_side n USING (account)
+WHERE o.balance <> n.balance;
+'''
+ler = """
+The query runs and answers 2. Account 5 has vanished from the report. A plain `JOIN` keeps only accounts present on **both** sides, and the missing account is precisely the one absent from one of them.
+
+The report gets shorter when the migration loses accounts. That is the opposite of what it should do.
+"""
+conserto = '''
+SELECT count(*) AS differences
+FROM old_side o
+FULL JOIN new_side n USING (account)
+WHERE o.balance IS DISTINCT FROM n.balance;
+'''
+porque = "The check has to start from the union of both sides. To trust it, test the check itself: delete an account on purpose in a test environment and see whether the report flags it."
+
+[agora]
+pedido = "The table `entry` says on which day each entry reached each system. The daily cut-off is the end of day 1. Explain the differences: `missing in new`, `entry date` (the entry amount equals the difference and the days do not match) or `investigate`."
+dica = "Use a `LEFT JOIN` with `entry` on the account and on the difference, and a `CASE WHEN`. Deal with the missing account first."
+solucao = '''
+SELECT account,
+       n.balance - o.balance AS difference,
+       CASE WHEN n.balance IS NULL THEN 'missing in new'
+            WHEN e.old_day <> e.new_day THEN 'entry date'
+            ELSE 'investigate' END AS cause
+FROM old_side o
+FULL JOIN new_side n USING (account)
+LEFT JOIN entry e
+       ON e.account = o.account AND e.amount = n.balance - o.balance
+WHERE o.balance IS DISTINCT FROM n.balance
+ORDER BY account;
+'''
+explica = "Account 2 is explained: the entry of 500 fell on day 1 on one side and on day 2 on the other. Explained does not mean accepted: the end-of-day rule has to be the same on both sides. Account 3 still has no cause and blocks the next wave. The query handles one entry per account; with several, add up the amounts before comparing."
+
+[lembrar]
+resumo = "Compare by account, explain each difference and do not move on with one that has no cause."
+[[lembrar.perguntas]]
+p = "Why does an equal total not prove that the systems match?"
+r = "Because errors with opposite signs cancel out, and an account with a zero balance can be missing without changing the sum."
+[[lembrar.perguntas]]
+p = "Why use `FULL JOIN` in the check?"
+r = "Because it keeps the accounts that exist on one side only, which are the ones the migration lost or created by mistake."
+[[lembrar.perguntas]]
+p = "Why does the count of clean days go back to zero after a difference?"
+r = "Because the fix changed the system. The earlier days proved the previous version."
+[[lembrar.perguntas]]
+p = "In an interview: one account shows a difference of one penny. Do you ignore it?"
+r = "No. A penny often points to a different rounding rule, which reaches many accounts. I look for the cause, fix the rule and restart the count."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer, Reed and Clark (1984), End-to-end arguments in system design"
+url = "https://doi.org/10.1145/357401.357402"
+apoia = "The principle that certain guarantees are complete only at the end points; here, a reliable copy does not remove the need for a final check. DOI 10.1145/357401.357402."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: data validation"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "It compares each source row with the target row and uses extra resources on both sides. Read on 26 December 2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 26: Data Integrity"
+url = "https://sre.google/sre-book/data-integrity/"
+apoia = "Out-of-band checks, within and between datastores, to find the error early."
+[[fontes]]
+tipo = "autora"
+texto = "Saúde. Concilie laudos diagnósticos com as solicitações de origem (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/saude-concilie-laudos-diagnosticos-com-as-solicitacoes-de-origem-42o3"
+apoia = "The same idea in another sector: linking each record to its origin and giving an owner to whatever did not match."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "The total balances and hides two differences"
+como = "Illustration. Read the coins on each side. Both add up to 20, but no coin is the same."
+alt = "A level pair of scales; two coins of 10 on the left, one of 15 and one of 5 on the right"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M200 60V206" stroke="#c9a26b" stroke-width="8"/><path d="M150 210H250" stroke="#c9a26b" stroke-width="10" stroke-linecap="round"/><path d="M84 74H316" stroke="#c9a26b" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="66" r="11" fill="#facc15"/><g stroke="#94a3b8" stroke-width="2"><path d="M90 76L46 150M90 76L134 150M310 76L266 150M310 76L354 150"/></g><path d="M38 150H142Q134 178 90 178T38 150Z" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><path d="M258 150H362Q354 178 310 178T258 150Z" fill="#173a30" stroke="#34d399" stroke-width="2"/><g fill="#facc15" stroke="#a16207" stroke-width="2"><circle cx="72" cy="136" r="13"/><circle cx="108" cy="136" r="13"/></g><g stroke-width="2"><circle cx="292" cy="133" r="17" fill="#fb8b8b" stroke="#7f1d1d"/><circle cx="329" cy="139" r="10" fill="#6aaeff" stroke="#1e3a5f"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#14181d"><text x="72" y="141">10</text><text x="108" y="141">10</text><text x="292" y="138">15</text><text x="329" y="144">5</text></g><g font-size="16" text-anchor="middle"><text x="90" y="202" fill="#cbd5e1">old: 20</text><text x="310" y="202" fill="#34d399">new: 20</text><text x="200" y="36" fill="#facc15">the totals match</text><text x="200" y="240" fill="#e6edf3">the accounts do not</text></g><circle class="move" cx="200" cy="66" r="4" fill="#14181d"><animate attributeName="cy" values="66;64;66" dur="2s" repeatCount="indefinite"/></circle></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "agora"
+titulo = "Four places to look for the cause"
+como = "Fishbone. The head is the difference; each bone is a family of causes."
+alt = "Diagram with four causes of a difference: entries on different days, rounding, an account missing from the load and a defect in the rule"
+spec = '''{"type":"fishbone","title":"","represents":"common causes of a difference","effect":"Balances differ","categories":[{"label":"Date","causes":["Uneven cut-off"]},{"label":"Sums","causes":["Rounding"]},{"label":"Load","causes":["Missing account"]},{"label":"Rule","causes":["Fee charged twice"]}]}'''

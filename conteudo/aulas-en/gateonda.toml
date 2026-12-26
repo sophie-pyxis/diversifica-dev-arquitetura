@@ -1,0 +1,195 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Set aside a share of the error budget for the migration alone. Before each wave, add the expected spend to what has already been spent: if it goes over the reserve, the wave waits."
+imagine = """
+A group climbs a trail with a measured amount of water. At each stop, the guide looks at the bottle and at the next stretch. If the stretch needs more water than is left, the group camps there.
+
+Nobody argues about whether they feel like climbing. The sum was agreed at the start, with a clear head. And part of the water is kept for the way back: it does not count for the climb.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, accepts at most 0.05% of failed requests a month on current accounts. That is the error budget, which you already know. The migration received a share of it: **700 failures**. The rest is kept for the month's other surprises.
+
+The new system fails on 0.05% of requests more than the old one, and each wave lasts for 2 million requests. These numbers are invented for the lesson.
+"""
+codigo = '''
+reserve = 700
+spent = 0
+requests, extra_error = 2_000_000, 0.0005
+for wave in [5, 25, 50, 100]:
+    expected = round(requests * wave / 100 * extra_error)
+    if spent + expected > reserve:
+        print(f"{wave}% wave: needs {expected}, {reserve - spent} left. Wait.")
+        break
+    spent += expected
+    print(f"{wave}% wave: spends {expected}, {reserve - spent} left. Go.")
+'''
+pergunta = "Which is the first wave that has to wait: 25%, 50% or 100%?"
+resposta = "The 50% one. It needs 500 failures and only 400 are left. The first two spent 300. The new system did not get worse: the same small error costs more when it reaches more people."
+
+[rodar]
+intro = "Follow `spent` and `expected` on every turn. The decision happens before the wave starts."
+
+[[linhas]]
+n = 1
+faz = "Sets the migration's reserve, in failures."
+porque = "A number agreed in advance takes the decision out of the heat of the moment."
+[[linhas]]
+n = 2
+faz = "Starts with nothing spent."
+porque = "The spend adds up across the waves in the same month."
+[[linhas]]
+n = 3
+faz = "Keeps the requests per wave and the new system's extra error."
+porque = "The error comes from the previous wave, compared with the old system over the same period."
+[[linhas]]
+n = 4
+faz = "Goes through the waves in order."
+porque = "Each wave uses what the previous one taught."
+[[linhas]]
+n = 5
+faz = "Works out how many failures the wave should cause."
+porque = "The spend grows with the share of traffic."
+[[linhas]]
+n = 6
+faz = "Asks whether it fits in what is left."
+porque = "Asking first avoids spending in order to find out."
+[[linhas]]
+n = 7
+faz = "Shows the need, the balance and the decision."
+porque = "Whoever reads it understands the reason without chasing the team."
+[[linhas]]
+n = 8
+faz = "Stops here."
+porque = "The larger waves would need even more."
+[[linhas]]
+n = 9
+faz = "Records the spend of the approved wave."
+porque = "In real life, you enter the measured spend, and not the expected one."
+[[linhas]]
+n = 10
+faz = "Shows the progress."
+porque = "It leaves a history of each decision."
+
+[arquitetura]
+decisao = "The bank decided that a wave goes ahead only when every criterion is met: expected spend within the reserve, the new system's error compared with the old one's, accounts reconciled and the way back rehearsed. A criterion with no measurement counts as not met. If the reserve runs out, the migration stops until the next month or until the defect is fixed. The price is accepting delay and keeping measurements on both sides."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The service target changes.** With a stricter target, the reserve shrinks and the waves need to be smaller.
+
+**Low traffic hides the error.** In a tiny wave, zero failures may be luck. Set a minimum number of requests as well.
+
+**A single error is too serious.** A payment made twice does not fit in a budget. It stops the wave the first time it happens.
+"""
+[[arquitetura.opcoes]]
+nome = "A reserve for the migration and every criterion"
+ganha = "The decision is the same, whoever is on call."
+custa = "Delays, and measurement of both systems."
+motivo = "Chosen: the 0.05% limit is not negotiable."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The calendar only"
+ganha = "A certain date for everyone."
+custa = "Goes ahead with a known defect."
+motivo = "Turned down: a date does not measure errors."
+[[arquitetura.opcoes]]
+nome = "One error limit for the whole service"
+ganha = "A single number that already exists."
+custa = "A small, bad wave gets diluted in the average."
+motivo = "Turned down: it hides the defect, as the next part shows."
+
+[quebre]
+intro = "**The average that approves.** The dashboard shows the error of the whole service, with a limit of 2%. The new system receives 5% of the requests."
+codigo = '''
+old = {"requests": 95_000, "failures": 0}
+new = {"requests": 5_000, "failures": 1_000}
+limit = 0.02
+total = old["requests"] + new["requests"]
+failures = old["failures"] + new["failures"]
+error = failures / total
+print(f"Service error: {error:.1%}")
+print("Can we go ahead?", error <= limit)
+'''
+ler = """
+The dashboard shows 1% and approves. But the new system failed on 1,000 of 5,000 requests, which is 20%. With 100% of the traffic, one request in five would fail.
+
+The sum is right and answers the wrong question. The smaller the wave, the more the average hides.
+"""
+conserto = '''
+old = {"requests": 95_000, "failures": 0}
+new = {"requests": 5_000, "failures": 1_000}
+margin = 0.001
+old_error = old["failures"] / old["requests"]
+new_error = new["failures"] / new["requests"]
+print(f"Old: {old_error:.1%}. New: {new_error:.1%}")
+print("Can we go ahead?", new_error <= old_error + margin)
+'''
+porque = "The new system is compared with the old one, over the same period and with similar requests. The small wave is still useful: it limited the damage to 1% of the total. What was missing was looking inside it."
+
+[agora]
+pedido = "Write the complete criterion for the wave. The results are: accounts reconciled `True`, error compared `True`, enough reserve `True` and way back rehearsed `None`, because nobody measured it. Show what is missing and the decision."
+dica = "`None` is not `False`, but it is not `True` either. Compare with `is True`."
+solucao = '''
+criteria = {
+    "accounts reconciled": True,
+    "error compared": True,
+    "enough reserve": True,
+    "way back rehearsed": None,
+}
+missing = [name for name, result in criteria.items() if result is not True]
+for name in missing:
+    status = "not measured" if criteria[name] is None else "failed"
+    print(f"{name}: {status}")
+print("Decision:", "go" if not missing else "wait")
+'''
+explica = "The wave waits. \"I don't know\" has the same effect as \"no\", because nobody can guarantee the way back. Keeping the two texts separate helps the team: one asks for a fix, the other asks for a measurement."
+
+[lembrar]
+resumo = "Agree the reserve first, compare new with old and treat \"I don't know\" as \"no\"."
+[[lembrar.perguntas]]
+p = "Why set aside a reserve for the migration?"
+r = "So that it does not use up the budget the service needs for the rest of the month, and so that someone answers for that spend."
+[[lembrar.perguntas]]
+p = "Why is the error of the whole service misleading in a small wave?"
+r = "Because requests on the old system are the majority and dilute the failures of the new one."
+[[lembrar.perguntas]]
+p = "What do you do when a criterion was not measured?"
+r = "Wait and measure. An empty criterion is not a criterion that has been met."
+[[lembrar.perguntas]]
+p = "In an interview: the reserve is gone and the board wants to go ahead. What do you do?"
+r = "I show how many people the wave would reach and what is left for the month. Whoever answers for the service can accept the risk in writing, with a deadline. I do not change the limit to fit the date."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Davidovič and Beyer (2018), Canary Analysis Service"
+url = "https://doi.org/10.1145/3194653.3194655"
+apoia = "At Google, automatically comparing the new version with the old one has probably prevented hundreds of serious incidents. DOI 10.1145/3194653.3194655."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 16: Canarying Releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "The example of 20% errors on 5% of the traffic, which becomes 1% overall, and splitting the measures by group."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, appendix B: Example Error Budget Policy"
+url = "https://sre.google/workbook/error-budget-policy/"
+apoia = "An example policy that halts changes when the budget runs out."
+
+[[visuais]]
+id = "trilha"
+secao = "imagine"
+titulo = "The climb depends on the water left, not on the mood"
+como = "Illustration. The bottle is the reserve; the yellow line marks what is left. Each dot on the trail is a wave."
+alt = "A person standing on a mountain trail with four marked dots, next to a bottle half full of water"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><path d="M0 250V206L92 172L164 176L236 118L296 122L366 52L400 70V250Z" fill="#1f5141"/><path d="M24 200L92 172L164 176L236 118L296 122L366 52" fill="none" stroke="#c9a26b" stroke-width="4" stroke-dasharray="10 7"/><path d="M366 52V20l26 9-26 9" fill="#f472b6" stroke="#f472b6" stroke-width="3"/><g fill="#facc15" stroke="#14181d" stroke-width="2"><circle cx="92" cy="172" r="9"/><circle cx="164" cy="176" r="9"/><circle cx="236" cy="118" r="9"/><circle cx="296" cy="122" r="9"/></g><g><circle cx="164" cy="112" r="12" fill="#8a5a35"/><path d="M146 166v-24q0-18 18-18t18 18v24z" fill="#6aaeff"/><rect x="134" y="132" width="13" height="26" rx="4" fill="#c084fc"/></g><g><rect x="28" y="36" width="54" height="104" rx="12" fill="#17202c" stroke="#a9bdd3" stroke-width="3"/><rect x="42" y="24" width="26" height="13" rx="3" fill="#a9bdd3"/><path class="move" d="M33 88H77V126Q77 135 68 135H42Q33 135 33 126Z" fill="#6aaeff"><animateTransform attributeName="transform" type="translate" values="0 0;0 1.5;0 0" dur="2.5s" repeatCount="indefinite"/></path><path d="M24 88H86" stroke="#facc15" stroke-width="3"/></g><g font-size="16"><text x="94" y="82" fill="#facc15">reserve</text><text x="94" y="62" fill="#6aaeff">water left</text><text x="200" y="236" text-anchor="middle" fill="#e6edf3">every stop checks the bottle</text></g></svg>
+'''
+[[visuais]]
+id = "reserva"
+secao = "linhas"
+titulo = "Two waves spend 300; the third would need 500"
+como = "Waterfall. The first bar is the reserve. Each wave takes a part away. The last bar is the balance before the 50% wave."
+alt = "Waterfall that starts at 700 failures, takes away 50 for the 5% wave and 250 for the 25% wave, and ends at 400"
+spec = '''{"type":"waterfall","title":"","represents":"the migration's reserve of failures","steps":[{"label":"Reserve","value":700,"total":true},{"label":"5% wave","value":-50},{"label":"25% wave","value":-250},{"label":"Left","value":400,"total":true}]}'''

@@ -1,0 +1,210 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Se os dois sistemas podem alterar o mesmo dado, copiar nos dois sentidos deixa as telas iguais e o número errado. Prefira um só dono por dado e deixe a cópia andar a partir dele."
+imagine = """
+Duas irmãs organizam uma festa, cada uma com sua cópia da lista de convidados. No mesmo dia, uma risca o Caio e a outra acrescenta a Duda. À noite, elas combinam: "vale a lista mexida por último".
+
+As duas ficam com listas idênticas. Mas a lista que perdeu levou embora uma mudança verdadeira, e ninguém recebe um aviso.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Mercado Ipê é uma cooperativa fictícia com dois sistemas de estoque durante a migração: o antigo atende a loja, o novo atende a entrega. Os dois alteram a mesma quantidade. A restrição: não vender o que não existe.
+
+Havia 10 sacos de arroz. A loja vendeu 3, e o caminhão trouxe 5. A cópia nos dois sentidos usa a regra **vale a última gravação**.
+"""
+codigo = '''
+inicio = 10
+loja = {"qtd": inicio - 3, "hora": 1}
+entrega = {"qtd": inicio + 5, "hora": 2}
+if loja["hora"] > entrega["hora"]:
+    vencedor = loja
+else:
+    vencedor = entrega
+loja, entrega = dict(vencedor), dict(vencedor)
+print("As duas telas iguais?", loja == entrega)
+print("Estoque nas telas:", loja["qtd"])
+print("Estoque de verdade:", inicio - 3 + 5)
+'''
+pergunta = "Depois da cópia, qual quantidade aparece nas duas telas: 7, 12 ou 15?"
+resposta = "Aparece 15. A entrega gravou por último, então o valor dela substituiu o da loja, e a venda de 3 sacos sumiu. O certo é 12. Telas iguais não provam que o dado está certo."
+
+[rodar]
+intro = "Olhe a linha que copia o vencedor para os dois lados. É ali que a venda desaparece, sem erro nenhum."
+
+[[linhas]]
+n = 1
+faz = "Guarda o estoque que os dois sistemas viam."
+porque = "Os dois partiram do mesmo número."
+[[linhas]]
+n = 2
+faz = "A loja vende 3 e grava o resultado na hora 1."
+porque = "Ela grava o valor final, 7, e não a operação \"menos 3\"."
+[[linhas]]
+n = 3
+faz = "A entrega recebe 5 e grava na hora 2."
+porque = "Ela não sabia da venda, porque a cópia ainda não tinha chegado."
+[[linhas]]
+n = 4
+faz = "Compara as horas das duas gravações."
+porque = "Esta é a regra de desempate mais comum."
+[[linhas]]
+n = 5
+faz = "Se a loja fosse a última, ela venceria."
+porque = "A regra escolhe um lado inteiro."
+[[linhas]]
+n = 6
+faz = "Este ramo trata o outro caso."
+porque = "Sempre há um vencedor, então sempre há um perdedor."
+[[linhas]]
+n = 7
+faz = "A entrega vence."
+porque = "Foi a última a gravar."
+[[linhas]]
+n = 8
+faz = "Copia o vencedor para os dois lados."
+porque = "O valor da loja é substituído. Nenhum registro mostra que houve conflito."
+[[linhas]]
+n = 9
+faz = "Compara as telas."
+porque = "Elas são iguais, e isso engana quem só confere se as cópias batem."
+[[linhas]]
+n = 10
+faz = "Mostra o estoque copiado."
+porque = "É o número que a loja vai usar para vender."
+[[linhas]]
+n = 11
+faz = "Refaz a conta com as duas operações."
+porque = "Só dá para saber o certo porque aqui conhecemos o que aconteceu."
+
+[arquitetura]
+decisao = "A cooperativa decidiu que cada produto tem um só sistema dono. O outro lado recebe a cópia e, quando precisa mudar algo, envia um pedido ao dono. A cópia inverte de sentido quando o produto migra. O preço é a dependência: se o dono está fora do ar, o outro lado mostra o estoque e não consegue alterar."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Os lados precisam trabalhar sem conexão.** Uma feira sem internet não pode esperar o dono. Aí o conflito é inevitável e precisa de regra de negócio.
+
+**A operação se soma sem ordem.** Contar visitas aceita somas em qualquer ordem. Estoque com limite zero, não.
+
+**A migração acabou.** Desligue a cópia e a marca de dono.
+"""
+[[arquitetura.opcoes]]
+nome = "Um dono por produto e cópia em um sentido"
+ganha = "Não existe conflito para resolver."
+custa = "O lado que não é dono depende do outro para alterar."
+motivo = "Escolhida: protege a regra de não vender o que não existe."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cópia nos dois sentidos, vale a última gravação"
+ganha = "Os dois lados alteram a qualquer hora."
+custa = "Perde mudanças em silêncio, e o relógio decide quem tem razão."
+motivo = "Recusada: transforma 12 em 15 sem avisar."
+[[arquitetura.opcoes]]
+nome = "Copiar as operações, e não os valores"
+ganha = "\"Menos 3\" e \"mais 5\" chegam a 12 em qualquer ordem."
+custa = "Cada operação precisa ser aplicada uma só vez, e dois lados ainda podem vender o último saco."
+motivo = "Recusada para estoque; serve para contadores."
+
+[quebre]
+intro = "**O eco.** Cada lado reenvia tudo o que recebe, inclusive o que veio do outro. O limite de 6 viagens está aqui só para o programa terminar."
+codigo = '''
+fila = [("A", 5)]
+estoque = {"A": 10, "B": 10}
+viagens = 0
+while fila and viagens < 6:
+    destino, soma = fila.pop(0)
+    estoque[destino] += soma
+    outro = "B" if destino == "A" else "A"
+    fila.append((outro, soma))
+    viagens += 1
+print("Viagens:", viagens, "Ainda na fila:", len(fila))
+print(estoque)
+'''
+ler = """
+Uma entrega de 5 sacos virou 25 em cada lado, e ainda há mensagem na fila. Sem o limite, o programa não pararia. O nome disso é **eco**, ou *loopback*: a mudança volta para quem a criou.
+
+Ninguém errou a conta. Falta à mensagem dizer de onde ela veio.
+"""
+conserto = '''
+fila = [("A", 5, "A")]
+estoque = {"A": 10, "B": 10}
+viagens = 0
+while fila and viagens < 6:
+    destino, soma, origem = fila.pop(0)
+    estoque[destino] += soma
+    outro = "B" if destino == "A" else "A"
+    if outro != origem:
+        fila.append((outro, soma, origem))
+    viagens += 1
+print("Viagens:", viagens, "Ainda na fila:", len(fila))
+print(estoque)
+'''
+porque = "A marca de origem para o eco: a mudança vai ao outro lado e não volta. Ela **não** resolve o conflito da primeira parte. O AWS DMS, por exemplo, tem prevenção de eco e a documentação avisa que não detecta nem resolve conflitos (lida em 26/12/2026)."
+
+[agora]
+pedido = "Refaça o caso do arroz com um só dono. Os pedidos chegam por qualquer lado, mas todos são aplicados pelo dono, em ordem. O dono recusa o que deixaria o estoque negativo. Teste com a venda de 3, a entrega de 5 e uma venda de 20."
+dica = "Percorra uma lista de pedidos com o lado e a quantidade. No fim, a cópia recebe o valor do dono."
+solucao = '''
+dono = {"arroz": "novo"}
+estoque = {"antigo": 10, "novo": 10}
+pedidos = [("antigo", -3), ("novo", 5), ("antigo", -20)]
+quem = dono["arroz"]
+for lado, soma in pedidos:
+    if estoque[quem] + soma < 0:
+        print(f"{lado} pede {soma}: recusado, há {estoque[quem]}")
+        continue
+    estoque[quem] += soma
+    print(f"{lado} pede {soma}: dono fica com {estoque[quem]}")
+copia = "antigo" if quem == "novo" else "novo"
+estoque[copia] = estoque[quem]
+print(estoque)
+'''
+explica = "O resultado é 12, e a venda de 20 é recusada na hora. Só o dono consegue garantir a regra, porque só ele vê todas as mudanças. O modelo aplica um pedido por vez. No sistema real, a comparação e a gravação ficam na mesma transação, e o pedido precisa de um identificador para não ser aplicado duas vezes."
+
+[lembrar]
+resumo = "Copiar nos dois sentidos não decide quem tem razão; um dono decide."
+[[lembrar.perguntas]]
+p = "Por que telas iguais não provam que o dado está certo?"
+r = "Porque a regra de desempate deixa os dois lados com o mesmo valor, mesmo quando descartou uma mudança verdadeira."
+[[lembrar.perguntas]]
+p = "O que a marca de origem resolve e o que ela não resolve?"
+r = "Ela impede que a mudança volte para quem a criou. Não resolve duas alterações diferentes no mesmo dado."
+[[lembrar.perguntas]]
+p = "Quando copiar operações funciona melhor que copiar valores?"
+r = "Quando a ordem não muda o resultado e não há limite a respeitar, como em um contador de visitas."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o diagrama mostra setas nos dois sentidos entre legado e novo. O que você pergunta?"
+r = "Pergunto se a mesma chave pode ser alterada dos dois lados. Se cada chave tem um dono, são dois fluxos de um sentido só. Se não, peço a regra de conflito e quem responde por ela."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray, Helland, O'Neil e Shasha (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "No modelo dos autores, dez vezes mais nós e tráfego dão mil vezes mais travamentos ou reconciliações; uma cópia principal reduz o problema. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: replicação bidirecional e suas limitações"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "Prevenção de eco, falta de detecção de conflito e uso só para dados separados por lado. Lida em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: validação de dados"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "Comparar linha a linha origem e destino para achar diferenças. Lida em 26/12/2026."
+
+[[visuais]]
+id = "listas"
+secao = "imagine"
+titulo = "As duas mudanças se cruzam, e uma delas vai sumir"
+como = "Ilustração. À esquerda, o Caio foi riscado. À direita, a Duda entrou. Cada seta leva a lista inteira para o outro lado."
+alt = "Duas listas de convidados com setas nos dois sentidos; na da esquerda o nome Caio está riscado, na da direita há uma linha nova com Duda"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g stroke-width="3"><rect x="24" y="44" width="136" height="164" rx="8" fill="#f3ead2" stroke="#6aaeff"/><rect x="240" y="44" width="136" height="164" rx="8" fill="#f3ead2" stroke="#f472b6"/></g><g font-size="17" fill="#1d2630"><text x="42" y="76" font-weight="700">Lista</text><text x="258" y="76" font-weight="700">Lista</text><text x="42" y="112">Ana</text><text x="42" y="142">Caio</text><text x="258" y="112">Ana</text><text x="258" y="142">Caio</text><text x="258" y="172" font-weight="700" fill="#9d1f63">+ Duda</text></g><path d="M38 137H84" stroke="#b42318" stroke-width="3"/><g fill="none" stroke-width="3"><path d="M166 104H232" stroke="#6aaeff"/><path d="M234 150H168" stroke="#f472b6"/></g><path d="M228 97v14l10-7z" fill="#6aaeff"/><path d="M172 143v14l-10-7z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M166 104H232"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M234 150H168"/></circle><g font-size="16" text-anchor="middle"><text x="92" y="32" fill="#6aaeff">cópia de uma irmã</text><text x="308" y="32" fill="#f472b6">cópia da outra</text><text x="200" y="236" fill="#facc15">qual lista vale?</text></g></svg>
+'''
+[[visuais]]
+id = "eco"
+secao = "quebre"
+titulo = "Sem marca de origem, a mudança não para de voltar"
+como = "Sequência. Leia de cima para baixo. A mesma soma de 5 vai e volta entre os sistemas."
+alt = "Sequência entre os sistemas A e B: A envia mais 5, B aplica e devolve mais 5, A aplica e envia de novo"
+spec = '''{"type":"sequence","title":"","represents":"o eco entre dois sistemas","width":640,"tipos":{"app":"Estoque","platform":"Réplica"},"participants":[{"id":"a","label":"Sistema A","kind":"app"},{"id":"b","label":"Sistema B","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"+5, a entrega real","kind":"sync"},{"from":"b","to":"a","label":"+5, que veio de A","kind":"sync"},{"from":"a","to":"b","label":"+5, de novo","kind":"sync"},{"from":"b","to":"a","label":"+5, e não para","kind":"sync"}]}'''

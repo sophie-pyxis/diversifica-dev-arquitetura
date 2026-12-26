@@ -1,0 +1,201 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A change takes up the day it goes in and the days when you watch the result. If that window touches a critical day, the change waits. The dates are published months ahead, and not decided the evening before."
+imagine = """
+A florist wants to replace the counter and the till. The work takes a day, and the staff need a few more days to get used to it.
+
+Doing it on the Thursday before Mother's Day looks possible: the shop is not full yet. But the settling-in days fall on the busiest stretch of the year. The problem is not the day of the work. It is what comes right after.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank in Brazil, is planning changes for the end of 2027. Each change needs 4 days of observation. The constraint: nothing may be under observation on the busiest days.
+
+Brazilian law creates predictable peaks. The **13th salary** is an extra month's pay, given in two instalments: by 30 November and by 20 December. Black Friday is a retail date, with no law behind it.
+"""
+codigo = '''
+from datetime import date, timedelta
+
+critical = {
+    date(2027, 11, 26): "Black Friday",
+    date(2027, 11, 30): "13th salary, 1st part",
+    date(2027, 12, 20): "13th salary, 2nd part",
+}
+watch = 4
+for day in [date(2027, 11, 22), date(2027, 12, 1), date(2027, 12, 17)]:
+    window = [day + timedelta(days=n) for n in range(watch + 1)]
+    reasons = [critical[d] for d in window if d in critical]
+    print(day, "go" if not reasons else f"wait: {reasons[0]}")
+'''
+pergunta = "None of the three requested dates is a critical day. How many changes can go ahead: 1, 2 or 3?"
+resposta = "Only 1, the one on 1 December. The one on 22 November would still be under observation on Black Friday, and the one on 17 December, on the day of the second instalment."
+
+[rodar]
+intro = "Look at the `window` list on every turn. That is what gets compared with the critical days."
+
+[[linhas]]
+n = 1
+faz = "Brings in dates and intervals."
+porque = "Adding days by hand goes wrong at the turn of the month."
+[[linhas]]
+n = 3
+faz = "Opens the table of critical days."
+porque = "It is published months ahead and applies to everyone."
+[[linhas]]
+n = 4
+faz = "Black Friday, a peak day for cards."
+porque = "It is a retail custom. The bank confirms the date with the business side."
+[[linhas]]
+n = 5
+faz = "First instalment of the 13th salary."
+porque = "The deadline comes from the official rule: by 30 November."
+[[linhas]]
+n = 6
+faz = "Second instalment."
+porque = "The deadline is 20 December."
+[[linhas]]
+n = 8
+faz = "Sets the days of observation."
+porque = "Some defects only show up after a close or a weekly routine."
+[[linhas]]
+n = 9
+faz = "Goes through the requested dates."
+porque = "These are requests from different teams on the same calendar."
+[[linhas]]
+n = 10
+faz = "Builds the day of the change and the 4 that follow."
+porque = "`watch + 1` includes the day itself."
+[[linhas]]
+n = 11
+faz = "Looks for critical days inside the window."
+porque = "It keeps the reason, so that the answer is more than a \"no\"."
+[[linhas]]
+n = 12
+faz = "Shows the decision."
+porque = "The person knows what to change in the request."
+
+[arquitetura]
+decisao = "Six months ahead, the bank publishes a calendar with three levels. **Frozen**: critical days and the day before, incident fixes only. **With care**: the observation would touch a frozen day, so only small changes with a rehearsed way back go in. **Open**: migration waves. The price is losing weeks of progress and having to negotiate the calendar with every department."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The calendar stops everything.** If nearly every day is critical, changes pile up and go in together. That raises the very risk you wanted to avoid.
+
+**The rule changes.** Payment deadlines come from the law and can change. Someone has to check the official source every year.
+
+**The observation is too short.** If a defect appeared on the sixth day, four days are no longer enough.
+"""
+[[arquitetura.opcoes]]
+nome = "Three levels published in advance"
+ganha = "Protects the peaks and makes the open days clear."
+custa = "Fewer weeks each year and the work of maintaining the calendar."
+motivo = "Chosen: the peaks are predictable."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Stop everything in November and December"
+ganha = "A short rule that everyone understands."
+custa = "Two months of paying for both systems and a queue of changes in January."
+motivo = "Turned down: it swaps many small risks for a large one."
+[[arquitetura.opcoes]]
+nome = "Decide case by case"
+ganha = "No day lost to a rule."
+custa = "Every request becomes an argument, and pressure decides."
+motivo = "Turned down: the evening before, nobody has the calm to assess it."
+
+[quebre]
+intro = "**Only the day of the change.** The approval system compares the requested date with the list, and nothing else."
+codigo = '''
+from datetime import date
+
+critical = [date(2027, 11, 26), date(2027, 11, 30), date(2027, 12, 20)]
+for day in [date(2027, 11, 22), date(2027, 12, 1), date(2027, 12, 17)]:
+    print(day, "wait" if day in critical else "go")
+'''
+ler = """
+All three go ahead. The program runs and follows the list to the letter. The change of 17 December goes in on the Friday, and the team is still looking for defects on Monday the 20th, with traffic at its highest.
+
+If something fails there, two causes are possible at once: the change and the peak.
+"""
+conserto = '''
+from datetime import date, timedelta
+
+critical = [date(2027, 11, 26), date(2027, 11, 30), date(2027, 12, 20)]
+for day in [date(2027, 11, 22), date(2027, 12, 1), date(2027, 12, 17)]:
+    touches = any(day <= peak <= day + timedelta(days=4) for peak in critical)
+    print(day, "wait" if touches else "go")
+'''
+porque = "The question is now whether any critical day falls inside the window. The model treats all critical days as equal and knows nothing about hours. A bank uses the same idea with levels, and with a signed exception for fixing incidents."
+
+[agora]
+pedido = "Brazilian law says monthly wages must be paid by the fifth working day of the following month. Write a function that finds that day in December 2027. Work it out in two ways: counting and not counting Saturday as a working day. There is no national holiday that week."
+dica = "`weekday()` returns 5 for Saturday and 6 for Sunday. Move one day at a time until you have counted five."
+solucao = '''
+from datetime import date, timedelta
+
+def fifth_working_day(year, month, saturday_counts):
+    day, working = date(year, month, 1), 0
+    while True:
+        limit = 6 if saturday_counts else 5
+        if day.weekday() < limit:
+            working += 1
+        if working == 5:
+            return day
+        day += timedelta(days=1)
+
+print("Counting Saturday:", fifth_working_day(2027, 12, True))
+print("Not counting Saturday:", fifth_working_day(2027, 12, False))
+'''
+explica = "It gives 6 or 7 December. The difference is not about programming: it is about the rule, and the payroll or legal department has the answer. Until it arrives, the calendar protects both days. The function also knows nothing about public holidays, which change the result in other months."
+
+[lembrar]
+resumo = "Check the whole window, not only the day, and publish the calendar before anyone needs it."
+[[lembrar.perguntas]]
+p = "Why is the observation part of the window?"
+r = "Because many defects appear after the change. If they appear at the peak, they reach more people and the cause is hard to separate."
+[[lembrar.perguntas]]
+p = "What goes in on a frozen day?"
+r = "Only the fix for an incident in progress, recorded and approved by whoever answers for the service."
+[[lembrar.perguntas]]
+p = "Why not stop everything for two months?"
+r = "Because changes pile up and go in together in January, and running two systems costs money while you wait."
+[[lembrar.perguntas]]
+p = "In an interview: every criterion is green, but tomorrow is payday. Do you start the wave?"
+r = "No. The criteria were measured on ordinary days. I wait for the peak to pass and use what it shows about capacity."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Consolidação das Leis do Trabalho, the labour code (Decree-Law 5,452/1943), art. 459, § 1"
+url = "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html"
+apoia = "Monthly wages paid by the fifth working day of the following month. Updated text from the Chamber of Deputies, in Portuguese, read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Brazilian Ministry of Labour: 13th salary (in Portuguese)"
+url = "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2024/Dezembro/decimo-terceiro-salario-entenda-o-direito-regras-e-prazos-de-pagamento"
+apoia = "First instalment by 30 November and second by 20 December. Read on 26 December 2026."
+[[fontes]]
+tipo = "norma"
+texto = "Central Bank of Brazil, Instrução Normativa BCB 615 (2025), Open Finance API manual (in Portuguese)"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/especialnor/IN615.pdf"
+apoia = "For these APIs, planned downtime is not left out of the availability figure. Giving notice does not erase the stop."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Systems Manager: Change Calendar"
+url = "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-change-calendar.html"
+apoia = "A tool that blocks or allows actions by date. Read on 26 December 2026."
+
+[[visuais]]
+id = "floricultura"
+secao = "imagine"
+titulo = "The day of the work is free; the days after it are not"
+como = "Illustration. The calendar marks the busiest date. The tool waits beside it."
+alt = "A florist's shop with a striped awning and colourful flowers, next to a calendar marked with Mother's Day and a tool"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 212H400V250H0Z" fill="#2a3139"/><rect x="24" y="80" width="212" height="132" fill="#3b444e" stroke="#94a3b8" stroke-width="2"/><g><path d="M18 58H60V88Q39 104 18 88Z" fill="#f472b6"/><path d="M60 58H104V88Q82 104 60 88Z" fill="#f3ead2"/><path d="M104 58H148V88Q126 104 104 88Z" fill="#f472b6"/><path d="M148 58H192V88Q170 104 148 88Z" fill="#f3ead2"/><path d="M192 58H242V88Q217 104 192 88Z" fill="#f472b6"/></g><g stroke="#34d399" stroke-width="4"><path d="M62 180V146M84 180V138M106 180V148M154 180V144M178 180V136M202 180V148"/></g><g><circle cx="62" cy="142" r="11" fill="#fb8b8b"/><circle cx="84" cy="132" r="11" fill="#facc15"/><circle cx="106" cy="144" r="11" fill="#c084fc"/><circle cx="154" cy="140" r="11" fill="#facc15"/><circle cx="178" cy="130" r="11" fill="#fb8b8b"/><circle cx="202" cy="144" r="11" fill="#6aaeff"/></g><path d="M50 178H118L110 212H58ZM142 178H214L206 212H150Z" fill="#8a4b32"/><g><rect x="270" y="70" width="108" height="112" rx="8" fill="#f3ead2" stroke="#8a6d3b" stroke-width="3"/><path d="M270 78q0-8 8-8h92q8 0 8 8v22H270Z" fill="#b42318"/><text x="324" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">MARCH</text><text x="324" y="136" text-anchor="middle" font-size="15" fill="#1d2630">Mother's</text><text x="324" y="160" text-anchor="middle" font-size="15" fill="#1d2630">Day</text></g><g class="move"><path d="M300 206l22-14 7 11-22 14z" fill="#facc15"/><path d="M326 184a11 11 0 1 1 8 16" fill="none" stroke="#a9bdd3" stroke-width="5"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.4s" repeatCount="indefinite"/></g><text x="200" y="36" text-anchor="middle" font-size="17" fill="#facc15">not the day for a new counter</text></svg>
+'''
+[[visuais]]
+id = "mapa"
+secao = "linhas"
+titulo = "Few days are frozen; most stay open"
+como = "Heat map. Each row is a week, Monday to Friday. 3 is frozen, 2 is with care and 1 is open, based on the three dates in the program."
+alt = "Map with five weeks of November and December 2027; the value 3 appears on 25, 26, 29 and 30 November and on 20 December"
+spec = '''{"type":"heatmap","title":"","represents":"the level of each working day","rows":["22 Nov","29 Nov","6 Dec","13 Dec","20 Dec"],"cols":["Mon","Tue","Wed","Thu","Fri"],"values":[[2,2,2,3,3],[3,3,1,1,1],[1,1,1,1,1],[1,1,1,2,2],[3,1,1,1,1]]}'''

@@ -1,0 +1,203 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Turning the traffic back is one thing; turning the data back is another. A way back exists only while the old system receives everything the new one writes. When that copy stops, the point of no return begins."
+imagine = """
+A boat leaves the quay and crosses the river slowly, held by a rope. While the rope is tied, the crew can pull the boat back if something goes wrong.
+
+At some point somebody lets go of the rope. From then on, the only way is to reach the other bank. Nobody should find out in the middle of the river that the rope was already loose, or wonder who released it.
+"""
+
+[preveja]
+intro = """
+**The case.** Rede Aroeira is a fictional network of 40 clinics replacing its booking system. New appointments go into the new system. A **mirror** copies each one back to the old system. The constraint: nobody may arrive at a clinic and find that their appointment has vanished.
+
+The code books three appointments after the cutover. The mirror stops before the last one.
+"""
+codigo = '''
+old = ["a1", "a2"]
+new = list(old)
+mirror = True
+for booking in ["a3", "a4", "a5"]:
+    if booking == "a5":
+        mirror = False
+    new.append(booking)
+    if mirror:
+        old.append(booking)
+lost = [b for b in new if b not in old]
+print("Going back now loses:", lost)
+print("Safe to go back?", len(lost) == 0)
+'''
+pergunta = "If the network goes back to the old system now, how many appointments vanish: none, 1 or 3?"
+resposta = "One vanishes: `a5`. The mirror copied `a3` and `a4`. With no mirror at all, the three would vanish. The number grows with every appointment booked after the mirror stops."
+
+[rodar]
+intro = "Compare the lists `old` and `new` on every turn. They grow together until the mirror stops."
+
+[[linhas]]
+n = 1
+faz = "Creates the diary of the old system."
+porque = "These are the appointments booked before the cutover."
+[[linhas]]
+n = 2
+faz = "Copies the diary to the new system."
+porque = "The new system starts with the whole history."
+[[linhas]]
+n = 3
+faz = "Turns on the mirror from the new system to the old one."
+porque = "It is the rope on the boat: it keeps the way back."
+[[linhas]]
+n = 4
+faz = "Goes through three appointments booked after the cutover."
+porque = "This data is born in the new system only."
+[[linhas]]
+n = 5
+faz = "Looks for the moment when the mirror stops."
+porque = "In real life it can be a defect or a decision."
+[[linhas]]
+n = 6
+faz = "Turns the mirror off."
+porque = "The point of no return begins here, even if nobody announced it."
+[[linhas]]
+n = 7
+faz = "Writes the appointment to the new system."
+porque = "It owns the diary after the cutover."
+[[linhas]]
+n = 8
+faz = "Checks whether the mirror is on."
+porque = "The copy depends on the mirror, not on the traffic."
+[[linhas]]
+n = 9
+faz = "Copies the appointment to the old system."
+porque = "Only then does the old system stay ready to take over."
+[[linhas]]
+n = 10
+faz = "Lists what exists in the new system and is missing from the old one."
+porque = "This is the question that decides whether you can go back."
+[[linhas]]
+n = 11
+faz = "Shows what going back would lose."
+porque = "A list with names lets someone call those people."
+[[linhas]]
+n = 12
+faz = "Answers whether going back is safe."
+porque = "The answer comes from the data, and not from an opinion."
+
+[arquitetura]
+decisao = "The network decided to keep the mirror on for 30 days after the last clinic, to rehearse the way back in one real clinic before going wider, and to name the person who authorises the point of no return. The rope is released only after 30 days of matching records and an approved rehearsal. The price is paying for the old system for one more month and keeping a copy that nobody sees working until it is needed."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The old system cannot store the new data.** If the new system creates a field that the old one lacks, the mirror loses information. The way back is no longer complete, and that has to be said.
+
+**The defect is smaller than the way back.** Fixing it and moving on, known as **roll forward**, may affect fewer people.
+
+**The copy back fails often.** A mirror without an alarm offers a safety that does not exist.
+"""
+[[arquitetura.opcoes]]
+nome = "A mirror back, with a deadline and an owner"
+ganha = "Going back preserves the appointments booked after the cutover."
+custa = "One more month of the old system and a copy to watch."
+motivo = "Chosen: it protects people who booked and has an end date."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only a switch that returns the traffic"
+ganha = "Ready in a day, and changes the route in seconds."
+custa = "Everything written to the new system disappears from the old screens."
+motivo = "Turned down: the route goes back and the diary does not."
+[[arquitetura.opcoes]]
+nome = "A mirror with no end date"
+ganha = "Going back seems possible for ever."
+custa = "Two systems paid for and tested with no deadline."
+motivo = "Turned down: the cost grows and the shutdown never arrives."
+
+[quebre]
+intro = "**\"We have a way back, it is a switch.\"** This sentence appears in many plans. Look at the reception screen after the switch goes back."
+codigo = '''
+diary = {"old": ["a1"], "new": ["a1"]}
+route = "new"
+diary[route].append("a2")
+route = "old"
+print("Route:", route)
+print("Reception sees:", diary[route])
+'''
+ler = """
+No error appears, and the route went back as the plan promised. But reception sees only `a1`. The person with `a2` has a confirmation and no appointment.
+
+The switch undoes the **route**. It neither undoes nor copies the **writes** made while the new system was in charge.
+"""
+conserto = '''
+diary = {"old": ["a1"], "new": ["a1"]}
+mirror_queue = []
+route = "new"
+diary[route].append("a2")
+mirror_queue.append("a2")
+for booking in mirror_queue:
+    if booking not in diary["old"]:
+        diary["old"].append(booking)
+route = "old"
+print("Route:", route)
+print("Reception sees:", diary[route])
+'''
+porque = "The order matters: first the old system receives everything in the queue, then the route changes. The `if` lets you repeat the copy without duplicating. In practice, writes pause for a moment while the queue empties. The model does not show that pause, nor a failure in the middle of the copy."
+
+[agora]
+pedido = "The target is to be back within 15 minutes. The team takes 4 minutes to notice the defect and 3 to decide. There are 3,600 writes in the mirror queue, which copies 8 per second. Changing the route takes 1 minute. Is the target met? And if the queue is copied at 16 per second?"
+dica = "Add up the four parts in minutes. The queue takes `writes / speed / 60` minutes."
+solucao = '''
+notice, decide, switch = 4, 3, 1
+queue = 3_600
+target = 15
+for per_second in [8, 16]:
+    copying = queue / per_second / 60
+    total = notice + decide + copying + switch
+    print(f"{per_second} per second: {total} minutes. Met? {total <= target}")
+'''
+explica = "At 8 per second, going back takes 15.5 minutes and misses the target. At 16, it takes 11.75. Changing the route is the smallest part. Noticing, deciding and copying take almost all the time, which is why the rehearsal measures all four parts."
+
+[lembrar]
+resumo = "The route goes back with a switch; the data goes back only if someone copied it."
+[[lembrar.perguntas]]
+p = "What marks the point of no return?"
+r = "The moment when the old system stops receiving what the new one writes. From then on, going back loses data."
+[[lembrar.perguntas]]
+p = "What is the difference between rolling back and rolling forward?"
+r = "Rolling back returns the service to the old system. Rolling forward fixes the defect in the new one, without changing system."
+[[lembrar.perguntas]]
+p = "Why rehearse a way back that may never be used?"
+r = "Because the rehearsal shows the real time and finds the copy that does not work. Without a rehearsal, the way back is an assumption."
+[[lembrar.perguntas]]
+p = "In an interview: who decides the point of no return?"
+r = "A person named before the cutover, with written criteria: days of matching records, an approved rehearsal and an up-to-date mirror. The decision is recorded in an ADR."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Elmore, Das, Agrawal and El Abbadi (2011), Zephyr: live migration in shared nothing databases for elastic cloud platforms"
+url = "https://doi.org/10.1145/1989323.1989356"
+apoia = "A published technique for moving a live database with no unavailability and few or no aborted transactions. DOI 10.1145/1989323.1989356."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Cloud Adoption Framework: migration execution"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/execution-cutover"
+apoia = "Checking readiness before cutover and keeping the source available during the fallback period. Read on 26 December 2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "Going back as a change of route to the old version."
+
+[[visuais]]
+id = "barco"
+secao = "imagine"
+titulo = "While the rope is tied, the boat can go back"
+como = "Illustration. The quay on the left is the old system; the green bank is the new one. The yellow rope is the mirror."
+alt = "A pink boat in the middle of a river, tied by a yellow rope to a stone quay on the left, with a green bank on the right"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><rect y="164" width="400" height="86" fill="#17405a"/><path d="M0 140H92V250H0Z" fill="#5b4a3a"/><path d="M0 140H92" stroke="#c9a26b" stroke-width="6"/><path d="M318 140H400V250H318Z" fill="#1f5141"/><path d="M318 140H400" stroke="#34d399" stroke-width="6"/><rect x="66" y="116" width="12" height="26" fill="#94a3b8"/><path d="M72 124Q120 176 168 150" fill="none" stroke="#facc15" stroke-width="4"/><g class="move"><path d="M160 150H268L248 182H180Z" fill="#f472b6"/><path d="M212 150V78" stroke="#e6edf3" stroke-width="5"/><path d="M218 84L258 138H218Z" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;5 3;0 0" dur="3.5s" repeatCount="indefinite"/></g><path d="M20 212q15-10 30 0t30 0M120 212q15-10 30 0t30 0t30 0t30 0" fill="none" stroke="#6aaeff" stroke-width="3"/><g fill="#e6edf3" font-size="16"><text x="10" y="34">old system</text><text x="390" y="34" text-anchor="end">new system</text></g><g font-size="16" text-anchor="middle"><text x="116" y="112" fill="#facc15">mirror</text><text x="200" y="238" fill="#a9b7c6">no rope, no way back</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "There is an arrow back only before the mirror is turned off"
+como = "States. Follow the arrows. No arrow leads backwards from the \"New, no way back\" box."
+alt = "Four states: old only becomes new with mirror at the cutover and can go back; from new with mirror, releasing leads to new with no way back, and switching off leads to old system off"
+spec = '''{"type":"state","title":"","represents":"the phases of the cutover","states":[{"id":"a","label":"Old only","col":0,"row":0,"initial":true},{"id":"e","label":"New with mirror","col":1,"row":0},{"id":"s","label":"New, no way back","col":1,"row":1},{"id":"f","label":"Old system off","col":0,"row":1}],"transitions":[{"from":"a","to":"e","label":"cut over"},{"from":"e","to":"a","label":"go back"},{"from":"e","to":"s","label":"release"},{"from":"s","to":"f","label":"switch off"}]}'''

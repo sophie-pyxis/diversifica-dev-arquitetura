@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "During the migration, the same customer has rows in both systems. A single view chooses, for each customer and each day, which system's row counts. That way the report does not change while customers change side."
+imagine = """
+A league changes its record book halfway through the season. The old book has rounds 1 and 2; the new one starts at round 3. To be safe, someone copied the earlier rounds into the new book as well.
+
+Whoever adds up both books in full counts goals twice. The right table uses a dividing line: up to round 2 the old book counts, and from round 3 onwards the new one does.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE route (customer INTEGER, cutover INTEGER);
+INSERT INTO route VALUES (1, 3), (2, 999);
+CREATE TABLE old_side (customer INTEGER, day INTEGER, litres INTEGER);
+INSERT INTO old_side VALUES (1, 1, 10), (1, 2, 10), (1, 3, 10), (2, 1, 20), (2, 2, 20), (2, 3, 20);
+CREATE TABLE new_side (customer INTEGER, day INTEGER, litres INTEGER);
+INSERT INTO new_side VALUES (1, 1, 10), (1, 2, 10), (1, 3, 10), (2, 3, 20);
+'''
+
+[preveja]
+intro = """
+**The case.** Fonte Clara, a fictional water company, migrates customers little by little. The board looks at consumption every day. The constraint: the dashboard must not change because of the migration.
+
+The `route` table keeps the day each customer moved to the new system. Customer 1 moved on day 3. Customer 2 has not moved yet, which is why it has day 999. The new system also holds the copied history of customer 1 and a shadow test for customer 2.
+"""
+codigo = '''
+CREATE VIEW consumption AS
+SELECT o.customer, o.day, o.litres, 'old' AS origin
+FROM old_side o JOIN route r USING (customer)
+WHERE o.day < r.cutover
+UNION ALL
+SELECT n.customer, n.day, n.litres, 'new' AS origin
+FROM new_side n JOIN route r USING (customer)
+WHERE n.day >= r.cutover;
+SELECT origin, count(*) AS "rows", sum(litres) AS litres
+FROM consumption
+GROUP BY origin
+ORDER BY origin DESC;
+'''
+pergunta = "Customer 1 used 10 litres a day and customer 2 used 20, for three days. The right total is 90. How many litres come from the new system: 10, 30 or 50?"
+resposta = "Ten do: only day 3 of customer 1. The other rows in the new system are copied history or a shadow test, and the view leaves them out. The remaining 80 come from the old system."
+
+[rodar]
+intro = "Add up the litres on the two lines of the result. They come to 90, the true total, even with repeated data in the tables."
+
+[[linhas]]
+n = 1
+faz = "Creates a view, a named query that you use like a table."
+porque = "The dashboard points at it and does not need to know that there are two systems."
+[[linhas]]
+n = 2
+faz = "Takes the rows from the old system and marks the origin."
+porque = "The origin mark lets you investigate and prove where each number came from."
+[[linhas]]
+n = 3
+faz = "Joins with the routing table."
+porque = "The day of the cutover differs from customer to customer."
+[[linhas]]
+n = 4
+faz = "Keeps the days before the cutover."
+porque = "After the cutover, the old system only receives a mirror."
+[[linhas]]
+n = 5
+faz = "Stacks it with the second part."
+porque = "`UNION ALL` does not remove equal rows. The two parts already do not overlap because of the filters."
+[[linhas]]
+n = 6
+faz = "Takes the rows from the new system, with the other mark."
+porque = "The columns need to be in the same order in both parts."
+[[linhas]]
+n = 7
+faz = "Joins with the same routing table."
+porque = "Using the same route on both sides avoids gaps and repetition."
+[[linhas]]
+n = 8
+faz = "Keeps the days from the cutover onwards."
+porque = "The `>=` sign completes the `<` in the other part: every day falls on one side only."
+[[linhas]]
+n = 9
+faz = "Counts the rows and adds up the litres by origin."
+porque = "It is the check that shows how far the migration has got."
+[[linhas]]
+n = 10
+faz = "Reads from the view."
+porque = "The dashboard's query has not changed."
+[[linhas]]
+n = 11
+faz = "Groups by system."
+porque = "It separates what each one contributed."
+[[linhas]]
+n = 12
+faz = "Sorts the result."
+porque = "It keeps the output the same on every run."
+
+[arquitetura]
+decisao = "The company decided to keep a single view, with the origin marked on each row and the choice made by the routing table, the same one operations use. Shadow data and the initial load are stored and kept out of the figures. The price is one more join in every query and the discipline of updating the route at the very moment of the cutover."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The two sides measure different things.** If the new system counts litres and the old one counts cubic metres, converting comes before combining.
+
+**A customer goes back to the old system.** A single cutover day does not describe a move there and back. The route needs to keep periods, with a start and an end.
+
+**The migration is over.** Copy the chosen history into a table and remove the view. It is part of the building work, not of the house.
+"""
+[[arquitetura.opcoes]]
+nome = "One view, with the origin chosen by the route"
+ganha = "The dashboard does not change and every number has an origin."
+custa = "A heavier query and a route that is always up to date."
+motivo = "Chosen: the board keeps a single number."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Two dashboards, one per system"
+ganha = "Ready the same day."
+custa = "Each person adds up in their own way, and the totals disagree."
+motivo = "Turned down: there is no longer a single number."
+[[arquitetura.opcoes]]
+nome = "Wait for the end of the migration"
+ganha = "No temporary code."
+custa = "Months without a reliable report."
+motivo = "Turned down: consumption is looked at every day."
+
+[quebre]
+intro = "**Adding everything up.** In a hurry, someone stacks both tables in full."
+codigo = '''
+SELECT sum(litres) AS total
+FROM (
+  SELECT * FROM old_side
+  UNION ALL
+  SELECT * FROM new_side
+);
+'''
+ler = """
+The result is 140, and the right answer is 90. The extra 50 litres are the copied history of customer 1, counted twice, and the shadow test for customer 2.
+
+On a dashboard, this shows up as "consumption grew 56% in the week of the migration", and someone may decide something because of it.
+"""
+conserto = '''
+SELECT sum(litres) AS total
+FROM (
+  SELECT o.* FROM old_side o JOIN route r USING (customer) WHERE o.day < r.cutover
+  UNION ALL
+  SELECT n.* FROM new_side n JOIN route r USING (customer) WHERE n.day >= r.cutover
+);
+'''
+porque = "Changing `UNION ALL` to `UNION` seems to solve it, because it removes equal rows. But it works only if both sides have identical values. With one litre of difference, the row would count twice again, and two records that really are equal would become one."
+
+[agora]
+pedido = "Migrate customer 2 on day 3, without touching the view. Then show the litres by origin and a check: how many pairs of customer and day appear more than once."
+dica = "Change customer 2's row in `route` with `UPDATE`. For the check, group by customer and day and use `HAVING count(*) > 1` inside another query."
+solucao = '''
+CREATE VIEW consumption AS
+SELECT o.customer, o.day, o.litres, 'old' AS origin
+FROM old_side o JOIN route r USING (customer)
+WHERE o.day < r.cutover
+UNION ALL
+SELECT n.customer, n.day, n.litres, 'new' AS origin
+FROM new_side n JOIN route r USING (customer)
+WHERE n.day >= r.cutover;
+UPDATE route SET cutover = 3 WHERE customer = 2;
+SELECT origin, sum(litres) AS litres FROM consumption GROUP BY origin ORDER BY origin DESC;
+SELECT count(*) AS repeated
+FROM (SELECT customer, day FROM consumption GROUP BY customer, day HAVING count(*) > 1);
+'''
+explica = "The new system goes from 10 to 30 litres, the old one falls to 60 and the total is still 90. Changing one row in the route changed the origin of the data without touching the dashboard. The check finds no repeats. The other half is still missing: looking for days that vanished, by comparing with the list of expected days."
+
+[lembrar]
+resumo = "Store everything with its origin mark and let the route say which row counts."
+[[lembrar.perguntas]]
+p = "Why must the initial load stay out of the sum?"
+r = "Because it repeats, in the new system, rows that already exist in the old one."
+[[lembrar.perguntas]]
+p = "Why use `<` on one side and `>=` on the other?"
+r = "So that each day falls on exactly one side. Two signs that include equality would count the cutover day twice."
+[[lembrar.perguntas]]
+p = "What do you do with shadow data?"
+r = "Store it with its own mark, for comparison, and keep it out of any business figure."
+[[lembrar.perguntas]]
+p = "In an interview: the dashboard shows a jump in customers on the day of the cutover. What do you check first?"
+r = "Whether the initial load was read as new customers. I compare the count by origin and look for the same customer on both sides on the same date."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lenzerini (2002), Data integration: a theoretical perspective"
+url = "https://doi.org/10.1145/543613.543644"
+apoia = "The problem of combining data from different sources and offering a unified view, with sources that may disagree. DOI 10.1145/543613.543644."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2022), Transitional Architecture"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html"
+apoia = "During the replacement there are pieces that will not be part of the destination and will be thrown away on purpose."
+
+[[visuais]]
+id = "placar"
+secao = "imagine"
+titulo = "Each round counts in one book only"
+como = "Illustration. The yellow dashes are the cutover. The ✓ mark shows the rounds that count; the faded ones exist but do not enter the sum."
+alt = "Two football scoreboards separated by a yellow line; the left one counts for rounds 1 and 2, the right one for rounds 3 and 4"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><rect y="196" width="400" height="54" fill="#1f5141"/><path d="M0 222H400" stroke="#34d399" stroke-width="2" stroke-dasharray="14 10"/><g stroke-width="3"><rect x="22" y="58" width="150" height="112" rx="6" fill="#f3ead2" stroke="#94a3b8"/><rect x="228" y="58" width="150" height="112" rx="6" fill="#f3ead2" stroke="#34d399"/></g><g stroke="#64748b" stroke-width="6"><path d="M46 170V196M148 170V196M252 170V196M354 170V196"/></g><g font-size="16" fill="#1d2630" text-anchor="middle"><text x="97" y="84" font-weight="700">Old</text><text x="303" y="84" font-weight="700">New</text><text x="97" y="116">1 ✓   2 ✓</text><text x="97" y="148" fill="#9aa5b1">3   4</text><text x="303" y="116" fill="#9aa5b1">1   2</text><text x="303" y="148">3 ✓   4 ✓</text></g><path d="M200 48V178" stroke="#facc15" stroke-width="4" stroke-dasharray="8 6"/><text x="200" y="34" text-anchor="middle" font-size="17" fill="#facc15">the cutover</text><g class="move"><circle cx="60" cy="222" r="12" fill="#e6edf3" stroke="#14181d" stroke-width="2"/><path d="M60 215l6 5-2 7h-8l-2-7z" fill="#14181d"/><animateTransform attributeName="transform" type="translate" values="0 0;280 0;0 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "The dashboard reads one view, and the route chooses the origin"
+como = "Flow. Read from top to bottom. Both origins reach the view, and the route says which row counts."
+alt = "Flow in which the old and new systems feed a single view, the routing table gives the cutover day and the dashboard reads from the view"
+spec = '''{"title":"","represents":"the path of the data to the dashboard","layout":"flow","tipos":{"source":"Origin","gold":"Query","ingestion":"Rule","consumer":"Use"},"nodes":[{"id":"a","label":"Old system","sub":"before cutover","kind":"source","col":0,"icon":false},{"id":"n","label":"New system","sub":"from cutover on","kind":"source","col":0,"icon":false},{"id":"v","label":"Single view","sub":"one row per day","kind":"gold","col":1,"focus":true,"icon":false},{"id":"r","label":"Routes","sub":"cutover day","kind":"ingestion","col":1,"icon":false},{"id":"p","label":"Dashboard","sub":"a single number","kind":"consumer","col":2,"icon":false}],"edges":[{"from":"a","to":"v","label":"sends"},{"from":"n","to":"v","label":"sends"},{"from":"r","to":"v","label":"sets"},{"from":"v","to":"p","label":"supplies"}]}'''

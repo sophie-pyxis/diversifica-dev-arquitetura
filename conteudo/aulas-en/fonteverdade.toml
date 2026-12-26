@@ -1,0 +1,216 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "During the migration, only one system may write each customer's data. A routing table says which one, and the other side keeps a copy."
+imagine = """
+A library is moving to a new building little by little. Each book has a single loan card. While the card is in building A, only building A can lend that book. Once the card moves to B, A no longer can.
+
+There is a list at the door: "Ana's card is in A, Bia's card is in B". If each desk trusted its own memory, two desks would record different loans for the same book.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank replacing its accounts system. You already know how requests are diverted. The question now is a different one: **who owns each customer's balance today?** The system that owns it is the **source of truth**. The constraint: no deposit may be lost.
+
+The `routes` table keeps the owner and the version of the route. The version goes up every time the owner changes.
+"""
+codigo = '''
+routes = {"ana": ("old", 1), "bia": ("new", 2)}
+balances = {"old": {"ana": 100, "bia": 80}, "new": {"ana": 100, "bia": 80}}
+
+def deposit(system, customer, amount):
+    owner, version = routes[customer]
+    if system != owner:
+        return f"{system} refuses: {customer} belongs to {owner} since route {version}"
+    balances[owner][customer] += amount
+    return f"{system} writes: {customer} has {balances[owner][customer]}"
+
+print(deposit("new", "bia", 20))
+print(deposit("old", "bia", 5))
+print(deposit("old", "ana", 30))
+print("Ana in the new system's copy:", balances["new"]["ana"])
+'''
+pergunta = "The last line reads Ana's balance from the system that does not own it. Does it show 100 or 130?"
+resposta = "It shows 100. The deposit went to the old system, which owns Ana's data, and the copy in the new one has not received the change yet. Reading from the copy would show Ana a balance without the deposit she has made a moment ago."
+
+[rodar]
+intro = "Watch the `balances` box after each deposit. Only one side changes at a time. The second call changes nothing: it is refused."
+
+[[linhas]]
+n = 1
+faz = "Keeps each customer's owner and the version of the route."
+porque = "The truth is decided per customer, and not for the whole table. That way Ana and Bia can be in different phases."
+[[linhas]]
+n = 2
+faz = "Creates the balance of both customers in both systems."
+porque = "Both sides hold the data, but only one of them counts. The other is a copy."
+[[linhas]]
+n = 4
+faz = "Defines the deposit, which receives the system where the request arrived."
+porque = "Every write request goes through the same rule."
+[[linhas]]
+n = 5
+faz = "Reads the owner and the version of the customer's route."
+porque = "No system decides on its own that it is the owner."
+[[linhas]]
+n = 6
+faz = "Checks whether the request reached the wrong side."
+porque = "This comparison is what prevents two owners."
+[[linhas]]
+n = 7
+faz = "Refuses and says who the owner is."
+porque = "Refusing is safer than writing in the wrong place and repairing it later."
+[[linhas]]
+n = 8
+faz = "Adds the amount to the owner's balance."
+porque = "The copy is not changed here. It changes later, through replication."
+[[linhas]]
+n = 9
+faz = "Returns the confirmation."
+porque = "The number comes from the owner, so it already includes the deposit."
+[[linhas]]
+n = 11
+faz = "Deposits 20 for Bia in the new system."
+porque = "The new system owns her data: the write goes through."
+[[linhas]]
+n = 12
+faz = "Tries to deposit 5 for Bia in the old system."
+porque = "It simulates a channel that did not hear about the change. The rule stops it."
+[[linhas]]
+n = 13
+faz = "Deposits 30 for Ana in the old system."
+porque = "She has not migrated yet."
+[[linhas]]
+n = 14
+faz = "Shows Ana's balance in the copy."
+porque = "A copy can be behind. Whoever reads from it needs to know that."
+
+[arquitetura]
+decisao = "The bank decided that a single system writes each customer's data, with a versioned routing table that everyone consults. The other system receives a copy in one direction only. A balance read right after a write comes from the owner. The price is running the routing table, which must always be available, and accepting a moment without writes for the customer who is changing owner."
+validade = """
+Review the decision if one of these conditions appears:
+
+**You cannot separate by customer.** A transfer between a customer on the old system and one on the new system touches two owners. It needs its own design, such as a saga with compensation.
+
+**The routing table has become a single point of failure.** If it goes down and nobody can write, the protection has cost you availability.
+
+**The migration is over.** With one system left, the table has no purpose and should be removed.
+"""
+[[arquitetura.opcoes]]
+nome = "One owner per customer, with a routing table"
+ganha = "There are never two right values, and each customer migrates in their own time."
+custa = "One more critical piece and a short pause at the switch."
+motivo = "Chosen: it respects the rule that no deposit is lost."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The application writes to both systems"
+ganha = "Both sides always seem up to date."
+custa = "If one of the writes fails, the sides disagree and nobody knows which one counts."
+motivo = "Turned down: it is the dual write problem, now with money."
+[[arquitetura.opcoes]]
+nome = "The old system owns everything until the last day"
+ganha = "A single rule, with no routing table."
+custa = "The new system only proves it can write on the day of the full switch."
+motivo = "Turned down: it puts all the write risk on one date."
+
+[quebre]
+intro = "**The remembered route.** To save time, a channel keeps its own copy of the routing table. Bia changes owner, but the channel does not know."
+codigo = '''
+routes = {"bia": "old"}
+channel_route = dict(routes)
+balances = {"old": {"bia": 80}, "new": {"bia": 80}}
+routes["bia"] = "new"
+target = channel_route["bia"]
+balances[target]["bia"] += 20
+print("Channel wrote to", target)
+print("Balance that counts:", balances[routes["bia"]]["bia"])
+'''
+ler = """
+There is no error message. The channel wrote to the old system, but the one that counts now is the new system, which shows 80. The deposit of 20 exists somewhere and does not appear for Bia.
+
+The routing table was right. The defect was deciding with an old copy of it, and the old system accepting the write.
+"""
+conserto = '''
+routes = {"bia": ("old", 1)}
+channel_route = dict(routes)
+balances = {"old": {"bia": 80}, "new": {"bia": 80}}
+routes["bia"] = ("new", 2)
+if channel_route["bia"] != routes["bia"]:
+    print("Old route refused. The channel fetches the new one.")
+    channel_route = dict(routes)
+target, version = channel_route["bia"]
+balances[target]["bia"] += 20
+print("Balance that counts:", balances["new"]["bia"])
+'''
+porque = "The request carries the version of the route, and whoever receives the write compares it before writing. In a real bank, the comparison and the write must happen in the same transaction. The model shows one request at a time and does not reproduce two requests competing for that instant."
+
+[agora]
+pedido = "Always reading from the owner overloads the old system. Create the function `where_to_read`: it uses the copy only when the copy has already received that customer's last write. Test it with Ana, who wrote at event 7, and with Caio, who wrote at event 3. The copy is at event 5."
+dica = "Compare two numbers: the event of the customer's last write and the last event the copy has applied."
+solucao = '''
+copy_applied = 5
+last_write = {"ana": 7, "caio": 3}
+
+def where_to_read(customer):
+    if last_write[customer] <= copy_applied:
+        return "copy"
+    return "owner"
+
+for customer in ["ana", "caio"]:
+    print(customer, "reads from the", where_to_read(customer))
+copy_applied = 7
+print("After replication: ana reads from the", where_to_read("ana"))
+'''
+explica = "Caio can use the copy, because his write has already arrived there. Ana reads from the owner until the copy reaches event 7. The guarantee covers the customer's own writes. A change made by someone else to the same account can still take a while to appear."
+
+[lembrar]
+resumo = "One owner per customer at any moment, a table that says who it is, and copies in one direction only."
+[[lembrar.perguntas]]
+p = "Why is the source of truth defined per customer, and not per table?"
+r = "Because the migration moves in groups. The same table holds customers who have migrated and customers who have not."
+[[lembrar.perguntas]]
+p = "What does the version of the route prevent?"
+r = "A request decided with an old route from being written to the system that is no longer the owner."
+[[lembrar.perguntas]]
+p = "If both systems hold the data, why not let both write?"
+r = "Two writes can happen at the same time, fail halfway or arrive in different orders. After that, neither side knows which value is right."
+[[lembrar.perguntas]]
+p = "In an interview: a customer makes a deposit and does not see the money on the screen. Where do you start?"
+r = "I ask where the screen reads from. If it is the copy, I measure how far behind it is and read from the owner right after a write. Then I check in the routing table who the owner was at that moment."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray, Helland, O'Neil and Shasha (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "When any node updates any data, conflicts grow sharply with scale; having a primary copy reduces the problem. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: ongoing and bidirectional replication"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "The recommendation that data changed on one side is never changed on the other. Read on 26 December 2026."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn and Lewis (2022), Revert to Source"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/revert-to-source.html"
+apoia = "How to look for the true origin of data before copying what the legacy system offers."
+[[fontes]]
+tipo = "autora"
+texto = "BIAN. O que fazer quando dois domínios precisam do mesmo dado (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/bian-o-que-fazer-quando-dois-dominios-precisam-do-mesmo-dado-j0o"
+apoia = "Separating who has authority over the data from who only uses it."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "The card is in one building only, and the list at the door says which"
+como = "Illustration. The yellow card is the right to write. It crosses from one building to the other and is never in both."
+alt = "Two library buildings, A in grey and B in green, with a list between them saying where Ana's and Bia's cards are; one card moves from building A to building B"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 226H400" stroke="#64748b" stroke-width="3"/><g stroke-width="2.5"><path d="M20 96L85 58L150 96Z" fill="#3b444e" stroke="#94a3b8"/><rect x="28" y="96" width="114" height="130" fill="#2a3139" stroke="#94a3b8"/><path d="M250 96L315 58L380 96Z" fill="#1f5141" stroke="#34d399"/><rect x="258" y="96" width="114" height="130" fill="#173a30" stroke="#34d399"/></g><g stroke="#8a5a35" stroke-width="6"><path d="M40 168H130M270 168H360"/></g><g><rect x="46" y="134" width="12" height="31" fill="#6aaeff"/><rect x="61" y="140" width="10" height="25" fill="#f472b6"/><rect x="74" y="130" width="13" height="35" fill="#facc15"/><rect x="276" y="136" width="12" height="29" fill="#c084fc"/><rect x="291" y="130" width="11" height="35" fill="#6aaeff"/></g><g fill="#e6edf3" font-size="16" text-anchor="middle"><text x="85" y="118">Building A</text><text x="315" y="118">Building B</text></g><rect x="158" y="112" width="84" height="104" rx="6" fill="#f3ead2" stroke="#8a6d3b" stroke-width="3"/><g fill="#1d2630" font-size="15" text-anchor="middle"><text x="200" y="134" font-weight="700">List</text><text x="200" y="162">Ana ← A</text><text x="200" y="190">Bia → B</text></g><rect class="move" x="88" y="188" width="34" height="22" rx="3" fill="#f3ead2" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;190 0;190 0" keyTimes="0;.2;.7;1" dur="4.5s" repeatCount="indefinite"/></rect><text x="200" y="36" text-anchor="middle" font-size="17" fill="#facc15">one card, one place</text></svg>
+'''
+[[visuais]]
+id = "fases"
+secao = "linhas"
+titulo = "In each phase, only one side writes"
+como = "Matrix. Read along each row. \"Writes\" marks the customer's owner in that phase; \"copies\" marks the side that only receives."
+alt = "Matrix with four phases: in shadow and reading, the old system writes and the new one copies; after cutover, the new one writes and the old one copies; at the end only the new one writes"
+spec = '''{"type":"matrix","title":"","represents":"the role of each system for one customer","width":640,"labelWidth":200,"rows":["1. Shadow","2. Read from new","3. Write to new","4. Old one off"],"cols":["Old","New"],"cells":{"1. Shadow|Old":"writes","1. Shadow|New":"copies","2. Read from new|Old":"writes","2. Read from new|New":"copies","3. Write to new|Old":"copies","3. Write to new|New":"writes","4. Old one off|New":"writes"},"values":{"writes":"gold","copies":"app"},"legend":{"writes":"owns the data and writes","copies":"receives the copy"}}'''

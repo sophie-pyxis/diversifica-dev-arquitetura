@@ -1,0 +1,228 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Choosing who moves first means choosing two things: how many people feel a failure and what kind of failure you can see. Domain, cohort and percentage answer different questions and can be combined."
+imagine = """
+A choir is changing the arrangement of its repertoire. The conductor can change one song at a time, one section at a time, or some of the singers in every section.
+
+If only the sopranos change, the mistake stays contained, but nobody finds out whether the basses can sing the new part. And the agreement has to be stable: whoever sings the new arrangement today cannot go back to the old one in the next verse.
+"""
+
+[preveja]
+intro = """
+**The case.** Rota Sul is a fictional bus company with a top-up travel card. First it cut by **domain**: only the balance enquiry goes to the new system. Now it has to choose the cards. The constraint: the same card must not see two balances on the same day.
+
+The code turns the card number into a bucket from 0 to 99. The sum is always the same for the same card. The percentage says up to which bucket goes to the new system.
+"""
+codigo = '''
+import zlib
+
+def side(card, percentage):
+    bucket = zlib.crc32(card.encode()) % 100
+    return "new" if bucket < percentage else "old"
+
+def on_new(percentage):
+    cards = [f"card-{n}" for n in range(1000)]
+    return [c for c in cards if side(c, percentage) == "new"]
+
+at_5 = on_new(5)
+at_25 = on_new(25)
+went_back = [c for c in at_5 if c not in at_25]
+print("5% wave:", len(at_5), "cards")
+print("25% wave:", len(at_25), "cards")
+print("Went back to old when widening:", len(went_back))
+'''
+pergunta = "Moving from 5% to 25%, how many cards already on the new system go back to the old one: none, some or all?"
+resposta = "None. A card with a bucket below 5 also has a bucket below 25. The larger wave contains the smaller one. Notice too that 5% of 1,000 did not give exactly 50: splitting by buckets is approximate."
+
+[rodar]
+intro = "Look at the three counts. The drawing shows why the 25% wave includes the 5% one."
+
+[[linhas]]
+n = 1
+faz = "Brings in `zlib`, which has a checksum called CRC-32."
+porque = "It gives the same number on any machine. Python's `hash()` changes on every run for text."
+[[linhas]]
+n = 3
+faz = "Defines the function that chooses the side."
+porque = "The rule lives in one place and every channel uses the same one."
+[[linhas]]
+n = 4
+faz = "Turns the card into a bucket from 0 to 99."
+porque = "`% 100` takes the remainder of the division by 100."
+[[linhas]]
+n = 5
+faz = "Sends the buckets below the percentage to the new system."
+porque = "Widening the wave means changing one number, without touching who was already there."
+[[linhas]]
+n = 7
+faz = "Defines the function that lists the cards in a wave."
+porque = "It will be used for both percentages."
+[[linhas]]
+n = 8
+faz = "Creates a thousand invented cards."
+porque = "With few cards, the split would be very uneven."
+[[linhas]]
+n = 9
+faz = "Keeps only the cards that land on the new system."
+porque = "The percentage becomes a list of people, and not an average."
+[[linhas]]
+n = 11
+faz = "Separates who goes to the new system at 5%."
+porque = "It is the first wave by percentage."
+[[linhas]]
+n = 12
+faz = "Separates who goes at 25%."
+porque = "It is the next wave, with the same rule."
+[[linhas]]
+n = 13
+faz = "Looks for who was on the new system and left it."
+porque = "Changing side for no reason would show the card a different balance."
+[[linhas]]
+n = 14
+faz = "Shows the size of the first wave."
+porque = "The real number matters more than the planned percentage."
+[[linhas]]
+n = 15
+faz = "Shows the size of the second."
+porque = "You can work out how many people a failure reaches."
+[[linhas]]
+n = 16
+faz = "Shows how many went back."
+porque = "Zero is the property the company needs."
+
+[arquitetura]
+decisao = "The company combined the three cuts: one domain (the balance enquiry), then one cohort (depot staff, who know how to report a defect) and then growing percentages by bucket. Going back means lowering the percentage. The price is keeping the same splitting rule in every channel and waiting longer between waves, because each cut proves one thing."
+validade = """
+Review the decision if one of these conditions appears:
+
+**Customers affect one another.** If two cards share a family balance, the cut has to follow the family, and not the card.
+
+**One large customer weighs too much.** When one company makes half of the journeys, 5% of the cards can be far more than 5% of the load.
+
+**The rule changes halfway.** Changing the bucket formula shuffles everyone again.
+"""
+[[arquitetura.opcoes]]
+nome = "Domain, then cohort, then percentage"
+ganha = "Small failures at the start and a varied sample at the end."
+custa = "More waves and one rule shared by every channel."
+motivo = "Chosen: each stage answers a different doubt."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Percentage only, from day one"
+ganha = "Mixes every type of card early on."
+custa = "The first defect hits customers who do not know they are taking part."
+motivo = "Turned down as a start, kept for the larger waves."
+[[arquitetura.opcoes]]
+nome = "One depot at a time"
+ganha = "Staff, training and support in the same place."
+custa = "A card used at two depots crosses both systems."
+motivo = "Turned down: it breaks the rule of one balance per card."
+
+[quebre]
+intro = "**A draw on every request.** Someone implements the 25% by drawing lots on every enquiry. The same person checks the balance six times."
+codigo = '''
+import random
+
+random.seed(7)
+visits = []
+for enquiry in range(6):
+    side = "new" if random.random() < 0.25 else "old"
+    visits.append(side)
+print(visits)
+print("Systems seen by the same person:", len(sorted(set(visits))))
+'''
+ler = """
+The average may even come close to 25%, but the same person went through both systems. If the copy between them is behind, their balance changes with every enquiry.
+
+The percentage was applied to **requests**. The company needed it applied to **cards**.
+"""
+conserto = '''
+import zlib
+
+card = "card-17"
+visits = []
+for enquiry in range(6):
+    bucket = zlib.crc32(card.encode()) % 100
+    side = "new" if bucket < 25 else "old"
+    visits.append(side)
+print(visits)
+print("Systems seen by the same person:", len(sorted(set(visits))))
+'''
+porque = "The bucket depends on the card alone, so the answer does not change between enquiries. The cost shows up elsewhere: whoever fell into the wave with the defect stays in it until you lower the percentage. That is why going back has to be quick."
+
+[agora]
+pedido = "This time the defect only hits student cards. Compare two small waves: the 50 depot staff and the cards with a bucket below 5. Count how many students there are in each. Which wave would show the defect?"
+dica = "Create a function that gives the type from the card number. The first 50 are staff; of the rest, one in four is a student."
+solucao = '''
+import zlib
+
+def type_of(n):
+    if n < 50:
+        return "staff"
+    return "student" if n % 4 == 0 else "standard"
+
+def by_percentage(limit):
+    return [type_of(n) for n in range(1000) if zlib.crc32(f"card-{n}".encode()) % 100 < limit]
+
+cohort = [type_of(n) for n in range(50)]
+for name, wave in [("Cohort", cohort), ("Percentage", by_percentage(5))]:
+    print(f"{name}: {len(wave)} cards, {wave.count('student')} students")
+'''
+explica = "The staff cohort has no students: it would pass without showing the defect. The percentage wave has some and would show it. The cohort is good for starting with people who report well. It does not prove that the system works for every type of card."
+
+[lembrar]
+resumo = "The cohort contains the risk, the percentage widens the proof, and the same person always stays on the same side."
+[[lembrar.perguntas]]
+p = "Why work out the bucket from the card instead of drawing lots on every request?"
+r = "So that the same person always lands on the same system. Drawing per request mixes both sides within one journey."
+[[lembrar.perguntas]]
+p = "What does a staff-only wave fail to prove?"
+r = "Everything that depends on types of customer who are not in the cohort, such as students or companies."
+[[lembrar.perguntas]]
+p = "What happens if the bucket formula changes between waves?"
+r = "People change side for no reason, and the comparison with the previous wave loses its meaning."
+[[lembrar.perguntas]]
+p = "In an interview: why not open to 50% right after the staff?"
+r = "Because the jump puts many people behind very little proof. A wave of 1% or 5% already brings varied types and, if it fails, reaches few people."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schermann, Cito, Leitner, Zdun and Gall (2018), We're doing it live: a multi-method empirical study on continuous experimentation"
+url = "https://doi.org/10.1016/j.infsof.2018.02.010"
+apoia = "Interviews and a survey with 187 responses; many organisations decide by intuition, without clear rules. DOI 10.1016/j.infsof.2018.02.010."
+[[fontes]]
+tipo = "tecnica"
+texto = "Danilo Sato (2014), Canary Release"
+url = "https://martinfowler.com/bliki/CanaryRelease.html"
+apoia = "The ways of choosing who receives the new version: a sample, employees or a profile."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook, ch. 16: Canarying Releases"
+url = "https://sre.google/workbook/canarying-releases/"
+apoia = "Comparing the group with the change against a control group, and limiting the damage through the share of traffic."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "Changing one section at a time contains the mistake and hides the rest"
+como = "Illustration. The yellow dashes mark the section singing the new arrangement. The blue singers have proved nothing yet."
+alt = "Choir on three steps, with blue singers on the left and pink ones on the right; the pink group is surrounded by yellow dashes"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g stroke="#8a5a35" stroke-width="8"><path d="M24 222H376M44 170H356M64 118H336"/></g><g fill="#6aaeff"><circle cx="90" cy="82" r="11"/><path d="M74 114q0-20 16-20t16 20z"/><circle cx="145" cy="82" r="11"/><path d="M129 114q0-20 16-20t16 20z"/><circle cx="70" cy="134" r="11"/><path d="M54 166q0-20 16-20t16 20z"/><circle cx="125" cy="134" r="11"/><path d="M109 166q0-20 16-20t16 20z"/><circle cx="50" cy="186" r="11"/><path d="M34 218q0-20 16-20t16 20z"/><circle cx="105" cy="186" r="11"/><path d="M89 218q0-20 16-20t16 20z"/></g><g fill="#f472b6"><circle cx="255" cy="82" r="11"/><path d="M239 114q0-20 16-20t16 20z"/><circle cx="310" cy="82" r="11"/><path d="M294 114q0-20 16-20t16 20z"/><circle cx="275" cy="134" r="11"/><path d="M259 166q0-20 16-20t16 20z"/><circle cx="330" cy="134" r="11"/><path d="M314 166q0-20 16-20t16 20z"/><circle cx="295" cy="186" r="11"/><path d="M279 218q0-20 16-20t16 20z"/><circle cx="350" cy="186" r="11"/><path d="M334 218q0-20 16-20t16 20z"/></g><rect x="222" y="62" width="156" height="158" rx="12" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6"/><g class="move" fill="#facc15"><ellipse cx="200" cy="60" rx="8" ry="6"/><path d="M206 60V34l12 6v6l-8-4v18z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.2s" repeatCount="indefinite"/></g><g font-size="16" text-anchor="middle"><text x="98" y="36" fill="#6aaeff">old arrangement</text><text x="300" y="36" fill="#f472b6">new arrangement</text><text x="200" y="244" fill="#a9b7c6">one section at a time</text></g></svg>
+'''
+[[visuais]]
+id = "baldes"
+secao = "rodar"
+titulo = "Whoever came in at 5% is still in at 25%"
+como = "Ruler of buckets. Every card lands on a fixed point of the ruler. Widening the wave only pushes the yellow mark to the right."
+alt = "Ruler from 0 to 99 with 0 to 5 in strong green, 5 to 25 in dark green and the rest in grey; a dot always falls in the same place"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="200" y="28" text-anchor="middle" font-size="17" fill="#e6edf3">a card always lands in the same bucket</text><g stroke-width="2"><rect x="24" y="92" width="352" height="48" rx="6" fill="#2a3139" stroke="#94a3b8"/><rect x="24" y="92" width="88" height="48" rx="6" fill="#173a30" stroke="#34d399"/><rect x="24" y="92" width="18" height="48" rx="4" fill="#34d399" stroke="#34d399"/></g><g font-size="16" text-anchor="middle"><text x="76" y="122" fill="#34d399">new</text><text x="244" y="122" fill="#cbd5e1">old</text></g><g stroke="#facc15" stroke-width="2"><path d="M42 84V148M112 84V148"/></g><g font-size="16" fill="#facc15" text-anchor="middle"><text x="42" y="168">5%</text><text x="112" y="168">25%</text></g><g font-size="15" fill="#a9b7c6"><text x="24" y="190">0</text><text x="376" y="190" text-anchor="end">99</text></g><text x="200" y="222" text-anchor="middle" font-size="16" fill="#e6edf3">the larger wave contains the smaller</text><circle class="pulso" r="6" fill="#f472b6" cx="33" cy="70"><animateMotion dur="2.6s" repeatCount="indefinite" path="M167 -22L0 0L0 26"/></circle></svg>
+'''
+[[visuais]]
+id = "eixos"
+secao = "lembrar"
+titulo = "Each cut answers one question"
+como = "Tree. Read from top to bottom: the type of cut and what it leaves proved."
+alt = "Tree with three branches: domain limits the function, cohort contains the failure, percentage varies the sample"
+spec = '''{"type":"tree","title":"","represents":"the three cuts and what each one proves","tipos":{"platform":"Decision","app":"Type of cut","gold":"What it proves"},"nodes":[{"id":"r","label":"Who moves first?","kind":"platform"},{"id":"d","label":"Domain","parent":"r","kind":"app"},{"id":"g","label":"Cohort","parent":"r","kind":"app"},{"id":"p","label":"Percentage","parent":"r","kind":"app"},{"id":"d1","label":"Right function","parent":"d","kind":"gold"},{"id":"g1","label":"Small failure","parent":"g","kind":"gold"},{"id":"p1","label":"Varied sample","parent":"p","kind":"gold"}]}'''

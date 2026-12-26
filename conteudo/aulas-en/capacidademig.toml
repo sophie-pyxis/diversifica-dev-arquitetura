@@ -1,0 +1,186 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Migrating uses the same machine that serves people. The data copy should use only the slack in each hour and give way when traffic rises."
+imagine = """
+A health centre needs to scan thousands of paper records. The people scanning are the same receptionists who serve the queue. If they scan at the busiest time, the queue doubles.
+
+So the agreement is different: with few people around, many records; with a full room, none. The work takes more days, and nobody stands waiting because of it.
+"""
+
+[preveja]
+intro = """
+**The case.** Vento Leste, a fictional courier, copies its delivery history to a new database while people track parcels. The old database can take 1,000 operations a second. The constraint: it must not go above 800, to keep some slack.
+
+The code spreads 1,500 units of copying over four periods, using only what is left. One unit is one operation a second kept up for a whole period. The numbers are invented for the lesson.
+"""
+codigo = '''
+ceiling = 800
+remaining = 1_500
+periods = [("22:00", 500), ("02:00", 200), ("10:00", 900), ("22:00", 450)]
+for hour, customers in periods:
+    slack = max(0, ceiling - customers)
+    copying = min(remaining, slack)
+    remaining -= copying
+    print(f"{hour}: customers {customers}, copy {copying}, remaining {remaining}")
+print("Finished?", remaining == 0)
+'''
+pergunta = "At 10:00 customers already use 900, above the ceiling. How much does the copy use in that period: 0, 100 or 600?"
+resposta = "It uses 0. The slack up to the ceiling would be negative, and `max(0, ...)` turns it into zero. There are 100 free up to the machine's limit, but that part is the reserve for the unexpected. The copy does not finish on the second night: 250 remain."
+
+[rodar]
+intro = "Look at the copy in each period. It rises in the small hours and vanishes at 10:00."
+
+[[linhas]]
+n = 1
+faz = "Sets the usage ceiling, below the machine's limit."
+porque = "A database close to its limit answers slowly before it stops."
+[[linhas]]
+n = 2
+faz = "Keeps how much is left to copy."
+porque = "The size of the work is known before you start."
+[[linhas]]
+n = 3
+faz = "Lists the periods with the customers' load."
+porque = "It comes from measuring recent weeks, and not from a daily average."
+[[linhas]]
+n = 4
+faz = "Goes through the periods in order."
+porque = "The copy runs across nights and days."
+[[linhas]]
+n = 5
+faz = "Works out the slack, which is never negative."
+porque = "Without `max`, the copy would receive a negative number and the sum would lose its meaning."
+[[linhas]]
+n = 6
+faz = "Copies the smaller of what remains and the slack."
+porque = "At the end of the work there may be slack left over."
+[[linhas]]
+n = 7
+faz = "Subtracts what was copied."
+porque = "It lets you predict on which night it ends."
+[[linhas]]
+n = 8
+faz = "Shows the period."
+porque = "Whoever is on call follows the same sum."
+[[linhas]]
+n = 9
+faz = "Answers whether it is finished."
+porque = "The answer `False` warns that the calendar needs more nights."
+
+[arquitetura]
+decisao = "The courier decided to copy in small batches, with a brake: the copy measures response time and slows down when it gets worse. Changes that lock tables have a short maximum wait and give up instead of holding the queue. The price is a longer and less predictable schedule, with spare nights in the calendar."
+validade = """
+Review the decision if one of these conditions appears:
+
+**There is no slack.** If usage already touches the ceiling in the small hours, first add capacity or read from a replica.
+
+**Changes arrive faster than the copy.** Then the copy never catches up, and the plan needs another way of loading.
+
+**An agreed stop is acceptable.** An internal system used in office hours only can stop on a Sunday and finish within hours.
+"""
+[[arquitetura.opcoes]]
+nome = "Copy with a brake, using the slack"
+ganha = "People do not notice the migration."
+custa = "More nights, and a brake that has to be tested."
+motivo = "Chosen: tracking must not become slow."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Stop the service and copy everything"
+ganha = "A short schedule and data at rest, which is simpler to check."
+custa = "Nobody tracks parcels during the copy."
+motivo = "Turned down: the service is used at any hour."
+[[arquitetura.opcoes]]
+nome = "A larger machine during the migration"
+ganha = "More slack without changing the copy."
+custa = "Extra cost, and resizing can cause a pause."
+motivo = "In reserve: used if there are not enough nights."
+
+[quebre]
+intro = "**A fixed pace.** To meet the date, someone sets the copy to 400 per period and leaves it on."
+codigo = '''
+limit = 1_000
+periods = [("22:00", 500), ("02:00", 200), ("10:00", 900)]
+copying = 400
+for hour, customers in periods:
+    total = customers + copying
+    refused = max(0, total - limit)
+    print(f"{hour}: total {total}, requests refused {refused}")
+'''
+ler = """
+In the small hours all is well. At 10:00 the total reaches 1,300 on a machine of 1,000, and 300 operations a second get no answer.
+
+Whoever tested the pace at 02:00 concluded that it was safe. The defect is not in the value 400. It is in using the same value at any hour.
+"""
+conserto = '''
+limit = 1_000
+ceiling = 800
+periods = [("22:00", 500), ("02:00", 200), ("10:00", 900)]
+for hour, customers in periods:
+    copying = min(400, max(0, ceiling - customers))
+    total = customers + copying
+    refused = max(0, total - limit)
+    print(f"{hour}: total {total}, requests refused {refused}")
+'''
+porque = "The pace now depends on the load, with 400 as the maximum. The model assumes that the load is known and that one copy costs the same as one request. In a real database, measure people's response time and use that measure to brake."
+
+[agora]
+pedido = "While both systems coexist, the old one serves 500 requests, sends changes to the new one (80) and is read by the reconciliation (120). There are 4 servers of 250 each. If one goes down, can the others cope with 20% of slack? And without the reconciliation at peak time?"
+dica = "Capacity with one server fewer: `3 * 250`. Slack is `capacity / load - 1`."
+solucao = '''
+servers, each = 4, 250
+capacity = (servers - 1) * each
+loads = {"with reconciliation": [500, 80, 120], "without reconciliation": [500, 80]}
+for name, parts in loads.items():
+    load = sum(parts)
+    slack = capacity / load - 1
+    print(f"{name}: load {load} of {capacity}, slack {slack:.1%}, passes? {slack >= 0.20}")
+'''
+explica = "With the reconciliation at peak time, the slack is 7.1% and the plan does not pass. Moving the reconciliation away from the peak raises it to 29.3%. People's requests are 500 in both cases: what changed was the weight of the migration itself. A real load test is still needed, because each part has its own limit."
+
+[lembrar]
+resumo = "People come first; the migration uses the slack and brakes when it runs out."
+[[lembrar.perguntas]]
+p = "Why is the ceiling below the machine's limit?"
+r = "To leave capacity for a peak or for the loss of a server. Close to the limit, response time rises before any error appears."
+[[lembrar.perguntas]]
+p = "What does coexistence add to the load?"
+r = "Sending changes, copying the history, reading for reconciliation and shadow traffic, on top of the normal service."
+[[lembrar.perguntas]]
+p = "Why is testing the copy only in the small hours misleading?"
+r = "Because the slack of the small hours does not exist at the busiest time. The test has to cover the peak."
+[[lembrar.perguntas]]
+p = "In an interview: the date is at risk and they ask you to speed up the copy. What do you answer?"
+r = "I show the slack by hour and what happens to response time if it is used up. I offer more nights, a replica for reading or more paid capacity, and state the price of each."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Barker, Chi, Moon, Hacigümüş and Shenoy (2012), \"Cut me some slack\": latency-aware live migration for databases"
+url = "https://doi.org/10.1145/2247596.2247647"
+apoia = "A system that uses the database's slack to migrate and controls the pace through latency; in the prototype, it stayed within 10% of the target. DOI 10.1145/2247596.2247647."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, Site Reliability Engineering, ch. 22: Addressing Cascading Failures"
+url = "https://sre.google/sre-book/addressing-cascading-failures/"
+apoia = "Testing each component to its limit, because you do not know which one gives way first."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Cloud Adoption Framework: migration execution"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/execution-cutover"
+apoia = "Migration with planned downtime or with near-zero downtime, which requires continuous synchronisation. Read on 26 December 2026."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "Whoever scans the records also serves the queue"
+como = "Illustration. On the left, people waiting. On the right, the old records. Both compete for the same reception desk."
+alt = "Health centre reception with three people queueing on the left, a receptionist at the desk and a pile of records on the right"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 210H400V250H0Z" fill="#2a3139"/><rect x="146" y="124" width="128" height="86" rx="4" fill="#1f5141" stroke="#34d399" stroke-width="3"/><circle cx="210" cy="84" r="16" fill="#8a5a35"/><path d="M182 124q0-28 28-28t28 28z" fill="#e6edf3"/><g><circle cx="106" cy="118" r="13" fill="#c9a26b"/><path d="M86 210V158q0-22 20-22t20 22v52z" fill="#6aaeff"/><circle cx="62" cy="122" r="13" fill="#5b3a29"/><path d="M42 210V162q0-22 20-22t20 22v48z" fill="#f472b6"/><circle cx="20" cy="126" r="13" fill="#e0b28a"/><path d="M0 210V166q0-22 20-22t20 22v44z" fill="#c084fc"/></g><g stroke="#8a6d3b" stroke-width="2" fill="#f3ead2"><rect x="306" y="186" width="70" height="20"/><rect x="310" y="164" width="66" height="20"/><rect x="304" y="142" width="70" height="20"/><rect x="309" y="120" width="66" height="20"/></g><rect class="move" x="282" y="98" width="42" height="16" fill="#f3ead2" stroke="#facc15" stroke-width="2"><animateTransform attributeName="transform" type="translate" values="14 0;-36 6;-36 6;14 0" keyTimes="0;.4;.7;1" dur="4s" repeatCount="indefinite"/></rect><g font-size="16" text-anchor="middle"><text x="70" y="40" fill="#6aaeff">people</text><text x="70" y="60" fill="#6aaeff">in the queue</text><text x="330" y="40" fill="#facc15">records</text><text x="330" y="60" fill="#facc15">to scan</text><text x="210" y="172" fill="#e6edf3">reception</text><text x="200" y="236" fill="#a9b7c6">one team for both</text></g></svg>
+'''
+[[visuais]]
+id = "horas"
+secao = "linhas"
+titulo = "The copy fills the small hours and vanishes at 10:00"
+como = "Lines. Compare the two: when the customers' line rises, the copy's line falls. The marks follow the order of the periods in the program."
+alt = "Line chart with the customers' load at 500, 200, 900 and 450 and the copy at 300, 600, 0 and 350"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"operations a second in each period","x":["22:00","02:00","10:00","22:00 "],"series":[{"name":"Customers","values":[500,200,900,450]},{"name":"Copy","values":[300,600,0,350]}]}'''

@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "\"How much has been moved\" measures effort, not results. Measure as well how much real use is on the new side, how much of the old side has been switched off, and whether each department delivers better than before."
+imagine = """
+Someone is learning a language and counts pages: three out of every four in the book are done. On the trip, they cannot order a coffee.
+
+The pages are real and quick to count. But they answer "how far have I gone?", and the important question was "what can I do now?". Counting pages also creates a bad incentive: turning them faster.
+"""
+
+[preveja]
+intro = """
+**The case.** The health department of Vila Serena, a fictional town, is modernising four systems. The monthly report says "75% migrated". The constraint: the money for keeping both sides runs out in a year.
+
+Each row has the name, whether it was moved, whether the old one has been switched off, the requests per day and how many of them the new one serves. The numbers are invented.
+"""
+codigo = '''
+systems = [
+    ("bookings", True, False, 300, 60),
+    ("vaccines", True, True, 200, 200),
+    ("tests", True, False, 400, 20),
+    ("pharmacy", False, False, 100, 0),
+]
+moved = [name for name, was_moved, *_ in systems if was_moved]
+switched_off = [s[0] for s in systems if s[2]]
+requests = sum(s[3] for s in systems)
+on_new = sum(s[4] for s in systems)
+print(f"Moved: {len(moved) / len(systems):.0%}")
+print(f"Old ones switched off: {len(switched_off) / len(systems):.0%}")
+print(f"Requests served by the new side: {on_new / requests:.0%}")
+'''
+pergunta = "The report says 75%. What percentage of requests does the new side really serve: 75%, 50% or 28%?"
+resposta = "It serves 28%. Three systems were installed in the new place, but bookings and tests hardly receive any use there. And only one old system has been switched off, so the department still pays twice for almost everything."
+
+[rodar]
+intro = "Compare the three percentages at the end. They come from the same table and tell different stories."
+
+[[linhas]]
+n = 1
+faz = "Opens the table of systems."
+porque = "One row per system avoids a single number for everything."
+[[linhas]]
+n = 2
+faz = "Bookings: moved, with the old one on and little use of the new one."
+porque = "Moving does not make people use it."
+[[linhas]]
+n = 3
+faz = "Vaccines: moved, in use and with the old one switched off."
+porque = "It is the only complete case."
+[[linhas]]
+n = 4
+faz = "Tests: moved, with nearly all the use still on the old one."
+porque = "It has the largest volume, and weighs most in the result."
+[[linhas]]
+n = 5
+faz = "Pharmacy: not started yet."
+porque = "It is counted so that the total is honest."
+[[linhas]]
+n = 7
+faz = "Lists the systems that were moved."
+porque = "The `*_` gathers the fields this line does not use."
+[[linhas]]
+n = 8
+faz = "Lists those whose old system is off."
+porque = "`s[2]` is the third field. Switching off is what cuts the cost."
+[[linhas]]
+n = 9
+faz = "Adds up the requests of every system."
+porque = "It gives the real weight of each one."
+[[linhas]]
+n = 10
+faz = "Adds up those served by the new side."
+porque = "It is what people already feel."
+[[linhas]]
+n = 11
+faz = "Shows the report's measure."
+porque = "Every system counts the same, with a lot of use or a little."
+[[linhas]]
+n = 12
+faz = "Shows those switched off."
+porque = "It is the part of the bill that went down."
+[[linhas]]
+n = 13
+faz = "Shows the use of the new side."
+porque = "It is the hardest measure to dress up."
+
+[arquitetura]
+decisao = "The department decided to publish four measures per system: use of the new side, old system switched off, delivery time and failures in changes. \"Moved\" stays in the report as a measure of work, and never on its own. The price is measuring both sides, agreeing on the definitions and showing a smaller number than last month's."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The measure has become a target.** If the team diverts requests without checking them in order to raise the percentage, the number no longer measures what matters.
+
+**Nobody decides with it.** A measure that has changed no decision in three months can go.
+
+**The migration is over.** Use of the new side stays at 100% and has no purpose any more. The delivery measures continue.
+"""
+[[arquitetura.opcoes]]
+nome = "Four measures per system"
+ganha = "Shows use, cost and quality together."
+custa = "Work to measure and explain."
+motivo = "Chosen: the money's deadline depends on switching off, not on moving."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the percentage moved"
+ganha = "Ready, and it goes up every month."
+custa = "Hides that nearly all the use is still on the old side."
+motivo = "Turned down as the only measure."
+[[arquitetura.opcoes]]
+nome = "Only the delivery metrics (DORA)"
+ganha = "Comparable over time and well studied."
+custa = "They say nothing about the old system still running."
+motivo = "Turned down on their own; two of them go into the dashboard."
+
+[quebre]
+intro = "**The average of the whole house.** Delivery time, in weeks, was measured before and after. The report puts everything into one average."
+codigo = '''
+before = {"vaccines": 6, "tests": 6}
+after = {"vaccines": 1, "tests": 10}
+average_before = sum(before.values()) / len(before)
+average_after = sum(after.values()) / len(after)
+print("Average time:", average_before, "->", average_after)
+print("Better?", average_after < average_before)
+'''
+ler = """
+The average fell from 6 to 5.5 weeks, and the report celebrates. Inside it, tests went from 6 to 10. It is likely that people left that team to help with the migration.
+
+No system has a delivery time of 5.5 weeks. The average describes something that does not exist.
+"""
+conserto = '''
+before = {"vaccines": 6, "tests": 6}
+after = {"vaccines": 1, "tests": 10}
+for system in before:
+    change = after[system] - before[system]
+    sign = "worse" if change > 0 else "better"
+    print(f"{system}: {before[system]} -> {after[system]} weeks, {sign}")
+'''
+porque = "Per system, the decline shows up and has an owner. The DORA guide recommends applying the metrics to one application or service at a time and warns that blending very different contexts is misleading. Compare each system with its own past."
+
+[agora]
+pedido = "The old system costs 100 a month and the new one 40. Both stay on for 6 months, and then the old one is switched off. In which month, counted from the start, do the savings cover the extra spend? Leave out the cost of the project."
+dica = "While both run, the extra spend is 40 a month. After the shutdown, the saving is 60 a month."
+solucao = '''
+old, new = 100, 40
+balance = 0
+for month in range(1, 25):
+    paid = old + new if month <= 6 else new
+    balance += old - paid
+    if month == 6:
+        print("Balance at shutdown:", balance)
+    if balance >= 0:
+        print("Pays for the overlap in month", month)
+        break
+'''
+explica = "At the shutdown, the department has spent 240 more than if it had done nothing. The savings only cover that in month 10. Each month of delay in the shutdown pushes that point further away. The cost of the project was left out of the sum: with it, the return takes longer."
+
+[lembrar]
+resumo = "Show use, shutdown and delivery per system; \"moved\" on its own proves nothing."
+[[lembrar.perguntas]]
+p = "Why can \"75% migrated\" be true and misleading?"
+r = "Because it counts installed systems, and neither requests served nor old systems switched off."
+[[lembrar.perguntas]]
+p = "Why not put the delivery time of every system into one average?"
+r = "Because the improvement of one hides the decline of another, and nobody answers for a number that belongs to no one."
+[[lembrar.perguntas]]
+p = "What happens when a measure becomes a target with a reward?"
+r = "People start improving the number, even without improving the service. That is why you use measures that pull in different directions."
+[[lembrar.perguntas]]
+p = "In an interview: which number would you take to the board?"
+r = "Real use of the new side and the cost of the old one still running, side by side, with the expected shutdown date. Together they answer whether the investment is turning into results."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bouwers, Visser and van Deursen (2012), Getting what you measure"
+url = "https://doi.org/10.1145/2209249.2209266"
+apoia = "Four common pitfalls in using software metrics for project management. Only the abstract was read. DOI 10.1145/2209249.2209266."
+[[fontes]]
+tipo = "oficial"
+texto = "DORA: software delivery performance metrics"
+url = "https://dora.dev/guides/dora-metrics/"
+apoia = "The five metrics, using them per application and the risk of turning a metric into a goal. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: wave planning"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/wave-planning.html"
+apoia = "The end of a wave should show a measurable result, linked to the business. Read on 26 December 2026."
+[[fontes]]
+tipo = "autora"
+texto = "TOGAF na prática. Quando uma diferença entre arquiteturas merece investimento? (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/togaf-na-pratica-quando-uma-diferenca-entre-arquiteturas-merece-investimento-1gkl"
+apoia = "Linking each change to the result it produces before counting the change as progress."
+
+[[visuais]]
+id = "idioma"
+secao = "imagine"
+titulo = "Turning pages is not speaking the language"
+como = "Illustration. The book measures the effort. The cup measures the result: being able to order the coffee."
+alt = "An open book with a bookmark near the end, next to a steaming cup of coffee"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 206H400V250H0Z" fill="#5b3a29"/><path d="M28 92Q66 78 104 94V200Q66 184 28 198Z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M180 92Q142 78 104 94V200Q142 184 180 198Z" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><g fill="none" stroke="#b9a77c" stroke-width="3"><path d="M42 112Q66 104 92 112M42 130Q66 122 92 130M42 148Q66 140 92 148M116 112Q142 104 166 112M116 130Q142 122 166 130"/></g><path d="M146 82V126L154 118 162 126V84" fill="#f472b6"/><path d="M262 150H338V176Q338 204 300 204T262 176Z" fill="#6aaeff"/><path d="M338 158q22 0 22 14t-24 14" fill="none" stroke="#6aaeff" stroke-width="7"/><path class="move" d="M284 142q-8-10 0-18t0-18M312 142q-8-10 0-18t0-18" fill="none" stroke="#a9bdd3" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" repeatCount="indefinite"/></path><g font-size="16" text-anchor="middle"><text x="104" y="38" fill="#f472b6">pages turned:</text><text x="104" y="60" fill="#f472b6">three in every four</text><text x="300" y="38" fill="#6aaeff">coffees ordered:</text><text x="300" y="60" fill="#6aaeff">none</text><text x="200" y="234" fill="#e6edf3">both counts are true</text></g></svg>
+'''
+[[visuais]]
+id = "medidas"
+secao = "rodar"
+titulo = "The same migration, three numbers"
+como = "Dashboard. Compare the three values the program works out. They measure work, cost and use."
+alt = "Dashboard with three numbers: 75 per cent moved, 25 per cent of the old systems switched off and 28 per cent of requests on the new side"
+spec = '''{"type":"kpis","title":"","represents":"three measures of the same migration","items":[{"label":"Moved","value":"75","unit":"%"},{"label":"Switched off","value":"25","unit":"%"},{"label":"Use of the new","value":"28","unit":"%"}]}'''

@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Durante a migração, o mesmo cliente tem linhas nos dois sistemas. Uma visão única escolhe, para cada cliente e cada dia, de qual sistema a linha vale. Assim o relatório não muda enquanto os clientes mudam de lado."
+imagine = """
+Um campeonato troca de caderno no meio da temporada. O caderno velho tem as rodadas 1 e 2; o novo começa na 3. Por garantia, alguém copiou as rodadas antigas para o caderno novo também.
+
+Quem soma os dois cadernos inteiros conta gols em dobro. A tabela certa usa uma linha divisória: até a rodada 2 vale o velho, da 3 em diante vale o novo.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE rota (cliente INTEGER, corte INTEGER);
+INSERT INTO rota VALUES (1, 3), (2, 999);
+CREATE TABLE antigo (cliente INTEGER, dia INTEGER, litros INTEGER);
+INSERT INTO antigo VALUES (1, 1, 10), (1, 2, 10), (1, 3, 10), (2, 1, 20), (2, 2, 20), (2, 3, 20);
+CREATE TABLE novo (cliente INTEGER, dia INTEGER, litros INTEGER);
+INSERT INTO novo VALUES (1, 1, 10), (1, 2, 10), (1, 3, 10), (2, 3, 20);
+'''
+
+[preveja]
+intro = """
+**O caso.** A Fonte Clara, distribuidora de água fictícia, migra clientes aos poucos. A diretoria olha o consumo todo dia. A restrição: o painel não pode mudar por causa da migração.
+
+A tabela `rota` guarda o dia em que cada cliente passou para o novo. O cliente 1 mudou no dia 3. O cliente 2 ainda não mudou, e por isso tem o dia 999. O novo guarda também o histórico copiado do cliente 1 e um teste de sombra do cliente 2.
+"""
+codigo = '''
+CREATE VIEW consumo AS
+SELECT a.cliente, a.dia, a.litros, 'antigo' AS origem
+FROM antigo a JOIN rota r USING (cliente)
+WHERE a.dia < r.corte
+UNION ALL
+SELECT n.cliente, n.dia, n.litros, 'novo' AS origem
+FROM novo n JOIN rota r USING (cliente)
+WHERE n.dia >= r.corte;
+SELECT origem, count(*) AS linhas, sum(litros) AS litros
+FROM consumo
+GROUP BY origem
+ORDER BY origem;
+'''
+pergunta = "O cliente 1 gastou 10 litros por dia e o 2 gastou 20, por três dias. O total certo é 90. Quantos litros vêm do sistema novo: 10, 30 ou 50?"
+resposta = "Vêm 10: só o dia 3 do cliente 1. As outras linhas do novo são cópia do histórico ou teste de sombra, e a visão as deixa de fora. Os 80 restantes vêm do antigo."
+
+[rodar]
+intro = "Some os litros das duas linhas do resultado. Dá 90, o total verdadeiro, mesmo com dados repetidos nas tabelas."
+
+[[linhas]]
+n = 1
+faz = "Cria uma visão, uma consulta com nome que se usa como tabela."
+porque = "O painel aponta para ela e não precisa saber que há dois sistemas."
+[[linhas]]
+n = 2
+faz = "Pega as linhas do antigo e marca a origem."
+porque = "A marca de origem permite investigar e provar de onde veio cada número."
+[[linhas]]
+n = 3
+faz = "Junta com a tabela de rotas."
+porque = "O dia do corte muda de cliente para cliente."
+[[linhas]]
+n = 4
+faz = "Fica com os dias antes do corte."
+porque = "Depois do corte, o antigo só recebe espelho."
+[[linhas]]
+n = 5
+faz = "Empilha com a segunda parte."
+porque = "`UNION ALL` não apaga linhas iguais. As duas partes já não se sobrepõem por causa dos filtros."
+[[linhas]]
+n = 6
+faz = "Pega as linhas do novo, com a outra marca."
+porque = "As colunas precisam estar na mesma ordem nas duas partes."
+[[linhas]]
+n = 7
+faz = "Junta com a mesma tabela de rotas."
+porque = "Usar a mesma rota dos dois lados evita buraco e repetição."
+[[linhas]]
+n = 8
+faz = "Fica com os dias a partir do corte."
+porque = "O sinal `>=` completa o `<` da outra parte: todo dia cai em um lado só."
+[[linhas]]
+n = 9
+faz = "Conta as linhas e soma os litros por origem."
+porque = "É a conferência que mostra o avanço da migração."
+[[linhas]]
+n = 10
+faz = "Lê da visão."
+porque = "A consulta do painel não mudou."
+[[linhas]]
+n = 11
+faz = "Agrupa por sistema."
+porque = "Separa o que cada um contribuiu."
+[[linhas]]
+n = 12
+faz = "Ordena o resultado."
+porque = "Deixa a saída igual em toda execução."
+
+[arquitetura]
+decisao = "A distribuidora decidiu manter uma visão única, com a origem marcada em cada linha e a escolha feita pela tabela de rotas, a mesma que a operação usa. Dado de sombra e carga inicial ficam guardados e fora dos números. O preço é uma junção a mais em toda consulta e a disciplina de atualizar a rota no mesmo momento do corte."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**Os dois lados medem coisas diferentes.** Se o novo conta litros e o antigo conta metros cúbicos, converter vem antes de juntar.
+
+**Um cliente volta para o antigo.** Um só dia de corte não descreve ida e volta. A rota precisa guardar períodos, com início e fim.
+
+**A migração terminou.** Copie o histórico escolhido para uma tabela e retire a visão. Ela é parte da obra, não da casa.
+"""
+[[arquitetura.opcoes]]
+nome = "Uma visão com a origem escolhida pela rota"
+ganha = "O painel não muda e cada número tem origem."
+custa = "Consulta mais pesada e rota sempre em dia."
+motivo = "Escolhida: a diretoria continua com um só número."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Dois painéis, um por sistema"
+ganha = "Pronto no mesmo dia."
+custa = "Cada pessoa soma à sua maneira, e os totais discordam."
+motivo = "Recusada: o número deixa de ser um só."
+[[arquitetura.opcoes]]
+nome = "Esperar o fim da migração"
+ganha = "Nenhum código temporário."
+custa = "Meses sem relatório confiável."
+motivo = "Recusada: o consumo é olhado todo dia."
+
+[quebre]
+intro = "**Somar tudo.** Com pressa, alguém empilha as duas tabelas inteiras."
+codigo = '''
+SELECT sum(litros) AS total
+FROM (
+  SELECT * FROM antigo
+  UNION ALL
+  SELECT * FROM novo
+);
+'''
+ler = """
+O resultado é 140, e o certo é 90. Os 50 litros a mais são o histórico copiado do cliente 1, contado duas vezes, e o teste de sombra do cliente 2.
+
+Em um painel, isso aparece como "o consumo cresceu 56% na semana da migração", e alguém pode decidir algo com base nisso.
+"""
+conserto = '''
+SELECT sum(litros) AS total
+FROM (
+  SELECT a.* FROM antigo a JOIN rota r USING (cliente) WHERE a.dia < r.corte
+  UNION ALL
+  SELECT n.* FROM novo n JOIN rota r USING (cliente) WHERE n.dia >= r.corte
+);
+'''
+porque = "Trocar `UNION ALL` por `UNION` parece resolver, porque remove linhas iguais. Mas só funciona se os dois lados tiverem valores idênticos. Com um litro de diferença, a linha voltaria a contar em dobro, e dois registros iguais de verdade virariam um."
+
+[agora]
+pedido = "Migre o cliente 2 no dia 3, sem tocar na visão. Depois mostre os litros por origem e uma conferência: quantos pares de cliente e dia aparecem mais de uma vez."
+dica = "Mude a linha do cliente 2 em `rota` com `UPDATE`. Para a conferência, agrupe por cliente e dia e use `HAVING count(*) > 1` dentro de outra consulta."
+solucao = '''
+CREATE VIEW consumo AS
+SELECT a.cliente, a.dia, a.litros, 'antigo' AS origem
+FROM antigo a JOIN rota r USING (cliente)
+WHERE a.dia < r.corte
+UNION ALL
+SELECT n.cliente, n.dia, n.litros, 'novo' AS origem
+FROM novo n JOIN rota r USING (cliente)
+WHERE n.dia >= r.corte;
+UPDATE rota SET corte = 3 WHERE cliente = 2;
+SELECT origem, sum(litros) AS litros FROM consumo GROUP BY origem ORDER BY origem;
+SELECT count(*) AS repetidos
+FROM (SELECT cliente, dia FROM consumo GROUP BY cliente, dia HAVING count(*) > 1);
+'''
+explica = "O novo passa de 10 para 30 litros, o antigo cai para 60 e o total continua 90. Mudar uma linha da rota mudou a origem do dado sem mexer no painel. A conferência dá zero repetidos. Falta a outra metade: procurar dias que sumiram, comparando com a lista de dias esperados."
+
+[lembrar]
+resumo = "Guarde tudo com a marca de origem e deixe a rota dizer qual linha conta."
+[[lembrar.perguntas]]
+p = "Por que a carga inicial não pode entrar na soma?"
+r = "Porque ela repete, no sistema novo, linhas que já existem no antigo."
+[[lembrar.perguntas]]
+p = "Por que usar `<` de um lado e `>=` do outro?"
+r = "Para que cada dia caia em exatamente um lado. Dois sinais com igual contariam o dia do corte duas vezes."
+[[lembrar.perguntas]]
+p = "O que fazer com o dado de sombra?"
+r = "Guardar com marca própria, para comparar, e deixar fora de qualquer número de negócio."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o painel mostra um salto de clientes no dia do corte. O que você verifica primeiro?"
+r = "Se a carga inicial foi lida como cliente novo. Comparo a contagem por origem e procuro o mesmo cliente nos dois lados na mesma data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lenzerini (2002), Data integration: a theoretical perspective"
+url = "https://doi.org/10.1145/543613.543644"
+apoia = "O problema de combinar dados de fontes diferentes e oferecer uma visão unificada, com fontes que podem discordar. DOI 10.1145/543613.543644."
+[[fontes]]
+tipo = "tecnica"
+texto = "Cartwright, Horn e Lewis (2022), Transitional Architecture"
+url = "https://martinfowler.com/articles/patterns-legacy-displacement/transitional-architecture.html"
+apoia = "Durante a troca, existem peças que não farão parte do destino e serão jogadas fora de propósito."
+
+[[visuais]]
+id = "placar"
+secao = "imagine"
+titulo = "Cada rodada vale em um caderno só"
+como = "Ilustração. O tracejado amarelo é o corte. A marca ✓ mostra as rodadas que contam; as apagadas existem, mas não entram na soma."
+alt = "Dois placares de futebol separados por uma linha amarela; o da esquerda vale para as rodadas 1 e 2, o da direita para as rodadas 3 e 4"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#10202a"/><rect y="196" width="400" height="54" fill="#1f5141"/><path d="M0 222H400" stroke="#34d399" stroke-width="2" stroke-dasharray="14 10"/><g stroke-width="3"><rect x="22" y="58" width="150" height="112" rx="6" fill="#f3ead2" stroke="#94a3b8"/><rect x="228" y="58" width="150" height="112" rx="6" fill="#f3ead2" stroke="#34d399"/></g><g stroke="#64748b" stroke-width="6"><path d="M46 170V196M148 170V196M252 170V196M354 170V196"/></g><g font-size="16" fill="#1d2630" text-anchor="middle"><text x="97" y="84" font-weight="700">Velho</text><text x="303" y="84" font-weight="700">Novo</text><text x="97" y="116">1 ✓   2 ✓</text><text x="97" y="148" fill="#9aa5b1">3   4</text><text x="303" y="116" fill="#9aa5b1">1   2</text><text x="303" y="148">3 ✓   4 ✓</text></g><path d="M200 48V178" stroke="#facc15" stroke-width="4" stroke-dasharray="8 6"/><text x="200" y="34" text-anchor="middle" font-size="17" fill="#facc15">o corte</text><g class="move"><circle cx="60" cy="222" r="12" fill="#e6edf3" stroke="#14181d" stroke-width="2"/><path d="M60 215l6 5-2 7h-8l-2-7z" fill="#14181d"/><animateTransform attributeName="transform" type="translate" values="0 0;280 0;0 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "O painel lê uma visão, e a rota escolhe a origem"
+como = "Fluxo. Leia de cima para baixo. As duas origens chegam à visão, e a rota diz qual linha conta."
+alt = "Fluxo em que os sistemas antigo e novo alimentam uma visão única, a tabela de rotas informa o dia do corte e o painel lê da visão"
+spec = '''{"title":"","represents":"o caminho do dado até o painel","layout":"flow","tipos":{"source":"Origem","gold":"Consulta","ingestion":"Regra","consumer":"Uso"},"nodes":[{"id":"a","label":"Sistema antigo","sub":"dias antes do corte","kind":"source","col":0,"icon":false},{"id":"n","label":"Sistema novo","sub":"dias desde o corte","kind":"source","col":0,"icon":false},{"id":"v","label":"Visão consumo","sub":"uma linha por dia","kind":"gold","col":1,"focus":true,"icon":false},{"id":"r","label":"Tabela de rotas","sub":"dia do corte","kind":"ingestion","col":1,"icon":false},{"id":"p","label":"Painel","sub":"um só número","kind":"consumer","col":2,"icon":false}],"edges":[{"from":"a","to":"v","label":"envia"},{"from":"n","to":"v","label":"envia"},{"from":"r","to":"v","label":"guia"},{"from":"v","to":"p","label":"alimenta"}]}'''

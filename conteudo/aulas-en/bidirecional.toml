@@ -1,0 +1,210 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "If both systems can change the same data, copying in both directions leaves the screens equal and the number wrong. Prefer a single owner for each piece of data and let the copy flow from there."
+imagine = """
+Two sisters are organising a party, each with her own copy of the guest list. On the same day, one crosses out Caio and the other adds Duda. In the evening they agree: "the list changed last is the one that counts".
+
+Both end up with identical lists. But the list that lost took a real change with it, and nobody is told.
+"""
+
+[preveja]
+intro = """
+**The case.** Mercado Ipê is a fictional cooperative with two stock systems during the migration: the old one serves the shop, the new one serves deliveries. Both change the same quantity. The constraint: never sell what does not exist.
+
+There were 10 sacks of rice. The shop sold 3, and the lorry brought 5. The two-way copy uses the rule **last write wins**.
+"""
+codigo = '''
+start = 10
+shop = {"qty": start - 3, "time": 1}
+delivery = {"qty": start + 5, "time": 2}
+if shop["time"] > delivery["time"]:
+    winner = shop
+else:
+    winner = delivery
+shop, delivery = dict(winner), dict(winner)
+print("Both screens equal?", shop == delivery)
+print("Stock on the screens:", shop["qty"])
+print("Real stock:", start - 3 + 5)
+'''
+pergunta = "After the copy, which quantity appears on both screens: 7, 12 or 15?"
+resposta = "It shows 15. The delivery wrote last, so its value replaced the shop's, and the sale of 3 sacks vanished. The right number is 12. Equal screens do not prove that the data is right."
+
+[rodar]
+intro = "Look at the line that copies the winner to both sides. That is where the sale disappears, with no error at all."
+
+[[linhas]]
+n = 1
+faz = "Keeps the stock both systems could see."
+porque = "Both started from the same number."
+[[linhas]]
+n = 2
+faz = "The shop sells 3 and writes the result at time 1."
+porque = "It writes the final value, 7, and not the operation \"minus 3\"."
+[[linhas]]
+n = 3
+faz = "The delivery receives 5 and writes at time 2."
+porque = "It did not know about the sale, because the copy had not arrived yet."
+[[linhas]]
+n = 4
+faz = "Compares the times of the two writes."
+porque = "This is the most common tie-break rule."
+[[linhas]]
+n = 5
+faz = "If the shop were last, it would win."
+porque = "The rule picks one whole side."
+[[linhas]]
+n = 6
+faz = "This branch deals with the other case."
+porque = "There is always a winner, so there is always a loser."
+[[linhas]]
+n = 7
+faz = "The delivery wins."
+porque = "It was the last one to write."
+[[linhas]]
+n = 8
+faz = "Copies the winner to both sides."
+porque = "The shop's value is replaced. No record shows that there was a conflict."
+[[linhas]]
+n = 9
+faz = "Compares the screens."
+porque = "They are equal, which misleads anyone who only checks whether the copies match."
+[[linhas]]
+n = 10
+faz = "Shows the copied stock."
+porque = "It is the number the shop will use to sell."
+[[linhas]]
+n = 11
+faz = "Redoes the sum with both operations."
+porque = "We can only know the right answer because here we know what happened."
+
+[arquitetura]
+decisao = "The cooperative decided that each product has a single owning system. The other side receives the copy and, when it needs to change something, sends a request to the owner. The copy reverses direction when the product migrates. The price is dependency: if the owner is down, the other side shows the stock and cannot change it."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The sides have to work without a connection.** A market stall with no internet cannot wait for the owner. Conflict is then unavoidable and needs a business rule.
+
+**The operation adds up in any order.** Counting visits accepts sums in any order. Stock with a limit of zero does not.
+
+**The migration is over.** Switch off the copy and the owner mark.
+"""
+[[arquitetura.opcoes]]
+nome = "One owner per product and a one-way copy"
+ganha = "There is no conflict to resolve."
+custa = "The side that is not the owner depends on the other to make changes."
+motivo = "Chosen: it protects the rule of never selling what does not exist."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Two-way copy, last write wins"
+ganha = "Both sides can change data at any time."
+custa = "It loses changes silently, and the clock decides who is right."
+motivo = "Turned down: it turns 12 into 15 without a warning."
+[[arquitetura.opcoes]]
+nome = "Copy the operations, and not the values"
+ganha = "\"Minus 3\" and \"plus 5\" reach 12 in any order."
+custa = "Each operation must be applied once only, and two sides can still sell the last sack."
+motivo = "Turned down for stock; it works for counters."
+
+[quebre]
+intro = "**The echo.** Each side resends everything it receives, including what came from the other. The limit of 6 trips is only here so that the program ends."
+codigo = '''
+queue = [("A", 5)]
+stock = {"A": 10, "B": 10}
+trips = 0
+while queue and trips < 6:
+    target, change = queue.pop(0)
+    stock[target] += change
+    other = "B" if target == "A" else "A"
+    queue.append((other, change))
+    trips += 1
+print("Trips:", trips, "Still queued:", len(queue))
+print(stock)
+'''
+ler = """
+A delivery of 5 sacks turned into 25 on each side, and there is still a message in the queue. Without the limit, the program would not stop. This is called an **echo**, or *loopback*: the change returns to whoever created it.
+
+Nobody got the sum wrong. The message fails to say where it came from.
+"""
+conserto = '''
+queue = [("A", 5, "A")]
+stock = {"A": 10, "B": 10}
+trips = 0
+while queue and trips < 6:
+    target, change, origin = queue.pop(0)
+    stock[target] += change
+    other = "B" if target == "A" else "A"
+    if other != origin:
+        queue.append((other, change, origin))
+    trips += 1
+print("Trips:", trips, "Still queued:", len(queue))
+print(stock)
+'''
+porque = "The origin mark stops the echo: the change goes to the other side and does not return. It does **not** resolve the conflict in the first part. AWS DMS, for example, has loopback prevention, and its documentation warns that it neither detects nor resolves conflicts (read on 26 December 2026)."
+
+[agora]
+pedido = "Redo the rice case with a single owner. Requests arrive from either side, but the owner applies all of them, in order. The owner refuses anything that would make the stock negative. Test it with the sale of 3, the delivery of 5 and a sale of 20."
+dica = "Go through a list of requests with the side and the quantity. At the end, the copy receives the owner's value."
+solucao = '''
+owner = {"rice": "new"}
+stock = {"old": 10, "new": 10}
+requests = [("old", -3), ("new", 5), ("old", -20)]
+who = owner["rice"]
+for side, change in requests:
+    if stock[who] + change < 0:
+        print(f"{side} asks for {change}: refused, there are {stock[who]}")
+        continue
+    stock[who] += change
+    print(f"{side} asks for {change}: owner now has {stock[who]}")
+copy = "old" if who == "new" else "new"
+stock[copy] = stock[who]
+print(stock)
+'''
+explica = "The result is 12, and the sale of 20 is refused on the spot. Only the owner can guarantee the rule, because only the owner sees every change. The model applies one request at a time. In a real system, the comparison and the write sit in the same transaction, and the request needs an identifier so that it is not applied twice."
+
+[lembrar]
+resumo = "Copying in both directions does not decide who is right; an owner does."
+[[lembrar.perguntas]]
+p = "Why do equal screens not prove that the data is right?"
+r = "Because the tie-break rule leaves both sides with the same value, even when it has thrown away a real change."
+[[lembrar.perguntas]]
+p = "What does the origin mark solve, and what does it not solve?"
+r = "It stops the change from returning to whoever created it. It does not resolve two different changes to the same data."
+[[lembrar.perguntas]]
+p = "When does copying operations work better than copying values?"
+r = "When the order does not change the result and there is no limit to respect, as in a visit counter."
+[[lembrar.perguntas]]
+p = "In an interview: the diagram shows arrows in both directions between the legacy system and the new one. What do you ask?"
+r = "I ask whether the same key can be changed on both sides. If each key has one owner, these are two one-way flows. If not, I ask for the conflict rule and who answers for it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray, Helland, O'Neil and Shasha (1996), The dangers of replication and a solution"
+url = "https://doi.org/10.1145/233269.233330"
+apoia = "In the authors' model, ten times more nodes and traffic give a thousand times more deadlocks or reconciliations; a primary copy reduces the problem. DOI 10.1145/233269.233330."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: bidirectional replication and its limitations"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+apoia = "Loopback prevention, no conflict detection, and use only for data that is separated by side. Read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS DMS: data validation"
+url = "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+apoia = "Comparing source and target row by row to find differences. Read on 26 December 2026."
+
+[[visuais]]
+id = "listas"
+secao = "imagine"
+titulo = "The two changes cross, and one of them will vanish"
+como = "Illustration. On the left, Caio was crossed out. On the right, Duda was added. Each arrow takes the whole list to the other side."
+alt = "Two guest lists with arrows in both directions; on the left one the name Caio is crossed out, on the right one there is a new line with Duda"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><g stroke-width="3"><rect x="24" y="44" width="136" height="164" rx="8" fill="#f3ead2" stroke="#6aaeff"/><rect x="240" y="44" width="136" height="164" rx="8" fill="#f3ead2" stroke="#f472b6"/></g><g font-size="17" fill="#1d2630"><text x="42" y="76" font-weight="700">List</text><text x="258" y="76" font-weight="700">List</text><text x="42" y="112">Ana</text><text x="42" y="142">Caio</text><text x="258" y="112">Ana</text><text x="258" y="142">Caio</text><text x="258" y="172" font-weight="700" fill="#9d1f63">+ Duda</text></g><path d="M38 137H84" stroke="#b42318" stroke-width="3"/><g fill="none" stroke-width="3"><path d="M166 104H232" stroke="#6aaeff"/><path d="M234 150H168" stroke="#f472b6"/></g><path d="M228 97v14l10-7z" fill="#6aaeff"/><path d="M172 143v14l-10-7z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M166 104H232"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M234 150H168"/></circle><g font-size="16" text-anchor="middle"><text x="92" y="32" fill="#6aaeff">one sister's copy</text><text x="308" y="32" fill="#f472b6">the other's copy</text><text x="200" y="236" fill="#facc15">which list counts?</text></g></svg>
+'''
+[[visuais]]
+id = "eco"
+secao = "quebre"
+titulo = "Without an origin mark, the change keeps coming back"
+como = "Sequence. Read from top to bottom. The same change of 5 goes back and forth between the systems."
+alt = "Sequence between systems A and B: A sends plus 5, B applies it and returns plus 5, A applies it and sends it again"
+spec = '''{"type":"sequence","title":"","represents":"the echo between two systems","width":640,"tipos":{"app":"Stock","platform":"Replica"},"participants":[{"id":"a","label":"System A","kind":"app"},{"id":"b","label":"System B","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"+5, the real delivery","kind":"sync"},{"from":"b","to":"a","label":"+5, which came from A","kind":"sync"},{"from":"a","to":"b","label":"+5, again","kind":"sync"},{"from":"b","to":"a","label":"+5, with no end","kind":"sync"}]}'''

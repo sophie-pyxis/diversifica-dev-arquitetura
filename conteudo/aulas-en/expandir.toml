@@ -1,0 +1,213 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "To change a column without stopping the service, create the new column alongside, keep both up to date, move the readers and only then delete the old one. The database has to accept both versions of the program at the same time."
+imagine = """
+The council renames a street. For a few months the wall carries both signs, the old one and the new one. Whoever delivers letters with the old address still finds the house.
+
+The old sign comes down only when letters with the old name stop arriving. Taking it down on the first day does not speed up the change. It only makes letters go astray.
+"""
+
+[preveja]
+intro = """
+**The case.** Cooperativa Luz do Vale, a fictional energy cooperative, stores the amount of each bill as text, in `amount`. It wants an integer in `pence`, to add up without rounding errors. During the change, the old and the new version of the program run together. The constraint: neither may fail.
+
+A **trigger** is a command the database itself runs when a row comes in. The code uses real SQLite, in memory.
+"""
+codigo = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bill (id INTEGER PRIMARY KEY, amount TEXT)")
+db.execute("INSERT INTO bill VALUES (1, '10.50')")
+db.execute("ALTER TABLE bill ADD COLUMN pence INTEGER")
+rule = "CAST(ROUND(amount * 100) AS INTEGER)"
+db.execute(f"""CREATE TRIGGER copying AFTER INSERT ON bill BEGIN
+UPDATE bill SET pence = {rule} WHERE id = NEW.id; END""")
+db.execute("INSERT INTO bill (id, amount) VALUES (2, '7.25')")
+look = "SELECT id, pence FROM bill ORDER BY id"
+print("With the trigger:", db.execute(look).fetchall())
+db.execute(f"UPDATE bill SET pence = {rule} WHERE pence IS NULL")
+print("After the backfill:", db.execute(look).fetchall())
+'''
+pergunta = "In the first `print`, bill 1 already existed before the trigger. Is its value in `pence` 1050 or `None`?"
+resposta = "It is `None`. The trigger only looks after rows that arrive after it. The history needs a separate step, the **backfill**, which is the last `UPDATE`."
+
+[rodar]
+intro = "Compare the two outputs. The first one has a `None`; the second does not."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite, which comes with Python."
+porque = "It is a real SQL database, in a file or in memory."
+[[linhas]]
+n = 2
+faz = "Opens a database in memory."
+porque = "It disappears at the end of the program, which is good for rehearsing."
+[[linhas]]
+n = 3
+faz = "Creates the table as it is today."
+porque = "The amount is text: this is the decision the cooperative wants to change."
+[[linhas]]
+n = 4
+faz = "Inserts an old bill."
+porque = "It stands for the whole history."
+[[linhas]]
+n = 5
+faz = "**Expands**: adds the new column, empty."
+porque = "The old version of the program does not know the column and keeps working."
+[[linhas]]
+n = 6
+faz = "Keeps the sum that turns text into pence."
+porque = "The same rule serves the trigger and the history. Two similar rules would produce differences."
+[[linhas]]
+n = 7
+faz = "Creates the trigger that runs after every insert."
+porque = "The copy happens in the same transaction as the insert: either both columns are right, or nothing is written."
+[[linhas]]
+n = 8
+faz = "Fills in the pence of the row that has come in."
+porque = "`NEW.id` is the key of that row."
+[[linhas]]
+n = 9
+faz = "The old version inserts a bill without mentioning pence."
+porque = "It does not even know that a change is happening."
+[[linhas]]
+n = 10
+faz = "Keeps the query that shows the result."
+porque = "Using the same query twice makes the comparison fair."
+[[linhas]]
+n = 11
+faz = "Shows the two bills."
+porque = "Bill 2 is right and bill 1 is not yet."
+[[linhas]]
+n = 12
+faz = "**Migrates** the history, only where it is missing."
+porque = "The `WHERE` lets you repeat the command without redoing what is ready."
+[[linhas]]
+n = 13
+faz = "Shows the final result."
+porque = "Only now can the readers move to the new column."
+
+[arquitetura]
+decisao = "The cooperative chose expand, migrate and contract, with the copy made by a trigger inside the database. The old column is deleted only when nobody has read it for 30 days, no row in the new one is empty or different, and a backup has been restored in a test. The price is weeks with two columns, a trigger on every write and the discipline of coming back to delete."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The trigger is heavy.** It runs on every write. If write time misses its target, the copy can move into the program, in the same transaction.
+
+**The table is small and use stops at night.** A short, agreed stop can cost less than four phases.
+
+**There are readers you do not know.** If another department's report reads the old column, find its owner before you contract.
+"""
+[[arquitetura.opcoes]]
+nome = "Expand, migrate and contract"
+ganha = "Both versions work, and every step except the last can be undone."
+custa = "Weeks with two columns and a trigger to maintain."
+motivo = "Chosen: no version of the program may fail."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Stop the service and change the column"
+ganha = "A single step and nothing temporary."
+custa = "The service goes down, and going back means restoring the database."
+motivo = "Turned down: it breaks the constraint."
+[[arquitetura.opcoes]]
+nome = "Rename and create a view with the old name"
+ganha = "Whoever reads the old name keeps reading."
+custa = "A view that converts the value may not accept writes from the old version."
+motivo = "Turned down here, because the type changes. Good when only the name changes."
+
+[quebre]
+intro = "**Changing in a single step.** Someone renames the column at once. The old version of the program is still live on another server."
+codigo = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bill (id INTEGER PRIMARY KEY, amount TEXT)")
+db.execute("INSERT INTO bill VALUES (1, '10.50')")
+db.execute("ALTER TABLE bill RENAME COLUMN amount TO amount_text")
+print("New version:", db.execute("SELECT amount_text FROM bill").fetchall())
+print("Old version:", db.execute("SELECT amount FROM bill").fetchall())
+'''
+ler = """
+The last line says `no such column: amount`: the column no longer exists. The change worked, and the new version read the data. What broke was the old version, which nobody had switched off.
+
+Between the first and the last machine to be updated there is always a period with two versions. The database is the same one for both.
+"""
+conserto = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bill (id INTEGER PRIMARY KEY, amount TEXT)")
+db.execute("INSERT INTO bill VALUES (1, '10.50')")
+db.execute("ALTER TABLE bill ADD COLUMN amount_text TEXT")
+db.execute("UPDATE bill SET amount_text = amount")
+print("New version:", db.execute("SELECT amount_text FROM bill").fetchall())
+print("Old version:", db.execute("SELECT amount FROM bill").fetchall())
+'''
+porque = "Adding takes nothing away from existing readers. The example shows one instant: for both versions to keep writing, the trigger is still missing. SQLite in memory also does not show the **lock**, the wait that a table change can cause in a busy database. Measure that on your own database and version."
+
+[agora]
+pedido = "Now the new version only writes `pence`, and the old one still reads `amount`. Create a trigger in the other direction: if `amount` arrives empty, it is worked out from `pence`. Insert a bill of 1990 pence and read it as the old version would."
+dica = "Use `WHEN NEW.amount IS NULL` before `BEGIN`. `printf('%.2f', pence / 100.0)` returns the text with two decimal places."
+solucao = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE bill (id INTEGER PRIMARY KEY, amount TEXT, pence INTEGER)")
+db.execute("""CREATE TRIGGER back AFTER INSERT ON bill WHEN NEW.amount IS NULL BEGIN
+UPDATE bill SET amount = printf('%.2f', pence / 100.0) WHERE id = NEW.id; END""")
+db.execute("INSERT INTO bill (id, pence) VALUES (3, 1990)")
+print("Old version reads:", db.execute("SELECT amount FROM bill").fetchone()[0])
+missing = db.execute("SELECT count(*) FROM bill WHERE amount IS NULL OR pence IS NULL").fetchone()[0]
+print("Incomplete rows:", missing)
+'''
+explica = "The old version reads `19.90` and does not notice the change. This trigger is what lets you go back: if the new version fails, the old one finds every row. Updates are still not covered: an `UPDATE` on either column needs a trigger too, with care so that one does not fire the other for ever."
+
+[lembrar]
+resumo = "Add, copy, move the readers and delete only when nobody uses it any more."
+[[lembrar.perguntas]]
+p = "Why does the trigger alone not finish the migration?"
+r = "Because it only reaches rows written after it. The history needs the backfill."
+[[lembrar.perguntas]]
+p = "Why is writing to two columns acceptable, if writing to two systems is not?"
+r = "Both columns are in the same database and the same transaction. Either both change, or neither does."
+[[lembrar.perguntas]]
+p = "Which step cannot be undone without restoring a backup?"
+r = "Contracting. After you delete the old column, its data exists only in the backup."
+[[lembrar.perguntas]]
+p = "In an interview: how do you know you can delete the column?"
+r = "By measuring who still reads it, with a period of no use, zero empty or different rows, and a backup already restored in a test."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rae, Rollins, Shute, Sodhi and Vingralek (2013), Online, asynchronous schema change in F1"
+url = "https://doi.org/10.14778/2536222.2536230"
+apoia = "Common schema changes can corrupt data when servers are on different versions; the way out is a sequence of steps with at most one version of distance. DOI 10.14778/2536222.2536230."
+[[fontes]]
+tipo = "cientifica"
+texto = "Curino, Moon and Zaniolo (2008), Graceful database schema evolution: the PRISM workbench"
+url = "https://doi.org/10.14778/1453856.1453939"
+apoia = "Tolerance for downtime has nearly gone, and changing a schema remains error-prone without tools that assess the effect. DOI 10.14778/1453856.1453939."
+[[fontes]]
+tipo = "tecnica"
+texto = "Ambler and Sadalage (2006), Refactoring Databases: Evolutionary Database Design"
+url = "https://www.informit.com/store/refactoring-databases-evolutionary-database-design-9780321293534"
+apoia = "The transition period in which the database supports the old and the new schema. The publisher's page was read, not the whole book."
+[[fontes]]
+tipo = "oficial"
+texto = "SQLite: ALTER TABLE"
+url = "https://www.sqlite.org/lang_altertable.html"
+apoia = "The commands for adding, renaming and removing columns used in the lesson."
+
+[[visuais]]
+id = "placas"
+secao = "imagine"
+titulo = "With both signs up, the old letter still arrives"
+como = "Illustration. The grey sign is the old column; the green one is the new column. The yellow dot shows both being read."
+alt = "A house with two street signs, a grey one with the old name and a green one with the new name; a person holding a letter looks at them"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><path d="M0 214H400V250H0Z" fill="#2a3139"/><path d="M20 232H80M120 232H180M220 232H280M320 232H380" stroke="#facc15" stroke-width="4"/><rect x="40" y="40" width="200" height="174" fill="#5b4a3a" stroke="#c9a26b" stroke-width="3"/><g fill="#10202a" stroke="#c9a26b" stroke-width="2"><rect x="60" y="146" width="44" height="68"/><rect x="172" y="146" width="48" height="40"/></g><rect x="58" y="56" width="164" height="32" rx="4" fill="#94a3b8"/><rect x="58" y="96" width="164" height="32" rx="4" fill="#34d399"/><g font-size="16" font-weight="700" text-anchor="middle" fill="#14181d"><text x="140" y="78">Old Street</text><text x="140" y="118">New Street</text></g><g><circle cx="318" cy="120" r="14" fill="#c9a26b"/><path d="M294 206q0-66 24-66t24 66z" fill="#6aaeff"/><path d="M300 152L262 140" stroke="#6aaeff" stroke-width="9" stroke-linecap="round"/><rect x="330" y="158" width="34" height="26" rx="2" fill="#f3ead2"/><path d="M330 158l17 14 17-14" fill="none" stroke="#8a6d3b" stroke-width="2"/></g><circle class="move" cx="244" cy="72" r="6" fill="#facc15"><animate attributeName="cy" values="72;72;112;112;72" dur="4s" repeatCount="indefinite"/></circle><text x="322" y="74" text-anchor="middle" font-size="15" fill="#e6edf3">both are valid</text></svg>
+'''
+[[visuais]]
+id = "fases"
+secao = "linhas"
+titulo = "Only the last step has no way back"
+como = "Stages. Read from left to right. The first three steps can be undone without losing data."
+alt = "Four stages in sequence: expand creates the column, copy keeps both, migrate moves the readers, contract deletes the old one"
+spec = '''{"type":"chevrons","title":"","represents":"changing one column","steps":[{"label":"Expand","sub":"creates the new"},{"label":"Copy","sub":"both up to date"},{"label":"Migrate","sub":"moves the readers"},{"label":"Contract","sub":"no way back"}]}'''
