@@ -127,7 +127,7 @@ def forma(a):
         "linhas": [x["n"] for x in a["linhas"]], "perguntas": len(a["lembrar"]["perguntas"]),
         "visuais": [(v["id"], v["secao"], sorted(set(v) & {"svg", "spec", "imagem"})) for v in a["visuais"]],
         "opcoes": [o.get("escolhida") for o in a.get("arquitetura", {}).get("opcoes", [])],
-        "fontes": [(f["tipo"], f["url"]) for f in a["fontes"]],
+        "fontes": [(f["tipo"], f["url"].replace("python.org/pt-br/", "python.org/")) for f in a["fontes"]],
     }  # fmt: skip
 
 

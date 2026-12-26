@@ -21,6 +21,7 @@ from types import FunctionType, ModuleType
 LIMITE = 400
 INGLES = os.environ.get("CURSO_IDIOMA") == "en"
 PASTA = "your/folder" if INGLES else "sua/pasta"
+ARQUIVO = "lesson.py" if INGLES else "aula.py"
 SEM_VALOR = (ModuleType, FunctionType, type)
 
 
@@ -114,7 +115,7 @@ def rastrear(codigo: str) -> dict:
                 raise RuntimeError("passos demais para uma animação")
 
         def seguir(quadro, evento, _arg):
-            if quadro.f_code.co_filename != "aula.py":
+            if quadro.f_code.co_filename != ARQUIVO:
                 return None
             if evento == "line" and quadro.f_code.co_name == "<module>":
                 fechar(quadro.f_lineno)
@@ -123,7 +124,7 @@ def rastrear(codigo: str) -> dict:
 
         erro = None
         try:
-            compilado = compile(codigo, "aula.py", "exec")
+            compilado = compile(codigo, ARQUIVO, "exec")
             lacos.update(_lacos(codigo))
             with contextlib.redirect_stdout(saida):
                 sys.settrace(seguir)
@@ -149,13 +150,17 @@ def _mensagem(e: Exception, codigo: str, tmp: str) -> dict:
         texto = "".join(texto).rstrip().splitlines()
     else:
         for quadro in traceback.extract_tb(e.__traceback__):
-            if quadro.filename == "aula.py":
+            if quadro.filename == ARQUIVO:
                 linha = quadro.lineno
                 texto += [
-                    f'  File "aula.py", line {linha}, in {quadro.name}',
+                    f'  File "{ARQUIVO}", line {linha}, in {quadro.name}',
                     f"    {linhas[linha - 1].strip()}",
                 ]
-        texto += "".join(traceback.format_exception_only(e)).rstrip().splitlines()
+        texto += (
+            "".join(traceback.TracebackException.from_exception(e).format_exception_only())
+            .rstrip()
+            .splitlines()
+        )
     neutro = "\n".join(texto).replace(tmp, f"/{PASTA}").replace(f"//{PASTA}", f"///{PASTA}")
     return {"tipo": type(e).__name__, "linha": linha, "texto": neutro.replace("////", "///")}
 

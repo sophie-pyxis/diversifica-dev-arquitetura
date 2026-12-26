@@ -82,7 +82,7 @@ def _rastreado(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str
 
 
 def _programa(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str) -> dict:
-    nome = "aula.mjs" if linguagem == "js" else "aula.sh"
+    nome = ("lesson" if idioma == "en" else "aula") + (".mjs" if linguagem == "js" else ".sh")
     pasta = Path(casa) / "aula"
     pasta.mkdir()
     base = Path(casa) / "programa"

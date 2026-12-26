@@ -88,6 +88,12 @@ def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
 
 
 def main() -> None:
+    pedidas = set(sys.argv[1:]) - {"--limpar"}
+    if "--limpar" in sys.argv:
+        usados = {destino(idioma, nome) for idioma, nome, _ in specs()}
+        for sobra in set(DESTINO.rglob("*.svg")) - usados:
+            sobra.unlink()
+        return
     pasta = os.environ.get("MOTOR_DIAGRAMAS")
     if not pasta:
         sys.exit("Defina MOTOR_DIAGRAMAS com a pasta do motor de diagramas.")
@@ -96,7 +102,6 @@ def main() -> None:
 
     motor.add_key = lambda svg, *_, **__: svg  # a legenda fica no HTML da página
     DESTINO.mkdir(parents=True, exist_ok=True)
-    pedidas = set(sys.argv[1:])
     (DESTINO / "en").mkdir(exist_ok=True)
     for idioma, nome, spec in specs(pedidas):
         motor.KIND_PT.update(NOMES)
