@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Each write from a stream creates new files in the table. Writing more often makes the data fresher and the files smaller, and files that are too small slow every read down."
+imagine = """
+A community kitchen makes soup. If someone runs to the fridge with a pot after every ladle, by the end of the day there are hundreds of tiny pots. Finding tomorrow's lunch means opening them one by one.
+
+If the team waits until a large pan is full, the fridge is tidy, but the soup takes longer to get there. You can also do both: store it in small pots and, in the afternoon, combine them into large ones.
+"""
+
+[preveja]
+codigo = '''
+writers = 4
+megabytes_per_day = 86_400
+seconds = 24 * 60 * 60
+for interval in [10, 60, 300]:
+    files = seconds // interval * writers
+    size = megabytes_per_day / files
+    print(f"Every {interval} s: {files} files of {size} MB")
+'''
+pergunta = "The stream receives 1 MB a second and has 4 writers in parallel. Writing every 10 seconds, how many files are created a day: 8,640, 34,560 or 86,400?"
+resposta = "34,560 are created, at 2.5 MB each. There are 8,640 writes a day, and each writer creates its own file. Every 5 minutes, the number falls to 1,152 files of 75 MB."
+
+[rodar]
+intro = "Compare the three passes of the loop. The day's volume is the same in all three; only the way it is split changes. The sum assumes a constant load and one file per writer for each write. With partitions in the table, the real number is usually higher."
+
+[[linhas]]
+n = 1
+faz = "Sets four writers in parallel."
+porque = "Each one writes its own file, without waiting for the others."
+[[linhas]]
+n = 2
+faz = "Sets the day's volume: 1 MB a second."
+porque = "The number is made up for the lesson and keeps the sum tidy."
+[[linhas]]
+n = 3
+faz = "Works out the seconds in a day."
+porque = "Writing the sum out shows where 86,400 comes from."
+[[linhas]]
+n = 4
+faz = "Tries three intervals between writes."
+porque = "The interval is also the longest delay caused by waiting."
+[[linhas]]
+n = 5
+faz = "Counts writes per day and multiplies by the writers."
+porque = "Doubling the writers doubles the files, even with no extra data."
+[[linhas]]
+n = 6
+faz = "Divides the volume by the files."
+porque = "It is the average size. Every file has a fixed cost to open, large or small."
+[[linhas]]
+n = 7
+faz = "Shows the interval, the count and the size."
+porque = "The three measures together are the decision: delay on one side, size on the other."
+
+[arquitetura]
+decisao = "A fictional network of river sensors chose to write every 2 minutes and compact at night. The constraint: the emergency services query the table with a delay of up to 5 minutes, and urgent alerts come straight from the stream. The price is one compaction window a night."
+validade = "Review it if someone needs to query the table with only seconds of delay, or if the volume changes a lot."
+[[arquitetura.opcoes]]
+nome = "Write every 2 minutes and compact at night"
+ganha = "Files of 30 MB on arrival."
+custa = "One more routine to watch."
+motivo = "Chosen: it meets the delay with room to spare."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Write every 10 seconds"
+ganha = "Data in the table almost at once."
+custa = "34,560 files a day and constant compaction."
+motivo = "Turned down: nobody acts on the table within seconds."
+[[arquitetura.opcoes]]
+nome = "Write once an hour"
+ganha = "Few files, with no extra maintenance."
+custa = "Up to an hour of delay."
+motivo = "Turned down: it goes over the 5-minute limit."
+
+[quebre]
+intro = "Now with a real Delta table, on your disk. The stream wrote 8 batches, and nobody looked after the table afterwards."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+folder = "lake/readings"
+for batch in range(8):
+    write_deltalake(folder, pa.table({"id": [batch]}), mode="append")
+table = DeltaTable(folder)
+print(f"{len(table.file_uris())} files in version {table.version()}")
+'''
+ler = "There is no error. There are 8 files for 8 rows, and whoever queries the table opens all 8. In a real stream this goes on growing all day, and the table's log gains one version for each write."
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+folder = "lake/readings"
+for batch in range(8):
+    write_deltalake(folder, pa.table({"id": [batch]}), mode="append")
+table = DeltaTable(folder)
+table.optimize.compact()
+print(f"{len(table.file_uris())} file in version {table.version()}")
+'''
+porque = "`compact` rewrites the small files into a larger one and records the swap as a new version. The 8 old ones stay on disk until `VACUUM`. In production, schedule compaction or turn on the automatic kind, and don't clean up versions that some reader is still using."
+
+[agora]
+pedido = "The people who use the table accept a delay of up to 5 minutes and ask for files of at least 30 MB. Among intervals of 30, 120, 300 and 600 seconds, show the **shortest** one that meets both rules."
+dica = "Go from the shortest to the longest and stop at the first that fits."
+solucao = '''
+writers = 4
+megabytes_per_day = 86_400
+for interval in [30, 120, 300, 600]:
+    files = 86_400 // interval * writers
+    size = megabytes_per_day / files
+    if interval <= 300 and size >= 30:
+        print(f"{interval} s: {files} files of {size} MB")
+        break
+'''
+explica = "The 120-second interval gives exactly 30 MB. It is the freshest one that still respects the size. If none fitted, the way out would be to write small and compact later, or to use fewer writers."
+
+[lembrar]
+resumo = "A short interval gives fresh data and small files. Choose the delay first, then look after the files."
+[[lembrar.perguntas]]
+p = "Why does a small file slow a read down?"
+r = "Opening each file and reading its metadata has a fixed cost. With many files, that cost outgrows the cost of reading the data."
+[[lembrar.perguntas]]
+p = "Does compacting change query results?"
+r = "No. The rows are the same; what changes is how they are split into files."
+[[lembrar.perguntas]]
+p = "What does compaction cost?"
+r = "It reads and writes the data again, uses compute, and leaves the old files on disk until they are cleaned up."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gruenheid and others (2025), AutoComp: automated data compaction for log-structured tables in data lakes"
+url = "https://doi.org/10.1145/3722212.3724430"
+apoia = "Small files hurt queries and cost, and compaction has to weigh gain against expense. DOI 10.1145/3722212.3724430."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Iceberg documentation: maintenance"
+url = "https://iceberg.apache.org/docs/latest/maintenance/"
+apoia = "Streaming queries may produce small files, which should be compacted."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake documentation: optimisations"
+url = "https://docs.delta.io/latest/optimizations-oss.html"
+apoia = "Manual compaction and automatic compaction after a write."
+
+[[visuais]]
+id = "potes"
+secao = "imagine"
+titulo = "The same volume fits in many pots or in one"
+como = "Illustration. On the left, one write for each ladle. On the right, the pots combined: the same soup."
+alt = "Shelf with eight small pots, an arrow with the word combine, and one large pot"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="18" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="16" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="56" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="54" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="94" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="92" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="132" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="130" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="18" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="16" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="56" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="54" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="94" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="92" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="132" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="130" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><path d="M10 96H172" stroke="#8a5a35" stroke-width="5"/><path d="M10 158H172" stroke="#8a5a35" stroke-width="5"/><path d="M184 110 L256 110" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M256 110L246 104L246 116z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M184 110 L256 110"/></circle><text x="219" y="96" font-size="15" fill="#34d399" text-anchor="middle">combine</text><rect x="272" y="62" width="108" height="112" rx="12" fill="#f59e0b"/><rect x="264" y="46" width="124" height="20" rx="7" fill="#a9b7c6"/><path d="M262 178H390" stroke="#8a5a35" stroke-width="5"/><text x="326" y="126" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">30 MB</text><text x="92" y="216" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">8 files</text><text x="326" y="216" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1 file</text></svg>
+'''
+
+[[visuais]]
+id = "contagem"
+secao = "rodar"
+titulo = "Waiting 5 minutes cuts the files 30 times over"
+como = "Bars starting at zero. The length is the number of files a day."
+alt = "Three bars: 34,560 files a day at every 10 seconds, 5,760 at every 60 and 1,152 at every 300"
+svg = '''
+<svg viewBox="0 0 400 194" font-family="system-ui"><rect width="400" height="194" fill="#0f1419"/><text x="14" y="26" font-size="15" fill="#a9b7c6" text-anchor="start">files a day</text><text x="70" y="65.0" font-size="16" fill="#e6edf3" text-anchor="end">10 s</text><rect x="80" y="44" width="230.0" height="30" rx="3" fill="#fb8b8b"/><text x="318.0" y="65.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">34,560</text><text x="70" y="115.0" font-size="16" fill="#e6edf3" text-anchor="end">60 s</text><rect x="80" y="94" width="38.3" height="30" rx="3" fill="#facc15"/><text x="126.3" y="115.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">5,760</text><text x="70" y="165.0" font-size="16" fill="#e6edf3" text-anchor="end">300 s</text><rect x="80" y="144" width="7.7" height="30" rx="3" fill="#34d399"/><text x="95.7" y="165.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">1,152</text><path d="M80 38V180" stroke="#64748b" stroke-width="2"/></svg>
+'''

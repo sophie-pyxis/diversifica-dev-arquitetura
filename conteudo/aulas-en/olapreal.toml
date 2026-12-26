@@ -1,0 +1,190 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A real-time analytical database answers many people at once in under a second, over data from seconds ago. It is usually a second copy next to the lakehouse, and a second copy has a cost."
+imagine = """
+The city archive keeps every document the city has. Anyone researching the history of a district goes there and waits.
+
+At the bus station there is a board: next departure, platform, delay. Thousands of people look at it at once. Nobody fetches that answer from the archive. Someone chose a few questions and kept the answers ready. The board doesn't replace the archive.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.sql("CREATE TABLE events AS SELECT i % 4 AS route, i % 3 AS delay FROM range(90000) AS t(i)")
+con.sql("CREATE TABLE summary AS SELECT route, sum(delay) AS total FROM events GROUP BY route")
+direct = con.sql("SELECT sum(delay) FROM events WHERE route = 2").fetchall()[0][0]
+ready = con.sql("SELECT total FROM summary WHERE route = 2").fetchall()[0][0]
+detail = con.sql("SELECT count(*) FROM events").fetchall()[0][0]
+groups = con.sql("SELECT count(*) FROM summary").fetchall()[0][0]
+print(direct == ready)
+print(f"Rows kept: {detail} and {groups}")
+'''
+pergunta = "Do both queries give the same result? And how many rows does the summary have: 90000, 22500 or 4?"
+resposta = "They give the same result, and the summary has 4 rows, one for each bus route. The ready query reads 4 rows instead of going through 90000."
+
+[rodar]
+intro = "Compare `detail` and `groups`. DuckDB plays the part of a real-time database here, but it runs on one computer for one person. The model doesn't measure time, concurrency or the continuous arrival of data."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It also stores data by column, like the databases in this lesson."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Nothing stays on disk after the program."
+[[linhas]]
+n = 4
+faz = "Creates 90 thousand made-up events, with the bus route and the delay."
+porque = "The remainder of a division, `%`, spreads the values without any randomness."
+[[linhas]]
+n = 5
+faz = "Adds up the delay of each route before anyone asks."
+porque = "This is pre-aggregation: the work happens once, not on every query."
+[[linhas]]
+n = 6
+faz = "Works out the answer from the detail."
+porque = "It works for any question, and it has to examine the events."
+[[linhas]]
+n = 7
+faz = "Fetches the ready answer."
+porque = "It only works for the questions the summary planned for."
+[[linhas]]
+n = 8
+faz = "Counts the rows of detail."
+porque = "That is the size of the first query's job."
+[[linhas]]
+n = 9
+faz = "Counts the rows of the summary."
+porque = "That is the size of the second one's job."
+[[linhas]]
+n = 10
+faz = "Compares the two results."
+porque = "A summary that doesn't match the detail gives a fast wrong answer."
+[[linhas]]
+n = 11
+faz = "Shows both sizes."
+porque = "With hundreds of people refreshing the screen, that difference is repeated on every query."
+
+[arquitetura]
+decisao = "A fictional bus company kept the lakehouse as the source and published the last 7 days to ClickHouse, for a board with 800 people at once and answers within 1 second. Corrections to records are rare. The price is a second copy: one more load, more permissions and a daily check against the lakehouse."
+validade = "Review it if the lakehouse starts to meet the target in a load test with your own queries, or if corrections by key become routine."
+[[arquitetura.opcoes]]
+nome = "ClickHouse next to the lakehouse"
+ganha = "SQL the team already knows, and aggregation on arrival."
+custa = "Insert in batches. Corrections show up after a background merge."
+motivo = "Chosen: it meets the target with the current team."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The lakehouse alone"
+ganha = "One copy and one set of permissions."
+custa = "In this company's test, the query took over 1 second with 800 people."
+motivo = "Turned down for the board; kept for everything else."
+[[arquitetura.opcoes]]
+nome = "Druid"
+ganha = "Made for events with a time and many inserts."
+custa = "Correction by key only in batch."
+motivo = "Turned down: the team already knows the other one's SQL, and the gain would be small."
+[[arquitetura.opcoes]]
+nome = "Pinot"
+ganha = "Designed for public-facing queries at high volume."
+custa = "Updating requires the stream to be partitioned by the primary key."
+motivo = "Turned down: the volume doesn't call for that scale."
+
+[quebre]
+intro = "Some of these databases write each insert as a **part** on disk and merge the parts later. The program inserts 50 times a second, one row at a time. The limits are made up."
+codigo = '''
+parts = 0
+for second in range(1, 61):
+    parts += 50
+    parts -= min(parts, 30)
+    if parts >= 300:
+        print(f"Second {second}: {parts} parts. Insert refused")
+        break
+else:
+    print(f"{parts} parts waiting")
+'''
+ler = "At second 15 the insert is refused. 50 parts a second arrive and only 30 are merged, so 20 are left over every second. ClickHouse has an error with this meaning, \"too many parts\"."
+conserto = '''
+parts = 0
+for second in range(1, 61):
+    parts += 1
+    parts -= min(parts, 30)
+    if parts >= 300:
+        print(f"Second {second}: {parts} parts. Insert refused")
+        break
+else:
+    print(f"{parts} parts waiting")
+'''
+porque = "Group the rows and insert once a second. The ClickHouse documentation suggests batches of at least 1,000 rows, ideally between 10,000 and 100,000, and about one insert a second in synchronous mode."
+
+[agora]
+pedido = "Write `choose(seconds, people)`. It returns the real-time database only when the answer is needed within 1 second **and** there are 100 people or more at once. Test three uses."
+dica = "Start from the default case, the lakehouse, and treat the other as the exception. The limits belong to the lesson: measure your own."
+solucao = '''
+def choose(seconds, people):
+    if seconds <= 1 and people >= 100:
+        return "real time"
+    return "lakehouse"
+
+uses = {"monthly report": (60, 5), "station board": (1, 800), "free exploration": (20, 30)}
+for name, (seconds, people) in uses.items():
+    print(f"{name}: {choose(seconds, people)}")
+'''
+explica = "Only the station board justifies the second copy. The other two stay where the history, the permissions and a single definition of each number already live."
+
+[lembrar]
+resumo = "Lakehouse by default. A real-time database when latency, concurrency and freshness all bite together."
+[[lembrar.perguntas]]
+p = "What do you lose with pre-aggregation?"
+r = "The questions nobody planned for. The summary by route can't answer about time of day."
+[[lembrar.perguntas]]
+p = "Is Druid suited to correcting records one by one by key, in a stream?"
+r = "No. Its documentation says it supports streaming inserts but not streaming updates. Corrections are made in batch."
+[[lembrar.perguntas]]
+p = "What does Pinot need in order to update records by key?"
+r = "The input stream must be partitioned by the primary key. In Kafka, that means publishing with that key."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Yang and others (2014), Druid"
+url = "https://doi.org/10.1145/2588555.2595631"
+apoia = "A store for exploring tables of billions of rows in under a second, with low-latency ingestion. DOI 10.1145/2588555.2595631."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Im and others (2018), Pinot"
+url = "https://doi.org/10.1145/3183713.3190661"
+apoia = "Its use at LinkedIn: tens of thousands of analytical queries a second, over near-real-time data. DOI 10.1145/3183713.3190661."
+
+[[fontes]]
+tipo = "oficial"
+texto = "ClickHouse documentation: insert strategy"
+url = "https://clickhouse.com/docs/best-practices/selecting-an-insert-strategy"
+apoia = "Batch size, insert frequency and the too many parts error."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Druid documentation: introduction"
+url = "https://druid.apache.org/docs/latest/design/"
+apoia = "Latency from 100 ms to a few seconds, and when not to use it."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "The board answers a few questions; the archive answers them all"
+como = "Illustration. On the left, the archive with everything. The arrow takes only what is needed to the board on the right."
+alt = "Shelves full of archive boxes, an arrow, and a bus departure board watched by three people"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="14" y="34" width="136" height="176" rx="5" fill="#5a3d24"/><rect x="22" y="42" width="27" height="34" rx="2" fill="#6aaeff"/><rect x="53" y="42" width="27" height="34" rx="2" fill="#c084fc"/><rect x="84" y="42" width="27" height="34" rx="2" fill="#34d399"/><rect x="115" y="42" width="27" height="34" rx="2" fill="#a9b7c6"/><rect x="22" y="84" width="27" height="34" rx="2" fill="#c084fc"/><rect x="53" y="84" width="27" height="34" rx="2" fill="#34d399"/><rect x="84" y="84" width="27" height="34" rx="2" fill="#a9b7c6"/><rect x="115" y="84" width="27" height="34" rx="2" fill="#6aaeff"/><rect x="22" y="126" width="27" height="34" rx="2" fill="#34d399"/><rect x="53" y="126" width="27" height="34" rx="2" fill="#a9b7c6"/><rect x="84" y="126" width="27" height="34" rx="2" fill="#6aaeff"/><rect x="115" y="126" width="27" height="34" rx="2" fill="#c084fc"/><rect x="22" y="168" width="27" height="34" rx="2" fill="#a9b7c6"/><rect x="53" y="168" width="27" height="34" rx="2" fill="#6aaeff"/><rect x="84" y="168" width="27" height="34" rx="2" fill="#c084fc"/><rect x="115" y="168" width="27" height="34" rx="2" fill="#34d399"/><text x="82" y="236" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">archive</text><path d="M156 96 L206 96" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M206 96L196 90L196 102z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M156 96 L206 96"/></circle><rect x="214" y="34" width="174" height="110" rx="8" fill="#17202c" stroke="#facc15" stroke-width="3"/><text x="226" y="60" font-size="16" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">route 2</text><text x="376" y="60" font-size="16" fill="#fb8b8b" text-anchor="end" font-family="ui-monospace, Menlo, monospace">+3</text><text x="226" y="90" font-size="16" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">route 7</text><text x="376" y="90" font-size="16" fill="#34d399" text-anchor="end" font-family="ui-monospace, Menlo, monospace">ok</text><text x="226" y="120" font-size="16" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">route 9</text><text x="376" y="120" font-size="16" fill="#fb8b8b" text-anchor="end" font-family="ui-monospace, Menlo, monospace">+1</text><circle cx="246" cy="172" r="12" fill="#8a5a3c"/><path d="M229 212v-10a17 17 0 0 1 34 0v10z" fill="#6aaeff"/><circle cx="301" cy="172" r="12" fill="#e0a978"/><path d="M284 212v-10a17 17 0 0 1 34 0v10z" fill="#34d399"/><circle cx="356" cy="172" r="12" fill="#5b3a29"/><path d="M339 212v-10a17 17 0 0 1 34 0v10z" fill="#f472b6"/><text x="301" y="236" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">board</text></svg>
+'''
+
+[[visuais]]
+id = "quatro"
+secao = "lembrar"
+titulo = "The three fast databases need care with corrections; the lakehouse, with latency"
+como = "Matrix. Read by row. The letter s marks a strength; the letter c, a point that needs care."
+alt = "Matrix with lakehouse, ClickHouse, Druid and Pinot in the rows; answers under a second, history and correction by key in the columns"
+spec = '''{"type": "matrix", "title": "", "represents": "strengths and cautions", "width": 640, "labelWidth": 130, "rows": ["Lakehouse", "ClickHouse", "Druid", "Pinot"], "cols": ["Subsecond", "History", "Correct"], "cells": {"Lakehouse|Subsecond": "c", "Lakehouse|History": "s", "Lakehouse|Correct": "s", "ClickHouse|Subsecond": "s", "ClickHouse|History": "s", "ClickHouse|Correct": "c", "Druid|Subsecond": "s", "Druid|History": "s", "Druid|Correct": "c", "Pinot|Subsecond": "s", "Pinot|History": "s", "Pinot|Correct": "c"}, "values": {"s": "consumer", "c": "decision"}, "legend": {"s": "strength", "c": "caution"}}'''

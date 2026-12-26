@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "There is no new topic here. Queries, modelling, pipelines and streaming come mixed together, and you answer from memory to find out which lesson is worth redoing."
+imagine = """
+Choir singers rehearse their own part on its own. On the day of the concert, all the voices come in together, and that is when you notice which bar is still shaky.
+
+Close the other pages and take a sheet of paper. A blank answer is worth as much as a right one: it points to the rehearsal you still need.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+one = lambda query: con.sql(query).fetchall()[0]
+con.sql("CREATE TABLE bronze (position INTEGER, id VARCHAR, amount INTEGER)")
+con.sql("INSERT INTO bronze VALUES (0, 'p1', 100), (1, 'p2', 50), (2, 'p2', 50), (3, 'p3', NULL)")
+con.sql("CREATE TABLE silver AS SELECT DISTINCT id, amount FROM bronze")
+con.sql("CREATE TABLE items AS SELECT * FROM (VALUES ('p1', 'bread'), ('p1', 'coffee'), ('p2', 'bread')) AS t(id, item)")
+print(one("SELECT count(*) FROM bronze"), one("SELECT count(*) FROM silver"))
+print(one("SELECT sum(amount), count(amount) FROM silver"))
+print(one("SELECT sum(amount) FROM silver JOIN items USING (id)"))
+'''
+pergunta = "Event 2 is a redelivery of event 1. How many rows do bronze and silver have? What is the sum in silver? And the sum after joining with the items?"
+resposta = "You get 4 and 3, then 150 with 2 values, then 250. If you missed the 3, go back to message delivery. If you expected 3 values, go back to `NULL`. If you expected 150 at the end, go back to the join that duplicates money: `p1` has two items, and the 100 went in twice."
+
+[rodar]
+intro = "Before you run it, write the five numbers on paper. Then check them one by one and note the lesson for the first one you missed."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "Topic: analysing with SQL and no server."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Everything vanishes when the program ends."
+[[linhas]]
+n = 4
+faz = "Creates a shortcut that returns the first row."
+porque = "It only shortens the code."
+[[linhas]]
+n = 5
+faz = "Creates bronze with the event's position."
+porque = "Topic: layers. Bronze keeps what arrived, as it arrived."
+[[linhas]]
+n = 6
+faz = "Writes four events, with one repeat and one missing amount."
+porque = "Topic: at-least-once delivery."
+[[linhas]]
+n = 7
+faz = "Creates silver with no repeats."
+porque = "`DISTINCT` works here because the redelivery is identical. If the amount changed, you would have to pick the latest version."
+[[linhas]]
+n = 8
+faz = "Creates the items of each order."
+porque = "Topic: grain. Here each row is an item, not an order."
+[[linhas]]
+n = 9
+faz = "Counts the rows in both layers."
+porque = "4 and 3."
+[[linhas]]
+n = 10
+faz = "Adds up and counts the amounts."
+porque = "Both `sum` and `count(column)` ignore `NULL`. `p3` exists and doesn't show here."
+[[linhas]]
+n = 11
+faz = "Adds up after the join."
+porque = "The order's amount was repeated on every item. Add up before you join."
+
+[quebre]
+intro = "Another mix. The incremental load keeps the latest time already seen. Say which lesson fixes it before you read on."
+codigo = '''
+mark = 10
+arrivals = [(8, "p4"), (11, "p5"), (12, "p6")]
+new_rows = [id for minute, id in arrivals if minute > mark]
+print(new_rows)
+'''
+ler = "`p4` happened at minute 8 and arrived after the mark had already reached 10. It was dropped, with no error at all. The topic is loading by watermark, and the cause is the same as late data in streaming."
+conserto = '''
+mark = 10
+seen = {"p1", "p2", "p3"}
+arrivals = [(8, "p4"), (11, "p5"), (12, "p6"), (9, "p3")]
+new_rows = [id for minute, id in arrivals if minute > mark - 5 and id not in seen]
+print(new_rows)
+'''
+porque = "Go back a little behind the mark and ignore what is already in. `p3` showed up again because of the overlap and was recognised. The size of the slack comes from measuring the real delay."
+
+[agora]
+pedido = "Without looking at the lessons, write `load(day, rows)`: it replaces the whole day in the table, in a transaction, and refuses the batch if there is a negative or empty amount. Run day 1 twice and try a bad day 2. Mark where you needed help."
+dica = "Check the batch before touching the table. Then delete the day and insert again."
+solucao = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE sales (day INTEGER, id VARCHAR, amount INTEGER)")
+
+def load(day, rows):
+    bad = [id for id, amount in rows if amount is None or amount < 0]
+    if bad:
+        return f"day {day} refused: {bad}"
+    con.execute("BEGIN")
+    con.execute("DELETE FROM sales WHERE day = ?", [day])
+    con.executemany("INSERT INTO sales VALUES (?, ?, ?)", [(day, id, amount) for id, amount in rows])
+    con.execute("COMMIT")
+    return f"day {day} ok"
+
+print(load(1, [("p1", 100), ("p2", 50)]))
+print(load(1, [("p1", 100), ("p2", 50)]))
+print(load(2, [("p3", 70), ("p4", -5)]))
+print(con.execute("SELECT count(*), sum(amount) FROM sales").fetchall()[0])
+'''
+explica = "Two rows and 150, even with day 1 loaded twice. Day 2 was blocked as a whole. This brings together safe reprocessing, transactions and blocking on quality. Different code with the same result is right too."
+
+[lembrar]
+resumo = "Answer first, check later, redo only what was missing."
+[[lembrar.perguntas]]
+p = "Modelling: in one sentence, what is a table's grain?"
+r = "What each row represents. If you missed it, go back to the lesson on grain."
+[[lembrar.perguntas]]
+p = "Orchestration: why must a task be able to run again?"
+r = "Because it will fail and be retried. If repeating changes the result, the retry creates an error. Go back to reprocessing safely."
+[[lembrar.perguntas]]
+p = "Streaming: what does the message key decide in Kafka?"
+r = "The partition, and with it the order: order is only guaranteed within one partition. Go back to the lesson on keys."
+[[lembrar.perguntas]]
+p = "Using the data: two departments show different values for \"active customer\". Where do you start?"
+r = "With the definition: each one's population, period and filter. Go back to one number, one definition."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer, Dedrick and Stershic (2015), Interleaved practice improves mathematics learning"
+url = "https://doi.org/10.1037/edu0000001"
+apoia = "With 126 mathematics students, mixing types of problem gave better marks one day and one month later. It is the reason for this mix. DOI 10.1037/edu0000001."
+
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: aggregates"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "How `sum` and `count` treat `NULL`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: design"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "At-least-once delivery, which explains the repeat in the example."
+
+[[visuais]]
+id = "mapa"
+secao = "imagine"
+titulo = "Each mistake points to a lesson"
+como = "Table in two columns. Find the number you missed on the left and follow it to the lesson."
+alt = "Four links: 3 rows leads to delivery; 2 values leads to NULL; 250 leads to the join that duplicates; lost p4 leads to watermark"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="84" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">you missed</text><text x="290" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">redo</text><rect x="12" y="38" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="65.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3 rows</text><path d="M156 59 L198 59" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M198 59L188 53L188 65z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M156 59 L198 59"/></circle><rect x="202" y="38" width="186" height="42" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="295.0" y="64.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">delivery</text><rect x="12" y="92" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="119.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2 values</text><path d="M156 113 L198 113" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M198 113L188 107L188 119z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M156 113 L198 113"/></circle><rect x="202" y="92" width="186" height="42" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="295.0" y="118.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">NULL</text><rect x="12" y="146" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="172.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">250</text><path d="M156 167 L198 167" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M198 167L188 161L188 173z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.0s" repeatCount="indefinite" path="M156 167 L198 167"/></circle><rect x="202" y="146" width="186" height="42" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="295.0" y="172.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">the join</text><rect x="12" y="200" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="226.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">lost p4</text><path d="M156 221 L198 221" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M198 221L188 215L188 227z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M156 221 L198 221"/></circle><rect x="202" y="200" width="186" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="295.0" y="226.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">watermark</text></svg>
+'''
+
+[[visuais]]
+id = "junta"
+secao = "rodar"
+titulo = "p1's 100 went in twice"
+como = "On the left, orders. On the right, items. Each line between them adds the order's amount once."
+alt = "Order p1 of 100 linked to bread and coffee, order p2 of 50 linked to bread, p3 with no link; sum 250"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="14" y="28" width="130" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="79.0" y="57.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p1: 100</text><rect x="14" y="102" width="130" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="79.0" y="131.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p2: 50</text><rect x="14" y="176" width="130" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="79.0" y="205.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p3: NULL</text><rect x="256" y="14" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="41.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">bread</text><rect x="256" y="66" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="93.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">coffee</text><rect x="256" y="118" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="144.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">bread</text><path d="M144 44 L180 44 L180 35 L252 35" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M252 35L242 29L242 41z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M144 44 L180 44 L180 35 L252 35"/></circle><path d="M144 58 L180 58 L180 87 L252 87" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M252 87L242 81L242 93z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M144 58 L180 58 L180 87 L252 87"/></circle><path d="M144 125 L180 125 L180 139 L252 139" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M252 139L242 133L242 145z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M144 125 L180 125 L180 139 L252 139"/></circle><text x="216" y="28" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">+100</text><text x="216" y="80" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">+100</text><text x="216" y="132" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">+50</text><text x="268" y="212" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">sum: 250</text><text x="268" y="236" font-size="16" fill="#34d399" text-anchor="middle">correct: 150</text></svg>
+'''

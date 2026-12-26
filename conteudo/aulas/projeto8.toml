@@ -1,0 +1,199 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um pipeline completo cabe no seu computador: um arquivo entra, passa por um contrato e por testes, vira uma métrica com definição única e sai em um painel que responde a uma pergunta."
+imagine = """
+Um banco de alimentos recebe caixas o dia todo. Primeiro alguém anota tudo o que chegou, sem julgar. Depois separa o que está vencido, em uma prateleira à parte, com o motivo. Só então soma os quilos e escreve no quadro da entrada.
+
+Se alguém duvidar do número no quadro, dá para voltar até a caixa. É isso que o seu projeto vai fazer com um arquivo.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+from pathlib import Path
+
+Path("doacoes.csv").write_text("id,dia,kg\n1,2026-03-01,40\n2,2026-03-01,-5\n2,2026-03-01,-5\n3,2026-03-02,25\n")
+con = duckdb.connect()
+con.sql("CREATE TABLE bronze AS SELECT * FROM read_csv('doacoes.csv', all_varchar = true)")
+con.sql("CREATE TABLE silver AS SELECT DISTINCT id, dia::DATE AS dia, kg::INT AS kg FROM bronze WHERE kg::INT > 0")
+con.sql("CREATE TABLE quarentena AS SELECT DISTINCT * FROM bronze WHERE kg::INT <= 0")
+con.sql("CREATE TABLE gold AS SELECT dia, sum(kg) AS kg_doados FROM silver GROUP BY dia")
+for tabela in ["bronze", "silver", "quarentena", "gold"]:
+    print(tabela, con.sql(f"SELECT count(*) FROM {tabela}").fetchall()[0][0])
+'''
+pergunta = "O arquivo tem 4 linhas: a doação 2 veio repetida e com quilo negativo. Quantas linhas têm silver, quarentena e gold?"
+resposta = "Bronze 4, silver 2, quarentena 1 e gold 2, um por dia. Nada sumiu: 2 aceitas, 1 separada e 1 repetição somam as 4."
+
+[rodar]
+intro = "Acompanhe o número de linhas de uma camada para a outra. Toda diferença precisa de explicação. Este é o esqueleto; contrato, testes e painel entram no desafio."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "É o motor do projeto inteiro, sem servidor."
+[[linhas]]
+n = 2
+faz = "Traz `Path`."
+porque = "Vai criar o arquivo de entrada."
+[[linhas]]
+n = 4
+faz = "Cria o arquivo como ele chegaria."
+porque = "Os defeitos são de propósito: um projeto só com dados bons não prova nada."
+[[linhas]]
+n = 5
+faz = "Abre o banco em memória."
+porque = "Para guardar entre execuções, passe um nome de arquivo."
+[[linhas]]
+n = 6
+faz = "Cria a bronze com tudo como texto."
+porque = "Se a leitura tentasse converter, um valor estranho derrubaria a carga antes de alguém o ver."
+[[linhas]]
+n = 7
+faz = "Cria a silver: tipos certos, sem repetição e com quilo positivo."
+porque = "As três regras vêm do contrato com quem recebe as doações."
+[[linhas]]
+n = 8
+faz = "Separa o que não cumpre a regra."
+porque = "Um quilo negativo pode ser um erro de digitação. Alguém precisa ver."
+[[linhas]]
+n = 9
+faz = "Cria a gold com a métrica do dia."
+porque = "O grão é o dia. O nome `kg_doados` é o que vai para o dicionário."
+[[linhas]]
+n = 10
+faz = "Percorre as quatro tabelas."
+porque = "A contagem por camada é o primeiro teste do pipeline."
+[[linhas]]
+n = 11
+faz = "Mostra nome e quantidade."
+porque = "Guarde estes números a cada execução para comparar com a próxima."
+
+[quebre]
+intro = "O pipeline funcionou e alguém o roda outra vez, \"para garantir\". A gold recebe linhas com `INSERT`."
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE silver AS SELECT * FROM (VALUES (1, 40), (2, 25)) AS t(dia, kg)")
+con.execute("CREATE TABLE gold (dia INTEGER, kg_doados INTEGER)")
+for vez in range(2):
+    con.execute("INSERT INTO gold SELECT dia, sum(kg) FROM silver GROUP BY dia")
+print(con.execute("SELECT sum(kg_doados) FROM gold").fetchall()[0][0], "kg")
+'''
+ler = "Mostra 130 kg, e o certo é 65. A segunda execução somou os mesmos dias de novo. O quadro na entrada agora promete comida que não existe."
+conserto = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE silver AS SELECT * FROM (VALUES (1, 40), (2, 25)) AS t(dia, kg)")
+for vez in range(2):
+    con.execute("CREATE OR REPLACE TABLE gold AS SELECT dia, sum(kg) AS kg_doados FROM silver GROUP BY dia")
+print(con.execute("SELECT sum(kg_doados) FROM gold").fetchall()[0][0], "kg")
+'''
+porque = "Refazer a tabela inteira deixa a repetição sem efeito, e é a melhor escolha enquanto o volume for pequeno. Quando crescer, troque só os dias afetados, em uma transação."
+
+[agora]
+pedido = "Monte o projeto inteiro: `CONTRATO` com dona, frescor e limite de quarentena; `METRICA` escrita uma vez; `carregar`, `testar` e `publicar`. O painel só sai se os testes passarem, e traz a conclusão no título, uma barra por dia, a data dos dados e a dona. Rode duas vezes e compare."
+dica = "Faça uma função por vez. `TRY_CAST` devolve `NULL` quando não consegue converter, em vez de parar. Escreva os testes como perguntas com resposta sim ou não."
+solucao = '''
+import duckdb
+from pathlib import Path
+
+CONTRATO = {"dona": "Rita", "frescor": "2026-03-03", "maximo_quarentena": 0.4}
+METRICA = "SELECT dia, sum(kg) AS kg_doados FROM silver GROUP BY dia ORDER BY dia"
+con = duckdb.connect()
+
+def um(consulta):
+    return con.execute(consulta).fetchall()[0][0]
+
+def carregar(caminho):
+    con.execute(f"CREATE OR REPLACE TABLE bronze AS SELECT * FROM read_csv('{caminho}', all_varchar = true)")
+    con.execute("CREATE OR REPLACE TABLE conferida AS SELECT DISTINCT id, TRY_CAST(dia AS DATE) AS dia, TRY_CAST(kg AS INT) AS kg FROM bronze")
+    con.execute("CREATE OR REPLACE TABLE silver AS SELECT * FROM conferida WHERE dia IS NOT NULL AND kg > 0")
+    con.execute("CREATE OR REPLACE TABLE quarentena AS SELECT * FROM conferida WHERE dia IS NULL OR kg IS NULL OR kg <= 0")
+
+def testar():
+    parte = um("SELECT (SELECT count(*) FROM quarentena) / (SELECT count(*) FROM conferida)")
+    return {
+        "id único": um("SELECT count(*) = count(DISTINCT id) FROM silver"),
+        "nada sumiu": um("SELECT count(*) FROM conferida") == um("SELECT count(*) FROM silver") + um("SELECT count(*) FROM quarentena"),
+        "quarentena no limite": parte <= CONTRATO["maximo_quarentena"],
+    }
+
+def publicar():
+    falhas = [nome for nome, passou in testar().items() if not passou]
+    if falhas:
+        return f"Não publicado: {falhas}"
+    dias = con.execute(METRICA).fetchall()
+    maior = max(dias, key=lambda par: par[1])
+    texto = [f"O dia {maior[0].day} foi o melhor: {maior[1]} de {sum(kg for _, kg in dias)} kg"]
+    texto += [f"  dia {dia.day} {'█' * (kg // 5)} {kg}" for dia, kg in dias]
+    return "\n".join(texto + [f"Dados até {CONTRATO['frescor']}. Dona: {CONTRATO['dona']}. Em quarentena: {um('SELECT count(*) FROM quarentena')}"])
+
+Path("doacoes.csv").write_text("id,dia,kg\n1,2026-03-01,40\n2,2026-03-01,-5\n2,2026-03-01,-5\n3,2026-03-02,25\n")
+carregar("doacoes.csv")
+primeira = publicar()
+carregar("doacoes.csv")
+print(primeira)
+print("Igual na segunda vez:", primeira == publicar())
+Path("doacoes.csv").write_text("id,dia,kg\n1,2026-03-01,x\n2,?,30\n")
+carregar("doacoes.csv")
+print(publicar())
+'''
+explica = "O painel sai igual nas duas execuções, e o arquivo ruim é barrado pelo teste da quarentena. O frescor está fixo no contrato para o resultado se repetir; no seu projeto, tire-o da data do arquivo. Para entregar, junte um README com a pergunta, a definição da métrica e o que o pipeline não faz: não agenda, não avisa ninguém e roda em um só computador."
+
+[lembrar]
+resumo = "Guarde como veio, separe com motivo, defina uma vez, teste antes de mostrar."
+[[lembrar.perguntas]]
+p = "Por que a bronze guarda tudo como texto?"
+r = "Para nada ser recusado antes de alguém ver. A conversão vem depois, com o erro separado."
+[[lembrar.perguntas]]
+p = "Onde fica a definição de quilos doados?"
+r = "Em um lugar só, na consulta da métrica. O painel lê e não recalcula."
+[[lembrar.perguntas]]
+p = "O que falta para isto rodar todo dia?"
+r = "Um agendador, nova tentativa, aviso de falha, cópia de segurança e alguém que responda por ele."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter e outros (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Testes de dados escritos como regras e executados como consultas de agregação. DOI 10.14778/3229863.3229867."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: leitura de CSV"
+url = "https://duckdb.org/docs/2.0/data/csv/overview.html"
+apoia = "`read_csv` e a opção de ler tudo como texto."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: CREATE TABLE"
+url = "https://duckdb.org/docs/2.0/sql/statements/create_table.html"
+apoia = "`CREATE OR REPLACE` e a tabela criada a partir de uma consulta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: arquitetura medalhão"
+url = "https://docs.databricks.com/aws/en/lakehouse/medallion"
+apoia = "O papel das camadas bronze, silver e gold."
+
+[[visuais]]
+id = "caminho"
+secao = "ideia"
+titulo = "Do arquivo ao painel, com um desvio para o que falhou"
+como = "Fluxo em S. Os números são as linhas de cada etapa no exemplo da aula."
+alt = "Arquivo com 4 linhas, bronze com 4, silver com 2 e quarentena com 1, gold com 2, testes e painel"
+svg = '''
+<svg viewBox="0 0 400 302" font-family="system-ui"><rect width="400" height="302" fill="#0f1419"/><rect x="12" y="14" width="166" height="56" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="95.0" y="37.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Arquivo</text><text x="95.0" y="57.6" font-size="15" fill="#a9b7c6" text-anchor="middle">4 linhas</text><rect x="222" y="14" width="166" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="305.0" y="37.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Bronze</text><text x="305.0" y="57.6" font-size="15" fill="#a9b7c6" text-anchor="middle">4, como veio</text><rect x="222" y="122" width="166" height="56" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="305.0" y="145.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Silver</text><text x="305.0" y="165.6" font-size="15" fill="#a9b7c6" text-anchor="middle">2 aceitas</text><rect x="12" y="122" width="166" height="56" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="95.0" y="145.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarentena</text><text x="95.0" y="165.6" font-size="15" fill="#a9b7c6" text-anchor="middle">1, com motivo</text><rect x="222" y="230" width="166" height="56" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="305.0" y="253.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Gold</text><text x="305.0" y="273.6" font-size="15" fill="#a9b7c6" text-anchor="middle">2 dias</text><rect x="12" y="230" width="166" height="56" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="95.0" y="253.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Painel</text><text x="95.0" y="273.6" font-size="15" fill="#a9b7c6" text-anchor="middle">se os testes passam</text><path d="M178 42 L218 42" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M218 42L208 36L208 48z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M178 42 L218 42"/></circle><path d="M305 70 L305 118" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M305 118L299 108L311 108z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M305 70 L305 118"/></circle><path d="M262 70 L262 96 L95 96 L95 118" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M95 118L89 108L101 108z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M262 70 L262 96 L95 96 L95 118"/></circle><path d="M305 178 L305 226" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M305 226L299 216L311 216z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M305 178 L305 226"/></circle><path d="M222 258 L182 258" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M182 258L192 264L192 252z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M222 258 L182 258"/></circle></svg>
+'''
+
+[[visuais]]
+id = "quadro"
+secao = "agora"
+titulo = "O dia 1 trouxe 40 dos 65 quilos"
+como = "O painel do projeto. Título com a conclusão, barras com base em zero, rodapé com data e dona."
+alt = "Quadro com o título o dia 1 foi o melhor, barra de 40 no dia 1, barra de 25 no dia 2 e rodapé com data, dona e uma linha em quarentena"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="8" y="8" width="384" height="214" rx="10" fill="#17202c" stroke="#8a5a35" stroke-width="6"/><text x="28" y="46" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="700">Dia 1 foi o melhor: 40 de 65 kg</text><path d="M92 62V158" stroke="#64748b" stroke-width="2"/><rect x="92" y="68" width="220" height="36" fill="#facc15"/><rect x="92" y="116" width="137.5" height="36" fill="#a9b7c6"/><text x="80" y="92" font-size="16" fill="#e6edf3" text-anchor="end">dia 1</text><text x="80" y="140" font-size="16" fill="#e6edf3" text-anchor="end">dia 2</text><text x="322" y="92" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">40 kg</text><text x="240" y="140" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">25 kg</text><text x="28" y="186" font-size="15" fill="#a9b7c6" text-anchor="start">Dados até 3 de março de 2026. Dona: Rita.</text><text x="28" y="208" font-size="15" fill="#fb8b8b" text-anchor="start">Em quarentena: 1 linha.</text></svg>
+'''

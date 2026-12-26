@@ -1,0 +1,142 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Lag is the distance between the last record published and the last one the group has committed. The number of partitions limits how many consumers can help to shrink that distance."
+imagine = """
+At a vaccination centre, the board shows ticket 40 and the last ticket handed out is 100. There are 60 people waiting. That is the lag.
+
+Is sixty a lot? It depends. If each person takes a minute, it is an hour's wait; if they take five seconds, it is five minutes. And calling in more staff doesn't help if there are only three rooms: the rooms are the partitions.
+"""
+
+[preveja]
+codigo = '''
+arrivals = [900, 1300, 1300, 900, 600]
+capacity = 1000
+lag = 0
+for minute, rate in enumerate(arrivals, start=1):
+    lag = max(0, lag + (rate - capacity) * 60)
+    delay = lag / capacity
+    print(f"Minute {minute}: lag {lag}, {delay:.0f} s")
+'''
+pergunta = "The group processes 1,000 records a second. In minute 4 the arrivals fall to 900. Does the lag go back to zero in that minute?"
+resposta = "No. It falls from 36,000 to 30,000. With arrivals below capacity, the queue only shrinks by the difference: 100 a second. The peak lasted 2 minutes, and recovery takes much longer."
+
+[rodar]
+intro = "Compare `rate` and `capacity` each minute. The last column turns the lag into time, assuming the capacity doesn't change. The numbers are made up, and the model adds all the partitions into a single queue."
+
+[[linhas]]
+n = 1
+faz = "Keeps the records arriving per second, for each minute."
+porque = "Minutes 2 and 3 form a peak."
+[[linhas]]
+n = 2
+faz = "Sets how much the group processes per second."
+porque = "Measure this number with your own load; it doesn't come from the documentation."
+[[linhas]]
+n = 3
+faz = "Starts with no lag."
+porque = "The group is up to date."
+[[linhas]]
+n = 4
+faz = "Goes through the minutes, counting from 1."
+porque = "Each pass depends on the lag of the one before."
+[[linhas]]
+n = 5
+faz = "Adds what was left over in the minute, or takes off what was recovered."
+porque = "`max(0, ...)` prevents a negative lag: you can't read what doesn't exist yet."
+[[linhas]]
+n = 6
+faz = "Turns records into seconds."
+porque = "Thirty thousand records mean nothing to someone waiting. Thirty seconds do."
+[[linhas]]
+n = 7
+faz = "Shows both measures."
+porque = "The alert should use time; the investigation uses both."
+
+[quebre]
+intro = "The lag is growing. The team goes from 4 to 10 consumers in the same group. The topic has 4 partitions."
+codigo = '''
+partitions = 4
+per_consumer = 250
+for consumers in [4, 10]:
+    active = min(consumers, partitions)
+    print(f"{consumers} consumers: {active * per_consumer} records a second")
+'''
+ler = "The result is the same: 1,000 records a second. In a consumer group, each partition is read by a single member. Six consumers sit idle, and the machine bill goes up."
+conserto = '''
+partitions = 10
+per_consumer = 250
+for consumers in [4, 10]:
+    active = min(consumers, partitions)
+    print(f"{consumers} consumers: {active * per_consumer} records a second")
+'''
+porque = "More partitions allow more active consumers. Two cautions. Increasing them changes the partition of some keys, and order by key is lost across the change. And Kafka doesn't let you reduce partitions later. Before you increase them, see whether each consumer can be made faster."
+
+[agora]
+pedido = "Work out the partitions for a new topic. The peak is 24 MB/s, each consumer processes 2 MB/s, a partition can take 5 MB/s of writes, and the team expects to grow by 50%."
+dica = "Apply the growth to the peak. Work out the minimum for reading and the minimum for writing, round up with `math.ceil`, and keep the larger one."
+solucao = '''
+import math
+
+peak = 24 * 1.5
+ler = math.ceil(peak / 2)
+escrever = math.ceil(peak / 5)
+print(f"Read: {ler}, write: {escrever}")
+print(f"Partitions: {max(ler, escrever)}")
+'''
+explica = "It comes to 18 partitions, and reading is what decides. The sum gives the minimum; there is no need to overdo it. Each partition costs files, replication and work when leaders change. For large MSK brokers, AWS recommends up to 4,000 partitions per broker, replicas included (December 2026)."
+
+[lembrar]
+resumo = "Measure lag in time, and size by partitions before consumers."
+[[lembrar.perguntas]]
+p = "The lag is growing in a single partition. What is the first suspect?"
+r = "One key with far more volume than the others, or a message that makes the consumer fail and retry endlessly."
+[[lembrar.perguntas]]
+p = "Does zero lag guarantee that all is well?"
+r = "No. The producer may have stopped, or the consumer may be committing before it processes."
+[[lembrar.perguntas]]
+p = "Is the consumer's `records-lag-max` the same as the group's lag?"
+r = "Not always. The documentation warns that it uses the current position, not the committed offset."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Landau, Saurabh and others (2025), Latency and cost-aware consumer group autoscaling in message broker systems"
+url = "https://doi.org/10.1016/j.jpdc.2025.105071"
+apoia = "Works out how many consumers are needed for reading to keep up with production, and the cost of moving partitions around. DOI 10.1016/j.jpdc.2025.105071."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: basic operations"
+url = "https://kafka.apache.org/44/operations/basic-kafka-operations/"
+apoia = "Lag per partition, the effect of adding partitions, and why they can't be reduced."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS MSK: best practices for Standard brokers"
+url = "https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices.html"
+apoia = "The partition limits for each broker size."
+
+[[fontes]]
+tipo = "autora"
+texto = "Energia e observabilidade de ativos distribuídos"
+url = "https://dev.to/sophie-pyxis/energia-e-observabilidade-de-ativos-distribuidos-2jm2"
+apoia = "What to observe when data arrives from many scattered devices."
+
+[[visuais]]
+id = "salas"
+secao = "imagine"
+titulo = "The rooms limit the queue, not the number of staff"
+como = "Illustration. Each room is a partition. The professional without a room waits, like a consumer without a partition."
+alt = "Three numbered rooms, each with a professional and a queue of people; a fourth professional stands idle, without a room"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="246" y="14" width="74" height="56" rx="6" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="262" y="49" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">1</text><g transform="translate(296 58) scale(0.72)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#e6edf3"/></g><g transform="translate(218 58) scale(0.68)"><circle cy="-34" r="13" fill="#8a5a3c"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#f472b6"/></g><g transform="translate(182 58) scale(0.68)"><circle cy="-34" r="13" fill="#e0a978"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#34d399"/></g><g transform="translate(146 58) scale(0.68)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#c084fc"/></g><g transform="translate(110 58) scale(0.68)"><circle cy="-34" r="13" fill="#c68642"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#facc15"/></g><g transform="translate(74 58) scale(0.68)"><circle cy="-34" r="13" fill="#8a5a3c"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#f472b6"/></g><rect x="246" y="80" width="74" height="56" rx="6" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="262" y="115" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">2</text><g transform="translate(296 124) scale(0.72)"><circle cy="-34" r="13" fill="#e0a978"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#e6edf3"/></g><g transform="translate(218 124) scale(0.68)"><circle cy="-34" r="13" fill="#e0a978"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#c084fc"/></g><g transform="translate(182 124) scale(0.68)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#facc15"/></g><g transform="translate(146 124) scale(0.68)"><circle cy="-34" r="13" fill="#c68642"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#f472b6"/></g><rect x="246" y="146" width="74" height="56" rx="6" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="262" y="181" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">3</text><g transform="translate(296 190) scale(0.72)"><circle cy="-34" r="13" fill="#8a5a3c"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#e6edf3"/></g><g transform="translate(218 190) scale(0.68)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#f472b6"/></g><g transform="translate(182 190) scale(0.68)"><circle cy="-34" r="13" fill="#c68642"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#34d399"/></g><g transform="translate(362 112) scale(0.8)"><circle cy="-34" r="13" fill="#c68642"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#e6edf3"/></g><text x="360" y="146" font-size="15" fill="#fb8b8b" text-anchor="middle">no room</text><text x="120" y="238" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">queue = lag</text><text x="284" y="238" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">rooms</text></svg>
+'''
+
+[[visuais]]
+id = "curva"
+secao = "rodar"
+titulo = "The peak lasts 2 minutes; the queue takes longer to clear"
+como = "Line. The bottom axis is the minute; the height is the lag, in thousands of records."
+alt = "Line that starts at 0, rises to 18 and 36 thousand, falls to 30 thousand and ends at 6 thousand"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><text x="14" y="26" font-size="15" fill="#a9b7c6" text-anchor="start">lag (thousand records)</text><rect x="106" y="40" width="144" height="150" fill="#3a3415" opacity=".6"/><text x="178.0" y="56" font-size="15" fill="#facc15" text-anchor="middle">peak</text><path d="M40 190H384" stroke="#64748b" stroke-width="2"/><path d="M70 190.0 L142 130.6 L214 71.2 L286 91.0 L358 170.2" fill="none" stroke="#6aaeff" stroke-width="4"/><circle cx="70" cy="190.0" r="6" fill="#6aaeff"/><text x="70" y="178.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">0</text><text x="70" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">1</text><circle cx="142" cy="130.6" r="6" fill="#6aaeff"/><text x="126" y="118.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">18</text><text x="142" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">2</text><circle cx="214" cy="71.2" r="6" fill="#6aaeff"/><text x="214" y="97.2" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">36</text><text x="214" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">3</text><circle cx="286" cy="91.0" r="6" fill="#6aaeff"/><text x="306" y="79.0" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">30</text><text x="286" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">4</text><circle cx="358" cy="170.2" r="6" fill="#6aaeff"/><text x="378" y="158.2" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">6</text><text x="358" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text></svg>
+'''

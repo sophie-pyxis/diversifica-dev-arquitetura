@@ -1,0 +1,198 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Lambda keeps two programs for the same calculation: one in batch and one in streaming. Kappa keeps a single one and redoes the past by rereading the log. A middle way is common today: one body of code, with the history kept in tables."
+imagine = """
+A library counts its visitors. At the door, someone keeps a tally on a board, to know the number straight away. At night, someone else counts again from the entry slips. These are two counts of the same thing. If one includes babies in arms and the other doesn't, the numbers never agree.
+
+The other way is to film the door. One person counts live. If the rule changes, they rewind the recording and count again with the new rule. It only works while the recording exists.
+"""
+
+[preveja]
+codigo = '''
+log = [30, -5, 20, 15]
+
+def version1(total, amount):
+    return total + amount
+
+def version2(total, amount):
+    return total + amount if amount > 0 else total
+
+tables = {}
+for name, rule in [("v1", version1), ("v2", version2)]:
+    total = 0
+    for amount in log:
+        total = rule(total, amount)
+    tables[name] = total
+in_use = "v2"
+print(tables)
+print(f"Dashboard: {tables[in_use]} pounds")
+'''
+pergunta = "The new rule ignores refunds, the negative amounts. Does the dashboard show 60 or 65 pounds?"
+resposta = "It shows 65. Version 2 reread the whole log and wrote to another table. The old table, with 60, stayed in place until the switch."
+
+[rodar]
+intro = "Watch `tables`. For a while both versions exist side by side. The log is a list in memory; there is no Kafka here, and the model doesn't show partitions, lag or failures."
+
+[[linhas]]
+n = 1
+faz = "Keeps four bus card top-ups, in the order they arrived."
+porque = "The log is the source. The negative number is a refund."
+[[linhas]]
+n = 3
+faz = "Defines the first rule."
+porque = "It takes the total so far and the next event, as a streaming program does."
+[[linhas]]
+n = 4
+faz = "Adds everything, refunds included."
+porque = "This is the rule in production."
+[[linhas]]
+n = 6
+faz = "Defines the second rule."
+porque = "It has the same shape as the first, so it can read the same log."
+[[linhas]]
+n = 7
+faz = "Adds only positive amounts."
+porque = "The definition of \"total topped up\" changed. That is why the past has to be redone."
+[[linhas]]
+n = 9
+faz = "Creates the place for the results."
+porque = "Each version will have its own table."
+[[linhas]]
+n = 10
+faz = "Runs one version at a time."
+porque = "In production they run at the same time: the old one serves, the new one catches up."
+[[linhas]]
+n = 11
+faz = "Starts from zero."
+porque = "Reprocessing means starting again from the beginning of the log, without reusing the old total."
+[[linhas]]
+n = 12
+faz = "Reads the events in order."
+porque = "It is the same read for both versions."
+[[linhas]]
+n = 13
+faz = "Applies that version's rule."
+porque = "There is one code path, not one for batch and another for streaming."
+[[linhas]]
+n = 14
+faz = "Writes to a separate table."
+porque = "If the new version has a defect, the old one still answers."
+[[linhas]]
+n = 15
+faz = "Points the dashboard at version 2."
+porque = "The switch is one line, and so is the way back."
+[[linhas]]
+n = 16
+faz = "Shows both tables."
+porque = "Comparing before deleting the old one is part of the process."
+[[linhas]]
+n = 17
+faz = "Shows what the person sees."
+porque = "They don't need to know there was any reprocessing."
+
+[arquitetura]
+decisao = "A fictional bus cooperative chose one body of code, written once, with 7 days of log and the full history in bronze tables. The constraint: three people in the team and requests to recalculate up to two years. The price is maintaining the bronze load and the join between it and the log."
+validade = "It stops holding if an authority requires a separate, audited batch, or if every recalculation starts to fit within the log's retention."
+[[arquitetura.opcoes]]
+nome = "One program, history in bronze"
+ganha = "A single rule, and recalculation of any date."
+custa = "Joining bronze and log without repeating events."
+motivo = "Chosen: the team is small and recalculation goes far back."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Lambda"
+ganha = "The batch corrects the stream every night."
+custa = "Two implementations of the same rule."
+motivo = "Turned down: three people can't keep two programs identical."
+[[arquitetura.opcoes]]
+nome = "Kappa with two years of log"
+ganha = "Reprocesses without another copy."
+custa = "Two years of replicated disk in Kafka and long rereads."
+motivo = "Turned down: the history already exists in bronze, on cheaper storage."
+
+[quebre]
+intro = "The log doesn't keep everything for ever. In Kafka, the default retention of a topic is 7 days. Here only the last two events are left."
+codigo = '''
+history = [30, -5, 20, 15]
+log = history[-2:]
+total = sum(amount for amount in log if amount > 0)
+print(f"Version 2: {total} pounds")
+'''
+ler = "There is no error, and the total comes out as 35 instead of 65. Reprocessing only sees what the log still holds. A dashboard that switches to this version loses 30 pounds without telling anyone."
+conserto = '''
+history = {0: 30, 1: -5, 2: 20}
+log = {2: 20, 3: 15}
+complete = history | log
+total = sum(amount for amount in complete.values() if amount > 0)
+print(f"Version 2: {total} pounds")
+'''
+porque = "Keep the history in a bronze table and let the log hold a few days. The number of each event, the offset, lets you join the two without counting twice what is in both places, such as event 2."
+
+[agora]
+pedido = "Simulate the Lambda defect. The batch calculation ignores refunds; the streaming one, written by another team, doesn't. Show, day by day, where the two results differ."
+dica = "Use a dictionary with the amounts for each day. Calculate both totals and compare them."
+solucao = '''
+days = {"Mon": [40, 10], "Tue": [30, -5], "Wed": [25, 25]}
+
+def batch(top_ups):
+    return sum(amount for amount in top_ups if amount > 0)
+
+def stream(top_ups):
+    total = 0
+    for amount in top_ups:
+        total += amount
+    return total
+
+for day, top_ups in days.items():
+    if batch(top_ups) != stream(top_ups):
+        print(f"{day}: batch {batch(top_ups)}, stream {stream(top_ups)}")
+'''
+explica = "Only Tuesday differs, because only Tuesday had a refund. That is how it goes in real life: the difference shows up in the rare case, months later. An automatic comparison between the two paths is the minimum for anyone running a Lambda."
+
+[lembrar]
+resumo = "Lambda pays with duplicated code. Kappa pays with retention and rereading."
+[[lembrar.perguntas]]
+p = "Why does the new version write to another table?"
+r = "So the old one goes on answering until the new one reaches the present, and so there is a way back if the new one is wrong."
+[[lembrar.perguntas]]
+p = "When does a Lambda still make sense?"
+r = "When the official batch already exists and is audited, and the stream only feeds a dashboard marked as provisional."
+[[lembrar.perguntas]]
+p = "What limits how far back Kappa can redo?"
+r = "The retention of the log. What has left it only comes back if it is kept somewhere else."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Boykin and others (2014), Summingbird"
+url = "https://doi.org/10.14778/2733004.2733016"
+apoia = "Reports, at Twitter, the cost of writing the same code twice, for batch and for streaming, and proposes one program for both. DOI 10.14778/2733004.2733016."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lin (2017), The Lambda and the Kappa"
+url = "https://doi.org/10.1109/mic.2017.3481351"
+apoia = "Compares the two architectures and sums up that neither comes free. DOI 10.1109/MIC.2017.3481351."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: topic configuration"
+url = "https://kafka.apache.org/44/configuration/topic-configs/"
+apoia = "Retention by time, `retention.ms`, with a default of 7 days."
+
+[[visuais]]
+id = "caminhos"
+secao = "imagine"
+titulo = "Lambda has two code paths; Kappa has one"
+como = "Flow. Read each half from left to right. At the top, the query has to combine two results."
+alt = "At the top, Lambda: the log feeds a batch program and a streaming program, and the query combines both. Below, Kappa: the log feeds a single program, and the query reads one table"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><text x="14" y="26" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">Lambda</text><rect x="12" y="72" width="84" height="50" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="54.0" y="102.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">log</text><rect x="140" y="40" width="120" height="50" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="60.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">batch</text><text x="200.0" y="80.6" font-size="15" fill="#a9b7c6" text-anchor="middle">code 1</text><rect x="140" y="108" width="120" height="50" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="128.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">stream</text><text x="200.0" y="148.6" font-size="15" fill="#a9b7c6" text-anchor="middle">code 2</text><rect x="304" y="72" width="86" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="347.0" y="92.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">query</text><text x="347.0" y="112.2" font-size="15" fill="#a9b7c6" text-anchor="middle">combines</text><path d="M96 90 L118 90 L118 65 L136 65" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M136 65L126 59L126 71z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M96 90 L118 90 L118 65 L136 65"/></circle><path d="M96 104 L118 104 L118 133 L136 133" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M136 133L126 127L126 139z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M96 104 L118 104 L118 133 L136 133"/></circle><path d="M260 65 L282 65 L282 90 L300 90" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M300 90L290 84L290 96z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M260 65 L282 65 L282 90 L300 90"/></circle><path d="M260 133 L282 133 L282 104 L300 104" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M300 104L290 98L290 110z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M260 133 L282 133 L282 104 L300 104"/></circle><path d="M12 178H388" stroke="#3b4a5e" stroke-width="2"/><text x="14" y="206" font-size="17" fill="#facc15" text-anchor="start" font-weight="700">Kappa</text><rect x="12" y="226" width="84" height="50" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="54.0" y="256.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">log</text><rect x="140" y="226" width="120" height="50" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="246.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">stream</text><text x="200.0" y="266.6" font-size="15" fill="#a9b7c6" text-anchor="middle">one program</text><rect x="304" y="226" width="86" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="347.0" y="246.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">query</text><text x="347.0" y="266.2" font-size="15" fill="#a9b7c6" text-anchor="middle">reads</text><path d="M96 251 L136 251" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M136 251L126 245L126 257z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M96 251 L136 251"/></circle><path d="M260 251 L300 251" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M300 251L290 245L290 257z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M260 251 L300 251"/></circle></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "The new version catches up before the switch"
+como = "Steps, from left to right. The old table only goes at the end."
+alt = "Three steps: reread the log from the start, compare both tables, switch the dashboard"
+spec = '''{"type":"chevrons","title":"","represents":"one reprocessing run","steps":[{"label":"Reread","sub":"new table"},{"label":"Compare","sub":"v1 and v2"},{"label":"Switch","sub":"and keep a way back"}]}'''

@@ -1,0 +1,172 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Agree on a single way to name events and a version for each format. Check every event on the way in, and set aside the ones that don't comply, with the reason."
+imagine = """
+In one district, the same street appears on three signs: "Flower Street", "Flower St" and "flower street 2". The courier thinks they are three streets. Nobody made the mistake alone; there was no agreement.
+
+The council solves it with a rule for signs and a person who checks before they go up. Fixing it in the workshop costs one sign. Fixing it later costs lost deliveries all over town.
+"""
+
+[preveja]
+codigo = '''
+schemas = {
+    ("Booking Completed", 1): {"days": int},
+    ("Booking Completed", 2): {"days": int, "channel": str},
+}
+
+def validate(event):
+    schema = schemas.get((event["name"], event["version"]))
+    if schema is None:
+        return "quarantine: name or version"
+    errors = [field for field, kind in schema.items() if not isinstance(event.get(field), kind)]
+    return f"quarantine: {errors}" if errors else "ok"
+
+print(validate({"name": "Booking Completed", "version": 1, "days": 3}))
+print(validate({"name": "Booking Completed", "version": 2, "days": "3", "channel": "app"}))
+print(validate({"name": "booking completed", "version": 1, "days": 3}))
+'''
+pergunta = "How many of the three events pass: 1, 2 or 3?"
+resposta = "Only the first. In the second, `days` arrived as text. In the third, the name is in lower case, and to the program that is a different event."
+
+[rodar]
+intro = "Read the reason for each quarantine. The event isn't thrown away: it is kept aside, with the explanation, and can come back once fixed."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of formats."
+porque = "It lives in the repository and is read by those who send and those who receive."
+[[linhas]]
+n = 2
+faz = "Describes version 1: `days` is a whole number."
+porque = "The key is the pair of name and version."
+[[linhas]]
+n = 3
+faz = "Describes version 2, with the channel."
+porque = "Both coexist, because some phones still have the old app."
+[[linhas]]
+n = 6
+faz = "Defines the check."
+porque = "It runs at collection, before the event becomes data."
+[[linhas]]
+n = 7
+faz = "Looks up the format the event claims to follow."
+porque = "Without the version in the event, all you could do is guess."
+[[linhas]]
+n = 8
+faz = "Checks whether the format exists."
+porque = "It catches a wrong name and an unpublished version."
+[[linhas]]
+n = 9
+faz = "Sends it to quarantine, with the reason."
+porque = "The reason tells you whom to notify."
+[[linhas]]
+n = 10
+faz = "Lists the fields that are missing or of the wrong type."
+porque = "`get` returns `None` when the field is missing, and `None` is neither a number nor text."
+[[linhas]]
+n = 11
+faz = "Returns the result."
+porque = "Extra fields pass here; decide whether your contract allows them."
+[[linhas]]
+n = 13
+faz = "Checks a correct version 1 event."
+porque = "It is still valid after version 2 was born."
+[[linhas]]
+n = 14
+faz = "Checks a number written as text."
+porque = "Adding texts would join the digits instead of adding the days."
+[[linhas]]
+n = 15
+faz = "Checks a name in lower case."
+porque = "Accepting it would create two events for the same fact."
+
+[quebre]
+intro = "Someone changed `days` to `duration` in the new app, without a new version. The report adds up the days lent."
+codigo = '''
+events = [{"days": 3}, {"days": 2}, {"duration": 4}, {"duration": 5}]
+total = sum(event.get("days", 0) for event in events)
+print(f"Days lent: {total}")
+'''
+ler = "It shows 5, and the right answer is 14. The chart falls on release day, and the first conversation is about a drop in use that never happened."
+conserto = '''
+events = [{"days": 3}, {"days": 2}, {"duration": 4}, {"duration": 5}]
+total = sum(event.get("days", event.get("duration", 0)) for event in events)
+print(f"Days lent: {total}")
+'''
+porque = "Renaming is a breaking change, even if it looks like tidying up. If you really must, publish a new version, accept both names for a while, and set a date to remove the old one."
+
+[agora]
+pedido = "Write `compare(old, new)`. It says \"breaking\" if a field disappeared, changed type or was born required, and \"compatible\" in the other cases. Each field is a pair: type and whether it is required."
+dica = "Go through the fields on both sides. A new field is only safe if it is optional."
+solucao = '''
+def compare(old, new):
+    for field in old:
+        if field not in new or old[field][0] != new[field][0]:
+            return f"breaking: {field}"
+    for field in new:
+        if field not in old and new[field][1]:
+            return f"breaking: {field}"
+    return "compatible"
+
+v1 = {"days": ("int", True)}
+print(compare(v1, {"days": ("int", True), "channel": ("str", False)}))
+print(compare(v1, {"days": ("int", True), "channel": ("str", True)}))
+print(compare(v1, {"duration": ("int", True)}))
+'''
+explica = "Only the optional field is compatible. Run this in CI, and the breaking change becomes a conversation in the review. The program doesn't see a change of meaning, such as going from days to hours under the same name. That is still a job for people."
+
+[lembrar]
+resumo = "One name, one version, one check on the way in."
+[[lembrar.perguntas]]
+p = "Which form of name do the tools recommend?"
+r = "Segment and Amplitude suggest a noun and a past-tense verb, such as Order Completed, always with the same capitals."
+[[lembrar.perguntas]]
+p = "Why quarantine and not rejection?"
+r = "Rejecting loses the fact. In quarantine you can fix it, reprocess it and measure how many errors each app version causes."
+[[lembrar.perguntas]]
+p = "Does testing in CI replace checking at collection?"
+r = "No. CI tests today's app; collection also receives the old ones that are still installed."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pezoa and others (2016), Foundations of JSON Schema"
+url = "https://doi.org/10.1145/2872427.2883029"
+apoia = "A formal definition of the language used to describe and check JSON documents. DOI 10.1145/2872427.2883029."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Snowplow: versioning schemas"
+url = "https://docs.snowplow.io/docs/fundamentals/schemas/versioning/"
+apoia = "Breaking changes raise the first number, and each published version should be treated as immutable."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Segment: the Track call"
+url = "https://www.twilio.com/docs/segment/connections/spec/track"
+apoia = "Readable names, with a noun and a past-tense verb."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amplitude: plan your taxonomy"
+url = "https://amplitude.com/docs/data/data-planning-playbook"
+apoia = "Different capitals or a different order create separate events."
+
+[[visuais]]
+id = "placas"
+secao = "imagine"
+titulo = "Three signs, one street"
+como = "Illustration. The signs point to the same place with different names. The bottom one follows the rule."
+alt = "Post with three street signs written in different ways, and a magnifying glass over the correct one"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="190" y="14" width="14" height="232" rx="4" fill="#94a3b8"/><rect x="58" y="26" width="232" height="46" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="174" y="56" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Flower St</text><rect x="104" y="88" width="232" height="46" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="220" y="118" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">flower street 2</text><rect x="82" y="156" width="232" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="198" y="186" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Flower Street</text><circle cx="328" cy="180" r="30" fill="none" stroke="#facc15" stroke-width="6"/><path d="M349 202l26 30" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><path d="M314 181l10 11 18-22" fill="none" stroke="#34d399" stroke-width="5"/></svg>
+'''
+
+[[visuais]]
+id = "portao"
+secao = "rodar"
+titulo = "The invalid event doesn't vanish: it waits aside, with a reason"
+como = "Flow from top to bottom. The check sends each event to one of the two sides."
+alt = "Events enter a check that splits them between the events table and quarantine"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="110" y="12" width="180" height="50" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200.0" y="32.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Apps</text><text x="200.0" y="52.6" font-size="15" fill="#a9b7c6" text-anchor="middle">old and new</text><path d="M200 62 L200 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 92L194 82L206 82z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M200 62 L200 92"/></circle><rect x="90" y="96" width="220" height="50" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="116.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Check</text><text x="200.0" y="136.6" font-size="15" fill="#a9b7c6" text-anchor="middle">name, version, types</text><path d="M140 146 L140 166 L96 166 L96 196" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M96 196L90 186L102 186z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 146 L140 166 L96 166 L96 196"/></circle><path d="M260 146 L260 166 L304 166 L304 196" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M304 196L298 186L310 186z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M260 146 L260 166 L304 166 L304 196"/></circle><rect x="12" y="200" width="172" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="98.0" y="221.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Table</text><text x="98.0" y="241.6" font-size="15" fill="#a9b7c6" text-anchor="middle">1 event</text><rect x="216" y="200" width="172" height="52" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="302.0" y="221.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarantine</text><text x="302.0" y="241.6" font-size="15" fill="#a9b7c6" text-anchor="middle">2 with reason</text></svg>
+'''

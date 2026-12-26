@@ -1,0 +1,219 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "From payment to statement, every stretch can fail or repeat. The path is safe when the event is born together with the payment, and when the statement recognises what it has already received."
+imagine = """
+In a restaurant, the till takes the payment and writes a ticket for the kitchen. If they charge and forget to write it, nobody cooks. If they write it twice, two plates come out.
+
+The solution has two parts. The ticket comes from the same pad where the payment is noted, with carbon paper: one can't exist without the other. And the kitchen crosses off the number of each finished ticket: if the number turns up again, nobody cooks it a second time.
+"""
+
+[preveja]
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE statement (id TEXT PRIMARY KEY, account TEXT, amount INTEGER)")
+topic = [("e1", "C1", 200), ("e2", "C1", -50), ("e2", "C1", -50), ("e3", "C2", 30)]
+repeats = 0
+for id, account, amount in topic:
+    with db:
+        stored = db.execute("INSERT INTO statement VALUES (?, ?, ?) ON CONFLICT DO NOTHING", (id, account, amount)).rowcount
+    if stored == 0:
+        repeats += 1
+balance = db.execute("SELECT sum(amount) FROM statement WHERE account = 'C1'").fetchone()[0]
+print(f"C1: {balance}, repeats: {repeats}")
+'''
+pergunta = "Payment `e2`, of 50, reached the statement twice. Is C1's balance 100 or 150?"
+resposta = "It is 150. The primary key refused the second `e2`, and the balance counted the debit only once. The repeat was counted, so that someone can investigate."
+
+[rodar]
+intro = "Watch `stored` on the third pass. The case belongs to Banco Alameda, a fictional bank. The list plays the part of the topic, and SQLite the statement database. The model doesn't show partitions, several consumers or a network."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite, a database in a file."
+porque = "It has transactions and unique keys, and that is all the lesson needs."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "It is the statement service's database, separate from the payments one."
+[[linhas]]
+n = 4
+faz = "Creates the statement with the event's identifier as primary key."
+porque = "The protection lives at the destination. Kafka doesn't know what has already been written here."
+[[linhas]]
+n = 5
+faz = "Keeps the events in order of arrival, with one repeat."
+porque = "Repeating is normal: a sender that gets no confirmation sends again."
+[[linhas]]
+n = 6
+faz = "Starts the count of repeats."
+porque = "A jump in this number points to a problem upstream of the statement."
+[[linhas]]
+n = 7
+faz = "Reads one event at a time."
+porque = "The topic's key is the account, so C1's events arrive in order."
+[[linhas]]
+n = 8
+faz = "Opens a transaction."
+porque = "Everything inside it takes effect together or not at all."
+[[linhas]]
+n = 9
+faz = "Tries to write; if the identifier already exists, it does nothing."
+porque = "`rowcount` says how many rows went in: 1 or 0."
+[[linhas]]
+n = 10
+faz = "Checks whether nothing was written."
+porque = "Nothing written means a repeated event."
+[[linhas]]
+n = 11
+faz = "Counts the repeat."
+porque = "Ignoring it silently would hide a defect."
+[[linhas]]
+n = 12
+faz = "Adds up C1's entries."
+porque = "200 minus 50, a single time."
+[[linhas]]
+n = 13
+faz = "Shows the balance and the repeats."
+porque = "Both numbers go into the daily check."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, links payment and statement through events, with an outbox and a consumer that recognises repeats. The constraint: the payment answers in under 300 ms and can't depend on the statement being up. The price is a statement a few seconds behind and a daily check."
+validade = "Review it if a rule demands that balance and statement match at the same instant. In that case, the critical read goes straight to the payments database."
+[[arquitetura.opcoes]]
+nome = "Events with an outbox"
+ganha = "The payment goes on even with the statement down."
+custa = "A delay of seconds and more parts to observe."
+motivo = "Chosen: one failing doesn't bring the other down."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Direct call from payment to statement"
+ganha = "Statement ready at once."
+custa = "Both have to be up, and the time adds up."
+motivo = "Turned down: an outage in the statement would stop payments."
+[[arquitetura.opcoes]]
+nome = "The statement reads the payments database"
+ganha = "No copy and no delay."
+custa = "Heavy queries compete with payments, and the tables become a contract."
+motivo = "Turned down: month end has already caused slowness."
+
+[quebre]
+intro = "The consumer commits its position **before** writing to the statement. The program crashes between the two actions and is started again."
+codigo = '''
+topic = ["e1", "e2", "e3"]
+statement = []
+offset = 0
+crashed = False
+while offset < len(topic):
+    position = offset
+    offset += 1
+    if topic[position] == "e2" and not crashed:
+        crashed = True
+        continue
+    statement.append(topic[position])
+print(f"Statement: {statement}")
+'''
+ler = "`e2` is gone. The position had already been committed when the program crashed, and on restart it carried on from `e3`. The customer paid and the statement doesn't show it. No component records an error."
+conserto = '''
+topic = ["e1", "e2", "e3"]
+statement = []
+offset = 0
+crashed = False
+while offset < len(topic):
+    position = offset
+    if topic[position] not in statement:
+        statement.append(topic[position])
+    if topic[position] == "e2" and not crashed:
+        crashed = True
+        continue
+    offset += 1
+print(f"Statement: {statement}")
+'''
+porque = "First the effect, then the position. Now the crash makes `e2` be read again, and the check prevents a second write. The two protections need each other."
+
+[agora]
+pedido = "Now the start of the path. Write `pay(id, fail)`: it writes the payment and the event in the **same** transaction, in two tables. Simulate a failure between the two writes and show how many rows were left in each."
+dica = "`with db:` undoes everything if there is an exception inside it. The table of events waiting to be published is usually called the **outbox**."
+solucao = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE payments (id TEXT PRIMARY KEY)")
+db.execute("CREATE TABLE outbox (id TEXT PRIMARY KEY)")
+
+def pay(id, fail):
+    with db:
+        db.execute("INSERT INTO payments VALUES (?)", (id,))
+        if fail:
+            raise RuntimeError("power cut")
+        db.execute("INSERT INTO outbox VALUES (?)", (id,))
+
+pay("e1", False)
+try:
+    pay("e2", True)
+except RuntimeError as error:
+    print(f"Failed: {error}")
+for table in ["payments", "outbox"]:
+    print(table, db.execute(f"SELECT count(*) FROM {table}").fetchone()[0])
+'''
+explica = "One row in each table: `e2` wasn't left half done. Another process, such as Debezium, reads the outbox and publishes. It may publish twice after a crash, and that is why the statement recognises repeats."
+
+[lembrar]
+resumo = "Born together, travels in order, arrives once or more, counts only once."
+[[lembrar.perguntas]]
+p = "Why is the topic's key the account and not the payment identifier?"
+r = "Because the order that matters is the account's. With the identifier, entries spread across partitions and the balance may go negative for a moment."
+[[lembrar.perguntas]]
+p = "Should the payment wait for the statement to be ready?"
+r = "No. The decision to pay is synchronous and short. The statement comes later, and the screen can say it is updating."
+[[lembrar.perguntas]]
+p = "Does a transfer between two accounts create events in order with each other?"
+r = "There is no such guarantee: the accounts may be in different partitions. The payments database is what guarantees double entry."
+[[lembrar.perguntas]]
+p = "How do you prove the statement is complete?"
+r = "Compare, per day and with an agreed cutoff, the statement's count and sum with those in the payments database."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Messages may be retried, and the receiver has to deal with it. DOI 10.1145/2160718.2160734."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium: outbox event router"
+url = "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html"
+apoia = "The table's columns, the key that keeps the order, and the identifier that helps remove duplicates."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil (Brazil's central bank), Manual de Padrões para Iniciação do Pix, standards for starting instant payments"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf"
+apoia = "Each Pix payment has an end-to-end identifier, the `EndToEndId`, a good candidate for the key against repeats."
+
+[[fontes]]
+tipo = "autora"
+texto = "BIAN em pagamentos. Rastreie a instrução desde o aceite até o desfecho"
+url = "https://dev.to/sophie-pyxis/bian-em-pagamentos-rastreie-a-instrucao-desde-o-aceite-ate-o-desfecho-3j4b"
+apoia = "How to link the original instruction to the technical attempts and the outcome."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Each stretch has its own protection"
+como = "Flow going round, starting at the top left. The text inside each box is the protection for that stretch."
+alt = "Payment and outbox in the same transaction, topic keyed by account, statement with a unique identifier, and a daily check between statement and payment"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="12" y="20" width="166" height="66" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="95.0" y="48.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Payment</text><text x="95.0" y="68.6" font-size="15" fill="#a9b7c6" text-anchor="middle">+ outbox</text><rect x="222" y="20" width="166" height="66" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="305.0" y="48.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Topic</text><text x="305.0" y="68.6" font-size="15" fill="#a9b7c6" text-anchor="middle">key: account</text><rect x="222" y="172" width="166" height="66" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="305.0" y="200.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Statement</text><text x="305.0" y="220.6" font-size="15" fill="#a9b7c6" text-anchor="middle">unique id</text><rect x="12" y="172" width="166" height="66" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="95.0" y="200.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Check</text><text x="95.0" y="220.6" font-size="15" fill="#a9b7c6" text-anchor="middle">count and sum</text><path d="M178 53 L218 53" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M218 53L208 47L208 59z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M178 53 L218 53"/></circle><path d="M305 86 L305 168" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M305 168L299 158L311 158z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M305 86 L305 168"/></circle><path d="M222 205 L182 205" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M182 205L192 211L192 199z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M222 205 L182 205"/></circle><path d="M95 172 L95 90" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M95 90L101 100L89 100z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M95 172 L95 90"/></circle><text x="296" y="134" font-size="15" fill="#fb8b8b" text-anchor="end">may repeat</text></svg>
+'''
+
+[[visuais]]
+id = "quedas"
+secao = "quebre"
+titulo = "The order of the two actions decides whether a crash loses or repeats"
+como = "Two sequences, read from left to right. The bolt marks the crash."
+alt = "At the top: commit, crash, write, result lost. Below: write, crash, commit, result repeated and recognised"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="12" y="18" width="124" height="48" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="74.0" y="47.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">commit</text><rect x="196" y="18" width="124" height="48" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="258.0" y="47.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">write</text><path d="M170 14l-14 28h11l-7 24 22-32h-12l10-20z" fill="#facc15"/><text x="12" y="94" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">the event is lost</text><rect x="12" y="128" width="124" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="74.0" y="157.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">write</text><rect x="196" y="128" width="124" height="48" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="258.0" y="157.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">commit</text><path d="M170 124l-14 28h11l-7 24 22-32h-12l10-20z" fill="#facc15"/><text x="12" y="204" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">reread, and the unique id skips it</text></svg>
+'''

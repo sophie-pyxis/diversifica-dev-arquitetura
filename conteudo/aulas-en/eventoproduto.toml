@@ -1,0 +1,139 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A product event records that something happened: what, to whom and in which situation. Plan before you collect: which decision it supports, which fields are needed and with what permission."
+imagine = """
+Before going out with a clipboard to survey the neighbourhood, someone decides the question. "Do we need more benches in the square?" calls for a rough age and the time of the visit. It doesn't call for ID or a phone number.
+
+Anyone who goes out without a plan comes back with full sheets and no answer. And they are carrying people's data that they never needed to have.
+"""
+
+[preveja]
+codigo = '''
+plan = {"Booking Completed": ["channel", "days"]}
+consented = {"u1": True, "u2": False}
+
+def collect(name, user, properties):
+    if not consented.get(user, False):
+        return None
+    return {"name": name, "user": user} | {p: properties[p] for p in plan[name]}
+
+print(collect("Booking Completed", "u1", {"channel": "app", "days": 3, "email": "ana@example.com"}))
+print(collect("Booking Completed", "u2", {"channel": "app", "days": 1}))
+'''
+pergunta = "The app lends tools. What happens to `u1`'s email? And to `u2`'s event?"
+resposta = "The email is left out, because it isn't in the plan. `u2`'s event isn't even created, because that person didn't consent to this measurement."
+
+[rodar]
+intro = "Compare what went in with what came out in the first print. The cut happens before sending, in the app itself. The model doesn't show the network, a queue or the event's time."
+
+[[linhas]]
+n = 1
+faz = "Writes the plan: the event's name and the fields it carries."
+porque = "The plan lives in the repository, with reviews, like any code."
+[[linhas]]
+n = 2
+faz = "Keeps who accepted the measurement."
+porque = "The answer has to be able to change at any moment."
+[[linhas]]
+n = 4
+faz = "Defines the only way in for collection."
+porque = "With a single way in, no screen sends things on its own."
+[[linhas]]
+n = 5
+faz = "Checks consent, with \"no\" as the default."
+porque = "Someone who hasn't answered yet isn't treated as someone who accepted."
+[[linhas]]
+n = 6
+faz = "Leaves without creating the event."
+porque = "What was never collected can't leak and doesn't need deleting."
+[[linhas]]
+n = 7
+faz = "Builds the event with only the plan's fields."
+porque = "An extra field in the app doesn't slip through by accident."
+[[linhas]]
+n = 9
+faz = "Tries to collect an event with an email attached."
+porque = "It shows the filter at work."
+[[linhas]]
+n = 10
+faz = "Tries to collect the event of someone who didn't accept."
+porque = "`None` shows that nothing left the device."
+
+[quebre]
+intro = "The app records \"Booking Completed\" when the person **taps** the button. The server refused two, because the tool was already booked."
+codigo = '''
+tapped = ["r1", "r2", "r3", "r4", "r5"]
+server = {"r1": "accepted", "r2": "refused", "r3": "accepted", "r4": "refused", "r5": "accepted"}
+print(f"Bookings completed: {len(tapped)}")
+'''
+ler = "It shows 5, and only 3 bookings exist. The tap is real, but it answers a different question: how many people tried."
+conserto = '''
+tapped = ["r1", "r2", "r3", "r4", "r5"]
+server = {"r1": "accepted", "r2": "refused", "r3": "accepted", "r4": "refused", "r5": "accepted"}
+accepted = [r for r in tapped if server[r] == "accepted"]
+print(f"Attempts: {len(tapped)}, completed: {len(accepted)}")
+'''
+porque = "Emit the fact from the place that knows it. The app knows about the tap; the server knows about the booking. The code `r1`, sent by both, lets you link attempt and outcome."
+
+[agora]
+pedido = "Tidy up a plan that has grown too much. Each event should support a decision. Show the events with no decision, in alphabetical order."
+dica = "Keep the decision as text, or `None` when nobody can say."
+solucao = '''
+decisions = {
+    "Booking Completed": "how many tools to buy",
+    "Screen Scrolled": None,
+    "Search Without Results": "which tools are missing",
+    "Logo Tapped": None,
+}
+unused = sorted(event for event, decision in decisions.items() if decision is None)
+print(f"{len(decisions)} events, no decision: {unused}")
+'''
+explica = "Two events can go. A short plan costs less to maintain and exposes fewer people. If the question comes up later, the event is created later."
+
+[lembrar]
+resumo = "First the decision, then the event, and the fields last."
+[[lembrar.perguntas]]
+p = "Which four groups of fields does an event usually have?"
+r = "The name, the properties of that occurrence, the identity of who acted, and the context, such as app version and time."
+[[lembrar.perguntas]]
+p = "Is consent the only legal basis for measuring usage in Brazil?"
+r = "No. The LGPD has others, such as legitimate interest. The choice depends on the purpose and is a decision for the legal team, recorded in writing."
+[[lembrar.perguntas]]
+p = "Why keep a range instead of the exact value?"
+r = "The range usually answers the question and says less about the person."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lee and others (2012), The unified logging infrastructure for data analytics at Twitter"
+url = "https://doi.org/10.14778/2367502.2367516"
+apoia = "How Twitter replaced each team's own logs with a common event format. DOI 10.14778/2367502.2367516."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709/2018, Brazil's general data protection law (LGPD), updated text"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The principles of purpose and necessity (art. 6) and the legal bases (art. 7)."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amplitude: plan your taxonomy"
+url = "https://amplitude.com/docs/data/data-planning-playbook"
+apoia = "Starting from the objectives, and the difference between event and user properties."
+
+[[visuais]]
+id = "prancheta"
+secao = "imagine"
+titulo = "The plan has three fields; the ID stays out"
+como = "Illustration. Green is what answers the question. Dashed red is what you don't ask."
+alt = "Clipboard with the question about benches in the square, three ticked fields and two crossed-out fields, ID and phone"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="66" y="22" width="210" height="228" rx="10" fill="#8a5a35"/><rect x="78" y="40" width="186" height="200" rx="4" fill="#f3ead2"/><rect x="134" y="12" width="74" height="24" rx="6" fill="#94a3b8"/><text x="171" y="64" font-size="17" fill="#14181d" text-anchor="middle" font-weight="700">More benches?</text><rect x="90" y="80" width="20" height="20" rx="3" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M94 90l5 6 9-12" fill="none" stroke="#0f766e" stroke-width="3.5"/><text x="120" y="96" font-size="16" fill="#14181d" text-anchor="start">rough age</text><rect x="90" y="110" width="20" height="20" rx="3" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M94 120l5 6 9-12" fill="none" stroke="#0f766e" stroke-width="3.5"/><text x="120" y="126" font-size="16" fill="#14181d" text-anchor="start">time of visit</text><rect x="90" y="140" width="20" height="20" rx="3" fill="none" stroke="#0f766e" stroke-width="3"/><path d="M94 150l5 6 9-12" fill="none" stroke="#0f766e" stroke-width="3.5"/><text x="120" y="156" font-size="16" fill="#14181d" text-anchor="start">opinion</text><rect x="90" y="174" width="20" height="20" rx="3" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="4 3"/><path d="M118 185H196" stroke="#b91c1c" stroke-width="2.5"/><text x="120" y="190" font-size="16" fill="#b91c1c" text-anchor="start">ID number</text><rect x="90" y="204" width="20" height="20" rx="3" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="4 3"/><path d="M118 215H163" stroke="#b91c1c" stroke-width="2.5"/><text x="120" y="220" font-size="16" fill="#b91c1c" text-anchor="start">phone</text><g transform="translate(334 168) scale(1.7)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#c084fc"/></g></svg>
+'''
+
+[[visuais]]
+id = "partes"
+secao = "linhas"
+titulo = "An event answers what, who and in which situation"
+como = "Tree. The event at the top splits into its groups of fields."
+alt = "Tree with the event Booking Completed and two branches: identity with u1, properties with channel and days"
+spec = '''{"type":"tree","title":"","represents":"the parts of an event","tipos":{"app":"What","person":"Who","gold":"Situation"},"nodes":[{"id":"e","label":"Booking Completed","kind":"app"},{"id":"i","label":"u1","parent":"e","kind":"person"},{"id":"p","label":"channel, days","parent":"e","kind":"gold"}]}'''

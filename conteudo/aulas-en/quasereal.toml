@@ -1,0 +1,144 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Real time has a price. Compare each step up in speed with the step right below it: what you stop losing has to be more than the extra cost."
+imagine = """
+A pipe may leak in a block of flats. The building manager can check once an hour, every five minutes, or hire someone to watch the pipe without a break.
+
+From an hour to five minutes the difference is huge: the floor no longer floods. From five minutes to non-stop, you save one bucket of water. The question is what that bucket is worth.
+"""
+
+[preveja]
+codigo = '''
+faults = 4
+cost_per_minute = 500
+options = [("batch", 35, 2000), ("micro", 3, 5000), ("stream", 0.2, 18000)]
+for name, minutes, cost in options:
+    loss = round(faults * minutes * cost_per_minute)
+    print(f"{name}: loses {loss} + costs {cost} = {loss + cost}")
+'''
+pergunta = "There are 4 faults a month. Which option has the lowest total: hourly batch, 5-minute micro-batch or continuous stream?"
+resposta = "The micro-batch, at 11,000 a month. The batch costs little and loses a lot: 72,000. The stream loses almost nothing, but costs more than it prevents: 18,400."
+
+[rodar]
+intro = "Compare the three totals. The second number in each option is the average time until someone notices the fault. All the values are made up for the lesson."
+
+[[linhas]]
+n = 1
+faz = "Sets 4 faults a month."
+porque = "With no faults to notice, speed prevents nothing."
+[[linhas]]
+n = 2
+faz = "Sets the cost of each minute without noticing."
+porque = "It is the most important number, and the business side is the one that knows it."
+[[linhas]]
+n = 3
+faz = "Lists the name, the minutes until noticed and the monthly cost."
+porque = "The cost includes running machines and on-call hours, not only the tool."
+[[linhas]]
+n = 4
+faz = "Goes through each option."
+porque = "All three use the same sum, so the comparison is fair."
+[[linhas]]
+n = 5
+faz = "Works out the month's loss."
+porque = "Faults times minutes times the value of a minute."
+[[linhas]]
+n = 6
+faz = "Shows loss, cost and total."
+porque = "You choose by the total. Looking at one side alone always leads to an extreme."
+
+[arquitetura]
+decisao = "A fictional water company chose 5-minute micro-batches for its leak dashboard. The constraint: the street team takes 20 minutes to arrive, so seconds don't change the response. The price is an average delay of 3 minutes, accepted in writing by operations."
+validade = "Review it if valve closing becomes automatic. A minute is then worth more, because the action no longer waits for people."
+[[arquitetura.opcoes]]
+nome = "5-minute micro-batch"
+ganha = "Prevents 64,000 a month compared with the batch."
+custa = "5,000 a month."
+motivo = "Chosen: the lowest total of loss and cost."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Hourly batch"
+ganha = "It is the cheapest to run."
+custa = "35 minutes on average until noticed."
+motivo = "Turned down: it loses 70,000 a month."
+[[arquitetura.opcoes]]
+nome = "Continuous stream"
+ganha = "Notices within 12 seconds."
+custa = "18,000 a month and on-call hours."
+motivo = "Turned down: the last step prevents 5,600 and costs 13,000."
+
+[quebre]
+intro = "A proposal argues for the continuous stream. It compares it with the current batch and skips the option in the middle."
+codigo = '''
+loss = {"batch": 70000, "micro": 6000, "stream": 400}
+cost = {"batch": 2000, "micro": 5000, "stream": 18000}
+saving = loss["batch"] - loss["stream"]
+extra = cost["stream"] - cost["batch"]
+print(f"Prevents {saving} and costs an extra {extra}: {'approved' if saving > extra else 'refused'}")
+'''
+ler = "The program approves it: it prevents 69,600 and costs an extra 16,000. The sum is right and the comparison is wrong. Almost all of that gain comes from the first step, which the micro-batch already delivers for 3,000."
+conserto = '''
+loss = {"batch": 70000, "micro": 6000, "stream": 400}
+cost = {"batch": 2000, "micro": 5000, "stream": 18000}
+for previous, name in [("batch", "micro"), ("micro", "stream")]:
+    saving = loss[previous] - loss[name]
+    extra = cost[name] - cost[previous]
+    print(f"{name}: prevents {saving}, extra cost {extra}: {'approved' if saving > extra else 'refused'}")
+'''
+porque = "Compare each step with the one before. The micro-batch prevents 64,000 for 3,000. The stream prevents only another 5,600 for 13,000, and that step doesn't pay for itself."
+
+[agora]
+pedido = "From what value of a minute does the continuous stream break even with the micro-batch? Work it out and check it with the program."
+dica = "The extra cost is 13,000. The minutes saved a month are 4 faults times the difference between 3 and 0.2."
+solucao = '''
+extra = 18000 - 5000
+less = 4 * (3 - 0.2)
+empate = extra / less
+print(f"Breaks even at {empate:.0f} a minute")
+print(f"Today a minute is worth 500. Stream? {500 > empate}")
+'''
+explica = "Break-even is close to 1,161 a minute. Take that number to the meeting: \"is a minute worth more than this?\" is a more useful question than \"do you want real time?\"."
+
+[lembrar]
+resumo = "Climb one step of speed at a time, and only while the step pays for itself."
+[[lembrar.perguntas]]
+p = "What is a micro-batch?"
+r = "Processing in small, frequent batches, from seconds to minutes, with the same logic as a batch."
+[[lembrar.perguntas]]
+p = "Nobody acts before 8 in the morning. What delay is enough?"
+r = "Data ready by 8. Arriving at 3 changes no decision."
+[[lembrar.perguntas]]
+p = "Which cost of streaming is often left out of the proposal?"
+r = "On-call hours, the state that has to be stored and recovered, and looking after small files."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2018), Structured Streaming"
+url = "https://doi.org/10.1145/3183713.3190664"
+apoia = "Running the stream from time to time, rather than 24 hours a day, saved up to 10 times in one low-volume case. DOI 10.1145/3183713.3190664."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Spark 4.3: streaming performance tips"
+url = "https://spark.apache.org/docs/latest/streaming/performance-tips.html"
+apoia = "Micro-batch reaches about 100 ms at best; continuous mode aims at about 1 ms, with a weaker guarantee."
+
+[[visuais]]
+id = "cano"
+secao = "imagine"
+titulo = "The first step saves the floor; the second, a bucket"
+como = "Illustration. The water on the floor is what is lost before someone notices."
+alt = "Three rooms with a leaking pipe: in the first the water is halfway up the wall, in the second it covers the floor, in the third there is one drop"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="10" y="22" width="116" height="150" fill="#17202c" stroke="#64748b" stroke-width="3"/><path d="M14 44H76V60" fill="none" stroke="#94a3b8" stroke-width="10"/><rect x="12" y="96" width="112" height="74" fill="#2f6fb5"/><path class="move" d="M76 68q-7 11 0 15q7-4 0-15z" fill="#8fc3ff"><animateTransform attributeName="transform" type="translate" values="0 0;0 10" dur="1.6s" repeatCount="indefinite"/></path><text x="68" y="198" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1 hour</text><text x="68" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">70,000</text><rect x="142" y="22" width="116" height="150" fill="#17202c" stroke="#64748b" stroke-width="3"/><path d="M146 44H208V60" fill="none" stroke="#94a3b8" stroke-width="10"/><rect x="144" y="156" width="112" height="14" fill="#2f6fb5"/><path class="move" d="M208 68q-7 11 0 15q7-4 0-15z" fill="#8fc3ff"><animateTransform attributeName="transform" type="translate" values="0 0;0 70" dur="1.6s" repeatCount="indefinite"/></path><text x="200" y="198" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">5 min</text><text x="200" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">6,000</text><rect x="274" y="22" width="116" height="150" fill="#17202c" stroke="#64748b" stroke-width="3"/><path d="M278 44H340V60" fill="none" stroke="#94a3b8" stroke-width="10"/><rect x="276" y="167" width="112" height="3" fill="#2f6fb5"/><path class="move" d="M340 68q-7 11 0 15q7-4 0-15z" fill="#8fc3ff"><animateTransform attributeName="transform" type="translate" values="0 0;0 81" dur="1.6s" repeatCount="indefinite"/></path><text x="332" y="198" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">non-stop</text><text x="332" y="220" font-size="15" fill="#a9b7c6" text-anchor="middle">400</text></svg>
+'''
+
+[[visuais]]
+id = "soma"
+secao = "linhas"
+titulo = "The micro-batch has the lowest total"
+como = "Stacked bars starting at zero, per month. Red is the loss; blue is the cost."
+alt = "Three stacked bars: batch at 72,000, micro-batch at 11,000 and stream at 18,400"
+svg = '''
+<svg viewBox="0 0 400 214" font-family="system-ui"><rect width="400" height="214" fill="#0f1419"/><text x="14" y="26" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">loss</text><text x="90" y="26" font-size="16" fill="#6aaeff" text-anchor="start" font-weight="700">cost</text><text x="80" y="69" font-size="16" fill="#e6edf3" text-anchor="end">batch</text><rect x="90" y="48" width="213.9" height="30" fill="#fb8b8b"/><rect x="303.9" y="48" width="6.1" height="30" fill="#6aaeff"/><text x="318.0" y="69" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">72,000</text><text x="80" y="121" font-size="16" fill="#e6edf3" text-anchor="end">micro</text><rect x="90" y="100" width="18.3" height="30" fill="#fb8b8b"/><rect x="108.3" y="100" width="15.3" height="30" fill="#6aaeff"/><text x="131.61111111111111" y="121" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">11,000</text><text x="80" y="173" font-size="16" fill="#e6edf3" text-anchor="end">stream</text><rect x="90" y="152" width="1.2" height="30" fill="#fb8b8b"/><rect x="91.2" y="152" width="55.0" height="30" fill="#6aaeff"/><text x="154.22222222222223" y="173" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">18,400</text><path d="M90 40V190" stroke="#64748b" stroke-width="2"/></svg>
+'''

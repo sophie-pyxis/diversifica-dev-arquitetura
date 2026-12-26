@@ -1,0 +1,182 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A funnel shows where people stop along a path. A cohort groups those who started together. Retention says who came back. All three only make sense when the top and bottom numbers are about the same people."
+imagine = """
+A swimming teacher wants to know whether her class is making progress. In March, 20 people started. In June, 15 swim well. It looks great: 75%.
+
+But 6 of those 15 joined in May, already able to swim. Of the 20 from March, 9 swim well: 45%. The sum mixed the people she taught with those who arrived ready.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE events (person VARCHAR, step VARCHAR, day INTEGER);
+INSERT INTO events VALUES
+  ('Ana', 'visit', 1), ('Ana', 'booking', 2), ('Ana', 'pickup', 4),
+  ('Bia', 'visit', 1), ('Bia', 'booking', 3),
+  ('Caio', 'visit', 2), ('Caio', 'visit', 3),
+  ('Dara', 'booking', 2), ('Dara', 'pickup', 3),
+  ('Eli', 'visit', 8), ('Eli', 'booking', 9), ('Eli', 'pickup', 10),
+  ('Fran', 'visit', 8);
+CREATE TABLE uses (person VARCHAR, week INTEGER);
+INSERT INTO uses VALUES ('Ana', 1), ('Bia', 1), ('Caio', 1), ('Dara', 1),
+  ('Ana', 2), ('Bia', 2), ('Eli', 2), ('Fran', 2), ('Ana', 3), ('Eli', 3);
+'''
+
+[preveja]
+codigo = '''
+WITH steps AS (
+  SELECT person,
+         min(day) FILTER (step = 'visit') AS visit,
+         min(day) FILTER (step = 'booking') AS booking,
+         min(day) FILTER (step = 'pickup') AS pickup
+  FROM events
+  GROUP BY person
+)
+SELECT count(visit) AS visited,
+       count(*) FILTER (booking >= visit) AS booked,
+       count(*) FILTER (booking >= visit AND pickup >= booking) AS picked_up
+FROM steps;
+'''
+pergunta = "Dara booked by phone, without visiting the site, and picked up. Does she count in `picked_up`?"
+resposta = "No. The result is 5, 3 and 2. Dara has no visit, and a comparison with `NULL` isn't true. She is a real customer, but she didn't take this path."
+
+[rodar]
+intro = "Read from left to right: each number is contained in the one before. The data is in the setup, above the query."
+
+[[linhas]]
+n = 1
+faz = "Opens a stage called `steps`."
+porque = "First one row per person, then the count."
+[[linhas]]
+n = 2
+faz = "Asks for the person."
+porque = "The unit of the funnel is the person, not the event."
+[[linhas]]
+n = 3
+faz = "Finds the first day of a visit."
+porque = "`FILTER` limits the `min` to that step's rows. Caio's two visits become one."
+[[linhas]]
+n = 4
+faz = "Finds the first day of a booking."
+porque = "Anyone who didn't book gets `NULL`."
+[[linhas]]
+n = 5
+faz = "Finds the first day of a pickup."
+porque = "Using the first day keeps it short; people who repeat the path need an extra rule."
+[[linhas]]
+n = 6
+faz = "Reads the events."
+porque = "It is the table created in the setup."
+[[linhas]]
+n = 7
+faz = "Groups by person."
+porque = "Six people, six rows."
+[[linhas]]
+n = 9
+faz = "Counts who visited."
+porque = "`count(visit)` ignores `NULL`. It is the top of the funnel: 5."
+[[linhas]]
+n = 10
+faz = "Counts who booked after visiting."
+porque = "The order condition is what makes this a funnel."
+[[linhas]]
+n = 11
+faz = "Counts who did all three in order."
+porque = "It repeats the previous condition, so nobody joins halfway."
+[[linhas]]
+n = 12
+faz = "Reads the stage already built."
+porque = "The result is a single row."
+
+[quebre]
+intro = "The quick way counts the events at each step and divides."
+codigo = '''
+SELECT count(*) FILTER (step = 'visit') AS visited,
+       count(*) FILTER (step = 'pickup') AS picked_up,
+       round(100 * picked_up / visited) AS per_cent
+FROM events;
+'''
+ler = "It gives 50%, and the funnel gives 40%. The top counted Caio twice, and the bottom counted Dara, who was never at the top. Two errors in opposite directions may even cancel out one month and show up the next."
+conserto = '''
+WITH steps AS (
+  SELECT person, min(day) FILTER (step = 'visit') AS visit, min(day) FILTER (step = 'booking') AS booking,
+         min(day) FILTER (step = 'pickup') AS pickup
+  FROM events GROUP BY person
+)
+SELECT count(visit) AS visited,
+       count(*) FILTER (booking >= visit AND pickup >= booking) AS picked_up,
+       round(100 * picked_up / visited) AS per_cent
+FROM steps;
+'''
+porque = "Whoever is at the bottom has to be at the top. Write next to the number: counts people, in this order, in this period. And show Dara on another line, because the phone sells too."
+
+[agora]
+pedido = "Calculate retention with the `uses` table. Each person's cohort is their first week. Show, by cohort and by weeks later, how many came back and the size of the cohort."
+dica = "One stage finds each person's first week. Another counts the size of the cohorts. Then join them with the uses."
+solucao = '''
+WITH starts AS (
+  SELECT person, min(week) AS cohort FROM uses GROUP BY person
+), sizes AS (
+  SELECT cohort, count(*) AS size FROM starts GROUP BY cohort
+)
+SELECT cohort, week - cohort AS weeks_later, count(*) AS returned, size
+FROM uses JOIN starts USING (person) JOIN sizes USING (cohort)
+GROUP BY cohort, weeks_later, size
+ORDER BY cohort, weeks_later;
+'''
+explica = "From cohort 1, 2 of 4 came back, then 1 of 4. From cohort 2, 1 of 2 came back. There is no row for cohort 2 two weeks later: week 4 hasn't happened yet. That means \"not known yet\", not zero."
+
+[lembrar]
+resumo = "The same people above and below the division line."
+[[lembrar.perguntas]]
+p = "Is retention among only the people still active useful?"
+r = "No. It takes out the people who left, so it stays near 100% by construction."
+[[lembrar.perguntas]]
+p = "Total conversion fell and rose in every channel. How can that be?"
+r = "The mix changed: more people came through the channel that converts less. This is Simpson's paradox; look at each group before concluding."
+[[lembrar.perguntas]]
+p = "Does a funnel show why people stop?"
+r = "No. It shows where. The reason calls for a conversation, a test or an experiment."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fader and Hardie (2007), How to project customer retention"
+url = "https://doi.org/10.1002/dir.20074"
+apoia = "The retention rate measured in a defined group of customers and projected over time. DOI 10.1002/dir.20074."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bickel, Hammel and O'Connell (1975), Sex bias in graduate admissions: data from Berkeley"
+url = "https://doi.org/10.1126/science.187.4175.398"
+apoia = "A real case in which the total points one way and the groups another. DOI 10.1126/science.187.4175.398."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amplitude: build a funnel analysis"
+url = "https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-build"
+apoia = "Conversion requires all the steps, in the chosen order."
+
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB documentation: aggregates"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "The `count` and `min` functions used in the queries."
+
+[[visuais]]
+id = "funil"
+secao = "rodar"
+titulo = "Of five visitors, two reach the pickup"
+como = "Funnel from top to bottom. The width is the number of people. Dara is at the side: she didn't enter at the top."
+alt = "Three centred bars with 5, 3 and 2 people; at the side, Dara, who came by phone"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="15" y="16" width="250" height="52" rx="5" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="140" y="37" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">5</text><text x="140" y="58" font-size="15" fill="#e6edf3" text-anchor="middle">visited</text><rect x="65" y="86" width="150" height="52" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="140" y="107" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="140" y="128" font-size="15" fill="#e6edf3" text-anchor="middle">booked</text><rect x="90" y="156" width="100" height="52" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="140" y="177" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="140" y="198" font-size="15" fill="#e6edf3" text-anchor="middle">picked up</text><g transform="translate(338 116) scale(1.4)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#facc15"/></g><text x="338" y="162" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Dara</text><text x="338" y="184" font-size="15" fill="#a9b7c6" text-anchor="middle">by phone</text></svg>
+'''
+
+[[visuais]]
+id = "coortes"
+secao = "agora"
+titulo = "The empty corner hasn't happened yet"
+como = "Cohort table. Read each row from left to right. The dash means the week hasn't come yet."
+alt = "Cohort 1: 100, 50 and 25 per cent. Cohort 2: 100, 50 and a dash"
+svg = '''
+<svg viewBox="0 0 400 204" font-family="system-ui"><rect width="400" height="204" fill="#0f1419"/><text x="152" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">start</text><text x="248" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">+1 week</text><text x="344" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">+2 weeks</text><text x="14" y="82" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">cohort 1</text><rect x="108" y="50" width="88" height="56" rx="5" fill="#8fc3ff"/><text x="152" y="85" font-size="19" fill="#14181d" text-anchor="middle" font-weight="700">100%</text><rect x="204" y="50" width="88" height="56" rx="5" fill="#2f6fb5"/><text x="248" y="85" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">50%</text><rect x="300" y="50" width="88" height="56" rx="5" fill="#1d4676"/><text x="344" y="85" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">25%</text><text x="14" y="152" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">cohort 2</text><rect x="108" y="120" width="88" height="56" rx="5" fill="#8fc3ff"/><text x="152" y="155" font-size="19" fill="#14181d" text-anchor="middle" font-weight="700">100%</text><rect x="204" y="120" width="88" height="56" rx="5" fill="#2f6fb5"/><text x="248" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">50%</text><rect x="300" y="120" width="88" height="56" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><text x="344" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">–</text></svg>
+'''

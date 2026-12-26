@@ -1,0 +1,170 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Autosserviço dá liberdade para explorar sem perder o número oficial de vista. Separe as duas coisas na tela, e faça o selo de certificado valer só para a versão que foi revisada."
+imagine = """
+Em uma feira de livros usados, há a banca da organização, com preço conferido, e a mesa de trocas, onde cada pessoa põe o que quiser. As duas são boas. O problema começa quando alguém cola na mesa de trocas uma etiqueta da organização.
+
+A etiqueta só vale se cair quando o livro é trocado.
+"""
+
+[preveja]
+codigo = '''
+import hashlib
+
+def marca(consulta):
+    return hashlib.sha256(consulta.encode()).hexdigest()[:8]
+
+aprovada = "SELECT sum(valor) FROM vendas WHERE NOT cancelada"
+certificadas = {"receita": marca(aprovada)}
+
+def selo(nome, consulta):
+    return "certificado" if certificadas.get(nome) == marca(consulta) else "exploração"
+
+print("receita:", selo("receita", aprovada))
+print("receita editada:", selo("receita", "SELECT sum(valor) FROM vendas"))
+print("minha conta:", selo("minha conta", aprovada))
+'''
+pergunta = "Alguém edita o painel \"receita\" e tira o filtro das vendas canceladas. O selo continua?"
+resposta = "Não. A consulta mudou, a marca mudou junto e o selo caiu sozinho. O painel continua funcionando, agora como exploração. O terceiro usa a consulta certa, mas ninguém o certificou com aquele nome."
+
+[rodar]
+intro = "Compare as duas primeiras linhas. A marca é um resumo do texto da consulta: qualquer letra diferente muda tudo. O modelo não cobre mudança nos dados nem na definição da tabela, que também podem invalidar o selo."
+
+[[linhas]]
+n = 1
+faz = "Traz as funções de resumo."
+porque = "Servem para comparar textos sem guardar cópias deles."
+[[linhas]]
+n = 3
+faz = "Define a marca de uma consulta."
+porque = "O nome do painel não serve: ele não muda quando o conteúdo muda."
+[[linhas]]
+n = 4
+faz = "Devolve os 8 primeiros caracteres do resumo."
+porque = "Encurta para a leitura da aula. Em produção, guarde o resumo inteiro."
+[[linhas]]
+n = 6
+faz = "Guarda a consulta que passou pela revisão."
+porque = "Ela exclui as vendas canceladas, e é aí que mora a definição."
+[[linhas]]
+n = 7
+faz = "Registra o certificado como nome mais marca."
+porque = "Quem certifica aprova esta versão, e não o painel para sempre."
+[[linhas]]
+n = 9
+faz = "Define a regra do selo."
+porque = "O selo é calculado na hora de mostrar. Ninguém o liga à mão."
+[[linhas]]
+n = 10
+faz = "Compara a marca atual com a aprovada."
+porque = "`get` devolve `None` para quem nunca foi certificado."
+[[linhas]]
+n = 12
+faz = "Mostra o painel como foi aprovado."
+porque = "Certificado."
+[[linhas]]
+n = 13
+faz = "Mostra o mesmo painel depois da edição."
+porque = "A pessoa podia editar; só não podia levar o selo junto."
+[[linhas]]
+n = 14
+faz = "Mostra um painel pessoal com a mesma consulta."
+porque = "O caminho para o selo é pedir revisão."
+
+[arquitetura]
+decisao = "Uma rede fictícia de livrarias separou duas faixas: 12 painéis certificados e exploração livre com rótulo e prazo de 90 dias. A restrição: duas pessoas revisam, e 80 pessoas fazem perguntas. O preço é manter um processo de certificação."
+validade = "Reveja se a revisão passar de uma semana de espera, ou se um número de exploração for parar em uma decisão da diretoria."
+[[arquitetura.opcoes]]
+nome = "Duas faixas com selo por versão"
+ganha = "Perguntas novas saem no mesmo dia, e o oficial continua claro."
+custa = "Um processo de revisão com dono."
+motivo = "Escolhida: duas pessoas dão conta de 12 painéis."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só a equipe de dados cria"
+ganha = "Um número só, sempre revisado."
+custa = "Fila de semanas e planilhas por fora."
+motivo = "Recusada: 80 pessoas esperando por duas."
+[[arquitetura.opcoes]]
+nome = "Todos criam, sem separação"
+ganha = "Nenhuma espera."
+custa = "Várias receitas diferentes na mesma reunião."
+motivo = "Recusada: foi assim que o problema começou."
+
+[quebre]
+intro = "O jeito mais comum guarda o selo como um campo ligado à mão."
+codigo = '''
+painel = {"nome": "receita", "consulta": "SELECT sum(valor) FROM vendas WHERE NOT cancelada", "selo": "certificado"}
+painel["consulta"] = "SELECT sum(valor) FROM vendas"
+print(painel["nome"], painel["selo"])
+'''
+ler = "Continua certificado, com um número maior e errado. Algumas ferramentas de painel se comportam assim. Faça o teste na sua: certifique, edite e veja se o selo cai."
+conserto = '''
+painel = {"nome": "receita", "consulta": "SELECT sum(valor) FROM vendas WHERE NOT cancelada", "selo": "certificado"}
+
+def editar(painel, consulta):
+    return painel | {"consulta": consulta, "selo": "exploração"}
+
+painel = editar(painel, "SELECT sum(valor) FROM vendas")
+print(painel["nome"], painel["selo"])
+'''
+porque = "Uma edição derruba o selo no mesmo passo. Se a sua ferramenta não faz isso, publique o certificado só por um processo com revisão e deixe a edição direta bloqueada nele."
+
+[agora]
+pedido = "Faça a busca ajudar. Mostre os certificados primeiro e esconda as explorações sem uso há mais de 90 dias. Escreva a faixa ao lado de cada nome."
+dica = "`sorted` com uma chave que devolve `False` para certificado o coloca na frente."
+solucao = '''
+paineis = [
+    ("vendas da Lu", "exploração", 12),
+    ("vendas teste 3", "exploração", 200),
+    ("vendas", "certificado", 150),
+]
+resultado = [p for p in paineis if p[1] == "certificado" or p[2] <= 90]
+for nome, faixa, dias in sorted(resultado, key=lambda p: (p[1] != "certificado", p[0])):
+    print(f"{nome} [{faixa}]")
+'''
+explica = "O oficial aparece no topo, mesmo parado há mais tempo, porque o prazo só vale para exploração. O de Lu continua visível e com rótulo. Ninguém perdeu a liberdade de criar."
+
+[lembrar]
+resumo = "Liberdade para explorar, selo só para o que foi revisado, e a diferença escrita na tela."
+[[lembrar.perguntas]]
+p = "O que acontece se tudo for certificado?"
+r = "O selo deixa de informar, e a fila de revisão para. Certifique o que apoia decisões importantes."
+[[lembrar.perguntas]]
+p = "Quem explora pode ver qualquer dado?"
+r = "Não. A permissão vem do catálogo e vale nas duas faixas. Selo fala de qualidade, e não de acesso."
+[[lembrar.perguntas]]
+p = "Qual é o sinal de que falta autosserviço?"
+r = "Uma fila longa de pedidos à equipe de dados e planilhas exportadas circulando por fora."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Alpar e Schulz (2016), Self-service business intelligence"
+url = "https://doi.org/10.1007/s12599-016-0424-6"
+apoia = "Apresenta o autosserviço de análise como conceito, com níveis diferentes de autonomia. DOI 10.1007/s12599-016-0424-6."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Power BI: endossar conteúdo"
+url = "https://learn.microsoft.com/en-us/power-bi/collaborate-share/service-endorse-content"
+apoia = "Promover é aberto a quem edita; certificar é só para revisores autorizados."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "Duas mesas boas, uma etiqueta só"
+como = "Ilustração. A etiqueta verde está só na banca conferida. A mesa de trocas tem o próprio aviso."
+alt = "Banca com livros alinhados e etiquetas verdes, ao lado de uma mesa com livros empilhados e uma placa de trocas"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="26" y="92" width="30" height="66" rx="2" fill="#6aaeff"/><circle cx="41" cy="112" r="9" fill="#34d399" stroke="#0f1419" stroke-width="2"/><path d="M36 112l4 5 7-9" stroke="#0f1419" stroke-width="2.5" fill="none"/><rect x="64" y="92" width="30" height="66" rx="2" fill="#c084fc"/><circle cx="79" cy="112" r="9" fill="#34d399" stroke="#0f1419" stroke-width="2"/><path d="M74 112l4 5 7-9" stroke="#0f1419" stroke-width="2.5" fill="none"/><rect x="102" y="92" width="30" height="66" rx="2" fill="#facc15"/><circle cx="117" cy="112" r="9" fill="#34d399" stroke="#0f1419" stroke-width="2"/><path d="M112 112l4 5 7-9" stroke="#0f1419" stroke-width="2.5" fill="none"/><rect x="140" y="92" width="30" height="66" rx="2" fill="#f472b6"/><circle cx="155" cy="112" r="9" fill="#34d399" stroke="#0f1419" stroke-width="2"/><path d="M150 112l4 5 7-9" stroke="#0f1419" stroke-width="2.5" fill="none"/><rect x="14" y="158" width="172" height="14" fill="#8a5a35"/><path d="M28 172v38M172 172v38" stroke="#8a5a35" stroke-width="8"/><rect x="18" y="30" width="164" height="40" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="100" y="56" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">conferido</text><g><rect x="236" y="142" width="70" height="16" fill="#6aaeff"/><rect x="242" y="126" width="64" height="16" fill="#f472b6"/><rect x="232" y="110" width="66" height="16" fill="#facc15"/><rect x="318" y="98" width="24" height="60" fill="#c084fc" transform="rotate(12 330 158)"/><rect x="346" y="104" width="22" height="54" fill="#fb8b8b"/></g><rect x="214" y="158" width="172" height="14" fill="#8a5a35"/><path d="M228 172v38M372 172v38" stroke="#8a5a35" stroke-width="8"/><rect x="218" y="30" width="164" height="40" rx="6" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="56" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">trocas livres</text></svg>
+'''
+
+[[visuais]]
+id = "promocao"
+secao = "lembrar"
+titulo = "Existe um caminho de uma faixa para a outra"
+como = "Fluxo. A seta de cima exige revisão; a de baixo acontece sozinha."
+alt = "Exploração e certificado ligados por duas setas: revisão aprovada leva ao certificado, edição devolve à exploração"
+svg = '''
+<svg viewBox="0 0 400 206" font-family="system-ui"><rect width="400" height="206" fill="#0f1419"/><rect x="10" y="64" width="144" height="78" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="82.0" y="99.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Exploração</text><text x="82.0" y="119.0" font-size="15" fill="#a9b7c6" text-anchor="middle">qualquer pessoa</text><rect x="246" y="64" width="144" height="78" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="318.0" y="99.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">Certificado</text><text x="318.0" y="119.0" font-size="15" fill="#a9b7c6" text-anchor="middle">tem dono</text><path d="M82 64 L82 30 L318 30 L318 60" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M318 60L312 50L324 50z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M82 64 L82 30 L318 30 L318 60"/></circle><text x="200" y="22" font-size="15" fill="#34d399" text-anchor="middle">revisão aprovada</text><path d="M318 142 L318 176 L82 176 L82 146" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M82 146L88 156L76 156z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M318 142 L318 176 L82 176 L82 146"/></circle><text x="200" y="198" font-size="15" fill="#fb8b8b" text-anchor="middle">alguém editou</text></svg>
+'''

@@ -1,0 +1,179 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Com cópia assíncrona entre regiões, o que ainda não foi copiado se perde se a região cair. Combine antes quanta perda é aceita e a ordem dos passos para voltar."
+imagine = """
+Um cartório copia os registros do dia e manda uma pasta para outra cidade a cada hora. Se o prédio pegar fogo às 14h50, a pasta das 14h está salva, e 50 minutos de registros sumiram.
+
+A cópia não resolve tudo. Alguém precisa saber qual foi o último registro copiado, onde achar os que faltam e em que ordem abrir as portas na outra cidade.
+"""
+
+[preveja]
+codigo = '''
+origem = [101, 102, 103, 104, 105, 106, 107, 108]
+copia = origem[:6]
+offset_salvo = 4
+feitos = {101, 102, 103, 104, 105}
+perdidos = [pedido for pedido in origem if pedido not in copia]
+novos = []
+for pedido in copia[offset_salvo:] + perdidos:
+    if pedido not in feitos:
+        feitos.add(pedido)
+        novos.append(pedido)
+print(f"Só na região A: {perdidos}")
+print(f"Aplicados na região B: {novos}")
+'''
+pergunta = "A região A caiu. Ela tinha 8 pedidos, e 6 foram copiados. O consumidor já tinha tratado 5, mas o offset salvo na região B está em 4. Quantos pedidos são aplicados na volta: 2, 3 ou 4?"
+resposta = "Três: 106, 107 e 108. O 105 chega de novo, porque o offset salvo estava atrasado, e é ignorado. O 107 e o 108 não estavam no Kafka da região B: vieram do banco de pedidos, que é a fonte da verdade."
+
+[rodar]
+intro = "Acompanhe `copia[offset_salvo:]` e depois `perdidos`. As listas fazem o papel dos dois clusters. O modelo supõe que o banco de pedidos sobreviveu ou tem cópia própria, e não mostra a troca de endereços nem o tempo de cada passo."
+
+[[linhas]]
+n = 1
+faz = "Guarda os pedidos publicados na região A."
+porque = "É tudo o que aconteceu até a queda."
+[[linhas]]
+n = 2
+faz = "Copia só os seis primeiros."
+porque = "A cópia entre regiões corre atrás da origem. A diferença é o atraso de replicação."
+[[linhas]]
+n = 3
+faz = "Define de onde o consumidor vai recomeçar."
+porque = "O offset também é copiado, e também pode estar atrasado."
+[[linhas]]
+n = 4
+faz = "Guarda os pedidos já tratados."
+porque = "Este registro fica no destino, junto do efeito, e permite reconhecer repetição."
+[[linhas]]
+n = 5
+faz = "Descobre o que ficou só na origem."
+porque = "Quem sabe disso é o banco de pedidos, e não o Kafka da região B."
+[[linhas]]
+n = 6
+faz = "Prepara a lista de aplicados."
+porque = "Serve para conferir a recuperação."
+[[linhas]]
+n = 7
+faz = "Lê a partir do offset e, depois, o que faltava."
+porque = "A ordem importa: primeiro o que está na cópia, depois o que é mais novo."
+[[linhas]]
+n = 8
+faz = "Verifica se o pedido já foi tratado."
+porque = "É o que torna segura a releitura."
+[[linhas]]
+n = 9
+faz = "Marca como tratado."
+porque = "Em produção, a marca e o efeito entram na mesma transação."
+[[linhas]]
+n = 10
+faz = "Anota que foi aplicado."
+porque = "Acontece três vezes."
+[[linhas]]
+n = 11
+faz = "Mostra o que estaria perdido."
+porque = "São os 2 pedidos que mediriam a perda sem a reposição."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado da volta."
+porque = "Compare com a origem antes de reabrir."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, mantém um cluster de espera em outra região, com cópia assíncrona. A restrição: pagamentos aceitam perder até 500 eventos no Kafka, que o banco de pagamentos repõe, e voltar em 30 minutos. O preço é um segundo cluster ligado e um ensaio por trimestre."
+validade = "Reveja se a fonte da verdade passar a ser o próprio tópico: sem outro lugar para repor, a perda deixa de ser aceitável. Reveja também se o atraso medido passar do combinado por uma semana."
+[[arquitetura.opcoes]]
+nome = "Cluster de espera com cópia assíncrona"
+ganha = "Volta em minutos e não atrasa a escrita."
+custa = "Perda igual ao atraso da cópia, e reposição pela fonte."
+motivo = "Escolhida: cumpre os 30 minutos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Escrita síncrona nas duas regiões"
+ganha = "Nada confirmado se perde se uma região cair."
+custa = "Cada escrita espera a rede entre regiões, e uma falha dessa rede pode parar as duas."
+motivo = "Recusada: o tempo de resposta dos pagamentos não comporta a espera."
+[[arquitetura.opcoes]]
+nome = "Recriar tudo a partir da fonte"
+ganha = "Sem segundo cluster para pagar."
+custa = "Horas para criar, publicar e conferir."
+motivo = "Recusada: passa dos 30 minutos."
+
+[quebre]
+intro = "Na pressa, alguém configura o consumidor da região B para começar do **fim** do tópico, para \"não repetir nada\"."
+codigo = '''
+copia = [101, 102, 103, 104, 105, 106]
+feitos = {101, 102, 103, 104, 105}
+for pedido in copia[len(copia):]:
+    feitos.add(pedido)
+print(f"Tratados: {len(feitos)} de {len(copia)}")
+'''
+ler = "Mostra 5 de 6. O pedido 106 estava copiado, a salvo, e foi pulado. Nenhum erro aparece, porque para o Kafka o consumidor está em dia."
+conserto = '''
+copia = [101, 102, 103, 104, 105, 106]
+feitos = {101, 102, 103, 104, 105}
+for pedido in copia[4:]:
+    if pedido not in feitos:
+        feitos.add(pedido)
+print(f"Tratados: {len(feitos)} de {len(copia)}")
+'''
+porque = "Volte um pouco para trás e deixe o consumidor ignorar repetições. Repetir e reconhecer é seguro; pular não tem conserto sem uma conferência com a origem."
+
+[agora]
+pedido = "Três tópicos têm perda aceita e prioridade diferentes. Calcule quantos eventos estão em risco agora (atraso em segundos vezes eventos por segundo) e mostre, na ordem de prioridade, quais passam do aceito."
+dica = "Guarde cada tópico em uma tupla que comece pela prioridade. `sorted` faz o resto."
+solucao = '''
+topicos = [(2, "extrato", 3, 200, 1000), (1, "pagamentos", 3, 1000, 500), (3, "cliques", 60, 50, 10000)]
+for prioridade, nome, atraso, por_segundo, aceito in sorted(topicos):
+    risco = atraso * por_segundo
+    print(f"{prioridade}. {nome}: {risco} em risco, {'passa do aceito' if risco > aceito else 'ok'}")
+'''
+explica = "Pagamentos têm 3 segundos de atraso e já passam do aceito; cliques têm 60 e não passam. O mesmo atraso pesa diferente em cada tópico, por isso a perda aceita é definida por tópico, com quem responde pelo negócio."
+
+[lembrar]
+resumo = "Atraso da cópia é perda possível. Recomece antes, ignore repetições e reponha pela fonte."
+[[lembrar.perguntas]]
+p = "O que são RPO e RTO?"
+r = "RPO é até que ponto no tempo os dados precisam ser recuperados, ou seja, a perda aceita. RTO é quanto tempo a recuperação pode levar."
+[[lembrar.perguntas]]
+p = "Além dos tópicos, o que precisa existir na outra região?"
+r = "O registro de esquemas, os conectores, as permissões, os segredos e um jeito de os clientes acharem o novo endereço."
+[[lembrar.perguntas]]
+p = "Por que ensaiar também a volta para a região A?"
+r = "Porque a região B recebeu dados novos. Voltar é outra migração, com o seu próprio atraso e a sua própria conferência."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson e outros (2010), NIST SP 800-34 Rev. 1, Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "As definições de RPO e RTO e o plano de contingência com testes. DOI 10.6028/NIST.SP.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: replicação entre clusters"
+url = "https://kafka.apache.org/44/operations/geo-replication-cross-cluster-data-mirroring/"
+apoia = "O MirrorMaker copia tópicos, configurações, permissões e offsets de grupos, e prefixa o nome do tópico com o da origem."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893/2021, do Conselho Monetário Nacional"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "No artigo 20, bancos no Brasil definem o prazo para retomar serviços relevantes interrompidos."
+
+[[visuais]]
+id = "regioes"
+secao = "linhas"
+titulo = "Dois pedidos só existiam na região A"
+como = "Fluxo. A cópia tem 6 dos 8 pedidos. Os que faltam vêm do banco, pela seta tracejada."
+alt = "Região A com oito pedidos e região B com seis, ligadas por uma seta de cópia; o banco de pedidos repõe 107 e 108 na região B"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="8" y="14" width="168" height="124" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="92" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">Região A</text><rect x="18" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="35" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">101</text><rect x="56" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="73" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">102</text><rect x="94" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="111" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">103</text><rect x="132" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="149" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">104</text><rect x="18" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="35" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">105</text><rect x="56" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="73" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">106</text><rect x="94" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#fb8b8b" stroke-width="2"/><text x="111" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">107</text><rect x="132" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#fb8b8b" stroke-width="2"/><text x="149" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">108</text><rect x="224" y="14" width="168" height="124" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="308" y="36" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Região B</text><rect x="234" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="251" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">101</text><rect x="272" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="289" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">102</text><rect x="310" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="327" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">103</text><rect x="348" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="365" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">104</text><rect x="234" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="251" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">105</text><rect x="272" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="289" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">106</text><rect x="310" y="90" width="34" height="30" rx="4" fill="#0f1419" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><text x="327" y="110" font-size="15" fill="#fb8b8b" text-anchor="middle">107</text><rect x="348" y="90" width="34" height="30" rx="4" fill="#0f1419" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><text x="365" y="110" font-size="15" fill="#fb8b8b" text-anchor="middle">108</text><path d="M178 76 L220 76" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M220 76L210 70L210 82z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M178 76 L220 76"/></circle><text x="200" y="160" font-size="15" fill="#a9b7c6" text-anchor="middle">cópia com atraso</text><rect x="92" y="204" width="216" height="56" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="227.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Banco de pedidos</text><text x="200.0" y="247.6" font-size="15" fill="#a9b7c6" text-anchor="middle">fonte da verdade</text><path d="M312 232 L346 232 L346 144" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M346 144L352 154L340 154z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M312 232 L346 232 L346 144"/></circle><text x="338" y="190" font-size="15" fill="#facc15" text-anchor="end">107, 108</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Conferir vem antes de reabrir"
+como = "Ordem de recuperação, de cima para baixo. Cada passo só começa quando o anterior termina."
+alt = "Quatro passos: parar de escrever em A, ligar a região B, repor o que falta, conferir e reabrir"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="40" y="12" width="320" height="46" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="41.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Impedir escrita em A</text><path d="M200 58 L200 76" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 76L194 66L206 66z" fill="#a9b7c6"/><rect x="40" y="78" width="320" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="107.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Ligar serviços em B</text><path d="M200 124 L200 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 142L194 132L206 132z" fill="#a9b7c6"/><rect x="40" y="144" width="320" height="46" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="172.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Repor pela fonte</text><path d="M200 190 L200 208" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 208L194 198L206 198z" fill="#a9b7c6"/><rect x="40" y="210" width="320" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="238.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">4. Conferir e reabrir</text></svg>
+'''

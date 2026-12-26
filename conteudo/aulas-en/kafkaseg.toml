@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A published event can't be edited. That is why personal data is dealt with before publishing: send the minimum, encrypt the rest with one key per person, and destroy the key when it is time to forget."
+imagine = """
+An archive of letters is copied to ten cities. Someone asks for their letter to be destroyed. Going to each city is expensive, and a copy may always be left behind.
+
+Now imagine that each letter was stored in a locked envelope, with a key belonging to that person alone, and that all the keys are kept in a single safe. Destroying the key makes all ten copies unreadable at once. The envelopes are still there.
+"""
+
+[preveja]
+codigo = '''
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+keys = {"p1": b"1" * 32, "p2": b"2" * 32}
+log = []
+for number, (person, email) in enumerate([("p1", "ana@example.com"), ("p2", "leo@example.com")]):
+    nonce = number.to_bytes(12)
+    cipher = AESGCM(keys[person]).encrypt(nonce, email.encode(), None)
+    log.append((person, nonce, cipher))
+del keys["p1"]
+print(f"Events in the log: {len(log)}")
+for person, nonce, cipher in log:
+    if person in keys:
+        print(person, AESGCM(keys[person]).decrypt(nonce, cipher, None).decode())
+    else:
+        print(person, "unreadable")
+'''
+pergunta = "The key for `p1` was destroyed. How many events are left in the log: 1 or 2? And which emails can still be read?"
+resposta = "2 are left, and only `p2`'s email can be read. `p1`'s event is still in place, with the same position and the same size, but without the key nobody can decrypt it."
+
+[rodar]
+intro = "Look at `log` before and after `del`: nothing changes in it. The keys are fixed here only so the result repeats. In production they are random, they live in a key vault, and the `nonce`, the number used once, never repeats with the same key."
+
+[[linhas]]
+n = 1
+faz = "Brings in the AES-GCM cipher."
+porque = "It hides the content and detects changes. Don't invent your own."
+[[linhas]]
+n = 3
+faz = "Creates one key for each person."
+porque = "One key per person is what lets you forget one without affecting the others."
+[[linhas]]
+n = 4
+faz = "Starts with an empty log."
+porque = "It plays the part of the topic: it only takes additions."
+[[linhas]]
+n = 5
+faz = "Goes through two registrations, with a number for each."
+porque = "The number will form the `nonce`."
+[[linhas]]
+n = 6
+faz = "Turns the number into 12 bytes."
+porque = "That is the usual size of the `nonce` for this cipher."
+[[linhas]]
+n = 7
+faz = "Encrypts the email with the person's key."
+porque = "This happens in the producer. The broker only sees bytes."
+[[linhas]]
+n = 8
+faz = "Publishes the identifier, the `nonce` and the cipher."
+porque = "The identifier is a code, not a national ID number. It says which key to ask for."
+[[linhas]]
+n = 9
+faz = "Destroys the key for `p1`."
+porque = "This is the deletion request. In a real vault there is a waiting period and a record of who asked."
+[[linhas]]
+n = 10
+faz = "Counts the events."
+porque = "The log didn't shrink, and the offsets didn't change."
+[[linhas]]
+n = 11
+faz = "Rereads the whole log."
+porque = "This is what a new consumer does."
+[[linhas]]
+n = 12
+faz = "Checks whether the key still exists."
+porque = "Every consumer has to know how to cope without it."
+[[linhas]]
+n = 13
+faz = "Decrypts and shows it."
+porque = "It only works with the right key and an intact cipher."
+[[linhas]]
+n = 14
+faz = "Handles the case without a key."
+porque = "Forgetting is a normal state, not an error."
+[[linhas]]
+n = 15
+faz = "Shows that it can't be read."
+porque = "The program carries on to the next events."
+
+[arquitetura]
+decisao = "A fictional chain of clinics publishes only the person's code and plan. The email, required by an old consumer, goes encrypted with a key per person. The constraint: to answer deletion requests within 15 days, the chain's own target. The price is a key vault that must not go down or lose data."
+validade = "Review it when the old consumer goes: without it, the email is no longer published, and nor is the per-person encryption needed."
+[[arquitetura.opcoes]]
+nome = "Minimum fields and a key per person"
+ganha = "Deletion reaches encrypted copies and backups."
+custa = "A critical key vault, and consumers that handle the missing key."
+motivo = "Chosen: the log doesn't have to be rewritten."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Short retention, no encryption"
+ganha = "Far fewer moving parts."
+custa = "Copies in tables and backups are still readable."
+motivo = "Turned down on its own: it solves the topic and forgets the rest."
+[[arquitetura.opcoes]]
+nome = "Rewrite the topic for every request"
+ganha = "The data really leaves that topic."
+custa = "Offsets change and every consumer stops."
+motivo = "Turned down: unworkable with requests every week."
+
+[quebre]
+intro = "The team replaced the phone number with a hash and considers the event anonymous. To fit the lesson, only the last 4 digits are unknown."
+codigo = '''
+import hashlib
+
+def hide(phone):
+    return hashlib.sha256(phone.encode()).hexdigest()
+
+wanted = hide("555-0142")
+found = next((f"555-{n:04}" for n in range(10000) if hide(f"555-{n:04}") == wanted), None)
+print(f"Found: {found}")
+'''
+ler = "The phone number came out. A hash can't be reversed, but you can try every possible number and compare. Phone numbers, national ID numbers and dates of birth have few combinations for a computer."
+conserto = '''
+import hashlib
+import hmac
+
+def hide(phone, secret):
+    return hmac.new(secret, phone.encode(), hashlib.sha256).hexdigest()
+
+wanted = hide("555-0142", b"kept in the vault")
+found = next((f"555-{n:04}" for n in range(10000) if hide(f"555-{n:04}", b"guess") == wanted), None)
+print(f"Found: {found}")
+'''
+porque = "With a secret in the calculation, someone who only has the event can't run the test. Even so, the data is still personal for whoever holds the secret: it is a pseudonym, not anonymous. Better still is not to send the phone number."
+
+[agora]
+pedido = "Before publishing, let through only the fields agreed in the contract. Show the clean event and the names of the dropped fields, without showing their values."
+dica = "Build a dictionary with the allowed keys. A list of what is allowed is safer than a list of what is forbidden."
+solucao = '''
+allowed = ["customer_id", "plan", "when"]
+event = {"customer_id": "c-81", "plan": "monthly", "when": "2026-12-26", "national_id": "000", "name": "Ana"}
+clean = {field: event[field] for field in allowed}
+dropped = sorted(set(event) - set(allowed))
+print(clean)
+print(f"Dropped: {dropped}")
+'''
+explica = "Whoever needs the name looks it up in the customer records, with permission and an access log. A new field created by mistake stays out too, because nobody authorised it."
+
+[lembrar]
+resumo = "Send less, encrypt per person, destroy the key. In that order."
+[[lembrar.perguntas]]
+p = "Under the LGPD, is destroying the key the same as deleting the data?"
+r = "The law doesn't mention the technique. How it is classed is a decision for the legal team and the data protection officer, and the technique is the evidence you bring them."
+[[lembrar.perguntas]]
+p = "Does a deletion record (tombstone) in a compacted topic solve it?"
+r = "Only in part. It removes old values for that key, at a moment you don't control, and it doesn't reach copies in other topics, tables and backups."
+[[lembrar.perguntas]]
+p = "Does encrypting the connection with TLS replace encrypting the field?"
+r = "No. TLS protects the journey. Inside the topic, anyone with read permission sees the content."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709/2018, Brazil's general data protection law (LGPD), updated text"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The principle of necessity (art. 6), deletion at the end of processing with exceptions (art. 16), and when anonymised data stops being personal (art. 12)."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli and Hibbard (2025), NIST SP 800-88 Rev. 2, Guidelines for media sanitization"
+url = "https://doi.org/10.6028/nist.sp.800-88r2"
+apoia = "Covers cryptographic erase among the methods for sanitising media. DOI 10.6028/NIST.SP.800-88r2."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shastri and others (2020), Understanding and benchmarking the impact of GDPR on database systems"
+url = "https://doi.org/10.14778/3384345.3384354"
+apoia = "What European data law demands of a database, and how much metadata that creates. DOI 10.14778/3384345.3384354."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: security overview"
+url = "https://kafka.apache.org/44/security/security-overview/"
+apoia = "What Kafka offers: authentication, encryption on the connection and authorisation."
+
+[[visuais]]
+id = "envelopes"
+secao = "imagine"
+titulo = "One destroyed key closes every copy"
+como = "Illustration. The pink key has left the safe. The three pink copies are still there, locked. The green ones still open."
+alt = "A safe with a green key and a crossed-out pink key; three shelves, each with a green envelope and a locked pink one"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="16" y="40" width="140" height="160" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="4"/><g fill="none" stroke="#34d399" stroke-width="6"><circle cx="50" cy="86" r="13"/><path d="M63 86H124M108 86v14M122 86v14"/></g><g fill="none" stroke="#f472b6" stroke-width="6"><circle cx="50" cy="154" r="13"/><path d="M63 154H124M108 154v14M122 154v14"/></g><path d="M34 134L132 176M132 134L34 176" stroke="#fb8b8b" stroke-width="5"/><text x="86" y="226" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">safe</text><path d="M196 76H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="30" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 33l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="30" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 33l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="48" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 48v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><path d="M196 142H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="96" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 99l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="96" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 99l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="114" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 114v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><path d="M196 208H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="162" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 165l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="162" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 165l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="180" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 180v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><text x="292" y="234" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">three copies</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "agora"
+titulo = "The earlier data drops out, the less there is to protect"
+como = "Funnel from top to bottom. The width shrinks at each barrier."
+alt = "Three narrower and narrower bands: don't collect, replace with a code, encrypt with the person's key"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M12 14H388L362 62H38z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="44" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Don't collect</text><path d="M42 78H358L332 126H68z" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Replace with a code</text><path d="M72 142H328L302 190H98z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="172" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Encrypt</text></svg>
+'''

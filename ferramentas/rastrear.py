@@ -46,7 +46,7 @@ class Pasta:
         # O nome real tem um código sorteado. O apelido deixa a página estável entre execuções.
         if nome not in self.apelidos:
             self.apelidos[nome] = (
-                f"{'data' if INGLES else 'dados'}-{'ABCDEFGHIJ'[len(self.apelidos)]}.parquet"
+                f"{'data' if INGLES else 'dados'}-{chr(65 + len(self.apelidos))}.parquet"
             )
         return self.apelidos[nome]
 

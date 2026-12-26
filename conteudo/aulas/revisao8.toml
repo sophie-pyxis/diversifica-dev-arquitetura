@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Aqui não há assunto novo. Consultas, modelo, pipeline e fluxo aparecem misturados, e você responde de memória para descobrir qual aula vale refazer."
+imagine = """
+Quem canta em coral ensaia a própria voz separada. No dia da apresentação, todas entram juntas, e é aí que se percebe qual trecho ainda está inseguro.
+
+Feche as outras páginas e pegue um papel. Uma resposta em branco vale tanto quanto uma certa: ela aponta o ensaio que falta.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+con = duckdb.connect()
+um = lambda consulta: con.sql(consulta).fetchall()[0]
+con.sql("CREATE TABLE bronze (posicao INTEGER, id VARCHAR, valor INTEGER)")
+con.sql("INSERT INTO bronze VALUES (0, 'p1', 100), (1, 'p2', 50), (2, 'p2', 50), (3, 'p3', NULL)")
+con.sql("CREATE TABLE silver AS SELECT DISTINCT id, valor FROM bronze")
+con.sql("CREATE TABLE itens AS SELECT * FROM (VALUES ('p1', 'pão'), ('p1', 'café'), ('p2', 'pão')) AS t(id, item)")
+print(um("SELECT count(*) FROM bronze"), um("SELECT count(*) FROM silver"))
+print(um("SELECT sum(valor), count(valor) FROM silver"))
+print(um("SELECT sum(valor) FROM silver JOIN itens USING (id)"))
+'''
+pergunta = "O evento 2 é uma reentrega do evento 1. Quantas linhas têm bronze e silver? Quanto dá a soma na silver? E a soma depois de juntar com os itens?"
+resposta = "Aparecem 4 e 3, depois 150 com 2 valores, depois 250. Se errou o 3, volte à entrega de mensagens. Se esperava 3 valores, volte a `NULL`. Se esperava 150 no fim, volte à junção que duplica dinheiro: `p1` tem dois itens, e os 100 entraram duas vezes."
+
+[rodar]
+intro = "Antes de rodar, escreva os cinco números no papel. Depois confira um por um e anote a aula do primeiro que errou."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Assunto: analisar com SQL sem servidor."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "Tudo some no fim do programa."
+[[linhas]]
+n = 4
+faz = "Cria um atalho que devolve a primeira linha."
+porque = "Só encurta o código."
+[[linhas]]
+n = 5
+faz = "Cria a bronze com a posição do evento."
+porque = "Assunto: camadas. A bronze guarda o que chegou, como chegou."
+[[linhas]]
+n = 6
+faz = "Grava quatro eventos, com uma repetição e um valor ausente."
+porque = "Assunto: entrega no mínimo uma vez."
+[[linhas]]
+n = 7
+faz = "Cria a silver sem repetição."
+porque = "O `DISTINCT` funciona aqui porque a reentrega é idêntica. Se o valor mudasse, seria preciso escolher a versão mais nova."
+[[linhas]]
+n = 8
+faz = "Cria os itens de cada pedido."
+porque = "Assunto: grão. Aqui cada linha é um item, e não um pedido."
+[[linhas]]
+n = 9
+faz = "Conta as linhas das duas camadas."
+porque = "4 e 3."
+[[linhas]]
+n = 10
+faz = "Soma e conta os valores."
+porque = "Tanto `sum` quanto `count(coluna)` ignoram `NULL`. O `p3` existe e não aparece aqui."
+[[linhas]]
+n = 11
+faz = "Soma depois da junção."
+porque = "O valor do pedido foi repetido em cada item. Some antes de juntar."
+
+[quebre]
+intro = "Outra mistura. A carga incremental guarda o maior horário já visto. Diga qual aula conserta antes de ler."
+codigo = '''
+marca = 10
+chegada = [(8, "p4"), (11, "p5"), (12, "p6")]
+novas = [id for minuto, id in chegada if minuto > marca]
+print(novas)
+'''
+ler = "O `p4` aconteceu no minuto 8 e chegou depois que a marca já estava em 10. Ele foi descartado, sem erro nenhum. O assunto é a carga por marca d'água, e a causa é a mesma do atraso em fluxo."
+conserto = '''
+marca = 10
+vistas = {"p1", "p2", "p3"}
+chegada = [(8, "p4"), (11, "p5"), (12, "p6"), (9, "p3")]
+novas = [id for minuto, id in chegada if minuto > marca - 5 and id not in vistas]
+print(novas)
+'''
+porque = "Volte um pouco atrás da marca e ignore o que já entrou. O `p3` apareceu de novo por causa da sobreposição e foi reconhecido. O tamanho da folga sai da medição do atraso real."
+
+[agora]
+pedido = "Sem consultar as aulas, escreva `carregar(dia, linhas)`: ela troca o dia inteiro na tabela, em uma transação, e recusa o lote se houver valor negativo ou vazio. Rode o dia 1 duas vezes e tente um dia 2 ruim. Marque onde precisou de ajuda."
+dica = "Confira o lote antes de tocar na tabela. Depois apague o dia e insira de novo."
+solucao = '''
+import duckdb
+
+con = duckdb.connect()
+con.execute("CREATE TABLE vendas (dia INTEGER, id VARCHAR, valor INTEGER)")
+
+def carregar(dia, linhas):
+    ruins = [id for id, valor in linhas if valor is None or valor < 0]
+    if ruins:
+        return f"dia {dia} recusado: {ruins}"
+    con.execute("BEGIN")
+    con.execute("DELETE FROM vendas WHERE dia = ?", [dia])
+    con.executemany("INSERT INTO vendas VALUES (?, ?, ?)", [(dia, id, valor) for id, valor in linhas])
+    con.execute("COMMIT")
+    return f"dia {dia} ok"
+
+print(carregar(1, [("p1", 100), ("p2", 50)]))
+print(carregar(1, [("p1", 100), ("p2", 50)]))
+print(carregar(2, [("p3", 70), ("p4", -5)]))
+print(con.execute("SELECT count(*), sum(valor) FROM vendas").fetchall()[0])
+'''
+explica = "Duas linhas e 150, mesmo com duas cargas do dia 1. O dia 2 foi barrado inteiro. Aqui se juntam reprocesso seguro, transação e bloqueio por qualidade. Um código diferente com o mesmo resultado também está certo."
+
+[lembrar]
+resumo = "Responda primeiro, confira depois, refaça só o que faltou."
+[[lembrar.perguntas]]
+p = "Modelagem: em uma frase, o que é o grão de uma tabela?"
+r = "O que cada linha representa. Se falhou, volte à aula do grão."
+[[lembrar.perguntas]]
+p = "Orquestração: por que uma tarefa precisa poder rodar de novo?"
+r = "Porque vai falhar e ser repetida. Se repetir muda o resultado, a nova tentativa cria um erro. Volte a reprocessar com segurança."
+[[lembrar.perguntas]]
+p = "Fluxo: o que a chave da mensagem decide no Kafka?"
+r = "A partição, e com ela a ordem: só há ordem garantida dentro da mesma partição. Volte à aula da chave."
+[[lembrar.perguntas]]
+p = "Consumo: duas áreas mostram valores diferentes para \"cliente ativo\". Por onde começar?"
+r = "Pela definição: população, período e filtro de cada uma. Volte a um número, uma definição."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer, Dedrick e Stershic (2015), Interleaved practice improves mathematics learning"
+url = "https://doi.org/10.1037/edu0000001"
+apoia = "Com 126 estudantes de matemática, misturar tipos de problema deu notas melhores um dia e um mês depois. É o motivo desta mistura. DOI 10.1037/edu0000001."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: agregações"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "Como `sum` e `count` tratam `NULL`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: desenho"
+url = "https://kafka.apache.org/44/design/design/"
+apoia = "A entrega no mínimo uma vez, que explica a repetição no exemplo."
+
+[[visuais]]
+id = "mapa"
+secao = "imagine"
+titulo = "Cada erro aponta uma aula"
+como = "Tabela em duas colunas. Ache à esquerda o número que você errou e siga até a aula."
+alt = "Quatro ligações: 3 linhas leva a entrega; 2 valores leva a NULL; 250 leva a junção que duplica; p4 perdido leva a marca d'água"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><text x="84" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">errou</text><text x="290" y="26" font-size="15" fill="#a9b7c6" text-anchor="middle">refaça</text><rect x="12" y="38" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="65.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3 linhas</text><path d="M156 59 L198 59" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M198 59L188 53L188 65z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.0s" repeatCount="indefinite" path="M156 59 L198 59"/></circle><rect x="202" y="38" width="186" height="42" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="295.0" y="64.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">entrega</text><rect x="12" y="92" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="119.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2 valores</text><path d="M156 113 L198 113" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M198 113L188 107L188 119z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.5s" repeatCount="indefinite" path="M156 113 L198 113"/></circle><rect x="202" y="92" width="186" height="42" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="295.0" y="118.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">NULL</text><rect x="12" y="146" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="172.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">250</text><path d="M156 167 L198 167" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M198 167L188 161L188 173z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.0s" repeatCount="indefinite" path="M156 167 L198 167"/></circle><rect x="202" y="146" width="186" height="42" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="295.0" y="172.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">junção</text><rect x="12" y="200" width="144" height="42" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="84.0" y="226.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">p4 perdido</text><path d="M156 221 L198 221" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M198 221L188 215L188 227z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.5s" repeatCount="indefinite" path="M156 221 L198 221"/></circle><rect x="202" y="200" width="186" height="42" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="295.0" y="226.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">marca d'água</text></svg>
+'''
+
+[[visuais]]
+id = "junta"
+secao = "rodar"
+titulo = "Os 100 de p1 entraram duas vezes"
+como = "À esquerda, pedidos. À direita, itens. Cada linha que liga os dois soma o valor do pedido uma vez."
+alt = "Pedido p1 de 100 ligado a pão e café, pedido p2 de 50 ligado a pão, p3 sem ligação; soma 250"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="14" y="28" width="130" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="79.0" y="57.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p1: 100</text><rect x="14" y="102" width="130" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="79.0" y="131.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p2: 50</text><rect x="14" y="176" width="130" height="46" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="79.0" y="205.3" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">p3: NULL</text><rect x="256" y="14" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="41.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">pão</text><rect x="256" y="66" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="93.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">café</text><rect x="256" y="118" width="130" height="42" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="321.0" y="144.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">pão</text><path d="M144 44 L180 44 L180 35 L252 35" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M252 35L242 29L242 41z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M144 44 L180 44 L180 35 L252 35"/></circle><path d="M144 58 L180 58 L180 87 L252 87" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M252 87L242 81L242 93z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M144 58 L180 58 L180 87 L252 87"/></circle><path d="M144 125 L180 125 L180 139 L252 139" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M252 139L242 133L242 145z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M144 125 L180 125 L180 139 L252 139"/></circle><text x="216" y="28" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">+100</text><text x="216" y="80" font-size="15" fill="#fb8b8b" text-anchor="middle" font-weight="700">+100</text><text x="216" y="132" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">+50</text><text x="268" y="212" font-size="20" fill="#fb8b8b" text-anchor="middle" font-weight="700">soma: 250</text><text x="268" y="236" font-size="16" fill="#34d399" text-anchor="middle">certo: 150</text></svg>
+'''

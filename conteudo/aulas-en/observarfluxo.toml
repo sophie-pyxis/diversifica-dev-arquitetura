@@ -1,0 +1,143 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A stream that is running may be late, stopped or wrong. Measure three things at the output: how long it takes, how much arrived and whether it is right."
+imagine = """
+A post office can be open, with everyone working, and your letter may still not arrive. Looking at the post office doesn't answer the question.
+
+Anyone who wants the truth posts numbered letters, notes the time, and checks at the destination: how many arrived, how long they took and whether the contents are the same.
+"""
+
+[preveja]
+codigo = '''
+occurred = {"a": 0, "b": 1, "c": 2, "d": 3, "e": 4}
+written = {"a": 2, "b": 3, "d": 12, "e": 6}
+delays = {id: written[id] - occurred[id] for id in written}
+on_time = [id for id, delay in delays.items() if delay <= 5]
+missing = [id for id in occurred if id not in written]
+print("Program status: running")
+print(f"Longest delay: {max(delays.values())} s")
+print(f"On time: {len(on_time)} of {len(occurred)}")
+print(f"Missing: {missing}")
+'''
+pergunta = "The target is to write within 5 seconds. How many of the five events meet it: 3, 4 or 5?"
+resposta = "Three: `a`, `b` and `e`. `d` took 9 seconds and `c` never arrived. The program is \"running\" all the while."
+
+[rodar]
+intro = "Notice that `delays` has no `c`. If you only measure delay, you don't notice what vanished. The times are made-up seconds, counted from the start."
+
+[[linhas]]
+n = 1
+faz = "Keeps when each thing happened, at the source."
+porque = "This is the clock that matters to whoever uses the data."
+[[linhas]]
+n = 2
+faz = "Keeps when each one became available at the destination."
+porque = "`c` isn't here."
+[[linhas]]
+n = 3
+faz = "Works out the end-to-end delay."
+porque = "It runs from the event to the query, not across one stage."
+[[linhas]]
+n = 4
+faz = "Picks out those that met 5 seconds."
+porque = "The target comes from whoever uses the data."
+[[linhas]]
+n = 5
+faz = "Looks for what left and didn't arrive."
+porque = "Comparing identifiers shows the loss and says which one it was."
+[[linhas]]
+n = 6
+faz = "Shows the state of the process."
+porque = "It is true, and it answers none of the three questions."
+[[linhas]]
+n = 7
+faz = "Shows the worst delay."
+porque = "The average would hide `d` behind the others."
+[[linhas]]
+n = 8
+faz = "Shows how many met the target, over the total at the source."
+porque = "The denominator is what should have arrived. Dividing by what did arrive would hide the loss."
+[[linhas]]
+n = 9
+faz = "Shows what is missing."
+porque = "This is where the investigation starts."
+
+[quebre]
+intro = "The stream's dashboard measures latency from the moment of **receipt**. A mast lost its signal, stored the events and sent them all later."
+codigo = '''
+occurred = 0
+received = 300
+written = 301
+print(f"Latency: {written - received} s")
+'''
+ler = "It shows 1 second, and the dashboard stays green. The person using the data waited 301. The measure is real, but it covers only the last stretch."
+conserto = '''
+occurred = 0
+received = 300
+written = 301
+print(f"From event to write: {written - occurred} s")
+print(f"Inside the stream: {written - received} s")
+'''
+porque = "Measure both. Time from the event shows what the person feels. Time from receipt tells you whether the problem is in your program or before it."
+
+[agora]
+pedido = "The lag is at zero. Find out whether the stream is up to date or the source has stopped. Warn when the latest event is more than 60 seconds old. Test with the latest event at second 950 and at second 400; it is now 1000."
+dica = "The age of the latest event is the current clock minus its time."
+solucao = '''
+now = 1000
+lag = 0
+for latest in [950, 400]:
+    notice = "has the source stopped?" if now - latest > 60 else "up to date"
+    print(f"lag {lag}, latest {now - latest} s ago: {notice}")
+'''
+explica = "The lag is the same in both cases, and the situation is the opposite. In quiet streams, silence at night can be normal. One answer is for the source to send a test event from time to time."
+
+[lembrar]
+resumo = "Running isn't delivering. Measure delay, loss and correctness at the user's end."
+[[lembrar.perguntas]]
+p = "Which of these three measures does lag cover?"
+r = "Only part of the delay: what is in the topic and hasn't been read. It doesn't cover what never reached the topic, nor a wrong calculation."
+[[lembrar.perguntas]]
+p = "How do you check that the result is right?"
+r = "Compare the count and sum of a closed period with the source."
+[[lembrar.perguntas]]
+p = "What target should you write for a stream?"
+r = "A percentage with a deadline, such as 99% of events available within 5 seconds, measured over an agreed window."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Karimov and others (2018), Benchmarking distributed stream data processing systems"
+url = "https://doi.org/10.1109/icde.2018.00169"
+apoia = "Separates latency counted from the event from latency counted from arrival in the system, and shows that the second can hide delay. DOI 10.1109/ICDE.2018.00169."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: monitoring"
+url = "https://kafka.apache.org/44/operations/monitoring/"
+apoia = "The lag measures on the consumer and the replica measures on the broker."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google SRE: service level objectives"
+url = "https://sre.google/sre-book/service-level-objectives/"
+apoia = "Targets with percentiles, and the measure closest to the user."
+
+[[visuais]]
+id = "cartas"
+secao = "imagine"
+titulo = "The post office is open; one letter didn't arrive"
+como = "Illustration. Compare the letters posted on the left with those in the letter box on the right."
+alt = "Five numbered letters leave, pass through a post office with an open sign, and four arrive; letter 3 is missing"
+svg = '''
+<svg viewBox="0 0 400 226" font-family="system-ui"><rect width="400" height="226" fill="#0f1419"/><rect x="14" y="14" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M14 16l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="40" y="43" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="14" y="52" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M14 54l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="40" y="81" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="14" y="90" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M14 92l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="40" y="119" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">3</text><rect x="14" y="128" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M14 130l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="40" y="157" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">4</text><rect x="14" y="166" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M14 168l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="40" y="195" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">5</text><rect x="334" y="14" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M334 16l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="360" y="43" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="334" y="52" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M334 54l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="360" y="81" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="334" y="90" width="52" height="32" rx="3" fill="#0f1419" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="5 4"/><text x="360" y="113" font-size="18" fill="#fb8b8b" text-anchor="middle" font-weight="700">3</text><rect x="334" y="128" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M334 130l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="360" y="157" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">4</text><rect x="334" y="166" width="52" height="32" rx="3" fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/><path d="M334 168l26 15 26-15" fill="none" stroke="#8a6d3b" stroke-width="2"/><text x="360" y="195" font-size="15" fill="#14181d" text-anchor="middle" font-weight="700">5</text><path d="M134 96l66-44 66 44z" fill="#b45309"/><rect x="144" y="96" width="112" height="84" fill="#7a5432"/><rect x="184" y="126" width="32" height="54" fill="#2a1a0e"/><rect x="156" y="100" width="88" height="22" rx="4" fill="#173a30" stroke="#34d399"/><text x="200" y="117" font-size="15" fill="#34d399" text-anchor="middle" font-weight="700">open</text><path d="M74 105 L138 105" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M138 105L128 99L128 111z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M74 105 L138 105"/></circle><path d="M262 105 L326 105" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M326 105L316 99L316 111z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M262 105 L326 105"/></circle></svg>
+'''
+
+[[visuais]]
+id = "relogios"
+secao = "quebre"
+titulo = "The dashboard measured only the last second"
+como = "Timeline. The red band is the real wait; the green one is the stretch being measured."
+alt = "Bar of 301 seconds from event to write, with a 1-second slice at the end, between receipt and write"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><text x="20" y="30" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">wait for the user: 301 s</text><rect x="20" y="42" width="354" height="34" fill="#fb8b8b"/><rect x="372" y="86" width="6" height="34" fill="#34d399"/><text x="362" y="109" font-size="16" fill="#34d399" text-anchor="end" font-weight="700">measured on the dashboard: 1 s</text><path d="M20 138H378M20 132V144M374 132V144" stroke="#64748b" stroke-width="2"/><text x="20" y="166" font-size="15" fill="#a9b7c6" text-anchor="start">event</text><text x="378" y="166" font-size="15" fill="#a9b7c6" text-anchor="end">received and written</text></svg>
+'''

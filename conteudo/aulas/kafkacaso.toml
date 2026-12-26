@@ -1,0 +1,219 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Do pagamento ao extrato, cada trecho pode falhar ou repetir. O caminho fica seguro quando o evento nasce junto do pagamento e quando o extrato reconhece o que já recebeu."
+imagine = """
+Em um restaurante, o caixa recebe o pagamento e escreve uma comanda para a cozinha. Se ele cobrar e esquecer de escrever, ninguém cozinha. Se escrever duas vezes, saem dois pratos.
+
+A solução tem duas partes. A comanda sai do mesmo bloco em que o pagamento é anotado, com carbono: não existe um sem o outro. E a cozinha risca o número de cada comanda pronta: se o número aparecer de novo, ninguém cozinha outra vez.
+"""
+
+[preveja]
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE extrato (id TEXT PRIMARY KEY, conta TEXT, valor INTEGER)")
+topico = [("e1", "C1", 200), ("e2", "C1", -50), ("e2", "C1", -50), ("e3", "C2", 30)]
+repetidos = 0
+for id, conta, valor in topico:
+    with banco:
+        gravadas = banco.execute("INSERT INTO extrato VALUES (?, ?, ?) ON CONFLICT DO NOTHING", (id, conta, valor)).rowcount
+    if gravadas == 0:
+        repetidos += 1
+saldo = banco.execute("SELECT sum(valor) FROM extrato WHERE conta = 'C1'").fetchone()[0]
+print(f"C1: {saldo}, repetidos: {repetidos}")
+'''
+pergunta = "O pagamento `e2`, de 50, chegou duas vezes ao extrato. O saldo de C1 fica em 100 ou em 150?"
+resposta = "Fica em 150. A chave primária recusou o segundo `e2`, e o saldo contou o débito uma vez só. A repetição foi contada, para alguém poder investigar."
+
+[rodar]
+intro = "Olhe `gravadas` na terceira volta. O caso é do Banco Alameda, fictício. A lista faz o papel do tópico e o SQLite, o do banco do extrato. O modelo não mostra partições, vários consumidores nem rede."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite, um banco em um arquivo."
+porque = "Ele tem transação e chave única, e isso é tudo de que a aula precisa."
+[[linhas]]
+n = 3
+faz = "Abre um banco em memória."
+porque = "É o banco do serviço de extrato, separado do banco de pagamentos."
+[[linhas]]
+n = 4
+faz = "Cria o extrato com o identificador do evento como chave primária."
+porque = "A proteção mora no destino. O Kafka não sabe o que já foi gravado aqui."
+[[linhas]]
+n = 5
+faz = "Guarda os eventos na ordem de chegada, com um repetido."
+porque = "Repetir é normal: quem envia e não recebe confirmação envia de novo."
+[[linhas]]
+n = 6
+faz = "Começa a contagem de repetidos."
+porque = "Um salto nesse número indica problema antes do extrato."
+[[linhas]]
+n = 7
+faz = "Lê um evento por vez."
+porque = "A chave do tópico é a conta, então os eventos de C1 chegam em ordem."
+[[linhas]]
+n = 8
+faz = "Abre uma transação."
+porque = "Tudo dentro dela vale junto ou não vale."
+[[linhas]]
+n = 9
+faz = "Tenta gravar; se o identificador já existe, não faz nada."
+porque = "`rowcount` diz quantas linhas entraram: 1 ou 0."
+[[linhas]]
+n = 10
+faz = "Verifica se nada foi gravado."
+porque = "Nada gravado significa evento repetido."
+[[linhas]]
+n = 11
+faz = "Conta a repetição."
+porque = "Ignorar em silêncio esconderia um defeito."
+[[linhas]]
+n = 12
+faz = "Soma os lançamentos de C1."
+porque = "200 menos 50, uma única vez."
+[[linhas]]
+n = 13
+faz = "Mostra o saldo e as repetições."
+porque = "Os dois números vão para a conferência do dia."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, liga pagamento e extrato por eventos, com caixa de saída e consumidor que reconhece repetição. A restrição: o pagamento responde em menos de 300 ms e não pode depender do extrato estar no ar. O preço é um extrato alguns segundos atrasado e uma conferência diária."
+validade = "Reveja se uma regra exigir saldo e extrato iguais no mesmo instante. Nesse caso, a leitura crítica vai direto ao banco de pagamentos."
+[[arquitetura.opcoes]]
+nome = "Eventos com caixa de saída"
+ganha = "O pagamento segue mesmo com o extrato fora do ar."
+custa = "Atraso de segundos e mais peças para observar."
+motivo = "Escolhida: a falha de um não derruba o outro."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chamada direta do pagamento ao extrato"
+ganha = "Extrato pronto na hora."
+custa = "Os dois precisam estar no ar, e o tempo se soma."
+motivo = "Recusada: uma parada no extrato pararia os pagamentos."
+[[arquitetura.opcoes]]
+nome = "Extrato lê o banco de pagamentos"
+ganha = "Sem cópia e sem atraso."
+custa = "Consultas pesadas disputam com pagamentos, e as tabelas viram contrato."
+motivo = "Recusada: o fim do mês já causou lentidão."
+
+[quebre]
+intro = "O consumidor confirma a posição **antes** de gravar no extrato. O programa cai entre as duas ações e é ligado de novo."
+codigo = '''
+topico = ["e1", "e2", "e3"]
+extrato = []
+offset = 0
+caiu = False
+while offset < len(topico):
+    posicao = offset
+    offset += 1
+    if topico[posicao] == "e2" and not caiu:
+        caiu = True
+        continue
+    extrato.append(topico[posicao])
+print(f"Extrato: {extrato}")
+'''
+ler = "O `e2` sumiu. A posição já estava confirmada quando o programa caiu, e na volta ele seguiu do `e3`. O cliente pagou e o extrato não mostra. Nenhuma peça registra erro."
+conserto = '''
+topico = ["e1", "e2", "e3"]
+extrato = []
+offset = 0
+caiu = False
+while offset < len(topico):
+    posicao = offset
+    if topico[posicao] not in extrato:
+        extrato.append(topico[posicao])
+    if topico[posicao] == "e2" and not caiu:
+        caiu = True
+        continue
+    offset += 1
+print(f"Extrato: {extrato}")
+'''
+porque = "Primeiro o efeito, depois a posição. Agora a queda faz o `e2` ser lido de novo, e a verificação evita a segunda gravação. As duas proteções precisam uma da outra."
+
+[agora]
+pedido = "Agora o começo do caminho. Escreva `pagar(id, falhar)`: ela grava o pagamento e o evento na **mesma** transação, em duas tabelas. Simule uma falha entre as duas gravações e mostre quantas linhas ficaram em cada uma."
+dica = "`with banco:` desfaz tudo se houver uma exceção dentro dele. A tabela de eventos a publicar costuma se chamar **outbox**, a caixa de saída."
+solucao = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE pagamentos (id TEXT PRIMARY KEY)")
+banco.execute("CREATE TABLE saida (id TEXT PRIMARY KEY)")
+
+def pagar(id, falhar):
+    with banco:
+        banco.execute("INSERT INTO pagamentos VALUES (?)", (id,))
+        if falhar:
+            raise RuntimeError("queda de energia")
+        banco.execute("INSERT INTO saida VALUES (?)", (id,))
+
+pagar("e1", False)
+try:
+    pagar("e2", True)
+except RuntimeError as erro:
+    print(f"Falhou: {erro}")
+for tabela in ["pagamentos", "saida"]:
+    print(tabela, banco.execute(f"SELECT count(*) FROM {tabela}").fetchone()[0])
+'''
+explica = "Uma linha em cada tabela: o `e2` não ficou pela metade. Outro processo, como o Debezium, lê a caixa de saída e publica. Ele pode publicar duas vezes depois de uma queda, e é por isso que o extrato reconhece repetições."
+
+[lembrar]
+resumo = "Nasce junto, viaja em ordem, chega uma vez ou mais, conta uma vez só."
+[[lembrar.perguntas]]
+p = "Por que a chave do tópico é a conta, e não o identificador do pagamento?"
+r = "Porque a ordem que importa é a da conta. Com o identificador, os lançamentos se espalham entre partições e o saldo pode ficar negativo por um momento."
+[[lembrar.perguntas]]
+p = "O pagamento deve esperar o extrato ficar pronto?"
+r = "Não. A decisão de pagar é síncrona e curta. O extrato vem depois, e a tela pode dizer que está atualizando."
+[[lembrar.perguntas]]
+p = "Uma transferência entre duas contas gera eventos em ordem entre si?"
+r = "Não há essa garantia: as contas podem estar em partições diferentes. Quem garante a partida dobrada é o banco de pagamentos."
+[[lembrar.perguntas]]
+p = "Como provar que o extrato está completo?"
+r = "Compare, por dia e por corte combinado, contagem e soma do extrato com as do banco de pagamentos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence is not a medical condition"
+url = "https://doi.org/10.1145/2160718.2160734"
+apoia = "Mensagens podem ser repetidas, e quem recebe precisa lidar com isso. DOI 10.1145/2160718.2160734."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium: roteador de eventos da caixa de saída"
+url = "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html"
+apoia = "As colunas da tabela, a chave que mantém a ordem e o identificador que ajuda a remover repetidos."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Manual de Padrões para Iniciação do Pix"
+url = "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf"
+apoia = "Cada Pix tem um identificador de ponta a ponta, o `EndToEndId`, um bom candidato a chave contra repetição."
+
+[[fontes]]
+tipo = "autora"
+texto = "BIAN em pagamentos. Rastreie a instrução desde o aceite até o desfecho"
+url = "https://dev.to/sophie-pyxis/bian-em-pagamentos-rastreie-a-instrucao-desde-o-aceite-ate-o-desfecho-3j4b"
+apoia = "Como ligar a instrução original às tentativas técnicas e ao resultado."
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Cada trecho tem a sua proteção"
+como = "Fluxo em volta, começando no alto à esquerda. O texto dentro de cada caixa é a proteção daquele trecho."
+alt = "Pagamento e caixa de saída na mesma transação, tópico com chave conta, extrato com identificador único, e conferência diária entre extrato e pagamento"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="12" y="20" width="166" height="66" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="95.0" y="48.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pagamento</text><text x="95.0" y="68.6" font-size="15" fill="#a9b7c6" text-anchor="middle">+ caixa de saída</text><rect x="222" y="20" width="166" height="66" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="305.0" y="48.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tópico</text><text x="305.0" y="68.6" font-size="15" fill="#a9b7c6" text-anchor="middle">chave: conta</text><rect x="222" y="172" width="166" height="66" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="305.0" y="200.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Extrato</text><text x="305.0" y="220.6" font-size="15" fill="#a9b7c6" text-anchor="middle">id único</text><rect x="12" y="172" width="166" height="66" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="95.0" y="200.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Conferência</text><text x="95.0" y="220.6" font-size="15" fill="#a9b7c6" text-anchor="middle">contagem e soma</text><path d="M178 53 L218 53" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M218 53L208 47L208 59z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M178 53 L218 53"/></circle><path d="M305 86 L305 168" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M305 168L299 158L311 158z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M305 86 L305 168"/></circle><path d="M222 205 L182 205" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M182 205L192 211L192 199z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M222 205 L182 205"/></circle><path d="M95 172 L95 90" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M95 90L101 100L89 100z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.8s" repeatCount="indefinite" path="M95 172 L95 90"/></circle><text x="296" y="134" font-size="15" fill="#fb8b8b" text-anchor="end">pode repetir</text></svg>
+'''
+
+[[visuais]]
+id = "quedas"
+secao = "quebre"
+titulo = "A ordem das duas ações decide se a queda perde ou repete"
+como = "Duas sequências, lidas da esquerda para a direita. O raio marca a queda."
+alt = "Em cima: confirma, queda, grava, resultado perdeu. Embaixo: grava, queda, confirma, resultado repete e é reconhecido"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="12" y="18" width="124" height="48" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="74.0" y="47.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">confirma</text><rect x="196" y="18" width="124" height="48" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="258.0" y="47.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">grava</text><path d="M170 14l-14 28h11l-7 24 22-32h-12l10-20z" fill="#facc15"/><text x="12" y="94" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">perde o evento</text><rect x="12" y="128" width="124" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="74.0" y="157.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">grava</text><rect x="196" y="128" width="124" height="48" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="258.0" y="157.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">confirma</text><path d="M170 124l-14 28h11l-7 24 22-32h-12l10-20z" fill="#facc15"/><text x="12" y="204" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">relê, e o id único ignora</text></svg>
+'''

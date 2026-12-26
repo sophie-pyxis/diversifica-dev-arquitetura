@@ -1,0 +1,204 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um evento publicado não se edita. Por isso o dado pessoal é tratado antes de publicar: envie o mínimo, cifre o resto com uma chave por pessoa e destrua a chave quando for hora de esquecer."
+imagine = """
+Um arquivo de cartas é copiado para dez cidades. Uma pessoa pede que a carta dela seja destruída. Ir a cada cidade é caro, e sempre pode restar uma cópia.
+
+Agora imagine que cada carta foi guardada em um envelope trancado, com uma chave só daquela pessoa, e que as chaves ficam em um único cofre. Destruir a chave torna as dez cópias ilegíveis de uma vez. Os envelopes continuam lá.
+"""
+
+[preveja]
+codigo = '''
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+chaves = {"p1": b"1" * 32, "p2": b"2" * 32}
+log = []
+for numero, (pessoa, email) in enumerate([("p1", "ana@exemplo.com"), ("p2", "leo@exemplo.com")]):
+    nonce = numero.to_bytes(12)
+    cifra = AESGCM(chaves[pessoa]).encrypt(nonce, email.encode(), None)
+    log.append((pessoa, nonce, cifra))
+del chaves["p1"]
+print(f"Eventos no log: {len(log)}")
+for pessoa, nonce, cifra in log:
+    if pessoa in chaves:
+        print(pessoa, AESGCM(chaves[pessoa]).decrypt(nonce, cifra, None).decode())
+    else:
+        print(pessoa, "ilegível")
+'''
+pergunta = "A chave de `p1` foi destruída. Quantos eventos restam no log: 1 ou 2? E quais e-mails ainda podem ser lidos?"
+resposta = "Restam 2, e só o e-mail de `p2` pode ser lido. O evento de `p1` continua no lugar, com a mesma posição e o mesmo tamanho, mas sem a chave ninguém o decifra."
+
+[rodar]
+intro = "Veja `log` antes e depois de `del`: nada muda nele. As chaves são fixas aqui só para o resultado se repetir. Em produção elas são sorteadas, ficam em um cofre de chaves, e o `nonce`, o número usado uma vez, nunca se repete com a mesma chave."
+
+[[linhas]]
+n = 1
+faz = "Traz a cifra AES-GCM."
+porque = "Ela esconde o conteúdo e detecta alteração. Não invente a sua."
+[[linhas]]
+n = 3
+faz = "Cria uma chave para cada pessoa."
+porque = "Uma chave por pessoa é o que permite esquecer uma sem afetar as outras."
+[[linhas]]
+n = 4
+faz = "Começa o log vazio."
+porque = "Ele faz o papel do tópico: só recebe acréscimos."
+[[linhas]]
+n = 5
+faz = "Percorre dois cadastros, com um número para cada."
+porque = "O número vai formar o `nonce`."
+[[linhas]]
+n = 6
+faz = "Transforma o número em 12 bytes."
+porque = "É o tamanho usual do `nonce` nesta cifra."
+[[linhas]]
+n = 7
+faz = "Cifra o e-mail com a chave da pessoa."
+porque = "Isso acontece no produtor. O broker só vê bytes."
+[[linhas]]
+n = 8
+faz = "Publica o identificador, o `nonce` e a cifra."
+porque = "O identificador é um código, e não o CPF. Ele diz qual chave pedir."
+[[linhas]]
+n = 9
+faz = "Destrói a chave de `p1`."
+porque = "É o pedido de exclusão. Num cofre real, há prazo e registro de quem mandou."
+[[linhas]]
+n = 10
+faz = "Conta os eventos."
+porque = "O log não encolheu, e os offsets não mudaram."
+[[linhas]]
+n = 11
+faz = "Relê o log inteiro."
+porque = "É o que faz um consumidor novo."
+[[linhas]]
+n = 12
+faz = "Verifica se a chave ainda existe."
+porque = "Todo consumidor precisa saber lidar com a falta dela."
+[[linhas]]
+n = 13
+faz = "Decifra e mostra."
+porque = "Só funciona com a chave certa e a cifra intacta."
+[[linhas]]
+n = 14
+faz = "Trata o caso sem chave."
+porque = "Esquecer é um estado normal, e não um erro."
+[[linhas]]
+n = 15
+faz = "Mostra que não dá para ler."
+porque = "O programa segue para os próximos eventos."
+
+[arquitetura]
+decisao = "Uma rede fictícia de clínicas publica só o código da pessoa e o plano. O e-mail, exigido por um consumidor antigo, vai cifrado com chave por pessoa. A restrição: atender a pedidos de exclusão em 15 dias, prazo interno da rede. O preço é um cofre de chaves que não pode cair nem perder dados."
+validade = "Reveja quando o consumidor antigo sair: sem ele, o e-mail deixa de ser publicado e a cifra por pessoa também."
+[[arquitetura.opcoes]]
+nome = "Mínimo de campos e chave por pessoa"
+ganha = "Exclusão alcança cópias e backups cifrados."
+custa = "Cofre de chaves crítico e consumidores que tratam a ausência."
+motivo = "Escolhida: o log não precisa ser reescrito."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Retenção curta, sem cifra"
+ganha = "Muito menos peças."
+custa = "Cópias em tabelas e backups continuam legíveis."
+motivo = "Recusada sozinha: resolve o tópico e esquece o resto."
+[[arquitetura.opcoes]]
+nome = "Reescrever o tópico a cada pedido"
+ganha = "O dado sai de verdade daquele tópico."
+custa = "Offsets mudam e todos os consumidores param."
+motivo = "Recusada: inviável com pedidos toda semana."
+
+[quebre]
+intro = "A equipe trocou o telefone por um hash e considera o evento anônimo. Para caber na aula, faltam só os 4 últimos dígitos."
+codigo = '''
+import hashlib
+
+def esconder(telefone):
+    return hashlib.sha256(telefone.encode()).hexdigest()
+
+procurado = esconder("555-0142")
+achado = next((f"555-{n:04}" for n in range(10000) if esconder(f"555-{n:04}") == procurado), None)
+print(f"Descoberto: {achado}")
+'''
+ler = "O telefone apareceu. O hash não se inverte, mas dá para testar todos os números possíveis e comparar. Telefone, CPF e data de nascimento têm poucas combinações para um computador."
+conserto = '''
+import hashlib
+import hmac
+
+def esconder(telefone, segredo):
+    return hmac.new(segredo, telefone.encode(), hashlib.sha256).hexdigest()
+
+procurado = esconder("555-0142", b"guardado no cofre")
+achado = next((f"555-{n:04}" for n in range(10000) if esconder(f"555-{n:04}", b"palpite") == procurado), None)
+print(f"Descoberto: {achado}")
+'''
+porque = "Com um segredo no cálculo, quem só tem o evento não consegue testar. Mesmo assim o dado continua pessoal para quem tem o segredo: é pseudônimo, e não anônimo. Melhor ainda é não enviar o telefone."
+
+[agora]
+pedido = "Antes de publicar, deixe passar só os campos combinados no contrato. Mostre o evento limpo e o nome dos campos cortados, sem mostrar os valores deles."
+dica = "Monte um dicionário com as chaves permitidas. A lista de permitidos é mais segura que uma lista de proibidos."
+solucao = '''
+permitidos = ["cliente_id", "plano", "quando"]
+evento = {"cliente_id": "c-81", "plano": "mensal", "quando": "2026-12-26", "cpf": "000", "nome": "Ana"}
+limpo = {campo: evento[campo] for campo in permitidos}
+cortados = sorted(set(evento) - set(permitidos))
+print(limpo)
+print(f"Cortados: {cortados}")
+'''
+explica = "Quem precisar do nome consulta o cadastro, com permissão e registro de acesso. Um campo novo criado por engano também fica de fora, porque ninguém o autorizou."
+
+[lembrar]
+resumo = "Enviar menos, cifrar por pessoa, destruir a chave. Nessa ordem."
+[[lembrar.perguntas]]
+p = "Destruir a chave é o mesmo que eliminar o dado, para a LGPD?"
+r = "A lei não cita a técnica. O enquadramento é uma decisão do jurídico e da pessoa encarregada de dados, e a técnica é a evidência que você leva a eles."
+[[lembrar.perguntas]]
+p = "Um registro de exclusão (tombstone) em um tópico compactado resolve?"
+r = "Só em parte. Ele apaga valores antigos daquela chave, em um momento que você não controla, e não alcança cópias em outros tópicos, tabelas e backups."
+[[lembrar.perguntas]]
+p = "Cifrar a conexão com TLS substitui cifrar o campo?"
+r = "Não. O TLS protege o caminho. Dentro do tópico, quem tem permissão de leitura vê o conteúdo."
+
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709/2018, Lei Geral de Proteção de Dados (LGPD), texto atualizado"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O princípio da necessidade (art. 6º), a eliminação ao fim do tratamento com exceções (art. 16) e quando um dado anonimizado deixa de ser pessoal (art. 12)."
+
+[[fontes]]
+tipo = "norma"
+texto = "Chandramouli e Hibbard (2025), NIST SP 800-88 Rev. 2, Guidelines for media sanitization"
+url = "https://doi.org/10.6028/nist.sp.800-88r2"
+apoia = "Trata do apagamento criptográfico entre os métodos de sanitização de mídia. DOI 10.6028/NIST.SP.800-88r2."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shastri e outros (2020), Understanding and benchmarking the impact of GDPR on database systems"
+url = "https://doi.org/10.14778/3384345.3384354"
+apoia = "O que a lei europeia de dados exige de um banco, e a quantidade de metadados que isso cria. DOI 10.14778/3384345.3384354."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: visão geral de segurança"
+url = "https://kafka.apache.org/44/security/security-overview/"
+apoia = "O que o Kafka oferece: autenticação, cifra na conexão e autorização."
+
+[[visuais]]
+id = "envelopes"
+secao = "imagine"
+titulo = "Uma chave destruída fecha todas as cópias"
+como = "Ilustração. A chave rosa saiu do cofre. As três cópias rosa continuam lá, trancadas. As verdes ainda abrem."
+alt = "Um cofre com uma chave verde e uma chave rosa riscada; três prateleiras, cada uma com um envelope verde e um rosa trancado"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="16" y="40" width="140" height="160" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="4"/><g fill="none" stroke="#34d399" stroke-width="6"><circle cx="50" cy="86" r="13"/><path d="M63 86H124M108 86v14M122 86v14"/></g><g fill="none" stroke="#f472b6" stroke-width="6"><circle cx="50" cy="154" r="13"/><path d="M63 154H124M108 154v14M122 154v14"/></g><path d="M34 134L132 176M132 134L34 176" stroke="#fb8b8b" stroke-width="5"/><text x="86" y="226" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cofre</text><path d="M196 76H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="30" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 33l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="30" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 33l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="48" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 48v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><path d="M196 142H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="96" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 99l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="96" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 99l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="114" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 114v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><path d="M196 208H388" stroke="#8a5a35" stroke-width="6"/><rect x="208" y="162" width="72" height="42" rx="3" fill="#34d399"/><path d="M208 165l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="304" y="162" width="72" height="42" rx="3" fill="#f472b6"/><path d="M304 165l36 20 36-20" fill="none" stroke="#14181d" stroke-width="2.5"/><rect x="329" y="180" width="22" height="18" rx="3" fill="#14181d"/><path d="M334 180v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#14181d" stroke-width="3.5"/><text x="292" y="234" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">três cópias</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "agora"
+titulo = "Quanto mais cedo o dado sai, menos há para proteger"
+como = "Funil de cima para baixo. A largura diminui a cada barreira."
+alt = "Três faixas cada vez mais estreitas: não coletar, trocar por código, cifrar com chave da pessoa"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M12 14H388L362 62H38z" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200" y="44" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Não coletar</text><path d="M42 78H358L332 126H68z" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200" y="108" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Trocar por código</text><path d="M72 142H328L302 190H98z" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200" y="172" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Cifrar</text></svg>
+'''

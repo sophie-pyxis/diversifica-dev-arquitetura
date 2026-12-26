@@ -1,0 +1,182 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Some signals only make sense in sequence. Complex event processing, or CEP, remembers how far each person has got through the pattern and raises an alert when it is completed in time."
+imagine = """
+In a museum, someone coming in with a rucksack is normal. Stopping in front of a display case is normal. Leaving by the service door happens too. All three, in that order, within ten minutes, by the same person, deserve attention.
+
+The guard doesn't memorise everyone. They keep a card for each sequence that has begun and throw away the ones that run out of time.
+"""
+
+[preveja]
+codigo = '''
+steps = ["new device", "password change", "large transfer"]
+events = [(0, "Ana", "new device"), (2, "Ana", "password change"), (3, "Bia", "new device"),
+           (5, "Ana", "balance check"), (7, "Ana", "large transfer"), (20, "Bia", "password change"),
+           (21, "Bia", "large transfer")]
+open_cases = {}
+for minute, person, action in events:
+    start, done = open_cases.get(person, (minute, 0))
+    if done == 0 or minute - start > 10:
+        start, done = minute, 0
+    if action == steps[done]:
+        done += 1
+    if done == len(steps):
+        print(f"Alert: {person}, minute {minute}")
+        done = 0
+    open_cases[person] = (start, done)
+'''
+pergunta = "Ana and Bia go through the three steps in the same order. Does the program raise an alert for both, only for Ana or only for Bia?"
+resposta = "Only for Ana, at minute 7. She completed the pattern in 7 minutes, and the balance check in the middle was ignored. Bia took 17 minutes between the first and second steps, and her card expired."
+
+[rodar]
+intro = "Follow `open_cases`. For each person it keeps the starting minute and how many steps are done. The model keeps only one attempt per person; an engine such as Flink CEP follows several at once."
+
+[[linhas]]
+n = 1
+faz = "Writes the pattern, in order."
+porque = "Reading the three steps already explains why there was an alert."
+[[linhas]]
+n = 2
+faz = "Begins the list of events: minute, person and action."
+porque = "The minute is when it happened, not when it arrived."
+[[linhas]]
+n = 3
+faz = "Continues the list."
+porque = "Ana's balance check isn't part of the pattern."
+[[linhas]]
+n = 4
+faz = "Ends with Bia's transfer."
+porque = "Outside the time limit, it doesn't count as the third step."
+[[linhas]]
+n = 5
+faz = "Creates the state, empty."
+porque = "It is the stream's memory. In production it needs a limit and a backup."
+[[linhas]]
+n = 6
+faz = "Reads one event at a time."
+porque = "The program never sees the whole list; only the event and the state."
+[[linhas]]
+n = 7
+faz = "Fetches the person's card or starts one."
+porque = "The key is the person: Ana's steps don't complete Bia's."
+[[linhas]]
+n = 8
+faz = "Checks whether to start again."
+porque = "With no steps done, or after 10 minutes, there is no open sequence."
+[[linhas]]
+n = 9
+faz = "Resets the card from this event."
+porque = "The time limit counts from the first step."
+[[linhas]]
+n = 10
+faz = "Compares the action with the next expected step."
+porque = "Actions outside the pattern are ignored. This is called relaxed contiguity."
+[[linhas]]
+n = 11
+faz = "Moves one step forward."
+porque = "Order matters: a password change before the device moves nothing."
+[[linhas]]
+n = 12
+faz = "Checks whether the pattern is complete."
+porque = "Only here is there a reason to raise an alert."
+[[linhas]]
+n = 13
+faz = "Shows the alert."
+porque = "An alert isn't proof. It calls for an agreed action, such as a phone call to confirm."
+[[linhas]]
+n = 14
+faz = "Starts counting again."
+porque = "That way the same transfer doesn't trigger two alerts."
+[[linhas]]
+n = 15
+faz = "Puts the card back."
+porque = "Without this line, every event would be the first."
+
+[quebre]
+intro = "The same pattern, but the password change was delayed on the network and arrived after the transfer. The list is in order of **arrival**."
+codigo = '''
+steps = ["device", "password", "transfer"]
+arrival = [(0, "device"), (7, "transfer"), (2, "password")]
+done = 0
+for minute, action in arrival:
+    if done < len(steps) and action == steps[done]:
+        done += 1
+print(f"Steps completed: {done} of {len(steps)}")
+'''
+ler = "It shows 2 of 3, and no alert is raised. The transfer went by while the program was still waiting for the password. The fraud followed the pattern's order; only the arrival was shuffled."
+conserto = '''
+steps = ["device", "password", "transfer"]
+arrival = [(0, "device"), (7, "transfer"), (2, "password")]
+done = 0
+for minute, action in sorted(arrival):
+    if done < len(steps) and action == steps[done]:
+        done += 1
+print(f"Steps completed: {done} of {len(steps)}")
+'''
+porque = "Process in event order. A streaming engine keeps the events and waits for the watermark before evaluating. That costs delay: with 2 minutes of slack, the alert comes out about 2 minutes later. To stop the transfer on the spot, the rule has to run inside the request itself."
+
+[agora]
+pedido = "A sequence that starts and does **not** finish is also informative. Show who added items to a basket and didn't pay within 30 minutes. The clock is at minute 60."
+dica = "Open the card at the first step and delete it at the second. At the end the open ones remain; see which ran out of time."
+solucao = '''
+now = 60
+events = [(5, "Caio", "basket"), (12, "Dara", "basket"), (20, "Dara", "paid"), (45, "Eli", "basket")]
+open_cases = {}
+for minute, person, action in events:
+    if action == "basket":
+        open_cases.setdefault(person, minute)
+    elif action == "paid":
+        open_cases.pop(person, None)
+for person, start in open_cases.items():
+    if now - start > 30:
+        print(f"{person}: basket open for {now - start} minutes")
+'''
+explica = "Only Caio appears. Dara paid, and Eli is still within the limit. CEP engines offer this as a timeout notice, for patterns that were left half finished."
+
+[lembrar]
+resumo = "Pattern, key, time limit and state: with those four, a sequence becomes an alert."
+[[lembrar.perguntas]]
+p = "A sequence rule or a learning model?"
+r = "The rule covers the known pattern and explains itself. The model may find variations. Using both is common."
+[[lembrar.perguntas]]
+p = "Why does the pattern need a time limit?"
+r = "To make sense, and to be able to forget. Without a limit, the state grows for ever."
+[[lembrar.perguntas]]
+p = "What is strict contiguity?"
+r = "The steps must be neighbours: any event in between breaks the sequence. In Flink it is `next`; the relaxed kind is `followedBy`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wu, Diao and Rizvi (2006), High-performance complex event processing over streams"
+url = "https://doi.org/10.1145/1142473.1142520"
+apoia = "A language for sequences of events within time windows, and an engine that runs them. DOI 10.1145/1142473.1142520."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cugola and Margara (2012), Processing flows of information"
+url = "https://doi.org/10.1145/2187671.2187677"
+apoia = "Classifies stream systems and complex event systems. DOI 10.1145/2187671.2187677."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Flink documentation: CEP"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/"
+apoia = "Contiguity, `within`, event-time order and the handling of timed-out patterns."
+
+[[visuais]]
+id = "fichas"
+secao = "linhas"
+titulo = "Ana completes the pattern in 7 minutes; Bia runs out of time"
+como = "Timeline in minutes. The light band is the 10-minute limit, counted from each person's first step."
+alt = "Two timelines. Ana has steps 1, 2 and 3 at minutes 0, 2 and 7, inside the band. Bia has step 1 at minute 3 and the others at minutes 20 and 21, outside the band"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="70.0" y="36" width="136.0" height="52" rx="6" fill="#34d399" opacity=".28"/><path d="M70.0 62H382.8" stroke="#64748b" stroke-width="2"/><text x="12" y="68" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Ana</text><circle cx="70.0" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="70.0" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="102.6" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="102.6" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="165.2" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="165.2" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">3</text><rect x="110.8" y="124" width="136.0" height="52" rx="6" fill="#fb8b8b" opacity=".28"/><path d="M70.0 150H382.8" stroke="#64748b" stroke-width="2"/><text x="12" y="156" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Bia</text><circle cx="110.8" cy="150" r="13" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="110.8" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="336.6" cy="150" r="13" fill="#a9b7c6" stroke="#0f1419" stroke-width="2"/><text x="336.6" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="365.1" cy="150" r="13" fill="#a9b7c6" stroke="#0f1419" stroke-width="2"/><text x="365.1" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">3</text><text x="187.2" y="45" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">alert</text><text x="254.8" y="133" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">expired</text><text x="70.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="138.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="206.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="274.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">15</text><text x="342.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><text x="219.6" y="236" font-size="15" fill="#a9b7c6" text-anchor="middle">minutes</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "agora"
+titulo = "Each expected event moves the card one state on"
+como = "State machine for one person. The arrows are events. Once the time limit passes, the card goes back to the start."
+alt = "States in sequence: nothing, step 1, step 2 and alert, linked by device, password and transfer"
+spec = '''{"type":"state","title":"","represents":"one card","states":[{"id":"n","label":"Nothing","col":0,"row":0,"initial":true},{"id":"a","label":"Step 1","col":1,"row":0},{"id":"b","label":"Step 2","col":1,"row":1},{"id":"c","label":"Alert","col":0,"row":1}],"transitions":[{"from":"n","to":"a","label":"device"},{"from":"a","to":"b","label":"password"},{"from":"b","to":"c","label":"transfer"}]}'''

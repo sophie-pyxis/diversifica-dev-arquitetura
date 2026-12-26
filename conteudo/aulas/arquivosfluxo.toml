@@ -1,0 +1,164 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Cada gravação de um fluxo cria arquivos novos na tabela. Gravar com mais frequência deixa o dado mais fresco e os arquivos menores, e arquivo pequeno demais atrasa toda leitura."
+imagine = """
+Uma cozinha comunitária entrega sopa. Se a cada concha servida alguém sai com um pote para a geladeira, no fim do dia há centenas de potinhos. Achar o almoço de amanhã exige abrir um por um.
+
+Se a equipe espera encher uma panela, a geladeira fica arrumada, mas a sopa demora mais a chegar lá. Também dá para fazer os dois: guardar em potes pequenos e, à tarde, juntar tudo em potes grandes.
+"""
+
+[preveja]
+codigo = '''
+escritores = 4
+megabytes_por_dia = 86_400
+segundos = 24 * 60 * 60
+for intervalo in [10, 60, 300]:
+    arquivos = segundos // intervalo * escritores
+    tamanho = megabytes_por_dia / arquivos
+    print(f"A cada {intervalo} s: {arquivos} arquivos de {tamanho} MB")
+'''
+pergunta = "O fluxo recebe 1 MB por segundo e tem 4 escritores em paralelo. Gravando a cada 10 segundos, quantos arquivos nascem por dia: 8.640, 34.560 ou 86.400?"
+resposta = "Nascem 34.560, com 2,5 MB cada um. São 8.640 gravações por dia, e cada escritor cria o seu arquivo. A cada 5 minutos, o número cai para 1.152 arquivos de 75 MB."
+
+[rodar]
+intro = "Compare as três voltas do laço. O volume do dia é igual nas três; só muda a divisão. A conta supõe carga constante e um arquivo por escritor em cada gravação. Com partições na tabela, o número real costuma ser maior."
+
+[[linhas]]
+n = 1
+faz = "Define quatro escritores em paralelo."
+porque = "Cada um grava o próprio arquivo, sem esperar os outros."
+[[linhas]]
+n = 2
+faz = "Define o volume do dia: 1 MB por segundo."
+porque = "O número é inventado para a aula e facilita a conta."
+[[linhas]]
+n = 3
+faz = "Calcula os segundos de um dia."
+porque = "Escrever a conta mostra de onde vem 86.400."
+[[linhas]]
+n = 4
+faz = "Testa três intervalos entre gravações."
+porque = "O intervalo é também o maior atraso causado pela espera."
+[[linhas]]
+n = 5
+faz = "Conta gravações por dia e multiplica pelos escritores."
+porque = "Dobrar os escritores dobra os arquivos, mesmo sem um dado a mais."
+[[linhas]]
+n = 6
+faz = "Divide o volume pelos arquivos."
+porque = "É o tamanho médio. Cada arquivo tem um custo fixo para abrir, grande ou pequeno."
+[[linhas]]
+n = 7
+faz = "Mostra o intervalo, a quantidade e o tamanho."
+porque = "As três medidas juntas são a decisão: atraso de um lado, tamanho do outro."
+
+[arquitetura]
+decisao = "Uma rede fictícia de sensores de rio escolheu gravar a cada 2 minutos e compactar à noite. A restrição: a defesa civil consulta a tabela com até 5 minutos de atraso, e alertas urgentes saem direto do fluxo. O preço é uma janela de compactação por noite."
+validade = "Reveja se alguém precisar consultar a tabela com segundos de atraso, ou se o volume mudar muito."
+[[arquitetura.opcoes]]
+nome = "Gravar a cada 2 minutos e compactar à noite"
+ganha = "Arquivos de 30 MB já na chegada."
+custa = "Uma rotina a mais para vigiar."
+motivo = "Escolhida: cumpre o atraso com folga."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Gravar a cada 10 segundos"
+ganha = "Dado quase imediato na tabela."
+custa = "34.560 arquivos por dia e compactação constante."
+motivo = "Recusada: ninguém age sobre a tabela em segundos."
+[[arquitetura.opcoes]]
+nome = "Gravar uma vez por hora"
+ganha = "Poucos arquivos, sem manutenção extra."
+custa = "Até uma hora de atraso."
+motivo = "Recusada: passa do limite de 5 minutos."
+
+[quebre]
+intro = "Agora com uma tabela Delta de verdade, no seu disco. O fluxo gravou 8 lotes, e ninguém cuidou da tabela depois."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+pasta = "lago/leituras"
+for lote in range(8):
+    write_deltalake(pasta, pa.table({"id": [lote]}), mode="append")
+tabela = DeltaTable(pasta)
+print(f"{len(tabela.file_uris())} arquivos na versão {tabela.version()}")
+'''
+ler = "Não há erro. São 8 arquivos para 8 linhas, e quem consulta abre os 8. Em um fluxo real, essa conta cresce o dia inteiro, e o log da tabela ganha uma versão por gravação."
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+pasta = "lago/leituras"
+for lote in range(8):
+    write_deltalake(pasta, pa.table({"id": [lote]}), mode="append")
+tabela = DeltaTable(pasta)
+tabela.optimize.compact()
+print(f"{len(tabela.file_uris())} arquivo na versão {tabela.version()}")
+'''
+porque = "`compact` reescreve os arquivos pequenos em um maior e registra a troca como uma versão nova. Os 8 antigos continuam no disco até o `VACUUM`. Em produção, agende a compactação ou ligue a automática, e não limpe versões que algum leitor ainda usa."
+
+[agora]
+pedido = "Quem usa a tabela aceita até 5 minutos de atraso e pede arquivos de pelo menos 30 MB. Entre os intervalos de 30, 120, 300 e 600 segundos, mostre o **menor** que cumpre as duas regras."
+dica = "Percorra do menor para o maior e pare no primeiro que servir."
+solucao = '''
+escritores = 4
+megabytes_por_dia = 86_400
+for intervalo in [30, 120, 300, 600]:
+    arquivos = 86_400 // intervalo * escritores
+    tamanho = megabytes_por_dia / arquivos
+    if intervalo <= 300 and tamanho >= 30:
+        print(f"{intervalo} s: {arquivos} arquivos de {tamanho} MB")
+        break
+'''
+explica = "O intervalo de 120 segundos dá exatos 30 MB. É o mais fresco que ainda respeita o tamanho. Se nenhum servisse, a saída seria gravar pequeno e compactar depois, ou reduzir os escritores."
+
+[lembrar]
+resumo = "Intervalo curto dá dado fresco e arquivo pequeno. Escolha o atraso primeiro e cuide dos arquivos depois."
+[[lembrar.perguntas]]
+p = "Por que um arquivo pequeno atrasa a leitura?"
+r = "Abrir cada arquivo e ler os metadados dele tem um custo fixo. Com muitos arquivos, esse custo passa o de ler os dados."
+[[lembrar.perguntas]]
+p = "Compactar muda o resultado das consultas?"
+r = "Não. As linhas são as mesmas; muda a forma como estão divididas em arquivos."
+[[lembrar.perguntas]]
+p = "Que preço a compactação tem?"
+r = "Ela lê e grava os dados outra vez, usa computação e deixa os arquivos antigos no disco até a limpeza."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gruenheid e outros (2025), AutoComp: automated data compaction for log-structured tables in data lakes"
+url = "https://doi.org/10.1145/3722212.3724430"
+apoia = "Os arquivos pequenos pioram consultas e custo, e a compactação precisa pesar ganho e gasto. DOI 10.1145/3722212.3724430."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Iceberg: manutenção"
+url = "https://iceberg.apache.org/docs/latest/maintenance/"
+apoia = "Consultas de fluxo podem gerar arquivos pequenos, que devem ser compactados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Delta Lake: otimizações"
+url = "https://docs.delta.io/latest/optimizations-oss.html"
+apoia = "A compactação manual e a automática depois da escrita."
+
+[[visuais]]
+id = "potes"
+secao = "imagine"
+titulo = "O mesmo volume cabe em muitos potes ou em um só"
+como = "Ilustração. À esquerda, uma gravação por concha. À direita, os potes juntados: a mesma sopa."
+alt = "Prateleira com oito potes pequenos, uma seta com a palavra juntar e um pote grande"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="18" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="16" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="56" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="54" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="94" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="92" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="132" y="62" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="130" y="56" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="18" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="16" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="56" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="54" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="94" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="92" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><rect x="132" y="124" width="28" height="30" rx="4" fill="#f59e0b"/><rect x="130" y="118" width="32" height="8" rx="3" fill="#a9b7c6"/><path d="M10 96H172" stroke="#8a5a35" stroke-width="5"/><path d="M10 158H172" stroke="#8a5a35" stroke-width="5"/><path d="M184 110 L256 110" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M256 110L246 104L246 116z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M184 110 L256 110"/></circle><text x="219" y="96" font-size="15" fill="#34d399" text-anchor="middle">juntar</text><rect x="272" y="62" width="108" height="112" rx="12" fill="#f59e0b"/><rect x="264" y="46" width="124" height="20" rx="7" fill="#a9b7c6"/><path d="M262 178H390" stroke="#8a5a35" stroke-width="5"/><text x="326" y="126" font-size="20" fill="#14181d" text-anchor="middle" font-weight="700">30 MB</text><text x="92" y="216" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">8 arquivos</text><text x="326" y="216" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">1 arquivo</text></svg>
+'''
+
+[[visuais]]
+id = "contagem"
+secao = "rodar"
+titulo = "Esperar 5 minutos reduz os arquivos em 30 vezes"
+como = "Barras com base em zero. O comprimento é o número de arquivos por dia."
+alt = "Três barras: 34.560 arquivos por dia a cada 10 segundos, 5.760 a cada 60 e 1.152 a cada 300"
+svg = '''
+<svg viewBox="0 0 400 194" font-family="system-ui"><rect width="400" height="194" fill="#0f1419"/><text x="14" y="26" font-size="15" fill="#a9b7c6" text-anchor="start">arquivos por dia</text><text x="70" y="65.0" font-size="16" fill="#e6edf3" text-anchor="end">10 s</text><rect x="80" y="44" width="230.0" height="30" rx="3" fill="#fb8b8b"/><text x="318.0" y="65.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">34.560</text><text x="70" y="115.0" font-size="16" fill="#e6edf3" text-anchor="end">60 s</text><rect x="80" y="94" width="38.3" height="30" rx="3" fill="#facc15"/><text x="126.3" y="115.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">5.760</text><text x="70" y="165.0" font-size="16" fill="#e6edf3" text-anchor="end">300 s</text><rect x="80" y="144" width="7.7" height="30" rx="3" fill="#34d399"/><text x="95.7" y="165.0" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">1.152</text><path d="M80 38V180" stroke="#64748b" stroke-width="2"/></svg>
+'''

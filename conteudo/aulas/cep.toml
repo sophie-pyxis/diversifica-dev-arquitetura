@@ -1,0 +1,182 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Alguns sinais só fazem sentido em sequência. O processamento de eventos complexos, ou CEP, guarda até onde cada pessoa avançou no padrão e avisa quando ele se completa dentro do prazo."
+imagine = """
+Em um museu, alguém entrar com mochila é normal. Parar em frente a uma vitrine é normal. Sair pela porta de serviço também acontece. As três coisas, nessa ordem e em dez minutos, pela mesma pessoa, merecem atenção.
+
+Quem vigia não decora todas as pessoas. Guarda uma ficha para cada sequência que começou e joga fora as que passaram do prazo.
+"""
+
+[preveja]
+codigo = '''
+passos = ["aparelho novo", "troca de senha", "envio alto"]
+eventos = [(0, "Ana", "aparelho novo"), (2, "Ana", "troca de senha"), (3, "Bia", "aparelho novo"),
+           (5, "Ana", "consulta"), (7, "Ana", "envio alto"), (20, "Bia", "troca de senha"),
+           (21, "Bia", "envio alto")]
+abertos = {}
+for minuto, pessoa, acao in eventos:
+    inicio, feitos = abertos.get(pessoa, (minuto, 0))
+    if feitos == 0 or minuto - inicio > 10:
+        inicio, feitos = minuto, 0
+    if acao == passos[feitos]:
+        feitos += 1
+    if feitos == len(passos):
+        print(f"Alerta: {pessoa}, minuto {minuto}")
+        feitos = 0
+    abertos[pessoa] = (inicio, feitos)
+'''
+pergunta = "Ana e Bia fazem os três passos na mesma ordem. O programa avisa sobre as duas, só sobre Ana ou só sobre Bia?"
+resposta = "Só sobre Ana, no minuto 7. Ela completou o padrão em 7 minutos, e a consulta no meio foi ignorada. Bia levou 17 minutos entre o primeiro e o segundo passo, e a ficha dela venceu."
+
+[rodar]
+intro = "Acompanhe `abertos`. Ele guarda, por pessoa, o minuto de início e quantos passos já foram feitos. O modelo mantém só uma tentativa por pessoa; um motor como o Flink CEP acompanha várias ao mesmo tempo."
+
+[[linhas]]
+n = 1
+faz = "Escreve o padrão, na ordem."
+porque = "Ler os três passos já explica por que houve um alerta."
+[[linhas]]
+n = 2
+faz = "Começa a lista de eventos: minuto, pessoa e ação."
+porque = "O minuto é o do fato, e não o da chegada."
+[[linhas]]
+n = 3
+faz = "Continua a lista."
+porque = "A consulta de Ana não faz parte do padrão."
+[[linhas]]
+n = 4
+faz = "Termina com o envio de Bia."
+porque = "Fora do prazo, ele não conta como o terceiro passo."
+[[linhas]]
+n = 5
+faz = "Cria o estado, vazio."
+porque = "É a memória do fluxo. Em produção ela precisa de limite e de cópia de segurança."
+[[linhas]]
+n = 6
+faz = "Lê um evento por vez."
+porque = "O programa nunca vê a lista inteira; só o evento e o estado."
+[[linhas]]
+n = 7
+faz = "Busca a ficha da pessoa ou começa uma."
+porque = "A chave é a pessoa: os passos de Ana não completam os de Bia."
+[[linhas]]
+n = 8
+faz = "Verifica se é preciso recomeçar."
+porque = "Sem passo feito, ou passados 10 minutos, não há sequência aberta."
+[[linhas]]
+n = 9
+faz = "Zera a ficha a partir deste evento."
+porque = "O prazo é contado do primeiro passo."
+[[linhas]]
+n = 10
+faz = "Compara a ação com o próximo passo esperado."
+porque = "Ações de fora do padrão são ignoradas. Isso se chama contiguidade relaxada."
+[[linhas]]
+n = 11
+faz = "Avança um passo."
+porque = "A ordem importa: senha antes do aparelho não avança nada."
+[[linhas]]
+n = 12
+faz = "Verifica se o padrão se completou."
+porque = "Só aqui há motivo para avisar."
+[[linhas]]
+n = 13
+faz = "Mostra o alerta."
+porque = "Alerta não é prova. Ele pede uma ação combinada, como uma ligação de confirmação."
+[[linhas]]
+n = 14
+faz = "Recomeça a contagem."
+porque = "Assim o mesmo envio não dispara dois alertas."
+[[linhas]]
+n = 15
+faz = "Guarda a ficha de volta."
+porque = "Sem esta linha, cada evento seria o primeiro."
+
+[quebre]
+intro = "O mesmo padrão, mas a troca de senha demorou na rede e chegou depois do envio. A lista está na ordem de **chegada**."
+codigo = '''
+passos = ["aparelho", "senha", "envio"]
+chegada = [(0, "aparelho"), (7, "envio"), (2, "senha")]
+feitos = 0
+for minuto, acao in chegada:
+    if feitos < len(passos) and acao == passos[feitos]:
+        feitos += 1
+print(f"Passos completos: {feitos} de {len(passos)}")
+'''
+ler = "Mostra 2 de 3, e nenhum alerta sai. O envio passou quando o programa ainda esperava a senha. O golpe aconteceu na ordem do padrão; só a chegada estava trocada."
+conserto = '''
+passos = ["aparelho", "senha", "envio"]
+chegada = [(0, "aparelho"), (7, "envio"), (2, "senha")]
+feitos = 0
+for minuto, acao in sorted(chegada):
+    if feitos < len(passos) and acao == passos[feitos]:
+        feitos += 1
+print(f"Passos completos: {feitos} de {len(passos)}")
+'''
+porque = "Processe na ordem do evento. Um motor de fluxo guarda os eventos e espera a marca d'água antes de avaliar. Isso custa atraso: com folga de 2 minutos, o alerta sai cerca de 2 minutos depois. Para barrar o envio na hora, a regra tem de rodar dentro do próprio pedido."
+
+[agora]
+pedido = "Uma sequência que começa e **não** termina também informa. Mostre quem adicionou itens ao carrinho e não pagou em 30 minutos. O relógio está no minuto 60."
+dica = "Abra a ficha no primeiro passo e apague no segundo. No fim, sobram as abertas; veja quais passaram do prazo."
+solucao = '''
+agora = 60
+eventos = [(5, "Caio", "carrinho"), (12, "Dara", "carrinho"), (20, "Dara", "pagou"), (45, "Eli", "carrinho")]
+abertos = {}
+for minuto, pessoa, acao in eventos:
+    if acao == "carrinho":
+        abertos.setdefault(pessoa, minuto)
+    elif acao == "pagou":
+        abertos.pop(pessoa, None)
+for pessoa, inicio in abertos.items():
+    if agora - inicio > 30:
+        print(f"{pessoa}: carrinho aberto há {agora - inicio} minutos")
+'''
+explica = "Só Caio aparece. Dara pagou, e Eli ainda está no prazo. Os motores de CEP oferecem isso como um aviso de tempo esgotado, para padrões que ficaram pela metade."
+
+[lembrar]
+resumo = "Padrão, chave, prazo e estado: com esses quatro, uma sequência vira alerta."
+[[lembrar.perguntas]]
+p = "Regra de sequência ou modelo de aprendizado?"
+r = "A regra cobre o padrão conhecido e se explica sozinha. O modelo pode achar variações. É comum usar os dois."
+[[lembrar.perguntas]]
+p = "Por que o padrão precisa de um prazo?"
+r = "Para fazer sentido e para poder esquecer. Sem prazo, o estado cresce para sempre."
+[[lembrar.perguntas]]
+p = "O que é contiguidade estrita?"
+r = "Os passos precisam ser vizinhos: qualquer evento no meio quebra a sequência. No Flink é `next`; a relaxada é `followedBy`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wu, Diao e Rizvi (2006), High-performance complex event processing over streams"
+url = "https://doi.org/10.1145/1142473.1142520"
+apoia = "Uma linguagem para sequências de eventos em janelas de tempo e um motor que as executa. DOI 10.1145/1142473.1142520."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Cugola e Margara (2012), Processing flows of information"
+url = "https://doi.org/10.1145/2187671.2187677"
+apoia = "Classifica os sistemas de fluxo e os de eventos complexos. DOI 10.1145/2187671.2187677."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Flink: CEP"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/"
+apoia = "Contiguidade, `within`, a ordem por tempo do evento e o tratamento de padrões vencidos."
+
+[[visuais]]
+id = "fichas"
+secao = "linhas"
+titulo = "Ana completa o padrão em 7 minutos; Bia passa do prazo"
+como = "Linha do tempo em minutos. A faixa clara é o prazo de 10 minutos, contado do primeiro passo de cada pessoa."
+alt = "Duas linhas do tempo. Ana tem os passos 1, 2 e 3 nos minutos 0, 2 e 7, dentro da faixa. Bia tem o passo 1 no minuto 3 e os outros nos minutos 20 e 21, fora da faixa"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="70.0" y="36" width="136.0" height="52" rx="6" fill="#34d399" opacity=".28"/><path d="M70.0 62H382.8" stroke="#64748b" stroke-width="2"/><text x="12" y="68" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Ana</text><circle cx="70.0" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="70.0" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="102.6" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="102.6" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="165.2" cy="62" r="13" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="165.2" y="68" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">3</text><rect x="110.8" y="124" width="136.0" height="52" rx="6" fill="#fb8b8b" opacity=".28"/><path d="M70.0 150H382.8" stroke="#64748b" stroke-width="2"/><text x="12" y="156" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="700">Bia</text><circle cx="110.8" cy="150" r="13" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="110.8" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><circle cx="336.6" cy="150" r="13" fill="#a9b7c6" stroke="#0f1419" stroke-width="2"/><text x="336.6" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><circle cx="365.1" cy="150" r="13" fill="#a9b7c6" stroke="#0f1419" stroke-width="2"/><text x="365.1" y="156" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">3</text><text x="187.2" y="45" font-size="16" fill="#34d399" text-anchor="start" font-weight="700">alerta</text><text x="254.8" y="133" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">venceu</text><text x="70.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">0</text><text x="138.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">5</text><text x="206.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">10</text><text x="274.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">15</text><text x="342.0" y="212" font-size="15" fill="#a9b7c6" text-anchor="middle">20</text><text x="219.6" y="236" font-size="15" fill="#a9b7c6" text-anchor="middle">minutos</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "agora"
+titulo = "Cada evento esperado avança a ficha um estado"
+como = "Máquina de estados de uma pessoa. As setas são eventos. Passado o prazo, a ficha volta ao começo."
+alt = "Estados em sequência: nada, passo 1, passo 2 e alerta, ligados por aparelho, senha e envio"
+spec = '''{"type":"state","title":"","represents":"uma ficha","states":[{"id":"n","label":"Nada","col":0,"row":0,"initial":true},{"id":"a","label":"Passo 1","col":1,"row":0},{"id":"b","label":"Passo 2","col":1,"row":1},{"id":"c","label":"Alerta","col":0,"row":1}],"transitions":[{"from":"n","to":"a","label":"aparelho"},{"from":"a","to":"b","label":"senha"},{"from":"b","to":"c","label":"envio"}]}'''

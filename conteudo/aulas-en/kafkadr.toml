@@ -1,0 +1,179 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "With asynchronous copying between regions, whatever hasn't been copied yet is lost if the region goes down. Agree in advance how much loss is accepted and the order of the steps to come back."
+imagine = """
+A registry office copies the day's records and sends a folder to another city every hour. If the building burns down at 2.50 pm, the 2 pm folder is safe, and 50 minutes of records are gone.
+
+The copy doesn't solve everything. Someone has to know which record was copied last, where to find the missing ones, and in what order to open the doors in the other city.
+"""
+
+[preveja]
+codigo = '''
+source = [101, 102, 103, 104, 105, 106, 107, 108]
+copy = source[:6]
+saved_offset = 4
+done = {101, 102, 103, 104, 105}
+lost = [order for order in source if order not in copy]
+applied = []
+for order in copy[saved_offset:] + lost:
+    if order not in done:
+        done.add(order)
+        applied.append(order)
+print(f"Only in region A: {lost}")
+print(f"Applied in region B: {applied}")
+'''
+pergunta = "Region A went down. It had 8 orders, and 6 were copied. The consumer had already handled 5, but the offset saved in region B is at 4. How many orders are applied during recovery: 2, 3 or 4?"
+resposta = "Three: 106, 107 and 108. 105 arrives again, because the saved offset was behind, and it is ignored. 107 and 108 weren't in region B's Kafka: they came from the orders database, which is the source of truth."
+
+[rodar]
+intro = "Follow `copy[saved_offset:]` and then `lost`. The lists play the part of the two clusters. The model assumes the orders database survived or has its own copy, and it doesn't show the change of addresses or the time each step takes."
+
+[[linhas]]
+n = 1
+faz = "Keeps the orders published in region A."
+porque = "It is everything that happened up to the failure."
+[[linhas]]
+n = 2
+faz = "Copies only the first six."
+porque = "The copy between regions runs behind the source. The gap is the replication lag."
+[[linhas]]
+n = 3
+faz = "Sets where the consumer will start again."
+porque = "The offset is copied too, and it can also be behind."
+[[linhas]]
+n = 4
+faz = "Keeps the orders already handled."
+porque = "This record lives at the destination, next to the effect, and lets you recognise a repeat."
+[[linhas]]
+n = 5
+faz = "Finds what stayed only at the source."
+porque = "The orders database knows this, not region B's Kafka."
+[[linhas]]
+n = 6
+faz = "Prepares the list of applied orders."
+porque = "It is there to check the recovery."
+[[linhas]]
+n = 7
+faz = "Reads from the offset and then what was missing."
+porque = "Order matters: first what is in the copy, then what is newer."
+[[linhas]]
+n = 8
+faz = "Checks whether the order was already handled."
+porque = "This is what makes rereading safe."
+[[linhas]]
+n = 9
+faz = "Marks it as handled."
+porque = "In production, the mark and the effect go into the same transaction."
+[[linhas]]
+n = 10
+faz = "Notes that it was applied."
+porque = "It happens three times."
+[[linhas]]
+n = 11
+faz = "Shows what would have been lost."
+porque = "These 2 orders are what the loss would have been without the repair."
+[[linhas]]
+n = 12
+faz = "Shows the result of the recovery."
+porque = "Compare it with the source before reopening."
+
+[arquitetura]
+decisao = "Banco Alameda, a fictional bank, keeps a standby cluster in another region, with asynchronous copying. The constraint: payments accept losing up to 500 events in Kafka, which the payments database restores, and must be back in 30 minutes. The price is a second cluster running and one rehearsal a quarter."
+validade = "Review it if the topic itself becomes the source of truth: with nowhere else to restore from, the loss is no longer acceptable. Review it too if the measured lag goes over the agreed limit for a week."
+[[arquitetura.opcoes]]
+nome = "Standby cluster with asynchronous copying"
+ganha = "Back in minutes, with no delay on writes."
+custa = "Loss equal to the copy lag, and repair from the source."
+motivo = "Chosen: it meets the 30 minutes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Synchronous writes in both regions"
+ganha = "Nothing acknowledged is lost if one region goes down."
+custa = "Every write waits for the network between regions, and a failure there can stop both."
+motivo = "Turned down: payment response times can't absorb the wait."
+[[arquitetura.opcoes]]
+nome = "Rebuild everything from the source"
+ganha = "No second cluster to pay for."
+custa = "Hours to create, publish and check."
+motivo = "Turned down: it goes over the 30 minutes."
+
+[quebre]
+intro = "In a hurry, someone sets region B's consumer to start from the **end** of the topic, \"so nothing repeats\"."
+codigo = '''
+copy = [101, 102, 103, 104, 105, 106]
+done = {101, 102, 103, 104, 105}
+for order in copy[len(copy):]:
+    done.add(order)
+print(f"Handled: {len(done)} of {len(copy)}")
+'''
+ler = "It shows 5 of 6. Order 106 had been copied, safe and sound, and was skipped. No error appears, because as far as Kafka is concerned the consumer is up to date."
+conserto = '''
+copy = [101, 102, 103, 104, 105, 106]
+done = {101, 102, 103, 104, 105}
+for order in copy[4:]:
+    if order not in done:
+        done.add(order)
+print(f"Handled: {len(done)} of {len(copy)}")
+'''
+porque = "Go back a little and let the consumer ignore repeats. Repeating and recognising is safe; skipping can't be fixed without a check against the source."
+
+[agora]
+pedido = "Three topics have different accepted losses and priorities. Work out how many events are at risk now (lag in seconds times events per second) and show, in order of priority, which ones go over what is accepted."
+dica = "Keep each topic in a tuple that starts with the priority. `sorted` does the rest."
+solucao = '''
+topics = [(2, "statement", 3, 200, 1000), (1, "payments", 3, 1000, 500), (3, "clicks", 60, 50, 10000)]
+for priority, name, lag, per_second, accepted in sorted(topics):
+    at_risk = lag * per_second
+    print(f"{priority}. {name}: {at_risk} at risk, {'over the limit' if at_risk > accepted else 'ok'}")
+'''
+explica = "Payments have 3 seconds of lag and are already over; clicks have 60 and aren't. The same lag weighs differently on each topic, which is why the accepted loss is set per topic, with whoever answers for the business."
+
+[lembrar]
+resumo = "Copy lag is possible loss. Restart earlier, ignore repeats and repair from the source."
+[[lembrar.perguntas]]
+p = "What are RPO and RTO?"
+r = "RPO is the point in time to which data must be recovered, in other words the accepted loss. RTO is how long recovery may take."
+[[lembrar.perguntas]]
+p = "Besides the topics, what has to exist in the other region?"
+r = "The schema registry, the connectors, the permissions, the secrets, and a way for clients to find the new address."
+[[lembrar.perguntas]]
+p = "Why rehearse the return to region A as well?"
+r = "Because region B has received new data. Going back is another migration, with its own lag and its own checks."
+
+[[fontes]]
+tipo = "norma"
+texto = "Swanson and others (2010), NIST SP 800-34 Rev. 1, Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "The definitions of RPO and RTO, and the contingency plan with tests. DOI 10.6028/NIST.SP.800-34r1."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Kafka 4.4: geo-replication"
+url = "https://kafka.apache.org/44/operations/geo-replication-cross-cluster-data-mirroring/"
+apoia = "MirrorMaker copies topics, configurations, permissions and group offsets, and prefixes the topic name with the source's name."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN nº 4.893/2021, Brazil's National Monetary Council rule on cyber security and cloud"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "In article 20, banks in Brazil define the time limit for resuming relevant services after an interruption."
+
+[[visuais]]
+id = "regioes"
+secao = "linhas"
+titulo = "Two orders existed only in region A"
+como = "Flow. The copy has 6 of the 8 orders. The missing ones come from the database, along the dashed arrow."
+alt = "Region A with eight orders and region B with six, linked by a copy arrow; the orders database restores 107 and 108 in region B"
+svg = '''
+<svg viewBox="0 0 400 286" font-family="system-ui"><rect width="400" height="286" fill="#0f1419"/><rect x="8" y="14" width="168" height="124" rx="10" fill="#17202c" stroke="#fb8b8b" stroke-width="2"/><text x="92" y="36" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">Region A</text><rect x="18" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="35" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">101</text><rect x="56" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="73" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">102</text><rect x="94" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="111" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">103</text><rect x="132" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="149" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">104</text><rect x="18" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="35" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">105</text><rect x="56" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="73" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">106</text><rect x="94" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#fb8b8b" stroke-width="2"/><text x="111" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">107</text><rect x="132" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#fb8b8b" stroke-width="2"/><text x="149" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">108</text><rect x="224" y="14" width="168" height="124" rx="10" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="308" y="36" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">Region B</text><rect x="234" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="251" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">101</text><rect x="272" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="289" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">102</text><rect x="310" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="327" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">103</text><rect x="348" y="50" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="365" y="70" font-size="15" fill="#e6edf3" text-anchor="middle">104</text><rect x="234" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="251" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">105</text><rect x="272" y="90" width="34" height="30" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="289" y="110" font-size="15" fill="#e6edf3" text-anchor="middle">106</text><rect x="310" y="90" width="34" height="30" rx="4" fill="#0f1419" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><text x="327" y="110" font-size="15" fill="#fb8b8b" text-anchor="middle">107</text><rect x="348" y="90" width="34" height="30" rx="4" fill="#0f1419" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="4 3"/><text x="365" y="110" font-size="15" fill="#fb8b8b" text-anchor="middle">108</text><path d="M178 76 L220 76" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M220 76L210 70L210 82z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M178 76 L220 76"/></circle><text x="200" y="160" font-size="15" fill="#a9b7c6" text-anchor="middle">copy with lag</text><rect x="92" y="204" width="216" height="56" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="227.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Orders database</text><text x="200.0" y="247.6" font-size="15" fill="#a9b7c6" text-anchor="middle">source of truth</text><path d="M312 232 L346 232 L346 144" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M346 144L352 154L340 154z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M312 232 L346 232 L346 144"/></circle><text x="338" y="190" font-size="15" fill="#facc15" text-anchor="end">107, 108</text></svg>
+'''
+
+[[visuais]]
+id = "ordem"
+secao = "lembrar"
+titulo = "Checking comes before reopening"
+como = "Order of recovery, from top to bottom. Each step starts only when the one before has finished."
+alt = "Four steps: stop writing to A, start region B, restore what is missing, check and reopen"
+svg = '''
+<svg viewBox="0 0 400 274" font-family="system-ui"><rect width="400" height="274" fill="#0f1419"/><rect x="40" y="12" width="320" height="46" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="200.0" y="41.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1. Block writes to A</text><path d="M200 58 L200 76" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 76L194 66L206 66z" fill="#a9b7c6"/><rect x="40" y="78" width="320" height="46" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="200.0" y="107.0" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2. Start services in B</text><path d="M200 124 L200 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 142L194 132L206 132z" fill="#a9b7c6"/><rect x="40" y="144" width="320" height="46" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="172.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3. Restore from the source</text><path d="M200 190 L200 208" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 208L194 198L206 198z" fill="#a9b7c6"/><rect x="40" y="210" width="320" height="46" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="238.9" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">4. Check and reopen</text></svg>
+'''

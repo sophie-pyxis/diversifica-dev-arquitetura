@@ -1,0 +1,152 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "When data leaves an old system and reaches a topic, prove that all of it arrived. Compare count, sum and gaps, with the same cutoff point on both sides."
+imagine = """
+When you move house, each box gets a number and a weight. At the other end, you count the boxes, add up the weights and look for a missing number.
+
+Counting alone isn't enough: a box may have been swapped. And counting while the van is still on the road shows a difference although nothing has gone missing. You have to agree: let's check up to box 40.
+"""
+
+[preveja]
+codigo = '''
+source = [(1, 100), (2, 250), (3, 80), (4, 40), (5, 60)]
+target = [(1, 100), (2, 250), (4, 40)]
+cutoff = 4
+
+def totals(rows):
+    valid = [amount for position, amount in rows if position <= cutoff]
+    return len(valid), sum(valid)
+
+print(f"Source: {totals(source)}")
+print(f"Target: {totals(target)}")
+missing = {p for p, _ in source if p <= cutoff} - {p for p, _ in target}
+print(f"Missing: {sorted(missing)}")
+'''
+pergunta = "The target doesn't have positions 3 and 5. Which ones are reported as missing: only 3, only 5 or both?"
+resposta = "Only 3. Position 5 is after the cutoff: it may still be on its way. The count shows 4 against 3, and the sum 470 against 390. The difference of 80 is the amount in row 3."
+
+[rodar]
+intro = "Compare the two pairs of totals. The first number in each row is the position in the source database's log. The lists imitate the source and the topic; there is no real mainframe or capture here."
+
+[[linhas]]
+n = 1
+faz = "Keeps the source changes: log position and amount."
+porque = "A mainframe is a large central computer. Many banks and governments still keep records on them."
+[[linhas]]
+n = 2
+faz = "Keeps what reached the topic."
+porque = "Row 3 was lost and row 5 hasn't arrived yet. Looking only at the target, the two cases are the same."
+[[linhas]]
+n = 3
+faz = "Agrees the checking point."
+porque = "It is a log position, which means the same on both sides."
+[[linhas]]
+n = 5
+faz = "Defines the calculation used on both sides."
+porque = "A single function stops each side adding up in its own way."
+[[linhas]]
+n = 6
+faz = "Keeps the rows up to the cutoff."
+porque = "What comes later will be checked in the next round."
+[[linhas]]
+n = 7
+faz = "Returns the count and the sum."
+porque = "The count finds what is missing; the sum finds a changed amount."
+[[linhas]]
+n = 9
+faz = "Shows the source totals."
+porque = "These are the control totals."
+[[linhas]]
+n = 10
+faz = "Shows the target totals."
+porque = "If they were equal, the check would go on without an alarm."
+[[linhas]]
+n = 11
+faz = "Looks for positions that exist only at the source."
+porque = "The total says there is a problem; the gap says where."
+[[linhas]]
+n = 12
+faz = "Shows the missing positions."
+porque = "The team resends only these rows."
+
+[quebre]
+intro = "Someone swaps the cutoff for a time: \"everything up to midnight\". Each side uses its own clock, in minutes. Change 3 was recorded at 23.59 at the source and arrived at 00.01."
+codigo = '''
+midnight = 1440
+source = [(1, 1400), (2, 1430), (3, 1439)]
+target = [(1, 1401), (2, 1431), (3, 1441)]
+a = sum(minute <= midnight for _, minute in source)
+b = sum(minute <= midnight for _, minute in target)
+print(f"Source {a}, target {b}: {'ok' if a == b else 'alarm'}")
+'''
+ler = "Alarm: 3 against 2. Nothing was lost; the third change crossed midnight. If this happens every night, the team learns to ignore the alarm, and one day it will be a real one."
+conserto = '''
+cutoff = 3
+source = [(1, 1400), (2, 1430), (3, 1439)]
+target = [(1, 1401), (2, 1431), (3, 1441)]
+a = sum(position <= cutoff for position, _ in source)
+b = sum(position <= cutoff for position, _ in target)
+print(f"Source {a}, target {b}: {'ok' if a == b else 'alarm'}")
+'''
+porque = "Use the log position, which doesn't depend on a clock or a time zone. And only count once the target has gone past the cutoff. If the difference is still there after that, open an incident."
+
+[agora]
+pedido = "Equal count and sum can still hide an error: two accounts with their amounts swapped. Compare account by account and show the ones that differ."
+dica = "Keep each side in a dictionary by account. First prove that the sum is equal."
+solucao = '''
+source = {"C1": 100, "C2": 250, "C3": 80}
+target = {"C1": 250, "C2": 100, "C3": 80}
+equal = sum(source.values()) == sum(target.values()) and len(source) == len(target)
+different = [account for account in source if source[account] != target.get(account)]
+print(f"Totals equal: {equal}")
+print(f"Accounts that differ: {different}")
+'''
+explica = "The totals agree and two accounts are wrong. Comparing everything is expensive in large tables. The usual practice is to check totals every day and compare rows by sample or by key range, less often."
+
+[lembrar]
+resumo = "Same cutoff, three proofs: count, sum and gap."
+[[lembrar.perguntas]]
+p = "Can Debezium read any mainframe?"
+r = "No. It has a connector for Db2, and support for Db2 for z/OS is incubating. Other sources may need the vendor's tool or a file extract."
+[[lembrar.perguntas]]
+p = "A contract reached the topic before its customer. Is that an error?"
+r = "Not always. Different tables usually go to different topics, with no order between them. The consumer has to tolerate it or wait."
+[[lembrar.perguntas]]
+p = "When can you switch off reads from the old system?"
+r = "After an agreed period with every check green, and with sign-off from whoever answers for the data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis and Papapanagiotou (2020), DBLog: a watermark based change-data-capture framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "How to combine reading the log with copying the table's full state, since the log doesn't hold the whole history. DOI 10.48550/arXiv.2010.12597."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schnappinger and Streit (2021), Efficient platform migration of a mainframe legacy system using custom transpilation"
+url = "https://doi.org/10.1109/icsme52107.2021.00055"
+apoia = "A real case of moving off an insurance mainframe, with its decisions and budget limits. DOI 10.1109/ICSME52107.2021.00055."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium: Db2 connector"
+url = "https://debezium.io/documentation/reference/stable/connectors/db2.html"
+apoia = "The incubating support for z/OS and the separate licence for IBM replication."
+
+[[visuais]]
+id = "caixas"
+secao = "imagine"
+titulo = "Box 3 is missing; box 5 is still on the road"
+como = "Illustration. On the left, the old house; on the right, the new one. The yellow line is the agreed cutoff."
+alt = "Five numbered boxes at the source; at the destination are boxes 1, 2 and 4, there is an empty space for 3, and box 5 is on a van"
+svg = '''
+<svg viewBox="0 0 400 258" font-family="system-ui"><rect width="400" height="258" fill="#0f1419"/><text x="60" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">source</text><text x="338" y="24" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">target</text><rect x="30" y="36" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M56 36v32M64 36v32" stroke="#d9b48a" stroke-width="3"/><circle cx="60" cy="52" r="12" fill="#f3ead2"/><text x="60" y="58" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="30" y="72" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M56 72v32M64 72v32" stroke="#d9b48a" stroke-width="3"/><circle cx="60" cy="88" r="12" fill="#f3ead2"/><text x="60" y="94" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="30" y="108" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M56 108v32M64 108v32" stroke="#d9b48a" stroke-width="3"/><circle cx="60" cy="124" r="12" fill="#f3ead2"/><text x="60" y="130" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">3</text><rect x="30" y="144" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M56 144v32M64 144v32" stroke="#d9b48a" stroke-width="3"/><circle cx="60" cy="160" r="12" fill="#f3ead2"/><text x="60" y="166" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">4</text><rect x="30" y="196" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M56 196v32M64 196v32" stroke="#d9b48a" stroke-width="3"/><circle cx="60" cy="212" r="12" fill="#f3ead2"/><text x="60" y="218" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">5</text><rect x="308" y="36" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M334 36v32M342 36v32" stroke="#d9b48a" stroke-width="3"/><circle cx="338" cy="52" r="12" fill="#f3ead2"/><text x="338" y="58" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">1</text><rect x="308" y="72" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M334 72v32M342 72v32" stroke="#d9b48a" stroke-width="3"/><circle cx="338" cy="88" r="12" fill="#f3ead2"/><text x="338" y="94" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">2</text><rect x="308" y="108" width="60" height="32" rx="3" fill="none" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="5 4"/><text x="338" y="130" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">3</text><rect x="308" y="144" width="60" height="32" rx="3" fill="#b98552" stroke="#7a5432" stroke-width="2"/><path d="M334 144v32M342 144v32" stroke="#d9b48a" stroke-width="3"/><circle cx="338" cy="160" r="12" fill="#f3ead2"/><text x="338" y="166" font-size="16" fill="#14181d" text-anchor="middle" font-weight="700">4</text><path d="M14 186H386" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 6"/><text x="200" y="178" font-size="16" fill="#facc15" text-anchor="middle">cutoff: box 4</text><rect x="150" y="196" width="78" height="36" rx="4" fill="#6aaeff"/><path d="M228 206h22l12 14v12h-34z" fill="#8fbfff"/><circle cx="170" cy="236" r="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="3"/><circle cx="240" cy="236" r="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="3"/><text x="189" y="221" font-size="18" fill="#14181d" text-anchor="middle" font-weight="700">5</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "lembrar"
+titulo = "The old format stops at the translator"
+como = "Tree, from top to bottom. The raw topic keeps what came in; the translator creates the event other teams use."
+alt = "Mainframe, then raw topic; from it come the bronze table and the translator; from the translator comes the domain topic"
+spec = '''{"type":"tree","title":"","represents":"the data path","tipos":{"source":"Source","ingestion":"As received","silver":"History","app":"Program","gold":"For teams"},"nodes":[{"id":"m","label":"Mainframe","kind":"source"},{"id":"b","label":"Raw topic","parent":"m","kind":"ingestion"},{"id":"z","label":"Bronze table","parent":"b","kind":"silver"},{"id":"t","label":"Translator","parent":"b","kind":"app"},{"id":"d","label":"Domain topic","parent":"t","kind":"gold"}]}'''

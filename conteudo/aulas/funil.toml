@@ -1,0 +1,182 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Funil mostra onde as pessoas param em um caminho. Coorte agrupa quem começou junto. Retenção diz quem voltou. As três só fazem sentido quando o número de cima e o de baixo falam das mesmas pessoas."
+imagine = """
+Uma professora de natação quer saber se a turma progride. Em março, 20 pessoas começaram. Em junho, 15 nadam bem. Parece ótimo: 75%.
+
+Só que 6 dessas 15 entraram em maio, já sabendo nadar. Das 20 de março, 9 nadam bem: 45%. A conta misturou quem ela ensinou com quem chegou pronto.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE eventos (pessoa VARCHAR, passo VARCHAR, dia INTEGER);
+INSERT INTO eventos VALUES
+  ('Ana', 'visita', 1), ('Ana', 'reserva', 2), ('Ana', 'retirada', 4),
+  ('Bia', 'visita', 1), ('Bia', 'reserva', 3),
+  ('Caio', 'visita', 2), ('Caio', 'visita', 3),
+  ('Dara', 'reserva', 2), ('Dara', 'retirada', 3),
+  ('Eli', 'visita', 8), ('Eli', 'reserva', 9), ('Eli', 'retirada', 10),
+  ('Fran', 'visita', 8);
+CREATE TABLE usos (pessoa VARCHAR, semana INTEGER);
+INSERT INTO usos VALUES ('Ana', 1), ('Bia', 1), ('Caio', 1), ('Dara', 1),
+  ('Ana', 2), ('Bia', 2), ('Eli', 2), ('Fran', 2), ('Ana', 3), ('Eli', 3);
+'''
+
+[preveja]
+codigo = '''
+WITH passos AS (
+  SELECT pessoa,
+         min(dia) FILTER (passo = 'visita') AS visita,
+         min(dia) FILTER (passo = 'reserva') AS reserva,
+         min(dia) FILTER (passo = 'retirada') AS retirada
+  FROM eventos
+  GROUP BY pessoa
+)
+SELECT count(visita) AS visitou,
+       count(*) FILTER (reserva >= visita) AS reservou,
+       count(*) FILTER (reserva >= visita AND retirada >= reserva) AS retirou
+FROM passos;
+'''
+pergunta = "Dara reservou por telefone, sem visitar o site, e retirou. Ela conta em `retirou`?"
+resposta = "Não. O resultado é 5, 3 e 2. Dara não tem visita, e a comparação com `NULL` não é verdadeira. Ela é uma cliente de verdade, mas não passou por este caminho."
+
+[rodar]
+intro = "Leia da esquerda para a direita: cada número está contido no anterior. Os dados estão no preparo, acima da consulta."
+
+[[linhas]]
+n = 1
+faz = "Abre uma etapa chamada `passos`."
+porque = "Primeiro uma linha por pessoa, depois a contagem."
+[[linhas]]
+n = 2
+faz = "Pede a pessoa."
+porque = "A unidade do funil é a pessoa, e não o evento."
+[[linhas]]
+n = 3
+faz = "Acha o primeiro dia de visita."
+porque = "`FILTER` limita o `min` às linhas daquele passo. As duas visitas de Caio viram uma."
+[[linhas]]
+n = 4
+faz = "Acha o primeiro dia de reserva."
+porque = "Quem não reservou fica com `NULL`."
+[[linhas]]
+n = 5
+faz = "Acha o primeiro dia de retirada."
+porque = "Usar o primeiro dia simplifica; quem repete o caminho pede uma regra a mais."
+[[linhas]]
+n = 6
+faz = "Lê os eventos."
+porque = "É a tabela criada no preparo."
+[[linhas]]
+n = 7
+faz = "Junta por pessoa."
+porque = "Seis pessoas, seis linhas."
+[[linhas]]
+n = 9
+faz = "Conta quem visitou."
+porque = "`count(visita)` ignora `NULL`. É o topo do funil: 5."
+[[linhas]]
+n = 10
+faz = "Conta quem reservou depois de visitar."
+porque = "A condição de ordem é o que faz disso um funil."
+[[linhas]]
+n = 11
+faz = "Conta quem fez os três na ordem."
+porque = "Repete a condição anterior, para ninguém entrar pelo meio."
+[[linhas]]
+n = 12
+faz = "Lê a etapa já montada."
+porque = "O resultado é uma linha só."
+
+[quebre]
+intro = "O jeito rápido conta os eventos de cada passo e divide."
+codigo = '''
+SELECT count(*) FILTER (passo = 'visita') AS visitou,
+       count(*) FILTER (passo = 'retirada') AS retirou,
+       round(100 * retirou / visitou) AS por_cento
+FROM eventos;
+'''
+ler = "Dá 50%, e o funil dá 40%. O topo contou Caio duas vezes, e a base contou Dara, que nunca esteve no topo. Dois erros em direções opostas podem até se cancelar em um mês e aparecer no seguinte."
+conserto = '''
+WITH passos AS (
+  SELECT pessoa, min(dia) FILTER (passo = 'visita') AS visita, min(dia) FILTER (passo = 'reserva') AS reserva,
+         min(dia) FILTER (passo = 'retirada') AS retirada
+  FROM eventos GROUP BY pessoa
+)
+SELECT count(visita) AS visitou,
+       count(*) FILTER (reserva >= visita AND retirada >= reserva) AS retirou,
+       round(100 * retirou / visitou) AS por_cento
+FROM passos;
+'''
+porque = "Quem está embaixo tem de estar em cima. Escreva ao lado do número: conta pessoas, nesta ordem, neste período. E mostre Dara em outra linha, porque o telefone também vende."
+
+[agora]
+pedido = "Calcule a retenção com a tabela `usos`. A coorte de cada pessoa é a primeira semana dela. Mostre, por coorte e por semanas depois, quantas voltaram e o tamanho da coorte."
+dica = "Uma etapa acha a primeira semana de cada pessoa. Outra conta o tamanho das coortes. Depois junte com os usos."
+solucao = '''
+WITH entradas AS (
+  SELECT pessoa, min(semana) AS inicio FROM usos GROUP BY pessoa
+), tamanhos AS (
+  SELECT inicio, count(*) AS tamanho FROM entradas GROUP BY inicio
+)
+SELECT inicio, semana - inicio AS depois, count(*) AS voltou, tamanho
+FROM usos JOIN entradas USING (pessoa) JOIN tamanhos USING (inicio)
+GROUP BY inicio, depois, tamanho
+ORDER BY inicio, depois;
+'''
+explica = "Da coorte 1, voltaram 2 de 4 e depois 1 de 4. Da coorte 2, voltou 1 de 2. Não há linha para a coorte 2 duas semanas depois: a semana 4 ainda não aconteceu. Isso é \"ainda não sei\", e não zero."
+
+[lembrar]
+resumo = "As mesmas pessoas em cima e embaixo da divisão."
+[[lembrar.perguntas]]
+p = "A retenção só entre quem continua ativo é útil?"
+r = "Não. Ela tira da conta quem saiu, e fica perto de 100% por construção."
+[[lembrar.perguntas]]
+p = "A conversão total caiu e subiu em cada canal. Como pode?"
+r = "Mudou a mistura: chegou mais gente pelo canal que converte menos. É o paradoxo de Simpson; olhe cada grupo antes de concluir."
+[[lembrar.perguntas]]
+p = "O funil mostra por que as pessoas param?"
+r = "Não. Mostra onde. O motivo pede conversa, teste ou experimento."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Fader e Hardie (2007), How to project customer retention"
+url = "https://doi.org/10.1002/dir.20074"
+apoia = "A taxa de retenção medida em um grupo definido de clientes e projetada no tempo. DOI 10.1002/dir.20074."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bickel, Hammel e O'Connell (1975), Sex bias in graduate admissions: data from Berkeley"
+url = "https://doi.org/10.1126/science.187.4175.398"
+apoia = "Um caso real em que o total aponta para um lado e os grupos, para outro. DOI 10.1126/science.187.4175.398."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amplitude: montar uma análise de funil"
+url = "https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-build"
+apoia = "A conversão exige todos os passos, na ordem escolhida."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do DuckDB: agregações"
+url = "https://duckdb.org/docs/2.0/sql/functions/aggregates.html"
+apoia = "As funções `count` e `min` usadas nas consultas."
+
+[[visuais]]
+id = "funil"
+secao = "rodar"
+titulo = "De cinco visitas, duas chegam à retirada"
+como = "Funil de cima para baixo. A largura é o número de pessoas. Dara está ao lado: ela não entrou pelo topo."
+alt = "Três barras centradas com 5, 3 e 2 pessoas; ao lado, Dara, que veio por telefone"
+svg = '''
+<svg viewBox="0 0 400 232" font-family="system-ui"><rect width="400" height="232" fill="#0f1419"/><rect x="15" y="16" width="250" height="52" rx="5" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="140" y="37" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">5</text><text x="140" y="58" font-size="15" fill="#e6edf3" text-anchor="middle">visitou</text><rect x="65" y="86" width="150" height="52" rx="5" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="140" y="107" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text><text x="140" y="128" font-size="15" fill="#e6edf3" text-anchor="middle">reservou</text><rect x="90" y="156" width="100" height="52" rx="5" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="140" y="177" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><text x="140" y="198" font-size="15" fill="#e6edf3" text-anchor="middle">retirou</text><g transform="translate(338 116) scale(1.4)"><circle cy="-34" r="13" fill="#5b3a29"/><path d="M-19 16v-12a19 19 0 0 1 38 0v12z" fill="#facc15"/></g><text x="338" y="162" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Dara</text><text x="338" y="184" font-size="15" fill="#a9b7c6" text-anchor="middle">por telefone</text></svg>
+'''
+
+[[visuais]]
+id = "coortes"
+secao = "agora"
+titulo = "O canto vazio ainda não aconteceu"
+como = "Tabela de coortes. Leia cada linha da esquerda para a direita. O traço quer dizer que a semana não chegou."
+alt = "Coorte 1: 100, 50 e 25 por cento. Coorte 2: 100, 50 e um traço"
+svg = '''
+<svg viewBox="0 0 400 204" font-family="system-ui"><rect width="400" height="204" fill="#0f1419"/><text x="152" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">início</text><text x="248" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">+1 semana</text><text x="344" y="36" font-size="15" fill="#a9b7c6" text-anchor="middle">+2 semanas</text><text x="14" y="82" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">coorte 1</text><rect x="108" y="50" width="88" height="56" rx="5" fill="#8fc3ff"/><text x="152" y="85" font-size="19" fill="#14181d" text-anchor="middle" font-weight="700">100%</text><rect x="204" y="50" width="88" height="56" rx="5" fill="#2f6fb5"/><text x="248" y="85" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">50%</text><rect x="300" y="50" width="88" height="56" rx="5" fill="#1d4676"/><text x="344" y="85" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">25%</text><text x="14" y="152" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">coorte 2</text><rect x="108" y="120" width="88" height="56" rx="5" fill="#8fc3ff"/><text x="152" y="155" font-size="19" fill="#14181d" text-anchor="middle" font-weight="700">100%</text><rect x="204" y="120" width="88" height="56" rx="5" fill="#2f6fb5"/><text x="248" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">50%</text><rect x="300" y="120" width="88" height="56" rx="5" fill="#0f1419" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="5 4"/><text x="344" y="155" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">–</text></svg>
+'''

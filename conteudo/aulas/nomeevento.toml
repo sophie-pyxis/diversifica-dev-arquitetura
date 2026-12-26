@@ -1,0 +1,172 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Combine um jeito único de nomear eventos e uma versão para cada formato. Confira cada evento na entrada e separe o que não cumpre, com o motivo."
+imagine = """
+Em um bairro, a mesma rua aparece em três placas: "Rua das Flores", "R. Flores" e "rua das flores 2". O entregador acha que são três ruas. Ninguém errou sozinho; faltou combinar.
+
+A prefeitura resolve com uma regra de placa e uma pessoa que confere antes de pregar. Corrigir na oficina custa uma placa. Corrigir depois custa entregas perdidas pela cidade.
+"""
+
+[preveja]
+codigo = '''
+esquemas = {
+    ("Reserva Concluída", 1): {"dias": int},
+    ("Reserva Concluída", 2): {"dias": int, "canal": str},
+}
+
+def validar(evento):
+    esquema = esquemas.get((evento["nome"], evento["versao"]))
+    if esquema is None:
+        return "quarentena: nome ou versão"
+    erros = [campo for campo, tipo in esquema.items() if not isinstance(evento.get(campo), tipo)]
+    return f"quarentena: {erros}" if erros else "ok"
+
+print(validar({"nome": "Reserva Concluída", "versao": 1, "dias": 3}))
+print(validar({"nome": "Reserva Concluída", "versao": 2, "dias": "3", "canal": "app"}))
+print(validar({"nome": "reserva concluída", "versao": 1, "dias": 3}))
+'''
+pergunta = "Quantos dos três eventos passam: 1, 2 ou 3?"
+resposta = "Só o primeiro. No segundo, `dias` veio como texto. No terceiro, o nome está em minúsculas, e para o programa é outro evento."
+
+[rodar]
+intro = "Leia o motivo de cada quarentena. O evento não é jogado fora: ele fica à parte, com a explicação, e pode voltar depois de corrigido."
+
+[[linhas]]
+n = 1
+faz = "Abre o catálogo de formatos."
+porque = "Ele fica no repositório e é lido por quem envia e por quem recebe."
+[[linhas]]
+n = 2
+faz = "Descreve a versão 1: `dias` é um número inteiro."
+porque = "A chave é o par nome e versão."
+[[linhas]]
+n = 3
+faz = "Descreve a versão 2, com o canal."
+porque = "As duas convivem, porque há celulares com o aplicativo antigo."
+[[linhas]]
+n = 6
+faz = "Define a conferência."
+porque = "Ela roda na coleta, antes de o evento virar dado."
+[[linhas]]
+n = 7
+faz = "Procura o formato que o evento diz seguir."
+porque = "Sem a versão no evento, só restaria adivinhar."
+[[linhas]]
+n = 8
+faz = "Verifica se o formato existe."
+porque = "Pega nome errado e versão não publicada."
+[[linhas]]
+n = 9
+faz = "Manda para a quarentena, com o motivo."
+porque = "O motivo diz a quem avisar."
+[[linhas]]
+n = 10
+faz = "Lista os campos ausentes ou de tipo errado."
+porque = "`get` devolve `None` quando o campo falta, e `None` não é número nem texto."
+[[linhas]]
+n = 11
+faz = "Devolve o resultado."
+porque = "Campos a mais passam aqui; decida se o seu contrato permite."
+[[linhas]]
+n = 13
+faz = "Confere um evento correto da versão 1."
+porque = "Ele continua válido depois que a 2 nasceu."
+[[linhas]]
+n = 14
+faz = "Confere um número escrito como texto."
+porque = "Somar textos juntaria os algarismos em vez de somar os dias."
+[[linhas]]
+n = 15
+faz = "Confere um nome em minúsculas."
+porque = "Aceitar criaria dois eventos para o mesmo fato."
+
+[quebre]
+intro = "Alguém trocou `dias` por `duracao` no aplicativo novo, sem nova versão. O relatório soma os dias emprestados."
+codigo = '''
+eventos = [{"dias": 3}, {"dias": 2}, {"duracao": 4}, {"duracao": 5}]
+total = sum(evento.get("dias", 0) for evento in eventos)
+print(f"Dias emprestados: {total}")
+'''
+ler = "Mostra 5, e o certo é 14. O gráfico cai no dia do lançamento, e a primeira conversa é sobre a queda no uso, que nunca aconteceu."
+conserto = '''
+eventos = [{"dias": 3}, {"dias": 2}, {"duracao": 4}, {"duracao": 5}]
+total = sum(evento.get("dias", evento.get("duracao", 0)) for evento in eventos)
+print(f"Dias emprestados: {total}")
+'''
+porque = "Renomear é uma quebra, mesmo parecendo arrumação. Se for mesmo preciso, publique uma versão nova, aceite os dois nomes por um tempo e marque a data para tirar o velho."
+
+[agora]
+pedido = "Escreva `comparar(antigo, novo)`. Ela diz \"quebra\" se um campo sumiu, mudou de tipo ou nasceu obrigatório, e \"compatível\" nos outros casos. Cada campo é um par: tipo e se é obrigatório."
+dica = "Percorra os campos dos dois lados. Um campo novo só é seguro se for opcional."
+solucao = '''
+def comparar(antigo, novo):
+    for campo in antigo:
+        if campo not in novo or antigo[campo][0] != novo[campo][0]:
+            return f"quebra: {campo}"
+    for campo in novo:
+        if campo not in antigo and novo[campo][1]:
+            return f"quebra: {campo}"
+    return "compatível"
+
+v1 = {"dias": ("int", True)}
+print(comparar(v1, {"dias": ("int", True), "canal": ("str", False)}))
+print(comparar(v1, {"dias": ("int", True), "canal": ("str", True)}))
+print(comparar(v1, {"duracao": ("int", True)}))
+'''
+explica = "Só o campo opcional é compatível. Rode isto no CI, e a quebra vira uma conversa na revisão. O programa não vê mudança de sentido, como passar de dias para horas mantendo o nome. Isso continua a ser trabalho de gente."
+
+[lembrar]
+resumo = "Um nome, uma versão, uma conferência na entrada."
+[[lembrar.perguntas]]
+p = "Que forma de nome as ferramentas recomendam?"
+r = "Segment e Amplitude sugerem um substantivo e um verbo no passado, como Order Completed, com as mesmas maiúsculas sempre."
+[[lembrar.perguntas]]
+p = "Por que quarentena, e não recusa?"
+r = "Recusar perde o fato. Na quarentena dá para corrigir, reprocessar e medir quantos erros cada versão do aplicativo gera."
+[[lembrar.perguntas]]
+p = "Testar no CI dispensa conferir na coleta?"
+r = "Não. O CI testa o aplicativo de hoje; a coleta recebe também os antigos que continuam instalados."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Pezoa e outros (2016), Foundations of JSON Schema"
+url = "https://doi.org/10.1145/2872427.2883029"
+apoia = "Uma definição formal da linguagem usada para descrever e conferir documentos JSON. DOI 10.1145/2872427.2883029."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Snowplow: versões de esquemas"
+url = "https://docs.snowplow.io/docs/fundamentals/schemas/versioning/"
+apoia = "Mudanças que quebram sobem o primeiro número, e cada versão publicada deve ser tratada como imutável."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Segment: a chamada Track"
+url = "https://www.twilio.com/docs/segment/connections/spec/track"
+apoia = "Nomes legíveis, com substantivo e verbo no passado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amplitude: planejar a taxonomia"
+url = "https://amplitude.com/docs/data/data-planning-playbook"
+apoia = "Maiúsculas diferentes ou ordem diferente criam eventos separados."
+
+[[visuais]]
+id = "placas"
+secao = "imagine"
+titulo = "Três placas, uma rua só"
+como = "Ilustração. As placas apontam para o mesmo lugar com nomes diferentes. A de baixo segue a regra."
+alt = "Poste com três placas de rua escritas de formas diferentes, e uma lupa sobre a placa correta"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="190" y="14" width="14" height="232" rx="4" fill="#94a3b8"/><rect x="58" y="26" width="232" height="46" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="174" y="56" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">R. Flores</text><rect x="104" y="88" width="232" height="46" rx="6" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 5"/><text x="220" y="118" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">rua das flores 2</text><rect x="82" y="156" width="232" height="46" rx="6" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="198" y="186" font-size="19" fill="#e6edf3" text-anchor="middle" font-weight="700">Rua das Flores</text><circle cx="328" cy="180" r="30" fill="none" stroke="#facc15" stroke-width="6"/><path d="M349 202l26 30" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><path d="M314 181l10 11 18-22" fill="none" stroke="#34d399" stroke-width="5"/></svg>
+'''
+
+[[visuais]]
+id = "portao"
+secao = "rodar"
+titulo = "O inválido não some: espera à parte, com o motivo"
+como = "Fluxo de cima para baixo. A conferência manda cada evento para um dos dois lados."
+alt = "Eventos entram em uma conferência que os divide entre tabela de eventos e quarentena"
+svg = '''
+<svg viewBox="0 0 400 262" font-family="system-ui"><rect width="400" height="262" fill="#0f1419"/><rect x="110" y="12" width="180" height="50" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2"/><text x="200.0" y="32.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Aplicativos</text><text x="200.0" y="52.6" font-size="15" fill="#a9b7c6" text-anchor="middle">velhos e novos</text><path d="M200 62 L200 92" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 92L194 82L206 82z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M200 62 L200 92"/></circle><rect x="90" y="96" width="220" height="50" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="116.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Conferência</text><text x="200.0" y="136.6" font-size="15" fill="#a9b7c6" text-anchor="middle">nome, versão, tipos</text><path d="M140 146 L140 166 L96 166 L96 196" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M96 196L90 186L102 186z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 146 L140 166 L96 166 L96 196"/></circle><path d="M260 146 L260 166 L304 166 L304 196" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M304 196L298 186L310 186z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M260 146 L260 166 L304 166 L304 196"/></circle><rect x="12" y="200" width="172" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="98.0" y="221.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Tabela</text><text x="98.0" y="241.6" font-size="15" fill="#a9b7c6" text-anchor="middle">1 evento</text><rect x="216" y="200" width="172" height="52" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="302.0" y="221.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarentena</text><text x="302.0" y="241.6" font-size="15" fill="#a9b7c6" text-anchor="middle">2 com motivo</text></svg>
+'''
