@@ -1,0 +1,162 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Between the cloud and the mainframe, distance is paid on every round trip. A conversation with many small questions is slow even over a wide link."
+imagine = """
+A hospital keeps its archive in the basement. Someone needs 18 files. Going down once per file means an afternoon on the stairs. Taking a list means going down once.
+
+The stairs are the latency. Making them wider does nothing for one person carrying up one file at a time.
+"""
+
+[preveja]
+intro = "A screen at Alameda Bank, which is fictional, shows 18 accounts kept on the mainframe. The round trip over the network takes 12 ms and the mainframe works 2 ms per account. Made-up numbers."
+codigo = '''
+round_trip = 12
+work = 2
+accounts = 18
+limit = 100
+
+one_by_one = accounts * (round_trip + work)
+grouped = round_trip + accounts * work
+print(f"one by one: {one_by_one} ms, fits in {limit}? {one_by_one <= limit}")
+print(f"grouped: {grouped} ms, fits in {limit}? {grouped <= limit}")
+'''
+pergunta = "The target is an answer in 100 ms. Does the version that asks account by account meet it: yes or no?"
+resposta = "No: 252 ms, of which 216 are travel. The grouped version takes 48 ms, with the same work on the mainframe."
+
+[rodar]
+intro = "The mainframe's work is the same in both sums. Look for what changed."
+
+[[linhas]]
+n = 1
+faz = "Keeps the network round trip time."
+porque = "It comes from distance and equipment. More bandwidth does not reduce it."
+[[linhas]]
+n = 2
+faz = "Keeps the work per account."
+porque = "This is processing time, which also costs money on the mainframe."
+[[linhas]]
+n = 3
+faz = "Keeps how many accounts the screen shows."
+porque = "It grows with the business, without anyone revisiting the design."
+[[linhas]]
+n = 4
+faz = "Sets the response target."
+porque = "The target comes from the person waiting at the screen."
+[[linhas]]
+n = 6
+faz = "Adds travel and work for every account."
+porque = "The travel is multiplied by 18."
+[[linhas]]
+n = 7
+faz = "Pays for one trip and does all the work."
+porque = "This is an API that accepts a list, built on the mainframe's side."
+[[linhas]]
+n = 8
+faz = "Compares the first with the target."
+porque = "It overshoots by two and a half times."
+[[linhas]]
+n = 9
+faz = "Compares the second with the target."
+porque = "It leaves room for the rest of the page."
+
+[arquitetura]
+decisao = "Cloud applications talk to the mainframe through an integration layer, with grouped calls, a request limit and a timeout. Frequent reads use a copy kept by CDC. The price is one more part on the path and a copy that can be a few seconds behind."
+validade = "It holds while the two worlds live side by side. When a domain leaves the mainframe, its layer should leave too. If a read needs the exact balance at the moment of decision, the copy will not do, and the call through the layer becomes the path again."
+[[arquitetura.opcoes]]
+nome = "Integration layer and a copy for reads"
+ganha = "The mainframe is shielded, and the screen responds fast."
+custa = "One more critical part and a delay in the copy."
+motivo = "Chosen: the bottleneck is the trips and the core system's limit."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Every application calls the mainframe"
+ganha = "Nothing new to build."
+custa = "Many connections, old formats spread around and no shared limit."
+motivo = "Rejected: a spike in one channel would bring down the others."
+[[arquitetura.opcoes]]
+nome = "Copy everything and stop calling"
+ganha = "The cloud does not depend on the link."
+custa = "Writes still live on the mainframe, and the delay shows in the balance."
+motivo = "Rejected for now: the ledger has not moved house yet."
+
+[quebre]
+intro = "The call is already grouped. Even so, in production it takes 72 ms instead of 48. Each request opens a new connection."
+codigo = '''
+round_trip = 12
+work = 36
+trips = {"TCP": 1, "TLS 1.3": 1, "request": 1}
+print("ms:", sum(trips.values()) * round_trip + work)
+'''
+ler = """
+There are three trips before the answer arrives: one to open the TCP connection, one for the TLS 1.3 handshake and only then the one for the request. The first estimate counted one.
+
+The time vanishes from the application log, because it measures only from the moment of sending. Measure from the side of whoever is waiting.
+"""
+conserto = '''
+round_trip = 12
+work = 36
+trips = {"request": 1}
+print("ms:", sum(trips.values()) * round_trip + work)
+'''
+porque = "Open connections are kept and reused, which is called a pool. The encryption stays: the handshake happens once and serves many requests. Turning TLS off to save 12 ms would swap a design problem for a security one."
+
+[agora]
+pedido = "The mainframe accepts 40 requests at the same time, and each lasts 0.05 seconds. How many per second can it serve? If 1,000 per second arrive, how many must the layer hold back?"
+dica = "In a steady state, requests in flight = requests per second × duration. This is Little's law."
+solucao = '''
+slots = 40
+duration = 0.05
+per_second = round(slots / duration)
+requests = 1000
+print("accepted:", min(requests, per_second))
+print("refused:", max(requests - per_second, 0))
+'''
+explica = "It serves 800 and must hold back 200. The layer answers quickly “try later”, or queues what can wait. Without it, the 200 pile up every second, the duration rises and the capacity drops further."
+
+[lembrar]
+resumo = "Cut the trips, reuse the connection and shield the core system with a limit."
+[[lembrar.perguntas]]
+p = "Does doubling the link's bandwidth fix 18 calls in a row?"
+r = "No. The time is travel. Group the calls or run some in parallel, within the limit."
+[[lembrar.perguntas]]
+p = "Why use a copy for reads?"
+r = "Because the busiest screen stops using mainframe processing and stops depending on the link at every click."
+[[lembrar.perguntas]]
+p = "The link is private. Is TLS still needed?"
+r = "Usually, yes. The circuit does not encrypt by default and passes through third-party equipment."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Variation in latency, the mainframe's internal queues, message size and translating formats such as EBCDIC."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8446, The Transport Layer Security Protocol Version 1.3"
+url = "https://www.rfc-editor.org/rfc/rfc8446"
+apoia = "The full handshake takes one round trip before the first application data."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Encryption in Direct Connect"
+url = "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html"
+apoia = "The dedicated link does not encrypt traffic by default."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, What is Azure ExpressRoute"
+url = "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+apoia = "The link gives steadier latency than the internet, but distance still counts."
+
+[[visuais]]
+id = "porao"
+secao = "imagine"
+titulo = "One list is worth 18 trips down"
+como = "Illustration. On the left, the person goes down many times. On the right, once with a list."
+alt = "Two staircases to a basement with filing drawers. On the left, a dot goes up and down quickly. On the right, a dot goes down slowly with a list"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="150" width="400" height="110" rx="0" fill="#1a2130"/><rect x="112" y="176" width="64" height="72" rx="4" fill="#8a6a48"/><rect x="118" y="182" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="138" y="188" width="12" height="4" rx="0" fill="#4a3420"/><rect x="118" y="204" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="138" y="210" width="12" height="4" rx="0" fill="#4a3420"/><rect x="118" y="226" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="138" y="232" width="12" height="4" rx="0" fill="#4a3420"/><rect x="318" y="176" width="64" height="72" rx="4" fill="#8a6a48"/><rect x="324" y="182" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="344" y="188" width="12" height="4" rx="0" fill="#4a3420"/><rect x="324" y="204" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="344" y="210" width="12" height="4" rx="0" fill="#4a3420"/><rect x="324" y="226" width="52" height="16" rx="2" fill="#c9a26b"/><rect x="344" y="232" width="12" height="4" rx="0" fill="#4a3420"/><path d="M14 74h11v17h11v17h11v17h11v17h11v17h11v17h11v17h11v17" fill="none" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 74h11v17h11v17h11v17h11v17h11v17h11v17h11v17h11v17" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="96" y="36" fill="#fb8b8b" font-size="18" text-anchor="middle" font-weight="700">18 trips</text><text x="306" y="36" fill="#34d399" font-size="18" text-anchor="middle" font-weight="700">1 trip</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.2s" repeatCount="indefinite" path="M20 62 L98 196 L20 62"/></circle><g class="move"><rect x="222" y="40" width="22" height="28" rx="2" fill="#f3ead2"/><path d="M226 48h14M226 54h14M226 60h10" stroke="#8a6d3b" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 0;80 124;0 0" dur="7s" repeatCount="indefinite"/></g><text x="200" y="146" fill="#e6edf3" font-size="16" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "camada"
+secao = "linhas"
+titulo = "The mainframe only talks to the layer"
+como = "Tree. Read from top to bottom. Repeated reads stop at the copy."
+alt = "Cloud applications call the integration layer, which splits into a read copy and the mainframe"
+spec = '''{"type": "tree", "title": "", "represents": "mainframe", "tipos": {"app": "Program", "platform": "Façade", "gold": "Reading", "external": "Core system"}, "nodes": [{"id": "a", "label": "Applications", "kind": "app"}, {"id": "b", "label": "Integration layer", "sub": "limit and timeout", "parent": "a", "kind": "platform"}, {"id": "c", "label": "Read copy", "parent": "b", "kind": "gold"}, {"id": "d", "label": "Mainframe", "sub": "accounts", "parent": "b", "kind": "external"}]}'''

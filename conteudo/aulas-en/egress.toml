@@ -1,0 +1,174 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A safe exit denies by default and allows destinations by name. The detail that breaks this defence is how the names are compared."
+imagine = """
+At a warehouse gate, a lorry only leaves if the delivery address is on today's list. The gatekeeper reads the whole address. If they checked only the ending, “Flower Street” would let through “Alley behind Flower Street”.
+
+On a network, this gate is called **egress** control; egress is the traffic that leaves. It exists because a compromised program needs a way out to take the data with it.
+"""
+
+[preveja]
+intro = "Each rule is an exact name or, when it starts with a dot, a domain with all its subdomains. This is the format used in AWS Network Firewall lists."
+codigo = '''
+allowed = ["api.partner.example", ".payments.example"]
+
+def allows(destination):
+    for rule in allowed:
+        if destination == rule.removeprefix("."):
+            return True
+        if rule.startswith(".") and destination.endswith(rule):
+            return True
+    return False
+
+for destination in ["pix.payments.example", "evilpayments.example"]:
+    print(destination, "allowed" if allows(destination) else "blocked")
+'''
+pergunta = "`evilpayments.example` ends with `payments.example`. Is it allowed or blocked?"
+resposta = "Blocked. The rule is `.payments.example`, with the dot. The malicious name ends with `lpayments.example`, with no dot before it. One character separates a subdomain from an impostor."
+
+[rodar]
+intro = "Watch the function reach `return False`. Whatever matches no rule ends up there."
+
+[[linhas]]
+n = 1
+faz = "Writes the list of what may leave."
+porque = "The list says what is permitted. The rest of the world does not need listing."
+[[linhas]]
+n = 3
+faz = "Creates the decision function."
+porque = "A firewall asks this question for every new connection."
+[[linhas]]
+n = 4
+faz = "Goes through each rule."
+porque = "The order does not matter here, because they all allow."
+[[linhas]]
+n = 5
+faz = "Compares the whole name, without the rule's dot."
+porque = "That way the domain itself passes too."
+[[linhas]]
+n = 6
+faz = "Allows it."
+porque = "An exact name is the narrowest rule and the safest one."
+[[linhas]]
+n = 7
+faz = "Checks the ending of the name, with the dot."
+porque = "The dot guarantees it is a subdomain."
+[[linhas]]
+n = 8
+faz = "Allows the subdomain."
+porque = "A wide rule is handy, but it trusts every subdomain."
+[[linhas]]
+n = 9
+faz = "Denies whatever is left."
+porque = "This is deny by default. A forgotten destination shows up as a complaint, not as a leak."
+[[linhas]]
+n = 11
+faz = "Tests a good name and a lookalike."
+porque = "Every allow-list test needs an impostor."
+[[linhas]]
+n = 12
+faz = "Shows the decision."
+porque = "In real life, the line goes to a log with time and source."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, gathered its exit into one firewall per region, with deny by default, a list by domain and a log of everything. The price is charges per hour and per volume, a one-day wait to allow a new destination and care so the central point does not become a bottleneck."
+validade = "It holds for workloads with sensitive data. Review it when the list grows beyond what someone can review each quarter, when legitimate volume calls for a private endpoint, or when clients start hiding the destination name at the start of the connection, which takes away the signal the firewall uses."
+[[arquitetura.opcoes]]
+nome = "Central exit with an allow list"
+ganha = "One list, one log, one team in charge."
+custa = "A critical component, paid by the hour and by the GB."
+motivo = "Chosen: the bank needs to show what leaves and why."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each team with its own exit"
+ganha = "Autonomy and no queue."
+custa = "Dozens of different lists, with no overall view."
+motivo = "Rejected: nobody could answer “who talks to this address?”."
+[[arquitetura.opcoes]]
+nome = "A list of what is forbidden"
+ganha = "Almost nothing breaks on day one."
+custa = "It only catches what is already known, and a new domain costs little to create."
+motivo = "Rejected as the main defence. It works as an extra layer."
+
+[quebre]
+intro = "Someone tidied the rule and removed the dot: “it looks cleaner”."
+codigo = '''
+allowed = ["payments.example"]
+for destination in ["pix.payments.example", "evilpayments.example"]:
+    passes = any(destination.endswith(rule) for rule in allowed)
+    print(destination, passes)
+'''
+ler = """
+Both lines give `True`. The attacker's domain got through, and the log shows “allowed by the payments rule”, which looks normal.
+
+The same mistake appears in regular expressions without a marked start and end, and in rules that look for the name “anywhere” in the text.
+"""
+conserto = '''
+allowed = ["payments.example"]
+for destination in ["pix.payments.example", "evilpayments.example"]:
+    passes = any(destination == r or destination.endswith("." + r) for r in allowed)
+    print(destination, passes)
+'''
+porque = "Compare whole labels: either the name is equal, or there is a dot before it. Keep the impostor as a permanent test, so the next tidy-up does not bring the fault back."
+
+[agora]
+pedido = "In HTTPS, the firewall reads the name the **client announces** at the start of the connection, the SNI. A malicious program can announce an allowed name and connect to another IP. Write a rule that allows only if the name is on the list **and** the IP is one of those DNS returned for that name."
+dica = "Keep in a dictionary the IPs the company's DNS returned for each name."
+solucao = '''
+resolved = {"api.partner.example": ["203.0.113.10"]}
+
+def allows(announced, real_ip):
+    return real_ip in resolved.get(announced, [])
+
+print(allows("api.partner.example", "203.0.113.10"))
+print(allows("api.partner.example", "198.51.100.66"))
+'''
+explica = "The second request is denied: right name, wrong address. AWS Network Firewall offers this validation as an option, and Azure Firewall resolves the name itself in network rules. One limit remains: several sites can share an IP, and whoever controls an allowed destination can still receive data."
+
+[lembrar]
+resumo = "Deny by default, compare the whole name and log everything."
+[[lembrar.perguntas]]
+p = "Why control what leaves if the way in is already protected?"
+r = "Because a break-in can come through a dependency or a password. The greater damage happens when the data leaves."
+[[lembrar.perguntas]]
+p = "What does the SNI prove?"
+r = "Only what the client said. The destination address must be checked too."
+[[lembrar.perguntas]]
+p = "A team asks you to allow all of `.cdn.example`. What do you answer?"
+r = "I ask who controls the subdomains. If any customer can create one, the rule lets strangers through. I ask for the exact name."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Inspection of encrypted content, other protocols, leaks through DNS, latency and NAT port limits."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Stateful domain list rule groups in Network Firewall"
+url = "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
+apoia = "The leading dot as a wildcard, the use of SNI and validation of the resolved IP."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Azure Firewall FQDN filtering in network rules"
+url = "https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules"
+apoia = "The firewall translates the name into addresses with the configured DNS."
+[[fontes]]
+tipo = "cientifica"
+texto = "Scarfone and Hoffman (2009), Guidelines on firewalls and firewall policy"
+url = "https://doi.org/10.6028/nist.sp.800-41r1"
+apoia = "The recommendation to deny by default, for outbound traffic too. DOI 10.6028/nist.sp.800-41r1."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "Only those on the list leave"
+como = "Illustration. The lorry stops at the barrier. The clipboard has two accepted addresses and one refused."
+alt = "Lorry in front of a barrier and a clipboard with bakery and school ticked and a line with no name crossed out"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="204" width="400" height="46" rx="0" fill="#26303c"/><rect x="212" y="18" width="172" height="150" rx="8" fill="#8a5a35"/><rect x="222" y="34" width="152" height="126" rx="4" fill="#f3ead2"/><rect x="272" y="10" width="52" height="20" rx="5" fill="#a9b7c6"/><text x="298" y="56" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">today's drops</text><text x="234" y="84" font-size="15" fill="#1d2630">bakery</text><text x="234" y="112" font-size="15" fill="#1d2630">school</text><text x="234" y="142" font-size="15" fill="#1d2630">no name</text><path d="M342 78l7 8l13-16" fill="none" stroke="#0f7a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M342 106l7 8l13-16" fill="none" stroke="#0f7a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M360 130l12 12M372 130l-12 12" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/><g class="move"><rect x="10" y="120" width="96" height="72" rx="5" fill="#6aaeff"/><rect x="108" y="142" width="48" height="50" rx="6" fill="#c084fc"/><rect x="122" y="150" width="28" height="18" rx="3" fill="#cfe8f5"/><circle cx="36" cy="198" r="13" fill="#0f1419" stroke="#a9b7c6" stroke-width="4"/><circle cx="130" cy="198" r="13" fill="#0f1419" stroke="#a9b7c6" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="-20 0;14 0;14 0;-20 0" dur="6s" repeatCount="indefinite"/></g><rect x="190" y="150" width="12" height="56" rx="0" fill="#a9b7c6"/><rect x="196" y="176" width="190" height="9" rx="4" fill="#fb8b8b"/><rect x="226" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="268" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="310" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="352" y="176" width="18" height="9" rx="0" fill="#e6edf3"/></svg>
+'''
+[[visuais]]
+id = "decisao"
+secao = "quebre"
+titulo = "The default path is to deny"
+como = "Flow. Both endings write to the log. Only one lets traffic out."
+alt = "Flow: outbound request, asks whether there is a rule; yes, allow and log; no, deny and log"
+spec = '''{"title": "", "represents": "firewall", "layout": "flow", "tipos": {"app": "Program", "decision": "Question", "gold": "Exit", "risk": "Barrier"}, "nodes": [{"id": "a", "label": "Outbound request", "kind": "app", "col": 0, "icon": false}, {"id": "b", "label": "Has a rule?", "kind": "decision", "col": 1, "icon": false}, {"id": "c", "label": "Allow and log", "kind": "gold", "col": 2, "icon": false}, {"id": "d", "label": "Deny and log", "kind": "risk", "col": 2, "icon": false}], "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c", "label": "yes"}, {"from": "b", "to": "d", "label": "no"}]}'''

@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em uma rede híbrida, cada domínio tem um único lugar que responde por ele. Os outros encaminham a pergunta para lá, e nunca de volta para quem perguntou."
+imagine = """
+Você entra em uma repartição e pergunta por um documento. O térreo diz: “é com o segundo andar”. O segundo andar diz: “é com o térreo”. As duas pessoas foram educadas e seguiram a regra que receberam. Mesmo assim, você sobe e desce a escada a tarde inteira.
+
+No DNS entre a nuvem e o datacenter, essa escada se chama **laço de encaminhamento**.
+"""
+
+[preveja]
+intro = "O datacenter responde por `banco.example`. A nuvem responde por `nuvem.banco.example`, que é uma parte dele. Cada lado sabe para onde encaminhar o que não é seu."
+codigo = '''
+autoridade = {"nuvem.banco.example": "nuvem", "banco.example": "datacenter"}
+
+def resolver(nome, lugar):
+    servem = [z for z in autoridade if nome.endswith("." + z)]
+    zona = max(servem, key=len)
+    if autoridade[zona] == lugar:
+        return [lugar]
+    return [lugar] + resolver(nome, autoridade[zona])
+
+print(resolver("saldo.banco.example", "nuvem"))
+print(resolver("api.nuvem.banco.example", "datacenter"))
+'''
+pergunta = "`api.nuvem.banco.example` termina com os dois domínios. Quem responde: a nuvem ou o datacenter?"
+resposta = "A nuvem. Quando mais de uma regra serve, vale a mais específica, a de nome mais longo. O caminho impresso é `['datacenter', 'nuvem']`: a pergunta saiu do datacenter e parou no lugar certo."
+
+[rodar]
+intro = "A lista impressa é o caminho da pergunta. Conte quantos lugares cada uma visitou."
+
+[[linhas]]
+n = 1
+faz = "Diz quem responde por cada domínio."
+porque = "É a decisão mais importante do desenho. Cada zona aparece uma vez só."
+[[linhas]]
+n = 3
+faz = "Cria a função que segue a pergunta."
+porque = "`lugar` é onde a pergunta está agora."
+[[linhas]]
+n = 4
+faz = "Junta os domínios que servem para o nome."
+porque = "O ponto evita que `outrobanco.example` caia na regra de `banco.example`."
+[[linhas]]
+n = 5
+faz = "Fica com o mais longo."
+porque = "O Route 53 VPC Resolver faz a mesma escolha quando várias regras servem."
+[[linhas]]
+n = 6
+faz = "Pergunta se este lugar é quem responde."
+porque = "Quem tem a zona responde e para."
+[[linhas]]
+n = 7
+faz = "Termina o caminho."
+porque = "Na rede real, voltaria o endereço."
+[[linhas]]
+n = 8
+faz = "Encaminha para quem responde e soma o caminho."
+porque = "Só há um salto, porque a regra aponta direto para a autoridade."
+[[linhas]]
+n = 10
+faz = "A nuvem pergunta por um nome do datacenter."
+porque = "Na AWS, sai por um endpoint de saída. No Azure, por um endpoint de saída do Private Resolver."
+[[linhas]]
+n = 11
+faz = "O datacenter pergunta por um nome da nuvem."
+porque = "Entra na nuvem por um endpoint de entrada."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, deu um subdomínio próprio à nuvem e manteve o domínio interno no datacenter. Regras nos dois sentidos, iguais nas duas regiões, com endpoints em duas zonas. O preço é operar endpoints cobrados por hora e tratar o DNS como serviço crítico."
+validade = "Vale enquanto houver sistemas nos dois lados. Quando o datacenter fechar, a autoridade de `banco.example` muda de lugar, e essa mudança é um projeto com data, não um ajuste. Reveja também se entrar uma segunda nuvem: ela precisa do seu próprio subdomínio."
+[[arquitetura.opcoes]]
+nome = "Subdomínio da nuvem e regras nos dois sentidos"
+ganha = "Cada nome tem um dono claro."
+custa = "Dois conjuntos de regras para manter iguais."
+motivo = "Escolhida: nenhum nome fica com dois donos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Copiar a zona inteira para a nuvem"
+ganha = "A nuvem responde mesmo se o enlace cair."
+custa = "Duas cópias que divergem com o tempo."
+motivo = "Recusada para a zona toda. Aceita para poucos nomes críticos, com cópia automática."
+[[arquitetura.opcoes]]
+nome = "Mandar toda pergunta ao datacenter"
+ganha = "Uma regra só."
+custa = "Se o enlace cai, a nuvem perde até os nomes dela."
+motivo = "Recusada: cria uma dependência que ninguém pediu."
+
+[quebre]
+intro = "Na migração, alguém pôs na nuvem “o que não conheço vai para o datacenter”, e no datacenter “`nuvem.banco.example` vai para a nuvem”. Faltou criar a zona na nuvem."
+codigo = '''
+encaminha = {"nuvem": "datacenter", "datacenter": "nuvem"}
+lugar = "nuvem"
+visitados = []
+while lugar not in visitados:
+    visitados.append(lugar)
+    lugar = encaminha[lugar]
+raise RuntimeError(f"laço: {visitados + [lugar]}")
+'''
+ler = """
+O programa para sozinho porque guarda os lugares visitados. O erro mostra a volta: `nuvem`, `datacenter`, `nuvem`.
+
+Um servidor DNS não vê esse histórico. A mesma pergunta gira entre os dois até o tempo acabar, e cada cliente que tenta de novo põe mais uma volta no ar. A documentação da AWS alerta para esse laço entre endpoints de saída e de entrada.
+"""
+conserto = '''
+encaminha = {"nuvem": None, "datacenter": "nuvem"}
+lugar = "datacenter"
+visitados = []
+while lugar is not None and lugar not in visitados:
+    visitados.append(lugar)
+    lugar = encaminha[lugar]
+print(visitados)
+'''
+porque = "Para esse domínio, a nuvem agora responde e não encaminha: `None` marca a autoridade. Criar a zona vem antes de criar a regra que aponta para ela."
+
+[agora]
+pedido = "O DNS costuma ser a peça esquecida da recuperação. Compare as regras da região principal com as da região reserva e liste o que falta em cada uma."
+dica = "Monte a lista de todas as regras necessárias e veja, em cada região, quais não estão lá."
+solucao = '''
+necessarias = ["banco.example", "seguro.example"]
+regioes = {"principal": ["banco.example", "seguro.example"], "reserva": ["banco.example"]}
+for nome, regras in regioes.items():
+    faltam = [r for r in necessarias if r not in regras]
+    print(nome, "ok" if not faltam else f"Falta: {faltam}")
+'''
+explica = "A região reserva não sabe resolver `seguro.example`. Sem este teste, a descoberta viria no dia do desastre, com a aplicação de pé e sem achar ninguém. O resolvedor da AWS é regional: cada região precisa das suas regras."
+
+[lembrar]
+resumo = "Um dono por domínio, e nenhuma regra que volte para quem perguntou."
+[[lembrar.perguntas]]
+p = "Duas regras servem para um nome. Qual vale?"
+r = "A mais específica."
+[[lembrar.perguntas]]
+p = "Endpoint de entrada e de saída: qual é qual?"
+r = "Entrada: o datacenter pergunta à nuvem. Saída: a nuvem pergunta ao datacenter."
+[[lembrar.perguntas]]
+p = "Como se evita um laço?"
+r = "Cada zona com uma autoridade só, e a zona criada antes da regra. Um teste segue a pergunta e falha se um lugar se repete."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Cache, prazo de validade, várias respostas por nome, DNSSEC e a perda de pacotes no enlace."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Route 53 VPC Resolver (em inglês)"
+url = "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+apoia = "Endpoints de entrada e saída e regras de encaminhamento. O nome atual do serviço, lido em 26/12/2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Azure DNS Private Resolver (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+apoia = "O mesmo desenho no Azure, sem máquina de DNS própria."
+[[fontes]]
+tipo = "cientifica"
+texto = "Moura, Castro e Heidemann (2021), TsuNAME"
+url = "https://doi.org/10.1145/3487552.3487824"
+apoia = "Dependências circulares no DNS multiplicam as perguntas e já aumentaram em 50% o tráfego de um domínio de país. É um laço de registros, parente do laço de encaminhamento desta aula. DOI 10.1145/3487552.3487824."
+
+[[visuais]]
+id = "escada"
+secao = "imagine"
+titulo = "Cada andar manda para o outro"
+como = "Ilustração. O ponto amarelo sobe e desce sem parar."
+alt = "Prédio de dois andares com uma pessoa em cada balcão. Cada uma aponta para o outro andar, e um ponto percorre a escada em círculo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="30" y="14" width="340" height="236" rx="6" fill="#1b2735" stroke="#a9b7c6" stroke-width="3"/><rect x="30" y="126" width="340" height="8" rx="0" fill="#a9b7c6"/><rect x="56" y="92" width="96" height="34" rx="4" fill="#8a5a35"/><rect x="56" y="212" width="96" height="34" rx="4" fill="#8a5a35"/><g><path d="M80 110c0-28 10-38 24-38s24 10 24 38z" fill="#34d399"/><circle cx="104" cy="52" r="17" fill="#5d3a26"/><path d="M86 50c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><rect x="56" y="96" width="96" height="30" rx="4" fill="#8a5a35"/><g><path d="M80 230c0-28 10-38 24-38s24 10 24 38z" fill="#f472b6"/><circle cx="104" cy="172" r="17" fill="#c98d63"/><path d="M86 170c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#7a4a21"/></g><rect x="56" y="216" width="96" height="30" rx="4" fill="#8a5a35"/><text x="180" y="60" fill="#34d399" font-size="15" font-weight="700">é com o térreo</text><text x="180" y="162" fill="#f472b6" font-size="15" font-weight="700">é com o 2º andar</text><path d="M196 246h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M196 238 L356 126 L356 96 L170 96 L170 216 L196 238"/></circle></svg>
+'''
+[[visuais]]
+id = "rota"
+secao = "linhas"
+titulo = "Cada pergunta para em quem responde"
+como = "As setas mostram o encaminhamento. Nenhuma pergunta volta para o lado de onde saiu."
+alt = "Nuvem, dona de nuvem.banco.example, e datacenter, dono de banco.example, com uma seta de encaminhamento em cada sentido"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M96 40a28 28 0 0 1 54-10a24 24 0 0 1 36 20a18 18 0 0 1-4 36H92a23 23 0 0 1 4-46z" fill="#16304f" stroke="#6aaeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="138" y="72" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Nuvem</text><rect x="230" y="24" width="130" height="64" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="295.0" y="62.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Datacenter</text><text x="120" y="112" fill="#6aaeff" font-size="15" text-anchor="middle">nuvem.banco.example</text><text x="298" y="112" fill="#facc15" font-size="15" text-anchor="middle">banco.example</text><path d="M60 150 L330 150" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M333.0 150.0 L321.0 156.0 L321.0 144.0 Z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 150 L330 150"/></circle><text x="196" y="140" fill="#e6edf3" font-size="15" text-anchor="middle">saldo.banco.example</text><path d="M340 206 L70 206" fill="none" stroke="#facc15" stroke-width="3"/><path d="M67.0 206.0 L79.0 200.0 L79.0 212.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M340 206 L70 206"/></circle><text x="206" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">api.nuvem.banco.example</text></svg>
+'''

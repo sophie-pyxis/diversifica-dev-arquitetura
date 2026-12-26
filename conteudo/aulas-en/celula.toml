@@ -1,0 +1,166 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Instead of one large system for everyone, several small identical ones, each with its share of the customers. A failure stops one cell, not the whole service."
+imagine = """
+A school takes 400 children on a trip. With a single train, a breakdown leaves all 400 stranded. With ten coaches, a breakdown delays 40, and the others carry on.
+
+For this to work, each coach needs its own driver, its own fuel and its own list. If the ten share one driver, that is ten coaches standing still.
+"""
+
+[preveja]
+intro = "The program spreads 1,000 customers across the cells with a **hash**, a calculation that turns a name into a number that is always the same and well spread. Then it takes cell 0 down."
+codigo = '''
+from hashlib import sha256
+
+def cell(customer, total):
+    number = int(sha256(str(customer).encode()).hexdigest(), 16)
+    return number % total
+
+for total in [1, 4, 20]:
+    affected = sum(cell(c, total) == 0 for c in range(1000))
+    print(f"{total} cells: {affected} of 1000 customers")
+'''
+pergunta = "With 20 cells, does losing one affect about 5, 50 or 200 customers?"
+resposta = "Close to 50: in the run, 49. That is 1 in 20, or 5%. The number is not exact because the hash spreads evenly only on average."
+
+[rodar]
+intro = "Compare the three lines. The failure is the same, and its reach changes."
+
+[[linhas]]
+n = 1
+faz = "Brings in the hash function."
+porque = "Python's own `hash()` changes on every run for text. SHA-256 does not."
+[[linhas]]
+n = 3
+faz = "Creates the router."
+porque = "It only answers “which cell?”. The less it does, the less it breaks."
+[[linhas]]
+n = 4
+faz = "Turns the customer into a large number."
+porque = "The same customer always gives the same number."
+[[linhas]]
+n = 5
+faz = "Keeps the remainder of the division."
+porque = "The remainder goes from 0 to the total minus 1: that is the cell number."
+[[linhas]]
+n = 7
+faz = "Tests three designs."
+porque = "One cell is the usual single system."
+[[linhas]]
+n = 8
+faz = "Counts who lives in cell 0."
+porque = "These are the people who feel the outage. This is called the blast radius."
+[[linhas]]
+n = 9
+faz = "Shows the reach of the failure."
+porque = "This is the number that justifies the cost of the cells."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, split payments into 20 cells by account, each with its own queue, application and database. A new version goes into one cell at a time. The price is the fixed cost repeated 20 times, plus a router that becomes a critical part."
+validade = "It holds for high volume and operations that fit within one account. A transfer between accounts in different cells needs a step across cells, and that takes design effort. For a small service, several zones and a good pipeline protect more for less."
+[[arquitetura.opcoes]]
+nome = "Twenty cells by account"
+ganha = "Failures and bad releases reach about 5% of customers."
+custa = "Repeated fixed cost, and automation becomes mandatory."
+motivo = "Chosen: one minute down for everyone has already cost more."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One large system in three zones"
+ganha = "One thing to run."
+custa = "Protects against losing a zone, but not against a bug, which hits everyone."
+motivo = "Rejected for payments, kept for smaller services."
+[[arquitetura.opcoes]]
+nome = "One cell per customer"
+ganha = "Maximum isolation."
+custa = "Millions of copies."
+motivo = "Rejected: it only makes sense for a few very large customers."
+
+[quebre]
+intro = "The 4 cells are full. The team creates a fifth and changes the total from 4 to 5 in the router."
+codigo = '''
+from hashlib import sha256
+
+def cell(customer, total):
+    return int(sha256(str(customer).encode()).hexdigest(), 16) % total
+
+moved = sum(cell(c, 4) != cell(c, 5) for c in range(1000))
+print(moved, "accounts change cell")
+'''
+ler = """
+805 out of 1,000. The remainder changes for almost everyone when the divisor changes. Every account that changes cell must have its data moved, and whoever arrives before the data finds an empty balance.
+
+Growing should move about a fifth of the customers.
+"""
+conserto = '''
+from hashlib import sha256
+
+def slot(customer):
+    return int(sha256(str(customer).encode()).hexdigest(), 16) % 60
+
+mapping = {f: f % 4 for f in range(60)}
+new_mapping = mapping | {f: 4 for f in range(0, 60, 5)}
+moved = sum(mapping[slot(c)] != new_mapping[slot(c)] for c in range(1000))
+print(moved, "accounts change cell")
+'''
+porque = "The hash now leads to one of 60 fixed slots, and a table says which cell each slot lives in. The new cell received 12 slots, and only their accounts move: 193. The table also lets you place a large customer alone."
+
+[agora]
+pedido = "Cells cost money. Suppose a fixed cost of 3 per cell and 0.01 per customer, with 2,000 customers. For 1, 5, 20 and 100 cells, show the share of customers hit by a failure and the total cost."
+dica = "The share hit is `100 / cells`. The cost is `cells * 3 + 2000 * 0.01`."
+solucao = '''
+for cells in [1, 5, 20, 100]:
+    affected = 100 / cells
+    cost = cells * 3 + 2000 * 0.01
+    print(f"{cells} cells: {affected:.0f}% affected, cost {cost:.0f}")
+'''
+explica = "From 1 to 5 cells, the reach falls 80 points and the cost rises 12. From 20 to 100, it falls only 4 more and the cost rises 240. There is a point where more cells buy little. It depends on your fixed cost."
+
+[lembrar]
+resumo = "Divide the customers, not only the machines, and leave nothing shared between the parts."
+[[lembrar.perguntas]]
+p = "Is a cell the same as a zone?"
+r = "No. A zone protects against the building. A cell protects against the bug, the bad data and the bad release. The two combine."
+[[lembrar.perguntas]]
+p = "Why must the router be thin?"
+r = "Because everyone goes through it. Business rules there create a place where one failure hits every cell."
+[[lembrar.perguntas]]
+p = "What breaks a cell-based architecture without anyone noticing?"
+r = "A shared dependency: the same database, the same queue, the same release pushed to all of them at once."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Customers of different sizes, moving data between cells and operations across two cells."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brooker and others (2020), Millions of Tiny Databases"
+url = "https://www.usenix.org/conference/nsdi20/presentation/brooker"
+apoia = "An AWS configuration database split into many small cells to reduce the reach of a failure."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What is a cell-based architecture"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
+apoia = "Independent cells with no shared state, and the thinnest possible layer in front."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Cell routing"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-routing.html"
+apoia = "Hashing, mapping tables and keeping business rules out of the router."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "One stops, the others carry on"
+como = "Illustration. Four coaches on the same trip. The red one has stopped. The others keep going."
+alt = "Four coaches in four lanes. The second is stopped with a warning triangle, and the other three are moving"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="0" width="400" height="260" rx="0" fill="#222b36"/><path d="M0 65h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><path d="M0 130h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><path d="M0 195h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><g class="move"><rect x="30" y="10" width="120" height="40" rx="8" fill="#34d399"/><rect x="40" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="62" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="84" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="106" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="128" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="56" cy="51" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="124" cy="51" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;220 0;0 0" dur="6s" repeatCount="indefinite"/></g><rect x="130" y="75" width="120" height="40" rx="8" fill="#fb8b8b"/><rect x="140" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="162" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="184" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="206" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="228" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="156" cy="116" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="224" cy="116" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><g class="move"><rect x="20" y="140" width="120" height="40" rx="8" fill="#6aaeff"/><rect x="30" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="52" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="74" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="96" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="118" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="46" cy="181" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="114" cy="181" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;230 0;0 0" dur="7s" repeatCount="indefinite"/></g><g class="move"><rect x="40" y="205" width="120" height="40" rx="8" fill="#facc15"/><rect x="50" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="72" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="94" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="116" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="138" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="66" cy="246" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="134" cy="246" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;210 0;0 0" dur="5.4s" repeatCount="indefinite"/></g><path d="M282 110l16-28 16 28z" fill="#0f1419" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="298" y="107" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">!</text></svg>
+'''
+[[visuais]]
+id = "roteador"
+secao = "linhas"
+titulo = "The router chooses, the cell does everything"
+como = "The dots go to the cells that are up. Cell 3 failed, and only its customers stop."
+alt = "A router at the top connected to four cells, each with queue, app and database. Cell 3 has failed"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="100" y="14" width="200" height="58" rx="9" fill="#33244d" stroke="#c084fc" stroke-width="2.5"/><text x="200.0" y="40.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">router</text><text x="200.0" y="60.0" fill="#a9b7c6" font-size="15" text-anchor="middle">it only picks the cell</text><path d="M200 76 L52 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M49.1 124.9 L58.7 115.5 L62.4 126.9 Z" fill="#34d399"/><path d="M200 76 L150 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M147.8 126.1 L152.3 113.4 L160.6 122.1 Z" fill="#34d399"/><path d="M200 76 L248 124" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M250.1 126.1 L237.4 121.9 L245.9 113.4 Z" fill="#fb8b8b"/><path d="M200 76 L346 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M348.8 124.9 L335.6 126.9 L339.3 115.5 Z" fill="#34d399"/><rect x="6" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="51.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cell 1</text><rect x="104" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="149.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cell 2</text><rect x="206" y="130" width="90" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="251.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cell 3</text><rect x="304" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="349.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cell 4</text><path d="M244 181l14 14M258 181l-14 14" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M200 76 L51 128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 76 L149 128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.3s" repeatCount="indefinite" path="M200 76 L349 128"/></circle><text x="251" y="224" fill="#fb8b8b" font-size="15" text-anchor="middle">fault here</text><text x="200" y="250" fill="#a9b7c6" font-size="15" text-anchor="middle">queue, app, database</text></svg>
+'''

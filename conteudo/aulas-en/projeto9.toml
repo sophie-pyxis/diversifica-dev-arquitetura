@@ -1,0 +1,251 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The project brings the whole level together on one computer: three layers in Delta, a rule that stops you publishing a number that does not add up, access to the minimum and a record that lets you redo the sum."
+imagine = """
+Before building a bridge, the team makes a scale model. It cannot carry a lorry. But it shows whether the pieces fit, where the load travels and what happens when a support is missing.
+
+This project is the scale model of a credit risk platform. Banco Alfa is fictional, and so are the contracts.
+"""
+
+[preveja]
+intro = """
+The business question is: **how much is the bank owed by segment, and how much of it is more than 90 days overdue?** It is a summed view of the portfolio. The project scores nobody and decides nobody's credit.
+
+Delta is real, with the `deltalake` package. DuckDB plays the engine, in place of Spark, so that it runs without Java; the queries are ordinary SQL and can be taken to `spark.sql`, with testing. No document, name or income goes into the load: only a contract code. A code that still points to someone is still personal data.
+"""
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def read(layer):
+    return DeltaTable(f"lake/{layer}").to_pyarrow_table(engine="datafusion")
+
+bronze = pa.table({
+    "contract": ["c1", "c2", "c3", "c3", "c4"],
+    "segment": ["home", "car", "home", "home", "car"],
+    "balance": [500, 200, 300, 300, 100],
+    "days_late": [0, 120, 95, 95, 10],
+})
+write_deltalake("lake/bronze", bronze)
+source = read("bronze")
+write_deltalake("lake/silver", duckdb.sql("SELECT DISTINCT * FROM source ORDER BY contract").to_arrow_table())
+silver = read("silver")
+rule = "SELECT segment, sum(balance)::INT AS total, sum(CASE WHEN days_late > 90 THEN balance ELSE 0 END)::INT AS overdue"
+gold = duckdb.sql(f"{rule} FROM silver GROUP BY segment ORDER BY segment").to_arrow_table()
+write_deltalake("lake/gold", gold)
+print(gold.to_pylist())
+'''
+pergunta = "Contract `c3` arrived twice, with 300 on each row. Is the total for the home segment 800 or 1,100?"
+resposta = "It is 800. `DISTINCT` removed the identical row in silver. Of that total, 300 is more than 90 days overdue. In the car segment, it is 300 in total and 200 overdue."
+
+[rodar]
+intro = "Follow contract `c3` through the three layers. Two rows in bronze, one in silver, and none in gold: there are only sums there."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB, the query engine."
+porque = "On a larger platform, this role would belong to Spark."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow."
+porque = "It carries the tables between the engine and Delta."
+[[linhas]]
+n = 3
+faz = "Brings in reading and writing in Delta."
+porque = "Each layer gets a log, versions and all-or-nothing writes."
+[[linhas]]
+n = 5
+faz = "Creates the function that reads a layer."
+porque = "The path is written in one place only."
+[[linhas]]
+n = 6
+faz = "Opens the current version and returns the table."
+porque = "It goes through the log, not the list of files in the folder."
+[[linhas]]
+n = 8
+faz = "Starts the load as it came from the source."
+porque = "Bronze keeps what arrived, defects and all. It is the evidence."
+[[linhas]]
+n = 9
+faz = "Brings in the contract codes."
+porque = "`c3` is repeated: the source sent the row twice."
+[[linhas]]
+n = 10
+faz = "Brings in the segment."
+porque = "It is the grain of the final report."
+[[linhas]]
+n = 11
+faz = "Brings in the balance owed."
+porque = "Whole, invented amounts."
+[[linhas]]
+n = 12
+faz = "Brings in the days late."
+porque = "The 90-day cut is a parameter of this lesson. In a bank, the definition comes from regulation and risk policy."
+[[linhas]]
+n = 14
+faz = "Writes bronze."
+porque = "If anyone doubts the result, it can be redone from here."
+[[linhas]]
+n = 15
+faz = "Reads bronze back."
+porque = "The next layer starts from what was written, not from memory."
+[[linhas]]
+n = 16
+faz = "Removes identical rows and writes silver."
+porque = "It works only for exact repetition. If the balance differed, you would have to decide which one counts."
+[[linhas]]
+n = 17
+faz = "Reads silver."
+porque = "One contract per row from here on."
+[[linhas]]
+n = 18
+faz = "Keeps the report rule in ordinary SQL."
+porque = "It is the part that carries over best if the engine changes. `::INT` keeps the sum as a whole number."
+[[linhas]]
+n = 19
+faz = "Adds up by segment, in order."
+porque = "Gold answers the business question and carries no contracts."
+[[linhas]]
+n = 20
+faz = "Writes gold."
+porque = "It is the only layer the dashboard should read."
+[[linhas]]
+n = 21
+faz = "Shows the result."
+porque = "Two segments, two totals, two overdue amounts."
+
+[arquitetura]
+decisao = "Banco Alfa starts with a local scale model: Delta for the layers, DuckDB as the engine, publication blocked by a check against the accounts. The price is a ceiling on volume and no real access control: whoever opens the folder reads everything. That is why it uses invented data only."
+validade = "The model is good for agreeing on rules and testing the design. Before any real data comes in, replace the folder with storage that has permissions, auditing, a key and a network, and ask the questions of the security lesson again. The engine changes when the load no longer finishes on time on one machine."
+[[arquitetura.opcoes]]
+nome = "Local model with Delta and DuckDB"
+ganha = "Almost no cost, results in seconds and rules in ordinary SQL."
+custa = "A single machine and no access control."
+motivo = "Chosen: today's doubt is about the rule, not the volume."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Local Spark"
+ganha = "The same code works later on a cluster."
+custa = "Java, more memory and a longer start."
+motivo = "Turned down as a start. It is the next step for anyone who wants to practise the Spark lessons."
+[[arquitetura.opcoes]]
+nome = "A managed platform from day one"
+ganha = "Access, lineage and auditing ready."
+custa = "A contract, a supplier assessment and a monthly cost before the rule exists."
+motivo = "Turned down for now: the assessment comes after knowing what will be stored."
+
+[quebre]
+intro = "Someone skipped silver and added up straight from bronze. This time there is a gate: the risk total has to match the accounts, which say 1,100."
+codigo = '''
+rows = [("c1", 500), ("c2", 200), ("c3", 300), ("c3", 300), ("c4", 100)]
+accounts = 1100
+risk = sum(balance for _, balance in rows)
+difference = risk - accounts
+if difference != 0:
+    raise ValueError(f"do not publish: difference of {difference} from the accounts")
+print("Published:", risk)
+'''
+ler = "The gate stopped the publication: the difference is 300, the same amount as the repeated contract. Without it, the report would go out with 1,400 and nobody would notice today."
+conserto = '''
+rows = [("c1", 500), ("c2", 200), ("c3", 300), ("c3", 300), ("c4", 100)]
+accounts = 1100
+risk = sum(balance for _, balance in sorted(set(rows)))
+difference = risk - accounts
+if difference != 0:
+    raise ValueError(f"do not publish: difference of {difference} from the accounts")
+print("Published:", risk)
+'''
+porque = "Fix the cause and keep the gate. The temptation is to accept “a small difference” to publish on time. If there is a tolerance, it is written beforehand, has an owner and appears in the report. And equal totals do not prove everything: two opposite errors can cancel out."
+
+[agora]
+pedido = """
+Finish the delivery. Publish gold with two protections. First: a segment with fewer than 3 contracts does not go out on its own, because a total for a single person reveals that person. Put those cases together as “others”. Second: write the **evidence** beside it, with the version of silver, the rows read, the total and the difference from the accounts.
+
+Use the table in the hint. Then, for your portfolio, write one page: the question, the design, the limits and what would change with real data.
+"""
+dica = "Contracts: home 500, 300 and 200; car 200 and 100; boat 50. Total of 1,350. In SQL, count by segment in a CTE and swap the name with `CASE`. Check that “others” has at least 3 too."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+segments = ["home", "home", "home", "car", "car", "boat"]
+write_deltalake("lake/silver", pa.table({"segment": segments, "balance": [500, 300, 200, 200, 100, 50]}))
+table = DeltaTable("lake/silver")
+silver = table.to_pyarrow_table(engine="datafusion")
+gold = duckdb.sql("""
+    WITH counts AS (SELECT segment, count(*) AS n FROM silver GROUP BY segment)
+    SELECT CASE WHEN c.n < 3 THEN 'others' ELSE s.segment END AS grouping_name,
+           count(*) AS contracts, sum(s.balance) AS total
+    FROM silver AS s JOIN counts AS c ON c.segment = s.segment
+    GROUP BY grouping_name ORDER BY grouping_name
+""").fetchall()
+total = sum(row[2] for row in gold)
+print(gold)
+print("Does every group have 3 or more?", all(row[1] >= 3 for row in gold))
+print({"silver_version": table.version(), "rows": silver.num_rows, "total": total, "difference": total - 1350})
+'''
+explica = "Car and boat became “others”, with 3 contracts and 350. The evidence says which version of silver the number came from, and with it the sum can be redone while that version exists. The minimum of 3 is a parameter of the lesson: grouping helps to hide people but does not guarantee anonymity, because someone can cross-check reports. In a bank, the privacy team sets the minimum."
+
+[lembrar]
+resumo = "Keep what arrived, clean it by rule, publish only what adds up and record how to redo it."
+[[lembrar.perguntas]]
+p = "What does the scale model really reproduce, and what does it not?"
+r = "It reproduces the layers, the Delta log, the rule and the check. It does not reproduce distributed processing, permissions, auditing, network, cost or several people writing at the same time."
+[[lembrar.perguntas]]
+p = "Does replacing the name with a code take the contract out of the LGPD?"
+r = "No, if someone can still link the code to the person with reasonable effort. Brazil's data protection law leaves out only anonymised data, which cannot be reversed that way."
+[[lembrar.perguntas]]
+p = "The board asks to use this data to turn down credit applications. What do you answer?"
+r = "That it was made to add up the portfolio, for another purpose. Deciding about people requires a legal basis, tests for error and unfair treatment, explanation and review. In Brazil, article 20 of the LGPD gives the person the right to ask for a review of a decision that is automated only, including credit decisions."
+[[lembrar.perguntas]]
+p = "Why compare with the accounts, if the risk calculation is right?"
+r = "Because they are two independent counts of the same portfolio. The difference shows a row that is repeated, missing or from another date before the number reaches the people who decide."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2013), Principles for effective risk data aggregation and risk reporting, BCBS 239"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "The international principles for aggregating and reporting risk data in banks, which inspire the check against the accounts."
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018 (LGPD), articles 6, 12 and 20, Brazil's data protection law, in Portuguese"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Purpose and necessity, anonymised data and review of automated decisions."
+[[fontes]]
+tipo = "norma"
+texto = "McCallister, Grance and Scarfone (2010), Guide to protecting the confidentiality of Personally Identifiable Information (PII), NIST SP 800-122"
+url = "https://doi.org/10.6028/NIST.SP.800-122"
+apoia = "Guidance on identifying personal data and protecting it. DOI 10.6028/NIST.SP.800-122."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation of delta-rs, the deltalake package"
+url = "https://delta-io.github.io/delta-rs/latest/"
+apoia = "The package that writes and reads Delta without Spark."
+
+[[visuais]]
+id = "maquete"
+secao = "imagine"
+titulo = "The model tests the fit, not the weight"
+como = "Illustration. The table holds a small bridge with three supports: bronze, silver and gold. The dot is a contract crossing."
+alt = "A miniature bridge on a table, with three coloured pillars and a ruler beside it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="196" width="372" height="16" rx="3" fill="#8a5a35"/><path d="M40 212v32M360 212v32" stroke="#8a5a35" stroke-width="12"/><path d="M40 190q80-14 160 0t160 0v6H40z" fill="#2563eb"/><rect x="82" y="112" width="26" height="80" fill="#b97a4a"/><rect x="187" y="112" width="26" height="80" fill="#cbd5e1"/><rect x="292" y="112" width="26" height="80" fill="#facc15"/><rect x="34" y="98" width="332" height="14" fill="#e6edf3"/><path d="M40 98Q95 30 200 90Q305 30 360 98" fill="none" stroke="#f472b6" stroke-width="5"/><path d="M95 98V62M130 98V62M165 98V74M235 98V74M270 98V62M305 98V62" stroke="#f472b6" stroke-width="2"/><circle class="pulso" r="7" fill="#34d399"><animateMotion dur="4s" repeatCount="indefinite" path="M44 90H356"/></circle><text x="95" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">bronze</text><text x="200" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">silver</text><text x="305" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">gold</text><text x="200" y="24" fill="#a9b7c6" font-size="16" text-anchor="middle">scale model</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "The contract becomes a sum along the way"
+como = "Follow from top to bottom. On the right, who may read each layer on a platform with permissions. The model does not enforce this."
+alt = "Bronze with 5 rows, read by engineering; silver with 4, read by risk; the accounts gate; gold with 2 rows, read by the dashboard"
+svg = '''
+<svg viewBox="0 0 400 380" font-family="system-ui"><rect width="400" height="380" fill="#0f1419"/><rect x="16" y="12" width="170" height="62" rx="9" fill="#17202c" stroke="#b97a4a" stroke-width="2"/><text x="101" y="39" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Bronze</text><text x="101" y="59" fill="#a9b7c6" font-size="15" text-anchor="middle">5 rows</text><rect x="16" y="110" width="170" height="62" rx="9" fill="#17202c" stroke="#cbd5e1" stroke-width="2"/><text x="101" y="137" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Silver</text><text x="101" y="157" fill="#a9b7c6" font-size="15" text-anchor="middle">4 contracts</text><rect x="16" y="306" width="170" height="62" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="101" y="333" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Gold</text><text x="101" y="353" fill="#a9b7c6" font-size="15" text-anchor="middle">2 segments</text><path d="M101 206l66 32-66 32-66-32z" fill="#221a33" stroke="#c084fc" stroke-width="2"/><text x="101" y="244" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">adds up?</text><path d="M101 74L101 108" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 108L95 97L107 97z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 74L101 108"/></circle><path d="M101 172L101 204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 204L95 193L107 193z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 172L101 204"/></circle><path d="M101 270L101 304" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 304L95 293L107 293z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 270L101 304"/></circle><path d="M169 238L222 238" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M222 238L211 244L211 232z" fill="#fb8b8b"/><text x="230" y="243" fill="#fb8b8b" font-size="16" text-anchor="start" font-weight="700">no: stop</text><text x="114" y="294" fill="#34d399" font-size="15" text-anchor="start">yes</text><text x="210" y="48" fill="#a9b7c6" font-size="16" text-anchor="start">engineering reads</text><text x="210" y="146" fill="#a9b7c6" font-size="16" text-anchor="start">risk team reads</text><text x="210" y="342" fill="#a9b7c6" font-size="16" text-anchor="start">dashboard reads</text></svg>
+'''
+[[visuais]]
+id = "vencido"
+secao = "lembrar"
+titulo = "Car has a smaller portfolio and more arrears"
+como = "Stacked bars, in invented amounts. The upper part is more than 90 days overdue; the full height is the total. Compare the proportion."
+alt = "Home: total 800, overdue 300. Car: total 300, overdue 200"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"portfolio by segment","x":["Home","Car"],"series":[{"name":"Up to 90 days","values":[500,100]},{"name":"Overdue","values":[300,200]}]}'''

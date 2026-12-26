@@ -1,0 +1,158 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma política de computação recusa o pedido caro antes que ele gaste. Ela limita tamanho e tempo parado e exige a etiqueta que diz quem paga."
+imagine = """
+No almoxarifado de uma oficina, ninguém leva uma ferramenta sem preencher a ficha: nome do setor, prazo de devolução, tamanho da peça. Se falta um campo, o balcão devolve a ficha na hora.
+
+É mais barato corrigir a ficha do que procurar a furadeira três meses depois. A política faz esse balcão para as máquinas da nuvem.
+"""
+
+[preveja]
+intro = "O formato imita as regras de uma política real: `range` limita um número e `allowlist` aceita só valores de uma lista. `dbus_per_hour` é o teto de consumo por hora. A função é um modelo nosso; no produto, a própria plataforma faz a conferência."
+codigo = '''
+politica = {
+    "autotermination_minutes": {"type": "range", "minValue": 10, "maxValue": 60},
+    "dbus_per_hour": {"type": "range", "maxValue": 20},
+    "custom_tags.area": {"type": "allowlist", "values": ["credito", "cartoes"]},
+}
+
+def aceita(regra, valor):
+    if regra["type"] == "allowlist":
+        return valor in regra["values"]
+    return regra.get("minValue", 0) <= valor <= regra["maxValue"]
+
+pedido = {"autotermination_minutes": 30, "dbus_per_hour": 32, "custom_tags.area": "crédito"}
+recusas = [campo for campo, regra in politica.items() if not aceita(regra, pedido[campo])]
+print("Criado" if not recusas else f"Recusado por {recusas}")
+'''
+pergunta = "O pedido pede 32 DBUs por hora e a etiqueta `crédito`, com acento. Quantos campos recusam: 1, 2 ou 3?"
+resposta = "Dois: o consumo passa de 20, e `crédito` não é igual a `credito`. Parece rigor demais, mas duas grafias viram duas áreas no relatório de custo."
+
+[rodar]
+intro = "Compare cada campo do pedido com a regra de mesmo nome. O tempo de parada está certo; os outros dois não."
+
+[[linhas]]
+n = 1
+faz = "Começa a política."
+porque = "Ela é um arquivo: pode ser revisada e versionada."
+[[linhas]]
+n = 2
+faz = "Exige desligar sozinha entre 10 e 60 minutos sem uso."
+porque = "O mínimo é tão importante quanto o máximo. Você vai ver por quê adiante."
+[[linhas]]
+n = 3
+faz = "Limita o consumo a 20 DBUs por hora."
+porque = "É o teto do custo de cada recurso, mesmo que alguém esqueça dele."
+[[linhas]]
+n = 4
+faz = "Aceita só duas áreas na etiqueta."
+porque = "Uma lista fechada evita “credito”, “Crédito” e “CRED” no mesmo relatório."
+[[linhas]]
+n = 7
+faz = "Cria a função que aplica uma regra a um valor."
+porque = "A mesma função serve para todos os campos."
+[[linhas]]
+n = 8
+faz = "Descobre se a regra é uma lista."
+porque = "Cada tipo de regra tem o próprio teste."
+[[linhas]]
+n = 9
+faz = "Confere se o valor está na lista."
+porque = "A comparação é exata, letra por letra."
+[[linhas]]
+n = 10
+faz = "Confere se o número está entre o mínimo e o máximo."
+porque = "Sem mínimo escrito, o modelo aceita a partir de zero."
+[[linhas]]
+n = 12
+faz = "Descreve o que a pessoa quer criar."
+porque = "O pedido existe antes da máquina. É a hora barata de dizer não."
+[[linhas]]
+n = 13
+faz = "Junta os campos que falharam."
+porque = "Mostrar todos de uma vez evita três idas ao balcão."
+[[linhas]]
+n = 14
+faz = "Mostra a decisão e o motivo."
+porque = "Uma recusa sem motivo vira um pedido de exceção."
+
+[quebre]
+intro = "Outra política escreveu só o máximo do tempo de parada. Na plataforma, o valor 0 tem um significado especial: nunca desligar."
+codigo = '''
+regra = {"type": "range", "maxValue": 60}
+for minutos in [30, 90, 0]:
+    aceito = regra.get("minValue", 0) <= minutos <= regra["maxValue"]
+    efeito = "nunca desliga" if minutos == 0 else f"desliga após {minutos} min"
+    print(f"{efeito}: {'aceito' if aceito else 'recusado'}")
+'''
+ler = "A última linha diz `nunca desliga: aceito`. A regra criada para impedir máquina esquecida deixou passar justamente ela, porque zero é menor que 60."
+conserto = '''
+regra = {"type": "range", "minValue": 10, "maxValue": 60}
+for minutos in [30, 90, 0]:
+    aceito = regra.get("minValue", 0) <= minutos <= regra["maxValue"]
+    efeito = "nunca desliga" if minutos == 0 else f"desliga após {minutos} min"
+    print(f"{efeito}: {'aceito' if aceito else 'recusado'}")
+'''
+porque = "Antes de limitar um número, procure na documentação o valor que significa “desligado” ou “sem limite”. E teste a política com o pedido que ela deve recusar, e não só com o que deve aceitar."
+
+[agora]
+pedido = "A política ficou mais dura hoje, mas mudar a regra não altera, por padrão, o que já existe. Encontre os recursos antigos que não cumprem a regra nova e calcule que parte do gasto do mês tem etiqueta de área. Os valores são inventados."
+dica = "A cobertura é a soma do gasto com etiqueta dividida pelo gasto total. Contar recursos daria outro número, e enganaria."
+solucao = '''
+recursos = [
+    {"nome": "carga-diaria", "parada": 30, "area": "credito", "gasto": 900},
+    {"nome": "teste-antigo", "parada": 0, "area": None, "gasto": 600},
+    {"nome": "painel", "parada": 45, "area": "cartoes", "gasto": 500},
+]
+fora = [r["nome"] for r in recursos if not 10 <= r["parada"] <= 60 or r["area"] is None]
+com_etiqueta = sum(r["gasto"] for r in recursos if r["area"])
+total = sum(r["gasto"] for r in recursos)
+print(f"Fora da regra: {fora}")
+print(f"Gasto com etiqueta: {com_etiqueta / total:.0%}")
+'''
+explica = "Um recurso em três está fora, e ele leva 30% do gasto. Depois de mudar uma política, alguém precisa mandar aplicá-la ao que já existe. Etiqueta também não é lugar de dado pessoal: a documentação avisa que ela é guardada em texto aberto."
+
+[lembrar]
+resumo = "Limite antes de criar, exija a etiqueta e confira o que nasceu antes da regra."
+[[lembrar.perguntas]]
+p = "O que é um controle preventivo de custo? E um que só detecta?"
+r = "A política impede a criação. O alerta de orçamento avisa depois do gasto. Os dois fazem falta."
+[[lembrar.perguntas]]
+p = "Você editou a política. O que acontece com as máquinas criadas ontem?"
+r = "Por padrão, nada. É preciso impor a conformidade, de forma manual ou com a aplicação automática, que estava em beta em dezembro de 2026."
+[[lembrar.perguntas]]
+p = "Por que medir a cobertura de etiquetas em dinheiro?"
+r = "Porque um único recurso sem dono pode ser o mais caro. Contar itens esconderia isso."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: políticas de computação clássica, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/admin/clusters/policies"
+apoia = "O que uma política limita e por que mudá-la não altera, por padrão, os recursos existentes."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: referência das políticas de computação, página lida em 26/12/2026"
+url = "https://docs.databricks.com/aws/en/admin/clusters/policy-definition"
+apoia = "Os tipos `range` e `allowlist`, os campos usados e o significado do zero no desligamento."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Mahdavi-Hezaveh e Williams (2019), A systematic mapping study of infrastructure as code research"
+url = "https://doi.org/10.1016/j.infsof.2018.12.004"
+apoia = "Levantamento da pesquisa sobre configurar infraestrutura por arquivos versionados, a mesma ideia de guardar a política como código. DOI 10.1016/j.infsof.2018.12.004."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "O balcão confere a ficha antes de entregar"
+como = "Ilustração. A ficha tem três campos. O balcão só libera a ferramenta com os três certos."
+alt = "Uma ficha com os campos parada, tamanho e área, dois marcados com X, diante de um balcão com uma furadeira guardada atrás"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="196" y="16" width="190" height="120" fill="#1e2a38"/><path d="M196 60h190M196 104h190" stroke="#8a5a35" stroke-width="6"/><g transform="translate(250 22)"><path d="M0 0h62v18H0z" fill="#6aaeff"/><path d="M62 5h16v8H62zM78 8h14v3H78z" fill="#a9b7c6"/><path d="M6 18h16l-3 18H3z" fill="#facc15"/></g><rect x="214" y="78" width="34" height="22" fill="#c084fc"/><rect x="330" y="74" width="40" height="26" fill="#34d399"/><rect x="180" y="150" width="212" height="78" fill="#8a5a35"/><rect x="172" y="138" width="228" height="16" fill="#b97a4a"/><circle cx="290" cy="88" r="13" fill="#f472b6"/><path d="M268 132q0-26 22-26t22 26z" fill="#f472b6"/><rect x="16" y="44" width="142" height="164" rx="6" fill="#f3ead2"/><text x="86" y="72" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">pedido</text><text x="30" y="110" fill="#1d2630" font-size="16" text-anchor="start">parada 30</text><text x="30" y="144" fill="#1d2630" font-size="16" text-anchor="start">tamanho 32</text><text x="30" y="178" fill="#1d2630" font-size="16" text-anchor="start">área crédito</text><path d="M134 104l5 6 9-12" fill="none" stroke="#15803d" stroke-width="4"/><path d="M135 131l14 14M149 131l-14 14" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><path d="M135 165l14 14M149 165l-14 14" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><path d="M160 126L196 126" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M196 126L185 132L185 120z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 126L196 126"/></circle><text x="286" y="196" fill="#fff" font-size="16" text-anchor="middle" font-weight="700">devolvido</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "A política age na criação; o que é antigo espera uma ordem"
+como = "Estados de um recurso. Siga as setas. Quando a regra muda, o recurso antigo fica de fora até alguém mandar aplicar."
+alt = "Um pedido pode ser recusado ou criado. O recurso criado fica fora da regra quando a política muda"
+spec = '''{"type":"state","title":"","represents":"a vida de um recurso","states":[{"id":"p","label":"Pedido","col":0,"row":0,"initial":true},{"id":"c","label":"Na regra","col":1,"row":0},{"id":"r","label":"Recusado","col":0,"row":1,"final":true},{"id":"f","label":"Fora da regra","col":1,"row":1}],"transitions":[{"from":"p","to":"c","label":"passa"},{"from":"p","to":"r","label":"falha"},{"from":"c","to":"f","label":"regra muda"}]}'''

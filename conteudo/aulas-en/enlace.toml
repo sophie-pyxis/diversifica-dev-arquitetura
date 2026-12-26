@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A dedicated link is wider, and a VPN is ready sooner. The choice depends on the volume, the deadline and what happens when one of them goes down."
+imagine = """
+A library is moving to another building. A small car can start today, taking a few boxes per trip. A lorry takes everything in two trips, but the first free slot is a month and a half away.
+
+For 300 boxes, the car finishes before the lorry arrives. For 3,000, waiting pays off. The question “which is better?” has no answer without the size of the move.
+"""
+
+[preveja]
+intro = "Copying data from the data centre to the cloud. The VPN delivers 0.8 useful Gbps and starts today. The link delivers 8 useful Gbps and takes 45 days to install. The numbers are made up, at a realistic scale."
+codigo = '''
+def days_to_copy(terabytes, gbps):
+    seconds = terabytes * 8000 / gbps
+    return seconds / 86400
+
+for terabytes in [300, 600]:
+    vpn = days_to_copy(terabytes, 0.8)
+    link = 45 + days_to_copy(terabytes, 8)
+    print(f"{terabytes} TB: vpn {vpn:.0f} days, link {link:.0f} days")
+'''
+pergunta = "For 300 TB, which one finishes first: today's VPN or the link that is ten times faster?"
+resposta = "The VPN, in 35 days against 48. With 600 TB the order flips: 69 against 52. Installation time weighs more than speed while the volume is small."
+
+[rodar]
+intro = "Compare `vpn` and `link` on each turn and watch the order swap."
+
+[[linhas]]
+n = 1
+faz = "Creates the copy time sum."
+porque = "It works for any path: only volume and throughput change."
+[[linhas]]
+n = 2
+faz = "Turns terabytes into gigabits and divides by the throughput."
+porque = "A byte has 8 bits, and a terabyte has 1,000 gigabytes. Confusing GB with Gb is the classic mistake, off by eight times."
+[[linhas]]
+n = 3
+faz = "Turns seconds into days."
+porque = "A day has 86,400 seconds."
+[[linhas]]
+n = 5
+faz = "Tests two volumes."
+porque = "A single volume would hide the point where the decision changes."
+[[linhas]]
+n = 6
+faz = "Works out the VPN with its useful throughput."
+porque = "A standard AWS tunnel goes up to 1.25 Gbps, but the internet in between rarely delivers the maximum all the time."
+[[linhas]]
+n = 7
+faz = "Adds the installation wait to the link's time."
+porque = "The real lead time depends on operator, building and city. Get it in writing."
+[[linhas]]
+n = 8
+faz = "Shows both times."
+porque = "This is the sentence that goes to whoever decides."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, ordered the link and set up the VPN in the same week. The VPN carries the first workloads and then becomes the backup path. The price is running both and accepting less throughput during the wait."
+validade = "It holds for high, steady volume. If traffic drops to a few Mbps after the migration, the link becomes an unused fixed cost. Redo the sums six months after the last wave."
+[[arquitetura.opcoes]]
+nome = "VPN now, link later, VPN as backup"
+ganha = "Starts soon and ends with steady throughput."
+custa = "Two paths to maintain and test."
+motivo = "Chosen: there is a large volume and a deadline that cannot wait 45 days."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "VPN only"
+ganha = "Low cost and ready in hours or days."
+custa = "Variable throughput and a limit per tunnel."
+motivo = "Rejected: 600 TB would take more than two months."
+[[arquitetura.opcoes]]
+nome = "Link only"
+ganha = "Steady throughput and latency."
+custa = "Nothing moves until it is installed, and a circuit failure stops everything."
+motivo = "Rejected: a single circuit is a single point of failure."
+
+[quebre]
+intro = "The operator's offer says “1,000 megs”. Someone reads it as 1,000 megabytes per second."
+codigo = '''
+terabytes = 40
+mbps = 1000
+seconds = terabytes * 1_000_000 / mbps
+print(f"{seconds / 3600:.0f} hours")
+'''
+ler = """
+The sum says 11 hours, and the plan books one night. The number is wrong by a factor of eight: `Mbps` means mega**bits** per second, and the volume is in **bytes**.
+
+Nothing warns you. The mistake only shows in the small hours, with the copy at 12% and the window closing.
+"""
+conserto = '''
+terabytes = 40
+mbps = 1000
+seconds = terabytes * 1_000_000 * 8 / mbps
+print(f"{seconds / 3600:.0f} hours")
+'''
+porque = "It is 89 hours, almost four days. Put the unit in the variable name, such as `mbps`, and test the sum with a case you know by heart: 1 gigabyte at 1 Gbps takes 8 seconds."
+
+[agora]
+pedido = "A link works 99.9% of the time. Work out the hours down per year with one link and with two in different locations. Assume the failures are independent and the switch is immediate."
+dica = "With two, everything stops only when both stop together: multiply the chances of failure. A year has 8,760 hours."
+solucao = '''
+down = 1 - 0.999
+both_down = down * down
+print(f"one link: {down * 8760:.2f} hours a year")
+print(f"two links: {both_down * 8760:.4f} hours a year")
+'''
+explica = "From 8.76 hours to under a minute a year, on paper. Reality falls short of that: failures share causes, switching takes time and a wrong change hits both. That is why the level AWS publishes for the maximum resiliency model is 99.99%, not 99.9999%."
+
+[lembrar]
+resumo = "Volume, lead time and backup plan decide. Speed alone does not."
+[[lembrar.perguntas]]
+p = "Is a dedicated link encrypted?"
+r = "Not by default. AWS and Google say so in their documentation. Use TLS in the application, IPsec over the link or MACsec, where available."
+[[lembrar.perguntas]]
+p = "What is the limit of a standard VPN tunnel in AWS?"
+r = "Up to 1.25 Gbps. There is also a large bandwidth tunnel type, up to 5 Gbps. Page read on 26 December 2026."
+[[lembrar.perguntas]]
+p = "When would you turn the link down?"
+r = "Low volume, temporary use, or no second path for the day it goes down."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Packet loss, latency, the TCP window, slow disks at the source and data transfer charges."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Site-to-Site VPN quotas"
+url = "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html"
+apoia = "The bandwidth limit per tunnel."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Encryption in Direct Connect"
+url = "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html"
+apoia = "Traffic is not encrypted by default, and the options to encrypt it."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud, Cloud Interconnect overview"
+url = "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+apoia = "The types, optional encryption and the 99.9% and 99.99% levels."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4301, Security Architecture for the Internet Protocol"
+url = "https://www.rfc-editor.org/rfc/rfc4301"
+apoia = "IPsec, the basis of site-to-site VPNs."
+
+[[visuais]]
+id = "corrida"
+secao = "imagine"
+titulo = "Leaving first is not always arriving first"
+como = "Time bars for 600 TB. The dashed part is waiting. The yellow line marks day 52, when the link finishes."
+alt = "Two bars: the VPN copies from day 0 to day 69; the link waits 45 days and copies until day 52"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="24" y="36" fill="#6aaeff" font-size="16" font-weight="700">VPN: starts today</text><rect x="24" y="48" width="345" height="40" rx="6" fill="#6aaeff"/><text x="190" y="74" fill="#0f1419" font-size="16" text-anchor="middle" font-weight="700">copy</text><text x="24" y="130" fill="#34d399" font-size="16" font-weight="700">Link: waits 45 days</text><rect x="24" y="142" width="225" height="40" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5"/><text x="136" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">wait</text><rect x="249" y="142" width="35" height="40" rx="6" fill="#34d399"/><path d="M284 40v154" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="220" fill="#a9b7c6" font-size="15">day 0</text><text x="284" y="220" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">52</text><text x="369" y="220" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">69</text><g class="move"><circle cx="24" cy="68" r="9" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;345 0" dur="6s" repeatCount="indefinite"/></g><g class="move"><circle cx="24" cy="162" r="9" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;225 0;260 0;260 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "comparar"
+secao = "lembrar"
+titulo = "What each one gives and what it asks"
+como = "Option cards. In this lesson's case both are used, in different roles."
+alt = "VPN: ready in hours or days, encrypted by default, throughput varies. Link: ready in weeks, steady throughput, no encryption of its own"
+spec = '''{"type": "options", "title": "", "represents": "VPN", "options": [{"title": "VPN", "points": ["Ready in hours or days", "Encrypted by default", "Throughput varies"]}, {"title": "Own circuit", "points": ["Ready in weeks", "Steady throughput", "No encryption of its own"]}]}'''

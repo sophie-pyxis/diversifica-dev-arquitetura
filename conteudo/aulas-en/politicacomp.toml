@@ -1,0 +1,158 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A compute policy refuses the expensive request before it spends anything. It limits size and idle time, and requires the tag that says who pays."
+imagine = """
+In the store room of a workshop, nobody takes a tool without filling in the slip: department, return date, size of the part. If a field is missing, the counter hands the slip back at once.
+
+Correcting the slip is cheaper than looking for the drill three months later. The policy plays that counter for the machines in the cloud.
+"""
+
+[preveja]
+intro = "The format imitates the rules of a real policy: `range` limits a number and `allowlist` accepts only values from a list. `dbus_per_hour` is the ceiling of consumption per hour. The function is our model; in the product, the platform itself does the checking."
+codigo = '''
+policy = {
+    "autotermination_minutes": {"type": "range", "minValue": 10, "maxValue": 60},
+    "dbus_per_hour": {"type": "range", "maxValue": 20},
+    "custom_tags.area": {"type": "allowlist", "values": ["credit", "cards"]},
+}
+
+def accepts(rule, value):
+    if rule["type"] == "allowlist":
+        return value in rule["values"]
+    return rule.get("minValue", 0) <= value <= rule["maxValue"]
+
+request = {"autotermination_minutes": 30, "dbus_per_hour": 32, "custom_tags.area": "Credit"}
+refusals = [field for field, rule in policy.items() if not accepts(rule, request[field])]
+print("Created" if not refusals else f"Refused by {refusals}")
+'''
+pergunta = "The request asks for 32 DBUs an hour and the tag `Credit`, with a capital letter. How many fields refuse it: 1, 2 or 3?"
+resposta = "Two: the consumption goes over 20, and `Credit` is not equal to `credit`. It looks too strict, but two spellings become two departments in the cost report."
+
+[rodar]
+intro = "Compare each field of the request with the rule of the same name. The stop time is right; the other two are not."
+
+[[linhas]]
+n = 1
+faz = "Starts the policy."
+porque = "It is a file: it can be reviewed and versioned."
+[[linhas]]
+n = 2
+faz = "Requires it to stop by itself after 10 to 60 minutes with no use."
+porque = "The minimum matters as much as the maximum. You will see why below."
+[[linhas]]
+n = 3
+faz = "Limits consumption to 20 DBUs an hour."
+porque = "It is the cost ceiling of each resource, even if someone forgets about it."
+[[linhas]]
+n = 4
+faz = "Accepts only two departments in the tag."
+porque = "A closed list avoids “credit”, “Credit” and “CRED” in the same report."
+[[linhas]]
+n = 7
+faz = "Creates the function that applies a rule to a value."
+porque = "The same function works for every field."
+[[linhas]]
+n = 8
+faz = "Finds out whether the rule is a list."
+porque = "Each kind of rule has its own test."
+[[linhas]]
+n = 9
+faz = "Checks whether the value is on the list."
+porque = "The comparison is exact, letter by letter."
+[[linhas]]
+n = 10
+faz = "Checks whether the number is between the minimum and the maximum."
+porque = "With no written minimum, the model accepts from zero upwards."
+[[linhas]]
+n = 12
+faz = "Describes what the person wants to create."
+porque = "The request exists before the machine. This is the cheap moment to say no."
+[[linhas]]
+n = 13
+faz = "Collects the fields that failed."
+porque = "Showing them all at once saves three trips to the counter."
+[[linhas]]
+n = 14
+faz = "Shows the decision and the reason."
+porque = "A refusal with no reason turns into a request for an exception."
+
+[quebre]
+intro = "Another policy wrote only the maximum stop time. On the platform, the value 0 has a special meaning: never stop."
+codigo = '''
+rule = {"type": "range", "maxValue": 60}
+for minutes in [30, 90, 0]:
+    accepted = rule.get("minValue", 0) <= minutes <= rule["maxValue"]
+    effect = "never stops" if minutes == 0 else f"stops after {minutes} min"
+    print(f"{effect}: {'accepted' if accepted else 'refused'}")
+'''
+ler = "The last line says `never stops: accepted`. The rule created to prevent forgotten machines let exactly that one through, because zero is less than 60."
+conserto = '''
+rule = {"type": "range", "minValue": 10, "maxValue": 60}
+for minutes in [30, 90, 0]:
+    accepted = rule.get("minValue", 0) <= minutes <= rule["maxValue"]
+    effect = "never stops" if minutes == 0 else f"stops after {minutes} min"
+    print(f"{effect}: {'accepted' if accepted else 'refused'}")
+'''
+porque = "Before limiting a number, look in the documentation for the value that means “off” or “no limit”. And test the policy with the request it should refuse, not only with the one it should accept."
+
+[agora]
+pedido = "The policy became stricter today, but changing the rule does not, by default, alter what already exists. Find the old resources that do not meet the new rule, and work out what share of the month's spending has a department tag. The amounts are invented."
+dica = "Coverage is the tagged spending divided by the total spending. Counting resources would give another number, and would mislead."
+solucao = '''
+resources = [
+    {"name": "daily-load", "stop": 30, "area": "credit", "spend": 900},
+    {"name": "old-test", "stop": 0, "area": None, "spend": 600},
+    {"name": "dashboard", "stop": 45, "area": "cards", "spend": 500},
+]
+outside = [r["name"] for r in resources if not 10 <= r["stop"] <= 60 or r["area"] is None]
+tagged = sum(r["spend"] for r in resources if r["area"])
+total = sum(r["spend"] for r in resources)
+print(f"Outside the rule: {outside}")
+print(f"Tagged spending: {tagged / total:.0%}")
+'''
+explica = "One resource in three is outside, and it takes 30% of the spending. After changing a policy, someone has to order it to be applied to what already exists. A tag is no place for personal data either: the documentation warns that it is stored as plain text."
+
+[lembrar]
+resumo = "Set limits before creating, require the tag, and check what was born before the rule."
+[[lembrar.perguntas]]
+p = "What is a preventive cost control? And one that only detects?"
+r = "The policy prevents the creation. The budget alert warns after the spending. You need both."
+[[lembrar.perguntas]]
+p = "You edited the policy. What happens to the machines created yesterday?"
+r = "By default, nothing. You have to enforce compliance, either by hand or with automatic enforcement, which was in beta in December 2026."
+[[lembrar.perguntas]]
+p = "Why measure tag coverage in money?"
+r = "Because a single resource with no owner can be the most expensive. Counting items would hide that."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: classic compute policies, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/admin/clusters/policies"
+apoia = "What a policy limits, and why changing it does not alter existing resources by default."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: compute policy reference, page read on 26 December 2026"
+url = "https://docs.databricks.com/aws/en/admin/clusters/policy-definition"
+apoia = "The `range` and `allowlist` types, the fields used and the meaning of zero in automatic termination."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Mahdavi-Hezaveh and Williams (2019), A systematic mapping study of infrastructure as code research"
+url = "https://doi.org/10.1016/j.infsof.2018.12.004"
+apoia = "A survey of research on configuring infrastructure through versioned files, the same idea as keeping the policy as code. DOI 10.1016/j.infsof.2018.12.004."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "The counter checks the slip before handing over"
+como = "Illustration. The slip has three fields. The counter releases the tool only when all three are right."
+alt = "A slip with the fields stop, size and area, two marked with an X, in front of a counter with a drill kept behind it"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="196" y="16" width="190" height="120" fill="#1e2a38"/><path d="M196 60h190M196 104h190" stroke="#8a5a35" stroke-width="6"/><g transform="translate(250 22)"><path d="M0 0h62v18H0z" fill="#6aaeff"/><path d="M62 5h16v8H62zM78 8h14v3H78z" fill="#a9b7c6"/><path d="M6 18h16l-3 18H3z" fill="#facc15"/></g><rect x="214" y="78" width="34" height="22" fill="#c084fc"/><rect x="330" y="74" width="40" height="26" fill="#34d399"/><rect x="180" y="150" width="212" height="78" fill="#8a5a35"/><rect x="172" y="138" width="228" height="16" fill="#b97a4a"/><circle cx="290" cy="88" r="13" fill="#f472b6"/><path d="M268 132q0-26 22-26t22 26z" fill="#f472b6"/><rect x="16" y="44" width="142" height="164" rx="6" fill="#f3ead2"/><text x="86" y="72" fill="#1d2630" font-size="16" text-anchor="middle" font-weight="700">request</text><text x="30" y="110" fill="#1d2630" font-size="16" text-anchor="start">stop 30</text><text x="30" y="144" fill="#1d2630" font-size="16" text-anchor="start">size 32</text><text x="30" y="178" fill="#1d2630" font-size="16" text-anchor="start">area Credit</text><path d="M134 104l5 6 9-12" fill="none" stroke="#15803d" stroke-width="4"/><path d="M135 131l14 14M149 131l-14 14" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><path d="M135 165l14 14M149 165l-14 14" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/><path d="M160 126L196 126" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M196 126L185 132L185 120z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 126L196 126"/></circle><text x="286" y="196" fill="#fff" font-size="16" text-anchor="middle" font-weight="700">handed back</text></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "lembrar"
+titulo = "The policy acts at creation; what is old waits for an order"
+como = "States of a resource. Follow the arrows. When the rule changes, the old resource stays outside until someone orders it to be applied."
+alt = "A request can be refused or created. A created resource falls outside the rule when the policy changes"
+spec = '''{"type":"state","title":"","represents":"the life of a resource","states":[{"id":"p","label":"Request","col":0,"row":0,"initial":true},{"id":"c","label":"In the rule","col":1,"row":0},{"id":"r","label":"Refused","col":0,"row":1,"final":true},{"id":"f","label":"Outside the rule","col":1,"row":1}],"transitions":[{"from":"p","to":"c","label":"passes"},{"from":"p","to":"r","label":"fails"},{"from":"c","to":"f","label":"rule changes"}]}'''

@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Azure, o nome do serviço continua o mesmo depois de criar um Private Endpoint. O que decide se ele leva ao endereço privado é a zona DNS ligada à rede de quem pergunta."
+imagine = """
+Uma escola tem um telefone na recepção. De fora, você liga para o número público. De dentro, quem disca “secretaria” cai direto no ramal, porque a escola tem uma lista interna.
+
+O nome é o mesmo. A lista consultada é que muda. Se a sala nova não recebeu a lista interna, quem está nela disca “secretaria” e a ligação dá a volta pela rua.
+"""
+
+[preveja]
+intro = "O nome público aponta para um apelido com `privatelink`. O apelido existe nas duas listas, com respostas diferentes. Só a rede `aplicacao` está ligada à zona privada."
+codigo = '''
+SUFIXO = "privatelink.cofre.example"
+publico = {"dados.cofre.example": ("CNAME", f"dados.{SUFIXO}"),
+           f"dados.{SUFIXO}": ("A", "203.0.113.9")}
+zona_privada = {f"dados.{SUFIXO}": ("A", "10.20.4.5")}
+
+def resolver(nome, ligada):
+    fonte = zona_privada if ligada and nome.endswith(SUFIXO) else publico
+    tipo, valor = fonte[nome]
+    return valor if tipo == "A" else resolver(valor, ligada)
+
+for rede, ligada in [("aplicacao", True), ("relatorios", False)]:
+    print(rede, resolver("dados.cofre.example", ligada))
+'''
+pergunta = "O endpoint privado existe. A rede `relatorios` chega a ele: recebe `10.20.4.5` ou `203.0.113.9`?"
+resposta = "Recebe `203.0.113.9`, o endereço público. Ninguém ligou a zona privada àquela rede, e nenhum erro aparece. O pedido sai pela internet sem que a equipe perceba."
+
+[rodar]
+intro = "Avance até a função ser chamada pela segunda vez dentro dela mesma. É ali que o apelido é procurado, e a lista escolhida muda."
+
+[[linhas]]
+n = 1
+faz = "Guarda o final dos nomes da zona privada."
+porque = "No Azure de verdade, cada tipo de serviço tem um sufixo próprio com `privatelink`."
+[[linhas]]
+n = 2
+faz = "Diz que o nome público é um apelido, um `CNAME`."
+porque = "O Azure cria esse apelido no DNS público. Por isso o endereço usado pelo programa não muda."
+[[linhas]]
+n = 3
+faz = "Dá ao apelido o endereço público."
+porque = "É a resposta para quem está fora."
+[[linhas]]
+n = 4
+faz = "Dá ao mesmo apelido o endereço privado."
+porque = "É a lista interna. Só vale para as redes ligadas a ela."
+[[linhas]]
+n = 6
+faz = "Cria a função que resolve um nome."
+porque = "`ligada` diz se a rede de quem pergunta conhece a zona privada."
+[[linhas]]
+n = 7
+faz = "Escolhe a lista."
+porque = "Rede ligada e nome com o sufixo: vale a zona privada, e só ela."
+[[linhas]]
+n = 8
+faz = "Lê o tipo e o valor."
+porque = "`A` é um endereço. `CNAME` é outro nome para procurar."
+[[linhas]]
+n = 9
+faz = "Devolve o endereço, ou segue o apelido."
+porque = "A função chama a si mesma até achar um `A`."
+[[linhas]]
+n = 11
+faz = "Testa as duas redes."
+porque = "O programa e o nome são iguais. Só a ligação muda."
+[[linhas]]
+n = 12
+faz = "Mostra o endereço que cada uma recebeu."
+porque = "Este é o teste a fazer em toda rede nova."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, guarda as zonas privadas em um lugar só, na assinatura de rede. Uma regra automática liga a zona a cada rede nova e cria o registro de cada endpoint. O preço é uma equipe dona do DNS e um passo a mais na criação de redes."
+validade = "Vale enquanto as redes usam o DNS do Azure. Se passarem a usar um DNS próprio ou o do datacenter, quem precisa conhecer a zona é o encaminhador, e o desenho muda. Reveja também se um parceiro usar o mesmo sufixo com um endpoint na rede dele."
+[[arquitetura.opcoes]]
+nome = "Zonas centrais, ligadas por regra"
+ganha = "Uma resposta só para toda a empresa, e rede nova já nasce certa."
+custa = "Exige dona, permissões e automação."
+motivo = "Escolhida: o esquecimento da ligação é silencioso, então não pode depender de memória."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma zona por equipe"
+ganha = "Cada equipe anda no seu ritmo."
+custa = "Zonas com o mesmo nome e respostas diferentes. Uma rede só pode ser ligada a uma delas."
+motivo = "Recusada: dois times dividem redes e veriam respostas conflitantes."
+[[arquitetura.opcoes]]
+nome = "Endereço fixo no arquivo hosts"
+ganha = "Funciona em minutos em uma máquina."
+custa = "Ninguém atualiza, e o certificado e o inventário ficam para trás."
+motivo = "Recusada: serve para um teste, não para um serviço."
+
+[quebre]
+intro = "A zona privada está ligada. Agora a aplicação precisa ler também os dados de um parceiro, que tem um Private Endpoint na rede **dele**."
+codigo = '''
+SUFIXO = "privatelink.cofre.example"
+publico = {f"parceiro.{SUFIXO}": ("A", "203.0.113.77")}
+zona_privada = {f"dados.{SUFIXO}": ("A", "10.20.4.5")}
+
+def resolver(nome, ligada):
+    fonte = zona_privada if ligada and nome.endswith(SUFIXO) else publico
+    return fonte[nome][1]
+
+print(resolver(f"parceiro.{SUFIXO}", True))
+'''
+ler = """
+`KeyError` com o nome do parceiro. A zona privada responde por **todo** o sufixo. Como não tem aquele registro, a resposta é “não existe”, e a lista pública nem é consultada.
+
+No DNS real, o erro se chama `NXDOMAIN`. Ele confunde porque, fora da rede, o mesmo nome funciona.
+"""
+conserto = '''
+SUFIXO = "privatelink.cofre.example"
+publico = {f"parceiro.{SUFIXO}": ("A", "203.0.113.77")}
+zona_privada = {f"dados.{SUFIXO}": ("A", "10.20.4.5")}
+
+def resolver(nome, ligada, volta=True):
+    if ligada and nome in zona_privada:
+        return zona_privada[nome][1]
+    return publico[nome][1] if volta or not ligada else None
+
+print(resolver(f"parceiro.{SUFIXO}", True))
+'''
+porque = "A opção de voltar ao DNS público, que o Azure oferece na ligação entre a zona e a rede, resolve o parceiro. Use com critério: ela também esconde um registro que faltou para um serviço seu."
+
+[agora]
+pedido = "Escreva um verificador. Cada rede tem o endereço que recebeu pelo nome, e o serviço diz se o acesso público está liberado. Aponte as redes que receberam endereço público e diga se o serviço está exposto."
+dica = "`ip in ip_network(\"10.0.0.0/8\")` diz se o endereço é da faixa privada usada pela empresa."
+solucao = '''
+from ipaddress import ip_address, ip_network
+
+acesso = {"liberado": True}
+redes = {"aplicacao": "10.20.4.5", "relatorios": "203.0.113.9"}
+for rede, endereco in redes.items():
+    print(rede, "ok" if ip_address(endereco) in ip_network("10.0.0.0/8") else "publica")
+aberto = acesso["liberado"]
+print("aberto:", aberto)
+'''
+explica = "São dois problemas separados. Criar um Private Endpoint não fecha, por si, o endereço público do serviço. Em muitos serviços é preciso desligar o acesso público em outra configuração. Um verificador assim roda toda noite e pega os dois."
+
+[lembrar]
+resumo = "Endpoint privado sem DNS certo é uma porta que ninguém acha."
+[[lembrar.perguntas]]
+p = "O programa precisa mudar o endereço que usa?"
+r = "Não. O nome é o mesmo. A zona privada muda a resposta."
+[[lembrar.perguntas]]
+p = "Qual falha não gera mensagem?"
+r = "Rede sem ligação com a zona: o nome leva ao endereço público e tudo parece funcionar."
+[[lembrar.perguntas]]
+p = "Um cliente fora da rede consegue resolver o nome com `privatelink`. Há vazamento?"
+r = "Não por isso. O apelido é público de propósito. O que protege é a autorização e o acesso público desligado."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Cache e prazo de validade das respostas, aprovação da conexão, grupos de segurança e os nomes reais de cada serviço."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, valores de DNS para Private Endpoint (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+apoia = "O apelido no DNS público, o conflito com serviços de terceiros e a opção de voltar à internet."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, o que é um Private Endpoint (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+apoia = "A conexão parte só do cliente, e o endpoint não restringe sozinho o acesso público."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9499, terminologia do DNS (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc9499"
+apoia = "Os termos zona, `CNAME`, `NXDOMAIN` e DNS com respostas diferentes por origem."
+
+[[visuais]]
+id = "ramal"
+secao = "imagine"
+titulo = "O mesmo nome, duas listas"
+como = "Ilustração. À esquerda, quem tem a lista interna cai no ramal. À direita, quem não tem cai no número público."
+alt = "Dois telefones que discam o mesmo nome. Um chega ao ramal 21, o outro ao número público da recepção"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="200" height="250" rx="0" fill="#132a24"/><rect x="200" y="0" width="200" height="250" rx="0" fill="#2b1f26"/><g transform="translate(54 60)"><rect x="0" y="18" width="92" height="58" rx="12" fill="#34d399"/><path d="M4 14c22-20 62-20 84 0l-8 14H12z" fill="#1f8f69"/><g fill="#0f1419"><circle cx="30" cy="40" r="4.5" fill="#0f1419"/><circle cx="30" cy="53" r="4.5" fill="#0f1419"/><circle cx="30" cy="66" r="4.5" fill="#0f1419"/><circle cx="46" cy="40" r="4.5" fill="#0f1419"/><circle cx="46" cy="53" r="4.5" fill="#0f1419"/><circle cx="46" cy="66" r="4.5" fill="#0f1419"/><circle cx="62" cy="40" r="4.5" fill="#0f1419"/><circle cx="62" cy="53" r="4.5" fill="#0f1419"/><circle cx="62" cy="66" r="4.5" fill="#0f1419"/></g></g><g transform="translate(254 60)"><rect x="0" y="18" width="92" height="58" rx="12" fill="#fb8b8b"/><path d="M4 14c22-20 62-20 84 0l-8 14H12z" fill="#b4555a"/><g fill="#0f1419"><circle cx="30" cy="40" r="4.5" fill="#0f1419"/><circle cx="30" cy="53" r="4.5" fill="#0f1419"/><circle cx="30" cy="66" r="4.5" fill="#0f1419"/><circle cx="46" cy="40" r="4.5" fill="#0f1419"/><circle cx="46" cy="53" r="4.5" fill="#0f1419"/><circle cx="46" cy="66" r="4.5" fill="#0f1419"/><circle cx="62" cy="40" r="4.5" fill="#0f1419"/><circle cx="62" cy="53" r="4.5" fill="#0f1419"/><circle cx="62" cy="66" r="4.5" fill="#0f1419"/></g></g><text x="100" y="30" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">Quem está aqui dentro</text><text x="300" y="30" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">Quem está lá fora</text><path d="M100 142 L100 176" fill="none" stroke="#34d399" stroke-width="3"/><path d="M100.0 179.0 L94.0 167.0 L106.0 167.0 Z" fill="#34d399"/><path d="M300 142 L300 176" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M300.0 179.0 L294.0 167.0 L306.0 167.0 Z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M100 140 L100 176"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M300 140 L300 176"/></circle><rect x="40" y="184" width="120" height="44" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="100.0" y="212.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ramal 21</text><rect x="222" y="184" width="156" height="44" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5"/><text x="300.0" y="212.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">número público</text></svg>
+'''
+[[visuais]]
+id = "sequencia"
+secao = "linhas"
+titulo = "O apelido é a chave: ele é respondido por outra lista"
+como = "Sequência. Leia de cima para baixo. A segunda pergunta já é respondida pela zona privada."
+alt = "Sequência: a aplicação pergunta o nome ao DNS público, que aponta o apelido privatelink; a aplicação pergunta o apelido à zona privada, que devolve 10.20.4.5"
+spec = '''{"type": "sequence", "title": "", "represents": "DNS", "width": 640, "tipos": {"app": "Quem pergunta", "platform": "Lista aberta", "gold": "Lista interna"}, "participants": [{"id": "a", "label": "Aplicação", "kind": "app"}, {"id": "b", "label": "DNS público", "kind": "platform"}, {"id": "c", "label": "Zona privada", "kind": "gold"}], "messages": [{"from": "a", "to": "b", "label": "pergunta o nome", "kind": "sync"}, {"from": "b", "to": "a", "label": "aponta privatelink", "kind": "return"}, {"from": "a", "to": "c", "label": "pergunta o apelido", "kind": "sync"}, {"from": "c", "to": "a", "label": "10.20.4.5", "kind": "return"}]}'''

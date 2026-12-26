@@ -1,0 +1,165 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Na luz piloto, só os dados ficam ligados na outra região. Na espera morna, a aplicação inteira já roda, menor. A diferença aparece nos primeiros minutos."
+imagine = """
+O forno a gás tem uma chama pequena sempre acesa. Ela não assa nada. Serve para o forno pegar assim que alguém gira o botão, e ainda é preciso esperar esquentar.
+
+Um forno mantido a 80 graus gasta mais gás a noite toda. Em troca, já aceita uma bandeja enquanto termina de aquecer.
+"""
+
+[preveja]
+intro = "O pico é de 1.000 pedidos por segundo. A luz piloto demora 10 minutos para ligar os servidores. A espera morna começa com 200. As duas crescem 200 por minuto. Números inventados."
+codigo = '''
+pico = 1000
+for nome, inicio, espera in [("luz piloto", 0, 10), ("espera morna", 200, 0)]:
+    capacidade, perdidos, minuto = inicio, 0, 0
+    while capacidade < pico:
+        perdidos += (pico - capacidade) * 60
+        minuto += 1
+        if minuto > espera:
+            capacidade = min(capacidade + 200, pico)
+    print(f"{nome}: {minuto} min, {perdidos} pedidos perdidos")
+'''
+pergunta = "A luz piloto leva 15 minutos para chegar ao pico e a espera morna leva 4. Ela perde cerca de 4 vezes mais pedidos, ou mais do que isso?"
+resposta = "Mais: 780.000 contra 120.000, seis vezes e meia. Durante a espera, a luz piloto não atende ninguém, enquanto a espera morna já atende uma parte desde o primeiro minuto."
+
+[rodar]
+intro = "Repare em `capacidade` parada em 0 durante as primeiras voltas da luz piloto."
+
+[[linhas]]
+n = 1
+faz = "Guarda o pico de pedidos por segundo."
+porque = "A região reserva precisa chegar a este número."
+[[linhas]]
+n = 2
+faz = "Compara as duas estratégias."
+porque = "Cada uma tem um começo e uma espera."
+[[linhas]]
+n = 3
+faz = "Zera os contadores."
+porque = "A capacidade inicial é a única vantagem da espera morna, e é o que ela cobra todo mês."
+[[linhas]]
+n = 4
+faz = "Repete até a região dar conta do pico."
+porque = "Cada volta é um minuto de incidente."
+[[linhas]]
+n = 5
+faz = "Soma os pedidos sem atendimento."
+porque = "Sessenta segundos vezes o que faltou."
+[[linhas]]
+n = 6
+faz = "Avança o relógio."
+porque = "O relógio começou quando a região caiu."
+[[linhas]]
+n = 7
+faz = "Confere se a espera acabou."
+porque = "Na luz piloto, é o tempo de criar e iniciar servidores."
+[[linhas]]
+n = 8
+faz = "Aumenta a capacidade, até o pico."
+porque = "Crescer depende do provedor entregar máquinas naquela hora."
+[[linhas]]
+n = 9
+faz = "Mostra tempo e perda."
+porque = "O tempo é a métrica técnica. A perda é a que o negócio entende."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, usa espera morna para pagamentos e luz piloto para cadastro. O preço da primeira é pagar todo mês por uma cópia menor de tudo. O da segunda é aceitar minutos sem atender ninguém."
+validade = "Vale enquanto a região reserva conseguir crescer na hora. Se a escala depender de máquinas raras, reserve a capacidade antes ou mude de estratégia. Reveja quando o pico dobrar: 20% de um pico antigo pode ser 10% do novo."
+[[arquitetura.opcoes]]
+nome = "Espera morna para o crítico"
+ganha = "Atende desde o primeiro minuto e é testada com tráfego real."
+custa = "Uma cópia menor de tudo, ligada o ano todo."
+motivo = "Escolhida para pagamentos: cada minuto sem atender custa mais do que a cópia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Luz piloto para tudo"
+ganha = "Custo baixo, com o dado já na outra região."
+custa = "Minutos sem atender e mais passos na hora ruim."
+motivo = "Recusada para pagamentos, aceita para cadastro."
+[[arquitetura.opcoes]]
+nome = "Espera em tamanho completo"
+ganha = "Não precisa crescer na hora."
+custa = "Dobro da computação, parada quase sempre."
+motivo = "Recusada: 4 minutos de escala cabem no RTO."
+
+[quebre]
+intro = "No teste, a espera morna sobe até 400 e não passa disso. A cota da conta naquela região nunca foi aumentada."
+codigo = '''
+pico, cota = 1000, 400
+capacidade = 200
+for minuto in range(1, 6):
+    capacidade = min(capacidade + 200, pico, cota)
+print(f"parou em {capacidade} de {pico}")
+'''
+ler = """
+A região fica em 400 para sempre: 60% dos clientes continuam sem serviço. O código de infraestrutura está certo, os dados estão lá, e quem trava é um limite administrativo.
+
+Cada região tem as suas cotas. Aumentar a da principal não muda a da reserva.
+"""
+conserto = '''
+pico, cota = 1000, 1200
+assert cota >= pico, "cota"
+capacidade = 200
+for minuto in range(1, 6):
+    capacidade = min(capacidade + 200, pico, cota)
+print(f"parou em {capacidade} de {pico}")
+'''
+porque = "A cota foi pedida com folga, e o `assert` vira uma conferência diária. Cota liberada também não é garantia de máquina disponível: para o que não pode falhar, existe reserva de capacidade, que é paga."
+
+[agora]
+pedido = "A produção custa 100 mil por mês. A luz piloto soma 15% e a espera morna, 40%. A troca evita 660.000 pedidos perdidos por queda, e cada pedido vale 0,80. Quantas quedas por ano empatam a diferença de custo?"
+dica = "Diferença por ano = 100.000 × 0,25 × 12. Divida pelo valor salvo em uma queda."
+solucao = '''
+producao = 100_000
+diferenca = producao * (0.40 - 0.15) * 12
+valor = 660_000 * 0.80
+print(f"diferenca: {diferenca:.0f}")
+print(f"quedas para empatar: {diferenca / valor:.2f}")
+'''
+explica = "Pouco mais de meia queda por ano, ou uma a cada 21 meses. Uma região inteira cai muito menos do que isso, então a conta de receita sozinha não justifica a escolha. O que pesa em pagamentos é o que não entrou nela: confiança, obrigações com clientes e exigências do regulador. Diga isso com clareza a quem aprova o gasto."
+
+[lembrar]
+resumo = "Luz piloto liga depois. Espera morna já atende e cresce."
+[[lembrar.perguntas]]
+p = "Qual é a pergunta que separa as duas?"
+r = "A outra região consegue atender um pedido agora, sem ninguém ligar nada? Se sim, é espera morna."
+[[lembrar.perguntas]]
+p = "O que fica sempre ligado na luz piloto?"
+r = "Os dados e a sua réplica, e o que for lento de criar, como a rede."
+[[lembrar.perguntas]]
+p = "Que limite derruba um plano que parecia certo?"
+r = "A cota da região reserva. Ela precisa caber no pico e ser conferida todo dia."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Clientes que tentam de novo e aumentam o pico, bancos que demoram a virar principal e a falta de máquinas no provedor."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, opções de recuperação de desastre na nuvem (em inglês)"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "A diferença entre as duas: uma precisa ser ligada, a outra atende logo com capacidade menor."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lenk (2015), Cloud Standby Deployment: A Model-Driven Deployment Method for Disaster Recovery in the Cloud"
+url = "https://doi.org/10.1109/cloud.2015.127"
+apoia = "Automatizar a montagem do ambiente reserva reduz o tempo de recuperação. DOI 10.1109/cloud.2015.127."
+
+[[visuais]]
+id = "fornos"
+secao = "imagine"
+titulo = "Acesa não quer dizer quente"
+como = "Ilustração. À esquerda, só a chama piloto. À direita, o forno já aceita uma bandeja."
+alt = "Dois fornos: um apagado com uma chama pequena embaixo, outro morno com uma bandeja de pão dentro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="164" height="190" rx="10" fill="#3a4656" stroke="#a9b7c6" stroke-width="3"/><circle cx="54" cy="44" r="8" fill="#a9b7c6"/><circle cx="86" cy="44" r="8" fill="#a9b7c6"/><circle cx="118" cy="44" r="8" fill="#a9b7c6"/><circle cx="150" cy="44" r="8" fill="#a9b7c6"/><rect x="38" y="66" width="128" height="86" rx="6" fill="#10161e" stroke="#0f1419" stroke-width="3"/><rect x="216" y="24" width="164" height="190" rx="10" fill="#3a4656" stroke="#a9b7c6" stroke-width="3"/><circle cx="250" cy="44" r="8" fill="#a9b7c6"/><circle cx="282" cy="44" r="8" fill="#a9b7c6"/><circle cx="314" cy="44" r="8" fill="#a9b7c6"/><circle cx="346" cy="44" r="8" fill="#a9b7c6"/><rect x="234" y="66" width="128" height="86" rx="6" fill="#7a3b12" stroke="#0f1419" stroke-width="3"/><g class="move"><path d="M102 200c-10 11-7 20 0 20s10-9 0-20z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -17;0 -14" dur="1.4s" repeatCount="indefinite"/></g><rect x="238" y="120" width="120" height="7" rx="2" fill="#a9b7c6"/><path d="M244 120c0-26 32-26 32 0z" fill="#d99a4e"/><path d="M282 120c0-26 32-26 32 0z" fill="#d99a4e"/><path d="M320 120c0-26 32-26 32 0z" fill="#d99a4e"/><g class="move"><path d="M256 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><g class="move"><path d="M298 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><g class="move"><path d="M340 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><text x="102" y="238" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">chama acesa</text><text x="298" y="238" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">forno morno</text></svg>
+'''
+[[visuais]]
+id = "ligado"
+secao = "linhas"
+titulo = "O que está ligado antes da queda"
+como = "Compare as duas colunas. Os dados são iguais. A aplicação é que muda."
+alt = "Luz piloto com dados ligados e aplicação desligada; espera morna com dados ligados e aplicação 20% ligada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="104" y="30" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">Luz piloto</text><text x="296" y="30" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">Espera morna</text><rect x="24" y="48" width="160" height="62" rx="9" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="7 5"/><text x="104.0" y="76.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">aplicação</text><text x="104.0" y="96.0" fill="#a9b7c6" font-size="15" text-anchor="middle">desligada</text><rect x="216" y="48" width="160" height="62" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="296.0" y="76.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">aplicação</text><text x="296.0" y="96.0" fill="#a9b7c6" font-size="15" text-anchor="middle">20% ligada</text><path d="M29.0 149v54a75.0 9 0 0 0 150 0v-54" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><ellipse cx="104" cy="149" rx="75.0" ry="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="104" y="200" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">dados</text><path d="M221.0 149v54a75.0 9 0 0 0 150 0v-54" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><ellipse cx="296" cy="149" rx="75.0" ry="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="296" y="200" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">dados</text><path d="M296 112 L296 134" fill="none" stroke="#facc15" stroke-width="3"/><path d="M296.0 137.0 L290.0 125.0 L302.0 125.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M296 100 L296 140"/></circle><path d="M200 40v176" fill="none" stroke="#33404f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''

@@ -1,0 +1,168 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um sistema com estabilidade estática atravessa a falha sem precisar mudar nada. A capacidade e a configuração de que ele precisa já estavam lá."
+imagine = """
+Em muitas casas há uma caixa d'água no telhado. Quando a rua fica sem água, a torneira continua. Ninguém liga para ninguém, ninguém compra nada: a água de hoje já estava lá em cima.
+
+Uma casa sem caixa depende de um caminhão-pipa. Ele existe, mas na hora da falta a rua inteira está ligando para o mesmo número.
+"""
+
+[preveja]
+intro = "O pico do autorizador do Banco Alameda, fictício, é de 3.000 pedidos por segundo. A meta é perder uma zona inteira sem criar nenhuma máquina."
+codigo = '''
+pico = 3000
+for zonas in [2, 3, 4]:
+    por_zona = pico // (zonas - 1)
+    total = por_zona * zonas
+    extra = total / pico - 1
+    uso = pico / total
+    print(f"{zonas} zonas: {por_zona} por zona, +{extra:.0%}, uso {uso:.0%}")
+'''
+pergunta = "Com mais zonas, a capacidade extra necessária sobe ou desce?"
+resposta = "Desce: 100% com duas zonas, 50% com três, 33% com quatro. A parte perdida fica menor, e há mais zonas para dividir o que sobrou."
+
+[rodar]
+intro = "Acompanhe `por_zona` e `total` a cada volta."
+
+[[linhas]]
+n = 1
+faz = "Guarda o pico."
+porque = "A falha não escolhe a hora calma."
+[[linhas]]
+n = 2
+faz = "Testa três quantidades de zonas."
+porque = "Nem toda região oferece quatro zonas à sua conta."
+[[linhas]]
+n = 3
+faz = "Divide o pico pelas zonas que sobram."
+porque = "O `- 1` é a zona que vai faltar. Aqui mora a ideia toda."
+[[linhas]]
+n = 4
+faz = "Soma a capacidade comprada."
+porque = "Todas as zonas ficam prontas, o tempo todo."
+[[linhas]]
+n = 5
+faz = "Calcula o que passa do pico."
+porque = "É o preço da tranquilidade."
+[[linhas]]
+n = 6
+faz = "Calcula o uso em um dia normal, no pico."
+porque = "Com três zonas, é normal ver 67%. Não é desperdício, é a reserva."
+[[linhas]]
+n = 7
+faz = "Mostra a conta de cada desenho."
+porque = "Leve esta tabela para quem pergunta por que as máquinas estão “paradas”."
+
+[arquitetura]
+decisao = "O autorizador roda em três zonas com 1.500 por zona, todas ligadas. A troca de zona não chama a API de criar máquinas nem muda DNS à mão. O preço é 50% de capacidade a mais, todo mês."
+validade = "Vale para o que não pode esperar minutos. Para um relatório, criar máquinas depois da falha é aceitável e mais barato. Reveja a folga quando o pico crescer: em 3.600 por segundo, a reserva já não cobre uma zona."
+[[arquitetura.opcoes]]
+nome = "Capacidade pronta em três zonas"
+ganha = "A queda de uma zona não exige nenhuma ação."
+custa = "50% a mais de máquinas."
+motivo = "Escolhida: o autorizador não tem minutos para esperar."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Criar máquinas quando a zona cair"
+ganha = "Paga só o que usa."
+custa = "Depende do plano de controle na pior hora, junto com todos os outros clientes."
+motivo = "Recusada para o autorizador, aceita para relatórios."
+[[arquitetura.opcoes]]
+nome = "Usar uma segunda região para isso"
+ganha = "Cobre também a queda da região."
+custa = "Mais latência, dado em dois lugares e troca mais demorada."
+motivo = "Recusada para queda de zona. É outra proteção, para outra falha."
+
+[quebre]
+intro = "Uma revisão de custo cortou a reserva: 1.000 por zona, e “o crescimento automático cuida do resto”. A zona cai, e o serviço que cria máquinas está com problemas pela mesma causa."
+codigo = '''
+pico = 3000
+maquinas = {"A": 1000, "B": 1000, "C": 1000}
+controle_no_ar = False
+maquinas["A"] = 0
+novas = 1000 if controle_no_ar else 0
+atendidos = min(sum(maquinas.values()) + novas, pico)
+print(f"atendidos: {atendidos} de {pico}")
+'''
+ler = """
+Um em cada três pedidos fica sem resposta. O crescimento automático não falhou por acaso: ele depende do **plano de controle**, a parte da nuvem que cria e muda recursos. O **plano de dados**, que atende pedidos, é mais simples e costuma ficar de pé.
+
+No teste de sexta-feira, com tudo saudável, esta versão teria passado.
+"""
+conserto = '''
+pico = 3000
+maquinas = {"A": 1500, "B": 1500, "C": 1500}
+controle_no_ar = False
+maquinas["A"] = 0
+novas = 1000 if controle_no_ar else 0
+atendidos = min(sum(maquinas.values()) + novas, pico)
+print(f"atendidos: {atendidos} de {pico}")
+'''
+porque = "As zonas que sobraram já davam conta. O crescimento automático continua útil para o dia a dia, mas saiu do caminho da recuperação."
+
+[agora]
+pedido = "A mesma ideia vale para configuração. Escreva `ler_config`: se a origem responde, guarda e devolve a versão nova. Se a origem está fora, devolve a última guardada, dizendo que não é fresca."
+dica = "Receba `None` quando a origem está fora. Guarde a última versão em um dicionário."
+solucao = '''
+guardada = {"limite": 500}
+
+def ler_config(origem):
+    if origem is None:
+        return guardada["limite"], "guardada"
+    guardada["limite"] = origem
+    return origem, "fresca"
+
+for origem in [800, None]:
+    print(ler_config(origem))
+'''
+explica = "Com a origem fora, o serviço segue com 800, o último valor bom. Decida antes por quanto tempo um valor antigo é aceitável. Para um limite de fraude, talvez uma hora. Para um aviso na tela, dias. E avise: funcionar com dado velho em silêncio também é um risco."
+
+[lembrar]
+resumo = "O que a recuperação precisa deve existir antes da falha."
+[[lembrar.perguntas]]
+p = "Qual é a conta para perder uma zona de N?"
+r = "Cada zona precisa atender o pico dividido por N menos 1."
+[[lembrar.perguntas]]
+p = "Plano de controle e plano de dados: qual é a diferença?"
+r = "O de controle cria e muda recursos. O de dados faz o trabalho do dia a dia."
+[[lembrar.perguntas]]
+p = "O financeiro pede para cortar os 50% de reserva. O que você responde?"
+r = "Mostro o que acontece sem ela: um terço dos pedidos recusado por tempo indefinido na queda de uma zona. Ofereço quatro zonas, que pedem 33%, e corto a reserva do que pode esperar."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Carga desigual entre zonas, conexões que demoram a mudar, zona lenta em vez de caída e a tempestade de novas tentativas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library, estabilidade estática com zonas (em inglês)"
+url = "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/"
+apoia = "O exemplo de três zonas com capacidade a mais e a separação dos dois planos."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, estabilidade estática nos limites de falha (em inglês)"
+url = "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html"
+apoia = "Máquinas já criadas nas outras zonas e o uso do último estado conhecido."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson e outros (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "Falhas em que o sistema continua ruim mesmo depois que a causa some, muitas vezes por sobrecarga. DOI 10.1145/3458336.3465286."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "A água de hoje já estava no telhado"
+como = "Ilustração. O cano da rua está seco. A torneira continua porque a caixa está cheia."
+alt = "Casa em corte com caixa d'água no telhado, torneira que pinga em uma pia e um cano da rua marcado com X"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="214" width="400" height="46" rx="0" fill="#26303c"/><path d="M96 96L230 18l134 78z" fill="#6b3a2a"/><rect x="112" y="96" width="236" height="118" rx="0" fill="#1b2735" stroke="#a9b7c6" stroke-width="3"/><rect x="186" y="52" width="88" height="44" rx="4" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><rect x="189" y="64" width="82" height="29" rx="0" fill="#2f7fd1"/><path d="M230 96v52h42v10" fill="none" stroke="#6aaeff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 182h48l-8 24h-32z" fill="#e6edf3"/><g class="move"><circle cx="272" cy="164" r="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18" dur="1s" repeatCount="indefinite"/></g><g class="move"><circle cx="272" cy="164" r="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 8;0 20" dur="0.8s" repeatCount="indefinite"/></g><path d="M20 236h112v-60" fill="none" stroke="#6b7280" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 225l22 22M77 225l-22 22" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="56" y="200" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">rua sem</text><text x="56" y="218" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">água</text><text x="230" y="46" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">caixa d'água</text><text x="210" y="196" fill="#a9b7c6" font-size="15" text-anchor="middle">torneira</text></svg>
+'''
+[[visuais]]
+id = "zonas"
+secao = "linhas"
+titulo = "Uma zona cai, duas dão conta"
+como = "Cada zona aguenta 1.500. Os pontos são os pedidos, que continuam nas duas de pé."
+alt = "Três zonas com capacidade de 1.500 cada. A zona A caiu. As zonas B e C atendem os 3.000"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="130" y="12" width="140" height="42" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="39.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">3000/s</text><rect x="12" y="120" width="112" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="68.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zona A</text><text x="68.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">caiu</text><rect x="144" y="120" width="112" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="200.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zona B</text><text x="200.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">1.500</text><rect x="276" y="120" width="112" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zona C</text><text x="332.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">1.500</text><path d="M170 58 L80 114" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M77.5 115.6 L84.5 104.2 L90.8 114.3 Z" fill="#fb8b8b"/><path d="M200 58 L200 114" fill="none" stroke="#34d399" stroke-width="3"/><path d="M200.0 117.0 L194.0 105.0 L206.0 105.0 Z" fill="#34d399"/><path d="M230 58 L320 114" fill="none" stroke="#34d399" stroke-width="3"/><path d="M322.5 115.6 L309.2 114.3 L315.5 104.2 Z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M200 54 L200 118"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M230 58 L326 118"/></circle><text x="266" y="216" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">3000</text></svg>
+'''

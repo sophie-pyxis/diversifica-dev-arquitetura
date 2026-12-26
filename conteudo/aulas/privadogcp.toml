@@ -1,0 +1,165 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "No Private Service Connect, o consumidor cria um endereço interno que leva ao serviço do produtor. Do outro lado, cada conexão ocupa um endereço de uma sub-rede reservada, e essa sub-rede pode acabar."
+imagine = """
+Em um teatro, a chapelaria entrega uma ficha numerada por casaco. Quem atende não precisa saber o seu nome nem o seu endereço: trabalha com a ficha. Quando as fichas acabam, a pessoa seguinte fica sem lugar, mesmo que o teatro tenha cadeiras.
+
+Aqui, a ficha é um endereço da **sub-rede de NAT** do produtor. NAT é a troca do endereço de origem por outro.
+"""
+
+[preveja]
+intro = "Cinco equipes do Banco Alameda, fictício, querem consumir o mesmo serviço. O produtor reservou uma sub-rede `/29`, com 8 endereços. O Google Cloud deixa 4 deles fora de uso."
+codigo = '''
+from ipaddress import ip_network
+
+sub_rede_nat = ip_network("192.168.50.0/29")
+livres = sub_rede_nat.num_addresses - 4
+consumidores = ["credito", "cobranca", "loja", "seguros", "cambio"]
+for numero, quem in enumerate(consumidores, start=1):
+    aceito = numero <= livres
+    print(numero, quem, "aceito" if aceito else "sem endereço")
+'''
+pergunta = "Quantas das cinco equipes conseguem conexão: 3, 4 ou 5?"
+resposta = "Quatro. São 8 endereços menos 4 sem uso, e cada endpoint ocupa um. A quinta equipe fica de fora, com o serviço funcionando bem para as outras."
+
+[rodar]
+intro = "Observe `livres` e compare com `numero` a cada volta."
+
+[[linhas]]
+n = 1
+faz = "Traz a ferramenta de faixas de rede."
+porque = "Ela conta os endereços de um bloco."
+[[linhas]]
+n = 3
+faz = "Define a sub-rede reservada pelo produtor."
+porque = "Ela só serve para isso. Nenhuma máquina pode usar esses endereços."
+[[linhas]]
+n = 4
+faz = "Desconta os quatro endereços sem uso."
+porque = "Está na documentação: um `/29` tem 4 livres e um `/24` tem 252."
+[[linhas]]
+n = 5
+faz = "Lista quem quer consumir."
+porque = "Cada equipe cria um endpoint na sua rede."
+[[linhas]]
+n = 6
+faz = "Numera cada pedido, a partir de 1."
+porque = "O que conta é a quantidade de endpoints, e não de máquinas ou de conexões."
+[[linhas]]
+n = 7
+faz = "Confere se ainda há endereço."
+porque = "Por padrão, cada endpoint ligado gasta um. O serviço pode ser configurado para gastar dois."
+[[linhas]]
+n = 8
+faz = "Mostra o resultado de cada equipe."
+porque = "O limite aparece só para quem chega depois."
+
+[arquitetura]
+decisao = "O produtor reservou um `/24` para NAT e um limite de conexões por consumidor. O preço é separar 256 endereços que nenhuma máquina usará. Trocar por uma faixa maior depois é possível, porque o serviço aceita outra sub-rede sem parar, mas depende de alguém acompanhar o uso."
+validade = "Vale para um serviço interno com dezenas de consumidores. Reveja se o uso passar de 70% da sub-rede, se os consumidores propagarem conexões para outras redes, o que gasta endereços extras, ou se o serviço precisar iniciar conversa com o consumidor: aí a peça é outra, a interface do Private Service Connect."
+[[arquitetura.opcoes]]
+nome = "Serviço publicado com Private Service Connect"
+ganha = "O consumidor usa um IP interno dele, e as faixas podem se repetir."
+custa = "Um endpoint por consumidor e uma sub-rede de NAT para vigiar."
+motivo = "Escolhida: as equipes estão em organizações diferentes do grupo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "VPC Network Peering"
+ganha = "Caminho direto entre as redes."
+custa = "Expõe as sub-redes de um lado ao outro, e as faixas não podem coincidir."
+motivo = "Recusada: o produtor não quer dar rota para a rede inteira."
+[[arquitetura.opcoes]]
+nome = "VPC compartilhada"
+ganha = "Uma rede só, administrada em um lugar."
+custa = "Serve a projetos da mesma organização, e todos dividem limites."
+motivo = "Recusada: há consumidores de outra organização."
+
+[quebre]
+intro = "A capacidade foi resolvida. Agora a equipe de câmbio, que roda no Chile, tenta usar um endpoint criado em São Paulo."
+codigo = '''
+endpoint = {"regiao": "southamerica-east1", "acesso_global": False}
+
+def alcanca(regiao):
+    return regiao == endpoint["regiao"] or endpoint["acesso_global"]
+
+for cliente in ["southamerica-east1", "southamerica-west1"]:
+    print(cliente, alcanca(cliente))
+'''
+ler = """
+A segunda linha dá `False`. O endpoint é regional: sem o acesso global, só atende clientes da mesma região.
+
+O engano é comum porque a rede VPC do Google Cloud é global. A rede é, mas o endpoint, não.
+"""
+conserto = '''
+endpoint = {"regiao": "southamerica-east1", "acesso_global": True}
+
+def alcanca(regiao):
+    return regiao == endpoint["regiao"] or endpoint["acesso_global"]
+
+for cliente in ["southamerica-east1", "southamerica-west1"]:
+    print(cliente, alcanca(cliente))
+'''
+porque = "O acesso global libera clientes de outras regiões, mas o endpoint continua em uma só. Ele não vira um plano de recuperação: se São Paulo parar, o endpoint para junto. E um cliente em outro país é também uma pergunta sobre residência do dado."
+
+[agora]
+pedido = "O produtor espera 90 endpoints e escolheu gastar **2** endereços por endpoint. Ache o menor bloco que serve, do `/29` ao `/22`."
+dica = "Um bloco `/p` tem `2 ** (32 - p)` endereços. Desconte 4. Pare no primeiro que couber."
+solucao = '''
+necessarios = 90 * 2
+for prefixo in range(29, 21, -1):
+    livres = 2 ** (32 - prefixo) - 4
+    if livres >= necessarios:
+        print(f"/{prefixo}: {livres} livres para {necessarios}")
+        break
+'''
+explica = "O `/24`, com 252 livres. O `/25` tem 124 e não chega. Sobram 72 endereços, espaço para mais 36 endpoints. Anote esse número: é ele que o alarme de uso deve vigiar."
+
+[lembrar]
+resumo = "O consumidor vê um IP dele. O produtor vê um IP da sub-rede de NAT."
+[[lembrar.perguntas]]
+p = "O que gasta endereços da sub-rede de NAT?"
+r = "Cada endpoint ou backend ligado. O número de conexões ou de máquinas não conta."
+[[lembrar.perguntas]]
+p = "O produtor vê o IP de quem chamou?"
+r = "Não por padrão. Ele vê um endereço da sub-rede de NAT. A origem exige o protocolo PROXY, que o serviço precisa saber ler."
+[[lembrar.perguntas]]
+p = "Qual é o equivalente na AWS e no Azure?"
+r = "PrivateLink e Private Link. A ideia é a mesma: publicar um serviço, não a rede. Limites, nomes e alcance entre regiões mudam."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Balanceador, aprovação de projetos, DNS, tempo máximo de conexão parada e cobrança."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud, sobre serviços publicados (em inglês)"
+url = "https://docs.cloud.google.com/vpc/docs/about-vpc-hosted-services"
+apoia = "O consumo da sub-rede de NAT, os quatro endereços sem uso e a troca da origem."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud, acesso a serviços publicados por endpoints (em inglês)"
+url = "https://docs.cloud.google.com/vpc/docs/about-accessing-vpc-hosted-services-endpoints"
+apoia = "O endpoint é regional, com acesso global opcional."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 3022, NAT tradicional (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc3022"
+apoia = "Como a troca do endereço de origem funciona, antes de qualquer nuvem."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "Quatro fichas, cinco casacos"
+como = "Ilustração. Cada casaco pendurado tem uma ficha. O quinto está sem gancho."
+alt = "Arara de teatro com quatro casacos numerados e um quinto casaco fora da arara, sem número"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="400" height="250" rx="0" fill="#231a2b"/><text x="150" y="34" fill="#facc15" font-size="18" text-anchor="middle" font-weight="700">chapelaria</text><rect x="20" y="54" width="268" height="8" rx="4" fill="#a9b7c6"/><rect x="26" y="54" width="8" height="180" rx="0" fill="#6b7280"/><rect x="274" y="54" width="8" height="180" rx="0" fill="#6b7280"/><path d="M66 62v14" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 76l-24 16v84h48V92z" fill="#6aaeff"/><path d="M66 84v92" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="196" r="15" fill="#facc15"/><text x="66" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">1</text><path d="M122 62v14" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 76l-24 16v84h48V92z" fill="#34d399"/><path d="M122 84v92" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="122" cy="196" r="15" fill="#facc15"/><text x="122" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">2</text><path d="M178 62v14" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 76l-24 16v84h48V92z" fill="#f472b6"/><path d="M178 84v92" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="178" cy="196" r="15" fill="#facc15"/><text x="178" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">3</text><path d="M234 62v14" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M234 76l-24 16v84h48V92z" fill="#c084fc"/><path d="M234 84v92" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="234" cy="196" r="15" fill="#facc15"/><text x="234" y="202" text-anchor="middle" font-size="17" font-weight="700" fill="#0f1419">4</text><g class="move"><path d="M346 76l-24 16v84h48V92z" fill="#fb8b8b"/><path d="M346 84v92" fill="none" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="342" y="206" fill="#fb8b8b" font-size="15" text-anchor="middle">acabaram</text><text x="342" y="226" fill="#fb8b8b" font-size="15" text-anchor="middle">as fichas</text></svg>
+'''
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "O endereço de origem muda no meio do caminho"
+como = "O pedido sai com um IP do consumidor e chega com um IP da sub-rede de NAT do produtor."
+alt = "Consumidor com IP interno, seta até a sub-rede de NAT do produtor, onde a origem é trocada, e depois o serviço"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="36" width="140" height="64" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="84.0" y="65.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Consumidor</text><text x="84.0" y="85.0" fill="#a9b7c6" font-size="15" text-anchor="middle">10.8.0.4</text><rect x="230" y="20" width="156" height="216" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="308" y="44" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">Produtor</text><rect x="242" y="58" width="132" height="64" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="308.0" y="87.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">sub-rede de NAT</text><text x="308.0" y="107.0" fill="#a9b7c6" font-size="15" text-anchor="middle">192.168.50.2</text><rect x="242" y="170" width="132" height="48" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="308.0" y="200.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">serviço</text><path d="M158 68 L238 80" fill="none" stroke="#facc15" stroke-width="3"/><path d="M241.0 80.4 L228.2 84.6 L230.0 72.7 Z" fill="#facc15"/><path d="M308 126 L308 166" fill="none" stroke="#34d399" stroke-width="3"/><path d="M308.0 169.0 L302.0 157.0 L314.0 157.0 Z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M154 68 L242 82 L308 90 L308 170"/></circle><text x="96" y="150" fill="#facc15" font-size="16" text-anchor="middle">troca a origem</text><path d="M168 146c30-4 46-18 66-44" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/></svg>
+'''

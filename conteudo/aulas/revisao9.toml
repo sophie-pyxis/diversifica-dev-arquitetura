@@ -1,0 +1,181 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Aqui não há assunto novo. Spark, Delta e governança aparecem misturados, como em um chamado de verdade, e você descobre quais aulas precisa refazer."
+imagine = """
+Em uma oficina de bicicletas, ninguém chega dizendo “meu problema é o freio”. A pessoa diz: “está estranha na descida”. Pode ser o freio, o pneu ou o garfo. A mecânica ouve, testa e só então escolhe a ferramenta.
+
+Quando você estuda um bloco por vez, já sabe qual ferramenta usar, porque está no título. Misturar tira essa pista.
+"""
+
+[preveja]
+intro = """
+**Antes de olhar o código**, responda em um papel, sem consultar. O que é um shuffle? O que um checkpoint do Delta evita? Quais são as três permissões para ler uma tabela? Por que a média esconde uma tarefa lenta? Quando o `VACUUM` apaga um arquivo? O branco também informa. As respostas estão no fim da aula.
+
+Agora leia um chamado que junta os três blocos.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/parcelas"
+write_deltalake(caminho, pa.table({"contrato": [1, 2, 3], "valor": [90, 40, 70]}))
+DeltaTable(caminho).delete("contrato = 2")
+hoje = DeltaTable(caminho).to_pyarrow_table(engine="datafusion").num_rows
+antes = DeltaTable(caminho, version=0).to_pyarrow_table(engine="datafusion").num_rows
+print(f"Linhas hoje: {hoje}, na versão 0: {antes}")
+segundos = [2, 3, 2, 41]
+print(f"Média: {sum(segundos) / 4:.0f} s, o estágio leva {max(segundos)} s")
+tem = ["USE CATALOG", "SELECT"]
+print("Falta:", [p for p in ["USE CATALOG", "USE SCHEMA", "SELECT"] if p not in tem])
+'''
+pergunta = "O contrato 2 foi apagado. A versão 0 mostra 2 ou 3 linhas? E o estágio, que espera a última tarefa, leva 12 ou 41 segundos?"
+resposta = "Três linhas e 41 segundos. O arquivo antigo ainda existe, e a versão 0 aponta para ele. O estágio só termina com a tarefa mais lenta, por mais que a média pareça boa."
+
+[rodar]
+intro = "Para cada linha da tela, diga em voz alta: é Spark, Delta ou governança? E qual aula ensinou isso?"
+
+[[linhas]]
+n = 1
+faz = "Traz o PyArrow."
+porque = "Ele monta a tabela na memória."
+[[linhas]]
+n = 2
+faz = "Traz as peças do Delta."
+porque = "Aqui o Delta é real e local; o Spark e as permissões são modelos."
+[[linhas]]
+n = 4
+faz = "Guarda o caminho da tabela."
+porque = "A tabela é a pasta com o log."
+[[linhas]]
+n = 5
+faz = "Grava três contratos e cria a versão 0."
+porque = "Assunto: o log do Delta."
+[[linhas]]
+n = 6
+faz = "Apaga o contrato 2 e cria a versão 1."
+porque = "Um arquivo novo entra, o antigo sai da lista e continua no disco."
+[[linhas]]
+n = 7
+faz = "Conta as linhas de hoje."
+porque = "Lê só os arquivos que valem agora."
+[[linhas]]
+n = 8
+faz = "Conta as linhas da versão 0."
+porque = "Assunto: viagem no tempo, e por que só apagar não atende a um pedido de exclusão."
+[[linhas]]
+n = 9
+faz = "Mostra as duas contagens."
+porque = "A diferença é o dado que ainda pode ser recuperado."
+[[linhas]]
+n = 10
+faz = "Guarda os segundos de quatro tarefas, inventados."
+porque = "Uma delas recebeu uma chave pesada demais."
+[[linhas]]
+n = 11
+faz = "Compara a média com a mais lenta."
+porque = "Assunto: concentração de chave, ou skew. Mais máquinas não resolvem uma tarefa que não se divide."
+[[linhas]]
+n = 12
+faz = "Lista o que o grupo recebeu."
+porque = "Assunto: permissões no catálogo."
+[[linhas]]
+n = 13
+faz = "Mostra a porta fechada."
+porque = "Sem usar o esquema, o `SELECT` não abre nada."
+
+[quebre]
+intro = "Há **três** defeitos aqui, um de cada bloco. O programa roda sem erro e diz que está tudo bem. Procure os três antes de continuar."
+codigo = '''
+segundos = [2, 3, 2, 41]
+arquivos_na_pasta = ["a.parquet", "b.parquet"]
+arquivos_no_log = ["b.parquet"]
+tem = ["SELECT"]
+exigidas = ["USE CATALOG", "USE SCHEMA", "SELECT"]
+print("Tarefas rápidas?", sum(segundos) / len(segundos) < 15)
+print("Arquivos da tabela:", len(arquivos_na_pasta))
+print("Pode ler?", any(p in tem for p in exigidas))
+'''
+ler = """
+**Spark:** a média de 12 segundos esconde a tarefa de 41.
+
+**Delta:** a pasta tem dois arquivos, mas o log diz que só um vale. Contar a pasta soma linhas apagadas.
+
+**Governança:** `any` aceita uma permissão só. A leitura exige as três.
+"""
+conserto = '''
+segundos = [2, 3, 2, 41]
+arquivos_no_log = ["b.parquet"]
+tem = ["SELECT"]
+exigidas = ["USE CATALOG", "USE SCHEMA", "SELECT"]
+print("Tarefas rápidas?", max(segundos) < 15)
+print("Arquivos da tabela:", len(arquivos_no_log))
+print("Pode ler?", all(p in tem for p in exigidas))
+'''
+porque = "Os três defeitos têm a mesma forma: um resumo confortável no lugar do fato que decide. O máximo decide o tempo, o log decide a tabela e a permissão que falta decide o acesso."
+
+[agora]
+pedido = "Monte o seu plano de revisão. Anote, para cada tema, a nota da sua resposta em papel: 0 em branco, 1 incompleta, 2 certa. O programa deve listar os temas abaixo de 2, começando pelos piores, e alternar os blocos quando houver empate de nota. Troque as notas do exemplo pelas suas."
+dica = "Ordene por nota e, no empate, pela posição do tema dentro do bloco. Assim o primeiro de cada bloco vem antes do segundo de qualquer um."
+solucao = '''
+notas = {
+    "Spark": {"shuffle": 1, "skew": 0, "plano": 2},
+    "Delta": {"checkpointdelta": 0, "vacuum": 1},
+    "Governança": {"uc": 2, "mascara": 1, "dbu": 0},
+}
+fila = []
+for bloco, temas in notas.items():
+    refazer = sorted((nota, tema) for tema, nota in temas.items() if nota < 2)
+    for posicao, (nota, tema) in enumerate(refazer):
+        fila.append((nota, posicao, bloco, tema))
+for nota, _, bloco, tema in sorted(fila):
+    print(f"nota {nota}: {tema} ({bloco})")
+'''
+explica = "Os nomes são os códigos das aulas, os mesmos do endereço da página. Refaça primeiro a parte **Quebre** de cada uma, sem olhar a resposta, e volte a este teste em alguns dias. Lembrar com esforço ensina mais do que reler."
+
+[lembrar]
+resumo = "Reconheça de que bloco é o problema antes de escolher a ferramenta."
+[[lembrar.perguntas]]
+p = "O que é um shuffle, e por que custa caro?"
+r = "É redistribuir as linhas entre as tarefas para juntar as da mesma chave. Custa escrita, rede e leitura."
+[[lembrar.perguntas]]
+p = "O que o checkpoint do Delta evita? E quando o `VACUUM` apaga um arquivo?"
+r = "O checkpoint evita reler todos os commits desde o início. O `VACUUM` apaga arquivos que saíram da versão atual e já passaram do prazo de retenção."
+[[lembrar.perguntas]]
+p = "Quais são as três permissões para ler uma tabela, e o que a máscara acrescenta?"
+r = "Usar o catálogo, usar o esquema e selecionar. A máscara decide como um valor aparece para quem já pode ler."
+[[lembrar.perguntas]]
+p = "Uma carga ficou cara. Que três perguntas, uma de cada bloco, você faz?"
+r = "Há uma tarefa muito mais lenta que as outras? A tabela tem arquivos pequenos demais? A computação é do tipo certo e desliga sozinha?"
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger e Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "Fazer um teste de memória melhorou a retenção depois de dois dias e de uma semana, em comparação com reler. DOI 10.1111/j.1467-9280.2006.01693.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer (2012), Interleaving Helps Students Distinguish among Similar Concepts"
+url = "https://doi.org/10.1007/s10648-012-9201-3"
+apoia = "O motivo de misturar assuntos: praticar a distinção entre eles. DOI 10.1007/s10648-012-9201-3."
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do log de transações do Delta Lake"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "O log decide quais arquivos formam a tabela."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "Um sintoma, três suspeitas"
+como = "Ilustração. Cada círculo aponta uma peça que pode causar o mesmo sintoma."
+alt = "Uma bicicleta em um suporte com três círculos numerados: roda, corrente e guidão"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 226H400V260H0z" fill="#2a3139"/><circle cx="110" cy="170" r="46" fill="none" stroke="#a9b7c6" stroke-width="6"/><g class="move" stroke="#64748b" stroke-width="2"><path d="M66 170h88M110 126v88M79 139l62 62M141 139l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 110 170" to="360 110 170" dur="8s" repeatCount="indefinite"/></g><circle cx="290" cy="170" r="46" fill="none" stroke="#a9b7c6" stroke-width="6"/><g class="move" stroke="#64748b" stroke-width="2"><path d="M246 170h88M290 126v88M259 139l62 62M321 139l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 290 170" to="360 290 170" dur="8s" repeatCount="indefinite"/></g><path d="M110 170L152 104L190 170zM152 104H252L190 170M252 104L290 170" fill="none" stroke="#34d399" stroke-width="7" stroke-linejoin="round"/><path d="M152 104l-6-18M130 84h32" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/><path d="M252 104l-6-24h22q10 0 8 12" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><circle cx="190" cy="170" r="15" fill="none" stroke="#c084fc" stroke-width="5"/><path d="M110 164h80M110 177h80" stroke="#c084fc" stroke-width="3"/><circle cx="350" cy="132" r="15" fill="#facc15"/><text x="350" y="138" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">1</text><circle cx="200" cy="212" r="15" fill="#facc15"/><text x="200" y="218" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">2</text><circle cx="300" cy="72" r="15" fill="#facc15"/><text x="300" y="78" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">3</text><text x="200" y="34" fill="#e6edf3" font-size="17" text-anchor="middle">“está estranha na descida”</text><text x="200" y="252" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "quebre"
+titulo = "O mesmo chamado pode nascer em lugares diferentes"
+como = "Espinha de peixe. Cada ramo traz um tema do nível e uma causa possível."
+alt = "O efeito Chamado aberto tem quatro ramos: Spark, com média enganosa; Delta, com contagem da pasta; Acesso, com permissão parcial; Custo, com motor ligado"
+spec = '''{"type":"fishbone","title":"","represents":"causas do chamado","effect":"Chamado aberto","categories":[{"label":"Spark","causes":["Só a média"]},{"label":"Delta","causes":["Conta a pasta"]},{"label":"Acesso","causes":["Falta uma porta"]},{"label":"Custo","causes":["Motor ligado"]}]}'''

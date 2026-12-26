@@ -1,0 +1,168 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A statically stable system gets through a failure without having to change anything. The capacity and configuration it needs were already there."
+imagine = """
+Many houses keep a water tank in the loft. When the mains go off, the tap keeps running. Nobody phones anyone and nobody buys anything: today's water was already up there.
+
+A house without a tank depends on a water lorry. It exists, but during a shortage the whole street is ringing the same number.
+"""
+
+[preveja]
+intro = "The peak for the authoriser at Alameda Bank, which is fictional, is 3,000 requests per second. The goal is to lose a whole zone without creating a single machine."
+codigo = '''
+peak = 3000
+for zones in [2, 3, 4]:
+    per_zone = peak // (zones - 1)
+    total = per_zone * zones
+    extra = total / peak - 1
+    usage = peak / total
+    print(f"{zones} zones: {per_zone} per zone, +{extra:.0%}, usage {usage:.0%}")
+'''
+pergunta = "With more zones, does the extra capacity needed go up or down?"
+resposta = "Down: 100% with two zones, 50% with three, 33% with four. The share lost is smaller, and there are more zones to split what remains."
+
+[rodar]
+intro = "Follow `per_zone` and `total` on each turn."
+
+[[linhas]]
+n = 1
+faz = "Keeps the peak."
+porque = "Failures do not wait for a quiet hour."
+[[linhas]]
+n = 2
+faz = "Tests three numbers of zones."
+porque = "Not every region offers four zones to your account."
+[[linhas]]
+n = 3
+faz = "Divides the peak by the zones that remain."
+porque = "The `- 1` is the zone that will be missing. The whole idea lives here."
+[[linhas]]
+n = 4
+faz = "Adds up the capacity bought."
+porque = "Every zone is ready, all the time."
+[[linhas]]
+n = 5
+faz = "Works out what goes beyond the peak."
+porque = "This is the price of staying calm."
+[[linhas]]
+n = 6
+faz = "Works out usage on a normal day, at peak."
+porque = "With three zones, seeing 67% is normal. It is not waste, it is the reserve."
+[[linhas]]
+n = 7
+faz = "Shows the sums for each design."
+porque = "Take this table to whoever asks why the machines are “idle”."
+
+[arquitetura]
+decisao = "The authoriser runs in three zones with 1,500 per zone, all switched on. Changing zones calls no API to create machines and needs no manual DNS change. The price is 50% more capacity, every month."
+validade = "It holds for what cannot wait minutes. For a report, creating machines after the failure is acceptable and cheaper. Review the headroom when the peak grows: at 3,600 per second, the reserve no longer covers a zone."
+[[arquitetura.opcoes]]
+nome = "Capacity ready in three zones"
+ganha = "Losing a zone requires no action."
+custa = "50% more machines."
+motivo = "Chosen: the authoriser has no minutes to wait."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Create machines when the zone fails"
+ganha = "You pay only for what you use."
+custa = "Depends on the control plane at the worst time, along with every other customer."
+motivo = "Rejected for the authoriser, accepted for reports."
+[[arquitetura.opcoes]]
+nome = "Use a second region for this"
+ganha = "Also covers the loss of the region."
+custa = "More latency, data in two places and a slower switch."
+motivo = "Rejected for a zone failure. It is another protection, for another failure."
+
+[quebre]
+intro = "A cost review cut the reserve: 1,000 per zone, and “autoscaling will handle the rest”. The zone fails, and the service that creates machines is struggling for the same reason."
+codigo = '''
+peak = 3000
+machines = {"A": 1000, "B": 1000, "C": 1000}
+control_up = False
+machines["A"] = 0
+new = 1000 if control_up else 0
+served = min(sum(machines.values()) + new, peak)
+print(f"served: {served} of {peak}")
+'''
+ler = """
+One request in three goes unanswered. Autoscaling did not fail by chance: it depends on the **control plane**, the part of the cloud that creates and changes resources. The **data plane**, which serves requests, is simpler and usually stays up.
+
+In Friday's test, with everything healthy, this version would have passed.
+"""
+conserto = '''
+peak = 3000
+machines = {"A": 1500, "B": 1500, "C": 1500}
+control_up = False
+machines["A"] = 0
+new = 1000 if control_up else 0
+served = min(sum(machines.values()) + new, peak)
+print(f"served: {served} of {peak}")
+'''
+porque = "The remaining zones were already enough. Autoscaling is still useful day to day, but it is no longer on the recovery path."
+
+[agora]
+pedido = "The same idea applies to configuration. Write `read_config`: if the origin answers, save and return the new version. If the origin is down, return the last one saved, saying it is not fresh."
+dica = "Receive `None` when the origin is down. Keep the last version in a dictionary."
+solucao = '''
+saved = {"limit": 500}
+
+def read_config(origin):
+    if origin is None:
+        return saved["limit"], "saved"
+    saved["limit"] = origin
+    return origin, "fresh"
+
+for origin in [800, None]:
+    print(read_config(origin))
+'''
+explica = "With the origin down, the service carries on with 800, the last good value. Decide beforehand how long an old value is acceptable. For a fraud limit, maybe an hour. For a notice on the screen, days. And raise an alert: running on old data in silence is a risk too."
+
+[lembrar]
+resumo = "Whatever recovery needs must exist before the failure."
+[[lembrar.perguntas]]
+p = "What is the sum for losing one zone out of N?"
+r = "Each zone must serve the peak divided by N minus 1."
+[[lembrar.perguntas]]
+p = "Control plane and data plane: what is the difference?"
+r = "The control plane creates and changes resources. The data plane does the daily work."
+[[lembrar.perguntas]]
+p = "Finance asks you to cut the 50% reserve. What do you answer?"
+r = "I show what happens without it: a third of requests refused for an unknown time when a zone fails. I offer four zones, which need 33%, and cut the reserve on what can wait."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Uneven load between zones, connections that take time to move, a slow zone instead of a dead one and a retry storm."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library, Static stability using Availability Zones"
+url = "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/"
+apoia = "The example of three zones with extra capacity and the separation of the two planes."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Static stability in Fault Isolation Boundaries"
+url = "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html"
+apoia = "Machines already created in the other zones and the use of the last known state."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bronson and others (2021), Metastable failures in distributed systems"
+url = "https://doi.org/10.1145/3458336.3465286"
+apoia = "Failures in which the system stays bad even after the cause has gone, often through overload. DOI 10.1145/3458336.3465286."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "Today's water was already in the loft"
+como = "Illustration. The pipe from the street is dry. The tap keeps running because the tank is full."
+alt = "Cutaway house with a water tank in the roof, a tap dripping into a sink and a pipe from the street marked with an X"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="214" width="400" height="46" rx="0" fill="#26303c"/><path d="M96 96L230 18l134 78z" fill="#6b3a2a"/><rect x="112" y="96" width="236" height="118" rx="0" fill="#1b2735" stroke="#a9b7c6" stroke-width="3"/><rect x="186" y="52" width="88" height="44" rx="4" fill="#0f1419" stroke="#6aaeff" stroke-width="3"/><rect x="189" y="64" width="82" height="29" rx="0" fill="#2f7fd1"/><path d="M230 96v52h42v10" fill="none" stroke="#6aaeff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 182h48l-8 24h-32z" fill="#e6edf3"/><g class="move"><circle cx="272" cy="164" r="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 18" dur="1s" repeatCount="indefinite"/></g><g class="move"><circle cx="272" cy="164" r="4" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 8;0 20" dur="0.8s" repeatCount="indefinite"/></g><path d="M20 236h112v-60" fill="none" stroke="#6b7280" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 225l22 22M77 225l-22 22" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><text x="56" y="200" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">mains</text><text x="56" y="218" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">off</text><text x="230" y="46" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">water tank</text><text x="210" y="196" fill="#a9b7c6" font-size="15" text-anchor="middle">tap</text></svg>
+'''
+[[visuais]]
+id = "zonas"
+secao = "linhas"
+titulo = "One zone fails, two can cope"
+como = "Each zone can take 1,500. The dots are the requests, which continue in the two still up."
+alt = "Three zones with a capacity of 1,500 each. Zone A is down. Zones B and C serve the 3,000"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="130" y="12" width="140" height="42" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="39.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">3000/s</text><rect x="12" y="120" width="112" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="68.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zone A</text><text x="68.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">down</text><rect x="144" y="120" width="112" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="200.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zone B</text><text x="200.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">1,500</text><rect x="276" y="120" width="112" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="332.0" y="153.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">zone C</text><text x="332.0" y="173.0" fill="#a9b7c6" font-size="15" text-anchor="middle">1,500</text><path d="M170 58 L80 114" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M77.5 115.6 L84.5 104.2 L90.8 114.3 Z" fill="#fb8b8b"/><path d="M200 58 L200 114" fill="none" stroke="#34d399" stroke-width="3"/><path d="M200.0 117.0 L194.0 105.0 L206.0 105.0 Z" fill="#34d399"/><path d="M230 58 L320 114" fill="none" stroke="#34d399" stroke-width="3"/><path d="M322.5 115.6 L309.2 114.3 L315.5 104.2 Z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M200 54 L200 118"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M230 58 L326 118"/></circle><text x="266" y="216" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">3000</text></svg>
+'''

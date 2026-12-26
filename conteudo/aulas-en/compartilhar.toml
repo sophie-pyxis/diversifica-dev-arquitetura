@@ -1,0 +1,175 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Sharing means giving read access to the data where it already is. The other company always sees the current version, and you can cut the access. The cut does not reach a copy they have already made."
+imagine = """
+A choir conductor can hand out the sheet music in two ways. She prints a copy for each person, or she keeps everything in an online folder and sends the link.
+
+With the link, a correction on the second page appears for everyone. When someone leaves the choir, the conductor removes their access. But whoever printed it still has the paper, with the old mistake on it.
+"""
+
+[preveja]
+intro = """
+In Databricks, the sender is the **provider**, the reader is the **recipient**, and the package of tables is a **share**, read-only. The protocol is known as **Delta Sharing**. On 26 December 2026, the Databricks documentation uses the name OpenSharing; the Delta Lake project still writes Delta Sharing.
+
+The model below uses a list in place of the table. The courier is invented.
+"""
+codigo = '''
+deliveries = ["LDN-01", "GLA-02"]
+access = ["courier"]
+
+def read(who):
+    return list(deliveries) if who in access else []
+
+copy = read("courier")
+deliveries.append("CDF-03")
+print(f"Through access: {len(read('courier'))}, in the copy: {len(copy)}")
+access.remove("courier")
+print(f"After the cut: {len(read('courier'))}, in the copy: {len(copy)}")
+'''
+pergunta = "The access was cut. How many deliveries are left in the courier's copy: 0, 2 or 3?"
+resposta = "There are 2. The copy stopped on the day it was made: it did not get the new delivery, and the cut did not delete it."
+
+[rodar]
+intro = "Compare the two numbers on each line. The access changes with the source. The copy stands still."
+
+[[linhas]]
+n = 1
+faz = "Creates the provider's table."
+porque = "It lives in one place only."
+[[linhas]]
+n = 2
+faz = "Lists who has access."
+porque = "This is the control the provider keeps in hand."
+[[linhas]]
+n = 4
+faz = "Creates the read made by someone outside."
+porque = "Every read goes through here, so it can be authorised and recorded."
+[[linhas]]
+n = 5
+faz = "Returns the current deliveries, or nothing."
+porque = "The access is checked on every read, not only on the first day."
+[[linhas]]
+n = 7
+faz = "The courier reads and keeps the result on its side."
+porque = "Whoever can read can copy. No protocol prevents that."
+[[linhas]]
+n = 8
+faz = "A new delivery arrives at the source."
+porque = "It shows what happens when the data changes."
+[[linhas]]
+n = 9
+faz = "Compares the access with the copy."
+porque = "The access already sees three deliveries, with nobody sending a file again."
+[[linhas]]
+n = 10
+faz = "Cuts the access."
+porque = "The contract has ended, for example."
+[[linhas]]
+n = 11
+faz = "Compares again."
+porque = "The cut applies to the next read. What has already left depends on a contract."
+
+[arquitetura]
+decisao = "Banco Alameda shares a view with three columns with the courier, covering only the courier's own deliveries, with an end date. The price is managing recipients and expiry dates, and accepting that the recipient can copy. So the contract forbids reuse and requires deletion at the end."
+validade = "Review it if the other company needs to write, because the share is read-only; if the data crosses regions, because of egress cost and the law; or if the volume read grows so much that one daily delivery costs less."
+[[arquitetura.opcoes]]
+nome = "Share a minimal view"
+ganha = "Current data, recorded reads and a quick cut."
+custa = "A register of recipients, end dates and reviews."
+motivo = "Chosen: the courier only reads and needs the day's data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Send a file every night"
+ganha = "Any company knows how to receive a file."
+custa = "Late data and one more copy a day, with no way to cut it."
+motivo = "Turned down: it multiplies copies outside the bank's control."
+[[arquitetura.opcoes]]
+nome = "Build an API"
+ganha = "Fine control and the option to write."
+custa = "One more service to build and operate."
+motivo = "Turned down for now: nobody needs to write or to read one record at a time."
+
+[quebre]
+intro = "The opposite path exists too. In **query federation**, you read an outside database without copying, and the query also runs on the source database. Someone connects a dashboard straight to the sales database. The numbers are invented."
+codigo = '''
+people, queries_per_screen, refreshes_per_hour = 60, 8, 12
+source_limit = 1000
+load = people * queries_per_screen * refreshes_per_hour
+print(f"Queries per hour on the source: {load}")
+print(f"Within the limit? {load <= source_limit}")
+'''
+ler = "That is 5,760 queries an hour on a database that agreed to take 1,000. Not copying saved storage and moved the weight to the system that serves customers."
+conserto = '''
+tables, loads_per_hour = 8, 4
+source_limit = 1000
+load = tables * loads_per_hour
+print(f"Queries per hour on the source: {load}")
+print(f"Within the limit? {load <= source_limit}")
+'''
+porque = "One load every 15 minutes reads each table once, and the 60 people query the copy in the lakehouse. The price is a delay of up to 15 minutes. Federation works well for exploring, trying out an idea and migrating little by little."
+
+[agora]
+pedido = "Write `read(who, today)` to share the minimum: only that company's rows, without the `customer` column, and only until the agreement ends. Test one day before and one day after the end."
+dica = "Dates in the `YYYY-MM-DD` format can be compared as text. A dictionary comprehension removes the column."
+solucao = '''
+deliveries = [
+    {"code": "LDN-01", "company": "swift", "customer": "Iara"},
+    {"code": "GLA-02", "company": "other", "customer": "Beto"},
+]
+agreements = {"swift": "2027-01-31"}
+
+def read(who, today):
+    if today > agreements.get(who, ""):
+        return "no access"
+    mine = [d for d in deliveries if d["company"] == who]
+    return [{c: v for c, v in d.items() if c != "customer"} for d in mine]
+
+print(read("swift", "2027-01-31"))
+print(read("swift", "2027-02-01"))
+'''
+explica = "Anyone missing from `agreements` gets an empty end date, which is smaller than any date, and has no access. The model does not show authentication: in the product, open access uses a credential handed to the recipient or the identity system of their company."
+
+[lembrar]
+resumo = "Sharing gives a read of live data and allows a cut; federating reads other people's data and weighs on the source."
+[[lembrar.perguntas]]
+p = "What changes for the recipient when the provider corrects a row?"
+r = "Through the access, they see the correction on the next read. In a copy, they keep the old value."
+[[lembrar.perguntas]]
+p = "Does the recipient need to use Databricks?"
+r = "No. The open mode serves clients such as pandas, Spark and Power BI. The mode between two Databricks environments allows more kinds of object to be shared."
+[[lembrar.perguntas]]
+p = "When should you replace query federation with a load?"
+r = "When the use becomes routine, the volume grows or the source serves customers. The documentation recommends ingestion if performance at high volume and low delay are priorities."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: what is OpenSharing, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/delta-sharing/"
+apoia = "The current name, the read-only share, provider, recipient and the two modes."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: external databases and catalogs, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/query-federation/"
+apoia = "Read-only federation that also runs on the source, and when to prefer ingestion."
+[[fontes]]
+tipo = "cientifica"
+texto = "Puttaswamy and others (2025), Delta Sharing: An Open Protocol for Cross-Platform Data Sharing"
+url = "https://doi.org/10.14778/3750601.3750637"
+apoia = "The design of the protocol: open formats and HTTP to read live data across platforms. It is by the people who created the protocol. DOI 10.14778/3750601.3750637."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "The link corrects itself; the paper does not"
+como = "Illustration. The folder at the top holds version 2. Whoever uses the link gets version 2. Whoever printed it is left with version 1."
+alt = "A folder with version 2 of the score sends an arrow to a screen showing version 2. Beside it, a printed sheet shows version 1, with no connection"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M134 34h44l10 12h78v74H134z" fill="#facc15"/><rect x="146" y="54" width="108" height="58" rx="3" fill="#f3ead2"/><path d="M156 66h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 74h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 82h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 90h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 98h88" stroke="#1d2630" stroke-width="1.5"/><ellipse cx="170" cy="94" rx="6" ry="4.5" fill="#1d2630"/><path d="M176 94v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="190" cy="86" rx="6" ry="4.5" fill="#1d2630"/><path d="M196 86v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="210" cy="78" rx="6" ry="4.5" fill="#1d2630"/><path d="M216 78v-22" stroke="#1d2630" stroke-width="2"/><text x="276" y="86" fill="#34d399" font-size="16" text-anchor="start" font-weight="700">version 2</text><rect x="42" y="164" width="130" height="78" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><path d="M92 242h30v12h-30z" fill="#6aaeff"/><path d="M62 180h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 188h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 196h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 204h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 212h90" stroke="#e6edf3" stroke-width="1.5"/><ellipse cx="76" cy="208" rx="6" ry="4.5" fill="#e6edf3"/><path d="M82 208v-22" stroke="#e6edf3" stroke-width="2"/><ellipse cx="96" cy="200" rx="6" ry="4.5" fill="#e6edf3"/><path d="M102 200v-22" stroke="#e6edf3" stroke-width="2"/><ellipse cx="116" cy="192" rx="6" ry="4.5" fill="#e6edf3"/><path d="M122 192v-22" stroke="#e6edf3" stroke-width="2"/><text x="106" y="234" fill="#34d399" font-size="15" text-anchor="middle">version 2</text><path d="M250 160h86l18 18v76H250z" fill="#f3ead2"/><path d="M336 160v18h18z" fill="#cbb98a"/><path d="M262 186h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 194h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 202h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 210h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 218h78" stroke="#1d2630" stroke-width="1.5"/><ellipse cx="276" cy="214" rx="6" ry="4.5" fill="#1d2630"/><path d="M282 214v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="296" cy="206" rx="6" ry="4.5" fill="#1d2630"/><path d="M302 206v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="316" cy="198" rx="6" ry="4.5" fill="#1d2630"/><path d="M322 198v-22" stroke="#1d2630" stroke-width="2"/><text x="302" y="246" fill="#b91c1c" font-size="15" text-anchor="middle" font-weight="700">version 1</text><path d="M160 122L116 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M116 160L120.4 148.3L128.2 157.4z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 122L116 160"/></circle><path d="M244 122L290 156" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M290 156L277.6 154.3L284.7 144.6z" fill="#fb8b8b"/><text x="304" y="140" fill="#fb8b8b" font-size="15" text-anchor="start">stopped here</text></svg>
+'''
+[[visuais]]
+id = "sentidos"
+secao = "quebre"
+titulo = "Each path puts the weight somewhere different"
+como = "Compare the rows. For each path, see who owns the data, who reads it and where the work happens."
+alt = "Matrix with three paths. Share: your data, read by another company, no copy. Federate: outside data, read by you, with the weight on the source. Ingest: outside data, copied, with the weight on the lakehouse"
+spec = '''{"type":"matrix","title":"","represents":"three paths for data","width":640,"labelWidth":130,"rows":["Share","Federate","Ingest"],"cols":["Whose data","Makes a copy","Weight falls on"],"cells":{"Share|Whose data":"yours","Share|Makes a copy":"no","Share|Weight falls on":"the reader","Federate|Whose data":"outside","Federate|Makes a copy":"no","Federate|Weight falls on":"the source","Ingest|Whose data":"outside","Ingest|Makes a copy":"yes","Ingest|Weight falls on":"lakehouse"},"values":{"yours":"app","outside":"external","no":"consumer","yes":"gold","the reader":"consumer","the source":"risk","lakehouse":"platform"}}'''

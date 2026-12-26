@@ -1,0 +1,181 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Three questions tell you where traffic leaves: which address the name returns, which route fits that address and which door stands at the end of the route."
+imagine = """
+In a health centre, the pharmacy is in the same building as the consulting rooms. Someone who knows the inner corridor takes the prescription across without getting wet. Someone who only has the street address leaves by the front door, walks round and comes in again.
+
+The pharmacy is the same one. What changes is the directions the person was given. On a network, those directions are DNS, which turns a name into an address.
+"""
+
+[preveja]
+intro = "Two services: a secrets vault, which already has a private address, and a queue, which still uses a public one. The addresses are examples."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+names = {"vault.example": "10.0.3.7", "queue.example": "198.51.100.20"}
+routes = {"10.0.0.0/16": "local", "0.0.0.0/0": "inspected exit"}
+
+def path_of(name):
+    ip = ip_address(names[name])
+    matching = [ip_network(r) for r in routes if ip in ip_network(r)]
+    best = max(matching, key=lambda r: r.prefixlen)
+    return routes[str(best)]
+
+for name in names:
+    print(f"{name}: {path_of(name)}")
+'''
+pergunta = "The vault's address fits both routes. Which one does it take: `local` or `inspected exit`?"
+resposta = "`local`. When two routes fit, the most specific one wins, the one with the longer prefix: `/16` beats `/0`. The queue only fits `0.0.0.0/0`, which means “everything else”, so it goes to the exit."
+
+[rodar]
+intro = "Follow the `matching` list: it has two items for the vault and one for the queue."
+
+[[linhas]]
+n = 1
+faz = "Brings in the tools for addresses and network ranges."
+porque = "They work out “is this address in this range?”."
+[[linhas]]
+n = 3
+faz = "Imitates DNS: each name leads to an address."
+porque = "This is the first decision on the path, and it sits outside the program making the request."
+[[linhas]]
+n = 4
+faz = "Writes the subnet's route table."
+porque = "The second entry sends everything that is not local to a single exit point."
+[[linhas]]
+n = 6
+faz = "Creates the function that follows a name."
+porque = "It joins the two decisions in the order they happen."
+[[linhas]]
+n = 7
+faz = "Swaps the name for the address."
+porque = "If the name is wrong here, no route can fix it."
+[[linhas]]
+n = 8
+faz = "Collects the routes the address fits."
+porque = "There may be more than one."
+[[linhas]]
+n = 9
+faz = "Keeps the one with the longest prefix."
+porque = "This is the rule of IP routing: the most specific range wins."
+[[linhas]]
+n = 10
+faz = "Returns the door at the end of the route."
+porque = "In the cloud it would be the local network, an endpoint, a NAT or a firewall."
+[[linhas]]
+n = 12
+faz = "Goes through each name."
+porque = "An inventory of names shows what still leaves the network."
+[[linhas]]
+n = 13
+faz = "Shows where each one goes."
+porque = "The vault stays inside. The queue goes through the exit."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, decided in this order: names first, then private endpoints for services with sensitive data or high volume, and one exit that denies by default for the rest. The price is looking after DNS zones, endpoints and lists of destinations."
+validade = "It holds while there is data that must not leave by an unknown path. In a lab with no real data, an ordinary exit with logging is enough. Also review it when idle endpoints cost more than the traffic they avoid."
+[[arquitetura.opcoes]]
+nome = "Endpoints for sensitive services, one exit for the rest"
+ganha = "Little goes through the exit, and all of it is logged."
+custa = "Two mechanisms to run, plus DNS."
+motivo = "Chosen: it protects what matters most first and keeps the list short."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything through the inspected exit"
+ganha = "A single mechanism."
+custa = "You pay for inspection even on the provider's own traffic, and the central point becomes a bottleneck."
+motivo = "Rejected: most of the bank's volume goes to storage and queues."
+[[arquitetura.opcoes]]
+nome = "An endpoint for every service"
+ganha = "Almost nothing leaves."
+custa = "Charges per endpoint and per zone, even when unused, and not every destination offers one."
+motivo = "Rejected: ordinary partners on the internet would still need the exit."
+
+[quebre]
+intro = "The team wants to close the exit today. It deletes the `0.0.0.0/0` route before giving the queue a private address."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+names = {"vault.example": "10.0.3.7", "queue.example": "198.51.100.20"}
+routes = {"10.0.0.0/16": "local"}
+for name in names:
+    ip = ip_address(names[name])
+    matching = [r for r in routes if ip in ip_network(r)]
+    print(name, max(matching, key=lambda r: ip_network(r).prefixlen))
+'''
+ler = """
+The vault gets through. For the queue, `max` receives an empty list and complains with `ValueError`: there is nothing to choose from. No route fits that address.
+
+A real network does not give such a clear error. The request vanishes and the program waits until it times out. Anyone reading the queue's log sees nothing, because nothing arrived.
+"""
+conserto = '''
+from ipaddress import ip_address, ip_network
+
+names = {"vault.example": "10.0.3.7", "queue.example": "10.0.3.8"}
+routes = {"10.0.0.0/16": "local"}
+for name in names:
+    ip = ip_address(names[name])
+    matching = [r for r in routes if ip in ip_network(r)]
+    print(name, max(matching, key=lambda r: ip_network(r).prefixlen))
+'''
+porque = "The new path first, then the cut. Create the endpoint, change the name, check in the logs that nobody uses the exit any more, and only then delete the route."
+
+[agora]
+pedido = "The month's traffic, in made-up GB, is: vault 2, queue 340, photos 1,900 and dashboard 60. Work out how many GB go through the exit today, with everything public, and after creating endpoints for the **two** largest."
+dica = "`sorted(traffic, key=traffic.get)` orders the names by volume. The last two are the largest."
+solucao = '''
+traffic = {"vault": 2, "queue": 340, "photos": 1900, "dashboard": 60}
+private = sorted(traffic, key=traffic.get)[-2:]
+via_exit = sum(gb for name, gb in traffic.items() if name not in private)
+print("Before:", sum(traffic.values()))
+print("After:", via_exit, private)
+'''
+explica = "From 2,302 GB to 62 GB. Volume, though, is only one criterion. The vault moves 2 GB and holds secrets: on sensitivity, it deserves an endpoint too."
+
+[lembrar]
+resumo = "The name chooses the address, the address chooses the route, the route chooses the door."
+[[lembrar.perguntas]]
+p = "Two routes fit the same address. Which one wins?"
+r = "The most specific one, with the longest prefix."
+[[lembrar.perguntas]]
+p = "Does a private address protect a service on its own?"
+r = "No. It takes the service off the internet, but callers inside the network still have to prove who they are and what they may do."
+[[lembrar.perguntas]]
+p = "In what order do you close an exit?"
+r = "Endpoint, name, a check in the logs and, last of all, the route."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Firewall rules, timeouts, charges and cached DNS, which may return the old address for a while."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1918, Address Allocation for Private Internets"
+url = "https://www.rfc-editor.org/rfc/rfc1918"
+apoia = "The ranges reserved for private networks, such as `10.0.0.0/8`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rose, Borchert, Mitchell and Connelly (2020), Zero Trust Architecture"
+url = "https://doi.org/10.6028/nist.sp.800-207"
+apoia = "Being on the internal network is not a reason to trust a request. DOI 10.6028/nist.sp.800-207."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What is AWS PrivateLink"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+apoia = "Reaching a service from private subnets without an internet gateway or NAT."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "The same pharmacy, two paths"
+como = "Illustration. The yellow dot uses the inner corridor. The dashed line goes round by the street."
+alt = "Floor plan of a health centre with a surgery and a pharmacy joined by an inner corridor, and a dashed path that leaves by the street and returns"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="186" width="400" height="64" rx="0" fill="#26303c"/><rect x="28" y="24" width="344" height="152" rx="6" fill="#17202c" stroke="#a9b7c6" stroke-width="4"/><rect x="44" y="40" width="122" height="86" rx="4" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><rect x="234" y="40" width="122" height="86" rx="4" fill="#123a2e" stroke="#34d399" stroke-width="2"/><text x="105" y="64" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">surgery</text><text x="295" y="64" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">pharmacy</text><path d="M285 84h20M295 74v20" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="105" cy="86" r="10" fill="#8d5a3b"/><path d="M89 114c0-18 32-18 32 0z" fill="#c084fc"/><path d="M170 96 L228 96" fill="none" stroke="#facc15" stroke-width="3"/><path d="M231.0 96.0 L219.0 102.0 L219.0 90.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M120 96 L280 96"/></circle><text x="200" y="148" fill="#facc15" font-size="15" text-anchor="middle">inner corridor</text><path d="M76 130 L76 216 L324 216 L324 132" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M324.0 129.0 L330.0 141.0 L318.0 141.0 Z" fill="#fb8b8b"/><text x="200" y="238" fill="#fb8b8b" font-size="15" text-anchor="middle">street door</text><rect x="62" y="172" width="28" height="8" rx="0" fill="#fb8b8b"/><rect x="310" y="172" width="28" height="8" rx="0" fill="#fb8b8b"/></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Three questions, in this order"
+como = "Stages from left to right. A mistake in the first cannot be corrected in the third."
+alt = "Three stages: name, which address; route, which path; door, who may leave"
+spec = '''{"type": "chevrons", "title": "", "represents": "DNS", "steps": [{"label": "Name", "sub": "which address?"}, {"label": "Route", "sub": "which path?"}, {"label": "Door", "sub": "who may leave?"}]}'''

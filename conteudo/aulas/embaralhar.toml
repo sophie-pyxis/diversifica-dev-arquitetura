@@ -1,0 +1,163 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Cada cliente recebe uma combinação própria de máquinas. Quando um cliente derruba as dele, quase ninguém tem exatamente a mesma combinação."
+imagine = """
+Um reforço escolar tem oito pessoas dando aula, e cada criança tem duas tutoras. Se as duplas fossem fixas, uma turma inteira ficaria sem ninguém quando uma dupla faltasse.
+
+Com duplas misturadas, a criança que perdeu uma tutora quase sempre ainda tem a outra. É o mesmo número de pessoas, distribuído de outro jeito.
+"""
+
+[preveja]
+intro = "São 8 máquinas e 28 clientes, cada um com um par diferente. Um cliente envia um pedido que derruba qualquer máquina que o processa. As duas máquinas dele caem."
+codigo = '''
+from itertools import combinations
+
+pares = list(combinations(range(8), 2))
+ruim = pares[0]
+parados = [p for p in pares if len(set(p) & set(ruim)) == 2]
+arranhados = [p for p in pares if len(set(p) & set(ruim)) == 1]
+print("Clientes:", len(pares))
+print("Param de vez:", len(parados))
+print("Perdem uma:", len(arranhados))
+'''
+pergunta = "Quantos clientes ficam sem **nenhuma** máquina: 1, 7 ou 12?"
+resposta = "Só 1, o próprio causador. Outros 12 perdem uma das duas e continuam pela outra. Com pares fixos, 4 grupos de 7 clientes, cairiam 7."
+
+[rodar]
+intro = "O sinal `&` entre dois conjuntos devolve o que há em comum. Veja o par de `ruim`."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que gera combinações."
+porque = "Ela lista os pares sem repetir e sem ligar para a ordem."
+[[linhas]]
+n = 3
+faz = "Monta todos os pares de 8 máquinas."
+porque = "São 28. Cada cliente fica com um."
+[[linhas]]
+n = 4
+faz = "Escolhe o cliente problemático."
+porque = "O par dele é das máquinas 0 e 1."
+[[linhas]]
+n = 5
+faz = "Acha quem tem as mesmas duas máquinas."
+porque = "Só esses ficam sem saída."
+[[linhas]]
+n = 6
+faz = "Acha quem divide uma máquina."
+porque = "Esses ainda têm a outra, se o programa deles tentar de novo nela."
+[[linhas]]
+n = 7
+faz = "Mostra o total de clientes."
+porque = "É também o número de combinações possíveis."
+[[linhas]]
+n = 8
+faz = "Mostra quem parou."
+porque = "1 em 28, perto de 3,6%."
+[[linhas]]
+n = 9
+faz = "Mostra quem sentiu em parte."
+porque = "Eles percebem lentidão ou uma nova tentativa, e não uma queda."
+
+[arquitetura]
+decisao = "Na porta de entrada das APIs para parceiros, o Banco Alameda, fictício, dá a cada parceiro 5 das 100 máquinas, sem repetir combinação. O preço é um roteador que conhece a lista de cada um e a exigência de que o parceiro tente de novo."
+validade = "Vale quando qualquer máquina pode atender qualquer cliente. Se cada cliente tem dados presos a uma máquina, embaralhar vira mudança de dados, e a célula serve melhor. Também não protege do que é comum a todas, como um banco de dados único."
+[[arquitetura.opcoes]]
+nome = "Combinação própria por parceiro"
+ganha = "Um parceiro ruim quase nunca derruba outro."
+custa = "Mais lógica no roteador e nova tentativa no cliente."
+motivo = "Escolhida: as máquinas são iguais e não guardam dados."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Grupos fixos de máquinas"
+ganha = "Desenho direto, com um painel por grupo."
+custa = "Todos os parceiros do grupo caem juntos."
+motivo = "Recusada: com 20 grupos, 5% dos parceiros cairiam por culpa de um."
+[[arquitetura.opcoes]]
+nome = "Todos em todas as máquinas"
+ganha = "Melhor uso da capacidade."
+custa = "Um pedido venenoso percorre a frota inteira."
+motivo = "Recusada: o alcance é de 100%."
+
+[quebre]
+intro = "Para ir mais depressa, o programa sorteia um par para cada um de 10 clientes, sem conferir. A semente fixa o sorteio, para o resultado se repetir."
+codigo = '''
+import random
+from itertools import combinations
+
+pares = list(combinations(range(8), 2))
+random.seed(2)
+escolhidos = [random.choice(pares) for _ in range(10)]
+print(len(set(escolhidos)), "pares diferentes de", len(escolhidos))
+'''
+ler = """
+São 8 pares diferentes para 10 clientes. Alguém divide o par inteiro com outro cliente e vai cair junto, embora existam 28 combinações.
+
+É a mesma surpresa dos aniversários: em um grupo pequeno, a chance de duas pessoas coincidirem é maior do que parece.
+"""
+conserto = '''
+import random
+from itertools import combinations
+
+pares = list(combinations(range(8), 2))
+random.seed(2)
+escolhidos = random.sample(pares, 10)
+print(len(set(escolhidos)), "pares diferentes de", len(escolhidos))
+'''
+porque = "`sample` sorteia sem repetir. Em um sistema real, guarde as combinações já dadas e limite quantas máquinas dois clientes podem ter em comum."
+
+[agora]
+pedido = "Agora com 100 máquinas e 5 por parceiro. Quantas combinações existem? Qual é a chance de dois parceiros sorteados terem **ao menos uma** máquina em comum?"
+dica = "`math.comb(100, 5)` conta as combinações. Nenhuma em comum: as 5 do segundo saem das outras 95."
+solucao = '''
+from math import comb
+
+total = comb(100, 5)
+nenhuma = comb(95, 5) / total
+print("todas em comum: 1 em", total)
+print(f"alguma em comum: {1 - nenhuma:.0%}")
+'''
+explica = "São 75.287.520 combinações, e por isso a coincidência completa é raríssima. Já dividir uma máquina acontece em 23% dos pares de parceiros. É normal, e é a nova tentativa que torna isso inofensivo."
+
+[lembrar]
+resumo = "O mesmo número de máquinas, combinado de outro jeito, isola muito mais."
+[[lembrar.perguntas]]
+p = "Quantos pares existem em 8 máquinas?"
+r = "28, que é 8 × 7 ÷ 2."
+[[lembrar.perguntas]]
+p = "O que o cliente precisa fazer para isso funcionar?"
+r = "Tentar de novo em outra máquina da sua lista, com espera e limite de tentativas."
+[[lembrar.perguntas]]
+p = "Shuffle sharding e célula: quando cada um?"
+r = "Embaralhar serve para máquinas sem dados próprios. Célula serve quando os dados precisam ficar isolados junto. Dá para usar os dois, em camadas."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Máquinas que já estavam cheias e não aguentam os clientes que mudaram, e ataques que usam vários clientes ao mesmo tempo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Builders' Library, isolamento com shuffle sharding (em inglês)"
+url = "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/"
+apoia = "O exemplo de 8 máquinas em pares e o uso no Route 53."
+[[fontes]]
+tipo = "cientifica"
+texto = "Cidon e outros (2013), Copysets: Reducing the Frequency of Data Loss in Cloud Storage"
+url = "https://www.usenix.org/conference/atc13/technical-sessions/presentation/cidon"
+apoia = "O outro lado da mesma conta: ao espalhar **cópias de dados** por muitas combinações, a queda simultânea de máquinas tem mais chance de perder algum dado. Para dados, menos combinações pode ser melhor."
+
+[[visuais]]
+id = "duplas"
+secao = "imagine"
+titulo = "Duas ausências, uma criança sem ninguém"
+como = "Ilustração. As tutoras 1 e 2 faltaram. As linhas mostram quem ainda tem apoio."
+alt = "Quatro tutoras no alto, duas ausentes, e três crianças embaixo. Só a primeira tinha as duas ausentes"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M60 108L80 176" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/><path d="M153 108L80 176" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/><path d="M153 108L200 176" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/><path d="M247 108L200 176" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 108L320 176" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/><path d="M340 108L320 176" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g opacity=".38"><g><path d="M36 98c0-28 10-38 24-38s24 10 24 38z" fill="#c084fc"/><circle cx="60" cy="40" r="17" fill="#5d3a26"/><path d="M42 38c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g></g><text x="60" y="82" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">1</text><g opacity=".38"><g><path d="M129 98c0-28 10-38 24-38s24 10 24 38z" fill="#c084fc"/><circle cx="153" cy="40" r="17" fill="#e0ac86"/><path d="M135 38c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#7a4a21"/></g></g><text x="153" y="82" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">2</text><g><g><path d="M223 98c0-28 10-38 24-38s24 10 24 38z" fill="#c084fc"/><circle cx="247" cy="40" r="17" fill="#a9714b"/><path d="M229 38c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g></g><text x="247" y="82" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">3</text><g><g><path d="M316 98c0-28 10-38 24-38s24 10 24 38z" fill="#c084fc"/><circle cx="340" cy="40" r="17" fill="#8d5a3b"/><path d="M322 38c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#6b6f78"/></g></g><text x="340" y="82" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">4</text><path d="M50 30l20 20M70 30l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><path d="M143 30l20 20M163 30l-20 20" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><g><path d="M56 248c0-28 10-38 24-38s24 10 24 38z" fill="#fb8b8b"/><circle cx="80" cy="190" r="17" fill="#c98d63"/><path d="M62 188c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><g><path d="M176 248c0-28 10-38 24-38s24 10 24 38z" fill="#34d399"/><circle cx="200" cy="190" r="17" fill="#5d3a26"/><path d="M182 188c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><g><path d="M296 248c0-28 10-38 24-38s24 10 24 38z" fill="#34d399"/><circle cx="320" cy="190" r="17" fill="#f0c8a4"/><path d="M302 188c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#a86b2d"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M247 108 L200 176"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M340 108 L320 176"/></circle></svg>
+'''
+[[visuais]]
+id = "alcance"
+secao = "linhas"
+titulo = "De 28 clientes, quantos param"
+como = "Barras. As máquinas são as mesmas oito nos três casos."
+alt = "Gráfico de barras: todos juntos 28, pares fixos 7, embaralhado 1"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "DR", "x": ["Tudo junto", "Pares fixos", "Embaralhado"], "series": [{"name": "Clientes parados", "values": [28, 7, 1]}]}'''

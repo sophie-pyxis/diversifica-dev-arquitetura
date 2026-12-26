@@ -1,0 +1,159 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The connection between cloud and data centre is a list of paths in order of preference. The last one on the list must carry the essentials, because one day it will be the only one."
+imagine = """
+A town is split by a river. There are two bridges and a ferry. On an ordinary day, everyone uses the bridges. If both close, the ferry runs, but it takes few cars at a time. Someone must have agreed beforehand that the ambulance boards first.
+
+The bridges are the dedicated links. The ferry is the VPN, an encrypted tunnel over the internet.
+"""
+
+[preveja]
+intro = "Three paths at Alameda Bank, which is fictional, already in order of preference. Normal traffic is 4 Gbps, a made-up number. A standard AWS VPN tunnel goes up to 1.25 Gbps."
+codigo = '''
+paths = [("link A", 10), ("link B", 10), ("VPN", 1.25)]
+traffic = 4
+
+for down in [[], ["link A"], ["link A", "link B"]]:
+    up = [c for c in paths if c[0] not in down]
+    name, gbps = up[0]
+    fits = gbps >= traffic
+    print(f"{name}: {fits}")
+'''
+pergunta = "With both links down, the VPN takes over. Can it carry the traffic: yes or no?"
+resposta = "No. The connection stays up, but 4 Gbps do not fit into 1.25. “There is a contingency” and “the contingency can cope” are different questions."
+
+[rodar]
+intro = "On each turn, `down` grows. See who comes first in the `up` list."
+
+[[linhas]]
+n = 1
+faz = "Lists the paths, from the preferred one to the last resort."
+porque = "In practice the order is set through BGP, the protocol in which both sides announce routes."
+[[linhas]]
+n = 2
+faz = "Keeps the normal traffic, in Gbps."
+porque = "Use the measured peak, not the average."
+[[linhas]]
+n = 4
+faz = "Tests three situations, from normal to worst."
+porque = "Drawing the worst case on paper costs less than discovering it."
+[[linhas]]
+n = 5
+faz = "Removes the paths that are down."
+porque = "The order of the remaining ones stays the same."
+[[linhas]]
+n = 6
+faz = "Takes the first one left."
+porque = "This is the automatic change of path."
+[[linhas]]
+n = 7
+faz = "Compares the capacity with the traffic."
+porque = "This is the sum missing from many plans."
+[[linhas]]
+n = 8
+faz = "Shows the path and whether it copes."
+porque = "The last line calls for a business decision, not a network one."
+
+[arquitetura]
+decisao = "The bank contracted two links in two different sites and kept a VPN running as a last resort, with a list of what goes first. The price is paying for two circuits that sit half empty and testing their failure every six months."
+validade = "It holds while payments depend on the data centre. If the essentials exceed 1.25 Gbps, the last resort needs more tunnels, a bigger tunnel or a third link. When what remains in the data centre can wait a day, one link and a VPN are enough."
+[[arquitetura.opcoes]]
+nome = "Two links in separate sites, plus a VPN"
+ganha = "Survives the loss of a whole site without cutting back."
+custa = "Two contracts, two sets of equipment and regular tests."
+motivo = "Chosen: payments cannot wait for a cable to be repaired."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One link and a VPN"
+ganha = "Half the fixed cost."
+custa = "Any link failure already means reduced mode."
+motivo = "Rejected: 4 Gbps do not fit in the VPN."
+[[arquitetura.opcoes]]
+nome = "Two links in the same site"
+ganha = "Shorter contract and installation."
+custa = "A fault in the building takes both down."
+motivo = "Rejected: it pays for two and protects like one."
+
+[quebre]
+intro = "The dashboard shows two green links. Nobody wrote down where they run."
+codigo = '''
+paths = {"link A": "Harbour", "link B": "Harbour", "VPN": "internet"}
+fault = "Harbour"
+left = [name for name, site in paths.items() if site != fault]
+print("left:", left)
+'''
+ler = """
+A fault in the Harbour building leaves only the VPN. The two links had different contracts, cables and colours on the dashboard, but shared the site.
+
+This is a **common cause**. It also hides in the same operator, the same fibre duct, the same firmware version and the same person changing both configurations on the same night.
+"""
+conserto = '''
+paths = {"link A": "Harbour", "link B": "Centre", "VPN": "internet"}
+for fault in ["Harbour", "Centre"]:
+    left = [name for name, site in paths.items() if site != fault]
+    print(fault, "left:", left)
+'''
+porque = "Redundancy is counted by separate causes. The maximum resiliency models from AWS and Microsoft ask for different locations for this reason."
+
+[agora]
+pedido = "Both links are down. Only 1.25 Gbps is left. Share the room in this order: payments (0.6), event streams (0.5), reports (1.2) and copies (1.7). Say what goes and what waits."
+dica = "Keep the remaining room and subtract whenever a stream fits."
+solucao = '''
+room = 1.25
+for stream, gbps in [("payments", 0.6), ("streams", 0.5), ("reports", 1.2), ("copies", 1.7)]:
+    goes = gbps <= room
+    if goes:
+        room -= gbps
+    print(stream, "goes" if goes else "waits")
+'''
+explica = "Payments and streams go. Reports and copies wait. The order is decided beforehand, with the business, and programmed into the network. In the middle of an outage, arguing about who comes first costs minutes."
+
+[lembrar]
+resumo = "Count separate causes, size the last path and agree the priority beforehand."
+[[lembrar.perguntas]]
+p = "Why keep the VPN running all the time?"
+r = "Because an idle path breaks without warning. When it is running, it can be watched and tested."
+[[lembrar.perguntas]]
+p = "What is a common cause?"
+r = "A single problem that takes down parts that looked independent."
+[[lembrar.perguntas]]
+p = "How would you prove the contingency works?"
+r = "By taking down the main link in an agreed window, with real traffic, and measuring the switch time and what was left out."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "The time BGP takes to change route, dropped connections, different latency on each path and packet loss."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Direct Connect Resiliency Toolkit"
+url = "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+apoia = "Separate connections in more than one location, and the failover test."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, What is Azure ExpressRoute"
+url = "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+apoia = "Two circuits in two locations for maximum resiliency."
+[[fontes]]
+tipo = "cientifica"
+texto = "Gill, Jain and Nagappan (2011), Understanding network failures in data centers"
+url = "https://doi.org/10.1145/2018436.2018477"
+apoia = "In real data centre networks, redundancy reduced only part of the impact of failures: having two parts does not guarantee that the switch works. DOI 10.1145/2018436.2018477."
+
+[[visuais]]
+id = "rio"
+secao = "imagine"
+titulo = "Two bridges and a ferry"
+como = "Illustration. The ferry goes back and forth even with the bridges open, so that it is ready."
+alt = "River between two banks, with two bridges at the top and a ferry carrying one car below"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="0" width="400" height="260" rx="0" fill="#1d3b2a"/><rect x="120" y="0" width="160" height="260" rx="0" fill="#17456b"/><path d="M140 108q8-7 16 0t16 0" fill="none" stroke="#4d8fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 156q8-7 16 0t16 0" fill="none" stroke="#4d8fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 236q8-7 16 0t16 0" fill="none" stroke="#4d8fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 120q8-7 16 0t16 0" fill="none" stroke="#4d8fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="28" width="208" height="26" rx="3" fill="#6b7280"/><path d="M96 41h208" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9"/><path d="M100 28h200M100 54h200" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="82" width="208" height="26" rx="3" fill="#6b7280"/><path d="M96 95h208" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 9"/><path d="M100 82h200M100 108h200" fill="none" stroke="#e6edf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="48" y="46" fill="#e6edf3" font-size="15" text-anchor="middle">bridge 1</text><text x="48" y="100" fill="#e6edf3" font-size="15" text-anchor="middle">bridge 2</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M100 41 L340 41"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3.4s" repeatCount="indefinite" path="M340 95 L100 95"/></circle><g class="move"><path d="M126 184h64l-10 22h-44z" fill="#d65f3c"/><rect x="142" y="168" width="32" height="14" rx="4" fill="#facc15"/><rect x="148" y="160" width="19" height="10" rx="3" fill="#cfe8f5"/><circle cx="149" cy="183" r="4" fill="#0f1419"/><circle cx="167" cy="183" r="4" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;86 0;0 0" dur="7s" repeatCount="indefinite"/></g><text x="50" y="198" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ferry</text></svg>
+'''
+[[visuais]]
+id = "capacidade"
+secao = "linhas"
+titulo = "The last path does not carry everything"
+como = "Bars. The 4 Gbps of traffic fits in each link and does not fit in the VPN."
+alt = "Capacity bars in Gbps: link A 10, link B 10, VPN 1.25 and normal traffic 4"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><text x="110" y="42" fill="#e6edf3" font-size="16" text-anchor="end">link A</text><rect x="122" y="20" width="220" height="30" rx="4" fill="#34d399"/><text x="352" y="42" fill="#e6edf3" font-size="16" font-weight="700">10</text><text x="110" y="88" fill="#e6edf3" font-size="16" text-anchor="end">link B</text><rect x="122" y="66" width="220" height="30" rx="4" fill="#34d399"/><text x="352" y="88" fill="#e6edf3" font-size="16" font-weight="700">10</text><text x="110" y="134" fill="#e6edf3" font-size="16" text-anchor="end">VPN</text><rect x="122" y="112" width="27.5" height="30" rx="4" fill="#fb8b8b"/><text x="159.5" y="134" fill="#e6edf3" font-size="16" font-weight="700">1.25</text><text x="110" y="180" fill="#e6edf3" font-size="16" text-anchor="end">traffic</text><rect x="122" y="158" width="88" height="30" rx="4" fill="#facc15"/><text x="220" y="180" fill="#e6edf3" font-size="16" font-weight="700">4</text><path d="M210 12v190" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="380" y="206" fill="#a9b7c6" font-size="15" text-anchor="end">Gbps</text></svg>
+'''

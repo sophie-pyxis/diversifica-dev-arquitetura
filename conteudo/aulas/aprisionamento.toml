@@ -1,0 +1,190 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Guardar dados em formato aberto solta uma camada, e não todas. A dependência também mora no código, no catálogo e no contrato. Meça o esforço de sair camada por camada."
+imagine = """
+Você vai mudar de casa. As caixas de livros são fáceis de levar para qualquer lugar. O armário foi feito sob medida para aquela parede. A lista de quem tem a chave está na cabeça do porteiro. E o contrato de aluguel cobra multa por mais oito meses.
+
+Olhar só para as caixas e dizer “posso sair quando quiser” deixa de fora quase toda a mudança.
+"""
+
+[preveja]
+intro = "Uma empresa fictícia quer saber quanto trabalho teria para trocar de plataforma. Cada linha tem a camada, o tipo de ativo, a quantidade e os dias de trabalho por unidade. **Os dias são inventados**: na vida real, você os mede em um ensaio."
+codigo = '''
+ativos = [
+    ("formato", "tabela aberta", 400, 0.1),
+    ("código", "SQL comum", 80, 1),
+    ("código", "função própria da plataforma", 40, 4),
+    ("catálogo", "permissão exportada", 200, 0.1),
+    ("catálogo", "permissão só na tela", 50, 0.6),
+]
+dias = {}
+for camada, _, quantos, por_unidade in ativos:
+    dias[camada] = dias.get(camada, 0) + quantos * por_unidade
+total = sum(dias.values())
+for camada, valor in dias.items():
+    print(f"{camada}: {valor:.0f} dias ({valor / total:.0%})")
+'''
+pergunta = "São 400 tabelas e só 120 programas. Qual camada pesa mais na saída: formato, código ou catálogo?"
+resposta = "O código, com 240 dias de 330, ou 73%. As 400 tabelas somam 40 dias, porque o formato aberto deixa pouco a fazer em cada uma. As funções próprias são o item mais caro."
+
+[rodar]
+intro = "Compare a quantidade com o resultado. O item mais numeroso não é o que mais prende."
+
+[[linhas]]
+n = 1
+faz = "Começa o inventário."
+porque = "Sem inventário, a conversa sobre dependência fica na opinião."
+[[linhas]]
+n = 2
+faz = "Conta as tabelas em formato aberto."
+porque = "Ainda há trabalho: conferir se o outro motor lê todos os recursos usados."
+[[linhas]]
+n = 3
+faz = "Conta os programas em SQL comum."
+porque = "Passam para outro motor com ajuste e teste."
+[[linhas]]
+n = 4
+faz = "Conta os que usam funções só daquela plataforma."
+porque = "Precisam ser reescritos, e não só movidos."
+[[linhas]]
+n = 5
+faz = "Conta as permissões guardadas em arquivo."
+porque = "Um programa pode traduzi-las para o próximo catálogo."
+[[linhas]]
+n = 6
+faz = "Conta as que alguém criou clicando."
+porque = "É preciso achar, entender e refazer cada uma."
+[[linhas]]
+n = 8
+faz = "Prepara a soma por camada."
+porque = "A decisão é sobre onde agir primeiro."
+[[linhas]]
+n = 9
+faz = "Passa por cada linha do inventário."
+porque = "O nome do ativo não entra na conta, por isso o `_`."
+[[linhas]]
+n = 10
+faz = "Acumula os dias da camada."
+porque = "Código e catálogo aparecem duas vezes cada um."
+[[linhas]]
+n = 11
+faz = "Soma tudo."
+porque = "É o tamanho da saída em dias de trabalho."
+[[linhas]]
+n = 12
+faz = "Passa por cada camada."
+porque = "A ordem segue o inventário."
+[[linhas]]
+n = 13
+faz = "Mostra dias e porcentagem."
+porque = "O contrato ficou fora desta conta: multa e prazo se medem em dinheiro e meses."
+
+[arquitetura]
+decisao = "A empresa aceita a dependência que sobra e define um teto: a saída não pode passar de 200 dias de trabalho. Para isso, reescreve em SQL comum as funções próprias que não trazem ganho medido e guarda toda permissão em arquivo. O preço é abrir mão de alguns atalhos do produto."
+validade = "Reveja uma vez por ano, com um ensaio de saída de um domínio pequeno, e sempre que o inventário crescer 20%. Se uma função própria economizar mais do que custaria reescrevê-la, ela pode ficar, com o motivo anotado."
+[[arquitetura.opcoes]]
+nome = "Dependência medida, com teto"
+ganha = "Usa o que o produto tem de bom e sabe quanto custa sair."
+custa = "Um inventário para manter e um ensaio por ano."
+motivo = "Escolhida: troca um risco desconhecido por um número acompanhado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Nada próprio da plataforma"
+ganha = "A saída mais barata possível."
+custa = "Paga pelo produto e reconstrói à mão o que ele já faz."
+motivo = "Recusada: o custo é certo e diário, para evitar uma mudança que talvez não aconteça."
+[[arquitetura.opcoes]]
+nome = "Confiar no formato aberto"
+ganha = "Nenhum trabalho agora."
+custa = "Descobrir o tamanho da saída no dia de sair."
+motivo = "Recusada: na conta da aula, o formato explica 12% do esforço."
+
+[quebre]
+intro = "Até o formato aberto tem letra miúda. A tabela usa dois recursos, e o outro motor conhece só um deles. O modelo repete a regra do protocolo Delta: na dúvida, o leitor deve recusar."
+codigo = '''
+recursos_da_tabela = ["columnMapping", "deletionVectors"]
+outro_motor_conhece = ["columnMapping"]
+faltam = [r for r in recursos_da_tabela if r not in outro_motor_conhece]
+if faltam:
+    raise RuntimeError(f"não posso ler: recurso desconhecido {faltam}")
+print("Leitura liberada")
+'''
+ler = "O motor recusou por causa de `deletionVectors`, o recurso que marca linhas apagadas sem reescrever o arquivo. A recusa é boa notícia: um leitor que ignorasse o recurso mostraria linhas que já foram apagadas."
+conserto = '''
+recursos_da_tabela = ["columnMapping"]
+outro_motor_conhece = ["columnMapping"]
+faltam = [r for r in recursos_da_tabela if r not in outro_motor_conhece]
+if faltam:
+    raise RuntimeError(f"não posso ler: recurso desconhecido {faltam}")
+print("Leitura liberada")
+'''
+porque = "Combine quais recursos as tabelas compartilhadas podem usar e teste com o segundo motor antes de ligar um novo. Desligar custa: aqui, apagar volta a reescrever arquivos. “Formato aberto” quer dizer que a regra é pública, e não que todo motor a implementa inteira."
+
+[agora]
+pedido = "Faça um ensaio de saída de verdade, em miniatura. Grave uma tabela Delta com o `deltalake`, em dois commits. Depois leia com outro motor, o DuckDB, só a partir dos arquivos que o log lista. Compare a contagem e a soma dos dois lados."
+dica = "`DeltaTable(caminho).file_uris()` devolve os arquivos da versão atual. O `read_parquet` do DuckDB aceita uma lista."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+caminho = "lago/saldos"
+write_deltalake(caminho, pa.table({"conta": [1, 2], "saldo": [100, 250]}))
+write_deltalake(caminho, pa.table({"conta": [3], "saldo": [50]}), mode="append")
+arquivos = DeltaTable(caminho).file_uris()
+origem = DeltaTable(caminho).to_pyarrow_table(engine="datafusion")
+lado_a = (origem.num_rows, sum(origem["saldo"].to_pylist()))
+lado_b = duckdb.sql(f"SELECT count(*), sum(saldo) FROM read_parquet({arquivos})").fetchall()[0]
+print(lado_a, lado_b, "igual" if lado_a == lado_b else "diferente")
+'''
+explica = "Os dois lados dão 3 linhas e 400. O dado saiu sem o motor original. Repare no que não veio junto: permissões, linhagem, agenda e o código que gera a tabela. Um ensaio completo inclui essas partes. Ler os arquivos direto só vale para tabelas simples: com vetores de exclusão ou mapeamento de colunas, use um leitor que entenda o log."
+
+[lembrar]
+resumo = "Formato, código, catálogo e contrato: meça as quatro camadas e ensaie a saída."
+[[lembrar.perguntas]]
+p = "“Nossos dados estão em Delta, então não temos dependência.” O que falta nessa frase?"
+r = "Código, permissões, linhagem, orquestração e contrato. E até no formato, o outro motor precisa conhecer os recursos usados."
+[[lembrar.perguntas]]
+p = "Um cliente Iceberg pode gravar em uma tabela Delta que oferece leitura Iceberg?"
+r = "Na página lida em 26/12/2026, não: ele só lê. A gravação por clientes externos é para tabelas Iceberg gerenciadas."
+[[lembrar.perguntas]]
+p = "Dependência zero é uma boa meta?"
+r = "Raramente. Ela custa todo dia. Uma meta melhor é conhecer o custo de sair e decidir que valor você aceita."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Opara-Martins, Sahandi e Tian (2016), Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective"
+url = "https://doi.org/10.1186/s13677-016-0054-z"
+apoia = "Estudo dedicado à dependência de fornecedor e ao efeito dela na migração para a nuvem, do ponto de vista do negócio. DOI 10.1186/s13677-016-0054-z."
+[[fontes]]
+tipo = "oficial"
+texto = "Protocolo do log de transações do Delta Lake"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Recursos de tabela que leitores e escritores precisam reconhecer."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: acesso por clientes Iceberg, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/external-access/iceberg"
+apoia = "A tabela do que um cliente externo lê e do que ele pode gravar."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, de 26 de fevereiro de 2021, art. 17, inciso IV"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Para as instituições alcançadas, o contrato deve prever a transferência dos dados e a exclusão no fim."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "As caixas saem; o armário embutido fica"
+como = "Ilustração. As caixas são os dados. O armário na parede é o código. O molho de chaves é o catálogo."
+alt = "Um caminhão leva caixas; na casa ficam um armário embutido na parede e um molho de chaves pendurado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 206H400V250H0z" fill="#2a3139"/><path d="M14 90L100 26l86 64v116H14z" fill="#1e2a38" stroke="#a9b7c6" stroke-width="3"/><rect x="28" y="104" width="78" height="102" fill="#8a5a35"/><path d="M67 104v102" stroke="#0f1419" stroke-width="3"/><circle cx="60" cy="156" r="3" fill="#facc15"/><circle cx="74" cy="156" r="3" fill="#facc15"/><path d="M24 98h86v112H24z" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M140 104v12" stroke="#a9b7c6" stroke-width="3"/><circle cx="140" cy="126" r="11" fill="none" stroke="#facc15" stroke-width="4"/><path d="M134 136l-6 26h8M146 136l6 30h-8M140 138v24h7" fill="none" stroke="#facc15" stroke-width="4"/><g class="move"><rect x="222" y="104" width="112" height="82" fill="#17202c" stroke="#34d399" stroke-width="3"/><path d="M334 126h30l22 28v32h-52z" fill="#34d399"/><path d="M344 134h16l14 20h-30z" fill="#0f1419"/><rect x="232" y="148" width="34" height="34" fill="#b97a4a"/><path d="M232 159.333h34M249 148v11.3333" stroke="#8a5a35" stroke-width="3"/><rect x="270" y="148" width="34" height="34" fill="#b97a4a"/><path d="M270 159.333h34M287 148v11.3333" stroke="#8a5a35" stroke-width="3"/><rect x="250" y="112" width="34" height="34" fill="#b97a4a"/><path d="M250 123.333h34M267 112v11.3333" stroke="#8a5a35" stroke-width="3"/><g fill="#0f1419" stroke="#a9b7c6" stroke-width="4"><circle cx="250" cy="192" r="14"/><circle cx="356" cy="192" r="14"/></g><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="100" y="236" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">código e chaves</text><text x="304" y="236" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">dados</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "O código pesa seis vezes mais que o formato"
+como = "Barras. Dias de trabalho para sair, por camada. Os números são inventados."
+alt = "Barras: formato 40 dias, código 240, catálogo 50"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"dias para sair","x":["Formato","Código","Catálogo"],"series":[{"name":"Dias","values":[40,240,50]}]}'''

@@ -1,0 +1,169 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Not every service deserves the same recovery. Three tiers, each with the cheapest strategy that meets its needs, cost far less than one plan for everything."
+imagine = """
+On arrival at an emergency department, a coloured wristband says who is seen first. Someone with chest pain goes ahead of someone with a sprained finger, and that does not mean the finger does not matter.
+
+If everyone received the red wristband, it would no longer say anything.
+"""
+
+[preveja]
+intro = "Each tier has an RPO and an RTO in minutes and a weight, its share of the infrastructure. Each strategy has a loss, a time and an extra cost in %. The list is already in order of cost. Made-up numbers."
+codigo = '''
+classes = {"A": (5, 20, 0.30), "B": (15, 60, 0.40), "C": (240, 480, 0.30)}
+strategies = [("backup", 60, 240, 5), ("pilot light", 1, 45, 15), ("warm standby", 1, 15, 40), ("active-active", 1, 1, 100)]
+average = 0
+for tier, (rpo, rto, weight) in classes.items():
+    for choice, loss, time_down, cost in strategies:
+        if loss <= rpo and time_down <= rto:
+            break
+    average += weight * cost
+    print(tier, choice, cost)
+print(f"average cost: {average:.1f}%")
+'''
+pergunta = "Putting everything in warm standby would cost 40% more. With three tiers, is the extra cost close to 20%, 30% or 40%?"
+resposta = "19.5%, about half. Tier A gets warm standby, B gets pilot light and C gets backup. Each one meets what it asked for."
+
+[rodar]
+intro = "The inner loop stops at the first strategy that fits. See where it stops for each tier."
+
+[[linhas]]
+n = 1
+faz = "Sets the three tiers."
+porque = "The needs come from the business. The weights come from the bill."
+[[linhas]]
+n = 2
+faz = "Lists the strategies, from cheapest to most expensive."
+porque = "The order makes the first one that fits also the cheapest."
+[[linhas]]
+n = 3
+faz = "Starts the sum at zero."
+porque = "It will gather the cost of each tier."
+[[linhas]]
+n = 4
+faz = "Goes through each tier."
+porque = "Three tiers are few enough to remember in a crisis."
+[[linhas]]
+n = 5
+faz = "Tries each strategy."
+porque = "They all go through the same rule."
+[[linhas]]
+n = 6
+faz = "Checks both limits."
+porque = "Loss and time must both fit."
+[[linhas]]
+n = 7
+faz = "Stops at the first one that fits."
+porque = "The following ones would also fit and would cost more."
+[[linhas]]
+n = 8
+faz = "Adds the cost with the tier's weight."
+porque = "An expensive but small tier weighs little in the total."
+[[linhas]]
+n = 9
+faz = "Shows the choice."
+porque = "This is the table that goes for approval."
+[[linhas]]
+n = 10
+faz = "Shows the average."
+porque = "This is the number finance asks for."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, adopted three tiers, with a business owner for each service and a yearly review. The price is the hard conversation: someone has to say that their own system is tier C."
+validade = "It holds while the tiers fit into three. If half the services ask for an exception, the limits are wrong. Review it when a service changes its dependencies, because its tier may change with them."
+[[arquitetura.opcoes]]
+nome = "Three tiers"
+ganha = "The money goes where downtime hurts most."
+custa = "Requires classifying and reviewing."
+motivo = "Chosen: 19.5% extra cost and every need met."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Warm standby for everything"
+ganha = "One rule, no debate."
+custa = "40% more, even for a month-end report."
+motivo = "Rejected: it pays double to protect what can wait."
+[[arquitetura.opcoes]]
+nome = "Each team decides"
+ganha = "Whoever knows the service chooses."
+custa = "Different names and measures, impossible to compare."
+motivo = "Rejected: in a crisis, nobody would know the order of recovery."
+
+[quebre]
+intro = "Payment is tier A, with an RTO of 20 minutes. To work, it calls the limits service. The limits service was classified as C."
+codigo = '''
+rto = {"payment": 20, "limits": 480}
+depends_on = {"payment": ["limits"]}
+real = max([rto["payment"]] + [rto[other] for other in depends_on["payment"]])
+print("needed:", rto["payment"], "real:", real)
+'''
+ler = """
+Payment comes back in 20 minutes and then waits for the limits service for 8 hours. The real RTO is the largest in the whole chain it needs.
+
+The mistake is not in either of the two records. It is in the link between them, which nobody drew.
+"""
+conserto = '''
+rto = {"payment": 20, "limits": 20}
+depends_on = {"payment": ["limits"]}
+real = max([rto["payment"]] + [rto[other] for other in depends_on["payment"]])
+print("needed:", rto["payment"], "real:", real)
+'''
+porque = "The limits service moves up to tier A. The other way out is for payment to learn to live without it for a while, using the last known limit. That is a risk decision, made with the business."
+
+[agora]
+pedido = "This half-year's test measured the real times: warm standby 18, pilot light **75**, backup 200. Check each tier against what it needs and say which one needs another choice."
+dica = "Compare the measured time of each tier's strategy with the tier's RTO."
+solucao = '''
+measured = {"A": 18, "B": 75, "C": 200}
+needed = {"A": 20, "B": 60, "C": 480}
+for tier, rto in needed.items():
+    print(tier, "meets" if measured[tier] <= rto else "review")
+'''
+explica = "Tier B falls short: 75 against 60. There are two ways out: shorten pilot light, for example with machines already created and stopped, or move up to warm standby. The paper said 45. The measurement is worth more than the paper."
+
+[lembrar]
+resumo = "Classify by the harm of downtime, follow the dependencies and trust the measured time."
+[[lembrar.perguntas]]
+p = "Who decides the tier?"
+r = "Whoever answers for the business, with technology showing the cost of each option."
+[[lembrar.perguntas]]
+p = "What is the real RTO of a service?"
+r = "The largest among its own and those of the dependencies it cannot work without."
+[[lembrar.perguntas]]
+p = "Everyone says their system is tier A. What now?"
+r = "I show the cost per tier and ask what happens, in money and customers, after 1 hour and after 8 hours down. The answer usually separates the tiers."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Several services recovering at once, the single team that does the work and the order of recovery."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Quinn and others (2022), Using business impact analysis to inform risk prioritization and response"
+url = "https://doi.org/10.6028/nist.ir.8286d"
+apoia = "Classifying assets by the impact of losing them. DOI 10.6028/nist.ir.8286d."
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson and others (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "Relating the impact level to the recovery strategy. DOI 10.6028/nist.sp.800-34r1."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Plan for Disaster Recovery"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+apoia = "Setting recovery objectives and testing whether they are met."
+
+[[visuais]]
+id = "pulseiras"
+secao = "imagine"
+titulo = "The colour gives the order, not the person's worth"
+como = "Illustration. Three arms with wristbands. Each colour comes with a word."
+alt = "Three arms of different skin tones with a red wristband, now; an amber one, soon; and a green one, can wait"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="-10" y="28" width="196" height="38" rx="19" fill="#5d3a26"/><circle cx="196" cy="47" r="23" fill="#5d3a26"/><rect x="200" y="24" width="42" height="13" rx="6" fill="#5d3a26"/><rect x="204" y="39" width="46" height="13" rx="6" fill="#5d3a26"/><rect x="200" y="54" width="42" height="13" rx="6" fill="#5d3a26"/><rect x="134" y="25" width="24" height="44" rx="4" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><text x="268" y="53" fill="#fb8b8b" font-size="18" font-weight="700">now</text><rect x="-10" y="106" width="196" height="38" rx="19" fill="#e0ac86"/><circle cx="196" cy="125" r="23" fill="#e0ac86"/><rect x="200" y="102" width="42" height="13" rx="6" fill="#e0ac86"/><rect x="204" y="117" width="46" height="13" rx="6" fill="#e0ac86"/><rect x="200" y="132" width="42" height="13" rx="6" fill="#e0ac86"/><rect x="134" y="103" width="24" height="44" rx="4" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="268" y="131" fill="#facc15" font-size="18" font-weight="700">soon</text><rect x="-10" y="184" width="196" height="38" rx="19" fill="#a9714b"/><circle cx="196" cy="203" r="23" fill="#a9714b"/><rect x="200" y="180" width="42" height="13" rx="6" fill="#a9714b"/><rect x="204" y="195" width="46" height="13" rx="6" fill="#a9714b"/><rect x="200" y="210" width="42" height="13" rx="6" fill="#a9714b"/><rect x="134" y="181" width="24" height="44" rx="4" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="268" y="209" fill="#34d399" font-size="18" font-weight="700">can wait</text><g class="move"><circle cx="384" cy="38" r="7" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 170;0 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "linhas"
+titulo = "Classifying cuts almost half the cost"
+como = "Bars of extra cost, as a % of production. Lower is cheaper."
+alt = "Bar chart: all active-active 100, all warm standby 40, by tier 19.5"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "DR", "x": ["All active-active", "All warm", "By tier"], "series": [{"name": "Cost", "values": [100, 40, 19.5]}]}'''

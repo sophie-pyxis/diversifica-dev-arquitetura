@@ -1,0 +1,153 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The control plane decides and keeps the metadata. The compute plane processes the data. Knowing which account and which region each one sits in is the first architecture question."
+imagine = """
+At an airport, the control tower carries nobody. It authorises, organises and records each flight. The planes on the runway carry the people.
+
+Databricks splits the work in the same way. The **control plane** is the tower: the web page and the supporting services. The **compute plane**, also called the data plane, is the runway: the machines that read the tables. The tower is always in the Databricks account. The runway can be in your account or in theirs.
+"""
+
+[preveja]
+intro = """
+Three names before the code. The **account** is the top level: people, billing and the creation of environments. The **workspace** is the environment where a team works. The **metastore** keeps the record of tables and permissions, and there is one per region.
+
+The program is a model in plain Python. Nothing here connects to Databricks. The bank is fictional.
+"""
+codigo = '''
+region_of = {"risk": "sa-east-1", "cards": "sa-east-1", "branch": "us-east-1"}
+compute = {"risk": "classic", "cards": "serverless", "branch": "classic"}
+runs_in = {"classic": "the bank's AWS account", "serverless": "the Databricks account"}
+metastores = {region: f"metastore {region}" for region in region_of.values()}
+for workspace, region in region_of.items():
+    place = runs_in[compute[workspace]]
+    print(f"{workspace}: runs in {place}, uses {metastores[region]}")
+print(f"{len(region_of)} workspaces, {len(metastores)} metastores")
+'''
+pergunta = "There are three workspaces. How many metastores does the program count: 1, 2 or 3?"
+resposta = "Two. `risk` and `cards` are in the same region and share one metastore. `branch` is in another region and needs its own."
+
+[rodar]
+intro = "Compare the first two lines on the screen. The metastore is the same, but the place where the calculation runs is different."
+
+[[linhas]]
+n = 1
+faz = "Keeps the region of each workspace."
+porque = "The region is chosen when the workspace is created, and it decides where the processing happens."
+[[linhas]]
+n = 2
+faz = "Keeps the compute type of each one."
+porque = "With classic compute, the machines are created in the customer's network. With serverless, Databricks creates and looks after them. A real workspace can use both types; here each one uses a single type."
+[[linhas]]
+n = 3
+faz = "Says which account each type runs in."
+porque = "This is what the security team asks for first."
+[[linhas]]
+n = 4
+faz = "Creates one metastore for each different region."
+porque = "The keys of a dictionary do not repeat, so the same region twice becomes a single metastore. That is the rule in the documentation."
+[[linhas]]
+n = 5
+faz = "Goes through each workspace and its region."
+porque = "The full design needs both answers: where it runs and what governs it."
+[[linhas]]
+n = 6
+faz = "Finds the place where the compute runs."
+porque = "It goes from the workspace to the type, and from the type to the account."
+[[linhas]]
+n = 7
+faz = "Shows the place and the metastore."
+porque = "Two different workspaces can see the same record of tables."
+[[linhas]]
+n = 8
+faz = "Counts workspaces and metastores."
+porque = "The number of metastores follows the regions, not the teams."
+
+[quebre]
+intro = "The security team asks: “how many environments process data outside our network?”. Somebody answers by counting the workspaces only."
+codigo = '''
+compute = {"risk": "classic", "cards": "serverless", "branch": "classic"}
+in_our_network = [name for name in compute]
+print(f"Inside the bank's network: {len(in_our_network)} of {len(compute)}")
+'''
+ler = "There is no error message, and the report says 3 of 3. The count is wrong: `cards` uses serverless compute, which runs in the Databricks account. A network rule created in the bank's account does not reach those machines."
+conserto = '''
+compute = {"risk": "classic", "cards": "serverless", "branch": "classic"}
+in_our_network = [name for name, kind in compute.items() if kind == "classic"]
+outside = sorted(set(compute) - set(in_our_network))
+print(f"Inside the bank's network: {len(in_our_network)} of {len(compute)}")
+print(f"Need their own control: {outside}")
+'''
+porque = "Running outside your network is not a defect. It is a fact that changes the controls: serverless compute has its own network policies, and someone has to configure them."
+
+[agora]
+pedido = """
+Processing is only half the story. What is **stored**, and where?
+
+According to the documentation, notebook code stays in the control plane. A job result stays in the workspace storage: in the customer's account if the workspace is classic, or in default storage managed by Databricks if it is serverless. Show, for both types, what sits outside the bank's account.
+"""
+dica = "Use a dictionary with one tuple per item: the place in classic and the place in serverless. Then filter the ones that are not in `\"bank\"`."
+solucao = '''
+places = {
+    "notebook code": ("databricks", "databricks"),
+    "job result": ("bank", "databricks"),
+    "tables in the bank's bucket": ("bank", "bank"),
+}
+for position, kind in enumerate(["Classic", "Serverless"]):
+    outside = [item for item, place in places.items() if place[position] != "bank"]
+    print(f"{kind} workspace, outside the bank's account: {outside}")
+'''
+explica = "In both cases something sits outside the bank's account. That is why “the data is in our bucket” is an incomplete answer. The model does not cover everything: query history, secrets and logs have their own places too."
+
+[lembrar]
+resumo = "Control stays with Databricks; compute sits in your account or in theirs; there is one metastore per region."
+[[lembrar.perguntas]]
+p = "What is the difference between an account, a workspace and a metastore?"
+r = "The account brings together people, billing and environments. The workspace is where the team works. The metastore records tables and permissions and serves every workspace attached to it in the same region."
+[[lembrar.perguntas]]
+p = "Where does classic compute run? And serverless?"
+r = "Classic runs in the customer's cloud account. Serverless runs in the Databricks account, in the same region as the workspace."
+[[lembrar.perguntas]]
+p = "Does splitting workspaces already isolate production data?"
+r = "Not on its own. Workspaces in the same region share the metastore. Data isolation is done in the catalogue, the subject of the next lessons."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: high-level architecture, page updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/getting-started/high-level-architecture"
+apoia = "Account, workspace, metastore, the two planes and the place of each kind of storage."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: Unity Catalog best practices, page updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "One metastore per region, shared by all the workspaces in it."
+[[fontes]]
+tipo = "norma"
+texto = "Rose, Borchert, Mitchell and Connelly (2020), Zero Trust Architecture, NIST SP 800-207"
+url = "https://doi.org/10.6028/NIST.SP.800-207"
+apoia = "The split between control plane and data plane as a general security design, outside any product. DOI 10.6028/NIST.SP.800-207."
+
+[[visuais]]
+id = "torre"
+secao = "imagine"
+titulo = "The tower decides, the plane carries"
+como = "Illustration. The tower is the control plane. The plane on the runway is the compute. The dot is the order leaving the tower."
+alt = "Control tower on the left sends an order to a plane standing on the runway on the right"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M0 200H400V240H0z" fill="#2a3139"/><path d="M170 220H390" stroke="#facc15" stroke-width="4" stroke-dasharray="22 14"/><path d="M62 200L70 96H106L114 200z" fill="#94a3b8"/><path d="M50 96L60 54H116L126 96z" fill="#6aaeff"/><path d="M74 58l-6 36M102 58l6 36" stroke="#0f1419" stroke-width="3"/><rect x="54" y="42" width="68" height="13" rx="4" fill="#e6edf3"/><path d="M88 42V18" stroke="#e6edf3" stroke-width="4"/><circle cx="88" cy="16" r="6" fill="#fb8b8b"/><path d="M206 176q-2-20 24-20h112q34 2 40 20z" fill="#e6edf3"/><path d="M212 160l-14-40h22l22 38z" fill="#c084fc"/><path d="M276 166l-34 30h30l46-30z" fill="#c084fc"/><g fill="#6aaeff"><circle cx="262" cy="166" r="4"/><circle cx="282" cy="166" r="4"/><circle cx="302" cy="166" r="4"/><circle cx="322" cy="166" r="4"/></g><path d="M346 160h20l8 9h-28z" fill="#6aaeff"/><g fill="#0f1419" stroke="#a9b7c6" stroke-width="3"><circle cx="248" cy="194" r="7"/><circle cx="346" cy="194" r="7"/></g><path d="M130 74L292 74L292 144" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M292 144L286 133L298 133z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 74L292 74L292 144"/></circle><text x="214" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">authorises, records</text><text x="88" y="228" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">control</text><text x="294" y="118" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "planos"
+secao = "linhas"
+titulo = "The runway changes account; the tower does not"
+como = "Each frame is an account. The control plane commands both kinds of compute, and both read the tables in the bank's storage."
+alt = "The Databricks account holds the control plane and serverless compute. The bank's account holds classic compute and the storage. The control plane commands both kinds of compute, and both read the storage"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="12" y="34" width="376" height="128" rx="9" fill="#1b1a2a" stroke="#c084fc" stroke-width="2"/><text x="26" y="26" fill="#c084fc" font-size="16" text-anchor="start" font-weight="700">Databricks account</text><rect x="12" y="204" width="376" height="114" rx="9" fill="#12251f" stroke="#34d399" stroke-width="2"/><text x="26" y="338" fill="#34d399" font-size="16" text-anchor="start" font-weight="700">The bank's account</text><rect x="26" y="60" width="150" height="68" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="101" y="90" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Control</text><text x="101" y="110" fill="#a9b7c6" font-size="15" text-anchor="middle">web and services</text><rect x="226" y="60" width="150" height="68" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="301" y="90" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Serverless</text><text x="301" y="110" fill="#a9b7c6" font-size="15" text-anchor="middle">compute</text><rect x="26" y="230" width="150" height="68" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="101" y="260" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Classic</text><text x="101" y="280" fill="#a9b7c6" font-size="15" text-anchor="middle">compute</text><rect x="226" y="230" width="150" height="68" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="301" y="260" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Tables</text><text x="301" y="280" fill="#a9b7c6" font-size="15" text-anchor="middle">storage</text><path d="M176 94L224 94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 94L213 100L213 88z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 94L224 94"/></circle><path d="M101 128L101 228" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 228L95 217L107 217z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 128L101 228"/></circle><path d="M301 128L301 228" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M301 228L295 217L307 217z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M301 128L301 228"/></circle><path d="M176 264L224 264" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 264L213 270L213 258z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 264L224 264"/></circle><text x="112" y="184" fill="#a9b7c6" font-size="15" text-anchor="start">commands</text><text x="292" y="184" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "hierarquia"
+secao = "lembrar"
+titulo = "One account, several workspaces, one metastore per region"
+como = "Tree. Read from top to bottom: the account, the metastore of each region and the workspaces attached to them."
+alt = "The bank's account has the São Paulo metastore, with the risk and cards workspaces, and the Virginia metastore, with the branch workspace"
+spec = '''{"type":"tree","title":"","represents":"the account of the fictional bank","tipos":{"platform":"Top level","silver":"One per region","app":"Environment"},"nodes":[{"id":"c","label":"Account","kind":"platform"},{"id":"m","label":"Metastore sa-east-1","parent":"c","kind":"silver"},{"id":"n","label":"Metastore us-east-1","parent":"c","kind":"silver"},{"id":"r","label":"risk","parent":"m","kind":"app"},{"id":"k","label":"cards","parent":"m","kind":"app"},{"id":"f","label":"branch","parent":"n","kind":"app"}]}'''

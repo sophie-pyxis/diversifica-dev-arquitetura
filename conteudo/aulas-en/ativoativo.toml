@@ -1,0 +1,160 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Serving from two regions at the same time is the cheap part. The price lies in accepting writes on both sides: someone must decide what counts when they cross."
+imagine = """
+Two people sell tickets for the same play, in different parts of town, each with their own notebook. In the evening they put the notebooks together. Both sold seat 12.
+
+Selling in two places doubled the queue served. The problem is not the selling, but the seat that only exists once.
+"""
+
+[preveja]
+intro = "An account holds 100. The north receives a deposit of 50 and, before the regions talk to each other, the south receives a withdrawal of 30. The merge rule is “the last write wins”."
+codigo = '''
+balance = 100
+north = {"balance": balance + 50, "time": 1}
+south = {"balance": balance - 30, "time": 2}
+
+winner = max([north, south], key=lambda v: v["time"])
+right = balance + 50 - 30
+print("stored:", winner["balance"])
+print("right:", right)
+'''
+pergunta = "After the merge, is the stored balance 70, 120 or 150?"
+resposta = "70. The withdrawal happened later and won. The deposit of 50 vanished, with no error and no warning. The right value would be 120."
+
+[rodar]
+intro = "See that `south` worked out the balance without knowing about the deposit."
+
+[[linhas]]
+n = 1
+faz = "Keeps the balance both regions know."
+porque = "At the start, the copies are the same."
+[[linhas]]
+n = 2
+faz = "The north adds the deposit and stores it."
+porque = "It answers the customer at once, without waiting for the other region."
+[[linhas]]
+n = 3
+faz = "The south takes the withdrawal from the old balance."
+porque = "It started from 100, because news of the deposit has not arrived yet."
+[[linhas]]
+n = 5
+faz = "Chooses the latest version."
+porque = "This is the default rule in several replicated databases, such as DynamoDB global tables in eventual mode."
+[[linhas]]
+n = 6
+faz = "Works out the balance the customer expects."
+porque = "Both operations are true, so both count."
+[[linhas]]
+n = 7
+faz = "Shows what was stored."
+porque = "One whole value replaced the other."
+[[linhas]]
+n = 8
+faz = "Shows the right value."
+porque = "The difference, 50, is somebody's money."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, reads balances and statements in both regions, but each account has a single leader region for writes. If the leader goes down, leadership passes to the other, on the record. The price is an extra hop for some writes and a well-rehearsed switch procedure."
+validade = "It holds for data with a limit to respect, such as a balance, stock or a seat. For data that only adds up, such as likes and sensor readings, writing on both sides is safe. Review it if a database that confirms across regions fits the response time."
+[[arquitetura.opcoes]]
+nome = "Reads in both, writes with one leader per account"
+ganha = "No balance conflicts, and reads stay close to the customer."
+custa = "Some writes travel to the other region."
+motivo = "Chosen: the balance must not go negative by accident."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Free writes in both"
+ganha = "Fast answers anywhere."
+custa = "Conflicts resolved later, with loss or with a business rule."
+motivo = "Rejected for money. It suits preferences and counters."
+[[arquitetura.opcoes]]
+nome = "Every write confirmed in both"
+ganha = "No confirmed write is lost."
+custa = "Each write waits for a round trip, and losing one region blocks the other unless there is a third."
+motivo = "Rejected: distance adds more than 100 ms per write in our case."
+
+[quebre]
+intro = "The team fixes it: now it stores **entries** and adds them all up in the merge. Nothing is lost any more. Two withdrawals of 80 arrive at the same time, one in each region."
+codigo = '''
+north, south = [100], [100]
+for entries in [north, south]:
+    if sum(entries) >= 80:
+        entries.append(-80)
+merged = [100] + north[1:] + south[1:]
+print("final balance:", sum(merged))
+'''
+ler = """
+The balance ends at -60. Each region checked the rule and was right, given what it knew. Together, they broke a limit neither could see.
+
+Adding up solves what is a sum. A limit, such as “never go negative”, needs someone to see everything before accepting.
+"""
+conserto = '''
+entries = [100]
+for region in ["north", "south"]:
+    accepted = sum(entries) >= 80
+    if accepted:
+        entries.append(-80)
+    print(region, "accepted" if accepted else "refused")
+print("final balance:", sum(entries))
+'''
+porque = "Both regions send that account's writes to a single leader, which decides in order. The second withdrawal is refused on the spot, while the person is still at the screen."
+
+[agora]
+pedido = "If each write waits for the other region to confirm, how many writes in sequence can the **same** account take per second? Compare 2 ms (zones in the same region) with 110 ms (distant regions). Made-up times."
+dica = "A second has 1,000 ms. Divide by the wait for each write."
+solucao = '''
+for distance, wait in [("zones", 2), ("regions", 110)]:
+    print(distance, 1000 // wait, "per second")
+'''
+explica = "From 500 to 9. Different accounts move in parallel, so the bank's total does not fall like that. The one that suffers is a very busy account, such as a large shop's, where the writes queue up."
+
+[lembrar]
+resumo = "Read in two places. Write in one per account, or accept resolving conflicts."
+[[lembrar.perguntas]]
+p = "Why does “the last write wins” lose money?"
+r = "Because it compares whole values. One of the two changes is silently discarded."
+[[lembrar.perguntas]]
+p = "What data can safely be written in both regions?"
+r = "Data that can be merged in any order and has no limit to respect, such as counts."
+[[lembrar.perguntas]]
+p = "The board asks for active-active everywhere. What do you propose?"
+r = "I separate reads from writes and classify the data. Reading in both regions delivers almost all of the gain. Double writes only where the merge has a clear answer."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Clocks out of step between regions, the change of leader, a split network and batched writes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis and others (2014), Coordination avoidance in database systems"
+url = "https://doi.org/10.14778/2735508.2735509"
+apoia = "When a business rule requires coordination and when it does not. DOI 10.14778/2735508.2735509."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design"
+url = "https://doi.org/10.1109/mc.2012.33"
+apoia = "Even without failures, consistency between replicas costs latency. DOI 10.1109/mc.2012.33."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, DynamoDB global tables"
+url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+apoia = "The two consistency modes and the last writer rule."
+
+[[visuais]]
+id = "ingressos"
+secao = "imagine"
+titulo = "The same seat, sold twice"
+como = "Illustration. Two tickets leave different notebooks and arrive at the same chair."
+alt = "Two notebooks, A and B, each with a ticket for seat 12, and a single theatre chair in the centre"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="30" width="104" height="84" rx="5" fill="#f3ead2"/><path d="M36 30v84" fill="none" stroke="#d98686" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 78h62M46 92h50" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="82" y="60" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">A</text><rect x="276" y="30" width="104" height="84" rx="5" fill="#f3ead2"/><path d="M292 30v84" fill="none" stroke="#d98686" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M302 78h62M302 92h50" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="338" y="60" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">B</text><rect x="166" y="120" width="68" height="62" rx="10" fill="#a83246"/><rect x="158" y="170" width="84" height="26" rx="8" fill="#c4455b"/><rect x="164" y="196" width="8" height="30" rx="0" fill="#6b7280"/><rect x="228" y="196" width="8" height="30" rx="0" fill="#6b7280"/><text x="200" y="158" fill="#e6edf3" font-size="22" text-anchor="middle" font-weight="700">12</text><g class="move"><rect x="56" y="122" width="66" height="30" rx="4" fill="#facc15"/><text x="89" y="143" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">12</text><animateTransform attributeName="transform" type="translate" values="0 0;70 34;70 34;0 0" dur="4.5s" repeatCount="indefinite"/></g><g class="move"><rect x="280" y="122" width="66" height="30" rx="4" fill="#6aaeff"/><text x="313" y="143" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">12</text><animateTransform attributeName="transform" type="translate" values="0 0;-72 34;-72 34;0 0" dur="4.5s" repeatCount="indefinite"/></g><text x="200" y="244" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">seat 12</text></svg>
+'''
+[[visuais]]
+id = "lider"
+secao = "lembrar"
+titulo = "Read on both sides, write on one"
+como = "The yellow dot is one account's write, always at the leader. The dashed line is the copy to the other region."
+alt = "Two regions with databases. Writes go to the north region, the account's leader, which copies later to the south region"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="14" y="16" width="164" height="136" rx="10" fill="#101b2a" stroke="#6aaeff" stroke-width="2"/><rect x="222" y="16" width="164" height="136" rx="10" fill="#101b2a" stroke="#a9b7c6" stroke-width="2"/><text x="96" y="40" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">North region</text><text x="304" y="40" fill="#a9b7c6" font-size="16" text-anchor="middle" font-weight="700">South region</text><path d="M41.0 75v50a55.0 9 0 0 0 110 0v-50" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><ellipse cx="96" cy="75" rx="55.0" ry="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="96" y="122" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">balance</text><path d="M249.0 75v50a55.0 9 0 0 0 110 0v-50" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5"/><ellipse cx="304" cy="75" rx="55.0" ry="9" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5"/><text x="304" y="122" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">balance</text><path d="M156 100 L242 100" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M245.0 100.0 L233.0 106.0 L233.0 94.0 Z" fill="#a9b7c6"/><text x="200" y="176" fill="#a9b7c6" font-size="15" text-anchor="middle">copies later</text><path d="M200 160V108" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M96 216 L96 142" fill="none" stroke="#facc15" stroke-width="3"/><path d="M96.0 139.0 L102.0 151.0 L90.0 151.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M96 216 L96 138"/></circle><text x="110" y="222" fill="#facc15" font-size="16" font-weight="700">one leader per account</text></svg>
+'''

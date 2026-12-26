@@ -1,0 +1,175 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Compartilhar é dar acesso de leitura ao dado no lugar em que ele está. A outra empresa vê sempre a versão atual, e você pode cortar o acesso. O corte não alcança a cópia que ela já fez."
+imagine = """
+A regente de um coral pode entregar as partituras de dois jeitos. Imprime uma para cada pessoa, ou deixa todas em uma pasta na internet e envia o link.
+
+Com o link, uma correção na segunda página aparece para todo mundo. Quando alguém sai do coral, a regente retira o acesso. Mas quem imprimiu continua com o papel, e com o erro antigo nele.
+"""
+
+[preveja]
+intro = """
+Na Databricks, quem envia é o **provedor**, quem lê é o **destinatário**, e o pacote de tabelas é um **compartilhamento**, só de leitura. O protocolo é conhecido como **Delta Sharing**. Em 26/12/2026, a documentação da Databricks usa o nome OpenSharing; o projeto Delta Lake ainda escreve Delta Sharing.
+
+O modelo abaixo usa uma lista no lugar da tabela. A transportadora é inventada.
+"""
+codigo = '''
+entregas = ["SP-01", "RJ-02"]
+acessos = ["transportadora"]
+
+def ler(quem):
+    return list(entregas) if quem in acessos else []
+
+copia = ler("transportadora")
+entregas.append("BA-03")
+print(f"Pelo acesso: {len(ler('transportadora'))}, na cópia: {len(copia)}")
+acessos.remove("transportadora")
+print(f"Depois do corte: {len(ler('transportadora'))}, na cópia: {len(copia)}")
+'''
+pergunta = "O acesso foi cortado. Quantas entregas restam na cópia da transportadora: 0, 2 ou 3?"
+resposta = "Restam 2. A cópia parou no dia em que foi feita: não recebeu a entrega nova e não foi apagada pelo corte."
+
+[rodar]
+intro = "Compare os dois números de cada linha. O acesso muda com a origem. A cópia fica parada."
+
+[[linhas]]
+n = 1
+faz = "Cria a tabela do provedor."
+porque = "Ela mora em um lugar só."
+[[linhas]]
+n = 2
+faz = "Lista quem tem acesso."
+porque = "É o controle que o provedor mantém na mão."
+[[linhas]]
+n = 4
+faz = "Cria a leitura feita por quem está de fora."
+porque = "Toda leitura passa por aqui, então pode ser autorizada e registrada."
+[[linhas]]
+n = 5
+faz = "Devolve as entregas atuais, ou nada."
+porque = "O acesso é conferido a cada leitura, e não só no primeiro dia."
+[[linhas]]
+n = 7
+faz = "A transportadora lê e guarda o resultado com ela."
+porque = "Quem pode ler pode copiar. Nenhum protocolo impede isso."
+[[linhas]]
+n = 8
+faz = "Chega uma entrega nova na origem."
+porque = "Mostra o que acontece quando o dado muda."
+[[linhas]]
+n = 9
+faz = "Compara o acesso com a cópia."
+porque = "O acesso já vê três entregas, sem ninguém reenviar arquivo."
+[[linhas]]
+n = 10
+faz = "Corta o acesso."
+porque = "O contrato acabou, por exemplo."
+[[linhas]]
+n = 11
+faz = "Compara de novo."
+porque = "O corte vale para a próxima leitura. O que já saiu depende de contrato."
+
+[arquitetura]
+decisao = "O Banco Alameda compartilha com a transportadora uma visão com três colunas, só das entregas dela, com prazo para acabar. O preço é gerir destinatários e vencimentos, e aceitar que o destinatário pode copiar. Por isso o contrato proíbe reuso e exige exclusão no fim."
+validade = "Reveja se a outra empresa precisar gravar, porque o compartilhamento é só de leitura; se os dados cruzarem regiões, pelo custo de saída e pela lei; ou se o volume lido ficar tão alto que uma entrega diária custe menos."
+[[arquitetura.opcoes]]
+nome = "Compartilhar uma visão mínima"
+ganha = "Dado atual, leitura registrada e corte rápido."
+custa = "Cadastro de destinatários, prazos e revisão."
+motivo = "Escolhida: a transportadora só lê e precisa do dado do dia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Enviar um arquivo toda noite"
+ganha = "Qualquer empresa sabe receber um arquivo."
+custa = "Dado atrasado e uma cópia a mais por dia, sem corte possível."
+motivo = "Recusada: multiplica as cópias fora do controle do banco."
+[[arquitetura.opcoes]]
+nome = "Criar uma API"
+ganha = "Controle fino e possibilidade de gravar."
+custa = "Mais um serviço para construir e operar."
+motivo = "Recusada por enquanto: ninguém precisa gravar nem ler um registro por vez."
+
+[quebre]
+intro = "O caminho contrário também existe. Na **federação de consultas**, você lê um banco de fora sem copiar, e a consulta roda também no banco de origem. Alguém liga um painel direto no banco de vendas. Os números são inventados."
+codigo = '''
+pessoas, consultas_por_tela, atualizacoes_por_hora = 60, 8, 12
+limite_da_origem = 1000
+carga = pessoas * consultas_por_tela * atualizacoes_por_hora
+print(f"Consultas por hora na origem: {carga}")
+print(f"Dentro do limite? {carga <= limite_da_origem}")
+'''
+ler = "São 5.760 consultas por hora em um banco que combinou aguentar 1.000. Não copiar economizou armazenamento e transferiu o peso para o sistema que atende os clientes."
+conserto = '''
+tabelas, cargas_por_hora = 8, 4
+limite_da_origem = 1000
+carga = tabelas * cargas_por_hora
+print(f"Consultas por hora na origem: {carga}")
+print(f"Dentro do limite? {carga <= limite_da_origem}")
+'''
+porque = "Uma carga a cada 15 minutos lê cada tabela uma vez, e as 60 pessoas consultam a cópia no lakehouse. O preço é um atraso de até 15 minutos. A federação serve bem para explorar, testar uma ideia e migrar aos poucos."
+
+[agora]
+pedido = "Escreva `ler(quem, hoje)` para compartilhar o mínimo: só as linhas da empresa, sem a coluna `cliente`, e só até a data de validade do acordo. Teste um dia antes e um dia depois do fim."
+dica = "Datas no formato `AAAA-MM-DD` podem ser comparadas como texto. Uma compreensão de dicionário retira a coluna."
+solucao = '''
+entregas = [
+    {"codigo": "SP-01", "empresa": "rapida", "cliente": "Iara"},
+    {"codigo": "RJ-02", "empresa": "outra", "cliente": "Beto"},
+]
+acordos = {"rapida": "2027-01-31"}
+
+def ler(quem, hoje):
+    if hoje > acordos.get(quem, ""):
+        return "sem acesso"
+    minhas = [e for e in entregas if e["empresa"] == quem]
+    return [{c: v for c, v in e.items() if c != "cliente"} for e in minhas]
+
+print(ler("rapida", "2027-01-31"))
+print(ler("rapida", "2027-02-01"))
+'''
+explica = "Quem não está em `acordos` recebe um prazo vazio, que é menor que qualquer data, e fica sem acesso. O modelo não mostra a autenticação: no produto, o acesso aberto usa uma credencial entregue ao destinatário ou a identidade da empresa dele."
+
+[lembrar]
+resumo = "Compartilhar dá leitura ao dado vivo e permite cortar; federar lê o dado dos outros e pesa na origem."
+[[lembrar.perguntas]]
+p = "O que muda para o destinatário quando o provedor corrige uma linha?"
+r = "Pelo acesso, ele vê a correção na próxima leitura. Em uma cópia, continua com o valor antigo."
+[[lembrar.perguntas]]
+p = "O destinatário precisa usar Databricks?"
+r = "Não. O modo aberto atende clientes como pandas, Spark e Power BI. O modo entre dois ambientes Databricks permite compartilhar mais tipos de objeto."
+[[lembrar.perguntas]]
+p = "Quando trocar a federação de consultas por uma carga?"
+r = "Quando o uso vira rotina, o volume cresce ou a origem atende clientes. A documentação recomenda ingestão se desempenho em volume alto e baixa demora são prioridade."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: o que é OpenSharing, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/delta-sharing/"
+apoia = "O nome atual, compartilhamento só de leitura, provedor, destinatário e os dois modos."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: bancos e catálogos externos, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/query-federation/"
+apoia = "Federação só de leitura, que roda também na origem, e quando preferir ingestão."
+[[fontes]]
+tipo = "cientifica"
+texto = "Puttaswamy e outros (2025), Delta Sharing: An Open Protocol for Cross-Platform Data Sharing"
+url = "https://doi.org/10.14778/3750601.3750637"
+apoia = "O desenho do protocolo: formatos abertos e HTTP para ler dado vivo entre plataformas. É de quem criou o protocolo. DOI 10.14778/3750601.3750637."
+
+[[visuais]]
+id = "coral"
+secao = "imagine"
+titulo = "O link se corrige; o papel não"
+como = "Ilustração. A pasta no alto tem a versão 2. Quem usa o link recebe a versão 2. Quem imprimiu ficou com a 1."
+alt = "Uma pasta com a partitura versão 2 envia uma seta a uma tela com a versão 2. Ao lado, uma folha impressa mostra a versão 1, sem ligação"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M134 34h44l10 12h78v74H134z" fill="#facc15"/><rect x="146" y="54" width="108" height="58" rx="3" fill="#f3ead2"/><path d="M156 66h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 74h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 82h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 90h88" stroke="#1d2630" stroke-width="1.5"/><path d="M156 98h88" stroke="#1d2630" stroke-width="1.5"/><ellipse cx="170" cy="94" rx="6" ry="4.5" fill="#1d2630"/><path d="M176 94v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="190" cy="86" rx="6" ry="4.5" fill="#1d2630"/><path d="M196 86v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="210" cy="78" rx="6" ry="4.5" fill="#1d2630"/><path d="M216 78v-22" stroke="#1d2630" stroke-width="2"/><text x="276" y="86" fill="#34d399" font-size="16" text-anchor="start" font-weight="700">versão 2</text><rect x="42" y="164" width="130" height="78" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="4"/><path d="M92 242h30v12h-30z" fill="#6aaeff"/><path d="M62 180h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 188h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 196h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 204h90" stroke="#e6edf3" stroke-width="1.5"/><path d="M62 212h90" stroke="#e6edf3" stroke-width="1.5"/><ellipse cx="76" cy="208" rx="6" ry="4.5" fill="#e6edf3"/><path d="M82 208v-22" stroke="#e6edf3" stroke-width="2"/><ellipse cx="96" cy="200" rx="6" ry="4.5" fill="#e6edf3"/><path d="M102 200v-22" stroke="#e6edf3" stroke-width="2"/><ellipse cx="116" cy="192" rx="6" ry="4.5" fill="#e6edf3"/><path d="M122 192v-22" stroke="#e6edf3" stroke-width="2"/><text x="106" y="234" fill="#34d399" font-size="15" text-anchor="middle">versão 2</text><path d="M250 160h86l18 18v76H250z" fill="#f3ead2"/><path d="M336 160v18h18z" fill="#cbb98a"/><path d="M262 186h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 194h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 202h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 210h78" stroke="#1d2630" stroke-width="1.5"/><path d="M262 218h78" stroke="#1d2630" stroke-width="1.5"/><ellipse cx="276" cy="214" rx="6" ry="4.5" fill="#1d2630"/><path d="M282 214v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="296" cy="206" rx="6" ry="4.5" fill="#1d2630"/><path d="M302 206v-22" stroke="#1d2630" stroke-width="2"/><ellipse cx="316" cy="198" rx="6" ry="4.5" fill="#1d2630"/><path d="M322 198v-22" stroke="#1d2630" stroke-width="2"/><text x="302" y="246" fill="#b91c1c" font-size="15" text-anchor="middle" font-weight="700">versão 1</text><path d="M160 122L116 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M116 160L120.4 148.3L128.2 157.4z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 122L116 160"/></circle><path d="M244 122L290 156" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M290 156L277.6 154.3L284.7 144.6z" fill="#fb8b8b"/><text x="304" y="140" fill="#fb8b8b" font-size="15" text-anchor="start">parou aqui</text></svg>
+'''
+[[visuais]]
+id = "sentidos"
+secao = "quebre"
+titulo = "Cada caminho põe o peso em um lugar"
+como = "Compare as linhas. Em cada caminho, veja quem é dono do dado, quem lê e onde o trabalho acontece."
+alt = "Matriz com três caminhos. Compartilhar: seu dado, lido por outra empresa, sem cópia. Federar: dado de fora, lido por você, com peso na origem. Ingerir: dado de fora, copiado, com peso no lakehouse"
+spec = '''{"type":"matrix","title":"","represents":"três caminhos para um dado","width":640,"labelWidth":130,"rows":["Compartilhar","Federar","Ingerir"],"cols":["De quem é","Faz cópia","Peso fica em"],"cells":{"Compartilhar|De quem é":"seu","Compartilhar|Faz cópia":"não","Compartilhar|Peso fica em":"quem lê","Federar|De quem é":"de fora","Federar|Faz cópia":"não","Federar|Peso fica em":"a origem","Ingerir|De quem é":"de fora","Ingerir|Faz cópia":"sim","Ingerir|Peso fica em":"lakehouse"},"values":{"seu":"app","de fora":"external","não":"consumer","sim":"gold","quem lê":"consumer","a origem":"risk","lakehouse":"platform"}}'''

@@ -1,0 +1,160 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Atender em duas regiões ao mesmo tempo é a parte barata. O preço está em aceitar escritas nos dois lados: alguém precisa decidir o que vale quando elas se cruzam."
+imagine = """
+Duas pessoas vendem ingressos para a mesma peça, em bairros diferentes, cada uma com o seu caderno. À noite, elas juntam os cadernos. As duas venderam o lugar 12.
+
+Vender em dois lugares dobrou a fila atendida. O problema não é a venda, e sim o lugar que só existe uma vez.
+"""
+
+[preveja]
+intro = "Uma conta tem 100. O norte recebe um depósito de 50 e, antes de as regiões se falarem, o sul recebe um saque de 30. A regra de junção é “a última escrita vence”."
+codigo = '''
+saldo = 100
+norte = {"saldo": saldo + 50, "hora": 1}
+sul = {"saldo": saldo - 30, "hora": 2}
+
+vence = max([norte, sul], key=lambda v: v["hora"])
+certo = saldo + 50 - 30
+print("gravado:", vence["saldo"])
+print("certo:", certo)
+'''
+pergunta = "Depois da junção, o saldo gravado é 70, 120 ou 150?"
+resposta = "70. O saque aconteceu depois e venceu. O depósito de 50 sumiu, sem erro e sem aviso. O certo seria 120."
+
+[rodar]
+intro = "Veja que `sul` calculou o saldo sem saber do depósito."
+
+[[linhas]]
+n = 1
+faz = "Guarda o saldo que as duas regiões conhecem."
+porque = "No começo, as cópias estão iguais."
+[[linhas]]
+n = 2
+faz = "O norte soma o depósito e grava."
+porque = "Responde ao cliente na hora, sem esperar a outra região."
+[[linhas]]
+n = 3
+faz = "O sul desconta o saque do saldo antigo."
+porque = "Partiu de 100, porque a notícia do depósito ainda não chegou."
+[[linhas]]
+n = 5
+faz = "Escolhe a versão mais recente."
+porque = "É a regra padrão de vários bancos replicados, como as tabelas globais do DynamoDB no modo eventual."
+[[linhas]]
+n = 6
+faz = "Calcula o saldo que o cliente espera."
+porque = "As duas operações são verdadeiras, então as duas contam."
+[[linhas]]
+n = 7
+faz = "Mostra o que ficou gravado."
+porque = "Um valor inteiro substituiu o outro."
+[[linhas]]
+n = 8
+faz = "Mostra o certo."
+porque = "A diferença, 50, é o dinheiro de alguém."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, lê saldo e extrato nas duas regiões, mas cada conta tem uma única região líder para escrita. Se a líder cair, a liderança passa para a outra, com registro. O preço é um salto a mais para parte das escritas e um procedimento de troca bem ensaiado."
+validade = "Vale para dado que tem um limite a respeitar, como saldo, estoque ou assento. Para dado que só soma, como curtidas e leituras de sensor, escrever nos dois lados é seguro. Reveja se um banco com confirmação entre regiões couber no tempo de resposta."
+[[arquitetura.opcoes]]
+nome = "Leitura nas duas, escrita com uma líder por conta"
+ganha = "Sem conflito de saldo, e as leituras ficam perto do cliente."
+custa = "Parte das escritas viaja até a outra região."
+motivo = "Escolhida: o saldo não pode ficar negativo por acidente."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Escrita livre nas duas"
+ganha = "Resposta rápida em qualquer lugar."
+custa = "Conflitos resolvidos depois, com perda ou com regra de negócio."
+motivo = "Recusada para dinheiro. Serve para preferências e contadores."
+[[arquitetura.opcoes]]
+nome = "Toda escrita confirmada nas duas"
+ganha = "Nenhuma escrita confirmada se perde."
+custa = "Cada escrita espera uma ida e volta, e a queda de uma região trava a outra se não houver uma terceira."
+motivo = "Recusada: a distância soma mais de 100 ms por escrita no nosso caso."
+
+[quebre]
+intro = "A equipe corrige: agora guarda **lançamentos** e soma todos na junção. Nada mais se perde. Dois saques de 80 chegam ao mesmo tempo, um em cada região."
+codigo = '''
+norte, sul = [100], [100]
+for lancamentos in [norte, sul]:
+    if sum(lancamentos) >= 80:
+        lancamentos.append(-80)
+todos = [100] + norte[1:] + sul[1:]
+print("saldo final:", sum(todos))
+'''
+ler = """
+O saldo termina em -60. Cada região conferiu a regra e estava certa, com o que sabia. Juntas, elas quebraram um limite que nenhuma via.
+
+Somar resolve o que é soma. Um limite, como “não ficar negativo”, precisa que alguém veja tudo antes de aceitar.
+"""
+conserto = '''
+lancamentos = [100]
+for regiao in ["norte", "sul"]:
+    aceito = sum(lancamentos) >= 80
+    if aceito:
+        lancamentos.append(-80)
+    print(regiao, "aceito" if aceito else "recusado")
+print("saldo final:", sum(lancamentos))
+'''
+porque = "As duas regiões mandam a escrita daquela conta para uma líder só, que decide em ordem. O segundo saque é recusado na hora, enquanto a pessoa ainda está na tela."
+
+[agora]
+pedido = "Se cada escrita espera a outra região confirmar, quantas escritas em sequência a **mesma** conta aguenta por segundo? Compare 2 ms (zonas da mesma região) com 110 ms (regiões distantes). Tempos inventados."
+dica = "Um segundo tem 1.000 ms. Divida pela espera de cada escrita."
+solucao = '''
+for distancia, espera in [("zonas", 2), ("regioes", 110)]:
+    print(distancia, 1000 // espera, "por segundo")
+'''
+explica = "De 500 para 9. Contas diferentes andam em paralelo, então o total do banco não cai assim. Quem sofre é a conta muito movimentada, como a de uma grande loja, em que as escritas fazem fila."
+
+[lembrar]
+resumo = "Leia em dois lugares. Escreva em um por conta, ou aceite resolver conflitos."
+[[lembrar.perguntas]]
+p = "Por que “a última escrita vence” perde dinheiro?"
+r = "Porque compara valores inteiros. Uma das duas mudanças é descartada em silêncio."
+[[lembrar.perguntas]]
+p = "Que dado pode ser escrito nas duas regiões sem medo?"
+r = "O que pode ser juntado em qualquer ordem e não tem limite a respeitar, como contagens."
+[[lembrar.perguntas]]
+p = "A diretoria pede ativo-ativo para tudo. O que você propõe?"
+r = "Separo leitura de escrita e classifico os dados. Leitura nas duas regiões entrega quase todo o ganho. Escrita dupla só onde a junção tem resposta clara."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Relógios desencontrados entre regiões, a troca de líder, a rede partida e a escrita em lote."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bailis e outros (2014), Coordination avoidance in database systems"
+url = "https://doi.org/10.14778/2735508.2735509"
+apoia = "Quando uma regra do negócio exige coordenação e quando dispensa. DOI 10.14778/2735508.2735509."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design"
+url = "https://doi.org/10.1109/mc.2012.33"
+apoia = "Mesmo sem falha, a consistência entre réplicas custa latência. DOI 10.1109/mc.2012.33."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, tabelas globais do DynamoDB (em inglês)"
+url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+apoia = "Os dois modos de consistência e a regra da última escrita."
+
+[[visuais]]
+id = "ingressos"
+secao = "imagine"
+titulo = "O mesmo lugar, vendido duas vezes"
+como = "Ilustração. Dois ingressos saem de cadernos diferentes e chegam à mesma cadeira."
+alt = "Dois cadernos, A e B, cada um com um ingresso do lugar 12, e uma única cadeira de teatro no centro"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="30" width="104" height="84" rx="5" fill="#f3ead2"/><path d="M36 30v84" fill="none" stroke="#d98686" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 78h62M46 92h50" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="82" y="60" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">A</text><rect x="276" y="30" width="104" height="84" rx="5" fill="#f3ead2"/><path d="M292 30v84" fill="none" stroke="#d98686" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M302 78h62M302 92h50" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="338" y="60" fill="#1d2630" font-size="20" text-anchor="middle" font-weight="700">B</text><rect x="166" y="120" width="68" height="62" rx="10" fill="#a83246"/><rect x="158" y="170" width="84" height="26" rx="8" fill="#c4455b"/><rect x="164" y="196" width="8" height="30" rx="0" fill="#6b7280"/><rect x="228" y="196" width="8" height="30" rx="0" fill="#6b7280"/><text x="200" y="158" fill="#e6edf3" font-size="22" text-anchor="middle" font-weight="700">12</text><g class="move"><rect x="56" y="122" width="66" height="30" rx="4" fill="#facc15"/><text x="89" y="143" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">12</text><animateTransform attributeName="transform" type="translate" values="0 0;70 34;70 34;0 0" dur="4.5s" repeatCount="indefinite"/></g><g class="move"><rect x="280" y="122" width="66" height="30" rx="4" fill="#6aaeff"/><text x="313" y="143" fill="#0f1419" font-size="17" text-anchor="middle" font-weight="700">12</text><animateTransform attributeName="transform" type="translate" values="0 0;-72 34;-72 34;0 0" dur="4.5s" repeatCount="indefinite"/></g><text x="200" y="244" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">lugar 12</text></svg>
+'''
+[[visuais]]
+id = "lider"
+secao = "lembrar"
+titulo = "Lê dos dois lados, escreve de um"
+como = "O ponto amarelo é a escrita de uma conta, sempre na líder. A linha tracejada é a cópia para a outra região."
+alt = "Duas regiões com bancos de dados. As escritas vão para a região norte, líder da conta, que copia depois para a região sul"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="14" y="16" width="164" height="136" rx="10" fill="#101b2a" stroke="#6aaeff" stroke-width="2"/><rect x="222" y="16" width="164" height="136" rx="10" fill="#101b2a" stroke="#a9b7c6" stroke-width="2"/><text x="96" y="40" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">Região norte</text><text x="304" y="40" fill="#a9b7c6" font-size="16" text-anchor="middle" font-weight="700">Região sul</text><path d="M41.0 75v50a55.0 9 0 0 0 110 0v-50" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><ellipse cx="96" cy="75" rx="55.0" ry="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="96" y="122" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">saldo</text><path d="M249.0 75v50a55.0 9 0 0 0 110 0v-50" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5"/><ellipse cx="304" cy="75" rx="55.0" ry="9" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5"/><text x="304" y="122" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">saldo</text><path d="M156 100 L242 100" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M245.0 100.0 L233.0 106.0 L233.0 94.0 Z" fill="#a9b7c6"/><text x="200" y="176" fill="#a9b7c6" font-size="15" text-anchor="middle">copia depois</text><path d="M200 160V108" fill="none" stroke="#a9b7c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/><path d="M96 216 L96 142" fill="none" stroke="#facc15" stroke-width="3"/><path d="M96.0 139.0 L102.0 151.0 L90.0 151.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M96 216 L96 138"/></circle><text x="110" y="222" fill="#facc15" font-size="16" font-weight="700">uma líder por conta</text></svg>
+'''

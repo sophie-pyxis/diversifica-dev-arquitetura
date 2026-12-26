@@ -1,0 +1,199 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Isolamento entre clientes não se declara, se testa. O teste tenta tudo o que deveria falhar: cada cliente pede o dado de cada um dos outros."
+imagine = """
+Em um vestiário de clube, alguém troca todas as fechaduras dos armários. Conferir se a sua chave abre o seu armário é metade do trabalho. A outra metade é passar pelos outros armários com a sua chave na mão e ver se nenhum abre.
+
+Ninguém reclama de uma chave que abre armários demais. Por isso o teste precisa existir.
+"""
+
+[preveja]
+intro = "Um pool com uma tabela só. Cada linha tem a empresa dona. A função recebe quem pede, vindo do login, e o número da linha, vindo do endereço da página."
+codigo = '''
+import sqlite3
+
+banco = sqlite3.connect(":memory:")
+banco.execute("CREATE TABLE extratos (id INTEGER, empresa TEXT, valor INTEGER)")
+banco.executemany("INSERT INTO extratos VALUES (?, ?, ?)", [(1, "padaria", 50), (2, "escola", 90)])
+
+def buscar(quem, numero):
+    consulta = "SELECT valor FROM extratos WHERE id = ? AND empresa = ?"
+    return banco.execute(consulta, (numero, quem)).fetchone()
+
+for quem in ["padaria", "escola"]:
+    for numero in [1, 2]:
+        print(quem, numero, buscar(quem, numero))
+'''
+pergunta = "A padaria pede a linha 2, que é da escola. O que volta: `(90,)`, `None` ou um erro?"
+resposta = "`None`. Para a padaria, a linha 2 não existe. Responder “não encontrado”, em vez de “proibido”, também evita contar que ela existe."
+
+[rodar]
+intro = "São quatro linhas: dois pedidos legítimos e dois cruzados. Os cruzados precisam dar `None`."
+
+[[linhas]]
+n = 1
+faz = "Traz o SQLite."
+porque = "É um banco que roda dentro do programa."
+[[linhas]]
+n = 3
+faz = "Abre um banco na memória."
+porque = "Cada execução começa limpa, como um teste deve ser."
+[[linhas]]
+n = 4
+faz = "Cria a tabela com a coluna da empresa."
+porque = "No pool, esta coluna é a parede entre os clientes."
+[[linhas]]
+n = 5
+faz = "Põe uma linha de cada empresa."
+porque = "O teste precisa de pelo menos dois donos."
+[[linhas]]
+n = 7
+faz = "Cria a busca."
+porque = "`quem` vem do login, e nunca de um campo que a pessoa pode editar."
+[[linhas]]
+n = 8
+faz = "Escreve a consulta com os dois filtros."
+porque = "O segundo filtro é o isolamento inteiro."
+[[linhas]]
+n = 9
+faz = "Executa com os valores à parte e devolve uma linha ou `None`."
+porque = "Valores separados do texto evitam injeção de SQL."
+[[linhas]]
+n = 11
+faz = "Passa por cada cliente."
+porque = "Todos são testados, e não só um exemplo."
+[[linhas]]
+n = 12
+faz = "Tenta cada linha."
+porque = "Inclui de propósito as que não são dele."
+[[linhas]]
+n = 13
+faz = "Mostra o que voltou."
+porque = "Uma lista de pares é a evidência do isolamento."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, põe o filtro em dois lugares: na consulta e no próprio banco de dados, com política por linha. Um teste cruzado roda a cada mudança e impede a publicação se algo vazar. O preço é manter a identidade do cliente em toda conexão e um teste que cresce com as rotas."
+validade = "Vale para o que está em pool. Se um cliente mudar para silo, a política por linha dá lugar a bancos e credenciais separados, e o teste passa a tentar abrir o banco do outro. Reveja sempre que surgir uma rota nova, uma exportação ou um relatório: são os lugares onde o filtro costuma faltar."
+[[arquitetura.opcoes]]
+nome = "Filtro na consulta, política no banco e teste cruzado"
+ganha = "Um esquecimento na aplicação ainda encontra a segunda barreira."
+custa = "Identidade do cliente em cada conexão."
+motivo = "Escolhida: um filtro esquecido é questão de tempo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o filtro na aplicação"
+ganha = "Menos peças."
+custa = "Uma consulta sem filtro vaza tudo."
+motivo = "Recusada: depende de ninguém errar nunca."
+[[arquitetura.opcoes]]
+nome = "Um banco por cliente para tudo"
+ganha = "A parede não depende de filtro."
+custa = "Centenas de bancos para atualizar."
+motivo = "Recusada para extratos. Usada para as chaves de assinatura."
+
+[quebre]
+intro = "Uma pessoa criou a rota de detalhe e filtrou só pelo número. Ela testou com a própria conta, e funcionou."
+codigo = '''
+extratos = {1: ("padaria", 50), 2: ("escola", 90)}
+
+def buscar(quem, numero):
+    return extratos[numero][1]
+
+vazou = []
+for quem in ["padaria", "escola"]:
+    for numero, (dona, valor) in extratos.items():
+        if quem != dona and buscar(quem, numero) is not None:
+            vazou.append((quem, numero))
+print("Vazamentos:", vazou)
+'''
+ler = """
+Dois vazamentos: a padaria lê a linha 2 e a escola lê a linha 1. Na vida real, a pessoa troca o número no endereço da página e vê o extrato do vizinho.
+
+A função recebe `quem` e não usa. Um parâmetro ignorado é um bom sinal para procurar em revisões.
+"""
+conserto = '''
+extratos = {1: ("padaria", 50), 2: ("escola", 90)}
+
+def buscar(quem, numero):
+    dona, valor = extratos[numero]
+    return valor if quem == dona else None
+
+vazou = []
+for quem in ["padaria", "escola"]:
+    for numero, (dona, valor) in extratos.items():
+        if quem != dona and buscar(quem, numero) is not None:
+            vazou.append((quem, numero))
+print("Vazamentos:", vazou)
+'''
+porque = "O dono é conferido antes da resposta. O laço que achou o defeito fica no projeto como teste e roda para toda rota que recebe um número."
+
+[agora]
+pedido = "Teste agora a parte em **silo**. Cada empresa tem um cofre com a sua chave. Escreva `assinar(quem, cofre)`, que recusa se o cofre não for de quem pede, e conte os acessos cruzados aceitos. O resultado precisa ser zero."
+dica = "Lance `PermissionError` quando os nomes forem diferentes. No teste, use `try` e conte só o que não falhou."
+solucao = '''
+cofres = {"padaria": "K1", "escola": "K2"}
+
+def assinar(quem, alvo):
+    if quem != alvo:
+        raise PermissionError(alvo)
+    return f"{cofres[alvo]}:ok"
+
+cruzados = 0
+for quem in cofres:
+    for alvo in cofres:
+        try:
+            print(quem, alvo, assinar(quem, alvo))
+            cruzados += quem != alvo
+        except PermissionError:
+            print(quem, alvo, "recusado")
+print("acessos cruzados:", cruzados)
+'''
+explica = "Zero cruzados, e os dois acessos próprios funcionam. Confira sempre os dois lados: um sistema que nega tudo também daria zero vazamentos."
+
+[lembrar]
+resumo = "Teste o que deve funcionar e, com mais cuidado, o que deve falhar."
+[[lembrar.perguntas]]
+p = "De onde vem a identidade do cliente?"
+r = "Do login conferido no servidor. Nunca de um número na página ou de um campo do pedido."
+[[lembrar.perguntas]]
+p = "A política por linha do PostgreSQL resolve sozinha?"
+r = "Ajuda muito, com cuidado: superusuários e a dona da tabela passam por cima, a menos que você force a política para a dona. A aplicação deve usar um usuário comum."
+[[lembrar.perguntas]]
+p = "Como você provaria o isolamento a uma auditoria?"
+r = "Com o teste cruzado automático, o histórico das execuções, a política no banco e o registro de acessos negados."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Cache compartilhado, arquivos exportados, registros com dado de clientes e buscas em índice, que também precisam do filtro."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL, políticas de segurança por linha (em inglês)"
+url = "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+apoia = "Quem passa por cima da política e a negação por padrão quando não há regra."
+[[fontes]]
+tipo = "cientifica"
+texto = "Factor e outros (2013), Secure Logical Isolation for Multi-tenancy in cloud storage"
+url = "https://doi.org/10.1109/msst.2013.6558424"
+apoia = "Quando só a aplicação separa os clientes, uma falha ameaça o dado de todos. DOI 10.1109/msst.2013.6558424."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, modelos silo, pool e bridge (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html"
+apoia = "Os modelos que o teste precisa cobrir."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "Uma chave, um armário"
+como = "Ilustração. A chave passa por todos os armários. Só o primeiro abre."
+alt = "Quatro armários de vestiário. O primeiro está aberto com um sinal de visto, os outros fechados com cadeado, e uma chave passa por baixo deles"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="16" y="20" width="86" height="164" rx="4" fill="#34d399" stroke="#0f1419" stroke-width="3"/><path d="M38 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="59" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">1</text><rect x="110" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M132 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="153" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">2</text><rect x="204" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M226 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="247" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">3</text><rect x="298" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M320 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="341" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">4</text><rect x="20" y="24" width="60" height="156" rx="2" fill="#0b1118"/><path d="M80 24l24 14v132l-24 10z" fill="#34d399" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 104l7 8l13-16" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M145 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="140" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="153" cy="145" r="3" fill="#0f1419"/><path d="M239 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="234" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="247" cy="145" r="3" fill="#0f1419"/><path d="M333 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="328" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="341" cy="145" r="3" fill="#0f1419"/><g class="move"><circle cx="34" cy="216" r="12" fill="none" stroke="#facc15" stroke-width="7"/><path d="M46 216h36v9M70 216v8" fill="none" stroke="#facc15" stroke-width="7"/><animateTransform attributeName="transform" type="translate" values="0 0;94 0;188 0;282 0;0 0" dur="8s" repeatCount="indefinite"/></g><text x="200" y="250" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">abre só o seu</text></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Todo cruzamento precisa dar negado"
+como = "Matriz. Cada linha é quem pede. Fora da diagonal, só pode aparecer negado."
+alt = "Matriz de quem pede por dono do dado: padaria e escola veem só o próprio dado, e os cruzamentos são negados"
+spec = '''{"type": "matrix", "title": "", "represents": "DR", "width": 640, "labelWidth": 170, "rows": ["padaria", "escola"], "cols": ["dado da padaria", "dado da escola"], "cells": {"padaria|dado da padaria": "próprio", "padaria|dado da escola": "negado", "escola|dado da padaria": "negado", "escola|dado da escola": "próprio"}, "values": {"próprio": "consumer", "negado": "risk"}, "legend": {"próprio": "próprio", "negado": "negado"}}'''

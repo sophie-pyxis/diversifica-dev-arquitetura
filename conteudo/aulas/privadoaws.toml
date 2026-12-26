@@ -1,0 +1,184 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Com o PrivateLink, quem oferece um serviço publica uma porta, e quem consome ganha um endereço dessa porta dentro da própria rede. As duas redes continuam sem se enxergar."
+imagine = """
+Pense no guichê de uma farmácia com vidro. Você passa a receita pela abertura e recebe o remédio. Não entra no estoque, não vê as prateleiras, e quem atende não vai até a sua casa.
+
+O **endpoint** é a abertura do seu lado. O **serviço de endpoint** é o guichê do lado de lá.
+"""
+
+[preveja]
+intro = "O Banco Alameda, fictício, quer usar o antifraude de um fornecedor. Por azar, as duas redes usam a mesma faixa de endereços."
+codigo = '''
+from ipaddress import ip_network
+
+banco_alameda = ip_network("10.0.0.0/16")
+fornecedor = ip_network("10.0.0.0/16")
+print("Peering possível:", not banco_alameda.overlaps(fornecedor))
+permitidas = ["cobranca"]
+aceitas = ["cobranca"]
+
+def alcanca(conta, destino, porta):
+    conexao = conta in permitidas and conta in aceitas
+    return conexao and (destino, porta) == ("antifraude", 443)
+
+print(alcanca("cobranca", "antifraude", 443))
+print(alcanca("cobranca", "banco-interno", 5432))
+'''
+pergunta = "As faixas são iguais, então o peering é impossível. O antifraude ainda pode ser alcançado: sim ou não? E o banco interno do fornecedor?"
+resposta = "O antifraude, sim. O banco interno, não. O endereço que o banco usa é da rede dele mesmo, então a sobreposição não atrapalha. E a porta publicada leva a um serviço, não à rede inteira."
+
+[rodar]
+intro = "Compare as três linhas impressas: rede com rede, serviço publicado e serviço não publicado."
+
+[[linhas]]
+n = 1
+faz = "Traz a ferramenta de faixas de rede."
+porque = "Ela sabe dizer se duas faixas se sobrepõem."
+[[linhas]]
+n = 3
+faz = "Define a faixa do banco."
+porque = "É uma faixa privada muito comum."
+[[linhas]]
+n = 4
+faz = "Define a mesma faixa para o fornecedor."
+porque = "Empresas diferentes repetem faixas privadas sem saber."
+[[linhas]]
+n = 5
+faz = "Mostra que o peering não é possível."
+porque = "A AWS recusa peering entre VPCs com faixas sobrepostas."
+[[linhas]]
+n = 6
+faz = "Lista quem o fornecedor autorizou a pedir conexão."
+porque = "Sem permissão, um serviço de endpoint não aparece para ninguém."
+[[linhas]]
+n = 7
+faz = "Lista as conexões que o fornecedor aceitou."
+porque = "São dois controles separados: poder pedir e ser aceito."
+[[linhas]]
+n = 9
+faz = "Cria a regra de alcance."
+porque = "Recebe a conta que chama, o destino e a porta de rede."
+[[linhas]]
+n = 10
+faz = "Confere os dois controles."
+porque = "O pedido de conexão parte sempre de quem consome."
+[[linhas]]
+n = 11
+faz = "Libera um único par de serviço e porta."
+porque = "É a grande diferença para o peering, que dá rota para a rede toda."
+[[linhas]]
+n = 13
+faz = "Testa o serviço publicado."
+porque = "Dá verdadeiro, mesmo com faixas iguais."
+[[linhas]]
+n = 14
+faz = "Testa o banco interno."
+porque = "Dá falso. O fornecedor não precisa confiar na rede do banco."
+
+[arquitetura]
+decisao = "O Banco Alameda consome o antifraude por um endpoint de interface em duas zonas. O fornecedor publica o serviço atrás de um balanceador de rede e aceita cada conexão à mão. O preço é pagar por endpoint, por zona e por volume, e cuidar do nome no DNS."
+validade = "Vale enquanto só um lado inicia a conversa. Se o fornecedor precisar chamar o banco, será outra publicação, no sentido contrário. Se dezenas de serviços precisarem conversar nos dois sentidos, um hub com rotas volta a ser candidato, desde que as faixas não se repitam."
+[[arquitetura.opcoes]]
+nome = "Serviço de endpoint com PrivateLink"
+ganha = "Expõe um serviço, funciona com faixas iguais e fica na rede da AWS."
+custa = "Cobrança por zona e por volume. O serviço precisa de um balanceador."
+motivo = "Escolhida: as faixas se repetem e o banco só precisa de um serviço."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Peering entre as duas redes"
+ganha = "Caminho direto e poucas peças."
+custa = "Exige faixas diferentes e abre rota entre as redes."
+motivo = "Recusada: as faixas são iguais, e isso já elimina a opção."
+[[arquitetura.opcoes]]
+nome = "API pública com lista de endereços"
+ganha = "Funciona com qualquer empresa, em qualquer nuvem."
+custa = "O serviço fica exposto na internet, e a lista envelhece."
+motivo = "Recusada: o dado é sensível, e as duas empresas já estão na AWS."
+
+[quebre]
+intro = "O banco criou o endpoint em duas zonas e anotou “alta disponibilidade”. Ninguém comparou com as zonas do fornecedor."
+codigo = '''
+consumidor = ["sae1-az1", "sae1-az2"]
+provedor = ["sae1-az2", "sae1-az3"]
+em_comum = [z for z in consumidor if z in provedor]
+print("Zonas em comum:", em_comum)
+caiu = "sae1-az2"
+print("Restam:", [z for z in em_comum if z != caiu])
+'''
+ler = """
+A lista `Restam` sai vazia. Cada lado tem duas zonas, mas só uma em comum. O caminho inteiro depende dela.
+
+Repare também nos nomes. `sae1-az2` é o **identificador** da zona. O nome com letra, como `sa-east-1a`, pode apontar para lugares diferentes em contas diferentes. Entre empresas, compare identificadores.
+"""
+conserto = '''
+consumidor = ["sae1-az2", "sae1-az3"]
+provedor = ["sae1-az2", "sae1-az3"]
+em_comum = [z for z in consumidor if z in provedor]
+print("Zonas em comum:", em_comum)
+caiu = "sae1-az2"
+print("Restam:", [z for z in em_comum if z != caiu])
+'''
+porque = "Resiliência se conta no que os dois lados têm em comum. Combine as zonas antes de criar o endpoint e peça ao fornecedor pelo menos duas."
+
+[agora]
+pedido = "Calcule o custo fixo mensal de endpoints. Preço **inventado**: 0,01 por hora, por endpoint, por zona. Um mês tem 730 horas. Compare 3 serviços em 1 rede com 12 serviços em 14 redes, sempre em 2 zonas."
+dica = "Multiplique serviços, redes, zonas, horas e preço. Consulte o preço real da sua região antes de decidir."
+solucao = '''
+def custo(servicos, redes, zonas=2, horas=730, preco=0.01):
+    return servicos * redes * zonas * horas * preco
+
+print(f"{custo(3, 1):.2f} por mês")
+print(f"{custo(12, 14):.2f} por mês")
+'''
+explica = "Vai de 43,80 para 2.452,80, sem um byte transferido. É por isso que muitas empresas põem endpoints comuns em uma rede compartilhada e chegam a eles pelo hub. Em troca, o tráfego passa a pagar também o hub."
+
+[lembrar]
+resumo = "Publique um serviço, não a rede."
+[[lembrar.perguntas]]
+p = "PrivateLink precisa de gateway de internet ou NAT?"
+r = "Não. O serviço é alcançado por um endereço privado da sua própria rede."
+[[lembrar.perguntas]]
+p = "Quem inicia a conexão?"
+r = "Quem consome. O provedor autoriza e aceita, mas não ganha rota para a rede do consumidor."
+[[lembrar.perguntas]]
+p = "Toda publicação exige balanceador?"
+r = "O serviço de endpoint, sim. Hoje também existe o endpoint de recurso, que dá acesso a um banco ou a um endereço específico sem balanceador. O gateway endpoint do S3 e do DynamoDB é outra coisa e não usa PrivateLink."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "A política do endpoint, que por padrão permite tudo, os grupos de segurança, o DNS privado e os limites de banda."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, conceitos do PrivateLink (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+apoia = "Permissão, aceite, tipos de endpoint e política padrão."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, compartilhar serviços pelo PrivateLink (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"
+apoia = "O consumidor cria endpoints nas zonas em que o serviço está disponível."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rose, Borchert, Mitchell e Connelly (2020), Zero Trust Architecture"
+url = "https://doi.org/10.6028/nist.sp.800-207"
+apoia = "Dar acesso a um recurso por vez, e não a uma rede. DOI 10.6028/nist.sp.800-207."
+
+[[visuais]]
+id = "guiche"
+secao = "imagine"
+titulo = "A receita passa, a pessoa não"
+como = "Ilustração. O papel vai e volta pela abertura do vidro. O estoque fica fora do alcance."
+alt = "Balcão de farmácia com vidro e uma abertura pequena, uma pessoa de cada lado e um papel que passa pela abertura"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="196" height="250" rx="0" fill="#1c2733"/><rect x="204" y="0" width="196" height="250" rx="0" fill="#17302b"/><rect x="300" y="62" width="84" height="6" rx="0" fill="#8a6a48"/><rect x="300" y="104" width="84" height="6" rx="0" fill="#8a6a48"/><rect x="306" y="40" width="12" height="22" rx="3" fill="#facc15"/><rect x="325" y="40" width="12" height="22" rx="3" fill="#f472b6"/><rect x="344" y="40" width="12" height="22" rx="3" fill="#6aaeff"/><rect x="363" y="40" width="12" height="22" rx="3" fill="#c084fc"/><rect x="306" y="82" width="12" height="22" rx="3" fill="#facc15"/><rect x="325" y="82" width="12" height="22" rx="3" fill="#f472b6"/><rect x="344" y="82" width="12" height="22" rx="3" fill="#6aaeff"/><rect x="363" y="82" width="12" height="22" rx="3" fill="#c084fc"/><text x="342" y="30" fill="#a9b7c6" font-size="15" text-anchor="middle">sala do estoque</text><g><path d="M54 154c0-28 10-38 24-38s24 10 24 38z" fill="#f472b6"/><circle cx="78" cy="96" r="17" fill="#5d3a26"/><path d="M60 94c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><g><path d="M234 154c0-28 10-38 24-38s24 10 24 38z" fill="#e6edf3"/><circle cx="258" cy="96" r="17" fill="#e0ac86"/><path d="M240 94c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#6b6f78"/></g><rect x="194" y="0" width="12" height="146" rx="0" fill="#9fd3ea" fill-opacity=".55"/><rect x="0" y="166" width="400" height="84" rx="0" fill="#6b4a2f"/><rect x="0" y="166" width="400" height="10" rx="0" fill="#8a6a48"/><rect x="194" y="146" width="12" height="20" rx="0" fill="#0f1419"/><g class="move"><rect x="126" y="138" width="34" height="24" rx="3" fill="#f3ead2"/><path d="M132 146h22M132 153h16" stroke="#8a6d3b" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;100 0;0 0" dur="5s" repeatCount="indefinite"/></g><text x="98" y="214" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">receita</text><text x="300" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">farmácia</text></svg>
+'''
+[[visuais]]
+id = "porta"
+secao = "linhas"
+titulo = "Uma porta publicada, o resto fechado"
+como = "O ponto anda do endpoint, na rede do banco, até o serviço. Nenhuma seta chega ao banco interno."
+alt = "Rede do banco com um endpoint ligado ao balanceador do fornecedor, que leva ao antifraude. O banco interno do fornecedor não tem ligação. As duas redes usam 10.0.0.0/16"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="40" width="160" height="196" rx="10" fill="#101b2a" stroke="#6aaeff" stroke-width="2"/><rect x="200" y="40" width="190" height="196" rx="10" fill="#0f211c" stroke="#34d399" stroke-width="2"/><text x="90" y="26" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">Rede do banco</text><text x="295" y="26" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">Rede do fornecedor</text><text x="90" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">10.0.0.0/16</text><text x="295" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">10.0.0.0/16</text><rect x="28" y="92" width="124" height="46" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="90.0" y="121.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">endpoint</text><rect x="214" y="82" width="162" height="38" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="295.0" y="107.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">balanceador</text><rect x="214" y="138" width="162" height="38" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="295.0" y="163.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">antifraude</text><rect x="214" y="190" width="162" height="36" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="295.0" y="214.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">banco interno</text><path d="M156 112 L208 102" fill="none" stroke="#facc15" stroke-width="3"/><path d="M210.9 101.4 L200.3 109.6 L198.0 97.8 Z" fill="#facc15"/><path d="M295 122 L295 134" fill="none" stroke="#34d399" stroke-width="3"/><path d="M295.0 137.0 L289.0 125.0 L301.0 125.0 Z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M152 113 L214 101 L295 101 L295 150"/></circle><text x="90" y="170" fill="#facc15" font-size="15" text-anchor="middle">só este serviço</text></svg>
+'''

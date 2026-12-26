@@ -1,0 +1,181 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "There is no new subject here. Spark, Delta and governance appear mixed together, as in a real support ticket, and you find out which lessons to redo."
+imagine = """
+In a bicycle workshop, nobody arrives saying “my problem is the brake”. They say: “it feels odd going downhill”. It could be the brake, the tyre or the fork. The mechanic listens, tests and only then picks the tool.
+
+When you study one block at a time, you already know which tool to use, because it is in the title. Mixing takes that clue away.
+"""
+
+[preveja]
+intro = """
+**Before looking at the code**, answer on paper, without looking anything up. What is a shuffle? What does a Delta checkpoint avoid? What are the three permissions for reading a table? Why does the average hide a slow task? When does `VACUUM` delete a file? A blank tells you something too. The answers are at the end of the lesson.
+
+Now read a ticket that brings the three blocks together.
+"""
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/instalments"
+write_deltalake(path, pa.table({"contract": [1, 2, 3], "amount": [90, 40, 70]}))
+DeltaTable(path).delete("contract = 2")
+today = DeltaTable(path).to_pyarrow_table(engine="datafusion").num_rows
+before = DeltaTable(path, version=0).to_pyarrow_table(engine="datafusion").num_rows
+print(f"Rows today: {today}, in version 0: {before}")
+seconds = [2, 3, 2, 41]
+print(f"Average: {sum(seconds) / 4:.0f} s, the stage takes {max(seconds)} s")
+has = ["USE CATALOG", "SELECT"]
+print("Missing:", [p for p in ["USE CATALOG", "USE SCHEMA", "SELECT"] if p not in has])
+'''
+pergunta = "Contract 2 was deleted. Does version 0 show 2 or 3 rows? And does the stage, which waits for the last task, take 12 or 41 seconds?"
+resposta = "Three rows and 41 seconds. The old file still exists, and version 0 points to it. The stage only finishes with the slowest task, however good the average looks."
+
+[rodar]
+intro = "For each line on the screen, say aloud: is it Spark, Delta or governance? And which lesson taught it?"
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "It builds the table in memory."
+[[linhas]]
+n = 2
+faz = "Brings in the Delta parts."
+porque = "Here Delta is real and local; Spark and the permissions are models."
+[[linhas]]
+n = 4
+faz = "Keeps the path of the table."
+porque = "The table is the folder with the log."
+[[linhas]]
+n = 5
+faz = "Writes three contracts and creates version 0."
+porque = "Subject: the Delta log."
+[[linhas]]
+n = 6
+faz = "Deletes contract 2 and creates version 1."
+porque = "A new file comes in, and the old one leaves the list and stays on disk."
+[[linhas]]
+n = 7
+faz = "Counts today's rows."
+porque = "It reads only the files that count now."
+[[linhas]]
+n = 8
+faz = "Counts the rows of version 0."
+porque = "Subject: time travel, and why deleting is not enough for an erasure request."
+[[linhas]]
+n = 9
+faz = "Shows both counts."
+porque = "The difference is the data that can still be recovered."
+[[linhas]]
+n = 10
+faz = "Keeps the seconds of four tasks, invented."
+porque = "One of them got a key that is too heavy."
+[[linhas]]
+n = 11
+faz = "Compares the average with the slowest."
+porque = "Subject: data skew. More machines do not solve a task that is not split."
+[[linhas]]
+n = 12
+faz = "Lists what the group received."
+porque = "Subject: permissions in the catalogue."
+[[linhas]]
+n = 13
+faz = "Shows the shut door."
+porque = "Without use of the schema, `SELECT` opens nothing."
+
+[quebre]
+intro = "There are **three** defects here, one from each block. The program runs with no error and says all is well. Look for all three before you continue."
+codigo = '''
+seconds = [2, 3, 2, 41]
+files_in_folder = ["a.parquet", "b.parquet"]
+files_in_log = ["b.parquet"]
+has = ["SELECT"]
+required = ["USE CATALOG", "USE SCHEMA", "SELECT"]
+print("Fast tasks?", sum(seconds) / len(seconds) < 15)
+print("Files in the table:", len(files_in_folder))
+print("Can read?", any(p in has for p in required))
+'''
+ler = """
+**Spark:** the 12-second average hides the 41-second task.
+
+**Delta:** the folder has two files, but the log says only one counts. Counting the folder adds deleted rows.
+
+**Governance:** `any` accepts a single permission. Reading requires all three.
+"""
+conserto = '''
+seconds = [2, 3, 2, 41]
+files_in_log = ["b.parquet"]
+has = ["SELECT"]
+required = ["USE CATALOG", "USE SCHEMA", "SELECT"]
+print("Fast tasks?", max(seconds) < 15)
+print("Files in the table:", len(files_in_log))
+print("Can read?", all(p in has for p in required))
+'''
+porque = "The three defects have the same shape: a comfortable summary in place of the fact that decides. The maximum decides the time, the log decides the table and the missing permission decides the access."
+
+[agora]
+pedido = "Build your own review plan. For each topic, note the score of your answer on paper: 0 blank, 1 incomplete, 2 right. The program should list the topics below 2, starting with the worst, and alternate the blocks when scores draw. Swap the example scores for your own."
+dica = "Sort by score and, on a draw, by the position of the topic within its block. That way the first of each block comes before the second of any."
+solucao = '''
+scores = {
+    "Spark": {"shuffle": 1, "skew": 0, "plano": 2},
+    "Delta": {"checkpointdelta": 0, "vacuum": 1},
+    "Governance": {"uc": 2, "mascara": 1, "dbu": 0},
+}
+queue = []
+for block, topics in scores.items():
+    redo = sorted((score, topic) for topic, score in topics.items() if score < 2)
+    for position, (score, topic) in enumerate(redo):
+        queue.append((score, position, block, topic))
+for score, _, block, topic in sorted(queue):
+    print(f"score {score}: {topic} ({block})")
+'''
+explica = "The names are the lesson codes, the same as in the page address. Redo the **Break it** part of each one first, without looking at the answer, and come back to this test in a few days. Remembering with effort teaches more than rereading."
+
+[lembrar]
+resumo = "Recognise which block the problem belongs to before choosing the tool."
+[[lembrar.perguntas]]
+p = "What is a shuffle, and why is it expensive?"
+r = "It is redistributing the rows among tasks to bring together those with the same key. It costs writing, network and reading."
+[[lembrar.perguntas]]
+p = "What does the Delta checkpoint avoid? And when does `VACUUM` delete a file?"
+r = "The checkpoint avoids rereading every commit from the start. `VACUUM` deletes files that have left the current version and have passed the retention period."
+[[lembrar.perguntas]]
+p = "What are the three permissions for reading a table, and what does the mask add?"
+r = "Use the catalogue, use the schema and select. The mask decides how a value appears to someone who can already read."
+[[lembrar.perguntas]]
+p = "A load became expensive. Which three questions, one from each block, do you ask?"
+r = "Is one task much slower than the others? Does the table have too many small files? Is the compute of the right kind, and does it stop by itself?"
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roediger and Karpicke (2006), Test-Enhanced Learning"
+url = "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+apoia = "Taking a memory test improved retention after two days and after a week, compared with rereading. DOI 10.1111/j.1467-9280.2006.01693.x."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rohrer (2012), Interleaving Helps Students Distinguish among Similar Concepts"
+url = "https://doi.org/10.1007/s10648-012-9201-3"
+apoia = "The reason for mixing subjects: practising telling them apart. DOI 10.1007/s10648-012-9201-3."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake transaction log protocol"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "The log decides which files make up the table."
+
+[[visuais]]
+id = "oficina"
+secao = "imagine"
+titulo = "One symptom, three suspects"
+como = "Illustration. Each circle points at a part that could cause the same symptom."
+alt = "A bicycle on a stand with three numbered circles: wheel, chain and handlebar"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 226H400V260H0z" fill="#2a3139"/><circle cx="110" cy="170" r="46" fill="none" stroke="#a9b7c6" stroke-width="6"/><g class="move" stroke="#64748b" stroke-width="2"><path d="M66 170h88M110 126v88M79 139l62 62M141 139l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 110 170" to="360 110 170" dur="8s" repeatCount="indefinite"/></g><circle cx="290" cy="170" r="46" fill="none" stroke="#a9b7c6" stroke-width="6"/><g class="move" stroke="#64748b" stroke-width="2"><path d="M246 170h88M290 126v88M259 139l62 62M321 139l-62 62"/><animateTransform attributeName="transform" type="rotate" from="0 290 170" to="360 290 170" dur="8s" repeatCount="indefinite"/></g><path d="M110 170L152 104L190 170zM152 104H252L190 170M252 104L290 170" fill="none" stroke="#34d399" stroke-width="7" stroke-linejoin="round"/><path d="M152 104l-6-18M130 84h32" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/><path d="M252 104l-6-24h22q10 0 8 12" fill="none" stroke="#e6edf3" stroke-width="6" stroke-linecap="round"/><circle cx="190" cy="170" r="15" fill="none" stroke="#c084fc" stroke-width="5"/><path d="M110 164h80M110 177h80" stroke="#c084fc" stroke-width="3"/><circle cx="350" cy="132" r="15" fill="#facc15"/><text x="350" y="138" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">1</text><circle cx="200" cy="212" r="15" fill="#facc15"/><text x="200" y="218" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">2</text><circle cx="300" cy="72" r="15" fill="#facc15"/><text x="300" y="78" fill="#14181d" font-size="17" text-anchor="middle" font-weight="700">3</text><text x="200" y="34" fill="#e6edf3" font-size="17" text-anchor="middle">“odd going downhill”</text><text x="200" y="252" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "quebre"
+titulo = "The same ticket can start in different places"
+como = "Fishbone. Each branch carries a theme of this level and a possible cause."
+alt = "The effect Open ticket has four branches: Spark, with a misleading average; Delta, with a folder count; Access, with partial permission; Cost, with an engine left on"
+spec = '''{"type":"fishbone","title":"","represents":"causes of the ticket","effect":"Open ticket","categories":[{"label":"Spark","causes":["Average only"]},{"label":"Delta","causes":["Counts folder"]},{"label":"Access","causes":["A door missing"]},{"label":"Cost","causes":["Engine left on"]}]}'''

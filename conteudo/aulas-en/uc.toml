@@ -1,0 +1,171 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "In `Unity Catalog`, reading a table takes three permissions: use the catalogue, use the schema and select the table. Whatever you grant at the top flows down to everything below it."
+imagine = """
+Think of an office building. A pass opens the front door, the floor and the room. If one of the three doors stays shut, the person does not get in, even with the room key in their pocket.
+
+`Unity Catalog` is the service that registers data in Databricks. In it, the **catalogue** is the building, the **schema** is the floor and the **table** is the room. The full name joins the three: `credit.gold.balance`.
+"""
+
+[preveja]
+intro = "The model keeps three grants to the group `analysts`. `SELECT` was given on the whole catalogue. Use of the schema was given only on `credit.gold`. It is plain Python, with no Databricks."
+codigo = '''
+grants = [
+    ("USE CATALOG", "credit"),
+    ("USE SCHEMA", "credit.gold"),
+    ("SELECT", "credit"),
+]
+
+def has(privilege, thing):
+    parts = thing.split(".")
+    above = [".".join(parts[:i]) for i in range(1, len(parts) + 1)]
+    return any((privilege, name) in grants for name in above)
+
+def can_read(table):
+    return all(has(p, table) for p in ["USE CATALOG", "USE SCHEMA", "SELECT"])
+
+for table in ["credit.gold.balance", "credit.bronze.register"]:
+    print(table, can_read(table))
+'''
+pergunta = "`SELECT` covers the whole catalogue. Does the group read both tables, only `gold.balance`, or neither?"
+resposta = "Only `credit.gold.balance`. `SELECT` flows down to both tables, but the door of the `bronze` schema stays shut, because nobody granted `USE SCHEMA` on it or on the catalogue."
+
+[rodar]
+intro = "Look at the two results and go back to the grants. For each table, say which door opened and which stayed shut."
+
+[[linhas]]
+n = 1
+faz = "Starts the list of grants given to the group."
+porque = "Granting to a group avoids redoing everything when someone changes team."
+[[linhas]]
+n = 2
+faz = "Allows use of the `credit` catalogue."
+porque = "This is the front door. On its own it shows no data."
+[[linhas]]
+n = 3
+faz = "Allows use of the `gold` schema."
+porque = "This is the door of one floor only."
+[[linhas]]
+n = 4
+faz = "Allows reading the tables of the whole catalogue."
+porque = "It covers today's tables and any created tomorrow. So grant at the top only on purpose."
+[[linhas]]
+n = 7
+faz = "Creates the function that looks for a privilege."
+porque = "The inheritance rule lives in a single place."
+[[linhas]]
+n = 8
+faz = "Splits the name into catalogue, schema and table."
+porque = "The name already carries the path."
+[[linhas]]
+n = 9
+faz = "Builds the list of the object and everything above it."
+porque = "For `credit.gold.balance`, it gives `credit`, `credit.gold` and the full name."
+[[linhas]]
+n = 10
+faz = "Answers whether the privilege exists at any of those levels."
+porque = "This is **inheritance**: a grant at the top holds below."
+[[linhas]]
+n = 12
+faz = "Creates the function that decides on reading."
+porque = "It is the question that matters to an auditor."
+[[linhas]]
+n = 13
+faz = "Requires all three privileges at the same time."
+porque = "`all` answers true only if no door is shut."
+[[linhas]]
+n = 15
+faz = "Picks one table from each schema."
+porque = "Testing the case that must be refused matters as much as testing the allowed one."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "A list like this one serves as evidence of access."
+
+[quebre]
+intro = "Camila asks for access to a table. Someone grants only `SELECT` on it and says it is ready."
+codigo = '''
+grants = {"SELECT": "credit.gold.balance"}
+needed = {"USE CATALOG": "credit", "USE SCHEMA": "credit.gold", "SELECT": "credit.gold.balance"}
+missing = [f"{p} on {where}" for p, where in needed.items() if grants.get(p) != where]
+if missing:
+    raise PermissionError(f"missing {missing}")
+print("Reading allowed")
+'''
+ler = "The last line lists what is missing: `USE CATALOG` and `USE SCHEMA`. The room key is right. The front door and the floor are missing. The message comes from our model; the product words it differently."
+conserto = '''
+grants = {"USE CATALOG": "credit", "USE SCHEMA": "credit.gold", "SELECT": "credit.gold.balance"}
+needed = {"USE CATALOG": "credit", "USE SCHEMA": "credit.gold", "SELECT": "credit.gold.balance"}
+missing = [f"{p} on {where}" for p, where in needed.items() if grants.get(p) != where]
+if missing:
+    raise PermissionError(f"missing {missing}")
+print("Reading allowed")
+'''
+porque = "The requirement is deliberate. The owner of a table cannot open it to outsiders alone: the owner of the catalogue or schema has to agree too. Resist fixing it with `ALL PRIVILEGES`, which opens far more than reading."
+
+[agora]
+pedido = "A colleague suggests: “give all three privileges on the catalogue, so nobody complains”. Show what the group can then read, including a table `credit.bronze.individual_income`, created a month later. Then show what it reads with use of the schema on `gold` only."
+dica = "Pass the grants as a parameter of the function, so that you compare both designs with the same code."
+solucao = '''
+def can_read(grants, table):
+    parts = table.split(".")
+    above = [".".join(parts[:i]) for i in range(1, 4)]
+    return all(any((p, name) in grants for name in above) for p in ["USE CATALOG", "USE SCHEMA", "SELECT"])
+
+wide = {("USE CATALOG", "credit"), ("USE SCHEMA", "credit"), ("SELECT", "credit")}
+narrow = {("USE CATALOG", "credit"), ("USE SCHEMA", "credit.gold"), ("SELECT", "credit.gold")}
+tables = ["credit.gold.balance", "credit.bronze.individual_income"]
+for name, grants in [("wide", wide), ("narrow", narrow)]:
+    print(name, [t for t in tables if can_read(grants, t)])
+'''
+explica = "In the wide design, each person's income became readable without anyone deciding so: the table was born and inherited. In the narrow one, it is born closed. The model leaves out owners, the `MANAGE` privilege, views and the rules by row and column."
+
+[lembrar]
+resumo = "Three doors to read, inheritance from top to bottom, grants to groups."
+[[lembrar.perguntas]]
+p = "Which privileges are needed to read a table?"
+r = "`USE CATALOG` on the catalogue, `USE SCHEMA` on the schema and `SELECT` on the table. Each one can come by inheritance from a higher level."
+[[lembrar.perguntas]]
+p = "Someone receives `SELECT` on the catalogue. Does a table created tomorrow fall under that permission?"
+r = "Yes. The grant covers current and future objects, as long as the usage doors are open too."
+[[lembrar.perguntas]]
+p = "How do you let people discover that a table exists without seeing the data?"
+r = "With the `BROWSE` privilege, given on the catalogue. It shows name, description and lineage, and the person can ask for access."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: Unity Catalog permissions model concepts, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts"
+apoia = "The three permissions for reading, inheritance by future objects and `BROWSE`."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: lineage in Unity Catalog, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "The same service that keeps permissions also records where each table came from."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra and others (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "A paper by the people who built the service, presented at the SIGMOD conference. Read it as a description of the design, not as an independent evaluation. DOI 10.1145/3722212.3724459."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sandhu, Coyne, Feinstein and Youman (1996), Role-based access control models"
+url = "https://doi.org/10.1109/2.485845"
+apoia = "The classic reference for granting to roles, not to people. DOI 10.1109/2.485845."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "Three doors between the person and the data"
+como = "Illustration. Follow the dot: front door, floor and room. The upper room is shut because its floor was not opened."
+alt = "A two-storey building. The person goes through the front door and reaches the balance room, on the gold floor. The bronze floor has a padlock"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M0 238H400V270H0z" fill="#2a3139"/><rect x="110" y="22" width="270" height="216" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><path d="M110 130H380" stroke="#6aaeff" stroke-width="2"/><text x="124" y="48" fill="#a9b7c6" font-size="16" text-anchor="start">bronze floor</text><text x="124" y="156" fill="#facc15" font-size="16" text-anchor="start">gold floor</text><rect x="262" y="58" width="104" height="62" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><rect x="301" y="86" width="26" height="22" rx="4" fill="#fb8b8b"/><path d="M306 86v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#fb8b8b" stroke-width="4"/><rect x="262" y="166" width="104" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="314" y="203" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">balance</text><rect x="102" y="174" width="16" height="64" fill="#facc15"/><rect x="222" y="174" width="8" height="64" fill="#facc15"/><circle cx="48" cy="176" r="13" fill="#f472b6"/><path d="M26 220q0-26 22-26t22 26z" fill="#f472b6"/><text x="48" y="260" fill="#e6edf3" font-size="15" text-anchor="middle">group</text><text x="110" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">1</text><text x="226" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">2</text><text x="262" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">3</text><path d="M74 206L256 206" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M256 206L245 212L245 200z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M74 206L256 206"/></circle></svg>
+'''
+[[visuais]]
+id = "heranca"
+secao = "linhas"
+titulo = "SELECT flows down everywhere; use of the schema, down one side only"
+como = "Matrix. Each column is a door. A table can be read only when its row is complete."
+alt = "The gold.balance table has all three permissions. The bronze.register table has use of the catalogue and SELECT, but not use of the schema"
+spec = '''{"type":"matrix","title":"","represents":"the doors open to the group","width":640,"labelWidth":190,"rows":["gold.balance","bronze.register"],"cols":["USE CATALOG","USE SCHEMA","SELECT"],"cells":{"gold.balance|USE CATALOG":"open","gold.balance|USE SCHEMA":"open","gold.balance|SELECT":"open","bronze.register|USE CATALOG":"open","bronze.register|USE SCHEMA":"shut","bronze.register|SELECT":"open"},"values":{"open":"consumer","shut":"risk"},"legend":{"open":"door open","shut":"door shut"}}'''

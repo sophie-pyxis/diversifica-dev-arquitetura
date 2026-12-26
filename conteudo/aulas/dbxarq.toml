@@ -1,0 +1,153 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O plano de controle decide e guarda os metadados. O plano de computação processa os dados. Saber em que conta e em que região cada um fica é a primeira pergunta de arquitetura."
+imagine = """
+Em um aeroporto, a torre não carrega ninguém. Ela autoriza, organiza e registra cada voo. Quem leva as pessoas são os aviões, na pista.
+
+A Databricks separa o trabalho do mesmo jeito. O **plano de controle** é a torre: a página web e os serviços de apoio. O **plano de computação**, também chamado de plano de dados, é a pista: as máquinas que leem as tabelas. A torre fica sempre na conta da Databricks. A pista pode ficar na sua conta ou na dela.
+"""
+
+[preveja]
+intro = """
+Três nomes antes do código. A **conta** é o nível mais alto: pessoas, cobrança e criação de ambientes. O **workspace** é o ambiente onde uma equipe trabalha. O **metastore** guarda o registro das tabelas e das permissões, e há um por região.
+
+O programa é um modelo em Python puro. Nada aqui se conecta à Databricks. O banco é fictício.
+"""
+codigo = '''
+regiao_de = {"risco": "sa-east-1", "cartoes": "sa-east-1", "filial": "us-east-1"}
+computacao = {"risco": "classica", "cartoes": "serverless", "filial": "classica"}
+onde_roda = {"classica": "conta AWS do banco", "serverless": "conta da Databricks"}
+metastores = {regiao: f"metastore {regiao}" for regiao in regiao_de.values()}
+for workspace, regiao in regiao_de.items():
+    lugar = onde_roda[computacao[workspace]]
+    print(f"{workspace}: roda na {lugar}, usa o {metastores[regiao]}")
+print(f"{len(regiao_de)} workspaces, {len(metastores)} metastores")
+'''
+pergunta = "São três workspaces. Quantos metastores o programa conta: 1, 2 ou 3?"
+resposta = "Dois. `risco` e `cartoes` estão na mesma região e dividem o mesmo metastore. `filial` está em outra região e precisa de outro."
+
+[rodar]
+intro = "Compare as duas primeiras linhas da tela. O metastore é o mesmo, mas o lugar onde o cálculo roda é diferente."
+
+[[linhas]]
+n = 1
+faz = "Guarda a região de cada workspace."
+porque = "A região é escolhida na criação do workspace e decide onde o processamento acontece."
+[[linhas]]
+n = 2
+faz = "Guarda o tipo de computação de cada um."
+porque = "Na clássica, as máquinas são criadas na rede do cliente. Na serverless, quem cria e cuida delas é a Databricks. Um workspace real pode usar os dois tipos; aqui cada um usa um só."
+[[linhas]]
+n = 3
+faz = "Diz em que conta cada tipo roda."
+porque = "É a informação que a equipe de segurança pede primeiro."
+[[linhas]]
+n = 4
+faz = "Cria um metastore por região diferente."
+porque = "As chaves de um dicionário não se repetem, então duas vezes a mesma região vira um metastore só. É a regra da documentação."
+[[linhas]]
+n = 5
+faz = "Passa por cada workspace e a região dele."
+porque = "O desenho completo precisa das duas respostas: onde roda e quem governa."
+[[linhas]]
+n = 6
+faz = "Descobre o lugar da computação."
+porque = "Vai do workspace ao tipo e do tipo à conta."
+[[linhas]]
+n = 7
+faz = "Mostra o lugar e o metastore."
+porque = "Dois workspaces diferentes podem enxergar o mesmo registro de tabelas."
+[[linhas]]
+n = 8
+faz = "Conta workspaces e metastores."
+porque = "O número de metastores segue as regiões, não as equipes."
+
+[quebre]
+intro = "A equipe de segurança pergunta: “quantos ambientes processam dados fora da nossa rede?”. Alguém responde contando só os workspaces."
+codigo = '''
+computacao = {"risco": "classica", "cartoes": "serverless", "filial": "classica"}
+na_nossa_rede = [nome for nome in computacao]
+print(f"Dentro da rede do banco: {len(na_nossa_rede)} de {len(computacao)}")
+'''
+ler = "Não há mensagem de erro, e o relatório diz 3 de 3. A conta está errada: `cartoes` usa computação serverless, que roda na conta da Databricks. Uma regra de rede criada na conta do banco não alcança essas máquinas."
+conserto = '''
+computacao = {"risco": "classica", "cartoes": "serverless", "filial": "classica"}
+na_nossa_rede = [nome for nome, tipo in computacao.items() if tipo == "classica"]
+fora = sorted(set(computacao) - set(na_nossa_rede))
+print(f"Dentro da rede do banco: {len(na_nossa_rede)} de {len(computacao)}")
+print(f"Pedem controle próprio: {fora}")
+'''
+porque = "Rodar fora da sua rede não é um defeito. É um fato que muda os controles: a computação serverless tem as próprias políticas de rede, que alguém precisa configurar."
+
+[agora]
+pedido = """
+O processamento é só metade da história. O que fica **guardado**, e onde?
+
+Segundo a documentação, o código dos notebooks fica no plano de controle. O resultado de um job fica no armazenamento do workspace: na conta do cliente, se o workspace é clássico, ou no armazenamento padrão mantido pela Databricks, se é serverless. Mostre, para os dois tipos, o que fica fora da conta do banco.
+"""
+dica = "Use um dicionário com uma tupla por item: o lugar no clássico e o lugar no serverless. Depois filtre os que não estão em `\"banco\"`."
+solucao = '''
+lugares = {
+    "código do notebook": ("databricks", "databricks"),
+    "resultado do job": ("banco", "databricks"),
+    "tabelas no bucket do banco": ("banco", "banco"),
+}
+for posicao, tipo in enumerate(["clássico", "serverless"]):
+    fora = [item for item, lugar in lugares.items() if lugar[posicao] != "banco"]
+    print(f"Workspace {tipo}, fora da conta do banco: {fora}")
+'''
+explica = "Nos dois casos há algo fora da conta do banco. Por isso “os dados estão no nosso bucket” é uma resposta incompleta. O modelo não cobre tudo: histórico de consultas, segredos e registros também têm lugar próprio."
+
+[lembrar]
+resumo = "O controle fica com a Databricks; a computação fica na sua conta ou na dela; o metastore é um por região."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre conta, workspace e metastore?"
+r = "A conta reúne pessoas, cobrança e ambientes. O workspace é onde a equipe trabalha. O metastore registra tabelas e permissões e serve a todos os workspaces ligados a ele na mesma região."
+[[lembrar.perguntas]]
+p = "Onde roda a computação clássica? E a serverless?"
+r = "A clássica roda na conta de nuvem do cliente. A serverless roda na conta da Databricks, na mesma região do workspace."
+[[lembrar.perguntas]]
+p = "Separar os workspaces já isola os dados de produção?"
+r = "Não sozinho. Workspaces da mesma região dividem o metastore. O isolamento dos dados se faz no catálogo, assunto das próximas aulas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: arquitetura em alto nível, página atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/getting-started/high-level-architecture"
+apoia = "Conta, workspace, metastore, os dois planos e o lugar de cada armazenamento."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: boas práticas do Unity Catalog, página atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "Um metastore por região, dividido por todos os workspaces dela."
+[[fontes]]
+tipo = "norma"
+texto = "Rose, Borchert, Mitchell e Connelly (2020), Zero Trust Architecture, NIST SP 800-207"
+url = "https://doi.org/10.6028/NIST.SP.800-207"
+apoia = "A separação entre plano de controle e plano de dados como desenho geral de segurança, fora de qualquer produto. DOI 10.6028/NIST.SP.800-207."
+
+[[visuais]]
+id = "torre"
+secao = "imagine"
+titulo = "A torre decide, o avião carrega"
+como = "Ilustração. A torre é o plano de controle. O avião na pista é a computação. O ponto é a ordem que sai da torre."
+alt = "Torre de controle à esquerda envia uma ordem a um avião parado na pista à direita"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M0 200H400V240H0z" fill="#2a3139"/><path d="M170 220H390" stroke="#facc15" stroke-width="4" stroke-dasharray="22 14"/><path d="M62 200L70 96H106L114 200z" fill="#94a3b8"/><path d="M50 96L60 54H116L126 96z" fill="#6aaeff"/><path d="M74 58l-6 36M102 58l6 36" stroke="#0f1419" stroke-width="3"/><rect x="54" y="42" width="68" height="13" rx="4" fill="#e6edf3"/><path d="M88 42V18" stroke="#e6edf3" stroke-width="4"/><circle cx="88" cy="16" r="6" fill="#fb8b8b"/><path d="M206 176q-2-20 24-20h112q34 2 40 20z" fill="#e6edf3"/><path d="M212 160l-14-40h22l22 38z" fill="#c084fc"/><path d="M276 166l-34 30h30l46-30z" fill="#c084fc"/><g fill="#6aaeff"><circle cx="262" cy="166" r="4"/><circle cx="282" cy="166" r="4"/><circle cx="302" cy="166" r="4"/><circle cx="322" cy="166" r="4"/></g><path d="M346 160h20l8 9h-28z" fill="#6aaeff"/><g fill="#0f1419" stroke="#a9b7c6" stroke-width="3"><circle cx="248" cy="194" r="7"/><circle cx="346" cy="194" r="7"/></g><path d="M130 74L292 74L292 144" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M292 144L286 133L298 133z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M130 74L292 74L292 144"/></circle><text x="214" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">autoriza e registra</text><text x="88" y="228" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">controle</text><text x="294" y="118" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "planos"
+secao = "linhas"
+titulo = "A pista muda de conta; a torre não"
+como = "Cada moldura é uma conta. O plano de controle comanda os dois tipos de computação, e os dois leem as tabelas no armazenamento do banco."
+alt = "Na conta da Databricks estão o plano de controle e a computação serverless. Na conta do banco estão a computação clássica e o armazenamento. O controle comanda as duas computações, e as duas leem o armazenamento"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="12" y="34" width="376" height="128" rx="9" fill="#1b1a2a" stroke="#c084fc" stroke-width="2"/><text x="26" y="26" fill="#c084fc" font-size="16" text-anchor="start" font-weight="700">Conta da Databricks</text><rect x="12" y="204" width="376" height="114" rx="9" fill="#12251f" stroke="#34d399" stroke-width="2"/><text x="26" y="338" fill="#34d399" font-size="16" text-anchor="start" font-weight="700">Conta do banco</text><rect x="26" y="60" width="150" height="68" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="101" y="90" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Controle</text><text x="101" y="110" fill="#a9b7c6" font-size="15" text-anchor="middle">web e serviços</text><rect x="226" y="60" width="150" height="68" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="301" y="90" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Serverless</text><text x="301" y="110" fill="#a9b7c6" font-size="15" text-anchor="middle">computação</text><rect x="26" y="230" width="150" height="68" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="101" y="260" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Clássica</text><text x="101" y="280" fill="#a9b7c6" font-size="15" text-anchor="middle">computação</text><rect x="226" y="230" width="150" height="68" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="301" y="260" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Tabelas</text><text x="301" y="280" fill="#a9b7c6" font-size="15" text-anchor="middle">armazenamento</text><path d="M176 94L224 94" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 94L213 100L213 88z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 94L224 94"/></circle><path d="M101 128L101 228" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 228L95 217L107 217z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 128L101 228"/></circle><path d="M301 128L301 228" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M301 228L295 217L307 217z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M301 128L301 228"/></circle><path d="M176 264L224 264" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 264L213 270L213 258z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M176 264L224 264"/></circle><text x="112" y="184" fill="#a9b7c6" font-size="15" text-anchor="start">comanda</text><text x="292" y="184" fill="#e6edf3" font-size="15" text-anchor="middle"></text></svg>
+'''
+[[visuais]]
+id = "hierarquia"
+secao = "lembrar"
+titulo = "Uma conta, vários workspaces, um metastore por região"
+como = "Árvore. Leia de cima para baixo: a conta, os metastores de cada região e os workspaces ligados a eles."
+alt = "A conta do banco tem o metastore de São Paulo, com os workspaces risco e cartões, e o metastore da Virgínia, com o workspace filial"
+spec = '''{"type":"tree","title":"","represents":"a conta do banco fictício","tipos":{"platform":"Nível mais alto","silver":"Um por região","app":"Ambiente"},"nodes":[{"id":"c","label":"Conta","kind":"platform"},{"id":"m","label":"Metastore sa-east-1","parent":"c","kind":"silver"},{"id":"n","label":"Metastore us-east-1","parent":"c","kind":"silver"},{"id":"r","label":"risco","parent":"m","kind":"app"},{"id":"k","label":"cartões","parent":"m","kind":"app"},{"id":"f","label":"filial","parent":"n","kind":"app"}]}'''

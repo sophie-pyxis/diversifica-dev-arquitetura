@@ -1,0 +1,199 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Isolation between tenants is not declared, it is tested. The test tries everything that should fail: each tenant asks for the data of every other one."
+imagine = """
+At a sports club, someone replaces every locker's lock. Checking that your key opens your locker is half the work. The other half is walking past the other lockers with your key in hand and making sure none of them opens.
+
+Nobody complains about a key that opens too many lockers. That is why the test has to exist.
+"""
+
+[preveja]
+intro = "A pool with a single table. Each row has the company that owns it. The function takes who is asking, from the login, and the row number, from the page address."
+codigo = '''
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE statements (id INTEGER, company TEXT, amount INTEGER)")
+db.executemany("INSERT INTO statements VALUES (?, ?, ?)", [(1, "bakery", 50), (2, "school", 90)])
+
+def find(who, number):
+    consulta = "SELECT amount FROM statements WHERE id = ? AND company = ?"
+    return db.execute(consulta, (number, who)).fetchone()
+
+for who in ["bakery", "school"]:
+    for number in [1, 2]:
+        print(who, number, find(who, number))
+'''
+pergunta = "The bakery asks for row 2, which belongs to the school. What comes back: `(90,)`, `None` or an error?"
+resposta = "`None`. For the bakery, row 2 does not exist. Answering “not found” instead of “forbidden” also avoids revealing that it exists."
+
+[rodar]
+intro = "There are four lines: two legitimate requests and two crossed ones. The crossed ones must give `None`."
+
+[[linhas]]
+n = 1
+faz = "Brings in SQLite."
+porque = "It is a database that runs inside the program."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Each run starts clean, as a test should."
+[[linhas]]
+n = 4
+faz = "Creates the table with the company column."
+porque = "In a pool, this column is the wall between tenants."
+[[linhas]]
+n = 5
+faz = "Adds one row for each company."
+porque = "The test needs at least two owners."
+[[linhas]]
+n = 7
+faz = "Creates the search."
+porque = "`who` comes from the login, never from a field the person can edit."
+[[linhas]]
+n = 8
+faz = "Writes the query with both filters."
+porque = "The second filter is the entire isolation."
+[[linhas]]
+n = 9
+faz = "Runs it with the values kept apart and returns one row or `None`."
+porque = "Keeping values out of the text prevents SQL injection."
+[[linhas]]
+n = 11
+faz = "Goes through each tenant."
+porque = "All of them are tested, not only one example."
+[[linhas]]
+n = 12
+faz = "Tries each row."
+porque = "It deliberately includes the ones that are not theirs."
+[[linhas]]
+n = 13
+faz = "Shows what came back."
+porque = "A list of pairs is the evidence of isolation."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, places the filter in two places: in the query and in the database itself, with a policy per row. A cross-tenant test runs on every change and blocks the release if anything leaks. The price is carrying the tenant's identity on every connection and a test that grows with the routes."
+validade = "It holds for what is in a pool. If a tenant moves to a silo, the row policy gives way to separate databases and credentials, and the test tries to open the other one's database. Review it whenever a new route, export or report appears: those are the places where the filter tends to be missing."
+[[arquitetura.opcoes]]
+nome = "Query filter, database policy and cross test"
+ganha = "A slip in the application still meets the second barrier."
+custa = "Tenant identity on every connection."
+motivo = "Chosen: a forgotten filter is a matter of time."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the filter in the application"
+ganha = "Fewer parts."
+custa = "One query without the filter leaks everything."
+motivo = "Rejected: it depends on nobody ever making a mistake."
+[[arquitetura.opcoes]]
+nome = "One database per tenant for everything"
+ganha = "The wall does not depend on a filter."
+custa = "Hundreds of databases to update."
+motivo = "Rejected for statements. Used for the signing keys."
+
+[quebre]
+intro = "Someone created the detail route and filtered by number only. They tested with their own account, and it worked."
+codigo = '''
+statements = {1: ("bakery", 50), 2: ("school", 90)}
+
+def find(who, number):
+    return statements[number][1]
+
+leaked = []
+for who in ["bakery", "school"]:
+    for number, (owner, amount) in statements.items():
+        if who != owner and find(who, number) is not None:
+            leaked.append((who, number))
+print("Leaks:", leaked)
+'''
+ler = """
+Two leaks: the bakery reads row 2 and the school reads row 1. In real life, someone changes the number in the page address and sees the neighbour's statement.
+
+The function takes `who` and never uses it. An ignored parameter is a good sign to look for in reviews.
+"""
+conserto = '''
+statements = {1: ("bakery", 50), 2: ("school", 90)}
+
+def find(who, number):
+    owner, amount = statements[number]
+    return amount if who == owner else None
+
+leaked = []
+for who in ["bakery", "school"]:
+    for number, (owner, amount) in statements.items():
+        if who != owner and find(who, number) is not None:
+            leaked.append((who, number))
+print("Leaks:", leaked)
+'''
+porque = "The owner is checked before the answer. The loop that found the fault stays in the project as a test and runs for every route that takes a number."
+
+[agora]
+pedido = "Now test the **silo** part. Each company has a vault with its own key. Write `sign(who, vault)`, which refuses if the vault does not belong to the caller, and count the cross accesses accepted. The result must be zero."
+dica = "Raise `PermissionError` when the names differ. In the test, use `try` and count only what did not fail."
+solucao = '''
+vaults = {"bakery": "K1", "school": "K2"}
+
+def sign(who, target):
+    if who != target:
+        raise PermissionError(target)
+    return f"{vaults[target]}:ok"
+
+crossed = 0
+for who in vaults:
+    for target in vaults:
+        try:
+            print(who, target, sign(who, target))
+            crossed += who != target
+        except PermissionError:
+            print(who, target, "refused")
+print("cross accesses:", crossed)
+'''
+explica = "Zero crossed, and both own accesses work. Always check both sides: a system that denies everything would also give zero leaks."
+
+[lembrar]
+resumo = "Test what should work and, with more care, what should fail."
+[[lembrar.perguntas]]
+p = "Where does the tenant's identity come from?"
+r = "From the login verified on the server. Never from a number on the page or a field in the request."
+[[lembrar.perguntas]]
+p = "Does PostgreSQL row security solve it alone?"
+r = "It helps a lot, with care: superusers and the table owner bypass it, unless you force the policy on the owner. The application should use an ordinary user."
+[[lembrar.perguntas]]
+p = "How would you prove isolation to an auditor?"
+r = "With the automated cross-tenant test, its run history, the database policy and the log of denied accesses."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Shared caches, exported files, logs containing tenant data and index searches, which also need the filter."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL, Row Security Policies"
+url = "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+apoia = "Who bypasses the policy and the default denial when there is no rule."
+[[fontes]]
+tipo = "cientifica"
+texto = "Factor and others (2013), Secure Logical Isolation for Multi-tenancy in cloud storage"
+url = "https://doi.org/10.1109/msst.2013.6558424"
+apoia = "When only the application separates tenants, one vulnerability threatens everyone's data. DOI 10.1109/msst.2013.6558424."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Silo, pool, and bridge models"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html"
+apoia = "The models the test must cover."
+
+[[visuais]]
+id = "armarios"
+secao = "imagine"
+titulo = "One key, one locker"
+como = "Illustration. The key passes every locker. Only the first one opens."
+alt = "Four club lockers. The first is open with a tick, the others are padlocked shut, and a key passes below them"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="16" y="20" width="86" height="164" rx="4" fill="#34d399" stroke="#0f1419" stroke-width="3"/><path d="M38 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="59" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">1</text><rect x="110" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M132 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="153" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">2</text><rect x="204" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M226 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="247" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">3</text><rect x="298" y="20" width="86" height="164" rx="4" fill="#6b7f95" stroke="#0f1419" stroke-width="3"/><path d="M320 42h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 54h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 66h42" fill="none" stroke="#0f1419" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="341" y="100" fill="#0f1419" font-size="22" text-anchor="middle" font-weight="700">4</text><rect x="20" y="24" width="60" height="156" rx="2" fill="#0b1118"/><path d="M80 24l24 14v132l-24 10z" fill="#34d399" stroke="#0f1419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 104l7 8l13-16" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M145 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="140" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="153" cy="145" r="3" fill="#0f1419"/><path d="M239 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="234" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="247" cy="145" r="3" fill="#0f1419"/><path d="M333 136v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#facc15" stroke-width="4"/><rect x="328" y="136" width="26" height="20" rx="4" fill="#facc15"/><circle cx="341" cy="145" r="3" fill="#0f1419"/><g class="move"><circle cx="34" cy="216" r="12" fill="none" stroke="#facc15" stroke-width="7"/><path d="M46 216h36v9M70 216v8" fill="none" stroke="#facc15" stroke-width="7"/><animateTransform attributeName="transform" type="translate" values="0 0;94 0;188 0;282 0;0 0" dur="8s" repeatCount="indefinite"/></g><text x="200" y="250" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">opens only yours</text></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Every crossing must be denied"
+como = "Matrix. Each row is who asks. Off the diagonal, only denied may appear."
+alt = "Matrix of who asks by data owner: bakery and school see only their own data, and the crossings are denied"
+spec = '''{"type": "matrix", "title": "", "represents": "DR", "width": 640, "labelWidth": 170, "rows": ["bakery", "school"], "cols": ["bakery data", "school data"], "cells": {"bakery|bakery data": "own", "bakery|school data": "denied", "school|bakery data": "denied", "school|school data": "own"}, "values": {"own": "consumer", "denied": "risk"}, "legend": {"own": "own", "denied": "denied"}}'''

@@ -1,0 +1,180 @@
+minutos = 16
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Duas perguntas de auditoria têm registros diferentes. A linhagem responde de onde veio um dado. O registro de auditoria responde quem o abriu. Juntos, e guardados pelo prazo certo, eles viram evidência."
+imagine = """
+Um museu guarda dois cadernos sobre cada quadro. Um conta a procedência: quem pintou, quem comprou, por quais mãos passou. O outro é o livro da reserva técnica: quem entrou na sala, em que dia.
+
+Se aparece uma dúvida sobre a origem, o livro de visitas não ajuda. Se some uma moldura, a procedência não ajuda. E um caderno que alguém jogou fora no ano passado não ajuda ninguém.
+"""
+preparo = '''
+CREATE TABLE linhagem (origem VARCHAR, coluna_origem VARCHAR, destino VARCHAR, coluna_destino VARCHAR);
+INSERT INTO linhagem VALUES
+  ('cadastro', 'renda', 'ficha', 'faixa'),
+  ('cadastro', 'cidade', 'ficha', 'regiao'),
+  ('ficha', 'regiao', 'mapa', 'regiao');
+CREATE TABLE auditoria (dia DATE, quem VARCHAR, tabela VARCHAR);
+INSERT INTO auditoria VALUES
+  ('2025-01-10', 'lia', 'cadastro'),
+  ('2026-12-01', 'davi', 'ficha'),
+  ('2026-12-02', 'davi', 'ficha'),
+  ('2026-12-03', 'rute', 'mapa'),
+  ('2026-12-04', 'job_mapa', 'ficha');
+'''
+
+[preveja]
+intro = "As duas tabelas do preparo imitam, bem reduzidas, as tabelas de sistema de linhagem e de auditoria da Databricks. Os dados são inventados. A pergunta do auditor é: “quem abriu uma tabela feita com a **renda** das pessoas?”."
+codigo = '''
+WITH feitas_com_renda AS (
+    SELECT DISTINCT destino
+    FROM linhagem
+    WHERE coluna_origem = 'renda'
+)
+SELECT a.quem, count(*) AS vezes
+FROM auditoria AS a
+JOIN feitas_com_renda AS f ON f.destino = a.tabela
+GROUP BY a.quem
+ORDER BY a.quem;
+'''
+pergunta = "O `mapa` vem da `ficha`, e a `ficha` usa a renda. Quem aparece: só `davi`; `davi` e `job_mapa`; ou também `rute`?"
+resposta = "Aparecem `davi` e `job_mapa`. `rute` abriu o mapa, que usa só a região. A linhagem por **coluna** separa os dois casos. Por tabela, `rute` pareceria ter visto algo derivado da renda."
+
+[rodar]
+intro = "Olhe a primeira etapa. Ela transforma uma coluna sensível em uma lista de tabelas. Só depois entra o registro de quem leu."
+
+[[linhas]]
+n = 1
+faz = "Dá nome à primeira etapa."
+porque = "Ela responde “de onde veio”, a pergunta da linhagem."
+[[linhas]]
+n = 2
+faz = "Pega cada tabela de destino uma vez só."
+porque = "Se duas colunas da mesma tabela viessem da renda, a junção contaria cada leitura em dobro."
+[[linhas]]
+n = 3
+faz = "Lê a tabela de linhagem."
+porque = "Cada linha liga uma coluna de origem a uma coluna de destino."
+[[linhas]]
+n = 4
+faz = "Fica só com o que nasceu da coluna `renda`."
+porque = "O pedido fala de um dado, e não de uma tabela inteira."
+[[linhas]]
+n = 6
+faz = "Conta as leituras por identidade."
+porque = "Uma identidade pode ser pessoa ou programa. As duas interessam."
+[[linhas]]
+n = 7
+faz = "Lê o registro de auditoria."
+porque = "Aqui está a segunda pergunta: quem abriu."
+[[linhas]]
+n = 8
+faz = "Junta os dois registros pelo nome da tabela."
+porque = "Nenhum dos dois responde sozinho."
+[[linhas]]
+n = 9
+faz = "Agrupa por identidade."
+porque = "Davi leu duas vezes e deve aparecer em uma linha."
+[[linhas]]
+n = 10
+faz = "Ordena pelo nome."
+porque = "Um relatório de auditoria precisa sair igual toda vez."
+
+[quebre]
+intro = "Em dezembro de 2026, o auditor pergunta quem abriu o `cadastro` em janeiro de 2025. A consulta usa só a janela que o sistema ainda guarda. No produto, o prazo padrão dessa tabela é de 395 dias."
+codigo = '''
+WITH ainda_guardada AS (
+    SELECT * FROM auditoria
+    WHERE dia > DATE '2026-12-26' - 395
+)
+SELECT count(*) AS leituras
+FROM ainda_guardada
+WHERE tabela = 'cadastro' AND year(dia) = 2025;
+'''
+ler = "O resultado é zero, sem erro. É tentador escrever “ninguém leu”. O certo é “o registro não existe mais”: a leitura da Lia, de 10 de janeiro de 2025, saiu da janela."
+conserto = '''
+CREATE TABLE copia_propria AS SELECT * FROM auditoria;
+SELECT count(*) AS leituras, min(quem) AS quem
+FROM copia_propria
+WHERE tabela = 'cadastro' AND year(dia) = 2025;
+'''
+porque = "Copie o registro para um armazenamento seu, todo dia, antes que ele vença. Também dá para mudar o prazo na conta, entre 30 e 3.650 dias, segundo a página de 23/12/2026. Quem define o prazo é a norma que vale para a empresa, e não o padrão do produto."
+
+[agora]
+pedido = "Agora ande para a frente. A coluna `cidade` do `cadastro` vai mudar de formato. Mostre as colunas afetadas em dois passos: as que vêm direto dela e as que vêm dessas."
+dica = "Junte a tabela de linhagem com ela mesma. O destino da primeira, tabela **e** coluna, é a origem da segunda. Una os dois passos com `UNION ALL`."
+solucao = '''
+WITH passo1 AS (
+    SELECT destino, coluna_destino
+    FROM linhagem
+    WHERE origem = 'cadastro' AND coluna_origem = 'cidade'
+),
+passo2 AS (
+    SELECT l.destino, l.coluna_destino
+    FROM linhagem AS l
+    JOIN passo1 AS p ON l.origem = p.destino AND l.coluna_origem = p.coluna_destino
+)
+SELECT 1 AS passo, * FROM passo1
+UNION ALL
+SELECT 2, * FROM passo2
+ORDER BY passo;
+'''
+explica = "A mudança alcança a ficha e o mapa. Avise os dois donos antes. A linhagem real não vê tudo: consultas feitas fora da plataforma e tabelas que não estão registradas no catálogo não aparecem. Ausência de seta não prova ausência de uso."
+
+[lembrar]
+resumo = "Linhagem diz de onde veio; auditoria diz quem abriu; o prazo de guarda decide se ainda há prova."
+[[lembrar.perguntas]]
+p = "O que a linhagem por coluna responde e a linhagem por tabela não?"
+r = "Se um dado específico, como a renda, chegou até um relatório. Por tabela, você só sabe que as duas tabelas têm ligação."
+[[lembrar.perguntas]]
+p = "A consulta de auditoria devolveu zero linhas. O que falta conferir antes de concluir?"
+r = "Se o período ainda está guardado e se a região e o tipo de acesso são cobertos pelo registro."
+[[lembrar.perguntas]]
+p = "A linhagem prova que um número está certo?"
+r = "Não. Ela prova o caminho do dado. O significado do número vem da definição combinada com o dono, e a exatidão vem dos testes e da reconciliação."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: tabelas de sistema, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/admin/system-tables/"
+apoia = "Prazo de 395 dias para auditoria e linhagem, ajustável de 30 a 3.650 dias. A tabela de auditoria aparece como prévia pública."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: linhagem no Unity Catalog, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "Captura automática até a coluna e as condições para que ela aconteça."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buneman, Khanna e Wang-Chiew (2001), Why and Where: A Characterization of Data Provenance"
+url = "https://doi.org/10.1007/3-540-44503-X_20"
+apoia = "O estudo que separa duas perguntas de procedência: por que um dado está no resultado e de onde ele foi copiado. DOI 10.1007/3-540-44503-X_20."
+[[fontes]]
+tipo = "norma"
+texto = "Kent e Souppaya (2006), Guide to computer security log management, NIST SP 800-92"
+url = "https://doi.org/10.6028/NIST.SP.800-92"
+apoia = "Orientação geral para gerir registros de segurança, incluindo a guarda. DOI 10.6028/NIST.SP.800-92."
+
+[[visuais]]
+id = "cadernos"
+secao = "imagine"
+titulo = "Dois cadernos, duas perguntas"
+como = "Ilustração. O caderno da esquerda conta de onde o quadro veio. O da direita conta quem entrou para vê-lo."
+alt = "Um quadro na parede entre dois cadernos: procedência, com uma sequência de donos, e visitas, com nomes e dias"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="146" y="44" width="108" height="96" rx="4" fill="#8a5a35"/><rect x="156" y="54" width="88" height="76" fill="#6aaeff"/><circle cx="222" cy="74" r="10" fill="#facc15"/><path d="M156 130V112l24-24 20 20 14-12 30 28v6z" fill="#34d399"/><path d="M200 44V22" stroke="#a9b7c6" stroke-width="2"/><circle cx="200" cy="20" r="4" fill="#a9b7c6"/><rect x="14" y="70" width="112" height="140" rx="6" fill="#f3ead2"/><path d="M32 70v140" stroke="#c084fc" stroke-width="3"/><text x="78" y="94" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">origem</text><text x="40" y="122" fill="#1d2630" font-size="15" text-anchor="start">ateliê</text><text x="40" y="148" fill="#1d2630" font-size="15" text-anchor="start">feira</text><text x="40" y="174" fill="#1d2630" font-size="15" text-anchor="start">doação</text><rect x="274" y="70" width="112" height="140" rx="6" fill="#f3ead2"/><path d="M292 70v140" stroke="#f472b6" stroke-width="3"/><text x="338" y="94" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">visitas</text><text x="300" y="122" fill="#1d2630" font-size="15" text-anchor="start">Lia, 10</text><text x="300" y="148" fill="#1d2630" font-size="15" text-anchor="start">Davi, 12</text><text x="300" y="174" fill="#1d2630" font-size="15" text-anchor="start">Rute, 15</text><path d="M200 164L200 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 142L206 153L194 153z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 164L200 142"/></circle><text x="200" y="186" fill="#e6edf3" font-size="15" text-anchor="middle">um quadro</text><text x="70" y="232" fill="#c084fc" font-size="15" text-anchor="middle">de onde veio</text><text x="330" y="232" fill="#f472b6" font-size="15" text-anchor="middle">quem abriu</text></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "linhas"
+titulo = "A renda para na ficha; só a cidade chega ao mapa"
+como = "Siga cada linha da esquerda para a direita. A linha rosa é a renda. A linha azul é a cidade."
+alt = "No cadastro, renda vira faixa na ficha e termina ali. Cidade vira região na ficha e depois região no mapa"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="8" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="62" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cadastro</text><rect x="146" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ficha</text><rect x="284" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="338" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">mapa</text><rect x="18" y="60" width="88" height="44" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="62" y="88" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">renda</text><rect x="18" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cidade</text><rect x="156" y="60" width="88" height="44" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="200" y="88" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">faixa</text><rect x="156" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">região</text><rect x="294" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="338" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">região</text><path d="M106 82L154 82" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M154 82L143 88L143 76z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M106 82L154 82"/></circle><path d="M106 148L154 148" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M154 148L143 154L143 142z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M106 148L154 148"/></circle><path d="M244 148L292 148" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M292 148L281 154L281 142z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M244 148L292 148"/></circle><path d="M252 70v24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "quebre"
+titulo = "O que saiu da janela não pode mais ser provado"
+como = "Barras. A primeira é a idade, em dias, da leitura que o auditor procura. A segunda é o prazo padrão da tabela."
+alt = "Gráfico de barras: a leitura procurada tem 715 dias e a janela padrão guarda 395 dias"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"dias até 26/12/2026","x":["Idade da leitura","Janela padrão"],"series":[{"name":"Dias","values":[715,395]}]}'''

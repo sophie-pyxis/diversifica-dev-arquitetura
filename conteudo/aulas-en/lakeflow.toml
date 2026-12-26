@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In a declarative pipeline, you say what each table should contain, and the engine works out the order. An orchestrator is still needed for what happens around it: schedule, alerts and tasks from other systems."
+imagine = """
+There are two ways to explain a route. In the first, you dictate every turn: go two blocks, turn left, stop at the lights. In the second, you give the address, and the app builds the route.
+
+If a street is closed, whoever got the turns is stuck. Whoever has the address recalculates. In return, you accept a route you might not have chosen, and you depend on the app.
+"""
+
+[preveja]
+intro = "In Databricks, the current names are **Lakeflow pipelines**, the declarative part, and **Lakeflow Jobs**, the orchestration. This is a toy engine built with DuckDB: each table declares what it depends on and which query produces it. Notice that gold was written first."
+codigo = '''
+import duckdb
+from graphlib import TopologicalSorter
+
+tables = {
+    "gold": (["silver"], "SELECT shop, sum(amount) AS total FROM silver GROUP BY shop"),
+    "silver": (["bronze"], "SELECT * FROM bronze WHERE amount > 0"),
+    "bronze": ([], "SELECT * FROM (VALUES ('A', 10), ('A', -3), ('B', 7)) AS t(shop, amount)"),
+}
+depends_on = {name: source for name, (source, _) in tables.items()}
+for name in TopologicalSorter(depends_on).static_order():
+    duckdb.sql(f"CREATE OR REPLACE TABLE {name} AS {tables[name][1]}")
+    print("created:", name)
+print(duckdb.sql("SELECT * FROM gold ORDER BY shop").fetchall())
+'''
+pergunta = "Which table is created first: `gold`, `silver` or `bronze`? And is the total for shop A 7 or 10?"
+resposta = "`bronze` first, because nothing comes before it. The total for shop A is 10: the value -3 was removed in silver. The order in which you wrote the tables does not matter."
+
+[rodar]
+intro = "Compare the order of the dictionary with the order of the `created:` lines. Nobody wrote that second order."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It runs the queries inside the program."
+[[linhas]]
+n = 2
+faz = "Brings in Python's graph sorter."
+porque = "It receives dependencies and returns an order that respects them."
+[[linhas]]
+n = 4
+faz = "Starts the declaration of the tables."
+porque = "This is the part you write in a declarative pipeline."
+[[linhas]]
+n = 5
+faz = "Declares gold: it comes from silver and adds up by shop."
+porque = "It states the result without saying when to run."
+[[linhas]]
+n = 6
+faz = "Declares silver: bronze without negative amounts."
+porque = "The quality rule lives in the definition of the table."
+[[linhas]]
+n = 7
+faz = "Declares bronze, with three invented rows."
+porque = "It depends on nothing, so the list is empty."
+[[linhas]]
+n = 9
+faz = "Picks out only the dependencies."
+porque = "In the product, the engine finds this out by reading the queries. Here we declare it by hand."
+[[linhas]]
+n = 10
+faz = "Goes through the tables in a valid order."
+porque = "If there were a circle of dependencies, Python would raise an error."
+[[linhas]]
+n = 11
+faz = "Creates or rebuilds the table."
+porque = "Running it again gives the same result. The product goes further: when possible, it reprocesses only what changed."
+[[linhas]]
+n = 12
+faz = "Announces the table created."
+porque = "It shows the order the engine chose."
+[[linhas]]
+n = 13
+faz = "Shows gold."
+porque = "It confirms that the declared result is what came out."
+
+[arquitetura]
+decisao = "Banco Alameda uses the declarative pipeline for the tables from bronze to gold and a job for the rest: schedule, a call to an external system and alerts. The price is learning a model specific to the platform and rewriting the declarations if it ever changes engine. That is why the business rule stays in ordinary SQL."
+validade = "Review it if the transformation needs many steps with branches and external calls, because then the declaration becomes a disguise for a program; if most of the flow happens outside the platform; or if the team already runs another orchestrator well, such as Airflow."
+[[arquitetura.opcoes]]
+nome = "Declarative pipeline inside a job"
+ganha = "Order, retries and quality rules without code of your own."
+custa = "Less fine control and dependence on the platform."
+motivo = "Chosen: the tables are SQL transformations with clear dependencies."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A job with one task per table"
+ganha = "Control over each step and freedom of language."
+custa = "The order and the retries are written by hand."
+motivo = "Turned down: with 40 tables, keeping the order by hand becomes the main source of mistakes."
+[[arquitetura.opcoes]]
+nome = "External orchestrator"
+ganha = "A single place for flows across several systems."
+custa = "One more piece to run and two places to investigate."
+motivo = "Turned down for now: only one task leaves the platform."
+
+[quebre]
+intro = "Now manual orchestration. Someone wrote the order in a list and, when adding silver, put it at the end."
+codigo = '''
+import duckdb
+
+steps = [
+    "CREATE TABLE bronze AS SELECT 'A' AS shop, 10 AS amount",
+    "CREATE TABLE gold AS SELECT shop, sum(amount) AS total FROM silver GROUP BY shop",
+    "CREATE TABLE silver AS SELECT * FROM bronze WHERE amount > 0",
+]
+for step in steps:
+    duckdb.sql(step)
+print(duckdb.sql("SELECT * FROM gold").fetchall())
+'''
+ler = "DuckDB says that the table `silver` does not exist. Ignore the similar name it suggests: it is a guess. This is the lucky version of the problem: empty database, immediate error. In an environment with yesterday's `silver`, gold would come out with stale data and no message."
+conserto = '''
+import duckdb
+
+steps = [
+    "CREATE TABLE bronze AS SELECT 'A' AS shop, 10 AS amount",
+    "CREATE TABLE silver AS SELECT * FROM bronze WHERE amount > 0",
+    "CREATE TABLE gold AS SELECT shop, sum(amount) AS total FROM silver GROUP BY shop",
+]
+for step in steps:
+    duckdb.sql(step)
+print(duckdb.sql("SELECT * FROM gold").fetchall())
+'''
+porque = "The right order solves it today. With dozens of tables, declare the dependencies and let the order be worked out, whether by a declarative pipeline, by dbt or by a graph in the orchestrator."
+
+[agora]
+pedido = "A declarative pipeline also declares what to do with a bad row. There are three actions: **warn** and write it anyway, **drop** the row, or **fail** the update. Write `apply_rule(amounts, action)` for the rule “amount greater than zero” and show the result of all three."
+dica = "Separate the bad values first. The action decides what to write, but the count of bad ones applies to all three."
+solucao = '''
+def apply_rule(amounts, action):
+    bad = [a for a in amounts if a <= 0]
+    if action == "fail" and bad:
+        return "update cancelled", len(bad)
+    written = [a for a in amounts if a > 0] if action == "drop" else amounts
+    return written, len(bad)
+
+for action in ["warn", "drop", "fail"]:
+    result, bad = apply_rule([10, -3, 7], action)
+    print(f"{action}: {result}, bad: {bad}")
+'''
+explica = "Warning is the default in the product, so the bad row is written if you say nothing. Dropping silently misleads too: watch the count. Failing is right when publishing something wrong is worse than not publishing."
+
+[lembrar]
+resumo = "Declare the result of the tables; orchestrate what is around them."
+[[lembrar.perguntas]]
+p = "What is the difference between a declarative pipeline and a job?"
+r = "The pipeline receives the definition of the tables and works out the order. The job organises tasks of several kinds, with a trigger, branching and alerts. A job can have a pipeline as a task."
+[[lembrar.perguntas]]
+p = "What do you lose with the declarative model?"
+r = "Fine control over each step and some portability. Logic in ordinary SQL is what carries over best in a move."
+[[lembrar.perguntas]]
+p = "Does a quality rule with no action set drop the bad row?"
+r = "No. The default is to warn: the row goes into the table and the problem shows in the metrics."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: pipeline concepts, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/ldp/concepts"
+apoia = "Automatic order, incremental processing and the comparison with manual orchestration through Jobs."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: Lakeflow Jobs, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/jobs/"
+apoia = "Tasks, triggers, branching and the pipeline as a type of task."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: pipeline expectations, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "The three actions for an invalid row, with a warning as the default."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yang, Golab and Tamer Ozsu (2017), ViewDF: Declarative incremental view maintenance for streaming data"
+url = "https://doi.org/10.1016/j.is.2017.07.002"
+apoia = "Research on keeping derived tables up to date in a declarative, incremental way, outside any specific product. DOI 10.1016/j.is.2017.07.002."
+
+[[visuais]]
+id = "rota"
+secao = "imagine"
+titulo = "With the address, the route is redrawn"
+como = "Illustration. The red line is the dictated route, stuck at the closed street. The green one arrives from the other side."
+alt = "Street map with a barrier on the red route and a green route that goes round the barrier to the destination"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#1e2a38"><rect x="10" y="10" width="80" height="60" rx="6"/><rect x="120" y="10" width="110" height="60" rx="6"/><rect x="260" y="10" width="130" height="60" rx="6"/><rect x="10" y="102" width="80" height="60" rx="6"/><rect x="120" y="102" width="110" height="60" rx="6"/><rect x="260" y="102" width="130" height="60" rx="6"/><rect x="10" y="194" width="80" height="46" rx="6"/><rect x="120" y="194" width="110" height="46" rx="6"/><rect x="260" y="194" width="130" height="46" rx="6"/></g><path d="M20 86H196" stroke="#fb8b8b" stroke-width="6" stroke-dasharray="12 7"/><g transform="translate(212 66)"><rect width="16" height="40" fill="#e6edf3"/><path d="M0 8l16-8v10l-16 8zM0 28l16-8v10l-16 8z" fill="#dc2626"/></g><path d="M104 86L104 178L245 178L245 86L350 86" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M350 86L339 92L339 80z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M104 86L104 178L245 178L245 86L350 86"/></circle><path d="M368 100q-16-22-16-32a16 16 0 0 1 32 0q0 10-16 32z" fill="#f472b6"/><circle cx="368" cy="68" r="6" fill="#0f1419"/><circle cx="20" cy="86" r="9" fill="#6aaeff"/><text x="175" y="47" fill="#fb8b8b" font-size="15" text-anchor="middle">street closed</text><text x="325" y="47" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">address</text></svg>
+'''
+[[visuais]]
+id = "dentro"
+secao = "linhas"
+titulo = "The pipeline is one task inside the job"
+como = "The frame is the job. Follow the arrows from top to bottom. Inside the purple box, the engine works out the order."
+alt = "A job with a schedule calls a pipeline, which contains bronze, silver and gold, and then sends an alert"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="10" y="34" width="380" height="306" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="24" fill="#6aaeff" font-size="17" text-anchor="start" font-weight="700">Job</text><rect x="120" y="48" width="160" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="76" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Schedule, 6 am</text><path d="M200 92L200 124" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 124L194 113L206 113z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 92L200 124"/></circle><rect x="30" y="126" width="340" height="120" rx="9" fill="#221a33" stroke="#c084fc" stroke-width="2"/><text x="200" y="150" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">Declarative pipeline</text><rect x="42" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="85" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">bronze</text><rect x="157" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">silver</text><rect x="272" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="315" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">gold</text><path d="M128 195L155 195" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M155 195L144 201L144 189z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M128 195L155 195"/></circle><path d="M243 195L270 195" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M270 195L259 201L259 189z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M243 195L270 195"/></circle><path d="M200 246L200 278" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 278L194 267L206 267z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 246L200 278"/></circle><rect x="120" y="280" width="160" height="44" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="200" y="308" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Alert to the team</text></svg>
+'''
+[[visuais]]
+id = "linharuim"
+secao = "agora"
+titulo = "The same bad row, three outcomes"
+como = "Compare the columns: what happens to the bad row and to the rest of the load."
+alt = "Matrix: warn writes the bad row and the rest; drop writes only the rest; fail writes nothing"
+spec = '''{"type":"matrix","title":"","represents":"action on an invalid row","width":560,"labelWidth":150,"rows":["Warn","Drop","Fail"],"cols":["Bad row","Good rows"],"cells":{"Warn|Bad row":"written","Warn|Good rows":"written","Drop|Bad row":"not written","Drop|Good rows":"written","Fail|Bad row":"not written","Fail|Good rows":"not written"},"values":{"written":"consumer","not written":"risk"}}'''

@@ -1,0 +1,174 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A project described in a file can be deployed alike in several environments. The shared description lives in one place, and each environment changes only what has to differ."
+imagine = """
+A circus travels with a plan. The big top, the poles and the seats always go up in the same way. In each town, the ground, the time and the person who signs the permit change.
+
+Nobody redraws the circus at every stop. And nobody puts up the opening night in the big city without having rehearsed it in the warehouse.
+"""
+
+[preveja]
+intro = """
+In Databricks, the tool is called **Declarative Automation Bundles** since the name changed; before that it was Databricks Asset Bundles. A **bundle** is the package of files that describes jobs, pipelines and code. Each **target** is an environment.
+
+The model imitates the documented name prefix and paused schedule of development mode, and gives each target its own catalogue. Nothing is deployed.
+"""
+codigo = '''
+base = {"job": "daily_balance", "schedule": "06:00", "active": True}
+targets = {
+    "dev": {"mode": "development", "catalogue": "dev_credit"},
+    "prd": {"mode": "production", "catalogue": "prd_credit"},
+}
+
+def deploy(target, person):
+    final = base | targets[target]
+    if final["mode"] == "development":
+        final["job"] = f"[dev {person}] {final['job']}"
+        final["active"] = False
+    return final
+
+for target in targets:
+    f = deploy(target, "bia")
+    print(f"{f['job']} -> {f['catalogue']}, schedule active: {f['active']}")
+'''
+pergunta = "Bia deployed to `dev`. Tomorrow at 6 am, does her copy run by itself: yes, no, or only if production fails?"
+resposta = "No. In development mode the schedule is born paused, and the name gets her prefix. So several people can test at the same time without firing ten copies of the same job."
+
+[rodar]
+intro = "Look for what is the same on the two lines and what changed. Everything that changed came from `targets` or from the mode."
+
+[[linhas]]
+n = 1
+faz = "Describes what all environments have in common."
+porque = "A correction here applies to them all."
+[[linhas]]
+n = 2
+faz = "Starts the list of targets."
+porque = "Each target keeps only the difference."
+[[linhas]]
+n = 3
+faz = "Defines development and its catalogue."
+porque = "Tests write somewhere else."
+[[linhas]]
+n = 4
+faz = "Defines production."
+porque = "Production mode brings stricter checks."
+[[linhas]]
+n = 7
+faz = "Creates the function that builds the final version."
+porque = "The same path serves both environments. That is what makes the rehearsal valid."
+[[linhas]]
+n = 8
+faz = "Joins the base with the target's differences."
+porque = "The `|` operator creates another dictionary; if a key repeats, the target's value wins."
+[[linhas]]
+n = 9
+faz = "Asks whether this is development."
+porque = "The behaviour changes by the mode, not by the name of the target."
+[[linhas]]
+n = 10
+faz = "Puts the person in the job name."
+porque = "Two people do not overwrite each other's work."
+[[linhas]]
+n = 11
+faz = "Pauses the schedule."
+porque = "A forgotten test copy does not spend money every night."
+[[linhas]]
+n = 12
+faz = "Returns the finished version."
+porque = "It can be read and reviewed before going live."
+[[linhas]]
+n = 14
+faz = "Goes through both targets."
+porque = "Rehearsal first, then opening night."
+[[linhas]]
+n = 15
+faz = "Builds the version for each one."
+porque = "In production, the person's name does not appear."
+[[linhas]]
+n = 16
+faz = "Shows name, catalogue and schedule."
+porque = "These are the three differences someone would check."
+
+[quebre]
+intro = "The project file is right, but the job code has the production catalogue written by hand."
+codigo = '''
+def run_job(catalogue):
+    destination = "prd_credit.gold.balance"
+    return f"wrote to {destination}"
+
+print("Bia's test:", run_job("dev_credit"))
+'''
+ler = "The test received `dev_credit` and wrote to production. No error appears, because the parameter exists and nobody uses it. The configuration file cannot fix a hard-coded value inside the code."
+conserto = '''
+def run_job(catalogue):
+    destination = f"{catalogue}.gold.balance"
+    return f"wrote to {destination}"
+
+print("Bia's test:", run_job("dev_credit"))
+'''
+porque = "Everything that changes between environments comes in as a parameter. And the person testing should not have permission to write to production: then the mistake becomes a refusal, not damage."
+
+[agora]
+pedido = "Write the production gate. It receives a deployment request and returns the list of obstacles: the Git branch has to be `main`, the identity that runs it has to be a service principal, the tests must have passed and staging must have received the **same** version."
+dica = "Build a dictionary with the reason and the condition. The list of obstacles is the reasons whose condition is false."
+solucao = '''
+def obstacles(r):
+    requirements = {
+        "branch is not main": r["branch"] == "main",
+        "run by a person": r["runs_as"].startswith("svc-"),
+        "tests did not pass": r["tests"],
+        "staging has another version": r["version"] == r["stg_version"],
+    }
+    return [reason for reason, ok in requirements.items() if not ok]
+
+request = {"branch": "main", "runs_as": "bia", "tests": True, "version": "a1f", "stg_version": "9c2"}
+print(obstacles(request))
+print(obstacles(request | {"runs_as": "svc-credit", "stg_version": "a1f"}))
+'''
+explica = "The first request has two obstacles; the second has none. In the product, production mode checks the branch when you declare it, and recommends the service principal. Having the same version in staging is a rule of this lesson, which your integration pipeline has to enforce."
+
+[lembrar]
+resumo = "One description, several targets, differences by parameter and production behind a gate."
+[[lembrar.perguntas]]
+p = "What does development mode change in the deployment?"
+r = "It puts a prefix with the person in the names of the resources and pauses schedules and triggers, among other things."
+[[lembrar.perguntas]]
+p = "Should the bundle create the catalogue and the network?"
+r = "A common split leaves the foundation, such as network, metastore and catalogues, in another project with another permission. The bundle looks after jobs, pipelines and code. What matters is that each resource has a single owner."
+[[lembrar.perguntas]]
+p = "Why does nobody deploy production from their own computer?"
+r = "Because the version may not be in Git, the permission sits with one person and no record is left of what was checked."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: what are Declarative Automation Bundles, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/"
+apoia = "The current name, the old name and what a package contains."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: deployment modes, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+apoia = "Prefix and paused schedule in development; branch check and service principal in production."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Mahdavi-Hezaveh and Williams (2019), A systematic mapping study of infrastructure as code research"
+url = "https://doi.org/10.1016/j.infsof.2018.12.004"
+apoia = "A survey of research on infrastructure as code, the practice behind the bundle. DOI 10.1016/j.infsof.2018.12.004."
+
+[[visuais]]
+id = "circo"
+secao = "imagine"
+titulo = "There is one plan; the town changes"
+como = "Illustration. The same plan, at the top, becomes two set-ups: the rehearsal, with no audience, and the opening night, with its lights on."
+alt = "A plan with the drawing of a tent points to two equal tents: rehearsal, in grey, and opening night, in colour and with a flag"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="130" y="12" width="140" height="92" rx="4" fill="#1d4ed8"/><path d="M140 34h120M140 56h120M140 78h120M164 18v80M200 18v80M236 18v80" stroke="#3b82f6" stroke-width="1"/><path d="M160 88L152 62L200 28L248 62L240 88zM184 88L188 62L200 28L212 62L216 88" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M160 104L102 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M102 142L107.9 131L114.5 141z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 104L102 142"/></circle><path d="M240 104L298 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M298 142L285.5 141L292.1 131z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M240 104L298 142"/></circle><g transform="translate(30 158) scale(1)"><path d="M12 96L0 44L70 0L140 44L128 96z" fill="#64748b"/><path d="M34 96L28 44L70 0L112 44L106 96z" fill="#94a3b8"/><path d="M56 96L54 44L70 0L86 44L84 96z" fill="#64748b"/><path d="M58 96q12-34 24 0z" fill="#0f1419"/><path d="M70 0V-14" stroke="#64748b" stroke-width="3"/></g><g transform="translate(230 158) scale(1)"><path d="M12 96L0 44L70 0L140 44L128 96z" fill="#dc2626"/><path d="M34 96L28 44L70 0L112 44L106 96z" fill="#f3ead2"/><path d="M56 96L54 44L70 0L86 44L84 96z" fill="#dc2626"/><path d="M58 96q12-34 24 0z" fill="#0f1419"/><path d="M70 0V-22l24 9-24 8" fill="#facc15" stroke="#facc15" stroke-width="3"/></g><g fill="#facc15"><circle cx="240" cy="208" r="4"/><circle cx="260" cy="208" r="4"/><circle cx="280" cy="208" r="4"/><circle cx="300" cy="208" r="4"/><circle cx="320" cy="208" r="4"/><circle cx="340" cy="208" r="4"/><circle cx="360" cy="208" r="4"/></g><text x="100" y="278" fill="#a9b7c6" font-size="16" text-anchor="middle">rehearsal (dev)</text><text x="300" y="278" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">opening (prd)</text></svg>
+'''
+[[visuais]]
+id = "promocao"
+secao = "agora"
+titulo = "The same version climbs step by step"
+como = "Staircase. The version climbs only if it passes the check on each step. The marker shows where the first request stopped."
+alt = "Staircase with three steps: development, staging and production; the marker is on staging"
+spec = '''{"type":"staircase","title":"","represents":"promotion between environments","width":640,"steps":[{"label":"Development"},{"label":"Staging"},{"label":"Production"}],"markers":[{"at":1,"label":"stopped here"}]}'''

@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Azure, the service name stays the same after you create a Private Endpoint. What decides whether it leads to the private address is the DNS zone linked to the network of whoever is asking."
+imagine = """
+A school has a telephone at reception. From outside, you ring the public number. From inside, anyone who dials “office” goes straight to the extension, because the school has an internal list.
+
+The name is the same. The list being consulted is what changes. If a new classroom never received the internal list, someone in it dials “office” and the call goes out to the street and back.
+"""
+
+[preveja]
+intro = "The public name points to an alias with `privatelink`. The alias exists in both lists, with different answers. Only the `application` network is linked to the private zone."
+codigo = '''
+SUFFIX = "privatelink.store.example"
+public = {"data.store.example": ("CNAME", f"data.{SUFFIX}"),
+           f"data.{SUFFIX}": ("A", "203.0.113.9")}
+private_zone = {f"data.{SUFFIX}": ("A", "10.20.4.5")}
+
+def resolve(name, linked):
+    source = private_zone if linked and name.endswith(SUFFIX) else public
+    kind, value = source[name]
+    return value if kind == "A" else resolve(value, linked)
+
+for network, linked in [("application", True), ("reports", False)]:
+    print(network, resolve("data.store.example", linked))
+'''
+pergunta = "The private endpoint exists. Does the `reports` network reach it: does it receive `10.20.4.5` or `203.0.113.9`?"
+resposta = "It receives `203.0.113.9`, the public address. Nobody linked the private zone to that network, and no error appears. The request goes out over the internet without the team noticing."
+
+[rodar]
+intro = "Step forward until the function is called for the second time inside itself. That is where the alias is looked up, and the chosen list changes."
+
+[[linhas]]
+n = 1
+faz = "Keeps the ending of the names in the private zone."
+porque = "In real Azure, each type of service has its own suffix with `privatelink`."
+[[linhas]]
+n = 2
+faz = "Says the public name is an alias, a `CNAME`."
+porque = "Azure creates this alias in public DNS. That is why the address used by the program does not change."
+[[linhas]]
+n = 3
+faz = "Gives the alias the public address."
+porque = "This is the answer for anyone outside."
+[[linhas]]
+n = 4
+faz = "Gives the same alias the private address."
+porque = "This is the internal list. It only applies to networks linked to it."
+[[linhas]]
+n = 6
+faz = "Creates the function that resolves a name."
+porque = "`linked` says whether the asker's network knows the private zone."
+[[linhas]]
+n = 7
+faz = "Chooses the list."
+porque = "Linked network and name with the suffix: the private zone applies, and nothing else."
+[[linhas]]
+n = 8
+faz = "Reads the kind and the value."
+porque = "`A` is an address. `CNAME` is another name to look up."
+[[linhas]]
+n = 9
+faz = "Returns the address, or follows the alias."
+porque = "The function calls itself until it finds an `A`."
+[[linhas]]
+n = 11
+faz = "Tests the two networks."
+porque = "The program and the name are the same. Only the link changes."
+[[linhas]]
+n = 12
+faz = "Shows the address each one received."
+porque = "This is the test to run in every new network."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, keeps the private zones in one place, in the network subscription. An automatic rule links the zone to each new network and creates the record for each endpoint. The price is a team that owns DNS and one more step when networks are created."
+validade = "It holds while the networks use Azure's DNS. If they move to a DNS of their own or the data centre's, the forwarder is what must know the zone, and the design changes. Also review it if a partner uses the same suffix with an endpoint in their own network."
+[[arquitetura.opcoes]]
+nome = "Central zones, linked by rule"
+ganha = "One answer for the whole company, and new networks start out right."
+custa = "Needs an owner, permissions and automation."
+motivo = "Chosen: forgetting the link is silent, so it cannot depend on memory."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One zone per team"
+ganha = "Each team moves at its own pace."
+custa = "Zones with the same name and different answers. A network can only be linked to one of them."
+motivo = "Rejected: two teams share networks and would see conflicting answers."
+[[arquitetura.opcoes]]
+nome = "Fixed address in the hosts file"
+ganha = "Works in minutes on one machine."
+custa = "Nobody updates it, and inventory falls behind."
+motivo = "Rejected: fine for a test, not for a service."
+
+[quebre]
+intro = "The private zone is linked. Now the application also needs to read data from a partner, which has a Private Endpoint in **its own** network."
+codigo = '''
+SUFFIX = "privatelink.store.example"
+public = {f"partner.{SUFFIX}": ("A", "203.0.113.77")}
+private_zone = {f"data.{SUFFIX}": ("A", "10.20.4.5")}
+
+def resolve(name, linked):
+    source = private_zone if linked and name.endswith(SUFFIX) else public
+    return source[name][1]
+
+print(resolve(f"partner.{SUFFIX}", True))
+'''
+ler = """
+`KeyError` with the partner's name. The private zone answers for the **whole** suffix. As it does not have that record, the answer is “does not exist”, and the public list is never consulted.
+
+In real DNS, the error is called `NXDOMAIN`. It is confusing because, outside the network, the same name works.
+"""
+conserto = '''
+SUFFIX = "privatelink.store.example"
+public = {f"partner.{SUFFIX}": ("A", "203.0.113.77")}
+private_zone = {f"data.{SUFFIX}": ("A", "10.20.4.5")}
+
+def resolve(name, linked, fallback=True):
+    if linked and name in private_zone:
+        return private_zone[name][1]
+    return public[name][1] if fallback or not linked else None
+
+print(resolve(f"partner.{SUFFIX}", True))
+'''
+porque = "The option to fall back to public DNS, which Azure offers on the link between zone and network, solves the partner case. Use it with care: it also hides a missing record for a service of your own."
+
+[agora]
+pedido = "Write a checker. Each network has the address it received for the name, and the service says whether public access is open. Point out the networks that received a public address and say whether the service is exposed."
+dica = "`ip in ip_network(\"10.0.0.0/8\")` tells whether the address is in the private range the company uses."
+solucao = '''
+from ipaddress import ip_address, ip_network
+
+access = {"public_open": True}
+networks = {"application": "10.20.4.5", "reports": "203.0.113.9"}
+for network, address in networks.items():
+    print(network, "ok" if ip_address(address) in ip_network("10.0.0.0/8") else "public")
+exposed = access["public_open"]
+print("exposed:", exposed)
+'''
+explica = "These are two separate problems. Creating a Private Endpoint does not, on its own, close the service's public address. In many services you must turn public access off in another setting. A checker like this runs every night and catches both."
+
+[lembrar]
+resumo = "A private endpoint without the right DNS is a door nobody finds."
+[[lembrar.perguntas]]
+p = "Does the program need to change the address it uses?"
+r = "No. The name is the same. The private zone changes the answer."
+[[lembrar.perguntas]]
+p = "Which failure produces no message?"
+r = "A network not linked to the zone: the name leads to the public address and everything seems to work."
+[[lembrar.perguntas]]
+p = "A client outside the network can resolve the `privatelink` name. Is that a leak?"
+r = "Not for that reason. The alias is public on purpose. Protection comes from authorisation and from public access being off."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Caching and expiry of answers, connection approval, security groups and the real names of each service."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Private endpoint DNS values"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+apoia = "The alias in public DNS, the clash with third-party services and the option to fall back to the internet."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, What is a private endpoint"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+apoia = "Connections start from the client only, and the endpoint does not restrict public access by itself."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 9499, DNS Terminology"
+url = "https://www.rfc-editor.org/rfc/rfc9499"
+apoia = "The terms zone, `CNAME`, `NXDOMAIN` and DNS with different answers by origin."
+
+[[visuais]]
+id = "ramal"
+secao = "imagine"
+titulo = "The same name, two lists"
+como = "Illustration. On the left, the person with the internal list gets the extension. On the right, the person without it gets the public number."
+alt = "Two telephones dialling the same name. One reaches extension 21, the other the public number at reception"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="200" height="250" rx="0" fill="#132a24"/><rect x="200" y="0" width="200" height="250" rx="0" fill="#2b1f26"/><g transform="translate(54 60)"><rect x="0" y="18" width="92" height="58" rx="12" fill="#34d399"/><path d="M4 14c22-20 62-20 84 0l-8 14H12z" fill="#1f8f69"/><g fill="#0f1419"><circle cx="30" cy="40" r="4.5" fill="#0f1419"/><circle cx="30" cy="53" r="4.5" fill="#0f1419"/><circle cx="30" cy="66" r="4.5" fill="#0f1419"/><circle cx="46" cy="40" r="4.5" fill="#0f1419"/><circle cx="46" cy="53" r="4.5" fill="#0f1419"/><circle cx="46" cy="66" r="4.5" fill="#0f1419"/><circle cx="62" cy="40" r="4.5" fill="#0f1419"/><circle cx="62" cy="53" r="4.5" fill="#0f1419"/><circle cx="62" cy="66" r="4.5" fill="#0f1419"/></g></g><g transform="translate(254 60)"><rect x="0" y="18" width="92" height="58" rx="12" fill="#fb8b8b"/><path d="M4 14c22-20 62-20 84 0l-8 14H12z" fill="#b4555a"/><g fill="#0f1419"><circle cx="30" cy="40" r="4.5" fill="#0f1419"/><circle cx="30" cy="53" r="4.5" fill="#0f1419"/><circle cx="30" cy="66" r="4.5" fill="#0f1419"/><circle cx="46" cy="40" r="4.5" fill="#0f1419"/><circle cx="46" cy="53" r="4.5" fill="#0f1419"/><circle cx="46" cy="66" r="4.5" fill="#0f1419"/><circle cx="62" cy="40" r="4.5" fill="#0f1419"/><circle cx="62" cy="53" r="4.5" fill="#0f1419"/><circle cx="62" cy="66" r="4.5" fill="#0f1419"/></g></g><text x="100" y="30" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">Inside</text><text x="300" y="30" fill="#fb8b8b" font-size="15" text-anchor="middle" font-weight="700">Outside</text><path d="M100 142 L100 176" fill="none" stroke="#34d399" stroke-width="3"/><path d="M100.0 179.0 L94.0 167.0 L106.0 167.0 Z" fill="#34d399"/><path d="M300 142 L300 176" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M300.0 179.0 L294.0 167.0 L306.0 167.0 Z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M100 140 L100 176"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M300 140 L300 176"/></circle><rect x="40" y="184" width="120" height="44" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="100.0" y="212.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ext. 21</text><rect x="222" y="184" width="156" height="44" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5"/><text x="300.0" y="212.0" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">public number</text></svg>
+'''
+[[visuais]]
+id = "sequencia"
+secao = "linhas"
+titulo = "The alias is the key: a different list answers it"
+como = "Sequence. Read from top to bottom. The second question is answered by the private zone."
+alt = "Sequence: the application asks public DNS for the name, which points to the privatelink alias; the application asks the private zone for the alias, which returns 10.20.4.5"
+spec = '''{"type": "sequence", "title": "", "represents": "DNS", "width": 640, "tipos": {"app": "Who asks", "platform": "Open list", "gold": "Internal list"}, "participants": [{"id": "a", "label": "Application", "kind": "app"}, {"id": "b", "label": "Public DNS", "kind": "platform"}, {"id": "c", "label": "Private zone", "kind": "gold"}], "messages": [{"from": "a", "to": "b", "label": "asks the name", "kind": "sync"}, {"from": "b", "to": "a", "label": "points to privatelink", "kind": "return"}, {"from": "a", "to": "c", "label": "asks the alias", "kind": "sync"}, {"from": "c", "to": "a", "label": "10.20.4.5", "kind": "return"}]}'''

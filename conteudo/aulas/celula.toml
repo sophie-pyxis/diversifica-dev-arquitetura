@@ -1,0 +1,166 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em vez de um sistema grande para todos, vários pequenos e iguais, cada um com a sua parte dos clientes. Uma falha para uma célula, e não o serviço inteiro."
+imagine = """
+Uma escola leva 400 crianças a um passeio. Com um trem só, uma pane deixa as 400 na estrada. Com dez ônibus, uma pane atrasa 40, e as outras seguem.
+
+Para funcionar, cada ônibus precisa do seu motorista, do seu combustível e da sua lista. Se os dez dividem um motorista, são dez ônibus parados.
+"""
+
+[preveja]
+intro = "O programa distribui 1.000 clientes entre as células com um **hash**, uma conta que transforma o nome em um número sempre igual e bem espalhado. Depois derruba a célula 0."
+codigo = '''
+from hashlib import sha256
+
+def celula(cliente, total):
+    numero = int(sha256(str(cliente).encode()).hexdigest(), 16)
+    return numero % total
+
+for total in [1, 4, 20]:
+    atingidos = sum(celula(c, total) == 0 for c in range(1000))
+    print(f"{total} células: {atingidos} de 1000 clientes")
+'''
+pergunta = "Com 20 células, a queda de uma atinge cerca de 5, 50 ou 200 clientes?"
+resposta = "Perto de 50: na execução, 49. É 1 em cada 20, ou 5%. O número não é exato porque o hash espalha por igual só em média."
+
+[rodar]
+intro = "Compare as três linhas. A falha é a mesma, e o alcance muda."
+
+[[linhas]]
+n = 1
+faz = "Traz a função de hash."
+porque = "O `hash()` do Python muda a cada execução para textos. O SHA-256 não muda."
+[[linhas]]
+n = 3
+faz = "Cria o roteador."
+porque = "Ele só responde “qual célula?”. Quanto menos fizer, menos quebra."
+[[linhas]]
+n = 4
+faz = "Transforma o cliente em um número grande."
+porque = "O mesmo cliente dá sempre o mesmo número."
+[[linhas]]
+n = 5
+faz = "Fica com o resto da divisão."
+porque = "O resto vai de 0 até o total menos 1: é o número da célula."
+[[linhas]]
+n = 7
+faz = "Testa três desenhos."
+porque = "Uma célula é o sistema único de sempre."
+[[linhas]]
+n = 8
+faz = "Conta quem mora na célula 0."
+porque = "São as pessoas que sentem a queda. Isso se chama raio de impacto."
+[[linhas]]
+n = 9
+faz = "Mostra o alcance da falha."
+porque = "É o número que justifica o custo das células."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, dividiu os pagamentos em 20 células por conta, cada uma com fila, aplicação e banco próprios. Versão nova entra em uma célula por vez. O preço é o custo fixo repetido 20 vezes, além de um roteador que vira peça crítica."
+validade = "Vale para volume alto e operações que cabem dentro de uma conta. Uma transferência entre contas de células diferentes precisa de um passo entre células, e isso custa projeto. Para um serviço pequeno, várias zonas e uma boa esteira protegem mais por menos."
+[[arquitetura.opcoes]]
+nome = "Vinte células por conta"
+ganha = "Falha e versão ruim atingem perto de 5% dos clientes."
+custa = "Custo fixo repetido e operação automática obrigatória."
+motivo = "Escolhida: um minuto parado para todos já custou mais."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um sistema grande em três zonas"
+ganha = "Uma só coisa para operar."
+custa = "Protege da queda de uma zona, e não de um defeito no programa, que atinge todos."
+motivo = "Recusada para pagamentos, mantida para serviços menores."
+[[arquitetura.opcoes]]
+nome = "Uma célula por cliente"
+ganha = "Isolamento máximo."
+custa = "Milhões de cópias."
+motivo = "Recusada: só faz sentido para poucos clientes muito grandes."
+
+[quebre]
+intro = "As 4 células encheram. A equipe cria a quinta e muda o total de 4 para 5 no roteador."
+codigo = '''
+from hashlib import sha256
+
+def celula(cliente, total):
+    return int(sha256(str(cliente).encode()).hexdigest(), 16) % total
+
+mudaram = sum(celula(c, 4) != celula(c, 5) for c in range(1000))
+print(mudaram, "contas mudam de célula")
+'''
+ler = """
+805 de 1.000. O resto da divisão muda para quase todo mundo quando o divisor muda. Cada conta que troca de célula precisa ter os dados levados, e quem chegar antes dos dados encontra saldo vazio.
+
+Crescer deveria mover perto de um quinto dos clientes.
+"""
+conserto = '''
+from hashlib import sha256
+
+def faixa(cliente):
+    return int(sha256(str(cliente).encode()).hexdigest(), 16) % 60
+
+mapa = {f: f % 4 for f in range(60)}
+novo = mapa | {f: 4 for f in range(0, 60, 5)}
+mudaram = sum(mapa[faixa(c)] != novo[faixa(c)] for c in range(1000))
+print(mudaram, "contas mudam de célula")
+'''
+porque = "O hash agora leva a uma de 60 faixas fixas, e uma tabela diz em que célula cada faixa mora. A célula nova recebeu 12 faixas, e só as contas delas se mudam: 193. A tabela também permite pôr um cliente grande sozinho."
+
+[agora]
+pedido = "Células custam. Suponha um custo fixo de 3 por célula e 0,01 por cliente, com 2.000 clientes. Mostre, para 1, 5, 20 e 100 células, a parte dos clientes atingida por uma falha e o custo total."
+dica = "A parte atingida é `100 / celulas`. O custo é `celulas * 3 + 2000 * 0.01`."
+solucao = '''
+for celulas in [1, 5, 20, 100]:
+    atingidos = 100 / celulas
+    custo = celulas * 3 + 2000 * 0.01
+    print(f"{celulas} células: {atingidos:.0f}% atingidos, custo {custo:.0f}")
+'''
+explica = "De 1 para 5 células, o alcance cai 80 pontos e o custo sobe 12. De 20 para 100, cai só mais 4 e o custo sobe 240. Há um ponto em que mais células compram pouco. Ele depende do seu custo fixo."
+
+[lembrar]
+resumo = "Divida os clientes, não só as máquinas, e não deixe nada em comum entre as partes."
+[[lembrar.perguntas]]
+p = "Célula é o mesmo que zona?"
+r = "Não. A zona protege do prédio. A célula protege do defeito, do dado ruim e da versão ruim. As duas se combinam."
+[[lembrar.perguntas]]
+p = "Por que o roteador precisa ser fino?"
+r = "Porque todos passam por ele. Regra de negócio ali cria um lugar onde uma falha atinge todas as células."
+[[lembrar.perguntas]]
+p = "O que quebra uma arquitetura em células sem ninguém notar?"
+r = "Uma dependência comum: o mesmo banco, a mesma fila, a mesma publicação feita em todas ao mesmo tempo."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Clientes de tamanhos diferentes, a mudança de dados entre células e a operação entre duas células."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Brooker e outros (2020), Millions of Tiny Databases"
+url = "https://www.usenix.org/conference/nsdi20/presentation/brooker"
+apoia = "Um banco de configuração da AWS dividido em muitas células pequenas para reduzir o alcance de uma falha."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, o que é uma arquitetura em células (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
+apoia = "Células independentes, sem estado em comum, e a camada mais fina possível na frente."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, roteamento de células (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-routing.html"
+apoia = "Hash, tabela de mapa e o cuidado de tirar regra de negócio do roteador."
+
+[[visuais]]
+id = "onibus"
+secao = "imagine"
+titulo = "Um para, os outros seguem"
+como = "Ilustração. Quatro ônibus com a mesma viagem. O vermelho parou. Os outros continuam."
+alt = "Quatro ônibus em quatro faixas. O segundo está parado com um triângulo de aviso, e os outros três andam"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="0" y="0" width="400" height="260" rx="0" fill="#222b36"/><path d="M0 65h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><path d="M0 130h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><path d="M0 195h400" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/><g class="move"><rect x="30" y="10" width="120" height="40" rx="8" fill="#34d399"/><rect x="40" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="62" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="84" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="106" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="128" y="18" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="56" cy="51" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="124" cy="51" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;220 0;0 0" dur="6s" repeatCount="indefinite"/></g><rect x="130" y="75" width="120" height="40" rx="8" fill="#fb8b8b"/><rect x="140" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="162" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="184" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="206" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="228" y="83" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="156" cy="116" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="224" cy="116" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><g class="move"><rect x="20" y="140" width="120" height="40" rx="8" fill="#6aaeff"/><rect x="30" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="52" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="74" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="96" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="118" y="148" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="46" cy="181" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="114" cy="181" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;230 0;0 0" dur="7s" repeatCount="indefinite"/></g><g class="move"><rect x="40" y="205" width="120" height="40" rx="8" fill="#facc15"/><rect x="50" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="72" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="94" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="116" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="138" y="213" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="66" cy="246" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="134" cy="246" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;210 0;0 0" dur="5.4s" repeatCount="indefinite"/></g><path d="M282 110l16-28 16 28z" fill="#0f1419" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="298" y="107" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">!</text></svg>
+'''
+[[visuais]]
+id = "roteador"
+secao = "linhas"
+titulo = "O roteador escolhe, a célula faz tudo"
+como = "Os pontos seguem para as células de pé. A célula 3 falhou, e só os clientes dela param."
+alt = "Um roteador no alto ligado a quatro células, cada uma com fila, app e banco. A célula 3 está com falha"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="100" y="14" width="200" height="58" rx="9" fill="#33244d" stroke="#c084fc" stroke-width="2.5"/><text x="200.0" y="40.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">roteador</text><text x="200.0" y="60.0" fill="#a9b7c6" font-size="15" text-anchor="middle">só escolhe a célula</text><path d="M200 76 L52 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M49.1 124.9 L58.7 115.5 L62.4 126.9 Z" fill="#34d399"/><path d="M200 76 L150 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M147.8 126.1 L152.3 113.4 L160.6 122.1 Z" fill="#34d399"/><path d="M200 76 L248 124" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M250.1 126.1 L237.4 121.9 L245.9 113.4 Z" fill="#fb8b8b"/><path d="M200 76 L346 124" fill="none" stroke="#34d399" stroke-width="3"/><path d="M348.8 124.9 L335.6 126.9 L339.3 115.5 Z" fill="#34d399"/><rect x="6" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="51.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">célula 1</text><rect x="104" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="149.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">célula 2</text><rect x="206" y="130" width="90" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="251.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">célula 3</text><rect x="304" y="130" width="90" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="349.0" y="172.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">célula 4</text><path d="M244 181l14 14M258 181l-14 14" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M200 76 L51 128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 76 L149 128"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.3s" repeatCount="indefinite" path="M200 76 L349 128"/></circle><text x="251" y="224" fill="#fb8b8b" font-size="15" text-anchor="middle">falha aqui</text><text x="200" y="250" fill="#a9b7c6" font-size="15" text-anchor="middle">fila, app, banco</text></svg>
+'''

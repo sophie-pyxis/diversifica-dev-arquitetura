@@ -1,0 +1,169 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Nem todo serviço merece a mesma recuperação. Três classes, cada uma com a estratégia mais barata que cumpre o seu pedido, custam bem menos do que um plano só para todos."
+imagine = """
+Na chegada de um pronto-socorro, uma pulseira colorida diz quem é atendido primeiro. A pessoa com dor no peito passa na frente de quem torceu o dedo, e isso não quer dizer que o dedo não importa.
+
+Se todo mundo recebesse a pulseira vermelha, ela não diria mais nada.
+"""
+
+[preveja]
+intro = "Cada classe tem RPO e RTO em minutos e um peso, a parte dela na infraestrutura. Cada estratégia tem perda, tempo e custo extra em %. A lista já está em ordem de custo. Números inventados."
+codigo = '''
+classes = {"A": (5, 20, 0.30), "B": (15, 60, 0.40), "C": (240, 480, 0.30)}
+estrategias = [("backup", 60, 240, 5), ("luz piloto", 1, 45, 15), ("espera morna", 1, 15, 40), ("ativo-ativo", 1, 1, 100)]
+media = 0
+for classe, (rpo, rto, peso) in classes.items():
+    for escolha, perda, tempo, custo in estrategias:
+        if perda <= rpo and tempo <= rto:
+            break
+    media += peso * custo
+    print(classe, escolha, custo)
+print(f"custo médio: {media:.1f}%")
+'''
+pergunta = "Pôr tudo em espera morna custaria 40% a mais. Com três classes, o custo extra fica perto de 20%, 30% ou 40%?"
+resposta = "19,5%, quase a metade. A classe A fica com espera morna, a B com luz piloto e a C com backup. Cada uma cumpre o que pediu."
+
+[rodar]
+intro = "O laço de dentro para na primeira estratégia que serve. Veja onde ele para em cada classe."
+
+[[linhas]]
+n = 1
+faz = "Define as três classes."
+porque = "Os pedidos vêm do negócio. Os pesos vêm da fatura."
+[[linhas]]
+n = 2
+faz = "Lista as estratégias, da mais barata à mais cara."
+porque = "A ordem faz a primeira que serve ser também a mais barata."
+[[linhas]]
+n = 3
+faz = "Começa a soma em zero."
+porque = "Vai juntar o custo de cada classe."
+[[linhas]]
+n = 4
+faz = "Passa por cada classe."
+porque = "Três classes são poucas o bastante para lembrar em uma crise."
+[[linhas]]
+n = 5
+faz = "Experimenta cada estratégia."
+porque = "Todas passam pela mesma regra."
+[[linhas]]
+n = 6
+faz = "Confere os dois limites."
+porque = "Perda e tempo precisam caber."
+[[linhas]]
+n = 7
+faz = "Para na primeira que serve."
+porque = "As seguintes também serviriam e custariam mais."
+[[linhas]]
+n = 8
+faz = "Soma o custo com o peso da classe."
+porque = "Uma classe cara e pequena pesa pouco no total."
+[[linhas]]
+n = 9
+faz = "Mostra a escolha."
+porque = "É a tabela que vai para aprovação."
+[[linhas]]
+n = 10
+faz = "Mostra a média."
+porque = "É o número que o financeiro pede."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, adotou três classes, com dona de negócio em cada serviço e revisão por ano. O preço é a conversa difícil: alguém precisa dizer que o próprio sistema é classe C."
+validade = "Vale enquanto as classes couberem em três. Se metade dos serviços pedir exceção, os limites estão errados. Reveja quando um serviço mudar de dependência, porque a classe dele pode mudar junto."
+[[arquitetura.opcoes]]
+nome = "Três classes"
+ganha = "O dinheiro vai para onde a parada dói mais."
+custa = "Exige classificar e revisar."
+motivo = "Escolhida: 19,5% de custo extra e todos os pedidos cumpridos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Espera morna para tudo"
+ganha = "Uma regra só, sem discussão."
+custa = "40% a mais, inclusive para relatório de fim de mês."
+motivo = "Recusada: paga o dobro para proteger o que pode esperar."
+[[arquitetura.opcoes]]
+nome = "Cada equipe decide"
+ganha = "Quem conhece o serviço escolhe."
+custa = "Nomes e medidas diferentes, impossíveis de comparar."
+motivo = "Recusada: na crise, ninguém saberia a ordem de retomada."
+
+[quebre]
+intro = "O pagamento é classe A, com RTO de 20 minutos. Para funcionar, ele consulta o serviço de limites. O serviço de limites foi classificado como C."
+codigo = '''
+rto = {"pagamento": 20, "limites": 480}
+depende = {"pagamento": ["limites"]}
+real = max([rto["pagamento"]] + [rto[outro] for outro in depende["pagamento"]])
+print("pedido:", rto["pagamento"], "real:", real)
+'''
+ler = """
+O pagamento volta em 20 minutos e fica esperando os limites por 8 horas. O RTO real é o maior de toda a cadeia de que ele precisa.
+
+O erro não está em nenhuma das duas fichas. Está na ligação entre elas, que ninguém desenhou.
+"""
+conserto = '''
+rto = {"pagamento": 20, "limites": 20}
+depende = {"pagamento": ["limites"]}
+real = max([rto["pagamento"]] + [rto[outro] for outro in depende["pagamento"]])
+print("pedido:", rto["pagamento"], "real:", real)
+'''
+porque = "O serviço de limites sobe para a classe A. A outra saída é o pagamento aprender a viver sem ele por um tempo, com o último limite conhecido. Isso é uma decisão de risco, tomada com o negócio."
+
+[agora]
+pedido = "O teste do semestre mediu os tempos reais: espera morna 18, luz piloto **75**, backup 200. Confira cada classe contra o que ela pediu e diga qual precisa de outra escolha."
+dica = "Compare o tempo medido da estratégia de cada classe com o RTO da classe."
+solucao = '''
+medido = {"A": 18, "B": 75, "C": 200}
+pedido = {"A": 20, "B": 60, "C": 480}
+for classe, rto in pedido.items():
+    print(classe, "cumpre" if medido[classe] <= rto else "refazer")
+'''
+explica = "A classe B não cumpre: 75 contra 60. Há dois caminhos: encurtar a luz piloto, por exemplo com máquinas já criadas e paradas, ou subir para a espera morna. O papel dizia 45. O medido vale mais do que o papel."
+
+[lembrar]
+resumo = "Classifique pelo dano da parada, siga as dependências e confie no tempo medido."
+[[lembrar.perguntas]]
+p = "De quem é a decisão da classe?"
+r = "De quem responde pelo negócio, com a tecnologia mostrando o custo de cada opção."
+[[lembrar.perguntas]]
+p = "Qual é o RTO real de um serviço?"
+r = "O maior entre o dele e os das dependências sem as quais ele não funciona."
+[[lembrar.perguntas]]
+p = "Todos dizem que o seu sistema é classe A. E agora?"
+r = "Mostro o custo por classe e pergunto o que acontece, em dinheiro e em clientes, após 1 hora e após 8 horas parado. A resposta costuma separar as classes."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Vários serviços voltando ao mesmo tempo, a equipe que é uma só e a ordem de retomada."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Quinn e outros (2022), Using business impact analysis to inform risk prioritization and response"
+url = "https://doi.org/10.6028/nist.ir.8286d"
+apoia = "Classificar ativos pelo impacto da sua perda. DOI 10.6028/nist.ir.8286d."
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson e outros (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "Relacionar o nível de impacto à estratégia de recuperação. DOI 10.6028/nist.sp.800-34r1."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, planejar a recuperação de desastre (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+apoia = "Definir objetivos de recuperação e testar se são cumpridos."
+
+[[visuais]]
+id = "pulseiras"
+secao = "imagine"
+titulo = "A cor diz a ordem, não o valor da pessoa"
+como = "Ilustração. Três braços com pulseiras. Cada cor vem com uma palavra."
+alt = "Três braços de tons de pele diferentes com pulseiras vermelha, agora; amarela, em breve; e verde, pode esperar"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="-10" y="28" width="196" height="38" rx="19" fill="#5d3a26"/><circle cx="196" cy="47" r="23" fill="#5d3a26"/><rect x="200" y="24" width="42" height="13" rx="6" fill="#5d3a26"/><rect x="204" y="39" width="46" height="13" rx="6" fill="#5d3a26"/><rect x="200" y="54" width="42" height="13" rx="6" fill="#5d3a26"/><rect x="134" y="25" width="24" height="44" rx="4" fill="#fb8b8b" stroke="#0f1419" stroke-width="2"/><text x="268" y="53" fill="#fb8b8b" font-size="18" font-weight="700">agora</text><rect x="-10" y="106" width="196" height="38" rx="19" fill="#e0ac86"/><circle cx="196" cy="125" r="23" fill="#e0ac86"/><rect x="200" y="102" width="42" height="13" rx="6" fill="#e0ac86"/><rect x="204" y="117" width="46" height="13" rx="6" fill="#e0ac86"/><rect x="200" y="132" width="42" height="13" rx="6" fill="#e0ac86"/><rect x="134" y="103" width="24" height="44" rx="4" fill="#facc15" stroke="#0f1419" stroke-width="2"/><text x="268" y="131" fill="#facc15" font-size="18" font-weight="700">em breve</text><rect x="-10" y="184" width="196" height="38" rx="19" fill="#a9714b"/><circle cx="196" cy="203" r="23" fill="#a9714b"/><rect x="200" y="180" width="42" height="13" rx="6" fill="#a9714b"/><rect x="204" y="195" width="46" height="13" rx="6" fill="#a9714b"/><rect x="200" y="210" width="42" height="13" rx="6" fill="#a9714b"/><rect x="134" y="181" width="24" height="44" rx="4" fill="#34d399" stroke="#0f1419" stroke-width="2"/><text x="268" y="209" fill="#34d399" font-size="18" font-weight="700">pode esperar</text><g class="move"><circle cx="384" cy="38" r="7" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 170;0 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "custos"
+secao = "linhas"
+titulo = "Classificar corta quase metade do custo"
+como = "Barras do custo extra, em % da produção. Menor é mais barato."
+alt = "Gráfico de barras: tudo ativo-ativo 100, tudo em espera morna 40, por classe 19,5"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "DR", "x": ["Tudo ativo-ativo", "Tudo morno", "Por classe"], "series": [{"name": "Custo", "values": [100, 40, 19.5]}]}'''

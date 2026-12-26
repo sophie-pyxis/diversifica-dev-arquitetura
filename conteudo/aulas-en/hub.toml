@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A hub connects many networks through one shared point. Who talks to whom stops being a matter of cabling and becomes a matter of route tables."
+imagine = """
+Think of a bus station. Every route arrives at the same building, but each bay has its own departure board. People in bay 1 can only board for the places on board 1, even if the bus to the beach is twenty metres away.
+
+A network hub is the station. The board is the **route table**: the list of places a network can reach.
+"""
+
+[preveja]
+intro = "Three networks at Alameda Bank, which is fictional: `shop`, `data` and `cards`. The first part uses peering, a direct link between two networks. The second uses a hub with two tables. `networkx` is a package that stores drawings of connected points, called graphs."
+codigo = '''
+import networkx as nx
+
+peering = nx.Graph([("shop", "data"), ("data", "cards")])
+has_route = nx.has_path(peering, "shop", "cards")
+has_link = peering.has_edge("shop", "cards")
+print(f"On the diagram: {has_route}. Over peering: {has_link}")
+attached = {"shop": "shared", "data": "shared", "cards": "restricted"}
+routes = {"shared": ["shop", "data"], "restricted": ["data"]}
+for source, target in [("shop", "data"), ("cards", "data")]:
+    there = target in routes[attached[source]]
+    back = source in routes[attached[target]]
+    print(f"{source} -> {target}: {there and back}")
+'''
+pergunta = "The `restricted` table has a route to `data`. Can the `cards` network hold a conversation with `data`: yes or no?"
+resposta = "No. The request leaves, because `restricted` knows `data`. The reply cannot return, because `data` uses the `shared` table, which does not know `cards`. A conversation needs a route in both directions."
+
+[rodar]
+intro = "Look at the first printed line: there is a path on the diagram, but not over peering. Then compare the last two."
+
+[[linhas]]
+n = 1
+faz = "Brings in `networkx` under the nickname `nx`."
+porque = "It can tell whether a path exists between two points."
+[[linhas]]
+n = 3
+faz = "Draws two peerings: shop with data, and data with cards."
+porque = "Each pair is a link set up separately."
+[[linhas]]
+n = 4
+faz = "Asks whether a path exists on the diagram."
+porque = "On paper, the shop reaches cards by passing through data."
+[[linhas]]
+n = 5
+faz = "Asks whether a direct link exists."
+porque = "Peering in AWS, Azure and Google Cloud is not transitive: a network does not act as a passage for its neighbours."
+[[linhas]]
+n = 6
+faz = "Shows the two answers side by side."
+porque = "The gap between them is the reason hubs exist."
+[[linhas]]
+n = 7
+faz = "Says which table each network consults."
+porque = "In AWS Transit Gateway, each attached network consults exactly one table."
+[[linhas]]
+n = 8
+faz = "Writes the destinations in each table."
+porque = "This is where you separate production from testing, or cards from the rest."
+[[linhas]]
+n = 9
+faz = "Tests two pairs of networks."
+porque = "The hub wires them all together. What remains is who can reach whom."
+[[linhas]]
+n = 10
+faz = "Looks for the target in the sender's table."
+porque = "This is the path of the request."
+[[linhas]]
+n = 11
+faz = "Looks for the sender in the target's table."
+porque = "This is the path of the reply, the one people forget most."
+[[linhas]]
+n = 12
+faz = "Says yes only if both routes exist."
+porque = "With one route only, the symptom is a request that waits until it times out."
+
+[arquitetura]
+decisao = "Alameda Bank has 14 networks, one data centre and a requirement to inspect what leaves. It chose one hub per region, with separate tables for production, testing and shared services. The price is paying per attached network and per volume carried, and keeping a team that owns the routes."
+validade = """
+Review the decision if one of these conditions appears:
+
+**There are two or three networks and no central inspection.** Then peering has fewer parts and one hop less.
+
+**Two networks exchange very high volumes.** A direct peering between them, recorded as an exception, avoids paying for processing in the hub.
+
+**Address ranges repeat.** Neither peering nor hub routes solve that on their own: publish the service through a private endpoint, the subject of the next lessons.
+"""
+[[arquitetura.opcoes]]
+nome = "Hub with its own route tables"
+ganha = "One link per network, separation by table and one place to inspect."
+custa = "Charges per attachment and per volume. One routing mistake can affect every network."
+motivo = "Chosen: 14 networks could need up to 91 peerings, and the bank must separate environments."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pairwise peering"
+ganha = "A direct path with no central part."
+custa = "Each pair is a link with its own routes, and neighbours offer no transit."
+motivo = "Rejected: the count grows with the pairs, and outbound traffic has no shared point."
+[[arquitetura.opcoes]]
+nome = "Managed hub, such as Azure Virtual WAN"
+ganha = "The provider runs the hub, and the hubs in a Standard WAN are connected to each other from the start."
+custa = "You get the controls the service offers, plus one more service on the bill."
+motivo = "Rejected for now: the bank has one region and few branches. It returns to the table with dozens of branches."
+
+[quebre]
+intro = "To fix the reply that never came back, someone put every network in the same table. Now everything works. Absolutely everything."
+codigo = '''
+single = ["shop", "data", "cards"]
+attached = {"shop": single, "data": single, "cards": single}
+for source, target in [("cards", "data"), ("shop", "cards")]:
+    there = target in attached[source]
+    back = source in attached[target]
+    print(f"{source} -> {target}: {there and back}")
+'''
+ler = """
+There is no error message. The fault is in the second line: `shop -> cards: True`.
+
+The cards network became reachable from the shop network, which has other owners and other risks. A test that only asks "does it work?" approves this change. What is missing is the test that asks "what should **not** work?".
+"""
+conserto = '''
+routes = {"shared": ["shop", "data"], "restricted": ["data"], "services": ["shop", "cards"]}
+attached = {"shop": "shared", "data": "services", "cards": "restricted"}
+for source, target in [("cards", "data"), ("shop", "data"), ("shop", "cards")]:
+    there = target in routes[attached[source]]
+    back = source in routes[attached[target]]
+    print(f"{source} -> {target}: {there and back}")
+'''
+porque = "The `data` network, which serves the other two, gained a table of its own. It knows both, but they do not know each other. The number of tables follows the number of rules, not the number of networks."
+
+[agora]
+pedido = "Write a function that tells how many links each design needs: peering between every pair, and a hub. Try it with 4, 14 and 60 networks. In which of them would you still accept peering?"
+dica = "Each network links to all the others, and every link was counted twice: `n * (n - 1) // 2`."
+solucao = '''
+def links_needed(n):
+    return {"mesh": n * (n - 1) // 2, "hub": n}
+
+for networks in [4, 14, 60]:
+    print(networks, links_needed(networks))
+'''
+explica = "With 4 networks there are 6 peerings against 4 links: peering is still reasonable. With 14, there are 91. With 60, there are 1,770, and the default AWS quota is 50 active peerings per VPC, adjustable up to 125 (page read on 26 December 2026). The sum assumes everyone talks to everyone. If only some pairs need to, count the real pairs."
+
+[lembrar]
+resumo = "The hub connects every network. The route table decides which of them talk."
+[[lembrar.perguntas]]
+p = "What does “peering is not transitive” mean?"
+r = "If A connects to B and B connects to C, A does not reach C through B."
+[[lembrar.perguntas]]
+p = "A request leaves and the reply never returns. What do you check in the hub?"
+r = "The table attached to the target network. It needs a route to the sender."
+[[lembrar.perguntas]]
+p = "Doesn't the hub become a single point of failure?"
+r = "The provider's service already runs across zones. The bigger risk is a wrong route change, so routes live in code, with review and tests for what must be denied."
+[[lembrar.perguntas]]
+p = "What does this Python model leave out?"
+r = "Latency, bandwidth limits, charges, automatic route propagation and firewalls on the path."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What is AWS Transit Gateway"
+url = "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+apoia = "Each attachment uses exactly one route table. Charges are per attachment and per volume."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, VPC peering basics"
+url = "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+apoia = "Peering is not transitive and does not accept overlapping address ranges."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, Azure Virtual WAN overview"
+url = "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+apoia = "The hub is run by Microsoft, and Standard hubs form a full mesh."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4364, BGP/MPLS IP Virtual Private Networks"
+url = "https://www.rfc-editor.org/rfc/rfc4364"
+apoia = "Several forwarding tables inside one router, an idea older than the cloud."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Same station, different boards"
+como = "Illustration. The bus is in the station, but each bay shows only the places on its own board."
+alt = "Bus station with two bays. Board 1 shows Centre and Market. Board 2 shows Market only. A bus drives past in front"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="190" width="400" height="60" rx="0" fill="#26303c"/><path d="M0 218h400" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 16"/><rect x="24" y="28" width="352" height="16" rx="4" fill="#6b4a2f"/><rect x="36" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="195" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="354" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="60" y="60" width="122" height="92" rx="8" fill="#0b1118" stroke="#34d399" stroke-width="3"/><text x="121" y="82" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">board 1</text><text x="121" y="108" fill="#e6edf3" font-size="16" text-anchor="middle">Centre</text><text x="121" y="134" fill="#e6edf3" font-size="16" text-anchor="middle">Market</text><rect x="219" y="60" width="122" height="92" rx="8" fill="#0b1118" stroke="#facc15" stroke-width="3"/><text x="280" y="82" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">board 2</text><text x="280" y="108" fill="#e6edf3" font-size="16" text-anchor="middle">Market</text><text x="280" y="134" fill="#a9b7c6" font-size="15" text-anchor="middle">no Centre</text><g class="move"><rect x="0" y="164" width="104" height="52" rx="9" fill="#d65f3c"/><rect x="10" y="172" width="22" height="18" rx="3" fill="#cfe8f5"/><rect x="38" y="172" width="22" height="18" rx="3" fill="#cfe8f5"/><rect x="66" y="172" width="28" height="18" rx="3" fill="#cfe8f5"/><circle cx="26" cy="217" r="10" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="80" cy="217" r="10" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="20 0;276 0;20 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "tabelas"
+secao = "linhas"
+titulo = "The request goes, the reply does not return"
+como = "The green arrow is the route that exists. The dashed one is missing from the shared table."
+alt = "The cards network, on the restricted table, sends to data. The data network, on the shared table, has no route back to cards"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="20" y="74" width="120" height="70" rx="9" fill="#43203a" stroke="#f472b6" stroke-width="2.5"/><text x="80.0" y="115.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cards</text><rect x="260" y="74" width="120" height="70" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="320.0" y="115.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">data</text><text x="80" y="166" fill="#a9b7c6" font-size="15" text-anchor="middle">restricted table</text><text x="320" y="166" fill="#a9b7c6" font-size="15" text-anchor="middle">shared table</text><path d="M144 92 L252 92" fill="none" stroke="#34d399" stroke-width="3"/><path d="M255.0 92.0 L243.0 98.0 L243.0 86.0 Z" fill="#34d399"/><text x="200" y="80" fill="#34d399" font-size="15" text-anchor="middle">request</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M144 92 L252 92"/></circle><path d="M256 130 L148 130" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M145.0 130.0 L157.0 124.0 L157.0 136.0 Z" fill="#fb8b8b"/><text x="200" y="156" fill="#fb8b8b" font-size="15" text-anchor="middle">reply</text><path d="M192 122l16 16M208 122l-16 16" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><rect x="110" y="14" width="180" height="36" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="38.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">hub</text><text x="200" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">no route, no conversation</text></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Three designs, three strengths"
+como = "Option cards. The recommended one fits the bank's case, not every case."
+alt = "Three options: hub with tables, recommended; pairwise peering; managed hub"
+spec = '''{"type": "options", "title": "", "represents": "hub", "options": [{"title": "Hub with tables", "points": ["Segments by table", "You run the routes"], "recommended": true}, {"title": "Pairwise peering", "points": ["Few networks", "Grows in pairs"]}, {"title": "Managed hub", "points": ["Many branches", "Less fine control"]}]}'''

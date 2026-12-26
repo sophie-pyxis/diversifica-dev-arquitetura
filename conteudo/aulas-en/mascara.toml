@@ -1,0 +1,166 @@
+minutos = 16
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "A row filter decides which records a person sees. A column mask decides how a sensitive value appears. There is a single table, and the answer changes with who is asking."
+imagine = """
+A letter envelope has a small clear window. The postal worker reads the name and address, which is all they need to deliver it. The whole letter is inside, but the window does not show the rest.
+
+The filter chooses which envelopes go into each worker's bag. The mask is the shape of the window.
+"""
+preparo = '''
+CREATE TABLE customers (name VARCHAR, region VARCHAR, document VARCHAR);
+INSERT INTO customers VALUES
+  ('Aline', 'south', 'FICT-0011'), ('Bento', 'north', 'FICT-0022'), ('Caio', 'south', 'FICT-0033');
+CREATE TABLE permissions (person VARCHAR, region VARCHAR, sees_document BOOLEAN);
+INSERT INTO permissions VALUES
+  ('nina', 'south', false), ('omar', 'south', true), ('omar', 'north', true);
+'''
+
+[preveja]
+intro = "DuckDB has no users and no policies. Here the variable `who_asks` plays the connected person, and a view plays the filter and the mask. It is a model: anyone with access to the original table could go around it. The documents are fictional."
+codigo = '''
+SET VARIABLE who_asks = 'nina';
+
+CREATE VIEW visible_customers AS
+SELECT c.name,
+       CASE WHEN p.sees_document THEN c.document
+            ELSE '***' || right(c.document, 2) END AS document
+FROM customers AS c
+JOIN permissions AS p ON p.region = c.region
+WHERE p.person = getvariable('who_asks');
+
+SELECT * FROM visible_customers ORDER BY name;
+'''
+pergunta = "Nina serves the south and does not see documents. How many rows appear, and how does Aline's document come out: 3 rows and `FICT-0011`; 2 rows and `***11`; or 2 rows and blank?"
+resposta = "Two rows, with `***11` and `***33`. The filter removed Bento, who is in the north. The mask left the last two characters, which help with a check over the phone without exposing the rest."
+
+[rodar]
+intro = "Notice that the final query does not mention Nina, region or mask. The person querying does not need to know the rule, and cannot forget it either."
+
+[[linhas]]
+n = 1
+faz = "Says who is asking."
+porque = "In the product, the identity comes from the login, and nobody types it."
+[[linhas]]
+n = 3
+faz = "Starts the view that people will use."
+porque = "The rule stays next to the data, not in each dashboard."
+[[linhas]]
+n = 4
+faz = "Shows the name unchanged."
+porque = "Nina needs it to serve the customer."
+[[linhas]]
+n = 5
+faz = "Shows the whole document to those allowed to see it."
+porque = "The decision depends on the person's permission."
+[[linhas]]
+n = 6
+faz = "For the others, it shows only the ending."
+porque = "This is the **column mask**. The stored value does not change."
+[[linhas]]
+n = 7
+faz = "Reads the original table."
+porque = "There is no copy for each profile."
+[[linhas]]
+n = 8
+faz = "Links each customer to whoever serves that region."
+porque = "The permission is data, and can change without altering the view."
+[[linhas]]
+n = 9
+faz = "Keeps only the rows of the connected person."
+porque = "This is the **row filter**. Anyone with no registered permission sees nothing."
+[[linhas]]
+n = 11
+faz = "Queries it like any table."
+porque = "The answer already comes with the minimum for this person."
+
+[quebre]
+intro = "Another team wrote the filter with an exception “to be safe”: if the allowed region is missing, let it through. A new person joined and nobody registered their region."
+codigo = '''
+SELECT name, document
+FROM customers
+WHERE coalesce(region = getvariable('allowed_region'), true)
+ORDER BY name;
+'''
+ler = "All three customers appeared, with the whole document. The variable does not exist, so the comparison gives `NULL`, and `coalesce` turned `NULL` into true. The filter failed **open**."
+conserto = '''
+SELECT name, document
+FROM customers
+WHERE coalesce(region = getvariable('allowed_region'), false)
+ORDER BY name;
+'''
+porque = "When in doubt, refuse. A person with no data complains within an hour; a leak can go unnoticed for months. The Databricks documentation shows a similar case: a parameter of the wrong type becomes `NULL`, with ANSI mode off, and the filter returns every row."
+
+[agora]
+pedido = "A rule per table does not keep up with hundreds of tables. The way out is to tag the columns and apply one policy per **tag**. But the policy only sees what has been tagged. Given the list of columns, find those that are named like personal data and have no tag."
+dica = "Use `IS NULL` for the tag and `regexp_matches` for the name. The name is a clue, not proof."
+solucao = '''
+CREATE TABLE columns_list (table_name VARCHAR, column_name VARCHAR, tag VARCHAR);
+INSERT INTO columns_list VALUES
+  ('customers', 'document', 'personal'), ('customers', 'region', NULL),
+  ('contracts', 'guarantor_document', NULL), ('contacts', 'email', NULL);
+SELECT table_name, column_name
+FROM columns_list
+WHERE tag IS NULL AND regexp_matches(column_name, 'document|email|phone')
+ORDER BY table_name;
+'''
+explica = "Two columns are open and no policy complains. In the product, this is called attribute-based control: a column tag has to be set on the column itself, because it is not inherited from the table. A column called `notes` can hold a phone number too, so searching by name is only the start."
+
+[lembrar]
+resumo = "The filter chooses rows, the mask changes what is seen, and when in doubt the rule refuses."
+[[lembrar.perguntas]]
+p = "Does the mask change the stored data?"
+r = "No. It changes only what the query returns to that person. Anyone with access to the file by another route would see the whole value."
+[[lembrar.perguntas]]
+p = "When is a policy by tag better than a rule on each table?"
+r = "When the same rule applies to many tables. A policy on the catalogue also reaches a table created tomorrow, as long as the column gets the tag."
+[[lembrar.perguntas]]
+p = "Does masking the document make the data anonymous?"
+r = "No. Name, region and the end of the document can still point to a person. It is still personal data."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: row filters and column masks, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/"
+apoia = "What each one does, one mask per column, the limits and the example of the wrong type."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: core concepts of attribute-based access control, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts"
+apoia = "Policies tied to tags, and column tags that are not inherited."
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018 (LGPD), article 6, Brazil's data protection law, in Portuguese"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "The principle of necessity: process the minimum needed for the purpose."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rizvi, Mendelzon, Sudarshan and Roy (2004), Extending query rewriting techniques for fine-grained access control"
+url = "https://doi.org/10.1145/1007568.1007631"
+apoia = "Research on fine-grained access control inside the database itself, by rewriting queries. DOI 10.1145/1007568.1007631."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "The letter is whole; the window shows what is needed"
+como = "Illustration. The envelope window shows the name and the end of the document."
+alt = "Envelope with a stamp and a clear window that reads Aline and three asterisks followed by 11"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="40" y="30" width="320" height="176" rx="6" fill="#f3ead2"/><path d="M40 34L200 120L360 34" fill="none" stroke="#cbb98a" stroke-width="3"/><rect x="300" y="42" width="46" height="54" fill="#f472b6"/><rect x="306" y="48" width="34" height="42" fill="#6aaeff"/><circle cx="323" cy="66" r="9" fill="#facc15"/><rect x="66" y="112" width="190" height="74" rx="8" fill="#fff" stroke="#6aaeff" stroke-width="4"/><text x="84" y="142" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">Aline</text><text x="84" y="170" fill="#1d2630" font-size="20" text-anchor="start">***11</text><path class="move" d="M150 164h84" stroke="#a9b7c6" stroke-width="12"/></svg>
+'''
+[[visuais]]
+id = "duasvisoes"
+secao = "linhas"
+titulo = "One table, two answers"
+como = "The full table is at the top. Below is what Nina and Omar get from the same query."
+alt = "The table with Aline, Bento and Caio feeds two answers: Nina sees Aline and Caio with a masked document; Omar sees all three with the whole document"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="90" y="10" width="220" height="104" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="38" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="176" y="38" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0011</text><text x="110" y="66" fill="#e6edf3" font-size="15" text-anchor="start">Bento</text><text x="176" y="66" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0022</text><text x="110" y="94" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="176" y="94" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0033</text><path d="M140 114L92 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M92 160L95.79 148.1L104.1 156.7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 114L92 160"/></circle><path d="M260 114L308 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M308 160L295.9 156.7L304.2 148.1z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 114L308 160"/></circle><text x="92" y="184" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">Nina</text><text x="308" y="184" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">Omar</text><rect x="8" y="196" width="170" height="120" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="28" y="226" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="94" y="226" fill="#f472b6" font-size="15" text-anchor="start">***11</text><text x="28" y="254" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="94" y="254" fill="#f472b6" font-size="15" text-anchor="start">***33</text><rect x="206" y="196" width="186" height="120" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="222" y="226" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="288" y="226" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0011</text><text x="222" y="254" fill="#e6edf3" font-size="15" text-anchor="start">Bento</text><text x="288" y="254" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0022</text><text x="222" y="282" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="288" y="282" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0033</text></svg>
+'''
+[[visuais]]
+id = "escala"
+secao = "agora"
+titulo = "The tag carries the rule to the column"
+como = "Steps, from left to right. If the first one fails, the others do not happen."
+alt = "Three steps: tag the column, the policy finds the tag and the mask is applied"
+spec = '''{"type":"chevrons","title":"","represents":"policy by tag","steps":[{"label":"Tag","sub":"each column"},{"label":"Match","sub":"the policy looks"},{"label":"Mask","sub":"in the query"}]}'''

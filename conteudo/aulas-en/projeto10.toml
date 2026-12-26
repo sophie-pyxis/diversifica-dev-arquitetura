@@ -1,0 +1,202 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The project brings the level together: a change goes from request to production through an isolated account, capacity in place, release by cells and proof of recovery. Every step has a number."
+imagine = """
+A town opens a new bus route. Before the first passenger, someone measures the streets, buys spare buses and drives the route empty. Then a single bus runs for a week. Only then does the whole route start.
+
+Nobody calls that red tape when the bus breaks down on the first hill and the spare is already there.
+"""
+
+[preveja]
+intro = """
+**The case.** Alameda Bank is fictional and is about to release its instant payments platform, on Pix, Brazil's instant payment system. Peak of 3,000 per second, 20 cells, three zones, an RTO of 20 minutes and at most 0.5% errors. All the numbers are made up.
+
+The code simulates releasing a version, cell by cell.
+"""
+codigo = '''
+peak, zones, cells, limit = 3000, 3, 20, 0.5
+print("Capacity per zone:", peak // (zones - 1))
+path = 0.9999 * 0.99999 * 0.9995
+print(f"Availability: {path:.3%}")
+
+live = 0
+for wave, error in [(1, 0.1), (3, 2.4), (10, 0.1), (20, 0.1)]:
+    if error > limit:
+        print(f"Roll back: {error}% errors with {wave} cells")
+        break
+    live = wave
+print(f"New version in {live} of {cells} cells")
+'''
+pergunta = "The second wave shows 2.4% errors. In how many cells does the new version end up: 1, 3 or 20?"
+resposta = "One. The wave of 3 cells failed and went back to the previous one. Only 3 of the 20, or 15% of customers, ever saw the fault."
+
+[rodar]
+intro = "Step forward to the `break` and look at `live`: it keeps the last good wave."
+
+[[linhas]]
+n = 1
+faz = "Keeps the four numbers from the request."
+porque = "Without them, there is no way to say whether the design delivers."
+[[linhas]]
+n = 2
+faz = "Works out the capacity for losing a zone."
+porque = "1,500 per zone, already on. Nobody creates machines in the middle of a failure."
+[[linhas]]
+n = 3
+faz = "Multiplies entry point, service and database."
+porque = "They are parts in series, assumed independent."
+[[linhas]]
+n = 4
+faz = "Shows the availability of the path."
+porque = "99.939%: the database accounts for almost all of the loss."
+[[linhas]]
+n = 6
+faz = "Starts with no cell on the new version."
+porque = "The old version serves everyone."
+[[linhas]]
+n = 7
+faz = "Goes through the waves with the measured error."
+porque = "Here the error is made up. In production it comes from monitoring."
+[[linhas]]
+n = 8
+faz = "Compares with the agreed limit."
+porque = "The limit was written before the release."
+[[linhas]]
+n = 9
+faz = "Records the reason for rolling back."
+porque = "It is the first line of the investigation."
+[[linhas]]
+n = 10
+faz = "Stops the release."
+porque = "The other 17 cells never received the fault."
+[[linhas]]
+n = 11
+faz = "Keeps the last approved wave."
+porque = "This is where the traffic returns to."
+[[linhas]]
+n = 12
+faz = "Shows where the version ended up."
+porque = "One cell on the new version helps find the cause with few people affected."
+
+[arquitetura]
+decisao = "Alameda Bank releases the platform in its own account, with no route to the other networks and a single entry through an endpoint. Three zones with 1,500 per second each, 20 cells, release in waves and warm standby. The price is a duplicated foundation, 50% more capacity and a failure test every six months."
+validade = "Review it if the peak passes 3,000, if the test measures more than 20 minutes, if the rule changes or if the choice of second region moves abroad. And set a date: six months after release, with measured numbers in place of the estimates."
+[[arquitetura.opcoes]]
+nome = "Own account, cells and warm standby"
+ganha = "Isolates Pix, limits the reach of a fault and recovers in 17 minutes, by estimate."
+custa = "Extra foundation and capacity, every month."
+motivo = "Chosen: it meets the four numbers in the request."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A subnet in the existing payments account"
+ganha = "Ready in days."
+custa = "Shares account, limits, administration and routes with other systems."
+motivo = "Rejected: it is not a separate environment."
+[[arquitetura.opcoes]]
+nome = "Active-active in two regions"
+ganha = "Least time down."
+custa = "Double the cost and balance writes in two places."
+motivo = "Rejected: the RTO requested is 20 minutes, not zero."
+
+[quebre]
+intro = "To save time, the team connected the Pix network to the shared hub, “only until the account is ready”. The program follows the routes and lists who can reach Pix."
+codigo = '''
+import networkx as nx
+
+routes = nx.DiGraph([("reports", "hub"), ("billing", "hub"), ("hub", "pix"), ("entry", "pix")])
+reaches_pix = sorted(nx.ancestors(routes, "pix"))
+print("Can reach Pix:", reaches_pix)
+print("Breaking the rule:", [source for source in reaches_pix if source != "entry"])
+'''
+ler = """
+Reports and billing can reach the environment that signs payments. No machine broke, and every functional test passes.
+
+Article 3-A of Resolution CMN 4.893, added in December 2025, asks for Pix to be physically and logically isolated from the institution's other systems, with a dedicated, separate instance when contracted cloud services are used. What that requires in your case, including what counts as “physical”, is a conversation with compliance.
+"""
+conserto = '''
+import networkx as nx
+
+routes = nx.DiGraph([("reports", "hub"), ("billing", "hub"), ("entry", "pix")])
+reaches_pix = sorted(nx.ancestors(routes, "pix"))
+print("Can reach Pix:", reaches_pix)
+assert reaches_pix == ["entry"], reaches_pix
+print("Breaking the rule:", [])
+'''
+porque = "Pix leaves the hub and gets its own account. Other systems talk only to the published entry point, an endpoint service. The `assert` stays in the pipeline: any new route that reaches Pix blocks the release."
+
+[agora]
+pedido = """
+Close the dossier with four sums. **1)** Hours down per year, with the path at 99.939%. **2)** Total capacity in the three zones. **3)** Cost per transaction: 400 thousand a month, plus 45% for warm standby, for 200 million transactions. **4)** Minutes to recover in another region: notice 5, decide 5, scale 4 and check 3. Does it meet the RTO of 20?
+
+Then write half a page: the decision, what you rejected and when to review.
+"""
+dica = "A year has 8,760 hours. Keep each result in a dictionary and show them all at the end."
+solucao = '''
+path = 0.9999 * 0.99999 * 0.9995
+steps = {"notice": 5, "decide": 5, "scale": 4, "check": 3}
+dossier = {
+    "hours down a year": round((1 - path) * 8760, 1),
+    "total capacity": 3000 // 2 * 3,
+    "cost per transaction": 400_000 * 1.45 / 200_000_000,
+    "minutes to recover": sum(steps.values()),
+}
+for item, value in dossier.items():
+    print(f"{item}: {value}")
+print("meets:", dossier["minutes to recover"] <= 20)
+'''
+explica = "5.3 hours, 4,500 per second, 0.0029 per transaction and 17 minutes. Two warnings for your text: 17 is an estimate until a test measures it, and the 5.3 hours assume independent failures. If the second region is outside Brazil, add the residency analysis and the article 16 lead time to the plan."
+
+[lembrar]
+resumo = "Classify, isolate, reserve capacity, release gradually and prove the recovery."
+[[lembrar.perguntas]]
+p = "Which link in the path deserves the next investment?"
+r = "The database, at 99.95%. It accounts for almost all of the loss."
+[[lembrar.perguntas]]
+p = "Why release by cells if there are already three zones?"
+r = "Zones protect against losing a building. A bad release hits all of them at the same time."
+[[lembrar.perguntas]]
+p = "You have two minutes with the board. What do you show?"
+r = "The four numbers in the dossier, the most expensive rejected option and the review date."
+[[lembrar.perguntas]]
+p = "What does this simulation leave out?"
+r = "Real networks, queues, data changes between versions, the connection to the Pix network, certification and tired people at 3 am."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolution CMN 4.893/2021, as amended by Resolution CMN 5.274/2025 (in Portuguese)"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Article 3-A, on the Pix environment, and article 16, on services abroad. Read on 26 December 2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Savor and others (2016), Continuous deployment at Facebook and OANDA"
+url = "https://doi.org/10.1145/2889160.2889223"
+apoia = "Releasing small, frequent changes without losing quality, in two companies, one of them financial. DOI 10.1145/2889160.2889223."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What is a cell-based architecture"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
+apoia = "Applying a change gradually, one part at a time."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Plan for Disaster Recovery"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+apoia = "Recovery objectives that only count after the test."
+
+[[visuais]]
+id = "linha"
+secao = "imagine"
+titulo = "First empty, then one, then all"
+como = "Illustration. The bus passes three stops. At each one, more people are served."
+alt = "Bus climbing a street with three stops: empty trial run, 1 bus and all"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 216L400 120V260H0z" fill="#26303c"/><path d="M0 238L400 142" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20 14"/><rect x="64" y="112" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="5.0" y="88" width="122" height="30" rx="7" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="66" y="109" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">empty trial run</text><rect x="212" y="77" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="172.0" y="53" width="84" height="30" rx="7" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="214" y="74" fill="#facc15" font-size="15" text-anchor="middle" font-weight="700">1 bus</text><rect x="348" y="44" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="317.0" y="20" width="66" height="30" rx="7" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><text x="350" y="41" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">all</text><g class="move"><g transform="rotate(-13.5 40 200)"><rect x="4" y="182" width="84" height="36" rx="7" fill="#34d399"/><rect x="12" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="33" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="54" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="24" cy="219" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="68" cy="219" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/></g><animateTransform attributeName="transform" type="translate" values="0 0;150 -36;150 -36;290 -70;290 -70;0 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "passos"
+secao = "lembrar"
+titulo = "From request to production, in six steps"
+como = "Follow the arrows. Each box opens only when the previous one has a number."
+alt = "Six steps: classify, foundation, isolate, release, prove and review"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="14" y="28" width="114" height="72" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="71.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Classify</text><text x="71.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">tier, rule</text><rect x="143" y="28" width="114" height="72" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Foundation</text><text x="200.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">own account</text><rect x="272" y="28" width="114" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5"/><text x="329.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Isolate</text><text x="329.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">zero routes</text><rect x="272" y="158" width="114" height="72" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="329.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Release</text><text x="329.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">cell by cell</text><rect x="143" y="158" width="114" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="200.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Prove</text><text x="200.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">failure test</text><rect x="14" y="158" width="114" height="72" rx="9" fill="#33244d" stroke="#c084fc" stroke-width="2.5"/><text x="71.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Review</text><text x="71.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">cost, exit</text><path d="M130 64 L137 64" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M140.0 64.0 L128.0 70.0 L128.0 58.0 Z" fill="#a9b7c6"/><path d="M259 64 L266 64" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M269.0 64.0 L257.0 70.0 L257.0 58.0 Z" fill="#a9b7c6"/><path d="M329 104 L329 150" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M329.0 153.0 L323.0 141.0 L335.0 141.0 Z" fill="#a9b7c6"/><path d="M270 194 L263 194" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M260.0 194.0 L272.0 188.0 L272.0 200.0 Z" fill="#a9b7c6"/><path d="M141 194 L134 194" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M131.0 194.0 L143.0 188.0 L143.0 200.0 Z" fill="#a9b7c6"/><path d="M71 154 L71 108" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M71.0 105.0 L77.0 117.0 L65.0 117.0 Z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M329 102 L329 156"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M71 156 L71 102"/></circle></svg>
+'''

@@ -1,0 +1,180 @@
+minutos = 16
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Two audit questions have different records. Lineage answers where a piece of data came from. The audit log answers who opened it. Together, and kept for the right length of time, they become evidence."
+imagine = """
+A museum keeps two books about each painting. One tells its provenance: who painted it, who bought it, whose hands it passed through. The other is the store room log: who went in, and on which day.
+
+If a doubt arises about the origin, the visitor log is no help. If a frame goes missing, the provenance is no help. And a book that someone threw away last year helps nobody.
+"""
+preparo = '''
+CREATE TABLE lineage (source VARCHAR, source_column VARCHAR, target VARCHAR, target_column VARCHAR);
+INSERT INTO lineage VALUES
+  ('register', 'income', 'profile', 'band'),
+  ('register', 'city', 'profile', 'region'),
+  ('profile', 'region', 'map', 'region');
+CREATE TABLE audit (day DATE, who VARCHAR, table_name VARCHAR);
+INSERT INTO audit VALUES
+  ('2025-01-10', 'lia', 'register'),
+  ('2026-12-01', 'davi', 'profile'),
+  ('2026-12-02', 'davi', 'profile'),
+  ('2026-12-03', 'rute', 'map'),
+  ('2026-12-04', 'job_map', 'profile');
+'''
+
+[preveja]
+intro = "The two tables in the set-up imitate, much reduced, the lineage and audit system tables in Databricks. The data is invented. The auditor asks: “who opened a table made from people's **income**?”."
+codigo = '''
+WITH made_from_income AS (
+    SELECT DISTINCT target
+    FROM lineage
+    WHERE source_column = 'income'
+)
+SELECT a.who, count(*) AS times
+FROM audit AS a
+JOIN made_from_income AS m ON m.target = a.table_name
+GROUP BY a.who
+ORDER BY a.who;
+'''
+pergunta = "The `map` comes from the `profile`, and the `profile` uses income. Who appears: only `davi`; `davi` and `job_map`; or `rute` as well?"
+resposta = "`davi` and `job_map` appear. `rute` opened the map, which uses the region only. Lineage by **column** separates the two cases. By table, `rute` would seem to have seen something derived from income."
+
+[rodar]
+intro = "Look at the first step. It turns a sensitive column into a list of tables. Only then does the record of who read come in."
+
+[[linhas]]
+n = 1
+faz = "Names the first step."
+porque = "It answers “where did it come from”, the lineage question."
+[[linhas]]
+n = 2
+faz = "Takes each target table only once."
+porque = "If two columns of the same table came from income, the join would count each read twice."
+[[linhas]]
+n = 3
+faz = "Reads the lineage table."
+porque = "Each row links a source column to a target column."
+[[linhas]]
+n = 4
+faz = "Keeps only what came from the `income` column."
+porque = "The request is about one piece of data, not a whole table."
+[[linhas]]
+n = 6
+faz = "Counts the reads per identity."
+porque = "An identity can be a person or a program. Both matter."
+[[linhas]]
+n = 7
+faz = "Reads the audit log."
+porque = "Here is the second question: who opened it."
+[[linhas]]
+n = 8
+faz = "Joins the two records on the table name."
+porque = "Neither of them answers on its own."
+[[linhas]]
+n = 9
+faz = "Groups by identity."
+porque = "Davi read twice and should appear on one line."
+[[linhas]]
+n = 10
+faz = "Sorts by name."
+porque = "An audit report has to come out the same every time."
+
+[quebre]
+intro = "In December 2026, the auditor asks who opened the `register` in January 2025. The query uses only the window the system still keeps. In the product, the default period for this table is 395 days."
+codigo = '''
+WITH still_kept AS (
+    SELECT * FROM audit
+    WHERE day > DATE '2026-12-26' - 395
+)
+SELECT count(*) AS reads
+FROM still_kept
+WHERE table_name = 'register' AND year(day) = 2025;
+'''
+ler = "The result is zero, with no error. It is tempting to write “nobody read it”. The right answer is “the record no longer exists”: Lia's read, on 10 January 2025, fell out of the window."
+conserto = '''
+CREATE TABLE own_copy AS SELECT * FROM audit;
+SELECT count(*) AS reads, min(who) AS who
+FROM own_copy
+WHERE table_name = 'register' AND year(day) = 2025;
+'''
+porque = "Copy the log to storage of your own, every day, before it expires. You can also change the period in the account, between 30 and 3,650 days, according to the page of 23 December 2026. The rules that apply to the company set the period, not the product default."
+
+[agora]
+pedido = "Now walk forwards. The `city` column of the `register` will change format. Show the affected columns in two steps: those that come straight from it and those that come from them."
+dica = "Join the lineage table to itself. The target of the first, table **and** column, is the source of the second. Put the two steps together with `UNION ALL`."
+solucao = '''
+WITH step1 AS (
+    SELECT target, target_column
+    FROM lineage
+    WHERE source = 'register' AND source_column = 'city'
+),
+step2 AS (
+    SELECT l.target, l.target_column
+    FROM lineage AS l
+    JOIN step1 AS s ON l.source = s.target AND l.source_column = s.target_column
+)
+SELECT 1 AS step, * FROM step1
+UNION ALL
+SELECT 2, * FROM step2
+ORDER BY step;
+'''
+explica = "The change reaches the profile and the map. Tell both owners first. Real lineage does not see everything: queries run outside the platform and tables that are not registered in the catalogue do not appear. No arrow does not prove no use."
+
+[lembrar]
+resumo = "Lineage says where it came from; the audit log says who opened it; the retention period decides whether proof still exists."
+[[lembrar.perguntas]]
+p = "What does lineage by column answer that lineage by table does not?"
+r = "Whether a specific piece of data, such as income, reached a report. By table, you only know that the two tables are connected."
+[[lembrar.perguntas]]
+p = "The audit query returned zero rows. What must you check before concluding?"
+r = "Whether the period is still kept, and whether the region and the kind of access are covered by the log."
+[[lembrar.perguntas]]
+p = "Does lineage prove that a number is right?"
+r = "No. It proves the path of the data. The meaning of the number comes from the definition agreed with its owner, and its accuracy comes from tests and reconciliation."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: system tables, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/admin/system-tables/"
+apoia = "The 395-day period for audit and lineage, adjustable from 30 to 3,650 days. The audit table is shown as a public preview."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: lineage in Unity Catalog, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "Automatic capture down to the column, and the conditions for it to happen."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buneman, Khanna and Wang-Chiew (2001), Why and Where: A Characterization of Data Provenance"
+url = "https://doi.org/10.1007/3-540-44503-X_20"
+apoia = "The study that separates two provenance questions: why a piece of data is in the result and where it was copied from. DOI 10.1007/3-540-44503-X_20."
+[[fontes]]
+tipo = "norma"
+texto = "Kent and Souppaya (2006), Guide to computer security log management, NIST SP 800-92"
+url = "https://doi.org/10.6028/NIST.SP.800-92"
+apoia = "General guidance on managing security logs, including how they are kept. DOI 10.6028/NIST.SP.800-92."
+
+[[visuais]]
+id = "cadernos"
+secao = "imagine"
+titulo = "Two books, two questions"
+como = "Illustration. The book on the left tells where the painting came from. The one on the right tells who came in to see it."
+alt = "A painting on the wall between two books: provenance, with a sequence of owners, and visits, with names and days"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="146" y="44" width="108" height="96" rx="4" fill="#8a5a35"/><rect x="156" y="54" width="88" height="76" fill="#6aaeff"/><circle cx="222" cy="74" r="10" fill="#facc15"/><path d="M156 130V112l24-24 20 20 14-12 30 28v6z" fill="#34d399"/><path d="M200 44V22" stroke="#a9b7c6" stroke-width="2"/><circle cx="200" cy="20" r="4" fill="#a9b7c6"/><rect x="14" y="70" width="112" height="140" rx="6" fill="#f3ead2"/><path d="M32 70v140" stroke="#c084fc" stroke-width="3"/><text x="78" y="94" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">origin</text><text x="40" y="122" fill="#1d2630" font-size="15" text-anchor="start">studio</text><text x="40" y="148" fill="#1d2630" font-size="15" text-anchor="start">market</text><text x="40" y="174" fill="#1d2630" font-size="15" text-anchor="start">donation</text><rect x="274" y="70" width="112" height="140" rx="6" fill="#f3ead2"/><path d="M292 70v140" stroke="#f472b6" stroke-width="3"/><text x="338" y="94" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">visits</text><text x="300" y="122" fill="#1d2630" font-size="15" text-anchor="start">Lia, 10</text><text x="300" y="148" fill="#1d2630" font-size="15" text-anchor="start">Davi, 12</text><text x="300" y="174" fill="#1d2630" font-size="15" text-anchor="start">Rute, 15</text><path d="M200 164L200 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 142L206 153L194 153z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 164L200 142"/></circle><text x="200" y="186" fill="#e6edf3" font-size="15" text-anchor="middle">one painting</text><text x="70" y="232" fill="#c084fc" font-size="15" text-anchor="middle">where from</text><text x="330" y="232" fill="#f472b6" font-size="15" text-anchor="middle">who opened</text></svg>
+'''
+[[visuais]]
+id = "colunas"
+secao = "linhas"
+titulo = "Income stops at the profile; only the city reaches the map"
+como = "Follow each line from left to right. The pink line is income. The blue line is the city."
+alt = "In the register, income becomes band in the profile and ends there. City becomes region in the profile and then region in the map"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="8" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="62" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">register</text><rect x="146" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">profile</text><rect x="284" y="40" width="108" height="150" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="338" y="30" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">map</text><rect x="18" y="60" width="88" height="44" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="62" y="88" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">income</text><rect x="18" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="62" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">city</text><rect x="156" y="60" width="88" height="44" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="200" y="88" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">band</text><rect x="156" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">region</text><rect x="294" y="126" width="88" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="338" y="154" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">region</text><path d="M106 82L154 82" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M154 82L143 88L143 76z" fill="#f472b6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M106 82L154 82"/></circle><path d="M106 148L154 148" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M154 148L143 154L143 142z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M106 148L154 148"/></circle><path d="M244 148L292 148" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M292 148L281 154L281 142z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M244 148L292 148"/></circle><path d="M252 70v24" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "janela"
+secao = "quebre"
+titulo = "What has left the window can no longer be proved"
+como = "Bars. The first is the age, in days, of the read the auditor is looking for. The second is the default period of the table."
+alt = "Bar chart: the read in question is 715 days old and the default window keeps 395 days"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"days up to 26 December 2026","x":["Age of the read","Default window"],"series":[{"name":"Days","values":[715,395]}]}'''

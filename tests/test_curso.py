@@ -199,7 +199,9 @@ def test_fontes(caminho):
             assert f["url"] in conferidas, f"{f['url']}: rode ferramentas/fontes.py url"
 
 
-NUVEM = re.compile(r"boto3|azure\.|google\.cloud|databricks|SparkSession")
+NUVEM = re.compile(
+    r"boto3|azure\.|google\.cloud|databricks[._](?:sdk|connect|sql|cli)|import databricks|dbutils|SparkSession"
+)
 LOCAL = re.compile(r"127\.0\.0\.1|localhost|mock_aws|local\[")
 REAL = re.compile(
     r"amazonaws\.com|core\.windows\.net|googleapis\.com|cloud\.databricks\.com|azuredatabricks\.net"

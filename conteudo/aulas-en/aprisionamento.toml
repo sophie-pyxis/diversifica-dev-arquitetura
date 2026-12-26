@@ -1,0 +1,190 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Keeping data in an open format loosens one layer, not all of them. Dependence also lives in the code, the catalogue and the contract. Measure the effort of leaving layer by layer."
+imagine = """
+You are moving house. The boxes of books can go anywhere. The wardrobe was built to fit that wall. The list of who has a key is in the caretaker's head. And the lease charges a penalty for another eight months.
+
+Looking only at the boxes and saying “I can leave whenever I want” leaves out almost the whole move.
+"""
+
+[preveja]
+intro = "A fictional company wants to know how much work it would take to change platform. Each row has the layer, the kind of asset, the quantity and the days of work per unit. **The days are invented**: in real life, you measure them in a rehearsal."
+codigo = '''
+assets = [
+    ("format", "open table", 400, 0.1),
+    ("code", "ordinary SQL", 80, 1),
+    ("code", "platform-specific function", 40, 4),
+    ("catalogue", "exported permission", 200, 0.1),
+    ("catalogue", "permission only on screen", 50, 0.6),
+]
+days = {}
+for layer, _, how_many, per_unit in assets:
+    days[layer] = days.get(layer, 0) + how_many * per_unit
+total = sum(days.values())
+for layer, value in days.items():
+    print(f"{layer}: {value:.0f} days ({value / total:.0%})")
+'''
+pergunta = "There are 400 tables and only 120 programs. Which layer weighs most when leaving: format, code or catalogue?"
+resposta = "The code, with 240 days out of 330, or 73%. The 400 tables add up to 40 days, because the open format leaves little to do for each one. The platform-specific functions are the most expensive item."
+
+[rodar]
+intro = "Compare the quantity with the result. The most numerous item is not the one that holds you most."
+
+[[linhas]]
+n = 1
+faz = "Starts the inventory."
+porque = "Without an inventory, the talk about dependence stays at opinion."
+[[linhas]]
+n = 2
+faz = "Counts the tables in an open format."
+porque = "There is still work: checking that the other engine reads every feature in use."
+[[linhas]]
+n = 3
+faz = "Counts the programs in ordinary SQL."
+porque = "They move to another engine with adjustments and tests."
+[[linhas]]
+n = 4
+faz = "Counts those that use functions of that platform only."
+porque = "They have to be rewritten, not only moved."
+[[linhas]]
+n = 5
+faz = "Counts the permissions kept in a file."
+porque = "A program can translate them for the next catalogue."
+[[linhas]]
+n = 6
+faz = "Counts the ones someone created by clicking."
+porque = "Each one has to be found, understood and redone."
+[[linhas]]
+n = 8
+faz = "Prepares the sum by layer."
+porque = "The decision is about where to act first."
+[[linhas]]
+n = 9
+faz = "Goes through each row of the inventory."
+porque = "The name of the asset is not in the sum, hence the `_`."
+[[linhas]]
+n = 10
+faz = "Accumulates the days of the layer."
+porque = "Code and catalogue appear twice each."
+[[linhas]]
+n = 11
+faz = "Adds everything up."
+porque = "It is the size of the exit in days of work."
+[[linhas]]
+n = 12
+faz = "Goes through each layer."
+porque = "The order follows the inventory."
+[[linhas]]
+n = 13
+faz = "Shows days and percentage."
+porque = "The contract stayed out of this sum: penalty and notice are measured in money and months."
+
+[arquitetura]
+decisao = "The company accepts the dependence that remains and sets a ceiling: leaving must not take more than 200 days of work. To get there, it rewrites in ordinary SQL the platform-specific functions that bring no measured gain, and keeps every permission in a file. The price is giving up some shortcuts of the product."
+validade = "Review it once a year, with an exit rehearsal of one small domain, and whenever the inventory grows by 20%. If a platform-specific function saves more than it would cost to rewrite, it can stay, with the reason written down."
+[[arquitetura.opcoes]]
+nome = "Measured dependence, with a ceiling"
+ganha = "Uses what is good in the product and knows what leaving costs."
+custa = "An inventory to maintain and one rehearsal a year."
+motivo = "Chosen: it swaps an unknown risk for a number that is tracked."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Nothing platform-specific"
+ganha = "The cheapest possible exit."
+custa = "Pays for the product and rebuilds by hand what it already does."
+motivo = "Turned down: the cost is certain and daily, to avoid a move that may never happen."
+[[arquitetura.opcoes]]
+nome = "Trust the open format"
+ganha = "No work now."
+custa = "Finding out the size of the exit on the day you leave."
+motivo = "Turned down: in the lesson's sums, the format explains 12% of the effort."
+
+[quebre]
+intro = "Even the open format has small print. The table uses two features, and the other engine knows only one of them. The model repeats the rule of the Delta protocol: when in doubt, the reader must refuse."
+codigo = '''
+table_features = ["columnMapping", "deletionVectors"]
+other_engine_knows = ["columnMapping"]
+missing = [f for f in table_features if f not in other_engine_knows]
+if missing:
+    raise RuntimeError(f"cannot read: unknown feature {missing}")
+print("Reading allowed")
+'''
+ler = "The engine refused because of `deletionVectors`, the feature that marks deleted rows without rewriting the file. The refusal is good news: a reader that ignored the feature would show rows that have already been deleted."
+conserto = '''
+table_features = ["columnMapping"]
+other_engine_knows = ["columnMapping"]
+missing = [f for f in table_features if f not in other_engine_knows]
+if missing:
+    raise RuntimeError(f"cannot read: unknown feature {missing}")
+print("Reading allowed")
+'''
+porque = "Agree on which features the shared tables may use, and test with the second engine before switching on a new one. Switching off has a cost: here, deleting goes back to rewriting files. “Open format” means the rule is public, not that every engine implements all of it."
+
+[agora]
+pedido = "Do a real exit rehearsal, in miniature. Write a Delta table with `deltalake`, in two commits. Then read it with another engine, DuckDB, using only the files the log lists. Compare the count and the sum on both sides."
+dica = "`DeltaTable(path).file_uris()` returns the files of the current version. DuckDB's `read_parquet` accepts a list."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/balances"
+write_deltalake(path, pa.table({"account": [1, 2], "balance": [100, 250]}))
+write_deltalake(path, pa.table({"account": [3], "balance": [50]}), mode="append")
+files = DeltaTable(path).file_uris()
+source = DeltaTable(path).to_pyarrow_table(engine="datafusion")
+side_a = (source.num_rows, sum(source["balance"].to_pylist()))
+side_b = duckdb.sql(f"SELECT count(*), sum(balance) FROM read_parquet({files})").fetchall()[0]
+print(side_a, side_b, "equal" if side_a == side_b else "different")
+'''
+explica = "Both sides give 3 rows and 400. The data got out without the original engine. Notice what did not come along: permissions, lineage, schedule and the code that produces the table. A complete rehearsal includes those parts. Reading the files directly works only for plain tables: with deletion vectors or column mapping, use a reader that understands the log."
+
+[lembrar]
+resumo = "Format, code, catalogue and contract: measure the four layers and rehearse the exit."
+[[lembrar.perguntas]]
+p = "“Our data is in Delta, so we have no lock-in.” What is missing from that sentence?"
+r = "Code, permissions, lineage, orchestration and contract. And even in the format, the other engine has to know the features in use."
+[[lembrar.perguntas]]
+p = "Can an Iceberg client write to a Delta table that offers Iceberg reads?"
+r = "On the page read on 26 December 2026, no: it only reads. Writing by external clients is for managed Iceberg tables."
+[[lembrar.perguntas]]
+p = "Is zero lock-in a good target?"
+r = "Rarely. It costs money every day. A better target is to know the cost of leaving and decide what value you accept."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Opara-Martins, Sahandi and Tian (2016), Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective"
+url = "https://doi.org/10.1186/s13677-016-0054-z"
+apoia = "A study devoted to vendor lock-in and its effect on cloud migration, from the business point of view. DOI 10.1186/s13677-016-0054-z."
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake transaction log protocol"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Table features that readers and writers have to recognise."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: access from Iceberg clients, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/external-access/iceberg"
+apoia = "The table of what an external client can read and what it can write."
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, of 26 February 2021, article 17, item IV, in Portuguese"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "For the institutions within its scope, the contract must provide for data to be transferred, and deleted at the end."
+
+[[visuais]]
+id = "mudanca"
+secao = "imagine"
+titulo = "The boxes leave; the built-in wardrobe stays"
+como = "Illustration. The boxes are the data. The wardrobe in the wall is the code. The bunch of keys is the catalogue."
+alt = "A lorry takes boxes; in the house remain a wardrobe built into the wall and a bunch of keys on a hook"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 206H400V250H0z" fill="#2a3139"/><path d="M14 90L100 26l86 64v116H14z" fill="#1e2a38" stroke="#a9b7c6" stroke-width="3"/><rect x="28" y="104" width="78" height="102" fill="#8a5a35"/><path d="M67 104v102" stroke="#0f1419" stroke-width="3"/><circle cx="60" cy="156" r="3" fill="#facc15"/><circle cx="74" cy="156" r="3" fill="#facc15"/><path d="M24 98h86v112H24z" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><path d="M140 104v12" stroke="#a9b7c6" stroke-width="3"/><circle cx="140" cy="126" r="11" fill="none" stroke="#facc15" stroke-width="4"/><path d="M134 136l-6 26h8M146 136l6 30h-8M140 138v24h7" fill="none" stroke="#facc15" stroke-width="4"/><g class="move"><rect x="222" y="104" width="112" height="82" fill="#17202c" stroke="#34d399" stroke-width="3"/><path d="M334 126h30l22 28v32h-52z" fill="#34d399"/><path d="M344 134h16l14 20h-30z" fill="#0f1419"/><rect x="232" y="148" width="34" height="34" fill="#b97a4a"/><path d="M232 159.333h34M249 148v11.3333" stroke="#8a5a35" stroke-width="3"/><rect x="270" y="148" width="34" height="34" fill="#b97a4a"/><path d="M270 159.333h34M287 148v11.3333" stroke="#8a5a35" stroke-width="3"/><rect x="250" y="112" width="34" height="34" fill="#b97a4a"/><path d="M250 123.333h34M267 112v11.3333" stroke="#8a5a35" stroke-width="3"/><g fill="#0f1419" stroke="#a9b7c6" stroke-width="4"><circle cx="250" cy="192" r="14"/><circle cx="356" cy="192" r="14"/></g><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="3s" repeatCount="indefinite"/></g><text x="100" y="236" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">code and keys</text><text x="304" y="236" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">data</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "The code weighs six times as much as the format"
+como = "Bars. Days of work to leave, by layer. The numbers are invented."
+alt = "Bars: format 40 days, code 240, catalogue 50"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"days to leave","x":["Format","Code","Catalogue"],"series":[{"name":"Days","values":[40,240,50]}]}'''

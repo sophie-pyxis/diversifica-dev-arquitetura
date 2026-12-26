@@ -1,0 +1,174 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um projeto descrito em arquivo pode ser implantado igual em vários ambientes. A descrição comum fica em um lugar, e cada ambiente muda só o que precisa ser diferente."
+imagine = """
+Um circo viaja com uma planta. A lona, os mastros e a arquibancada são sempre montados do mesmo jeito. Em cada cidade mudam o terreno, o horário e quem dá a autorização.
+
+Ninguém redesenha o circo a cada parada. E ninguém monta a estreia direto na cidade grande sem ter ensaiado a montagem no galpão.
+"""
+
+[preveja]
+intro = """
+Na Databricks, a ferramenta se chama **Declarative Automation Bundles** desde a mudança de nome; antes era Databricks Asset Bundles. Um **bundle** é o pacote de arquivos que descreve jobs, pipelines e código. Cada **alvo** é um ambiente.
+
+O modelo imita três comportamentos documentados do modo de desenvolvimento: prefixo no nome, agenda pausada e catálogo próprio do alvo. Nada é implantado.
+"""
+codigo = '''
+base = {"job": "saldo_diario", "agenda": "06:00", "ativa": True}
+alvos = {
+    "dev": {"mode": "development", "catalogo": "dev_credito"},
+    "prd": {"mode": "production", "catalogo": "prd_credito"},
+}
+
+def implantar(alvo, pessoa):
+    final = base | alvos[alvo]
+    if final["mode"] == "development":
+        final["job"] = f"[dev {pessoa}] {final['job']}"
+        final["ativa"] = False
+    return final
+
+for alvo in alvos:
+    f = implantar(alvo, "bia")
+    print(f"{f['job']} -> {f['catalogo']}, agenda ativa: {f['ativa']}")
+'''
+pergunta = "Bia implantou em `dev`. Amanhã às 6h, a cópia dela roda sozinha: sim, não, ou só se produção falhar?"
+resposta = "Não. No modo de desenvolvimento a agenda nasce pausada, e o nome ganha o prefixo dela. Assim, várias pessoas testam ao mesmo tempo sem disparar dez cópias do mesmo job."
+
+[rodar]
+intro = "Procure o que é igual nas duas linhas e o que mudou. Tudo o que mudou veio de `alvos` ou do modo."
+
+[[linhas]]
+n = 1
+faz = "Descreve o que é comum a todos os ambientes."
+porque = "Uma correção aqui vale para todos."
+[[linhas]]
+n = 2
+faz = "Começa a lista de alvos."
+porque = "Cada alvo guarda só a diferença."
+[[linhas]]
+n = 3
+faz = "Define desenvolvimento e o catálogo dele."
+porque = "Testes gravam em outro lugar."
+[[linhas]]
+n = 4
+faz = "Define produção."
+porque = "O modo de produção traz conferências mais duras."
+[[linhas]]
+n = 7
+faz = "Cria a função que monta a versão final."
+porque = "O mesmo caminho serve para os dois ambientes. É isso que torna o ensaio válido."
+[[linhas]]
+n = 8
+faz = "Junta a base com as diferenças do alvo."
+porque = "O operador `|` cria outro dicionário; se a chave se repete, vale a do alvo."
+[[linhas]]
+n = 9
+faz = "Pergunta se é desenvolvimento."
+porque = "O comportamento muda pelo modo, e não pelo nome do alvo."
+[[linhas]]
+n = 10
+faz = "Põe a pessoa no nome do job."
+porque = "Duas pessoas não sobrescrevem o trabalho uma da outra."
+[[linhas]]
+n = 11
+faz = "Pausa a agenda."
+porque = "Uma cópia de teste esquecida não gasta toda madrugada."
+[[linhas]]
+n = 12
+faz = "Devolve a versão pronta."
+porque = "Ela pode ser lida e revisada antes de ir ao ar."
+[[linhas]]
+n = 14
+faz = "Passa pelos dois alvos."
+porque = "Primeiro ensaio, depois estreia."
+[[linhas]]
+n = 15
+faz = "Monta a versão de cada um."
+porque = "Em produção, o nome da pessoa não aparece."
+[[linhas]]
+n = 16
+faz = "Mostra nome, catálogo e agenda."
+porque = "São as três diferenças que alguém conferiria."
+
+[quebre]
+intro = "O arquivo do projeto está certo, mas o código do job tem o catálogo de produção escrito à mão."
+codigo = '''
+def rodar_job(catalogo):
+    destino = "prd_credito.ouro.saldo"
+    return f"gravou em {destino}"
+
+print("teste da Bia:", rodar_job("dev_credito"))
+'''
+ler = "O teste recebeu `dev_credito` e gravou em produção. Nenhum erro aparece, porque o parâmetro existe e ninguém o usa. O arquivo de configuração não conserta um valor fixo dentro do código."
+conserto = '''
+def rodar_job(catalogo):
+    destino = f"{catalogo}.ouro.saldo"
+    return f"gravou em {destino}"
+
+print("teste da Bia:", rodar_job("dev_credito"))
+'''
+porque = "Tudo o que muda entre ambientes entra por parâmetro. E a pessoa que testa não deve ter permissão de gravar em produção: aí o erro vira uma recusa, e não um estrago."
+
+[agora]
+pedido = "Escreva o portão de produção. Ele recebe um pedido de implantação e devolve a lista de impedimentos: o ramo do Git tem de ser `main`, quem executa tem de ser uma entidade de serviço, os testes precisam ter passado e a homologação precisa ter recebido a **mesma** versão."
+dica = "Monte um dicionário com o motivo e a condição. A lista de impedimentos são os motivos cuja condição é falsa."
+solucao = '''
+def impedimentos(p):
+    exigencias = {
+        "ramo diferente de main": p["ramo"] == "main",
+        "executado por pessoa": p["executa"].startswith("svc-"),
+        "testes não passaram": p["testes"],
+        "homologação tem outra versão": p["versao"] == p["versao_hml"],
+    }
+    return [motivo for motivo, ok in exigencias.items() if not ok]
+
+pedido = {"ramo": "main", "executa": "bia", "testes": True, "versao": "a1f", "versao_hml": "9c2"}
+print(impedimentos(pedido))
+print(impedimentos(pedido | {"executa": "svc-credito", "versao_hml": "a1f"}))
+'''
+explica = "O primeiro pedido tem dois impedimentos; o segundo, nenhum. No produto, o modo de produção confere o ramo quando você o declara e recomenda a entidade de serviço. A versão igual em homologação é uma regra desta aula, que a sua esteira de integração precisa cobrar."
+
+[lembrar]
+resumo = "Uma descrição, vários alvos, diferenças por parâmetro e produção atrás de um portão."
+[[lembrar.perguntas]]
+p = "O que o modo de desenvolvimento muda na implantação?"
+r = "Põe um prefixo com a pessoa no nome dos recursos e pausa agendas e gatilhos, entre outras coisas."
+[[lembrar.perguntas]]
+p = "O bundle deve criar o catálogo e a rede?"
+r = "Uma divisão comum deixa a fundação, como rede, metastore e catálogos, em outro projeto com outra permissão. O bundle cuida de jobs, pipelines e código. O importante é cada recurso ter um só dono."
+[[lembrar.perguntas]]
+p = "Por que ninguém implanta produção do próprio computador?"
+r = "Porque a versão pode não estar no Git, a permissão fica com uma pessoa e não sobra registro do que foi conferido."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: o que são Declarative Automation Bundles, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/"
+apoia = "O nome atual, o nome antigo e o que um pacote contém."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: modos de implantação, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+apoia = "Prefixo e agenda pausada em desenvolvimento; conferência do ramo e entidade de serviço em produção."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rahman, Mahdavi-Hezaveh e Williams (2019), A systematic mapping study of infrastructure as code research"
+url = "https://doi.org/10.1016/j.infsof.2018.12.004"
+apoia = "Levantamento da pesquisa sobre infraestrutura como código, a prática por trás do bundle. DOI 10.1016/j.infsof.2018.12.004."
+
+[[visuais]]
+id = "circo"
+secao = "imagine"
+titulo = "A planta é uma; a cidade muda"
+como = "Ilustração. A mesma planta, no alto, vira duas montagens: a de ensaio, sem público, e a da estreia, com luzes acesas."
+alt = "Uma planta com o desenho de uma tenda aponta para duas tendas iguais: ensaio, em cinza, e estreia, colorida e com bandeira"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><rect x="130" y="12" width="140" height="92" rx="4" fill="#1d4ed8"/><path d="M140 34h120M140 56h120M140 78h120M164 18v80M200 18v80M236 18v80" stroke="#3b82f6" stroke-width="1"/><path d="M160 88L152 62L200 28L248 62L240 88zM184 88L188 62L200 28L212 62L216 88" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M160 104L102 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M102 142L107.9 131L114.5 141z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 104L102 142"/></circle><path d="M240 104L298 142" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M298 142L285.5 141L292.1 131z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M240 104L298 142"/></circle><g transform="translate(30 158) scale(1)"><path d="M12 96L0 44L70 0L140 44L128 96z" fill="#64748b"/><path d="M34 96L28 44L70 0L112 44L106 96z" fill="#94a3b8"/><path d="M56 96L54 44L70 0L86 44L84 96z" fill="#64748b"/><path d="M58 96q12-34 24 0z" fill="#0f1419"/><path d="M70 0V-14" stroke="#64748b" stroke-width="3"/></g><g transform="translate(230 158) scale(1)"><path d="M12 96L0 44L70 0L140 44L128 96z" fill="#dc2626"/><path d="M34 96L28 44L70 0L112 44L106 96z" fill="#f3ead2"/><path d="M56 96L54 44L70 0L86 44L84 96z" fill="#dc2626"/><path d="M58 96q12-34 24 0z" fill="#0f1419"/><path d="M70 0V-22l24 9-24 8" fill="#facc15" stroke="#facc15" stroke-width="3"/></g><g fill="#facc15"><circle cx="240" cy="208" r="4"/><circle cx="260" cy="208" r="4"/><circle cx="280" cy="208" r="4"/><circle cx="300" cy="208" r="4"/><circle cx="320" cy="208" r="4"/><circle cx="340" cy="208" r="4"/><circle cx="360" cy="208" r="4"/></g><text x="100" y="278" fill="#a9b7c6" font-size="16" text-anchor="middle">ensaio (dev)</text><text x="300" y="278" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">estreia (prd)</text></svg>
+'''
+[[visuais]]
+id = "promocao"
+secao = "agora"
+titulo = "A mesma versão sobe degrau por degrau"
+como = "Escada. A versão só sobe se passar na conferência do degrau. A marca mostra onde o primeiro pedido parou."
+alt = "Escada com três degraus: desenvolvimento, homologação e produção; a marca está em homologação"
+spec = '''{"type":"staircase","title":"","represents":"promoção entre ambientes","width":640,"steps":[{"label":"Desenvolvimento"},{"label":"Homologação"},{"label":"Produção"}],"markers":[{"at":1,"label":"parou aqui"}]}'''

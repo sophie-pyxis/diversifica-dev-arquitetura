@@ -1,0 +1,160 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O enlace dedicado é mais largo, e a VPN fica pronta antes. A escolha depende do volume, do prazo e do que acontece quando um deles cai."
+imagine = """
+Uma biblioteca vai mudar de prédio. Um carro pequeno pode começar hoje, levando poucas caixas por viagem. Um caminhão leva tudo em duas viagens, mas só há vaga daqui a um mês e meio.
+
+Para 300 caixas, o carro termina antes de o caminhão chegar. Para 3.000, vale a pena esperar. A pergunta “qual é melhor?” não tem resposta sem o tamanho da mudança.
+"""
+
+[preveja]
+intro = "Copiar dados do datacenter para a nuvem. A VPN entrega 0,8 Gbps úteis e começa hoje. O enlace entrega 8 Gbps úteis e leva 45 dias para ser instalado. São números inventados, na ordem de grandeza real."
+codigo = '''
+def dias_para_copiar(terabytes, gbps):
+    segundos = terabytes * 8000 / gbps
+    return segundos / 86400
+
+for terabytes in [300, 600]:
+    vpn = dias_para_copiar(terabytes, 0.8)
+    enlace = 45 + dias_para_copiar(terabytes, 8)
+    print(f"{terabytes} TB: vpn {vpn:.0f} dias, enlace {enlace:.0f} dias")
+'''
+pergunta = "Para 300 TB, quem termina primeiro: a VPN de hoje ou o enlace dez vezes mais rápido?"
+resposta = "A VPN, em 35 dias contra 48. Com 600 TB a ordem vira: 69 contra 52. O prazo de instalação pesa mais do que a velocidade enquanto o volume é pequeno."
+
+[rodar]
+intro = "Compare `vpn` e `enlace` em cada volta e veja a ordem trocar."
+
+[[linhas]]
+n = 1
+faz = "Cria a conta do tempo de cópia."
+porque = "Serve para qualquer caminho: só mudam o volume e a vazão."
+[[linhas]]
+n = 2
+faz = "Transforma terabytes em gigabits e divide pela vazão."
+porque = "Um byte tem 8 bits, e um terabyte tem 1.000 gigabytes. Trocar GB por Gb é o erro clássico, de oito vezes."
+[[linhas]]
+n = 3
+faz = "Transforma segundos em dias."
+porque = "Um dia tem 86.400 segundos."
+[[linhas]]
+n = 5
+faz = "Testa dois volumes."
+porque = "Um só volume esconderia o ponto em que a decisão muda."
+[[linhas]]
+n = 6
+faz = "Calcula a VPN com a vazão útil."
+porque = "O túnel padrão da AWS vai até 1,25 Gbps, mas a internet no meio raramente entrega o máximo o tempo todo."
+[[linhas]]
+n = 7
+faz = "Soma a espera da instalação ao tempo do enlace."
+porque = "O prazo real depende de operadora, prédio e cidade. Peça por escrito."
+[[linhas]]
+n = 8
+faz = "Mostra os dois prazos."
+porque = "É a frase que vai para quem decide."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, pediu o enlace e subiu a VPN na mesma semana. A VPN leva as primeiras cargas e depois vira o caminho reserva. O preço é operar os dois e, durante a espera, aceitar menos vazão."
+validade = "Vale para volume alto e constante. Se, depois da migração, o tráfego cair para poucos Mbps, o enlace vira custo fixo sem uso. Refaça a conta seis meses depois da última onda."
+[[arquitetura.opcoes]]
+nome = "VPN agora, enlace depois, VPN de reserva"
+ganha = "Começa logo e termina com vazão previsível."
+custa = "Dois caminhos para manter e testar."
+motivo = "Escolhida: há volume grande e um prazo que não espera 45 dias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só a VPN"
+ganha = "Custo baixo e pronta em horas ou dias."
+custa = "Vazão variável e limite por túnel."
+motivo = "Recusada: 600 TB levariam mais de dois meses."
+[[arquitetura.opcoes]]
+nome = "Só o enlace"
+ganha = "Vazão e latência previsíveis."
+custa = "Nada anda até a instalação, e a queda do circuito para tudo."
+motivo = "Recusada: um circuito sozinho é um ponto único de falha."
+
+[quebre]
+intro = "A proposta da operadora diz “1.000 megas”. Alguém calcula 1.000 megabytes por segundo."
+codigo = '''
+terabytes = 40
+mbps = 1000
+segundos = terabytes * 1_000_000 / mbps
+print(f"{segundos / 3600:.0f} horas")
+'''
+ler = """
+A conta diz 11 horas, e o plano reserva uma noite. O número está errado por oito vezes: `Mbps` quer dizer mega**bits** por segundo, e o volume está em **bytes**.
+
+Nada avisa. O erro só aparece de madrugada, com a cópia em 12% e a janela no fim.
+"""
+conserto = '''
+terabytes = 40
+mbps = 1000
+segundos = terabytes * 1_000_000 * 8 / mbps
+print(f"{segundos / 3600:.0f} horas")
+'''
+porque = "São 89 horas, quase quatro dias. Escreva a unidade no nome da variável, como `mbps`, e teste a conta com um caso que você sabe de cabeça: 1 gigabyte a 1 Gbps leva 8 segundos."
+
+[agora]
+pedido = "Um enlace funciona 99,9% do tempo. Calcule as horas fora do ar por ano com um enlace e com dois em locais diferentes. Suponha que as falhas são independentes e que a troca é imediata."
+dica = "Com dois, tudo para só quando os dois param juntos: multiplique as chances de falha. Um ano tem 8.760 horas."
+solucao = '''
+fora = 1 - 0.999
+junto = fora * fora
+print(f"um enlace: {fora * 8760:.2f} horas por ano")
+print(f"dois enlaces: {junto * 8760:.4f} horas por ano")
+'''
+explica = "De 8,76 horas para menos de um minuto por ano, no papel. Na prática não chega a tanto: as falhas dividem causas, a troca leva tempo e a mudança errada atinge os dois. Por isso o compromisso publicado pela AWS para o modelo de resiliência máxima é de 99,99%, e não de 99,9999%."
+
+[lembrar]
+resumo = "Volume, prazo e plano reserva decidem. A velocidade sozinha, não."
+[[lembrar.perguntas]]
+p = "O enlace dedicado é cifrado?"
+r = "Não por padrão. A AWS e o Google dizem isso na documentação. Use TLS na aplicação, IPsec por cima do enlace ou MACsec, onde houver."
+[[lembrar.perguntas]]
+p = "Qual é o limite de um túnel VPN padrão na AWS?"
+r = "Até 1,25 Gbps. Há também um tipo de túnel de banda larga, de até 5 Gbps. Página lida em 26/12/2026."
+[[lembrar.perguntas]]
+p = "Quando você recusaria o enlace?"
+r = "Volume baixo, uso temporário ou falta de um segundo caminho para a hora em que ele cair."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Perda de pacotes, latência, janela do TCP, disco lento na origem e o custo de saída de dados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, cotas da VPN Site-to-Site (em inglês)"
+url = "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html"
+apoia = "O limite de banda por túnel."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, cifra no Direct Connect (em inglês)"
+url = "https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html"
+apoia = "O tráfego não é cifrado por padrão, e as opções para cifrar."
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud, visão geral do Cloud Interconnect (em inglês)"
+url = "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+apoia = "As modalidades, a cifra opcional e os níveis de 99,9% e 99,99%."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4301, arquitetura de segurança do IP (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc4301"
+apoia = "O IPsec, base das VPNs entre redes."
+
+[[visuais]]
+id = "corrida"
+secao = "imagine"
+titulo = "Quem sai antes nem sempre chega antes"
+como = "Barras de tempo para 600 TB. A parte tracejada é espera. O traço amarelo marca 52 dias, quando o enlace termina."
+alt = "Duas barras: a VPN copia do dia 0 ao dia 69; o enlace espera 45 dias e copia até o dia 52"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="24" y="36" fill="#6aaeff" font-size="16" font-weight="700">VPN: começa hoje</text><rect x="24" y="48" width="345" height="40" rx="6" fill="#6aaeff"/><text x="190" y="74" fill="#0f1419" font-size="16" text-anchor="middle" font-weight="700">cópia</text><text x="24" y="130" fill="#34d399" font-size="16" font-weight="700">Enlace: espera 45 dias</text><rect x="24" y="142" width="225" height="40" rx="6" fill="#17202c" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5"/><text x="136" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">espera</text><rect x="249" y="142" width="35" height="40" rx="6" fill="#34d399"/><path d="M284 40v154" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="220" fill="#a9b7c6" font-size="15">dia 0</text><text x="284" y="220" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">52</text><text x="369" y="220" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">69</text><g class="move"><circle cx="24" cy="68" r="9" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;345 0" dur="6s" repeatCount="indefinite"/></g><g class="move"><circle cx="24" cy="162" r="9" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;225 0;260 0;260 0" dur="6s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "comparar"
+secao = "lembrar"
+titulo = "O que cada um dá e o que cobra"
+como = "Cartões de opção. No caso da aula, os dois são usados, em papéis diferentes."
+alt = "VPN: pronta em horas ou dias, cifrada por padrão, vazão varia. Enlace: pronto em semanas, vazão previsível, não cifra sozinho"
+spec = '''{"type": "options", "title": "", "represents": "VPN", "options": [{"title": "VPN", "points": ["Pronta em horas ou dias", "Cifrada por padrão", "Vazão varia"]}, {"title": "Circuito próprio", "points": ["Pronto em semanas", "Vazão previsível", "Não cifra sozinho"]}]}'''

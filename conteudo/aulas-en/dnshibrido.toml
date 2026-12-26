@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In a hybrid network, each domain has one single place that answers for it. The others forward the question there, and never back to whoever asked."
+imagine = """
+You walk into a council office and ask about a document. The ground floor says: “ask upstairs”. Upstairs says: “ask downstairs”. Both people were polite and followed the rule they were given. Even so, you climb up and down the stairs all afternoon.
+
+In DNS between the cloud and the data centre, those stairs are called a **forwarding loop**.
+"""
+
+[preveja]
+intro = "The data centre answers for `bank.example`. The cloud answers for `cloud.bank.example`, which is part of it. Each side knows where to forward what is not its own."
+codigo = '''
+authority = {"cloud.bank.example": "cloud", "bank.example": "datacentre"}
+
+def resolve(name, place):
+    matching = [z for z in authority if name.endswith("." + z)]
+    zone = max(matching, key=len)
+    if authority[zone] == place:
+        return [place]
+    return [place] + resolve(name, authority[zone])
+
+print(resolve("balance.bank.example", "cloud"))
+print(resolve("api.cloud.bank.example", "datacentre"))
+'''
+pergunta = "`api.cloud.bank.example` ends with both domains. Who answers: the cloud or the data centre?"
+resposta = "The cloud. When more than one rule fits, the most specific one applies, the one with the longest name. The printed path is `['datacentre', 'cloud']`: the question left the data centre and stopped in the right place."
+
+[rodar]
+intro = "The printed list is the path of the question. Count how many places each one visited."
+
+[[linhas]]
+n = 1
+faz = "Says who answers for each domain."
+porque = "This is the most important decision in the design. Each zone appears only once."
+[[linhas]]
+n = 3
+faz = "Creates the function that follows the question."
+porque = "`place` is where the question is now."
+[[linhas]]
+n = 4
+faz = "Collects the domains that fit the name."
+porque = "The dot stops `otherbank.example` from matching the rule for `bank.example`."
+[[linhas]]
+n = 5
+faz = "Keeps the longest one."
+porque = "Route 53 VPC Resolver makes the same choice when several rules fit."
+[[linhas]]
+n = 6
+faz = "Asks whether this place is the one that answers."
+porque = "The holder of the zone answers and stops."
+[[linhas]]
+n = 7
+faz = "Ends the path."
+porque = "On a real network, the address would come back."
+[[linhas]]
+n = 8
+faz = "Forwards to whoever answers and adds up the path."
+porque = "There is only one hop, because the rule points straight at the authority."
+[[linhas]]
+n = 10
+faz = "The cloud asks for a data centre name."
+porque = "In AWS it leaves through an outbound endpoint. In Azure, through an outbound endpoint of the Private Resolver."
+[[linhas]]
+n = 11
+faz = "The data centre asks for a cloud name."
+porque = "It enters the cloud through an inbound endpoint."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, gave the cloud a subdomain of its own and kept the internal domain in the data centre. Rules in both directions, identical in both regions, with endpoints in two zones. The price is running endpoints charged by the hour and treating DNS as a critical service."
+validade = "It holds while there are systems on both sides. When the data centre closes, the authority for `bank.example` moves, and that move is a project with a date, not a tweak. Also review it if a second cloud arrives: it needs a subdomain of its own."
+[[arquitetura.opcoes]]
+nome = "Cloud subdomain and rules in both directions"
+ganha = "Every name has a clear owner."
+custa = "Two sets of rules to keep in step."
+motivo = "Chosen: no name ends up with two owners."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Copy the whole zone to the cloud"
+ganha = "The cloud answers even if the link goes down."
+custa = "Two copies that drift apart over time."
+motivo = "Rejected for the whole zone. Accepted for a few critical names, with automatic copying."
+[[arquitetura.opcoes]]
+nome = "Send every question to the data centre"
+ganha = "A single rule."
+custa = "If the link goes down, the cloud loses even its own names."
+motivo = "Rejected: it creates a dependency nobody asked for."
+
+[quebre]
+intro = "During the migration, someone told the cloud “what I don't know goes to the data centre”, and the data centre “`cloud.bank.example` goes to the cloud”. Nobody created the zone in the cloud."
+codigo = '''
+forwards = {"cloud": "datacentre", "datacentre": "cloud"}
+place = "cloud"
+visited = []
+while place not in visited:
+    visited.append(place)
+    place = forwards[place]
+raise RuntimeError(f"loop: {visited + [place]}")
+'''
+ler = """
+The program stops by itself because it keeps the places visited. The error shows the round trip: `cloud`, `datacentre`, `cloud`.
+
+A DNS server does not see that history. The same question spins between the two until time runs out, and every client that retries puts another lap in motion. The AWS documentation warns about this loop between outbound and inbound endpoints.
+"""
+conserto = '''
+forwards = {"cloud": None, "datacentre": "cloud"}
+place = "datacentre"
+visited = []
+while place is not None and place not in visited:
+    visited.append(place)
+    place = forwards[place]
+print(visited)
+'''
+porque = "For this domain, the cloud now answers and does not forward: `None` marks the authority. Creating the zone comes before creating the rule that points to it."
+
+[agora]
+pedido = "DNS is often the forgotten part of recovery. Compare the rules in the primary region with those in the standby region and list what is missing in each."
+dica = "Build the list of all the rules needed and see, in each region, which ones are not there."
+solucao = '''
+needed = ["bank.example", "insurer.example"]
+regions = {"primary": ["bank.example", "insurer.example"], "standby": ["bank.example"]}
+for name, rules in regions.items():
+    missing = [r for r in needed if r not in rules]
+    print(name, "ok" if not missing else f"Missing: {missing}")
+'''
+explica = "The standby region cannot resolve `insurer.example`. Without this test, you would find out on the day of the disaster, with the application up and unable to find anyone. The AWS resolver is regional: each region needs its own rules."
+
+[lembrar]
+resumo = "One owner per domain, and no rule that goes back to whoever asked."
+[[lembrar.perguntas]]
+p = "Two rules fit a name. Which one applies?"
+r = "The most specific one."
+[[lembrar.perguntas]]
+p = "Inbound and outbound endpoint: which is which?"
+r = "Inbound: the data centre asks the cloud. Outbound: the cloud asks the data centre."
+[[lembrar.perguntas]]
+p = "How do you avoid a loop?"
+r = "One authority per zone, and the zone created before the rule. A test follows the question and fails if a place repeats."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Caching, expiry, several answers per name, DNSSEC and packet loss on the link."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, What is Route 53 VPC Resolver"
+url = "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+apoia = "Inbound and outbound endpoints and forwarding rules. The current name of the service, read on 26 December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, What is Azure DNS Private Resolver"
+url = "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+apoia = "The same design in Azure, without a DNS machine of your own."
+[[fontes]]
+tipo = "cientifica"
+texto = "Moura, Castro and Heidemann (2021), TsuNAME"
+url = "https://doi.org/10.1145/3487552.3487824"
+apoia = "Circular dependencies in DNS multiply queries and once raised a country domain's traffic by 50%. That is a loop of records, a relative of the forwarding loop in this lesson. DOI 10.1145/3487552.3487824."
+
+[[visuais]]
+id = "escada"
+secao = "imagine"
+titulo = "Each floor sends you to the other"
+como = "Illustration. The yellow dot goes up and down without stopping."
+alt = "Two-storey building with a person at each desk. Each points to the other floor, and a dot travels the stairs in a circle"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="30" y="14" width="340" height="236" rx="6" fill="#1b2735" stroke="#a9b7c6" stroke-width="3"/><rect x="30" y="126" width="340" height="8" rx="0" fill="#a9b7c6"/><rect x="56" y="92" width="96" height="34" rx="4" fill="#8a5a35"/><rect x="56" y="212" width="96" height="34" rx="4" fill="#8a5a35"/><g><path d="M80 110c0-28 10-38 24-38s24 10 24 38z" fill="#34d399"/><circle cx="104" cy="52" r="17" fill="#5d3a26"/><path d="M86 50c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><rect x="56" y="96" width="96" height="30" rx="4" fill="#8a5a35"/><g><path d="M80 230c0-28 10-38 24-38s24 10 24 38z" fill="#f472b6"/><circle cx="104" cy="172" r="17" fill="#c98d63"/><path d="M86 170c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#7a4a21"/></g><rect x="56" y="216" width="96" height="30" rx="4" fill="#8a5a35"/><text x="180" y="60" fill="#34d399" font-size="15" font-weight="700">ask downstairs</text><text x="180" y="162" fill="#f472b6" font-size="15" font-weight="700">ask upstairs</text><path d="M196 246h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14h20v-14" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M196 238 L356 126 L356 96 L170 96 L170 216 L196 238"/></circle></svg>
+'''
+[[visuais]]
+id = "rota"
+secao = "linhas"
+titulo = "Every question stops at the one that answers"
+como = "The arrows show forwarding. No question goes back to the side it came from."
+alt = "Cloud, owner of cloud.bank.example, and data centre, owner of bank.example, with one forwarding arrow in each direction"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M96 40a28 28 0 0 1 54-10a24 24 0 0 1 36 20a18 18 0 0 1-4 36H92a23 23 0 0 1 4-46z" fill="#16304f" stroke="#6aaeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="138" y="72" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Cloud</text><rect x="230" y="24" width="130" height="64" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="295.0" y="62.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Data centre</text><text x="120" y="112" fill="#6aaeff" font-size="15" text-anchor="middle">cloud.bank.example</text><text x="298" y="112" fill="#facc15" font-size="15" text-anchor="middle">bank.example</text><path d="M60 150 L330 150" fill="none" stroke="#6aaeff" stroke-width="3"/><path d="M333.0 150.0 L321.0 156.0 L321.0 144.0 Z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 150 L330 150"/></circle><text x="196" y="140" fill="#e6edf3" font-size="15" text-anchor="middle">balance.bank.example</text><path d="M340 206 L70 206" fill="none" stroke="#facc15" stroke-width="3"/><path d="M67.0 206.0 L79.0 200.0 L79.0 212.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M340 206 L70 206"/></circle><text x="206" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">api.cloud.bank.example</text></svg>
+'''

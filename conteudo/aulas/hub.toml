@@ -1,0 +1,202 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um hub liga muitas redes por um ponto comum. Quem fala com quem deixa de ser uma questão de cabo e passa a ser uma questão de tabela de rotas."
+imagine = """
+Pense em um terminal de ônibus. Todas as linhas chegam ao mesmo prédio, mas cada plataforma tem o seu painel. Quem está na plataforma 1 só embarca para os destinos do painel 1, mesmo que o ônibus da praia esteja a vinte metros.
+
+O hub de rede é o terminal. O painel é a **tabela de rotas**: a lista de destinos que uma rede pode alcançar.
+"""
+
+[preveja]
+intro = "Três redes do Banco Alameda, que é fictício: `loja`, `dados` e `cartao`. A primeira parte usa peering, a ligação direta entre duas redes. A segunda usa um hub com duas tabelas. O `networkx` é um pacote que guarda desenhos de pontos ligados, os grafos."
+codigo = '''
+import networkx as nx
+
+peering = nx.Graph([("loja", "dados"), ("dados", "cartao")])
+ha_caminho = nx.has_path(peering, "loja", "cartao")
+ha_ligacao = peering.has_edge("loja", "cartao")
+print(f"No desenho: {ha_caminho}. No peering: {ha_ligacao}")
+associada = {"loja": "comum", "dados": "comum", "cartao": "restrita"}
+rotas = {"comum": ["loja", "dados"], "restrita": ["dados"]}
+for origem, destino in [("loja", "dados"), ("cartao", "dados")]:
+    ida = destino in rotas[associada[origem]]
+    volta = origem in rotas[associada[destino]]
+    print(f"{origem} -> {destino}: {ida and volta}")
+'''
+pergunta = "A tabela `restrita` tem rota para `dados`. A rede `cartao` consegue conversar com `dados`: sim ou não?"
+resposta = "Não. O pedido sai, porque `restrita` conhece `dados`. A resposta não volta, porque `dados` usa a tabela `comum`, que não conhece `cartao`. Uma conversa precisa de rota nos dois sentidos."
+
+[rodar]
+intro = "Olhe a primeira linha impressa: existe caminho no desenho, mas não no peering. Depois compare as duas últimas."
+
+[[linhas]]
+n = 1
+faz = "Traz o `networkx` com o apelido `nx`."
+porque = "Ele responde se há caminho entre dois pontos."
+[[linhas]]
+n = 3
+faz = "Desenha dois peerings: loja com dados e dados com cartão."
+porque = "Cada par é uma ligação contratada em separado."
+[[linhas]]
+n = 4
+faz = "Pergunta se existe um caminho no desenho."
+porque = "No papel, a loja chega ao cartão passando por dados."
+[[linhas]]
+n = 5
+faz = "Pergunta se existe ligação direta."
+porque = "O peering da AWS, do Azure e do Google Cloud não é transitivo: uma rede não serve de passagem para as vizinhas."
+[[linhas]]
+n = 6
+faz = "Mostra as duas respostas lado a lado."
+porque = "A diferença entre elas é o motivo de existir um hub."
+[[linhas]]
+n = 7
+faz = "Diz qual tabela cada rede consulta."
+porque = "No Transit Gateway da AWS, cada rede ligada consulta exatamente uma tabela."
+[[linhas]]
+n = 8
+faz = "Escreve os destinos de cada tabela."
+porque = "É aqui que se separa produção de teste, ou cartão do resto."
+[[linhas]]
+n = 9
+faz = "Testa dois pares de redes."
+porque = "O hub liga todas elas por fio. Falta ver quem se alcança."
+[[linhas]]
+n = 10
+faz = "Procura o destino na tabela de quem pede."
+porque = "É o caminho do pedido."
+[[linhas]]
+n = 11
+faz = "Procura quem pediu na tabela do destino."
+porque = "É o caminho da resposta, o que mais se esquece."
+[[linhas]]
+n = 12
+faz = "Só diz sim se as duas rotas existem."
+porque = "Com uma rota só, o sintoma é um pedido que espera até o tempo acabar."
+
+[arquitetura]
+decisao = "O Banco Alameda tem 14 redes, um datacenter e a exigência de inspecionar o que sai. Escolheu um hub por região, com tabelas separadas para produção, teste e serviços comuns. O preço é pagar por rede ligada e por volume que passa, e manter uma equipe dona das rotas."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**São duas ou três redes, sem inspeção central.** Aí o peering tem menos peças e um salto a menos.
+
+**Duas redes trocam volume muito alto.** Um peering direto entre elas, registrado como exceção, evita pagar o processamento do hub.
+
+**As faixas de endereço se repetem.** Nem peering nem rota de hub resolvem sozinhos: publique o serviço por endpoint privado, assunto das próximas aulas.
+"""
+[[arquitetura.opcoes]]
+nome = "Hub com tabelas de rotas próprias"
+ganha = "Uma ligação por rede, separação por tabela e um ponto para inspecionar."
+custa = "Cobrança por ligação e por volume. Um erro de rota pode atingir todas as redes."
+motivo = "Escolhida: 14 redes pediriam até 91 peerings, e o banco precisa separar ambientes."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Peering par a par"
+ganha = "Caminho direto, sem peça central."
+custa = "Cada par é uma ligação com rotas próprias, e não há trânsito entre vizinhas."
+motivo = "Recusada: a quantidade cresce com os pares, e a saída não passa por um ponto comum."
+[[arquitetura.opcoes]]
+nome = "Hub gerenciado, como o Azure Virtual WAN"
+ganha = "O provedor opera o hub, e os hubs de uma WAN Standard já nascem ligados entre si."
+custa = "Você fica com os controles que o serviço oferece, e com mais um serviço cobrado."
+motivo = "Recusada por ora: o banco tem uma região e poucas filiais. Volta à mesa se forem dezenas de filiais."
+
+[quebre]
+intro = "Para resolver a resposta que não voltava, alguém pôs todas as redes na mesma tabela. Agora tudo funciona. Tudo mesmo."
+codigo = '''
+unica = ["loja", "dados", "cartao"]
+associada = {"loja": unica, "dados": unica, "cartao": unica}
+for origem, destino in [("cartao", "dados"), ("loja", "cartao")]:
+    ida = destino in associada[origem]
+    volta = origem in associada[destino]
+    print(f"{origem} -> {destino}: {ida and volta}")
+'''
+ler = """
+Não há mensagem de erro. O defeito está na segunda linha: `loja -> cartao: True`.
+
+A rede de cartões ficou alcançável pela rede da loja, que tem outros donos e outros riscos. Um teste que só pergunta “funciona?” aprova esta mudança. Falta o teste que pergunta “o que **não** deveria funcionar?”.
+"""
+conserto = '''
+rotas = {"comum": ["loja", "dados"], "restrita": ["dados"], "servicos": ["loja", "cartao"]}
+associada = {"loja": "comum", "dados": "servicos", "cartao": "restrita"}
+for origem, destino in [("cartao", "dados"), ("loja", "dados"), ("loja", "cartao")]:
+    ida = destino in rotas[associada[origem]]
+    volta = origem in rotas[associada[destino]]
+    print(f"{origem} -> {destino}: {ida and volta}")
+'''
+porque = "A rede `dados`, que atende as outras duas, ganhou uma tabela só dela. Ela conhece as duas, mas as duas não se conhecem. A quantidade de tabelas segue a quantidade de regras, não a de redes."
+
+[agora]
+pedido = "Escreva uma função que diga quantas ligações cada desenho pede: peering entre todos os pares, e hub. Teste com 4, 14 e 60 redes. Em qual delas você ainda aceitaria peering?"
+dica = "Cada rede se liga a todas as outras, e cada ligação foi contada duas vezes: `n * (n - 1) // 2`."
+solucao = '''
+def ligar(n):
+    return {"malha": n * (n - 1) // 2, "hub": n}
+
+for redes in [4, 14, 60]:
+    print(redes, ligar(redes))
+'''
+explica = "Com 4 redes, são 6 peerings contra 4 ligações: peering ainda é razoável. Com 14, são 91. Com 60, são 1.770, e a cota padrão da AWS é de 50 peerings ativos por VPC, ajustável até 125 (página lida em 26/12/2026). A conta supõe que todos falam com todos. Se só alguns pares precisam, conte os pares reais."
+
+[lembrar]
+resumo = "O hub liga todas as redes. A tabela de rotas decide quais delas conversam."
+[[lembrar.perguntas]]
+p = "O que quer dizer “o peering não é transitivo”?"
+r = "Se A liga com B e B liga com C, A não alcança C por meio de B."
+[[lembrar.perguntas]]
+p = "Um pedido sai e a resposta nunca volta. O que conferir no hub?"
+r = "A tabela associada à rede de destino. Ela precisa ter rota para quem pediu."
+[[lembrar.perguntas]]
+p = "O hub não vira um ponto único de falha?"
+r = "O serviço do provedor já funciona em várias zonas. O risco maior é uma mudança errada nas rotas, por isso elas ficam em código, com revisão e teste do que deve ser negado."
+[[lembrar.perguntas]]
+p = "O que este modelo em Python não reproduz?"
+r = "Latência, limite de banda, cobrança, propagação automática de rotas e firewall no caminho."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, o que é o Transit Gateway (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+apoia = "Cada ligação usa exatamente uma tabela de rotas. A cobrança é por ligação e por volume."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, como funciona o peering de VPC (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+apoia = "O peering não é transitivo e não aceita faixas de endereço que se sobrepõem."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, visão geral do Azure Virtual WAN (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+apoia = "O hub é operado pela Microsoft, e os hubs do tipo Standard ficam em malha completa."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 4364, redes privadas virtuais com BGP e MPLS (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc4364"
+apoia = "Várias tabelas de encaminhamento em um mesmo roteador, uma ideia anterior à nuvem."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Mesmo terminal, painéis diferentes"
+como = "Ilustração. O ônibus está no terminal, mas cada plataforma só mostra os destinos do seu painel."
+alt = "Terminal de ônibus com duas plataformas. O painel 1 mostra Centro e Feira. O painel 2 mostra só Feira. Um ônibus passa na frente"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="190" width="400" height="60" rx="0" fill="#26303c"/><path d="M0 218h400" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 16"/><rect x="24" y="28" width="352" height="16" rx="4" fill="#6b4a2f"/><rect x="36" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="195" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="354" y="44" width="10" height="146" rx="0" fill="#8a6a48"/><rect x="60" y="60" width="122" height="92" rx="8" fill="#0b1118" stroke="#34d399" stroke-width="3"/><text x="121" y="82" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">painel 1</text><text x="121" y="108" fill="#e6edf3" font-size="16" text-anchor="middle">Centro</text><text x="121" y="134" fill="#e6edf3" font-size="16" text-anchor="middle">Feira</text><rect x="219" y="60" width="122" height="92" rx="8" fill="#0b1118" stroke="#facc15" stroke-width="3"/><text x="280" y="82" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">painel 2</text><text x="280" y="108" fill="#e6edf3" font-size="16" text-anchor="middle">Feira</text><text x="280" y="134" fill="#a9b7c6" font-size="15" text-anchor="middle">sem Centro</text><g class="move"><rect x="0" y="164" width="104" height="52" rx="9" fill="#d65f3c"/><rect x="10" y="172" width="22" height="18" rx="3" fill="#cfe8f5"/><rect x="38" y="172" width="22" height="18" rx="3" fill="#cfe8f5"/><rect x="66" y="172" width="28" height="18" rx="3" fill="#cfe8f5"/><circle cx="26" cy="217" r="10" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="80" cy="217" r="10" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="20 0;276 0;20 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "tabelas"
+secao = "linhas"
+titulo = "O pedido vai, a resposta não volta"
+como = "A seta verde é a rota que existe. A tracejada é a que falta na tabela comum."
+alt = "A rede cartao, na tabela restrita, envia para dados. A rede dados, na tabela comum, não tem rota de volta para cartao"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="20" y="74" width="120" height="70" rx="9" fill="#43203a" stroke="#f472b6" stroke-width="2.5"/><text x="80.0" y="115.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">cartao</text><rect x="260" y="74" width="120" height="70" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="320.0" y="115.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">dados</text><text x="80" y="166" fill="#a9b7c6" font-size="15" text-anchor="middle">tabela restrita</text><text x="320" y="166" fill="#a9b7c6" font-size="15" text-anchor="middle">tabela comum</text><path d="M144 92 L252 92" fill="none" stroke="#34d399" stroke-width="3"/><path d="M255.0 92.0 L243.0 98.0 L243.0 86.0 Z" fill="#34d399"/><text x="200" y="80" fill="#34d399" font-size="15" text-anchor="middle">pedido</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M144 92 L252 92"/></circle><path d="M256 130 L148 130" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M145.0 130.0 L157.0 124.0 L157.0 136.0 Z" fill="#fb8b8b"/><text x="200" y="156" fill="#fb8b8b" font-size="15" text-anchor="middle">resposta</text><path d="M192 122l16 16M208 122l-16 16" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/><rect x="110" y="14" width="180" height="36" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="38.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">hub</text><text x="200" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">sem rota, sem conversa</text></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "lembrar"
+titulo = "Três desenhos, três pontos fortes"
+como = "Cartões de opção. O recomendado vale para o caso do banco, não para todos."
+alt = "Três opções: hub com tabelas, recomendado; peering par a par; hub gerenciado"
+spec = '''{"type": "options", "title": "", "represents": "hub", "options": [{"title": "Hub com tabelas", "points": ["Segmenta por tabela", "Você opera as rotas"], "recommended": true}, {"title": "Peering par a par", "points": ["Poucas redes", "Cresce em pares"]}, {"title": "Hub gerenciado", "points": ["Muitas filiais", "Menos controle fino"]}]}'''

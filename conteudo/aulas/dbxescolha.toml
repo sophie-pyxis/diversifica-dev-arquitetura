@@ -1,0 +1,181 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Escolher plataforma é decidir em quatro passos: o que elimina, o que pesa, quanto a nota resiste a uma mudança de peso e quanto custa sair. O nome do produto entra depois dos critérios."
+imagine = """
+Um time de futebol amador procura um campo para alugar. Antes de comparar preço e gramado, há uma pergunta que corta: a cadeira de rodas do Nando entra no vestiário? Se não entra, o campo sai da lista, por mais bonito que seja.
+
+Só então o time dá peso ao resto. E pergunta uma coisa que quase todo mundo esquece: se não der certo, quanto custa cancelar o contrato?
+"""
+
+[preveja]
+intro = "As opções A, B e C são **inventadas**, com notas inventadas de 1 a 5. Elas não representam nenhum produto. O critério `região` elimina: ou o fornecedor confirma por escrito a região exigida, ou sai. Os pesos somam 100 e foram escritos antes das notas."
+codigo = '''
+pesos = {"governança": 30, "custo": 20, "equipe": 30, "saída": 20}
+opcoes = {
+    "A": {"região": True, "governança": 4, "custo": 3, "equipe": 4, "saída": 3},
+    "B": {"região": True, "governança": 3, "custo": 4, "equipe": 3, "saída": 4},
+    "C": {"região": False, "governança": 5, "custo": 5, "equipe": 4, "saída": 3},
+}
+passaram = {nome: o for nome, o in opcoes.items() if o["região"]}
+pontos = {}
+for nome, notas in passaram.items():
+    pontos[nome] = sum(peso * notas[c] for c, peso in pesos.items()) / 100
+for nome in sorted(pontos, key=pontos.get, reverse=True):
+    print(f"Opção {nome}: {pontos[nome]:.2f}")
+'''
+pergunta = "C tem as maiores notas de governança e custo. Quem fica em primeiro: A, B ou C?"
+resposta = "A, com 3,60, e B logo atrás, com 3,40. C nem aparece: sem a região confirmada, nota alta não compensa. Somar tudo daria 4,30 para C e esconderia o problema."
+
+[rodar]
+intro = "Olhe a diferença entre A e B, e não só a ordem. Ela é de 0,20. Guarde esse número para a parte seguinte."
+
+[[linhas]]
+n = 1
+faz = "Define os critérios e os pesos."
+porque = "Os pesos dizem o que importa para esta empresa. Outra empresa terá outros."
+[[linhas]]
+n = 2
+faz = "Começa a tabela de opções."
+porque = "Letras no lugar de nomes ajudam a discutir a nota antes da marca."
+[[linhas]]
+n = 3
+faz = "Descreve a opção A."
+porque = "Forte em governança e no que a equipe já sabe."
+[[linhas]]
+n = 4
+faz = "Descreve a opção B."
+porque = "Forte em custo e em facilidade de sair."
+[[linhas]]
+n = 5
+faz = "Descreve a opção C, sem região confirmada."
+porque = "Promessa em apresentação não conta como confirmação."
+[[linhas]]
+n = 7
+faz = "Retira quem falha no critério que elimina."
+porque = "Este corte vem antes da soma, porque nenhuma nota pode comprar o que é obrigatório."
+[[linhas]]
+n = 8
+faz = "Prepara o lugar dos resultados."
+porque = "Só entram as opções que passaram."
+[[linhas]]
+n = 9
+faz = "Passa por cada opção que sobrou."
+porque = "Todas são avaliadas com a mesma régua."
+[[linhas]]
+n = 10
+faz = "Multiplica cada nota pelo peso e soma."
+porque = "Dividir por 100 devolve a escala de 1 a 5."
+[[linhas]]
+n = 11
+faz = "Ordena da maior para a menor."
+porque = "A ordem é o começo da conversa, e não o fim."
+[[linhas]]
+n = 12
+faz = "Mostra os pontos."
+porque = "Duas casas bastam. Mais do que isso fingiria uma precisão que as notas não têm."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, já opera na AWS, com permissões e auditoria aprovadas, e tem seis pessoas que sabem SQL e um pouco de Spark. As três famílias abaixo passaram no corte de região. As duas primeiras ficaram com notas próximas, e o desempate escrito antes foi “menos contratos novos”. Ele fica com os serviços da nuvem, por um ano, com tabelas em formato aberto. O preço é costurar vários serviços com uma equipe pequena."
+validade = "Vale por um ano. Reveja antes se a equipe gastar mais de um dia por semana mantendo ligações entre serviços; se modelos de aprendizado de máquina precisarem da mesma governança das tabelas; ou se o banco mudar de nuvem. Com outro contexto, outra opção ganha com o mesmo método."
+[[arquitetura.opcoes]]
+nome = "Serviços da nuvem, como Glue, Athena e Lake Formation"
+ganha = "Aproveita contrato, identidade e auditoria que já existem."
+custa = "Vários serviços para ligar e entender."
+motivo = "Escolhida pelo desempate: nenhum contrato novo."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Databricks"
+ganha = "Tabelas, pipelines e modelos sob um só catálogo."
+custa = "Mais um fornecedor, e código preso ao que é próprio da plataforma."
+motivo = "Recusada aqui por um critério de desempate. Ganharia se a equipe fosse forte em Spark ou tivesse muito aprendizado de máquina."
+[[arquitetura.opcoes]]
+nome = "Snowflake"
+ganha = "Serviço gerido, com pouca infraestrutura para cuidar e foco em SQL."
+custa = "Mais um fornecedor, e uma decisão sobre manter tabelas no formato dele ou em Iceberg."
+motivo = "Recusada aqui porque parte da carga atual é em Spark. Ganharia em uma equipe só de SQL."
+
+[quebre]
+intro = "Alguém gostou da opção B, viu o resultado e “ajustou” os pesos."
+codigo = '''
+notas = {"A": [4, 3, 4, 3], "B": [3, 4, 3, 4]}
+pesos = [20, 30, 20, 30]
+pontos = {nome: sum(p * n for p, n in zip(pesos, ns)) / 100 for nome, ns in notas.items()}
+print(f"Vencedora: {max(pontos, key=pontos.get)}")
+'''
+ler = "Agora a vencedora é B, e a conta está certa. As notas são as mesmas. O que mudou foram os pesos, depois de ver o resultado. A matriz virou uma justificativa com aparência de método."
+conserto = '''
+notas = {"A": [4, 3, 4, 3], "B": [3, 4, 3, 4]}
+pesos = [30, 20, 30, 20]
+diferencas = []
+for tira in range(4):
+    for poe in range(4):
+        novos = [p - 10 * (i == tira) + 10 * (i == poe) for i, p in enumerate(pesos)]
+        a, b = (sum(p * n for p, n in zip(novos, notas[x])) for x in "AB")
+        if tira != poe:
+            diferencas.append(a - b)
+vence, empata = sum(d > 0 for d in diferencas), sum(d == 0 for d in diferencas)
+print(f"Em {len(diferencas)} testes, A vence {vence} e empata {empata}")
+'''
+porque = "O conserto passa 10 pontos de um critério para outro, de todas as formas. A nunca perde, mas empata em 4 de 12. Isso é uma liderança fraca: a decisão precisa de um desempate escrito antes, ou de uma prova de conceito com as duas."
+
+[agora]
+pedido = "Falta o preço da saída. A cobra 50 mil por mês, com 200 mil de entrada e 300 mil para sair. B cobra 55 mil por mês, com 100 mil de entrada e 100 mil para sair. São valores inventados. Compare as duas pela mensalidade e pelo total de 36 meses."
+dica = "O total soma entrada, 36 mensalidades e saída. Trabalhe em milhares."
+solucao = '''
+custos = {"A": (200, 50, 300), "B": (100, 55, 100)}
+mensal = {nome: mes for nome, (_, mes, _) in custos.items()}
+total = {nome: entrada + 36 * mes + saida for nome, (entrada, mes, saida) in custos.items()}
+print(f"Menor mensalidade: {min(mensal, key=mensal.get)}")
+print(f"Menor total em 36 meses: {min(total, key=total.get)}, {total}")
+'''
+explica = "A ganha na mensalidade e perde no total, 2.300 contra 2.180 milhares. O plano de saída tem dono, prazo e ensaio. Sem ele, o número da saída é só um palpite, e deve aparecer como palpite na decisão."
+
+[lembrar]
+resumo = "Corte o obrigatório, pese o resto antes de ver notas, teste a resistência e ponha preço na saída."
+[[lembrar.perguntas]]
+p = "Por que o critério obrigatório não entra na soma?"
+r = "Porque notas altas em outros pontos esconderiam uma falha que impede o uso."
+[[lembrar.perguntas]]
+p = "Duas opções ficaram a 0,20 uma da outra. O que você faz?"
+r = "Testo pequenas mudanças de peso. Se a ordem muda ou empata, uso o desempate combinado antes ou faço uma prova de conceito em um domínio."
+[[lembrar.perguntas]]
+p = "“Qual é a melhor plataforma?” Como responder sem fugir?"
+r = "Digo para qual contexto, com quais pesos, e o que me faria mudar de ideia. Depois dou uma recomendação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Triantaphyllou e Sánchez (1997), A Sensitivity Analysis Approach for Some Deterministic Multi-Criteria Decision-Making Methods"
+url = "https://doi.org/10.1111/j.1540-5915.1997.tb01306.x"
+apoia = "Por que testar mudanças de peso e de nota em decisões com vários critérios. DOI 10.1111/j.1540-5915.1997.tb01306.x."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: o que é o Lake Formation, página lida em 26/12/2026"
+url = "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+apoia = "Permissões por coluna, linha e célula aplicadas em vários serviços da nuvem."
+[[fontes]]
+tipo = "oficial"
+texto = "Snowflake: conceitos e arquitetura, página lida em 26/12/2026"
+url = "https://docs.snowflake.com/en/user-guide/intro-key-concepts"
+apoia = "Serviço gerido pelo fornecedor, com tabelas próprias ou Iceberg em armazenamento do cliente."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: arquitetura em alto nível, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/getting-started/high-level-architecture"
+apoia = "O catálogo central para tabelas e modelos e a divisão entre os planos."
+
+[[visuais]]
+id = "campo"
+secao = "imagine"
+titulo = "Primeiro o que elimina, depois o que pesa"
+como = "Ilustração. O portão tem uma rampa: quem não passa por ele não chega à balança."
+alt = "Três cartões A, B e C diante de um portão com rampa. A e B passam e vão para uma balança; C fica do lado de fora"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="22" width="56" height="56" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="42" y="56" fill="#e6edf3" font-size="22" text-anchor="middle" font-weight="700">A</text><rect x="14" y="92" width="56" height="56" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="42" y="126" fill="#e6edf3" font-size="22" text-anchor="middle" font-weight="700">B</text><rect x="14" y="162" width="56" height="56" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="42" y="196" fill="#e6edf3" font-size="22" text-anchor="middle" font-weight="700">C</text><path d="M150 50v150M206 50v150" stroke="#8a5a35" stroke-width="10"/><path d="M144 46h68" stroke="#8a5a35" stroke-width="10"/><path d="M110 206l46-16h46l0 16z" fill="#a9b7c6"/><path d="M90 206H232" stroke="#64748b" stroke-width="4"/><text x="178" y="34" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">região</text><path d="M72 50L122 50L122 104L246 104" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M246 104L235 110L235 98z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M72 50L122 50L122 104L246 104"/></circle><path d="M72 120L246 120" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M246 120L235 126L235 114z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M72 120L246 120"/></circle><path d="M72 190L104 190" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M104 190L93 196L93 184z" fill="#fb8b8b"/><path d="M320 200V80M288 206h64" stroke="#a9b7c6" stroke-width="6"/><g class="move"><path d="M262 84H378" stroke="#facc15" stroke-width="6"/><path d="M262 84l-16 44h32zM378 84l-16 44h32z" fill="none" stroke="#a9b7c6" stroke-width="2"/><path d="M242 128h40q-4 16-20 16t-20-16zM358 128h36q-4 16-18 16t-18-16z" fill="#6aaeff"/><animateTransform attributeName="transform" type="rotate" values="-4 320 84;4 320 84;-4 320 84" dur="4s" repeatCount="indefinite"/></g><text x="320" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">pesos</text><text x="42" y="240" fill="#fb8b8b" font-size="15" text-anchor="middle">fica fora</text></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "A e B se alternam em cada critério"
+como = "Tabela. Mais círculo preenchido é nota maior: três quartos é a nota 4 da aula, e metade é a nota 3. O desenho conta de 0 a 4, por isso o total é outro, mas a diferença é a mesma: 20 pontos em 100, ou 0,20."
+alt = "A tem vantagem em governança e equipe, critérios de peso maior; B tem vantagem em custo e saída"
+spec = '''{"type":"decision","title":"","represents":"notas inventadas","criteria":[{"name":"Governança","weight":30},{"name":"Custo","weight":20},{"name":"Equipe","weight":30},{"name":"Saída","weight":20}],"options":[{"name":"A","scores":[3,2,3,2]},{"name":"B","scores":[2,3,2,3]}]}'''

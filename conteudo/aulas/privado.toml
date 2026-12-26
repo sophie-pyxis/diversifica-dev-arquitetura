@@ -1,0 +1,181 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Três perguntas dizem por onde o tráfego sai: que endereço o nome devolve, que rota serve para esse endereço e que porta fica no fim da rota."
+imagine = """
+Em um posto de saúde, a farmácia fica no mesmo prédio dos consultórios. Quem conhece o corredor interno leva a receita sem pegar chuva. Quem só tem o endereço da rua sai pela porta da frente, dá a volta e entra de novo.
+
+A farmácia é a mesma. O que muda é a indicação que a pessoa recebeu. Na rede, essa indicação é o DNS, que troca um nome por um endereço.
+"""
+
+[preveja]
+intro = "Dois serviços: um cofre de segredos, que já tem endereço privado, e uma fila, que ainda usa um endereço público. Os endereços são de exemplo."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+nomes = {"cofre.example": "10.0.3.7", "fila.example": "198.51.100.20"}
+rotas = {"10.0.0.0/16": "local", "0.0.0.0/0": "saída inspecionada"}
+
+def caminho(nome):
+    ip = ip_address(nomes[nome])
+    servem = [ip_network(r) for r in rotas if ip in ip_network(r)]
+    melhor = max(servem, key=lambda r: r.prefixlen)
+    return rotas[str(melhor)]
+
+for nome in nomes:
+    print(f"{nome}: {caminho(nome)}")
+'''
+pergunta = "O endereço do cofre cabe nas duas rotas. Por qual ele vai: `local` ou `saída inspecionada`?"
+resposta = "`local`. Quando duas rotas servem, ganha a mais específica, a de prefixo maior: `/16` vence `/0`. A fila só cabe em `0.0.0.0/0`, que quer dizer “todo o resto”, e por isso vai para a saída."
+
+[rodar]
+intro = "Acompanhe a lista `servem`: ela tem dois itens para o cofre e um para a fila."
+
+[[linhas]]
+n = 1
+faz = "Traz as ferramentas de endereço e de faixa de rede."
+porque = "Fazem a conta de “este endereço está nesta faixa?”."
+[[linhas]]
+n = 3
+faz = "Imita o DNS: cada nome leva a um endereço."
+porque = "É a primeira decisão do caminho, e fica fora do programa que faz o pedido."
+[[linhas]]
+n = 4
+faz = "Escreve a tabela de rotas da sub-rede."
+porque = "A segunda linha manda tudo o que não é local para um ponto de saída único."
+[[linhas]]
+n = 6
+faz = "Cria a função que segue um nome."
+porque = "Junta as duas decisões na ordem em que acontecem."
+[[linhas]]
+n = 7
+faz = "Troca o nome pelo endereço."
+porque = "Se o nome está errado aqui, nenhuma rota conserta."
+[[linhas]]
+n = 8
+faz = "Junta as rotas em que o endereço cabe."
+porque = "Pode haver mais de uma."
+[[linhas]]
+n = 9
+faz = "Fica com a de prefixo maior."
+porque = "É a regra do roteamento IP: a faixa mais específica vence."
+[[linhas]]
+n = 10
+faz = "Devolve a porta no fim da rota."
+porque = "Na nuvem, seria a rede local, um endpoint, um NAT ou um firewall."
+[[linhas]]
+n = 12
+faz = "Passa por cada nome."
+porque = "Um inventário de nomes mostra o que ainda sai da rede."
+[[linhas]]
+n = 13
+faz = "Mostra por onde cada um vai."
+porque = "O cofre fica dentro. A fila passa pela saída."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, decidiu nesta ordem: primeiro os nomes, depois endpoints privados para serviços com dado sensível ou muito volume, e uma saída única que nega por padrão para o resto. O preço é manter zonas de DNS, endpoints e listas de destinos."
+validade = "Vale enquanto houver dado que não pode sair por um caminho desconhecido. Em um laboratório sem dado real, uma saída comum com registro já atende. Reveja também quando o custo dos endpoints parados passar do custo do tráfego que eles evitam."
+[[arquitetura.opcoes]]
+nome = "Endpoint para o sensível, saída única para o resto"
+ganha = "Pouca coisa passa pela saída, e tudo o que passa fica registrado."
+custa = "Dois mecanismos para operar, além do DNS."
+motivo = "Escolhida: protege primeiro o que mais importa e mantém a lista curta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo pela saída inspecionada"
+ganha = "Um só mecanismo."
+custa = "Paga inspeção até para o tráfego do próprio provedor, e o ponto central vira gargalo."
+motivo = "Recusada: o maior volume do banco vai para armazenamento e fila."
+[[arquitetura.opcoes]]
+nome = "Endpoint para todos os serviços"
+ganha = "Quase nada sai."
+custa = "Cobrança por endpoint e por zona, mesmo sem uso, e nem todo destino oferece um."
+motivo = "Recusada: parceiros comuns na internet continuariam a precisar da saída."
+
+[quebre]
+intro = "A equipe quer fechar a saída hoje. Apaga a rota `0.0.0.0/0` antes de dar um endereço privado à fila."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+nomes = {"cofre.example": "10.0.3.7", "fila.example": "198.51.100.20"}
+rotas = {"10.0.0.0/16": "local"}
+for nome in nomes:
+    ip = ip_address(nomes[nome])
+    servem = [r for r in rotas if ip in ip_network(r)]
+    print(nome, max(servem, key=lambda r: ip_network(r).prefixlen))
+'''
+ler = """
+O cofre passa. Na fila, `max` recebe uma lista vazia e avisa: `ValueError`, o conjunto de opções está vazio. Nenhuma rota serve para aquele endereço.
+
+Em uma rede de verdade não aparece um erro tão claro. O pedido some e o programa espera até o tempo limite. Quem lê o log da fila não vê nada, porque nada chegou.
+"""
+conserto = '''
+from ipaddress import ip_address, ip_network
+
+nomes = {"cofre.example": "10.0.3.7", "fila.example": "10.0.3.8"}
+rotas = {"10.0.0.0/16": "local"}
+for nome in nomes:
+    ip = ip_address(nomes[nome])
+    servem = [r for r in rotas if ip in ip_network(r)]
+    print(nome, max(servem, key=lambda r: ip_network(r).prefixlen))
+'''
+porque = "Primeiro o caminho novo, depois o corte do antigo. Crie o endpoint, troque o nome, veja nos registros que ninguém mais usa a saída e só então apague a rota."
+
+[agora]
+pedido = "O tráfego do mês, em GB inventados, é: cofre 2, fila 340, fotos 1.900 e painel 60. Calcule quantos GB passam pela saída hoje, com tudo público, e depois de criar endpoints para os **dois** maiores."
+dica = "`sorted(trafego, key=trafego.get)` ordena os nomes pelo volume. Os dois últimos são os maiores."
+solucao = '''
+trafego = {"cofre": 2, "fila": 340, "fotos": 1900, "painel": 60}
+privados = sorted(trafego, key=trafego.get)[-2:]
+pela_saida = sum(gb for nome, gb in trafego.items() if nome not in privados)
+print("Antes:", sum(trafego.values()))
+print("Depois:", pela_saida, privados)
+'''
+explica = "De 2.302 GB para 62 GB. Volume, porém, é um critério só. O cofre move 2 GB e guarda segredos: pela sensibilidade, ele também merece um endpoint."
+
+[lembrar]
+resumo = "O nome escolhe o endereço, o endereço escolhe a rota, a rota escolhe a porta."
+[[lembrar.perguntas]]
+p = "Duas rotas servem para o mesmo endereço. Qual vence?"
+r = "A mais específica, com o prefixo maior."
+[[lembrar.perguntas]]
+p = "Um endereço privado protege um serviço sozinho?"
+r = "Não. Ele tira o serviço da internet, mas quem está na rede ainda precisa provar quem é e o que pode fazer."
+[[lembrar.perguntas]]
+p = "Em que ordem se fecha uma saída?"
+r = "Endpoint, nome, conferência nos registros e, por último, a rota."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Regras de firewall, tempo de espera, cobrança e o DNS com cache, que pode devolver o endereço antigo por um tempo."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 1918, endereços para redes privadas (em inglês)"
+url = "https://www.rfc-editor.org/rfc/rfc1918"
+apoia = "As faixas reservadas para redes privadas, como `10.0.0.0/8`."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rose, Borchert, Mitchell e Connelly (2020), Zero Trust Architecture"
+url = "https://doi.org/10.6028/nist.sp.800-207"
+apoia = "Estar na rede interna não é motivo para confiar em um pedido. DOI 10.6028/nist.sp.800-207."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, o que é o PrivateLink (em inglês)"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+apoia = "Alcançar um serviço a partir de sub-redes privadas sem gateway de internet nem NAT."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "A mesma farmácia, dois caminhos"
+como = "Ilustração. O ponto amarelo usa o corredor interno. A linha tracejada dá a volta pela rua."
+alt = "Planta de um posto de saúde com consultório e farmácia ligados por um corredor interno, e um caminho tracejado que sai pela rua e volta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="186" width="400" height="64" rx="0" fill="#26303c"/><rect x="28" y="24" width="344" height="152" rx="6" fill="#17202c" stroke="#a9b7c6" stroke-width="4"/><rect x="44" y="40" width="122" height="86" rx="4" fill="#16304f" stroke="#6aaeff" stroke-width="2"/><rect x="234" y="40" width="122" height="86" rx="4" fill="#123a2e" stroke="#34d399" stroke-width="2"/><text x="105" y="64" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">consultório</text><text x="295" y="64" fill="#34d399" font-size="16" text-anchor="middle" font-weight="700">farmácia</text><path d="M285 84h20M295 74v20" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="105" cy="86" r="10" fill="#8d5a3b"/><path d="M89 114c0-18 32-18 32 0z" fill="#c084fc"/><path d="M170 96 L228 96" fill="none" stroke="#facc15" stroke-width="3"/><path d="M231.0 96.0 L219.0 102.0 L219.0 90.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M120 96 L280 96"/></circle><text x="200" y="148" fill="#facc15" font-size="15" text-anchor="middle">corredor interno</text><path d="M76 130 L76 216 L324 216 L324 132" fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="7 6"/><path d="M324.0 129.0 L330.0 141.0 L318.0 141.0 Z" fill="#fb8b8b"/><text x="200" y="238" fill="#fb8b8b" font-size="15" text-anchor="middle">porta da rua</text><rect x="62" y="172" width="28" height="8" rx="0" fill="#fb8b8b"/><rect x="310" y="172" width="28" height="8" rx="0" fill="#fb8b8b"/></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Três perguntas, nesta ordem"
+como = "Etapas da esquerda para a direita. Um erro na primeira não se corrige na terceira."
+alt = "Três etapas: nome, qual endereço; rota, qual caminho; porta, quem pode sair"
+spec = '''{"type": "chevrons", "title": "", "represents": "DNS", "steps": [{"label": "Nome", "sub": "qual endereço?"}, {"label": "Rota", "sub": "qual caminho?"}, {"label": "Porta", "sub": "quem pode sair?"}]}'''

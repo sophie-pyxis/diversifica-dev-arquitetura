@@ -1,0 +1,166 @@
+minutos = 16
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Um filtro de linha decide quais registros a pessoa vê. Uma máscara de coluna decide como um valor sensível aparece. A tabela é uma só, e a resposta muda conforme quem pergunta."
+imagine = """
+Um envelope de correspondência tem uma janelinha transparente. O carteiro lê o nome e o endereço, o necessário para entregar. A carta inteira está ali dentro, mas a janela não mostra o resto.
+
+O filtro escolhe quais envelopes vão para a sacola de cada carteiro. A máscara é o desenho da janelinha.
+"""
+preparo = '''
+CREATE TABLE clientes (nome VARCHAR, regiao VARCHAR, documento VARCHAR);
+INSERT INTO clientes VALUES
+  ('Aline', 'sul', 'FICT-0011'), ('Bento', 'norte', 'FICT-0022'), ('Caio', 'sul', 'FICT-0033');
+CREATE TABLE permissoes (pessoa VARCHAR, regiao VARCHAR, ve_documento BOOLEAN);
+INSERT INTO permissoes VALUES
+  ('nina', 'sul', false), ('omar', 'sul', true), ('omar', 'norte', true);
+'''
+
+[preveja]
+intro = "O DuckDB não tem usuários nem políticas. Aqui a variável `quem` faz o papel da pessoa conectada, e uma visão faz o papel do filtro e da máscara. É um modelo: qualquer pessoa com acesso à tabela original passaria por fora dele. Os documentos são fictícios."
+codigo = '''
+SET VARIABLE quem = 'nina';
+
+CREATE VIEW clientes_visiveis AS
+SELECT c.nome,
+       CASE WHEN p.ve_documento THEN c.documento
+            ELSE '***' || right(c.documento, 2) END AS documento
+FROM clientes AS c
+JOIN permissoes AS p ON p.regiao = c.regiao
+WHERE p.pessoa = getvariable('quem');
+
+SELECT * FROM clientes_visiveis ORDER BY nome;
+'''
+pergunta = "Nina atende a região sul e não vê documentos. Quantas linhas aparecem, e como sai o documento da Aline: 3 linhas e `FICT-0011`; 2 linhas e `***11`; ou 2 linhas e vazio?"
+resposta = "Duas linhas, com `***11` e `***33`. O filtro tirou o Bento, que é do norte. A máscara deixou os dois últimos caracteres, que ajudam a conferir por telefone sem expor o resto."
+
+[rodar]
+intro = "Veja que o texto da consulta final não cita Nina, região nem máscara. Quem consulta não precisa conhecer a regra, e também não consegue esquecê-la."
+
+[[linhas]]
+n = 1
+faz = "Diz quem está perguntando."
+porque = "No produto, a identidade vem do login, e ninguém a digita."
+[[linhas]]
+n = 3
+faz = "Começa a visão que as pessoas vão usar."
+porque = "A regra fica junto do dado, e não em cada painel."
+[[linhas]]
+n = 4
+faz = "Mostra o nome sem alteração."
+porque = "Nina precisa dele para o atendimento."
+[[linhas]]
+n = 5
+faz = "Mostra o documento inteiro a quem pode ver."
+porque = "A decisão depende da permissão da pessoa."
+[[linhas]]
+n = 6
+faz = "Para as outras, mostra só o final."
+porque = "Esta é a **máscara de coluna**. O valor guardado não muda."
+[[linhas]]
+n = 7
+faz = "Lê a tabela original."
+porque = "Não há uma cópia para cada perfil."
+[[linhas]]
+n = 8
+faz = "Liga cada cliente a quem atende aquela região."
+porque = "A permissão é um dado, e pode mudar sem alterar a visão."
+[[linhas]]
+n = 9
+faz = "Fica só com as linhas da pessoa conectada."
+porque = "Este é o **filtro de linha**. Quem não tem permissão cadastrada não vê nada."
+[[linhas]]
+n = 11
+faz = "Consulta como em qualquer tabela."
+porque = "A resposta já vem com o mínimo para esta pessoa."
+
+[quebre]
+intro = "Outra equipe escreveu o filtro com uma exceção “por segurança”: se a região permitida não vier, deixa passar. Uma pessoa nova entrou e ninguém cadastrou a região dela."
+codigo = '''
+SELECT nome, documento
+FROM clientes
+WHERE coalesce(regiao = getvariable('regiao_permitida'), true)
+ORDER BY nome;
+'''
+ler = "Apareceram os três clientes, com o documento inteiro. A variável não existe, então a comparação dá `NULL`, e o `coalesce` trocou `NULL` por verdadeiro. O filtro falhou **aberto**."
+conserto = '''
+SELECT nome, documento
+FROM clientes
+WHERE coalesce(regiao = getvariable('regiao_permitida'), false)
+ORDER BY nome;
+'''
+porque = "Na dúvida, negue. Uma pessoa sem dados reclama em uma hora; um vazamento pode ficar meses sem ninguém notar. A documentação da Databricks mostra um caso parecido: um parâmetro com o tipo errado vira `NULL`, com o modo ANSI desligado, e o filtro devolve todas as linhas."
+
+[agora]
+pedido = "Regra por tabela não acompanha centenas de tabelas. A saída é etiquetar as colunas e aplicar uma política a cada **etiqueta**. Mas a política só vê o que foi etiquetado. Dada a lista de colunas, encontre as que têm nome de dado pessoal e estão sem etiqueta."
+dica = "Use `IS NULL` para a etiqueta e `regexp_matches` para o nome. O nome é um indício, não uma prova."
+solucao = '''
+CREATE TABLE colunas (tabela VARCHAR, coluna VARCHAR, etiqueta VARCHAR);
+INSERT INTO colunas VALUES
+  ('clientes', 'documento', 'pessoal'), ('clientes', 'regiao', NULL),
+  ('contratos', 'documento_fiador', NULL), ('contatos', 'email', NULL);
+SELECT tabela, coluna
+FROM colunas
+WHERE etiqueta IS NULL AND regexp_matches(coluna, 'documento|email|telefone')
+ORDER BY tabela;
+'''
+explica = "Duas colunas estão abertas sem que nenhuma política reclame. No produto, isso se chama controle por atributos: a etiqueta da coluna precisa ser posta nela mesma, porque não é herdada da tabela. Uma coluna chamada `obs` também pode guardar um telefone, por isso a busca pelo nome é só o começo."
+
+[lembrar]
+resumo = "Filtro escolhe linhas, máscara muda o que se vê, e na dúvida a regra nega."
+[[lembrar.perguntas]]
+p = "A máscara altera o dado guardado?"
+r = "Não. Ela muda só o que a consulta devolve para aquela pessoa. Quem tem acesso ao arquivo por outro caminho veria o valor inteiro."
+[[lembrar.perguntas]]
+p = "Quando preferir política por etiqueta à regra em cada tabela?"
+r = "Quando a mesma regra vale para muitas tabelas. Uma política no catálogo alcança também a tabela criada amanhã, desde que a coluna receba a etiqueta."
+[[lembrar.perguntas]]
+p = "Mascarar o documento torna o dado anônimo?"
+r = "Não. Nome, região e final do documento ainda podem apontar para uma pessoa. Continua sendo dado pessoal."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: filtros de linha e máscaras de coluna, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/"
+apoia = "O que cada um faz, uma máscara por coluna, os limites e o exemplo do tipo errado."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: conceitos do controle por atributos, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts"
+apoia = "Política ligada a etiquetas e a etiqueta de coluna que não é herdada."
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018, Lei Geral de Proteção de Dados Pessoais (LGPD), art. 6º"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "O princípio da necessidade: tratar o mínimo para a finalidade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rizvi, Mendelzon, Sudarshan e Roy (2004), Extending query rewriting techniques for fine-grained access control"
+url = "https://doi.org/10.1145/1007568.1007631"
+apoia = "Pesquisa sobre controle de acesso fino dentro do próprio banco, por reescrita de consultas. DOI 10.1145/1007568.1007631."
+
+[[visuais]]
+id = "envelope"
+secao = "imagine"
+titulo = "A carta está inteira; a janela mostra o necessário"
+como = "Ilustração. A janela do envelope deixa ver o nome e o final do documento."
+alt = "Envelope com selo e uma janela transparente em que se lê Aline e três asteriscos seguidos de 11"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="40" y="30" width="320" height="176" rx="6" fill="#f3ead2"/><path d="M40 34L200 120L360 34" fill="none" stroke="#cbb98a" stroke-width="3"/><rect x="300" y="42" width="46" height="54" fill="#f472b6"/><rect x="306" y="48" width="34" height="42" fill="#6aaeff"/><circle cx="323" cy="66" r="9" fill="#facc15"/><rect x="66" y="112" width="190" height="74" rx="8" fill="#fff" stroke="#6aaeff" stroke-width="4"/><text x="84" y="142" fill="#1d2630" font-size="20" text-anchor="start" font-weight="700">Aline</text><text x="84" y="170" fill="#1d2630" font-size="20" text-anchor="start">***11</text><path class="move" d="M150 164h84" stroke="#a9b7c6" stroke-width="12"/></svg>
+'''
+[[visuais]]
+id = "duasvisoes"
+secao = "linhas"
+titulo = "Uma tabela, duas respostas"
+como = "A tabela completa está em cima. Embaixo, o que Nina e Omar recebem com a mesma consulta."
+alt = "A tabela com Aline, Bento e Caio alimenta duas respostas: Nina vê Aline e Caio com o documento mascarado; Omar vê os três com o documento inteiro"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="90" y="10" width="220" height="104" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="110" y="38" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="176" y="38" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0011</text><text x="110" y="66" fill="#e6edf3" font-size="15" text-anchor="start">Bento</text><text x="176" y="66" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0022</text><text x="110" y="94" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="176" y="94" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0033</text><path d="M140 114L92 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M92 160L95.79 148.1L104.1 156.7z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M140 114L92 160"/></circle><path d="M260 114L308 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M308 160L295.9 156.7L304.2 148.1z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M260 114L308 160"/></circle><text x="92" y="184" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">Nina</text><text x="308" y="184" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">Omar</text><rect x="8" y="196" width="170" height="120" rx="9" fill="#17202c" stroke="#f472b6" stroke-width="2"/><text x="28" y="226" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="94" y="226" fill="#f472b6" font-size="15" text-anchor="start">***11</text><text x="28" y="254" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="94" y="254" fill="#f472b6" font-size="15" text-anchor="start">***33</text><rect x="206" y="196" width="186" height="120" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="222" y="226" fill="#e6edf3" font-size="15" text-anchor="start">Aline</text><text x="288" y="226" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0011</text><text x="222" y="254" fill="#e6edf3" font-size="15" text-anchor="start">Bento</text><text x="288" y="254" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0022</text><text x="222" y="282" fill="#e6edf3" font-size="15" text-anchor="start">Caio</text><text x="288" y="282" fill="#e6edf3" font-size="15" text-anchor="start">FICT-0033</text></svg>
+'''
+[[visuais]]
+id = "escala"
+secao = "agora"
+titulo = "A etiqueta leva a regra até a coluna"
+como = "Passos, da esquerda para a direita. Se o primeiro falhar, os outros não acontecem."
+alt = "Três passos: etiquetar a coluna, a política encontra a etiqueta e a máscara é aplicada"
+spec = '''{"type":"chevrons","title":"","represents":"política por etiqueta","steps":[{"label":"Etiquetar","sub":"cada coluna"},{"label":"Encontrar","sub":"a política procura"},{"label":"Mascarar","sub":"na consulta"}]}'''

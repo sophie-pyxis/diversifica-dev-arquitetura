@@ -1,0 +1,202 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O projeto junta o nível: uma mudança sai do pedido e chega ao ar passando por conta isolada, capacidade pronta, publicação por células e prova de recuperação. Cada passo tem um número."
+imagine = """
+Uma cidade abre uma linha de ônibus nova. Antes do primeiro passageiro, alguém mede a rua, compra ônibus de reserva e faz o trajeto vazio. Depois roda um ônibus só, por uma semana. Só então a linha inteira começa.
+
+Ninguém chama isso de burocracia quando o ônibus quebra na primeira ladeira e o reserva já está lá.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda é fictício e vai publicar a sua plataforma de pagamentos instantâneos, no Pix, o sistema brasileiro. Pico de 3.000 por segundo, 20 células, três zonas, RTO de 20 minutos e no máximo 0,5% de erro. Todos os números são inventados.
+
+O código simula a publicação de uma versão, de célula em célula.
+"""
+codigo = '''
+pico, zonas, celulas, limite = 3000, 3, 20, 0.5
+print("Capacidade por zona:", pico // (zonas - 1))
+caminho = 0.9999 * 0.99999 * 0.9995
+print(f"Disponibilidade: {caminho:.3%}")
+
+no_ar = 0
+for onda, erro in [(1, 0.1), (3, 2.4), (10, 0.1), (20, 0.1)]:
+    if erro > limite:
+        print(f"Volta: {erro}% de erro com {onda} células")
+        break
+    no_ar = onda
+print(f"Versão nova em {no_ar} de {celulas} células")
+'''
+pergunta = "A segunda onda mostra 2,4% de erro. Com quantas células a versão nova termina: 1, 3 ou 20?"
+resposta = "Uma. A onda de 3 células falhou e voltou para a anterior. Só 3 das 20, ou 15% dos clientes, chegaram a ver o defeito."
+
+[rodar]
+intro = "Avance até o `break` e veja `no_ar`: ele guarda a última onda boa."
+
+[[linhas]]
+n = 1
+faz = "Guarda os quatro números do pedido."
+porque = "Sem eles, não há como dizer se o desenho cumpre."
+[[linhas]]
+n = 2
+faz = "Calcula a capacidade para perder uma zona."
+porque = "1.500 por zona, já ligados. Ninguém cria máquina no meio da falha."
+[[linhas]]
+n = 3
+faz = "Multiplica entrada, serviço e banco de dados."
+porque = "São peças em série, supostas independentes."
+[[linhas]]
+n = 4
+faz = "Mostra a disponibilidade do caminho."
+porque = "99,939%: o banco de dados responde por quase toda a perda."
+[[linhas]]
+n = 6
+faz = "Começa sem nenhuma célula na versão nova."
+porque = "A versão antiga atende todo mundo."
+[[linhas]]
+n = 7
+faz = "Percorre as ondas com o erro medido."
+porque = "Aqui o erro é inventado. No ar, vem do monitoramento."
+[[linhas]]
+n = 8
+faz = "Compara com o limite combinado."
+porque = "O limite foi escrito antes da publicação."
+[[linhas]]
+n = 9
+faz = "Registra o motivo da volta."
+porque = "É a primeira linha da investigação."
+[[linhas]]
+n = 10
+faz = "Interrompe a publicação."
+porque = "As outras 17 células nunca receberam o defeito."
+[[linhas]]
+n = 11
+faz = "Guarda a última onda aprovada."
+porque = "É para ela que o tráfego volta."
+[[linhas]]
+n = 12
+faz = "Mostra onde a versão ficou."
+porque = "Uma célula com a versão nova ajuda a achar a causa com pouca gente atingida."
+
+[arquitetura]
+decisao = "O Banco Alameda publica a plataforma em conta própria, sem rota para as outras redes, com uma entrada única por endpoint. Três zonas com 1.500 por segundo cada, 20 células, publicação em ondas e espera morna. O preço é uma fundação duplicada, 50% de capacidade a mais e um teste de queda por semestre."
+validade = "Reveja se o pico passar de 3.000, se o teste medir mais de 20 minutos, se a norma mudar ou se a escolha da segunda região sair do país. E marque uma data: seis meses depois da publicação, com os números medidos no lugar das estimativas."
+[[arquitetura.opcoes]]
+nome = "Conta própria, células e espera morna"
+ganha = "Isola o Pix, limita o alcance de um defeito e volta em 17 minutos, na estimativa."
+custa = "Fundação e capacidade a mais, todo mês."
+motivo = "Escolhida: cumpre os quatro números do pedido."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sub-rede na conta de pagamentos que já existe"
+ganha = "Pronta em dias."
+custa = "Divide conta, limites, administração e rotas com outros sistemas."
+motivo = "Recusada: não é um ambiente apartado."
+[[arquitetura.opcoes]]
+nome = "Ativo-ativo em duas regiões"
+ganha = "Menor tempo parado."
+custa = "Dobro do custo e escrita de saldo em dois lugares."
+motivo = "Recusada: o RTO pedido é de 20 minutos, e não de zero."
+
+[quebre]
+intro = "Para ganhar tempo, a equipe ligou a rede do Pix ao hub comum, “só até a conta ficar pronta”. O programa segue as rotas e lista quem alcança o Pix."
+codigo = '''
+import networkx as nx
+
+rotas = nx.DiGraph([("relatorios", "hub"), ("cobranca", "hub"), ("hub", "pix"), ("entrada", "pix")])
+alcanca = sorted(nx.ancestors(rotas, "pix"))
+print("Alcançam o Pix:", alcanca)
+print("Fora da regra:", [origem for origem in alcanca if origem != "entrada"])
+'''
+ler = """
+Relatórios e cobrança chegam ao ambiente que assina pagamentos. Nenhuma máquina quebrou, e todos os testes de funcionamento passam.
+
+O art. 3º-A da Resolução CMN 4.893, incluído em dezembro de 2025, pede para o Pix isolamento físico e lógico dos demais sistemas, com instância dedicada e apartada quando se usa nuvem contratada. O que isso exige no seu caso, inclusive o que conta como “físico”, é conversa com compliance.
+"""
+conserto = '''
+import networkx as nx
+
+rotas = nx.DiGraph([("relatorios", "hub"), ("cobranca", "hub"), ("entrada", "pix")])
+alcanca = sorted(nx.ancestors(rotas, "pix"))
+print("Alcançam o Pix:", alcanca)
+assert alcanca == ["entrada"], alcanca
+print("Fora da regra:", [])
+'''
+porque = "O Pix sai do hub e ganha conta própria. Os outros sistemas falam só com a entrada publicada, um serviço de endpoint. O `assert` fica na esteira: qualquer rota nova que alcance o Pix impede a publicação."
+
+[agora]
+pedido = """
+Feche o dossiê com quatro contas. **1)** Horas fora do ar por ano, com o caminho de 99,939%. **2)** Capacidade total nas três zonas. **3)** Custo por transação: 400 mil por mês, mais 45% da espera morna, para 200 milhões de transações. **4)** Minutos para voltar em outra região: perceber 5, decidir 5, crescer 4 e conferir 3. Cumpre o RTO de 20?
+
+Depois escreva meia página: a decisão, o que você recusou e quando rever.
+"""
+dica = "Um ano tem 8.760 horas. Guarde cada resultado em um dicionário e mostre todos no fim."
+solucao = '''
+caminho = 0.9999 * 0.99999 * 0.9995
+etapas = {"perceber": 5, "decidir": 5, "crescer": 4, "conferir": 3}
+dossie = {
+    "horas fora por ano": round((1 - caminho) * 8760, 1),
+    "capacidade total": 3000 // 2 * 3,
+    "custo por transação": 400_000 * 1.45 / 200_000_000,
+    "minutos para voltar": sum(etapas.values()),
+}
+for item, valor in dossie.items():
+    print(f"{item}: {valor}")
+print("cumpre:", dossie["minutos para voltar"] <= 20)
+'''
+explica = "5,3 horas, 4.500 por segundo, 0,0029 por transação e 17 minutos. Dois avisos para o seu texto: 17 é uma estimativa até o teste medir, e as 5,3 horas supõem falhas independentes. Se a segunda região ficar fora do Brasil, junte a análise de residência e o prazo do art. 16 ao plano."
+
+[lembrar]
+resumo = "Classifique, isole, reserve capacidade, publique aos poucos e prove a volta."
+[[lembrar.perguntas]]
+p = "Qual elo do caminho merece o próximo investimento?"
+r = "O banco de dados, com 99,95%. Ele responde por quase toda a perda."
+[[lembrar.perguntas]]
+p = "Por que publicar por células, se já há três zonas?"
+r = "As zonas protegem da queda de um prédio. Uma versão ruim atinge todas elas ao mesmo tempo."
+[[lembrar.perguntas]]
+p = "Você tem dois minutos com a diretoria. O que mostra?"
+r = "Os quatro números do dossiê, a opção recusada mais cara e a data de revisão."
+[[lembrar.perguntas]]
+p = "O que esta simulação não mostra?"
+r = "Rede real, filas, mudança de dados entre versões, conexão com a rede do Pix, homologação e gente cansada às 3 da manhã."
+
+[[fontes]]
+tipo = "norma"
+texto = "Resolução CMN 4.893/2021, com as mudanças da Resolução CMN 5.274/2025"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "O art. 3º-A, sobre o ambiente Pix, e o art. 16, sobre serviço no exterior. Lido em 26/12/2026."
+[[fontes]]
+tipo = "cientifica"
+texto = "Savor e outros (2016), Continuous deployment at Facebook and OANDA"
+url = "https://doi.org/10.1145/2889160.2889223"
+apoia = "Publicar mudanças pequenas e frequentes sem perder qualidade, em duas empresas, uma delas financeira. DOI 10.1145/2889160.2889223."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, o que é uma arquitetura em células (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html"
+apoia = "Aplicar uma mudança aos poucos, uma parte de cada vez."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, planejar a recuperação de desastre (em inglês)"
+url = "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+apoia = "Objetivos de recuperação que só contam depois do teste."
+
+[[visuais]]
+id = "linha"
+secao = "imagine"
+titulo = "Primeiro vazio, depois um, depois todos"
+como = "Ilustração. O ônibus percorre três paradas. Em cada uma, mais gente é atendida."
+alt = "Ônibus que sobe uma rua com três paradas: ensaio vazio, 1 ônibus e todos"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 216L400 120V260H0z" fill="#26303c"/><path d="M0 238L400 142" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20 14"/><rect x="64" y="112" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="5.0" y="88" width="122" height="30" rx="7" fill="#0f1419" stroke="#6aaeff" stroke-width="2.5"/><text x="66" y="109" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">ensaio vazio</text><rect x="212" y="77" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="172.0" y="53" width="84" height="30" rx="7" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><text x="214" y="74" fill="#facc15" font-size="15" text-anchor="middle" font-weight="700">1 ônibus</text><rect x="348" y="44" width="5" height="88" rx="0" fill="#a9b7c6"/><rect x="317.0" y="20" width="66" height="30" rx="7" fill="#0f1419" stroke="#34d399" stroke-width="2.5"/><text x="350" y="41" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">todos</text><g class="move"><g transform="rotate(-13.5 40 200)"><rect x="4" y="182" width="84" height="36" rx="7" fill="#34d399"/><rect x="12" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="33" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><rect x="54" y="188" width="16" height="13" rx="2" fill="#cfe8f5"/><circle cx="24" cy="219" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/><circle cx="68" cy="219" r="8" fill="#0f1419" stroke="#a9b7c6" stroke-width="3"/></g><animateTransform attributeName="transform" type="translate" values="0 0;150 -36;150 -36;290 -70;290 -70;0 0" dur="9s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "passos"
+secao = "lembrar"
+titulo = "Do pedido ao ar, em seis passos"
+como = "Siga as setas. Cada caixa só abre quando a anterior tem um número."
+alt = "Seis passos: classificar, fundação, isolar, publicar, provar e rever"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="14" y="28" width="114" height="72" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="71.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Classificar</text><text x="71.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">classe, norma</text><rect x="143" y="28" width="114" height="72" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="200.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Fundação</text><text x="200.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">conta própria</text><rect x="272" y="28" width="114" height="72" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5"/><text x="329.0" y="61.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Isolar</text><text x="329.0" y="81.0" fill="#a9b7c6" font-size="15" text-anchor="middle">zero rota</text><rect x="272" y="158" width="114" height="72" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="329.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Publicar</text><text x="329.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">célula a célula</text><rect x="143" y="158" width="114" height="72" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="200.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Provar</text><text x="200.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">teste de queda</text><rect x="14" y="158" width="114" height="72" rx="9" fill="#33244d" stroke="#c084fc" stroke-width="2.5"/><text x="71.0" y="191.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Rever</text><text x="71.0" y="211.0" fill="#a9b7c6" font-size="15" text-anchor="middle">custo, saída</text><path d="M130 64 L137 64" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M140.0 64.0 L128.0 70.0 L128.0 58.0 Z" fill="#a9b7c6"/><path d="M259 64 L266 64" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M269.0 64.0 L257.0 70.0 L257.0 58.0 Z" fill="#a9b7c6"/><path d="M329 104 L329 150" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M329.0 153.0 L323.0 141.0 L335.0 141.0 Z" fill="#a9b7c6"/><path d="M270 194 L263 194" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M260.0 194.0 L272.0 188.0 L272.0 200.0 Z" fill="#a9b7c6"/><path d="M141 194 L134 194" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M131.0 194.0 L143.0 188.0 L143.0 200.0 Z" fill="#a9b7c6"/><path d="M71 154 L71 108" fill="none" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6"/><path d="M71.0 105.0 L77.0 117.0 L65.0 117.0 Z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M329 102 L329 156"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M71 156 L71 102"/></circle></svg>
+'''

@@ -1,0 +1,174 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A saída segura nega por padrão e libera destinos por nome. O detalhe que derruba essa defesa é a forma de comparar os nomes."
+imagine = """
+Na portaria de um depósito, o caminhão só sai se o endereço de entrega estiver na lista do dia. A pessoa da portaria lê o endereço inteiro. Se ela conferisse só o final, “Rua das Flores” deixaria passar “Beco atrás da Rua das Flores”.
+
+Em rede, essa portaria se chama controle de **egress**, que é o tráfego que sai. Ela existe porque um programa invadido precisa sair para levar os dados embora.
+"""
+
+[preveja]
+intro = "Cada regra é um nome exato ou, quando começa com ponto, um domínio com todos os seus subdomínios. É o formato usado em listas do AWS Network Firewall."
+codigo = '''
+permitidos = ["api.parceiro.example", ".pagamentos.example"]
+
+def libera(destino):
+    for regra in permitidos:
+        if destino == regra.removeprefix("."):
+            return True
+        if regra.startswith(".") and destino.endswith(regra):
+            return True
+    return False
+
+for destino in ["pix.pagamentos.example", "malpagamentos.example"]:
+    print(destino, "liberado" if libera(destino) else "bloqueado")
+'''
+pergunta = "`malpagamentos.example` termina com `pagamentos.example`. Ele é liberado ou bloqueado?"
+resposta = "Bloqueado. A regra é `.pagamentos.example`, com o ponto. O nome malicioso termina com `lpagamentos.example`, sem ponto antes. Um caractere separa o subdomínio do impostor."
+
+[rodar]
+intro = "Veja a função chegar ao `return False`. Quem não casa com regra nenhuma cai ali."
+
+[[linhas]]
+n = 1
+faz = "Escreve a lista do que pode sair."
+porque = "A lista diz o permitido. O resto do mundo não precisa ser listado."
+[[linhas]]
+n = 3
+faz = "Cria a função de decisão."
+porque = "Um firewall faz esta pergunta para cada conexão nova."
+[[linhas]]
+n = 4
+faz = "Passa por cada regra."
+porque = "A ordem não importa aqui, porque todas liberam."
+[[linhas]]
+n = 5
+faz = "Compara o nome inteiro, sem o ponto da regra."
+porque = "Assim o próprio domínio também passa."
+[[linhas]]
+n = 6
+faz = "Libera."
+porque = "Nome exato é a regra mais estreita e a mais segura."
+[[linhas]]
+n = 7
+faz = "Confere o final do nome, com o ponto."
+porque = "O ponto garante que se trata de um subdomínio."
+[[linhas]]
+n = 8
+faz = "Libera o subdomínio."
+porque = "Regra larga é prática, mas confia em todos os subdomínios."
+[[linhas]]
+n = 9
+faz = "Nega o que sobrou."
+porque = "É a negação por padrão. Um destino esquecido aparece como queixa, e não como vazamento."
+[[linhas]]
+n = 11
+faz = "Testa um nome bom e um parecido."
+porque = "Todo teste de lista de permissão precisa de um impostor."
+[[linhas]]
+n = 12
+faz = "Mostra a decisão."
+porque = "Na vida real, a linha vai para um registro com hora e origem."
+
+[arquitetura]
+decisao = "O Banco Alameda, fictício, concentrou a saída em um firewall por região, com negação por padrão, lista por domínio e registro de tudo. O preço é a cobrança por hora e por volume, um prazo de um dia para liberar destino novo e o cuidado para o ponto central não virar gargalo."
+validade = "Vale para cargas com dado sensível. Reveja quando a lista passar do que alguém consegue revisar por trimestre, quando o volume legítimo pedir um endpoint privado, ou quando os clientes passarem a esconder o nome do destino no início da conexão, o que tira do firewall o sinal que ele usa."
+[[arquitetura.opcoes]]
+nome = "Saída central com lista de permissão"
+ganha = "Uma lista, um registro, uma equipe responsável."
+custa = "Um componente crítico, pago por hora e por GB."
+motivo = "Escolhida: o banco precisa mostrar o que sai e por quê."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada equipe com a sua saída"
+ganha = "Autonomia e nenhuma fila."
+custa = "Dezenas de listas diferentes, sem visão do todo."
+motivo = "Recusada: ninguém conseguiria responder “quem fala com este endereço?”."
+[[arquitetura.opcoes]]
+nome = "Lista do que é proibido"
+ganha = "Quase nada quebra no primeiro dia."
+custa = "Só pega o que já se conhece, e criar um domínio novo custa pouco."
+motivo = "Recusada como defesa principal. Serve como camada extra."
+
+[quebre]
+intro = "Uma pessoa simplificou a regra e tirou o ponto: “fica mais limpo”."
+codigo = '''
+permitidos = ["pagamentos.example"]
+for destino in ["pix.pagamentos.example", "malpagamentos.example"]:
+    passa = any(destino.endswith(regra) for regra in permitidos)
+    print(destino, passa)
+'''
+ler = """
+As duas linhas dão `True`. O domínio do atacante passou, e o registro mostra “liberado pela regra de pagamentos”, com cara de normal.
+
+O mesmo erro aparece em expressões regulares sem início e fim marcados, e em regras que procuram o nome “em qualquer lugar” do texto.
+"""
+conserto = '''
+permitidos = ["pagamentos.example"]
+for destino in ["pix.pagamentos.example", "malpagamentos.example"]:
+    passa = any(destino == r or destino.endswith("." + r) for r in permitidos)
+    print(destino, passa)
+'''
+porque = "Compare rótulos inteiros: ou o nome é igual, ou há um ponto antes. Guarde o impostor como teste permanente, para a próxima arrumação não trazer o defeito de volta."
+
+[agora]
+pedido = "Em HTTPS, o firewall lê o nome que o **cliente anuncia** no início da conexão, o SNI. Um programa malicioso pode anunciar um nome permitido e ligar para outro IP. Escreva uma regra que só libera se o nome está na lista **e** o IP é um dos que o DNS devolveu para aquele nome."
+dica = "Guarde em um dicionário os IPs que o DNS da empresa devolveu para cada nome."
+solucao = '''
+resolvidos = {"api.parceiro.example": ["203.0.113.10"]}
+
+def libera(anunciado, ip_real):
+    return ip_real in resolvidos.get(anunciado, [])
+
+print(libera("api.parceiro.example", "203.0.113.10"))
+print(libera("api.parceiro.example", "198.51.100.66"))
+'''
+explica = "O segundo pedido é negado: nome certo, endereço errado. O AWS Network Firewall tem essa validação como opção, e o Azure Firewall resolve o nome por conta própria nas regras de rede. Um limite continua: vários sites podem dividir o mesmo IP, e quem controla um destino permitido ainda pode receber dados."
+
+[lembrar]
+resumo = "Negue por padrão, compare o nome inteiro e registre tudo."
+[[lembrar.perguntas]]
+p = "Por que controlar o que sai, se a entrada já é protegida?"
+r = "Porque uma invasão pode chegar por uma dependência ou por uma senha. O dano maior acontece quando o dado sai."
+[[lembrar.perguntas]]
+p = "O que o SNI prova?"
+r = "Só o que o cliente disse. É preciso conferir também o endereço de destino."
+[[lembrar.perguntas]]
+p = "Uma equipe pede para liberar `.cdn.example` inteiro. O que você responde?"
+r = "Pergunto quem controla os subdomínios. Se qualquer cliente pode criar um, a regra libera desconhecidos. Peço o nome exato."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Inspeção do conteúdo cifrado, outros protocolos, saída por DNS, latência e limite de portas do NAT."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, listas de domínio no Network Firewall (em inglês)"
+url = "https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html"
+apoia = "O ponto inicial como curinga, o uso do SNI e a validação do IP resolvido."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft, filtro por nome no Azure Firewall (em inglês)"
+url = "https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules"
+apoia = "O firewall traduz o nome em endereços com o DNS configurado."
+[[fontes]]
+tipo = "cientifica"
+texto = "Scarfone e Hoffman (2009), Guidelines on firewalls and firewall policy"
+url = "https://doi.org/10.6028/nist.sp.800-41r1"
+apoia = "A recomendação de negar por padrão, também para a saída. DOI 10.6028/nist.sp.800-41r1."
+
+[[visuais]]
+id = "portaria"
+secao = "imagine"
+titulo = "Só sai quem está na lista"
+como = "Ilustração. O caminhão para na cancela. A prancheta tem dois endereços aceitos e um recusado."
+alt = "Caminhão diante de uma cancela e uma prancheta com padaria e escola marcadas com visto e uma linha sem nome marcada com X"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="204" width="400" height="46" rx="0" fill="#26303c"/><rect x="212" y="18" width="172" height="150" rx="8" fill="#8a5a35"/><rect x="222" y="34" width="152" height="126" rx="4" fill="#f3ead2"/><rect x="272" y="10" width="52" height="20" rx="5" fill="#a9b7c6"/><text x="298" y="56" fill="#1d2630" font-size="15" text-anchor="middle" font-weight="700">entregas de hoje</text><text x="234" y="84" font-size="15" fill="#1d2630">padaria</text><text x="234" y="112" font-size="15" fill="#1d2630">escola</text><text x="234" y="142" font-size="15" fill="#1d2630">sem nome</text><path d="M342 78l7 8l13-16" fill="none" stroke="#0f7a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M342 106l7 8l13-16" fill="none" stroke="#0f7a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M360 130l12 12M372 130l-12 12" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/><g class="move"><rect x="10" y="120" width="96" height="72" rx="5" fill="#6aaeff"/><rect x="108" y="142" width="48" height="50" rx="6" fill="#c084fc"/><rect x="122" y="150" width="28" height="18" rx="3" fill="#cfe8f5"/><circle cx="36" cy="198" r="13" fill="#0f1419" stroke="#a9b7c6" stroke-width="4"/><circle cx="130" cy="198" r="13" fill="#0f1419" stroke="#a9b7c6" stroke-width="4"/><animateTransform attributeName="transform" type="translate" values="-20 0;14 0;14 0;-20 0" dur="6s" repeatCount="indefinite"/></g><rect x="190" y="150" width="12" height="56" rx="0" fill="#a9b7c6"/><rect x="196" y="176" width="190" height="9" rx="4" fill="#fb8b8b"/><rect x="226" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="268" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="310" y="176" width="18" height="9" rx="0" fill="#e6edf3"/><rect x="352" y="176" width="18" height="9" rx="0" fill="#e6edf3"/></svg>
+'''
+[[visuais]]
+id = "decisao"
+secao = "quebre"
+titulo = "O caminho padrão é negar"
+como = "Fluxo. Os dois finais registram. Só um deles deixa sair."
+alt = "Fluxo: pedido de saída, pergunta se tem regra; sim, libera e registra; não, nega e registra"
+spec = '''{"title": "", "represents": "firewall", "layout": "flow", "tipos": {"app": "Programa", "decision": "Pergunta", "gold": "Saída", "risk": "Barreira"}, "nodes": [{"id": "a", "label": "Pedido de saída", "kind": "app", "col": 0, "icon": false}, {"id": "b", "label": "Tem regra?", "kind": "decision", "col": 1, "icon": false}, {"id": "c", "label": "Libera e registra", "kind": "gold", "col": 2, "icon": false}, {"id": "d", "label": "Nega e registra", "kind": "risk", "col": 2, "icon": false}], "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c", "label": "sim"}, {"from": "b", "to": "d", "label": "não"}]}'''

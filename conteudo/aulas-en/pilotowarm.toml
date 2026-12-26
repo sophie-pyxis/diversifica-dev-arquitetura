@@ -1,0 +1,165 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In pilot light, only the data stays on in the other region. In warm standby, the whole application already runs, at a smaller size. The difference shows in the first minutes."
+imagine = """
+A gas oven keeps a small flame always lit. It bakes nothing. It lets the oven start as soon as someone turns the knob, and you still have to wait for it to heat up.
+
+An oven kept at 80 degrees burns more gas all night. In return, it already takes one tray while it finishes heating.
+"""
+
+[preveja]
+intro = "The peak is 1,000 requests per second. Pilot light takes 10 minutes to start its servers. Warm standby begins with 200. Both grow by 200 per minute. Made-up numbers."
+codigo = '''
+peak = 1000
+for name, start, wait in [("pilot light", 0, 10), ("warm standby", 200, 0)]:
+    capacity, lost, minute = start, 0, 0
+    while capacity < peak:
+        lost += (peak - capacity) * 60
+        minute += 1
+        if minute > wait:
+            capacity = min(capacity + 200, peak)
+    print(f"{name}: {minute} min, {lost} requests lost")
+'''
+pergunta = "Pilot light takes 15 minutes to reach the peak and warm standby takes 4. Does it lose about 4 times as many requests, or more than that?"
+resposta = "More: 780,000 against 120,000, six and a half times. While it waits, pilot light serves nobody, whereas warm standby serves a share from the first minute."
+
+[rodar]
+intro = "Notice `capacity` stuck at 0 during pilot light's first turns."
+
+[[linhas]]
+n = 1
+faz = "Keeps the peak requests per second."
+porque = "The standby region must reach this number."
+[[linhas]]
+n = 2
+faz = "Compares the two strategies."
+porque = "Each has a starting point and a wait."
+[[linhas]]
+n = 3
+faz = "Resets the counters."
+porque = "The starting capacity is warm standby's only advantage, and it is what it charges for every month."
+[[linhas]]
+n = 4
+faz = "Repeats until the region copes with the peak."
+porque = "Each turn is one minute of the incident."
+[[linhas]]
+n = 5
+faz = "Adds up the requests not served."
+porque = "Sixty seconds times the shortfall."
+[[linhas]]
+n = 6
+faz = "Moves the clock forward."
+porque = "The clock started when the region went down."
+[[linhas]]
+n = 7
+faz = "Checks whether the wait is over."
+porque = "In pilot light, this is the time to create and start servers."
+[[linhas]]
+n = 8
+faz = "Raises the capacity, up to the peak."
+porque = "Growing depends on the provider delivering machines at that moment."
+[[linhas]]
+n = 9
+faz = "Shows the time and the loss."
+porque = "Time is the technical metric. Loss is the one the business understands."
+
+[arquitetura]
+decisao = "Alameda Bank, which is fictional, uses warm standby for payments and pilot light for customer records. The price of the first is paying every month for a smaller copy of everything. The price of the second is accepting minutes in which nobody is served."
+validade = "It holds while the standby region can grow on the spot. If scaling depends on scarce machines, reserve the capacity beforehand or change strategy. Review it when the peak doubles: 20% of an old peak may be 10% of the new one."
+[[arquitetura.opcoes]]
+nome = "Warm standby for the critical service"
+ganha = "Serves from the first minute and can be tested with real traffic."
+custa = "A smaller copy of everything, on all year."
+motivo = "Chosen for payments: each minute without service costs more than the copy."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pilot light for everything"
+ganha = "Low cost, with the data already in the other region."
+custa = "Minutes without service and more steps at a bad time."
+motivo = "Rejected for payments, accepted for customer records."
+[[arquitetura.opcoes]]
+nome = "Standby at full size"
+ganha = "No need to grow on the spot."
+custa = "Double the compute, idle almost always."
+motivo = "Rejected: 4 minutes of scaling fit in the RTO."
+
+[quebre]
+intro = "In the test, warm standby climbs to 400 and goes no further. The account's quota in that region was never raised."
+codigo = '''
+peak, quota = 1000, 400
+capacity = 200
+for minute in range(1, 6):
+    capacity = min(capacity + 200, peak, quota)
+print(f"stuck at {capacity} of {peak}")
+'''
+ler = """
+The region stays at 400 for good: 60% of customers are still without service. The infrastructure code is right, the data is there, and what blocks it is an administrative limit.
+
+Each region has its own quotas. Raising the one in the primary region does not change the standby's.
+"""
+conserto = '''
+peak, quota = 1000, 1200
+assert quota >= peak, "quota"
+capacity = 200
+for minute in range(1, 6):
+    capacity = min(capacity + 200, peak, quota)
+print(f"stuck at {capacity} of {peak}")
+'''
+porque = "The quota was requested with headroom, and the `assert` becomes a daily check. A granted quota is still no guarantee of available machines: for what cannot fail, there are capacity reservations, which cost money."
+
+[agora]
+pedido = "Production costs 100 thousand a month. Pilot light adds 15% and warm standby 40%. Switching avoids 660,000 lost requests per outage, and each request is worth 0.80. How many outages a year cover the difference in cost?"
+dica = "Difference per year = 100,000 × 0.25 × 12. Divide by the value saved in one outage."
+solucao = '''
+production = 100_000
+difference = production * (0.40 - 0.15) * 12
+value = 660_000 * 0.80
+print(f"difference: {difference:.0f}")
+print(f"outages to break even: {difference / value:.2f}")
+'''
+explica = "A little over half an outage a year, or one every 21 months. A whole region fails far less often than that, so the revenue sum alone does not justify the choice. What weighs in payments is what was left out of it: trust, duties to customers and what the regulator requires. Say so clearly to whoever approves the spending."
+
+[lembrar]
+resumo = "Pilot light starts afterwards. Warm standby already serves and grows."
+[[lembrar.perguntas]]
+p = "Which question separates the two?"
+r = "Can the other region serve a request right now, without anyone starting anything? If so, it is warm standby."
+[[lembrar.perguntas]]
+p = "What always stays on in pilot light?"
+r = "The data and its replica, and whatever is slow to create, such as the network."
+[[lembrar.perguntas]]
+p = "Which limit brings down a plan that looked right?"
+r = "The quota in the standby region. It must cover the peak and be checked every day."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Clients that retry and raise the peak, databases that take time to become primary and a shortage of machines at the provider."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Disaster recovery options in the cloud"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "The difference between the two: one must be switched on, the other serves at once with less capacity."
+[[fontes]]
+tipo = "cientifica"
+texto = "Lenk (2015), Cloud Standby Deployment: A Model-Driven Deployment Method for Disaster Recovery in the Cloud"
+url = "https://doi.org/10.1109/cloud.2015.127"
+apoia = "Automating the build of the standby environment cuts recovery time. DOI 10.1109/cloud.2015.127."
+
+[[visuais]]
+id = "fornos"
+secao = "imagine"
+titulo = "Lit does not mean hot"
+como = "Illustration. On the left, only the pilot flame. On the right, the oven already takes a tray."
+alt = "Two ovens: one off with a small flame underneath, the other warm with a tray of bread inside"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="164" height="190" rx="10" fill="#3a4656" stroke="#a9b7c6" stroke-width="3"/><circle cx="54" cy="44" r="8" fill="#a9b7c6"/><circle cx="86" cy="44" r="8" fill="#a9b7c6"/><circle cx="118" cy="44" r="8" fill="#a9b7c6"/><circle cx="150" cy="44" r="8" fill="#a9b7c6"/><rect x="38" y="66" width="128" height="86" rx="6" fill="#10161e" stroke="#0f1419" stroke-width="3"/><rect x="216" y="24" width="164" height="190" rx="10" fill="#3a4656" stroke="#a9b7c6" stroke-width="3"/><circle cx="250" cy="44" r="8" fill="#a9b7c6"/><circle cx="282" cy="44" r="8" fill="#a9b7c6"/><circle cx="314" cy="44" r="8" fill="#a9b7c6"/><circle cx="346" cy="44" r="8" fill="#a9b7c6"/><rect x="234" y="66" width="128" height="86" rx="6" fill="#7a3b12" stroke="#0f1419" stroke-width="3"/><g class="move"><path d="M102 200c-10 11-7 20 0 20s10-9 0-20z" fill="#6aaeff"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -17;0 -14" dur="1.4s" repeatCount="indefinite"/></g><rect x="238" y="120" width="120" height="7" rx="2" fill="#a9b7c6"/><path d="M244 120c0-26 32-26 32 0z" fill="#d99a4e"/><path d="M282 120c0-26 32-26 32 0z" fill="#d99a4e"/><path d="M320 120c0-26 32-26 32 0z" fill="#d99a4e"/><g class="move"><path d="M256 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><g class="move"><path d="M298 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><g class="move"><path d="M340 200c-10 11-7 20 0 20s10-9 0-20z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -18;0 -14" dur="1.2s" repeatCount="indefinite"/></g><text x="102" y="238" fill="#6aaeff" font-size="16" text-anchor="middle" font-weight="700">flame lit</text><text x="298" y="238" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">warm oven</text></svg>
+'''
+[[visuais]]
+id = "ligado"
+secao = "linhas"
+titulo = "What is on before the outage"
+como = "Compare the two columns. The data is the same. The application is what differs."
+alt = "Pilot light with data on and application off; warm standby with data on and application 20% on"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><text x="104" y="30" fill="#6aaeff" font-size="17" text-anchor="middle" font-weight="700">Pilot light</text><text x="296" y="30" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">Warm standby</text><rect x="24" y="48" width="160" height="62" rx="9" fill="#1b2531" stroke="#a9b7c6" stroke-width="2.5" stroke-dasharray="7 5"/><text x="104.0" y="76.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">application</text><text x="104.0" y="96.0" fill="#a9b7c6" font-size="15" text-anchor="middle">off</text><rect x="216" y="48" width="160" height="62" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="296.0" y="76.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">application</text><text x="296.0" y="96.0" fill="#a9b7c6" font-size="15" text-anchor="middle">20% on</text><path d="M29.0 149v54a75.0 9 0 0 0 150 0v-54" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><ellipse cx="104" cy="149" rx="75.0" ry="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="104" y="200" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">data</text><path d="M221.0 149v54a75.0 9 0 0 0 150 0v-54" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><ellipse cx="296" cy="149" rx="75.0" ry="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="296" y="200" fill="#e6edf3" font-size="15" text-anchor="middle" font-weight="700">data</text><path d="M296 112 L296 134" fill="none" stroke="#facc15" stroke-width="3"/><path d="M296.0 137.0 L290.0 125.0 L302.0 125.0 Z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M296 100 L296 140"/></circle><path d="M200 40v176" fill="none" stroke="#33404f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+'''

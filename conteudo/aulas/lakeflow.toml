@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em um pipeline declarativo, você diz o que cada tabela deve conter, e o motor descobre a ordem. Um orquestrador continua necessário para o que acontece em volta: agenda, avisos e tarefas de outros sistemas."
+imagine = """
+Há dois jeitos de explicar um caminho. No primeiro, você dita cada curva: siga duas quadras, vire à esquerda, pare no farol. No segundo, você diz o endereço, e o aplicativo monta a rota.
+
+Se uma rua fecha, quem recebeu as curvas fica parado. Quem tem o endereço recalcula. Em troca, você aceita uma rota que talvez não escolhesse, e depende do aplicativo.
+"""
+
+[preveja]
+intro = "Na Databricks, os nomes atuais são **Lakeflow pipelines**, a parte declarativa, e **Lakeflow Jobs**, a orquestração. Este é um motor de brinquedo com DuckDB: cada tabela declara de quem depende e qual consulta a produz. Repare que o ouro foi escrito primeiro."
+codigo = '''
+import duckdb
+from graphlib import TopologicalSorter
+
+tabelas = {
+    "ouro": (["prata"], "SELECT loja, sum(valor) AS total FROM prata GROUP BY loja"),
+    "prata": (["bronze"], "SELECT * FROM bronze WHERE valor > 0"),
+    "bronze": ([], "SELECT * FROM (VALUES ('A', 10), ('A', -3), ('B', 7)) AS t(loja, valor)"),
+}
+depende_de = {nome: origem for nome, (origem, _) in tabelas.items()}
+for nome in TopologicalSorter(depende_de).static_order():
+    duckdb.sql(f"CREATE OR REPLACE TABLE {nome} AS {tabelas[nome][1]}")
+    print("criada:", nome)
+print(duckdb.sql("SELECT * FROM ouro ORDER BY loja").fetchall())
+'''
+pergunta = "Qual tabela é criada primeiro: `ouro`, `prata` ou `bronze`? E o total da loja A é 7 ou 10?"
+resposta = "Primeiro a `bronze`, porque nada vem antes dela. O total da loja A é 10: o valor -3 foi retirado na prata. A ordem em que você escreveu as tabelas não importa."
+
+[rodar]
+intro = "Compare a ordem do dicionário com a ordem das linhas `criada:`. Ninguém escreveu essa segunda ordem."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele executa as consultas dentro do programa."
+[[linhas]]
+n = 2
+faz = "Traz o ordenador de grafos do Python."
+porque = "Ele recebe dependências e devolve uma ordem que as respeita."
+[[linhas]]
+n = 4
+faz = "Começa a declaração das tabelas."
+porque = "É a parte que você escreve em um pipeline declarativo."
+[[linhas]]
+n = 5
+faz = "Declara o ouro: vem da prata e soma por loja."
+porque = "Diz o resultado, sem dizer quando rodar."
+[[linhas]]
+n = 6
+faz = "Declara a prata: a bronze sem valores negativos."
+porque = "A regra de qualidade mora na definição da tabela."
+[[linhas]]
+n = 7
+faz = "Declara a bronze, com três linhas inventadas."
+porque = "Ela não depende de ninguém, por isso a lista está vazia."
+[[linhas]]
+n = 9
+faz = "Separa só as dependências."
+porque = "No produto, o motor descobre isso lendo as consultas. Aqui declaramos à mão."
+[[linhas]]
+n = 10
+faz = "Percorre as tabelas em uma ordem válida."
+porque = "Se houvesse um círculo de dependências, o Python avisaria com erro."
+[[linhas]]
+n = 11
+faz = "Cria ou refaz a tabela."
+porque = "Rodar de novo dá o mesmo resultado. O produto vai além: quando possível, reprocessa só o que mudou."
+[[linhas]]
+n = 12
+faz = "Anuncia a tabela criada."
+porque = "Mostra a ordem que o motor escolheu."
+[[linhas]]
+n = 13
+faz = "Mostra o ouro."
+porque = "Confirma que o resultado declarado é o que saiu."
+
+[arquitetura]
+decisao = "O Banco Alameda usa o pipeline declarativo para as tabelas de bronze a ouro e um job para o resto: agenda, chamada a um sistema externo e aviso. O preço é aprender um modelo próprio da plataforma e reescrever as declarações se um dia trocar de motor. Por isso a regra de negócio fica em SQL comum."
+validade = "Reveja se a transformação exigir muitos passos com ramificações e chamadas externas, porque aí a declaração vira um disfarce para um programa; se a maior parte do fluxo acontecer fora da plataforma; ou se a equipe já operar bem outro orquestrador, como o Airflow."
+[[arquitetura.opcoes]]
+nome = "Pipeline declarativo dentro de um job"
+ganha = "Ordem, nova tentativa e regra de qualidade sem código próprio."
+custa = "Menos controle fino e dependência da plataforma."
+motivo = "Escolhida: as tabelas são transformações em SQL com dependências claras."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um job com uma tarefa por tabela"
+ganha = "Controle de cada passo e liberdade de linguagem."
+custa = "A ordem e as novas tentativas ficam escritas à mão."
+motivo = "Recusada: com 40 tabelas, manter a ordem à mão vira a principal fonte de erro."
+[[arquitetura.opcoes]]
+nome = "Orquestrador externo"
+ganha = "Um só lugar para fluxos de vários sistemas."
+custa = "Mais uma peça para operar e dois lugares para investigar."
+motivo = "Recusada por enquanto: só uma tarefa sai da plataforma."
+
+[quebre]
+intro = "Agora a orquestração manual. Alguém escreveu a ordem em uma lista e, ao incluir a prata, pôs no fim."
+codigo = '''
+import duckdb
+
+passos = [
+    "CREATE TABLE bronze AS SELECT 'A' AS loja, 10 AS valor",
+    "CREATE TABLE ouro AS SELECT loja, sum(valor) AS total FROM prata GROUP BY loja",
+    "CREATE TABLE prata AS SELECT * FROM bronze WHERE valor > 0",
+]
+for passo in passos:
+    duckdb.sql(passo)
+print(duckdb.sql("SELECT * FROM ouro").fetchall())
+'''
+ler = "O DuckDB avisa que a tabela `prata` não existe. Ignore o nome parecido que ele sugere: é um palpite. É a versão sortuda do problema: banco vazio, erro na hora. Em um ambiente com a `prata` de ontem, o ouro sairia com dados velhos e nenhuma mensagem."
+conserto = '''
+import duckdb
+
+passos = [
+    "CREATE TABLE bronze AS SELECT 'A' AS loja, 10 AS valor",
+    "CREATE TABLE prata AS SELECT * FROM bronze WHERE valor > 0",
+    "CREATE TABLE ouro AS SELECT loja, sum(valor) AS total FROM prata GROUP BY loja",
+]
+for passo in passos:
+    duckdb.sql(passo)
+print(duckdb.sql("SELECT * FROM ouro").fetchall())
+'''
+porque = "A ordem certa resolve hoje. Com dezenas de tabelas, declare as dependências e deixe a ordem ser calculada, seja por um pipeline declarativo, pelo dbt ou por um grafo no orquestrador."
+
+[agora]
+pedido = "Um pipeline declarativo também declara o que fazer com linha ruim. São três ações: **avisar** e gravar mesmo assim, **descartar** a linha, ou **falhar** a atualização. Escreva `aplicar(valores, acao)` para a regra “valor maior que zero” e mostre o resultado das três."
+dica = "Separe os valores ruins primeiro. A ação decide o que gravar, mas a contagem de ruins vale para as três."
+solucao = '''
+def aplicar(valores, acao):
+    ruins = [v for v in valores if v <= 0]
+    if acao == "falhar" and ruins:
+        return "atualização cancelada", len(ruins)
+    gravados = [v for v in valores if v > 0] if acao == "descartar" else valores
+    return gravados, len(ruins)
+
+for acao in ["avisar", "descartar", "falhar"]:
+    resultado, ruins = aplicar([10, -3, 7], acao)
+    print(f"{acao}: {resultado}, ruins: {ruins}")
+'''
+explica = "Avisar é o padrão no produto, então a linha ruim é gravada se você não disser nada. Descartar em silêncio também engana: acompanhe a contagem. Falhar serve quando publicar errado é pior do que não publicar."
+
+[lembrar]
+resumo = "Declare o resultado das tabelas; orquestre o que está em volta delas."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre um pipeline declarativo e um job?"
+r = "O pipeline recebe a definição das tabelas e calcula a ordem. O job organiza tarefas de vários tipos, com gatilho, ramificação e aviso. Um job pode ter um pipeline como tarefa."
+[[lembrar.perguntas]]
+p = "O que você perde com o modelo declarativo?"
+r = "Controle fino de cada passo e parte da portabilidade. A lógica em SQL comum é o que mais se aproveita em uma mudança."
+[[lembrar.perguntas]]
+p = "Uma regra de qualidade sem ação definida descarta a linha ruim?"
+r = "Não. O padrão é avisar: a linha entra na tabela e o problema aparece nas métricas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: conceitos de pipelines, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/ldp/concepts"
+apoia = "Ordem automática, processamento incremental e a comparação com a orquestração manual por Jobs."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: Lakeflow Jobs, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/jobs/"
+apoia = "Tarefas, gatilhos, ramificação e o pipeline como um tipo de tarefa."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: expectativas de qualidade, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "As três ações para linha inválida e o aviso como padrão."
+[[fontes]]
+tipo = "cientifica"
+texto = "Yang, Golab e Tamer Ozsu (2017), ViewDF: Declarative incremental view maintenance for streaming data"
+url = "https://doi.org/10.1016/j.is.2017.07.002"
+apoia = "Pesquisa sobre manter tabelas derivadas em dia de forma declarativa e incremental, fora de um produto específico. DOI 10.1016/j.is.2017.07.002."
+
+[[visuais]]
+id = "rota"
+secao = "imagine"
+titulo = "Com o endereço, a rota se refaz"
+como = "Ilustração. A linha vermelha é a rota ditada, parada na rua fechada. A verde chega pelo outro lado."
+alt = "Mapa de ruas com uma barreira na rota vermelha e uma rota verde que contorna a barreira até o destino"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#1e2a38"><rect x="10" y="10" width="80" height="60" rx="6"/><rect x="120" y="10" width="110" height="60" rx="6"/><rect x="260" y="10" width="130" height="60" rx="6"/><rect x="10" y="102" width="80" height="60" rx="6"/><rect x="120" y="102" width="110" height="60" rx="6"/><rect x="260" y="102" width="130" height="60" rx="6"/><rect x="10" y="194" width="80" height="46" rx="6"/><rect x="120" y="194" width="110" height="46" rx="6"/><rect x="260" y="194" width="130" height="46" rx="6"/></g><path d="M20 86H196" stroke="#fb8b8b" stroke-width="6" stroke-dasharray="12 7"/><g transform="translate(212 66)"><rect width="16" height="40" fill="#e6edf3"/><path d="M0 8l16-8v10l-16 8zM0 28l16-8v10l-16 8z" fill="#dc2626"/></g><path d="M104 86L104 178L245 178L245 86L350 86" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M350 86L339 92L339 80z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M104 86L104 178L245 178L245 86L350 86"/></circle><path d="M368 100q-16-22-16-32a16 16 0 0 1 32 0q0 10-16 32z" fill="#f472b6"/><circle cx="368" cy="68" r="6" fill="#0f1419"/><circle cx="20" cy="86" r="9" fill="#6aaeff"/><text x="175" y="47" fill="#fb8b8b" font-size="15" text-anchor="middle">rua fechada</text><text x="325" y="47" fill="#f472b6" font-size="16" text-anchor="middle" font-weight="700">endereço</text></svg>
+'''
+[[visuais]]
+id = "dentro"
+secao = "linhas"
+titulo = "O pipeline é uma tarefa dentro do job"
+como = "A moldura é o job. Siga as setas de cima para baixo. Dentro da caixa roxa, a ordem é calculada pelo motor."
+alt = "Um job com agenda chama um pipeline, que contém bronze, prata e ouro, e depois envia um aviso"
+svg = '''
+<svg viewBox="0 0 400 350" font-family="system-ui"><rect width="400" height="350" fill="#0f1419"/><rect x="10" y="34" width="380" height="306" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="24" y="24" fill="#6aaeff" font-size="17" text-anchor="start" font-weight="700">Job</text><rect x="120" y="48" width="160" height="44" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="200" y="76" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Agenda, 6h</text><path d="M200 92L200 124" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 124L194 113L206 113z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 92L200 124"/></circle><rect x="30" y="126" width="340" height="120" rx="9" fill="#221a33" stroke="#c084fc" stroke-width="2"/><text x="200" y="150" fill="#c084fc" font-size="16" text-anchor="middle" font-weight="700">Pipeline declarativo</text><rect x="42" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="85" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">bronze</text><rect x="157" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="200" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prata</text><rect x="272" y="170" width="86" height="50" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="315" y="201" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ouro</text><path d="M128 195L155 195" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M155 195L144 201L144 189z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M128 195L155 195"/></circle><path d="M243 195L270 195" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M270 195L259 201L259 189z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M243 195L270 195"/></circle><path d="M200 246L200 278" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M200 278L194 267L206 267z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 246L200 278"/></circle><rect x="120" y="280" width="160" height="44" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="200" y="308" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Aviso à equipe</text></svg>
+'''
+[[visuais]]
+id = "linharuim"
+secao = "agora"
+titulo = "A mesma linha ruim, três destinos"
+como = "Compare as colunas: o que acontece com a linha ruim e com o resto da carga."
+alt = "Matriz: avisar grava a linha ruim e o resto; descartar grava só o resto; falhar não grava nada"
+spec = '''{"type":"matrix","title":"","represents":"ação sobre linha inválida","width":560,"labelWidth":150,"rows":["Avisar","Descartar","Falhar"],"cols":["Linha ruim","Linhas boas"],"cells":{"Avisar|Linha ruim":"grava","Avisar|Linhas boas":"grava","Descartar|Linha ruim":"não grava","Descartar|Linhas boas":"grava","Falhar|Linha ruim":"não grava","Falhar|Linhas boas":"não grava"},"values":{"grava":"consumer","não grava":"risk"}}'''

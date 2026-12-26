@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O metastore é um por região, então ele não separa teste de produção. Quem separa é o catálogo: um por ambiente e domínio, com um grupo como dono e ligação só com os workspaces certos."
+imagine = """
+Uma companhia de teatro usa três espaços. Na sala de ensaio, qualquer pessoa testa uma ideia. No ensaio geral, a peça roda inteira, sem plateia. No palco, só entra quem está na apresentação daquela noite.
+
+O texto da peça é o mesmo nos três. O que muda é quem pode entrar e o tamanho do estrago se algo cair. Desenvolvimento, homologação e produção funcionam assim.
+"""
+
+[preveja]
+intro = "Três catálogos do Banco Alameda, que é fictício. `prd` é produção, `hml` é homologação e `dev` é desenvolvimento. A **ligação** diz de quais workspaces um catálogo pode ser aberto. O modelo segue a regra da documentação para catálogo sem ligação."
+codigo = '''
+catalogos = {
+    "prd_credito": {"dono": "grp_credito", "ligado_a": ["prd"]},
+    "hml_credito": {"dono": "grp_credito", "ligado_a": ["hml"]},
+    "dev_credito": {"dono": "ana", "ligado_a": []},
+}
+grupos = ["grp_credito"]
+
+def enxerga(workspace, ficha):
+    return not ficha["ligado_a"] or workspace in ficha["ligado_a"]
+
+for nome, ficha in catalogos.items():
+    abre_em = [w for w in ["dev", "hml", "prd"] if enxerga(w, ficha)]
+    dono = "grupo" if ficha["dono"] in grupos else "pessoa"
+    print(f"{nome}: abre em {abre_em}, dono é {dono}")
+'''
+pergunta = "O catálogo `dev_credito` não tem ligação. Ele abre em nenhum workspace, só em `dev` ou nos três?"
+resposta = "Nos três. Sem ligação, o padrão é aberto: qualquer workspace do mesmo metastore alcança o catálogo, se a pessoa tiver permissão."
+
+[rodar]
+intro = "Olhe a última linha da tela. Ela tem dois problemas de desenho: abre em lugares demais e tem uma pessoa como dona."
+
+[[linhas]]
+n = 1
+faz = "Começa a ficha dos catálogos."
+porque = "O desenho fica em um arquivo que se pode revisar."
+[[linhas]]
+n = 2
+faz = "Descreve o catálogo de produção."
+porque = "O nome traz ambiente e domínio. A ligação prende o catálogo ao workspace de produção."
+[[linhas]]
+n = 3
+faz = "Descreve o de homologação."
+porque = "É o ensaio geral: mesma forma, outro lugar."
+[[linhas]]
+n = 4
+faz = "Descreve o de desenvolvimento, sem ligação."
+porque = "Foi criado às pressas. Quem cria um objeto vira o primeiro dono dele."
+[[linhas]]
+n = 6
+faz = "Lista os grupos que existem."
+porque = "Os grupos devem vir do sistema de identidade da empresa."
+[[linhas]]
+n = 8
+faz = "Cria a função que diz se um workspace enxerga o catálogo."
+porque = "A ligação é testada antes da permissão da pessoa."
+[[linhas]]
+n = 9
+faz = "Responde sim se não há ligação ou se o workspace está na lista."
+porque = "Uma lista vazia significa aberto, e não fechado. Este é o detalhe que engana."
+[[linhas]]
+n = 11
+faz = "Passa por cada catálogo."
+porque = "A mesma conferência serve para três catálogos ou trezentos."
+[[linhas]]
+n = 12
+faz = "Descobre em quais workspaces ele abre."
+porque = "Transforma a configuração em uma resposta que se lê."
+[[linhas]]
+n = 13
+faz = "Diz se o dono é grupo ou pessoa."
+porque = "Se Ana sair da equipe, o catálogo fica sem ninguém para cuidar das permissões."
+[[linhas]]
+n = 14
+faz = "Mostra o resultado."
+porque = "É um relatório que cabe em uma revisão de arquitetura."
+
+[arquitetura]
+decisao = "O Banco Alameda, com dois domínios e uma região, criou um catálogo por ambiente e domínio: seis no total. Cada um tem um grupo como dono, e os de produção abrem só no workspace de produção. O preço é repetir esquemas e permissões em seis lugares, por isso tudo é criado por código revisado."
+validade = """
+Reveja se uma destas condições aparecer:
+
+**Os domínios se multiplicam.** Com 40 domínios seriam 120 catálogos. Talvez alguns domínios pequenos devam dividir um catálogo, com um esquema para cada um.
+
+**Surge uma segunda região.** Outra região traz outro metastore. Levar dado de cliente para lá exige análise jurídica antes da técnica.
+"""
+[[arquitetura.opcoes]]
+nome = "Um catálogo por ambiente e domínio"
+ganha = "Um erro de permissão em teste não alcança produção, e cada domínio tem dono."
+custa = "Mais objetos para criar e manter iguais."
+motivo = "Escolhida: o catálogo é a unidade principal de isolamento descrita na documentação."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um catálogo só, com um esquema por ambiente"
+ganha = "Poucos objetos e nomes curtos."
+custa = "Uma concessão no catálogo desce para produção junto com os testes."
+motivo = "Recusada: a ligação com workspaces é feita no catálogo, e não no esquema."
+[[arquitetura.opcoes]]
+nome = "Um metastore por ambiente"
+ganha = "Parece a separação mais forte."
+custa = "Exigiria uma região diferente para cada ambiente."
+motivo = "Recusada: a documentação permite um metastore por região."
+
+[quebre]
+intro = "Uma equipe escolheu um catálogo só, com um esquema por ambiente. Alguém quer dar a estagiários a leitura dos dados de teste e concede no catálogo."
+codigo = '''
+tabelas = ["credito.dev.saldo", "credito.hml.saldo", "credito.prd.saldo"]
+concedido_em = "credito"
+liberadas = [t for t in tabelas if t.startswith(concedido_em + ".")]
+print(f"Estagiários leem {len(liberadas)}: {liberadas}")
+'''
+ler = "Nenhum erro na tela, e três tabelas liberadas. A terceira é de produção. A concessão desceu por herança, como deve, porque os três ambientes moram debaixo do mesmo catálogo."
+conserto = '''
+tabelas = ["dev_credito.base.saldo", "hml_credito.base.saldo", "prd_credito.base.saldo"]
+concedido_em = "dev_credito"
+liberadas = [t for t in tabelas if t.startswith(concedido_em + ".")]
+print(f"Estagiários leem {len(liberadas)}: {liberadas}")
+'''
+porque = "Com um catálogo por ambiente, a mesma distração fica presa em desenvolvimento. O desenho não impede o erro: limita até onde ele chega. E os dados de `dev` devem ser fictícios, senão a separação perde o sentido."
+
+[agora]
+pedido = "O banco tem dois domínios, `credito` e `cartoes`, três ambientes e vai abrir uma filial em outra região, com os mesmos domínios. Gere os nomes dos catálogos de cada região e mostre quantos são. Depois ligue os de produção ao workspace `prd` e aponte os que ficaram sem ligação."
+dica = "Uma compreensão com dois `for` combina ambientes e domínios. Cada região tem o próprio metastore, então os nomes podem se repetir entre elas."
+solucao = '''
+ambientes, dominios = ["dev", "hml", "prd"], ["credito", "cartoes"]
+regioes = ["sa-east-1", "us-east-1"]
+nomes = [f"{a}_{d}" for a in ambientes for d in dominios]
+print(f"{len(regioes)} metastores, {len(nomes)} catálogos em cada um")
+ligacoes = {nome: ["prd"] for nome in nomes if nome.startswith("prd_")}
+print("Ligados:", sorted(ligacoes))
+print("Abertos a todos os workspaces:", [n for n in nomes if n not in ligacoes])
+'''
+explica = "São 12 catálogos ao todo. A lista final é a tarefa que sobrou: decidir, um por um, se ficar aberto é intenção ou esquecimento. Nomes iguais nas duas regiões não significam dados iguais."
+
+[lembrar]
+resumo = "Metastore por região, catálogo por ambiente e domínio, dono em grupo, produção ligada ao próprio workspace."
+[[lembrar.perguntas]]
+p = "Por que não usar um metastore para cada ambiente?"
+r = "Porque há um por região, dividido por todos os workspaces dela. O isolamento de dados começa no catálogo."
+[[lembrar.perguntas]]
+p = "Uma pessoa tem `SELECT` em produção e abre o workspace de desenvolvimento. Ela lê a tabela?"
+r = "Se o catálogo está ligado só ao workspace de produção, não. A ligação vale por cima da permissão. Sem ligação, sim."
+[[lembrar.perguntas]]
+p = "Quem deve ser dono de um catálogo de produção? E quem roda os jobs?"
+r = "Um grupo é o dono. Os jobs rodam com uma **entidade de serviço**, uma identidade de programa, para que ninguém sobrescreva produção sem querer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: boas práticas do Unity Catalog, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "Um metastore por região, catálogo como unidade de isolamento, dono em grupo e jobs com entidade de serviço."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: ligação entre workspace e catálogo, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/catalogs/binding"
+apoia = "O padrão aberto e a ligação que vale por cima das concessões."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer e Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "O artigo clássico com princípios de proteção como o menor privilégio e negar por padrão. DOI 10.1109/PROC.1975.9939."
+
+[[visuais]]
+id = "palcos"
+secao = "imagine"
+titulo = "Quanto mais perto da plateia, menos gente entra"
+como = "Ilustração. A peça avança da esquerda para a direita. O número de pessoas com acesso diminui."
+alt = "Três espaços em sequência: ensaio com três pessoas, ensaio geral com duas e palco com cortinas e uma pessoa"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="8" y="40" width="112" height="140" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><rect x="144" y="40" width="112" height="140" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="280" y="40" width="112" height="140" rx="9" fill="#2a1a22" stroke="#facc15" stroke-width="2"/><path d="M282 42h30q-4 70-26 96l-4 0z M390 42h-30q4 70 26 96h4z" fill="#b91c4a"/><path d="M282 42h108v14q-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0z" fill="#e11d5a"/><path d="M18 172h92M154 172h92" stroke="#64748b" stroke-width="4"/><path d="M284 172h104" stroke="#8a5a35" stroke-width="10"/><circle cx="36" cy="136" r="9" fill="#f472b6"/><path d="M22 166q0-19 14-19t14 19z" fill="#f472b6"/><circle cx="64" cy="136" r="9" fill="#34d399"/><path d="M50 166q0-19 14-19t14 19z" fill="#34d399"/><circle cx="92" cy="136" r="9" fill="#c084fc"/><path d="M78 166q0-19 14-19t14 19z" fill="#c084fc"/><circle cx="184" cy="136" r="9" fill="#34d399"/><path d="M170 166q0-19 14-19t14 19z" fill="#34d399"/><circle cx="216" cy="136" r="9" fill="#c084fc"/><path d="M202 166q0-19 14-19t14 19z" fill="#c084fc"/><circle cx="336" cy="134" r="9" fill="#c084fc"/><path d="M322 164q0-19 14-19t14 19z" fill="#c084fc"/><path d="M160 60h80v36h-80z" fill="none" stroke="#6aaeff" stroke-width="2" stroke-dasharray="5 4"/><path d="M121 110L143 110" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M143 110L132 116L132 104z" fill="#a9b7c6"/><path d="M257 110L279 110" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M279 110L268 116L268 104z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M64 26H336"/></circle><text x="64" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">ensaio</text><text x="200" y="206" fill="#e6edf3" font-size="15" text-anchor="middle">ensaio geral</text><text x="336" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">palco</text></svg>
+'''
+[[visuais]]
+id = "topologia"
+secao = "linhas"
+titulo = "Cada catálogo de produção tem um só caminho de entrada"
+como = "À esquerda, os workspaces. À direita, os catálogos. Linha cheia é ligação feita de propósito. Linha tracejada é o que sobrou aberto."
+alt = "O workspace prd abre prd_credito e o hml abre hml_credito. O catálogo dev_credito, sem ligação, abre nos três workspaces"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="72" y="24" fill="#a9b7c6" font-size="15" text-anchor="middle">workspaces</text><text x="306" y="24" fill="#a9b7c6" font-size="15" text-anchor="middle">catálogos</text><rect x="12" y="38" width="120" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="72" y="70" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prd</text><rect x="12" y="118" width="120" height="52" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="72" y="150" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">hml</text><rect x="12" y="198" width="120" height="52" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="72" y="230" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">dev</text><rect x="226" y="38" width="160" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="306" y="70" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prd_credito</text><rect x="226" y="118" width="160" height="52" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="306" y="150" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">hml_credito</text><rect x="226" y="198" width="160" height="52" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="306" y="230" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">dev_credito</text><path d="M132 64L224 64" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 64L213 70L213 58z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 64L224 64"/></circle><path d="M132 144L224 144" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 144L213 150L213 138z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 144L224 144"/></circle><path d="M132 226L224 226" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 226L213 232L213 220z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 226L224 226"/></circle><path d="M132 78L224 210" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 210L212.8 204.4L222.6 197.5z" fill="#fb8b8b"/><path d="M132 158L224 218" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 218L211.5 217L218.1 207z" fill="#fb8b8b"/></svg>
+'''
+[[visuais]]
+id = "nomes"
+secao = "agora"
+titulo = "O nome do catálogo já diz ambiente e domínio"
+como = "Árvore da região de São Paulo, com um só domínio para caber. Leia de cima para baixo."
+alt = "O metastore de São Paulo contém os catálogos dev_credito, hml_credito e prd_credito; o de produção contém os esquemas prata e ouro"
+spec = '''{"type":"tree","title":"","represents":"catálogos de uma região","tipos":{"platform":"Região","app":"Catálogo","gold":"Produção","silver":"Esquema"},"nodes":[{"id":"m","label":"Metastore sa-east-1","kind":"platform"},{"id":"d","label":"dev_credito","parent":"m","kind":"app"},{"id":"h","label":"hml_credito","parent":"m","kind":"app"},{"id":"p","label":"prd_credito","parent":"m","kind":"gold"},{"id":"s","label":"prata","parent":"p","kind":"silver"},{"id":"o","label":"ouro","parent":"p","kind":"silver"}]}'''

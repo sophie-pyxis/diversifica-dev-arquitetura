@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "There is one metastore per region, so it does not separate testing from production. The catalogue does: one per environment and domain, with a group as its owner and a binding to the right workspaces only."
+imagine = """
+A theatre company uses three spaces. In the rehearsal room, anyone tries out an idea. At the dress rehearsal, the play runs from start to finish with no audience. On stage, only the people in that night's performance may enter.
+
+The script is the same in all three. What changes is who may come in and how much damage a mistake does. Development, staging and production work like this.
+"""
+
+[preveja]
+intro = "Three catalogues at Banco Alameda, a fictional bank. `prd` is production, `stg` is staging and `dev` is development. The **binding** says from which workspaces a catalogue can be opened. The model follows the documented rule for a catalogue with no binding."
+codigo = '''
+catalogues = {
+    "prd_credit": {"owner": "grp_credit", "bound_to": ["prd"]},
+    "stg_credit": {"owner": "grp_credit", "bound_to": ["stg"]},
+    "dev_credit": {"owner": "ana", "bound_to": []},
+}
+groups = ["grp_credit"]
+
+def can_see(workspace, record):
+    return not record["bound_to"] or workspace in record["bound_to"]
+
+for name, record in catalogues.items():
+    opens_in = [w for w in ["dev", "stg", "prd"] if can_see(w, record)]
+    owner = "a group" if record["owner"] in groups else "a person"
+    print(f"{name}: opens in {opens_in}, owner is {owner}")
+'''
+pergunta = "The `dev_credit` catalogue has no binding. Does it open in no workspace, in `dev` only or in all three?"
+resposta = "In all three. With no binding, the default is open: any workspace on the same metastore reaches the catalogue, if the person has permission."
+
+[rodar]
+intro = "Look at the last line on the screen. It has two design problems: it opens in too many places and its owner is a person."
+
+[[linhas]]
+n = 1
+faz = "Starts the record of the catalogues."
+porque = "The design lives in a file that can be reviewed."
+[[linhas]]
+n = 2
+faz = "Describes the production catalogue."
+porque = "The name carries environment and domain. The binding ties the catalogue to the production workspace."
+[[linhas]]
+n = 3
+faz = "Describes the staging one."
+porque = "It is the dress rehearsal: the same shape, another place."
+[[linhas]]
+n = 4
+faz = "Describes the development one, with no binding."
+porque = "It was created in a hurry. Whoever creates an object becomes its first owner."
+[[linhas]]
+n = 6
+faz = "Lists the groups that exist."
+porque = "Groups should come from the company's identity system."
+[[linhas]]
+n = 8
+faz = "Creates the function that says whether a workspace can see the catalogue."
+porque = "The binding is tested before the person's permission."
+[[linhas]]
+n = 9
+faz = "Answers yes if there is no binding or if the workspace is on the list."
+porque = "An empty list means open, not closed. This is the detail that misleads people."
+[[linhas]]
+n = 11
+faz = "Goes through each catalogue."
+porque = "The same check works for three catalogues or three hundred."
+[[linhas]]
+n = 12
+faz = "Finds which workspaces it opens in."
+porque = "It turns the configuration into an answer you can read."
+[[linhas]]
+n = 13
+faz = "Says whether the owner is a group or a person."
+porque = "If Ana leaves the team, nobody is left to look after the permissions of the catalogue."
+[[linhas]]
+n = 14
+faz = "Shows the result."
+porque = "It is a report that fits in an architecture review."
+
+[arquitetura]
+decisao = "Banco Alameda, with two domains and one region, created one catalogue per environment and domain: six in total. Each has a group as its owner, and the production ones open only in the production workspace. The price is repeating schemas and permissions in six places, so everything is created by reviewed code."
+validade = """
+Review it if one of these conditions appears:
+
+**The domains multiply.** With 40 domains there would be 120 catalogues. Some small domains may need to share a catalogue, with a schema for each.
+
+**A second region arrives.** Another region brings another metastore. Taking customer data there needs legal analysis before technical analysis.
+"""
+[[arquitetura.opcoes]]
+nome = "One catalogue per environment and domain"
+ganha = "A permission mistake in testing does not reach production, and each domain has an owner."
+custa = "More objects to create and keep alike."
+motivo = "Chosen: the catalogue is the main unit of isolation described in the documentation."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single catalogue, with one schema per environment"
+ganha = "Few objects and short names."
+custa = "A grant on the catalogue flows down to production along with the tests."
+motivo = "Turned down: the binding to workspaces is made on the catalogue, not on the schema."
+[[arquitetura.opcoes]]
+nome = "One metastore per environment"
+ganha = "It looks like the strongest separation."
+custa = "It would need a different region for each environment."
+motivo = "Turned down: the documentation allows one metastore per region."
+
+[quebre]
+intro = "A team chose a single catalogue, with one schema per environment. Someone wants to give interns the test data and grants on the catalogue."
+codigo = '''
+tables = ["credit.dev.balance", "credit.stg.balance", "credit.prd.balance"]
+granted_on = "credit"
+opened = [t for t in tables if t.startswith(granted_on + ".")]
+print(f"Interns read {len(opened)}: {opened}")
+'''
+ler = "No error on the screen, and three tables opened. The third is production. The grant flowed down by inheritance, as it should, because the three environments live under the same catalogue."
+conserto = '''
+tables = ["dev_credit.base.balance", "stg_credit.base.balance", "prd_credit.base.balance"]
+granted_on = "dev_credit"
+opened = [t for t in tables if t.startswith(granted_on + ".")]
+print(f"Interns read {len(opened)}: {opened}")
+'''
+porque = "With one catalogue per environment, the same slip stays trapped in development. The design does not prevent the mistake: it limits how far it reaches. And the data in `dev` should be made up, or the separation loses its point."
+
+[agora]
+pedido = "The bank has two domains, `credit` and `cards`, three environments, and will open a branch in another region with the same domains. Generate the names of the catalogues in each region and show how many there are. Then bind the production ones to the `prd` workspace and point out those left with no binding."
+dica = "A comprehension with two `for` clauses combines environments and domains. Each region has its own metastore, so names can repeat across them."
+solucao = '''
+environments, domains = ["dev", "stg", "prd"], ["credit", "cards"]
+regions = ["sa-east-1", "us-east-1"]
+names = [f"{e}_{d}" for e in environments for d in domains]
+print(f"{len(regions)} metastores, {len(names)} catalogues in each")
+bindings = {name: ["prd"] for name in names if name.startswith("prd_")}
+print("Bound:", sorted(bindings))
+print("Open to every workspace:", [n for n in names if n not in bindings])
+'''
+explica = "That is 12 catalogues altogether. The final list is the work left over: decide, one by one, whether being open is intended or forgotten. Equal names in the two regions do not mean equal data."
+
+[lembrar]
+resumo = "Metastore per region, catalogue per environment and domain, a group as owner, production bound to its own workspace."
+[[lembrar.perguntas]]
+p = "Why not use one metastore for each environment?"
+r = "Because there is one per region, shared by all the workspaces in it. Data isolation starts at the catalogue."
+[[lembrar.perguntas]]
+p = "A person has `SELECT` in production and opens the development workspace. Can they read the table?"
+r = "If the catalogue is bound only to the production workspace, no. The binding overrides the permission. With no binding, yes."
+[[lembrar.perguntas]]
+p = "Who should own a production catalogue? And who runs the jobs?"
+r = "A group is the owner. Jobs run as a **service principal**, an identity for programs, so that nobody overwrites production by accident."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: Unity Catalog best practices, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices"
+apoia = "One metastore per region, the catalogue as the unit of isolation, a group as owner and jobs run by a service principal."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: workspace-catalog binding, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/catalogs/binding"
+apoia = "The open default, and the binding that overrides grants."
+[[fontes]]
+tipo = "cientifica"
+texto = "Saltzer and Schroeder (1975), The protection of information in computer systems"
+url = "https://doi.org/10.1109/PROC.1975.9939"
+apoia = "The classic paper with protection principles such as least privilege and refusing by default. DOI 10.1109/PROC.1975.9939."
+
+[[visuais]]
+id = "palcos"
+secao = "imagine"
+titulo = "The closer to the audience, the fewer people get in"
+como = "Illustration. The play moves from left to right. The number of people with access goes down."
+alt = "Three spaces in sequence: rehearsal with three people, dress rehearsal with two and a stage with curtains and one person"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="8" y="40" width="112" height="140" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><rect x="144" y="40" width="112" height="140" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><rect x="280" y="40" width="112" height="140" rx="9" fill="#2a1a22" stroke="#facc15" stroke-width="2"/><path d="M282 42h30q-4 70-26 96l-4 0z M390 42h-30q4 70 26 96h4z" fill="#b91c4a"/><path d="M282 42h108v14q-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0-9 10-18 0z" fill="#e11d5a"/><path d="M18 172h92M154 172h92" stroke="#64748b" stroke-width="4"/><path d="M284 172h104" stroke="#8a5a35" stroke-width="10"/><circle cx="36" cy="136" r="9" fill="#f472b6"/><path d="M22 166q0-19 14-19t14 19z" fill="#f472b6"/><circle cx="64" cy="136" r="9" fill="#34d399"/><path d="M50 166q0-19 14-19t14 19z" fill="#34d399"/><circle cx="92" cy="136" r="9" fill="#c084fc"/><path d="M78 166q0-19 14-19t14 19z" fill="#c084fc"/><circle cx="184" cy="136" r="9" fill="#34d399"/><path d="M170 166q0-19 14-19t14 19z" fill="#34d399"/><circle cx="216" cy="136" r="9" fill="#c084fc"/><path d="M202 166q0-19 14-19t14 19z" fill="#c084fc"/><circle cx="336" cy="134" r="9" fill="#c084fc"/><path d="M322 164q0-19 14-19t14 19z" fill="#c084fc"/><path d="M160 60h80v36h-80z" fill="none" stroke="#6aaeff" stroke-width="2" stroke-dasharray="5 4"/><path d="M121 110L143 110" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M143 110L132 116L132 104z" fill="#a9b7c6"/><path d="M257 110L279 110" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M279 110L268 116L268 104z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M64 26H336"/></circle><text x="64" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">rehearsal</text><text x="200" y="206" fill="#e6edf3" font-size="15" text-anchor="middle">dress rehearsal</text><text x="336" y="206" fill="#e6edf3" font-size="16" text-anchor="middle">stage</text></svg>
+'''
+[[visuais]]
+id = "topologia"
+secao = "linhas"
+titulo = "The production catalogue has a single way in"
+como = "On the left, the workspaces. On the right, the catalogues. A solid line is a deliberate binding. A dashed line is what was left open."
+alt = "The prd workspace opens prd_credit and stg opens stg_credit. The dev_credit catalogue, with no binding, opens in all three workspaces"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><text x="72" y="24" fill="#a9b7c6" font-size="15" text-anchor="middle">workspaces</text><text x="306" y="24" fill="#a9b7c6" font-size="15" text-anchor="middle">catalogues</text><rect x="12" y="38" width="120" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="72" y="70" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prd</text><rect x="12" y="118" width="120" height="52" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="72" y="150" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">stg</text><rect x="12" y="198" width="120" height="52" rx="9" fill="#17202c" stroke="#a9b7c6" stroke-width="2"/><text x="72" y="230" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">dev</text><rect x="226" y="38" width="160" height="52" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="306" y="70" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prd_credit</text><rect x="226" y="118" width="160" height="52" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><text x="306" y="150" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">stg_credit</text><rect x="226" y="198" width="160" height="52" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="306" y="230" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">dev_credit</text><path d="M132 64L224 64" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 64L213 70L213 58z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 64L224 64"/></circle><path d="M132 144L224 144" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M224 144L213 150L213 138z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 144L224 144"/></circle><path d="M132 226L224 226" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 226L213 232L213 220z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 226L224 226"/></circle><path d="M132 78L224 210" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 210L212.8 204.4L222.6 197.5z" fill="#fb8b8b"/><path d="M132 158L224 218" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M224 218L211.5 217L218.1 207z" fill="#fb8b8b"/></svg>
+'''
+[[visuais]]
+id = "nomes"
+secao = "agora"
+titulo = "The catalogue name already says environment and domain"
+como = "Tree of the São Paulo region, with a single domain so that it fits. Read from top to bottom."
+alt = "The São Paulo metastore contains the catalogues dev_credit, stg_credit and prd_credit; the production one contains the silver and gold schemas"
+spec = '''{"type":"tree","title":"","represents":"the catalogues of one region","tipos":{"platform":"Region","app":"Catalogue","gold":"Production","silver":"Schema"},"nodes":[{"id":"m","label":"Metastore sa-east-1","kind":"platform"},{"id":"d","label":"dev_credit","parent":"m","kind":"app"},{"id":"h","label":"stg_credit","parent":"m","kind":"app"},{"id":"p","label":"prd_credit","parent":"m","kind":"gold"},{"id":"s","label":"silver","parent":"p","kind":"silver"},{"id":"o","label":"gold","parent":"p","kind":"silver"}]}'''

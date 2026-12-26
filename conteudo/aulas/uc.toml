@@ -1,0 +1,171 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "No `Unity Catalog`, ler uma tabela exige três permissões: usar o catálogo, usar o esquema e selecionar a tabela. O que você concede em cima desce para tudo o que está embaixo."
+imagine = """
+Pense em um prédio de escritórios. O crachá abre a portaria, abre o andar e abre a sala. Se faltar uma das três portas, a pessoa não entra, mesmo que a chave da sala esteja no bolso.
+
+O `Unity Catalog` é o serviço que registra os dados na Databricks. Nele, o **catálogo** é o prédio, o **esquema** é o andar e a **tabela** é a sala. O nome completo junta os três: `credito.ouro.saldo`.
+"""
+
+[preveja]
+intro = "O modelo guarda três concessões ao grupo `analistas`. O `SELECT` foi dado no catálogo inteiro. O uso do esquema foi dado só em `credito.ouro`. É Python puro, sem Databricks."
+codigo = '''
+concessoes = [
+    ("USE CATALOG", "credito"),
+    ("USE SCHEMA", "credito.ouro"),
+    ("SELECT", "credito"),
+]
+
+def tem(privilegio, objeto):
+    partes = objeto.split(".")
+    acima = [".".join(partes[:i]) for i in range(1, len(partes) + 1)]
+    return any((privilegio, nome) in concessoes for nome in acima)
+
+def pode_ler(tabela):
+    return all(tem(p, tabela) for p in ["USE CATALOG", "USE SCHEMA", "SELECT"])
+
+for tabela in ["credito.ouro.saldo", "credito.bronze.cadastro"]:
+    print(tabela, pode_ler(tabela))
+'''
+pergunta = "O `SELECT` vale para o catálogo todo. O grupo lê as duas tabelas, só `ouro.saldo` ou nenhuma?"
+resposta = "Só `credito.ouro.saldo`. O `SELECT` desce até as duas tabelas, mas a porta do esquema `bronze` continua fechada, porque ninguém concedeu `USE SCHEMA` nele nem no catálogo."
+
+[rodar]
+intro = "Olhe os dois resultados e volte às concessões. Para cada tabela, diga qual porta abriu e qual ficou fechada."
+
+[[linhas]]
+n = 1
+faz = "Começa a lista de concessões do grupo."
+porque = "Conceder a um grupo evita refazer tudo quando alguém muda de equipe."
+[[linhas]]
+n = 2
+faz = "Permite usar o catálogo `credito`."
+porque = "É a portaria. Sozinha, não mostra nenhum dado."
+[[linhas]]
+n = 3
+faz = "Permite usar o esquema `ouro`."
+porque = "É a porta de um andar só."
+[[linhas]]
+n = 4
+faz = "Permite ler as tabelas de todo o catálogo."
+porque = "Vale para as tabelas de hoje e para as que forem criadas amanhã. Por isso conceda no alto só com intenção."
+[[linhas]]
+n = 7
+faz = "Cria a função que procura um privilégio."
+porque = "A regra de herança fica em um lugar só."
+[[linhas]]
+n = 8
+faz = "Separa o nome em catálogo, esquema e tabela."
+porque = "O nome já traz o caminho."
+[[linhas]]
+n = 9
+faz = "Monta a lista do objeto e de tudo acima dele."
+porque = "Para `credito.ouro.saldo`, dá `credito`, `credito.ouro` e o nome completo."
+[[linhas]]
+n = 10
+faz = "Responde se o privilégio existe em algum desses níveis."
+porque = "Isto é a **herança**: a concessão no alto vale embaixo."
+[[linhas]]
+n = 12
+faz = "Cria a função que decide a leitura."
+porque = "É a pergunta que importa para quem audita."
+[[linhas]]
+n = 13
+faz = "Exige os três privilégios ao mesmo tempo."
+porque = "`all` só responde verdadeiro se nenhuma porta estiver fechada."
+[[linhas]]
+n = 15
+faz = "Escolhe uma tabela de cada esquema."
+porque = "Testar o caso que deve ser negado vale tanto quanto testar o permitido."
+[[linhas]]
+n = 16
+faz = "Mostra a decisão."
+porque = "Uma lista como esta serve de prova de acesso."
+
+[quebre]
+intro = "Camila pede acesso a uma tabela. Alguém concede só o `SELECT` nela e avisa que está pronto."
+codigo = '''
+concessoes = {"SELECT": "credito.ouro.saldo"}
+necessarias = {"USE CATALOG": "credito", "USE SCHEMA": "credito.ouro", "SELECT": "credito.ouro.saldo"}
+faltam = [f"{p} em {onde}" for p, onde in necessarias.items() if concessoes.get(p) != onde]
+if faltam:
+    raise PermissionError(f"falta {faltam}")
+print("Leitura liberada")
+'''
+ler = "A última linha lista o que falta: `USE CATALOG` e `USE SCHEMA`. A chave da sala está certa. O que falta são a portaria e o andar. A mensagem é do nosso modelo; o texto do produto é outro."
+conserto = '''
+concessoes = {"USE CATALOG": "credito", "USE SCHEMA": "credito.ouro", "SELECT": "credito.ouro.saldo"}
+necessarias = {"USE CATALOG": "credito", "USE SCHEMA": "credito.ouro", "SELECT": "credito.ouro.saldo"}
+faltam = [f"{p} em {onde}" for p, onde in necessarias.items() if concessoes.get(p) != onde]
+if faltam:
+    raise PermissionError(f"falta {faltam}")
+print("Leitura liberada")
+'''
+porque = "A exigência é proposital. Quem é dono de uma tabela não consegue abri-la para fora sozinho: o dono do catálogo ou do esquema também precisa concordar. Resista a resolver com `ALL PRIVILEGES`, que abre muito mais do que a leitura."
+
+[agora]
+pedido = "Um colega sugere: “dê os três privilégios no catálogo, assim ninguém reclama”. Mostre o que o grupo passa a ler, incluindo uma tabela `credito.bronze.renda_individual`, criada um mês depois. Depois mostre o que ele lê com o uso do esquema só em `ouro`."
+dica = "Passe as concessões como parâmetro da função, para comparar os dois desenhos com o mesmo código."
+solucao = '''
+def pode_ler(concessoes, tabela):
+    partes = tabela.split(".")
+    acima = [".".join(partes[:i]) for i in range(1, 4)]
+    return all(any((p, nome) in concessoes for nome in acima) for p in ["USE CATALOG", "USE SCHEMA", "SELECT"])
+
+amplo = {("USE CATALOG", "credito"), ("USE SCHEMA", "credito"), ("SELECT", "credito")}
+estreito = {("USE CATALOG", "credito"), ("USE SCHEMA", "credito.ouro"), ("SELECT", "credito.ouro")}
+tabelas = ["credito.ouro.saldo", "credito.bronze.renda_individual"]
+for nome, concessoes in [("amplo", amplo), ("estreito", estreito)]:
+    print(nome, [t for t in tabelas if pode_ler(concessoes, t)])
+'''
+explica = "No desenho amplo, a renda de cada pessoa ficou legível sem que ninguém tomasse essa decisão: a tabela nasceu e herdou. No estreito, ela nasce fechada. O modelo deixa de fora donos, o privilégio `MANAGE`, visões e as regras por linha e coluna."
+
+[lembrar]
+resumo = "Três portas para ler, herança de cima para baixo, concessão para grupos."
+[[lembrar.perguntas]]
+p = "Quais privilégios são necessários para ler uma tabela?"
+r = "`USE CATALOG` no catálogo, `USE SCHEMA` no esquema e `SELECT` na tabela. Cada um pode vir por herança de um nível acima."
+[[lembrar.perguntas]]
+p = "Alguém recebe `SELECT` no catálogo. A tabela criada amanhã entra nessa permissão?"
+r = "Sim. A concessão vale para os objetos atuais e os futuros, desde que as portas de uso também estejam abertas."
+[[lembrar.perguntas]]
+p = "Como deixar as pessoas descobrirem que uma tabela existe sem ver os dados?"
+r = "Com o privilégio `BROWSE`, dado no catálogo. Ele mostra nome, descrição e linhagem, e a pessoa pode pedir acesso."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: conceitos do modelo de permissões do Unity Catalog, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts"
+apoia = "As três permissões da leitura, a herança para objetos futuros e o `BROWSE`."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks na AWS: linhagem no Unity Catalog, atualizada em 23/12/2026"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "O mesmo serviço que guarda permissões também registra de onde cada tabela veio."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandra e outros (2025), Unity Catalog: Open and Universal Governance for the Lakehouse and Beyond"
+url = "https://doi.org/10.1145/3722212.3724459"
+apoia = "Artigo de quem construiu o serviço, apresentado na conferência SIGMOD. Leia como descrição do desenho, não como avaliação independente. DOI 10.1145/3722212.3724459."
+[[fontes]]
+tipo = "cientifica"
+texto = "Sandhu, Coyne, Feinstein e Youman (1996), Role-based access control models"
+url = "https://doi.org/10.1109/2.485845"
+apoia = "A referência clássica para conceder a papéis, e não a pessoas. DOI 10.1109/2.485845."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "Três portas entre a pessoa e o dado"
+como = "Ilustração. Siga o ponto: portaria, andar e sala. A sala de cima está fechada porque o andar dela não foi liberado."
+alt = "Um prédio de dois andares. A pessoa passa pela portaria e chega à sala saldo, no andar ouro. O andar bronze está com um cadeado"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M0 238H400V270H0z" fill="#2a3139"/><rect x="110" y="22" width="270" height="216" rx="9" fill="#17202c" stroke="#6aaeff" stroke-width="2"/><path d="M110 130H380" stroke="#6aaeff" stroke-width="2"/><text x="124" y="48" fill="#a9b7c6" font-size="16" text-anchor="start">andar bronze</text><text x="124" y="156" fill="#facc15" font-size="16" text-anchor="start">andar ouro</text><rect x="262" y="58" width="104" height="62" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><rect x="301" y="86" width="26" height="22" rx="4" fill="#fb8b8b"/><path d="M306 86v-7a8 8 0 0 1 16 0v7" fill="none" stroke="#fb8b8b" stroke-width="4"/><rect x="262" y="166" width="104" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="314" y="203" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">saldo</text><rect x="102" y="174" width="16" height="64" fill="#facc15"/><rect x="222" y="174" width="8" height="64" fill="#facc15"/><circle cx="48" cy="176" r="13" fill="#f472b6"/><path d="M26 220q0-26 22-26t22 26z" fill="#f472b6"/><text x="48" y="260" fill="#e6edf3" font-size="15" text-anchor="middle">grupo</text><text x="110" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">1</text><text x="226" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">2</text><text x="262" y="260" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">3</text><path d="M74 206L256 206" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M256 206L245 212L245 200z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M74 206L256 206"/></circle></svg>
+'''
+[[visuais]]
+id = "heranca"
+secao = "linhas"
+titulo = "O SELECT desce por tudo; o uso do esquema, só por um lado"
+como = "Matriz. Cada coluna é uma porta. A tabela só pode ser lida quando a linha dela está completa."
+alt = "A tabela ouro.saldo tem as três permissões. A tabela bronze.cadastro tem uso do catálogo e SELECT, mas não tem uso do esquema"
+spec = '''{"type":"matrix","title":"","represents":"as portas abertas para o grupo","width":640,"labelWidth":190,"rows":["ouro.saldo","bronze.cadastro"],"cols":["USE CATALOG","USE SCHEMA","SELECT"],"cells":{"ouro.saldo|USE CATALOG":"aberta","ouro.saldo|USE SCHEMA":"aberta","ouro.saldo|SELECT":"aberta","bronze.cadastro|USE CATALOG":"aberta","bronze.cadastro|USE SCHEMA":"fechada","bronze.cadastro|SELECT":"aberta"},"values":{"aberta":"consumer","fechada":"risk"},"legend":{"aberta":"porta aberta","fechada":"porta fechada"}}'''

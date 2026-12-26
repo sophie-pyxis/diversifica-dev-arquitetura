@@ -1,0 +1,190 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Há quatro formas de se recuperar da perda de uma região. O negócio diz quanto tempo e quanto dado pode perder, e você escolhe a mais barata que cumpre os dois."
+imagine = """
+O fogão de um restaurante quebra na sexta à noite. O plano pode ser: ter a receita guardada e montar outra cozinha; ter outra cozinha com os ingredientes prontos e o fogo apagado; ter um fogão pequeno já aceso; ou ter duas cozinhas servindo todo dia.
+
+Cada degrau volta mais depressa e custa mais. Ninguém monta duas cozinhas para servir café.
+"""
+
+[preveja]
+intro = "**RTO** é o tempo máximo parado. **RPO** é a idade máxima do dado recuperado, ou seja, quanto se pode perder. Os números, em minutos e em % de custo extra, são inventados para a aula."
+codigo = '''
+estrategias = {
+    "backup e restauração": {"rpo": 60, "executar": 240, "custo": 5},
+    "luz piloto": {"rpo": 1, "executar": 25, "custo": 15},
+    "espera morna": {"rpo": 1, "executar": 5, "custo": 40},
+    "ativo-ativo": {"rpo": 1, "executar": 1, "custo": 100},
+}
+rto_pedido, rpo_pedido = 30, 5
+detectar_e_decidir = 10
+servem = {}
+for nome, e in estrategias.items():
+    total = detectar_e_decidir + e["executar"]
+    if total <= rto_pedido and e["rpo"] <= rpo_pedido:
+        servem[nome] = e["custo"]
+print(min(servem, key=servem.get))
+'''
+pergunta = "A luz piloto executa em 25 minutos, e o RTO é 30. Ela é a escolhida: sim ou não?"
+resposta = "Não. Perceber o problema e decidir virar leva 10 minutos, e o relógio do cliente já está correndo. São 35. A mais barata que cumpre é a espera morna."
+
+[rodar]
+intro = "Acompanhe `total` em cada estratégia e veja quais entram em `servem`."
+
+[[linhas]]
+n = 1
+faz = "Abre a tabela das estratégias."
+porque = "São os quatro nomes do guia da AWS, da mais barata à mais rápida."
+[[linhas]]
+n = 2
+faz = "Backup: refaz tudo a partir de cópias."
+porque = "O RPO é o intervalo entre cópias."
+[[linhas]]
+n = 3
+faz = "Luz piloto: dados ligados, aplicação desligada."
+porque = "Falta ligar e aumentar os servidores."
+[[linhas]]
+n = 4
+faz = "Espera morna: tudo ligado, em tamanho menor."
+porque = "Já atende um pouco no primeiro minuto."
+[[linhas]]
+n = 5
+faz = "Ativo-ativo: as duas regiões atendem sempre."
+porque = "Quase não há o que ligar. O preço está no dado escrito em dois lugares."
+[[linhas]]
+n = 7
+faz = "Guarda o que o negócio pediu."
+porque = "Vem da análise de impacto, com quem responde pelo serviço."
+[[linhas]]
+n = 8
+faz = "Reserva o tempo de perceber e decidir."
+porque = "É a parte que some dos planos, porque não é técnica."
+[[linhas]]
+n = 9
+faz = "Prepara a lista das que cumprem."
+porque = "Começa vazia, e pode terminar vazia: aí o pedido precisa voltar ao negócio."
+[[linhas]]
+n = 10
+faz = "Passa por cada estratégia."
+porque = "Todas são medidas com a mesma régua."
+[[linhas]]
+n = 11
+faz = "Soma decidir e executar."
+porque = "É o tempo que o cliente sente."
+[[linhas]]
+n = 12
+faz = "Exige os dois limites."
+porque = "Voltar depressa com dado velho pode ser pior do que demorar."
+[[linhas]]
+n = 13
+faz = "Guarda o custo de quem passou."
+porque = "Só agora o preço entra na conversa."
+[[linhas]]
+n = 14
+faz = "Mostra a mais barata entre elas."
+porque = "Pagar pela mais rápida sem precisar tira dinheiro de outra proteção."
+
+[arquitetura]
+decisao = "Para pagamentos, o Banco Alameda, fictício, escolheu espera morna, com teste de troca a cada semestre. O preço é cerca de 40% a mais de infraestrutura, no exemplo, e a disciplina de manter as duas regiões iguais."
+validade = "Vale enquanto o RTO medido no teste ficar abaixo do pedido. O número medido substitui a estimativa. Reveja quando o negócio mudar o RTO, quando a decisão de virar puder ser automática, ou quando a segunda região ficar em outro país, o que traz perguntas de residência do dado."
+[[arquitetura.opcoes]]
+nome = "Espera morna"
+ganha = "15 minutos no total, e atende um pouco desde o início."
+custa = "40% a mais, todo mês."
+motivo = "Escolhida: é a mais barata que cumpre RTO de 30 e RPO de 5."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Luz piloto"
+ganha = "15% a mais."
+custa = "35 minutos quando se conta a decisão."
+motivo = "Recusada por 5 minutos. Se a troca passar a ser automática, volta à mesa."
+[[arquitetura.opcoes]]
+nome = "Ativo-ativo"
+ganha = "Menor tempo parado."
+custa = "Dobra o custo e exige resolver escritas em dois lugares."
+motivo = "Recusada: resolve um problema que o negócio não pediu."
+
+[quebre]
+intro = "A apresentação para a diretoria dizia “voltamos em 25 minutos”. O teste mediu cada etapa."
+codigo = '''
+etapas = {"perceber": 8, "decidir": 12, "restaurar": 25, "mudar o DNS": 5, "conferir": 6}
+print("minutos:", etapas["restaurar"])
+print("cumpre 30:", etapas["restaurar"] <= 30)
+'''
+ler = """
+A conta não está errada, está incompleta. Ela mede só a etapa técnica e responde `True`.
+
+O tempo parado começa quando o cliente perde o serviço e termina quando alguém confere que voltou.
+"""
+conserto = '''
+etapas = {"perceber": 8, "decidir": 12, "restaurar": 25, "mudar o DNS": 5, "conferir": 6}
+total = sum(etapas.values())
+print("minutos:", total)
+print("cumpre 30:", total <= 30)
+'''
+porque = "São 56 minutos. A etapa mais barata de encurtar é decidir: combine antes quem pode declarar o desastre e com que sinais. Isso não custa servidor."
+
+[agora]
+pedido = "Mude os pedidos e veja a escolha mudar: um relatório (RTO 480, RPO 240), um cadastro (RTO 60, RPO 15) e um pagamento (RTO 12, RPO 1). Transforme a escolha em função."
+dica = "A função recebe `rto` e `rpo` e devolve o nome da mais barata, ou “nenhuma”."
+solucao = '''
+tabela = [("backup e restauração", 60, 250), ("luz piloto", 1, 35), ("espera morna", 1, 15), ("ativo-ativo", 1, 11)]
+
+def escolher(rto, rpo):
+    for nome, perda, tempo in tabela:
+        if perda <= rpo and tempo <= rto:
+            return nome
+    return "nenhuma"
+
+for rto, rpo in [(480, 240), (60, 15), (12, 1), (5, 0)]:
+    print(rto, rpo, escolher(rto, rpo))
+'''
+explica = "A tabela já está em ordem de custo, então a primeira que serve é a mais barata. O último pedido, com perda zero, não tem resposta aqui: nenhuma cópia assíncrona garante RPO zero. Essa conversa volta para quem pediu."
+
+[lembrar]
+resumo = "Some perceber, decidir, executar e conferir. Depois escolha a mais barata que cabe."
+[[lembrar.perguntas]]
+p = "RTO e RPO: qual é qual?"
+r = "RTO é tempo parado. RPO é dado perdido, medido em tempo."
+[[lembrar.perguntas]]
+p = "Ter três zonas em uma região é recuperação de desastre?"
+r = "Protege da queda de uma zona. A perda da região inteira pede outra região."
+[[lembrar.perguntas]]
+p = "Ativo-ativo dispensa backup?"
+r = "Não. Um dado apagado por engano é apagado nas duas regiões. Só uma cópia no tempo permite voltar."
+[[lembrar.perguntas]]
+p = "O que este modelo não reproduz?"
+r = "Falhas parciais, cota insuficiente na outra região, dependências de terceiros e o cansaço de quem decide às 3 da manhã."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, opções de recuperação de desastre na nuvem (em inglês)"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "As quatro estratégias e a ordem de custo e complexidade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson e outros (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "RTO e RPO nascem da análise de impacto no negócio. DOI 10.6028/nist.sp.800-34r1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Keeton e Merchant (2004), A framework for evaluating storage system dependability"
+url = "https://doi.org/10.1109/dsn.2004.1311958"
+apoia = "Um modo de calcular tempo de recuperação e perda de dado a partir do desenho das cópias. DOI 10.1109/dsn.2004.1311958."
+
+[[visuais]]
+id = "cozinhas"
+secao = "imagine"
+titulo = "Quatro planos para o mesmo fogão quebrado"
+como = "Ilustração. Da esquerda para a direita, mais coisa pronta e mais custo."
+alt = "Quatro quadros: um caderno de receita, uma bancada com ingredientes, um fogão pequeno aceso e dois fogões acesos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><rect x="105" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="202" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><rect x="299" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><rect x="28" y="64" width="50" height="64" rx="4" fill="#f3ead2"/><path d="M36 80h34M36 92h34M36 104h22" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="64" width="7" height="64" rx="0" fill="#d65f3c"/><rect x="112" y="116" width="78" height="10" rx="0" fill="#8a5a35"/><circle cx="130" cy="104" r="12" fill="#fb8b8b"/><circle cx="152" cy="106" r="10" fill="#34d399"/><path d="M166 116l8-26 8 26z" fill="#facc15"/><rect x="210" y="110" width="74" height="44" rx="4" fill="#6b7280"/><rect x="218" y="122" width="58" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M247 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="299" y="110" width="40.7" height="44" rx="4" fill="#6b7280"/><rect x="303.4" y="122" width="31.900000000000002" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M320 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="346" y="110" width="40.7" height="44" rx="4" fill="#6b7280"/><rect x="350.4" y="122" width="31.900000000000002" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M367 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><text x="53" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">receita</text><text x="53" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">guardada</text><text x="53" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="150" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">tudo</text><text x="150" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">pronto</text><text x="150" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="247" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">um fogão</text><text x="247" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">aceso</text><text x="247" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="344" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">dois</text><text x="344" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">acesos</text><text x="344" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><path d="M14 240 L386 240" fill="none" stroke="#facc15" stroke-width="3"/><path d="M389.0 240.0 L377.0 246.0 L377.0 234.0 Z" fill="#facc15"/></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "linhas"
+titulo = "Cada degrau volta mais depressa e custa mais"
+como = "Escada da esquerda para a direita. O marcador mostra a escolha do exemplo."
+alt = "Escada com quatro degraus: backup e restauração, luz piloto, espera morna e ativo-ativo, com o marcador na espera morna"
+spec = '''{"type": "staircase", "title": "", "represents": "DR", "steps": [{"label": "Só cópias"}, {"label": "Luz piloto"}, {"label": "Espera morna"}, {"label": "Ativo-ativo"}], "markers": [{"at": 2, "label": "escolha"}]}'''

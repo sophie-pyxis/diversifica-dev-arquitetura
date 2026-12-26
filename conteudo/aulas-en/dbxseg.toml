@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "For a regulated sector, three questions come before signing: which way the traffic goes, who controls the key and in which country each kind of data sits. Each answer needs evidence."
+imagine = """
+A pharmacy that keeps controlled medicines has a separate door to the store room, a safe with a registered key and an address the inspector knows. A good door does not replace the safe.
+
+And the inspector does not accept “everything is fine”. She asks for the log, the key and proof of address.
+"""
+
+[preveja]
+intro = """
+Banco Alameda, fictional, chose the São Paulo region. The question is: does that guarantee that **everything** stays in Brazil? The model records three kinds of data according to the Databricks on AWS pages read on 26 December 2026.
+
+This lesson raises technical questions. It is not legal advice: decisions about the rules belong to the legal and compliance teams.
+"""
+codigo = '''
+allowed = ["sa-east-1"]
+where_it_sits = {
+    "tables in the bank's bucket": ["sa-east-1"],
+    "workspace audit log": ["sa-east-1"],
+    "identities and attributes": ["sa-east-1", "United States"],
+}
+for data, places in where_it_sits.items():
+    outside = [place for place in places if place not in allowed]
+    status = f"assess (also in: {outside[0]})" if outside else "inside"
+    print(f"{data}: {status}")
+'''
+pergunta = "Which item needs an assessment, even with the right region: the tables, the audit log or the identities of the users?"
+resposta = "The identities. The documentation says that the names and attributes of people who use the platform sit in the United States and in each region with a workspace. “A region in Brazil” is different from “data only in Brazil”."
+
+[rodar]
+intro = "Notice that the question is asked for each kind of data. A single answer for the whole platform would hide the third line."
+
+[[linhas]]
+n = 1
+faz = "Sets the allowed region."
+porque = "The criterion comes from the bank's policy and is written before looking at the product."
+[[linhas]]
+n = 2
+faz = "Starts the data map."
+porque = "Without this map, the conversation stays at “the cloud”."
+[[linhas]]
+n = 3
+faz = "Records where the tables sit."
+porque = "The bank created the bucket in that region."
+[[linhas]]
+n = 4
+faz = "Records where the workspace audit log sits."
+porque = "The page says that most of these records are only available in the region of the workspace."
+[[linhas]]
+n = 5
+faz = "Records where the identities sit."
+porque = "The names and attributes of the bank's staff are personal data too."
+[[linhas]]
+n = 7
+faz = "Goes through each kind of data."
+porque = "Each one can have a different answer."
+[[linhas]]
+n = 8
+faz = "Picks out the places that are not allowed."
+porque = "A piece of data can be in two places at the same time."
+[[linhas]]
+n = 9
+faz = "Chooses the status."
+porque = "The program says “assess”, not “forbidden”. Brazilian law has cases that allow international transfers, and the legal team decides."
+[[linhas]]
+n = 10
+faz = "Shows the result."
+porque = "It becomes a line in the assessment."
+
+[quebre]
+intro = "The private network was bought and installed. **PrivateLink** is a connection that does not go over the public internet. But nobody changed the DNS, the directory that turns names into addresses. The addresses are examples."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+bank_network = ip_network("10.20.0.0/16")
+dns = {"workspace.example": "203.0.113.10"}
+address = ip_address(dns["workspace.example"])
+print(f"The name points to {address}")
+print(f"Private path? {address in bank_network}")
+'''
+ler = "The second line says `False`. The private path exists, but the name still leads to the public address. People log in, everything seems to work, and the traffic goes round the outside."
+conserto = '''
+from ipaddress import ip_address, ip_network
+
+bank_network = ip_network("10.20.0.0/16")
+dns = {"workspace.example": "10.20.4.7"}
+address = ip_address(dns["workspace.example"])
+print(f"The name points to {address}")
+print(f"Private path? {address in bank_network}")
+'''
+porque = "The acceptance test has two parts: the name has to point inside, and access has to keep working with the public internet blocked. “We have bought it” is not evidence."
+
+[agora]
+pedido = """
+CMN Resolution 4.893, a Brazilian rule for the institutions within its scope, asks for the supplier to be checked before signing (article 12), for the Central Bank to be told within ten days of contracting a relevant service (article 15) and for data to be transferred and deleted at the end of the contract (article 17, IV).
+
+Build a file of evidence: each control has proof or is empty. Work out the deadline for telling the Central Bank too, for a contract dated 10 January 2027.
+"""
+dica = "An empty text counts as false. `date` and `timedelta` do the sum of days."
+solucao = '''
+from datetime import date, timedelta
+
+evidence = {
+    "supplier check": "report of 5 January 2027",
+    "key managed by the bank": "revocation test",
+    "private path and DNS": "",
+    "rehearsed exit plan": "",
+}
+missing = [control for control, proof in evidence.items() if not proof]
+deadline = date(2027, 1, 10) + timedelta(days=10)
+print(f"No proof: {missing}")
+print(f"Tell the Central Bank by {deadline:%d/%m/%Y}")
+print("Can sign" if not missing else "Not yet")
+'''
+explica = "The file stops the signature, and that is its job. The real list is longer, and the legal team should confirm how the deadline is counted. The supplier's badge does not solve it alone either: the compliance profile page says that meeting the law is the customer's responsibility, and its list of standards had no Brazilian one on the date it was read."
+
+[lembrar]
+resumo = "Network, key and residency are three questions; for each one, dated evidence."
+[[lembrar.perguntas]]
+p = "“We chose São Paulo, so all the data is in Brazil.” What do you answer?"
+r = "I ask for the place of each kind: tables, logs, identities, support and backups. Identities, for example, also sit in the United States according to the documentation I read."
+[[lembrar.perguntas]]
+p = "What does a customer-managed key add?"
+r = "The customer controls the key that encrypts data in the control plane, in workspace storage or in catalogues, and can withdraw access to it. These are different cases, configured separately, and the feature needs the Enterprise tier."
+[[lembrar.perguntas]]
+p = "Does the same network rule cover classic and serverless compute?"
+r = "No. Classic runs in the customer's network. Serverless uses its own policies, which can refuse outbound connections by default."
+
+[[fontes]]
+tipo = "norma"
+texto = "Banco Central do Brasil, Resolução CMN nº 4.893, of 26 February 2021, amended up to Resolução CMN nº 5.274/2025, in Portuguese"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Articles 12, 15, 16 and 17: checking, telling the Central Bank, rules for services abroad and leaving the contract."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: compliance security profile, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/security/privacy/security-profile"
+apoia = "Where identities sit, the list of standards and the customer's responsibility."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: customer-managed keys, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/security/keys/customer-managed-keys"
+apoia = "The three uses of the key and the contract tier required."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks on AWS: classic private connectivity, updated on 23 December 2026"
+url = "https://docs.databricks.com/aws/en/security/network/classic/privatelink"
+apoia = "What PrivateLink protects, the requirements and the need for DNS to be active in the network."
+
+[[visuais]]
+id = "farmacia"
+secao = "imagine"
+titulo = "Door, safe and address answer different questions"
+como = "Illustration. The door is the network, the safe is the key and the pin on the map is residency."
+alt = "Three objects side by side: a door, a safe with a dial and a map pin"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="30" y="40" width="84" height="134" rx="4" fill="#8a5a35"/><rect x="38" y="48" width="68" height="126" fill="#6aaeff"/><path d="M48 60h48v40H48zM48 112h48v50H48z" fill="none" stroke="#1d4ed8" stroke-width="3"/><circle cx="97" cy="108" r="5" fill="#facc15"/><rect x="146" y="64" width="110" height="104" rx="8" fill="#94a3b8"/><rect x="156" y="74" width="90" height="84" rx="4" fill="#475569"/><circle cx="194" cy="116" r="24" fill="#e6edf3"/><g class="move"><path d="M194 116V98" stroke="#dc2626" stroke-width="4"/><animateTransform attributeName="transform" type="rotate" values="0 194 116;120 194 116;-60 194 116;0 194 116" dur="5s" repeatCount="indefinite"/></g><path d="M232 100v32" stroke="#facc15" stroke-width="6"/><path d="M160 168h16v8h-16zM226 168h16v8h-16z" fill="#64748b"/><path d="M284 100l36-10 36 10 32-10v76l-32 10-36-10-36 10z" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M320 90v76M356 100v76" stroke="#34d399" stroke-width="1.5"/><path d="M338 140q-24-34-24-50a24 24 0 0 1 48 0q0 16-24 50z" fill="#f472b6"/><circle cx="338" cy="90" r="9" fill="#0f1419"/><text x="72" y="206" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">network</text><text x="200" y="206" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">key</text><text x="338" y="206" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">residency</text></svg>
+'''
+[[visuais]]
+id = "dns"
+secao = "quebre"
+titulo = "The name decides the path"
+como = "Follow the arrows. The DNS answers with one of two addresses. Only the lower one stays inside the network."
+alt = "A person asks the DNS. The red line leads to the public address, over the internet. The green line leads to the private address, inside the bank's network"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><circle cx="40" cy="110" r="13" fill="#f472b6"/><path d="M18 154q0-26 22-26t22 26z" fill="#f472b6"/><path d="M66 138L108 138" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M108 138L97 144L97 132z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M66 138L108 138"/></circle><rect x="110" y="108" width="76" height="60" rx="9" fill="#17202c" stroke="#c084fc" stroke-width="2"/><text x="148" y="144" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">DNS</text><rect x="238" y="16" width="150" height="72" rx="9" fill="#17202c" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="313" y="48" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Public</text><text x="313" y="68" fill="#a9b7c6" font-size="15" text-anchor="middle">203.0.113.10</text><rect x="214" y="150" width="180" height="108" rx="9" fill="#12251f" stroke="#34d399" stroke-width="2"/><text x="304" y="248" fill="#34d399" font-size="15" text-anchor="middle">bank network</text><rect x="238" y="162" width="150" height="62" rx="9" fill="#17202c" stroke="#34d399" stroke-width="2"/><text x="313" y="189" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Private</text><text x="313" y="209" fill="#a9b7c6" font-size="15" text-anchor="middle">10.20.4.7</text><path d="M186 122L236 62" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M236 62L233.6 74.29L224.3 66.61z" fill="#fb8b8b"/><path d="M186 154L236 190" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M236 190L223.6 188.4L230.6 178.7z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M186 154L236 190"/></circle><text x="168" y="68" fill="#fb8b8b" font-size="15" text-anchor="middle">internet</text></svg>
+'''
+[[visuais]]
+id = "provas"
+secao = "agora"
+titulo = "With no proof, the control counts as missing"
+como = "Steps of the review. Each one leaves a dated document."
+alt = "Four steps: map the data, require controls, test and keep the proof"
+spec = '''{"type":"chevrons","title":"","represents":"from map to proof","steps":[{"label":"Map","sub":"data and place"},{"label":"Require","sub":"network and key"},{"label":"Test","sub":"with a block"},{"label":"Keep","sub":"with a date"}]}'''

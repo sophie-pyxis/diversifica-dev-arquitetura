@@ -1,0 +1,251 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "O projeto junta o nível inteiro em um computador: três camadas em Delta, uma regra que impede publicar número que não fecha, acesso ao mínimo e um registro que permite refazer a conta."
+imagine = """
+Antes de construir uma ponte, a equipe monta uma maquete. Ela não aguenta caminhão. Mas mostra se as peças se encaixam, onde a carga passa e o que acontece quando um apoio falta.
+
+Este projeto é a maquete de uma plataforma de risco de crédito. O Banco Alfa é fictício, e os contratos também.
+"""
+
+[preveja]
+intro = """
+A pergunta de negócio é: **quanto o banco tem a receber por segmento, e quanto disso está vencido há mais de 90 dias?** É uma visão somada da carteira. O projeto não dá nota a ninguém e não decide crédito de pessoa nenhuma.
+
+O Delta é real, com o pacote `deltalake`. O DuckDB faz o papel do motor, no lugar do Spark, para rodar sem Java; as consultas são SQL comum e podem ser levadas para o `spark.sql`, com teste. Nenhum documento, nome ou renda entra na carga: só um código de contrato. Um código que ainda aponta para alguém continua a ser dado pessoal.
+"""
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def ler(camada):
+    return DeltaTable(f"lago/{camada}").to_pyarrow_table(engine="datafusion")
+
+bronze = pa.table({
+    "contrato": ["c1", "c2", "c3", "c3", "c4"],
+    "segmento": ["casa", "carro", "casa", "casa", "carro"],
+    "saldo": [500, 200, 300, 300, 100],
+    "atraso": [0, 120, 95, 95, 10],
+})
+write_deltalake("lago/bronze", bronze)
+origem = ler("bronze")
+write_deltalake("lago/prata", duckdb.sql("SELECT DISTINCT * FROM origem ORDER BY contrato").to_arrow_table())
+prata = ler("prata")
+regra = "SELECT segmento, sum(saldo)::INT AS total, sum(CASE WHEN atraso > 90 THEN saldo ELSE 0 END)::INT AS vencido"
+ouro = duckdb.sql(f"{regra} FROM prata GROUP BY segmento ORDER BY segmento").to_arrow_table()
+write_deltalake("lago/ouro", ouro)
+print(ouro.to_pylist())
+'''
+pergunta = "O contrato `c3` chegou duas vezes, com 300 em cada linha. O total do segmento casa é 800 ou 1.100?"
+resposta = "É 800. O `DISTINCT` tirou a linha idêntica na prata. Do total, 300 estão vencidos há mais de 90 dias. No segmento carro, são 300 no total e 200 vencidos."
+
+[rodar]
+intro = "Acompanhe o contrato `c3` pelas três camadas. Duas linhas na bronze, uma na prata, e nenhuma no ouro: ali só há somas."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB, o motor das consultas."
+porque = "Em uma plataforma maior, este papel seria do Spark."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Ele leva as tabelas entre o motor e o Delta."
+[[linhas]]
+n = 3
+faz = "Traz a leitura e a gravação em Delta."
+porque = "Cada camada ganha log, versão e gravação inteira."
+[[linhas]]
+n = 5
+faz = "Cria a função que lê uma camada."
+porque = "O caminho fica escrito em um lugar só."
+[[linhas]]
+n = 6
+faz = "Abre a versão atual e devolve a tabela."
+porque = "Passa pelo log, e não pela lista de arquivos da pasta."
+[[linhas]]
+n = 8
+faz = "Começa a carga como veio da origem."
+porque = "A bronze guarda o que chegou, com defeito e tudo. É a prova."
+[[linhas]]
+n = 9
+faz = "Traz os códigos dos contratos."
+porque = "`c3` está repetido: a origem enviou a linha duas vezes."
+[[linhas]]
+n = 10
+faz = "Traz o segmento."
+porque = "É o grão do relatório final."
+[[linhas]]
+n = 11
+faz = "Traz o saldo a receber."
+porque = "Valores inteiros e inventados."
+[[linhas]]
+n = 12
+faz = "Traz os dias de atraso."
+porque = "O corte de 90 dias é um parâmetro desta aula. Em um banco, a definição vem da norma e da política de risco."
+[[linhas]]
+n = 14
+faz = "Grava a bronze."
+porque = "Se alguém duvidar do resultado, dá para refazer a partir daqui."
+[[linhas]]
+n = 15
+faz = "Lê a bronze de volta."
+porque = "A próxima camada parte do que foi gravado, e não da memória."
+[[linhas]]
+n = 16
+faz = "Tira linhas idênticas e grava a prata."
+porque = "Só serve para repetição exata. Se o saldo fosse diferente, seria preciso decidir qual vale."
+[[linhas]]
+n = 17
+faz = "Lê a prata."
+porque = "Um contrato por linha, a partir daqui."
+[[linhas]]
+n = 18
+faz = "Guarda a regra do relatório em SQL comum."
+porque = "É a parte que mais se aproveita se o motor mudar. O `::INT` deixa a soma como número inteiro."
+[[linhas]]
+n = 19
+faz = "Soma por segmento, em ordem."
+porque = "O ouro responde à pergunta de negócio e não traz contratos."
+[[linhas]]
+n = 20
+faz = "Grava o ouro."
+porque = "É a única camada que o painel deve ler."
+[[linhas]]
+n = 21
+faz = "Mostra o resultado."
+porque = "Dois segmentos, dois totais, dois vencidos."
+
+[arquitetura]
+decisao = "O Banco Alfa começa com uma maquete local: Delta para as camadas, DuckDB como motor, publicação travada pela conferência com a contabilidade. O preço é um teto de volume e nenhum controle de acesso de verdade: quem abre a pasta lê tudo. Por isso ela só usa dados inventados."
+validade = "A maquete vale para combinar regras e testar o desenho. Antes de um dado real entrar, troque a pasta por armazenamento com permissão, auditoria, chave e rede, e refaça as perguntas da aula de segurança. O motor muda quando a carga não terminar no prazo em uma máquina."
+[[arquitetura.opcoes]]
+nome = "Maquete local com Delta e DuckDB"
+ganha = "Custo quase zero, resultado em segundos e regras em SQL comum."
+custa = "Uma máquina só e nenhum controle de acesso."
+motivo = "Escolhida: a dúvida de hoje é a regra, e não o volume."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Spark local"
+ganha = "O mesmo código serve depois em um cluster."
+custa = "Java, mais memória e mais tempo para ligar."
+motivo = "Recusada como começo. É o passo seguinte de quem quiser treinar as aulas de Spark."
+[[arquitetura.opcoes]]
+nome = "Plataforma gerida desde o primeiro dia"
+ganha = "Acesso, linhagem e auditoria prontos."
+custa = "Contrato, avaliação do fornecedor e custo mensal antes de a regra existir."
+motivo = "Recusada por enquanto: a avaliação vem depois de saber o que será guardado."
+
+[quebre]
+intro = "Alguém pulou a prata e somou direto da bronze. Desta vez existe um portão: o total do risco precisa bater com o da contabilidade, que é 1.100."
+codigo = '''
+linhas = [("c1", 500), ("c2", 200), ("c3", 300), ("c3", 300), ("c4", 100)]
+contabilidade = 1100
+risco = sum(saldo for _, saldo in linhas)
+diferenca = risco - contabilidade
+if diferenca != 0:
+    raise ValueError(f"não publicar: diferença de {diferenca} para a contabilidade")
+print("Publicado:", risco)
+'''
+ler = "O portão parou a publicação: a diferença é 300, o mesmo valor do contrato repetido. Sem ele, o relatório sairia com 1.400 e ninguém notaria hoje."
+conserto = '''
+linhas = [("c1", 500), ("c2", 200), ("c3", 300), ("c3", 300), ("c4", 100)]
+contabilidade = 1100
+risco = sum(saldo for _, saldo in sorted(set(linhas)))
+diferenca = risco - contabilidade
+if diferenca != 0:
+    raise ValueError(f"não publicar: diferença de {diferenca} para a contabilidade")
+print("Publicado:", risco)
+'''
+porque = "Corrija a causa e mantenha o portão. A tentação é aceitar “uma diferença pequena” para publicar no prazo. Se houver tolerância, ela é escrita antes, tem dono e aparece no relatório. E totais iguais não provam tudo: dois erros opostos podem se cancelar."
+
+[agora]
+pedido = """
+Feche a entrega. Publique o ouro com duas proteções. Primeira: segmento com menos de 3 contratos não sai sozinho, porque um total de uma pessoa só revela a pessoa. Junte esses casos em “outros”. Segunda: grave ao lado a **evidência**, com a versão da prata, as linhas lidas, o total e a diferença para a contabilidade.
+
+Use a tabela da dica. Depois, para o seu portfólio, escreva em uma página: a pergunta, o desenho, os limites e o que mudaria com dado real.
+"""
+dica = "Contratos: casa 500, 300 e 200; carro 200 e 100; barco 50. Total de 1.350. Em SQL, conte por segmento em uma CTE e troque o nome com `CASE`. Confira se “outros” também tem pelo menos 3."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+segmentos = ["casa", "casa", "casa", "carro", "carro", "barco"]
+write_deltalake("lago/prata", pa.table({"segmento": segmentos, "saldo": [500, 300, 200, 200, 100, 50]}))
+tabela = DeltaTable("lago/prata")
+prata = tabela.to_pyarrow_table(engine="datafusion")
+ouro = duckdb.sql("""
+    WITH contagem AS (SELECT segmento, count(*) AS n FROM prata GROUP BY segmento)
+    SELECT CASE WHEN c.n < 3 THEN 'outros' ELSE p.segmento END AS grupo,
+           count(*) AS contratos, sum(p.saldo) AS total
+    FROM prata AS p JOIN contagem AS c ON c.segmento = p.segmento
+    GROUP BY grupo ORDER BY grupo
+""").fetchall()
+total = sum(linha[2] for linha in ouro)
+print(ouro)
+print("Todo grupo tem 3 ou mais?", all(linha[1] >= 3 for linha in ouro))
+print({"versao_prata": tabela.version(), "linhas": prata.num_rows, "total": total, "diferenca": total - 1350})
+'''
+explica = "Carro e barco viraram “outros”, com 3 contratos e 350. A evidência diz de qual versão da prata saiu o número, e com ela a conta pode ser refeita enquanto essa versão existir. O mínimo de 3 é um parâmetro da aula: grupos pequenos ajudam a esconder, mas não garantem anonimato, porque alguém pode cruzar relatórios. Em um banco, a área de privacidade define o mínimo."
+
+[lembrar]
+resumo = "Guarde o que chegou, limpe com regra, publique só o que fecha e registre como refazer."
+[[lembrar.perguntas]]
+p = "O que a maquete reproduz de verdade, e o que não reproduz?"
+r = "Reproduz as camadas, o log do Delta, a regra e a conferência. Não reproduz processamento distribuído, permissões, auditoria, rede, custo nem várias pessoas gravando ao mesmo tempo."
+[[lembrar.perguntas]]
+p = "Trocar o nome por um código tira o contrato da LGPD?"
+r = "Não, se alguém ainda puder ligar o código à pessoa com esforço razoável. A lei só exclui o dado anonimizado, que não se consegue reverter assim."
+[[lembrar.perguntas]]
+p = "A diretoria pede para usar esta base para recusar pedidos de crédito. O que você responde?"
+r = "Que ela foi feita para somar a carteira, com outra finalidade. Decidir sobre pessoas exige base legal, testes de erro e de tratamento injusto, explicação e revisão. No Brasil, o art. 20 da LGPD dá à pessoa o direito de pedir revisão de decisão só automatizada, incluindo a de crédito."
+[[lembrar.perguntas]]
+p = "Por que comparar com a contabilidade, se o cálculo de risco está certo?"
+r = "Porque são duas contas independentes da mesma carteira. A diferença mostra linha repetida, faltando ou de outra data antes que o número chegue a quem decide."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comitê de Basileia (2013), Principles for effective risk data aggregation and risk reporting, BCBS 239"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Os princípios internacionais para juntar e relatar dados de risco em bancos, que inspiram a conferência com a contabilidade."
+[[fontes]]
+tipo = "norma"
+texto = "Lei nº 13.709, de 14 de agosto de 2018, Lei Geral de Proteção de Dados Pessoais (LGPD), arts. 6º, 12 e 20"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+apoia = "Finalidade e necessidade, dado anonimizado e revisão de decisão automatizada."
+[[fontes]]
+tipo = "norma"
+texto = "McCallister, Grance e Scarfone (2010), Guide to protecting the confidentiality of Personally Identifiable Information (PII), NIST SP 800-122"
+url = "https://doi.org/10.6028/NIST.SP.800-122"
+apoia = "Orientação para identificar dado pessoal e protegê-lo. DOI 10.6028/NIST.SP.800-122."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs, o pacote deltalake"
+url = "https://delta-io.github.io/delta-rs/latest/"
+apoia = "O pacote que grava e lê Delta sem Spark."
+
+[[visuais]]
+id = "maquete"
+secao = "imagine"
+titulo = "A maquete testa o encaixe, e não o peso"
+como = "Ilustração. A mesa sustenta uma ponte pequena com três apoios: bronze, prata e ouro. O ponto é um contrato atravessando."
+alt = "Uma ponte em miniatura sobre uma mesa, com três pilares coloridos e uma régua ao lado"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="14" y="196" width="372" height="16" rx="3" fill="#8a5a35"/><path d="M40 212v32M360 212v32" stroke="#8a5a35" stroke-width="12"/><path d="M40 190q80-14 160 0t160 0v6H40z" fill="#2563eb"/><rect x="82" y="112" width="26" height="80" fill="#b97a4a"/><rect x="187" y="112" width="26" height="80" fill="#cbd5e1"/><rect x="292" y="112" width="26" height="80" fill="#facc15"/><rect x="34" y="98" width="332" height="14" fill="#e6edf3"/><path d="M40 98Q95 30 200 90Q305 30 360 98" fill="none" stroke="#f472b6" stroke-width="5"/><path d="M95 98V62M130 98V62M165 98V74M235 98V74M270 98V62M305 98V62" stroke="#f472b6" stroke-width="2"/><circle class="pulso" r="7" fill="#34d399"><animateMotion dur="4s" repeatCount="indefinite" path="M44 90H356"/></circle><text x="95" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">bronze</text><text x="200" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">prata</text><text x="305" y="236" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">ouro</text><text x="200" y="24" fill="#a9b7c6" font-size="16" text-anchor="middle">maquete</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "O contrato vira soma no caminho"
+como = "Siga de cima para baixo. À direita, quem pode ler cada camada em uma plataforma com permissão. A maquete não impõe isso."
+alt = "Bronze com 5 linhas, lida pela engenharia; prata com 4, lida pelo risco; portão da contabilidade; ouro com 2 linhas, lido pelo painel"
+svg = '''
+<svg viewBox="0 0 400 380" font-family="system-ui"><rect width="400" height="380" fill="#0f1419"/><rect x="16" y="12" width="170" height="62" rx="9" fill="#17202c" stroke="#b97a4a" stroke-width="2"/><text x="101" y="39" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Bronze</text><text x="101" y="59" fill="#a9b7c6" font-size="15" text-anchor="middle">5 linhas</text><rect x="16" y="110" width="170" height="62" rx="9" fill="#17202c" stroke="#cbd5e1" stroke-width="2"/><text x="101" y="137" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Prata</text><text x="101" y="157" fill="#a9b7c6" font-size="15" text-anchor="middle">4 contratos</text><rect x="16" y="306" width="170" height="62" rx="9" fill="#17202c" stroke="#facc15" stroke-width="2"/><text x="101" y="333" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">Ouro</text><text x="101" y="353" fill="#a9b7c6" font-size="15" text-anchor="middle">2 segmentos</text><path d="M101 206l66 32-66 32-66-32z" fill="#221a33" stroke="#c084fc" stroke-width="2"/><text x="101" y="244" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">fecha?</text><path d="M101 74L101 108" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 108L95 97L107 97z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 74L101 108"/></circle><path d="M101 172L101 204" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 204L95 193L107 193z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 172L101 204"/></circle><path d="M101 270L101 304" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M101 304L95 293L107 293z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M101 270L101 304"/></circle><path d="M169 238L222 238" fill="none" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M222 238L211 244L211 232z" fill="#fb8b8b"/><text x="230" y="243" fill="#fb8b8b" font-size="16" text-anchor="start" font-weight="700">não: parar</text><text x="114" y="294" fill="#34d399" font-size="15" text-anchor="start">sim</text><text x="210" y="48" fill="#a9b7c6" font-size="16" text-anchor="start">engenharia lê</text><text x="210" y="146" fill="#a9b7c6" font-size="16" text-anchor="start">equipe de risco lê</text><text x="210" y="342" fill="#a9b7c6" font-size="16" text-anchor="start">painel lê</text></svg>
+'''
+[[visuais]]
+id = "vencido"
+secao = "lembrar"
+titulo = "Carro tem carteira menor e mais atraso"
+como = "Barras empilhadas, em valores inventados. A parte de cima está vencida há mais de 90 dias; a altura toda é o total. Compare a proporção."
+alt = "Casa: total 800, vencido 300. Carro: total 300, vencido 200"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"carteira por segmento","x":["Casa","Carro"],"series":[{"name":"Em dia ou até 90 dias","values":[500,100]},{"name":"Vencido","values":[300,200]}]}'''

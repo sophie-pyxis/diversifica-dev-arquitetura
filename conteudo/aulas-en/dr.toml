@@ -1,0 +1,190 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "There are four ways to recover from losing a region. The business says how much time and how much data it can lose, and you choose the cheapest one that meets both."
+imagine = """
+A restaurant's stove breaks on a Friday night. The plan could be: keep the recipe and set up another kitchen; have another kitchen with the ingredients ready and the flame off; have a small stove already on; or have two kitchens serving every day.
+
+Each step up recovers faster and costs more. Nobody sets up two kitchens to serve coffee.
+"""
+
+[preveja]
+intro = "**RTO** is the longest acceptable time down. **RPO** is the maximum age of the recovered data, meaning how much can be lost. The numbers, in minutes and in % of extra cost, are made up for the lesson."
+codigo = '''
+strategies = {
+    "backup and restore": {"rpo": 60, "run_time": 240, "cost": 5},
+    "pilot light": {"rpo": 1, "run_time": 25, "cost": 15},
+    "warm standby": {"rpo": 1, "run_time": 5, "cost": 40},
+    "active-active": {"rpo": 1, "run_time": 1, "cost": 100},
+}
+rto_needed, rpo_needed = 30, 5
+detect_and_decide = 10
+fitting = {}
+for name, e in strategies.items():
+    total = detect_and_decide + e["run_time"]
+    if total <= rto_needed and e["rpo"] <= rpo_needed:
+        fitting[name] = e["cost"]
+print(min(fitting, key=fitting.get))
+'''
+pergunta = "Pilot light runs in 25 minutes, and the RTO is 30. Is it the one chosen: yes or no?"
+resposta = "No. Noticing the problem and deciding to switch takes 10 minutes, and the customer's clock is already running. That makes 35. The cheapest one that fits is warm standby."
+
+[rodar]
+intro = "Follow `total` for each strategy and see which ones enter `fitting`."
+
+[[linhas]]
+n = 1
+faz = "Opens the table of strategies."
+porque = "These are the four names in the AWS guide, from cheapest to fastest."
+[[linhas]]
+n = 2
+faz = "Backup: rebuilds everything from copies."
+porque = "The RPO is the gap between copies."
+[[linhas]]
+n = 3
+faz = "Pilot light: data running, application off."
+porque = "The servers still have to be started and scaled."
+[[linhas]]
+n = 4
+faz = "Warm standby: everything running, at a smaller size."
+porque = "It already serves a little in the first minute."
+[[linhas]]
+n = 5
+faz = "Active-active: both regions always serve."
+porque = "There is almost nothing to start. The price lies in data written in two places."
+[[linhas]]
+n = 7
+faz = "Keeps what the business asked for."
+porque = "It comes from the impact analysis, with whoever answers for the service."
+[[linhas]]
+n = 8
+faz = "Sets aside the time to notice and decide."
+porque = "This is the part that disappears from plans, because it is not technical."
+[[linhas]]
+n = 9
+faz = "Prepares the list of those that fit."
+porque = "It starts empty and may end empty: then the request must go back to the business."
+[[linhas]]
+n = 10
+faz = "Goes through each strategy."
+porque = "All are measured by the same yardstick."
+[[linhas]]
+n = 11
+faz = "Adds deciding and running."
+porque = "This is the time the customer feels."
+[[linhas]]
+n = 12
+faz = "Requires both limits."
+porque = "Coming back fast with old data can be worse than taking longer."
+[[linhas]]
+n = 13
+faz = "Keeps the cost of those that passed."
+porque = "Only now does price enter the conversation."
+[[linhas]]
+n = 14
+faz = "Shows the cheapest among them."
+porque = "Paying for the fastest without needing it takes money from other protections."
+
+[arquitetura]
+decisao = "For payments, Alameda Bank, which is fictional, chose warm standby, with a switch test every six months. The price is about 40% more infrastructure, in the example, and the discipline of keeping the two regions identical."
+validade = "It holds while the RTO measured in tests stays below the one requested. The measured number replaces the estimate. Review it when the business changes the RTO, when the decision to switch can be automated, or when the second region is in another country, which raises data residency questions."
+[[arquitetura.opcoes]]
+nome = "Warm standby"
+ganha = "15 minutes in total, and it serves a little from the start."
+custa = "40% more, every month."
+motivo = "Chosen: it is the cheapest that meets an RTO of 30 and an RPO of 5."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pilot light"
+ganha = "15% more."
+custa = "35 minutes once the decision is counted."
+motivo = "Rejected by 5 minutes. If the switch becomes automatic, it returns to the table."
+[[arquitetura.opcoes]]
+nome = "Active-active"
+ganha = "Least time down."
+custa = "Doubles the cost and requires solving writes in two places."
+motivo = "Rejected: it solves a problem the business did not raise."
+
+[quebre]
+intro = "The slide for the board said “we are back in 25 minutes”. The test measured each step."
+codigo = '''
+steps = {"notice": 8, "decide": 12, "restore": 25, "change DNS": 5, "verify": 6}
+print("minutes:", steps["restore"])
+print("meets 30:", steps["restore"] <= 30)
+'''
+ler = """
+The sum is not wrong, it is incomplete. It measures only the technical step and answers `True`.
+
+Time down starts when the customer loses the service and ends when someone verifies that it is back.
+"""
+conserto = '''
+steps = {"notice": 8, "decide": 12, "restore": 25, "change DNS": 5, "verify": 6}
+total = sum(steps.values())
+print("minutes:", total)
+print("meets 30:", total <= 30)
+'''
+porque = "It is 56 minutes. The cheapest step to shorten is deciding: agree beforehand who may declare the disaster and on which signs. That costs no servers."
+
+[agora]
+pedido = "Change the requests and watch the choice change: a report (RTO 480, RPO 240), a customer record (RTO 60, RPO 15) and a payment (RTO 12, RPO 1). Turn the choice into a function."
+dica = "The function takes `rto` and `rpo` and returns the name of the cheapest one, or “none”."
+solucao = '''
+table = [("backup and restore", 60, 250), ("pilot light", 1, 35), ("warm standby", 1, 15), ("active-active", 1, 11)]
+
+def choose(rto, rpo):
+    for name, loss, time_down in table:
+        if loss <= rpo and time_down <= rto:
+            return name
+    return "none"
+
+for rto, rpo in [(480, 240), (60, 15), (12, 1), (5, 0)]:
+    print(rto, rpo, choose(rto, rpo))
+'''
+explica = "The table is already in order of cost, so the first one that fits is the cheapest. The last request, with zero loss, has no answer here: no asynchronous copy guarantees an RPO of zero. That conversation goes back to whoever asked."
+
+[lembrar]
+resumo = "Add up noticing, deciding, running and verifying. Then choose the cheapest that fits."
+[[lembrar.perguntas]]
+p = "RTO and RPO: which is which?"
+r = "RTO is time down. RPO is data lost, measured in time."
+[[lembrar.perguntas]]
+p = "Do three zones in one region count as disaster recovery?"
+r = "They protect against losing a zone. Losing the whole region calls for another region."
+[[lembrar.perguntas]]
+p = "Does active-active remove the need for backups?"
+r = "No. Data deleted by mistake is deleted in both regions. Only a point-in-time copy lets you go back."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Partial failures, too little quota in the other region, third-party dependencies and the tiredness of whoever decides at 3 am."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Disaster recovery options in the cloud"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "The four strategies and their order of cost and complexity."
+[[fontes]]
+tipo = "cientifica"
+texto = "Swanson and others (2010), Contingency planning guide for federal information systems"
+url = "https://doi.org/10.6028/nist.sp.800-34r1"
+apoia = "RTO and RPO come from the business impact analysis. DOI 10.6028/nist.sp.800-34r1."
+[[fontes]]
+tipo = "cientifica"
+texto = "Keeton and Merchant (2004), A framework for evaluating storage system dependability"
+url = "https://doi.org/10.1109/dsn.2004.1311958"
+apoia = "A way to work out recovery time and data loss from the design of the copies. DOI 10.1109/dsn.2004.1311958."
+
+[[visuais]]
+id = "cozinhas"
+secao = "imagine"
+titulo = "Four plans for the same broken stove"
+como = "Illustration. From left to right, more is ready and it costs more."
+alt = "Four panels: a recipe book, a counter with ingredients, a small stove lit and two stoves lit"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="8" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#6aaeff" stroke-width="2.5"/><rect x="105" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#c084fc" stroke-width="2.5"/><rect x="202" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#facc15" stroke-width="2.5"/><rect x="299" y="20" width="91" height="150" rx="8" fill="#17202c" stroke="#34d399" stroke-width="2.5"/><rect x="28" y="64" width="50" height="64" rx="4" fill="#f3ead2"/><path d="M36 80h34M36 92h34M36 104h22" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="64" width="7" height="64" rx="0" fill="#d65f3c"/><rect x="112" y="116" width="78" height="10" rx="0" fill="#8a5a35"/><circle cx="130" cy="104" r="12" fill="#fb8b8b"/><circle cx="152" cy="106" r="10" fill="#34d399"/><path d="M166 116l8-26 8 26z" fill="#facc15"/><rect x="210" y="110" width="74" height="44" rx="4" fill="#6b7280"/><rect x="218" y="122" width="58" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M247 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="299" y="110" width="40.7" height="44" rx="4" fill="#6b7280"/><rect x="303.4" y="122" width="31.900000000000002" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M320 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><rect x="346" y="110" width="40.7" height="44" rx="4" fill="#6b7280"/><rect x="350.4" y="122" width="31.900000000000002" height="24" rx="3" fill="#0f1419"/><g class="move"><path d="M367 86c-12 12-8 22 0 22s12-10 0-22z" fill="#facc15"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/></g><text x="53" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">recipe</text><text x="53" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">kept</text><text x="53" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="150" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">all</text><text x="150" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">ready</text><text x="150" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="247" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">one stove</text><text x="247" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">lit</text><text x="247" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><text x="344" y="196" fill="#e6edf3" font-size="15" text-anchor="middle">two</text><text x="344" y="214" fill="#e6edf3" font-size="15" text-anchor="middle">lit</text><text x="344" y="232" fill="#e6edf3" font-size="15" text-anchor="middle"></text><path d="M14 240 L386 240" fill="none" stroke="#facc15" stroke-width="3"/><path d="M389.0 240.0 L377.0 246.0 L377.0 234.0 Z" fill="#facc15"/></svg>
+'''
+[[visuais]]
+id = "degraus"
+secao = "linhas"
+titulo = "Each step recovers faster and costs more"
+como = "Staircase from left to right. The marker shows the choice in the example."
+alt = "Staircase with four steps: backup and restore, pilot light, warm standby and active-active, with the marker on warm standby"
+spec = '''{"type": "staircase", "title": "", "represents": "DR", "steps": [{"label": "Copies only"}, {"label": "Pilot light"}, {"label": "Warm standby"}, {"label": "Active-active"}], "markers": [{"at": 2, "label": "choice"}]}'''

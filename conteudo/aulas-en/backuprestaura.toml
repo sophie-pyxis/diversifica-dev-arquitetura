@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A copy only counts once it is finished, and is only worth something once it has been restored. The RPO comes from the copy schedule, and the RTO comes from a test with a stopwatch."
+imagine = """
+Many people leave a spare key with a neighbour. Few have ever tried that key in the door. On the day they lose the original, they find out the copy was badly cut and turns only halfway.
+
+The copy existed. What was missing was the proof that it opens.
+"""
+
+[preveja]
+intro = "Alameda Bank, which is fictional, copies a support database every 6 hours. Each copy takes 1 hour to finish. The disaster happens at 18:30."
+codigo = '''
+starts = [0, 6, 12, 18]
+duration = 1
+disaster = 18.5
+
+finished = [h for h in starts if h + duration <= disaster]
+loss = disaster - max(finished)
+worst = 6 + duration
+print("last finished copy:", max(finished))
+print("hours lost:", loss)
+print("worst case:", worst)
+'''
+pergunta = "A copy started at 18:00, half an hour earlier. How much data is lost: 0.5 hours or 6.5 hours?"
+resposta = "6.5 hours. The 18:00 copy had not finished and is no use. The 12:00 one counts, and it shows the data as it was at midday."
+
+[rodar]
+intro = "See which times enter `finished`. The 18:00 one is left out."
+
+[[linhas]]
+n = 1
+faz = "Lists the times each copy starts."
+porque = "This is what usually appears in the contract: “every 6 hours”."
+[[linhas]]
+n = 2
+faz = "Keeps how long the copy takes."
+porque = "This number grows with the database and is rarely reviewed."
+[[linhas]]
+n = 3
+faz = "Marks the time of the disaster: 18:30."
+porque = "It was chosen to fall in the middle of a copy."
+[[linhas]]
+n = 5
+faz = "Keeps only the copies that finished in time."
+porque = "Half a copy does not restore."
+[[linhas]]
+n = 6
+faz = "Measures the age of the most recent data."
+porque = "It assumes the copy shows the instant it started."
+[[linhas]]
+n = 7
+faz = "Works out the worst possible case."
+porque = "The gap plus the duration. This is the number to compare with the RPO."
+[[linhas]]
+n = 8
+faz = "Shows the time that saved the day."
+porque = "This is where work will start again."
+[[linhas]]
+n = 9
+faz = "Shows the data lost in this case."
+porque = "Six and a half hours of entries to redo or accept."
+[[linhas]]
+n = 10
+faz = "Shows the worst case."
+porque = "It is 7 hours, not the 6 in the contract."
+
+[arquitetura]
+decisao = "For the support database, the bank kept backup and restore, with point-in-time recovery, a copy in another account that nobody in operations can delete and an automatic test every month. The price is storage, a temporary environment and maintaining the test."
+validade = "It holds while the business accepts hours of downtime. If the database grows and the measured restore passes the RTO, the strategy changes, even if the copies are perfect. Review it at every test."
+[[arquitetura.opcoes]]
+nome = "Point-in-time backup and a monthly test"
+ganha = "Goes back to before a mistake, and the time is known."
+custa = "Hours to recover."
+motivo = "Chosen: the database can be down for 8 hours, and the biggest risk is deleted data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only a replica in another region"
+ganha = "Loss of seconds."
+custa = "A wrong `DELETE` reaches the replica in seconds too."
+motivo = "Rejected on its own: it protects against failure, not against mistakes."
+[[arquitetura.opcoes]]
+nome = "Daily copy with no test"
+ganha = "Minimal cost."
+custa = "Up to a day lost, and no proof that it restores."
+motivo = "Rejected: the report would say “success” and nobody would know."
+
+[quebre]
+intro = "The nightly report says “copy written successfully”. When it is time to restore, out comes what nobody had looked at: the disk filled up halfway."
+codigo = '''
+import json
+
+rows = [{"account": 1, "amount": 50}, {"account": 2, "amount": 30}]
+written = json.dumps(rows)[:40]
+print("copy:", len(written), "bytes")
+restored = json.loads(written)
+print(len(restored))
+'''
+ler = """
+`JSONDecodeError`: the text ends too soon. The file exists, has a size and a date, and is no use at all.
+
+The error only appeared during the restore. While nobody restores, the report stays green.
+"""
+conserto = '''
+import json
+
+rows = [{"account": 1, "amount": 50}, {"account": 2, "amount": 30}]
+written = json.dumps(rows)
+restored = json.loads(written)
+right = len(restored) == len(rows) and sum(r["amount"] for r in restored) == 80
+print("test_restore:", right)
+'''
+porque = "The test really restores and compares the number of rows and the sum of the amounts with the original. Only then is the copy marked as good. Keep the last approved copy too, not only the newest one."
+
+[agora]
+pedido = "Work out the restore RTO from a test: 900 GB, downloaded at 0.25 GB per second and loaded at 0.10 GB per second, one step after the other, plus 40 minutes of checks. Does it fit in an RTO of 4 hours?"
+dica = "Time = size ÷ speed, in seconds. Divide by 60 for minutes."
+solucao = '''
+size = 900
+steps = {"download": size / 0.25 / 60, "load": size / 0.10 / 60, "check": 40}
+for name, minutes in steps.items():
+    print(name, round(minutes))
+total = sum(steps.values())
+print("total:", round(total), "fits:", total <= 240)
+'''
+explica = "It is 250 minutes, 10 above the limit. Loading is the longest step: splitting it into parallel parts helps more than a better link. The checks are not the part to cut. And the database grows: redo the sum with next year's size."
+
+[lembrar]
+resumo = "A copy without a tested restore is a hope with a date on it."
+[[lembrar.perguntas]]
+p = "How do you work out the worst RPO of a periodic copy?"
+r = "The gap between starts plus the duration of the copy, if it shows the data from the instant it started."
+[[lembrar.perguntas]]
+p = "Does a replica replace a backup?"
+r = "No. The replica repeats the mistake. The backup lets you go back to before it."
+[[lembrar.perguntas]]
+p = "What does a good restore test check?"
+r = "Whether the data came back whole, whether the application works with it, how long it took and whether the encryption keys were available."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Incremental copies, a lost encryption key, attacks that delete copies and the queue of restores when everything fails together."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Disaster recovery options in the cloud"
+url = "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+apoia = "The copy frequency sets the recovery point, and the strategy must include testing."
+[[fontes]]
+tipo = "cientifica"
+texto = "Keeton and others (2006), On the road to recovery"
+url = "https://doi.org/10.1145/1217935.1217958"
+apoia = "Restoring after a disaster is work to be planned, not a single step. DOI 10.1145/1217935.1217958."
+[[fontes]]
+tipo = "cientifica"
+texto = "Chandramouli and Pinhas (2020), Security Guidelines for Storage Infrastructure"
+url = "https://doi.org/10.6028/nist.sp.800-209"
+apoia = "Security controls for storage, including data protection, isolation and restoration assurance. DOI 10.6028/nist.sp.800-209."
+
+[[visuais]]
+id = "chave"
+secao = "imagine"
+titulo = "The copy turns halfway"
+como = "Illustration. The key goes into the lock, tries to turn and stops. Only the test shows it."
+alt = "Door with a lock and a spare key that turns only a little and goes back"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="120" y="14" width="160" height="236" rx="4" fill="#7a4a2b"/><rect x="134" y="30" width="132" height="92" rx="4" fill="#8f5a36" stroke="#5d3820" stroke-width="2"/><rect x="134" y="138" width="132" height="100" rx="4" fill="#8f5a36" stroke="#5d3820" stroke-width="2"/><circle cx="200" cy="130" r="30" fill="#a9b7c6" stroke="#e6edf3" stroke-width="3"/><g transform="translate(200 130)"><g class="move"><circle cx="0" cy="0" r="7" fill="#facc15"/><rect x="0" y="-5" width="72" height="10" rx="3" fill="#facc15"/><rect x="18" y="4" width="8" height="10" fill="#facc15"/><rect x="34" y="4" width="8" height="7" fill="#facc15"/><circle cx="94" cy="0" r="24" fill="none" stroke="#facc15" stroke-width="10"/><animateTransform attributeName="transform" type="rotate" values="0;26;22;26;0;0" dur="3.6s" repeatCount="indefinite"/></g></g><text x="56" y="130" fill="#facc15" font-size="16" text-anchor="middle" font-weight="700">spare key</text><path d="M45 153l22 22M67 153l-22 22" stroke="#fb8b8b" stroke-width="5" stroke-linecap="round"/></svg>
+'''
+[[visuais]]
+id = "relogio"
+secao = "linhas"
+titulo = "Only the finished copy counts"
+como = "Line of the day. The green blocks are finished copies. The yellow one did not finish. The red band is the lost data."
+alt = "Timeline from 0 to 24 hours with copies at 0, 6 and 12, a copy running at 18 and the disaster at 18:30. The loss goes from 12:00 to 18:30"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><rect x="200" y="60" width="97.5" height="60" rx="0" fill="#43222a"/><text x="247" y="82" fill="#fb8b8b" font-size="16" text-anchor="middle" font-weight="700">lost</text><path d="M20 120h362" fill="none" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="96" width="16" height="48" rx="3" fill="#34d399"/><rect x="110" y="96" width="16" height="48" rx="3" fill="#34d399"/><rect x="200" y="96" width="16" height="48" rx="3" fill="#34d399"/><rect x="290" y="96" width="16" height="48" rx="3" fill="#facc15"/><text x="28" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">0</text><text x="110" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">6</text><text x="200" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">12</text><text x="290" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">18</text><text x="374" y="168" fill="#a9b7c6" font-size="16" text-anchor="middle">24</text><path d="M298 28v116" fill="none" stroke="#fb8b8b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="306" y="44" fill="#fb8b8b" font-size="16" font-weight="700">18:30</text><rect x="26" y="188" width="14" height="14" rx="2" fill="#34d399"/><text x="46" y="201" fill="#e6edf3" font-size="15">copy ready</text><rect x="190" y="188" width="14" height="14" rx="2" fill="#facc15"/><text x="210" y="201" fill="#e6edf3" font-size="15">copy running</text><g class="move"><circle cx="20" cy="120" r="7" fill="#e6edf3"/><animateTransform attributeName="transform" type="translate" values="0 0;277 0;277 0" dur="5s" repeatCount="indefinite"/></g></svg>
+'''

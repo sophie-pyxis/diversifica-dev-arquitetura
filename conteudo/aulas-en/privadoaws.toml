@@ -1,0 +1,184 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "With PrivateLink, whoever offers a service publishes one door, and whoever consumes it gets an address for that door inside their own network. The two networks still cannot see each other."
+imagine = """
+Think of a pharmacy counter behind glass. You pass the prescription slip through the opening and get the medicine back. You do not walk into the stock room or see the shelves, and the pharmacist does not come to your house.
+
+The **endpoint** is the opening on your side. The **endpoint service** is the counter on the other side.
+"""
+
+[preveja]
+intro = "Alameda Bank, which is fictional, wants to use a supplier's antifraud service. By bad luck, both networks use the same address range."
+codigo = '''
+from ipaddress import ip_network
+
+alameda_bank = ip_network("10.0.0.0/16")
+supplier = ip_network("10.0.0.0/16")
+print("Peering possible:", not alameda_bank.overlaps(supplier))
+permitted = ["billing"]
+accepted = ["billing"]
+
+def can_reach(account, target, port):
+    connection = account in permitted and account in accepted
+    return connection and (target, port) == ("antifraud", 443)
+
+print(can_reach("billing", "antifraud", 443))
+print(can_reach("billing", "inner-database", 5432))
+'''
+pergunta = "The ranges are identical, so peering is impossible. Can the antifraud service still be reached: yes or no? And the supplier's inner database?"
+resposta = "The antifraud service, yes. The inner database, no. The address the bank uses belongs to its own network, so the overlap does no harm. And the published door leads to one service, not to the whole network."
+
+[rodar]
+intro = "Compare the three printed lines: network to network, published service and unpublished service."
+
+[[linhas]]
+n = 1
+faz = "Brings in the tool for network ranges."
+porque = "It can tell whether two ranges overlap."
+[[linhas]]
+n = 3
+faz = "Sets the bank's range."
+porque = "It is a very common private range."
+[[linhas]]
+n = 4
+faz = "Sets the same range for the supplier."
+porque = "Different companies repeat private ranges without knowing."
+[[linhas]]
+n = 5
+faz = "Shows that peering is not possible."
+porque = "AWS refuses peering between VPCs with overlapping ranges."
+[[linhas]]
+n = 6
+faz = "Lists who the supplier has allowed to ask for a connection."
+porque = "Without permissions, an endpoint service is not available to anyone."
+[[linhas]]
+n = 7
+faz = "Lists the connections the supplier has accepted."
+porque = "These are two separate controls: being able to ask, and being accepted."
+[[linhas]]
+n = 9
+faz = "Creates the reachability rule."
+porque = "It takes the calling account, the target and the network port."
+[[linhas]]
+n = 10
+faz = "Checks both controls."
+porque = "The connection request always starts with the consumer."
+[[linhas]]
+n = 11
+faz = "Opens one single pair of service and port."
+porque = "This is the big difference from peering, which gives a route to the whole network."
+[[linhas]]
+n = 13
+faz = "Tests the published service."
+porque = "It gives true, even with identical ranges."
+[[linhas]]
+n = 14
+faz = "Tests the inner database."
+porque = "It gives false. The supplier does not have to trust the bank's network."
+
+[arquitetura]
+decisao = "Alameda Bank consumes the antifraud service through an interface endpoint in two zones. The supplier publishes the service behind a network load balancer and accepts each connection by hand. The price is paying per endpoint, per zone and per volume, and looking after the DNS name."
+validade = "It holds while only one side starts the conversation. If the supplier needs to call the bank, that is another publication, in the opposite direction. If dozens of services need to talk both ways, a hub with routes becomes a candidate again, provided the ranges do not repeat."
+[[arquitetura.opcoes]]
+nome = "Endpoint service with PrivateLink"
+ganha = "Exposes one service, works with identical ranges and stays on the AWS network."
+custa = "Charges per zone and per volume. The service needs a load balancer."
+motivo = "Chosen: the ranges repeat and the bank needs one service only."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Peering between the two networks"
+ganha = "A direct path with few parts."
+custa = "Needs different ranges and opens a route between the networks."
+motivo = "Rejected: the ranges are identical, and that alone rules it out."
+[[arquitetura.opcoes]]
+nome = "Public API with an address list"
+ganha = "Works with any company, on any cloud."
+custa = "The service is exposed to the internet, and the list goes stale."
+motivo = "Rejected: the data is sensitive, and both companies are already on AWS."
+
+[quebre]
+intro = "The bank created the endpoint in two zones and wrote down “high availability”. Nobody compared them with the supplier's zones."
+codigo = '''
+consumer = ["sae1-az1", "sae1-az2"]
+provider = ["sae1-az2", "sae1-az3"]
+shared = [z for z in consumer if z in provider]
+print("Zones in common:", shared)
+down = "sae1-az2"
+print("Left:", [z for z in shared if z != down])
+'''
+ler = """
+The `Left` list comes out empty. Each side has two zones, but only one in common. The whole path depends on it.
+
+Notice the names too. `sae1-az2` is the zone's **identifier**. The name with a letter, such as `sa-east-1a`, can point to different places in different accounts. Between companies, compare identifiers.
+"""
+conserto = '''
+consumer = ["sae1-az2", "sae1-az3"]
+provider = ["sae1-az2", "sae1-az3"]
+shared = [z for z in consumer if z in provider]
+print("Zones in common:", shared)
+down = "sae1-az2"
+print("Left:", [z for z in shared if z != down])
+'''
+porque = "Resilience is counted in what both sides share. Agree the zones before creating the endpoint, and ask the supplier for at least two."
+
+[agora]
+pedido = "Work out the fixed monthly cost of endpoints. A **made-up** price: 0.01 per hour, per endpoint, per zone. A month has 730 hours. Compare 3 services in 1 network with 12 services in 14 networks, always in 2 zones."
+dica = "Multiply services, networks, zones, hours and price. Check the real price for your region before deciding."
+solucao = '''
+def cost(services, networks, zones=2, hours=730, price=0.01):
+    return services * networks * zones * hours * price
+
+print(f"{cost(3, 1):.2f} a month")
+print(f"{cost(12, 14):.2f} a month")
+'''
+explica = "It goes from 43.80 to 2,452.80 without a single byte transferred. That is why many companies place shared endpoints in one network and reach them through the hub. In return, the traffic also pays for the hub."
+
+[lembrar]
+resumo = "Publish a service, not the network."
+[[lembrar.perguntas]]
+p = "Does PrivateLink need an internet gateway or NAT?"
+r = "No. The service is reached through a private address in your own network."
+[[lembrar.perguntas]]
+p = "Who starts the connection?"
+r = "The consumer. The provider authorises and accepts, but gains no route into the consumer's network."
+[[lembrar.perguntas]]
+p = "Does every publication need a load balancer?"
+r = "An endpoint service does. Today there is also the resource endpoint, which gives access to a database or a specific address without a load balancer. The gateway endpoint for S3 and DynamoDB is a different thing and does not use PrivateLink."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "The endpoint policy, which allows everything by default, security groups, private DNS and bandwidth limits."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, PrivateLink concepts"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+apoia = "Permission, acceptance, endpoint types and default policy."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS, Share your services through PrivateLink"
+url = "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"
+apoia = "The consumer creates endpoints in the zones where the service is available."
+[[fontes]]
+tipo = "cientifica"
+texto = "Rose, Borchert, Mitchell and Connelly (2020), Zero Trust Architecture"
+url = "https://doi.org/10.6028/nist.sp.800-207"
+apoia = "Granting access to one resource at a time, not to a network. DOI 10.6028/nist.sp.800-207."
+
+[[visuais]]
+id = "guiche"
+secao = "imagine"
+titulo = "The slip passes, the person does not"
+como = "Illustration. The paper goes back and forth through the opening in the glass. The stock room stays out of reach."
+alt = "Pharmacy counter with glass and a small opening, one person on each side and a slip passing through the opening"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="0" y="0" width="196" height="250" rx="0" fill="#1c2733"/><rect x="204" y="0" width="196" height="250" rx="0" fill="#17302b"/><rect x="300" y="62" width="84" height="6" rx="0" fill="#8a6a48"/><rect x="300" y="104" width="84" height="6" rx="0" fill="#8a6a48"/><rect x="306" y="40" width="12" height="22" rx="3" fill="#facc15"/><rect x="325" y="40" width="12" height="22" rx="3" fill="#f472b6"/><rect x="344" y="40" width="12" height="22" rx="3" fill="#6aaeff"/><rect x="363" y="40" width="12" height="22" rx="3" fill="#c084fc"/><rect x="306" y="82" width="12" height="22" rx="3" fill="#facc15"/><rect x="325" y="82" width="12" height="22" rx="3" fill="#f472b6"/><rect x="344" y="82" width="12" height="22" rx="3" fill="#6aaeff"/><rect x="363" y="82" width="12" height="22" rx="3" fill="#c084fc"/><text x="342" y="30" fill="#a9b7c6" font-size="15" text-anchor="middle">stock room</text><g><path d="M54 154c0-28 10-38 24-38s24 10 24 38z" fill="#f472b6"/><circle cx="78" cy="96" r="17" fill="#5d3a26"/><path d="M60 94c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#1d1512"/></g><g><path d="M234 154c0-28 10-38 24-38s24 10 24 38z" fill="#e6edf3"/><circle cx="258" cy="96" r="17" fill="#e0ac86"/><path d="M240 94c-2-26 38-26 36 0c-6-8-28-10-36 0z" fill="#6b6f78"/></g><rect x="194" y="0" width="12" height="146" rx="0" fill="#9fd3ea" fill-opacity=".55"/><rect x="0" y="166" width="400" height="84" rx="0" fill="#6b4a2f"/><rect x="0" y="166" width="400" height="10" rx="0" fill="#8a6a48"/><rect x="194" y="146" width="12" height="20" rx="0" fill="#0f1419"/><g class="move"><rect x="126" y="138" width="34" height="24" rx="3" fill="#f3ead2"/><path d="M132 146h22M132 153h16" stroke="#8a6d3b" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;100 0;0 0" dur="5s" repeatCount="indefinite"/></g><text x="98" y="214" fill="#facc15" font-size="17" text-anchor="middle" font-weight="700">slip</text><text x="300" y="214" fill="#34d399" font-size="17" text-anchor="middle" font-weight="700">pharmacy</text></svg>
+'''
+[[visuais]]
+id = "porta"
+secao = "linhas"
+titulo = "One published door, the rest closed"
+como = "The dot moves from the endpoint, in the bank's network, to the service. No arrow reaches the inner database."
+alt = "Bank's network with an endpoint connected to the supplier's load balancer, which leads to the antifraud service. The supplier's inner database has no connection. Both networks use 10.0.0.0/16"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="40" width="160" height="196" rx="10" fill="#101b2a" stroke="#6aaeff" stroke-width="2"/><rect x="200" y="40" width="190" height="196" rx="10" fill="#0f211c" stroke="#34d399" stroke-width="2"/><text x="90" y="26" fill="#6aaeff" font-size="15" text-anchor="middle" font-weight="700">Bank's network</text><text x="295" y="26" fill="#34d399" font-size="15" text-anchor="middle" font-weight="700">Supplier's network</text><text x="90" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">10.0.0.0/16</text><text x="295" y="64" fill="#a9b7c6" font-size="15" text-anchor="middle">10.0.0.0/16</text><rect x="28" y="92" width="124" height="46" rx="9" fill="#3d3410" stroke="#facc15" stroke-width="2.5"/><text x="90.0" y="121.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">endpoint</text><rect x="214" y="82" width="162" height="38" rx="9" fill="#16304f" stroke="#6aaeff" stroke-width="2.5"/><text x="295.0" y="107.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">load balancer</text><rect x="214" y="138" width="162" height="38" rx="9" fill="#123a2e" stroke="#34d399" stroke-width="2.5"/><text x="295.0" y="163.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">antifraud</text><rect x="214" y="190" width="162" height="36" rx="9" fill="#43222a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="295.0" y="214.0" fill="#e6edf3" font-size="16" text-anchor="middle" font-weight="700">inner database</text><path d="M156 112 L208 102" fill="none" stroke="#facc15" stroke-width="3"/><path d="M210.9 101.4 L200.3 109.6 L198.0 97.8 Z" fill="#facc15"/><path d="M295 122 L295 134" fill="none" stroke="#34d399" stroke-width="3"/><path d="M295.0 137.0 L289.0 125.0 L301.0 125.0 Z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M152 113 L214 101 L295 101 L295 150"/></circle><text x="90" y="170" fill="#facc15" font-size="15" text-anchor="middle">this service only</text></svg>
+'''
