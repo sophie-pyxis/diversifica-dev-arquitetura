@@ -1,6 +1,7 @@
 """Percorre todas as aulas. Uma aula só conta como pronta se passar por aqui."""
 
 import ast
+import html
 import json
 import re
 import sys
@@ -31,7 +32,7 @@ AULAS = [
 ]
 PAGINAS = [
     p
-    for chave in ("pagina_trilha", "pagina_mapa", "pasta_aulas")
+    for chave in ("pagina_trilha", "pagina_mapa", "pagina_leituras", "pasta_aulas")
     for alvo in TEXTOS[chave].values()
     for p in ([RAIZ / alvo] if alvo.endswith(".html") else sorted((RAIZ / alvo).glob("*.html")))
 ]
@@ -260,3 +261,14 @@ def test_links_e_ids(pagina):
         if ancora:
             assert f'id="{ancora}"' in alvo.read_text(encoding="utf-8"), link
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="https?:', texto), "recurso de fora"
+
+
+def test_todo_artigo_da_autora_tem_aula():
+    ligados = {i for a in mapa.todas().values() for i in a.artigos}
+    artigos = mapa.artigos()
+    assert ligados == set(range(len(artigos)))
+    assert all(a["titulo_en"].strip() and a["data"] for a in artigos)
+    for arquivo in ("reading.html", "pt/leituras.html"):
+        pagina = (RAIZ / arquivo).read_text(encoding="utf-8")
+        assert all(html.escape(a["url"]) in pagina for a in artigos)
+        assert pagina.count("Sophie Pyxis, DEV Community") == len(artigos)

@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An architecture repository is useful when someone asks \"which decision held on this date, for this case?\" and gets a single answer. For that, each record needs a start, an end, a scope and a link to whatever replaced it."
+imagine = """
+At the bus stop, three timetables are stuck one on top of another. The top one is today's, but it does not cover the bank holiday. The middle one held until March. Someone who missed a bus in February and wants to complain needs the middle one.
+
+Tearing off the old ones tidies the stop and destroys the proof. Writing "valid from, to" on each solves both cases.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, changed its decision on what the screen shows while the account is unconfirmed. D-19 replaced D-12 on 15 March. The partner channel was given a one-month exception, E-03.
+
+The program answers which record holds on a date, for a channel. The exception beats the general rule.
+"""
+codigo = '''
+records = [
+    ("D-12", "show open on submission", "2026-01-10", "2026-03-15", "all"),
+    ("D-19", "show pending", "2026-03-15", "9999-12-31", "all"),
+    ("E-03", "partner follows D-12", "2026-03-15", "2026-04-15", "partner"),
+]
+def in_force(day, channel):
+    valid = [r for r in records if r[2] <= day < r[3] and r[4] in ("all", channel)]
+    return max(valid, key=lambda r: r[4] == channel)
+cases = [
+    ("2026-03-01", "app"), ("2026-04-02", "app"),
+    ("2026-04-02", "partner"), ("2026-04-20", "partner"),
+]
+for day, channel in cases:
+    code, text, *_ = in_force(day, channel)
+    print(f"{day} {channel}: {code}, {text}")
+'''
+pergunta = "Which record holds for the partner on 20 April: D-12, D-19 or E-03?"
+resposta = "D-19. The exception ended on 15 April and the partner returned to the general rule. On 2 April, the answer was E-03. The same question has different answers depending on the date."
+
+[rodar]
+intro = "Compare the four lines on the screen: change the day or the channel, and the record changes."
+
+[[linhas]]
+n = 1
+faz = "Opens the records."
+porque = "Each has a code, a text, a start, an end and a scope."
+[[linhas]]
+n = 2
+faz = "D-12, closed on 15 March."
+porque = "It was not deleted: it explains what held before."
+[[linhas]]
+n = 3
+faz = "D-19, with no planned end."
+porque = "The distant date means \"until someone replaces it\"."
+[[linhas]]
+n = 4
+faz = "E-03, an exception for the partner."
+porque = "A small scope and a short life stop it becoming a rule."
+[[linhas]]
+n = 6
+faz = "Creates the search by day and channel."
+porque = "Those are the two facts every investigation has."
+[[linhas]]
+n = 7
+faz = "Picks those valid on the day that cover the channel."
+porque = "Dates written year-month-day compare as text. The start is included and the end is not, so no day has two owners."
+[[linhas]]
+n = 8
+faz = "Prefers the record specific to the channel."
+porque = "`True` ranks above `False`, so the exception wins."
+[[linhas]]
+n = 9
+faz = "Opens the test questions."
+porque = "Four known cases tell you whether the search can be trusted."
+[[linhas]]
+n = 10
+faz = "App, before and after the switch."
+porque = "Testing both sides of the change catches date errors."
+[[linhas]]
+n = 11
+faz = "Partner, during and after the exception."
+porque = "The end of the exception is what people forget most."
+[[linhas]]
+n = 13
+faz = "Goes through the cases."
+porque = "Each becomes a query with a date and a channel."
+[[linhas]]
+n = 14
+faz = "Searches and splits the code from the text."
+porque = "`*_` holds the rest, which does not matter here."
+[[linhas]]
+n = 15
+faz = "Shows the answer."
+porque = "The code leads to the full record, with the reason."
+
+[arquitetura]
+decisao = "The bank keeps an index with code, validity, scope and owner, and the index points to where each document already lives. The price is that approving a decision now includes filling in its validity."
+validade = """
+Review the choice if one of these conditions appears:
+
+**Two searches give different answers.** Someone has created a second index.
+
+**Nobody looks at it in three months.** Either people cannot find the index, or it does not answer their questions.
+
+**There are few decisions and one team.** A folder of records next to the code will do. A repository with sections and roles would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "Index with validity, documents stay put"
+ganha = "One answer per date, with no migration."
+custa = "Filling in the validity at every approval."
+motivo = "Chosen: the documents already live in three tools."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single tool for everything"
+ganha = "All in the same place."
+custa = "Months of loading, and copies that go stale."
+motivo = "Turned down for now: the problem is the date, not the place."
+[[arquitetura.opcoes]]
+nome = "Shared folder"
+ganha = "Starts today."
+custa = "\"Final version 2\" next to \"really final\"."
+motivo = "Turned down: nobody knows which one holds."
+
+[quebre]
+intro = "**The newest one explains the past.** An incident happened on 1 March. The person investigating takes the last decision on the list."
+codigo = '''
+records = [
+    ("D-12", "show open on submission", "2026-01-10"),
+    ("D-19", "show pending", "2026-03-15"),
+]
+incident = "2026-03-01"
+code, text, _ = records[-1]
+print(f"Incident of {incident}: the rule was {text} ({code})")
+print("Conclusion: the team broke the rule")
+'''
+ler = "D-19 only came into force two weeks after the incident. The program accuses a team of breaking something that did not exist. The sentence is well written, code and all, and that is why it convinces."
+conserto = '''
+records = [
+    ("D-12", "show open on submission", "2026-01-10"),
+    ("D-19", "show pending", "2026-03-15"),
+]
+incident = "2026-03-01"
+earlier = [r for r in records if r[2] <= incident]
+code, text, since = max(earlier, key=lambda r: r[2])
+print(f"Incident of {incident}: {code} held, {text}, since {since}")
+print("Conclusion: the team followed the rule of the time")
+'''
+porque = "The search takes the latest among those already in force on the day. The decision's date is not enough on its own either: in a real case, check when it reached the live system."
+
+[agora]
+pedido = "Check the health of the repository. The periods of the general rule are: 10 January to 1 March, 15 March to 1 June, and 20 May to 1 September. Find the days with no rule and the days with two."
+dica = "Compare the end of one period with the start of the next using `date`."
+solucao = '''
+from datetime import date
+periods = [
+    (date(2026, 1, 10), date(2026, 3, 1)),
+    (date(2026, 3, 15), date(2026, 6, 1)),
+    (date(2026, 5, 20), date(2026, 9, 1)),
+]
+for (_, end), (start, _) in zip(periods, periods[1:]):
+    days = (start - end).days
+    if days > 0:
+        print(f"No rule for {days} days from {end:%d/%m}")
+    elif days < 0:
+        print(f"Two rules for {-days} days from {start:%d/%m}")
+'''
+explica = "There are 14 days with no rule and 12 with two. In the hole, each team decided alone; in the overlap, each picked the one it preferred. The program finds the dates; whoever approved them has to say which one held."
+
+[lembrar]
+resumo = "Keep the start, the end and the scope of each decision, and always ask with a date."
+[[lembrar.perguntas]]
+p = "Why not delete the old decision?"
+r = "Because it explains what was done while it held: contracts, incidents, published figures."
+[[lembrar.perguntas]]
+p = "What should be kept apart inside the repository?"
+r = "At least what is mandatory, what is reference, what exists today and the log of decisions. Mixed together, an example passes for a rule."
+[[lembrar.perguntas]]
+p = "In an interview: how do you know the repository works?"
+r = "I give three dated cases to someone from outside and time how long they take to find the rule, the reason and the proof. If they need to ask someone, it does not work yet."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Capilla and others (2007), Modeling and Documenting the Evolution of Architectural Design Decisions"
+url = "https://doi.org/10.1109/shark-adi.2007.9"
+apoia = "Maintaining and evolving past decisions is critical to the evolution of the system; the paper deals with how to record them. DOI 10.1109/shark-adi.2007.9."
+[[fontes]]
+tipo = "cientifica"
+texto = "Farwick and others (2011), Requirements for Automated Enterprise Architecture Model Maintenance"
+url = "https://doi.org/10.5220/0003429203250337"
+apoia = "Enterprise architecture models can grow very large, and maintaining them by hand is difficult and slow. DOI 10.5220/0003429203250337."
+[[fontes]]
+tipo = "autora"
+texto = "Architecture Repository no TOGAF. Encontre a decisão que vale para a versão em produção (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m"
+apoia = "How to find the decision that holds for the live version."
+[[fontes]]
+tipo = "autora"
+texto = "Conteúdo e repositório no TOGAF | Do requisito à evidência no banco (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/conteudo-e-repositorio-no-togaf-do-requisito-a-evidencia-no-banco-5cl8"
+apoia = "From the requirement to the evidence inside the repository."
+
+[[visuais]]
+id = "ponto"
+secao = "imagine"
+titulo = "Three timetables, each right in its own period"
+como = "Illustration. The timetables are stacked. The strip with dates is what lets you choose."
+alt = "A bus stop with three overlapping timetables, each with a validity strip, and a bus going by"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 226H400" stroke="#475569" stroke-width="8"/><path d="M40 20V226" stroke="#94a3b8" stroke-width="8"/><circle cx="40" cy="30" r="22" fill="#6aaeff"/><text x="40" y="37" font-size="18" text-anchor="middle" fill="#0f1419" font-weight="700">12</text><g><rect x="70" y="24" width="150" height="112" rx="4" fill="#cbbf9f" stroke="#7a5a3c" stroke-width="2"/><rect x="70" y="24" width="150" height="28" rx="4" fill="#94a3b8"/></g><text x="145" y="44" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">to 15 Mar</text><g><rect x="110" y="58" width="150" height="112" rx="4" fill="#e2d7b8" stroke="#7a5a3c" stroke-width="2"/><rect x="110" y="58" width="150" height="28" rx="4" fill="#facc15"/></g><text x="185" y="78" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">holidays</text><g><rect x="150" y="92" width="150" height="112" rx="4" fill="#f3ead2" stroke="#7a5a3c" stroke-width="2"/><rect x="150" y="92" width="150" height="28" rx="4" fill="#34d399"/></g><text x="225" y="112" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">from 15 Mar</text><g stroke="#b7a88a" stroke-width="4"><path d="M166 138H282M166 156H282M166 174H250"/></g><g class="move"><rect x="312" y="170" width="78" height="44" rx="8" fill="#fb8b8b"/><g fill="#0f1419"><rect x="320" y="178" width="16" height="14"/><rect x="342" y="178" width="16" height="14"/><rect x="364" y="178" width="16" height="14"/></g><circle cx="330" cy="216" r="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><circle cx="372" cy="216" r="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;-6 0;0 0" dur="2s" repeatCount="indefinite"/></g><text x="200" y="252" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">the question needs a date</text></svg>
+'''
+[[visuais]]
+id = "vigencia"
+secao = "rodar"
+titulo = "Cut at the date and see what the line crosses"
+como = "Timeline. Each strip is a record. The yellow line is 2 April: it crosses D-19 and exception E-03."
+alt = "D-12 runs from January to 15 March; D-19 starts on 15 March and carries on; E-03 runs from 15 March to 15 April"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M240 40V206" stroke="#facc15" stroke-width="3" stroke-dasharray="7 4"/><path d="M10 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="45" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">Jan</text><path d="M86 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="121" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">Feb</text><path d="M162 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="197" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">Mar</text><path d="M238 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="273" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">Apr</text><path d="M314 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="349" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">May</text><rect x="32" y="48" width="165" height="38" rx="4" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="114" y="73" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D-12</text><rect x="197" y="98" width="195" height="38" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="294" y="123" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D-19</text><rect x="197" y="148" width="76" height="38" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="235" y="173" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">E-03</text><text x="240" y="228" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">2 April</text><text x="90" y="172" font-size="15" text-anchor="middle" fill="#a9b7c6">partner only</text><text x="110" y="124" font-size="15" text-anchor="middle" fill="#a9b7c6">all channels</text></svg>
+'''
+[[visuais]]
+id = "areas"
+secao = "lembrar"
+titulo = "Four drawers, so that an example is not mistaken for a rule"
+como = "The index leads to four drawers. Each answers a different question. It is this lesson's selection, not the standard's list."
+alt = "An index with dates above four boxes: rules, current picture, examples and decisions"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="100" y="12" width="200" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200.0" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Index with dates</text><path d="M150 58L111.5 83.1" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 88L109.9 77.0L116.5 87.0z" fill="#a9bdd3"/><path d="M250 58L288.5 83.1" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M296 88L283.5 87.0L290.1 77.0z" fill="#a9bdd3"/><rect x="14" y="88" width="180" height="62" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Rules</text><text x="104.0" y="134.5" font-size="15" text-anchor="middle" fill="#b9c5d2">what is mandatory</text><rect x="206" y="88" width="180" height="62" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="296.0" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Current picture</text><text x="296.0" y="134.5" font-size="15" text-anchor="middle" fill="#b9c5d2">what exists today</text><rect x="14" y="168" width="180" height="62" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="104.0" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Examples</text><text x="104.0" y="214.5" font-size="15" text-anchor="middle" fill="#b9c5d2">for reference</text><rect x="206" y="168" width="180" height="62" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="296.0" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decisions</text><text x="296.0" y="214.5" font-size="15" text-anchor="middle" fill="#b9c5d2">with their history</text></svg>
+'''

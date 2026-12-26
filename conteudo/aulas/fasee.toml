@@ -1,0 +1,215 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fase E junta as lacunas achadas nas fases B, C e D em **pacotes de trabalho** que cabem em uma entrega. A dependência decide a ordem possível. O valor decide onde parar para que cada estado intermediário já sirva a alguém."
+imagine = """
+Uma família reforma a casa sem sair dela. Ninguém tira o fogão, o chuveiro e o telhado na mesma semana. Primeiro o encanamento, porque a pia depende dele. Depois a cozinha inteira, para voltar a cozinhar ali.
+
+Entre uma etapa e outra, a casa precisa funcionar. Meia cozinha e meio banheiro dão o mesmo trabalho e nenhum lugar para lavar a louça.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, chegou à fase E com quatro lacunas na abertura de contas. A equipe montou um pacote para cada uma e anotou do que cada pacote depende.
+
+O programa forma ondas: em cada uma entram os pacotes cujas dependências já foram entregues.
+"""
+codigo = '''
+pacotes = {
+    "status com um dono": [],
+    "passagem na hora": ["status com um dono"],
+    "fila de exceções": [],
+    "piloto medido": ["passagem na hora", "fila de exceções"],
+}
+entregues = []
+onda = 1
+while len(entregues) < len(pacotes):
+    libera = [
+        pacote for pacote, depende in pacotes.items()
+        if pacote not in entregues and all(d in entregues for d in depende)
+    ]
+    print(f"Onda {onda}: {', '.join(libera)}")
+    entregues += libera
+    onda += 1
+'''
+pergunta = "Em que onda entra o piloto medido: na 1, na 2 ou na 3?"
+resposta = "Na 3. Ele espera a passagem na hora, que espera o status com um dono. A fila de exceções não depende de ninguém e pode andar já na primeira onda."
+
+[rodar]
+intro = "Olhe `entregues` crescer. Um pacote só aparece em `libera` quando tudo de que depende já está lá."
+
+[[linhas]]
+n = 1
+faz = "Abre os pacotes com as dependências."
+porque = "Um pacote junta lacunas que só fazem sentido resolvidas juntas."
+[[linhas]]
+n = 2
+faz = "Status com um dono: não depende de nada."
+porque = "Fecha a lacuna de dados achada na fase C."
+[[linhas]]
+n = 3
+faz = "Passagem na hora: depende do status."
+porque = "Passar rápido um status em que ninguém confia só espalha o erro."
+[[linhas]]
+n = 4
+faz = "Fila de exceções: independente."
+porque = "É trabalho de operação e pode começar cedo."
+[[linhas]]
+n = 5
+faz = "Piloto: depende da passagem e da fila."
+porque = "Sem a fila, os casos difíceis travariam o piloto."
+[[linhas]]
+n = 7
+faz = "Começa sem nada entregue."
+porque = "A lista guarda o estado da mudança."
+[[linhas]]
+n = 8
+faz = "Começa na onda 1."
+porque = "Onda é um grupo de pacotes que podem andar juntos."
+[[linhas]]
+n = 9
+faz = "Repete enquanto falta pacote."
+porque = "Se as dependências formarem um círculo, este laço nunca acaba. A próxima parte trata disso."
+[[linhas]]
+n = 10
+faz = "Abre a lista dos liberados."
+porque = "Ela é refeita a cada onda."
+[[linhas]]
+n = 11
+faz = "Lê cada pacote com o que ele precisa."
+porque = "A dependência foi escrita por quem conhece o trabalho."
+[[linhas]]
+n = 12
+faz = "Escolhe os que faltam e têm tudo pronto."
+porque = "`all` de uma lista vazia é verdadeiro, então quem não depende de nada entra logo."
+[[linhas]]
+n = 14
+faz = "Mostra a onda."
+porque = "Já dá para perguntar que valor ela entrega."
+[[linhas]]
+n = 15
+faz = "Marca como entregues."
+porque = "Isso libera a próxima onda."
+[[linhas]]
+n = 16
+faz = "Passa para a onda seguinte."
+porque = "O número ajuda a conversa; data e verba vêm na fase F."
+
+[arquitetura]
+decisao = "O banco agrupa as lacunas em quatro pacotes e para em um estado intermediário no piloto: até 40 pedidos por dia no caminho novo, com gente cobrindo as exceções. O preço é operar dois caminhos ao mesmo tempo."
+validade = """
+Reveja o agrupamento se uma destas condições aparecer:
+
+**Um pacote não puder ser usado sozinho.** O corte separou coisas que só funcionam juntas.
+
+**Uma dependência mudar.** Se o fornecedor do sistema central atrasar, a ordem precisa de outro caminho.
+
+**Houver duas ou três lacunas pequenas.** Uma lista de tarefas com responsável resolve; montar ondas seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Pacotes por resultado utilizável"
+ganha = "Cada parada já serve a um grupo de pessoas."
+custa = "Dois caminhos em operação por alguns meses."
+motivo = "Escolhida: o banco aprende com 40 pedidos por dia."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Um projeto por lacuna"
+ganha = "Dono claro em cada área."
+custa = "Quatro entregas prontas e nenhuma conta mais rápida."
+motivo = "Recusada: o cliente só percebe o conjunto."
+[[arquitetura.opcoes]]
+nome = "Tudo em uma entrega só"
+ganha = "Sem convivência de caminhos."
+custa = "Nenhum aprendizado antes do fim."
+motivo = "Recusada: a fila de exceções nunca foi testada."
+
+[quebre]
+intro = "**A dependência em círculo.** O time do piloto quer o status novo antes de começar. O time do status quer ver o piloto antes de mudar. Cada pedido, sozinho, parece razoável."
+codigo = '''
+from graphlib import TopologicalSorter
+depende = {
+    "status com um dono": ["piloto medido"],
+    "passagem na hora": ["status com um dono"],
+    "piloto medido": ["passagem na hora"],
+}
+print(list(TopologicalSorter(depende).static_order()))
+'''
+ler = "`CycleError: nodes are in a cycle` avisa que existe um círculo, e a lista mostra quem está nele. `graphlib` vem com o Python e ordena itens pela dependência. Aqui não há ordem possível: cada pacote espera outro."
+conserto = '''
+from graphlib import TopologicalSorter
+depende = {
+    "ensaio do status com 10 casos": [],
+    "status com um dono": ["ensaio do status com 10 casos"],
+    "passagem na hora": ["status com um dono"],
+    "piloto medido": ["passagem na hora"],
+}
+for posicao, pacote in enumerate(TopologicalSorter(depende).static_order(), 1):
+    print(posicao, pacote)
+'''
+porque = "O círculo se desfaz quando um dos pedidos é dividido. O time do status não precisava do piloto inteiro; queria ver alguns casos. Um ensaio com dez atende."
+
+[agora]
+pedido = "Cada estado intermediário manda uma parte dos pedidos pelo caminho novo: 0%, 20%, 60% e 100%. O caminho antigo cumpre o prazo em 20% dos casos; o novo, em 90%. Calcule o percentual no prazo em cada estado."
+dica = "Some a parte de cada caminho multiplicada pelo seu percentual."
+solucao = '''
+antigo, novo = 0.20, 0.90
+for parte in [0, 0.2, 0.6, 1]:
+    no_prazo = parte * novo + (1 - parte) * antigo
+    print(f"{parte:.0%} no caminho novo: {no_prazo:.0%} no prazo")
+'''
+explica = "Com 20% dos pedidos, o prazo geral sobe só de 20% para 34%. Avise a diretoria antes, para o primeiro estado não parecer fracasso. A conta supõe que o caminho novo mantém os 90% quando o volume cresce, e isso é o que o piloto precisa provar."
+
+[lembrar]
+resumo = "Agrupe lacunas pelo resultado que alguém possa usar, respeite as dependências e pare em estados que funcionam."
+[[lembrar.perguntas]]
+p = "O que é uma arquitetura de transição?"
+r = "Um estado intermediário entre hoje e o alvo que funciona e entrega valor enquanto a próxima parte não chega."
+[[lembrar.perguntas]]
+p = "Por que não um projeto por lacuna?"
+r = "Porque várias lacunas podem ser faces do mesmo problema. Resolver uma sem a outra não muda nada para quem espera."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o que vai primeiro, o mais fácil ou o mais valioso?"
+r = "O que a dependência permite, e entre esses o que ensina mais por menos. Mostro a parada que já serve a alguém e digo o que deixei para depois."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Buckl e outros (2009), Visual Roadmaps for Managed Enterprise Architecture Evolution"
+url = "https://doi.org/10.1109/snpd.2009.99"
+apoia = "Planos de arquitetura costumam deixar de lado os projetos, que são quem faz a mudança. O artigo propõe um roteiro visual que os inclui. DOI 10.1109/snpd.2009.99."
+[[fontes]]
+tipo = "autora"
+texto = "Fase E do TOGAF. Escolha um caminho que o banco consiga colocar em operação"
+url = "https://dev.to/sophie-pyxis/fase-e-do-togaf-escolha-um-caminho-que-o-banco-consiga-colocar-em-operacao-27ja"
+apoia = "Pacotes, primeira transição e critérios de expansão no mesmo caso."
+[[fontes]]
+tipo = "autora"
+texto = "Arquiteturas de Transição no TOGAF. Calcule quanto custa operar os dois caminhos"
+url = "https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c"
+apoia = "Quanto custa operar os dois caminhos durante a transição."
+
+[[visuais]]
+id = "reforma"
+secao = "imagine"
+titulo = "Cada parada deixa a casa funcionando"
+como = "Ilustração. Verde: cômodo pronto e em uso. Amarelo: em obra. O cano vem antes da pia."
+alt = "Casa em corte com cozinha pronta, banheiro em obra e quarto habitado; um cano liga cozinha e banheiro"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M40 96L200 22L360 96z" fill="#7f2d3a"/><rect x="50" y="98" width="145" height="66" rx="0" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="122.5" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Quarto</text><text x="122.5" y="146.5" font-size="15" text-anchor="middle" fill="#b9c5d2">em uso</text><rect x="205" y="98" width="145" height="66" rx="0" fill="#3a3216" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="277.5" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Banheiro</text><text x="277.5" y="146.5" font-size="15" text-anchor="middle" fill="#b9c5d2">em obra</text><rect x="50" y="172" width="300" height="66" rx="0" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cozinha</text><text x="200.0" y="220.5" font-size="15" text-anchor="middle" fill="#b9c5d2">pronta e em uso</text><path d="M368 238V130H350M368 206H350" fill="none" stroke="#6aaeff" stroke-width="8"/><circle class="pulso" r="4" fill="#e6edf3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M368 238V130H350"/></circle><text x="330" y="256" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">cano primeiro</text></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "linhas"
+titulo = "A seta diz quem espera quem"
+como = "Dependências. Siga as setas para baixo. O que está na mesma altura pode andar junto."
+alt = "Status libera passagem na onda 2; passagem e fila de exceções liberam o piloto na onda 3"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M132 72L132.0 103.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M132 112L126.0 101.0L138.0 101.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 72L132 112"/></circle><path d="M132 164L132.0 195.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M132 204L126.0 193.0L138.0 193.0z" fill="#a9bdd3"/><path d="M312 72L312 230L261.0 230.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M252 230L263.0 224.0L263.0 236.0z" fill="#a9bdd3"/><text x="28" y="48" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">1</text><text x="28" y="144" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><text x="28" y="236" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><rect x="52" y="20" width="170" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="137.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Status</text><text x="137.0" y="61.5" font-size="15" text-anchor="middle" fill="#b9c5d2">com um dono</text><rect x="236" y="20" width="152" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="312.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Exceções</text><text x="312.0" y="61.5" font-size="15" text-anchor="middle" fill="#b9c5d2">fila com gente</text><rect x="52" y="112" width="170" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="137.0" y="133.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Passagem</text><text x="137.0" y="153.5" font-size="15" text-anchor="middle" fill="#b9c5d2">na hora</text><rect x="52" y="204" width="200" height="52" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="152.0" y="225.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Piloto medido</text><text x="152.0" y="245.5" font-size="15" text-anchor="middle" fill="#b9c5d2">40 pedidos por dia</text><text x="200" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">à esquerda, o número da onda</text></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "agora"
+titulo = "O prazo geral melhora aos poucos"
+como = "Escada. Cada degrau é um estado que funciona, com o percentual de pedidos no prazo."
+alt = "Quatro degraus: hoje 20% no prazo, depois 34%, 62% e 90%; a marca está no segundo"
+spec = '''
+{"type": "staircase", "title": "", "represents": "pedidos no prazo em cada estado", "width": 640, "steps": [{"label": "20%"}, {"label": "34%"}, {"label": "62%"}, {"label": "90%"}], "markers": [{"at": 1, "label": "piloto"}]}
+'''

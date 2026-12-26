@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fase F transforma o roteiro em um plano que alguém paga. Ela escolhe o conjunto de pacotes que cabe na verba, respeita as dependências e soma o custo de manter o antigo e o novo juntos durante a travessia."
+imagine = """
+A comissão da festa junina tem uma verba fechada. O telão é barato e dá muita vontade de comprar. O som é caro. Mas o telão sem som não anima ninguém, e a quadrilha precisa do som.
+
+Quem compra pela melhor pechincha, item por item, chega ao dia com enfeites lindos e sem música.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, tem R$ 160 mil para a primeira etapa. Cada pacote tem um valor em pontos, um custo em milhares e o que precisa vir junto.
+
+O programa testa todos os conjuntos possíveis e guarda o de maior valor entre os que cabem e não deixam dependência para trás. Números inventados.
+"""
+codigo = '''
+from itertools import combinations
+pacotes = {
+    "status": (60, 40, []), "passagem": (120, 90, ["status"]),
+    "exceções": (50, 30, []), "painel": (45, 25, []),
+}
+verba = 160
+melhor = (0, 0, ())
+for tamanho in range(1, len(pacotes) + 1):
+    for grupo in combinations(pacotes, tamanho):
+        custo = sum(pacotes[p][1] for p in grupo)
+        completo = all(d in grupo for p in grupo for d in pacotes[p][2])
+        if custo <= verba and completo:
+            valor = sum(pacotes[p][0] for p in grupo)
+            melhor = max(melhor, (valor, custo, grupo))
+print(f"Escolha: {', '.join(melhor[2])}")
+print(f"Valor {melhor[0]}, custo {melhor[1]} de {verba}")
+'''
+pergunta = "Qual pacote fica de fora da primeira etapa: a passagem, as exceções ou o painel?"
+resposta = "O painel. Ele tem a melhor relação entre valor e custo, mas ocupar 25 mil com ele tira a passagem, que vale 120. Status, passagem e exceções somam 160 mil exatos e 230 pontos."
+
+[rodar]
+intro = "Observe `melhor`. Ela só muda quando um conjunto cabe, está completo e vale mais."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que monta combinações."
+porque = "Com poucos pacotes, testar tudo é mais confiável do que adivinhar."
+[[linhas]]
+n = 2
+faz = "Abre os pacotes."
+porque = "Cada um tem valor, custo e dependências."
+[[linhas]]
+n = 3
+faz = "Status e passagem."
+porque = "A passagem traz o maior valor e exige o status."
+[[linhas]]
+n = 4
+faz = "Exceções e painel."
+porque = "O painel é barato e visível, por isso é tentador."
+[[linhas]]
+n = 6
+faz = "Define a verba."
+porque = "Sem limite não há escolha, só lista de desejos."
+[[linhas]]
+n = 7
+faz = "Começa sem escolha."
+porque = "Guarda valor, custo e conjunto, nessa ordem, para comparar pelo valor."
+[[linhas]]
+n = 8
+faz = "Vai de conjuntos de 1 a conjuntos de 4."
+porque = "Assim nenhuma possibilidade fica de fora."
+[[linhas]]
+n = 9
+faz = "Monta cada conjunto daquele tamanho."
+porque = "São 15 ao todo com quatro pacotes. Com 30, seriam mais de um bilhão."
+[[linhas]]
+n = 10
+faz = "Soma o custo do conjunto."
+porque = "A verba paga o conjunto, não cada item em separado."
+[[linhas]]
+n = 11
+faz = "Confere se as dependências estão dentro."
+porque = "Financiar a passagem sem o status seria pagar por algo que não liga."
+[[linhas]]
+n = 12
+faz = "Aceita só o que cabe e está completo."
+porque = "São os dois limites do plano."
+[[linhas]]
+n = 13
+faz = "Soma o valor."
+porque = "Os pontos foram combinados antes, com quem patrocina."
+[[linhas]]
+n = 14
+faz = "Fica com o maior."
+porque = "`max` compara o valor primeiro e, em empate, o custo maior. Em um plano real, trate o empate de propósito."
+[[linhas]]
+n = 15
+faz = "Mostra a escolha."
+porque = "É a proposta que vai para aprovação."
+[[linhas]]
+n = 16
+faz = "Mostra valor, custo e verba."
+porque = "Usar a verba até o fim não deixa folga, e isso precisa ser dito."
+
+[arquitetura]
+decisao = "O banco financia status, passagem e exceções na primeira etapa e deixa o painel para a segunda. A liberação da segunda depende do resultado do piloto. O preço é usar a verba inteira e pedir uma reserva à parte para atrasos."
+validade = """
+Refaça o plano se uma destas condições aparecer:
+
+**A verba mudar.** Com 25 mil a menos, as exceções saem e o piloto fica sem apoio. Refaça a conta inteira.
+
+**A mesma pessoa for necessária em dois pacotes.** O dinheiro cabe, mas a agenda dela não.
+
+**Houver um pacote só.** Se tudo depende de tudo e a verba já existe, comparar conjuntos seria demais. Combine data, dono e volta.
+"""
+[[arquitetura.opcoes]]
+nome = "Conjunto de maior valor que cabe"
+ganha = "230 pontos com a promessa no caminho novo."
+custa = "Nenhuma sobra na verba."
+motivo = "Escolhida: inclui a passagem, que tira os dois dias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Melhor pechincha primeiro"
+ganha = "Entregas baratas e rápidas de mostrar."
+custa = "155 pontos e 65 mil parados."
+motivo = "Recusada: deixa a maior espera intacta."
+[[arquitetura.opcoes]]
+nome = "Financiar tudo de uma vez"
+ganha = "Uma aprovação só."
+custa = "185 mil antes de qualquer resultado."
+motivo = "Recusada: passa da verba."
+
+[quebre]
+intro = "**Uma pechincha por vez.** Outra pessoa ordena os pacotes por valor dividido por custo e compra enquanto há dinheiro."
+codigo = '''
+pacotes = {"status": (60, 40), "passagem": (120, 90), "exceções": (50, 30), "painel": (45, 25)}
+sobra = 160
+valor = 0
+for nome, (vale, custa) in sorted(pacotes.items(), key=lambda p: p[1][0] / p[1][1], reverse=True):
+    if custa <= sobra:
+        sobra -= custa
+        valor += vale
+        print(f"Compra {nome}")
+print(f"Valor {valor}, sobram {sobra} mil")
+'''
+ler = "O painel entra primeiro porque rende 1,8 ponto por mil. No fim sobram 65 mil, menos do que os 90 da passagem. O valor fica em 155, contra 230. Cada compra foi boa; o conjunto, não."
+conserto = '''
+pacotes = {"status": (60, 40), "passagem": (120, 90), "exceções": (50, 30), "painel": (45, 25)}
+planos = {
+    "por pechincha": ["painel", "exceções", "status"],
+    "por conjunto": ["status", "passagem", "exceções"],
+}
+for nome, grupo in planos.items():
+    valor = sum(pacotes[p][0] for p in grupo)
+    custo = sum(pacotes[p][1] for p in grupo)
+    print(f"{nome}: valor {valor}, custo {custo}")
+'''
+porque = "Colocar os dois planos lado a lado mostra a troca. A diretoria ainda pode preferir o primeiro, por exemplo para guardar dinheiro, e agora sabe o que deixa de ganhar."
+
+[agora]
+pedido = "Some o custo da convivência. A primeira etapa custa 160 mil. Manter os dois caminhos custa 18 mil por mês durante 4 meses. Calcule o total no prazo e com 3 meses de atraso."
+dica = "Multiplique os meses de convivência por 18 e some à etapa."
+solucao = '''
+etapa = 160
+por_mes = 18
+meses = 4
+for atraso in [0, 3]:
+    convivencia = por_mes * (meses + atraso)
+    total = etapa + convivencia
+    print(f"Atraso de {atraso} meses: {total} mil, {convivencia / total:.0%} em convivência")
+'''
+explica = "O total vai de 232 para 286 mil. Esse dinheiro não compra nada novo, por isso a data de desligar o antigo entra no plano. A conta ignora a economia do sistema antigo depois de desligado, que também deve aparecer."
+
+[lembrar]
+resumo = "Escolha o conjunto, não o item: ele cabe na verba, traz suas dependências e inclui o custo da travessia."
+[[lembrar.perguntas]]
+p = "O que o plano da fase F tem que o roteiro da E ainda não tinha?"
+r = "Verba, pessoas, datas, prioridade acordada e o custo de operar durante a mudança."
+[[lembrar.perguntas]]
+p = "Por que a melhor pechincha pode atrapalhar?"
+r = "Porque ela consome uma parte da verba que faria falta a um pacote maior."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: cortaram 30% da verba. E agora?"
+r = "Refaço a escolha com o limite novo, em vez de cortar um pouco de cada pacote. Mostro o que sai, o que a promessa perde e se ainda vale começar."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bathallath e outros (2016, DOI registrado em 2022), Managing project interdependencies in IT/IS project portfolios: a review of managerial issues"
+url = "https://doi.org/10.12821/ijispm040104"
+apoia = "Discute os desafios de gerir dependências entre projetos de TI, que mudam ao longo do tempo e afetam custo e benefício. DOI 10.12821/ijispm040104."
+[[fontes]]
+tipo = "cientifica"
+texto = "Carlshamre e outros (2001), An industrial survey of requirements interdependencies in software product release planning"
+url = "https://doi.org/10.1109/isre.2001.948547"
+apoia = "Em cinco conjuntos de 20 requisitos, cerca de 20% deles respondem por 75% das dependências, e poucos são independentes. DOI 10.1109/isre.2001.948547."
+[[fontes]]
+tipo = "autora"
+texto = "Fase F do TOGAF. Transforme o roteiro de abertura de contas em um plano de migração financiado"
+url = "https://dev.to/sophie-pyxis/fase-f-do-togaf-transforme-o-roteiro-de-abertura-de-contas-em-um-plano-de-migracao-financiado-1gpd"
+apoia = "O roteiro virando um plano financiado, com convivência e volta."
+
+[[visuais]]
+id = "festa"
+secao = "imagine"
+titulo = "Sem o som, o resto da compra não vira festa"
+como = "Ilustração. As bandeirinhas e o telão foram comprados. A caixa de som tracejada é o que faltou."
+alt = "Bandeirinhas coloridas, um telão mudo e o contorno tracejado de uma caixa de som"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M6 24Q200 78 394 24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M34 32h26l-13 26z" fill="#fb8b8b"/><path d="M88 42h26l-13 26z" fill="#facc15"/><path d="M142 48h26l-13 26z" fill="#34d399"/><path d="M196 51h26l-13 26z" fill="#6aaeff"/><path d="M250 47h26l-13 26z" fill="#f472b6"/><path d="M304 40h26l-13 26z" fill="#c084fc"/><rect x="34" y="104" width="180" height="92" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="4"/><path d="M124 196V218M90 220H158" stroke="#94a3b8" stroke-width="6"/><text x="124" y="146" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">quadrilha</text><text x="124" y="170" font-size="15" text-anchor="middle" fill="#a9b7c6">sem música</text><g fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 6"><rect x="268" y="96" width="82" height="124" rx="8"/><circle cx="309" cy="126" r="14"/><circle cx="309" cy="178" r="26"/></g><text x="309" y="90" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">som?</text></svg>
+'''
+[[visuais]]
+id = "verba"
+secao = "quebre"
+titulo = "Mesma verba, dois conjuntos, valores diferentes"
+como = "Cada faixa tem a largura da verba de 160 mil. A parte tracejada é dinheiro que ficou sem uso."
+alt = "Por pechincha: painel, exceções e status, com 65 mil sem uso e valor 155. Por conjunto: status, passagem e exceções, sem sobra e valor 230"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="14" y="30" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Por pechincha: 155 pontos</text><rect x="14" y="42" width="58" height="56" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="43" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">25</text><rect x="72" y="42" width="70" height="56" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="107" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><rect x="142" y="42" width="93" height="56" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="188" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">40</text><rect x="235" y="42" width="151" height="56" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="310" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">65</text><text x="14" y="144" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">Por conjunto: 230 pontos</text><rect x="14" y="156" width="93" height="56" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="60" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">40</text><rect x="107" y="156" width="209" height="56" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="212" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">90</text><rect x="316" y="156" width="70" height="56" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="351" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><text x="43" y="116" font-size="15" text-anchor="middle" fill="#facc15">painel</text><text x="314" y="116" font-size="15" text-anchor="middle" fill="#a9b7c6">sem uso</text><text x="60" y="232" font-size="15" text-anchor="middle" fill="#34d399">status</text><text x="206" y="232" font-size="15" text-anchor="middle" fill="#6aaeff">passagem</text><text x="350" y="232" font-size="15" text-anchor="middle" fill="#c084fc">exceções</text></svg>
+'''
+[[visuais]]
+id = "convivencia"
+secao = "agora"
+titulo = "Três meses de atraso custam 54 mil só de convivência"
+como = "Cascata, em milhares. A primeira barra é a etapa; as seguintes, a convivência planejada e o atraso."
+alt = "160 mil da etapa, mais 72 de convivência, mais 54 de atraso, total de 286"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "custo em milhares", "steps": [{"label": "Etapa", "value": 160, "total": true}, {"label": "Convivência", "value": 72}, {"label": "Atraso", "value": 54}, {"label": "Total", "value": 286, "total": true}]}
+'''

@@ -1,0 +1,213 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Phase C links information to systems. For each piece of data that supports the promise, ask who creates it, who only reads it and who answers when two places disagree. Data with two creators, or none, is a problem no new tool solves."
+imagine = """
+The local football team has two lists of who has confirmed: the captain keeps one and the goalkeeper the other. On Saturday, one says eleven and the other says nine. Nobody made a mistake; each wrote down what they heard.
+
+And nobody has the list of who is allergic to peanuts. People assumed someone did.
+"""
+
+[preveja]
+intro = """
+**The case.** To promise an account in one working day, Banco Alameda, a fictional bank, needs to prove when it became active and under which rule. The team built a matrix of systems by data: C when the system creates, R when it only reads.
+
+The program looks for an **owner** for each piece of data: the only system allowed to create it.
+"""
+codigo = '''
+matrix = {
+    "channel": {"request": "C", "status": "C"},
+    "checks": {"request": "R", "evidence": "C", "status": "R"},
+    "core system": {"account": "C", "status": "C"},
+}
+for data in ["request", "evidence", "rule used", "account", "status"]:
+    creators = [system for system, uses in matrix.items() if uses.get(data) == "C"]
+    if len(creators) == 1:
+        print(f"{data}: the owner is {creators[0]}")
+    elif creators:
+        print(f"{data}: CONFLICT between {' and '.join(creators)}")
+    else:
+        print(f"{data}: NO OWNER")
+'''
+pergunta = "How many of the five pieces of data have a clear owner: 2, 3 or 5?"
+resposta = "Three: request, evidence and account. The status is created by both the channel and the core system. The rule used is recorded by nobody, so the bank cannot explain an old decision."
+
+[rodar]
+intro = "Look at `creators` for each piece of data. One name is an owner; two are a conflict; an empty list is a hole."
+
+[[linhas]]
+n = 1
+faz = "Opens the matrix, one system per row."
+porque = "It crosses two lists that often live apart."
+[[linhas]]
+n = 2
+faz = "The channel creates the request and also a status."
+porque = "The channel writes \"open\" to please the person at the screen."
+[[linhas]]
+n = 3
+faz = "Checks reads the request, creates the evidence and reads the status."
+porque = "Reading gives no right to change."
+[[linhas]]
+n = 4
+faz = "The core system creates the account and its status."
+porque = "It is the only one that knows whether the account really exists."
+[[linhas]]
+n = 6
+faz = "Goes through the data the promise requires."
+porque = "The list comes from the promise, not from the systems. That is why it can see what is missing."
+[[linhas]]
+n = 7
+faz = "Collects the systems that create the data."
+porque = "`get` returns `None` when the system does not use the data, instead of failing."
+[[linhas]]
+n = 8
+faz = "Asks whether there is a single creator."
+porque = "One owner per piece of data is the agreed rule."
+[[linhas]]
+n = 9
+faz = "Shows the owner."
+porque = "Whoever finds a mistake knows whom to tell."
+[[linhas]]
+n = 10
+faz = "Handles a list with more than one name."
+porque = "A list with items counts as true."
+[[linhas]]
+n = 11
+faz = "Shows the conflict."
+porque = "Sooner or later the two values will differ."
+[[linhas]]
+n = 12
+faz = "Handles the empty list."
+porque = "This is the case people miss most, because nothing shows up."
+[[linhas]]
+n = 13
+faz = "Warns that there is no owner."
+porque = "The data has to be created somewhere before the promise can hold."
+
+[arquitetura]
+decisao = "Only the core system creates the account status. The channel shows \"pending\" until confirmation arrives. Checks starts to record the rule version with the evidence. The price is a change in the channel and a less cheerful screen for a few hours."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The core system is replaced.** The owner of the status changes with it, and the channel needs to know.
+
+**Another product with its own rules appears.** One owner per piece of data may become one owner per piece of data and product.
+
+**There is only one system.** If everything is created and lives in the same database, the matrix would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "One owner per piece of data; others read"
+ganha = "A single answer when someone asks."
+custa = "The channel depends on confirmation from the core."
+motivo = "Chosen: the promise needs proof."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Each system with its own status"
+ganha = "Nobody waits for anybody."
+custa = "Reconciliation every day, and customers with an account that does not exist."
+motivo = "Turned down: this is today's situation."
+[[arquitetura.opcoes]]
+nome = "A new master record for everything"
+ganha = "A single place to look."
+custa = "Months of migration and one more copy at first."
+motivo = "Turned down for now: it solves more than the promise asks for."
+
+[quebre]
+intro = "**The last writer wins.** With no owner, the status shown is the most recent write. Here the channel writes \"open\" after the core refused."
+codigo = '''
+writes = [
+    ("10:00", "core system", "refused"),
+    ("10:05", "channel", "open"),
+]
+status = ""
+for time, system, value in writes:
+    status = value
+print(f"The person sees: account {status}")
+'''
+ler = "The screen says \"open\" for a refused account. The program did not break: it did as told and kept the last value. The missing rule is who may write."
+conserto = '''
+writes = [
+    ("10:00", "core system", "refused"),
+    ("10:05", "channel", "open"),
+]
+owner = "core system"
+status = "pending"
+for time, system, value in writes:
+    if system == owner:
+        status = value
+    else:
+        print(f"Ignored at {time}: {system} does not own the status")
+print(f"The person sees: account {status}")
+'''
+porque = "Only the owner changes the value, and the channel's attempt is logged. The model assumes writes arrive in order. In real life messages arrive late, and the owner must also send the time of the event."
+
+[agora]
+pedido = "Leadership will ask three questions. Each one needs some data. Find out which questions the bank can answer with what is recorded today: `request completed at`, `evidence` and `account active at`."
+dica = "For each question, list the data it needs that is not among the recorded items."
+solucao = '''
+recorded = ["request completed at", "evidence", "account active at"]
+questions = {
+    "Did we meet the deadline?": ["request completed at", "account active at"],
+    "Why was this request accepted?": ["evidence", "rule used"],
+    "How long did the person wait?": ["first sent at", "account active at"],
+}
+for question, needs in questions.items():
+    missing = [item for item in needs if item not in recorded]
+    print(f"{question} {'missing: ' + ', '.join(missing) if missing else 'can be answered'}")
+'''
+explica = "Only the first has an answer. The other two show what to record before the launch. Finding out later is worse, because nobody can recover a time that was never written down."
+
+[lembrar]
+resumo = "Start from the promise, list the data that proves it, and give each piece a single owner."
+[[lembrar.perguntas]]
+p = "Why does the list of data come from the promise?"
+r = "Because a list taken from the systems shows only what already exists. The missing data would never appear."
+[[lembrar.perguntas]]
+p = "Data or applications: which comes first in Phase C?"
+r = "It depends on the case. Here data comes first, because the doubt is who answers for the status. If replacing a system is already settled, starting there may make more sense."
+[[lembrar.perguntas]]
+p = "In an interview: two systems show different values. What do you do?"
+r = "First I find out who has authority over the data, not which value looks right. If nobody does, I take the choice to the business owner, fix the source and reconcile the past."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Khatri and Brown (2010), Designing data governance"
+url = "https://doi.org/10.1145/1629175.1629210"
+apoia = "Proposes a framework for deciding data governance, in a context where organisations seek a single version of the truth. DOI 10.1145/1629175.1629210."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Information Architecture: Customer Master Data Management (G21B)"
+url = "https://publications.opengroup.org/g21b"
+apoia = "The page treats customer data as an asset managed by people, processes and systems. The guide asks for registration and was not read."
+[[fontes]]
+tipo = "autora"
+texto = "Fase C do TOGAF. Desenhe os dados e as aplicações para abrir contas em um dia útil (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-c-do-togaf-desenhe-os-dados-e-as-aplicacoes-para-abrir-contas-em-um-dia-util-5egp"
+apoia = "The data and applications for opening accounts in one working day."
+
+[[visuais]]
+id = "listas"
+secao = "imagine"
+titulo = "Two lists of one thing, none of the other"
+como = "Illustration. The two clipboards disagree. The third, dashed, is the list they all assumed existed."
+alt = "A football between two clipboards with 11 and 9 names; beside them, a dashed clipboard with a question mark"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="46" width="104" height="128" rx="8" fill="#f3ead2" stroke="#7a5a3c" stroke-width="3"/><rect x="50" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><rect x="148" y="46" width="104" height="128" rx="8" fill="#f3ead2" stroke="#7a5a3c" stroke-width="3"/><rect x="182" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><rect x="280" y="46" width="104" height="128" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="8 6"/><rect x="314" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><path d="M38 76h60" stroke="#b7a88a" stroke-width="4"/><path d="M38 90h60" stroke="#b7a88a" stroke-width="4"/><path d="M170 76h60" stroke="#b7a88a" stroke-width="4"/><path d="M170 90h60" stroke="#b7a88a" stroke-width="4"/><text x="68" y="144" font-size="40" text-anchor="middle" fill="#1d2630" font-weight="700">11</text><text x="200" y="144" font-size="40" text-anchor="middle" fill="#1d2630" font-weight="700">9</text><text x="332" y="132" font-size="48" text-anchor="middle" fill="#fb8b8b" font-weight="700">?</text><text x="68" y="200" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">captain</text><text x="200" y="200" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">goalkeeper</text><text x="332" y="200" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">allergies</text><g class="move"><circle cx="134" cy="184" r="13" fill="#e6edf3"/><path d="M134 176l7 5-3 8h-8l-3-8z" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="1.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Read by data: a row should have a single C"
+como = "Matrix. Rows are data, columns are systems. C creates, R reads. In red, the row with no creator and the row with two."
+alt = "A matrix of five pieces of data by three systems; rule used has no creator and status has two"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="178" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Channel</text><text x="262" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Checks</text><text x="346" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Core</text><text x="14" y="80" font-size="16" text-anchor="start" fill="#e6edf3">request</text><rect x="140" y="56" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="178" y="79" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="224" y="56" width="76" height="34" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="262" y="79" font-size="17" text-anchor="middle" fill="#e6edf3">R</text><rect x="308" y="56" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="122" font-size="16" text-anchor="start" fill="#e6edf3">evidence</text><rect x="140" y="98" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="98" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="262" y="121" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="308" y="98" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="164" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">rule used</text><rect x="140" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="308" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="206" font-size="16" text-anchor="start" fill="#e6edf3">account</text><rect x="140" y="182" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="182" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="308" y="182" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="205" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><text x="14" y="248" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">status</text><rect x="140" y="224" width="76" height="34" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="178" y="247" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="224" y="224" width="76" height="34" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="262" y="247" font-size="17" text-anchor="middle" fill="#e6edf3">R</text><rect x="308" y="224" width="76" height="34" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="346" y="247" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text></svg>
+'''
+[[visuais]]
+id = "status"
+secao = "quebre"
+titulo = "Only the owner's confirmation moves the account out of pending"
+como = "States. Both arrows are decisions by the core system. The channel only shows where the account is."
+alt = "Pending goes to active if the core confirms, or to refused if the core refuses"
+spec = '''
+{"type": "state", "title": "", "represents": "the account status", "states": [{"id": "p", "label": "Pending", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Active", "col": 1, "row": 0, "final": true}, {"id": "r", "label": "Refused", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "a", "label": "confirms"}, {"from": "p", "to": "r", "label": "refuses"}]}
+'''

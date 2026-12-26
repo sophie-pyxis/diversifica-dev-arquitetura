@@ -7,6 +7,7 @@ TEXTOS: dict[str, dict[str, str]] = {
     "lang": {"en": "en-GB", "pt": "pt-BR"},
     "pasta_aulas": {"en": "lessons", "pt": "pt/aulas"},
     "pagina_trilha": {"en": "index.html", "pt": "pt/index.html"},
+    "pagina_leituras": {"en": "reading.html", "pt": "pt/leituras.html"},
     "pagina_mapa": {"en": "map.html", "pt": "pt/mapa.html"},
     "site": {"en": "From first print to architecture", "pt": "Do primeiro print à arquitetura"},
     "ideia": {"en": "The idea", "pt": "A ideia"},
@@ -91,6 +92,26 @@ TEXTOS: dict[str, dict[str, str]] = {
     "curso": {"en": "Course", "pt": "Curso"},
     "trilha": {"en": "Path", "pt": "Trilha"},
     "mapa": {"en": "Map", "pt": "Mapa"},
+    "leituras": {"en": "Reading", "pt": "Leituras"},
+    "titulo_leituras": {"en": "Further reading by Sophie Pyxis", "pt": "Leitura complementar, por Sophie Pyxis"},
+    "sub_leituras": {
+        "en": "{n} articles by the author of this course, published on DEV Community in Portuguese. Under each one are the lessons it goes with.",
+        "pt": "{n} artigos da autora deste curso, publicados no DEV Community. Embaixo de cada um estão as aulas que ele completa.",
+    },
+    "desc_leituras": {
+        "en": "Articles by Sophie Pyxis that go with the lessons.",
+        "pt": "Artigos de Sophie Pyxis que completam as aulas.",
+    },
+    "aulas_ligadas": {"en": "Goes with", "pt": "Completa"},
+    "leituras_h": {"en": "Further reading by the author", "pt": "Leitura complementar da autora"},
+    "leituras_p": {
+        "en": "Optional. These articles go further into the topic, in Portuguese. The lesson does not depend on them.",
+        "pt": "Opcional. Estes artigos aprofundam o assunto. A aula não depende deles.",
+    },
+    "autoria": {
+        "en": "By Sophie Pyxis, DEV Community, {data}. In Portuguese.",
+        "pt": "Por Sophie Pyxis, DEV Community, {data}.",
+    },
     "pausar": {"en": "Pause motion", "pt": "Pausar movimento"},
     "rodape": {
         "en": 'Written by Sophie Pyxis, with <a href="https://github.com/DuMilo">DuMilo</a> on the original material. MIT licence.',

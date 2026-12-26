@@ -41,6 +41,10 @@ The text lives in `conteudo/aulas-en` (English) and `conteudo/aulas` (Portuguese
 
 Every lesson cites at least one scientific paper, thesis or standard, with a DOI when there is one, and says what the source supports. Official documentation and technical articles complete the list. Wikipedia and forums are not used, and a test checks this.
 
+## Further reading
+
+The course links to [100 articles by Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/reading.html), published on DEV Community in Portuguese. Each lesson lists the ones that go further into its topic. They are optional.
+
 ## The original lessons
 
 The four TransDevs notebook lessons, in Portuguese, are still in [`originais`](originais), with exercises and solutions.

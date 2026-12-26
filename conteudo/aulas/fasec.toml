@@ -1,0 +1,213 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fase C liga informação a sistema. Para cada dado que sustenta a promessa, pergunte quem cria, quem só lê e quem responde quando dois lugares discordam. Um dado com dois criadores, ou com nenhum, é um problema que nenhuma ferramenta nova resolve."
+imagine = """
+O time de futebol do bairro tem duas listas de quem confirmou presença: uma com a capitã, outra com o goleiro. No sábado, uma diz onze, a outra diz nove. Ninguém errou; cada um anotou o que ouviu.
+
+E a lista de quem é alérgico a amendoim não está com ninguém. As pessoas supunham que alguém tivesse.
+"""
+
+[preveja]
+intro = """
+**O caso.** Para prometer conta em um dia útil, o Banco Alameda, fictício, precisa provar quando ela ficou ativa e por qual regra. A equipe montou uma matriz de sistema por dado: C quando o sistema cria, L quando só lê.
+
+O programa procura um **dono** para cada dado: o único sistema que pode criá-lo.
+"""
+codigo = '''
+matriz = {
+    "canal": {"pedido": "C", "status": "C"},
+    "análise": {"pedido": "L", "evidência": "C", "status": "L"},
+    "sistema central": {"conta": "C", "status": "C"},
+}
+for dado in ["pedido", "evidência", "regra usada", "conta", "status"]:
+    criam = [sistema for sistema, usa in matriz.items() if usa.get(dado) == "C"]
+    if len(criam) == 1:
+        print(f"{dado}: dono é {criam[0]}")
+    elif criam:
+        print(f"{dado}: CONFLITO entre {' e '.join(criam)}")
+    else:
+        print(f"{dado}: SEM DONO")
+'''
+pergunta = "Quantos dos cinco dados têm um dono claro: 2, 3 ou 5?"
+resposta = "Três: pedido, evidência e conta. O status é criado pelo canal e pelo sistema central. A regra usada não é gravada por ninguém, então o banco não consegue explicar uma decisão antiga."
+
+[rodar]
+intro = "Olhe `criam` a cada dado. Um nome é dono; dois são conflito; lista vazia é buraco."
+
+[[linhas]]
+n = 1
+faz = "Abre a matriz, um sistema por linha."
+porque = "Ela cruza duas listas que costumam viver separadas."
+[[linhas]]
+n = 2
+faz = "O canal cria o pedido e também um status."
+porque = "O canal grava \"aberta\" para agradar a pessoa na tela."
+[[linhas]]
+n = 3
+faz = "A análise lê o pedido, cria a evidência e lê o status."
+porque = "Ler não dá direito de mudar."
+[[linhas]]
+n = 4
+faz = "O sistema central cria a conta e o status dela."
+porque = "É o único que sabe se a conta existe de fato."
+[[linhas]]
+n = 6
+faz = "Percorre os dados que a promessa exige."
+porque = "A lista vem da promessa, não dos sistemas. Por isso ela enxerga o que falta."
+[[linhas]]
+n = 7
+faz = "Junta os sistemas que criam o dado."
+porque = "`get` devolve `None` quando o sistema não usa o dado, em vez de dar erro."
+[[linhas]]
+n = 8
+faz = "Pergunta se há um criador só."
+porque = "Um dono por dado é a regra combinada."
+[[linhas]]
+n = 9
+faz = "Mostra o dono."
+porque = "Quem encontrar um erro sabe a quem avisar."
+[[linhas]]
+n = 10
+faz = "Trata a lista com mais de um nome."
+porque = "Uma lista com itens vale como verdadeira."
+[[linhas]]
+n = 11
+faz = "Mostra o conflito."
+porque = "Cedo ou tarde os dois valores serão diferentes."
+[[linhas]]
+n = 12
+faz = "Trata a lista vazia."
+porque = "É o caso que mais passa despercebido, porque nada aparece."
+[[linhas]]
+n = 13
+faz = "Avisa que falta dono."
+porque = "O dado precisa nascer em algum lugar antes de a promessa valer."
+
+[arquitetura]
+decisao = "Só o sistema central cria o status da conta. O canal mostra \"pendente\" até receber a confirmação. A análise passa a gravar a versão da regra junto da evidência. O preço é uma mudança no canal e uma tela menos animadora por algumas horas."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**O sistema central for trocado.** O dono do status muda junto, e o canal precisa saber.
+
+**Surgir outro produto com regras próprias.** Um dono por dado pode virar um dono por dado e produto.
+
+**Houver um sistema só.** Se tudo nasce e vive no mesmo banco de dados, a matriz seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Um dono por dado; os outros leem"
+ganha = "Uma resposta só quando alguém pergunta."
+custa = "O canal depende da confirmação do central."
+motivo = "Escolhida: a promessa precisa de prova."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cada sistema com seu status"
+ganha = "Ninguém espera ninguém."
+custa = "Conciliação todo dia e clientes com conta que não existe."
+motivo = "Recusada: é a situação de hoje."
+[[arquitetura.opcoes]]
+nome = "Um cadastro novo para tudo"
+ganha = "Um lugar único para consultar."
+custa = "Meses de migração e mais uma cópia no começo."
+motivo = "Recusada agora: resolve mais do que a promessa pede."
+
+[quebre]
+intro = "**Vale o último que escreveu.** Sem dono, o status mostrado é o da gravação mais recente. Aqui o canal grava \"aberta\" depois que o central recusou."
+codigo = '''
+gravacoes = [
+    ("10:00", "sistema central", "recusada"),
+    ("10:05", "canal", "aberta"),
+]
+status = ""
+for hora, sistema, valor in gravacoes:
+    status = valor
+print(f"A pessoa vê: conta {status}")
+'''
+ler = "A tela diz \"aberta\" para uma conta recusada. O programa não quebrou: ele fez o que foi mandado, guardar o último valor. A regra que faltou é quem pode escrever."
+conserto = '''
+gravacoes = [
+    ("10:00", "sistema central", "recusada"),
+    ("10:05", "canal", "aberta"),
+]
+dono = "sistema central"
+status = "pendente"
+for hora, sistema, valor in gravacoes:
+    if sistema == dono:
+        status = valor
+    else:
+        print(f"Ignorado às {hora}: {sistema} não é dono do status")
+print(f"A pessoa vê: conta {status}")
+'''
+porque = "Só o dono altera o valor, e a tentativa do canal fica registrada. O modelo supõe que as gravações chegam em ordem. Na vida real, mensagens atrasam, e o dono precisa mandar também a hora do fato."
+
+[agora]
+pedido = "A diretoria fará três perguntas. Cada uma precisa de alguns dados. Descubra quais perguntas o banco consegue responder com o que é gravado hoje: `pedido completo em`, `evidência` e `conta ativa em`."
+dica = "Para cada pergunta, liste os dados necessários que não estão entre os gravados."
+solucao = '''
+gravados = ["pedido completo em", "evidência", "conta ativa em"]
+perguntas = {
+    "Cumprimos o prazo?": ["pedido completo em", "conta ativa em"],
+    "Por que este pedido foi aceito?": ["evidência", "regra usada"],
+    "Quanto a pessoa esperou?": ["primeiro envio em", "conta ativa em"],
+}
+for pergunta, precisa in perguntas.items():
+    falta = [dado for dado in precisa if dado not in gravados]
+    print(f"{pergunta} {'falta ' + ', '.join(falta) if falta else 'dá para responder'}")
+'''
+explica = "Só a primeira tem resposta. As outras duas mostram o que gravar antes do lançamento. Descobrir depois é pior, porque ninguém recupera uma hora que não foi anotada."
+
+[lembrar]
+resumo = "Parta da promessa, liste os dados que a provam e dê a cada um um só dono."
+[[lembrar.perguntas]]
+p = "Por que a lista de dados vem da promessa?"
+r = "Porque a lista tirada dos sistemas só mostra o que já existe. O dado que falta nunca apareceria."
+[[lembrar.perguntas]]
+p = "Dado e aplicação: qual vem primeiro na fase C?"
+r = "Depende do caso. Aqui os dados vêm antes, porque a dúvida é quem responde pelo status. Se a troca de um sistema já está decidida, começar por ele pode fazer mais sentido."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: dois sistemas mostram valores diferentes. O que você faz?"
+r = "Primeiro descubro quem tem autoridade sobre o dado, não qual valor parece certo. Se ninguém tem, levo a escolha ao dono do negócio, corrijo a origem e concilio o passado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Khatri e Brown (2010), Designing data governance"
+url = "https://doi.org/10.1145/1629175.1629210"
+apoia = "Propõe uma estrutura para decidir a governança de dados, em um contexto de busca por uma versão única da verdade. DOI 10.1145/1629175.1629210."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Information Architecture: Customer Master Data Management (G21B)"
+url = "https://publications.opengroup.org/g21b"
+apoia = "A página trata dos dados de cliente como um ativo gerido por pessoas, processos e sistemas. O guia pede cadastro e não foi lido."
+[[fontes]]
+tipo = "autora"
+texto = "Fase C do TOGAF. Desenhe os dados e as aplicações para abrir contas em um dia útil"
+url = "https://dev.to/sophie-pyxis/fase-c-do-togaf-desenhe-os-dados-e-as-aplicacoes-para-abrir-contas-em-um-dia-util-5egp"
+apoia = "Os dados e as aplicações para abrir contas em um dia útil."
+
+[[visuais]]
+id = "listas"
+secao = "imagine"
+titulo = "Duas listas da mesma coisa, nenhuma da outra"
+como = "Ilustração. As duas pranchetas discordam. A terceira, tracejada, é a lista que todos supunham existir."
+alt = "Bola de futebol entre duas pranchetas com 11 e 9 nomes; ao lado, uma prancheta tracejada com interrogação"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="46" width="104" height="128" rx="8" fill="#f3ead2" stroke="#7a5a3c" stroke-width="3"/><rect x="50" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><rect x="148" y="46" width="104" height="128" rx="8" fill="#f3ead2" stroke="#7a5a3c" stroke-width="3"/><rect x="182" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><rect x="280" y="46" width="104" height="128" rx="8" fill="#17202c" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="8 6"/><rect x="314" y="36" width="36" height="18" rx="4" fill="#94a3b8"/><path d="M38 76h60" stroke="#b7a88a" stroke-width="4"/><path d="M38 90h60" stroke="#b7a88a" stroke-width="4"/><path d="M170 76h60" stroke="#b7a88a" stroke-width="4"/><path d="M170 90h60" stroke="#b7a88a" stroke-width="4"/><text x="68" y="144" font-size="40" text-anchor="middle" fill="#1d2630" font-weight="700">11</text><text x="200" y="144" font-size="40" text-anchor="middle" fill="#1d2630" font-weight="700">9</text><text x="332" y="132" font-size="48" text-anchor="middle" fill="#fb8b8b" font-weight="700">?</text><text x="68" y="200" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">capitã</text><text x="200" y="200" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">goleiro</text><text x="332" y="200" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">alergias</text><g class="move"><circle cx="134" cy="184" r="13" fill="#e6edf3"/><path d="M134 176l7 5-3 8h-8l-3-8z" fill="#0f1419"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="1.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "matriz"
+secao = "linhas"
+titulo = "Leia por dado: uma linha deve ter um C só"
+como = "Matriz. Linhas são dados, colunas são sistemas. C cria, L lê. Em vermelho, a linha sem criador e a linha com dois."
+alt = "Matriz de cinco dados por três sistemas; regra usada não tem criador e status tem dois"
+svg = '''
+<svg viewBox="0 0 400 276" font-family="system-ui"><rect width="400" height="276" fill="#0f1419"/><text x="178" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Canal</text><text x="262" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Análise</text><text x="346" y="40" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Central</text><text x="14" y="80" font-size="16" text-anchor="start" fill="#e6edf3">pedido</text><rect x="140" y="56" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="178" y="79" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="224" y="56" width="76" height="34" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="262" y="79" font-size="17" text-anchor="middle" fill="#e6edf3">L</text><rect x="308" y="56" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="122" font-size="16" text-anchor="start" fill="#e6edf3">evidência</text><rect x="140" y="98" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="98" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="262" y="121" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="308" y="98" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="164" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">regra usada</text><rect x="140" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="308" y="140" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><text x="14" y="206" font-size="16" text-anchor="start" fill="#e6edf3">conta</text><rect x="140" y="182" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="224" y="182" width="76" height="34" rx="6" fill="#121a24" stroke="#2c3846" stroke-width="2"/><rect x="308" y="182" width="76" height="34" rx="6" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="346" y="205" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><text x="14" y="248" font-size="16" text-anchor="start" fill="#fb8b8b" font-weight="700">status</text><rect x="140" y="224" width="76" height="34" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="178" y="247" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text><rect x="224" y="224" width="76" height="34" rx="6" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="262" y="247" font-size="17" text-anchor="middle" fill="#e6edf3">L</text><rect x="308" y="224" width="76" height="34" rx="6" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="346" y="247" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">C</text></svg>
+'''
+[[visuais]]
+id = "status"
+secao = "quebre"
+titulo = "Só a confirmação do dono tira a conta de pendente"
+como = "Estados. As duas setas são decisões do sistema central. O canal só mostra onde a conta está."
+alt = "Pendente vai para ativa se o central confirma, ou para recusada se o central recusa"
+spec = '''
+{"type": "state", "title": "", "represents": "o status da conta", "states": [{"id": "p", "label": "Pendente", "col": 0, "row": 0, "initial": true}, {"id": "a", "label": "Ativa", "col": 1, "row": 0, "final": true}, {"id": "r", "label": "Recusada", "col": 0, "row": 1, "final": true}], "transitions": [{"from": "p", "to": "a", "label": "confirma"}, {"from": "p", "to": "r", "label": "recusa"}]}
+'''

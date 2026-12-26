@@ -41,6 +41,10 @@ O texto fica em `conteudo/aulas` (português) e `conteudo/aulas-en` (inglês). O
 
 Cada aula cita ao menos um artigo científico, uma tese ou uma norma, com DOI quando existe, e mostra o que a fonte apoia. Documentação oficial e artigos técnicos completam. Wikipédia e fóruns não entram, e um teste confere isso.
 
+## Leitura complementar
+
+O curso leva a [100 artigos de Sophie Pyxis](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/leituras.html), publicados no DEV Community. Cada aula mostra os que aprofundam o assunto dela. A leitura é opcional.
+
 ## As aulas originais
 
 As quatro aulas em notebook do TransDevs continuam em [`originais`](originais), com exercícios e soluções.

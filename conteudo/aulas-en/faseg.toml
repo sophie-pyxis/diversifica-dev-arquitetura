@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In Phase G, architecture goes along with the build. Compliance means showing that what goes live meets what was agreed, with evidence tied to a requirement, a version and a result. \"It is done\" is an opinion; evidence is something another person can repeat."
+imagine = """
+Every fire extinguisher has a label: the inspection date, the expiry date and the number of that cylinder. The label from the corridor below does not count for the one above. Nor does last year's.
+
+An extinguisher with no label may well work. The trouble is that you would only find out in the middle of a fire.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, is about to put version 2.4 of the new account opening live. Four requirements were agreed beforehand. Each piece of evidence holds the version tested and the result.
+
+The program looks at each requirement and gives its state.
+"""
+codigo = '''
+version = "2.4"
+evidence = {
+    "only the core confirms the account": ("2.4", "passed"),
+    "resending creates no double account": ("2.3", "passed"),
+    "the rule used is recorded": ("2.4", "failed"),
+    "new entries can be paused": None,
+}
+for requirement, proof in evidence.items():
+    if proof is None:
+        state = "no evidence"
+    elif proof[0] != version:
+        state = f"evidence from version {proof[0]}"
+    elif proof[1] != "passed":
+        state = "non-compliant"
+    else:
+        state = "compliant"
+    print(f"{requirement}: {state}")
+'''
+pergunta = "How many of the four requirements are compliant for version 2.4: one, two or three?"
+resposta = "One. The resend test passed, but on another version. The recorded rule failed. And nobody tested the pause. These are three different problems, with three different answers."
+
+[rodar]
+intro = "See which branch each requirement falls into. Only the last branch gives \"compliant\"."
+
+[[linhas]]
+n = 1
+faz = "Holds the version going live."
+porque = "The evidence must be about this one, not one like it."
+[[linhas]]
+n = 2
+faz = "Opens the evidence by requirement."
+porque = "The requirement comes first. That way, whatever has no proof shows up too."
+[[linhas]]
+n = 3
+faz = "Status: tested on 2.4 and passed."
+porque = "This is the case you want to see."
+[[linhas]]
+n = 4
+faz = "Resending: passed on 2.3."
+porque = "Something changed between versions, and the proof did not keep up."
+[[linhas]]
+n = 5
+faz = "Recorded rule: failed on 2.4."
+porque = "A failure is good information: it arrived before the customer did."
+[[linhas]]
+n = 6
+faz = "Pausing: no proof."
+porque = "`None` says \"nobody looked\", which is different from \"failed\"."
+[[linhas]]
+n = 8
+faz = "Goes through each requirement."
+porque = "They all face the same questions."
+[[linhas]]
+n = 9
+faz = "Asks whether proof exists."
+porque = "It comes first because the other questions depend on it."
+[[linhas]]
+n = 10
+faz = "Marks the absence."
+porque = "The answer is to schedule the test."
+[[linhas]]
+n = 11
+faz = "Compares the proof's version with the one going live."
+porque = "This is where old evidence is caught."
+[[linhas]]
+n = 12
+faz = "Says which version the proof belongs to."
+porque = "The answer is to repeat the test."
+[[linhas]]
+n = 13
+faz = "Asks whether the result was bad."
+porque = "Only now is the result worth looking at."
+[[linhas]]
+n = 14
+faz = "Marks the breach."
+porque = "The answer is to fix it or ask for an exception with an end date."
+[[linhas]]
+n = 15
+faz = "What is left has proof, on the right version, with a good result."
+porque = "Compliance is what remains after the three questions."
+[[linhas]]
+n = 16
+faz = "Marks it as compliant."
+porque = "It holds for this version, not for ever."
+[[linhas]]
+n = 17
+faz = "Shows the state."
+porque = "The team leaves with the next action for each line."
+
+[arquitetura]
+decisao = "The bank releases the version only with one piece of evidence per requirement, from that same version. Whatever fails may go ahead under an exception: written, with an owner, a cap on cases and an end date. The price is repeating tests for every version."
+validade = """
+Review the rule if one of these conditions appears:
+
+**The tests are manual and the versions daily.** Checking becomes a queue. Automate the repeated ones and save people for judgement.
+
+**Exceptions pile up.** Several on the same requirement show that it, or the design, is wrong.
+
+**The change touches no agreed requirement.** Correcting a word on the screen calls for no architecture review. It would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "Evidence per version, with dated exceptions"
+ganha = "An auditor can repeat the test."
+custa = "Tests to redo and exceptions to follow up."
+motivo = "Chosen: the promise involves money and identity."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single review at the end"
+ganha = "One meeting instead of several."
+custa = "The deviation appears with everything built."
+motivo = "Turned down: fixing late costs more."
+[[arquitetura.opcoes]]
+nome = "The team's word"
+ganha = "No delay."
+custa = "Nobody outside can check."
+motivo = "Turned down: two of the four lines would be wrong."
+
+[quebre]
+intro = "**Approved because nobody looked.** The compliance test uses `all`: did everything pass? A fault in the test system left the list of results empty."
+codigo = '''
+results = []
+if all(result == "passed" for result in results):
+    print("Compliant. Ready to go live.")
+'''
+ler = "Zero tests, and the screen approves. `all` looks for an item that breaks the rule; in an empty list there is none, so it answers `True`. The same happens in a meeting where nobody raises a problem because nobody tested."
+conserto = '''
+requirements = ["status", "resend", "rule", "pause"]
+results = {}
+missing = [r for r in requirements if r not in results]
+if missing:
+    print(f"No evidence: {', '.join(missing)}. Do not release.")
+elif all(result == "passed" for result in results.values()):
+    print("Compliant. Ready to go live.")
+'''
+porque = "The check now starts from what was agreed and asks for each item. Silence no longer counts as approval."
+
+[agora]
+pedido = "The bank opened three exceptions, with end dates: 10 December 2026, 26 December 2026 and 31 January 2027. The review is on 26 December 2026. Show which have expired and how many days the others have left."
+dica = "Use `date(year, month, day)` from the `datetime` module. The difference between dates has `.days`."
+solucao = '''
+from datetime import date
+review = date(2026, 12, 26)
+exceptions = {
+    "manual reconciliation": date(2026, 12, 10),
+    "resend test": date(2026, 12, 26),
+    "rule in a spreadsheet": date(2027, 1, 31),
+}
+for name, end in exceptions.items():
+    days = (end - review).days
+    print(f"{name}: {'EXPIRED ' + str(-days) + ' days ago' if days < 0 else str(days) + ' days left'}")
+'''
+explica = "The first expired 16 days ago and is still running, with no authorisation. The second ends today. An exception with no date becomes a new rule nobody approved. The program warns; renewing, fixing or stopping is up to whoever answers for the risk."
+
+[lembrar]
+resumo = "Compliant means a requirement with evidence from the right version and a good result; the rest has a name, an owner and a deadline."
+[[lembrar.perguntas]]
+p = "Is no evidence the same as non-compliant?"
+r = "No. In the first case nobody knows; in the second, it is known to have failed. The first calls for a test and the second for a fix."
+[[lembrar.perguntas]]
+p = "What does an exception need?"
+r = "A reason, an owner, a scope, an end date and the condition that closes it."
+[[lembrar.perguntas]]
+p = "In an interview: how do you govern without blocking teams?"
+r = "I agree the requirements beforehand, with the team in the room. I automate what repeats and have people review only what is costly to undo. The forum decides exceptions, not every version."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Foorthuis and others (2012), Compliance Assessments of Projects Adhering to Enterprise Architecture"
+url = "https://doi.org/10.4018/jdm.2012040103"
+apoia = "Proposes how to test whether projects comply with the architecture and concludes that objectivity cannot be taken for granted; making the rules testable helps. DOI 10.4018/jdm.2012040103."
+[[fontes]]
+tipo = "cientifica"
+texto = "Boh and Yellin (2006), Using Enterprise Architecture Standards in Managing Information Technology"
+url = "https://doi.org/10.2753/mis0742-1222230307"
+apoia = "A survey of companies in which using architecture standards helped to manage IT resources better. DOI 10.2753/mis0742-1222230307."
+[[fontes]]
+tipo = "autora"
+texto = "Fase G do TOGAF. Governe a implementação com evidências que o banco possa examinar (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-g-do-togaf-governe-a-implementacao-com-evidencias-que-o-banco-possa-examinar-1j1e"
+apoia = "Governing the implementation with evidence, in the same case."
+
+[[visuais]]
+id = "extintor"
+secao = "imagine"
+titulo = "The label covers one cylinder, up to one date"
+como = "Illustration. On the left, a label for that very extinguisher, in date. In the middle, expired. On the right, none."
+alt = "Three extinguishers: one with a valid label, one with an expired label and one with no label"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g><rect x="34" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="56" y="44" width="20" height="20" fill="#94a3b8"/><path d="M42 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M80 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><g><rect x="168" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="190" y="44" width="20" height="20" fill="#94a3b8"/><path d="M176 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M214 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><g><rect x="302" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="324" y="44" width="20" height="20" fill="#94a3b8"/><path d="M310 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M348 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><rect x="42" y="100" width="48" height="48" rx="4" fill="#e6edf3"/><path d="M53 124l9 10 18-20" fill="none" stroke="#15803d" stroke-width="6"/><rect x="176" y="100" width="48" height="48" rx="4" fill="#e6edf3"/><path d="M188 112l24 24M212 112l-24 24" stroke="#b91c1c" stroke-width="6"/><rect x="310" y="100" width="48" height="48" rx="4" fill="none" stroke="#f3ead2" stroke-width="3" stroke-dasharray="6 5"/><text x="66" y="214" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">in date</text><text x="200" y="214" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">expired</text><text x="334" y="214" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">no proof</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Three questions, in this order"
+como = "Go down the questions. Each exit on the right calls for a different action."
+alt = "Is there proof, is it from this version, did it pass; the exits are test, repeat and fix"
+svg = '''
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><path d="M104 60L104.0 73.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 82L98.0 71.0L110.0 71.0z" fill="#a9bdd3"/><path d="M104 136L104.0 149.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 158L98.0 147.0L110.0 147.0z" fill="#a9bdd3"/><path d="M104 212L104.0 225.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 234L98.0 223.0L110.0 223.0z" fill="#a9bdd3"/><path d="M184 36L227.0 36.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 36L225.0 42.0L225.0 30.0z" fill="#fb8b8b"/><path d="M184 112L227.0 112.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 112L225.0 118.0L225.0 106.0z" fill="#fb8b8b"/><path d="M184 188L227.0 188.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 188L225.0 194.0L225.0 182.0z" fill="#fb8b8b"/><rect x="24" y="12" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Is there proof?</text><rect x="24" y="88" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="117.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">This version?</text><rect x="24" y="164" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="193.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Did it pass?</text><rect x="24" y="240" width="160" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="269.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Compliant</text><rect x="236" y="12" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Test it</text><rect x="236" y="88" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="117.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Repeat the test</text><rect x="236" y="164" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="193.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Fix it</text><text x="210" y="28" font-size="15" text-anchor="middle" fill="#e6edf3">no</text><text x="210" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">no</text><text x="210" y="180" font-size="15" text-anchor="middle" fill="#e6edf3">no</text><text x="118" y="76" font-size="15" text-anchor="start" fill="#e6edf3">yes</text><text x="118" y="152" font-size="15" text-anchor="start" fill="#e6edf3">yes</text><text x="118" y="228" font-size="15" text-anchor="start" fill="#e6edf3">yes</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M104 60V82M104 136V158M104 212V234"/></circle><text x="312" y="268" font-size="15" text-anchor="middle" fill="#a9b7c6">or dated exception</text></svg>
+'''
+[[visuais]]
+id = "placar"
+secao = "rodar"
+titulo = "One compliant line out of four"
+como = "Scoreboard for version 2.4. Read the four numbers together: they add up to the four requirements."
+alt = "One compliant, one with old proof, one non-compliant and one with no evidence"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="14" y="12" width="180" height="76" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="38" y="62" font-size="34" text-anchor="middle" fill="#34d399" font-weight="700">1</text><text x="60" y="57" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">compliant</text><rect x="206" y="12" width="180" height="76" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="230" y="62" font-size="34" text-anchor="middle" fill="#facc15" font-weight="700">1</text><text x="252" y="57" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">old proof</text><rect x="14" y="100" width="180" height="76" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="38" y="150" font-size="34" text-anchor="middle" fill="#fb8b8b" font-weight="700">1</text><text x="60" y="145" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">breach</text><rect x="206" y="100" width="180" height="76" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="230" y="150" font-size="34" text-anchor="middle" fill="#94a3b8" font-weight="700">1</text><text x="252" y="145" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">no evidence</text></svg>
+'''

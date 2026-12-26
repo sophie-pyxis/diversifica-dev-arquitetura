@@ -1,0 +1,226 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The Preliminary Phase gets the house in order before the first design: who decides what, by which principles, and with which version of the method. A decision that already knows where to go does not wait in the wrong queue."
+imagine = """
+In a block of flats, each person picks the colour of their own living room. The colour of the facade goes to the residents' meeting. Touching a beam needs whoever answers for the structure, even if every neighbour agrees.
+
+When this is written by the entrance, nobody calls a meeting about a living room, and nobody breaks a beam by vote.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, is about to change how it opens accounts. Before designing, it agrees on two **principles**, lasting rules that guide choices, and on who answers for each.
+
+The program reads the rules from top to bottom and sends each request to whoever can decide. Anything no rule reaches stays with the team itself.
+"""
+codigo = '''
+rules = [
+    ("control", "risk authority", "no account opens with a check pending"),
+    ("several teams", "architecture forum", "each piece of data has one official source"),
+]
+requests = {
+    "change the order of the fields": [],
+    "read the status from another system": ["several teams"],
+    "open the account and check later": ["several teams", "control"],
+}
+for request, tags in requests.items():
+    who, principle = "the team itself", "no principle touched"
+    for tag, role, text in rules:
+        if tag in tags:
+            who, principle = role, text
+            break
+    print(f"{request}: {who} ({principle})")
+'''
+pergunta = "Who decides on \"open the account and check later\": the team itself, the forum or the risk authority?"
+resposta = "The risk authority. The request also involves several teams, but the control rule comes first on the list and `break` ends the search."
+
+[rodar]
+intro = "Follow `who` for each request. It starts as the team and changes only if a rule applies."
+
+[[linhas]]
+n = 1
+faz = "Opens the rules, from the most serious to the least."
+porque = "The order of the list is a governance decision."
+[[linhas]]
+n = 2
+faz = "The control rule, with the role and the principle."
+porque = "Whoever answers for the risk decides on it, even when the forum agrees."
+[[linhas]]
+n = 3
+faz = "The rule for anything that crosses teams."
+porque = "A team cannot change on its own something that others use."
+[[linhas]]
+n = 5
+faz = "Opens the sample requests."
+porque = "Trying the rule on real cases shows whether it works."
+[[linhas]]
+n = 6
+faz = "A screen detail, with no tag."
+porque = "Most decisions should look like this."
+[[linhas]]
+n = 7
+faz = "A read that creates a dependency between teams."
+porque = "Two places reading the status may disagree."
+[[linhas]]
+n = 8
+faz = "A request that touches a mandatory control."
+porque = "Being in a hurry does not change who answers for the check."
+[[linhas]]
+n = 10
+faz = "Goes through the requests."
+porque = "The same route applies to all, whoever is asking."
+[[linhas]]
+n = 11
+faz = "Assumes the team decides."
+porque = "Autonomy is the default; escalating is the exception."
+[[linhas]]
+n = 12
+faz = "Reads each rule in order."
+porque = "The first one that applies wins."
+[[linhas]]
+n = 13
+faz = "Checks whether the request carries the rule's tag."
+porque = "Whoever asks must declare the tag honestly; the program cannot find it out alone."
+[[linhas]]
+n = 14
+faz = "Changes who decides and keeps the principle."
+porque = "The answer arrives with its reason."
+[[linhas]]
+n = 15
+faz = "Stops at the first rule that applied."
+porque = "Without this, a less serious rule could take the place of a more serious one."
+[[linhas]]
+n = 16
+faz = "Shows the request, who decides and why."
+porque = "This fits in a one-line record."
+
+[arquitetura]
+decisao = "The bank writes two principles and three levels of decision: team, architecture forum and risk authority. The existing forum takes the requests, with no new committee. The price is a week of agreement before the first design."
+validade = """
+Review the choice if one of these conditions appears:
+
+**Nearly everything goes up to the forum.** The tags are too broad, and the delegation exists only on paper.
+
+**A principle never changes a decision.** If nobody could disagree with it, it gives no guidance. Rewrite it or delete it.
+
+**There is only one team.** With six people in the same room, a five-line agreement is enough. Setting up this whole phase would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "Three levels, with principles"
+ganha = "Each request has a destination and a reason."
+custa = "A week of preparation and rules to maintain."
+motivo = "Chosen: the change crosses channel, checks, operations and risk."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "The forum decides it all"
+ganha = "A single view of the decisions."
+custa = "A queue, with screen details competing against risks for time."
+motivo = "Turned down: most requests fit within the team."
+[[arquitetura.opcoes]]
+nome = "Each team decides for itself"
+ganha = "Speed at the start."
+custa = "Two owners for the same status, and a control bypassed."
+motivo = "Turned down: nobody would answer for the whole."
+
+[quebre]
+intro = "**The order swapped.** Someone reorders the list to put the most common cases first, so that it reads faster. The forum moves to the top."
+codigo = '''
+rules = [
+    ("several teams", "architecture forum"),
+    ("control", "risk authority"),
+]
+tags = ["several teams", "control"]
+for tag, role in rules:
+    if tag in tags:
+        print(f"Open the account and check later: decided by {role}")
+        break
+'''
+ler = "There is no error message. The forum receives a control decision and may approve it without the risk authority knowing. The rule was there; its order, which was part of the rule, was lost."
+conserto = '''
+rules = [
+    ("several teams", "architecture forum", 1),
+    ("control", "risk authority", 2),
+]
+tags = ["several teams", "control"]
+apply = [rule for rule in rules if rule[0] in tags]
+decides = max(apply, key=lambda rule: rule[2])
+print(f"Open the account and check later: decided by {decides[1]}")
+print(f"Also tell: {', '.join(r[1] for r in apply if r is not decides)}")
+'''
+porque = "The weight is now written in the rule, so reordering the list does not change the result. The forum is still told, because the decision also affects the design."
+
+[agora]
+pedido = "The forum decides 2 requests a week. Ten requests have arrived: 7 belong to a team, 2 cross teams and 1 touches a control. Work out how many weeks the forum's last request waits if they all go up, and if only those that cross teams go up."
+dica = "Divide the forum's requests by 2 and round up with `math.ceil`."
+solucao = '''
+import math
+requests = {"team": 7, "forum": 2, "risk": 1}
+per_week = 2
+all_up = math.ceil(sum(requests.values()) / per_week)
+delegated = math.ceil(requests["forum"] / per_week)
+print(f"All to the forum: {all_up} weeks")
+print(f"With delegation: {delegated} week")
+print(f"Decided without the forum's queue: {requests['team'] + requests['risk']}")
+'''
+explica = "It is 5 weeks against 1. The risk authority has a queue too, which the model does not show. And delegating assumes the team knows the principles."
+
+[lembrar]
+resumo = "Before designing, agree on who decides and by which principles, and leave with the team whatever does not touch others."
+[[lembrar.perguntas]]
+p = "What does a useful principle have beyond its statement?"
+r = "The rationale and the implication: what changes in someone's work because of it."
+[[lembrar.perguntas]]
+p = "Why does the risk authority come before the forum?"
+r = "Because a mandatory control is not decided for the convenience of the design. The forum assesses the effect on teams."
+[[lembrar.perguntas]]
+p = "In an interview: what do you do before the first diagram?"
+r = "I find out who funds, who decides and who can veto. I test that with three real requests. If two come back with owners nobody expected, it is not yet time to draw."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Haki and Legner (2021), The Mechanics of Enterprise Architecture Principles"
+url = "https://doi.org/10.17705/1jais.00696"
+apoia = "Studies architecture principles through a review, an expert study and three cases, because little had been explained about how to make them effective. DOI 10.17705/1jais.00696."
+[[fontes]]
+tipo = "cientifica"
+texto = "Winter and Schelp (2008), Enterprise architecture governance: the need for a business-to-IT approach"
+url = "https://doi.org/10.1145/1363686.1363820"
+apoia = "Clear governance is needed to keep architecture outputs consistent and timely, anchored in both IT and the business. DOI 10.1145/1363686.1363820."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group, The TOGAF Leader's Guide to Establishing and Evolving an EA Capability (G184)"
+url = "https://publications.opengroup.org/g184"
+apoia = "The page presents the guide for those leading the set-up of an architecture practice. The guide asks for registration and was not read."
+[[fontes]]
+tipo = "autora"
+texto = "Fase Preliminar do TOGAF. Quem pode decidir quando arquitetura, operação e risco se encontram? (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-preliminar-do-togaf-quem-pode-decidir-quando-arquitetura-operacao-e-risco-se-encontram-1k94"
+apoia = "Who decides when architecture, operations and risk meet, in the same case."
+
+[[visuais]]
+id = "predio"
+secao = "imagine"
+titulo = "The wider the reach, the higher the decision"
+como = "Illustration. The living room is up to the resident; the facade, to the meeting; the beam, to whoever answers for the structure."
+alt = "A block of flats with one coloured window, the facade outlined and a red beam, each linked to who decides"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="24" y="34" width="150" height="206" fill="#2a3139" stroke="#facc15" stroke-width="4"/><rect x="40" y="50" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="86" y="50" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="132" y="50" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="40" y="102" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="86" y="102" width="30" height="32" fill="#34d399" stroke="#94a3b8" stroke-width="2"/><rect x="132" y="102" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="40" y="154" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="86" y="154" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="132" y="154" width="30" height="32" fill="#1b2f4a" stroke="#94a3b8" stroke-width="2"/><rect x="24" y="204" width="150" height="12" fill="#fb8b8b"/><g stroke-width="2.5" fill="none"><path d="M174 50H214" stroke="#facc15"/><path d="M118 118H214" stroke="#34d399"/><path d="M174 210H214" stroke="#fb8b8b"/></g><rect x="214" y="24" width="174" height="52" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="301.0" y="45.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Facade</text><text x="301.0" y="65.5" font-size="15" text-anchor="middle" fill="#b9c5d2">residents' meeting</text><rect x="214" y="92" width="174" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="301.0" y="113.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Living room</text><text x="301.0" y="133.5" font-size="15" text-anchor="middle" fill="#b9c5d2">the resident</text><rect x="214" y="184" width="174" height="52" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="301.0" y="205.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Beam</text><text x="301.0" y="225.5" font-size="15" text-anchor="middle" fill="#b9c5d2">structural engineer</text></svg>
+'''
+[[visuais]]
+id = "rota"
+secao = "linhas"
+titulo = "The first rule that applies decides the route"
+como = "Go down the questions. The first \"yes\" leads to who decides, on the right."
+alt = "Two questions in sequence: touches a control leads to risk; crosses teams leads to the forum; neither stays with the team"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M106 72L106.0 95.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M106 104L100.0 93.0L112.0 93.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M106 72L106 104"/></circle><path d="M106 160L106.0 183.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M106 192L100.0 181.0L112.0 181.0z" fill="#a9bdd3"/><path d="M190 44L229.0 44.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M238 44L227.0 50.0L227.0 38.0z" fill="#fb8b8b"/><path d="M190 132L229.0 132.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M238 132L227.0 138.0L227.0 126.0z" fill="#facc15"/><rect x="22" y="16" width="168" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="106.0" y="49.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Touches a control?</text><rect x="22" y="104" width="168" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="106.0" y="137.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Crosses teams?</text><rect x="22" y="192" width="168" height="56" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="106.0" y="225.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">The team decides</text><rect x="238" y="16" width="150" height="56" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="313.0" y="39.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Risk</text><text x="313.0" y="59.5" font-size="15" text-anchor="middle" fill="#b9c5d2">authority</text><rect x="238" y="104" width="150" height="56" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="313.0" y="127.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Forum</text><text x="313.0" y="147.5" font-size="15" text-anchor="middle" fill="#b9c5d2">of architecture</text><text x="214" y="34" font-size="15" text-anchor="middle" fill="#e6edf3">yes</text><text x="214" y="122" font-size="15" text-anchor="middle" fill="#e6edf3">yes</text><text x="128" y="94" font-size="15" text-anchor="start" fill="#e6edf3">no</text><text x="128" y="182" font-size="15" text-anchor="start" fill="#e6edf3">no</text></svg>
+'''
+[[visuais]]
+id = "fila"
+secao = "agora"
+titulo = "Delegating shrinks the forum's queue"
+como = "Bars. Height is the number of weeks until the forum answers the last request."
+alt = "Two bars: 5 weeks if everything goes to the forum and 1 week with delegation"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "weeks waiting for the forum", "x": ["All go up", "Delegated"], "series": [{"name": "Weeks", "values": [5, 1]}]}
+'''

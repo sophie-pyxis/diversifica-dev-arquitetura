@@ -1,0 +1,215 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Phase E gathers the gaps found in phases B, C and D into **work packages** that fit into one delivery. Dependencies decide which orders are possible. Value decides where to stop, so that each in-between state is already useful to someone."
+imagine = """
+A family renovates its house while living in it. Nobody takes out the cooker, the shower and the roof in the same week. The plumbing comes first, because the sink depends on it. Then the whole kitchen, so that they can cook there again.
+
+Between one stage and the next, the house has to work. Half a kitchen and half a bathroom take the same effort and leave nowhere to wash up.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, reached Phase E with four gaps in account opening. The team built one package for each and noted what each package depends on.
+
+The program forms waves: each wave takes the packages whose dependencies have already been delivered.
+"""
+codigo = '''
+packages = {
+    "status with one owner": [],
+    "immediate hand-over": ["status with one owner"],
+    "exceptions queue": [],
+    "measured pilot": ["immediate hand-over", "exceptions queue"],
+}
+delivered = []
+wave = 1
+while len(delivered) < len(packages):
+    ready = [
+        package for package, depends in packages.items()
+        if package not in delivered and all(d in delivered for d in depends)
+    ]
+    print(f"Wave {wave}: {', '.join(ready)}")
+    delivered += ready
+    wave += 1
+'''
+pergunta = "Which wave does the measured pilot join: 1, 2 or 3?"
+resposta = "Wave 3. It waits for the immediate hand-over, which waits for the status with one owner. The exceptions queue depends on nothing and can go ahead in the first wave."
+
+[rodar]
+intro = "Watch `delivered` grow. A package appears in `ready` only when everything it depends on is already there."
+
+[[linhas]]
+n = 1
+faz = "Opens the packages with their dependencies."
+porque = "A package joins gaps that only make sense when solved together."
+[[linhas]]
+n = 2
+faz = "Status with one owner: depends on nothing."
+porque = "It closes the data gap found in Phase C."
+[[linhas]]
+n = 3
+faz = "Immediate hand-over: depends on the status."
+porque = "Passing on quickly a status nobody trusts only spreads the mistake."
+[[linhas]]
+n = 4
+faz = "Exceptions queue: independent."
+porque = "It is operations work and can start early."
+[[linhas]]
+n = 5
+faz = "Pilot: depends on the hand-over and the queue."
+porque = "Without the queue, the hard cases would jam the pilot."
+[[linhas]]
+n = 7
+faz = "Starts with nothing delivered."
+porque = "The list holds the state of the change."
+[[linhas]]
+n = 8
+faz = "Starts at wave 1."
+porque = "A wave is a group of packages that can move together."
+[[linhas]]
+n = 9
+faz = "Repeats while packages are missing."
+porque = "If the dependencies form a circle, this loop never ends. The next part deals with that."
+[[linhas]]
+n = 10
+faz = "Opens the list of ready packages."
+porque = "It is rebuilt for each wave."
+[[linhas]]
+n = 11
+faz = "Reads each package with what it needs."
+porque = "The dependency was written by someone who knows the work."
+[[linhas]]
+n = 12
+faz = "Picks the ones still missing whose needs are met."
+porque = "`all` of an empty list is true, so a package with no dependencies goes straight in."
+[[linhas]]
+n = 14
+faz = "Shows the wave."
+porque = "You can already ask what value it delivers."
+[[linhas]]
+n = 15
+faz = "Marks them as delivered."
+porque = "This frees the next wave."
+[[linhas]]
+n = 16
+faz = "Moves to the next wave."
+porque = "The number helps the conversation; dates and money come in Phase F."
+
+[arquitetura]
+decisao = "The bank groups the gaps into four packages and stops at an in-between state with the pilot: up to 40 requests a day on the new path, with staff covering the exceptions. The price is running two paths at once."
+validade = """
+Review the grouping if one of these conditions appears:
+
+**A package cannot be used on its own.** The cut separated things that only work together.
+
+**A dependency changes.** If the core system's supplier is late, the order needs another route.
+
+**There are two or three small gaps.** A task list with owners is enough; building waves would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "Packages by usable result"
+ganha = "Each stop already serves a group of people."
+custa = "Two paths in operation for some months."
+motivo = "Chosen: the bank learns from 40 requests a day."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One project per gap"
+ganha = "A clear owner in each area."
+custa = "Four finished deliveries and no faster account."
+motivo = "Turned down: the customer only notices the whole."
+[[arquitetura.opcoes]]
+nome = "All in one delivery"
+ganha = "No paths running side by side."
+custa = "No learning before the end."
+motivo = "Turned down: the exceptions queue has never been tested."
+
+[quebre]
+intro = "**The circular dependency.** The pilot team wants the new status before starting. The status team wants to see the pilot before changing it. Each request, on its own, sounds reasonable."
+codigo = '''
+from graphlib import TopologicalSorter
+depends = {
+    "status with one owner": ["measured pilot"],
+    "immediate hand-over": ["status with one owner"],
+    "measured pilot": ["immediate hand-over"],
+}
+print(list(TopologicalSorter(depends).static_order()))
+'''
+ler = "`CycleError: nodes are in a cycle` warns that there is a circle, and the list shows who is in it. `graphlib` comes with Python and orders items by dependency. No order is possible here: each package waits for another."
+conserto = '''
+from graphlib import TopologicalSorter
+depends = {
+    "status trial with 10 cases": [],
+    "status with one owner": ["status trial with 10 cases"],
+    "immediate hand-over": ["status with one owner"],
+    "measured pilot": ["immediate hand-over"],
+}
+for position, package in enumerate(TopologicalSorter(depends).static_order(), 1):
+    print(position, package)
+'''
+porque = "The circle opens when one of the requests is split. The status team did not need the whole pilot; it wanted to see some cases. A trial with ten is enough."
+
+[agora]
+pedido = "Each in-between state sends a share of requests down the new path: 0%, 20%, 60% and 100%. The old path meets the deadline in 20% of cases; the new one in 90%. Work out the share on time in each state."
+dica = "Add each path's share multiplied by its percentage."
+solucao = '''
+old, new = 0.20, 0.90
+for share in [0, 0.2, 0.6, 1]:
+    on_time = share * new + (1 - share) * old
+    print(f"{share:.0%} on the new path: {on_time:.0%} on time")
+'''
+explica = "With 20% of requests, the overall figure rises only from 20% to 34%. Tell leadership beforehand, so that the first state does not look like a failure. The sum assumes the new path keeps its 90% as volume grows, and that is what the pilot has to prove."
+
+[lembrar]
+resumo = "Group gaps by a result someone can use, respect the dependencies, and stop at states that work."
+[[lembrar.perguntas]]
+p = "What is a transition architecture?"
+r = "An in-between state from today to the target that works and delivers value until the next part arrives."
+[[lembrar.perguntas]]
+p = "Why not one project per gap?"
+r = "Because several gaps may be faces of the same problem. Solving one without the other changes nothing for the person waiting."
+[[lembrar.perguntas]]
+p = "In an interview: what goes first, the least difficult or the most valuable?"
+r = "Whatever the dependencies allow, and among those, what teaches the most for the least. I show the stop that already serves someone and say what I left for later."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Buckl and others (2009), Visual Roadmaps for Managed Enterprise Architecture Evolution"
+url = "https://doi.org/10.1109/snpd.2009.99"
+apoia = "Architecture plans tend to leave out projects, which are what carries out the change. The paper proposes a visual roadmap that includes them. DOI 10.1109/snpd.2009.99."
+[[fontes]]
+tipo = "autora"
+texto = "Fase E do TOGAF. Escolha um caminho que o banco consiga colocar em operação (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-e-do-togaf-escolha-um-caminho-que-o-banco-consiga-colocar-em-operacao-27ja"
+apoia = "Packages, the first transition and expansion criteria in the same case."
+[[fontes]]
+tipo = "autora"
+texto = "Arquiteturas de Transição no TOGAF. Calcule quanto custa operar os dois caminhos (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c"
+apoia = "What it costs to run both paths during the transition."
+
+[[visuais]]
+id = "reforma"
+secao = "imagine"
+titulo = "Each stop leaves the house working"
+como = "Illustration. Green: room finished and in use. Yellow: under way. The pipe comes before the sink."
+alt = "A house in cross-section with a finished kitchen, a bathroom under way and a bedroom in use; a pipe links kitchen and bathroom"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M40 96L200 22L360 96z" fill="#7f2d3a"/><rect x="50" y="98" width="145" height="66" rx="0" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="122.5" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Bedroom</text><text x="122.5" y="146.5" font-size="15" text-anchor="middle" fill="#b9c5d2">in use</text><rect x="205" y="98" width="145" height="66" rx="0" fill="#3a3216" stroke="#facc15" stroke-width="2" stroke-dasharray="7 5"/><text x="277.5" y="126.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Bathroom</text><text x="277.5" y="146.5" font-size="15" text-anchor="middle" fill="#b9c5d2">under way</text><rect x="50" y="172" width="300" height="66" rx="0" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="200.0" y="200.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Kitchen</text><text x="200.0" y="220.5" font-size="15" text-anchor="middle" fill="#b9c5d2">finished and in use</text><path d="M368 238V130H350M368 206H350" fill="none" stroke="#6aaeff" stroke-width="8"/><circle class="pulso" r="4" fill="#e6edf3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M368 238V130H350"/></circle><text x="330" y="256" font-size="15" text-anchor="middle" fill="#6aaeff" font-weight="700">pipe first</text></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "linhas"
+titulo = "The arrow says who waits for whom"
+como = "Dependencies. Follow the arrows down. Whatever sits at the same height can move together."
+alt = "Status frees the hand-over in wave 2; hand-over and exceptions queue free the pilot in wave 3"
+svg = '''
+<svg viewBox="0 0 400 290" font-family="system-ui"><rect width="400" height="290" fill="#0f1419"/><path d="M132 72L132.0 103.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M132 112L126.0 101.0L138.0 101.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M132 72L132 112"/></circle><path d="M132 164L132.0 195.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M132 204L126.0 193.0L138.0 193.0z" fill="#a9bdd3"/><path d="M312 72L312 230L261.0 230.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M252 230L263.0 224.0L263.0 236.0z" fill="#a9bdd3"/><text x="28" y="48" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">1</text><text x="28" y="144" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">2</text><text x="28" y="236" font-size="22" text-anchor="middle" fill="#a9b7c6" font-weight="700">3</text><rect x="52" y="20" width="170" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="137.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Status</text><text x="137.0" y="61.5" font-size="15" text-anchor="middle" fill="#b9c5d2">with one owner</text><rect x="236" y="20" width="152" height="52" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="312.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Exceptions</text><text x="312.0" y="61.5" font-size="15" text-anchor="middle" fill="#b9c5d2">staffed queue</text><rect x="52" y="112" width="170" height="52" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="137.0" y="133.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Hand-over</text><text x="137.0" y="153.5" font-size="15" text-anchor="middle" fill="#b9c5d2">immediate</text><rect x="52" y="204" width="200" height="52" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="152.0" y="225.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Measured pilot</text><text x="152.0" y="245.5" font-size="15" text-anchor="middle" fill="#b9c5d2">40 requests a day</text><text x="200" y="280" font-size="15" text-anchor="middle" fill="#a9b7c6">on the left, the wave number</text></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "agora"
+titulo = "The overall figure improves little by little"
+como = "Staircase. Each step is a working state, with the share of requests on time."
+alt = "Four steps: 20% on time today, then 34%, 62% and 90%; the marker is on the second"
+spec = '''
+{"type": "staircase", "title": "", "represents": "requests on time in each state", "width": 640, "steps": [{"label": "20%"}, {"label": "34%"}, {"label": "62%"}, {"label": "90%"}], "markers": [{"at": 1, "label": "pilot"}]}
+'''

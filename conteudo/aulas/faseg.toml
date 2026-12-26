@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Na fase G, a arquitetura acompanha a construção. Conformidade é mostrar que o que vai ao ar cumpre o que foi combinado, com uma evidência ligada a um requisito, a uma versão e a um resultado. \"Está feito\" é uma opinião; evidência alguém consegue repetir."
+imagine = """
+Todo extintor de incêndio tem uma etiqueta: a data da inspeção, a validade e o número daquele cilindro. A etiqueta do corredor de baixo não vale para o de cima. A do ano passado também não.
+
+Um extintor sem etiqueta pode até funcionar. O problema é que você só descobriria no meio do incêndio.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, vai colocar no ar a versão 2.4 da nova abertura de contas. Quatro requisitos foram combinados antes. Cada evidência guarda a versão testada e o resultado.
+
+O programa olha requisito por requisito e diz o estado de cada um.
+"""
+codigo = '''
+versao = "2.4"
+evidencias = {
+    "só o central confirma a conta": ("2.4", "passou"),
+    "reenvio não cria conta em dobro": ("2.3", "passou"),
+    "regra usada fica gravada": ("2.4", "falhou"),
+    "dá para suspender entradas": None,
+}
+for requisito, prova in evidencias.items():
+    if prova is None:
+        estado = "sem evidência"
+    elif prova[0] != versao:
+        estado = f"evidência da versão {prova[0]}"
+    elif prova[1] != "passou":
+        estado = "não conforme"
+    else:
+        estado = "conforme"
+    print(f"{requisito}: {estado}")
+'''
+pergunta = "Quantos dos quatro requisitos estão conformes para a versão 2.4: um, dois ou três?"
+resposta = "Um. O teste de reenvio passou, mas em outra versão. A regra gravada falhou. E ninguém testou a suspensão. São três problemas diferentes, com três respostas diferentes."
+
+[rodar]
+intro = "Veja em qual ramo cada requisito cai. Só o último ramo dá \"conforme\"."
+
+[[linhas]]
+n = 1
+faz = "Guarda a versão que vai ao ar."
+porque = "A evidência precisa falar dela, não de uma parecida."
+[[linhas]]
+n = 2
+faz = "Abre as evidências por requisito."
+porque = "O requisito vem primeiro. Assim o que não tem prova também aparece."
+[[linhas]]
+n = 3
+faz = "Status: testado na 2.4 e passou."
+porque = "É o caso que se quer ver."
+[[linhas]]
+n = 4
+faz = "Reenvio: passou na 2.3."
+porque = "Algo mudou entre as versões, e a prova não acompanhou."
+[[linhas]]
+n = 5
+faz = "Regra gravada: falhou na 2.4."
+porque = "Falhar é informação boa: chegou antes do cliente."
+[[linhas]]
+n = 6
+faz = "Suspender: nenhuma prova."
+porque = "`None` diz \"ninguém olhou\", o que é diferente de \"falhou\"."
+[[linhas]]
+n = 8
+faz = "Percorre cada requisito."
+porque = "Todos passam pelas mesmas perguntas."
+[[linhas]]
+n = 9
+faz = "Pergunta se existe prova."
+porque = "Vem primeiro porque as outras perguntas dependem dela."
+[[linhas]]
+n = 10
+faz = "Marca a ausência."
+porque = "A resposta é marcar o teste."
+[[linhas]]
+n = 11
+faz = "Compara a versão da prova com a que vai ao ar."
+porque = "Aqui caem as evidências antigas."
+[[linhas]]
+n = 12
+faz = "Diz de que versão é a prova."
+porque = "A resposta é repetir o teste."
+[[linhas]]
+n = 13
+faz = "Pergunta se o resultado foi ruim."
+porque = "Só agora vale olhar o resultado."
+[[linhas]]
+n = 14
+faz = "Marca o descumprimento."
+porque = "A resposta é corrigir ou pedir uma exceção com prazo."
+[[linhas]]
+n = 15
+faz = "Sobra quem tem prova, da versão certa, com bom resultado."
+porque = "Conformidade é o que resta depois das três perguntas."
+[[linhas]]
+n = 16
+faz = "Marca como conforme."
+porque = "Vale para esta versão, não para sempre."
+[[linhas]]
+n = 17
+faz = "Mostra o estado."
+porque = "A equipe sai com a próxima ação de cada linha."
+
+[arquitetura]
+decisao = "O banco só libera a versão com uma evidência por requisito, da própria versão. O que falhar pode seguir com uma exceção: escrita, com responsável, limite de casos e data de fim. O preço é repetir testes a cada versão."
+validade = """
+Reveja a regra se uma destas condições aparecer:
+
+**Os testes forem manuais e as versões, diárias.** A conferência vira fila. Automatize os repetidos e guarde as pessoas para o julgamento.
+
+**As exceções se acumularem.** Várias no mesmo requisito mostram que ele, ou o desenho, está errado.
+
+**A mudança não tocar nenhum requisito combinado.** Corrigir uma palavra na tela não pede revisão de arquitetura. Seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Evidência por versão, com exceções datadas"
+ganha = "Quem audita consegue repetir o teste."
+custa = "Testes a refazer e exceções a acompanhar."
+motivo = "Escolhida: a promessa envolve dinheiro e identidade."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Revisão única no fim"
+ganha = "Uma reunião em vez de várias."
+custa = "O desvio aparece com tudo construído."
+motivo = "Recusada: corrigir tarde custa mais."
+[[arquitetura.opcoes]]
+nome = "Declaração da equipe"
+ganha = "Nenhum atraso."
+custa = "Ninguém de fora consegue conferir."
+motivo = "Recusada: duas das quatro linhas estariam erradas."
+
+[quebre]
+intro = "**Aprovado porque ninguém olhou.** O teste de conformidade usa `all`: tudo passou? Uma falha no sistema de testes deixou a lista de resultados vazia."
+codigo = '''
+resultados = []
+if all(resultado == "passou" for resultado in resultados):
+    print("Conforme. Pode ir ao ar.")
+'''
+ler = "Zero testes, e a tela aprova. `all` procura um item que descumpra a regra; em uma lista vazia não existe nenhum, então ela responde `True`. O mesmo acontece em uma reunião em que ninguém levanta problema porque ninguém testou."
+conserto = '''
+requisitos = ["status", "reenvio", "regra", "suspender"]
+resultados = {}
+faltam = [r for r in requisitos if r not in resultados]
+if faltam:
+    print(f"Sem evidência: {', '.join(faltam)}. Não liberar.")
+elif all(resultado == "passou" for resultado in resultados.values()):
+    print("Conforme. Pode ir ao ar.")
+'''
+porque = "A conferência agora parte do que foi combinado e cobra cada item. O silêncio deixou de contar como aprovação."
+
+[agora]
+pedido = "O banco abriu três exceções, com data de fim: 10 de dezembro de 2026, 26 de dezembro de 2026 e 31 de janeiro de 2027. A revisão é em 26 de dezembro de 2026. Mostre quais venceram e quantos dias restam às outras."
+dica = "Use `date(ano, mes, dia)` do módulo `datetime`. A diferença entre datas tem `.days`."
+solucao = '''
+from datetime import date
+revisao = date(2026, 12, 26)
+excecoes = {
+    "conciliação manual": date(2026, 12, 10),
+    "teste de reenvio": date(2026, 12, 26),
+    "regra em planilha": date(2027, 1, 31),
+}
+for nome, fim in excecoes.items():
+    dias = (fim - revisao).days
+    print(f"{nome}: {'VENCIDA há ' + str(-dias) if dias < 0 else 'restam ' + str(dias)} dias")
+'''
+explica = "A primeira venceu há 16 dias e continua valendo na prática, sem autorização. A segunda vence hoje. Exceção sem data vira regra nova que ninguém aprovou. O programa avisa; renovar, corrigir ou parar é decisão de quem responde pelo risco."
+
+[lembrar]
+resumo = "Conforme é o requisito com evidência da versão certa e bom resultado; o resto tem nome, dono e prazo."
+[[lembrar.perguntas]]
+p = "Sem evidência é o mesmo que não conforme?"
+r = "Não. No primeiro caso ninguém sabe; no segundo, sabe-se que falhou. O primeiro pede teste e o segundo, correção."
+[[lembrar.perguntas]]
+p = "O que uma exceção precisa ter?"
+r = "Motivo, responsável, alcance, data de fim e a condição que a encerra."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como governar sem travar as equipes?"
+r = "Combino os requisitos antes, com a equipe junto. Automatizo o que se repete e reviso com pessoas só o que é caro de desfazer. O fórum decide exceções, não cada versão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Foorthuis e outros (2012), Compliance Assessments of Projects Adhering to Enterprise Architecture"
+url = "https://doi.org/10.4018/jdm.2012040103"
+apoia = "Propõe como testar a conformidade de projetos com a arquitetura e conclui que a objetividade não é garantida; tornar as regras verificáveis ajuda. DOI 10.4018/jdm.2012040103."
+[[fontes]]
+tipo = "cientifica"
+texto = "Boh e Yellin (2006), Using Enterprise Architecture Standards in Managing Information Technology"
+url = "https://doi.org/10.2753/mis0742-1222230307"
+apoia = "Uma pesquisa com empresas em que o uso de padrões de arquitetura ajudou a gerir melhor os recursos de TI. DOI 10.2753/mis0742-1222230307."
+[[fontes]]
+tipo = "autora"
+texto = "Fase G do TOGAF. Governe a implementação com evidências que o banco possa examinar"
+url = "https://dev.to/sophie-pyxis/fase-g-do-togaf-governe-a-implementacao-com-evidencias-que-o-banco-possa-examinar-1j1e"
+apoia = "A governança da implementação com evidências, no mesmo caso."
+
+[[visuais]]
+id = "extintor"
+secao = "imagine"
+titulo = "A etiqueta vale para um cilindro e até uma data"
+como = "Ilustração. À esquerda, uma etiqueta do próprio extintor e em dia. No meio, vencida. À direita, nenhuma."
+alt = "Três extintores: um com etiqueta válida, um com etiqueta vencida e um sem etiqueta"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g><rect x="34" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="56" y="44" width="20" height="20" fill="#94a3b8"/><path d="M42 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M80 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><g><rect x="168" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="190" y="44" width="20" height="20" fill="#94a3b8"/><path d="M176 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M214 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><g><rect x="302" y="62" width="64" height="126" rx="18" fill="#c2384a"/><rect x="324" y="44" width="20" height="20" fill="#94a3b8"/><path d="M310 42h40l10-10" fill="none" stroke="#cbd5e1" stroke-width="6"/><path d="M348 52q32 6 28 60" fill="none" stroke="#64748b" stroke-width="6"/></g><rect x="42" y="100" width="48" height="48" rx="4" fill="#e6edf3"/><path d="M53 124l9 10 18-20" fill="none" stroke="#15803d" stroke-width="6"/><rect x="176" y="100" width="48" height="48" rx="4" fill="#e6edf3"/><path d="M188 112l24 24M212 112l-24 24" stroke="#b91c1c" stroke-width="6"/><rect x="310" y="100" width="48" height="48" rx="4" fill="none" stroke="#f3ead2" stroke-width="3" stroke-dasharray="6 5"/><text x="66" y="214" font-size="17" text-anchor="middle" fill="#34d399" font-weight="700">em dia</text><text x="200" y="214" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">vencida</text><text x="334" y="214" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">sem prova</text></svg>
+'''
+[[visuais]]
+id = "perguntas"
+secao = "linhas"
+titulo = "Três perguntas, nesta ordem"
+como = "Desça pelas perguntas. Cada saída à direita pede uma ação diferente."
+alt = "Existe prova, é desta versão, passou; as saídas são testar, repetir e corrigir"
+svg = '''
+<svg viewBox="0 0 400 310" font-family="system-ui"><rect width="400" height="310" fill="#0f1419"/><path d="M104 60L104.0 73.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 82L98.0 71.0L110.0 71.0z" fill="#a9bdd3"/><path d="M104 136L104.0 149.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 158L98.0 147.0L110.0 147.0z" fill="#a9bdd3"/><path d="M104 212L104.0 225.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 234L98.0 223.0L110.0 223.0z" fill="#a9bdd3"/><path d="M184 36L227.0 36.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 36L225.0 42.0L225.0 30.0z" fill="#fb8b8b"/><path d="M184 112L227.0 112.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 112L225.0 118.0L225.0 106.0z" fill="#fb8b8b"/><path d="M184 188L227.0 188.0" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M236 188L225.0 194.0L225.0 182.0z" fill="#fb8b8b"/><rect x="24" y="12" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Existe prova?</text><rect x="24" y="88" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="117.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Desta versão?</text><rect x="24" y="164" width="160" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="193.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Passou?</text><rect x="24" y="240" width="160" height="48" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="269.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Conforme</text><rect x="236" y="12" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="41.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Testar</text><rect x="236" y="88" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="117.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Repetir o teste</text><rect x="236" y="164" width="152" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="312.0" y="193.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Corrigir</text><text x="210" y="28" font-size="15" text-anchor="middle" fill="#e6edf3">não</text><text x="210" y="104" font-size="15" text-anchor="middle" fill="#e6edf3">não</text><text x="210" y="180" font-size="15" text-anchor="middle" fill="#e6edf3">não</text><text x="118" y="76" font-size="15" text-anchor="start" fill="#e6edf3">sim</text><text x="118" y="152" font-size="15" text-anchor="start" fill="#e6edf3">sim</text><text x="118" y="228" font-size="15" text-anchor="start" fill="#e6edf3">sim</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M104 60V82M104 136V158M104 212V234"/></circle><text x="312" y="268" font-size="15" text-anchor="middle" fill="#a9b7c6">ou exceção datada</text></svg>
+'''
+[[visuais]]
+id = "placar"
+secao = "rodar"
+titulo = "Uma linha conforme em quatro"
+como = "Placar da versão 2.4. Leia os quatro números juntos: a soma dá os quatro requisitos."
+alt = "Um conforme, um com prova antiga, um não conforme e um sem evidência"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="14" y="12" width="180" height="76" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="38" y="62" font-size="34" text-anchor="middle" fill="#34d399" font-weight="700">1</text><text x="60" y="57" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">conforme</text><rect x="206" y="12" width="180" height="76" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="230" y="62" font-size="34" text-anchor="middle" fill="#facc15" font-weight="700">1</text><text x="252" y="57" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">prova antiga</text><rect x="14" y="100" width="180" height="76" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="38" y="150" font-size="34" text-anchor="middle" fill="#fb8b8b" font-weight="700">1</text><text x="60" y="145" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">não conforme</text><rect x="206" y="100" width="180" height="76" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="230" y="150" font-size="34" text-anchor="middle" fill="#94a3b8" font-weight="700">1</text><text x="252" y="145" font-size="16" text-anchor="start" fill="#e6edf3" font-weight="700">sem evidência</text></svg>
+'''

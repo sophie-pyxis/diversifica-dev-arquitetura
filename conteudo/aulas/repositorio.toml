@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um repositório de arquitetura serve quando alguém pergunta \"qual decisão valia nesta data, para este caso?\" e recebe uma resposta só. Para isso, cada registro precisa de começo, fim, alcance e ligação com quem o substituiu."
+imagine = """
+No ponto de ônibus, três tabelas de horário estão coladas uma por cima da outra. A de cima é de hoje, mas não vale para o feriado. A do meio valia até março. Quem perdeu o ônibus em fevereiro e quer reclamar precisa da do meio.
+
+Arrancar as velhas deixa o ponto bonito e apaga a prova. Escrever "vale de, até" em cada uma resolve os dois casos.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, mudou de decisão sobre o que a tela mostra enquanto a conta não é confirmada. A D-19 substituiu a D-12 em 15 de março. O canal parceiro ganhou uma exceção de um mês, a E-03.
+
+O programa responde qual registro vale em uma data, para um canal. A exceção ganha da regra geral.
+"""
+codigo = '''
+registros = [
+    ("D-12", "mostrar aberta no envio", "2026-01-10", "2026-03-15", "todos"),
+    ("D-19", "mostrar pendente", "2026-03-15", "9999-12-31", "todos"),
+    ("E-03", "parceiro segue a D-12", "2026-03-15", "2026-04-15", "parceiro"),
+]
+def vigente(dia, canal):
+    valem = [r for r in registros if r[2] <= dia < r[3] and r[4] in ("todos", canal)]
+    return max(valem, key=lambda r: r[4] == canal)
+casos = [
+    ("2026-03-01", "aplicativo"), ("2026-04-02", "aplicativo"),
+    ("2026-04-02", "parceiro"), ("2026-04-20", "parceiro"),
+]
+for dia, canal in casos:
+    codigo, texto, *_ = vigente(dia, canal)
+    print(f"{dia} {canal}: {codigo}, {texto}")
+'''
+pergunta = "Qual registro vale para o parceiro em 20 de abril: D-12, D-19 ou E-03?"
+resposta = "D-19. A exceção acabou em 15 de abril e o parceiro voltou à regra geral. Em 2 de abril, a resposta era E-03. A mesma pergunta tem respostas diferentes conforme a data."
+
+[rodar]
+intro = "Compare as quatro linhas da tela: muda o dia ou muda o canal, e muda o registro."
+
+[[linhas]]
+n = 1
+faz = "Abre os registros."
+porque = "Cada um tem código, texto, começo, fim e alcance."
+[[linhas]]
+n = 2
+faz = "D-12, encerrada em 15 de março."
+porque = "Ela não foi apagada: explica o que valia antes."
+[[linhas]]
+n = 3
+faz = "D-19, sem fim previsto."
+porque = "A data distante quer dizer \"até alguém substituir\"."
+[[linhas]]
+n = 4
+faz = "E-03, uma exceção do parceiro."
+porque = "Alcance e fim pequenos impedem que ela vire regra."
+[[linhas]]
+n = 6
+faz = "Cria a busca por dia e canal."
+porque = "São os dois dados que toda investigação tem."
+[[linhas]]
+n = 7
+faz = "Separa os que valem no dia e alcançam o canal."
+porque = "Datas em ano-mês-dia se comparam como texto. O começo entra e o fim não, então nunca há dois donos no mesmo dia."
+[[linhas]]
+n = 8
+faz = "Prefere o registro específico do canal."
+porque = "`True` vale mais do que `False`, então a exceção vence."
+[[linhas]]
+n = 9
+faz = "Abre as perguntas de teste."
+porque = "Quatro casos conhecidos dizem se a busca é confiável."
+[[linhas]]
+n = 10
+faz = "Aplicativo, antes e depois da troca."
+porque = "Testar os dois lados da mudança pega erro de data."
+[[linhas]]
+n = 11
+faz = "Parceiro, durante e depois da exceção."
+porque = "O fim da exceção é a parte que mais se esquece."
+[[linhas]]
+n = 13
+faz = "Percorre os casos."
+porque = "Cada um vira uma consulta com data e canal."
+[[linhas]]
+n = 14
+faz = "Busca e separa o código do texto."
+porque = "`*_` guarda o resto, que não interessa aqui."
+[[linhas]]
+n = 15
+faz = "Mostra a resposta."
+porque = "O código leva ao registro completo, com o motivo."
+
+[arquitetura]
+decisao = "O banco mantém um índice com código, vigência, alcance e responsável, e o índice aponta para onde cada documento já mora. O preço é que aprovar uma decisão passa a incluir preencher a vigência."
+validade = """
+Reveja a escolha se uma destas condições aparecer:
+
+**Duas buscas derem respostas diferentes.** Alguém criou um segundo índice.
+
+**Ninguém consultar em três meses.** Ou as pessoas não acham o índice, ou ele não responde às perguntas delas.
+
+**Houver poucas decisões e uma equipe.** Uma pasta de registros junto do código já serve. Um repositório com áreas e papéis seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Índice com vigência, documentos onde estão"
+ganha = "Uma resposta por data, sem migração."
+custa = "Preencher vigência a cada aprovação."
+motivo = "Escolhida: os documentos já vivem em três ferramentas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma ferramenta única para tudo"
+ganha = "Tudo no mesmo lugar."
+custa = "Meses de carga e cópias que envelhecem."
+motivo = "Recusada agora: o problema é a data, não o lugar."
+[[arquitetura.opcoes]]
+nome = "Pasta compartilhada"
+ganha = "Começa hoje."
+custa = "\"Versão final 2\" ao lado de \"final mesmo\"."
+motivo = "Recusada: ninguém sabe qual vale."
+
+[quebre]
+intro = "**A mais nova explica o passado.** Um incidente aconteceu em 1º de março. Quem investiga pega a última decisão da lista."
+codigo = '''
+registros = [
+    ("D-12", "mostrar aberta no envio", "2026-01-10"),
+    ("D-19", "mostrar pendente", "2026-03-15"),
+]
+incidente = "2026-03-01"
+codigo, texto, _ = registros[-1]
+print(f"Incidente de {incidente}: a regra era {texto} ({codigo})")
+print("Conclusão: a equipe descumpriu a regra")
+'''
+ler = "A D-19 só começou a valer duas semanas depois do incidente. O programa acusa uma equipe de descumprir algo que não existia. A frase sai bem escrita, com código e tudo, e por isso convence."
+conserto = '''
+registros = [
+    ("D-12", "mostrar aberta no envio", "2026-01-10"),
+    ("D-19", "mostrar pendente", "2026-03-15"),
+]
+incidente = "2026-03-01"
+anteriores = [r for r in registros if r[2] <= incidente]
+codigo, texto, desde = max(anteriores, key=lambda r: r[2])
+print(f"Incidente de {incidente}: valia {codigo}, {texto}, desde {desde}")
+print("Conclusão: a equipe seguiu a regra da época")
+'''
+porque = "A busca pega a mais recente entre as que já valiam no dia. A data da decisão também não é suficiente sozinha: em um caso real, confira quando ela chegou ao sistema em produção."
+
+[agora]
+pedido = "Confira a saúde do repositório. Os períodos da regra geral são: 10 de janeiro a 1º de março, 15 de março a 1º de junho e 20 de maio a 1º de setembro. Ache os dias sem regra e os dias com duas."
+dica = "Compare o fim de um período com o começo do seguinte usando `date`."
+solucao = '''
+from datetime import date
+periodos = [
+    (date(2026, 1, 10), date(2026, 3, 1)),
+    (date(2026, 3, 15), date(2026, 6, 1)),
+    (date(2026, 5, 20), date(2026, 9, 1)),
+]
+for (_, fim), (comeco, _) in zip(periodos, periodos[1:]):
+    dias = (comeco - fim).days
+    if dias > 0:
+        print(f"Sem regra por {dias} dias a partir de {fim:%d/%m}")
+    elif dias < 0:
+        print(f"Duas regras por {-dias} dias a partir de {comeco:%d/%m}")
+'''
+explica = "Há 14 dias sem regra e 12 com duas. No buraco, cada equipe decidiu sozinha; na sobreposição, cada uma escolheu a que preferia. O programa acha as datas; quem aprovou é que diz qual valia."
+
+[lembrar]
+resumo = "Guarde o começo, o fim e o alcance de cada decisão, e pergunte sempre com uma data."
+[[lembrar.perguntas]]
+p = "Por que não apagar a decisão antiga?"
+r = "Porque ela explica o que foi feito enquanto valia: contratos, incidentes, números publicados."
+[[lembrar.perguntas]]
+p = "O que separar dentro do repositório?"
+r = "Pelo menos o que é obrigatório, o que é referência, o que existe hoje e o registro das decisões. Misturados, um exemplo passa por regra."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como saber se o repositório funciona?"
+r = "Dou três casos com data a uma pessoa de fora e meço quanto tempo ela leva para achar a regra, o motivo e a prova. Se ela precisar perguntar a alguém, ainda não funciona."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Capilla e outros (2007), Modeling and Documenting the Evolution of Architectural Design Decisions"
+url = "https://doi.org/10.1109/shark-adi.2007.9"
+apoia = "Manter e evoluir as decisões tomadas no passado é crítico para a evolução do sistema; o artigo trata de como registrá-las. DOI 10.1109/shark-adi.2007.9."
+[[fontes]]
+tipo = "cientifica"
+texto = "Farwick e outros (2011), Requirements for Automated Enterprise Architecture Model Maintenance"
+url = "https://doi.org/10.5220/0003429203250337"
+apoia = "Modelos de arquitetura corporativa crescem muito, e mantê-los à mão é difícil e demorado. DOI 10.5220/0003429203250337."
+[[fontes]]
+tipo = "autora"
+texto = "Architecture Repository no TOGAF. Encontre a decisão que vale para a versão em produção"
+url = "https://dev.to/sophie-pyxis/architecture-repository-no-togaf-encontre-a-decisao-que-vale-para-a-versao-em-producao-1k3m"
+apoia = "Como achar a decisão que vale para a versão em produção."
+[[fontes]]
+tipo = "autora"
+texto = "Conteúdo e repositório no TOGAF | Do requisito à evidência no banco"
+url = "https://dev.to/sophie-pyxis/conteudo-e-repositorio-no-togaf-do-requisito-a-evidencia-no-banco-5cl8"
+apoia = "Do requisito à evidência dentro do repositório."
+
+[[visuais]]
+id = "ponto"
+secao = "imagine"
+titulo = "Três tabelas, cada uma certa no seu período"
+como = "Ilustração. As tabelas estão empilhadas. A faixa com datas é o que permite escolher."
+alt = "Ponto de ônibus com três tabelas de horário sobrepostas, cada uma com uma faixa de validade, e um ônibus passando"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><path d="M0 226H400" stroke="#475569" stroke-width="8"/><path d="M40 20V226" stroke="#94a3b8" stroke-width="8"/><circle cx="40" cy="30" r="22" fill="#6aaeff"/><text x="40" y="37" font-size="18" text-anchor="middle" fill="#0f1419" font-weight="700">12</text><g><rect x="70" y="24" width="150" height="112" rx="4" fill="#cbbf9f" stroke="#7a5a3c" stroke-width="2"/><rect x="70" y="24" width="150" height="28" rx="4" fill="#94a3b8"/></g><text x="145" y="44" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">até 15/03</text><g><rect x="110" y="58" width="150" height="112" rx="4" fill="#e2d7b8" stroke="#7a5a3c" stroke-width="2"/><rect x="110" y="58" width="150" height="28" rx="4" fill="#facc15"/></g><text x="185" y="78" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">feriados</text><g><rect x="150" y="92" width="150" height="112" rx="4" fill="#f3ead2" stroke="#7a5a3c" stroke-width="2"/><rect x="150" y="92" width="150" height="28" rx="4" fill="#34d399"/></g><text x="225" y="112" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">desde 15/03</text><g stroke="#b7a88a" stroke-width="4"><path d="M166 138H282M166 156H282M166 174H250"/></g><g class="move"><rect x="312" y="170" width="78" height="44" rx="8" fill="#fb8b8b"/><g fill="#0f1419"><rect x="320" y="178" width="16" height="14"/><rect x="342" y="178" width="16" height="14"/><rect x="364" y="178" width="16" height="14"/></g><circle cx="330" cy="216" r="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><circle cx="372" cy="216" r="8" fill="#17202c" stroke="#94a3b8" stroke-width="3"/><animateTransform attributeName="transform" type="translate" values="0 0;-6 0;0 0" dur="2s" repeatCount="indefinite"/></g><text x="200" y="252" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">a pergunta precisa de uma data</text></svg>
+'''
+[[visuais]]
+id = "vigencia"
+secao = "rodar"
+titulo = "Corte na data e veja quem está embaixo da linha"
+como = "Linha do tempo. Cada faixa é um registro. A linha amarela é 2 de abril: ela cruza D-19 e a exceção E-03."
+alt = "D-12 vai de janeiro a 15 de março; D-19 começa em 15 de março e segue; E-03 vai de 15 de março a 15 de abril"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M240 40V206" stroke="#facc15" stroke-width="3" stroke-dasharray="7 4"/><path d="M10 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="45" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">jan</text><path d="M86 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="121" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">fev</text><path d="M162 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="197" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">mar</text><path d="M238 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="273" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">abr</text><path d="M314 38V46" stroke="#a9b7c6" stroke-width="2"/><text x="349" y="30" font-size="15" text-anchor="middle" fill="#a9b7c6">mai</text><rect x="32" y="48" width="165" height="38" rx="4" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="114" y="73" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D-12</text><rect x="197" y="98" width="195" height="38" rx="4" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="294" y="123" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D-19</text><rect x="197" y="148" width="76" height="38" rx="4" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="235" y="173" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">E-03</text><text x="240" y="228" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">2 de abril</text><text x="90" y="172" font-size="15" text-anchor="middle" fill="#a9b7c6">só o parceiro</text><text x="110" y="124" font-size="15" text-anchor="middle" fill="#a9b7c6">todos os canais</text></svg>
+'''
+[[visuais]]
+id = "areas"
+secao = "lembrar"
+titulo = "Quatro gavetas para não confundir exemplo com regra"
+como = "O índice leva a quatro gavetas. Cada uma responde a uma pergunta diferente. É um recorte da aula, não a lista do padrão."
+alt = "Um índice com datas acima de quatro caixas: regras, retrato atual, exemplos e decisões"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="100" y="12" width="200" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="200.0" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Índice com datas</text><path d="M150 58L111.5 83.1" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M104 88L109.9 77.0L116.5 87.0z" fill="#a9bdd3"/><path d="M250 58L288.5 83.1" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M296 88L283.5 87.0L290.1 77.0z" fill="#a9bdd3"/><rect x="14" y="88" width="180" height="62" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Regras</text><text x="104.0" y="134.5" font-size="15" text-anchor="middle" fill="#b9c5d2">o que é obrigatório</text><rect x="206" y="88" width="180" height="62" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="296.0" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Retrato atual</text><text x="296.0" y="134.5" font-size="15" text-anchor="middle" fill="#b9c5d2">o que existe hoje</text><rect x="14" y="168" width="180" height="62" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="104.0" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Exemplos</text><text x="104.0" y="214.5" font-size="15" text-anchor="middle" fill="#b9c5d2">para consultar</text><rect x="206" y="168" width="180" height="62" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="296.0" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Decisões</text><text x="296.0" y="214.5" font-size="15" text-anchor="middle" fill="#b9c5d2">com o histórico</text></svg>
+'''

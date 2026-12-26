@@ -275,12 +275,12 @@ def pagina_aula(
         "fontes": "<ul class='fontes'>" + "".join(
             f'<li><span class="rotulo">{t(f["tipo"])}</span>'
             f'<a href="{e(f["url"])}">{e(f["texto"])}</a><small>{linha_rica(f["apoia"])} '
-            f'{t("conferida", data=data(aula["conferido"]))}</small></li>' for f in aula["fontes"]
+            f'{t("conferida", data=data(aula["conferido"]))}</small></li>' for f in aula["fontes"] if f["tipo"] != "autora"
         )
         + (
             f'<li><span class="rotulo">{t("base")}</span>{t("manual", secoes=e(", ".join(ficha.secoes)))}</li>'
             if ficha.secoes else ""
-        ) + "</ul>",
+        ) + "</ul>" + leituras(ficha, aula["fontes"]),
     }  # fmt: skip
     if aula.get("lab"):
         corpo["agora"] = laboratorio(aula) + corpo["agora"]
@@ -326,6 +326,47 @@ def pagina_aula(
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
 {navegar}</div>"""
     return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
+
+
+def leituras(ficha: mapa.Aula, fontes: list[dict]) -> str:
+    """Artigos da autora ligados à aula pelo mapa ou citados nela, com autoria, data e língua."""
+    notas = {f["url"]: f["apoia"] for f in fontes if f["tipo"] == "autora"}
+    itens = ""
+    for i, artigo in enumerate(mapa.artigos()):
+        if i in ficha.artigos or artigo["url"] in notas:
+            itens += f"<li>{artigo_da_autora(artigo, notas.get(artigo['url'], ''))}</li>"
+    if not itens:
+        return ""
+    return f'<h3>{t("leituras_h")}</h3><p>{t("leituras_p")}</p><ul class="fontes leituras">{itens}</ul>'
+
+
+def artigo_da_autora(artigo: dict, nota: str = "") -> str:
+    ingles = f"<small>{e(artigo['titulo_en'])}</small>" if IDIOMA == "en" else ""
+    nota = f"<small>{linha_rica(nota)}</small>" if nota else ""
+    return (
+        f'<a href="{e(artigo["url"])}" lang="pt-BR" hreflang="pt-BR">{e(artigo["titulo"])}</a>{ingles}{nota}'
+        f'<small class="autoria">{t("autoria", data=data(artigo["data"]))}</small>'
+    )
+
+
+def pagina_leituras(prontas: dict) -> str:
+    """Todos os artigos da autora, do mais novo ao mais antigo, com as aulas que cada um completa."""
+    arts, pasta = mapa.artigos(), t("pasta_aulas").split("/")[-1]
+    itens = ""
+    for i, artigo in enumerate(arts):
+        aulas = ", ".join(
+            f'<a href="{pasta}/{a.arquivo}">{e(a.titulo)}</a>'
+            if a.chave in prontas
+            else e(a.titulo)
+            for a in TODAS[IDIOMA].values()
+            if i in a.artigos
+        )
+        itens += f"<li>{artigo_da_autora(artigo)}<small>{t('aulas_ligadas')}: {aulas}</small></li>"
+    miolo = f"""<header class="abre"><h1>{t("titulo_leituras")}</h1>
+<p class="objetivo">{t("sub_leituras", n=len(arts))}</p></header>
+<ul class="fontes leituras">{itens}</ul>"""
+    raiz = "" if IDIOMA == "en" else "../"
+    return casca(t("titulo_leituras"), t("desc_leituras"), miolo, raiz, OUTRA["leituras"][IDIOMA])
 
 
 def laboratorio(aula: dict) -> str:
@@ -393,6 +434,7 @@ def casca(titulo: str, descricao: str, miolo: str, raiz: str, outra: str) -> str
 <a class="pular" href="#conteudo">{t("pular")}</a>
 <header class="topo"><a class="marca" href="{trilha}">{t("site")}</a>
 <nav aria-label="{t("curso")}"><a href="{trilha}">{t("trilha")}</a><a href="{mapa_}">{t("mapa")}</a>
+<a href="{raiz}{t("pagina_leituras")}">{t("leituras")}</a>
 <a class="lingua" href="{raiz}{outra}" lang="{codigo}" hreflang="{codigo}" aria-label="{t("outra_rotulo")}">{t("outra")}</a>
 <button type="button" data-movimento aria-pressed="false">{t("pausar")}</button></nav></header>
 <main id="conteudo">
@@ -509,7 +551,7 @@ def pagina_mapa(niveis: list[mapa.Nivel], prontas: dict) -> str:
 
 OUTRA = {
     p: {"en": TEXTOS[f"pagina_{p}"]["pt"], "pt": TEXTOS[f"pagina_{p}"]["en"]}
-    for p in ("trilha", "mapa")
+    for p in ("trilha", "mapa", "leituras")
 }
 NIVEIS = {i: mapa.carregar(i) for i in IDIOMAS}
 TODAS = {i: mapa.todas(NIVEIS[i]) for i in IDIOMAS}
@@ -533,6 +575,7 @@ def paginas() -> dict[Path, str]:
         prontas = {f.chave: f for f in ordem}
         saida[RAIZ / t("pagina_trilha")] = pagina_trilha(NIVEIS[idioma], prontas)
         saida[RAIZ / t("pagina_mapa")] = pagina_mapa(NIVEIS[idioma], prontas)
+        saida[RAIZ / t("pagina_leituras")] = pagina_leituras(prontas)
         for i, f in enumerate(ordem):
             viz = (ordem[i - 1] if i else None, ordem[i + 1] if i + 1 < len(ordem) else None)
             outra = (

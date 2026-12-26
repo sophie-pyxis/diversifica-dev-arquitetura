@@ -1,0 +1,201 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "As fases do ADM têm uma ordem de leitura, não uma ordem única de trabalho. Quando uma fase descobre que uma decisão anterior estava errada, você volta até ela e atualiza tudo o que depende dela. Planejar ciclos é reservar tempo para isso e limitar o tamanho de cada volta."
+imagine = """
+No ensaio de uma peça, o elenco descobre na cena 4 que a carta da cena 2 não pode ficar na gaveta: ninguém alcança. O diretor volta à cena 2, muda a carta de lugar e repassa a 3 e a 4, porque elas usam a carta.
+
+A cena 1 fica como está. Um ensaio sem volta deixaria a surpresa para a estreia.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, planejou 9 semanas para desenhar a nova abertura de contas, da fase A à fase E. No caminho, duas descobertas obrigam a voltar.
+
+O programa refaz da fase corrigida até a fase da descoberta. Semanas inventadas.
+"""
+codigo = '''
+semanas = {"A": 1, "B": 2, "C": 3, "D": 2, "E": 1}
+achados = [
+    ("D", "C", "o sistema central não envia a hora da ativação"),
+    ("E", "B", "ninguém cobre a fila de exceções à tarde"),
+]
+total = sum(semanas.values())
+print(f"Plano sem surpresa: {total} semanas")
+for onde, volta, motivo in achados:
+    refaz = [fase for fase in semanas if volta <= fase <= onde]
+    extra = sum(semanas[fase] for fase in refaz)
+    total += extra
+    print(f"Fase {onde}: {motivo}. Refaz {'+'.join(refaz)}: {extra} semanas")
+print(f"Total: {total} semanas")
+'''
+pergunta = "Com as duas voltas, o desenho leva 9, 14 ou 22 semanas?"
+resposta = "Leva 22. A primeira volta refaz C e D: 5 semanas. A segunda refaz B, C, D e E: 8 semanas. Somadas às 9 do plano, mais do que dobram o prazo."
+
+[rodar]
+intro = "Compare `refaz` nas duas descobertas. Quanto mais longe a causa, mais trabalho volta junto."
+
+[[linhas]]
+n = 1
+faz = "Guarda as semanas de cada fase."
+porque = "É o custo de fazer a fase uma vez com escopo completo."
+[[linhas]]
+n = 2
+faz = "Abre a lista de descobertas."
+porque = "Cada uma diz onde apareceu, a que fase voltar e por quê."
+[[linhas]]
+n = 3
+faz = "Na fase D, falta um dado que a fase C supôs existir."
+porque = "Sem a hora da ativação, não dá para provar o prazo."
+[[linhas]]
+n = 4
+faz = "Na fase E, aparece um problema de operação."
+porque = "A causa está no desenho do negócio, feito na fase B."
+[[linhas]]
+n = 6
+faz = "Soma o plano original."
+porque = "É a conta de quem supõe que nada dará errado."
+[[linhas]]
+n = 7
+faz = "Mostra o plano sem surpresa."
+porque = "Serve de comparação."
+[[linhas]]
+n = 8
+faz = "Percorre as descobertas."
+porque = "Cada volta tem um motivo escrito, então pode ser defendida."
+[[linhas]]
+n = 9
+faz = "Lista as fases entre a causa e a descoberta."
+porque = "Quem depende da decisão corrigida precisa ser revisto."
+[[linhas]]
+n = 10
+faz = "Soma as semanas refeitas."
+porque = "O modelo refaz cada fase por inteiro. Na prática, parte se aproveita."
+[[linhas]]
+n = 11
+faz = "Atualiza o total."
+porque = "O retrabalho entra no prazo em vez de ficar escondido."
+[[linhas]]
+n = 12
+faz = "Mostra a volta e o custo."
+porque = "Quem financia vê por que o prazo mudou."
+[[linhas]]
+n = 13
+faz = "Mostra o total."
+porque = "A diferença para o plano mede o tamanho das surpresas."
+
+[arquitetura]
+decisao = "O banco faz a primeira volta de A a E com um recorte pequeno, uma conta e um canal, e só depois amplia. Cada volta tem data de fim e uma lista do que foi atualizado. O preço é apresentar à diretoria um desenho incompleto no começo."
+validade = """
+Reveja a escolha se uma destas condições aparecer:
+
+**As voltas não terminam.** Se a mesma fase é reaberta três vezes, a promessa ou o escopo está errado. Leve a dúvida à fase A.
+
+**O recorte não representa o todo.** Um canal com regras próprias esconde os problemas dos outros.
+
+**A mudança é conhecida e pequena.** Repetir um desenho que já funcionou dispensa ciclos: seria método demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Ciclo pequeno primeiro, com data de fim"
+ganha = "As surpresas aparecem quando custam pouco."
+custa = "Desenho incompleto e versões para acompanhar."
+motivo = "Escolhida: há duas suposições que ninguém conferiu."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fase por fase, sem voltar"
+ganha = "Aprovação em etapas claras."
+custa = "A descoberta da fase E chega com 9 semanas gastas."
+motivo = "Recusada: trata suposição como fato."
+[[arquitetura.opcoes]]
+nome = "Voltar sempre que alguém quiser"
+ganha = "Liberdade para corrigir."
+custa = "Nenhuma versão vale o bastante para construir."
+motivo = "Recusada: iterar precisa de motivo escrito e de fim."
+
+[quebre]
+intro = "**Corrigir uma fase e esquecer as outras.** A equipe volta à fase C, muda os dados e segue. O desenho da tecnologia continua baseado na versão antiga."
+codigo = '''
+baseada_em = {"C": 1, "D": 1, "E": 1}
+baseada_em["C"] = 2
+print("Fase C corrigida. Podemos construir.")
+print(baseada_em)
+'''
+ler = "O programa autoriza a construção, mas o dicionário mostra C na versão 2 e D e E na versão 1. A infraestrutura foi pensada para um dado que já mudou. Ninguém recebe um erro; a falha aparece na integração."
+conserto = '''
+baseada_em = {"C": 1, "D": 1, "E": 1}
+baseada_em["C"] = 2
+velhas = [fase for fase in baseada_em if fase > "C" and baseada_em[fase] < baseada_em["C"]]
+print(f"Rever antes de construir: {', '.join(velhas)}")
+for fase in velhas:
+    baseada_em[fase] = baseada_em["C"]
+print(f"Todas na mesma versão: {len({v: 1 for v in baseada_em.values()}) == 1}")
+'''
+porque = "A volta agora lista as fases que ficaram para trás. Subir o número no programa é instantâneo. No trabalho real, cada subida exige alguém revisar o desenho e dizer que ele ainda serve."
+
+[agora]
+pedido = "Calcule o plano com um ciclo pequeno. O recorte custa 30% das 22 semanas e revela as duas surpresas. Depois, o desenho completo é feito uma vez, em 9 semanas. Compare com 22 e diga quantas semanas o plano economiza."
+dica = "Multiplique 22 por 0,3 e some 9. Teste também um recorte de 70%."
+solucao = '''
+direto = 22
+completo = 9
+for recorte in [0.3, 0.7]:
+    ciclo = direto * recorte
+    total = ciclo + completo
+    print(f"Recorte de {recorte:.0%}: {total:.1f} semanas, economia de {direto - total:.1f}")
+'''
+explica = "Com 30%, são 15,6 semanas. Com 70%, o total passa de 22 e o ciclo deixa de compensar. A conta supõe que o recorte revela as mesmas surpresas. Se ele for fácil demais, elas voltam na versão completa."
+
+[lembrar]
+resumo = "Volte à fase da causa, atualize o que depende dela e mantenha cada ciclo pequeno e com fim."
+[[lembrar.perguntas]]
+p = "Por que voltar à fase B obriga a rever a E?"
+r = "Porque C, D e E usaram a decisão de B. Se ela mudou, o que foi construído em cima pode não servir."
+[[lembrar.perguntas]]
+p = "O que impede uma iteração sem fim?"
+r = "Escopo pequeno, data de fim e um critério escrito antes de começar."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: o ADM é cascata?"
+r = "Ele pode ser usado assim, e aí as surpresas chegam tarde. Existe até um guia da série para aplicar o ADM em sprints. Eu faço uma volta fina de ponta a ponta e aprofundo onde a evidência pedir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Larman e Basili (2003), Iterative and incremental developments. a brief history"
+url = "https://doi.org/10.1109/mc.2003.1204375"
+apoia = "O desenvolvimento iterativo é usado desde meados dos anos 1950 e busca evitar uma passagem única, sequencial e guiada por documentos. DOI 10.1109/mc.2003.1204375."
+[[fontes]]
+tipo = "cientifica"
+texto = "Schulz e outros (2014), Agile Enterprise Architecture Management: An Analysis on the Application of Agile Principles"
+url = "https://doi.org/10.5220/0005424100380046"
+apoia = "Uma pesquisa com 105 profissionais sobre o uso de princípios ágeis na gestão de arquitetura corporativa. DOI 10.5220/0005424100380046."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Applying the TOGAF ADM using Agile Sprints (G210)"
+url = "https://publications.opengroup.org/g210"
+apoia = "A página descreve um guia para aplicar o ADM com sprints. O guia em si pede cadastro e não foi lido."
+
+[[visuais]]
+id = "ensaio"
+secao = "imagine"
+titulo = "A volta alcança a causa e tudo o que depende dela"
+como = "Ilustração. O problema aparece na cena 4. A seta volta à cena 2; as cenas 3 e 4 são repassadas."
+alt = "Palco com cortina e quatro cenas; uma seta sai da cena 4 e volta à cena 2, onde há uma carta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 0H400V34H0z" fill="#7f2d3a"/><path d="M0 0h42q-6 110-42 190z" fill="#a63d4d"/><path d="M400 0h-42q6 110 42 190z" fill="#a63d4d"/><path d="M0 206H400V250H0z" fill="#5a4030"/><rect x="48" y="120" width="70" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="83.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cena</text><text x="83.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">1</text><rect x="126" y="120" width="70" height="64" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="161.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cena</text><text x="161.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">2</text><rect x="204" y="120" width="70" height="64" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="239.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cena</text><text x="239.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">3</text><rect x="282" y="120" width="70" height="64" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="317.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Cena</text><text x="317.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">4</text><g class="move"><rect x="146" y="84" width="34" height="22" rx="2" fill="#f3ead2"/><path d="M146 84l17 12 17-12" fill="none" stroke="#7a5a3c" stroke-width="2"/></g><path d="M318 118L318 58L200 58L200 95L195.0 95.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M186 95L197.0 89.0L197.0 101.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M318 118L318 58L200 58L200 95L186 95"/></circle><text x="258" y="50" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">a carta muda</text><text x="200" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">cena 1 fica; 2, 3 e 4 repassam</text></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "preveja"
+titulo = "Duas surpresas mais do que dobram o prazo"
+como = "Cascata de valores, em semanas. A primeira barra é o plano. Cada degrau é uma volta. A última barra é o total."
+alt = "Plano de 9 semanas, mais 5 da volta à fase C, mais 8 da volta à fase B, total de 22"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "semanas de desenho", "steps": [{"label": "Plano", "value": 9, "total": true}, {"label": "Volta a C", "value": 5}, {"label": "Volta a B", "value": 8}, {"label": "Total", "value": 22, "total": true}]}
+'''
+[[visuais]]
+id = "versoes"
+secao = "quebre"
+titulo = "Fase corrigida, vizinhas atrasadas"
+como = "Cada caixa é uma fase com a versão em que se baseia. Vermelho tracejado: ainda usa a versão 1."
+alt = "Fase C na versão 2, fases D e E ainda na versão 1, com setas que mostram a dependência"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M124 85L143.0 85.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M152 85L141.0 91.0L141.0 79.0z" fill="#a9bdd3"/><path d="M252 85L271.0 85.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M280 85L269.0 91.0L269.0 79.0z" fill="#a9bdd3"/><rect x="14" y="50" width="110" height="70" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="69.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Dados</text><text x="69.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">versão 2</text><rect x="152" y="50" width="100" height="70" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="202.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Tecnologia</text><text x="202.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">versão 1</text><rect x="280" y="50" width="108" height="70" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="334.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pacotes</text><text x="334.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">versão 1</text><text x="69" y="34" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">C</text><text x="202" y="34" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">D</text><text x="334" y="34" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">E</text><text x="268" y="154" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">rever antes de construir</text><text x="200" y="190" font-size="15" text-anchor="middle" fill="#a9b7c6">a seta aponta quem depende</text></svg>
+'''

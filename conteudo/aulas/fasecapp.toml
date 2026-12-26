@@ -1,0 +1,209 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A parte de aplicações da fase C pergunta que sistema sustenta cada capacidade do negócio. Cruzar os dois mostra três coisas: capacidade sem sistema, capacidade atendida várias vezes e sistema do qual muita coisa depende."
+imagine = """
+Uma cozinha comunitária tem três abridores de lata e nenhuma concha. O inventário diz "quarenta utensílios" e parece bom. Quem vai servir a sopa descobre o problema.
+
+Antes de jogar dois abridores fora, alguém nota que um deles também abre garrafa. Tirar pelo nome deixaria outra tarefa sem ferramenta.
+"""
+
+[preveja]
+intro = """
+**O caso.** O Banco Alameda, fictício, quer abrir contas em um dia útil. A jornada usa cinco **capacidades**, coisas que o negócio precisa saber fazer. Quatro aplicações atendem a elas hoje.
+
+O programa conta quantas aplicações atendem cada capacidade.
+"""
+codigo = '''
+atende = {
+    "portal": ["receber pedido", "verificar identidade"],
+    "agência": ["receber pedido", "verificar identidade"],
+    "análise": ["verificar identidade", "avaliar risco"],
+    "central": ["criar conta"],
+}
+capacidades = [
+    "receber pedido", "verificar identidade", "avaliar risco",
+    "criar conta", "avisar a pessoa",
+]
+for capacidade in capacidades:
+    usa = [app for app, faz in atende.items() if capacidade in faz]
+    aviso = "LACUNA" if not usa else "repetida" if len(usa) > 1 else "ok"
+    print(f"{capacidade}: {len(usa)} ({aviso})")
+'''
+pergunta = "Quais capacidades saem marcadas como \"ok\": duas, três ou quatro delas?"
+resposta = "Duas: avaliar risco e criar conta. Receber pedido e verificar identidade se repetem. Avisar a pessoa não tem sistema: alguém manda uma mensagem à mão."
+
+[rodar]
+intro = "Veja `usa` crescer e encolher. A capacidade \"verificar identidade\" junta três nomes."
+
+[[linhas]]
+n = 1
+faz = "Abre o catálogo de aplicações."
+porque = "Cada uma traz o que faz pelo negócio, não a tecnologia que usa."
+[[linhas]]
+n = 2
+faz = "O portal recebe e verifica."
+porque = "Verificar aqui é checar se a foto está legível."
+[[linhas]]
+n = 3
+faz = "A agência faz o mesmo no balcão."
+porque = "Atende quem não usa o aplicativo."
+[[linhas]]
+n = 4
+faz = "A análise verifica e avalia risco."
+porque = "Verificar aqui é aplicar a regra que autoriza a abertura."
+[[linhas]]
+n = 5
+faz = "O sistema central cria a conta."
+porque = "Uma só aplicação para algo que não pode ter duas versões."
+[[linhas]]
+n = 7
+faz = "Abre a lista de capacidades."
+porque = "Ela vem da fase B, do que o negócio precisa."
+[[linhas]]
+n = 8
+faz = "As três primeiras."
+porque = "A ordem segue a jornada da pessoa."
+[[linhas]]
+n = 9
+faz = "As duas últimas."
+porque = "Avisar parece detalhe, mas a promessa só acaba quando a pessoa sabe."
+[[linhas]]
+n = 11
+faz = "Percorre as capacidades."
+porque = "Começar por elas revela o que não tem sistema."
+[[linhas]]
+n = 12
+faz = "Junta as aplicações que atendem."
+porque = "É a linha da matriz, montada na hora."
+[[linhas]]
+n = 13
+faz = "Escolhe o aviso pela quantidade."
+porque = "\"Repetida\" é um convite a investigar, não uma ordem de desligar."
+[[linhas]]
+n = 14
+faz = "Mostra a contagem e o aviso."
+porque = "A tabela cabe em uma página e cabe em uma reunião."
+
+[arquitetura]
+decisao = "O banco define um serviço de identidade com um contrato único, e portal, agência e análise passam a usá-lo. No começo, ele só repassa o pedido ao sistema de análise que já existe. O preço é uma peça nova no caminho de três aplicações."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**As verificações forem diferentes de verdade.** Se o propósito não é o mesmo, um serviço único junta regras que mudam por motivos diferentes.
+
+**O serviço comum virar ponto único de falha.** Três canais param juntos.
+
+**Houver poucos sistemas.** Com três aplicações e uma equipe, a matriz cabe na conversa. Um catálogo formal seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Um serviço de identidade com contrato"
+ganha = "Uma regra para mudar e provar."
+custa = "Peça nova, com disponibilidade a garantir."
+motivo = "Escolhida: a mesma regra hoje muda em três lugares."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Desligar duas das três"
+ganha = "Menos sistemas para pagar."
+custa = "Cada uma faz mais do que verificar."
+motivo = "Recusada: deixaria outras capacidades sem sistema."
+[[arquitetura.opcoes]]
+nome = "Deixar as três como estão"
+ganha = "Nenhum risco de mudança."
+custa = "Três correções a cada regra nova."
+motivo = "Recusada: a regra mudou duas vezes no ano, no caso da aula."
+
+[quebre]
+intro = "**Desligar pela contagem.** Três aplicações verificam identidade. Alguém decide ficar só com o portal e aposentar as outras duas."
+codigo = '''
+atende = {
+    "portal": ["receber pedido", "verificar identidade"],
+    "agência": ["receber pedido", "verificar identidade"],
+    "análise": ["verificar identidade", "avaliar risco"],
+}
+repetidas = [app for app, faz in atende.items() if "verificar identidade" in faz]
+desligar = repetidas[1:]
+print(f"Desligar: {', '.join(desligar)}. Economia garantida!")
+'''
+ler = "O programa escolhe pela posição na lista. Ele não percebe que a análise é a única que avalia risco. Também não percebe que a agência atende quem não usa o portal, e essa informação nem está na matriz."
+conserto = '''
+atende = {
+    "portal": ["receber pedido", "verificar identidade"],
+    "agência": ["receber pedido", "verificar identidade"],
+    "análise": ["verificar identidade", "avaliar risco"],
+}
+for app, faz in atende.items():
+    outras = [c for nome, lista in atende.items() if nome != app for c in lista]
+    orfas = [capacidade for capacidade in faz if capacidade not in outras]
+    print(f"Sem {app}: {'perde ' + ', '.join(orfas) if orfas else 'nada fica sem sistema'}")
+print("Pergunta que falta: quem usa cada uma?")
+'''
+porque = "O conserto testa a ausência de cada aplicação. Ele evita o erro mais grave e admite o limite: a matriz mostra função, não público, contrato nem custo."
+
+[agora]
+pedido = "Portal e agência chamam a análise; a análise chama o central; o aviso novo também chama o central. Descubra quais aplicações param, direta ou indiretamente, se o central cair, e quais param se a análise cair."
+dica = "Comece com a aplicação que caiu e vá juntando quem chama alguém que já está na lista."
+solucao = '''
+chama = {"portal": ["análise"], "agência": ["análise"], "análise": ["central"], "aviso": ["central"]}
+for caiu in ["central", "análise"]:
+    param = [caiu]
+    for app in param:
+        param += [quem for quem, usa in chama.items() if app in usa and quem not in param]
+    print(f"Cai {caiu}: param {', '.join(param[1:])}")
+'''
+explica = "O central derruba as quatro. A lista cresce enquanto o laço anda, por isso alcança quem depende de quem depende. O modelo supõe chamada na hora: com uma fila no meio, o portal poderia continuar recebendo."
+
+[lembrar]
+resumo = "Cruze aplicações com capacidades, investigue as repetidas e teste o que fica sem sistema antes de desligar."
+[[lembrar.perguntas]]
+p = "Repetição é sempre desperdício?"
+r = "Não. Pode atender públicos diferentes, servir de reserva ou ter propósitos distintos com o mesmo nome."
+[[lembrar.perguntas]]
+p = "Por que separar o que é preciso do produto que entrega?"
+r = "O TOGAF chama o primeiro de bloco de construção de arquitetura e o segundo, de solução. Assim o fornecedor pode mudar sem reabrir o desenho."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: há 300 sistemas. Por onde começa?"
+r = "Pela jornada que tem patrocínio e pelos sistemas que ela toca, talvez dez. Cruzo com capacidades, acho os que mais arrastam outros e só então amplio."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lagerstrom e outros (2014), Visualizing and Measuring Enterprise Application Architecture: An Exploratory Telecom Case"
+url = "https://doi.org/10.1109/hicss.2014.477"
+apoia = "Em uma empresa de telecomunicações, analisa 103 aplicações e 243 dependências e encontra um núcleo cercado por periferia, com custo de propagação de 25%. DOI 10.1109/hicss.2014.477."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group, TOGAF Series Guide: An Approach to Selecting Building Blocks (G248)"
+url = "https://publications.opengroup.org/g248"
+apoia = "A página apresenta o guia para configurar blocos de construção em uma mudança. O guia pede cadastro e não foi lido."
+[[fontes]]
+tipo = "autora"
+texto = "Fase C do TOGAF. Desenhe os dados e as aplicações para abrir contas em um dia útil"
+url = "https://dev.to/sophie-pyxis/fase-c-do-togaf-desenhe-os-dados-e-as-aplicacoes-para-abrir-contas-em-um-dia-util-5egp"
+apoia = "Como as aplicações e os dados sustentam a promessa no mesmo caso."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "O total de utensílios esconde o que falta"
+como = "Ilustração. Três abridores ocupam o gancho; o lugar da concha está vazio, e a panela espera."
+alt = "Três abridores de lata pendurados, o contorno tracejado de uma concha e uma panela de sopa fumegando"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 40H380" stroke="#7a5a3c" stroke-width="8"/><g transform="translate(60 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#fb8b8b"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g transform="translate(120 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#6aaeff"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g transform="translate(180 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#34d399"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"><path d="M316 44V104"/><path d="M294 104h44q0 26-22 26t-22-26z"/></g><text x="120" y="152" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">3 abridores</text><text x="316" y="152" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">0 conchas</text><path d="M146 184h108v36q0 16-16 16h-76q-16 0-16-16z" fill="#64748b"/><path d="M136 184H264" stroke="#94a3b8" stroke-width="7"/><g class="move" stroke="#e6edf3" stroke-width="3" fill="none"><path d="M180 174q-6-8 0-14t0-12M220 174q-6-8 0-14t0-12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "ligacoes"
+secao = "linhas"
+titulo = "Três sistemas para uma capacidade, nenhum para outra"
+como = "À esquerda, aplicações; à direita, capacidades. Siga as linhas até a caixa amarela e veja a tracejada, sem linha."
+alt = "Portal, agência e análise ligam-se a verificar identidade; a caixa avisar não recebe nenhuma linha"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><g stroke-width="2.5" fill="none"><g stroke="#94a3b8"><path d="M134 46L236 36M134 116L236 36M134 186L236 152M134 256L236 210"/></g><g stroke="#facc15"><path d="M134 46L236 94M134 116L236 94M134 186L236 94"/></g></g><rect x="14" y="22" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="51.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Portal</text><rect x="14" y="92" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="121.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Agência</text><rect x="14" y="162" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Análise</text><rect x="14" y="232" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="261.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Central</text><rect x="236" y="12" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Receber</text><rect x="236" y="70" width="150" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="311.0" y="98.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Verificar</text><rect x="236" y="128" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="156.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Avaliar risco</text><rect x="236" y="186" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="214.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Criar conta</text><rect x="236" y="244" width="150" height="46" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="311.0" y="272.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Avisar</text></svg>
+'''
+[[visuais]]
+id = "queda"
+secao = "agora"
+titulo = "Quem é chamado por muitos derruba muitos"
+como = "Árvore. No topo, o sistema que caiu; abaixo, quem para por causa dele."
+alt = "Central no topo derruba análise e aviso; análise derruba portal e agência"
+spec = '''
+{"type": "tree", "title": "", "represents": "quem para se o central cair", "tipos": {"platform": "Caiu", "app": "Para direto", "silver": "Para depois"}, "nodes": [{"id": "c", "label": "Central", "kind": "platform"}, {"id": "a", "label": "Análise", "parent": "c", "kind": "app"}, {"id": "v", "label": "Aviso", "parent": "c", "kind": "app"}, {"id": "p", "label": "Portal", "parent": "a", "kind": "silver"}, {"id": "g", "label": "Agência", "parent": "a", "kind": "silver"}]}
+'''

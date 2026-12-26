@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A fase B olha como o negócio funciona antes de falar de sistema. Medir trabalho e espera em cada etapa mostra onde os dias somem, e em geral eles somem entre uma equipe e outra."
+imagine = """
+Um sapato fica quatro dias na sapataria. A sola leva vinte minutos para colar. O resto do tempo ele passa na prateleira: esperando o orçamento ser aprovado, a cola chegar, alguém avisar que ficou pronto.
+
+Comprar uma prensa que cola em dez minutos não devolve o sapato antes. Encurtar a prateleira devolve.
+"""
+
+[preveja]
+intro = """
+**O caso.** No Banco Alameda, fictício, um pedido completo leva cinco dias úteis até virar conta. A equipe acompanhou um pedido típico e anotou, em minutos de expediente, o trabalho de cada etapa e a espera antes dela.
+
+Um dia útil tem 480 minutos. Tempos inventados.
+"""
+codigo = '''
+etapas = [
+    ("conferir documentos", 20, 600),
+    ("analisar risco", 30, 960),
+    ("criar a conta", 5, 480),
+    ("avisar a pessoa", 5, 300),
+]
+dia = 480
+trabalho = sum(faz for _, faz, _ in etapas)
+espera = sum(aguarda for _, _, aguarda in etapas)
+pior = max(etapas, key=lambda etapa: etapa[2])
+print(f"Trabalho: {trabalho} min. Espera: {espera} min")
+print(f"Total: {(trabalho + espera) / dia:.1f} dias úteis")
+print(f"Trabalho é {trabalho / (trabalho + espera):.1%} do prazo")
+print(f"Maior espera: antes de {pior[0]}, {pior[2] / dia:.1f} dias")
+'''
+pergunta = "Dos cinco dias, quanto é trabalho de fato: 2,5%, 20% ou 50%?"
+resposta = "São 2,5%: 60 minutos em 2.400. O maior buraco são os 2 dias antes da análise de risco, porque os pedidos seguem em lote no fim do expediente."
+
+[rodar]
+intro = "Compare `trabalho` e `espera`. Depois veja qual etapa `pior` guarda."
+
+[[linhas]]
+n = 1
+faz = "Abre as etapas do pedido."
+porque = "A lista segue o pedido, não o organograma."
+[[linhas]]
+n = 2
+faz = "Conferir: 20 minutos de trabalho, 600 de espera."
+porque = "A espera vem antes da etapa."
+[[linhas]]
+n = 3
+faz = "Analisar: 30 de trabalho, 960 de espera."
+porque = "São dois dias úteis parados por causa do lote."
+[[linhas]]
+n = 4
+faz = "Criar a conta: 5 de trabalho, 480 de espera."
+porque = "O sistema é rápido; o envio para ele, não."
+[[linhas]]
+n = 5
+faz = "Avisar: 5 de trabalho, 300 de espera."
+porque = "A conta já existe e a pessoa ainda não sabe."
+[[linhas]]
+n = 7
+faz = "Define o dia útil em minutos."
+porque = "Misturar hora corrida e hora útil estraga a conta."
+[[linhas]]
+n = 8
+faz = "Soma o trabalho."
+porque = "É o tempo em que alguém ou algo age sobre o pedido."
+[[linhas]]
+n = 9
+faz = "Soma a espera."
+porque = "É o tempo em que o pedido só existe em uma fila."
+[[linhas]]
+n = 10
+faz = "Acha a etapa com a maior espera."
+porque = "Atacar a maior primeiro rende mais por esforço, se ela puder ser reduzida."
+[[linhas]]
+n = 11
+faz = "Mostra os dois totais."
+porque = "Lado a lado, a diferença dispensa argumento."
+[[linhas]]
+n = 12
+faz = "Converte tudo em dias úteis."
+porque = "É a unidade da promessa."
+[[linhas]]
+n = 13
+faz = "Mostra o peso do trabalho no prazo."
+porque = "Diz quanto uma ferramenta mais rápida poderia ganhar, no máximo."
+[[linhas]]
+n = 14
+faz = "Mostra onde o pedido mais espera."
+porque = "Vira a primeira lacuna a investigar."
+
+[arquitetura]
+decisao = "O banco muda primeiro a passagem entre equipes: o pedido segue para a análise na hora, e não em lote. O preço é reorganizar o turno da análise, que perde a manhã silenciosa em que tratava tudo de uma vez."
+validade = """
+Reveja a decisão se uma destas condições aparecer:
+
+**A espera mudar de lugar.** Tirar uma fila costuma revelar a próxima. Meça de novo depois de cada mudança.
+
+**A espera for proposital.** Um prazo legal ou uma checagem de fraude não é desperdício.
+
+**O processo for curto e de uma equipe só.** Uma conversa de meia hora com quem faz já mostra a causa; modelar tudo seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Passar o pedido na hora"
+ganha = "Tira até dois dias da maior espera."
+custa = "Novo turno e fila durante o dia."
+motivo = "Escolhida: ataca 960 dos 2.400 minutos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Comprar análise automática"
+ganha = "Menos trabalho repetitivo."
+custa = "Contrato caro para ganhar, no máximo, 30 minutos."
+motivo = "Recusada agora: a fila antes dela continuaria."
+[[arquitetura.opcoes]]
+nome = "Contratar mais gente"
+ganha = "Fôlego nos picos."
+custa = "Custo fixo, e o lote noturno segue igual."
+motivo = "Recusada: a espera vem da passagem, não da falta de braço."
+
+[quebre]
+intro = "**Otimizar a parte errada.** Um fornecedor oferece uma análise dez vezes mais rápida. A equipe calcula o ganho só na etapa."
+codigo = '''
+analise_antes = 30
+analise_depois = 3
+ganho = 1 - analise_depois / analise_antes
+print(f"Ganho de {ganho:.0%}. Contratar já!")
+'''
+ler = "O cálculo está certo e a conclusão, errada. A etapa ficou 90% mais rápida, mas quem espera a conta não vive a etapa. Vive o prazo inteiro, que não aparece em nenhuma linha."
+conserto = '''
+total = 2400
+opcoes = {"análise dez vezes mais rápida": 27, "passar o pedido na hora": 960 - 60}
+for nome, minutos in opcoes.items():
+    novo = total - minutos
+    print(f"{nome}: ganha {minutos} min, prazo de {novo / 480:.1f} dias")
+'''
+porque = "Medidas no prazo inteiro, as opções trocam de lugar: 27 minutos contra 900. A conta deixa 60 minutos de espera na passagem direta, porque nenhuma fila some por completo."
+
+[agora]
+pedido = "Em 120 pedidos, 82 esperaram o lote e 19 tiveram a mesma verificação feita por duas equipes. Dos 19, 14 também estavam entre os 82. Calcule quantos pedidos foram afetados por pelo menos uma causa e compare com a soma simples."
+dica = "Some as duas causas e retire a parte contada duas vezes."
+solucao = '''
+pedidos = 120
+lote = 82
+duplicada = 19
+ambos = 14
+soma = lote + duplicada
+afetados = soma - ambos
+print(f"Soma simples: {soma}")
+print(f"Pedidos afetados: {afetados} de {pedidos}")
+print(f"Só com a verificação repetida: {duplicada - ambos}")
+'''
+explica = "São 87, não 101. Prometer o ganho das duas causas somadas contaria 14 pessoas duas vezes. O modelo não diz quantos dias cada causa tira; para isso, olhe os registros pedido a pedido."
+
+[lembrar]
+resumo = "Siga o pedido, separe trabalho de espera e comece pela maior espera que possa ser reduzida."
+[[lembrar.perguntas]]
+p = "Por que medir antes de escolher um sistema?"
+r = "Porque o atraso pode estar na passagem entre equipes, e um sistema mais rápido não mexe nela."
+[[lembrar.perguntas]]
+p = "O que a fase B entrega às seguintes?"
+r = "Como o negócio funciona hoje, como precisa funcionar e as lacunas entre os dois, com dono e medida."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: como você acha o gargalo?"
+r = "Acompanho uma amostra de casos do começo ao fim, anoto hora de chegada, início e fim em cada etapa, e separo as causas da espera. Depois confirmo com quem trabalha ali, porque o registro nem sempre conta a razão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lashkevich e outros (2023), Why Am I Waiting? Data-Driven Analysis of Waiting Times in Business Processes"
+url = "https://doi.org/10.1007/978-3-031-34560-9_11"
+apoia = "Decompõe a espera entre atividades em causas diretas e mede o efeito de cada uma no tempo total do processo. DOI 10.1007/978-3-031-34560-9_11."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Value Streams (G178)"
+url = "https://publications.opengroup.org/g178"
+apoia = "A página apresenta fluxos de valor como um dos elementos centrais da arquitetura de negócio. O guia pede cadastro e não foi lido."
+[[fontes]]
+tipo = "autora"
+texto = "Fase B do TOGAF. Encontre os quatro dias que se perdem na operação"
+url = "https://dev.to/sophie-pyxis/fase-b-do-togaf-encontre-os-quatro-dias-que-se-perdem-na-operacao-17bf"
+apoia = "Os quatro dias que se perdem na operação, no mesmo caso."
+
+[[visuais]]
+id = "sapato"
+secao = "imagine"
+titulo = "O sapato passa quase todo o tempo na prateleira"
+como = "Ilustração. Na bancada, o trabalho; na prateleira, a espera. Compare os tempos embaixo."
+alt = "À esquerda, um sapato na bancada com martelo e a marca de 20 minutos; à direita, três sapatos em prateleiras com a marca de 4 dias"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M16 160H150M34 160V200M132 160V200" stroke="#7a5a3c" stroke-width="8"/><path d="M44 156v-34h26l10 14 34 6q10 4 10 14z" fill="#e9c08a"/><path d="M44 156H124" stroke="#fb8b8b" stroke-width="5"/><g class="move"><path d="M108 118l22-34" stroke="#7a5a3c" stroke-width="6"/><rect x="118" y="68" width="30" height="16" rx="3" fill="#94a3b8" transform="rotate(32 133 76)"/><animateTransform attributeName="transform" type="rotate" values="0 130 84;14 130 84;0 130 84" dur="1.6s" repeatCount="indefinite"/></g><g stroke="#7a5a3c" stroke-width="7"><path d="M196 74H384M196 134H384M196 194H384M200 30V198M380 30V198"/></g><g transform="translate(222 70)"><path d="M0 0v-30h22l8 12 30 6q8 3 8 12z" fill="#c084fc"/></g><g transform="translate(300 130)"><path d="M0 0v-30h22l8 12 30 6q8 3 8 12z" fill="#6aaeff"/></g><g transform="translate(232 190)"><path d="M0 0v-30h22l8 12 30 6q8 3 8 12z" fill="#34d399"/></g><text x="82" y="226" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">20 min</text><text x="290" y="226" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">4 dias</text></svg>
+'''
+[[visuais]]
+id = "faixa"
+secao = "rodar"
+titulo = "A faixa verde é o trabalho; todo o resto é fila"
+como = "Barra na escala real de 2.400 minutos. A faixa verde tem a largura exata dos 60 minutos de trabalho."
+alt = "Barra com uma faixa verde muito fina de trabalho e quatro blocos de espera; o maior é o da análise de risco, com 960 minutos"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="200" y="28" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">5 dias úteis = 2.400 minutos</text><rect x="16" y="50" width="9.2" height="70" fill="#34d399"/><rect x="25.2" y="50" width="92.0" height="70" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="71" y="91" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">600</text><rect x="117.2" y="50" width="147.2" height="70" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="191" y="91" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">960</text><rect x="264.4" y="50" width="73.6" height="70" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="301" y="91" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">480</text><rect x="338.0" y="50" width="46.0" height="70" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="361" y="91" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">300</text><path d="M20 124V146" stroke="#34d399" stroke-width="2.5"/><text x="16" y="164" font-size="16" text-anchor="start" fill="#34d399" font-weight="700">60 de trabalho</text><text x="70" y="204" font-size="15" text-anchor="middle" fill="#6aaeff">documentos</text><text x="190" y="184" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">análise de risco</text><text x="272" y="204" font-size="15" text-anchor="middle" fill="#c084fc">criação</text><text x="356" y="204" font-size="15" text-anchor="middle" fill="#facc15">aviso</text><text x="200" y="236" font-size="15" text-anchor="middle" fill="#a9b7c6">os blocos são a espera antes de cada etapa</text></svg>
+'''
+[[visuais]]
+id = "causas"
+secao = "lembrar"
+titulo = "A espera tem causas de naturezas diferentes"
+como = "Espinha de peixe. Cada osso é um tipo de causa; o exemplo ao lado é do caso da aula."
+alt = "Quatro causas apontam para conta atrasada: passagem em lote, turno sem cobertura, regra verificada duas vezes e aviso manual"
+spec = '''
+{"type": "fishbone", "title": "", "represents": "causas da espera", "effect": "Conta atrasada", "categories": [{"label": "Passagem", "causes": ["Lote noturno"]}, {"label": "Pessoas", "causes": ["Turno vazio"]}, {"label": "Regra", "causes": ["Checa 2 vezes"]}, {"label": "Sistema", "causes": ["Aviso manual"]}]}
+'''

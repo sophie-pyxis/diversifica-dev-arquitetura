@@ -1,0 +1,197 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A **reference architecture** is a ready-made model, built for many cases: it says which functions usually exist and how they connect. Adapting it means keeping the part your problem uses, postponing the rest, and holding on to the functions that protect all the others."
+imagine = """
+A sewing pattern comes with pockets, a hood, a lining and three sleeve lengths. Someone making a waistcoat for hot weather does not cut everything because it is drawn there. They pick the pieces, adjust them to the person's measurements and keep the hood for another day.
+
+Nobody leaves out the side seam. It does not show in the photograph, but without it the garment falls open.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, needs to measure the account-opening time every day and to prove which rule decided each request. A supplier showed a data platform model with eight functions.
+
+The program keeps a function if some need uses it. Two functions cut across everything and always stay.
+"""
+codigo = '''
+model = [
+    "collect", "store", "prepare", "query",
+    "serve in real time", "train models", "control access", "operate",
+]
+cross_cutting = ["control access", "operate"]
+needs = {
+    "measure the time every day": ["collect", "store", "prepare", "query"],
+    "prove the rule used": ["collect", "store", "query"],
+}
+for function in model:
+    reasons = [n for n, uses in needs.items() if function in uses]
+    if function in cross_cutting:
+        reasons.append("protects all the others")
+    print(f"{function}: {'keep (' + str(len(reasons)) + ')' if reasons else 'postpone'}")
+'''
+pergunta = "How many of the eight functions does the bank postpone: none, two or four?"
+resposta = "Two: serving in real time and training models. Both are useful in many companies. Here, no need asks for them yet."
+
+[rodar]
+intro = "Follow `reasons`. A function with no reason is postponed; a cross-cutting one gets a reason of its own."
+
+[[linhas]]
+n = 1
+faz = "Opens the reference model."
+porque = "It saves discussion: someone has already listed what tends to be missing."
+[[linhas]]
+n = 2
+faz = "The four functions on the data's path."
+porque = "They run from the source to the answered question."
+[[linhas]]
+n = 3
+faz = "Two specialised functions and two protective ones."
+porque = "The model mixes the four in one list, without saying which you need."
+[[linhas]]
+n = 5
+faz = "Marks the ones that cut across all."
+porque = "Nobody asks for \"access control\" as a wish; it is noticed only when it is missing."
+[[linhas]]
+n = 6
+faz = "Opens the bank's needs."
+porque = "They came from the promise and from the data with no owner."
+[[linhas]]
+n = 7
+faz = "Measuring the time uses four functions."
+porque = "Preparing means joining times from different systems."
+[[linhas]]
+n = 8
+faz = "Proving the rule uses three."
+porque = "A search by request is enough; it needs no dashboard."
+[[linhas]]
+n = 10
+faz = "Goes through the model, one function at a time."
+porque = "Looking at each one avoids forgetting any by accident."
+[[linhas]]
+n = 11
+faz = "Collects the needs that use the function."
+porque = "The reason stays tied to someone who needs it."
+[[linhas]]
+n = 12
+faz = "Checks whether it is cross-cutting."
+porque = "This exception is written down instead of living in someone's head."
+[[linhas]]
+n = 13
+faz = "Adds the protective reason."
+porque = "It now has a written reason to stay."
+[[linhas]]
+n = 14
+faz = "Shows whether it stays or is postponed."
+porque = "\"Postpone\" keeps the idea for when there is a reason."
+
+[arquitetura]
+decisao = "The bank uses the model as a checklist and builds six of the eight functions, at small volume. The price is revisiting the design when the first real-time need appears."
+validade = """
+Review the decision if one of these conditions appears:
+
+**A need appears that uses what was postponed.** Blocking fraud on the spot, for example, calls for real-time answers.
+
+**The model gets a new edition.** New functions may cover a risk the bank did not see.
+
+**There is one source and one reader.** A scheduled query is enough. Six separate functions would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "Adapt the model to the needs"
+ganha = "Every function has someone who needs it."
+custa = "The work of choosing and recording what was postponed."
+motivo = "Chosen: there are two clear needs."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Copy the whole model"
+ganha = "A ready design and a happy supplier."
+custa = "Paying for and running two unused functions."
+motivo = "Turned down: the model does not know the bank's problem."
+[[arquitetura.opcoes]]
+nome = "Design from scratch"
+ganha = "Nothing that is not your own."
+custa = "The risk of forgetting access, cost and operations."
+motivo = "Turned down: it throws away other people's experience."
+
+[quebre]
+intro = "**Cutting what nobody asked for.** Someone else applies the rule to the letter: only what a need mentions stays."
+codigo = '''
+model = ["collect", "store", "query", "control access", "operate"]
+needs = {"prove the rule used": ["collect", "store", "query"]}
+keep = [f for f in model if any(f in uses for uses in needs.values())]
+print(f"Build: {', '.join(keep)}")
+'''
+ler = "The plan has no access control and no operations, and the result looks lean. Personal data would be open to anyone who found the address. No request mentioned it, because people assume it is included."
+conserto = '''
+model = ["collect", "store", "query", "control access", "operate"]
+cross_cutting = ["control access", "operate"]
+needs = {"prove the rule used": ["collect", "store", "query"]}
+keep = [f for f in model if f in cross_cutting or any(f in uses for uses in needs.values())]
+print(f"Build: {', '.join(keep)}")
+print(f"Not requested, but justified: {', '.join(f for f in keep if f in cross_cutting)}")
+'''
+porque = "Cross-cutting functions come in because of risk, not because of a request. Say so out loud in the meeting, because they cost money and whoever pays will ask."
+
+[agora]
+pedido = "Each function has a monthly cost, in thousands: collect 4, store 2, prepare 6, query 5, real time 12, train 15, access 3 and operate 5. Compare the whole model with the adapted one, per month and per year."
+dica = "Add the whole dictionary, then take away what was postponed."
+solucao = '''
+cost = {"collect": 4, "store": 2, "prepare": 6, "query": 5,
+        "real time": 12, "train": 15, "access": 3, "operate": 5}
+postponed = ["real time", "train"]
+whole = sum(cost.values())
+adapted = whole - sum(cost[f] for f in postponed)
+print(f"Whole: {whole} thousand a month. Adapted: {adapted} thousand")
+print(f"Difference over a year: {(whole - adapted) * 12} thousand")
+'''
+explica = "The two unused functions would cost more than the six in use: 27 against 25 thousand. The figures are made up. In practice many services charge by use, so check what you pay when the function sits idle."
+
+[lembrar]
+resumo = "Use the model to remember what exists, and your problem to decide what stays."
+[[lembrar.perguntas]]
+p = "Is a reference architecture the company's architecture?"
+r = "No. It is a generic starting point. The company's own comes from its needs, what already exists and the rules it must follow."
+[[lembrar.perguntas]]
+p = "What are cross-cutting functions?"
+r = "The ones that apply to all the others, such as security and management. The NIST model draws both around the components."
+[[lembrar.perguntas]]
+p = "In an interview: a supplier brings a ready design. What do you do?"
+r = "I thank them and use it as a checklist. For each box, I ask which need uses it and what it costs when idle. I record what I postponed and the signal that would bring me back."
+
+[[fontes]]
+tipo = "norma"
+texto = "NIST (2019), NIST Big Data Interoperability Framework: Volume 6, Reference Architecture, Version 3 (SP 1500-6r2)"
+url = "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-6r2.pdf"
+apoia = "A vendor-neutral, technology-agnostic conceptual model, with five components and two fabrics around them all: management, and security with privacy."
+[[fontes]]
+tipo = "cientifica"
+texto = "Pääkkönen and Pakkala (2015), Reference Architecture and Classification of Technologies, Products and Services for Big Data Systems"
+url = "https://doi.org/10.1016/j.bdr.2015.01.001"
+apoia = "A technology-independent reference architecture, built from published cases, to make it more practical to design and select solutions. DOI 10.1016/j.bdr.2015.01.001."
+
+[[visuais]]
+id = "molde"
+secao = "imagine"
+titulo = "The pattern has it all; you cut what will be worn"
+como = "Illustration. Solid pieces will be sewn; dashed ones stay on the paper. The brown line over the blue is the seam that holds it all together."
+alt = "A sewing pattern with the waistcoat front and back solid, the hood and sleeve dashed, and a pair of scissors"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="10" y="12" width="380" height="198" rx="6" fill="#f3ead2"/><g stroke="#d8c9a3" stroke-width="1.5"><path d="M10 62H390M10 112H390M10 162H390M105 12V210M200 12V210M295 12V210"/></g><g fill="#6aaeff" stroke="#1b2f4a" stroke-width="3"><path d="M30 60l22-22q14 16 28 0l22 22-8 30v96H38V90z"/><path d="M122 60l22-22q14 10 28 0l22 22-8 30v96h-56V90z"/></g><g stroke="#a16207" stroke-width="4" stroke-dasharray="7 5"><path d="M44 96V184M88 96V184M136 96V184M180 96V184"/></g><g fill="none" stroke="#7a5a3c" stroke-width="3" stroke-dasharray="8 6"><path d="M222 100q0-60 40-60t40 60z"/><path d="M322 40h46l-8 100h-30z"/></g><text x="66" y="204" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">front</text><text x="158" y="204" font-size="15" text-anchor="middle" fill="#0f1419" font-weight="700">back</text><text x="262" y="86" font-size="15" text-anchor="middle" fill="#7a5a3c" font-weight="700">hood</text><text x="345" y="162" font-size="15" text-anchor="middle" fill="#7a5a3c" font-weight="700">sleeve</text><g class="move" stroke="#64748b" stroke-width="5" fill="none"><circle cx="236" cy="184" r="9"/><circle cx="236" cy="160" r="9"/><path d="M244 180L286 160M244 164L286 184"/><animateTransform attributeName="transform" type="translate" values="0 0;-14 0;0 0" dur="2.6s" repeatCount="indefinite"/></g><text x="200" y="236" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">the side seam is never left out</text></svg>
+'''
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "Six functions stay, two wait"
+como = "In the centre, the data's path, from top to bottom. On the right, dashed, the postponed functions. The frame shows the cross-cutting ones."
+alt = "A frame with control access and operate around collect, store, prepare and query; real time and train models are dashed"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><rect x="12" y="12" width="376" height="296" rx="14" fill="#17202c" stroke="#facc15" stroke-width="4"/><text x="200" y="40" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">Control access</text><text x="200" y="296" font-size="17" text-anchor="middle" fill="#facc15" font-weight="700">Operate</text><rect x="34" y="56" width="158" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.0" y="82.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Collect</text><rect x="34" y="112" width="158" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.0" y="138.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Store</text><rect x="34" y="168" width="158" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.0" y="194.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Prepare</text><rect x="34" y="224" width="158" height="42" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="113.0" y="250.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Query</text><path d="M113 98L113.0 103.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M113 112L107.0 101.0L119.0 101.0z" fill="#a9bdd3"/><path d="M113 154L113.0 159.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M113 168L107.0 157.0L119.0 157.0z" fill="#a9bdd3"/><path d="M113 210L113.0 215.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M113 224L107.0 213.0L119.0 213.0z" fill="#a9bdd3"/><rect x="216" y="96" width="154" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="293.0" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Real time</text><text x="293.0" y="139.5" font-size="15" text-anchor="middle" fill="#b9c5d2">postpone</text><rect x="216" y="176" width="154" height="56" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="293.0" y="199.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Train models</text><text x="293.0" y="219.5" font-size="15" text-anchor="middle" fill="#b9c5d2">postpone</text></svg>
+'''
+[[visuais]]
+id = "custo"
+secao = "agora"
+titulo = "What is unused would weigh more than what is used"
+como = "Bars, in thousands a month. Compare the six functions that stay with the two postponed."
+alt = "Bars: 25 thousand for the six functions in use and 27 thousand for the two postponed"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "monthly cost in thousands", "x": ["Six in use", "Two postponed"], "series": [{"name": "Cost", "values": [25, 27]}]}
+'''

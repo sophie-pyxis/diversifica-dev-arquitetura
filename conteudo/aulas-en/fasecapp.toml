@@ -1,0 +1,209 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The applications side of Phase C asks which system supports each business capability. Crossing the two shows three things: a capability with no system, a capability served several times over, and a system that many things depend on."
+imagine = """
+A community kitchen has three tin openers and no ladle. The inventory says "forty utensils" and looks fine. Whoever has to serve the soup finds the problem.
+
+Before throwing away two openers, someone notices that one of them also opens bottles. Removing by name would leave another task with no tool.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, wants to open accounts in one working day. The journey uses five **capabilities**, things the business needs to be able to do. Four applications serve them today.
+
+The program counts how many applications serve each capability.
+"""
+codigo = '''
+serves = {
+    "portal": ["take the request", "verify identity"],
+    "branch": ["take the request", "verify identity"],
+    "checks": ["verify identity", "assess risk"],
+    "core": ["create the account"],
+}
+capabilities = [
+    "take the request", "verify identity", "assess risk",
+    "create the account", "tell the customer",
+]
+for capability in capabilities:
+    used_by = [app for app, does in serves.items() if capability in does]
+    note = "GAP" if not used_by else "repeated" if len(used_by) > 1 else "ok"
+    print(f"{capability}: {len(used_by)} ({note})")
+'''
+pergunta = "How many capabilities come out marked \"ok\": two, three or four?"
+resposta = "Two: assess risk and create the account. Taking the request and verifying identity are repeated. Telling the customer has no system: someone sends a message by hand."
+
+[rodar]
+intro = "Watch `used_by` grow and shrink. The capability \"verify identity\" gathers three names."
+
+[[linhas]]
+n = 1
+faz = "Opens the catalogue of applications."
+porque = "Each one says what it does for the business, not which technology it uses."
+[[linhas]]
+n = 2
+faz = "The portal takes requests and verifies."
+porque = "Verifying here means checking that the photo can be read."
+[[linhas]]
+n = 3
+faz = "The branch does the same at the counter."
+porque = "It serves people who do not use the app."
+[[linhas]]
+n = 4
+faz = "Checks verifies and assesses risk."
+porque = "Verifying here means applying the rule that allows the account."
+[[linhas]]
+n = 5
+faz = "The core system creates the account."
+porque = "A single application for something that cannot have two versions."
+[[linhas]]
+n = 7
+faz = "Opens the list of capabilities."
+porque = "It comes from Phase B, from what the business needs."
+[[linhas]]
+n = 8
+faz = "The first three."
+porque = "The order follows the person's journey."
+[[linhas]]
+n = 9
+faz = "The last two."
+porque = "Telling the customer looks like a detail, but the promise ends only when they know."
+[[linhas]]
+n = 11
+faz = "Goes through the capabilities."
+porque = "Starting from them reveals what has no system."
+[[linhas]]
+n = 12
+faz = "Collects the applications that serve it."
+porque = "This is the row of the matrix, built on the spot."
+[[linhas]]
+n = 13
+faz = "Picks the note by the count."
+porque = "\"Repeated\" is an invitation to investigate, not an order to switch off."
+[[linhas]]
+n = 14
+faz = "Shows the count and the note."
+porque = "The table fits on a page and into a meeting."
+
+[arquitetura]
+decisao = "The bank defines an identity service with a single contract, and portal, branch and checks start to use it. At first, it only passes the request to the existing checks system. The price is a new part in the path of three applications."
+validade = """
+Review the decision if one of these conditions appears:
+
+**The checks turn out to be different.** If the purpose is not the same, a single service joins rules that change for different reasons.
+
+**The shared service becomes a single point of failure.** Three channels stop together.
+
+**There are few systems.** With three applications and one team, the matrix fits in a conversation. A formal catalogue would be too much.
+"""
+[[arquitetura.opcoes]]
+nome = "One identity service with a contract"
+ganha = "One rule to change and prove."
+custa = "A new part whose availability must be ensured."
+motivo = "Chosen: the same rule changes in three places today."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Switch off two of the three"
+ganha = "Fewer systems to pay for."
+custa = "Each does more than verifying."
+motivo = "Turned down: it would leave other capabilities with no system."
+[[arquitetura.opcoes]]
+nome = "Leave all three as they are"
+ganha = "No risk from change."
+custa = "Three fixes for every new rule."
+motivo = "Turned down: the rule changed twice in the year, in this lesson's case."
+
+[quebre]
+intro = "**Switching off by the count.** Three applications verify identity. Someone decides to keep only the portal and retire the other two."
+codigo = '''
+serves = {
+    "portal": ["take the request", "verify identity"],
+    "branch": ["take the request", "verify identity"],
+    "checks": ["verify identity", "assess risk"],
+}
+repeated = [app for app, does in serves.items() if "verify identity" in does]
+switch_off = repeated[1:]
+print(f"Switch off: {', '.join(switch_off)}. Savings guaranteed!")
+'''
+ler = "The program picks by position on the list. It does not notice that checks is the only one that assesses risk. Nor does it notice that the branch serves people who do not use the portal, and that information is not even in the matrix."
+conserto = '''
+serves = {
+    "portal": ["take the request", "verify identity"],
+    "branch": ["take the request", "verify identity"],
+    "checks": ["verify identity", "assess risk"],
+}
+for app, does in serves.items():
+    others = [c for name, items in serves.items() if name != app for c in items]
+    orphans = [capability for capability in does if capability not in others]
+    print(f"Without {app}: {'loses ' + ', '.join(orphans) if orphans else 'nothing is left with no system'}")
+print("The missing question: who uses each one?")
+'''
+porque = "The fix tests the absence of each application. It avoids the worst mistake and admits its limit: the matrix shows function, not audience, contract or cost."
+
+[agora]
+pedido = "Portal and branch call checks; checks calls the core; the new notice also calls the core. Find out which applications stop, directly or indirectly, if the core goes down, and which stop if checks goes down."
+dica = "Start with the application that failed and keep adding whoever calls something already on the list."
+solucao = '''
+calls = {"portal": ["checks"], "branch": ["checks"], "checks": ["core"], "notice": ["core"]}
+for failed in ["core", "checks"]:
+    stopped = [failed]
+    for app in stopped:
+        stopped += [who for who, uses in calls.items() if app in uses and who not in stopped]
+    print(f"If {failed} fails: {', '.join(stopped[1:])} stop")
+'''
+explica = "The core brings down all four. The list grows while the loop runs, which is how it reaches those who depend on dependants. The model assumes live calls: with a queue in between, the portal could keep taking requests."
+
+[lembrar]
+resumo = "Cross applications with capabilities, investigate the repeated ones, and test what is left with no system before switching off."
+[[lembrar.perguntas]]
+p = "Is repetition always waste?"
+r = "No. It may serve different audiences, act as a backup, or hide different purposes under the same name."
+[[lembrar.perguntas]]
+p = "Why separate what is needed from the product that delivers it?"
+r = "TOGAF calls the first an architecture building block and the second a solution building block. That way the supplier can change without reopening the design."
+[[lembrar.perguntas]]
+p = "In an interview: there are 300 systems. Where do you start?"
+r = "With the journey that has a sponsor and the systems it touches, perhaps ten. I cross them with capabilities, find the ones that drag most others along, and only then widen."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Lagerstrom and others (2014), Visualizing and Measuring Enterprise Application Architecture: An Exploratory Telecom Case"
+url = "https://doi.org/10.1109/hicss.2014.477"
+apoia = "In a telecom company, it analyses 103 applications and 243 dependencies and finds a core surrounded by a periphery, with a propagation cost of 25%. DOI 10.1109/hicss.2014.477."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group, TOGAF Series Guide: An Approach to Selecting Building Blocks (G248)"
+url = "https://publications.opengroup.org/g248"
+apoia = "The page presents the guide to configuring building blocks for a change. The guide asks for registration and was not read."
+[[fontes]]
+tipo = "autora"
+texto = "Fase C do TOGAF. Desenhe os dados e as aplicações para abrir contas em um dia útil (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-c-do-togaf-desenhe-os-dados-e-as-aplicacoes-para-abrir-contas-em-um-dia-util-5egp"
+apoia = "How applications and data support the promise in the same case."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "The total number of utensils hides what is missing"
+como = "Illustration. Three openers fill the hooks; the ladle's place is empty, and the pot waits."
+alt = "Three tin openers hanging, the dashed outline of a ladle and a steaming pot of soup"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M20 40H380" stroke="#7a5a3c" stroke-width="8"/><g transform="translate(60 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#fb8b8b"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g transform="translate(120 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#6aaeff"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g transform="translate(180 44)"><path d="M0 0v14" stroke="#94a3b8" stroke-width="3"/><rect x="-7" y="14" width="14" height="50" rx="6" fill="#34d399"/><circle cx="0" cy="72" r="11" fill="#94a3b8"/><circle cx="0" cy="72" r="4" fill="#0f1419"/></g><g fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"><path d="M316 44V104"/><path d="M294 104h44q0 26-22 26t-22-26z"/></g><text x="120" y="152" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">3 tin openers</text><text x="316" y="152" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">0 ladles</text><path d="M146 184h108v36q0 16-16 16h-76q-16 0-16-16z" fill="#64748b"/><path d="M136 184H264" stroke="#94a3b8" stroke-width="7"/><g class="move" stroke="#e6edf3" stroke-width="3" fill="none"><path d="M180 174q-6-8 0-14t0-12M220 174q-6-8 0-14t0-12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/></g></svg>
+'''
+[[visuais]]
+id = "ligacoes"
+secao = "linhas"
+titulo = "Three systems for one capability, none for another"
+como = "On the left, applications; on the right, capabilities. Follow the lines to the yellow box, then see the dashed one, with no line."
+alt = "Portal, branch and checks connect to verify identity; the tell box receives no line"
+svg = '''
+<svg viewBox="0 0 400 300" font-family="system-ui"><rect width="400" height="300" fill="#0f1419"/><g stroke-width="2.5" fill="none"><g stroke="#94a3b8"><path d="M134 46L236 36M134 116L236 36M134 186L236 152M134 256L236 210"/></g><g stroke="#facc15"><path d="M134 46L236 94M134 116L236 94M134 186L236 94"/></g></g><rect x="14" y="22" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="51.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Portal</text><rect x="14" y="92" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="121.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Branch</text><rect x="14" y="162" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="191.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Checks</text><rect x="14" y="232" width="120" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="74.0" y="261.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Core</text><rect x="236" y="12" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="40.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Take request</text><rect x="236" y="70" width="150" height="46" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="311.0" y="98.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Verify</text><rect x="236" y="128" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="156.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Assess risk</text><rect x="236" y="186" width="150" height="46" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="311.0" y="214.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Create account</text><rect x="236" y="244" width="150" height="46" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="311.0" y="272.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Tell customer</text></svg>
+'''
+[[visuais]]
+id = "queda"
+secao = "agora"
+titulo = "The more systems call it, the more stop with it"
+como = "Tree. At the top, the system that failed; below, whoever stops because of it."
+alt = "The core at the top brings down checks and notice; checks brings down portal and branch"
+spec = '''
+{"type": "tree", "title": "", "represents": "who stops if the core fails", "tipos": {"platform": "Failed", "app": "Stops at once", "silver": "Stops next"}, "nodes": [{"id": "c", "label": "Core", "kind": "platform"}, {"id": "a", "label": "Checks", "parent": "c", "kind": "app"}, {"id": "v", "label": "Notice", "parent": "c", "kind": "app"}, {"id": "p", "label": "Portal", "parent": "a", "kind": "silver"}, {"id": "g", "label": "Branch", "parent": "a", "kind": "silver"}]}
+'''

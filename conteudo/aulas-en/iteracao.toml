@@ -1,0 +1,201 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "The phases of the ADM have a reading order, not a single working order. When a phase finds that an earlier decision was wrong, you go back to it and update whatever depends on it. Planning cycles means setting time aside for that and limiting the size of each return."
+imagine = """
+While rehearsing a play, the cast finds in scene 4 that the letter from scene 2 cannot stay in the drawer: nobody can reach it. The director goes back to scene 2, moves the letter and runs through 3 and 4 again, because they use the letter.
+
+Scene 1 stays as it is. Rehearsing with no going back would leave the surprise for opening night.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, planned 9 weeks to design the new account opening, from Phase A to Phase E. Along the way, two findings force it to go back.
+
+The program redoes the work from the corrected phase to the phase of the finding. The weeks are made up.
+"""
+codigo = '''
+weeks = {"A": 1, "B": 2, "C": 3, "D": 2, "E": 1}
+findings = [
+    ("D", "C", "the core system does not send the activation time"),
+    ("E", "B", "nobody covers the exception queue in the afternoon"),
+]
+total = sum(weeks.values())
+print(f"Plan with no surprises: {total} weeks")
+for where, back, reason in findings:
+    redo = [phase for phase in weeks if back <= phase <= where]
+    extra = sum(weeks[phase] for phase in redo)
+    total += extra
+    print(f"Phase {where}: {reason}. Redo {'+'.join(redo)}: {extra} weeks")
+print(f"Total: {total} weeks")
+'''
+pergunta = "With the two returns, does the design take 9, 14 or 22 weeks?"
+resposta = "It takes 22. The first return redoes C and D: 5 weeks. The second redoes B, C, D and E: 8 weeks. Added to the planned 9, they more than double the time."
+
+[rodar]
+intro = "Compare `redo` across the two findings. The further back the cause, the more work comes with it."
+
+[[linhas]]
+n = 1
+faz = "Holds the weeks for each phase."
+porque = "This is the cost of doing the phase once at full scope."
+[[linhas]]
+n = 2
+faz = "Opens the list of findings."
+porque = "Each one says where it appeared, which phase to go back to and why."
+[[linhas]]
+n = 3
+faz = "In Phase D, a piece of data that Phase C assumed is missing."
+porque = "Without the activation time, the deadline cannot be proved."
+[[linhas]]
+n = 4
+faz = "In Phase E, an operations problem appears."
+porque = "The cause lies in the business design made in Phase B."
+[[linhas]]
+n = 6
+faz = "Adds up the original plan."
+porque = "This is the sum of someone who assumes nothing will go wrong."
+[[linhas]]
+n = 7
+faz = "Shows the plan with no surprises."
+porque = "It is the point of comparison."
+[[linhas]]
+n = 8
+faz = "Goes through the findings."
+porque = "Each return has a written reason, so it can be defended."
+[[linhas]]
+n = 9
+faz = "Lists the phases between the cause and the finding."
+porque = "Whatever depends on the corrected decision has to be reviewed."
+[[linhas]]
+n = 10
+faz = "Adds the weeks redone."
+porque = "The model redoes each phase in full. In practice, some of it can be kept."
+[[linhas]]
+n = 11
+faz = "Updates the total."
+porque = "The rework goes into the schedule instead of staying hidden."
+[[linhas]]
+n = 12
+faz = "Shows the return and its cost."
+porque = "The people funding the work see why the schedule changed."
+[[linhas]]
+n = 13
+faz = "Shows the total."
+porque = "The difference from the plan measures the size of the surprises."
+
+[arquitetura]
+decisao = "The bank does the first pass from A to E on a small slice, one account type and one channel, and widens it only afterwards. Each pass has an end date and a list of what was updated. The price is showing leadership an incomplete design at the start."
+validade = """
+Review the choice if one of these conditions appears:
+
+**The passes never end.** If the same phase is reopened three times, the promise or the scope is wrong. Take the doubt to Phase A.
+
+**The slice does not represent the whole.** A channel with its own rules hides the problems of the others.
+
+**The change is known and small.** Repeating a design that already worked needs no cycles: that would be too much method.
+"""
+[[arquitetura.opcoes]]
+nome = "Small cycle first, with an end date"
+ganha = "Surprises appear while they are cheap."
+custa = "An incomplete design and versions to track."
+motivo = "Chosen: there are two assumptions nobody has checked."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Phase by phase, no going back"
+ganha = "Approval in clear stages."
+custa = "The Phase E finding arrives with 9 weeks spent."
+motivo = "Turned down: it treats an assumption as a fact."
+[[arquitetura.opcoes]]
+nome = "Go back whenever anyone wants"
+ganha = "Freedom to correct."
+custa = "No version holds long enough to build on."
+motivo = "Turned down: iterating needs a written reason and an end."
+
+[quebre]
+intro = "**Fixing one phase and forgetting the others.** The team goes back to Phase C, changes the data and moves on. The technology design still rests on the old version."
+codigo = '''
+based_on = {"C": 1, "D": 1, "E": 1}
+based_on["C"] = 2
+print("Phase C corrected. We can build.")
+print(based_on)
+'''
+ler = "The program gives the go-ahead, but the dictionary shows C at version 2 and D and E at version 1. The infrastructure was designed for data that has since changed. Nobody gets an error; the failure appears at integration."
+conserto = '''
+based_on = {"C": 1, "D": 1, "E": 1}
+based_on["C"] = 2
+stale = [phase for phase in based_on if phase > "C" and based_on[phase] < based_on["C"]]
+print(f"Review before building: {', '.join(stale)}")
+for phase in stale:
+    based_on[phase] = based_on["C"]
+print(f"All on the same version: {len({v: 1 for v in based_on.values()}) == 1}")
+'''
+porque = "The return now lists the phases left behind. Raising the number in the program is instant. In real work, each step up needs someone to review the design and say it still holds."
+
+[agora]
+pedido = "Work out the plan with a small cycle. The slice costs 30% of the 22 weeks and reveals both surprises. Then the full design is done once, in 9 weeks. Compare it with 22 and say how many weeks the plan saves."
+dica = "Multiply 22 by 0.3 and add 9. Try a slice of 70% as well."
+solucao = '''
+direct = 22
+full = 9
+for part in [0.3, 0.7]:
+    cycle = direct * part
+    total = cycle + full
+    print(f"Slice of {part:.0%}: {total:.1f} weeks, saving {direct - total:.1f}")
+'''
+explica = "At 30%, it is 15.6 weeks. At 70%, the total goes past 22 and the cycle no longer pays. The sum assumes the slice reveals the same surprises. If the slice is too comfortable, they come back in the full version."
+
+[lembrar]
+resumo = "Go back to the phase that holds the cause, update what depends on it, and keep each cycle small and finite."
+[[lembrar.perguntas]]
+p = "Why does going back to Phase B force a review of E?"
+r = "Because C, D and E used the decision from B. If it changed, what was built on top may no longer fit."
+[[lembrar.perguntas]]
+p = "What stops endless iteration?"
+r = "A small scope, an end date and a criterion written before you start."
+[[lembrar.perguntas]]
+p = "In an interview: is the ADM a waterfall?"
+r = "It can be used that way, and then the surprises come late. There is even a Series Guide on applying the ADM in sprints. I do one thin end-to-end pass and go deeper where the evidence asks for it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Larman and Basili (2003), Iterative and incremental developments. a brief history"
+url = "https://doi.org/10.1109/mc.2003.1204375"
+apoia = "Iterative development dates back to the mid-1950s and seeks to avoid a single-pass, sequential, document-driven approach. DOI 10.1109/mc.2003.1204375."
+[[fontes]]
+tipo = "cientifica"
+texto = "Schulz and others (2014), Agile Enterprise Architecture Management: An Analysis on the Application of Agile Principles"
+url = "https://doi.org/10.5220/0005424100380046"
+apoia = "A survey of 105 professionals on the use of agile principles in enterprise architecture management. DOI 10.5220/0005424100380046."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Applying the TOGAF ADM using Agile Sprints (G210)"
+url = "https://publications.opengroup.org/g210"
+apoia = "The page describes a guide to applying the ADM with sprints. The guide itself asks for registration and was not read."
+
+[[visuais]]
+id = "ensaio"
+secao = "imagine"
+titulo = "The return reaches the cause and whatever depends on it"
+como = "Illustration. The problem appears in scene 4. The arrow goes back to scene 2; scenes 3 and 4 are run again."
+alt = "A stage with curtains and four scenes; an arrow leaves scene 4 and returns to scene 2, where there is a letter"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M0 0H400V34H0z" fill="#7f2d3a"/><path d="M0 0h42q-6 110-42 190z" fill="#a63d4d"/><path d="M400 0h-42q6 110 42 190z" fill="#a63d4d"/><path d="M0 206H400V250H0z" fill="#5a4030"/><rect x="48" y="120" width="70" height="64" rx="10" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="83.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Scene</text><text x="83.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">1</text><rect x="126" y="120" width="70" height="64" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="161.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Scene</text><text x="161.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">2</text><rect x="204" y="120" width="70" height="64" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="239.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Scene</text><text x="239.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">3</text><rect x="282" y="120" width="70" height="64" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2"/><text x="317.0" y="147.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Scene</text><text x="317.0" y="167.5" font-size="15" text-anchor="middle" fill="#b9c5d2">4</text><g class="move"><rect x="146" y="84" width="34" height="22" rx="2" fill="#f3ead2"/><path d="M146 84l17 12 17-12" fill="none" stroke="#7a5a3c" stroke-width="2"/></g><path d="M318 118L318 58L200 58L200 95L195.0 95.0" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M186 95L197.0 89.0L197.0 101.0z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M318 118L318 58L200 58L200 95L186 95"/></circle><text x="258" y="50" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">the letter moves</text><text x="200" y="234" font-size="16" text-anchor="middle" fill="#e6edf3">scene 1 stays; 2, 3 and 4 run again</text></svg>
+'''
+[[visuais]]
+id = "prazo"
+secao = "preveja"
+titulo = "Two surprises more than double the time"
+como = "Waterfall chart, in weeks. The first bar is the plan. Each step is a return. The last bar is the total."
+alt = "A plan of 9 weeks, plus 5 for the return to Phase C, plus 8 for the return to Phase B, a total of 22"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "weeks of design", "steps": [{"label": "Plan", "value": 9, "total": true}, {"label": "Back to C", "value": 5}, {"label": "Back to B", "value": 8}, {"label": "Total", "value": 22, "total": true}]}
+'''
+[[visuais]]
+id = "versoes"
+secao = "quebre"
+titulo = "One phase corrected, its neighbours behind"
+como = "Each box is a phase with the version it rests on. Dashed red: still using version 1."
+alt = "Phase C at version 2, phases D and E still at version 1, with arrows showing the dependency"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><path d="M124 85L143.0 85.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M152 85L141.0 91.0L141.0 79.0z" fill="#a9bdd3"/><path d="M252 85L271.0 85.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M280 85L269.0 91.0L269.0 79.0z" fill="#a9bdd3"/><rect x="14" y="50" width="110" height="70" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="69.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Data</text><text x="69.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">version 2</text><rect x="152" y="50" width="100" height="70" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="202.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Technology</text><text x="202.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">version 1</text><rect x="280" y="50" width="108" height="70" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="334.0" y="80.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Packages</text><text x="334.0" y="100.5" font-size="15" text-anchor="middle" fill="#b9c5d2">version 1</text><text x="69" y="34" font-size="18" text-anchor="middle" fill="#34d399" font-weight="700">C</text><text x="202" y="34" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">D</text><text x="334" y="34" font-size="18" text-anchor="middle" fill="#fb8b8b" font-weight="700">E</text><text x="268" y="154" font-size="16" text-anchor="middle" fill="#fb8b8b" font-weight="700">review before building</text><text x="200" y="190" font-size="15" text-anchor="middle" fill="#a9b7c6">the arrow points to who depends</text></svg>
+'''

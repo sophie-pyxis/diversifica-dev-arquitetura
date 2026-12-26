@@ -1,0 +1,213 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um requisito vive durante todo o ciclo. Dar a ele um identificador e ligá-lo ao desenho, ao teste e ao aceite permite duas perguntas: o que preciso refazer se ele mudar, e que prova mostra que ele foi atendido."
+imagine = """
+Uma marceneira recebe a encomenda de uma porta de 80 centímetros. A medida vira desenho, o desenho vira corte, e no fim a porta é testada no vão. Se a pessoa liga e muda para 90, a marceneira segue o caminho: desenho, corte, teste.
+
+A dobradiça também mudou? Ela só sabe se tiver anotado de onde veio cada peça.
+"""
+
+[preveja]
+intro = """
+**O caso.** No Banco Alameda, fictício, dois requisitos entraram no começo: R1, conta em um dia útil; R2, a regra usada fica gravada. Cada item aponta para o que nasceu dele: D é desenho, T é teste.
+
+O programa segue as ligações e confere se cada requisito chega ao aceite. **Rastreabilidade** é poder fazer esse caminho nos dois sentidos.
+"""
+codigo = '''
+liga = {
+    "R1 prazo": ["D1 relógio", "D2 status"],
+    "R2 regra gravada": ["D3 arquivo"],
+    "D1 relógio": ["T1 feriado"],
+    "D2 status": ["T2 atraso"],
+    "T1 feriado": ["aceite"],
+    "T2 atraso": ["aceite"],
+}
+for requisito in ["R1 prazo", "R2 regra gravada"]:
+    caminho = [requisito]
+    for item in caminho:
+        caminho += [x for x in liga.get(item, []) if x not in caminho]
+    print(f"{requisito}: {' > '.join(caminho[1:])}")
+    print("  chega ao aceite" if "aceite" in caminho else "  PARA ANTES DO ACEITE")
+'''
+pergunta = "Se R1 mudar, quantos itens de desenho e teste precisam ser revistos: 2, 3 ou 4?"
+resposta = "Quatro: relógio, status, teste de feriado e teste de atraso, além do aceite. E o programa mostra outra coisa: R2 foi desenhado e ninguém escreveu um teste. Ele chegaria ao lançamento sem prova."
+
+[rodar]
+intro = "Veja `caminho` crescer. O laço percorre a lista enquanto ela recebe itens novos."
+
+[[linhas]]
+n = 1
+faz = "Abre as ligações."
+porque = "Cada uma foi anotada quando o item nasceu, por quem o criou."
+[[linhas]]
+n = 2
+faz = "O prazo gerou dois desenhos."
+porque = "Um requisito raramente cabe em uma peça só."
+[[linhas]]
+n = 3
+faz = "A regra gravada gerou um arquivo."
+porque = "Parece resolvida, porque existe desenho."
+[[linhas]]
+n = 4
+faz = "O relógio é testado com feriado."
+porque = "O caso limite é onde as definições divergem."
+[[linhas]]
+n = 5
+faz = "O status é testado com atraso."
+porque = "O teste simula a confirmação que demora."
+[[linhas]]
+n = 6
+faz = "O teste de feriado leva ao aceite."
+porque = "Aceite é alguém com autoridade dizer que serve."
+[[linhas]]
+n = 7
+faz = "O teste de atraso também."
+porque = "O arquivo não aparece aqui: nada nasceu dele."
+[[linhas]]
+n = 9
+faz = "Percorre os requisitos."
+porque = "A conferência começa do pedido, não do que foi construído."
+[[linhas]]
+n = 10
+faz = "Começa o caminho no próprio requisito."
+porque = "É o ponto de partida da mudança."
+[[linhas]]
+n = 11
+faz = "Visita cada item do caminho."
+porque = "A lista cresce durante a visita, até não haver mais ligação."
+[[linhas]]
+n = 12
+faz = "Acrescenta o que nasceu do item, sem repetir."
+porque = "`get` com lista vazia evita erro quando o item não tem filhos."
+[[linhas]]
+n = 13
+faz = "Mostra o que o requisito alcança."
+porque = "É a lista de revisão se ele mudar."
+[[linhas]]
+n = 14
+faz = "Diz se houve aceite no caminho."
+porque = "Um requisito sem aceite é uma promessa sem conferência."
+
+[arquitetura]
+decisao = "O banco dá um identificador a cada requisito e guarda as ligações até o aceite, só para os que sustentam a promessa ou uma regra obrigatória. O preço é manter as ligações em dia a cada mudança."
+validade = """
+Reveja a prática se uma destas condições aparecer:
+
+**As ligações mentirem.** Uma ligação velha faz a equipe rever a peça errada, o que é pior do que não ter ligação.
+
+**A ferramenta de desenvolvimento já fizer isso.** Se o teste cita o número do requisito, a ligação pode ser lida dali.
+
+**O trabalho for curto.** Para duas pessoas e duas semanas, uma lista com data e responsável resolve. Uma matriz completa seria demais.
+"""
+[[arquitetura.opcoes]]
+nome = "Rastrear os requisitos da promessa"
+ganha = "Impacto e prova saem da mesma ligação."
+custa = "Disciplina para atualizar a cada mudança."
+motivo = "Escolhida: o prazo e a regra serão cobrados."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Rastrear tudo"
+ganha = "Nenhum item sem origem."
+custa = "Centenas de ligações que ninguém confere."
+motivo = "Recusada: o custo cresce mais rápido do que o uso."
+[[arquitetura.opcoes]]
+nome = "Confiar na memória da equipe"
+ganha = "Nenhum registro para manter."
+custa = "A resposta sai de férias com a pessoa."
+motivo = "Recusada: R2 passaria sem teste."
+
+[quebre]
+intro = "**O requisito mudou em um lugar só.** O relógio passou a contar desde o primeiro envio. O canal foi atualizado; o painel da diretoria, não. O mesmo pedido foi enviado no dia 1, completado no dia 4 e aberto no dia 5."
+codigo = '''
+pedido = {"primeiro envio": 1, "completo": 4, "aberta": 5}
+comeca_em = {"canal": "primeiro envio", "painel": "completo"}
+for tela, marco in comeca_em.items():
+    print(f"{tela}: {pedido['aberta'] - pedido[marco]} dia(s)")
+'''
+ler = "O canal diz 4 dias e o painel diz 1, para o mesmo pedido. Os dois cálculos estão certos para a versão que cada um usa. A discussão que segue costuma ser sobre \"o sistema com defeito\", e ninguém procura a definição."
+conserto = '''
+requisito = {"id": "R1", "versao": 2, "comeca": "primeiro envio"}
+pedido = {"primeiro envio": 1, "completo": 4, "aberta": 5}
+usa = {"canal": 2, "painel": 1}
+for tela, versao in usa.items():
+    if versao != requisito["versao"]:
+        print(f"{tela}: usa {requisito['id']} v{versao}, atualizar para v{requisito['versao']}")
+    dias = pedido["aberta"] - pedido[requisito["comeca"]]
+    print(f"{tela}: {dias} dias pela regra vigente")
+'''
+porque = "As duas telas passam a ler a mesma definição, e a versão atrasada aparece pelo nome. Guarde a versão 1 também: ela explica os números publicados antes da mudança."
+
+[agora]
+pedido = "A regra de identidade mudou: a prova passa a valer 30 dias, não 90. Em 240 pedidos, 36 precisam de nova verificação. A equipe tem 5 dias úteis e consegue fazer 6 por dia além da rotina. Calcule o impacto e diga se cabe."
+dica = "Compare 36 com o que a equipe faz em 5 dias. Arredonde os dias para cima."
+solucao = '''
+import math
+pedidos, afetados = 240, 36
+por_dia, prazo = 6, 5
+dias = math.ceil(afetados / por_dia)
+print(f"Afetados: {afetados} de {pedidos} ({afetados / pedidos:.0%})")
+print(f"Precisa de {dias} dias, tem {prazo}")
+print("Cabe" if dias <= prazo else f"Não cabe: faltam {afetados - por_dia * prazo} pedidos")
+'''
+explica = "Faltam 6 pedidos, um dia de trabalho. Com essa conta na mão, quem decide escolhe entre mais um dia, reforço ou aplicar a regra só aos pedidos novos. Essa última opção depende de quem responde pela política, não da equipe."
+
+[lembrar]
+resumo = "Um requisito com identificador, versão e ligações até o aceite mostra o que mudar e o que falta provar."
+[[lembrar.perguntas]]
+p = "Em que fase se cuida dos requisitos?"
+r = "Em todas. No ADM, a gestão de requisitos acompanha o ciclo inteiro, e cada fase pode receber ou alterar um requisito."
+[[lembrar.perguntas]]
+p = "O que um registro de impacto precisa dizer?"
+r = "O que mudou, o que é afetado, quanto custa, em quanto tempo e quem decide entre agora e depois."
+[[lembrar.perguntas]]
+p = "Em uma entrevista: chegou uma norma no meio do projeto. O que você faz?"
+r = "Registro como requisito, sigo as ligações para achar desenhos e testes afetados, estimo o custo e levo a decisão com data. O que não é afetado continua andando."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ramesh e Jarke (2001), Toward reference models for requirements traceability"
+url = "https://doi.org/10.1109/32.895989"
+apoia = "Entrevistas e grupos em 26 organizações mostram práticas muito diferentes de rastreabilidade e servem de base para modelos de referência. DOI 10.1109/32.895989."
+[[fontes]]
+tipo = "cientifica"
+texto = "Engelsman e outros (2010), Extending enterprise architecture modelling with business goals and requirements"
+url = "https://doi.org/10.1080/17517575.2010.491871"
+apoia = "Métodos como o TOGAF reconhecem a importância dos requisitos; o artigo propõe uma linguagem que liga a arquitetura aos objetivos. DOI 10.1080/17517575.2010.491871."
+[[fontes]]
+tipo = "autora"
+texto = "Gestão de requisitos no TOGAF | Como provar a promessa de um dia útil"
+url = "https://dev.to/sophie-pyxis/gestao-de-requisitos-no-togaf-como-provar-a-promessa-de-um-dia-util-182i"
+apoia = "Como provar a promessa de um dia útil."
+[[fontes]]
+tipo = "autora"
+texto = "TOGAF. Governe a mudança de um requisito até a evidência de aceite"
+url = "https://dev.to/sophie-pyxis/togaf-governe-a-mudanca-de-um-requisito-ate-a-evidencia-de-aceite-2c6a"
+apoia = "A mudança de um requisito até a evidência de aceite."
+
+[[visuais]]
+id = "porta"
+secao = "imagine"
+titulo = "Mudou a medida, siga o caminho"
+como = "Ilustração. A medida nova entra pela esquerda e obriga a rever desenho, corte e teste, nessa ordem."
+alt = "Bilhete com 80 riscado e 90 escrito, um desenho de porta, uma serra sobre madeira e uma porta no batente, ligados por setas"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="10" y="70" width="80" height="80" rx="4" fill="#f3ead2"/><text x="50" y="102" font-size="20" text-anchor="middle" fill="#7a5a3c">80</text><path d="M34 96H66" stroke="#b91c1c" stroke-width="4"/><text x="50" y="136" font-size="26" text-anchor="middle" fill="#1d2630" font-weight="700">90</text><rect x="118" y="58" width="70" height="104" rx="4" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><rect x="136" y="72" width="34" height="76" fill="none" stroke="#e6edf3" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="162" cy="112" r="3" fill="#e6edf3"/><rect x="214" y="120" width="76" height="20" fill="#a47148"/><g class="move"><path d="M222 112l58-14v14z" fill="#cbd5e1"/><rect x="276" y="92" width="18" height="22" rx="4" fill="#7a5a3c"/><animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="1.2s" repeatCount="indefinite"/></g><rect x="318" y="50" width="70" height="116" fill="none" stroke="#7a5a3c" stroke-width="7"/><rect x="326" y="58" width="54" height="104" fill="#a47148"/><circle cx="370" cy="112" r="4" fill="#facc15"/><path d="M92 110L107.0 110.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M116 110L105.0 116.0L105.0 104.0z" fill="#a9bdd3"/><path d="M190 110L203.0 110.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M212 110L201.0 116.0L201.0 104.0z" fill="#a9bdd3"/><path d="M292 130L304.0 130.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M313 130L302.0 136.0L302.0 124.0z" fill="#a9bdd3"/><text x="50" y="194" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">pedido</text><text x="153" y="194" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">desenho</text><text x="252" y="194" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">corte</text><text x="352" y="194" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">teste</text><text x="200" y="28" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">o que nasceu desta medida?</text></svg>
+'''
+[[visuais]]
+id = "cadeia"
+secao = "linhas"
+titulo = "Um caminho chega ao aceite; o outro para no desenho"
+como = "Leia de cima para baixo. À esquerda, R1 passa por dois desenhos e dois testes. À direita, R2 não tem teste."
+alt = "R1 liga-se a D1 e D2, a T1 e T2 e ao aceite; R2 liga-se a D3 e depois a uma caixa tracejada de teste ausente"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><path d="M100 60L72.7 84.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M66 90L70.3 78.2L78.2 87.2z" fill="#a9bdd3"/><path d="M160 60L187.3 84.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M194 90L181.8 87.2L189.7 78.2z" fill="#a9bdd3"/><path d="M66 138L66.0 159.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M66 168L60.0 157.0L72.0 157.0z" fill="#a9bdd3"/><path d="M194 138L194.0 159.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M194 168L188.0 157.0L200.0 157.0z" fill="#a9bdd3"/><path d="M66 216L103.8 255.5" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M110 262L98.1 258.2L106.7 249.9z" fill="#a9bdd3"/><path d="M194 216L156.2 255.5" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M150 262L153.3 249.9L161.9 258.2z" fill="#a9bdd3"/><path d="M328 60L328.0 81.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M328 90L322.0 79.0L334.0 79.0z" fill="#a9bdd3"/><path d="M328 138V164" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="5 4"/><rect x="48" y="14" width="164" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="130.0" y="42.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">R1 prazo</text><rect x="262" y="14" width="130" height="46" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="327.0" y="42.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">R2 regra</text><rect x="8" y="90" width="116" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="66.0" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D1 relógio</text><rect x="136" y="90" width="116" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="194.0" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D2 status</text><rect x="264" y="90" width="126" height="48" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="327.0" y="119.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">D3 arquivo</text><rect x="8" y="168" width="116" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="66.0" y="197.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">T1 feriado</text><rect x="136" y="168" width="116" height="48" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="194.0" y="197.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">T2 atraso</text><rect x="264" y="168" width="126" height="48" rx="10" fill="#3f2529" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="7 5"/><text x="327.0" y="197.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">sem teste</text><rect x="48" y="262" width="164" height="50" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="130.0" y="292.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Aceite</text></svg>
+'''
+[[visuais]]
+id = "versoes"
+secao = "quebre"
+titulo = "O mesmo pedido, duas contagens"
+como = "Barras. As duas telas olham o mesmo pedido; cada uma começa a contar em um marco diferente."
+alt = "Canal mostra 4 dias e painel mostra 1 dia"
+spec = '''
+{"type": "chart", "mode": "bar", "title": "", "represents": "dias mostrados em cada tela", "x": ["Canal, versão 2", "Painel, versão 1"], "series": [{"name": "Dias", "values": [4, 1]}]}
+'''

@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Phase F turns the roadmap into a plan someone pays for. It chooses the set of packages that fits the budget, respects the dependencies, and adds the cost of keeping the old and the new side by side during the crossing."
+imagine = """
+The committee for the village fête has a fixed budget. The big screen is cheap and very tempting. The sound system is expensive. But a screen with no sound entertains nobody, and the dancing needs the sound.
+
+Whoever buys the best bargain, item by item, reaches the day with lovely bunting and no music.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda, a fictional bank, has £160 thousand for the first stage. Each package has a value in points, a cost in thousands and whatever must come with it.
+
+The program tries every possible set and keeps the most valuable one among those that fit and leave no dependency behind. The figures are made up.
+"""
+codigo = '''
+from itertools import combinations
+packages = {
+    "status": (60, 40, []), "hand-over": (120, 90, ["status"]),
+    "exceptions": (50, 30, []), "dashboard": (45, 25, []),
+}
+budget = 160
+best = (0, 0, ())
+for size in range(1, len(packages) + 1):
+    for group in combinations(packages, size):
+        cost = sum(packages[p][1] for p in group)
+        complete = all(d in group for p in group for d in packages[p][2])
+        if cost <= budget and complete:
+            value = sum(packages[p][0] for p in group)
+            best = max(best, (value, cost, group))
+print(f"Choice: {', '.join(best[2])}")
+print(f"Value {best[0]}, cost {best[1]} of {budget}")
+'''
+pergunta = "Which package is left out of the first stage: the hand-over, the exceptions or the dashboard?"
+resposta = "The dashboard. It has the best ratio of value to cost, but spending 25 thousand on it pushes out the hand-over, which is worth 120. Status, hand-over and exceptions add up to exactly 160 thousand and 230 points."
+
+[rodar]
+intro = "Watch `best`. It changes only when a set fits, is complete and is worth more."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that builds combinations."
+porque = "With few packages, trying them all is more reliable than guessing."
+[[linhas]]
+n = 2
+faz = "Opens the packages."
+porque = "Each has a value, a cost and dependencies."
+[[linhas]]
+n = 3
+faz = "Status and hand-over."
+porque = "The hand-over brings the most value and requires the status."
+[[linhas]]
+n = 4
+faz = "Exceptions and dashboard."
+porque = "The dashboard is cheap and visible, which makes it tempting."
+[[linhas]]
+n = 6
+faz = "Sets the budget."
+porque = "With no limit there is no choice, only a wish list."
+[[linhas]]
+n = 7
+faz = "Starts with no choice."
+porque = "It holds value, cost and set, in that order, so that value is compared first."
+[[linhas]]
+n = 8
+faz = "Goes from sets of 1 to sets of 4."
+porque = "This way no possibility is left out."
+[[linhas]]
+n = 9
+faz = "Builds each set of that size."
+porque = "There are 15 in all with four packages. With 30, there would be over a billion."
+[[linhas]]
+n = 10
+faz = "Adds the cost of the set."
+porque = "The budget pays for the set, not for each item on its own."
+[[linhas]]
+n = 11
+faz = "Checks that the dependencies are inside."
+porque = "Funding the hand-over without the status would be paying for something that does not switch on."
+[[linhas]]
+n = 12
+faz = "Accepts only what fits and is complete."
+porque = "These are the plan's two limits."
+[[linhas]]
+n = 13
+faz = "Adds the value."
+porque = "The points were agreed beforehand with the sponsor."
+[[linhas]]
+n = 14
+faz = "Keeps the highest."
+porque = "`max` compares value first and, in a tie, the higher cost. In a real plan, handle ties on purpose."
+[[linhas]]
+n = 15
+faz = "Shows the choice."
+porque = "This is the proposal that goes for approval."
+[[linhas]]
+n = 16
+faz = "Shows value, cost and budget."
+porque = "Using the whole budget leaves no slack, and that needs to be said."
+
+[arquitetura]
+decisao = "The bank funds status, hand-over and exceptions in the first stage and leaves the dashboard for the second. Releasing the second depends on the pilot's result. The price is using the whole budget and asking for a separate reserve for delays."
+validade = """
+Redo the plan if one of these conditions appears:
+
+**The budget changes.** With 25 thousand less, the exceptions drop out and the pilot loses its support. Redo the whole sum.
+
+**The same person is needed in two packages.** The money fits, but their diary does not.
+
+**There is a single package.** If everything depends on everything and the money is there, comparing sets would be too much. Agree on a date, an owner and a way back.
+"""
+[[arquitetura.opcoes]]
+nome = "Most valuable set that fits"
+ganha = "230 points with the promise on the new path."
+custa = "No slack in the budget."
+motivo = "Chosen: it includes the hand-over, which removes the two days."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Best bargain first"
+ganha = "Cheap deliveries that are quick to show."
+custa = "155 points and 65 thousand idle."
+motivo = "Turned down: it leaves the longest wait untouched."
+[[arquitetura.opcoes]]
+nome = "Fund everything at once"
+ganha = "A single approval."
+custa = "185 thousand before any result."
+motivo = "Turned down: it goes over the budget."
+
+[quebre]
+intro = "**One bargain at a time.** Someone else sorts the packages by value divided by cost and buys while there is money."
+codigo = '''
+packages = {"status": (60, 40), "hand-over": (120, 90), "exceptions": (50, 30), "dashboard": (45, 25)}
+left = 160
+value = 0
+for name, (worth, cost) in sorted(packages.items(), key=lambda p: p[1][0] / p[1][1], reverse=True):
+    if cost <= left:
+        left -= cost
+        value += worth
+        print(f"Buy {name}")
+print(f"Value {value}, {left} thousand left")
+'''
+ler = "The dashboard goes in first because it returns 1.8 points per thousand. At the end 65 thousand are left, less than the 90 the hand-over needs. The value stops at 155, against 230. Each purchase was good; the set was not."
+conserto = '''
+packages = {"status": (60, 40), "hand-over": (120, 90), "exceptions": (50, 30), "dashboard": (45, 25)}
+plans = {
+    "by bargain": ["dashboard", "exceptions", "status"],
+    "by set": ["status", "hand-over", "exceptions"],
+}
+for name, group in plans.items():
+    value = sum(packages[p][0] for p in group)
+    cost = sum(packages[p][1] for p in group)
+    print(f"{name}: value {value}, cost {cost}")
+'''
+porque = "Putting the two plans side by side shows the trade-off. Leadership may still prefer the first, to save money for instance, and now knows what it gives up."
+
+[agora]
+pedido = "Add the cost of running side by side. The first stage costs 160 thousand. Keeping both paths costs 18 thousand a month for 4 months. Work out the total on schedule and with a 3-month delay."
+dica = "Multiply the months side by side by 18 and add the stage."
+solucao = '''
+stage = 160
+per_month = 18
+months = 4
+for delay in [0, 3]:
+    side_by_side = per_month * (months + delay)
+    total = stage + side_by_side
+    print(f"Delay of {delay} months: {total} thousand, {side_by_side / total:.0%} on running both")
+'''
+explica = "The total goes from 232 to 286 thousand. That money buys nothing new, which is why the date for switching off the old path belongs in the plan. The sum ignores what is saved once the old system is off, which should also appear."
+
+[lembrar]
+resumo = "Choose the set, not the item: it fits the budget, brings its dependencies and includes the cost of the crossing."
+[[lembrar.perguntas]]
+p = "What does the Phase F plan have that the Phase E roadmap did not?"
+r = "Money, people, dates, an agreed priority and the cost of operating during the change."
+[[lembrar.perguntas]]
+p = "Why can the best bargain get in the way?"
+r = "Because it uses up part of the budget that a larger package would need."
+[[lembrar.perguntas]]
+p = "In an interview: the budget was cut by 30%. Now what?"
+r = "I redo the choice with the new limit, instead of shaving a little off each package. I show what goes, what the promise loses and whether it is still worth starting."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bathallath and others (2016, DOI registered in 2022), Managing project interdependencies in IT/IS project portfolios: a review of managerial issues"
+url = "https://doi.org/10.12821/ijispm040104"
+apoia = "Discusses the challenges of managing dependencies between IT projects, which change over time and affect cost and benefit. DOI 10.12821/ijispm040104."
+[[fontes]]
+tipo = "cientifica"
+texto = "Carlshamre and others (2001), An industrial survey of requirements interdependencies in software product release planning"
+url = "https://doi.org/10.1109/isre.2001.948547"
+apoia = "In five sets of 20 requirements, about 20% of them account for 75% of the dependencies, and few are independent. DOI 10.1109/isre.2001.948547."
+[[fontes]]
+tipo = "autora"
+texto = "Fase F do TOGAF. Transforme o roteiro de abertura de contas em um plano de migração financiado (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/fase-f-do-togaf-transforme-o-roteiro-de-abertura-de-contas-em-um-plano-de-migracao-financiado-1gpd"
+apoia = "The roadmap becoming a funded plan, with side-by-side running and a way back."
+
+[[visuais]]
+id = "festa"
+secao = "imagine"
+titulo = "Without the sound, the rest of the shopping is no party"
+como = "Illustration. The bunting and the screen were bought. The dashed loudspeaker is what is missing."
+alt = "Colourful bunting, a silent screen and the dashed outline of a loudspeaker"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M6 24Q200 78 394 24" fill="none" stroke="#a9b7c6" stroke-width="3"/><path d="M34 32h26l-13 26z" fill="#fb8b8b"/><path d="M88 42h26l-13 26z" fill="#facc15"/><path d="M142 48h26l-13 26z" fill="#34d399"/><path d="M196 51h26l-13 26z" fill="#6aaeff"/><path d="M250 47h26l-13 26z" fill="#f472b6"/><path d="M304 40h26l-13 26z" fill="#c084fc"/><rect x="34" y="104" width="180" height="92" rx="6" fill="#1b2f4a" stroke="#6aaeff" stroke-width="4"/><path d="M124 196V218M90 220H158" stroke="#94a3b8" stroke-width="6"/><text x="124" y="146" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">dancing</text><text x="124" y="170" font-size="15" text-anchor="middle" fill="#a9b7c6">no music</text><g fill="none" stroke="#fb8b8b" stroke-width="4" stroke-dasharray="8 6"><rect x="268" y="96" width="82" height="124" rx="8"/><circle cx="309" cy="126" r="14"/><circle cx="309" cy="178" r="26"/></g><text x="309" y="90" font-size="17" text-anchor="middle" fill="#fb8b8b" font-weight="700">sound?</text></svg>
+'''
+[[visuais]]
+id = "verba"
+secao = "quebre"
+titulo = "Same budget, two sets, different values"
+como = "Each strip is as wide as the 160 thousand budget. The dashed part is money left unused."
+alt = "By bargain: dashboard, exceptions and status, with 65 thousand unused and value 155. By set: status, hand-over and exceptions, nothing left and value 230"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="14" y="30" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">By bargain: 155 points</text><rect x="14" y="42" width="58" height="56" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="43" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">25</text><rect x="72" y="42" width="70" height="56" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="107" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><rect x="142" y="42" width="93" height="56" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="188" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">40</text><rect x="235" y="42" width="151" height="56" fill="#2a3139" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><text x="310" y="76" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">65</text><text x="14" y="144" font-size="17" text-anchor="start" fill="#e6edf3" font-weight="700">By set: 230 points</text><rect x="14" y="156" width="93" height="56" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="60" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">40</text><rect x="107" y="156" width="209" height="56" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2"/><text x="212" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">90</text><rect x="316" y="156" width="70" height="56" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="351" y="190" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">30</text><text x="43" y="116" font-size="15" text-anchor="middle" fill="#facc15">board</text><text x="314" y="116" font-size="15" text-anchor="middle" fill="#a9b7c6">unused</text><text x="60" y="232" font-size="15" text-anchor="middle" fill="#34d399">status</text><text x="206" y="232" font-size="15" text-anchor="middle" fill="#6aaeff">hand-over</text><text x="350" y="232" font-size="15" text-anchor="middle" fill="#c084fc">exceptions</text></svg>
+'''
+[[visuais]]
+id = "convivencia"
+secao = "agora"
+titulo = "Three months of delay cost 54 thousand for running both"
+como = "Waterfall, in thousands. The first bar is the stage; the next ones are the planned side-by-side running and the delay."
+alt = "160 thousand for the stage, plus 72 for running both, plus 54 for the delay, a total of 286"
+spec = '''
+{"type": "waterfall", "title": "", "represents": "cost in thousands", "steps": [{"label": "Stage", "value": 160, "total": true}, {"label": "Both paths", "value": 72}, {"label": "Delay", "value": 54}, {"label": "Total", "value": 286, "total": true}]}
+'''

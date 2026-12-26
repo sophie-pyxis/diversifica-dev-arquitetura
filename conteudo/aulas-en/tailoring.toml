@@ -1,0 +1,224 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Adapting TOGAF, or **tailoring** it, means choosing on purpose what to use. For each artefact, ask which decision it supports and who will read it. Whatever supports no decision and meets no obligation goes, and the choice is recorded."
+imagine = """
+The canteen recipe serves fifty and calls for three stockpots, an industrial scale and a temperature log. At home, for four, you use one pan and taste the salt with a spoon.
+
+One thing stays the same: cooking the chicken all the way through. Scaling a recipe down changes the quantity and the equipment, without removing the step that protects the people eating.
+"""
+
+[preveja]
+intro = """
+**The case.** The architecture team at Banco Alameda, a fictional bank, produces six artefacts a month. Each has the hours spent, the decision it supports and whether there is an obligation to keep it.
+
+The program keeps whatever has a decision or an obligation. The hours are made up.
+"""
+codigo = '''
+artefacts = [
+    ("capability map", 6, "where to invest", False),
+    ("system and data matrix", 8, "who is the owner", False),
+    ("decision log", 4, "what holds today", False),
+    ("control evidence", 5, "", True),
+    ("server catalogue", 20, "", False),
+    ("full forum minutes", 10, "", False),
+]
+before = after = 0
+for name, hours, decision, obligation in artefacts:
+    stays = bool(decision) or obligation
+    before += hours
+    after += hours if stays else 0
+    print(f"{name}: {'stays' if stays else 'GOES'} ({decision or ('obligation' if obligation else 'nobody decides')})")
+print(f"Hours a month: from {before} to {after}")
+'''
+pergunta = "How many hours a month are left after the cut: 18, 23 or 53?"
+resposta = "It is 23. The server catalogue and the full minutes go, 30 hours between them. The control evidence stays even with no decision attached, because there is an obligation."
+
+[rodar]
+intro = "Look at `stays` on each line and at the difference between `before` and `after`."
+
+[[linhas]]
+n = 1
+faz = "Opens the list of artefacts."
+porque = "Listing what is already done often surprises the team itself."
+[[linhas]]
+n = 2
+faz = "Capability map: 6 hours, guides investment."
+porque = "Someone with a budget reads it."
+[[linhas]]
+n = 3
+faz = "Matrix: 8 hours, sets the data owner."
+porque = "It settled the conflict over the status."
+[[linhas]]
+n = 4
+faz = "Decision log: 4 hours."
+porque = "It is cheap and answers the most frequent question."
+[[linhas]]
+n = 5
+faz = "Control evidence: no decision, but an obligation."
+porque = "Auditors ask for it. The obligation needs a written origin."
+[[linhas]]
+n = 6
+faz = "Server catalogue: 20 hours."
+porque = "The platform already knows which servers exist."
+[[linhas]]
+n = 7
+faz = "Full minutes: 10 hours."
+porque = "The decision log keeps what matters from them."
+[[linhas]]
+n = 9
+faz = "Resets both totals."
+porque = "One measures today; the other, the proposal."
+[[linhas]]
+n = 10
+faz = "Goes through the artefacts."
+porque = "They all face the same question, favourites included."
+[[linhas]]
+n = 11
+faz = "Decides whether it stays."
+porque = "`bool` of an empty text is false; either of the two reasons keeps the artefact."
+[[linhas]]
+n = 12
+faz = "Adds today's hours."
+porque = "This is the current cost."
+[[linhas]]
+n = 13
+faz = "Adds only the ones that stay."
+porque = "The cut shows up as time given back."
+[[linhas]]
+n = 14
+faz = "Shows the outcome and the reason."
+porque = "The reason lets people disagree with a fact: \"I use it for this decision\"."
+[[linhas]]
+n = 15
+faz = "Shows the before and after."
+porque = "Say as well where the freed hours will go."
+
+[arquitetura]
+decisao = "The bank keeps four artefacts and cuts two, with a review every six months. The list of what went, and why, stays in the repository. The price is the risk that someone needs an artefact that was cut and has to redo it."
+validade = """
+Review the cut if one of these conditions appears:
+
+**Two teams make decisions that contradict each other.** It is a sign that a piece of coordination is missing.
+
+**An audit asks for what was removed.** The obligation existed and nobody had written it down.
+
+**The method weighs more than the risk.** If preparing the meeting takes longer than undoing the decision, there is still too much method.
+"""
+[[arquitetura.opcoes]]
+nome = "Cut by decision and obligation"
+ganha = "30 hours a month back for the team."
+custa = "Reviewing the list and explaining what went."
+motivo = "Chosen: every line can be defended."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Apply the full set"
+ganha = "Nothing goes undocumented."
+custa = "Documents that nobody opens and that go stale."
+motivo = "Turned down: 30 hours already have no reader."
+[[arquitetura.opcoes]]
+nome = "Drop the method"
+ganha = "All the time back."
+custa = "Decisions kept in memory only, and controls with no proof."
+motivo = "Turned down: the conflict over the status would return."
+
+[quebre]
+intro = "**The blind cut.** Someone else applies half of the rule: no decision, it goes. The obligation was not on their spreadsheet."
+codigo = '''
+artefacts = {
+    "decision log": "what holds today",
+    "control evidence": "",
+    "server catalogue": "",
+}
+goes = [name for name, decision in artefacts.items() if not decision]
+print(f"Cut now: {', '.join(goes)}")
+'''
+ler = "The control evidence goes in the bin together with the catalogue. The program cannot know about the obligation, because nobody asked. The damage shows months later, at the audit."
+conserto = '''
+artefacts = {
+    "decision log": ("what holds today", None),
+    "control evidence": ("", "risk policy"),
+    "server catalogue": ("", None),
+}
+for name, (decision, origin) in artefacts.items():
+    if decision or origin:
+        print(f"{name}: stays because of {decision or origin}")
+    else:
+        print(f"{name}: pause for 60 days and see who complains")
+'''
+porque = "The obligation comes in with its origin written down, and the cut becomes a pause. Stopping for 60 days reveals a hidden reader at little risk. Do not run this test on anything with an obligation."
+
+[agora]
+pedido = "Tailoring also means adding. Define signals: 2 contradictory decisions in a month call for a weekly forum; 3 expired exceptions call for someone to own them; 5 days of queue at the forum call for more delegation. The month had 2, 1 and 8. Show what to change."
+dica = "For each signal, hold the limit and the response. Compare them with the month's value."
+solucao = '''
+signals = {
+    "contradictory decisions": (2, "create a weekly forum"),
+    "expired exceptions": (3, "name an owner"),
+    "days queuing for the forum": (5, "delegate more"),
+}
+month = {"contradictory decisions": 2, "expired exceptions": 1, "days queuing for the forum": 8}
+for signal, (limit, response) in signals.items():
+    print(f"{signal}: {month[signal]} of {limit} -> {response if month[signal] >= limit else 'keep as is'}")
+'''
+explica = "Two signals fire and ask for things that look opposed: more coordination and less queue. Both are possible, with a short forum only for what crosses teams. The limits are a first guess; adjust them after a few months."
+
+[lembrar]
+resumo = "Keep whatever supports a decision or meets an obligation; the rest goes with a reason and returns with a signal."
+[[lembrar.perguntas]]
+p = "Is cutting parts of TOGAF a misuse?"
+r = "No. The Open Group presents the standard as common concepts plus guidance on configuring them. Adapting it is part of using it."
+[[lembrar.perguntas]]
+p = "What does research show about real use?"
+r = "That organisations adapt heavily. In one case studied in depth, what was specific to TOGAF was not useful. It is one case, so use it as a question for your own."
+[[lembrar.perguntas]]
+p = "In an interview: how much TOGAF would you apply here?"
+r = "I start with three things: who decides, a decision log and a small map of the journey being changed. I add more when a signal asks for it, and I say which signal."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kotusev (2018), TOGAF-based Enterprise Architecture Practice: An Exploratory Case Study"
+url = "https://doi.org/10.17705/1cais.04320"
+apoia = "Organisations adapt methods rather than using them as they come, and in the case studied no TOGAF-specific recommendation was useful. DOI 10.17705/1cais.04320."
+[[fontes]]
+tipo = "cientifica"
+texto = "Buckl and others (2011), Towards an Agile Design of the Enterprise Architecture Management Function"
+url = "https://doi.org/10.1109/edocw.2011.33"
+apoia = "A high initial investment in documentation has been an obstacle to architecture management; the paper explores how to apply Scrum to it. DOI 10.1109/edocw.2011.33."
+[[fontes]]
+tipo = "oficial"
+texto = "The Open Group (2022), TOGAF Series Guide: Architecture Maturity Models (G203)"
+url = "https://publications.opengroup.org/g203"
+apoia = "The page deals with assessing the maturity of the practice and with each organisation developing its own model. The guide asks for registration and was not read."
+[[fontes]]
+tipo = "autora"
+texto = "Particionamento no TOGAF | Autonomia com fronteiras explícitas (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/particionamento-no-togaf-autonomia-com-fronteiras-explicitas-8hn"
+apoia = "Dividing the architecture into parts with autonomy and clear boundaries."
+
+[[visuais]]
+id = "receita"
+secao = "imagine"
+titulo = "The pan changes, the protective step stays"
+como = "Illustration. On the left, the canteen kitchen; on the right, the one at home. The thermometer appears in both."
+alt = "Three stockpots and a scale on one side, one small pan on the other; both kitchens have a thermometer"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M10 180H226M254 180H390" stroke="#7a5a3c" stroke-width="8"/><rect x="18" y="104" width="46" height="72" rx="5" fill="#64748b"/><path d="M13 104H69" stroke="#cbd5e1" stroke-width="6"/><rect x="72" y="104" width="46" height="72" rx="5" fill="#64748b"/><path d="M67 104H123" stroke="#cbd5e1" stroke-width="6"/><rect x="126" y="104" width="46" height="72" rx="5" fill="#64748b"/><path d="M121 104H177" stroke="#cbd5e1" stroke-width="6"/><rect x="180" y="146" width="40" height="30" rx="4" fill="#94a3b8"/><path d="M176 142H224" stroke="#cbd5e1" stroke-width="5"/><rect x="282" y="142" width="50" height="34" rx="5" fill="#64748b"/><path d="M276 142H338M334 152h40" stroke="#cbd5e1" stroke-width="6"/><path d="M94 58V120" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M94 84V120" stroke="#fb8b8b" stroke-width="4"/><circle cx="94" cy="124" r="8" fill="#fb8b8b"/><path d="M306 58V120" stroke="#e6edf3" stroke-width="8" stroke-linecap="round"/><path d="M306 84V120" stroke="#fb8b8b" stroke-width="4"/><circle cx="306" cy="124" r="8" fill="#fb8b8b"/><g class="move" stroke="#e6edf3" stroke-width="3" fill="none"><path d="M40 92q-6-8 0-14t0-12M148 92q-6-8 0-14t0-12M326 130q-6-8 0-14t0-12"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/></g><text x="118" y="212" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">50 people</text><text x="322" y="212" font-size="17" text-anchor="middle" fill="#e6edf3" font-weight="700">4 people</text><text x="200" y="34" font-size="16" text-anchor="middle" fill="#facc15" font-weight="700">the thermometer stays in both</text><text x="200" y="240" font-size="15" text-anchor="middle" fill="#a9b7c6">the rest changes size</text></svg>
+'''
+[[visuais]]
+id = "corte"
+secao = "rodar"
+titulo = "Two artefacts with no reader took 30 of the 53 hours"
+como = "Before and after. On the left, today's list; on the right, the adapted one."
+alt = "Before: six artefacts and 53 hours; after: four artefacts and 23 hours"
+spec = '''
+{"type": "compare", "title": "", "represents": "the list before and after", "columns": [{"title": "Today: 53 hours", "items": ["Six artefacts", "Two with no reader", "Hidden obligation"], "kind": "app"}, {"title": "After: 23 hours", "items": ["Four artefacts", "A reason for each", "Written obligation"], "kind": "gold"}]}
+'''
+[[visuais]]
+id = "perguntas"
+secao = "quebre"
+titulo = "Two reasons to stay, one safe way to go"
+como = "Go down the questions. One \"yes\" keeps the artefact. Two \"no\" answers lead to a pause, not to the bin."
+alt = "Does it support a decision? If so, it stays. Does it meet an obligation? If so, it stays. Otherwise, pause for 60 days"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><path d="M120 70L120.0 95.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M120 104L114.0 93.0L126.0 93.0z" fill="#a9bdd3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M120 70L120 104"/></circle><path d="M120 160L120.0 185.0" fill="none" stroke="#a9bdd3" stroke-width="2.5"/><path d="M120 194L114.0 183.0L126.0 183.0z" fill="#a9bdd3"/><path d="M226 42L312 42L312.0 69.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M312 78L306.0 67.0L318.0 67.0z" fill="#34d399"/><path d="M226 126L245.0 126.0" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M254 126L243.0 132.0L243.0 120.0z" fill="#34d399"/><rect x="14" y="14" width="212" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="120.0" y="47.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Supports a decision?</text><rect x="14" y="104" width="212" height="56" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="120.0" y="137.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Meets an obligation?</text><rect x="14" y="194" width="212" height="56" rx="10" fill="#3a3216" stroke="#facc15" stroke-width="2"/><text x="120.0" y="217.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Pause for 60 days</text><text x="120.0" y="237.5" font-size="15" text-anchor="middle" fill="#b9c5d2">and see who complains</text><rect x="254" y="78" width="134" height="82" rx="10" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="321.0" y="114.5" font-size="16" text-anchor="middle" fill="#e6edf3" font-weight="700">Stays</text><text x="321.0" y="134.5" font-size="15" text-anchor="middle" fill="#b9c5d2">with the reason</text><text x="268" y="32" font-size="15" text-anchor="middle" fill="#34d399">yes</text><text x="136" y="94" font-size="15" text-anchor="start" fill="#e6edf3">no</text><text x="136" y="184" font-size="15" text-anchor="start" fill="#e6edf3">no</text></svg>
+'''
