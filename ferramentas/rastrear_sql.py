@@ -10,6 +10,8 @@ import tempfile
 import duckdb
 from isolar import fechar_rede
 
+UMA, VARIAS = ("row", "rows") if os.environ.get("CURSO_IDIOMA") == "en" else ("linha", "linhas")
+
 
 def _texto(valor: object) -> str:
     if valor is None:
@@ -21,7 +23,7 @@ def _tabela(nomes: list[str], linhas: list[tuple]) -> str:
     corpo = [[_texto(v) for v in linha] for linha in linhas]
     larguras = [max(len(x) for x in coluna) for coluna in zip(nomes, *corpo, strict=True)]
     formata = lambda xs: " | ".join(x.ljust(n) for x, n in zip(xs, larguras, strict=True)).rstrip()  # noqa: E731
-    fim = f"({len(linhas)} {'linha' if len(linhas) == 1 else 'linhas'})"
+    fim = f"({len(linhas)} {UMA if len(linhas) == 1 else VARIAS})"
     return "\n".join(
         [formata(nomes), "-+-".join("-" * n for n in larguras), *map(formata, corpo), fim]
     )
@@ -32,7 +34,7 @@ def _estado(banco) -> dict[str, str]:
         "SELECT table_name FROM information_schema.tables WHERE table_type = 'BASE TABLE' ORDER BY 1"
     ).fetchall()
     conta = lambda n: banco.execute(f'SELECT count(*) FROM "{n}"').fetchall()[0][0]  # noqa: E731
-    return {n: f"{conta(n)} linhas" for (n,) in nomes}
+    return {n: f"{conta(n)} {UMA if conta(n) == 1 else VARIAS}" for (n,) in nomes}
 
 
 def rodar(codigo: str, preparo: str) -> dict:

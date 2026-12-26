@@ -19,15 +19,24 @@ import fontes as banco  # noqa: E402
 import gerar  # noqa: E402
 import mapa  # noqa: E402
 from executar import executar  # noqa: E402
+from textos import CONTEUDO, TEXTOS  # noqa: E402
 
-AULAS = sorted((RAIZ / "conteudo" / "aulas").glob("*.toml"))
-PAGINAS = [
-    RAIZ / "index.html",
-    RAIZ / "docs" / "curriculo.html",
-    *sorted((RAIZ / "aulas").glob("*.html")),
+
+def idioma(caminho):
+    return "en" if caminho.parent.name.endswith("-en") else "pt"
+
+
+AULAS = [
+    p for pasta in CONTEUDO.values() for p in sorted((RAIZ / "conteudo" / pasta).glob("*.toml"))
 ]
-aulas = pytest.mark.parametrize("caminho", AULAS, ids=lambda p: p.stem)
-paginas = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: p.stem)
+PAGINAS = [
+    p
+    for chave in ("pagina_trilha", "pagina_mapa", "pasta_aulas")
+    for alvo in TEXTOS[chave].values()
+    for p in ([RAIZ / alvo] if alvo.endswith(".html") else sorted((RAIZ / alvo).glob("*.html")))
+]
+aulas = pytest.mark.parametrize("caminho", AULAS, ids=lambda p: f"{idioma(p)}-{p.stem}")
+paginas = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: str(p.relative_to(RAIZ)))
 
 
 @aulas
@@ -50,7 +59,9 @@ def test_execucao_se_repete(caminho):
     a = gerar.carregar_aula(caminho)
     codigo, lingua, preparo = a["preveja"]["codigo"], a["linguagem"], a.get("preparo", "")
     with ThreadPoolExecutor(3) as fila:
-        novas = fila.map(lambda _: executar(codigo, lingua, preparo, novo=True), range(3))
+        novas = fila.map(
+            lambda _: executar(codigo, lingua, preparo, idioma(caminho), novo=True), range(3)
+        )
         assert all(r == a["_rodada"] for r in novas)
 
 
@@ -85,16 +96,54 @@ def test_partes_da_aula(caminho):
         ast.parse(a["agora"]["solucao"])
 
 
+FORA_DO_TEXTO = {"codigo", "conserto", "solucao", "preparo", "svg", "spec", "url", "fontes", "id"}
+PROIBIDAS = {
+    "pt": r"é fácil|é simples|\bbasta\b|\bsimplesmente\b|\bobviamente\b|—",
+    "en": r"\b(?:easy|easily|simply|obviously|just)\b|—"
+    r"|\b(?:colors?|behaviors?|favorites?|centers?|(?:organiz|recogniz|summariz|prioritiz|normaliz|optimiz)\w*"
+    r"|analyz\w*|labeled|canceled|modeling|fulfill|catalogs?|dialog)\b",
+}
+
+
+def prosa(parte):
+    """Só o que a pessoa lê como texto, sem código nem nomes entre crases."""
+    if isinstance(parte, dict):
+        return " ".join(prosa(v) for k, v in parte.items() if k not in FORA_DO_TEXTO)
+    if isinstance(parte, list):
+        return " ".join(map(prosa, parte))
+    return re.sub(r"`[^`]*`", "", parte) if isinstance(parte, str) else ""
+
+
 @aulas
 def test_texto(caminho):
-    texto = caminho.read_text(encoding="utf-8").lower()
-    for proibida in ("é fácil", "é simples", "basta ", "—"):
-        assert proibida not in texto, proibida
+    texto = prosa(tomllib.loads(caminho.read_text(encoding="utf-8")))
+    assert not re.findall(PROIBIDAS[idioma(caminho)], texto, re.I)
+
+
+def forma(a):
+    """O que as duas línguas precisam ter em comum."""
+    return {
+        "campos": sorted(a), "minutos": a["minutos"], "linguagem": a.get("linguagem", "python"),
+        "linhas": [x["n"] for x in a["linhas"]], "perguntas": len(a["lembrar"]["perguntas"]),
+        "visuais": [(v["id"], v["secao"], sorted(set(v) & {"svg", "spec", "imagem"})) for v in a["visuais"]],
+        "opcoes": [o.get("escolhida") for o in a.get("arquitetura", {}).get("opcoes", [])],
+        "fontes": [(f["tipo"], f["url"]) for f in a["fontes"]],
+    }  # fmt: skip
+
+
+@aulas
+def test_duas_linguas(caminho):
+    """Toda aula existe em inglês e em português, com a mesma estrutura."""
+    par = RAIZ / "conteudo" / CONTEUDO["pt" if idioma(caminho) == "en" else "en"] / caminho.name
+    assert par.exists(), f"falta {par.relative_to(RAIZ)}"
+    uma, outra = (tomllib.loads(p.read_text(encoding="utf-8")) for p in (caminho, par))
+    assert forma(uma) == forma(outra)
+    assert uma["ideia"] != outra["ideia"]
 
 
 def test_diagramas_em_dia():
-    for nome, spec in desenhar.specs():
-        svg = (RAIZ / "assets" / "diagramas" / f"{nome}.svg").read_text(encoding="utf-8")
+    for lingua, nome, spec in desenhar.specs():
+        svg = desenhar.destino(lingua, nome).read_text(encoding="utf-8")
         assert f"spec {desenhar.impressao(spec)}" in svg, f"{nome}: rode ferramentas/desenhar.py"
 
 
@@ -105,6 +154,11 @@ def test_paginas_em_dia():
 
 def test_mapa():
     fichas = mapa.todas()
+    inglesas = mapa.todas(mapa.carregar("en"))
+    assert list(fichas) == list(inglesas)
+    for grupo in (fichas, inglesas):
+        titulos = [a.titulo for a in grupo.values()]
+        assert not {t for t in titulos if titulos.count(t) > 1}
     assert len(fichas) == sum(len(n.aulas) for n in mapa.carregar())
     for a in fichas.values():
         for p in a.pre:
@@ -153,7 +207,7 @@ def test_so_a_maquina_local():
     codigos = {p.name: p.read_text(encoding="utf-8") for p in (RAIZ / "labs").rglob("*.py")}
     for p in AULAS:
         a = tomllib.loads(p.read_text(encoding="utf-8"))
-        codigos[p.name] = "\n".join(
+        codigos[f"{idioma(p)}-{p.name}"] = "\n".join(
             (a["preveja"]["codigo"], a["quebre"]["codigo"], a["quebre"]["conserto"], a["agora"]["solucao"])
         )  # fmt: skip
     for nome, codigo in codigos.items():

@@ -12,8 +12,10 @@ import os
 import re
 import sys
 import tomllib
+from pathlib import Path
 
 from mapa import RAIZ
+from textos import CONTEUDO
 
 DESTINO = RAIZ / "assets" / "diagramas"
 NOMES = {
@@ -22,6 +24,12 @@ NOMES = {
     "intermediate": "Pergunta", "gold": "Resultado", "consumer": "Sistema novo", "process": "Passo",
     "decision": "Decisão", "control": "Conferência", "risk": "Risco", "note": "Nota",
 }  # fmt: skip
+NAMES = {
+    "person": "Person", "app": "In focus", "external": "Old system", "platform": "Platform",
+    "source": "Source", "ingestion": "Record", "bronze": "Old file", "silver": "Step",
+    "intermediate": "Question", "gold": "Result", "consumer": "New system", "process": "Step",
+    "decision": "Decision", "control": "Check", "risk": "Risk", "note": "Note", "env": "Setting",
+}  # fmt: skip
 
 
 def impressao(spec: dict) -> str:
@@ -29,17 +37,23 @@ def impressao(spec: dict) -> str:
 
 
 def specs(pedidas: set[str] | None = None):
-    for caminho in sorted((RAIZ / "conteudo" / "aulas").glob("*.toml")):
-        if pedidas and caminho.stem not in pedidas:
-            continue
-        for visual in tomllib.loads(caminho.read_text(encoding="utf-8")).get("visuais", []):
-            if "spec" in visual:
-                yield f"{caminho.stem}-{visual['id']}", json.loads(visual["spec"])
+    """Devolve (idioma, nome do arquivo, spec) de cada diagrama feito pelo motor."""
+    for idioma, pasta in CONTEUDO.items():
+        for caminho in sorted((RAIZ / "conteudo" / pasta).glob("*.toml")):
+            if pedidas and caminho.stem not in pedidas:
+                continue
+            for visual in tomllib.loads(caminho.read_text(encoding="utf-8")).get("visuais", []):
+                if "spec" in visual:
+                    yield idioma, f"{caminho.stem}-{visual['id']}", json.loads(visual["spec"])
 
 
-def desenhar(motor, nome: str, spec: dict) -> str:
+def destino(idioma: str, nome: str) -> Path:
+    return DESTINO / ("en" if idioma == "en" else "") / f"{nome}.svg"
+
+
+def desenhar(motor, nome: str, spec: dict, idioma: str = "pt") -> str:
     # O título e a legenda ficam no HTML da página, perto do desenho.
-    svg = motor.figure_svg(motor.load({"lang": "pt", "width": 640, "icons": False, **spec}))
+    svg = motor.figure_svg(motor.load({"lang": idioma, "width": 640, "icons": False, **spec}))
     svg = re.search(r"<svg.*</svg>", svg, re.S).group(0)
     svg = re.sub(r"\bah-", f"{nome}-", svg).replace("udp-", "")
     pulsos = []
@@ -66,11 +80,14 @@ def main() -> None:
     import diagram as motor
 
     motor.KIND_PT.update(NOMES)
+    for tipo, resto in list(motor.KINDS.items()):
+        motor.KINDS[tipo] = (NAMES.get(tipo, resto[0]), *resto[1:])
     motor.add_key = lambda svg, *_, **__: svg  # a legenda fica no HTML da página
     DESTINO.mkdir(parents=True, exist_ok=True)
     pedidas = set(sys.argv[1:])
-    for nome, spec in specs(pedidas):
-        (DESTINO / f"{nome}.svg").write_text(desenhar(motor, nome, spec), encoding="utf-8")
+    (DESTINO / "en").mkdir(exist_ok=True)
+    for idioma, nome, spec in specs(pedidas):
+        destino(idioma, nome).write_text(desenhar(motor, nome, spec, idioma), encoding="utf-8")
         print("desenhado", nome)
 
 

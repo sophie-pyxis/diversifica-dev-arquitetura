@@ -1,3 +1,5 @@
+[Read in English](labs.md)
+
 # Laboratórios na sua máquina
 
 Nenhuma aula pede conta em nuvem, cartão, login ou chave real. Os emuladores escutam só em `127.0.0.1` e usam credenciais falsas.

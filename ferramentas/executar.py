@@ -44,18 +44,21 @@ FIXO = {
 }
 
 
-def executar(codigo: str, linguagem: str = "python", preparo: str = "", novo: bool = False) -> dict:
+def executar(codigo: str, linguagem: str = "python", preparo: str = "", idioma: str = "pt",
+             novo: bool = False) -> dict:  # fmt: skip
     """Devolve {"passos", "saida", "erro"}. Com novo=True, roda outra vez mesmo se houver cache."""
     if linguagem == "html":
         return {"passos": [], "saida": "", "erro": None}
-    chave = hashlib.sha256(f"{VERSAO}\0{linguagem}\0{preparo}\0{codigo}".encode()).hexdigest()
+    chave = hashlib.sha256(
+        f"{VERSAO}\0{idioma}\0{linguagem}\0{preparo}\0{codigo}".encode()
+    ).hexdigest()
     guardado = CACHE / f"{chave}.json"
     if guardado.exists() and not novo:
         return json.loads(guardado.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as casa:
         casa = os.path.realpath(casa)
         resultado = (_programa if linguagem in ("js", "shell") else _rastreado)(
-            codigo, linguagem, preparo, casa
+            codigo, linguagem, preparo, casa, idioma
         )
     CACHE.mkdir(parents=True, exist_ok=True)
     temporario = guardado.with_suffix(f".{os.getpid()}-{id(resultado)}")
@@ -64,20 +67,21 @@ def executar(codigo: str, linguagem: str = "python", preparo: str = "", novo: bo
     return resultado
 
 
-def _rastreado(codigo: str, linguagem: str, preparo: str, casa: str) -> dict:
+def _rastreado(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str) -> dict:
     script, entrada = "rastrear_stdin.py", codigo
     if linguagem == "sql":
         script, entrada = "rastrear_sql.py", json.dumps({"codigo": codigo, "preparo": preparo})
     r = subprocess.run(
         [sys.executable, "-W", "ignore", str(AQUI / script)],
-        input=entrada, capture_output=True, text=True, timeout=90, check=False, env=ambiente(casa),
+        input=entrada, capture_output=True, text=True, timeout=90, check=False,
+        env=ambiente(casa) | {"CURSO_IDIOMA": idioma},
     )  # fmt: skip
     if r.returncode:
         raise RuntimeError(r.stderr)
     return json.loads(r.stdout)
 
 
-def _programa(codigo: str, linguagem: str, preparo: str, casa: str) -> dict:
+def _programa(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str) -> dict:
     nome = "aula.mjs" if linguagem == "js" else "aula.sh"
     pasta = Path(casa) / "aula"
     pasta.mkdir()
@@ -95,7 +99,7 @@ def _programa(codigo: str, linguagem: str, preparo: str, casa: str) -> dict:
     r = subprocess.run(comando, cwd=pasta, env=env, text=True, timeout=30, check=False,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)  # fmt: skip
     texto = r.stdout.replace(f"file://{arquivo}", nome).replace(str(arquivo), nome)
-    texto = texto.replace(str(pasta), "/sua/pasta")
+    texto = texto.replace(str(pasta), "/your/folder" if idioma == "en" else "/sua/pasta")
     if linguagem == "js":
         # As linhas internas do Node mudam a cada versão e não ajudam quem está aprendendo.
         linhas = [x for x in texto.splitlines() if "node:internal" not in x]

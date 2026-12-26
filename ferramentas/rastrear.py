@@ -19,6 +19,8 @@ from pathlib import Path
 from types import FunctionType, ModuleType
 
 LIMITE = 400
+INGLES = os.environ.get("CURSO_IDIOMA") == "en"
+PASTA = "your/folder" if INGLES else "sua/pasta"
 SEM_VALOR = (ModuleType, FunctionType, type)
 
 
@@ -40,7 +42,9 @@ class Pasta:
     def _apelido(self, nome: str) -> str:
         # O nome real tem um código sorteado. O apelido deixa a página estável entre execuções.
         if nome not in self.apelidos:
-            self.apelidos[nome] = f"dados-{'ABCDEFGHIJ'[len(self.apelidos)]}.parquet"
+            self.apelidos[nome] = (
+                f"{'data' if INGLES else 'dados'}-{'ABCDEFGHIJ'[len(self.apelidos)]}.parquet"
+            )
         return self.apelidos[nome]
 
     def foto(self) -> list[dict]:
@@ -70,7 +74,7 @@ def _lacos(codigo: str) -> dict[int, tuple[int, int]]:
 
 def rastrear(codigo: str) -> dict:
     passos: list[dict] = []
-    saida, lacos = io.StringIO(), _lacos(codigo)
+    saida, lacos = io.StringIO(), {}
     espaco: dict = {"__name__": "__main__"}
     pendente: list[int] = []
     antes: dict[str, str] = {}
@@ -118,6 +122,7 @@ def rastrear(codigo: str) -> dict:
         erro = None
         try:
             compilado = compile(codigo, "aula.py", "exec")
+            lacos.update(_lacos(codigo))
             with contextlib.redirect_stdout(saida):
                 sys.settrace(seguir)
                 try:
@@ -149,7 +154,7 @@ def _mensagem(e: Exception, codigo: str, tmp: str) -> dict:
                     f"    {linhas[linha - 1].strip()}",
                 ]
         texto += "".join(traceback.format_exception_only(e)).rstrip().splitlines()
-    neutro = "\n".join(texto).replace(tmp, "/sua/pasta").replace("//sua/pasta", "///sua/pasta")
+    neutro = "\n".join(texto).replace(tmp, f"/{PASTA}").replace(f"//{PASTA}", f"///{PASTA}")
     return {"tipo": type(e).__name__, "linha": linha, "texto": neutro.replace("////", "///")}
 
 

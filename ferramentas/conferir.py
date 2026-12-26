@@ -1,6 +1,6 @@
 """Confere aulas uma a uma, sem mexer nas páginas do site.
 
-python ferramentas/conferir.py CHAVE [CHAVE ...] [--foto PASTA]
+python ferramentas/conferir.py CHAVE [CHAVE ...] [--so pt|en] [--foto PASTA]
 
 Desenha os diagramas, executa o código, roda os testes da aula e, com --foto, salva a página
 e uma imagem dela para olhar. A foto usa o Chrome apontado por NAVEGADOR.
@@ -20,7 +20,7 @@ import mapa
 
 RAIZ = mapa.RAIZ
 POR_AULA = ("test_codigo_da_aula", "test_execucao_se_repete", "test_toda_linha_tem_explicacao",
-            "test_partes_da_aula", "test_texto", "test_fontes")  # fmt: skip
+            "test_partes_da_aula", "test_texto", "test_fontes", "test_duas_linguas")  # fmt: skip
 
 
 def particulares(texto: str) -> list[str]:
@@ -46,63 +46,74 @@ def fotografar(pagina: Path, telas: tuple = TELAS) -> None:
             )  # fmt: skip
 
 
+def conferir_uma(
+    lingua: str, chave: str, prontas: dict, pasta: Path | None, ruins: list[str]
+) -> None:
+    nome = f"{lingua}-{chave}"
+    caminho = RAIZ / "conteudo" / gerar.CONTEUDO[lingua] / f"{chave}.toml"
+    ficha = gerar.TODAS[lingua][chave]
+    try:
+        if achados := particulares(caminho.read_text(encoding="utf-8")):
+            ruins.append(f"{nome}: tire do texto {achados}")
+        aula = gerar.carregar_aula(caminho)
+        nivel = gerar.NIVEIS[lingua][ficha.nivel - 1]
+        html = gerar.pagina_aula(aula, ficha, (None, None), prontas, nivel)
+    except Exception as erro:  # noqa: BLE001
+        ruins.append(f"{nome}: {type(erro).__name__}: {str(erro)[-500:]}")
+        return
+    for v in aula["visuais"]:
+        letras = [float(x) for x in re.findall(r'font-size="([\d.]+)"', v.get("svg", ""))]
+        if letras and min(letras) < 14:
+            ruins.append(f"{nome}: letra menor que 14 no desenho {v['id']}")
+    if pasta:
+        pasta.mkdir(parents=True, exist_ok=True)
+        pagina = pasta / f"{nome}.html"
+        texto = html.replace(f"{gerar.SUBIR[lingua]}assets/", f"{RAIZ.as_uri()}/assets/")
+        pagina.write_text(texto, encoding="utf-8")
+        figuras = "".join(re.findall(r"<figure.*?</figure>", texto, re.S))
+        folha = pasta / f"{nome}-desenhos.html"
+        estilo = f'<link rel="stylesheet" href="{RAIZ.as_uri()}/assets/css/curso.css">'
+        grade = "display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:16px;align-items:start"
+        folha.write_text(
+            f'<meta charset="utf-8">{estilo}<body style="{grade}">{figuras}', encoding="utf-8"
+        )
+        fotografar(folha, (("", 1360, 700 * ((len(aula["visuais"]) + 1) // 2)),))
+        fotografar(pagina)
+    quebra = aula["_quebra"]
+    print(
+        f"== {nome}\n{aula['_rodada']['saida']}-- quebra\n{(quebra['erro'] or {}).get('texto') or quebra['saida']}"
+    )
+    print(f"-- conserto\n{aula['_conserto']['saida']}-- solução\n{aula['_solucao']['saida']}")
+    for parte in ("_rodada", "_conserto", "_solucao"):
+        if aula[parte]["erro"]:
+            ruins.append(f"{nome}{parte}: {aula[parte]['erro']['texto']}")
+
+
 def main() -> None:
     args = sys.argv[1:]
     pasta = None
     if "--foto" in args:
         i = args.index("--foto")
         pasta, args = Path(args[i + 1]).resolve(), args[:i] + args[i + 2 :]
-    todas, ruins = gerar.TODAS, []
+    linguas = list(gerar.IDIOMAS)
+    if "--so" in args:
+        i = args.index("--so")
+        linguas, args = [args[i + 1]], args[:i] + args[i + 2 :]
+    ruins = []
     if os.environ.get("MOTOR_DIAGRAMAS"):
         r = subprocess.run([sys.executable, str(RAIZ / "ferramentas" / "desenhar.py"), *args],
                            capture_output=True, text=True, check=False)  # fmt: skip
         if r.returncode:
             ruins.append("diagrama: " + r.stderr.strip()[-600:])
-    prontas = {c: todas[c] for c in args}
-    for chave in args:
-        caminho = RAIZ / "conteudo" / "aulas" / f"{chave}.toml"
-        try:
-            if achados := particulares(caminho.read_text(encoding="utf-8")):
-                ruins.append(f"{chave}: tire do texto {achados}")
-            aula, ficha = gerar.carregar_aula(caminho), todas[chave]
-            html = gerar.pagina_aula(
-                aula, ficha, (None, None), prontas, gerar.NIVEIS[ficha.nivel - 1]
-            )
-        except Exception as erro:  # noqa: BLE001
-            ruins.append(f"{chave}: {type(erro).__name__}: {str(erro)[-500:]}")
-            continue
-        for v in aula["visuais"]:
-            letras = [float(x) for x in re.findall(r'font-size="([\d.]+)"', v.get("svg", ""))]
-            if letras and min(letras) < 14:
-                ruins.append(f"{chave}: letra menor que 14 no desenho {v['id']}")
-        if pasta:
-            pasta.mkdir(parents=True, exist_ok=True)
-            pagina = pasta / f"{chave}.html"
-            pagina.write_text(
-                html.replace("../assets/", f"{RAIZ.as_uri()}/assets/"), encoding="utf-8"
-            )
-            figuras = "".join(
-                re.findall(r"<figure.*?</figure>", pagina.read_text(encoding="utf-8"), re.S)
-            )
-            folha = pasta / f"{chave}-desenhos.html"
-            estilo = f'<link rel="stylesheet" href="{RAIZ.as_uri()}/assets/css/curso.css">'
-            grade = (
-                "display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:16px;align-items:start"
-            )
-            folha.write_text(
-                f'<meta charset="utf-8">{estilo}<body style="{grade}">{figuras}', encoding="utf-8"
-            )
-            fotografar(folha, (("", 1360, 700 * ((len(aula["visuais"]) + 1) // 2)),))
-            fotografar(pagina)
-        rodada = aula["_rodada"]
-        print(
-            f"== {chave}\n{rodada['saida']}-- quebra\n{(aula['_quebra']['erro'] or {}).get('texto') or aula['_quebra']['saida']}"
-        )
-        print(f"-- conserto\n{aula['_conserto']['saida']}-- solução\n{aula['_solucao']['saida']}")
-        for nome in ("_rodada", "_conserto", "_solucao"):
-            if aula[nome]["erro"]:
-                ruins.append(f"{chave}{nome}: {aula[nome]['erro']['texto']}")
-    alvos = [f"tests/test_curso.py::{t}[{c}]" for c in args for t in POR_AULA]
+    for lingua in linguas:
+        gerar.usar(lingua)
+        for chave in args:
+            conferir_uma(lingua, chave, {c: gerar.TODAS[lingua][c] for c in args}, pasta, ruins)
+    alvos = [
+        f"tests/test_curso.py::{t}[{i}-{c}]"
+        for i in linguas for c in args for t in POR_AULA
+        if len(linguas) == 2 or t != "test_duas_linguas"
+    ]  # fmt: skip
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *alvos],
                        cwd=RAIZ, capture_output=True, text=True, check=False)  # fmt: skip
     print(r.stdout[-3500:])

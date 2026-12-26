@@ -1,0 +1,222 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "In the strangler fig pattern, the new system grows next to the old one and takes over one part at a time. Each part moves forward only if it passes a criterion, and can always go back."
+imagine = """
+A city needs to replace an old flyover. Closing everything for a year would bring the city to a halt. The team builds the new flyover alongside, diverts one lane, watches it, and only then diverts the next.
+
+The pattern is named after a fig that grows around another tree, little by little, until it stands on its own.
+"""
+
+[preveja]
+intro = """
+**The case.** Banco Alameda is a fictional bank. Its statement enquiry runs on an old system and receives 1 million requests a day. The bank cannot stop, and the team has one constraint: at most 0.5% of errors.
+
+A **facade**, a piece that receives every request, decides how many go to the new system. The code simulates the waves of the migration with measurements invented for the lesson.
+"""
+codigo = '''
+waves = [5, 25, 50, 100]
+errors = [0.1, 0.2, 1.4, 0.1]
+limit = 0.5
+new, old = 0, 100
+for wave, error in zip(waves, errors):
+    new, old = wave, 100 - wave
+    if error > limit:
+        new, old = last_good, 100 - last_good
+        print(f"Wave of {wave}%: error of {error}%. Back to {new}%.")
+        break
+    last_good = wave
+    print(f"Wave of {wave}%: error of {error}%. Move forward.")
+'''
+pergunta = "What percentage of the requests does the new system end up with: 25, 50 or 100?"
+resposta = "It ends with 25%. The 50% wave went over the limit, the facade returned the traffic to the last good wave, and `break` stopped the 100% wave from starting."
+
+[rodar]
+intro = "Move forward step by step and watch the numbers in the drawing. They come from the program's variables `new` and `old`. In the third wave, the traffic goes out and comes back."
+
+[[linhas]]
+n = 1
+faz = "Sets the waves: 5%, 25%, 50% and 100% of the requests."
+porque = "Starting small limits how many people feel a failure."
+[[linhas]]
+n = 2
+faz = "Keeps the error measured in each wave."
+porque = "In real life this number comes from monitoring. Here it is invented."
+[[linhas]]
+n = 3
+faz = "Sets the error limit before starting."
+porque = "A criterion chosen after seeing the result becomes an excuse."
+[[linhas]]
+n = 4
+faz = "The new system starts with no requests, and the old one starts with all of them."
+porque = "The old system stays up while both live together, because it is the way back."
+[[linhas]]
+n = 5
+faz = "Goes through each wave together with its error."
+porque = "`zip` joins the two lists, item by item."
+[[linhas]]
+n = 6
+faz = "The facade sends the wave's share to the new system and the rest to the old one."
+porque = "It is a configuration change. The two numbers add up to 100, so no request is left without a destination."
+[[linhas]]
+n = 7
+faz = "Compares the error with the limit."
+porque = "This is the cut-over criterion. Without it, the migration follows the calendar."
+[[linhas]]
+n = 8
+faz = "Goes back to the last wave that worked."
+porque = "Going back is quick only because the old system is still up and its data is up to date."
+[[linhas]]
+n = 9
+faz = "Records the reason for going back."
+porque = "The cause has to be found before another attempt."
+[[linhas]]
+n = 10
+faz = "Ends the migration for now."
+porque = "Moving forward with a known error would spread the failure."
+[[linhas]]
+n = 11
+faz = "Keeps this wave as the last good one."
+porque = "Only a wave that passed the criterion gets here."
+[[linhas]]
+n = 12
+faz = "Records the move forward."
+porque = "The history shows an auditor why each step was taken."
+
+[arquitetura]
+decisao = "The bank chose the strangler fig with a facade for statements only, waves with an error limit, and a way back through configuration. Statements come first because they only read data and are already measured. The price is running two systems, synchronising data and paying for one more piece on the path."
+validade = """
+Review the decision if one of these conditions appears:
+
+**There is nowhere to intercept.** If the requests do not pass through a common point, the facade cannot divert anything.
+
+**The system is small.** Keeping two paths can cost more than a short, well-rehearsed switch.
+
+**Living together has no end.** Without a date and a person responsible for removing the facade and the old system, the bank pays for both for ever.
+"""
+[[arquitetura.opcoes]]
+nome = "Strangler fig, one journey at a time"
+ganha = "Small failures, a quick way back and learning in every wave."
+custa = "Two systems up, synchronised data and a facade to operate."
+motivo = "Chosen: the bank cannot stop, and statements have a clear point to intercept."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "A single switch over a weekend"
+ganha = "Less temporary code and one system on Monday morning."
+custa = "All the risk in one night, and a hard way back once there is new data."
+motivo = "Turned down: a 1.4% failure would hit every request, not a share of them."
+[[arquitetura.opcoes]]
+nome = "Keep the old system and only put an API in front of it"
+ganha = "Fast delivery and little risk."
+custa = "The cost and slowness of the old system remain."
+motivo = "Turned down as a destination. It works as a first step, because it creates the diversion point."
+
+[quebre]
+intro = "**The wrong decision.** The board asks to skip the waves and switch 100% at once, because it is cheaper. Compare how many requests fail in a day with the same defect."
+codigo = '''
+requests_per_day = 1_000_000
+error = 1.4
+for wave in [100, 5]:
+    requests_on_new = requests_per_day * wave // 100
+    failures = round(requests_on_new * error / 100)
+    print(f"Switch of {wave}%: {failures} failures a day")
+'''
+ler = """
+The program shows no error. The problem is in the decision, and it shows in the number: 14,000 failures a day with the single switch, against 700 in a 5% wave.
+
+The second consequence is not in the sum. With the single switch, nobody rehearsed the way back, and the old system has already missed the day's data.
+"""
+conserto = '''
+requests_per_day = 1_000_000
+measured_error = 1.4
+limit = 0.5
+wave = 5
+failures = round(requests_per_day * wave / 100 * measured_error / 100)
+decision = "move forward" if measured_error <= limit else "go back"
+print(f"Wave of {wave}%: {failures} failures in a day. Decision: {decision}")
+'''
+porque = "The fix does not remove the defect. It makes the defect show up early, reach fewer people and meet an agreed response."
+
+[agora]
+pedido = """
+The facade sits on the path of every request and can fail too. It works 99.99% of the time, and the new service 99.9%. The request succeeds only if both work.
+
+Work out the availability of the whole path and the minutes of downtime in 30 days. Is a target of 99.95% possible?
+"""
+dica = "When a request depends on both pieces, multiply the availabilities. Thirty days have 30 × 24 × 60 minutes."
+solucao = '''
+facade = 0.9999
+service = 0.999
+path = facade * service
+minutes = 30 * 24 * 60
+down = minutes * (1 - path)
+print(f"Path: {path:.4%}")
+print(f"Downtime: {down:.1f} minutes in 30 days")
+print(f"Meets 99.95%? {path >= 0.9995}")
+'''
+explica = "The path comes to about 99.89%, worse than either piece alone. The 99.95% target requires a better new service. The sum assumes that the two pieces fail independently."
+
+[lembrar]
+resumo = "Build alongside, divert little by little, measure, and remove the old system at the end."
+[[lembrar.perguntas]]
+p = "What are the three phases of the pattern in the AWS description?"
+r = "Transform, coexist and eliminate. During coexistence, the old system stays up so that there is a way back."
+[[lembrar.perguntas]]
+p = "Does the facade stay for ever?"
+r = "Usually not. It is temporary and is removed at the end. It can stay as an adapter for older clients, if that is worth the cost."
+[[lembrar.perguntas]]
+p = "How do you answer someone who says the facade becomes a bottleneck?"
+r = "The risk is real. That is why it needs redundancy, a time limit per route and versioned configuration, and why its latency is measured separately."
+[[lembrar.perguntas]]
+p = "Why do statements come before payment authorisation?"
+r = "Statements only read data, and a failure can be undone. Authorisation moves money and needs a check between the two systems before the cut-over."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Martin Fowler, Strangler Fig Application"
+url = "https://martinfowler.com/bliki/StranglerFigApplication.html"
+apoia = "The origin of the name and the value of building a transitional architecture."
+[[fontes]]
+tipo = "oficial"
+texto = "AWS Prescriptive Guidance: strangler fig pattern"
+url = "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-decomposing-monoliths/strangler-fig.html"
+apoia = "The three phases, the way back per service and when not to use it."
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: Strangler Fig pattern"
+url = "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+apoia = "Removing the facade and the risk of a single point of failure."
+[[fontes]]
+tipo = "autora"
+texto = "Arquiteturas de Transição no TOGAF. Calcule quanto custa operar os dois caminhos (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c"
+apoia = "What it costs to keep both systems for longer than planned."
+[[fontes]]
+tipo = "cientifica"
+texto = "Li, Ma and Lu (2020), Microservice migration using strangler fig pattern: a case study on the Green Button system"
+url = "https://doi.org/10.1109/ICS51289.2020.00107"
+apoia = "A published case of migration with this pattern. DOI 10.1109/ICS51289.2020.00107."
+
+[[visuais]]
+id = "viadutos"
+secao = "imagine"
+titulo = "While the two paths live together, time and money run out"
+como = "Illustration. The stone path is the old system; the pink path is the new one. The hourglass and the scales are a reminder that living together has a deadline and a cost."
+credito = "Image from the article [Arquiteturas de Transição no TOGAF](https://dev.to/sophie-pyxis/arquiteturas-de-transicao-no-togaf-calcule-quanto-custa-operar-os-dois-caminhos-3n6c), by Sophie Pyxis."
+alt = "Two flyovers, one of stone and one pink, meet in a glass hall resting on an hourglass, with scales full of coins at the top"
+imagem = "devto/viadutos.jpeg"
+[[visuais]]
+id = "fachada"
+secao = "rodar"
+titulo = "The facade splits the requests between the two systems"
+como = "Flow. Read from top to bottom. The dots are requests; the numbers change with the program below."
+alt = "The app sends requests to the facade, which splits them between the old and the new system; the old database is copied to the new one"
+svg = '''
+<svg viewBox="0 0 400 400" font-family="system-ui"><rect width="400" height="400" fill="#0f1419"/><g fill="none" stroke="#a9bdd3" stroke-width="2.5"><path d="M200 62V112"/><path d="M200 170V204H95V240"/><path d="M200 170V204H305V240"/></g><path d="M160 350H240" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="6 5"/><g fill="#a9bdd3"><path d="M193 104h14l-7 12zM88 232h14l-7 12zM298 232h14l-7 12z"/></g><path d="M233 343v14l12-7z" fill="#2dd4bf"/><g stroke-width="2"><rect x="120" y="14" width="160" height="48" rx="10" fill="#3d2738" stroke="#f472b6"/><rect x="110" y="116" width="180" height="54" rx="10" fill="#322a46" stroke="#c084fc" stroke-width="3"/><rect x="20" y="244" width="150" height="74" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="230" y="244" width="150" height="74" rx="10" fill="#173a30" stroke="#34d399"/><rect x="30" y="328" width="130" height="44" rx="10" fill="#2a3139" stroke="#94a3b8"/><rect x="245" y="328" width="125" height="44" rx="10" fill="#173a30" stroke="#34d399"/></g><g fill="#e6edf3" text-anchor="middle" font-size="16"><text x="200" y="44">App</text><text x="200" y="149" font-weight="700">Facade</text><text x="95" y="268">Old system</text><text x="305" y="268">New system</text><text x="95" y="356">data</text><text x="307" y="356">data</text></g><g text-anchor="middle" font-size="28" font-weight="700"><text x="95" y="304" fill="#cbd5e1" data-valor="old" data-vazio="100%" data-depois="%">100%</text><text x="305" y="304" fill="#34d399" data-valor="new" data-vazio="0%" data-depois="%">0%</text></g><text x="200" y="392" text-anchor="middle" font-size="18" fill="#5eead4">continuous copy from old to new</text><g fill="#facc15"><circle class="pulso" r="5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 62V204H95V240"/></circle><circle class="pulso" r="5"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M200 62V204H305V240"/></circle></g><circle class="pulso" r="4" fill="#2dd4bf"><animateMotion dur="2.4s" repeatCount="indefinite" path="M160 350H240"/></circle></svg>
+'''
+[[visuais]]
+id = "ondas"
+secao = "quebre"
+titulo = "Each step asks for proof before the next"
+como = "Staircase. Climb from left to right. The marker shows where the lesson's program stopped."
+alt = "Staircase with four steps: 5, 25, 50 and 100 per cent; the marker is at 25 per cent"
+spec = '''{"type":"staircase","title":"","represents":"the waves of the statement migration","width":640,"steps":[{"label":"5%"},{"label":"25%"},{"label":"50%"},{"label":"100%"}],"markers":[{"at":1,"label":"last good wave"}]}'''

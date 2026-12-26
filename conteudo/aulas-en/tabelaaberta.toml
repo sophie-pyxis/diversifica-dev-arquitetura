@@ -1,0 +1,207 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "An open table is a folder with data files and a log. The log says which files count in each version."
+imagine = """
+Think of the incident book at the front desk of a block of flats. Nobody tears pages out. When something changes, someone writes a new line: "key A went out, key B came in". Anyone who reads the book from the start knows which keys count today, and also which ones counted yesterday.
+
+In the open table, the keys are Parquet files and the book is the `_delta_log` folder. Each complete entry is a **commit**, a change that counts as a whole or not at all.
+"""
+
+[preveja]
+intro = "Read the code. There are three changes to the same table: create, append and delete a row."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/orders"
+first = pa.table({"id": [1, 2], "amount": [50, 30]})
+write_deltalake(path, first)
+new = pa.table({"id": [3], "amount": [20]})
+write_deltalake(path, new, mode="append")
+table = DeltaTable(path)
+table.delete("id = 2")
+current = table.to_pyarrow_table(engine="datafusion").sort_by("id")
+total = duckdb.sql("SELECT sum(amount) FROM current").fetchall()[0][0]
+print(f"Version {table.version()}: {total} pounds")
+past = DeltaTable(path, version=1)
+old = past.to_pyarrow_table(engine="datafusion").sort_by("id")
+print(f"Version 1: {old.num_rows} orders")
+'''
+pergunta = "Order 2 was deleted. How many orders does version 1 show: 2 or 3?"
+resposta = "Version 1 shows 3 orders. `delete` did not touch the old file: it created a new file without order 2 and noted the swap in the log. Version 1 still points to its own files."
+
+[rodar]
+intro = "Move forward to line 11 and look at the Disk box. A file leaves the table, but it does not leave the disk. The real name of each file has a random code; here we use nicknames."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB, a database that runs inside your program."
+porque = "We are going to ask a question in SQL without installing a server."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow, which keeps tables in memory."
+porque = "It is the format that `deltalake` takes when it writes."
+[[linhas]]
+n = 3
+faz = "Brings in the two pieces that read and write Delta tables."
+porque = "The `deltalake` package does this without Spark and without Java."
+[[linhas]]
+n = 5
+faz = "Keeps the path of the table's folder."
+porque = "The table is the whole folder, not a single file."
+[[linhas]]
+n = 6
+faz = "Builds two orders in memory."
+porque = "Nothing has reached the disk yet."
+[[linhas]]
+n = 7
+faz = "Writes version 0."
+porque = "The package creates the data file first and the log afterwards. The table exists only when the log exists."
+[[linhas]]
+n = 8
+faz = "Builds one more order."
+porque = "It arrives later, as on a normal day of sales."
+[[linhas]]
+n = 9
+faz = "Appends the order and creates version 1."
+porque = '`mode="append"` adds a new file. The file from version 0 is neither opened nor changed.'
+[[linhas]]
+n = 10
+faz = "Opens the table at its latest version."
+porque = "Opening a table means reading the log to find out which files count."
+[[linhas]]
+n = 11
+faz = "Deletes order 2 and creates version 2."
+porque = "Data files do not change. The package writes a new file with order 1 only and marks the old one as removed."
+[[linhas]]
+n = 12
+faz = "Reads the orders that count now, in `id` order."
+porque = "The files can be read in any order. Sorting makes the result predictable."
+[[linhas]]
+n = 13
+faz = "Adds up the amounts with SQL."
+porque = "DuckDB finds the variable `current` by its name. `fetchall()` returns a list of rows; `[0][0]` takes the first value of the first row."
+[[linhas]]
+n = 14
+faz = "Shows the current version and the sum."
+porque = "Orders 1 and 3 are left: 50 + 20."
+[[linhas]]
+n = 15
+faz = "Opens the table as it was at version 1."
+porque = "The log keeps the list of files for each version. This is called **time travel**."
+[[linhas]]
+n = 16
+faz = "Reads the orders of that version, in `id` order."
+porque = "The old file is still on the disk, so the read works."
+[[linhas]]
+n = 17
+faz = "Counts the orders in version 1."
+porque = "It shows that deleting in version 2 did not change the past."
+
+[quebre]
+intro = "Someone tries to write an amount in words into a column of numbers."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/orders"
+write_deltalake(path, pa.table({"id": [1], "amount": [50]}))
+wrong = pa.table({"id": [2], "amount": ["twenty"]})
+write_deltalake(path, wrong, mode="append")
+'''
+ler = """
+The last line says `Cannot cast string 'twenty' to value of Int64 type`: the text cannot be turned into a whole number.
+
+The first commit recorded in the log that `amount` is a number. The new write was compared with that rule and refused **before** it became a commit. The table stays at version 0.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/orders"
+write_deltalake(path, pa.table({"id": [1], "amount": [50]}))
+right = pa.table({"id": [2], "amount": [20]})
+write_deltalake(path, right, mode="append")
+print(f"Version {DeltaTable(path).version()}")
+'''
+porque = "Fix the data at its source. Changing the column to text would let the write through, but the sum would stop working for everyone."
+
+[agora]
+pedido = "Write three orders in three commits. Then show how many rows the table had at **each** version."
+dica = "Use a `for` with `range(3)`. `DeltaTable(path, version=v)` opens version `v`."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+path = "lake/orders"
+for number in range(1, 4):
+    order = pa.table({"id": [number], "amount": [number * 10]})
+    write_deltalake(path, order, mode="append")
+for v in range(3):
+    rows = DeltaTable(path, version=v).to_pyarrow_table(engine="datafusion").num_rows
+    print(f"Version {v}: {rows} rows")
+'''
+explica = "The table did not exist, and the first `append` created it. Each turn made one commit, so there are three versions."
+
+[lab]
+pasta = "tabelaaberta"
+arquivo = "orders.py"
+apagar = "lake"
+nao_reproduz = "Here a single program writes to a local disk. In cloud storage, several programs write at the same time, and the log needs a write that works only if the file does not exist yet. This lab does not show that conflict, nor permissions, cost or network latency."
+
+[lembrar]
+resumo = "The files do not change. What changes is the list of files that count."
+[[lembrar.perguntas]]
+p = "What is a Delta commit?"
+r = "A numbered JSON file in `_delta_log`, with the actions of that change. It exists as a whole or not at all."
+[[lembrar.perguntas]]
+p = "Does `remove` in the log delete the file from the disk?"
+r = "No. It marks the file as out of the table. The file only disappears later, with the clean-up called `VACUUM`."
+[[lembrar.perguntas]]
+p = "A table has 12 files in its folder and the log lists 9. Where are the other 3?"
+r = "They are on the disk, but outside the current version. They may belong to older versions or to a write that never became a commit."
+[[lembrar.perguntas]]
+p = "Does deleting a row settle a request to erase personal data?"
+r = "Not on its own. The row stays in the old file and in earlier versions until the files are cleaned up."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Delta Lake transaction log protocol"
+url = "https://github.com/delta-io/delta/blob/master/PROTOCOL.md"
+apoia = "Commit names with 20 digits, the `add` and `remove` actions, and versions without gaps."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentation for delta-rs, the deltalake package"
+url = "https://delta-io.github.io/delta-rs/latest/"
+apoia = "The package that writes and reads the table without Spark."
+[[fontes]]
+tipo = "cientifica"
+texto = "Armbrust and others (2020), Delta Lake: high-performance ACID table storage over cloud object stores"
+url = "https://doi.org/10.14778/3415478.3415560"
+apoia = "The reason for keeping the log next to the data. DOI 10.14778/3415478.3415560."
+
+[[visuais]]
+id = "caderno"
+secao = "imagine"
+titulo = "The book only grows; the list of what counts changes"
+como = "Illustration. On the left, the log with three entries. On the right, the files: the one crossed out in red has left the table, but is still on the shelf."
+alt = "A book with three versions written down, next to a shelf with files A, B and C, one of them marked as out of the table"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#10202a"/><rect x="22" y="24" width="176" height="212" rx="8" fill="#f3ead2"/><path d="M44 24v212" stroke="#d98686" stroke-width="2"/><g stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"><path d="M16 56h14M16 100h14M16 144h14M16 188h14"/></g><g fill="#1d2630" font-size="16"><text x="54" y="64" font-weight="700">version 0</text><text x="54" y="84">A in</text><text x="54" y="122" font-weight="700">version 1</text><text x="54" y="142">B in</text><text x="54" y="180" font-weight="700">version 2</text><text x="54" y="200">A out, C in</text></g><g stroke="#8a5a35" stroke-width="9"><path d="M222 118h164M222 222h164"/></g><g font-size="24" font-weight="700" text-anchor="middle"><rect x="236" y="46" width="60" height="66" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 4"/><text x="266" y="88" fill="#fb8b8b">A</text><rect x="312" y="46" width="60" height="66" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="342" y="88" fill="#34d399">B</text><rect x="236" y="150" width="60" height="66" rx="5" fill="#173a30" stroke="#34d399" stroke-width="3"/><text x="266" y="192" fill="#34d399">C</text></g><path class="move" d="M54 208h104" stroke="#1d2630" stroke-width="3"><animate attributeName="stroke-dasharray" values="0 104;104 0;104 0" dur="4s" repeatCount="indefinite"/></path></svg>
+'''
+[[visuais]]
+id = "versoes"
+secao = "linhas"
+titulo = "Each version is a list of files"
+como = "Matrix. Read along each row: the files that make up that version. File A appears up to version 1."
+alt = "Matrix of versions by files: version 0 has A, version 1 has A and B, version 2 has B and C"
+spec = '''{"type":"matrix","title":"","represents":"the files that count in each version","width":640,"labelWidth":190,"rows":["Version 0: create","Version 1: append","Version 2: delete"],"cols":["File A","File B","File C"],"cells":{"Version 0: create|File A":"in","Version 1: append|File A":"in","Version 1: append|File B":"in","Version 2: delete|File B":"in","Version 2: delete|File C":"in"},"values":{"in":"consumer"},"legend":{"in":"counts in this version"}}'''
+[[visuais]]
+id = "leitura"
+secao = "lembrar"
+titulo = "A reader goes through the log first"
+como = "Flow. Read from top to bottom. The dot moves in the direction of the read."
+alt = "Read flow: the program asks for the table, reads the log and only then opens files B and C"
+spec = '''{"title":"","represents":"the path of a read of version 2","layout":"flow","nodes":[{"id":"p","label":"Program","sub":"asks for the latest","kind":"app","col":0,"icon":false},{"id":"l","label":"_delta_log","sub":"lists files that count","kind":"ingestion","col":1,"focus":true,"icon":false},{"id":"b","label":"File B","sub":"order 3","kind":"gold","col":2,"icon":false},{"id":"c","label":"File C","sub":"order 1","kind":"gold","col":2,"icon":false}],"edges":[{"from":"p","to":"l","label":"reads first"},{"from":"l","to":"b","label":"points to"},{"from":"l","to":"c","label":"points to"}]}'''
+

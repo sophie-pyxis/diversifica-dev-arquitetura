@@ -5,6 +5,21 @@
     ler(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navegação privada */ } },
   };
+  // Só os textos que mudam durante o uso. O resto já vem escrito na página.
+  const en = document.documentElement.lang.startsWith('en');
+  const T = en ? {
+    ligar: 'Turn motion on', pausar: 'Pause motion', dica: 'Drag sideways to see the whole drawing.',
+    entra: ' The loop goes round again.', sai: ' The loop has ended.', linha: 'Line', nada: 'Nothing has run yet. Memory is empty.',
+    passo: (i, n) => `step ${i} of ${n}`, tocar: '▶ Play', parar: '❚❚ Pause', dentro: 'in the table', fora: 'out of the table',
+    feita: 'Done. Undo', marcar: 'Mark as done', progresso: (a, b) => `You have finished ${a} of ${b} ready lessons.`,
+    achou: (n) => (n === 1 ? '1 lesson found.' : `${n} lessons found.`), nenhuma: 'No lessons found. Try a shorter word.',
+  } : {
+    ligar: 'Ligar movimento', pausar: 'Pausar movimento', dica: 'Arraste para o lado para ver o desenho inteiro.',
+    entra: ' O laço entra em mais uma volta.', sai: ' O laço terminou.', linha: 'Linha', nada: 'Nada rodou ainda. A memória está vazia.',
+    passo: (i, n) => `passo ${i} de ${n}`, tocar: '▶ Tocar', parar: '❚❚ Pausar', dentro: 'na tabela', fora: 'fora da tabela',
+    feita: 'Concluída. Desmarcar', marcar: 'Marcar como concluída', progresso: (a, b) => `Você concluiu ${a} de ${b} aulas prontas.`,
+    achou: (n) => (n === 1 ? '1 aula encontrada.' : `${n} aulas encontradas.`), nenhuma: 'Nenhuma aula encontrada. Tente uma palavra mais curta.',
+  };
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
   const feitas = new Set(guarda.ler('curso-feitas', []));
@@ -15,7 +30,7 @@
     document.documentElement.classList.toggle('parado', parar);
     $$('svg').forEach((s) => s.pauseAnimations && (parar ? s.pauseAnimations() : s.unpauseAnimations()));
     chave.setAttribute('aria-pressed', parar);
-    chave.textContent = parar ? 'Ligar movimento' : 'Pausar movimento';
+    chave.textContent = parar ? T.ligar : T.pausar;
   };
   mover(calmo.matches || guarda.ler('curso-parado', false));
   chave.addEventListener('click', () => {
@@ -32,7 +47,7 @@
     const moldura = s.closest('.arte');
     const dica = document.createElement('p');
     dica.className = 'dica-rolagem';
-    dica.textContent = 'Arraste para o lado para ver o desenho inteiro.';
+    dica.textContent = T.dica;
     const conferir = () => { dica.hidden = moldura.scrollWidth <= moldura.clientWidth + 1; };
     moldura.after(dica);
     new ResizeObserver(conferir).observe(moldura);
@@ -72,7 +87,7 @@
       tela.textContent = (p && p.saida) || ' ';
       if (disco) disco.replaceChildren(...((p && p.arquivos) || []).map((a) => {
         const li = no('li', a.nome + ' ', a.vivo ? '' : 'morto');
-        li.append(no('b', a.nome.startsWith('_delta_log') ? '' : a.vivo ? 'na tabela' : 'fora da tabela'));
+        li.append(no('b', a.nome.startsWith('_delta_log') ? '' : a.vivo ? T.dentro : T.fora));
         return li;
       }));
       // Desenhos ligados à execução mostram o valor real de uma variável.
@@ -80,14 +95,14 @@
         const v = p && p.vars[el.dataset.valor];
         el.textContent = v == null ? (el.dataset.vazio || '') : v.replace(/^'|'$/g, '') + (el.dataset.depois || '');
       });
-      const volta = p && p.laco ? (p.laco === 'entra' ? ' O laço entra em mais uma volta.' : ' O laço terminou.') : '';
-      palco.querySelector('.agora').textContent = p ? `Linha ${p.linha}. ${explica[p.linha] || ''}${volta}` : 'Nada rodou ainda. A memória está vazia.';
-      palco.querySelector('output').textContent = `passo ${i} de ${passos.length}`;
+      const volta = p && p.laco ? (p.laco === 'entra' ? T.entra : T.sai) : '';
+      palco.querySelector('.agora').textContent = p ? `${T.linha} ${p.linha}. ${explica[p.linha] || ''}${volta}` : T.nada;
+      palco.querySelector('output').textContent = T.passo(i, passos.length);
       barra.value = i;
       ant.disabled = i === 0;
       prox.disabled = i === passos.length;
     };
-    const parar = () => { clearInterval(relogio); relogio = null; tocar.textContent = '▶ Tocar'; };
+    const parar = () => { clearInterval(relogio); relogio = null; tocar.textContent = T.tocar; };
     const ir = (n) => { i = Math.max(0, Math.min(passos.length, n)); mostrar(); };
     ant.onclick = () => { parar(); ir(i - 1); };
     prox.onclick = () => { parar(); ir(i + 1); };
@@ -96,7 +111,7 @@
       if (relogio) return parar();
       if (i === passos.length) i = 0;
       ir(i + 1);
-      tocar.textContent = '❚❚ Pausar';
+      tocar.textContent = T.parar;
       relogio = setInterval(() => (i < passos.length ? ir(i + 1) : parar()), 1500);
     };
     mostrar();
@@ -114,7 +129,7 @@
   const aula = document.querySelector('.aula');
   const concluir = document.querySelector('[data-concluir]');
   if (concluir) {
-    const pintar = () => { concluir.textContent = feitas.has(aula.dataset.aula) ? 'Concluída. Desmarcar' : 'Marcar como concluída'; };
+    const pintar = () => { concluir.textContent = feitas.has(aula.dataset.aula) ? T.feita : T.marcar; };
     concluir.onclick = () => {
       const k = aula.dataset.aula;
       feitas.has(k) ? feitas.delete(k) : feitas.add(k);
@@ -132,14 +147,14 @@
     const abertos = niveis.map((n) => n.open);
     itens.forEach(([li]) => li.classList.toggle('feita', feitas.has(li.dataset.aula)));
     const p = document.querySelector('.progresso');
-    p.textContent = `Você concluiu ${itens.filter(([li]) => li.classList.contains('feita')).length} de ${p.dataset.total} aulas prontas.`;
+    p.textContent = T.progresso(itens.filter(([li]) => li.classList.contains('feita')).length, p.dataset.total);
     busca.oninput = () => {
       const termos = limpo(busca.value).split(/\s+/).filter(Boolean);
       let n = 0;
       itens.forEach(([li, t]) => { const ok = termos.every((x) => t.includes(x)); li.hidden = !ok; n += ok; });
       $$('.aulas .bloco').forEach((b) => { b.hidden = termos.length > 0; });
       niveis.forEach((d, k) => { const tem = $$('li[data-busca]:not([hidden])', d).length > 0; d.hidden = !tem; d.open = termos.length ? tem : abertos[k]; });
-      document.querySelector('.achados').textContent = termos.length ? (n ? `${n} aulas encontradas.` : 'Nenhuma aula encontrada. Tente uma palavra mais curta.') : '';
+      document.querySelector('.achados').textContent = termos.length ? (n ? T.achou(n) : T.nenhuma) : '';
     };
   }
 })();

@@ -6,6 +6,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -47,7 +48,26 @@ def _lista(texto: str) -> list[str]:
     return [p.strip() for p in texto.split(",") if p.strip()]
 
 
-def carregar() -> list[Nivel]:
+@cache
+def traducao(numero: int) -> dict[str, tuple[str, str]]:
+    """Título e objetivo em inglês. O nível usa a chave "#" e cada bloco usa a sua posição."""
+    saida, blocos = {}, 0
+    for linha in (CURRICULO / "en" / f"{numero:02d}.txt").read_text(encoding="utf-8").splitlines():
+        if linha.startswith("## "):
+            saida[f"## {blocos}"] = (linha[3:].split("|")[0].strip(), "")
+            blocos += 1
+        elif linha.startswith("# "):
+            saida["#"] = (linha[2:].strip(), "")
+        elif linha.startswith("> "):
+            saida["#"] = (saida["#"][0], linha[2:].strip())
+        elif linha.startswith("["):
+            chave, resto = re.match(r"\[(\S+?)\] (.*)", linha).groups()
+            titulo, objetivo = (p.strip() for p in resto.split("|")[:2])
+            saida[chave] = (titulo, objetivo)
+    return saida
+
+
+def carregar(idioma: str = "pt") -> list[Nivel]:
     niveis: list[Nivel] = []
     anterior: dict[str, str] = {}
     total = 0
@@ -75,6 +95,15 @@ def carregar() -> list[Nivel]:
                 ultima = chave
                 nivel.aulas.append(aula)
         niveis.append(nivel)
+
+    if idioma == "en":
+        for nivel in niveis:
+            ingles = traducao(nivel.numero)
+            nivel.titulo, nivel.promessa = ingles["#"]
+            blocos = list(dict.fromkeys(a.bloco for a in nivel.aulas))
+            for aula in nivel.aulas:
+                aula.titulo, aula.objetivo = ingles[aula.chave]
+                aula.bloco = ingles[f"## {blocos.index(aula.bloco)}"][0]
 
     extras: dict[str, list[str]] = {}
     for linha in (CURRICULO / "prereqs.txt").read_text(encoding="utf-8").splitlines():

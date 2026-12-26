@@ -1,48 +1,50 @@
-![A trilha do curso, do primeiro print à arquitetura](assets/img/trilha.svg)
+![The course path, from first print to architecture](assets/img/trilha.svg)
 
-# Diversifica Dev: do primeiro print à arquitetura
+[Ler em português](README.pt-BR.md)
 
-Curso gratuito em português para quem nunca programou. Começa em uma linha de Python e termina na defesa de uma arquitetura corporativa.
+# Diversifica Dev: from first print to architecture
 
-**[Abrir o curso](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/docs/curriculo.html)
+A free course, in British English and Brazilian Portuguese, for people who have never programmed. It starts with one line of Python and ends with defending an enterprise architecture.
 
-> O curso está em produção. O mapa tem 1.246 aulas em 19 níveis, e 3 estão prontas. As outras aparecem como "em produção".
+**[Open the course](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/)** · [See the lesson map](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/map.html)
 
-Continua as aulas de Python que Sophie Pyxis deu no TransDevs, programa da [DiversificaDev](https://diversifica.dev/) que forma pessoas trans para a tecnologia.
+> The course is in production. The map has 1,246 lessons in 19 levels. The course page shows how many are ready; the others are marked "in production".
 
-## Como estudar
+It continues the Python lessons that Sophie Pyxis taught at TransDevs, a [DiversificaDev](https://diversifica.dev/) programme that trains trans people for careers in technology.
 
-1. Abra a primeira aula pronta e leia a ideia.
-2. Responda à previsão antes de ver o resultado.
-3. Rode passo a passo e veja a memória mudar.
-4. Quebre o código de propósito e leia o erro.
-5. Volte às perguntas em 1, 7 e 21 dias.
+## How to study
 
-As aulas são páginas HTML. Elas também abrem sem internet: baixe o repositório e abra `index.html`.
+1. Open the first lesson that is ready and read the idea.
+2. Answer the prediction before you see the result.
+3. Run it step by step and watch memory change.
+4. Break the code on purpose and read the error.
+5. Come back to the questions after 1, 7 and 21 days.
 
-## Como rodar e testar
+Lessons are HTML pages. They also open offline: download the repository and open `index.html`. The button at the top switches language.
 
-Use Python 3.13.
+## Run and test
+
+Use Python 3.13 and Node 24 or later.
 
 ```sh
 pip install -r requirements-dev.txt
 pytest -n auto
 ```
 
-Os [laboratórios](docs/laboratorios.md) rodam na sua máquina com emuladores. Nenhum pede conta em nuvem.
+The [labs](docs/labs.md) run on your computer with emulators. None of them asks for a cloud account.
 
-## Como uma aula é feita
+## How a lesson is made
 
-O texto fica em `conteudo/aulas`. O comando `python ferramentas/gerar.py` executa o código, grava cada passo e monta a página. Valores, saídas e mensagens de erro vêm dessa execução.
+The text lives in `conteudo/aulas-en` (English) and `conteudo/aulas` (Portuguese). `python ferramentas/gerar.py` runs the code, records each step and builds the page. Values, output and error messages come from that run.
 
-## Fontes
+## Sources
 
-Cada aula cita ao menos um artigo científico, uma tese ou uma norma, com DOI quando existe, e mostra o que a fonte apoia. Documentação oficial e artigos técnicos completam. Wikipédia e fóruns não entram, e um teste confere isso.
+Every lesson cites at least one scientific paper, thesis or standard, with a DOI when there is one, and says what the source supports. Official documentation and technical articles complete the list. Wikipedia and forums are not used, and a test checks this.
 
-## As aulas originais
+## The original lessons
 
-As quatro aulas em notebook do TransDevs continuam em [`originais`](originais), com exercícios e soluções.
+The four TransDevs notebook lessons, in Portuguese, are still in [`originais`](originais), with exercises and solutions.
 
-## Licença e créditos
+## Licence and credits
 
-[MIT](LICENSE). Escrito por Sophie Pyxis. As aulas originais tiveram colaboração de [DuMilo](https://github.com/DuMilo).
+[MIT](LICENSE). Written by Sophie Pyxis. The original lessons had contributions from [DuMilo](https://github.com/DuMilo).
