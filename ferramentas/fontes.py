@@ -13,6 +13,7 @@ import fcntl
 import html
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -38,7 +39,7 @@ def fila():
     with TRAVA.open("a+") as trava:
         fcntl.flock(trava, fcntl.LOCK_EX)
         yield
-        time.sleep(1.1)
+        time.sleep(0.4)
 
 
 def abrir(url: str) -> tuple[str, bytes]:
@@ -51,6 +52,14 @@ def abrir(url: str) -> tuple[str, bytes]:
         except urllib.error.HTTPError as erro:
             if erro.code != 429:
                 raise
+        except urllib.error.URLError as erro:
+            # Alguns sites de universidade não enviam a cadeia inteira. O curl confere pelo sistema.
+            if "CERTIFICATE" not in str(erro):
+                raise
+            r = subprocess.run(["curl", "-sfL", "--max-time", "40", "-w", "\n%{url_effective}", url],
+                               capture_output=True, check=True)  # fmt: skip
+            corpo, _, final = r.stdout.rpartition(b"\n")
+            return final.decode(), corpo[:400_000]
     raise RuntimeError("o serviço pediu para esperar; tente mais tarde")
 
 
@@ -67,7 +76,14 @@ def guardar(chave: str, ficha: dict) -> None:
 
 
 def _ficha(obra: dict) -> dict:
-    ano = (obra.get("issued", {}).get("date-parts") or [[None]])[0][0]
+    ano = next(
+        (
+            partes[0][0]
+            for campo in ("issued", "published", "approved", "created")
+            if (partes := obra.get(campo, {}).get("date-parts")) and partes[0][0]
+        ),
+        None,
+    )
     return {
         "titulo": html.unescape(re.sub(r"<[^>]+>", "", (obra.get("title") or ["?"])[0])),
         "autores": [a.get("family") or a.get("name", "?") for a in obra.get("author", [])][:8],
@@ -91,7 +107,9 @@ def conferir_doi(doi: str) -> dict:
             obra = json.loads(abrir(url)[1])["data"]["attributes"]
             ficha = {
                 "titulo": obra["titles"][0]["title"],
-                "autores": [c.get("familyName") or c["name"] for c in obra["creators"]][:8],
+                "autores": [
+                    c.get("familyName") or c["name"].split(",")[0] for c in obra["creators"]
+                ][:8],
                 "ano": obra["publicationYear"],
                 "veiculo": str(obra.get("publisher") or ""),
                 "tipo": obra["types"].get("resourceTypeGeneral", ""),

@@ -8,7 +8,7 @@ Curso gratuito, em português e em inglês britânico, para quem nunca programou
 
 **[Abrir o curso](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/)** · [Ver o mapa das aulas](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/pt/mapa.html)
 
-O curso está completo: 1.246 aulas em 19 níveis, cada uma de 10 a 20 minutos. Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe.
+O curso está completo: 1.246 aulas em 19 níveis, cada uma com uma primeira passada de 10 a 20 minutos. Algumas vão muito além, até a pesquisa atual, e estamos aprofundando as outras, nível por nível. Você não precisa fazer todas. Escolha o nível que combina com o que você já sabe.
 
 Continua as aulas de Python que Sophie Pyxis deu no TransDevs, programa da [DiversificaDev](https://diversifica.dev/) que forma pessoas trans para a tecnologia.
 

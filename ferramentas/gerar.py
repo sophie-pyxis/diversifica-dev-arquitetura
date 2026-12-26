@@ -19,6 +19,7 @@ from pathlib import Path
 
 import desenhar
 import mapa
+import profundo
 from executar import executar
 from textos import CONTEUDO, IDIOMAS, TEXTOS
 
@@ -65,7 +66,20 @@ PALAVRAS = {
     "js": r"\b(?:const|let|var|function|return|if|else|for|of|in|while|new|class|extends|import|export|from|async|await|try|catch|finally|throw|switch|case|break|continue|typeof|null|undefined|true|false|this)\b",
     "shell": r"\b(?:cd|mkdir|ls|cat|echo|rm|cp|mv|git|python|pip|if|then|fi|for|do|done|export|grep|touch|pwd)\b",
 }
-COMENTARIO = {"sql": r"--.*", "js": r"//.*", "shell": r"(?:^|(?<=\s))#.*"}
+PALAVRAS["ts"] = PALAVRAS["js"].replace(
+    "|this)", "|this|type|interface|readonly|as|enum|implements|unknown|never)"
+)
+PALAVRAS["c"] = (
+    r"\b(?:int|char|long|short|unsigned|signed|double|float|void|struct|union|enum|typedef|static|const|volatile"
+    r"|return|if|else|for|while|do|switch|case|break|continue|default|sizeof|goto|include|define)\b"
+)
+COMENTARIO = {
+    "sql": r"--.*",
+    "js": r"//.*",
+    "ts": r"//.*",
+    "c": r"//.*|/\*.*?\*/",
+    "shell": r"(?:^|(?<=\s))#.*",
+}
 
 
 def colorir_outra(codigo: str, linguagem: str) -> list[str]:
@@ -75,7 +89,8 @@ def colorir_outra(codigo: str, linguagem: str) -> list[str]:
     else:
         aspas = r"'[^']*'" if linguagem == "sql" else r"\"[^\"]*\"|'[^']*'|`[^`]*`"
         padrao = re.compile(
-            f"(?P<c>{COMENTARIO[linguagem]})|(?P<s>{aspas})|(?P<k>{PALAVRAS[linguagem]})|(?P<n>\\b\\d[\\d._]*\\b)",
+            f"(?P<c>{COMENTARIO.get(linguagem, COMENTARIO['shell'])})|(?P<s>{aspas})"
+            f"|(?P<k>{PALAVRAS.get(linguagem, '(?!)')})|(?P<n>\\b\\d[\\d._]*\\b)",
             re.I if linguagem == "sql" else 0,
         )
     prontas = []
@@ -117,6 +132,13 @@ def colorir(codigo: str, linguagem: str = "python") -> list[str]:
 
 
 def bloco_codigo(codigo: str, rotulo: str = "", par: str = "", linguagem: str = "python") -> str:
+    if linguagem == "texto":
+        frases = "".join(
+            f'<li data-linha="{i}"{f" data-par={par}" if par else ""}>{linha_rica(x)}</li>'
+            for i, x in enumerate(codigo.strip("\n").split("\n"), 1)
+            if x.strip()
+        )
+        return f'<ol class="leitura" aria-label="{t("texto_lido")}" tabindex="0">{frases}</ol>'
     itens = "".join(
         f'<li data-linha="{i}"{f" data-par={par}" if par else ""}><code>{t or " "}</code></li>'
         for i, t in enumerate(colorir(codigo, linguagem), 1)
@@ -149,6 +171,8 @@ def navegador(codigo: str, altura: int = 220) -> str:
 
 
 def resultado(aula: dict, codigo: str, rodada: dict, rotulo: str = "") -> str:
+    if aula["linguagem"] == "texto":
+        return ""
     if aula["linguagem"] == "html":
         return navegador(codigo, aula.get("altura", 220))
     if not rodada["erro"]:
@@ -204,11 +228,22 @@ def carregar_aula(caminho: Path) -> dict:
     }
     for nome, codigo in partes.items():
         aula[nome] = executar(codigo, lingua, preparo, idioma)
+    if (texto := profundo.caminho(aula["chave"], idioma)).exists():
+        for lingua_, codigo in re.findall(
+            r"(?ms)^```(\w+) rodar[^\n]*\n(.*?)^```", texto.read_text(encoding="utf-8")
+        ):
+            executar(codigo, lingua_, "", idioma)
     return aula
 
 
 def secao_rodar(aula: dict, figuras: str) -> str:
     codigo, lingua = aula["preveja"]["codigo"], aula["linguagem"]
+    if lingua == "texto":
+        passos = "".join(
+            f"<li><strong>{linha_rica(p['titulo'])}</strong>{rico(p['texto'])}</li>"
+            for p in aula["rodar"]["passos"]
+        )
+        return rico(aula["rodar"]["intro"]) + figuras + f'<ol class="etapas">{passos}</ol>'
     if not aula["_rodada"]["passos"]:
         return (
             rico(aula["rodar"]["intro"])
@@ -267,7 +302,7 @@ def pagina_aula(
     corpo = {
         "ideia": f'<div class="lema">{rico(aula["ideia"])}</div>' + fig("ideia"),
         "imagine": rico(aula["imagine"]) + fig("imagine"),
-        "preveja": rico(aula["preveja"].get("intro", t("leia_antes")))
+        "preveja": rico(aula["preveja"].get("intro", t("leia_caso" if lingua == "texto" else "leia_antes")))
         + dados + bloco(codigo)
         + f'<div class="pergunta">{rico(aula["preveja"]["pergunta"])}</div>'
         + fig("preveja")
@@ -276,7 +311,7 @@ def pagina_aula(
         "linhas": f'<div class="duas pares">{bloco(codigo, "", "1")}'
         f'<ol class="explica">{explica}</ol></div>' + fig("linhas"),
         "quebre": rico(q["intro"]) + bloco(q["codigo"], t("codigo_erro")) + visto
-        + fig("quebre") + f"<h3>{t('como_ler')}</h3>" + rico(q["ler"]) + f"<h3>{t('como_consertar')}</h3>"
+        + fig("quebre") + f"<h3>{t('como_ler')}</h3>" + rico(q["ler"]) + f"<h3>{t('como_corrigir' if lingua == 'texto' else 'como_consertar')}</h3>"
         + bloco(q["conserto"], t("codigo_certo")) + resultado(aula, q["conserto"], aula["_conserto"])
         + rico(q["porque"]),
         "agora": rico(a["pedido"]) + fig("agora") + esconder(t("ver_dica"), rico(a["dica"]))
@@ -296,6 +331,8 @@ def pagina_aula(
             if ficha.secoes else ""
         ) + "</ul>" + leituras(ficha, aula["fontes"]),
     }  # fmt: skip
+    fundo = ler_fundo(ficha.chave)
+    tempo, tudo = t("minutos", n=aula["minutos"]), ""
     if aula.get("lab"):
         corpo["agora"] = laboratorio(aula) + corpo["agora"]
     if caso := aula.get("arquitetura"):
@@ -312,6 +349,14 @@ def pagina_aula(
             f'<th scope="col">{t("por_que")}</th></tr></thead><tbody>{linhas}</tbody></table></div>'
             f"<h3>{t('validade')}</h3>{rico(caso['validade'])}"
         )
+    if fundo:
+        for parte, texto in fundo.partes.items():
+            corpo[parte] += texto
+        corpo["fontes"] += fundo.bibliografia(t("citadas"), t("volta_texto"))
+        minutos = aula["minutos"] + fundo.palavras // 200
+        total = f"{minutos // 60} h {minutos % 60:02d} min" if minutos >= 60 else f"{minutos} min"
+        tempo = t("tempo_longo", curto=aula["minutos"], total=total)
+        tudo = indice_completo(fundo)
     secoes = "".join(
         f'<section id="{i}" class="passo s-{i}"><h2><span class="ordem" aria-hidden="true">{n}</span>{t(i)}</h2>{corpo[i]}</section>'
         for n, i in enumerate(SECOES, 1)
@@ -333,13 +378,41 @@ def pagina_aula(
     miolo = f"""<div class="aula" data-aula="{ficha.chave}">
 <header class="abre"><p class="trilho"><a href="../index.html#n{nivel.numero}">{t("nivel")} {nivel.numero}: {e(nivel.titulo)}</a></p>
 <h1>{e(ficha.titulo)}</h1><p class="objetivo">{e(ficha.objetivo)}.</p>
-<p class="meta">{t("aula")} {ficha.numero} · {t("minutos", n=aula["minutos"])}{f" · {t('antes')}: {pre}" if pre else ""}</p></header>
+<p class="meta">{t("aula")} {ficha.numero} · {tempo}{f" · {t('antes')}: {pre}" if pre else ""}</p></header>
 <div class="capa">{heroi(nivel.numero)}</div>
-<nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>
+<nav class="indice" aria-label="{t("partes")}"><ol>{menu}</ol></nav>{tudo}
 {secoes}
 <div class="fecha"><button type="button" class="principal" data-concluir>{t("concluir")}</button></div>
 {navegar}</div>"""
     return casca(ficha.titulo, ficha.objetivo, miolo, SUBIR[IDIOMA], outra)
+
+
+def ler_fundo(chave: str) -> profundo.Leitor | None:
+    if not profundo.caminho(chave, IDIOMA).exists():
+        return None
+
+    def codigo(texto: str, lingua: str) -> str:
+        return bloco_codigo(texto, "", "", lingua)
+
+    return profundo.Leitor(
+        chave, IDIOMA, lambda c, lingua: executar(c, lingua, "", IDIOMA), codigo, terminal
+    )
+
+
+def indice_completo(fundo: profundo.Leitor) -> str:
+    """Os subtítulos do texto longo, agrupados pelas partes da aula."""
+    itens = ""
+    for parte in SECOES:
+        dentro = "".join(
+            f'<li><a href="#{alvo}">{fundo.linha(titulo)}</a></li>'
+            for p, alvo, titulo in fundo.titulos
+            if p == parte and alvo
+        )
+        if dentro:
+            itens += f'<li><a href="#{parte}">{t(parte)}</a><ul>{dentro}</ul></li>'
+    if not itens:
+        return ""
+    return f'<details class="esconde tudo"><summary>{t("indice_completo")}</summary><ol>{itens}</ol></details>'
 
 
 def leituras(ficha: mapa.Aula, fontes: list[dict]) -> str:

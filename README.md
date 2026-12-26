@@ -8,7 +8,7 @@ A free course, in British English and Brazilian Portuguese, for people who have 
 
 **[Open the course](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/)** · [See the lesson map](https://sophie-pyxis.github.io/diversifica-dev-arquitetura/map.html)
 
-The course is complete: 1,246 lessons in 19 levels, each one of 10 to 20 minutes. You do not need to take them all. Pick the level that matches what you know today.
+The course is complete: 1,246 lessons in 19 levels, each one opening with a first pass of 10 to 20 minutes. Some go much further, up to current research, and we are deepening the others level by level. You do not need to take them all. Pick the level that matches what you know today.
 
 It continues the Python lessons that Sophie Pyxis taught at TransDevs, a [DiversificaDev](https://diversifica.dev/) programme that trains trans people for careers in technology.
 

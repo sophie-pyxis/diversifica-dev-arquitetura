@@ -1,6 +1,7 @@
 """Roda o código de uma aula em processo limpo e isolado. Guarda o resultado para não repetir.
 
-Linguagens: python, sql (DuckDB), js (Node), shell (bash) e html (o navegador é quem mostra).
+Linguagens: python, sql (DuckDB), js e ts (Node), c (cc), shell (bash), html (o navegador é quem mostra)
+e texto (a aula sem código, que não roda nada).
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ FIXO = {
 def executar(codigo: str, linguagem: str = "python", preparo: str = "", idioma: str = "pt",
              novo: bool = False) -> dict:  # fmt: skip
     """Devolve {"passos", "saida", "erro"}. Com novo=True, roda outra vez mesmo se houver cache."""
-    if linguagem == "html":
+    if linguagem in ("html", "texto"):
         return {"passos": [], "saida": "", "erro": None}
     chave = hashlib.sha256(
         f"{VERSAO}\0{idioma}\0{linguagem}\0{preparo}\0{codigo}".encode()
@@ -57,7 +58,7 @@ def executar(codigo: str, linguagem: str = "python", preparo: str = "", idioma: 
         return json.loads(guardado.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as casa:
         casa = os.path.realpath(casa)
-        resultado = (_programa if linguagem in ("js", "shell") else _rastreado)(
+        resultado = (_programa if linguagem in ("js", "ts", "c", "shell") else _rastreado)(
             codigo, linguagem, preparo, casa, idioma
         )
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -82,7 +83,9 @@ def _rastreado(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str
 
 
 def _programa(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str) -> dict:
-    nome = ("lesson" if idioma == "en" else "aula") + (".mjs" if linguagem == "js" else ".sh")
+    nome = ("lesson" if idioma == "en" else "aula") + {"js": ".mjs", "ts": ".mts", "c": ".c"}.get(
+        linguagem, ".sh"
+    )
     pasta = Path(casa) / "aula"
     pasta.mkdir()
     base = Path(casa) / "programa"
@@ -96,11 +99,16 @@ def _programa(codigo: str, linguagem: str, preparo: str, casa: str, idioma: str)
         if preparo:
             subprocess.run(["bash", "-ec", preparo], cwd=pasta, env=env, check=True, timeout=30,
                            capture_output=True)  # fmt: skip
+    if linguagem == "c":
+        binario = base / "programa"
+        subprocess.run(["cc", "-std=c17", "-O0", "-pthread", "-o", str(binario), str(arquivo), "-lm"],
+                       check=True, timeout=60, capture_output=True, env=env)  # fmt: skip
+        comando = [str(binario)]
     r = subprocess.run(comando, cwd=pasta, env=env, text=True, timeout=30, check=False,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)  # fmt: skip
     texto = r.stdout.replace(f"file://{arquivo}", nome).replace(str(arquivo), nome)
     texto = texto.replace(str(pasta), "/your/folder" if idioma == "en" else "/sua/pasta")
-    if linguagem == "js":
+    if linguagem in ("js", "ts"):
         # As linhas internas do Node mudam a cada versão e não ajudam quem está aprendendo.
         linhas = [x for x in texto.splitlines() if "node:internal" not in x]
         texto = "\n".join(x for x in linhas if not x.startswith("Node.js v")).strip("\n") + "\n"

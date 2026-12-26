@@ -19,6 +19,7 @@ import desenhar  # noqa: E402
 import fontes as banco  # noqa: E402
 import gerar  # noqa: E402
 import mapa  # noqa: E402
+import profundo  # noqa: E402
 from executar import executar  # noqa: E402
 from textos import CONTEUDO, TEXTOS  # noqa: E402
 
@@ -43,7 +44,7 @@ paginas = pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: str(p.relativ
 @aulas
 def test_codigo_da_aula(caminho):
     a = gerar.carregar_aula(caminho)
-    if a["linguagem"] == "html":
+    if a["linguagem"] in ("html", "texto"):
         assert a["quebre"]["codigo"].strip() != a["quebre"]["conserto"].strip()
         return
     for parte in ("_rodada", "_quebra", "_conserto", "_solucao"):
@@ -130,7 +131,7 @@ def forma(a):
     """O que as duas línguas precisam ter em comum."""
     return {
         "campos": sorted(a), "minutos": a["minutos"], "linguagem": a.get("linguagem", "python"),
-        "linhas": [x["n"] for x in a["linhas"]], "perguntas": len(a["lembrar"]["perguntas"]),
+        "linhas": [x["n"] for x in a["linhas"]], "passos": len(a["rodar"].get("passos", [])), "perguntas": len(a["lembrar"]["perguntas"]),
         "visuais": [(v["id"], v["secao"], sorted(set(v) & {"svg", "spec", "imagem"})) for v in a["visuais"]],
         "opcoes": [o.get("escolhida") for o in a.get("arquitetura", {}).get("opcoes", [])],
         "fontes": [(f["tipo"], f["url"].replace("python.org/pt-br/", "python.org/")) for f in a["fontes"]],
@@ -198,6 +199,58 @@ def test_fontes(caminho):
             assert not ficha["autores"] or ficha["autores"][0].lower() in f["texto"].lower(), ficha
         elif f["tipo"] != "autora":
             assert f["url"] in conferidas, f"{f['url']}: rode ferramentas/fontes.py url"
+
+
+def esqueleto(texto):
+    """O que o texto longo precisa ter igual nas duas línguas, na mesma ordem."""
+    saida = {}
+    for parte, corpo in profundo.separar(texto).items():
+        saida[parte] = {
+            "titulos": [len(x) for x in re.findall(r"(?m)^(#{2,3}) ", corpo)],
+            "quadros": re.findall(r"(?m)^:::[ \t]*(\w+)", corpo),
+            "codigos": re.findall(r"(?m)^```(\w+(?: rodar)?)", corpo),
+            "citadas": sorted(
+                set(re.findall(r"@([\w-]+)", " ".join(re.findall(r"\[@[^\]]+\]", corpo))))
+            ),
+        }
+    return saida
+
+
+@aulas
+def test_texto_longo(caminho):
+    """Cresce dentro das partes da aula, cita só obra conferida e diz o que foi lido de cada uma."""
+    lingua, chave = idioma(caminho), caminho.stem
+    arquivo = profundo.caminho(chave, lingua)
+    if not arquivo.exists():
+        assert not profundo.caminho(chave, "pt").exists() and not profundo.referencias(chave)
+        return
+    texto = arquivo.read_text(encoding="utf-8")
+    assert set(profundo.separar(texto)) <= set(gerar.SECOES[:-1]), (
+        "o texto só cresce nas partes da aula"
+    )
+    assert profundo.palavras(texto) <= profundo.LIMITE
+    par = profundo.caminho(chave, "pt" if lingua == "en" else "en").read_text(encoding="utf-8")
+    assert esqueleto(texto) == esqueleto(par)
+    assert not re.findall(PROIBIDAS[lingua], profundo.prosa(texto), re.I)
+    gerar.usar(lingua)
+    fundo = gerar.ler_fundo(chave)
+    assert set(fundo.ordem) == set(fundo.refs), "há obra na lista que o texto não cita"
+    conferidas = banco.banco()
+    for r in fundo.refs.values():
+        assert (
+            r["tipo"] in gerar.TIPOS_DE_FONTE
+            and r["lido"] in profundo.LEITURA
+            and r["pt"]
+            and r["en"]
+        )
+        assert not any(d in r["url"].lower() for d in banco.RECUSADAS), r["url"]
+        if "doi.org/" in r["url"]:
+            ficha = conferidas.get("https://doi.org/" + r["url"].split("doi.org/")[1].lower())
+            assert ficha, f"{r['url']}: rode ferramentas/fontes.py doi"
+            assert str(ficha["ano"]) in r["texto"], f"{r['url']} é de {ficha['ano']}"
+            assert not ficha["autores"] or ficha["autores"][0].lower() in r["texto"].lower(), ficha
+        else:
+            assert r["url"] in conferidas, f"{r['url']}: rode ferramentas/fontes.py url"
 
 
 NUVEM = re.compile(

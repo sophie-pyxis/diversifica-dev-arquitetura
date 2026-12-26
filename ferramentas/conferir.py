@@ -18,10 +18,12 @@ from pathlib import Path
 
 import gerar
 import mapa
+import profundo
 
 RAIZ = mapa.RAIZ
 POR_AULA = ("test_codigo_da_aula", "test_execucao_se_repete", "test_toda_linha_tem_explicacao",
-            "test_partes_da_aula", "test_texto", "test_fontes", "test_duas_linguas")  # fmt: skip
+            "test_partes_da_aula", "test_texto", "test_fontes", "test_duas_linguas",
+            "test_texto_longo")  # fmt: skip
 
 
 def particulares(texto: str) -> list[str]:
@@ -60,6 +62,17 @@ def conferir_uma(
     try:
         if achados := particulares(caminho.read_text(encoding="utf-8")):
             ruins.append(f"{nome}: tire do texto {achados}")
+        longo = profundo.caminho(chave, lingua)
+        if longo.exists():
+            texto = longo.read_text(encoding="utf-8")
+            print(f"{nome}: {profundo.palavras(texto)} palavras no texto longo")
+            notas = RAIZ / "conteudo" / "referencias" / f"{chave}.toml"
+            if achados := particulares(
+                texto + (notas.read_text(encoding="utf-8") if notas.exists() else "")
+            ):
+                ruins.append(f"{nome}: tire do texto longo {achados}")
+            if [x for x in re.findall(r'font-size="([\d.]+)"', texto) if float(x) < 14]:
+                ruins.append(f"{nome}: letra menor que 14 em desenho do texto longo")
         aula = gerar.carregar_aula(caminho)
         nivel = gerar.NIVEIS[lingua][ficha.nivel - 1]
         html = gerar.pagina_aula(aula, ficha, (None, None), prontas, nivel)
@@ -86,7 +99,7 @@ def conferir_uma(
         folha.write_text(
             f'<meta charset="utf-8">{estilo}<body style="{grade}">{figuras}', encoding="utf-8"
         )
-        fotografar(folha, (("", 1360, 700 * ((len(aula["visuais"]) + 1) // 2)),))
+        fotografar(folha, (("", 1360, 760 * ((figuras.count("<figure") + 1) // 2)),))
         fotografar(pagina)
     quebra = aula["_quebra"]
     print(
@@ -121,7 +134,7 @@ def main() -> None:
     alvos = [
         f"tests/test_curso.py::{t}[{i}-{c}]"
         for i in linguas for c in args for t in POR_AULA
-        if len(linguas) == 2 or t != "test_duas_linguas"
+        if len(linguas) == 2 or t not in ("test_duas_linguas", "test_texto_longo")
     ]  # fmt: skip
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *alvos],
                        cwd=RAIZ, capture_output=True, text=True, check=False)  # fmt: skip
