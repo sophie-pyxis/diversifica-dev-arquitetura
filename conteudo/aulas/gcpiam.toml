@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Com federação, um programa de fora mostra o documento que já tem e recebe um passe curto do Google Cloud. Nenhuma chave fica guardada em arquivo."
+imagine = """
+Em um festival de música, estudantes mostram a carteirinha da escola na bilheteria e recebem uma pulseira que vale naquele dia. O festival não criou um cadastro novo: ele confia na escola, dentro de regras que ele mesmo escreveu.
+
+A regra precisa ser boa. "Aceito qualquer carteirinha com foto" deixaria entrar gente de qualquer lugar. "Aceito carteirinha desta escola, deste ano" é outra conversa.
+"""
+
+[preveja]
+intro = "Um modelo da **Workload Identity Federation**. A esteira que publica o site de um coral roda fora do Google Cloud e traz um token assinado por um emissor conhecido. A **conta de serviço** é a identidade que um programa usa lá dentro. A checagem da assinatura do token ficou de fora do modelo."
+codigo = '''
+papeis = {"coral-aurora/site": "publicar o site"}
+
+def trocar(token):
+    if token["emissor"] != "esteira.exemplo":
+        return "recusado: emissor desconhecido"
+    if token["dono"] != "coral-aurora":
+        return "recusado: dono desconhecido"
+    papel = papeis.get(token["repositorio"], "nenhum papel")
+    return f"passe de 1 hora: {papel}"
+
+emissor = "esteira.exemplo"
+print(trocar({"emissor": emissor, "dono": "coral-aurora", "repositorio": "coral-aurora/site"}))
+print(trocar({"emissor": emissor, "dono": "coral-aurora", "repositorio": "coral-aurora/testes"}))
+print(trocar({"emissor": emissor, "dono": "outra-conta", "repositorio": "outra-conta/site"}))
+'''
+pergunta = "O repositório `coral-aurora/testes` é do coral, mas não está na lista de papéis. Ele é recusado na troca, ou recebe um passe que não abre nada?"
+resposta = "Recebe um passe sem papel. A troca confere de onde ele veio; o papel decide o que ele pode fazer. A terceira tentativa nem recebe passe, porque a condição exige que o dono seja o coral."
+
+[rodar]
+intro = "Veja em qual `if` cada pedido para. São duas barreiras na entrada e uma lista de papéis depois."
+
+[[linhas]]
+n = 1
+faz = "Dá o papel de publicar a um só repositório."
+porque = "A permissão fica do lado do Google Cloud, à vista de quem audita."
+[[linhas]]
+n = 3
+faz = "Define a troca do token de fora por um passe."
+porque = "O serviço real segue um padrão da internet para trocar tokens."
+[[linhas]]
+n = 4
+faz = "Confere quem emitiu o token."
+porque = "Confiar em um emissor é o que cria a federação."
+[[linhas]]
+n = 5
+faz = "Recusa emissor que ninguém cadastrou."
+porque = "Sem isso, qualquer pessoa criaria o próprio documento."
+[[linhas]]
+n = 6
+faz = "Confere o dono do repositório."
+porque = "O mesmo emissor atende milhares de outras organizações."
+[[linhas]]
+n = 7
+faz = "Recusa quem é de fora."
+porque = "Esta é a condição de atributo, a barreira que mais se esquece."
+[[linhas]]
+n = 8
+faz = "Procura o papel do repositório exato."
+porque = "Um repositório de testes não herda o poder do site."
+[[linhas]]
+n = 9
+faz = "Devolve um passe curto com o papel."
+porque = "Se ele vazar, vale por pouco tempo."
+[[linhas]]
+n = 11
+faz = "Guarda o emissor aceito."
+porque = "As três tentativas usam o mesmo, e só uma consegue publicar."
+[[linhas]]
+n = 12
+faz = "Tenta com o repositório do site."
+porque = "Passa nas duas barreiras e tem papel."
+[[linhas]]
+n = 13
+faz = "Tenta com o repositório de testes."
+porque = "Entra, mas não consegue publicar."
+[[linhas]]
+n = 14
+faz = "Tenta com o repositório de outra conta."
+porque = "O nome termina igual, mas o dono é outro."
+
+[arquitetura]
+decisao = "O coral fictício publica o site por uma esteira hospedada fora do Google Cloud. Ele escolheu a federação, com condição pelo dono e papel só para um repositório, e proibiu a criação de chaves de conta de serviço por política da organização. O preço é aprender a configurar o emissor e os atributos."
+validade = "Reveja se a esteira passar a rodar dentro do Google Cloud: aí a conta de serviço é ligada ao próprio recurso e a federação sobra. Reveja também se um sistema não souber emitir um token aceito. Nesse caso, uma chave com prazo e responsável vira exceção escrita, não regra."
+[[arquitetura.opcoes]]
+nome = "Federação com condição"
+ganha = "Nada para vazar em arquivo e papel por repositório."
+custa = "Configuração inicial mais trabalhosa."
+motivo = "Escolhida: a esteira já emite token assinado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chave da conta de serviço em arquivo"
+ganha = "Funciona em qualquer programa."
+custa = "Quem copiar o arquivo é a conta, até alguém revogar."
+motivo = "Recusada: a documentação do Google recomenda evitar chaves sempre que possível."
+[[arquitetura.opcoes]]
+nome = "Publicar à mão, com a conta de uma pessoa"
+ganha = "Nenhuma configuração."
+custa = "Depende de alguém disponível e dá a ela poder permanente."
+motivo = "Recusada: a publicação não pode parar nas férias de alguém."
+
+[quebre]
+intro = "A equipe escreveu a regra olhando só para o fim do nome: \"aceito quem publica o `site`\"."
+codigo = '''
+tokens = ["coral-aurora/site", "conta-estranha/site"]
+for repositorio in tokens:
+    if repositorio.endswith("/site"):
+        print("pode publicar:", repositorio)
+'''
+ler = "Dois repositórios podem publicar, e um deles não é do coral. Qualquer pessoa cria uma conta no mesmo serviço e dá a um repositório o nome `site`. A regra confiou em um dado que quem ataca escolhe."
+conserto = '''
+tokens = ["coral-aurora/site", "conta-estranha/site"]
+for repositorio in tokens:
+    if repositorio == "coral-aurora/site":
+        print("pode publicar:", repositorio)
+'''
+porque = "Compare o valor inteiro, com o dono. A documentação do Google pede uma condição de atributo quando o emissor atende muitas organizações, como é o caso dos serviços públicos de código."
+
+[agora]
+pedido = "O coral apaga a conta, e outra pessoa cria uma nova com o mesmo nome. A regra pelo nome aceita a impostora. Compare a regra por nome com a regra por número de identificação, que nunca é reutilizado."
+dica = "Cada token traz `dono` e `dono_id`. Teste as duas regras nos dois tokens."
+solucao = '''
+tokens = [
+    {"quem": "coral verdadeiro", "dono": "coral-aurora", "dono_id": 7311},
+    {"quem": "impostora", "dono": "coral-aurora", "dono_id": 9802},
+]
+for t in tokens:
+    por_nome = t["dono"] == "coral-aurora"
+    por_numero = t["dono_id"] == 7311
+    print(f"{t['quem']}: por nome {por_nome}, por número {por_numero}")
+'''
+explica = "Só o número separa as duas. As boas práticas do Google pedem atributos que não mudam e não são reutilizados. O nome continua útil no registro, para uma pessoa entender o que leu."
+
+[lembrar]
+resumo = "Confie no emissor, confira a origem inteira e dê o papel mínimo; assim nenhuma chave precisa existir."
+[[lembrar.perguntas]]
+p = "O que é uma conta de serviço?"
+r = "Uma identidade para programas. Ela também é um recurso, com a própria lista de quem pode usá-la."
+[[lembrar.perguntas]]
+p = "Quais são os dois jeitos de usar a identidade federada?"
+r = "Dar o papel direto a ela, ou deixá-la agir por um tempo como uma conta de serviço."
+[[lembrar.perguntas]]
+p = "O que você confere em uma federação já pronta?"
+r = "Se há condição de atributo, se ela usa valores estáveis e quais papéis o conjunto de identidades recebe."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Workload Identity Federation"
+url = "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
+apoia = "Conjuntos de identidades, provedores, mapa de atributos e os dois jeitos de dar acesso."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: boas práticas da federação"
+url = "https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation"
+apoia = "Condição de atributo para emissores compartilhados e atributos que não mudam nem são reutilizados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: boas práticas de contas de serviço"
+url = "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts"
+apoia = "A recomendação de evitar chaves sempre que possível."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8693, OAuth 2.0 Token Exchange"
+url = "https://www.rfc-editor.org/rfc/rfc8693"
+apoia = "O padrão em que um token é trocado por outro."
+
+[[visuais]]
+id = "bilheteria"
+secao = "imagine"
+titulo = "A carteirinha vira pulseira, e a pulseira acaba no fim do dia"
+como = "Ilustração. A pessoa mostra um documento que já tem. A bilheteria confere e entrega algo que vale pouco tempo."
+alt = "Uma carteirinha de escola passa por um guichê de bilheteria e sai como uma pulseira com validade de um dia"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="76" width="100" height="70" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><circle cx="42" cy="102" r="11" fill="#6aaeff"/><path d="M26 134a16 14 0 0 1 32 0z" fill="#6aaeff"/><path d="M68 100h38M68 114h38M68 128h24" stroke="#e6edf3" stroke-width="3"/><path d="M152 70h100l-10-24h-80z" fill="#facc15"/><rect x="156" y="70" width="92" height="106" rx="4" fill="#3a3314" stroke="#facc15" stroke-width="3"/><path d="M174 126v-20a28 28 0 0 1 56 0v20z" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><circle cx="202" cy="100" r="10" fill="#e6edf3"/><path d="M186 126a16 14 0 0 1 32 0z" fill="#e6edf3"/><ellipse cx="338" cy="108" rx="42" ry="26" fill="none" stroke="#34d399" stroke-width="12"/><rect x="318" y="120" width="40" height="24" rx="4" fill="#e6edf3"/><text x="338" y="137" text-anchor="middle" font-size="15" fill="none"></text><text x="338" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#173a30">1h</text><path d="M118 111 L143 111" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M152 111 L140 118 L140 104z" fill="#e6edf3"/><path d="M250 111 L279 111" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M288 111 L276 118 L276 104z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 111 L288 111"/></circle><text x="66" y="174" text-anchor="middle" font-size="16" fill="#6aaeff">carteirinha</text><text x="202" y="202" text-anchor="middle" font-size="16" fill="#facc15">confere e troca</text><text x="338" y="174" text-anchor="middle" font-size="16" fill="#34d399">pulseira</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "Duas conferências antes do passe"
+como = "Fluxo de estados. Siga as setas: cada resposta \"não\" encerra o pedido."
+alt = "O token chega, passa pela conferência do emissor e pela do dono, e vira passe; qualquer resposta negativa leva a recusado"
+spec = '''{"type": "state", "title": "", "represents": "a troca de um token", "states": [{"id": "t", "label": "Emissor?", "col": 0, "row": 0, "initial": true}, {"id": "d", "label": "Dono?", "col": 1, "row": 0}, {"id": "r", "label": "Recusado", "col": 0, "row": 1, "final": true}, {"id": "p", "label": "Passe curto", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "t", "to": "d", "label": "sim"}, {"from": "t", "to": "r", "label": "não"}, {"from": "d", "to": "p", "label": "sim"}, {"from": "d", "to": "r", "label": "não"}]}'''

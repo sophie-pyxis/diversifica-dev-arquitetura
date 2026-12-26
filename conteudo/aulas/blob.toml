@@ -1,0 +1,211 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Blob Storage, os nomes formam uma lista plana, e a camada de cada blob decide quanto custa guardar, ler e tirar antes da hora."
+imagine = """
+A roupa da semana fica na gaveta. O casaco pesado vai para a parte de cima do armário. As fantasias da festa junina ficam no depósito de um parente, em outra cidade: quase não custam nada, mas buscá-las leva horas, e o combinado é deixar lá por seis meses.
+
+Quem busca antes do combinado paga pelo tempo que faltou. Guardar barato e pegar rápido são dois pedidos diferentes.
+"""
+
+[preveja]
+intro = """
+Um modelo em Python de um contêiner do Azure Blob Storage. As camadas e os prazos mínimos são os reais: `cool` 30 dias, `cold` 90 e `archive` 180, conferidos em 26/12/2026.
+
+Quer gravar blobs de verdade no seu computador? O emulador Azurite faz isso, e o [guia de laboratórios](https://github.com/sophie-pyxis/diversifica-dev-arquitetura/blob/main/docs/laboratorios.pt-BR.md) mostra como.
+"""
+codigo = '''
+minimo = {"hot": 0, "cool": 30, "cold": 90, "archive": 180}
+blobs = {}
+
+def gravar(nome, camada="hot", dia=0):
+    blobs[nome] = {"camada": camada, "dia": dia}
+def listar(prefixo):
+    return sorted(nome for nome in blobs if nome.startswith(prefixo))
+def apagar(nome, hoje):
+    blob = blobs.pop(nome)
+    return max(0, minimo[blob["camada"]] - (hoje - blob["dia"]))
+
+gravar("2026/abril.csv", "archive")
+gravar("2026/maio.csv")
+print(listar("2026/"))
+print("abril, dias cobrados a mais:", apagar("2026/abril.csv", hoje=45))
+print("maio, dias cobrados a mais:", apagar("2026/maio.csv", hoje=45))
+'''
+pergunta = "O arquivo de abril foi para `archive` e apagado 45 dias depois. Quantos dias a mais são cobrados: 0, 45 ou 135?"
+resposta = "São 135, que é 180 menos 45. A camada mais barata para guardar cobra o prazo mínimo mesmo de quem apaga antes. O arquivo de maio estava em `hot`, que não tem prazo."
+
+[rodar]
+intro = "Olhe a primeira linha da saída. Não existe pasta `2026`: existem dois nomes que começam igual."
+
+[[linhas]]
+n = 1
+faz = "Guarda o prazo mínimo de cada camada, em dias."
+porque = "Quanto mais fria a camada, mais barato guardar e mais caro ler."
+[[linhas]]
+n = 2
+faz = "Abre o contêiner como um dicionário."
+porque = "Um blob é achado pelo nome inteiro."
+[[linhas]]
+n = 4
+faz = "Define a gravação; sem escolha, a camada é `hot`."
+porque = "É também o padrão de uma conta nova no Azure."
+[[linhas]]
+n = 5
+faz = "Guarda a camada e o dia da chegada."
+porque = "Sem o dia, ninguém calcula o prazo."
+[[linhas]]
+n = 6
+faz = "Define a busca por começo de nome."
+porque = "É assim que uma lista plana parece ter pastas."
+[[linhas]]
+n = 7
+faz = "Devolve em ordem os nomes que começam pelo prefixo."
+porque = "Listar é percorrer nomes, não abrir uma pasta."
+[[linhas]]
+n = 8
+faz = "Define a saída de um blob."
+porque = "Mudar de camada ou regravar antes do prazo também gera cobrança."
+[[linhas]]
+n = 9
+faz = "Tira o blob do contêiner e guarda os dados dele."
+porque = "`pop` remove e devolve ao mesmo tempo."
+[[linhas]]
+n = 10
+faz = "Calcula quantos dias do prazo faltavam."
+porque = "`max` com 0 evita cobrança negativa de quem já cumpriu."
+[[linhas]]
+n = 12
+faz = "Grava abril na camada de arquivo."
+porque = "Serve para o que quase nunca será lido."
+[[linhas]]
+n = 13
+faz = "Grava maio na camada padrão."
+porque = "Ainda está em uso."
+[[linhas]]
+n = 14
+faz = "Lista o que começa por `2026/`."
+porque = "A barra é só um caractere do nome."
+[[linhas]]
+n = 15
+faz = "Apaga abril no dia 45."
+porque = "O prazo de 180 não tinha acabado."
+[[linhas]]
+n = 16
+faz = "Apaga maio no mesmo dia."
+porque = "Sem prazo mínimo, nada a mais é cobrado."
+
+[arquitetura]
+decisao = "Uma cooperativa de fotografia fictícia guarda fotos de eventos por dois anos. Quase tudo é visto só no primeiro mês, e algumas são pedidas sem aviso. Ela escolheu uma regra de ciclo de vida: `hot` por 30 dias e `cold` depois. O preço é pagar mais por leitura quando alguém pede uma foto antiga."
+validade = "Reveja quando a medição mostrar que fotos antigas são lidas com frequência, ou quando surgir uma exigência de guardar por muitos anos sem leitura. Reveja também se a conta usar redundância entre zonas (ZRS): a camada `archive` não aceita esse tipo de conta."
+[[arquitetura.opcoes]]
+nome = "`hot` e depois `cold`"
+ganha = "Guardar fica mais barato e a foto continua disponível na hora."
+custa = "Cada leitura antiga custa mais."
+motivo = "Escolhida: pedidos sem aviso não podem esperar horas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "`hot` e depois `archive`"
+ganha = "A camada mais barata para guardar."
+custa = "Voltar pode levar até 15 horas."
+motivo = "Recusada: quem pede a foto espera na tela."
+[[arquitetura.opcoes]]
+nome = "Smart tier"
+ganha = "O serviço move o blob conforme o uso, sem regra escrita."
+custa = "Menos previsão do momento de cada mudança."
+motivo = "Recusada por enquanto: aqui o padrão de uso já é conhecido."
+
+[quebre]
+intro = "Meses depois, alguém tenta abrir um arquivo que está na camada `archive`."
+codigo = '''
+blobs = {"2025/contrato.pdf": "archive"}
+def ler(nome):
+    if blobs[nome] == "archive":
+        raise RuntimeError("409 BlobArchived")
+    return f"lendo {nome}"
+print(ler("2025/contrato.pdf"))
+'''
+ler = "O arquivo existe e aparece na lista, mas não pode ser lido. O serviço real responde com o código 409 e o nome `BlobArchived`. Não é falta de permissão, e tentar de novo não resolve."
+conserto = '''
+blobs = {"2025/contrato.pdf": "archive"}
+def ler(nome):
+    if blobs[nome] == "archive":
+        raise RuntimeError("409 BlobArchived")
+    return f"lendo {nome}"
+def reidratar(nome, camada):
+    blobs[nome] = camada
+    return "pedido aceito, até 15 horas de espera"
+print(reidratar("2025/contrato.pdf", "hot"))
+print(ler("2025/contrato.pdf"))
+'''
+porque = "Tirar um blob do arquivo se chama reidratar, e pode levar até 15 horas. O modelo troca a camada na hora; o serviço real avisa quando terminou. Se alguém precisa do dado em minutos, ele não pode morar em `archive`."
+
+[agora]
+pedido = "Renomeie a \"pasta\" `bruto/` para `limpo/`, com 50 arquivos dentro. Conte as operações no modo plano, em que cada blob precisa ser copiado e apagado, e no modo hierárquico do Data Lake Storage, em que a pasta existe."
+dica = "No modo plano são duas operações por arquivo. No hierárquico, só muda o nome de uma pasta."
+solucao = '''
+planos = {f"bruto/{n:02}.csv" for n in range(50)}
+operacoes = 0
+for nome in sorted(planos):
+    planos.add(nome.replace("bruto/", "limpo/"))
+    planos.remove(nome)
+    operacoes += 2
+print("plano:", operacoes, "operações")
+hierarquico = {"bruto": sorted(planos)}
+hierarquico["limpo"] = hierarquico.pop("bruto")
+print("hierárquico: 1 operação,", len(hierarquico["limpo"]), "arquivos")
+'''
+explica = "São 100 operações contra 1, e a conta cresce com o número de arquivos. Se o programa cair no meio do modo plano, metade fica em cada lugar. Tarefas de análise que gravam em uma pasta temporária e renomeiam no fim ganham muito com o modo hierárquico. Ele não pode ser desligado depois de ligado, e o Azurite não o simula."
+
+[lembrar]
+resumo = "Escolha a camada por quando você vai precisar ler, e não só pelo preço de guardar."
+[[lembrar.perguntas]]
+p = "A camada `cold` é offline como a `archive`?"
+r = "Não. `hot`, `cool` e `cold` respondem na hora. Só a `archive` precisa ser reidratada."
+[[lembrar.perguntas]]
+p = "Mover um blob de `cool` para `hot` no dia 10 custa algo?"
+r = "Sim. Faltavam 20 dias do mínimo de 30, e eles são cobrados. A leitura também é."
+[[lembrar.perguntas]]
+p = "O que muda entre o Azurite e a nuvem?"
+r = "O Azurite simula blob, fila e tabela. Ele não reproduz o Data Lake Storage Gen2, nem rede, custo ou desempenho."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: camadas de acesso do Blob"
+url = "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+apoia = "Os prazos de 30, 90 e 180 dias, a cobrança por saída antecipada, a espera de até 15 horas e as contas que aceitam `archive`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: namespace hierárquico"
+url = "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+apoia = "Por que renomear uma pasta é uma operação só quando a pasta existe, e que o modo não pode ser desfeito."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azurite"
+url = "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite"
+apoia = "O que o emulador local simula e o que fica de fora."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Calder e outros (2011), Windows Azure Storage"
+url = "https://doi.org/10.1145/2043556.2043571"
+apoia = "A arquitetura do serviço de armazenamento em que o Blob nasceu. DOI 10.1145/2043556.2043571."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "Barato para guardar, demorado para buscar"
+como = "Ilustração. Leia da esquerda para a direita: cada lugar é mais barato para guardar e mais caro para acessar."
+alt = "Uma cômoda, um armário alto, um baú e um galpão distante, com os prazos mínimos de 0, 30, 90 e 180 dias"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke-width="2.5"><g fill="#3a2226" stroke="#fb8b8b"><rect x="16" y="106" width="76" height="70" rx="5"/><path d="M16 130h76M16 153h76"/></g><g fill="#3a3314" stroke="#facc15"><rect x="112" y="60" width="76" height="116" rx="5"/><path d="M150 60v116M112 88h76"/></g><g fill="#1b2f4a" stroke="#6aaeff"><path d="M208 130a38 24 0 0 1 76 0v46h-76z"/><path d="M208 134h76"/></g><g fill="#2a3139" stroke="#94a3b8"><path d="M304 110l40-28 40 28v66h-80z"/><path d="M328 176v-36h32v36"/></g></g><g fill="#e6edf3"><circle cx="54" cy="118" r="3"/><circle cx="54" cy="142" r="3"/><circle cx="54" cy="165" r="3"/><circle cx="143" cy="130" r="3"/><circle cx="157" cy="130" r="3"/><rect x="241" y="130" width="10" height="12" rx="2"/></g><text x="54" y="200" text-anchor="middle" font-size="16" fill="#fb8b8b">hot</text><text x="150" y="200" text-anchor="middle" font-size="16" fill="#facc15">cool</text><text x="246" y="200" text-anchor="middle" font-size="16" fill="#6aaeff">cold</text><text x="344" y="200" text-anchor="middle" font-size="16" fill="#a9b7c6">archive</text><text x="54" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">sem prazo</text><text x="150" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">30 dias</text><text x="246" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">90 dias</text><text x="344" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">180 dias</text><path d="M30 32 L361 32" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M370 32 L358 39 L358 25z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M30 32 L366 32"/></circle><text x="200" y="22" text-anchor="middle" font-size="15" fill="#34d399">mais barato guardar</text></svg>
+'''
+
+[[visuais]]
+id = "multa"
+secao = "preveja"
+titulo = "Sair cedo não apaga a conta"
+como = "Gráfico de colunas. Cada coluna mostra os dias que ainda seriam cobrados de um blob apagado no dia 45."
+alt = "Colunas com os dias cobrados a mais ao apagar no dia 45: hot zero, cool zero, cold 45 e archive 135"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "dias cobrados a mais, saindo no dia 45", "x": ["hot", "cool", "cold", "archive"], "series": [{"name": "Dias a mais", "values": [0, 0, 45, 135]}]}'''

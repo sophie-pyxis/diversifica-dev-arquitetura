@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Connecting two networks to the same centre does not connect them to each other. Someone has to forward the traffic: you, in your own hub, or Microsoft, in Virtual WAN."
+imagine = """
+Two neighbourhoods have a bus to the city centre. That does not mean you can travel from one neighbourhood to the other: the centre needs a station where people change lines.
+
+The council can build and run the station, with the platforms arranged as it likes. Or it can hire a company that delivers the station ready to use, charges for it and decides some of the rules.
+"""
+
+[preveja]
+intro = "In Azure, **peering** links two virtual networks, or **VNets**. A **spoke** is a network linked to the centre, and the **hub** is the centre. The model walks the links; `transit` lists who agrees to forward other people's packets."
+codigo = '''
+links = {"hub": ["sales", "stock"], "sales": ["hub"], "stock": ["hub"]}
+
+def reaches(source, target, transit):
+    seen, queue = {source}, [source]
+    while queue:
+        current = queue.pop(0)
+        if current == source or current in transit:
+            new = [network for network in links[current] if network not in seen]
+            seen.update(new)
+            queue.extend(new)
+    return target in seen
+
+print("sales to hub:", reaches("sales", "hub", []))
+print("sales to stock:", reaches("sales", "stock", []))
+print("with a router in the hub:", reaches("sales", "stock", ["hub"]))
+'''
+pergunta = "Both networks are peered with the hub, and nothing in the hub forwards. Does `sales` reach `stock`: yes or no?"
+resposta = "No. Peering is not transitive: it holds only between the two networks it links. On the last line, the hub starts forwarding and the path appears, with no new peering."
+
+[rodar]
+intro = "Compare the second and third lines of output. The links are the same; the only change is who may forward."
+
+[[linhas]]
+n = 1
+faz = "Draws the links: each spoke knows only the hub."
+porque = "This is the star layout, with fewer links than joining everyone to everyone."
+[[linhas]]
+n = 3
+faz = "Takes the source, the target and who forwards."
+porque = "Separating linking from forwarding is the point of the lesson."
+[[linhas]]
+n = 4
+faz = "Starts at the source."
+porque = "`seen` avoids walking in circles."
+[[linhas]]
+n = 5
+faz = "Repeats while there is a network to visit."
+porque = "When the queue is empty, everything reachable has been seen."
+[[linhas]]
+n = 6
+faz = "Takes the next network."
+porque = "The visit follows the order of arrival."
+[[linhas]]
+n = 7
+faz = "Only carries on from the source or from whoever forwards."
+porque = "An ordinary network receives packets meant for it, but does not pass on other people's."
+[[linhas]]
+n = 8
+faz = "Lists the neighbours not seen yet."
+porque = "These are the possible next steps."
+[[linhas]]
+n = 9
+faz = "Marks the neighbours as seen."
+porque = "That way they do not enter the queue twice."
+[[linhas]]
+n = 10
+faz = "Puts the neighbours in the queue."
+porque = "The search carries on from them."
+[[linhas]]
+n = 11
+faz = "Answers whether the target appeared."
+porque = "`False` here means the packet gets lost."
+[[linhas]]
+n = 13
+faz = "Tests the direct neighbour."
+porque = "Peering alone solves this case."
+[[linhas]]
+n = 14
+faz = "Tests spoke to spoke with nobody forwarding."
+porque = "This is the most common surprise in a star layout."
+[[linhas]]
+n = 15
+faz = "Tests again with the hub forwarding."
+porque = "In your own hub, a firewall with routes does this; in Virtual WAN Standard, the router comes with the hub."
+
+[arquitetura]
+decisao = "A fictional library network has one region in Azure, six spokes and an inspection appliance that auditors require it to keep. It chose its own hub, with the routes described as text and tested on each change. The price is looking after one route table per spoke and answering for the availability of the firewall."
+validade = "Review it when a second region arrives, when branches reach the dozens or when the team can no longer explain the routes. Check the list of appliances supported inside Virtual WAN too: if the inspection one joins it, the main reason falls away."
+[[arquitetura.opcoes]]
+nome = "Your own hub in a VNet"
+ganha = "Control over routes and freedom to choose the appliance."
+custa = "The team creates, tests and fixes each route."
+motivo = "Chosen: the required inspection did not fit the managed service."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Virtual WAN Standard"
+ganha = "Transit between networks and between hubs comes ready."
+custa = "A charge for the hub and less freedom about what goes in it."
+motivo = "Refused for now: six networks in one region do not justify the cost."
+[[arquitetura.opcoes]]
+nome = "Peering everyone with everyone"
+ganha = "A direct path with nothing in the middle."
+custa = "Six networks need 15 pairs; ten need 45. Nothing goes through inspection."
+motivo = "Refused: the auditors require an inspection point."
+
+[quebre]
+intro = "The team with its own hub creates the route from `sales` to `stock` through the firewall and tests it. The connection does not open."
+codigo = '''
+routes = {"sales": {"stock": "firewall"}, "stock": {}}
+for source, target in [("sales", "stock"), ("stock", "sales")]:
+    next_hop = routes[source].get(target, "no path")
+    print(f"{source} -> {target}: {next_hop}")
+'''
+ler = "The way there has a path and the way back does not. The packet reaches `stock`, the reply leaves and gets lost. From outside, the symptom is a long wait until the time limit, with no clear message."
+conserto = '''
+routes = {"sales": {"stock": "firewall"}, "stock": {"sales": "firewall"}}
+for source, target in [("sales", "stock"), ("stock", "sales")]:
+    next_hop = routes[source].get(target, "no path")
+    print(f"{source} -> {target}: {next_hop}")
+'''
+porque = "A conversation needs a way there and a way back. Both directions must also go through the same firewall, because it keeps the state of the connection and drops a reply whose start it never saw."
+
+[agora]
+pedido = "Compare the two hubs in money, with made-up numbers: your own hub costs 300 a month plus 40 per spoke, in work on routes; the managed one costs 700 plus 10 per spoke. From how many spokes is the managed one cheaper?"
+dica = "Test one by one and stop at the first quantity where the managed one costs less."
+solucao = '''
+def own(n):
+    return 300 + 40 * n
+def managed(n):
+    return 700 + 10 * n
+for n in (6, 13, 14, 30):
+    print(f"{n} spokes: {own(n)} against {managed(n)}")
+tipping = next(n for n in range(1, 100) if managed(n) < own(n))
+print("Managed wins from", tipping)
+'''
+explica = "With these numbers, the tipping point is 14 spokes. The exact value does not matter, because the prices are made up. What stays is the shape: a low fixed cost with work per network against a high fixed cost with less work. Traffic through the hub is charged as well and was left out."
+
+[lembrar]
+resumo = "Peering links pairs; who forwards between them is a choice with an owner and a price."
+[[lembrar.perguntas]]
+p = "What does Virtual WAN Standard deliver ready to use?"
+r = "A router in each hub, transit between the linked networks and the hubs joined in a mesh. The Basic type does not have that transit between virtual networks."
+[[lembrar.perguntas]]
+p = "When is your own hub still better?"
+r = "When you need an appliance or a control over routes that the managed service does not offer."
+[[lembrar.perguntas]]
+p = "Which part of AWS resembles each option?"
+r = "Transit Gateway resembles the managed central router. VPC peering is not transitive either."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azure Virtual WAN"
+url = "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+apoia = "A hub managed by Microsoft, a mesh between hubs and transit between networks in the Standard type."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: hub-spoke topology"
+url = "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke"
+apoia = "Non-transitive peering, the hub you look after and the comparison with Virtual WAN."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 7024, Virtual Hub-and-Spoke in BGP/MPLS VPNs"
+url = "https://www.rfc-editor.org/rfc/rfc7024"
+apoia = "The layout of networks joined through a centre also exists, by name, in telecom networks."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Reaching the centre is half the trip: you still need to change lines"
+como = "Illustration. The dots are passengers. They get from one neighbourhood to the other only because there is a station in the centre."
+alt = "Two neighbourhoods at the sides joined by bus lines to a station in the centre, where passengers change lines"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M82 150 L160 150" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M240 150 L318 150" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M150 96h100l14 22h-128z" fill="#facc15"/><path d="M150 118v66M250 118v66" stroke="#facc15" stroke-width="5"/><rect x="162" y="132" width="76" height="50" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">hub</text><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><path d="M22 184v-44l24-20 24 20v44z"/><path d="M58 184v-30l14-12 14 12v30z"/></g><g fill="#3d2738" stroke="#f472b6" stroke-width="2.5"><path d="M330 184v-44l24-20 24 20v44z"/><path d="M314 184v-30l14-12 14 12v30z"/></g><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="3s" repeatCount="indefinite" path="M82 150 L160 150 L200 126 L240 150 L318 150"/></circle><text x="54" y="214" text-anchor="middle" font-size="16" fill="#6aaeff">sales</text><text x="346" y="214" text-anchor="middle" font-size="16" fill="#f472b6">stock</text><text x="200" y="214" text-anchor="middle" font-size="16" fill="#facc15">station</text><text x="200" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Who runs the station?</text><text x="200" y="72" text-anchor="middle" font-size="15" fill="#a9b7c6">you or Microsoft</text></svg>
+'''
+
+[[visuais]]
+id = "custo"
+secao = "agora"
+titulo = "The fixed cost weighs at the start and the work weighs later"
+como = "Line chart, with made-up values. The lines cross between 13 and 14 networks."
+alt = "Chart with the monthly cost of your own hub, which starts lower and climbs fast, and of the managed hub, which starts higher and climbs slowly"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "monthly cost by number of networks", "x": ["2", "6", "10", "14", "18", "22"], "series": [{"name": "Own", "values": [380, 540, 700, 860, 1020, 1180]}, {"name": "Managed", "values": [720, 760, 800, 840, 880, 920]}]}'''

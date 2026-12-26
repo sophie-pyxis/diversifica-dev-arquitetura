@@ -1,0 +1,172 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "\"The data is in São Paulo\" answers only one question. You still need to know where it is processed and where the copies go."
+imagine = """
+A residents' association keeps its records in a cabinet at its office. It looks as if everything is at home. But the person who does the accounts works in another town and gets the records by post, and the safety copy lives at a cousin's house, in another country.
+
+The cabinet is in the right place. The path of the records is what tells the whole story.
+"""
+
+[preveja]
+intro = "The inventory belongs to a fictional company. The regions are real: on 26 December 2026, the Google Cloud page lists one region in Brazil, `southamerica-east1`, in Osasco, near São Paulo. The region `southamerica-west1` is in Santiago, Chile. This lesson shows a technical check and does not replace legal advice."
+codigo = '''
+SP, SANTIAGO = "southamerica-east1", "southamerica-west1"
+BRAZIL = [SP]
+services = {
+    "register": {"store": SP, "process": SP, "copy": SP},
+    "reports": {"store": SP, "process": SP, "copy": SANTIAGO},
+    "AI summary": {"store": SP, "process": "global", "copy": SP},
+}
+
+for name, places in services.items():
+    abroad = [f"{step} in {place}" for step, place in places.items() if place not in BRAZIL]
+    print(f"{name}: {', '.join(abroad) or 'all in the country'}")
+'''
+pergunta = "All three services store the data in São Paulo. How many stay entirely in Brazil: 1, 2 or 3?"
+resposta = "Only 1, the register. The reports send their copy to Santiago. The AI summary uses a `global` address, which makes no promise about the country where the text will be read."
+
+[rodar]
+intro = "Look at the three questions inside each service: `store`, `process` and `copy`. The output shows only the answers outside the country."
+
+[[linhas]]
+n = 1
+faz = "Gives short names to two regions."
+porque = "The region code is long, and a typo would go unnoticed."
+[[linhas]]
+n = 2
+faz = "Lists the Google Cloud regions in Brazil."
+porque = "Today there is one; the list lives in a single place so it can be updated."
+[[linhas]]
+n = 3
+faz = "Opens the inventory."
+porque = "Without an inventory, nobody can answer the auditors."
+[[linhas]]
+n = 4
+faz = "The register has all three answers in São Paulo."
+porque = "It is the only case with nothing leaving the country."
+[[linhas]]
+n = 5
+faz = "The reports send their copy to Santiago."
+porque = "It protects against a regional outage and takes the data to another country."
+[[linhas]]
+n = 6
+faz = "The AI summary is processed at a `global` address."
+porque = "The stored data does not move, but the text being read does travel."
+[[linhas]]
+n = 9
+faz = "Goes through each service and its places."
+porque = "`items()` hands over the name and the answers together."
+[[linhas]]
+n = 10
+faz = "Picks out the answers that are not in Brazil."
+porque = "Looking at all three, and not only the first, is the point of the lesson."
+[[linhas]]
+n = 11
+faz = "Shows what leaves or says that everything stays in the country."
+porque = "`or` uses the second text when the list is empty."
+
+[arquitetura]
+decisao = "A fictional health insurer decided to keep its records in São Paulo, with a copy in another project in the same region, protected against deletion. It accepted, in writing, that losing the whole region would take the look-up service down. The price is that risk, measured and signed off by the board."
+validade = "Review it when Google Cloud opens another region in Brazil, when the legal requirement changes or when the acceptable downtime shrinks. For banks and other institutions authorised by the Central Bank of Brazil, CMN Resolution 4,893 covers contracting abroad: it does not ban it, but it asks for a cooperation agreement or an authorisation, named countries and a continuity plan."
+[[arquitetura.opcoes]]
+nome = "Copy in the country, in another project"
+ganha = "The data does not leave Brazil and survives the loss of a zone and a deletion by mistake."
+custa = "It does not survive the loss of the region."
+motivo = "Chosen: the board accepted hours of downtime in a rare event."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Copy in another Google Cloud region"
+ganha = "It survives the loss of the region."
+custa = "Today, any other region is outside Brazil and starts a legal process."
+motivo = "Refused for now: the gain does not pay for the process."
+[[arquitetura.opcoes]]
+nome = "Copy in another cloud, in Brazil"
+ganha = "It survives the loss of the region and of the vendor."
+custa = "Two access systems, two logs and two on-call teams."
+motivo = "Refused: the team has five people."
+
+[quebre]
+intro = "The auditors ask whether everything stays in Brazil. Someone checks only where the data is stored and answers on the spot."
+codigo = '''
+BRAZIL = {"southamerica-east1"}
+service = {"store": "southamerica-east1", "process": "global", "copy": "southamerica-west1"}
+in_country = service["store"] in BRAZIL
+print("All in Brazil?", in_country)
+'''
+ler = "The answer `True` is false. The program asked one question and printed the answer to another. This mistake tends to surface months later, in a document that has already been signed."
+conserto = '''
+BRAZIL = {"southamerica-east1"}
+service = {"store": "southamerica-east1", "process": "global", "copy": "southamerica-west1"}
+in_country = all(place in BRAZIL for place in service.values())
+print("All in Brazil?", in_country)
+print("Check too: logs, support and the provider's own suppliers")
+'''
+porque = "`all` requires all three answers to be good. The last line is a reminder of what the code cannot reach: logs, support access and companies hired by the provider appear in the contract, not in the settings."
+
+[agora]
+pedido = "Turn the rule into deadlines. Under CMN Resolution 4,893, a contract for a relevant service is reported within ten days afterwards. With no cooperation agreement with the country, the authorisation is requested at least sixty days before. Work out both dates for a contract on 15 March 2027."
+dica = "A `date` minus `timedelta(days=60)` gives another date."
+solucao = '''
+from datetime import date, timedelta
+
+contract = date(2027, 3, 15)
+request_by = contract - timedelta(days=60)
+report_by = contract + timedelta(days=10)
+print("Request authorisation by", request_by.isoformat())
+print("Report by", report_by.isoformat())
+'''
+explica = "The request has to go out by 14 January, two months before signing. Anyone who discovers the rule in the week of the contract has already missed the deadline. The sum uses calendar days; confirm with your legal team how the period is counted in your case."
+
+[lembrar]
+resumo = "Ask where the data is stored, where it is processed and where the copies go."
+[[lembrar.perguntas]]
+p = "Does Brazil's data protection law ban storing data abroad?"
+r = "No. Article 33 of the LGPD lists the cases in which an international transfer is allowed. You need to fit one of them and prove it."
+[[lembrar.perguntas]]
+p = "Can you change the region of a BigQuery dataset later?"
+r = "The location does not change after creation. You need to create another dataset and copy."
+[[lembrar.perguntas]]
+p = "Does Google Cloud have two regions in Brazil for disaster recovery?"
+r = "On 26 December 2026, the official page lists one, with three zones. Zones protect against a local failure, not against the loss of the region."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: regions and zones"
+url = "https://docs.cloud.google.com/compute/docs/regions-zones"
+apoia = "The South American regions and their zones, on the page read on 26 December 2026."
+
+[[fontes]]
+tipo = "norma"
+texto = "Central Bank of Brazil, Resolução CMN nº 4.893, of 26 February 2021"
+url = "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893"
+apoia = "Articles 15, 16 and 17: reporting within ten days, requirements and sixty days abroad with no agreement, and countries named in the contract."
+
+[[fontes]]
+tipo = "norma"
+texto = "Brazil, Lei nº 13.709, of 14 August 2018 (LGPD, the data protection law), article 33"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-publicacaooriginal-156212-pl.html"
+apoia = "The cases in which an international transfer of personal data is allowed."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Irain, Jorda and Mammeri (2017), Landmark-based data location verification in the cloud: review of approaches and challenges"
+url = "https://doi.org/10.1186/s13677-017-0095-y"
+apoia = "A review of techniques to verify where data really is, and of their limits. DOI 10.1186/s13677-017-0095-y."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "The cabinet is at home; the path is not"
+como = "Illustration. The cabinet sits inside the green line. The two arrows show what leaves: the sums done far away and the copy."
+alt = "A filing cabinet inside an area called Brazil, with one arrow to a calculator in an undefined place and another to a house in another country"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="40" width="170" height="180" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><text x="101" y="28" text-anchor="middle" font-size="16" fill="#34d399">Brazil</text><g fill="#3a3314" stroke="#facc15" stroke-width="2.5"><rect x="62" y="64" width="78" height="112" rx="4"/><path d="M62 101h78M62 138h78"/></g><g stroke="#e6edf3" stroke-width="4"><path d="M92 84h18M92 121h18M92 158h18"/></g><rect x="296" y="50" width="54" height="66" rx="6" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><rect x="304" y="58" width="38" height="16" rx="2" fill="#c084fc"/><g fill="#e6edf3"><circle cx="309" cy="86" r="3.5"/><circle cx="323" cy="86" r="3.5"/><circle cx="337" cy="86" r="3.5"/><circle cx="309" cy="102" r="3.5"/><circle cx="323" cy="102" r="3.5"/><circle cx="337" cy="102" r="3.5"/></g><path d="M292 206v-38l31-24 31 24v38z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="315" y="180" width="16" height="26" fill="#6aaeff"/><path d="M144 90 L279.008 84.3747" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M288 84 L276.3 91.49 L275.7 77.51z" fill="#c084fc"/><path d="M144 150 L277.147 174.379" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M286 176 L272.9 180.7 L275.5 167z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M144 90 L286 84"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M144 150 L284 176"/></circle><text x="101" y="202" text-anchor="middle" font-size="16" fill="#e6edf3">store</text><text x="240" y="72" text-anchor="middle" font-size="15" fill="#c084fc">process</text><text x="226" y="188" text-anchor="middle" font-size="15" fill="#6aaeff">copy</text><text x="323" y="36" text-anchor="middle" font-size="15" fill="#a9b7c6">where?</text><text x="323" y="230" text-anchor="middle" font-size="15" fill="#a9b7c6">Santiago</text></svg>
+'''
+
+[[visuais]]
+id = "prazo"
+secao = "agora"
+titulo = "The request comes two months before the contract"
+como = "Steps in order. Read from left to right; the dates come from the solution."
+alt = "Three steps: request authorisation by 14 January, sign on 15 March and report by 25 March 2027"
+spec = '''{"type": "chevrons", "title": "", "represents": "the deadlines for a contract abroad", "steps": [{"label": "Request", "sub": "by 14 Jan 2027"}, {"label": "Sign", "sub": "15 Mar 2027"}, {"label": "Report", "sub": "by 25 Mar 2027"}]}'''

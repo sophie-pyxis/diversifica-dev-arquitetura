@@ -1,0 +1,194 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Google Cloud, inherited permission only adds up, but an organisation policy can be replaced further down. Knowing which rule does which avoids surprises."
+imagine = """
+A street market has rules from the council, a coordinator for each section and the stalls. Someone with a council badge can enter any stall. The food section's coordinator hands out other badges, and each stall hands out its own. Badges add up: nobody below takes away a badge from above.
+
+Opening hours work differently. The council sets 6 am to 2 pm, and the food section may post its own hours in place of those. Anyone who reads only the council's notice gets the time wrong.
+"""
+
+[preveja]
+intro = "A model of two kinds of inheritance. IAM says **who** may act. The `Organization Policy` says **what** may exist, such as the regions accepted. `southamerica-east1` is in São Paulo and `southamerica-west1` is in Santiago."
+codigo = '''
+parent = {"payroll": "production", "production": "org", "org": None}
+grants = {"org": ["auditors"], "production": ["platform"], "payroll": ["payroll-team"]}
+locations = {
+    "org": ["southamerica-east1", "southamerica-west1"],
+    "production": ["southamerica-east1"],
+}
+def path(node):
+    while node:
+        yield node
+        node = parent[node]
+
+access = [group for node in path("payroll") for group in grants.get(node, [])]
+allowed = next(locations[node] for node in path("payroll") if node in locations)
+print("Who gets in:", ", ".join(access))
+print("Where it can create:", ", ".join(allowed))
+'''
+pergunta = "The `payroll` project has no location policy. Can it create in São Paulo and Santiago, or only in São Paulo?"
+resposta = "Only in São Paulo. The nearest policy on the way up applies, which is the one on the `production` folder. Access, on the other hand, joins all three levels: the payroll team, the platform and the auditors."
+
+[rodar]
+intro = "Compare the lines for `access` and `allowed`. Both use the same path; one joins everything and the other stops at the first."
+
+[[linhas]]
+n = 1
+faz = "Says who the parent of each node is."
+porque = "Project inside folder, folder inside organisation."
+[[linhas]]
+n = 2
+faz = "Keeps the groups granted access at each level."
+porque = "Roles go to groups, not to individual people."
+[[linhas]]
+n = 3
+faz = "Opens the location policies."
+porque = "They are about the resource, not about who creates it."
+[[linhas]]
+n = 4
+faz = "The organisation accepts two regions."
+porque = "It is the starting point for everyone."
+[[linhas]]
+n = 5
+faz = "The production folder sets its own list."
+porque = "In the model it replaces the one above, as happens when the policy does not ask to inherit."
+[[linhas]]
+n = 7
+faz = "Defines the climb up the tree."
+porque = "Both kinds of inheritance use the same path."
+[[linhas]]
+n = 8
+faz = "Repeats until it is past the organisation."
+porque = "The organisation's parent is `None`."
+[[linhas]]
+n = 9
+faz = "Hands over one node at a time."
+porque = "`yield` returns and carries on at the next call."
+[[linhas]]
+n = 10
+faz = "Climbs one level."
+porque = "Project, folder, organisation."
+[[linhas]]
+n = 12
+faz = "Joins the groups from every level."
+porque = "Effective permission is the union of what is on the resource and what it inherits."
+[[linhas]]
+n = 13
+faz = "Takes the first location policy that appears."
+porque = "`next` stops at the first result."
+[[linhas]]
+n = 14
+faz = "Shows the three groups."
+porque = "Removing someone from the folder does not remove access granted at the organisation."
+[[linhas]]
+n = 15
+faz = "Shows the single region."
+porque = "The project wrote nothing, and still has a rule."
+
+[arquitetura]
+decisao = "A fictional hospital network grouped its projects into four folders: platform, production, non-production and experiments. Roles go to groups on the folders. The restrictions on location and keys sit at the organisation, and only the platform team may edit policies. The price is a queue of requests for exceptions."
+validade = "Review it when a folder joins workloads with different requirements, for example patient data and public pages. Google Cloud accepts up to 10 levels of folders and 300 child folders per folder (read on 26 December 2026), but getting close to that is a sign the tree has copied the organisation chart."
+[[arquitetura.opcoes]]
+nome = "Folders by risk"
+ganha = "The rule sits where the risk changes."
+custa = "Anyone looking for a project must know the split."
+motivo = "Chosen: production needs rules that experiments cannot live with."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Folders by hospital"
+ganha = "Each site finds everything in one place."
+custa = "The same rule would have to be repeated on each folder."
+motivo = "Refused: the requirement is the same at every hospital."
+[[arquitetura.opcoes]]
+nome = "Projects directly under the organisation"
+ganha = "Nothing to design."
+custa = "Every exception becomes a rule on a project."
+motivo = "Refused: there are 60 projects, and nobody reviews 60 rules."
+
+[quebre]
+intro = "A team that may edit policies sets, on its own project, a wider list of locations. Nobody on the platform team was told."
+codigo = '''
+locations = {"production": {"southamerica-east1"}, "payroll": {"southamerica-east1", "southamerica-west1"}}
+for node in ["payroll", "production"]:
+    if node in locations:
+        allowed = sorted(locations[node])
+        break
+print("Payroll can create in:", ", ".join(allowed))
+'''
+ler = "The project now accepts Santiago. The folder still says \"São Paulo only\", and anyone who looks only there believes it. Inheritance is not a ceiling when the level below can replace the rule."
+conserto = '''
+locations = {"production": {"southamerica-east1"}, "payroll": {"southamerica-east1", "southamerica-west1"}}
+extra = sorted(locations["payroll"] - locations["production"])
+if extra:
+    print("Change refused in review, extra locations:", ", ".join(extra))
+    locations["payroll"] = locations["production"]
+print("Payroll can create in:", ", ".join(sorted(locations["payroll"])))
+'''
+porque = "There are two defences. The first is giving the role that edits policies to few people. The second is checking each change with code: the child's list must fit inside the parent's."
+
+[agora]
+pedido = "Before you turn on a restriction, see who it would hit. Simulate test mode, the **dry run**: with the new list valid only on paper, show the resources that would be refused."
+dica = "Go through the resources and keep those outside the new list, without blocking anything."
+solucao = '''
+new_list = {"southamerica-east1"}
+requests = [("records", "southamerica-east1"), ("images", "us-central1"), ("dashboard", "global")]
+warnings = [(name, region) for name, region in requests if region not in new_list]
+for name, region in warnings:
+    print(f"would be refused: {name} in {region}")
+print(f"{len(requests)} created, {len(warnings)} warnings")
+'''
+explica = "Nothing was blocked, and the team gained a list of conversations. The `global` case deserves attention: some resources have no region, and a location restriction turned on without testing may break exactly those."
+
+[lembrar]
+resumo = "Access adds up along the path; for organisation policy, the nearest one applies, unless it asks to inherit."
+[[lembrar.perguntas]]
+p = "How do you remove access granted higher up?"
+r = "By changing it there, or with an IAM deny policy, which is evaluated before the permissions."
+[[lembrar.perguntas]]
+p = "What happens when the lower policy asks to inherit?"
+r = "The lists are merged, and a denied value beats an allowed one."
+[[lembrar.perguntas]]
+p = "How does this differ from Azure Policy?"
+r = "In Azure Policy, assignments pile up and the most restrictive wins. In Google Cloud, a policy at one level can replace the one above."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: hierarchy evaluation"
+url = "https://docs.cloud.google.com/organization-policy/hierarchy-evaluation"
+apoia = "When a level's policy replaces the one above, when the two are merged and why denial wins."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: IAM and the resource hierarchy"
+url = "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control"
+apoia = "Effective permission is the union of the resource's policy and the inherited one."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: create and manage folders"
+url = "https://docs.cloud.google.com/resource-manager/docs/creating-managing-folders"
+apoia = "The limits of 10 levels and 300 child folders."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ferraiolo and others (2001), Proposed NIST standard for role-based access control"
+url = "https://doi.org/10.1145/501978.501980"
+apoia = "The role model, with hierarchy, where roles are given to people and permissions are given to roles. DOI 10.1145/501978.501980."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "Badges add up; the lower notice replaces the upper one"
+como = "Illustration. On the left, the badges pile up at the stall. On the right, only the notice nearest the stall applies."
+alt = "Market stall with a striped awning; to its left, three badges added up; to its right, the notice for 6 am to 2 pm crossed out and the one for 8 am to noon in force"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g><path d="M130 96h140l14 34h-168z" fill="#fb8b8b"/><path d="M158 96h28l-4 34h-30zM214 96h28l12 34h-32z" fill="#e6edf3"/><path d="M130 130v88M270 130v88" stroke="#a9b7c6" stroke-width="5"/><rect x="122" y="172" width="156" height="46" rx="4" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/></g><g fill="#34d399"><circle cx="150" cy="166" r="10"/><circle cx="172" cy="166" r="10"/></g><g fill="#facc15"><circle cx="212" cy="166" r="10"/><circle cx="234" cy="166" r="10"/></g><rect x="10" y="30" width="96" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="58" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">council</text><rect x="10" y="92" width="96" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="58" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">section</text><rect x="10" y="154" width="96" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="58" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">stall</text><text x="58" y="88" text-anchor="middle" font-size="16" fill="#e6edf3">+</text><text x="58" y="150" text-anchor="middle" font-size="16" fill="#e6edf3">+</text><rect x="296" y="30" width="94" height="40" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><text x="343" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">6 to 2</text><path d="M300 66 L386 34" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><rect x="296" y="154" width="94" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="343" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8 to 12</text><path d="M343 72 L343 141" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M343 150 L336 138 L350 138z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M343 72 L343 148"/></circle><text x="58" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">badges</text><text x="343" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">hours</text><text x="200" y="200" text-anchor="middle" font-size="16" fill="#e6edf3">Stall 7</text></svg>
+'''
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "The project wrote nothing and still has a rule"
+como = "Tree. Read from top to bottom: the folder replaced the organisation's list of regions."
+alt = "Tree with the organisation accepting two regions, the production folder accepting only São Paulo and the payroll project below it; to the side, the test folder with no list of its own"
+spec = '''{"type": "tree", "title": "", "represents": "the nearest location policy", "tipos": {"platform": "2 regions", "control": "São Paulo only", "app": "No list", "gold": "Project"}, "nodes": [{"id": "o", "label": "org", "kind": "platform"}, {"id": "p", "label": "production", "parent": "o", "kind": "control"}, {"id": "t", "label": "tests", "parent": "o", "kind": "app"}, {"id": "f", "label": "payroll", "parent": "p", "kind": "gold"}]}'''

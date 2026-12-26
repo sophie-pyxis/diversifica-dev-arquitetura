@@ -1,0 +1,200 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "In a stream of events, group by the time when things happened, not by the time when the news arrived. Then decide how long to wait for latecomers."
+imagine = """
+At a road race, the public sends in photos stamped with the time by their phones. Photos from kilometre 5 arrive mixed with those from kilometre 8, because some stretches have no signal. To build the album, you look at the time of the photo, not at the order of arrival.
+
+But the album has to be closed at some point. Closing early leaves photos out. Waiting for ever leaves everyone without an album.
+"""
+
+[preveja]
+intro = "In Google Cloud, **Pub/Sub** takes in and delivers events, **Dataflow** processes them, and **Datastream** captures changes from a database. This model shows the heart of the sum done in Dataflow: 10-minute windows and the **watermark**, which estimates up to which minute the events have arrived. Here it is the largest minute seen."
+codigo = '''
+arrivals = [(2, 10), (6, 20), (13, 5), (4, 7), (27, 8), (9, 3)]
+
+def add_up(wait):
+    windows, lost, watermark = {}, 0, 0
+    for minute, amount in arrivals:
+        start = minute // 10 * 10
+        watermark = max(watermark, minute)
+        if start + 10 + wait <= watermark:
+            lost += amount
+        else:
+            windows[start] = windows.get(start, 0) + amount
+    return f"{windows}, lost: {lost}"
+
+print("no wait:", add_up(0))
+print("wait of 10:", add_up(10))
+'''
+pergunta = "The window from 0 to 10 has two late events: (4, 7) and (9, 3). With a wait of 10 minutes, do both get in, only the first or neither?"
+resposta = "Only the first. When (4, 7) arrives, the watermark is at 13, and the window accepts up to 20. When (9, 3) arrives, the watermark is already at 27. With no wait, both are lost, and the window ends with 30 instead of 40."
+
+[rodar]
+intro = "Watch `watermark` grow. It never goes back, even when an event from an earlier minute arrives."
+
+[[linhas]]
+n = 1
+faz = "Lists the events in order of arrival: minute and amount."
+porque = "The fourth and the sixth arrived after their time."
+[[linhas]]
+n = 3
+faz = "Takes how long to wait for latecomers."
+porque = "It is a business choice, not a technical detail."
+[[linhas]]
+n = 4
+faz = "Starts with no windows, no losses and the watermark at 0."
+porque = "These are the three states the processing must keep."
+[[linhas]]
+n = 5
+faz = "Goes through each event in the order it arrived."
+porque = "In a real stream, this list never ends."
+[[linhas]]
+n = 6
+faz = "Finds the window from the time of the event."
+porque = "Minute 13 falls in the window that starts at 10."
+[[linhas]]
+n = 7
+faz = "Updates the watermark with the largest minute seen."
+porque = "The real service uses more careful estimates, which can be wrong too."
+[[linhas]]
+n = 8
+faz = "Asks whether the window has closed, counting the wait."
+porque = "It closes when the watermark passes the end plus the tolerance."
+[[linhas]]
+n = 9
+faz = "Counts the amount lost."
+porque = "Recording the loss is what lets you discuss the wait with numbers."
+[[linhas]]
+n = 10
+faz = "Handles the event that still has a place."
+porque = "Late does not mean lost."
+[[linhas]]
+n = 11
+faz = "Adds it to the right window."
+porque = "The order of arrival does not change the result for those that got in."
+[[linhas]]
+n = 12
+faz = "Returns the windows and the loss."
+porque = "A total without the loss beside it is misleading."
+[[linhas]]
+n = 14
+faz = "Runs with no tolerance."
+porque = "The result comes out early and incomplete."
+[[linhas]]
+n = 15
+faz = "Runs with 10 minutes of tolerance."
+porque = "The result improves and takes longer to become final."
+
+[arquitetura]
+decisao = "A fictional bike-sharing network adds up pick-ups per station every 10 minutes. The devices at the stations often lose signal. It chose Pub/Sub with Dataflow, with a window based on the time of the pick-up and a wait of 15 minutes. The price is keeping a process always running."
+validade = "Review it if nobody uses the number before the next day: a batch load then does the same for less. Review the wait every three months, with the measure of how many events were left out."
+[[arquitetura.opcoes]]
+nome = "Pub/Sub and Dataflow"
+ganha = "Windows, lateness and grouping across messages in one place."
+custa = "A process running all the time and a new model to learn."
+motivo = "Chosen: moving bikes around uses the number right away."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pub/Sub subscription straight into BigQuery"
+ganha = "No processing to maintain; each message becomes a row."
+custa = "Windows and lateness are left to the queries."
+motivo = "Refused: it suits messages that need no heavy transformation."
+[[arquitetura.opcoes]]
+nome = "Overnight batch load"
+ganha = "Cheaper and less trouble to redo."
+custa = "The number arrives the next day."
+motivo = "Refused: an empty station at 8 am cannot wait until tomorrow."
+
+[quebre]
+intro = "The consumer writes to the database and fails before confirming receipt. Pub/Sub delivers the message again, as promised."
+codigo = '''
+deliveries = [("m1", 50), ("m2", 30), ("m1", 50)]
+total = 0
+for key, amount in deliveries:
+    total += amount
+print("total:", total)
+'''
+ler = "The total is 130 and should be 80. Message `m1` went in twice. Delivering at least once is the default behaviour: the service would rather repeat than lose."
+conserto = '''
+deliveries = [("m1", 50), ("m2", 30), ("m1", 50)]
+written = {}
+for key, amount in deliveries:
+    written[key] = amount
+print("total:", sum(written.values()))
+'''
+porque = "Writing by key makes the repetition harmless. Dataflow processes each record once **inside** the pipeline, but it does not control what your code does outside it, such as calling an API. The target still needs a key."
+
+[agora]
+pedido = "Datastream reads the database's log and delivers changes. They may arrive out of order. Apply the changes to a copy, using the position in the log to ignore the old ones."
+dica = "Keep the last position applied for each row. A change with a lower position does not go in. Keep the position of deleted rows too."
+solucao = '''
+changes = [
+    (1, "write", "ana", 100), (4, "write", "ana", 70), (2, "write", "ana", 90),
+    (5, "delete", "leo", None), (3, "write", "leo", 40),
+]
+copy, positions = {}, {}
+for position, action, who, balance in changes:
+    if position <= positions.get(who, 0):
+        continue
+    positions[who] = position
+    if action == "delete":
+        copy.pop(who, None)
+    else:
+        copy[who] = balance
+print(copy)
+'''
+explica = "Ana ends with 70, from position 4, and change 2 was ignored. Leo does not appear: the write from position 3 arrived after the deletion at 5. Without keeping the positions, he would come back. Check the list of supported sources before you rely on the service: on 26 December 2026 it does not mention Db2, common in mainframe systems."
+
+[lembrar]
+resumo = "Group by event time, choose how long to wait, measure what was left out and write by key."
+[[lembrar.perguntas]]
+p = "What does the watermark promise?"
+r = "Nothing for certain. It is an estimate of how far the events have arrived."
+[[lembrar.perguntas]]
+p = "When can you do without Dataflow?"
+r = "When each message can go into the table almost as it came. A Pub/Sub subscription writes straight into BigQuery."
+[[lembrar.perguntas]]
+p = "What does Dataflow's `exactly-once` not solve?"
+r = "The effect outside the pipeline. A call to another system may be repeated on a retry."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "The model that separates event time from processing time, with windows, watermark and lateness. DOI 10.14778/2824032.2824076."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: exactly-once in Dataflow"
+url = "https://docs.cloud.google.com/dataflow/docs/concepts/exactly-once"
+apoia = "The guarantee inside the pipeline and its limit for outside effects."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: BigQuery subscriptions in Pub/Sub"
+url = "https://docs.cloud.google.com/pubsub/docs/bigquery"
+apoia = "Writing straight to the table without Dataflow and when to prefer Dataflow."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Datastream sources"
+url = "https://docs.cloud.google.com/datastream/docs/sources"
+apoia = "The databases accepted as sources, on the page read on 26 December 2026."
+
+[[visuais]]
+id = "corrida"
+secao = "imagine"
+titulo = "The photo goes to the album by its time, not by its arrival"
+como = "Illustration. The lines join each photo to its album. The 8:04 photo arrived last and still goes to the first one."
+alt = "Three photos in order of arrival, with the times 8:02, 8:13 and 8:04; the first and the third go to the 8:00 album and the second to the 8:10 one"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="200" y="24" text-anchor="middle" font-size="15" fill="#a9b7c6">order of arrival</text><rect x="24" y="38" width="100" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="74" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:02</text><rect x="150" y="38" width="100" height="62" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="200" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:13</text><rect x="276" y="38" width="100" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="326" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:04</text><g fill="none" stroke-width="2.5"><path d="M326 100C326 150 130 120 116 166" stroke="#6aaeff"/><path d="M74 100C74 130 92 140 98 164" stroke="#6aaeff"/><path d="M200 100C200 130 286 130 290 164" stroke="#f472b6"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M326 100C326 150 130 120 116 166"/></circle><rect x="34" y="168" width="150" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="109" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">album 8:00</text><rect x="216" y="168" width="150" height="52" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="291" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">album 8:10</text><text x="109" y="242" text-anchor="middle" font-size="15" fill="#e6edf3">8:02 + 8:04</text><text x="291" y="242" text-anchor="middle" font-size="15" fill="#e6edf3">8:13</text></svg>
+'''
+
+[[visuais]]
+id = "espera"
+secao = "rodar"
+titulo = "Waiting longer recovers value, but not all of it"
+como = "Stacked columns. The upper part is what stayed out of the windows."
+alt = "Two columns with a total of 53: with no wait, 43 got in and 10 were lost; with a wait of 10 minutes, 50 got in and 3 were lost"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "amount counted and lost", "x": ["No wait", "Wait of 10"], "series": [{"name": "Counted", "values": [43, 50]}, {"name": "Lost", "values": [10, 3]}]}'''

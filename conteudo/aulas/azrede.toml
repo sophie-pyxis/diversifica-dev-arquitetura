@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A rede do Azure usa peças parecidas com as da AWS, mas a ordem das regras e o ponto de partida mudam. Traduza a pergunta, não o nome."
+imagine = """
+Em um estádio, a fiscal do portão tem uma lista numerada. Ela lê de cima para baixo e para na primeira linha que serve para a pessoa: "1. quem tem pulseira azul entra", "2. quem é do outro setor não entra", "3. funcionários entram". Se a linha 1 já serviu, a 2 nem é lida.
+
+Em outro estádio, a fiscal tem só uma lista de quem pode entrar, sem ordem. As duas portarias funcionam, mas copiar a lista de uma para a outra dá errado.
+"""
+
+[preveja]
+intro = "Um **NSG** é a lista de regras de rede do Azure. Este modelo tem duas regras da equipe, com números 200 e 300, e as duas de número alto copiadas das regras de entrada que todo NSG já traz. A etiqueta \"rede virtual\" virou aqui a faixa `10.0.0.0/16`."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+regras = [
+    (200, "10.0.2.0/24", 5432, "permite"),
+    (300, "10.0.0.0/16", 5432, "nega"),
+    (65000, "10.0.0.0/16", "qualquer", "permite"),
+    (65500, "0.0.0.0/0", "qualquer", "nega"),
+]
+def decidir(origem, porta):
+    for prioridade, faixa, destino, acao in sorted(regras, key=lambda r: r[0]):
+        if ip_address(origem) in ip_network(faixa) and destino in (porta, "qualquer"):
+            return f"{acao}, regra {prioridade}"
+print("aplicação, 5432:", decidir("10.0.2.9", 5432))
+print("relatório, 5432:", decidir("10.0.3.9", 5432))
+print("relatório, 8080:", decidir("10.0.3.9", 8080))
+'''
+pergunta = "Ninguém escreveu regra para a porta 8080. O computador `10.0.3.9`, da mesma rede, consegue chegar nela ou não?"
+resposta = "Consegue. A regra 65000 já vem pronta e permite todo o tráfego de dentro da rede virtual. Quem vem da AWS costuma esperar o contrário: lá, um grupo de segurança novo não deixa entrar nada até alguém escrever uma regra."
+
+[rodar]
+intro = "Olhe o número da regra em cada resposta. É a regra que decidiu; as de número maior não foram lidas."
+
+[[linhas]]
+n = 1
+faz = "Traz as funções que entendem endereços e faixas."
+porque = "Comparar faixa de rede como texto daria resposta errada."
+[[linhas]]
+n = 3
+faz = "Abre a lista de regras."
+porque = "Cada regra tem prioridade, origem, porta e ação."
+[[linhas]]
+n = 4
+faz = "Permite que a sub-rede da aplicação fale com o banco."
+porque = "O número baixo faz esta regra ser lida primeiro."
+[[linhas]]
+n = 5
+faz = "Nega o banco para o resto da rede."
+porque = "Sem ela, a regra 65000 deixaria todos entrarem."
+[[linhas]]
+n = 6
+faz = "Permite o que vem de dentro da rede."
+porque = "É regra padrão: existe em todo NSG e não pode ser apagada, só vencida por um número menor."
+[[linhas]]
+n = 7
+faz = "Nega todo o resto."
+porque = "Fecha a entrada para a internet se ninguém abrir."
+[[linhas]]
+n = 9
+faz = "Recebe a origem e a porta de um pedido."
+porque = "São as duas pistas que este modelo usa; o NSG real olha também destino, porta de origem e protocolo."
+[[linhas]]
+n = 10
+faz = "Lê as regras em ordem de prioridade."
+porque = "Menor número primeiro, não importa a ordem em que foram escritas."
+[[linhas]]
+n = 11
+faz = "Testa se a origem está na faixa e se a porta combina."
+porque = "As duas condições precisam valer."
+[[linhas]]
+n = 12
+faz = "Devolve a ação e para."
+porque = "A primeira regra que serve encerra a leitura."
+[[linhas]]
+n = 13
+faz = "Pergunta pela aplicação na porta do banco."
+porque = "A regra 200 responde."
+[[linhas]]
+n = 14
+faz = "Pergunta por um computador de outra sub-rede."
+porque = "A regra 200 não serve e a 300 nega."
+[[linhas]]
+n = 15
+faz = "Pergunta por uma porta que ninguém citou."
+porque = "Quem decide é a regra padrão."
+
+[quebre]
+intro = "A equipe descobre que a máquina `10.0.2.66` foi invadida e acrescenta uma regra para bloqueá-la. A regra está certa, mas recebeu o número 250."
+codigo = '''
+regras = [
+    (200, "10.0.2.", "permite"),
+    (250, "10.0.2.66", "nega"),
+]
+for prioridade, origem, acao in sorted(regras):
+    if "10.0.2.66".startswith(origem):
+        print(f"10.0.2.66: {acao}, regra {prioridade}")
+        break
+'''
+ler = "Não aparece erro. A saída diz que a máquina invadida continua permitida pela regra 200. A regra 250 existe, aparece no painel e nunca é lida para esse endereço. Estudos de firewall chamam isso de regra encoberta."
+conserto = '''
+regras = [
+    (200, "10.0.2.", "permite"),
+    (150, "10.0.2.66", "nega"),
+]
+for prioridade, origem, acao in sorted(regras):
+    if "10.0.2.66".startswith(origem):
+        print(f"10.0.2.66: {acao}, regra {prioridade}")
+        break
+'''
+porque = "A regra mais específica precisa de um número menor do que a regra geral. Por isso as equipes deixam espaço entre os números. Em um incidente, confira também as conexões abertas: o NSG guarda estado, e a documentação explica como ele trata um fluxo que já existia."
+
+[agora]
+pedido = "O **Private Endpoint** dá a um serviço do Azure um endereço dentro da sua rede. Mas o programa usa o nome do serviço, e quem traduz o nome é o DNS. Simule a mesma pergunta em duas redes: uma ligada à zona de nomes privada e outra não."
+dica = "Procure primeiro na zona privada da rede. Se o nome não estiver lá, use o endereço público."
+solucao = '''
+publico = {"notas.exemplo": "203.0.113.10"}
+zonas = {"rede-app": {"notas.exemplo": "10.0.4.5"}, "rede-relatorio": {}}
+def resolver(rede, nome):
+    return zonas[rede].get(nome, publico[nome])
+for rede in zonas:
+    endereco = resolver(rede, "notas.exemplo")
+    caminho = "privado" if endereco.startswith("10.") else "público"
+    print(f"{rede}: {endereco} ({caminho})")
+'''
+explica = "O endpoint privado existe nos dois casos. A segunda rede continua no caminho público porque ninguém ligou a zona de nomes a ela. Criar o endpoint também não fecha a entrada pública do serviço: isso é outra configuração. Os endereços `203.0.113` são reservados para exemplos."
+
+[lembrar]
+resumo = "No NSG, o menor número decide primeiro, e a rede interna já começa aberta."
+[[lembrar.perguntas]]
+p = "Uma sub-rede do Azure fica em uma zona só, como na AWS?"
+r = "Não. No Azure, a rede e as sub-redes atravessam todas as zonas da região. A zona é escolhida no recurso."
+[[lembrar.perguntas]]
+p = "Um grupo de segurança da AWS aceita regra de negar?"
+r = "Não. Ele só tem regras de permitir, e a ordem não importa. O NSG tem as duas ações e lê por prioridade."
+[[lembrar.perguntas]]
+p = "O Private Endpoint foi criado e o tráfego continua público. O que você confere primeiro?"
+r = "O DNS: se a zona privada tem o registro e se está ligada à rede de quem pergunta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: grupos de segurança de rede"
+url = "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+apoia = "A ordem de prioridade, a parada na primeira regra e as regras padrão 65000, 65001 e 65500."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: DNS do Private Endpoint"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+apoia = "O papel da zona de nomes privada para chegar ao endereço interno."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: regras de grupos de segurança"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+apoia = "Só há regras de permitir, e um grupo novo não tem regra de entrada."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Al-Shaer e Hamed (2004), Modeling and Management of Firewall Policies"
+url = "https://doi.org/10.1109/tnsm.2004.4623689"
+apoia = "Estudo das relações entre regras de firewall, entre elas a regra que nunca atua porque outra vem antes. DOI 10.1109/tnsm.2004.4623689."
+
+[[visuais]]
+id = "portao"
+secao = "imagine"
+titulo = "A leitura para na primeira linha que serve"
+como = "Ilustração. A fiscal lê de cima para baixo. A linha amarela serviu, e as de baixo não foram lidas."
+alt = "Um portão de estádio com catraca ao lado de uma lista numerada; a linha 200 está destacada e as linhas 300 e 65000 estão apagadas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="196" height="200" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2.5"/><rect x="34" y="40" width="168" height="44" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="118" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">200 permite</text><text x="118" y="120" text-anchor="middle" font-size="16" fill="#94a3b8">300 nega</text><text x="118" y="156" text-anchor="middle" font-size="16" fill="#94a3b8">65000 permite</text><text x="118" y="192" text-anchor="middle" font-size="16" fill="#94a3b8">65500 nega</text><path d="M206 62 L253 62" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 62 L250 69 L250 55z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M206 62 L260 62"/></circle><path d="M268 220V44a56 40 0 0 1 112 0v176" fill="#173a30" stroke="#34d399" stroke-width="4"/><g stroke="#e6edf3" stroke-width="6" stroke-linecap="round"><path d="M324 150v70M324 150l-34 0M324 150l24 -26M324 150l24 26"/></g><circle cx="324" cy="150" r="9" fill="#facc15"/><text x="324" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">entra</text></svg>
+'''
+
+[[visuais]]
+id = "traducao"
+secao = "lembrar"
+titulo = "Quatro nomes parecidos, quatro diferenças de desenho"
+como = "Matriz. Leia por linha: a pergunta e a resposta de cada nuvem."
+alt = "Matriz com quatro perguntas de rede e as respostas da AWS e do Azure: sub-rede em uma zona ou em todas; entrada interna fechada ou aberta; regra de negar ausente ou presente; ordem sem efeito ou por número"
+spec = '''{"type": "matrix", "title": "", "represents": "o padrão de cada nuvem", "width": 640, "labelWidth": 210, "rows": ["Sub-rede cobre", "Entrada interna", "Regra de negar", "Ordem das regras"], "cols": ["AWS: SG", "Azure: NSG"], "cells": {"Sub-rede cobre|AWS: SG": "uma zona", "Sub-rede cobre|Azure: NSG": "a região", "Entrada interna|AWS: SG": "fechada", "Entrada interna|Azure: NSG": "aberta", "Regra de negar|AWS: SG": "não existe", "Regra de negar|Azure: NSG": "existe", "Ordem das regras|AWS: SG": "não importa", "Ordem das regras|Azure: NSG": "por número"}, "values": {"uma zona": "app", "fechada": "app", "não existe": "app", "não importa": "app", "a região": "platform", "aberta": "platform", "existe": "platform", "por número": "platform"}}'''

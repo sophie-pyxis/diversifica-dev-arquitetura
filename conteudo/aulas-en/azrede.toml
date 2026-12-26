@@ -1,0 +1,180 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The Azure network uses parts that look like those in AWS, but the order of the rules and the starting point change. Translate the question, not the name."
+imagine = """
+At a stadium, the steward at the gate has a numbered list. She reads from the top and stops at the first line that fits the person: "1. blue wristbands come in", "2. people from the other stand stay out", "3. staff come in". If line 1 fits, line 2 is never read.
+
+At another stadium, the steward has only a list of who may come in, in no order. Both gates work, but copying one list to the other goes wrong.
+"""
+
+[preveja]
+intro = "An **NSG**, or network security group, is Azure's list of network rules. This model has two rules from the team, numbered 200 and 300, and two with high numbers copied from the inbound rules every NSG comes with. The \"virtual network\" tag has become the block `10.0.0.0/16` here."
+codigo = '''
+from ipaddress import ip_address, ip_network
+
+rules = [
+    (200, "10.0.2.0/24", 5432, "allow"),
+    (300, "10.0.0.0/16", 5432, "deny"),
+    (65000, "10.0.0.0/16", "any", "allow"),
+    (65500, "0.0.0.0/0", "any", "deny"),
+]
+def decide(source, port):
+    for priority, block, target, action in sorted(rules, key=lambda r: r[0]):
+        if ip_address(source) in ip_network(block) and target in (port, "any"):
+            return f"{action}, rule {priority}"
+print("app, 5432:", decide("10.0.2.9", 5432))
+print("reports, 5432:", decide("10.0.3.9", 5432))
+print("reports, 8080:", decide("10.0.3.9", 8080))
+'''
+pergunta = "Nobody wrote a rule for port 8080. Can the computer `10.0.3.9`, on the same network, reach it or not?"
+resposta = "It can. Rule 65000 comes ready-made and allows all traffic from inside the virtual network. People coming from AWS often expect the opposite: there, a new security group lets nothing in until someone writes a rule."
+
+[rodar]
+intro = "Look at the rule number in each answer. That is the rule that decided; the ones with higher numbers were not read."
+
+[[linhas]]
+n = 1
+faz = "Brings in the functions that understand addresses and blocks."
+porque = "Comparing network blocks as text would give the wrong answer."
+[[linhas]]
+n = 3
+faz = "Opens the list of rules."
+porque = "Each rule has a priority, a source, a port and an action."
+[[linhas]]
+n = 4
+faz = "Allows the application subnet to talk to the database."
+porque = "The low number means this rule is read first."
+[[linhas]]
+n = 5
+faz = "Denies the database to the rest of the network."
+porque = "Without it, rule 65000 would let everyone in."
+[[linhas]]
+n = 6
+faz = "Allows what comes from inside the network."
+porque = "It is a default rule: it exists in every NSG and cannot be deleted, only beaten by a lower number."
+[[linhas]]
+n = 7
+faz = "Denies everything else."
+porque = "It keeps inbound internet traffic out unless someone opens it."
+[[linhas]]
+n = 9
+faz = "Takes the source and the port of a request."
+porque = "These are the two clues this model uses; a real NSG also looks at destination, source port and protocol."
+[[linhas]]
+n = 10
+faz = "Reads the rules in priority order."
+porque = "Lowest number first, whatever order they were written in."
+[[linhas]]
+n = 11
+faz = "Tests whether the source is in the block and the port matches."
+porque = "Both conditions must hold."
+[[linhas]]
+n = 12
+faz = "Returns the action and stops."
+porque = "The first rule that fits ends the reading."
+[[linhas]]
+n = 13
+faz = "Asks about the application on the database port."
+porque = "Rule 200 answers."
+[[linhas]]
+n = 14
+faz = "Asks about a computer in another subnet."
+porque = "Rule 200 does not fit and rule 300 denies."
+[[linhas]]
+n = 15
+faz = "Asks about a port nobody mentioned."
+porque = "The default rule decides."
+
+[quebre]
+intro = "The team finds out that machine `10.0.2.66` was broken into and adds a rule to block it. The rule is right, but it was given the number 250."
+codigo = '''
+rules = [
+    (200, "10.0.2.", "allow"),
+    (250, "10.0.2.66", "deny"),
+]
+for priority, source, action in sorted(rules):
+    if "10.0.2.66".startswith(source):
+        print(f"10.0.2.66: {action}, rule {priority}")
+        break
+'''
+ler = "No error appears. The output says that the compromised machine is still allowed by rule 200. Rule 250 exists, shows up on the portal and is never read for that address. Firewall research calls this a shadowed rule."
+conserto = '''
+rules = [
+    (200, "10.0.2.", "allow"),
+    (150, "10.0.2.66", "deny"),
+]
+for priority, source, action in sorted(rules):
+    if "10.0.2.66".startswith(source):
+        print(f"10.0.2.66: {action}, rule {priority}")
+        break
+'''
+porque = "The more specific rule needs a lower number than the general one. That is why teams leave gaps between the numbers. In an incident, check the open connections too: an NSG keeps state, and the documentation explains how it treats a flow that already existed."
+
+[agora]
+pedido = "A **Private Endpoint** gives an Azure service an address inside your network. But the program uses the service name, and DNS is what translates the name. Simulate the same question from two networks: one linked to the private name zone and one that is not."
+dica = "Look in the network's private zone first. If the name is not there, use the public address."
+solucao = '''
+public = {"notes.example": "203.0.113.10"}
+zones = {"app-network": {"notes.example": "10.0.4.5"}, "report-network": {}}
+def resolve(network, name):
+    return zones[network].get(name, public[name])
+for network in zones:
+    address = resolve(network, "notes.example")
+    path = "private" if address.startswith("10.") else "public"
+    print(f"{network}: {address} ({path})")
+'''
+explica = "The private endpoint exists in both cases. The second network stays on the public path because nobody linked the name zone to it. Creating the endpoint does not close the service's public entrance either: that is a separate setting. The `203.0.113` addresses are reserved for examples."
+
+[lembrar]
+resumo = "In an NSG, the lowest number decides first, and the internal network starts open."
+[[lembrar.perguntas]]
+p = "Does an Azure subnet sit in a single zone, as in AWS?"
+r = "No. In Azure, the network and its subnets span every zone in the region. The zone is chosen on the resource."
+[[lembrar.perguntas]]
+p = "Does an AWS security group accept a deny rule?"
+r = "No. It only has allow rules, and order does not matter. An NSG has both actions and reads by priority."
+[[lembrar.perguntas]]
+p = "The Private Endpoint was created and traffic is still public. What do you check first?"
+r = "DNS: whether the private zone has the record and whether it is linked to the network that is asking."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: network security groups"
+url = "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+apoia = "The priority order, stopping at the first match and default rules 65000, 65001 and 65500."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: DNS for Private Endpoint"
+url = "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+apoia = "The part the private name zone plays in reaching the internal address."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: security group rules"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+apoia = "There are only allow rules, and a new group has no inbound rule."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Al-Shaer and Hamed (2004), Modeling and Management of Firewall Policies"
+url = "https://doi.org/10.1109/tnsm.2004.4623689"
+apoia = "A study of how firewall rules relate, including the rule that never acts because another comes first. DOI 10.1109/tnsm.2004.4623689."
+
+[[visuais]]
+id = "portao"
+secao = "imagine"
+titulo = "The reading stops at the first line that fits"
+como = "Illustration. The steward reads from the top. The yellow line fitted, and the ones below were not read."
+alt = "A stadium gate with a turnstile next to a numbered list; line 200 is highlighted and lines 300 and 65000 are faded"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="196" height="200" rx="9" fill="#17202c" stroke="#e6edf3" stroke-width="2.5"/><rect x="34" y="40" width="168" height="44" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="118" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">200 allow</text><text x="118" y="120" text-anchor="middle" font-size="16" fill="#94a3b8">300 deny</text><text x="118" y="156" text-anchor="middle" font-size="16" fill="#94a3b8">65000 allow</text><text x="118" y="192" text-anchor="middle" font-size="16" fill="#94a3b8">65500 deny</text><path d="M206 62 L253 62" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M262 62 L250 69 L250 55z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M206 62 L260 62"/></circle><path d="M268 220V44a56 40 0 0 1 112 0v176" fill="#173a30" stroke="#34d399" stroke-width="4"/><g stroke="#e6edf3" stroke-width="6" stroke-linecap="round"><path d="M324 150v70M324 150l-34 0M324 150l24 -26M324 150l24 26"/></g><circle cx="324" cy="150" r="9" fill="#facc15"/><text x="324" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">come in</text></svg>
+'''
+
+[[visuais]]
+id = "traducao"
+secao = "lembrar"
+titulo = "Four similar names, four design differences"
+como = "Matrix. Read along each row: the question and each cloud's answer."
+alt = "Matrix with four network questions and the answers for AWS and Azure: subnet in one zone or in all; internal entry closed or open; deny rule absent or present; order irrelevant or by number"
+spec = '''{"type": "matrix", "title": "", "represents": "the default in each cloud", "width": 640, "labelWidth": 210, "rows": ["Subnet covers", "Internal entry", "Deny rule", "Rule order"], "cols": ["AWS: SG", "Azure: NSG"], "cells": {"Subnet covers|AWS: SG": "one zone", "Subnet covers|Azure: NSG": "the region", "Internal entry|AWS: SG": "closed", "Internal entry|Azure: NSG": "open", "Deny rule|AWS: SG": "none", "Deny rule|Azure: NSG": "exists", "Rule order|AWS: SG": "no effect", "Rule order|Azure: NSG": "by number"}, "values": {"one zone": "app", "closed": "app", "none": "app", "no effect": "app", "the region": "platform", "open": "platform", "exists": "platform", "by number": "platform"}}'''

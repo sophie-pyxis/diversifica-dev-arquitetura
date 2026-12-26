@@ -1,0 +1,196 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Each consistency level is a deal: how much delay you accept in a read and how much you pay for it. The right deal depends on the question."
+imagine = """
+The score of a match appears on big screens in several squares. At the stadium, the scoreboard is always right. In a distant square, the screen may be two goals behind. For someone walking past, that is fine. For the person deciding whether the match goes to extra time, it is not.
+
+There is a middle ground: someone who saw a goal on their phone expects the screen in the square to show at least that goal. The rest can arrive later.
+"""
+
+[preveja]
+intro = "Azure Cosmos DB offers five consistency levels. The model shows three: `strong`, `session` and `eventual`. A distant copy is two versions behind, and this person has already seen version 1. The cost is in **RUs**, the service's charging unit, for reading an item of about 1 KB."
+codigo = '''
+balances = [100, 80, 50]
+latest = len(balances) - 1
+copy = latest - 2
+
+def read(level, seen):
+    if level == "strong":
+        version = latest
+    elif level == "session":
+        version = max(copy, seen)
+    else:
+        version = copy
+    return balances[version]
+
+for level, cost in [("strong", 2), ("session", 1), ("eventual", 1)]:
+    print(f"{level}: balance {read(level, seen=1)}, {cost} RU")
+'''
+pergunta = "The true balance is 50. What does the `session` read show: 100, 80 or 50?"
+resposta = "It shows 80. The person had already seen version 1, and the `session` level makes sure they do not go backwards. It does not promise the latest version, which is 50. Only `strong` promises that, and the read costs twice as much."
+
+[rodar]
+intro = "Follow the variable `version` on each turn of the loop. Three levels read three different versions of the same balance."
+
+[[linhas]]
+n = 1
+faz = "Keeps the history of the balance, from version 0 to 2."
+porque = "Each withdrawal created a new version."
+[[linhas]]
+n = 2
+faz = "Works out the number of the latest version."
+porque = "It is the truth right now."
+[[linhas]]
+n = 3
+faz = "Leaves the distant copy two versions behind."
+porque = "Asynchronous replication delivers changes later."
+[[linhas]]
+n = 5
+faz = "Takes the level requested and the version the person has already seen."
+porque = "In the real service, that memory travels in a session token."
+[[linhas]]
+n = 6
+faz = "Tests whether the request is `strong`."
+porque = "This is the read that accepts no delay."
+[[linhas]]
+n = 7
+faz = "Uses the latest version."
+porque = "With several regions, the write finishes only once they confirm it, so it is slower."
+[[linhas]]
+n = 8
+faz = "Tests whether the request is `session`."
+porque = "It is the most widely used level, according to the documentation."
+[[linhas]]
+n = 9
+faz = "Uses the copy or what the person has already seen, whichever is newer."
+porque = "They always read what they wrote themselves."
+[[linhas]]
+n = 10
+faz = "Handles the remaining case, `eventual`."
+porque = "There is no promise about order or timing."
+[[linhas]]
+n = 11
+faz = "Uses the copy as it is."
+porque = "It suits a count of likes, not a balance."
+[[linhas]]
+n = 12
+faz = "Returns the balance of that version."
+porque = "The person cannot see that it is old."
+[[linhas]]
+n = 14
+faz = "Goes through the three levels with the read cost of each."
+porque = "Reading from two replicas doubles the cost at the strongest level."
+[[linhas]]
+n = 15
+faz = "Shows what each level answered."
+porque = "Delay and price sit side by side."
+
+[arquitetura]
+decisao = "A fictional credit union keeps the balance in Azure SQL, with transactions, and the app's access history in Cosmos DB, at `session`. An in-memory cache speeds up the home screen, with a short lifetime. The price is running three services and agreeing which one is the source for each piece of data."
+validade = "Review it if the balance has to be written in more than one region at once, because that changes the nature of the choice. Review the cache before 30 September 2028: Azure Cache for Redis retires on that date, and Microsoft points to Azure Managed Redis (read on 26 December 2026)."
+[[arquitetura.opcoes]]
+nome = "Azure SQL for the balance"
+ganha = "A transaction across account and entry, with rules in the database."
+custa = "Scaling writes takes more work."
+motivo = "Chosen: a mistake here costs someone money."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cosmos DB for everything"
+ganha = "Scales by key and reads close to the person."
+custa = "Transactions only between items in the same logical partition."
+motivo = "Refused: a transfer touches two accounts."
+[[arquitetura.opcoes]]
+nome = "Balance only in the cache"
+ganha = "A very fast answer."
+custa = "A restart or an eviction erases the data."
+motivo = "Refused: a cache is a copy, not a source."
+
+[quebre]
+intro = "The cash machine authorises a withdrawal of 70 by reading the balance with `eventual`, to save money."
+codigo = '''
+real_balance, balance_on_copy = 50, 100
+withdrawal = 70
+value_read = balance_on_copy
+if withdrawal <= value_read:
+    real_balance -= withdrawal
+print("Balance after the withdrawal:", real_balance)
+'''
+ler = "The balance went to -20. No line failed: the comparison was made with an old number. The fault only shows when the copy is behind, so tests on a laptop tend to pass."
+conserto = '''
+real_balance, balance_on_copy = 50, 100
+withdrawal = 70
+value_read = real_balance
+if withdrawal <= value_read:
+    real_balance -= withdrawal
+print("Balance after the withdrawal:", real_balance)
+'''
+porque = "A decision that moves money reads the newest version. In a real system that does not finish the job: reading and writing must happen in the same transaction, or with a version condition. Otherwise, two withdrawals at the same time both read 50 and both go through."
+
+[agora]
+pedido = "In Cosmos DB, a physical partition delivers up to 10,000 RU/s. You bought 40,000 RU/s across four partitions, but one shop gets 60% of the requests. Show how much each partition receives and how much is refused."
+dica = "Multiply the total demand by each partition's share and compare it with 10,000."
+solucao = '''
+demand = 30_000
+shares = {"centre-shop": 60, "north-shop": 20, "south-shop": 10, "east-shop": 10}
+refused = 0
+for name, share in shares.items():
+    arrives = demand * share // 100
+    refused += max(0, arrives - 10_000)
+    print(f"{name}: {arrives} RU/s", "over the limit" if arrives > 10_000 else "")
+print(f"Refused: {refused} of {demand} RU/s")
+'''
+explica = "The total demand, 30,000, fits inside the 40,000 you bought. Even so, 8,000 are refused, because the centre partition delivers only 10,000. Buying more does not cure a bad key: the key must spread the requests."
+
+[lembrar]
+resumo = "Ask how much delay the decision can bear; only then choose the level, the database and the price."
+[[lembrar.perguntas]]
+p = "What are the five Cosmos DB levels, from strongest to weakest?"
+r = "Strong, bounded staleness, session, consistent prefix and eventual."
+[[lembrar.perguntas]]
+p = "Why does a `strong` read cost twice as much?"
+r = "Because it consults two replicas instead of one. `Bounded staleness` has the same read cost."
+[[lembrar.perguntas]]
+p = "How does this compare with DynamoDB?"
+r = "DynamoDB offers two kinds of read on a table, eventual and strong. Cosmos DB has more points in between."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Cosmos DB consistency levels"
+url = "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+apoia = "The five levels, what each guarantees and the cost of reading from two replicas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: partitioning in Cosmos DB"
+url = "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning"
+apoia = "The limit of 10,000 RU/s per physical partition, 20 GB per logical partition and the reach of a transaction."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: retirement of Azure Cache for Redis"
+url = "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq"
+apoia = "The date of 30 September 2028 for Basic, Standard and Premium, and the suggested destination."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Terry (2013), Replicated data consistency explained through baseball"
+url = "https://doi.org/10.1145/2500500"
+apoia = "The same application needs different guarantees depending on who reads, shown with the score of a game. DOI 10.1145/2500500."
+
+[[visuais]]
+id = "telao"
+secao = "imagine"
+titulo = "The same match, three scores"
+como = "Illustration. The stadium has the latest version. The phone never goes back behind what it has seen. The distant square shows whatever has arrived."
+alt = "Stadium with the score 3 to 2, a phone with 2 to 2 and a big screen in a square with 1 to 1"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 150a60 34 0 0 1 120 0v20h-120z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M34 150a46 22 0 0 1 92 0" fill="none" stroke="#34d399" stroke-width="2"/><rect x="42" y="40" width="76" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="80" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">3 x 2</text><path d="M80 88v32" stroke="#34d399" stroke-width="4"/><rect x="168" y="50" width="70" height="120" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><circle cx="203" cy="158" r="5" fill="#6aaeff"/><text x="203" y="112" text-anchor="middle" font-size="20" font-weight="700" fill="#e6edf3">2 x 2</text><rect x="270" y="50" width="112" height="68" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="326" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">1 x 1</text><path d="M290 118v52M362 118v52" stroke="#f472b6" stroke-width="5"/><text x="80" y="200" text-anchor="middle" font-size="16" fill="#34d399">strong</text><text x="203" y="200" text-anchor="middle" font-size="16" fill="#6aaeff">session</text><text x="326" y="200" text-anchor="middle" font-size="16" fill="#f472b6">eventual</text><text x="80" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">2 RU</text><text x="203" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">1 RU</text><text x="326" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">1 RU</text></svg>
+'''
+
+[[visuais]]
+id = "quente"
+secao = "agora"
+titulo = "The bad key overloads one partition and leaves three with room to spare"
+como = "Heat map, in thousands of RU/s. The limit for each partition is 10."
+alt = "Four partitions: centre receives 18 thousand, north 6 thousand, south 3 thousand and east 3 thousand; only centre goes over the limit of 10 thousand"
+spec = '''{"type": "heatmap", "title": "", "represents": "thousands of RU/s per partition", "rows": ["Arrives", "Refused"], "cols": ["Centre", "North", "South", "East"], "values": [[18, 6, 3, 3], [8, 0, 0, 0]]}'''

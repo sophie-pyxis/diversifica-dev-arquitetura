@@ -1,0 +1,205 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "An Iceberg table lets several engines read a single copy of the data. They all follow the same pointer, which says which files count now."
+imagine = """
+A community garden has a board at the entrance: "beds open for picking: 1, 2 and 3". Whoever picks reads the board first. The person in charge plants a new bed without hurry and only swaps the board at the end. Nobody picks half-planted seedlings.
+
+If someone plants on their own and tells nobody, the bed exists in the soil but not on the board. A routine clear-out may pull everything up.
+"""
+
+[preveja]
+intro = "A model of the general case: the catalogue for an open table, with several engines that read and write. A **snapshot** is a list of files; the **pointer** says which list counts. In Google Cloud, there is also a managed version: only BigQuery writes, to your own storage, and other engines read. The name BigLake changed to **Lakehouse** on 20 April 2026; the APIs and commands still say BigLake."
+codigo = '''
+files = {"a": [10, 20], "b": [5]}
+snapshots = [["a"]]
+pointer = 0
+
+def read(version):
+    return sum(sum(files[name]) for name in snapshots[version])
+def commit(expected, new):
+    global pointer
+    if expected != pointer:
+        return "refused: read again"
+    snapshots.append(new)
+    pointer = len(snapshots) - 1
+    return "written"
+
+print("Spark:", read(pointer), "| BigQuery:", commit(0, ["a", "b"]), "| Trino:", read(pointer))
+print("Flink:", commit(0, ["a"]))
+'''
+pergunta = "Flink also started from version 0 and tries to write last. Does it erase BigQuery's work, add both together or get refused?"
+resposta = "It is refused. The pointer was already at version 1, and it expected 0. It has to read again and redo its proposal. Spark read 30 before the swap and Trino read 35 afterwards: both saw a complete table."
+
+[rodar]
+intro = "Follow `pointer`. It changes only once. The new files already existed before that, and nobody could see them."
+
+[[linhas]]
+n = 1
+faz = "Keeps two files with amounts."
+porque = "File `b` is already in storage, but it is not part of the table yet."
+[[linhas]]
+n = 2
+faz = "Creates the first list, with file `a` only."
+porque = "The table is the list, not the folder."
+[[linhas]]
+n = 3
+faz = "Points to list 0."
+porque = "Every engine asks for this number."
+[[linhas]]
+n = 5
+faz = "Defines the reading of one version."
+porque = "Whoever has started reading stays on the same list to the end."
+[[linhas]]
+n = 6
+faz = "Adds up the amounts in the listed files."
+porque = "A file outside the list is not counted."
+[[linhas]]
+n = 7
+faz = "Defines the write, with the version it was based on."
+porque = "It is a bet: \"nobody has touched this since I read it\"."
+[[linhas]]
+n = 8
+faz = "States that the function will change the outer pointer."
+porque = "Without this line, Python would create another variable."
+[[linhas]]
+n = 9
+faz = "Compares the bet with reality."
+porque = "In the real service, comparing and swapping are one step, with no gap in between."
+[[linhas]]
+n = 10
+faz = "Refuses whoever started from an old version."
+porque = "That way one write does not erase another."
+[[linhas]]
+n = 11
+faz = "Adds the new list."
+porque = "The old lists stay there for those still reading."
+[[linhas]]
+n = 12
+faz = "Moves the pointer to the last list."
+porque = "This is where the change starts to exist for everyone."
+[[linhas]]
+n = 13
+faz = "Confirms the write."
+porque = "Only now can another engine see file `b`."
+[[linhas]]
+n = 15
+faz = "Spark reads, BigQuery writes and Trino reads."
+porque = "Three engines, one copy of the data."
+[[linhas]]
+n = 16
+faz = "Flink tries to write with a stale version."
+porque = "Two writers need a referee, and that is the catalogue."
+
+[arquitetura]
+decisao = "A fictional energy co-operative uses SQL in BigQuery and Spark for forecasts. It kept the readings in a managed Iceberg table: BigQuery writes and looks after the files, and Spark reads. The price is that every writer has to go through BigQuery."
+validade = "Review it if Spark starts writing as much as BigQuery: an open catalogue, where both are writers, may then suit better. Review it too if only one engine is left. With no second reader, BigQuery's native table is less work."
+[[arquitetura.opcoes]]
+nome = "Iceberg managed by BigQuery"
+ganha = "One copy, an open format and automatic maintenance."
+custa = "The other engines read, and writes go through BigQuery."
+motivo = "Chosen: there is one clear writer and two readers."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One copy per engine"
+ganha = "Each team works without waiting for the other."
+custa = "Two copies drift apart, and someone has to explain the difference."
+motivo = "Refused: the forecast and the report gave different numbers."
+[[arquitetura.opcoes]]
+nome = "Loose Parquet files in a folder"
+ganha = "Any program can read them."
+custa = "With no list of what counts, someone reads a half-finished write."
+motivo = "Refused: it has already happened at the month-end close."
+
+[quebre]
+intro = "A script copies a file straight into the table's folder, without going through the catalogue."
+codigo = '''
+folder = {"a": 30, "b": 5}
+table = ["a", "b"]
+folder["c"] = 100
+print("in the folder:", sum(folder.values()), "| in the table:", sum(folder[name] for name in table))
+folder = {name: amount for name, amount in folder.items() if name in table}
+print("after the clean-up:", sorted(folder))
+'''
+ler = "File `c` exists in the folder and the table does not count it: 135 against 35. Then the automatic clean-up treats it as a leftover and deletes it. Google's documentation warns that touching the files from outside can cause data loss."
+conserto = '''
+folder = {"a": 30, "b": 5}
+table = ["a", "b"]
+folder["c"] = 100
+table = table + ["c"]
+print("in the folder:", sum(folder.values()), "| in the table:", sum(folder[name] for name in table))
+folder = {name: amount for name, amount in folder.items() if name in table}
+print("after the clean-up:", sorted(folder))
+'''
+porque = "The new data came in through the door: the file and the list changed together. In the real service, that is a load made by BigQuery. Also remove write permission on the folder from anyone who is not the official writer."
+
+[agora]
+pedido = "A BigLake connection reads the files on the person's behalf, and the table applies the row filter. Simulate Bia, who may see only the `south` region. Show what she sees through the table and what she would see with direct access to the folder."
+dica = "The table's function filters by the allowed region. Direct access returns everything."
+solucao = '''
+rows = [("south", 40), ("north", 25), ("south", 15)]
+allowed = {"bia": "south"}
+
+def through_table(who):
+    return [row for row in rows if row[0] == allowed[who]]
+def through_folder(who, has_access):
+    return rows if has_access else []
+
+print("table:", len(through_table("bia")), "rows")
+print("folder open:", len(through_folder("bia", True)), "rows")
+print("folder closed:", len(through_folder("bia", False)), "rows")
+'''
+explica = "The filter only protects if it is the only way in. With the folder open, Bia reads all three rows in another program. That is why the connection's account reads the files, and people get access to the table only."
+
+[lembrar]
+resumo = "One copy, one pointer and one door: several engines read, and writes go through the catalogue."
+[[lembrar.perguntas]]
+p = "What does the open format avoid?"
+r = "Copying the data for each engine. It does not avoid depending on whoever keeps the catalogue and the permissions."
+[[lembrar.perguntas]]
+p = "What does someone reading during a write see?"
+r = "The snapshot that counted when the read began, complete."
+[[lembrar.perguntas]]
+p = "What if the data already lives in another open table that works?"
+r = "Rewriting everything rarely pays off. First look for a way for the other engines to read the one that exists."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Levandoski and others (2024), BigLake: BigQuery's Evolution toward a Multi-Cloud Lakehouse"
+url = "https://doi.org/10.1145/3626246.3653388"
+apoia = "How BigQuery came to work with open tables and several engines. DOI 10.1145/3626246.3653388."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: managed Iceberg tables"
+url = "https://docs.cloud.google.com/bigquery/docs/iceberg-tables"
+apoia = "Data in your own storage, export of the snapshot and the warning about touching files from outside."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: BigLake tables"
+url = "https://docs.cloud.google.com/bigquery/docs/biglake-intro"
+apoia = "The connection that reads on the person's behalf, and row and column security."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Lakehouse"
+url = "https://docs.cloud.google.com/biglake/docs/introduction"
+apoia = "The change of name on 20 April 2026 and what kept the old name."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "The board decides what gets picked"
+como = "Illustration. Beds 1, 2 and 3 are on the board. Bed 4 exists in the soil and nobody picks it."
+alt = "A wooden board with the list 1, 2, 3 above four beds; the first three have green plants and the fourth is dashed, off the list"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M128 84v26M272 84v26" stroke="#8a5a35" stroke-width="7"/><rect x="104" y="18" width="192" height="68" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="5"/><text x="200" y="46" text-anchor="middle" font-size="16" fill="#1d2630">open now</text><text x="200" y="74" text-anchor="middle" font-size="22" font-weight="700" fill="#1d2630">1  2  3</text><path d="M200 88 L200 124 L58 124 L58 137" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M58 146 L51 134 L65 134z" fill="#facc15"/><path d="M200 124 L154 124 L154 137" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M154 146 L147 134 L161 134z" fill="#facc15"/><path d="M200 124 L250 124 L250 137" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M250 146 L243 134 L257 134z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 88 L200 124 L58 124 L58 144"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M200 88 L200 124 L250 124 L250 144"/></circle><rect x="16" y="148" width="84" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="112" y="148" width="84" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="208" y="148" width="84" height="60" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><rect x="304" y="148" width="84" height="60" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><g stroke="#34d399" stroke-width="4" fill="none" stroke-linecap="round"><path d="M38 196v-20M38 182l-8-8M38 182l8-8M60 196v-20M60 182l-8-8M60 182l8-8M82 196v-20M82 182l-8-8M82 182l8-8M134 196v-20M134 182l-8-8M134 182l8-8M156 196v-20M156 182l-8-8M156 182l8-8M178 196v-20M178 182l-8-8M178 182l8-8M230 196v-20M230 182l-8-8M230 182l8-8M252 196v-20M252 182l-8-8M252 182l8-8M274 196v-20M274 182l-8-8M274 182l8-8"/><path d="M326 196v-12M346 196v-12M366 196v-12" stroke="#94a3b8"/></g><text x="58" y="232" text-anchor="middle" font-size="16" fill="#34d399">1</text><text x="154" y="232" text-anchor="middle" font-size="16" fill="#34d399">2</text><text x="250" y="232" text-anchor="middle" font-size="16" fill="#34d399">3</text><text x="346" y="232" text-anchor="middle" font-size="15" fill="#a9b7c6">4: off list</text></svg>
+'''
+
+[[visuais]]
+id = "motores"
+secao = "lembrar"
+titulo = "Several engines, one copy, one door"
+como = "Flow. Read from top to bottom: the engines ask the catalogue, and it points to the files."
+alt = "BigQuery and Spark go through the catalogue, which points to the files of the current snapshot"
+spec = '''{"title": "", "represents": "the way to the data", "layout": "flow", "tipos": {"app": "Writer engine", "person": "Reader engine", "ingestion": "Pointer", "gold": "Data"}, "nodes": [{"id": "b", "label": "BigQuery", "sub": "writes and reads", "kind": "app", "col": 0, "icon": false}, {"id": "s", "label": "Spark", "sub": "reads only", "kind": "person", "col": 0, "icon": false}, {"id": "c", "label": "Catalogue", "sub": "current version", "kind": "ingestion", "col": 1, "focus": true, "icon": false}, {"id": "f", "label": "Files a and b", "sub": "a single copy", "kind": "gold", "col": 2, "icon": false}], "edges": [{"from": "b", "to": "c", "label": "commits"}, {"from": "s", "to": "c", "label": "asks"}, {"from": "c", "to": "f", "label": "points to"}]}'''

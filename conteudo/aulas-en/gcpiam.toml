@@ -1,0 +1,187 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "With federation, a program from outside shows the document it already has and gets a short-lived pass from Google Cloud. No key is kept in a file."
+imagine = """
+At a music festival, students show their school card at the box office and get a wristband that holds for that day. The festival did not create a new register: it trusts the school, within rules the festival wrote itself.
+
+The rule has to be good. "I accept any card with a photo" would let in people from anywhere. "I accept this school's card, for this year" is another matter.
+"""
+
+[preveja]
+intro = "A model of **Workload Identity Federation**. The pipeline that publishes a choir's website runs outside Google Cloud and brings a token signed by a known issuer. A **service account** is the identity a program uses inside. Checking the token's signature was left out of the model."
+codigo = '''
+roles = {"aurora-choir/site": "publish the site"}
+
+def exchange(token):
+    if token["issuer"] != "pipeline.example":
+        return "refused: unknown issuer"
+    if token["owner"] != "aurora-choir":
+        return "refused: unknown owner"
+    role = roles.get(token["repository"], "no role")
+    return f"1-hour pass: {role}"
+
+issuer = "pipeline.example"
+print(exchange({"issuer": issuer, "owner": "aurora-choir", "repository": "aurora-choir/site"}))
+print(exchange({"issuer": issuer, "owner": "aurora-choir", "repository": "aurora-choir/tests"}))
+print(exchange({"issuer": issuer, "owner": "other-account", "repository": "other-account/site"}))
+'''
+pergunta = "The repository `aurora-choir/tests` belongs to the choir but is not on the list of roles. Is it refused at the exchange, or does it get a pass that opens nothing?"
+resposta = "It gets a pass with no role. The exchange checks where it came from; the role decides what it may do. The third attempt does not even get a pass, because the condition requires the owner to be the choir."
+
+[rodar]
+intro = "See at which `if` each request stops. There are two barriers at the entrance and a list of roles afterwards."
+
+[[linhas]]
+n = 1
+faz = "Gives the publishing role to a single repository."
+porque = "The permission lives on the Google Cloud side, where auditors can see it."
+[[linhas]]
+n = 3
+faz = "Defines the exchange of the outside token for a pass."
+porque = "The real service follows an internet standard for exchanging tokens."
+[[linhas]]
+n = 4
+faz = "Checks who issued the token."
+porque = "Trusting an issuer is what creates the federation."
+[[linhas]]
+n = 5
+faz = "Refuses an issuer nobody registered."
+porque = "Otherwise anyone could make their own document."
+[[linhas]]
+n = 6
+faz = "Checks the repository's owner."
+porque = "The same issuer serves thousands of other organisations."
+[[linhas]]
+n = 7
+faz = "Refuses outsiders."
+porque = "This is the attribute condition, the barrier people most often forget."
+[[linhas]]
+n = 8
+faz = "Looks up the role of that exact repository."
+porque = "A test repository does not inherit the website's power."
+[[linhas]]
+n = 9
+faz = "Returns a short-lived pass with the role."
+porque = "If it leaks, it holds for a short time."
+[[linhas]]
+n = 11
+faz = "Keeps the accepted issuer."
+porque = "All three attempts use the same one, and only one can publish."
+[[linhas]]
+n = 12
+faz = "Tries with the website's repository."
+porque = "It clears both barriers and has a role."
+[[linhas]]
+n = 13
+faz = "Tries with the test repository."
+porque = "It gets in but cannot publish."
+[[linhas]]
+n = 14
+faz = "Tries with another account's repository."
+porque = "The name ends the same way, but the owner is different."
+
+[arquitetura]
+decisao = "The fictional choir publishes its website through a pipeline hosted outside Google Cloud. It chose federation, with a condition on the owner and a role for one repository only, and banned the creation of service account keys through organisation policy. The price is learning to set up the issuer and the attributes."
+validade = "Review it if the pipeline moves inside Google Cloud: the service account is then attached to the resource itself and federation is no longer needed. Review it too if a system cannot issue an accepted token. In that case, a key with an end date and an owner becomes a written exception, not the rule."
+[[arquitetura.opcoes]]
+nome = "Federation with a condition"
+ganha = "Nothing to leak from a file, and a role per repository."
+custa = "A more laborious initial setup."
+motivo = "Chosen: the pipeline already issues a signed token."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Service account key in a file"
+ganha = "It works in any program."
+custa = "Whoever copies the file is the account, until someone revokes it."
+motivo = "Refused: Google's documentation recommends avoiding keys whenever possible."
+[[arquitetura.opcoes]]
+nome = "Publish by hand, with one person's account"
+ganha = "No setup."
+custa = "It depends on someone being free and gives them permanent power."
+motivo = "Refused: publishing cannot stop when someone is on holiday."
+
+[quebre]
+intro = "The team wrote the rule by looking only at the end of the name: \"I accept whoever publishes the `site`\"."
+codigo = '''
+tokens = ["aurora-choir/site", "strange-account/site"]
+for repository in tokens:
+    if repository.endswith("/site"):
+        print("can publish:", repository)
+'''
+ler = "Two repositories can publish, and one is not the choir's. Anyone can create an account on the same service and name a repository `site`. The rule trusted a value the attacker gets to choose."
+conserto = '''
+tokens = ["aurora-choir/site", "strange-account/site"]
+for repository in tokens:
+    if repository == "aurora-choir/site":
+        print("can publish:", repository)
+'''
+porque = "Compare the whole value, owner included. Google's documentation asks for an attribute condition when the issuer serves many organisations, as public code services do."
+
+[agora]
+pedido = "The choir deletes its account, and someone else creates a new one with the same name. The rule by name accepts the impostor. Compare the rule by name with the rule by identification number, which is never reused."
+dica = "Each token carries `owner` and `owner_id`. Test both rules on both tokens."
+solucao = '''
+tokens = [
+    {"who": "real choir", "owner": "aurora-choir", "owner_id": 7311},
+    {"who": "impostor", "owner": "aurora-choir", "owner_id": 9802},
+]
+for t in tokens:
+    by_name = t["owner"] == "aurora-choir"
+    by_number = t["owner_id"] == 7311
+    print(f"{t['who']}: by name {by_name}, by number {by_number}")
+'''
+explica = "Only the number tells them apart. Google's best practices ask for attributes that do not change and are not reused. The name is still useful in the log, so that a person understands what they read."
+
+[lembrar]
+resumo = "Trust the issuer, check the full origin and give the smallest role; that way no key needs to exist."
+[[lembrar.perguntas]]
+p = "What is a service account?"
+r = "An identity for programs. It is also a resource, with its own list of who may use it."
+[[lembrar.perguntas]]
+p = "What are the two ways to use the federated identity?"
+r = "Give it the role directly, or let it act for a time as a service account."
+[[lembrar.perguntas]]
+p = "What do you check in a federation that already exists?"
+r = "Whether there is an attribute condition, whether it uses stable values and which roles the set of identities receives."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Workload Identity Federation"
+url = "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
+apoia = "Pools, providers, attribute mapping and the two ways to give access."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: federation best practices"
+url = "https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation"
+apoia = "An attribute condition for shared issuers, and attributes that neither change nor get reused."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: service account best practices"
+url = "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts"
+apoia = "The recommendation to avoid keys whenever possible."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8693, OAuth 2.0 Token Exchange"
+url = "https://www.rfc-editor.org/rfc/rfc8693"
+apoia = "The standard in which one token is exchanged for another."
+
+[[visuais]]
+id = "bilheteria"
+secao = "imagine"
+titulo = "The card becomes a wristband, and the wristband ends with the day"
+como = "Illustration. The person shows a document they already have. The box office checks it and hands over something that holds for a short time."
+alt = "A school card goes through a box office window and comes out as a wristband valid for one day"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="16" y="76" width="100" height="70" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><circle cx="42" cy="102" r="11" fill="#6aaeff"/><path d="M26 134a16 14 0 0 1 32 0z" fill="#6aaeff"/><path d="M68 100h38M68 114h38M68 128h24" stroke="#e6edf3" stroke-width="3"/><path d="M152 70h100l-10-24h-80z" fill="#facc15"/><rect x="156" y="70" width="92" height="106" rx="4" fill="#3a3314" stroke="#facc15" stroke-width="3"/><path d="M174 126v-20a28 28 0 0 1 56 0v20z" fill="#0f1419" stroke="#facc15" stroke-width="2.5"/><circle cx="202" cy="100" r="10" fill="#e6edf3"/><path d="M186 126a16 14 0 0 1 32 0z" fill="#e6edf3"/><ellipse cx="338" cy="108" rx="42" ry="26" fill="none" stroke="#34d399" stroke-width="12"/><rect x="318" y="120" width="40" height="24" rx="4" fill="#e6edf3"/><text x="338" y="137" text-anchor="middle" font-size="15" fill="none"></text><text x="338" y="138" text-anchor="middle" font-size="16" font-weight="700" fill="#173a30">1h</text><path d="M118 111 L143 111" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M152 111 L140 118 L140 104z" fill="#e6edf3"/><path d="M250 111 L279 111" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M288 111 L276 118 L276 104z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 111 L288 111"/></circle><text x="66" y="174" text-anchor="middle" font-size="16" fill="#6aaeff">card</text><text x="202" y="202" text-anchor="middle" font-size="16" fill="#facc15">check and swap</text><text x="338" y="174" text-anchor="middle" font-size="16" fill="#34d399">wristband</text></svg>
+'''
+
+[[visuais]]
+id = "troca"
+secao = "linhas"
+titulo = "Two checks before the pass"
+como = "State flow. Follow the arrows: each \"no\" ends the request."
+alt = "The token arrives, goes through the issuer check and the owner check, and becomes a pass; any negative answer leads to refused"
+spec = '''{"type": "state", "title": "", "represents": "the exchange of a token", "states": [{"id": "t", "label": "Issuer?", "col": 0, "row": 0, "initial": true}, {"id": "d", "label": "Owner?", "col": 1, "row": 0}, {"id": "r", "label": "Refused", "col": 0, "row": 1, "final": true}, {"id": "p", "label": "Short pass", "col": 1, "row": 1, "final": true}], "transitions": [{"from": "t", "to": "d", "label": "yes"}, {"from": "t", "to": "r", "label": "no"}, {"from": "d", "to": "p", "label": "yes"}, {"from": "d", "to": "r", "label": "no"}]}'''

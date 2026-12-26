@@ -1,0 +1,168 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No modo sob demanda do BigQuery, você paga pelas colunas e partições que a consulta abre. Mostrar poucas linhas não deixa a leitura menor."
+imagine = """
+O arquivo de uma escola tem uma gaveta por ano. Em cada gaveta, há uma pasta para notas, uma para faltas e uma bem grossa para redações. Quem pergunta "quantas faltas em 2025?" abre uma gaveta e uma pasta.
+
+Quem pede "traga tudo, mas me mostre só dez folhas" faz alguém carregar o arquivo inteiro até a mesa. O trabalho foi feito, mesmo que só dez folhas sejam lidas.
+"""
+
+[preveja]
+intro = "Um modelo da estimativa de leitura. A tabela tem uma partição por dia e 1 milhão de linhas em cada uma. As larguras seguem a documentação: número inteiro, data e número com fração ocupam 8 bytes; um texto ocupa 2 mais o tamanho dele, aqui 84."
+codigo = '''
+largura = {"id": 8, "dia": 8, "valor": 8, "descricao": 84}
+linhas_por_dia = 1_000_000
+
+def estimar(colunas, dias):
+    bytes_lidos = sum(largura[c] for c in colunas) * linhas_por_dia * dias
+    return f"{bytes_lidos / 1024**3:.2f} GiB"
+
+print("todas as colunas, o ano:", estimar(largura, 365))
+print("duas colunas, o ano:", estimar(["dia", "valor"], 365))
+print("duas colunas, sete dias:", estimar(["dia", "valor"], 7))
+'''
+pergunta = "A primeira consulta lê 36,71 GiB. Pedir só `dia` e `valor`, no ano inteiro, lê perto de 18 GiB, de 5 GiB ou de 0,1 GiB?"
+resposta = "Perto de 5 GiB: 5,44. São duas colunas de quatro, mas a descrição sozinha pesa 84 dos 108 bytes de cada linha. Escolher as colunas cortou a leitura em quase sete vezes; escolher os dias dividiu o que restou por 52."
+
+[rodar]
+intro = "Compare as três medidas. Entre a primeira e a segunda muda a coluna; entre a segunda e a terceira muda a partição."
+
+[[linhas]]
+n = 1
+faz = "Diz quantos bytes cada coluna ocupa por linha."
+porque = "Cada coluna é guardada à parte, por isso dá para ler só algumas."
+[[linhas]]
+n = 2
+faz = "Define o tamanho de uma partição."
+porque = "Aqui todos os dias são iguais, para a conta caber na cabeça."
+[[linhas]]
+n = 4
+faz = "Recebe as colunas e o número de dias."
+porque = "São as duas escolhas que você controla no SQL."
+[[linhas]]
+n = 5
+faz = "Multiplica larguras, linhas e dias."
+porque = "Nenhuma parte da conta pergunta quantas linhas vão aparecer na tela."
+[[linhas]]
+n = 6
+faz = "Converte para GiB."
+porque = "A cobrança usa múltiplos de 1.024."
+[[linhas]]
+n = 8
+faz = "Estima a tabela inteira."
+porque = "É o que um `SELECT *` sem filtro abre."
+[[linhas]]
+n = 9
+faz = "Estima duas colunas no ano todo."
+porque = "Deixar a coluna larga de fora é o maior ganho aqui."
+[[linhas]]
+n = 10
+faz = "Estima duas colunas em sete dias."
+porque = "O filtro na coluna de partição deixa 358 gavetas fechadas."
+
+[arquitetura]
+decisao = "Uma transportadora fictícia guarda entregas por três anos, e quase toda pergunta cita um período e uma filial. Ela particionou por dia da entrega e agrupou por filial, com um filtro de data obrigatório. O preço é recriar a tabela, porque a partição é definida na criação."
+validade = "Reveja se as perguntas mudarem de coluna, por exemplo do dia da entrega para o dia do pedido. Reveja se cada dia tiver pouco dado: partição por mês pode servir melhor. O limite é de 10.000 partições por tabela (lido em 26/12/2026), cerca de 27 anos de dias."
+[[arquitetura.opcoes]]
+nome = "Partição por dia e agrupamento por filial"
+ganha = "Estimativa antes de rodar e menos blocos lidos por filial."
+custa = "Recriar a tabela e ensinar o filtro."
+motivo = "Escolhida: as perguntas usam mesmo as duas colunas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só agrupamento"
+ganha = "Nada de partição para planejar."
+custa = "A estimativa antes de rodar é um limite superior, não o valor exato."
+motivo = "Recusada: a equipe quer barrar consultas caras antes de começarem."
+[[arquitetura.opcoes]]
+nome = "Uma tabela por dia"
+ganha = "Cada consulta escolhe o arquivo."
+custa = "Mil tabelas com permissões e esquemas para manter iguais."
+motivo = "Recusada: a partição faz isso dentro de uma tabela."
+
+[quebre]
+intro = "Para gastar pouco, alguém pede todas as colunas, mas põe `LIMIT 10` no fim."
+codigo = '''
+largura = {"id": 8, "dia": 8, "valor": 8, "descricao": 84}
+def estimar(colunas, dias, limite=None):
+    return sum(largura[c] for c in colunas) * 1_000_000 * dias / 1024**3
+print(f"sem LIMIT: {estimar(largura, 365):.2f} GiB")
+print(f"com LIMIT 10: {estimar(largura, 365, limite=10):.2f} GiB")
+'''
+ler = "Os dois números são iguais. O parâmetro `limite` entra na função e ninguém o usa, e é isso que acontece na cobrança de uma tabela sem agrupamento: a leitura vem antes do corte."
+conserto = '''
+largura = {"id": 8, "dia": 8, "valor": 8, "descricao": 84}
+def estimar(colunas, dias):
+    return sum(largura[c] for c in colunas) * 1_000_000 * dias / 1024**3
+print(f"tudo: {estimar(largura, 365):.2f} GiB")
+print(f"duas colunas, um dia: {estimar(['dia', 'valor'], 1):.3f} GiB")
+'''
+porque = "Escolha colunas e partição. Para dar uma olhada na tabela, use a visualização prévia, que é gratuita. Antes de rodar, peça a estimativa com um `dry run`, e defina um máximo de bytes cobrados: se a estimativa passar, a consulta falha sem custo."
+
+[agora]
+pedido = "Veja o que o **agrupamento** (clustering) faz. Doze pedidos de três lojas estão em blocos de quatro. Conte quantos blocos podem conter a loja `B`, com os dados na ordem de chegada e depois ordenados por loja."
+dica = "Um bloco pode ser pulado quando `B` está fora do intervalo entre o menor e o maior valor dele."
+solucao = '''
+def abertos(linhas, loja):
+    blocos = [linhas[i:i + 4] for i in range(0, len(linhas), 4)]
+    return sum(min(b) <= loja <= max(b) for b in blocos)
+
+chegada = list("ABCACBACBBAC")
+print("ordem de chegada:", abertos(chegada, "B"), "de 3 blocos")
+print("agrupado por loja:", abertos(sorted(chegada), "B"), "de 3 blocos")
+'''
+explica = "Na ordem de chegada, todo bloco vai de A a C, e nenhum pode ser pulado. Ordenado, só o bloco do meio interessa. O BigQuery faz essa poda sozinho quando a consulta filtra pela coluna agrupada. Como a poda depende dos blocos, a estimativa antes de rodar é um limite superior."
+
+[lembrar]
+resumo = "Colunas e partições fazem a conta; o `LIMIT` só encurta o que aparece na tela."
+[[lembrar.perguntas]]
+p = "Quantas colunas podem particionar uma tabela? E agrupar?"
+r = "Uma particiona. Até quatro agrupam, e a ordem delas importa."
+[[lembrar.perguntas]]
+p = "Partição ajuda quem paga por slots?"
+r = "Ajuda no tempo e na fila. A fatura segue a capacidade contratada, e não os bytes lidos."
+[[lembrar.perguntas]]
+p = "Como você evita uma consulta que custa caro demais?"
+r = "Estimativa antes de rodar, máximo de bytes cobrados, cota diária por projeto ou pessoa e filtro de partição obrigatório."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik e outros (2010), Dremel: interactive analysis of web-scale datasets"
+url = "https://doi.org/10.14778/1920841.1920886"
+apoia = "O armazenamento por colunas do sistema que deu origem ao BigQuery. DOI 10.14778/1920841.1920886."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: estimar e controlar custos"
+url = "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+apoia = "O `dry run`, o máximo de bytes cobrados, as cotas e o efeito do `LIMIT`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: tabelas particionadas"
+url = "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+apoia = "Uma coluna de partição, a estimativa antes de rodar e o limite de 10.000 partições."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: tabelas agrupadas"
+url = "https://docs.cloud.google.com/bigquery/docs/clustered-tables"
+apoia = "Até quatro colunas, a poda de blocos e a estimativa menos exata."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "Uma gaveta e uma pasta respondem à pergunta"
+como = "Ilustração. Cada gaveta é uma partição e cada pasta, uma coluna. Só a parte amarela foi aberta."
+alt = "Um arquivo com três gavetas de anos; a gaveta de 2025 está aberta e nela só a pasta de faltas está destacada, ao lado de uma pasta grossa de redações"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="140" height="58" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="90" y="59" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">2024</text><rect x="20" y="164" width="140" height="58" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="90" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">2026</text><path d="M20 94h140v58h-140z" fill="#3a3314" stroke="#facc15" stroke-width="3"/><path d="M160 94l40-26v136l-40-52z" fill="#3a3314" stroke="#facc15" stroke-width="3"/><text x="90" y="130" text-anchor="middle" font-size="20" font-weight="700" fill="#facc15">2025</text><rect x="212" y="48" width="168" height="38" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="296" y="73" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">notas</text><rect x="212" y="96" width="168" height="38" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="296" y="121" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">faltas</text><rect x="212" y="144" width="168" height="80" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="296" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">redações</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 116 L206 115"/></circle></svg>
+'''
+
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "Cada escolha encolhe a leitura"
+como = "Gráfico de colunas, em GiB. Primeiro saem as colunas largas; depois, os dias que a pergunta não cita."
+alt = "Colunas com 36,7 GiB para tudo, 5,4 GiB para duas colunas e 0,1 GiB para duas colunas em sete dias"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "GiB lidos", "x": ["Tudo", "Duas colunas", "E sete dias"], "series": [{"name": "GiB", "values": [36.7, 5.4, 0.1]}]}'''

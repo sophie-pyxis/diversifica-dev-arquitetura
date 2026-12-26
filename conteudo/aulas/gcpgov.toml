@@ -1,0 +1,179 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Na camada semântica, a medida é escrita uma vez e cada painel gera a consulta a partir dela. O catálogo diz que ela existe, de quem é e onde encontrar."
+imagine = """
+Em um ateliê de costura, cada pessoa tinha a própria fita métrica, e algumas estavam esticadas pelo uso. A mesma manga saía com três tamanhos. A solução foi uma régua presa à mesa, com o nome de quem confere.
+
+E um caderno na entrada diz qual régua usar para cada peça. Sem o caderno, quem chega novo compra outra fita. Sem a régua, o caderno aponta para o nada.
+"""
+
+[preveja]
+intro = "O DuckDB faz o papel do banco, e um dicionário faz o papel do modelo. No Google Cloud, o Looker guarda esse modelo em arquivos **LookML**, com revisão em Git. O catálogo se chama **Knowledge Catalog** desde 10/04/2026; antes era Dataplex Universal Catalog, e as APIs mantiveram o nome antigo."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE vendas (regiao TEXT, bruto INT, devolvido INT)")
+duckdb.sql("INSERT INTO vendas VALUES ('sul', 100, 10), ('sul', 50, 0), ('norte', 80, 30)")
+modelo = {"receita_liquida": "sum(bruto - devolvido)"}
+
+def consultar(medida, por=None):
+    colunas = f"{por}, {modelo[medida]}" if por else modelo[medida]
+    fim = f" GROUP BY {por} ORDER BY {por}" if por else ""
+    return duckdb.sql(f"SELECT {colunas} FROM vendas{fim}").fetchall()
+
+print("painel da diretoria:", consultar("receita_liquida"))
+print("painel das regiões:", consultar("receita_liquida", por="regiao"))
+'''
+pergunta = "A diretoria vê 190. A soma das regiões no segundo painel dá 190, 230 ou depende de quem montou?"
+resposta = "Dá 190: 50 do norte e 140 do sul. Os dois painéis usam a mesma linha do modelo. Muda o recorte, e a definição continua uma só."
+
+[rodar]
+intro = "Repare que nenhum painel escreveu a fórmula. Cada um disse a medida e o recorte."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele roda aqui dentro, sem servidor."
+[[linhas]]
+n = 3
+faz = "Cria a tabela de vendas."
+porque = "Bruto e devolvido ficam separados, e aí nasce a dúvida do que é receita."
+[[linhas]]
+n = 4
+faz = "Grava três vendas."
+porque = "Uma delas teve uma devolução grande."
+[[linhas]]
+n = 5
+faz = "Escreve a medida uma vez."
+porque = "Esta é a linha que precisa de dono e de revisão."
+[[linhas]]
+n = 7
+faz = "Recebe a medida e um recorte opcional."
+porque = "Quem pede não precisa saber a fórmula."
+[[linhas]]
+n = 8
+faz = "Monta as colunas da consulta."
+porque = "A fórmula entra pelo nome da medida."
+[[linhas]]
+n = 9
+faz = "Acrescenta o agrupamento quando há recorte."
+porque = "Ordenar deixa a resposta igual em toda execução."
+[[linhas]]
+n = 10
+faz = "Gera e roda o SQL."
+porque = "Os nomes vêm do modelo, e não de texto digitado por alguém de fora, que seria um risco de injeção."
+[[linhas]]
+n = 12
+faz = "Pede o total."
+porque = "É o número da diretoria."
+[[linhas]]
+n = 13
+faz = "Pede a mesma medida por região."
+porque = "O total e as partes combinam por construção."
+
+[arquitetura]
+decisao = "Uma rede de farmácias fictícia escolheu o modelo do Looker como fonte das 20 medidas mais usadas. Cada medida tem uma pessoa responsável, muda por revisão de código e aparece no catálogo com o nome, a definição e o prazo de atualização. O preço é que uma medida nova espera a revisão, em geral um ou dois dias."
+validade = "Reveja se boa parte das consultas não passar pelo Looker: nesse caso, a definição precisa descer para uma visão no BigQuery, que todas as ferramentas leem. Reveja também se outra ferramenta já tiver uma camada semântica. Duas fontes oficiais desfazem o ganho."
+[[arquitetura.opcoes]]
+nome = "Modelo em LookML, com dono"
+ganha = "Uma definição, histórico em Git e recorte livre."
+custa = "Quem consulta por fora do Looker não recebe a proteção."
+motivo = "Escolhida: nove em cada dez painéis já estão nele."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Visões prontas no BigQuery"
+ganha = "Qualquer ferramenta lê."
+custa = "Cada recorte novo pede outra visão."
+motivo = "Recusada para as medidas; continua útil para tabelas de base."
+[[arquitetura.opcoes]]
+nome = "Documento com as fórmulas"
+ganha = "Pronto em um dia."
+custa = "Nada obriga o painel a seguir o texto."
+motivo = "Recusada: já existia, e os números divergiam mesmo assim."
+
+[quebre]
+intro = "Duas equipes escrevem a própria \"receita\" em cada painel."
+codigo = '''
+vendas = [(100, 10), (50, 0), (80, 30)]
+painel_vendas = sum(bruto for bruto, devolvido in vendas)
+painel_financas = sum(bruto - devolvido for bruto, devolvido in vendas)
+print("receita em vendas:", painel_vendas)
+print("receita em finanças:", painel_financas)
+'''
+ler = "Aparecem 230 e 190 com o mesmo nome. As duas contas estão certas para o que cada equipe pensou. O defeito é o nome igual, e a reunião vai ser sobre qual número usar."
+conserto = '''
+vendas = [(100, 10), (50, 0), (80, 30)]
+modelo = {
+    "receita_bruta": lambda b, d: b,
+    "receita_liquida": lambda b, d: b - d,
+}
+for painel in ("vendas", "finanças"):
+    print(painel, sum(modelo["receita_liquida"](b, d) for b, d in vendas))
+'''
+porque = "O modelo dá dois nomes a duas ideias e um valor a cada nome. Os painéis escolhem o nome. Combinar o significado foi conversa entre pessoas; o código só impede que ela se perca."
+
+[agora]
+pedido = "Um catálogo só ajuda se estiver cuidado. Escreva um programa que ache medidas sem dono, sem definição ou com revisão vencida há mais de 180 dias."
+dica = "Junte os problemas de cada medida em uma lista e mostre só quem tem algum."
+solucao = '''
+catalogo = [
+    {"nome": "receita líquida", "dono": "Joana", "definicao": "bruto menos devolvido", "dias": 40},
+    {"nome": "cliente ativo", "dono": None, "definicao": "comprou em 90 dias", "dias": 200},
+    {"nome": "margem", "dono": "Caio", "definicao": "", "dias": 10},
+]
+for item in catalogo:
+    problemas = [campo for campo in ("dono", "definicao") if not item[campo]]
+    if item["dias"] > 180:
+        problemas.append("revisão vencida")
+    if problemas:
+        print(f"{item['nome']}: {', '.join(problemas)}")
+'''
+explica = "Duas das três medidas pedem cuidado. Descrições geradas por IA, que o catálogo oferece, ajudam a começar, mas não têm dono: uma pessoa precisa conferir e assinar. O limite de 180 dias é uma escolha da aula."
+
+[lembrar]
+resumo = "Uma medida, uma definição, uma pessoa responsável e um lugar para achá-la."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre o catálogo e a camada semântica?"
+r = "O catálogo descreve e ajuda a achar. A camada semântica calcula."
+[[lembrar.perguntas]]
+p = "O catálogo controla quem vê cada coluna?"
+r = "Não sozinho. No BigQuery, a proteção por coluna usa etiquetas de política, e a proteção por linha usa regras próprias."
+[[lembrar.perguntas]]
+p = "Como você mede se a camada semântica funciona?"
+r = "Pela parte dos painéis que usa o modelo e pelo número de medidas com o mesmo nome e valores diferentes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: introdução ao LookML"
+url = "https://docs.cloud.google.com/looker/docs/what-is-lookml"
+apoia = "Medidas escritas uma vez, SQL gerado a partir do modelo e projetos em Git."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Knowledge Catalog"
+url = "https://docs.cloud.google.com/dataplex/docs/introduction"
+apoia = "O novo nome desde 10 de abril de 2026 e o papel de juntar metadados técnicos e sentido de negócio."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy e outros (2016), Goods: Organizing Google's Datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "O catálogo que o Google construiu para achar e entender os próprios conjuntos de dados. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "Uma régua presa à mesa, um caderno que aponta para ela"
+como = "Ilustração. As fitas tortas foram aposentadas. O caderno diz qual régua usar e quem confere."
+alt = "Um caderno aberto com o nome da medida e da responsável aponta para uma régua amarela sobre a mesa; ao lado, duas fitas métricas enroladas estão riscadas"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 206h372" stroke="#8a5a35" stroke-width="10"/><rect x="172" y="160" width="204" height="38" rx="3" fill="#facc15"/><path d="M188 160v16M206 160v10M224 160v16M242 160v10M260 160v16M278 160v10M296 160v16M314 160v10M332 160v16M350 160v10" stroke="#1d2630" stroke-width="2.5"/><circle cx="180" cy="188" r="4" fill="#1d2630"/><circle cx="368" cy="188" r="4" fill="#1d2630"/><rect x="20" y="40" width="128" height="140" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M40 40v140" stroke="#d98686" stroke-width="2"/><g font-size="15" fill="#1d2630"><text x="48" y="74" font-weight="700">receita</text><text x="48" y="94" font-weight="700">líquida</text><text x="48" y="130">cuida:</text><text x="48" y="150">Joana</text></g><g fill="none" stroke="#94a3b8" stroke-width="7"><circle cx="230" cy="70" r="22"/><circle cx="312" cy="70" r="22"/></g><g stroke="#fb8b8b" stroke-width="4"><path d="M206 94l48-48M288 94l48-48"/></g><path d="M150 84 L176 84 L176 132 L224 132 L224 147" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M224 156 L217 144 L231 144z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 84 L176 84 L176 132 L224 132 L224 154"/></circle><text x="271" y="236" text-anchor="middle" font-size="16" fill="#facc15">uma medida só</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "O painel escolhe a medida; o modelo escreve a conta"
+como = "Árvore. Leia de cima para baixo: uma definição alimenta dois recortes."
+alt = "No topo, a tabela de vendas; abaixo, o modelo com receita líquida; dele saem o painel da diretoria com 190 e o painel das regiões com 50 e 140"
+spec = '''{"type": "tree", "title": "", "represents": "da tabela ao painel", "tipos": {"platform": "Dados", "control": "Definição única", "gold": "Painel"}, "nodes": [{"id": "t", "label": "vendas", "kind": "platform"}, {"id": "m", "label": "receita líquida", "parent": "t", "kind": "control"}, {"id": "a", "label": "diretoria: 190", "parent": "m", "kind": "gold"}, {"id": "b", "label": "regiões: 50 + 140", "parent": "m", "kind": "gold"}]}'''

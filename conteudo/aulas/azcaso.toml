@@ -1,0 +1,194 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Trocar o nome do serviço resolve uma parte da mudança entre AWS e Azure. A outra parte muda o desenho, e é ela que precisa de tempo."
+imagine = """
+Um coral ensaia uma música escrita para vozes graves e precisa cantá-la com vozes agudas. Boa parte se resolve subindo tudo para outro tom. Mas há um trecho em que duas vozes se cruzam, e ali é preciso reescrever o arranjo.
+
+Quem só transpõe descobre o problema no palco. Quem lê a partitura antes marca os trechos que precisam de arranjo novo.
+"""
+
+[preveja]
+intro = "O mesmo sistema de reservas fictício, descrito pelo **comportamento** de cada peça e não pelo nome do produto. Os valores vêm da documentação das duas nuvens, lida em 26/12/2026."
+codigo = '''
+aws = {
+    "credencial do programa": "temporária",
+    "sub-rede": "uma zona",
+    "entrada interna": "fechada",
+    "regra do topo": "limita ações",
+}
+azure = {
+    "credencial do programa": "temporária",
+    "sub-rede": "a região",
+    "entrada interna": "aberta",
+    "regra do topo": "julga o recurso",
+}
+refazer = [tema for tema in aws if aws[tema] != azure[tema]]
+print(f"Redesenhar {len(refazer)} de {len(aws)}:", ", ".join(refazer))
+'''
+pergunta = "Quantos dos quatro temas pedem um desenho novo, e não só outro nome: 1, 3 ou 4?"
+resposta = "Três. A credencial temporária existe nas duas nuvens, com nomes diferentes. Nos outros temas, o comportamento padrão muda: copiar o desenho deixaria uma porta aberta ou uma zona sem cópia. Nenhuma das respostas é melhor; são pontos de partida diferentes."
+
+[rodar]
+intro = "Leia os dois dicionários lado a lado antes de olhar a saída. Marque você os temas que mudam."
+
+[[linhas]]
+n = 1
+faz = "Abre a descrição do sistema na AWS."
+porque = "Descrever comportamento obriga a sair do nome do produto."
+[[linhas]]
+n = 2
+faz = "O papel do IAM entrega credencial temporária."
+porque = "Nenhuma senha longa fica no código."
+[[linhas]]
+n = 3
+faz = "A sub-rede da AWS fica em uma zona."
+porque = "Escolher a sub-rede já escolhe a zona."
+[[linhas]]
+n = 4
+faz = "Um grupo de segurança novo não deixa ninguém entrar."
+porque = "Você abre o que precisa."
+[[linhas]]
+n = 5
+faz = "A SCP limita o que contas e papéis podem fazer."
+porque = "Ela age sobre a ação."
+[[linhas]]
+n = 7
+faz = "Abre a descrição no Azure."
+porque = "Os mesmos temas, para a comparação ser justa."
+[[linhas]]
+n = 8
+faz = "A identidade gerenciada também entrega token temporário."
+porque = "Aqui a tradução é só de nome."
+[[linhas]]
+n = 9
+faz = "A sub-rede do Azure cobre todas as zonas da região."
+porque = "A zona passa a ser escolhida em cada recurso."
+[[linhas]]
+n = 10
+faz = "As regras padrão do NSG permitem o tráfego de dentro da rede."
+porque = "Você fecha o que não quer."
+[[linhas]]
+n = 11
+faz = "O Azure Policy avalia o estado do recurso."
+porque = "Ele age sobre o resultado, seja quem for que criou."
+[[linhas]]
+n = 13
+faz = "Guarda os temas em que as respostas diferem."
+porque = "É a lista do trabalho de verdade."
+[[linhas]]
+n = 14
+faz = "Mostra quantos e quais."
+porque = "Um número ajuda a pedir prazo; os nomes ajudam a dividir o trabalho."
+
+[arquitetura]
+decisao = "Uma empresa de turismo fictícia tem o sistema de reservas na AWS e comprou outra, que vive no Azure. Ela decidiu deixar cada sistema onde está, ligar os dois por APIs e eventos e manter um documento único com os controles das duas nuvens. O preço é formar a equipe nas duas e pagar pelos dados que atravessam."
+validade = "Reveja em 12 meses ou antes, se a equipe não conseguir manter os controles em dia nas duas. Reveja também se o volume de dados entre elas crescer a ponto de pesar na fatura: aí juntar em uma só passa a ter um valor calculável."
+[[arquitetura.opcoes]]
+nome = "Cada sistema onde está, ligados por contrato"
+ganha = "Nenhuma migração arriscada no primeiro ano."
+custa = "Duas nuvens para vigiar, com dois jeitos de fazer rede e acesso."
+motivo = "Escolhida: os dois sistemas funcionam e a integração é pequena."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Migrar tudo para uma das duas"
+ganha = "Uma só forma de operar no fim."
+custa = "Meses de trabalho sem novidade para quem compra viagens."
+motivo = "Recusada agora: não há ganho medido que pague a mudança."
+[[arquitetura.opcoes]]
+nome = "Escrever tudo sem depender de nenhuma"
+ganha = "Mudar de nuvem ficaria mais barato no futuro."
+custa = "A equipe constrói e mantém o que já vem pronto."
+motivo = "Recusada: paga hoje por uma saída que talvez nunca aconteça."
+
+[quebre]
+intro = "A equipe copia o desenho da AWS: três sub-redes, com \"a\", \"b\" e \"c\" no nome, e uma máquina em cada. Depois diz que o sistema aguenta a queda de uma zona."
+codigo = '''
+maquinas = [
+    {"sub-rede": "app-a", "zona": None},
+    {"sub-rede": "app-b", "zona": None},
+    {"sub-rede": "app-c", "zona": None},
+]
+zonas = {m["zona"] for m in maquinas if m["zona"]}
+print("Zonas garantidas:", len(zonas))
+'''
+ler = "A saída é 0. No Azure, a letra no nome da sub-rede é só um texto: ela cobre a região inteira. Sem zona escolhida na máquina, ninguém garante que as três estejam separadas."
+conserto = '''
+maquinas = [
+    {"sub-rede": "app", "zona": "1"},
+    {"sub-rede": "app", "zona": "2"},
+    {"sub-rede": "app", "zona": "3"},
+]
+zonas = {m["zona"] for m in maquinas if m["zona"]}
+print("Zonas garantidas:", len(zonas))
+'''
+porque = "A separação agora está onde o Azure a lê: no recurso. E uma sub-rede só dá conta das três zonas. O teste que prova isso é desligar uma zona em um ensaio, não ler o nome da rede."
+
+[agora]
+pedido = "Uma lista de controles vale mais quando cada um tem prova nas duas nuvens. Calcule a cobertura de cada nuvem e diga o que falta."
+dica = "Guarde, para cada controle, o conjunto de nuvens com prova."
+solucao = '''
+controles = {
+    "sem senha no código": ["AWS", "Azure"],
+    "três zonas testadas": ["AWS"],
+    "banco sem acesso público": ["AWS", "Azure"],
+    "registro guardado à parte": ["Azure"],
+}
+for nuvem in ("AWS", "Azure"):
+    falta = [nome for nome, prova in controles.items() if nuvem not in prova]
+    print(f"{nuvem}: {len(controles) - len(falta)} de {len(controles)}, falta", ", ".join(falta))
+'''
+explica = "As duas têm 3 de 4, com faltas diferentes. É normal: cada nuvem facilita uma parte. O documento mostra a equipe onde trabalhar primeiro, sem dizer que uma nuvem é mais segura do que a outra."
+
+[lembrar]
+resumo = "Compare comportamentos padrão, e não nomes; onde eles diferem, refaça o desenho."
+[[lembrar.perguntas]]
+p = "Um serviço \"equivalente\" pode ser trocado sem teste?"
+r = "Não. Mesmo com a mesma função, mudam padrões, limites e modo de falhar."
+[[lembrar.perguntas]]
+p = "Ter o sistema em duas nuvens evita a dependência?"
+r = "Em geral, soma duas dependências e a camada que as une. Pode valer por outros motivos, como uma compra ou um cliente que exige."
+[[lembrar.perguntas]]
+p = "Como você organiza a tradução?"
+r = "Por pergunta: quem acessa, por onde passa, o que acontece se uma zona cai, quem vê o registro. O nome do produto vem por último."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: visão geral de redes virtuais"
+url = "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview"
+apoia = "A rede e as sub-redes atravessam as zonas da região."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: sub-redes da VPC"
+url = "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+apoia = "Cada sub-rede fica inteira em uma zona de disponibilidade."
+
+[[fontes]]
+tipo = "oficial"
+texto = "AWS: políticas de controle de serviço"
+url = "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+apoia = "A SCP limita as ações possíveis e não concede permissão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Opara-Martins, Sahandi e Tian (2016), Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective"
+url = "https://doi.org/10.1186/s13677-016-0054-z"
+apoia = "Estudo com organizações sobre a dependência de um fornecedor de nuvem e o que pesa em uma migração. DOI 10.1186/s13677-016-0054-z."
+
+[[visuais]]
+id = "partitura"
+secao = "imagine"
+titulo = "Uma parte só muda de tom; a outra pede arranjo novo"
+como = "Ilustração. As notas azuis foram transpostas. O trecho rosa, em destaque, precisou ser reescrito."
+alt = "Duas pautas musicais: a de cima com notas graves e a de baixo com as mesmas notas mais agudas; no trecho destacado, a melodia de baixo é diferente"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="222" y="32" width="112" height="196" rx="10" fill="#3d2738" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 5"/><g stroke="#94a3b8" stroke-width="1.6"><path d="M24 54h352M24 66h352M24 78h352M24 90h352M24 102h352"/><path d="M24 160h352M24 172h352M24 184h352M24 196h352M24 208h352"/></g><g fill="#6aaeff" stroke="#6aaeff" stroke-width="2.5"><ellipse cx="80" cy="102" rx="8" ry="6"/><path d="M87 101V66"/><ellipse cx="130" cy="96" rx="8" ry="6"/><path d="M137 95V60"/><ellipse cx="180" cy="90" rx="8" ry="6"/><path d="M187 89V54"/><ellipse cx="356" cy="102" rx="8" ry="6"/><path d="M363 101V66"/><ellipse cx="80" cy="184" rx="8" ry="6"/><path d="M87 183V148"/><ellipse cx="130" cy="178" rx="8" ry="6"/><path d="M137 177V142"/><ellipse cx="180" cy="172" rx="8" ry="6"/><path d="M187 171V136"/><ellipse cx="356" cy="184" rx="8" ry="6"/><path d="M363 183V148"/></g><g fill="#f472b6" stroke="#f472b6" stroke-width="2.5"><ellipse cx="248" cy="90" rx="8" ry="6"/><path d="M255 89V54"/><ellipse cx="300" cy="84" rx="8" ry="6"/><path d="M307 83V48"/><ellipse cx="246" cy="196" rx="8" ry="6"/><path d="M253 195V166"/><ellipse cx="278" cy="172" rx="8" ry="6"/><path d="M285 171V142"/><ellipse cx="310" cy="190" rx="8" ry="6"/><path d="M317 189V160"/></g><text x="24" y="34" text-anchor="start" font-size="16" fill="#e6edf3">AWS</text><text x="24" y="140" text-anchor="start" font-size="16" fill="#e6edf3">Azure</text><text x="278" y="250" text-anchor="middle" font-size="16" fill="#f472b6">arranjo novo</text><text x="110" y="250" text-anchor="middle" font-size="16" fill="#6aaeff">só outro tom</text></svg>
+'''
+
+[[visuais]]
+id = "sistema"
+secao = "linhas"
+titulo = "Mesmo caminho, costuras diferentes"
+como = "Matriz. Leia por linha: a pergunta, a peça da AWS e a do Azure. São parentes, não cópias."
+alt = "Matriz com quatro perguntas do sistema de reservas e as peças: IAM e identidade gerenciada, ALB e Application Gateway, Aurora e Azure SQL, SQS e Service Bus"
+spec = '''{"type": "matrix", "title": "", "represents": "as peças do sistema de reservas", "width": 640, "labelWidth": 190, "rows": ["Quem acessa?", "Qual programa atende?", "Onde fica a reserva?", "Onde espera o aviso?"], "cols": ["AWS", "Azure"], "cells": {"Quem acessa?|AWS": "papel do IAM", "Quem acessa?|Azure": "identidade gerenciada", "Qual programa atende?|AWS": "ALB", "Qual programa atende?|Azure": "App Gateway", "Onde fica a reserva?|AWS": "Aurora", "Onde fica a reserva?|Azure": "Azure SQL", "Onde espera o aviso?|AWS": "SQS", "Onde espera o aviso?|Azure": "Service Bus"}, "values": {"papel do IAM": "gold", "ALB": "gold", "Aurora": "gold", "SQS": "gold", "identidade gerenciada": "platform", "App Gateway": "platform", "Azure SQL": "platform", "Service Bus": "platform"}}'''

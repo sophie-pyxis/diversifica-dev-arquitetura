@@ -1,0 +1,153 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In BigQuery, storing and computing are separate accounts. Computing capacity is measured in slots, and more slots only help while there is work to share."
+imagine = """
+In a community laundry, the clothes are kept in lockers and the machines stand in the main room. You pay for the locker by the month and for the machines by use. Keeping more clothes uses no machine.
+
+With 40 baskets and 4 machines, there are 10 rounds. With 20 machines, there are 2. But the last towel needs a full wash, with one machine or with a hundred.
+"""
+
+[preveja]
+intro = "A model of a BigQuery query. Each stage splits into pieces, and a **slot** is the computing unit that does one piece at a time. The numbers of pieces are made up. The real service decides the split by itself and moves data between stages over a fast network, which the model does not show."
+codigo = '''
+from math import ceil
+
+stages = {"read": 40, "group": 8, "sort": 1}
+
+def rounds(slots):
+    return sum(ceil(pieces / slots) for pieces in stages.values())
+
+for slots in (4, 20, 100, 400):
+    print(f"{slots} slots: {rounds(slots)} rounds")
+'''
+pergunta = "From 4 to 20 slots, the query drops from 13 to 4 rounds. From 100 to 400, does it drop to one, stay at 3 or go up?"
+resposta = "It stays at 3. With 100 slots, each stage already finishes in one round, and the stages depend on each other. The other 300 would have nothing to do in this query."
+
+[rodar]
+intro = "Look at where the drop stops. That is the limit of the work that can be shared, not a limit of money."
+
+[[linhas]]
+n = 1
+faz = "Brings in the function that rounds up."
+porque = "Half a basket still takes a whole machine."
+[[linhas]]
+n = 3
+faz = "Describes the three stages and their pieces."
+porque = "Reading splits well; the final sort, here, does not split."
+[[linhas]]
+n = 5
+faz = "Defines the sum of rounds."
+porque = "Stored data does not appear in it: that is another layer and another bill."
+[[linhas]]
+n = 6
+faz = "Adds up the rounds of each stage."
+porque = "One stage waits for the one before, so it is a sum, not the largest value."
+[[linhas]]
+n = 8
+faz = "Tests four capacities."
+porque = "Only the number of slots changes; the query is the same."
+[[linhas]]
+n = 9
+faz = "Shows the result of each."
+porque = "The last comparison avoids paying for idle slots."
+
+[arquitetura]
+decisao = "A fictional cinema chain runs few queries during the day and a heavy close at night. It stayed on the **on-demand** model, which charges by data read, with a ceiling on bytes per query. The price is watching the bill every week, because a badly written query weighs at once."
+validade = "Review it when the TiB read per month pass the break-even point worked out in the exercise, with the price for your region. Review it too if you need priority between teams or recovery between regions, because that depends on the edition you buy."
+[[arquitetura.opcoes]]
+nome = "On-demand, with a ceiling"
+ganha = "A day with no queries costs nothing in computing."
+custa = "The bill follows the quality of the SQL."
+motivo = "Chosen: the volume read is far below break-even."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Slot reservation with autoscaling"
+ganha = "Predictable spending and priority between teams."
+custa = "Someone has to measure and adjust the reservation."
+motivo = "Refused for now: capacity would be idle almost all day."
+[[arquitetura.opcoes]]
+nome = "One-year or three-year commitment"
+ganha = "A discount on the slot price."
+custa = "You pay even when you do not use it."
+motivo = "Refused: there are not yet three months of measurements."
+
+[quebre]
+intro = "The price of a 50-slot reservation looked good, and the team bought it without measuring the day's work."
+codigo = '''
+slots = 50
+work = 3000
+hours = work / slots
+print(f"One day's work takes {hours:.0f} hours")
+'''
+ler = "One day of work takes 60 hours. The queue grows every day and never clears. The dashboard shows the slots 100% busy, which looks like efficiency and is a lack of capacity."
+conserto = '''
+from math import ceil
+
+work = 3000
+window = 8
+slots = ceil(work / window / 50) * 50
+print(f"Reservation: {slots} slots")
+print(f"One day's work takes {work / slots:.1f} hours")
+'''
+porque = "The sum starts from the measured work, in slot-hours, and from the deadline. Rounding to multiples of 50 follows the way capacity is sold. Only then compare the price."
+
+[agora]
+pedido = "Find the break-even point. On the pricing page read on 26 December 2026, with the values it shows by default, an on-demand query costs US$ 6.25 per TiB and an Enterprise edition slot costs US$ 0.06 per hour. How many TiB a month equal 100 slots running for 720 hours?"
+dica = "Work out the cost of the reservation and divide it by the price per TiB."
+solucao = '''
+reservation = 100 * 0.06 * 720
+break_even = reservation / 6.25
+print(f"Reservation: US$ {reservation:.0f}")
+print(f"Break-even: {break_even:.0f} TiB")
+for tib_read in (100, 1200):
+    print(tib_read, "TiB:", "on-demand" if tib_read < break_even else "reservation")
+'''
+explica = "The tie sits at 691 TiB a month. Below that, on-demand costs less. The sum has limits: it ignores the first free TiB of the month, autoscaling, discounts and storage, which is charged separately. And 100 slots must be able to handle the work. The price changes by region: check yours."
+
+[lembrar]
+resumo = "Storing and computing grow separately; measure the work before you choose how to pay for slots."
+[[lembrar.perguntas]]
+p = "What is a slot?"
+r = "A virtual computing unit that BigQuery uses to run parts of a query."
+[[lembrar.perguntas]]
+p = "What does separating storage from computing allow?"
+r = "Keeping a lot and querying little without leaving machines on, and growing one side without touching the other."
+[[lembrar.perguntas]]
+p = "Why does a small query not get faster with more slots?"
+r = "Because there are few pieces to share and stages that wait for each other."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik and others (2020), Dremel: a decade of interactive SQL analysis at web scale"
+url = "https://doi.org/10.14778/3415478.3415568"
+apoia = "A look back, ten years on, at the ideas of the system behind BigQuery, including separating storage from computing. DOI 10.14778/3415478.3415568."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: BigQuery slots"
+url = "https://docs.cloud.google.com/bigquery/docs/slots"
+apoia = "What a slot is and the two ways computing is charged."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: BigQuery pricing"
+url = "https://cloud.google.com/bigquery/pricing"
+apoia = "The prices per TiB and per slot-hour and the sale in multiples of 50, read on 26 December 2026."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "Lockers and machines are separate bills"
+como = "Illustration. On the left, what is kept. On the right, the machines you use when you need them."
+alt = "A wall of lockers joined by a belt to four washing machines; the lockers are marked store and the machines, compute"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><rect x="18" y="50" width="44" height="40" rx="4"/><rect x="66" y="50" width="44" height="40" rx="4"/><rect x="114" y="50" width="44" height="40" rx="4"/><rect x="18" y="94" width="44" height="40" rx="4"/><rect x="66" y="94" width="44" height="40" rx="4"/><rect x="114" y="94" width="44" height="40" rx="4"/><rect x="18" y="138" width="44" height="40" rx="4"/><rect x="66" y="138" width="44" height="40" rx="4"/><rect x="114" y="138" width="44" height="40" rx="4"/></g><g fill="#6aaeff"><circle cx="54" cy="70" r="3"/><circle cx="102" cy="70" r="3"/><circle cx="150" cy="70" r="3"/><circle cx="54" cy="114" r="3"/><circle cx="102" cy="114" r="3"/><circle cx="150" cy="114" r="3"/><circle cx="54" cy="158" r="3"/><circle cx="102" cy="158" r="3"/><circle cx="150" cy="158" r="3"/></g><g fill="#173a30" stroke="#34d399" stroke-width="2.5"><rect x="244" y="50" width="62" height="60" rx="6"/><rect x="318" y="50" width="62" height="60" rx="6"/><rect x="244" y="118" width="62" height="60" rx="6"/><rect x="318" y="118" width="62" height="60" rx="6"/></g><g fill="#0f1419" stroke="#34d399" stroke-width="3"><circle cx="275" cy="84" r="17"/><circle cx="349" cy="84" r="17"/><circle cx="275" cy="152" r="17"/><circle cx="349" cy="152" r="17"/></g><path d="M166 114 L227 114" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M236 114 L224 121 L224 107z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M166 114 L234 114"/></circle><text x="88" y="206" text-anchor="middle" font-size="16" fill="#6aaeff">store</text><text x="312" y="206" text-anchor="middle" font-size="16" fill="#34d399">compute (slots)</text><text x="201" y="100" text-anchor="middle" font-size="15" fill="#facc15">reads</text></svg>
+'''
+
+[[visuais]]
+id = "queda"
+secao = "rodar"
+titulo = "Past a certain point, an extra slot stands idle"
+como = "Column chart. The height is the number of rounds for the same query."
+alt = "Columns with 13 rounds for 4 slots, 4 for 20, 3 for 100 and 3 for 400"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "rounds of the same query", "x": ["4 slots", "20 slots", "100 slots", "400 slots"], "series": [{"name": "Rounds", "values": [13, 4, 3, 3]}]}'''

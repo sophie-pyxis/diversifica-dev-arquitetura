@@ -1,0 +1,197 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Front Door, Application Gateway, API Management e Load Balancer respondem a perguntas diferentes. Escolha a porta pela pergunta que o sistema tem."
+imagine = """
+Quem vai ao teatro passa por várias pessoas. O site da companhia mostra em qual cidade há sessão hoje. A bilheteria confere se a pessoa tem ingresso e quantas vezes ela já entrou. No saguão, alguém aponta: plateia à esquerda, balcão à direita. Por fim, a lanterninha acha uma poltrona vaga.
+
+Um teatro de bairro, com uma sala só, não precisa de todas essas pessoas. Pagar por todas deixaria a fila mais lenta.
+"""
+
+[preveja]
+intro = "Quatro perguntas, quatro serviços: em qual região? quem pode chamar, e quanto? qual endereço vai para qual programa? qual máquina recebe esta conexão? O modelo é uma primeira triagem, não uma regra oficial."
+codigo = '''
+def portas(sistema):
+    escolha = []
+    if sistema["http"] and sistema["regioes"] > 1:
+        escolha.append("Front Door")
+    if sistema["parceiros"]:
+        escolha.append("API Management")
+    if sistema["http"] and sistema["rotas"] > 1:
+        escolha.append("Application Gateway")
+    if not sistema["http"]:
+        escolha.append("Load Balancer")
+    return " + ".join(escolha)
+
+print("loja:", portas({"http": True, "regioes": 2, "parceiros": True, "rotas": 3}))
+print("folha:", portas({"http": True, "regioes": 1, "parceiros": False, "rotas": 2}))
+print("sensores:", portas({"http": False, "regioes": 1, "parceiros": False, "rotas": 0}))
+'''
+pergunta = "A folha de pagamento é um site interno, em uma região, com dois caminhos: `/holerite` e `/ferias`. Ela precisa de uma, duas ou três portas?"
+resposta = "Uma: o Application Gateway, que lê o caminho e escolhe o programa certo dentro da região. Não há outra região para escolher nem parceiro externo para controlar. As duas peças a mais só trariam custo e pontos de falha."
+
+[rodar]
+intro = "Leia as três linhas da saída e, para cada porta que apareceu, diga em voz alta a pergunta que ela responde."
+
+[[linhas]]
+n = 1
+faz = "Recebe a descrição de um sistema."
+porque = "A escolha parte do sistema, não do catálogo de produtos."
+[[linhas]]
+n = 2
+faz = "Começa sem nenhuma porta."
+porque = "Cada peça precisa de um motivo para entrar."
+[[linhas]]
+n = 3
+faz = "Pergunta se é web e se está em mais de uma região."
+porque = "Escolher região é trabalho de um serviço global."
+[[linhas]]
+n = 4
+faz = "Acrescenta o Front Door."
+porque = "Ele recebe a pessoa perto dela e leva o pedido à região disponível."
+[[linhas]]
+n = 5
+faz = "Pergunta se parceiros de fora chamam as suas APIs."
+porque = "Aí aparecem contrato, cota e identificação de quem chama."
+[[linhas]]
+n = 6
+faz = "Acrescenta o API Management."
+porque = "O trabalho principal dele é governar APIs, e não dividir carga."
+[[linhas]]
+n = 7
+faz = "Pergunta se há mais de um caminho dentro da região."
+porque = "`/holerite` e `/ferias` podem ser programas separados."
+[[linhas]]
+n = 8
+faz = "Acrescenta o Application Gateway."
+porque = "Ele entende HTTP e decide pelo endereço pedido."
+[[linhas]]
+n = 9
+faz = "Pergunta se o tráfego não é HTTP."
+porque = "Sensores podem falar direto em TCP ou UDP."
+[[linhas]]
+n = 10
+faz = "Acrescenta o Load Balancer."
+porque = "Ele divide conexões sem olhar o conteúdo."
+[[linhas]]
+n = 11
+faz = "Junta os nomes em um texto."
+porque = "A ordem é a do caminho do pedido."
+[[linhas]]
+n = 13
+faz = "Testa uma loja em duas regiões, com parceiros."
+porque = "É o caso em que as três portas de HTTP têm motivo."
+[[linhas]]
+n = 14
+faz = "Testa a folha interna."
+porque = "Um caso pequeno mostra se o desenho não cresce à toa."
+[[linhas]]
+n = 15
+faz = "Testa sensores que não usam HTTP."
+porque = "Sem HTTP, regra por endereço de página não existe."
+
+[arquitetura]
+decisao = "Uma rede de teatros fictícia vende ingressos no site e por aplicativos de parceiros, em duas regiões. Ela escolheu Front Door com proteção de borda, API Management só para os parceiros e Application Gateway em cada região. O preço são três configurações para versionar e um limite de tempo para combinar em cada salto."
+validade = "Reveja se a venda ficar em uma região só, porque o Front Door passa a valer pelo cache e pela proteção, e isso pede uma conta nova. Reveja se os parceiros saírem: sem eles, o API Management perde a razão de estar no caminho."
+[[arquitetura.opcoes]]
+nome = "Uma porta por pergunta"
+ganha = "Cada regra fica onde faz sentido e tem dono."
+custa = "Três peças para operar e observar."
+motivo = "Escolhida: há duas regiões, parceiros e vários caminhos."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "API Management para tudo"
+ganha = "Uma configuração só."
+custa = "Páginas e imagens passariam por uma peça feita para APIs."
+motivo = "Recusada: o site não precisa de cota nem de contrato."
+[[arquitetura.opcoes]]
+nome = "Load Balancer direto na internet"
+ganha = "Menos camadas e menos espera."
+custa = "Sem leitura de HTTP, sem regra por endereço e sem proteção web."
+motivo = "Recusada: a venda de ingressos atrai ataques na camada da aplicação."
+
+[quebre]
+intro = "A proteção web, o **WAF**, foi ligada em modo de detecção \"por uma semana\". Passaram-se meses. Veja o que ela faz com um ataque."
+codigo = '''
+modo = "detecção"
+pedidos = [("/ingressos?id=7", False), ("/ingressos?id=7 OR 1=1", True)]
+for pedido, ataque in pedidos:
+    barrado = ataque and modo == "prevenção"
+    print("403" if barrado else "200", "registrado" if ataque else "", pedido)
+'''
+ler = "O ataque foi reconhecido e registrado, e mesmo assim recebeu 200: chegou ao programa. O painel mostra o WAF como ativo, e por isso ninguém desconfia."
+conserto = '''
+modo = "prevenção"
+pedidos = [("/ingressos?id=7", False), ("/ingressos?id=7 OR 1=1", True)]
+for pedido, ataque in pedidos:
+    barrado = ataque and modo == "prevenção"
+    print("403" if barrado else "200", "registrado" if ataque else "", pedido)
+'''
+porque = "O modo de detecção tem uso: a Microsoft sugere começar por ele, por pouco tempo, para achar pedidos legítimos que seriam barrados. O erro é não marcar a data de sair. E o WAF não substitui a consulta com parâmetros no programa."
+
+[agora]
+pedido = "Simule a cota de um parceiro no API Management: três chamadas por minuto. A quarta no mesmo minuto recebe 429; no minuto seguinte, a contagem recomeça."
+dica = "Use um dicionário com a chave `(parceiro, minuto)`."
+solucao = '''
+LIMITE = 3
+contagem = {}
+chamadas = [("aurora", 0), ("aurora", 0), ("aurora", 0), ("aurora", 0), ("lua", 0), ("aurora", 1)]
+for quem, minuto in chamadas:
+    chave = (quem, minuto)
+    contagem[chave] = contagem.get(chave, 0) + 1
+    print(minuto, quem, 200 if contagem[chave] <= LIMITE else 429)
+'''
+explica = "Só `aurora` foi barrada, e só no minuto 0. O outro parceiro não sentiu nada. Uma cota por parceiro impede que um deles gaste a capacidade de todos. O serviço real conta de outras formas também, e a contagem exata entre várias cópias do portão é mais difícil do que aqui."
+
+[lembrar]
+resumo = "Cada porta no caminho precisa responder a uma pergunta que o sistema tem mesmo."
+[[lembrar.perguntas]]
+p = "O API Management é um balanceador de carga?"
+r = "Ele consegue dividir chamadas entre cópias de uma API, mas o trabalho principal é publicar, proteger e medir APIs."
+[[lembrar.perguntas]]
+p = "Quando o Front Door sozinho não chega?"
+r = "Quando é preciso escolher, dentro da região, entre programas que ficam em rede privada. O Application Gateway faz essa parte."
+[[lembrar.perguntas]]
+p = "Quais são os pares na AWS?"
+r = "CloudFront lembra o Front Door, o ALB lembra o Application Gateway, o API Gateway lembra o API Management e o NLB lembra o Load Balancer. São parentes, não cópias."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: opções de balanceamento"
+url = "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview"
+apoia = "A divisão entre global e regional, e entre HTTP e outros protocolos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: WAF no Application Gateway"
+url = "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview"
+apoia = "O que cada modo faz e a sugestão de usar a detecção por pouco tempo."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Patel e outros (2013), Ananta: cloud scale load balancing"
+url = "https://doi.org/10.1145/2486001.2486026"
+apoia = "O balanceador de camada 4 construído para a nuvem da Microsoft. DOI 10.1145/2486001.2486026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nygren, Sitaraman e Sun (2010), The Akamai network"
+url = "https://doi.org/10.1145/1842733.1842736"
+apoia = "Por que receber a pessoa perto dela melhora a entrega pela internet. DOI 10.1145/1842733.1842736."
+
+[[visuais]]
+id = "perguntas"
+secao = "rodar"
+titulo = "Cada camada responde a uma pergunta"
+como = "Escada de portas. Leia de cima para baixo, o caminho de um pedido da loja."
+alt = "Quatro faixas empilhadas ligadas por setas: Front Door pergunta em qual região, API Management pergunta quem pode chamar, Application Gateway pergunta qual programa, e por fim o programa responde"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><rect x="40" y="14" width="320" height="56" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="200" y="39" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Front Door</text><text x="200" y="59" text-anchor="middle" font-size="15" fill="#c3cfdc">Em qual região?</text><rect x="40" y="92" width="320" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="200" y="117" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">API Management</text><text x="200" y="137" text-anchor="middle" font-size="15" fill="#c3cfdc">Quem chama, e quanto?</text><rect x="40" y="170" width="320" height="56" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="195" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Application Gateway</text><text x="200" y="215" text-anchor="middle" font-size="15" fill="#c3cfdc">Qual programa atende?</text><rect x="110" y="248" width="180" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="200" y="280" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Programa</text><path d="M200 70 L200 83" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 92 L193 80 L207 80z" fill="#e6edf3"/><path d="M200 148 L200 161" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 170 L193 158 L207 158z" fill="#e6edf3"/><path d="M200 226 L200 239" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 248 L193 236 L207 236z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 14 L200 250"/></circle></svg>
+'''
+
+[[visuais]]
+id = "cota"
+secao = "agora"
+titulo = "A quarta chamada do minuto é recusada"
+como = "Gráfico de colunas. O limite é de três chamadas aceitas por minuto."
+alt = "Colunas com chamadas aceitas e recusadas da parceira aurora: no minuto 0, três aceitas e uma recusada; no minuto 1, uma aceita e nenhuma recusada"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "chamadas da parceira aurora", "x": ["Minuto 0", "Minuto 1"], "series": [{"name": "Aceitas", "values": [3, 1]}, {"name": "Recusadas", "values": [1, 0]}]}'''

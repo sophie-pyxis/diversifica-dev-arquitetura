@@ -1,0 +1,179 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In the semantic layer, a measure is written once and each dashboard generates its query from it. The catalogue says that it exists, who owns it and where to find it."
+imagine = """
+In a sewing workshop, each person had their own tape measure, and some had stretched with use. The same sleeve came out in three sizes. The answer was a ruler fixed to the table, with the name of the person who checks it.
+
+And a notebook at the entrance says which ruler to use for each piece. Without the notebook, a newcomer buys another tape. Without the ruler, the notebook points to nothing.
+"""
+
+[preveja]
+intro = "DuckDB plays the part of the database, and a dictionary plays the part of the model. In Google Cloud, Looker keeps that model in **LookML** files, reviewed in Git. The catalogue has been called `Knowledge Catalog` since 10 April 2026; it used to be `Dataplex Universal Catalog`, and the APIs kept the old name."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE sales (region TEXT, gross INT, returned INT)")
+duckdb.sql("INSERT INTO sales VALUES ('south', 100, 10), ('south', 50, 0), ('north', 80, 30)")
+model = {"net_revenue": "sum(gross - returned)"}
+
+def query(measure, by=None):
+    columns = f"{by}, {model[measure]}" if by else model[measure]
+    ending = f" GROUP BY {by} ORDER BY {by}" if by else ""
+    return duckdb.sql(f"SELECT {columns} FROM sales{ending}").fetchall()
+
+print("board dashboard:", query("net_revenue"))
+print("regions dashboard:", query("net_revenue", by="region"))
+'''
+pergunta = "The board sees 190. Does the sum of the regions on the second dashboard give 190, 230 or does it depend on who built it?"
+resposta = "It gives 190: 50 from the north and 140 from the south. Both dashboards use the same line of the model. The breakdown changes, and there is still a single definition."
+
+[rodar]
+intro = "Notice that no dashboard wrote the formula. Each one named the measure and the breakdown."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It runs right here, with no server."
+[[linhas]]
+n = 3
+faz = "Creates the sales table."
+porque = "Gross and returned are separate, which is where the doubt about revenue is born."
+[[linhas]]
+n = 4
+faz = "Writes three sales."
+porque = "One of them had a large return."
+[[linhas]]
+n = 5
+faz = "Writes the measure once."
+porque = "This is the line that needs an owner and a review."
+[[linhas]]
+n = 7
+faz = "Takes the measure and an optional breakdown."
+porque = "Whoever asks does not need to know the formula."
+[[linhas]]
+n = 8
+faz = "Builds the columns of the query."
+porque = "The formula comes in through the measure's name."
+[[linhas]]
+n = 9
+faz = "Adds the grouping when there is a breakdown."
+porque = "Sorting keeps the answer the same on every run."
+[[linhas]]
+n = 10
+faz = "Generates and runs the SQL."
+porque = "The names come from the model, not from text typed by an outsider, which would risk injection."
+[[linhas]]
+n = 12
+faz = "Asks for the total."
+porque = "This is the board's number."
+[[linhas]]
+n = 13
+faz = "Asks for the same measure by region."
+porque = "The total and the parts agree by construction."
+
+[arquitetura]
+decisao = "A fictional pharmacy chain chose the Looker model as the source for its 20 most used measures. Each measure has a person responsible, changes through code review and appears in the catalogue with its name, definition and refresh time. The price is that a new measure waits for review, usually a day or two."
+validade = "Review it if many queries do not go through Looker: the definition then needs to move down to a view in BigQuery, which every tool can read. Review it too if another tool already has a semantic layer. Two official sources undo the gain."
+[[arquitetura.opcoes]]
+nome = "Model in LookML, with an owner"
+ganha = "One definition, history in Git and free choice of breakdown."
+custa = "Anyone querying outside Looker gets no protection."
+motivo = "Chosen: nine in ten dashboards are already there."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Ready-made views in BigQuery"
+ganha = "Any tool can read them."
+custa = "Each new breakdown needs another view."
+motivo = "Refused for the measures; still useful for base tables."
+[[arquitetura.opcoes]]
+nome = "Document with the formulas"
+ganha = "Ready in a day."
+custa = "Nothing makes the dashboard follow the text."
+motivo = "Refused: it already existed, and the numbers still disagreed."
+
+[quebre]
+intro = "Two teams write their own \"revenue\" on each dashboard."
+codigo = '''
+sales = [(100, 10), (50, 0), (80, 30)]
+sales_dashboard = sum(gross for gross, returned in sales)
+finance_dashboard = sum(gross - returned for gross, returned in sales)
+print("revenue in sales:", sales_dashboard)
+print("revenue in finance:", finance_dashboard)
+'''
+ler = "You get 230 and 190 under the same name. Both sums are right for what each team had in mind. The fault is the shared name, and the meeting will be about which number to use."
+conserto = '''
+sales = [(100, 10), (50, 0), (80, 30)]
+model = {
+    "gross_revenue": lambda b, d: b,
+    "net_revenue": lambda b, d: b - d,
+}
+for dashboard in ("sales", "finance"):
+    print(dashboard, sum(model["net_revenue"](b, d) for b, d in sales))
+'''
+porque = "The model gives two names to two ideas and one value to each name. The dashboards choose the name. Agreeing the meaning was a conversation between people; the code only stops it from getting lost."
+
+[agora]
+pedido = "A catalogue only helps if someone looks after it. Write a program that finds measures with no owner, no definition or a review more than 180 days old."
+dica = "Gather each measure's problems in a list and show only those that have any."
+solucao = '''
+catalogue = [
+    {"name": "net revenue", "owner": "Joana", "definition": "gross minus returned", "days": 40},
+    {"name": "active customer", "owner": None, "definition": "bought within 90 days", "days": 200},
+    {"name": "margin", "owner": "Caio", "definition": "", "days": 10},
+]
+for item in catalogue:
+    problems = [field for field in ("owner", "definition") if not item[field]]
+    if item["days"] > 180:
+        problems.append("review overdue")
+    if problems:
+        print(f"{item['name']}: {', '.join(problems)}")
+'''
+explica = "Two of the three measures need care. AI-generated descriptions, which the catalogue offers, help you start, but they have no owner: a person needs to check and sign them. The 180-day limit is this lesson's choice."
+
+[lembrar]
+resumo = "One measure, one definition, one person responsible and one place to find it."
+[[lembrar.perguntas]]
+p = "What is the difference between the catalogue and the semantic layer?"
+r = "The catalogue describes and helps you find. The semantic layer calculates."
+[[lembrar.perguntas]]
+p = "Does the catalogue control who sees each column?"
+r = "Not on its own. In BigQuery, column protection uses policy tags, and row protection uses its own rules."
+[[lembrar.perguntas]]
+p = "How do you measure whether the semantic layer works?"
+r = "By the share of dashboards that use the model and by the number of measures with the same name and different values."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: introduction to LookML"
+url = "https://docs.cloud.google.com/looker/docs/what-is-lookml"
+apoia = "Measures written once, SQL generated from the model and projects in Git."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Knowledge Catalog"
+url = "https://docs.cloud.google.com/dataplex/docs/introduction"
+apoia = "The new name since 10 April 2026 and its part in joining technical metadata with business meaning."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy and others (2016), Goods: Organizing Google's Datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "The catalogue Google built to find and understand its own datasets. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "regua"
+secao = "imagine"
+titulo = "A ruler fixed to the table, a notebook that points to it"
+como = "Illustration. The bent tapes were retired. The notebook says which ruler to use and who checks it."
+alt = "An open notebook with the name of the measure and of the person responsible points to a yellow ruler on the table; beside it, two rolled tape measures are crossed out"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M14 206h372" stroke="#8a5a35" stroke-width="10"/><rect x="172" y="160" width="204" height="38" rx="3" fill="#facc15"/><path d="M188 160v16M206 160v10M224 160v16M242 160v10M260 160v16M278 160v10M296 160v16M314 160v10M332 160v16M350 160v10" stroke="#1d2630" stroke-width="2.5"/><circle cx="180" cy="188" r="4" fill="#1d2630"/><circle cx="368" cy="188" r="4" fill="#1d2630"/><rect x="20" y="40" width="128" height="140" rx="6" fill="#f3ead2" stroke="#8a5a35" stroke-width="3"/><path d="M40 40v140" stroke="#d98686" stroke-width="2"/><g font-size="15" fill="#1d2630"><text x="48" y="74" font-weight="700">net</text><text x="48" y="94" font-weight="700">revenue</text><text x="48" y="130">owner:</text><text x="48" y="150">Joana</text></g><g fill="none" stroke="#94a3b8" stroke-width="7"><circle cx="230" cy="70" r="22"/><circle cx="312" cy="70" r="22"/></g><g stroke="#fb8b8b" stroke-width="4"><path d="M206 94l48-48M288 94l48-48"/></g><path d="M150 84 L176 84 L176 132 L224 132 L224 147" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M224 156 L217 144 L231 144z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M150 84 L176 84 L176 132 L224 132 L224 154"/></circle><text x="271" y="236" text-anchor="middle" font-size="16" fill="#facc15">a single measure</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "linhas"
+titulo = "The dashboard picks the measure; the model writes the sum"
+como = "Tree. Read from top to bottom: one definition feeds two breakdowns."
+alt = "At the top, the sales table; below it, the model with net revenue; from it come the board dashboard with 190 and the regions dashboard with 50 and 140"
+spec = '''{"type": "tree", "title": "", "represents": "from table to dashboard", "tipos": {"platform": "Data", "control": "Single definition", "gold": "Dashboard"}, "nodes": [{"id": "t", "label": "sales", "kind": "platform"}, {"id": "m", "label": "net revenue", "parent": "t", "kind": "control"}, {"id": "a", "label": "board: 190", "parent": "m", "kind": "gold"}, {"id": "b", "label": "regions: 50 + 140", "parent": "m", "kind": "gold"}]}'''

@@ -1,0 +1,197 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Front Door, Application Gateway, API Management and Load Balancer answer different questions. Choose the door by the question your system has."
+imagine = """
+A theatre visit goes through several people. The company's website shows which city has a show tonight. The box office checks whether you have a ticket and how many times you have been in. In the foyer, someone points: stalls to the left, balcony to the right. Finally, the usher finds a free seat.
+
+A local theatre with one room does not need all of these people. Paying for all of them would make the queue slower.
+"""
+
+[preveja]
+intro = "Four questions, four services: which region? who may call, and how much? which address goes to which program? which machine takes this connection? The model is a first sift, not an official rule."
+codigo = '''
+def doors(system):
+    choice = []
+    if system["http"] and system["regions"] > 1:
+        choice.append("Front Door")
+    if system["partners"]:
+        choice.append("API Management")
+    if system["http"] and system["routes"] > 1:
+        choice.append("Application Gateway")
+    if not system["http"]:
+        choice.append("Load Balancer")
+    return " + ".join(choice)
+
+print("shop:", doors({"http": True, "regions": 2, "partners": True, "routes": 3}))
+print("payroll:", doors({"http": True, "regions": 1, "partners": False, "routes": 2}))
+print("sensors:", doors({"http": False, "regions": 1, "partners": False, "routes": 0}))
+'''
+pergunta = "Payroll is an internal website, in one region, with two paths: `/payslip` and `/leave`. Does it need one, two or three doors?"
+resposta = "One: Application Gateway, which reads the path and picks the right program inside the region. There is no other region to choose and no outside partner to control. The two extra parts would only bring cost and points of failure."
+
+[rodar]
+intro = "Read the three lines of output and, for each door that appeared, say out loud the question it answers."
+
+[[linhas]]
+n = 1
+faz = "Takes the description of a system."
+porque = "The choice starts from the system, not from the product list."
+[[linhas]]
+n = 2
+faz = "Starts with no doors."
+porque = "Each part needs a reason to come in."
+[[linhas]]
+n = 3
+faz = "Asks whether it is web and in more than one region."
+porque = "Choosing a region is the work of a global service."
+[[linhas]]
+n = 4
+faz = "Adds Front Door."
+porque = "It meets people close to where they are and takes the request to an available region."
+[[linhas]]
+n = 5
+faz = "Asks whether outside partners call your APIs."
+porque = "That is when contracts, quotas and caller identity appear."
+[[linhas]]
+n = 6
+faz = "Adds API Management."
+porque = "Its main work is governing APIs, not sharing out load."
+[[linhas]]
+n = 7
+faz = "Asks whether there is more than one path inside the region."
+porque = "`/payslip` and `/leave` may be separate programs."
+[[linhas]]
+n = 8
+faz = "Adds Application Gateway."
+porque = "It understands HTTP and decides by the address requested."
+[[linhas]]
+n = 9
+faz = "Asks whether the traffic is not HTTP."
+porque = "Sensors may speak TCP or UDP directly."
+[[linhas]]
+n = 10
+faz = "Adds Load Balancer."
+porque = "It shares out connections without looking at the content."
+[[linhas]]
+n = 11
+faz = "Joins the names into one text."
+porque = "The order is the path of the request."
+[[linhas]]
+n = 13
+faz = "Tests a shop in two regions, with partners."
+porque = "This is the case where all three HTTP doors have a reason."
+[[linhas]]
+n = 14
+faz = "Tests internal payroll."
+porque = "A small case shows whether the design grows for no reason."
+[[linhas]]
+n = 15
+faz = "Tests sensors that do not use HTTP."
+porque = "Without HTTP, a rule by page address does not exist."
+
+[arquitetura]
+decisao = "A fictional theatre chain sells tickets on its website and through partner apps, in two regions. It chose Front Door with edge protection, API Management for the partners only and Application Gateway in each region. The price is three configurations to keep under version control and a time limit to agree at each hop."
+validade = "Review it if sales move to a single region, because Front Door would then be worth it only for caching and protection, and that needs a new calculation. Review it if the partners leave: without them, API Management loses its reason to be in the path."
+[[arquitetura.opcoes]]
+nome = "One door per question"
+ganha = "Each rule sits where it makes sense and has an owner."
+custa = "Three parts to run and watch."
+motivo = "Chosen: there are two regions, partners and several paths."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "API Management for everything"
+ganha = "A single configuration."
+custa = "Pages and images would go through a part made for APIs."
+motivo = "Refused: the website needs neither quotas nor contracts."
+[[arquitetura.opcoes]]
+nome = "Load Balancer straight on the internet"
+ganha = "Fewer layers and less waiting."
+custa = "No reading of HTTP, no rule by address and no web protection."
+motivo = "Refused: ticket sales attract attacks at the application layer."
+
+[quebre]
+intro = "The web protection, the **WAF**, was turned on in detection mode \"for a week\". Months have gone by. See what it does with an attack."
+codigo = '''
+mode = "detection"
+requests = [("/tickets?id=7", False), ("/tickets?id=7 OR 1=1", True)]
+for request, attack in requests:
+    blocked = attack and mode == "prevention"
+    print("403" if blocked else "200", "logged" if attack else "", request)
+'''
+ler = "The attack was recognised and logged, and still got a 200: it reached the program. The dashboard shows the WAF as active, so nobody suspects anything."
+conserto = '''
+mode = "prevention"
+requests = [("/tickets?id=7", False), ("/tickets?id=7 OR 1=1", True)]
+for request, attack in requests:
+    blocked = attack and mode == "prevention"
+    print("403" if blocked else "200", "logged" if attack else "", request)
+'''
+porque = "Detection mode has a use: Microsoft suggests starting with it, for a short time, to find legitimate requests that would be blocked. The mistake is not setting the date to leave it. And a WAF does not replace parameterised queries in the program."
+
+[agora]
+pedido = "Simulate a partner's quota in API Management: three calls per minute. The fourth in the same minute gets a 429; in the next minute, the count starts again."
+dica = "Use a dictionary with the key `(partner, minute)`."
+solucao = '''
+LIMIT = 3
+count = {}
+calls = [("aurora", 0), ("aurora", 0), ("aurora", 0), ("aurora", 0), ("moon", 0), ("aurora", 1)]
+for who, minute in calls:
+    key = (who, minute)
+    count[key] = count.get(key, 0) + 1
+    print(minute, who, 200 if count[key] <= LIMIT else 429)
+'''
+explica = "Only `aurora` was stopped, and only in minute 0. The other partner felt nothing. A quota per partner stops one of them from using up everyone's capacity. The real service can count in other ways too, and an exact count across several copies of the gateway is harder than it is here."
+
+[lembrar]
+resumo = "Each door on the path must answer a question the system really has."
+[[lembrar.perguntas]]
+p = "Is API Management a load balancer?"
+r = "It can share calls between copies of an API, but its main work is publishing, protecting and measuring APIs."
+[[lembrar.perguntas]]
+p = "When is Front Door alone not enough?"
+r = "When you need to choose, inside the region, between programs that sit on a private network. Application Gateway does that part."
+[[lembrar.perguntas]]
+p = "What are the counterparts in AWS?"
+r = "CloudFront resembles Front Door, ALB resembles Application Gateway, API Gateway resembles API Management and NLB resembles Load Balancer. They are relatives, not copies."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: load balancing options"
+url = "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview"
+apoia = "The split between global and regional, and between HTTP and other protocols."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: WAF on Application Gateway"
+url = "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview"
+apoia = "What each mode does and the suggestion to use detection for a short time."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Patel and others (2013), Ananta: cloud scale load balancing"
+url = "https://doi.org/10.1145/2486001.2486026"
+apoia = "The layer 4 load balancer built for Microsoft's cloud. DOI 10.1145/2486001.2486026."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Nygren, Sitaraman and Sun (2010), The Akamai network"
+url = "https://doi.org/10.1145/1842733.1842736"
+apoia = "Why meeting people close to where they are improves delivery over the internet. DOI 10.1145/1842733.1842736."
+
+[[visuais]]
+id = "perguntas"
+secao = "rodar"
+titulo = "Each layer answers one question"
+como = "A stack of doors. Read from top to bottom, the path of a request to the shop."
+alt = "Four stacked bands joined by arrows: Front Door asks which region, API Management asks who may call, Application Gateway asks which program, and at the end the program answers"
+svg = '''
+<svg viewBox="0 0 400 320" font-family="system-ui"><rect width="400" height="320" fill="#0f1419"/><rect x="40" y="14" width="320" height="56" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="200" y="39" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Front Door</text><text x="200" y="59" text-anchor="middle" font-size="15" fill="#c3cfdc">Which region?</text><rect x="40" y="92" width="320" height="56" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="200" y="117" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">API Management</text><text x="200" y="137" text-anchor="middle" font-size="15" fill="#c3cfdc">Who is calling, and how much?</text><rect x="40" y="170" width="320" height="56" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="195" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Application Gateway</text><text x="200" y="215" text-anchor="middle" font-size="15" fill="#c3cfdc">Which program answers?</text><rect x="110" y="248" width="180" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="200" y="280" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Program</text><path d="M200 70 L200 83" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 92 L193 80 L207 80z" fill="#e6edf3"/><path d="M200 148 L200 161" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 170 L193 158 L207 158z" fill="#e6edf3"/><path d="M200 226 L200 239" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M200 248 L193 236 L207 236z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M200 14 L200 250"/></circle></svg>
+'''
+
+[[visuais]]
+id = "cota"
+secao = "agora"
+titulo = "The fourth call of the minute is refused"
+como = "Column chart. The limit is three accepted calls per minute."
+alt = "Columns with accepted and refused calls for the partner aurora: in minute 0, three accepted and one refused; in minute 1, one accepted and none refused"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "calls from the partner aurora", "x": ["Minute 0", "Minute 1"], "series": [{"name": "Accepted", "values": [3, 1]}, {"name": "Refused", "values": [1, 0]}]}'''

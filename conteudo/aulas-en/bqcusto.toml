@@ -1,0 +1,168 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In BigQuery's on-demand model, you pay for the columns and partitions the query opens. Showing few rows does not make the read any smaller."
+imagine = """
+A school's archive has one drawer per year. Each drawer holds a folder for marks, one for absences and a very thick one for essays. Anyone who asks "how many absences in 2025?" opens one drawer and one folder.
+
+Anyone who asks "bring everything, but show me only ten sheets" makes someone carry the whole archive to the desk. The work was done, even if only ten sheets are read.
+"""
+
+[preveja]
+intro = "A model of the read estimate. The table has one partition per day and 1 million rows in each. The widths follow the documentation: a whole number, a date and a floating-point number take 8 bytes; a text takes 2 plus its length, here 84."
+codigo = '''
+width = {"id": 8, "day": 8, "amount": 8, "description": 84}
+rows_per_day = 1_000_000
+
+def estimate(columns, days):
+    bytes_read = sum(width[c] for c in columns) * rows_per_day * days
+    return f"{bytes_read / 1024**3:.2f} GiB"
+
+print("all columns, the year:", estimate(width, 365))
+print("two columns, the year:", estimate(["day", "amount"], 365))
+print("two columns, seven days:", estimate(["day", "amount"], 7))
+'''
+pergunta = "The first query reads 36.71 GiB. Does asking only for `day` and `amount`, for the whole year, read about 18 GiB, 5 GiB or 0.1 GiB?"
+resposta = "About 5 GiB: 5.44. It is two columns out of four, but the description alone takes 84 of the 108 bytes in each row. Choosing the columns cut the read by almost seven times; choosing the days divided what was left by 52."
+
+[rodar]
+intro = "Compare the three measures. Between the first and the second the column changes; between the second and the third the partition changes."
+
+[[linhas]]
+n = 1
+faz = "Says how many bytes each column takes per row."
+porque = "Each column is stored separately, so you can read only some."
+[[linhas]]
+n = 2
+faz = "Sets the size of one partition."
+porque = "Here every day is the same, so the sum fits in your head."
+[[linhas]]
+n = 4
+faz = "Takes the columns and the number of days."
+porque = "These are the two choices you control in SQL."
+[[linhas]]
+n = 5
+faz = "Multiplies widths, rows and days."
+porque = "No part of the sum asks how many rows will appear on the screen."
+[[linhas]]
+n = 6
+faz = "Converts to GiB."
+porque = "Billing uses multiples of 1,024."
+[[linhas]]
+n = 8
+faz = "Estimates the whole table."
+porque = "This is what a `SELECT *` with no filter opens."
+[[linhas]]
+n = 9
+faz = "Estimates two columns for the whole year."
+porque = "Leaving out the wide column is the biggest gain here."
+[[linhas]]
+n = 10
+faz = "Estimates two columns over seven days."
+porque = "The filter on the partition column leaves 358 drawers shut."
+
+[arquitetura]
+decisao = "A fictional delivery company keeps deliveries for three years, and almost every question names a period and a branch. It partitioned by delivery day and clustered by branch, with a mandatory date filter. The price is recreating the table, because partitioning is set when the table is created."
+validade = "Review it if the questions move to another column, for example from the delivery day to the order day. Review it if each day holds little data: a partition per month may suit better. The limit is 10,000 partitions per table (read on 26 December 2026), about 27 years of days."
+[[arquitetura.opcoes]]
+nome = "Partition by day, cluster by branch"
+ganha = "An estimate before running and fewer blocks read per branch."
+custa = "Recreating the table and teaching the filter."
+motivo = "Chosen: the questions really use both columns."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Clustering only"
+ganha = "No partition to plan."
+custa = "The estimate before running is an upper bound, not the exact value."
+motivo = "Refused: the team wants to stop expensive queries before they start."
+[[arquitetura.opcoes]]
+nome = "One table per day"
+ganha = "Each query picks its file."
+custa = "A thousand tables whose permissions and schemas must be kept the same."
+motivo = "Refused: partitioning does this inside one table."
+
+[quebre]
+intro = "To spend little, someone asks for every column but puts `LIMIT 10` at the end."
+codigo = '''
+width = {"id": 8, "day": 8, "amount": 8, "description": 84}
+def estimate(columns, days, limit=None):
+    return sum(width[c] for c in columns) * 1_000_000 * days / 1024**3
+print(f"without LIMIT: {estimate(width, 365):.2f} GiB")
+print(f"with LIMIT 10: {estimate(width, 365, limit=10):.2f} GiB")
+'''
+ler = "The two numbers are the same. The `limit` parameter enters the function and nobody uses it, and that is what happens with the charge for a table with no clustering: the read comes before the cut."
+conserto = '''
+width = {"id": 8, "day": 8, "amount": 8, "description": 84}
+def estimate(columns, days):
+    return sum(width[c] for c in columns) * 1_000_000 * days / 1024**3
+print(f"everything: {estimate(width, 365):.2f} GiB")
+print(f"two columns, one day: {estimate(['day', 'amount'], 1):.3f} GiB")
+'''
+porque = "Choose columns and a partition. To take a look at the table, use the preview, which is free. Before running, ask for the estimate with a `dry run`, and set a maximum of bytes billed: if the estimate goes over, the query fails at no cost."
+
+[agora]
+pedido = "See what **clustering** does. Twelve orders from three shops sit in blocks of four. Count how many blocks may contain shop `B`, with the data in arrival order and then sorted by shop."
+dica = "A block can be skipped when `B` falls outside the range between its smallest and largest value."
+solucao = '''
+def opened(rows, shop):
+    blocks = [rows[i:i + 4] for i in range(0, len(rows), 4)]
+    return sum(min(b) <= shop <= max(b) for b in blocks)
+
+arrival = list("ABCACBACBBAC")
+print("arrival order:", opened(arrival, "B"), "of 3 blocks")
+print("clustered by shop:", opened(sorted(arrival), "B"), "of 3 blocks")
+'''
+explica = "In arrival order, every block goes from A to C, and none can be skipped. Sorted, only the middle block matters. BigQuery does this pruning by itself when the query filters on the clustered column. Because pruning depends on the blocks, the estimate before running is an upper bound."
+
+[lembrar]
+resumo = "Columns and partitions make the bill; `LIMIT` only shortens what appears on the screen."
+[[lembrar.perguntas]]
+p = "How many columns can partition a table? And cluster it?"
+r = "One can partition. Up to four can cluster, and their order matters."
+[[lembrar.perguntas]]
+p = "Does partitioning help if you pay for slots?"
+r = "It helps with time and queues. The bill follows the capacity you bought, not the bytes read."
+[[lembrar.perguntas]]
+p = "How do you prevent a query that costs far too much?"
+r = "An estimate before running, a maximum of bytes billed, a daily quota per project or person and a mandatory partition filter."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik and others (2010), Dremel: interactive analysis of web-scale datasets"
+url = "https://doi.org/10.14778/1920841.1920886"
+apoia = "The columnar storage of the system that gave rise to BigQuery. DOI 10.14778/1920841.1920886."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: estimate and control costs"
+url = "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+apoia = "The `dry run`, the maximum bytes billed, quotas and the effect of `LIMIT`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: partitioned tables"
+url = "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+apoia = "One partition column, the estimate before running and the limit of 10,000 partitions."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: clustered tables"
+url = "https://docs.cloud.google.com/bigquery/docs/clustered-tables"
+apoia = "Up to four columns, block pruning and the less exact estimate."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "One drawer and one folder answer the question"
+como = "Illustration. Each drawer is a partition and each folder a column. Only the yellow part was opened."
+alt = "A cabinet with three drawers of years; the 2025 drawer is open and only the absences folder is highlighted in it, next to a thick folder of essays"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="20" y="24" width="140" height="58" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="90" y="59" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">2024</text><rect x="20" y="164" width="140" height="58" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="90" y="199" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">2026</text><path d="M20 94h140v58h-140z" fill="#3a3314" stroke="#facc15" stroke-width="3"/><path d="M160 94l40-26v136l-40-52z" fill="#3a3314" stroke="#facc15" stroke-width="3"/><text x="90" y="130" text-anchor="middle" font-size="20" font-weight="700" fill="#facc15">2025</text><rect x="212" y="48" width="168" height="38" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="296" y="73" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">marks</text><rect x="212" y="96" width="168" height="38" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="296" y="121" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">absences</text><rect x="212" y="144" width="168" height="80" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="296" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">essays</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M160 116 L206 115"/></circle></svg>
+'''
+
+[[visuais]]
+id = "cortes"
+secao = "rodar"
+titulo = "Each choice shrinks the read"
+como = "Column chart, in GiB. First the wide columns go; then the days the question does not mention."
+alt = "Columns with 36.7 GiB for everything, 5.4 GiB for two columns and 0.1 GiB for two columns over seven days"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "GiB read", "x": ["Everything", "Two columns", "And seven days"], "series": [{"name": "GiB", "values": [36.7, 5.4, 0.1]}]}'''

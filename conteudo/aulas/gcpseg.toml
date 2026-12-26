@@ -1,0 +1,187 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Chave, registro e desconto têm prazo e condição. Uma proteção só conta se ainda puder ser usada no dia em que você precisar dela."
+imagine = """
+Você deixa a bicicleta com cadeado e entrega a única cópia da chave a um vizinho. Ninguém leva a bicicleta. Se o vizinho viaja, nem você. No prédio, a câmera do bicicletário guarda 30 dias de imagem, e você só nota o arranhão no dia 45.
+
+E o passe mensal do transporte sai mais barato, desde que você ande todo dia. Três boas ideias, cada uma com uma letra miúda.
+"""
+
+[preveja]
+intro = "O modelo trata dos registros de auditoria do Google Cloud. Os de **atividade administrativa** ficam 400 dias em um lugar que ninguém altera. Os de **acesso a dados** vão para um lugar que guarda 30 dias, se ninguém mudar, e na maioria dos serviços precisam ser ligados; no BigQuery já vêm ligados. Valores lidos em 26/12/2026."
+codigo = '''
+guarda_dias = {"administrativo": 400, "acesso a dados": 30}
+eventos = [
+    (3, "administrativo", "deu acesso a uma conta nova"),
+    (5, "acesso a dados", "a conta nova leu os clientes"),
+    (40, "administrativo", "apagou a conta nova"),
+]
+
+def provas(hoje):
+    return [descricao for dia, tipo, descricao in eventos if 0 <= hoje - dia <= guarda_dias[tipo]]
+
+for hoje in (20, 45):
+    print(f"dia {hoje}:")
+    for descricao in provas(hoje):
+        print("  -", descricao)
+'''
+pergunta = "A suspeita surge no dia 45. Você ainda prova que a conta existiu, que ela leu os clientes, ou as duas coisas?"
+resposta = "Só que ela existiu. O registro da leitura, do dia 5, passou dos 30 dias. No dia 45 a pergunta mais grave, \"o que foi lido?\", fica sem resposta. Aumentar o prazo depois não traz o passado de volta."
+
+[rodar]
+intro = "Compare os dois blocos da saída. No dia 45 aparece um registro novo, e um antigo já sumiu."
+
+[[linhas]]
+n = 1
+faz = "Diz por quantos dias cada tipo de registro fica guardado."
+porque = "O prazo é uma decisão, mesmo quando ninguém decide."
+[[linhas]]
+n = 2
+faz = "Abre a lista de acontecimentos."
+porque = "Cada um tem dia, tipo e descrição."
+[[linhas]]
+n = 3
+faz = "Alguém dá acesso a uma conta nova."
+porque = "Mudar permissão é atividade administrativa e sempre é registrado."
+[[linhas]]
+n = 4
+faz = "A conta lê os clientes."
+porque = "É o passo que causa o dano, e o de menor prazo."
+[[linhas]]
+n = 5
+faz = "Alguém apaga a conta."
+porque = "Apagar o rastro também deixa rastro."
+[[linhas]]
+n = 8
+faz = "Define a busca por provas em um dia."
+porque = "A mesma pergunta tem respostas diferentes conforme a data."
+[[linhas]]
+n = 9
+faz = "Mantém só o que já aconteceu e ainda está no prazo."
+porque = "O que venceu não aparece como falha; ele some em silêncio."
+[[linhas]]
+n = 11
+faz = "Pergunta no dia 20 e no dia 45."
+porque = "Uma investigação costuma começar tarde."
+[[linhas]]
+n = 12
+faz = "Mostra o dia da pergunta."
+porque = "Separa as duas respostas na tela."
+[[linhas]]
+n = 13
+faz = "Passa pelas provas que restaram."
+porque = "Pode ser uma lista vazia."
+[[linhas]]
+n = 14
+faz = "Mostra cada uma."
+porque = "Compare o que falta, e não só o que há."
+
+[arquitetura]
+decisao = "Uma clínica de exames fictícia guarda laudos no BigQuery. Ela usa chaves próprias no Cloud KMS (o que se chama **CMEK**), manda os registros de acesso para outro projeto com prazo de dois anos e compra compromisso só para o consumo mínimo medido. O preço é cuidar da chave: se ela for destruída, os laudos ficam ilegíveis."
+validade = "Reveja se um contrato ou uma norma exigir a chave fora do provedor. Reveja o compromisso a cada renovação, com novos números. E teste a cada semestre se alguém consegue achar no registro quem leu um laudo."
+[[arquitetura.opcoes]]
+nome = "Chave própria no Cloud KMS"
+ganha = "A clínica controla rotação e corte de acesso."
+custa = "Destruir a chave destrói o acesso aos dados."
+motivo = "Escolhida: dá controle sem depender de mais um fornecedor."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Chave em um sistema externo (EKM)"
+ganha = "A chave nunca fica no Google."
+custa = "Se o sistema externo parar, os dados param junto."
+motivo = "Recusada: a exigência não existe, e o Google avisa que não controla essa disponibilidade."
+[[arquitetura.opcoes]]
+nome = "Chave padrão do Google"
+ganha = "Nada para cuidar, e os dados já ficam cifrados."
+custa = "Sem corte de acesso pela clínica."
+motivo = "Recusada: os clientes da clínica pedem prova de controle da chave."
+
+[quebre]
+intro = "Em uma limpeza, alguém desativa uma chave \"que ninguém usa mais\"."
+codigo = '''
+chaves = {"laudos-2024": "ativa"}
+tabela = {"nome": "laudos", "chave": "laudos-2024"}
+chaves["laudos-2024"] = "desativada"
+if chaves[tabela["chave"]] != "ativa":
+    raise PermissionError(f"{tabela['nome']}: a chave não está ativa")
+'''
+ler = "Os dados continuam lá, inteiros e ilegíveis. O erro aparece em quem lê a tabela, longe de quem mexeu na chave. Desativar pode ser desfeito. Destruir, depois do período de espera, não pode."
+conserto = '''
+chaves = {"laudos-2024": "ativa"}
+tabelas = [{"nome": "laudos", "chave": "laudos-2024"}]
+em_uso = [t["nome"] for t in tabelas if t["chave"] == "laudos-2024"]
+if em_uso:
+    print("Não desativar. Em uso por:", ", ".join(em_uso))
+else:
+    chaves["laudos-2024"] = "desativada"
+'''
+porque = "Antes de mexer na chave, pergunte quem depende dela. O Cloud KMS espera um tempo antes de destruir uma versão, 30 dias se ninguém mudar, para dar chance de voltar atrás. Dê o papel de destruir a pouquíssimas pessoas."
+
+[agora]
+pedido = "Quanto de compromisso comprar? O uso em seis medições foi 60, 80, 140, 70, 60 e 100 slots. O slot-hora custa US$ 0,06 sem compromisso e US$ 0,048 com compromisso de um ano (edição Enterprise, página de preços de 26/12/2026). Compare 0, 50, 100 e 150 slots comprados."
+dica = "O compromisso é pago sempre, usado ou não. O que passa dele paga o preço cheio."
+solucao = '''
+uso = [60, 80, 140, 70, 60, 100]
+def custo(comprado):
+    fixo = comprado * 0.048 * len(uso)
+    extra = sum(max(0, u - comprado) for u in uso) * 0.06
+    return fixo + extra
+for comprado in (0, 50, 100, 150):
+    print(f"{comprado} slots: US$ {custo(comprado):.2f}")
+print("melhor:", min((0, 50, 100, 150), key=custo))
+'''
+explica = "Comprar 50 ganha. Com 100, o desconto não paga as horas em que a capacidade sobra; com 150, o pico está coberto e a conta é a pior de todas. Compre o piso, não o pico. Seis medições são poucas para uma decisão real de um ano."
+
+[lembrar]
+resumo = "Teste a chave, o prazo do registro e o compromisso antes do dia em que vai precisar deles."
+[[lembrar.perguntas]]
+p = "Qual registro de auditoria não pode ser desligado?"
+r = "O de atividade administrativa. O de acesso a dados precisa ser ligado na maioria dos serviços, com exceção do BigQuery."
+[[lembrar.perguntas]]
+p = "Chave externa é sempre mais segura?"
+r = "Ela aumenta o controle e também o risco de ficar sem acesso. Vale quando há uma exigência clara e um plano para a chave indisponível."
+[[lembrar.perguntas]]
+p = "O que vem antes de comprar um desconto?"
+r = "Reduzir o desperdício. Comprar primeiro congela o tamanho errado por um ano ou mais."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: prazos do Cloud Logging"
+url = "https://docs.cloud.google.com/logging/quotas"
+apoia = "Os 400 dias do registro obrigatório e os 30 dias do padrão, configuráveis no projeto."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: registros de auditoria"
+url = "https://docs.cloud.google.com/logging/docs/audit"
+apoia = "Os tipos de registro, o que não se desliga e a exceção do BigQuery."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: chaves externas"
+url = "https://docs.cloud.google.com/kms/docs/ekm"
+apoia = "A chave que nunca fica no Google e o aviso sobre a disponibilidade dela."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), NIST SP 800-57 Part 1 Rev. 5: Recommendation for key management"
+url = "https://doi.org/10.6028/nist.sp.800-57pt1r5"
+apoia = "Orientação pública sobre o ciclo de vida das chaves, da criação à destruição. DOI 10.6028/nist.sp.800-57pt1r5."
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "No dia 45, a prova mais importante já sumiu"
+como = "Linha do tempo. A barra amarela dura 400 dias; a rosa dura 30 e acaba antes da pergunta."
+alt = "Duas barras a partir do início: a administrativa segue além do dia 45, e a de acesso a dados termina no dia 35, antes da linha vertical que marca a investigação"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M20 190 L384 190" fill="none" stroke="#94a3b8" stroke-width="2.5"/><text x="32" y="212" text-anchor="middle" font-size="15" fill="#a9b7c6">dia 3</text><text x="210" y="212" text-anchor="middle" font-size="15" fill="#a9b7c6">35</text><text x="270" y="212" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">dia 45</text><path d="M20 58h336l24 21-24 21h-336z" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><path d="M36 122h174v42h-174z" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><path d="M270 40v150" stroke="#e6edf3" stroke-width="3" stroke-dasharray="6 5"/><text x="130" y="85" text-anchor="middle" font-size="16" fill="#facc15">administrativo, 400 dias</text><text x="123" y="148" text-anchor="middle" font-size="16" fill="#f472b6">acesso, 30 dias</text><text x="330" y="148" text-anchor="middle" font-size="15" fill="#fb8b8b">sem prova</text><text x="270" y="30" text-anchor="middle" font-size="16" fill="#e6edf3">quem leu?</text></svg>
+'''
+
+[[visuais]]
+id = "piso"
+secao = "agora"
+titulo = "O melhor compromisso cobre o piso, não o pico"
+como = "Gráfico de linha, em dólares para as seis medições. O ponto mais baixo está em 50."
+alt = "Linha com custo de 30,6 sem compromisso, 27 com 50 slots, 31,2 com 100 e 43,2 com 150"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "custo por slots comprados", "x": ["0", "50", "100", "150"], "series": [{"name": "US$", "values": [30.6, 27, 31.2, 43.2]}]}'''

@@ -1,0 +1,211 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Blob Storage, the names form a flat list, and each blob's tier decides what it costs to keep it, read it and take it out early."
+imagine = """
+This week's clothes live in the drawer. The heavy coat goes to the top of the wardrobe. The costumes for the summer fair stay in a relative's storeroom, in another town: they cost next to nothing to keep, but fetching them takes hours, and the deal is to leave them there for six months.
+
+If you fetch them before the agreed time, you pay for the time that was left. Keeping things cheaply and getting them fast are two different requests.
+"""
+
+[preveja]
+intro = """
+A Python model of a container in Azure Blob Storage. The tiers and their minimum periods are the real ones: `cool` 30 days, `cold` 90 and `archive` 180, checked on 26 December 2026.
+
+Want to write real blobs on your own computer? The Azurite emulator does that, and the [lab guide](https://github.com/sophie-pyxis/diversifica-dev-arquitetura/blob/main/docs/labs.md) shows how.
+"""
+codigo = '''
+minimum = {"hot": 0, "cool": 30, "cold": 90, "archive": 180}
+blobs = {}
+
+def save(name, tier="hot", day=0):
+    blobs[name] = {"tier": tier, "day": day}
+def list_blobs(prefix):
+    return sorted(name for name in blobs if name.startswith(prefix))
+def delete(name, today):
+    blob = blobs.pop(name)
+    return max(0, minimum[blob["tier"]] - (today - blob["day"]))
+
+save("2026/april.csv", "archive")
+save("2026/may.csv")
+print(list_blobs("2026/"))
+print("April, extra days charged:", delete("2026/april.csv", today=45))
+print("May, extra days charged:", delete("2026/may.csv", today=45))
+'''
+pergunta = "The April file went to `archive` and was deleted 45 days later. How many extra days are charged: 0, 45 or 135?"
+resposta = "It is 135, which is 180 minus 45. The cheapest tier for storage charges the minimum period even if you delete early. The May file was in `hot`, which has no minimum."
+
+[rodar]
+intro = "Look at the first line of output. There is no `2026` folder: there are two names that start the same way."
+
+[[linhas]]
+n = 1
+faz = "Keeps the minimum period for each tier, in days."
+porque = "The colder the tier, the cheaper to keep and the dearer to read."
+[[linhas]]
+n = 2
+faz = "Opens the container as a dictionary."
+porque = "A blob is found by its full name."
+[[linhas]]
+n = 4
+faz = "Defines saving; with no choice made, the tier is `hot`."
+porque = "That is also the default for a new account in Azure."
+[[linhas]]
+n = 5
+faz = "Keeps the tier and the day of arrival."
+porque = "Without the day, nobody can work out the period."
+[[linhas]]
+n = 6
+faz = "Defines the search by the start of the name."
+porque = "This is how a flat list seems to have folders."
+[[linhas]]
+n = 7
+faz = "Returns, in order, the names that start with the prefix."
+porque = "Listing means going through names, not opening a folder."
+[[linhas]]
+n = 8
+faz = "Defines how a blob leaves."
+porque = "Changing tier or rewriting before the period ends is charged too."
+[[linhas]]
+n = 9
+faz = "Takes the blob out of the container and keeps its data."
+porque = "`pop` removes and returns at the same time."
+[[linhas]]
+n = 10
+faz = "Works out how many days of the period were left."
+porque = "`max` with 0 avoids a negative charge once the period is served."
+[[linhas]]
+n = 12
+faz = "Saves April in the archive tier."
+porque = "It suits what will almost never be read."
+[[linhas]]
+n = 13
+faz = "Saves May in the default tier."
+porque = "It is still in use."
+[[linhas]]
+n = 14
+faz = "Lists what starts with `2026/`."
+porque = "The slash is only a character in the name."
+[[linhas]]
+n = 15
+faz = "Deletes April on day 45."
+porque = "The 180-day period was not over."
+[[linhas]]
+n = 16
+faz = "Deletes May on the same day."
+porque = "With no minimum period, nothing extra is charged."
+
+[arquitetura]
+decisao = "A fictional photography co-operative keeps event photos for two years. Almost everything is viewed only in the first month, and a few are requested without notice. It chose a life cycle rule: `hot` for 30 days and `cold` afterwards. The price is paying more per read when someone asks for an old photo."
+validade = "Review it when measurements show that old photos are read often, or when a requirement appears to keep data for many years without reading it. Review it too if the account uses redundancy across zones (ZRS): the `archive` tier does not accept that kind of account."
+[[arquitetura.opcoes]]
+nome = "`hot`, then `cold`"
+ganha = "Keeping gets cheaper and the photo is still available at once."
+custa = "Each old read costs more."
+motivo = "Chosen: requests without notice cannot wait for hours."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "`hot`, then `archive`"
+ganha = "The cheapest tier for keeping."
+custa = "Coming back can take up to 15 hours."
+motivo = "Refused: whoever asks for the photo is waiting at the screen."
+[[arquitetura.opcoes]]
+nome = "Smart tier"
+ganha = "The service moves the blob according to use, with no written rule."
+custa = "Less certainty about when each change happens."
+motivo = "Refused for now: here the pattern of use is already known."
+
+[quebre]
+intro = "Months later, someone tries to open a file that is in the `archive` tier."
+codigo = '''
+blobs = {"2025/contract.pdf": "archive"}
+def read(name):
+    if blobs[name] == "archive":
+        raise RuntimeError("409 BlobArchived")
+    return f"reading {name}"
+print(read("2025/contract.pdf"))
+'''
+ler = "The file exists and shows up in the list, but it cannot be read. The real service answers with code 409 and the name `BlobArchived`. It is not a lack of permission, and trying again does not help."
+conserto = '''
+blobs = {"2025/contract.pdf": "archive"}
+def read(name):
+    if blobs[name] == "archive":
+        raise RuntimeError("409 BlobArchived")
+    return f"reading {name}"
+def rehydrate(name, tier):
+    blobs[name] = tier
+    return "request accepted, up to 15 hours of waiting"
+print(rehydrate("2025/contract.pdf", "hot"))
+print(read("2025/contract.pdf"))
+'''
+porque = "Taking a blob out of the archive is called rehydrating, and it can take up to 15 hours. The model changes the tier at once; the real service tells you when it is done. If someone needs the data within minutes, it cannot live in `archive`."
+
+[agora]
+pedido = "Rename the \"folder\" `raw/` to `clean/`, with 50 files inside. Count the operations in flat mode, where each blob has to be copied and deleted, and in the hierarchical mode of Data Lake Storage, where the folder exists."
+dica = "In flat mode there are two operations per file. In hierarchical mode, only one folder name changes."
+solucao = '''
+flat = {f"raw/{n:02}.csv" for n in range(50)}
+operations = 0
+for name in sorted(flat):
+    flat.add(name.replace("raw/", "clean/"))
+    flat.remove(name)
+    operations += 2
+print("flat:", operations, "operations")
+hierarchical = {"raw": sorted(flat)}
+hierarchical["clean"] = hierarchical.pop("raw")
+print("hierarchical: 1 operation,", len(hierarchical["clean"]), "files")
+'''
+explica = "That is 100 operations against 1, and the count grows with the number of files. If the program fails halfway in flat mode, half the files sit in each place. Analytics jobs that write to a temporary folder and rename it at the end gain a lot from hierarchical mode. It cannot be turned off once it is on, and Azurite does not simulate it."
+
+[lembrar]
+resumo = "Choose the tier by when you will need to read, not only by the price of keeping."
+[[lembrar.perguntas]]
+p = "Is the `cold` tier offline like `archive`?"
+r = "No. `hot`, `cool` and `cold` answer at once. Only `archive` has to be rehydrated."
+[[lembrar.perguntas]]
+p = "Does moving a blob from `cool` to `hot` on day 10 cost anything?"
+r = "Yes. There were 20 days left of the 30-day minimum, and they are charged. So is the read."
+[[lembrar.perguntas]]
+p = "What changes between Azurite and the cloud?"
+r = "Azurite simulates blobs, queues and tables. It does not reproduce Data Lake Storage Gen2, nor networking, cost or performance."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: access tiers for Blob"
+url = "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+apoia = "The periods of 30, 90 and 180 days, the early deletion charge, the wait of up to 15 hours and the accounts that accept `archive`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: hierarchical namespace"
+url = "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+apoia = "Why renaming a folder is a single operation when the folder exists, and that the mode cannot be undone."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azurite"
+url = "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite"
+apoia = "What the local emulator simulates and what it leaves out."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Calder and others (2011), Windows Azure Storage"
+url = "https://doi.org/10.1145/2043556.2043571"
+apoia = "The architecture of the storage service where Blob began. DOI 10.1145/2043556.2043571."
+
+[[visuais]]
+id = "armario"
+secao = "imagine"
+titulo = "Cheap to keep, slow to fetch"
+como = "Illustration. Read from left to right: each place is cheaper to keep things in and dearer to access."
+alt = "A chest of drawers, a tall wardrobe, a trunk and a distant storeroom, with minimum periods of 0, 30, 90 and 180 days"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g stroke-width="2.5"><g fill="#3a2226" stroke="#fb8b8b"><rect x="16" y="106" width="76" height="70" rx="5"/><path d="M16 130h76M16 153h76"/></g><g fill="#3a3314" stroke="#facc15"><rect x="112" y="60" width="76" height="116" rx="5"/><path d="M150 60v116M112 88h76"/></g><g fill="#1b2f4a" stroke="#6aaeff"><path d="M208 130a38 24 0 0 1 76 0v46h-76z"/><path d="M208 134h76"/></g><g fill="#2a3139" stroke="#94a3b8"><path d="M304 110l40-28 40 28v66h-80z"/><path d="M328 176v-36h32v36"/></g></g><g fill="#e6edf3"><circle cx="54" cy="118" r="3"/><circle cx="54" cy="142" r="3"/><circle cx="54" cy="165" r="3"/><circle cx="143" cy="130" r="3"/><circle cx="157" cy="130" r="3"/><rect x="241" y="130" width="10" height="12" rx="2"/></g><text x="54" y="200" text-anchor="middle" font-size="16" fill="#fb8b8b">hot</text><text x="150" y="200" text-anchor="middle" font-size="16" fill="#facc15">cool</text><text x="246" y="200" text-anchor="middle" font-size="16" fill="#6aaeff">cold</text><text x="344" y="200" text-anchor="middle" font-size="16" fill="#a9b7c6">archive</text><text x="54" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">no limit</text><text x="150" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">30 days</text><text x="246" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">90 days</text><text x="344" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">180 days</text><path d="M30 32 L361 32" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M370 32 L358 39 L358 25z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="3s" repeatCount="indefinite" path="M30 32 L366 32"/></circle><text x="200" y="22" text-anchor="middle" font-size="15" fill="#34d399">cheaper to keep</text></svg>
+'''
+
+[[visuais]]
+id = "multa"
+secao = "preveja"
+titulo = "Leaving early does not cancel the bill"
+como = "Column chart. Each column shows the days still charged for a blob deleted on day 45."
+alt = "Columns with the extra days charged when deleting on day 45: hot zero, cool zero, cold 45 and archive 135"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "extra days charged, leaving on day 45", "x": ["hot", "cool", "cold", "archive"], "series": [{"name": "Extra days", "values": [0, 0, 45, 135]}]}'''

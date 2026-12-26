@@ -1,0 +1,187 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Keys, logs and discounts all have a time limit and a condition. A protection only counts if you can still use it on the day you need it."
+imagine = """
+You leave your bicycle locked and give the only copy of the key to a neighbour. Nobody takes the bicycle. If the neighbour goes away, neither can you. In the building, the bike shed camera keeps 30 days of footage, and you only notice the scratch on day 45.
+
+And the monthly travel pass is cheaper, as long as you travel every day. Three good ideas, each with its small print.
+"""
+
+[preveja]
+intro = "The model covers Google Cloud's audit logs. **Admin activity** logs stay for 400 days in a place nobody can change. **Data access** logs go to a place that keeps 30 days, unless someone changes it, and in most services they must be turned on; in BigQuery they come on already. Values read on 26 December 2026."
+codigo = '''
+kept_for_days = {"admin": 400, "data access": 30}
+events = [
+    (3, "admin", "gave access to a new account"),
+    (5, "data access", "the new account read the customers"),
+    (40, "admin", "deleted the new account"),
+]
+
+def evidence(today):
+    return [description for day, kind, description in events if 0 <= today - day <= kept_for_days[kind]]
+
+for today in (20, 45):
+    print(f"day {today}:")
+    for description in evidence(today):
+        print("  -", description)
+'''
+pergunta = "The suspicion arises on day 45. Can you still prove that the account existed, that it read the customers, or both?"
+resposta = "Only that it existed. The record of the read, from day 5, is past 30 days. On day 45 the most serious question, \"what was read?\", has no answer. Extending the period later does not bring the past back."
+
+[rodar]
+intro = "Compare the two blocks of output. On day 45 a new record appears, and an old one has already gone."
+
+[[linhas]]
+n = 1
+faz = "Says for how many days each kind of log is kept."
+porque = "The period is a decision, even when nobody decides."
+[[linhas]]
+n = 2
+faz = "Opens the list of events."
+porque = "Each has a day, a kind and a description."
+[[linhas]]
+n = 3
+faz = "Someone gives access to a new account."
+porque = "Changing permission is admin activity and is always logged."
+[[linhas]]
+n = 4
+faz = "The account reads the customers."
+porque = "This is the step that does the damage, and the one with the shortest period."
+[[linhas]]
+n = 5
+faz = "Someone deletes the account."
+porque = "Covering tracks also leaves tracks."
+[[linhas]]
+n = 8
+faz = "Defines the search for evidence on a given day."
+porque = "The same question has different answers depending on the date."
+[[linhas]]
+n = 9
+faz = "Keeps only what has happened and is still within its period."
+porque = "What has expired does not show as a failure; it vanishes in silence."
+[[linhas]]
+n = 11
+faz = "Asks on day 20 and on day 45."
+porque = "An investigation often starts late."
+[[linhas]]
+n = 12
+faz = "Shows the day of the question."
+porque = "It separates the two answers on the screen."
+[[linhas]]
+n = 13
+faz = "Goes through the evidence that is left."
+porque = "It may be an empty list."
+[[linhas]]
+n = 14
+faz = "Shows each one."
+porque = "Compare what is missing, not only what is there."
+
+[arquitetura]
+decisao = "A fictional diagnostics clinic keeps reports in BigQuery. It uses its own keys in Cloud KMS (known as **CMEK**), sends the access logs to another project with a two-year period and buys a commitment only for the measured minimum use. The price is looking after the key: if it is destroyed, the reports become unreadable."
+validade = "Review it if a contract or a regulation requires the key outside the provider. Review the commitment at each renewal, with new numbers. And test every six months whether someone can find in the logs who read a report."
+[[arquitetura.opcoes]]
+nome = "Your own key in Cloud KMS"
+ganha = "The clinic controls rotation and cutting off access."
+custa = "Destroying the key destroys access to the data."
+motivo = "Chosen: it gives control without depending on one more vendor."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Key in an external system (EKM)"
+ganha = "The key is never held at Google."
+custa = "If the external system stops, the data stops with it."
+motivo = "Refused: there is no such requirement, and Google warns that it does not control that availability."
+[[arquitetura.opcoes]]
+nome = "Google's default key"
+ganha = "Nothing to look after, and data is already encrypted."
+custa = "The clinic cannot cut off access."
+motivo = "Refused: the clinic's customers ask for proof of control over the key."
+
+[quebre]
+intro = "During a clean-up, someone disables a key \"that nobody uses any more\"."
+codigo = '''
+keys = {"reports-2024": "enabled"}
+table = {"name": "reports", "key": "reports-2024"}
+keys["reports-2024"] = "disabled"
+if keys[table["key"]] != "enabled":
+    raise PermissionError(f"{table['name']}: the key is not enabled")
+'''
+ler = "The data is still there, complete and unreadable. The error shows up for whoever reads the table, far from whoever touched the key. Disabling can be undone. Destroying, after the waiting period, cannot."
+conserto = '''
+keys = {"reports-2024": "enabled"}
+tables = [{"name": "reports", "key": "reports-2024"}]
+in_use = [t["name"] for t in tables if t["key"] == "reports-2024"]
+if in_use:
+    print("Do not disable. In use by:", ", ".join(in_use))
+else:
+    keys["reports-2024"] = "disabled"
+'''
+porque = "Before you touch the key, ask who depends on it. Cloud KMS waits before destroying a version, 30 days unless someone changes it, to give you a chance to go back. Give the role that destroys keys to very few people."
+
+[agora]
+pedido = "How much commitment should you buy? Use across six measurements was 60, 80, 140, 70, 60 and 100 slots. A slot-hour costs US$ 0.06 without commitment and US$ 0.048 with a one-year commitment (Enterprise edition, pricing page of 26 December 2026). Compare 0, 50, 100 and 150 slots bought."
+dica = "The commitment is always paid, used or not. Anything above it pays the full price."
+solucao = '''
+usage = [60, 80, 140, 70, 60, 100]
+def cost(bought):
+    fixed = bought * 0.048 * len(usage)
+    extra = sum(max(0, u - bought) for u in usage) * 0.06
+    return fixed + extra
+for bought in (0, 50, 100, 150):
+    print(f"{bought} slots: US$ {cost(bought):.2f}")
+print("best:", min((0, 50, 100, 150), key=cost))
+'''
+explica = "Buying 50 wins. With 100, the discount does not pay for the hours when capacity is left over; with 150, the peak is covered and the bill is the worst of all. Buy the floor, not the peak. Six measurements are too few for a real one-year decision."
+
+[lembrar]
+resumo = "Test the key, the log period and the commitment before the day you need them."
+[[lembrar.perguntas]]
+p = "Which audit log cannot be turned off?"
+r = "Admin activity. Data access must be turned on in most services, with the exception of BigQuery."
+[[lembrar.perguntas]]
+p = "Is an external key always safer?"
+r = "It increases control and also the risk of losing access. It is worth it when there is a clear requirement and a plan for an unavailable key."
+[[lembrar.perguntas]]
+p = "What comes before buying a discount?"
+r = "Cutting waste. Buying first freezes the wrong size for a year or more."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: Cloud Logging periods"
+url = "https://docs.cloud.google.com/logging/quotas"
+apoia = "The 400 days for the required log bucket and the 30 days for the default one, which a project can change."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: audit logs"
+url = "https://docs.cloud.google.com/logging/docs/audit"
+apoia = "The kinds of log, what cannot be turned off and the BigQuery exception."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: external keys"
+url = "https://docs.cloud.google.com/kms/docs/ekm"
+apoia = "The key that is never held at Google and the warning about its availability."
+
+[[fontes]]
+tipo = "norma"
+texto = "Barker (2020), NIST SP 800-57 Part 1 Rev. 5: Recommendation for key management"
+url = "https://doi.org/10.6028/nist.sp.800-57pt1r5"
+apoia = "Public guidance on the life cycle of keys, from creation to destruction. DOI 10.6028/nist.sp.800-57pt1r5."
+
+[[visuais]]
+id = "prazo"
+secao = "rodar"
+titulo = "On day 45, the most important evidence is already gone"
+como = "Timeline. The yellow bar lasts 400 days; the pink one lasts 30 and ends before the question."
+alt = "Two bars from the start: the admin one goes on past day 45, and the data access one ends on day 35, before the vertical line that marks the investigation"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M20 190 L384 190" fill="none" stroke="#94a3b8" stroke-width="2.5"/><text x="32" y="212" text-anchor="middle" font-size="15" fill="#a9b7c6">day 3</text><text x="210" y="212" text-anchor="middle" font-size="15" fill="#a9b7c6">35</text><text x="270" y="212" text-anchor="middle" font-size="15" font-weight="700" fill="#e6edf3">day 45</text><path d="M20 58h336l24 21-24 21h-336z" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><path d="M36 122h174v42h-174z" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><path d="M270 40v150" stroke="#e6edf3" stroke-width="3" stroke-dasharray="6 5"/><text x="130" y="85" text-anchor="middle" font-size="16" fill="#facc15">admin, 400 days</text><text x="123" y="148" text-anchor="middle" font-size="16" fill="#f472b6">access, 30 days</text><text x="330" y="148" text-anchor="middle" font-size="15" fill="#fb8b8b">no evidence</text><text x="270" y="30" text-anchor="middle" font-size="16" fill="#e6edf3">who read it?</text></svg>
+'''
+
+[[visuais]]
+id = "piso"
+secao = "agora"
+titulo = "The best commitment covers the floor, not the peak"
+como = "Line chart, in dollars for the six measurements. The lowest point is at 50."
+alt = "Line with a cost of 30.6 with no commitment, 27 with 50 slots, 31.2 with 100 and 43.2 with 150"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "cost by slots bought", "x": ["0", "50", "100", "150"], "series": [{"name": "US$", "values": [30.6, 27, 31.2, 43.2]}]}'''

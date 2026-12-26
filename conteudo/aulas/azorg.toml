@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Azure, você agrupa assinaturas em uma árvore e prende as regras nos galhos. A regra desce sozinha para tudo o que está embaixo."
+imagine = """
+A secretaria de educação de uma cidade publica uma regra: toda escola tem extintor. Ninguém copia a regra para cada sala. Ela vale para a rede, para cada escola e para cada sala, porque a sala está dentro da escola.
+
+Uma escola técnica pode somar uma regra própria: no laboratório, óculos de proteção. A escola ao lado não recebe essa regra. O lugar na árvore decide o que vale.
+"""
+
+[preveja]
+intro = "Este é um modelo da herança do Azure Policy, em Python puro. O **tenant** é o diretório da empresa no Entra ID. Dentro dele, um **grupo de gestão** reúne **assinaturas**, e a assinatura é a unidade que recebe recursos e cobrança. O efeito `audit` anota o desvio; o efeito `deny` recusa o recurso."
+codigo = '''
+pai = {"pagamentos": "corp", "laboratorio": "sandbox", "corp": "raiz", "sandbox": "raiz"}
+politicas = {
+    "raiz": {"fora da região": "audit"},
+    "corp": {"endereço público": "deny"},
+}
+def avaliar(assinatura, desvio):
+    achados, nivel = [], assinatura
+    while nivel:
+        achados.append(politicas.get(nivel, {}).get(desvio))
+        nivel = pai.get(nivel)
+    return "recusado" if "deny" in achados else "anotado" if "audit" in achados else "aceito"
+for assinatura in ["pagamentos", "laboratorio"]:
+    for desvio in ["endereço público", "fora da região"]:
+        print(f"{assinatura}, {desvio}: {avaliar(assinatura, desvio)}")
+'''
+pergunta = "Uma pessoa com o papel Owner, o mais forte, cria um recurso com endereço público em `pagamentos`. O resultado é aceito, anotado ou recusado?"
+resposta = "Recusado. A assinatura `pagamentos` está dentro de `corp`, que tem `deny` para endereço público. O modelo nem pergunta quem criou, e o Azure Policy também não: ele olha o estado do recurso, não a pessoa."
+
+[rodar]
+intro = "Acompanhe a variável `nivel`. Ela começa na assinatura e sobe até a raiz. Em cada parada, a função pergunta se existe uma regra ali."
+
+[[linhas]]
+n = 1
+faz = "Diz quem é o pai de cada assinatura e de cada grupo."
+porque = "Cada nó tem um pai só, por isso o caminho até a raiz é único."
+[[linhas]]
+n = 2
+faz = "Abre o quadro de regras, organizado por grupo."
+porque = "A regra fica no grupo, e não em cada assinatura."
+[[linhas]]
+n = 3
+faz = "Prende na raiz uma regra que só anota."
+porque = "Na raiz ela alcança tudo, então começar por `audit` evita parar quem já trabalha."
+[[linhas]]
+n = 4
+faz = "Prende no grupo `corp` uma regra que recusa."
+porque = "Só as cargas ligadas à rede da empresa ficam sem endereço público."
+[[linhas]]
+n = 6
+faz = "Recebe a assinatura e o desvio que o recurso teria."
+porque = "O recurso é julgado pelo que ele é."
+[[linhas]]
+n = 7
+faz = "Começa sem achados, na própria assinatura."
+porque = "Uma regra pode estar presa ali também."
+[[linhas]]
+n = 8
+faz = "Repete enquanto houver um nível para visitar."
+porque = "Quando passa da raiz, `nivel` vira `None` e o laço para."
+[[linhas]]
+n = 9
+faz = "Guarda o efeito que este nível tem para o desvio, ou `None`."
+porque = "Os efeitos se somam; nenhum nível apaga o de cima."
+[[linhas]]
+n = 10
+faz = "Sobe para o pai."
+porque = "É isso que faz a regra parecer descer."
+[[linhas]]
+n = 11
+faz = "Escolhe o efeito mais restritivo que apareceu."
+porque = "Um `deny` em qualquer altura vence, como descreve a documentação do Azure Policy."
+[[linhas]]
+n = 12
+faz = "Passa pelas duas assinaturas."
+porque = "Elas estão em galhos diferentes."
+[[linhas]]
+n = 13
+faz = "Passa pelos dois desvios."
+porque = "Um tem regra na raiz; o outro, só em um galho."
+[[linhas]]
+n = 14
+faz = "Mostra a decisão."
+porque = "O mesmo recurso recebe respostas diferentes conforme o lugar."
+
+[arquitetura]
+decisao = "Uma cooperativa de crédito fictícia tem 12 assinaturas e uma equipe de plataforma com três pessoas. Ela escolheu uma árvore rasa: um grupo para a plataforma, um para cargas internas, um para cargas expostas e um para experimentos. Toda regra nova entra como `audit`, fica duas semanas em observação e só depois vira `deny`. O preço é conviver esse tempo com desvios já conhecidos."
+validade = "Reveja se surgir uma exigência que mude por país ou por norma, porque aí um grupo por localização passa a fazer sentido. Reveja também se um grupo precisar de muitas exceções: é sinal de que ele mistura cargas com riscos diferentes. O Azure aceita até seis níveis de grupos, mas o guia da Microsoft sugere três ou quatro (lido em 26/12/2026)."
+[[arquitetura.opcoes]]
+nome = "Árvore rasa, por tipo de carga"
+ganha = "Poucas regras, presas onde o risco muda."
+custa = "Alguém precisa decidir em que grupo cada assinatura entra."
+motivo = "Escolhida: três pessoas conseguem explicar a árvore inteira."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Árvore igual ao organograma"
+ganha = "Cada diretoria encontra a sua pasta."
+custa = "Toda reorganização move assinaturas e muda as regras delas."
+motivo = "Recusada: o organograma muda mais do que o risco. O guia da Microsoft também não recomenda."
+[[arquitetura.opcoes]]
+nome = "Uma assinatura para tudo"
+ganha = "Nada para organizar no começo."
+custa = "Teste e produção dividem limite, acesso e fatura."
+motivo = "Recusada: um erro no teste alcança a produção."
+
+[quebre]
+intro = "**A decisão errada.** A equipe quer resolver rápido e prende a regra na raiz já como `deny`. Veja o que acontece com a fila de implantações da noite."
+codigo = '''
+efeito = "deny"
+fila = [("folha", True), ("boletos", False), ("portal", False), ("relatorios", True)]
+paradas = [nome for nome, conforme in fila if not conforme and efeito == "deny"]
+print(f"Implantações paradas: {len(paradas)} de {len(fila)}")
+print("Quem descobriu primeiro: as equipes, de madrugada")
+'''
+ler = "Não há erro de Python. O prejuízo está no número: 2 de 4 implantações pararam, e ninguém sabia antes que elas estavam fora da regra. A regra pode estar certa. O que faltou foi medir quem ela atingiria."
+conserto = '''
+efeito = "audit"
+fila = [("folha", True), ("boletos", False), ("portal", False), ("relatorios", True)]
+paradas = [nome for nome, conforme in fila if not conforme and efeito == "deny"]
+avisos = [nome for nome, conforme in fila if not conforme]
+print(f"Implantações paradas: {len(paradas)} de {len(fila)}")
+print("Conversar antes do deny:", ", ".join(avisos))
+'''
+porque = "Com `audit`, a implantação passa e o desvio aparece em um relatório. A equipe conserta ou pede uma exceção com prazo, e o `deny` entra sem surpresa."
+
+[agora]
+pedido = "Uma assinatura nova, criada sem escolha de grupo, fica direto na raiz e escapa das regras de `corp`. Escreva um programa que ache as assinaturas presas direto na raiz."
+dica = "Separe o que é grupo do que é assinatura. Quem é pai de alguém é grupo."
+solucao = '''
+pai = {"corp": "raiz", "sandbox": "raiz", "pagamentos": "corp", "teste-ana": "raiz", "curso": "sandbox"}
+grupos = set(pai.values())
+soltas = sorted(no for no, acima in pai.items() if acima == "raiz" and no not in grupos)
+print("Sem grupo:", ", ".join(soltas))
+for no in soltas:
+    pai[no] = "sandbox"
+print("Agora em:", pai[soltas[0]])
+'''
+explica = "Só `teste-ana` estava solta. O guia da Microsoft sugere definir um grupo padrão para assinaturas novas, como o de experimentos, para que nenhuma nasça na raiz. O modelo tem um limite: um grupo ainda vazio pareceria uma assinatura."
+
+[lembrar]
+resumo = "Prenda a regra onde o risco muda, comece anotando e só depois recuse."
+[[lembrar.perguntas]]
+p = "Azure Policy concede acesso a alguém?"
+r = "Não. Ele julga o estado do recurso. Quem concede acesso é o controle por papéis, o Azure RBAC."
+[[lembrar.perguntas]]
+p = "Uma SCP da AWS e uma regra do Azure Policy são a mesma coisa?"
+r = "Não. A SCP limita as ações que as pessoas e papéis da conta podem fazer. O Azure Policy olha principalmente como o recurso fica, e alguns efeitos até corrigem o recurso."
+[[lembrar.perguntas]]
+p = "O que este modelo deixa de fora?"
+r = "Exceções, escopos excluídos, os efeitos que alteram ou criam recursos e o tempo que uma regra leva para valer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: grupos de gestão"
+url = "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+apoia = "Herança, um pai por nó e até seis níveis de grupos, sem contar a raiz e as assinaturas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: visão geral do Azure Policy"
+url = "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+apoia = "O Azure Policy avalia o estado do recurso, sem olhar quem fez a mudança, e trabalha junto com o Azure RBAC."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Cloud Adoption Framework: grupos de gestão"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+apoia = "Árvore rasa, sem copiar o organograma, e grupo padrão para assinaturas novas."
+
+[[fontes]]
+tipo = "norma"
+texto = "Hu e outros (2020), NIST SP 800-210: General access control guidance for cloud systems"
+url = "https://doi.org/10.6028/nist.sp.800-210"
+apoia = "Orientação pública sobre controle de acesso em IaaS, PaaS e SaaS. DOI 10.6028/nist.sp.800-210."
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "A regra presa em `corp` não chega ao laboratório"
+como = "Árvore. Leia de cima para baixo: cada caixa recebe as regras das caixas acima dela."
+alt = "Árvore com a raiz no topo e uma regra de anotar; abaixo, corp com uma regra de recusar e sandbox sem regra; dentro deles, as assinaturas pagamentos e laboratório"
+spec = '''{"type": "tree", "title": "", "represents": "a herança das regras", "tipos": {"platform": "Topo", "control": "Com regra", "app": "Sem regra", "gold": "Assinatura"}, "nodes": [{"id": "r", "label": "raiz: audit", "kind": "platform"}, {"id": "c", "label": "corp: deny", "parent": "r", "kind": "control"}, {"id": "s", "label": "sandbox", "parent": "r", "kind": "app"}, {"id": "p", "label": "pagamentos", "parent": "c", "kind": "gold"}, {"id": "l", "label": "laboratorio", "parent": "s", "kind": "gold"}]}'''
+
+[[visuais]]
+id = "escola"
+secao = "imagine"
+titulo = "A mesma regra vale na sala sem ninguém copiar"
+como = "Ilustração. O extintor vale para as duas escolas. Os óculos valem só para a escola técnica."
+alt = "Um prédio central manda a regra do extintor para duas escolas; a escola técnica tem também um par de óculos de proteção"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="14" width="160" height="50" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Rede da cidade</text><path d="M200 64 L200 90 L100 90 L100 109" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M100 118 L93 106 L107 106z" fill="#facc15"/><path d="M200 64 L200 90 L300 90 L300 109" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M300 118 L293 106 L307 106z" fill="#facc15"/><path d="M40 150L100 120L160 150z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><path d="M240 150L300 120L360 150z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="48" y="150" width="104" height="62" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="248" y="150" width="104" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g fill="#fb8b8b"><rect x="62" y="172" width="13" height="28" rx="4"/><rect x="262" y="172" width="13" height="28" rx="4"/></g><g stroke="#e6edf3" stroke-width="3" fill="none"><path d="M68 172v-7h9M268 172v-7h9"/></g><g fill="none" stroke="#34d399" stroke-width="3"><circle cx="304" cy="186" r="11"/><circle cx="332" cy="186" r="11"/><path d="M315 186h6M293 184l-7-5"/></g><rect x="100" y="176" width="26" height="36" rx="3" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 64 L200 90 L100 90 L100 118"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 64 L200 90 L300 90 L300 118"/></circle><text x="100" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">Escola comum</text><text x="300" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">Escola técnica</text></svg>
+'''

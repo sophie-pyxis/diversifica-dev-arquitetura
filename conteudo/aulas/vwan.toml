@@ -1,0 +1,186 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Ligar duas redes ao mesmo centro não liga uma à outra. Alguém precisa encaminhar: você, no hub próprio, ou a Microsoft, no Virtual WAN."
+imagine = """
+Dois bairros têm ônibus até o centro da cidade. Isso não quer dizer que dá para ir de um bairro ao outro: é preciso que no centro exista um terminal onde a pessoa troque de linha.
+
+A prefeitura pode construir e operar o terminal, com as plataformas do jeito que quiser. Ou pode contratar uma empresa que entrega o terminal pronto, cobra por ele e decide parte das regras.
+"""
+
+[preveja]
+intro = "No Azure, o **peering** liga duas redes virtuais, as **VNets**. Um **spoke** é uma rede ligada ao centro, e o **hub** é o centro. O modelo percorre as ligações; `transito` lista quem aceita encaminhar pacotes dos outros."
+codigo = '''
+ligacoes = {"hub": ["vendas", "estoque"], "vendas": ["hub"], "estoque": ["hub"]}
+
+def alcanca(origem, destino, transito):
+    vistos, fila = {origem}, [origem]
+    while fila:
+        atual = fila.pop(0)
+        if atual == origem or atual in transito:
+            novos = [rede for rede in ligacoes[atual] if rede not in vistos]
+            vistos.update(novos)
+            fila.extend(novos)
+    return destino in vistos
+
+print("vendas até hub:", alcanca("vendas", "hub", []))
+print("vendas até estoque:", alcanca("vendas", "estoque", []))
+print("com roteador no hub:", alcanca("vendas", "estoque", ["hub"]))
+'''
+pergunta = "As duas redes têm peering com o hub, e ninguém no hub encaminha. `vendas` chega a `estoque`: sim ou não?"
+resposta = "Não. O peering não é transitivo: vale só entre as duas redes que ele liga. Na última linha, o hub passa a encaminhar e o caminho aparece, sem nenhum peering novo."
+
+[rodar]
+intro = "Compare a segunda e a terceira linha da saída. As ligações são as mesmas; mudou só quem pode encaminhar."
+
+[[linhas]]
+n = 1
+faz = "Desenha as ligações: cada spoke conhece só o hub."
+porque = "É o desenho em estrela, com menos ligações do que juntar todos com todos."
+[[linhas]]
+n = 3
+faz = "Recebe a origem, o destino e quem encaminha."
+porque = "Separar ligação de encaminhamento é o ponto da aula."
+[[linhas]]
+n = 4
+faz = "Começa na origem."
+porque = "`vistos` evita andar em círculo."
+[[linhas]]
+n = 5
+faz = "Repete enquanto houver rede para visitar."
+porque = "Quando a fila acaba, tudo o que dava para alcançar já foi visto."
+[[linhas]]
+n = 6
+faz = "Pega a próxima rede."
+porque = "A visita segue a ordem de chegada."
+[[linhas]]
+n = 7
+faz = "Só continua a partir da origem ou de quem encaminha."
+porque = "Uma rede comum recebe pacotes para si, mas não repassa os dos outros."
+[[linhas]]
+n = 8
+faz = "Lista as vizinhas ainda não vistas."
+porque = "São os próximos passos possíveis."
+[[linhas]]
+n = 9
+faz = "Marca as vizinhas como vistas."
+porque = "Assim elas não entram duas vezes na fila."
+[[linhas]]
+n = 10
+faz = "Põe as vizinhas na fila."
+porque = "A busca continua a partir delas."
+[[linhas]]
+n = 11
+faz = "Responde se o destino apareceu."
+porque = "`False` aqui quer dizer que o pacote se perde."
+[[linhas]]
+n = 13
+faz = "Testa o vizinho direto."
+porque = "O peering resolve este caso sozinho."
+[[linhas]]
+n = 14
+faz = "Testa spoke com spoke, sem ninguém encaminhando."
+porque = "É a surpresa mais comum em um desenho em estrela."
+[[linhas]]
+n = 15
+faz = "Testa de novo com o hub encaminhando."
+porque = "No hub próprio, um firewall com rotas faz isso; no Virtual WAN Standard, o roteador já vem no hub."
+
+[arquitetura]
+decisao = "Uma rede de bibliotecas fictícia tem uma região no Azure, seis spokes e um equipamento de inspeção que a auditoria exige manter. Ela escolheu o hub próprio, com as rotas descritas em texto e testadas a cada mudança. O preço é cuidar de uma tabela de rotas por spoke e responder pela disponibilidade do firewall."
+validade = "Reveja quando entrar uma segunda região, quando as filiais passarem a ser dezenas ou quando a equipe não conseguir mais explicar as rotas. Confira também a lista de equipamentos aceitos dentro do Virtual WAN: se o de inspeção entrar nela, a razão principal cai."
+[[arquitetura.opcoes]]
+nome = "Hub próprio em uma VNet"
+ganha = "Controle das rotas e liberdade para escolher o equipamento."
+custa = "A equipe cria, testa e corrige cada rota."
+motivo = "Escolhida: a inspeção exigida não cabia no serviço gerenciado."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Virtual WAN Standard"
+ganha = "Trânsito entre redes e entre hubs já pronto."
+custa = "Cobrança pelo hub e menos liberdade no que entra nele."
+motivo = "Recusada agora: seis redes em uma região não pagam o custo."
+[[arquitetura.opcoes]]
+nome = "Peering de todos com todos"
+ganha = "Caminho direto, sem peça no meio."
+custa = "Seis redes pedem 15 pares; dez pedem 45. Nada passa pela inspeção."
+motivo = "Recusada: a auditoria exige um ponto de inspeção."
+
+[quebre]
+intro = "A equipe do hub próprio cria a rota de `vendas` para `estoque` passando pelo firewall e testa. A conexão não abre."
+codigo = '''
+rotas = {"vendas": {"estoque": "firewall"}, "estoque": {}}
+for origem, destino in [("vendas", "estoque"), ("estoque", "vendas")]:
+    proximo = rotas[origem].get(destino, "sem caminho")
+    print(f"{origem} -> {destino}: {proximo}")
+'''
+ler = "A ida tem caminho e a volta não. O pacote chega a `estoque`, a resposta sai e se perde. De fora, o sintoma é uma espera longa até o limite de tempo, sem mensagem clara."
+conserto = '''
+rotas = {"vendas": {"estoque": "firewall"}, "estoque": {"vendas": "firewall"}}
+for origem, destino in [("vendas", "estoque"), ("estoque", "vendas")]:
+    proximo = rotas[origem].get(destino, "sem caminho")
+    print(f"{origem} -> {destino}: {proximo}")
+'''
+porque = "Uma conversa precisa de ida e volta. As duas direções também precisam passar pelo mesmo firewall, porque ele guarda o estado da conexão e descarta uma resposta que não viu começar."
+
+[agora]
+pedido = "Compare os dois hubs em dinheiro, com números inventados: o hub próprio custa 300 por mês mais 40 por spoke, em trabalho com rotas; o gerenciado custa 700 mais 10 por spoke. A partir de quantos spokes o gerenciado sai mais barato?"
+dica = "Teste de 1 em 1 e pare na primeira quantidade em que o gerenciado custa menos."
+solucao = '''
+def proprio(n):
+    return 300 + 40 * n
+def gerenciado(n):
+    return 700 + 10 * n
+for n in (6, 13, 14, 30):
+    print(f"{n} spokes: {proprio(n)} contra {gerenciado(n)}")
+virada = next(n for n in range(1, 100) if gerenciado(n) < proprio(n))
+print("Gerenciado ganha a partir de", virada)
+'''
+explica = "Com esses números, a virada é em 14 spokes. O valor exato não importa, porque os preços são inventados. O que fica é o formato: custo fixo baixo com trabalho por rede contra custo fixo alto com menos trabalho. O tráfego que passa pelo hub também é cobrado e ficou fora da conta."
+
+[lembrar]
+resumo = "Peering liga pares; quem encaminha entre eles é uma escolha com dono e preço."
+[[lembrar.perguntas]]
+p = "O que o Virtual WAN Standard entrega pronto?"
+r = "Um roteador em cada hub, trânsito entre as redes ligadas e os hubs unidos em malha. O tipo Basic não tem esse trânsito entre redes virtuais."
+[[lembrar.perguntas]]
+p = "Quando o hub próprio continua melhor?"
+r = "Quando você precisa de um equipamento ou de um controle de rotas que o serviço gerenciado não oferece."
+[[lembrar.perguntas]]
+p = "Que parte da AWS lembra cada opção?"
+r = "O Transit Gateway lembra o roteador central gerenciado. O peering de VPC também não é transitivo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azure Virtual WAN"
+url = "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+apoia = "Hub gerenciado pela Microsoft, malha entre hubs e trânsito entre redes no tipo Standard."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Azure Architecture Center: topologia hub-spoke"
+url = "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke"
+apoia = "O peering não transitivo, o hub cuidado por você e a comparação com o Virtual WAN."
+
+[[fontes]]
+tipo = "norma"
+texto = "RFC 7024, Virtual Hub-and-Spoke in BGP/MPLS VPNs"
+url = "https://www.rfc-editor.org/rfc/rfc7024"
+apoia = "O desenho de redes ligadas por um centro também existe, com nome próprio, nas redes de operadoras."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Chegar ao centro é só metade: falta trocar de linha"
+como = "Ilustração. Os pontos são passageiros. Eles vão de um bairro ao outro só porque existe um terminal no centro."
+alt = "Dois bairros nas laterais ligados por linhas de ônibus a um terminal no centro, onde passageiros trocam de linha"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M82 150 L160 150" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M240 150 L318 150" fill="none" stroke="#f472b6" stroke-width="2.5"/><path d="M150 96h100l14 22h-128z" fill="#facc15"/><path d="M150 118v66M250 118v66" stroke="#facc15" stroke-width="5"/><rect x="162" y="132" width="76" height="50" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="163" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">hub</text><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><path d="M22 184v-44l24-20 24 20v44z"/><path d="M58 184v-30l14-12 14 12v30z"/></g><g fill="#3d2738" stroke="#f472b6" stroke-width="2.5"><path d="M330 184v-44l24-20 24 20v44z"/><path d="M314 184v-30l14-12 14 12v30z"/></g><circle class="pulso" r="5" fill="#e6edf3"><animateMotion dur="3s" repeatCount="indefinite" path="M82 150 L160 150 L200 126 L240 150 L318 150"/></circle><text x="54" y="214" text-anchor="middle" font-size="16" fill="#6aaeff">vendas</text><text x="346" y="214" text-anchor="middle" font-size="16" fill="#f472b6">estoque</text><text x="200" y="214" text-anchor="middle" font-size="16" fill="#facc15">terminal</text><text x="200" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Quem opera o terminal?</text><text x="200" y="72" text-anchor="middle" font-size="15" fill="#a9b7c6">você ou a Microsoft</text></svg>
+'''
+
+[[visuais]]
+id = "custo"
+secao = "agora"
+titulo = "O custo fixo pesa no começo e o trabalho pesa depois"
+como = "Gráfico de linhas, com valores inventados. As linhas se cruzam entre 13 e 14 redes."
+alt = "Gráfico com o custo mensal do hub próprio, que começa menor e sobe rápido, e do hub gerenciado, que começa maior e sobe devagar"
+spec = '''{"type": "chart", "mode": "line", "title": "", "represents": "custo mensal por número de redes", "x": ["2", "6", "10", "14", "18", "22"], "series": [{"name": "Próprio", "values": [380, 540, 700, 860, 1020, 1180]}, {"name": "Gerenciado", "values": [720, 760, 800, 840, 880, 920]}]}'''

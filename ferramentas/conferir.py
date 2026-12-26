@@ -27,7 +27,11 @@ POR_AULA = ("test_codigo_da_aula", "test_execucao_se_repete", "test_toda_linha_t
 def particulares(texto: str) -> list[str]:
     lista = RAIZ / ".privado" / "proibidos.txt"
     termos = lista.read_text(encoding="utf-8").split("\n") if lista.exists() else []
-    return [t for t in termos if t.strip() and t.lower() in texto.lower()]
+    return [
+        t
+        for t in termos
+        if t.strip() and re.search(rf"(?<!\w){re.escape(t.strip())}(?!\w)", texto, re.I)
+    ]
 
 
 TELAS = (("-computador", 1100, 9000), ("-celular", 390, 13000))

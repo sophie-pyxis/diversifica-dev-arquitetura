@@ -1,0 +1,202 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A managed identity is a pass that the cloud itself issues to the program and renews on its own. The program shows the pass and never knows a password."
+imagine = """
+At a health centre, the front desk hands each volunteer a pass for the day. The pass says who they are and stops working at night. The door of the vaccine room checks two things: whether the pass is valid now and whether that person may enter that room.
+
+Nobody memorises a door code. If a pass is dropped in the street, tomorrow it opens nothing.
+"""
+
+[preveja]
+intro = "A Python model of what Microsoft Entra ID does with a managed identity. The **scope** is the part of the tree where the role holds. The 60-minute lifetime is made up for this lesson."
+codigo = '''
+identities = {"app-statement": "id-statement"}
+roles = [("id-statement", "/payments/vault", "read")]
+def issue(resource, now):
+    return {"who": identities[resource], "expires": now + 60}
+def access(token, scope, action, now):
+    if now >= token["expires"]:
+        return "401: token expired"
+    for who, allowed, role in roles:
+        inside = f"{scope}/".startswith(f"{allowed}/")
+        if who == token["who"] and inside and role == action:
+            return "200: ok"
+    return "403: no role for that"
+token = issue("app-statement", now=0)
+print(access(token, "/payments/vault/key-a", "read", now=10))
+print(access(token, "/payments/vault/key-a", "delete", now=10))
+print(access(token, "/payments/vault/key-a", "read", now=70))
+'''
+pergunta = "The program tries to delete a key at minute 10, with a token that is still valid. Is the answer 200, 401 or 403?"
+resposta = "It is 403. The token proves who the program is, but its role on the vault only allows reading. The 401 appears on the last line, once the token has expired. Proving identity and granting permission are two separate questions."
+
+[rodar]
+intro = "Compare the three lines of output. The scope is always the same. In the second the action changes; in the third the clock changes."
+
+[[linhas]]
+n = 1
+faz = "Links the resource to the identity the cloud created for it."
+porque = "The program stores no password: the platform is the one that knows the link."
+[[linhas]]
+n = 2
+faz = "Gives the identity the role of reading, inside one vault."
+porque = "A role is always who, what and where together."
+[[linhas]]
+n = 3
+faz = "Defines how the platform issues a token."
+porque = "In Azure, the request comes from inside the resource itself, with no secret in the code."
+[[linhas]]
+n = 4
+faz = "Returns who it is and until when it holds."
+porque = "A short-lived token limits the damage if it leaks."
+[[linhas]]
+n = 5
+faz = "Defines the check made by the target service."
+porque = "The door always checks, even inside the company network."
+[[linhas]]
+n = 6
+faz = "Compares the clock with the expiry."
+porque = "The question \"is it valid now?\" comes before any other."
+[[linhas]]
+n = 7
+faz = "Returns 401 when the token has expired."
+porque = "The code asks for a new token and tries again."
+[[linhas]]
+n = 8
+faz = "Goes through each role granted."
+porque = "Having a role somewhere else does not help here."
+[[linhas]]
+n = 9
+faz = "Checks whether the requested scope is inside the allowed one."
+porque = "The slash at the end stops `/payments/vault2` from passing as a child of `/payments/vault`."
+[[linhas]]
+n = 10
+faz = "Requires all three things at once."
+porque = "If one is missing, there is no access."
+[[linhas]]
+n = 11
+faz = "Allows the action."
+porque = "The answer reveals no credential."
+[[linhas]]
+n = 12
+faz = "Refuses when no role matched."
+porque = "The default is to deny; only what was granted gets through."
+[[linhas]]
+n = 13
+faz = "Asks for a token at minute 0."
+porque = "It holds until minute 60."
+[[linhas]]
+n = 14
+faz = "Reads a key from the vault."
+porque = "Who, where and action all match."
+[[linhas]]
+n = 15
+faz = "Tries to delete the same key."
+porque = "Least privilege: the statement program has no need to delete."
+[[linhas]]
+n = 16
+faz = "Tries to read again at minute 70."
+porque = "The role is still there; it is the pass that expired."
+
+[arquitetura]
+decisao = "A fictional clinic has four programs that read a database and a vault. It gave each program its own managed identity, created with the resource and deleted with it. The price is keeping four lists of roles instead of one."
+validade = "Review it if many copies of the same program are born and die every day: an identity created separately, used by those copies only, avoids redoing the roles. Review it too if an old system accepts only a password. In that case the password lives in a vault, with scheduled rotation."
+[[arquitetura.opcoes]]
+nome = "One managed identity per program"
+ganha = "If one program is broken into, only its roles are exposed."
+custa = "More roles to review."
+motivo = "Chosen: there are four programs with different needs."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One identity for all four"
+ganha = "A single list of roles."
+custa = "Each program gets the sum of everyone's access."
+motivo = "Refused: the reporting program would gain the power to pay."
+[[arquitetura.opcoes]]
+nome = "Password in a configuration file"
+ganha = "It works anywhere."
+custa = "Someone has to store it, rotate it and stop it leaking."
+motivo = "Refused: research found secrets like this in a large number of public repositories."
+
+[quebre]
+intro = "To save work, the team uses the same identity for both programs. The reporting program has a flaw and receives a malicious request."
+codigo = '''
+identity = {"payment": "id-shared", "report": "id-shared"}
+can = {"id-shared": {"read", "pay"}}
+breached = "report"
+reach = sorted(can[identity[breached]])
+print(f"Whoever breaks into {breached} can: {', '.join(reach)}")
+'''
+ler = "The program runs and shows the problem: from the report you can pay. The managed identity took the password out of the code, but it did not shrink what the identity opens. The size of the damage is the identity's list of roles."
+conserto = '''
+identity = {"payment": "id-payment", "report": "id-report"}
+can = {"id-payment": {"read", "pay"}, "id-report": {"read"}}
+breached = "report"
+reach = sorted(can[identity[breached]])
+print(f"Whoever breaks into {breached} can: {', '.join(reach)}")
+'''
+porque = "One identity per program keeps each list the size of the need. The access log improves too: it now says which program acted."
+
+[agora]
+pedido = "A role granted on the subscription holds for everything inside it. Write a program that says who can read `/payments/vault`, including inherited roles."
+dica = "A role reaches the target when the target's path starts with the role's scope. Remember the slash at the end."
+solucao = '''
+roles = [
+    ("id-statement", "/payments/vault"),
+    ("support-group", "/payments"),
+    ("id-invoices", "/payments/vault2"),
+]
+target = "/payments/vault"
+for who, scope in roles:
+    if f"{target}/".startswith(f"{scope}/"):
+        print(who, "inherited from" if scope != target else "direct on", scope)
+'''
+explica = "The support group can read the vault without being named on it, because its role covers the whole subscription. The identity for `vault2` stayed out thanks to the slash. A role on a wide scope often explains the question \"how did this person get in here?\"."
+
+[lembrar]
+resumo = "The cloud issues the pass; the role and the scope decide which doors it opens."
+[[lembrar.perguntas]]
+p = "What is the difference between a system-assigned and a user-assigned identity?"
+r = "The first is born and dies with one resource. The second is a resource of its own and can serve several."
+[[lembrar.perguntas]]
+p = "Does a managed identity remove every secret?"
+r = "No. It works for targets that accept an Entra ID token. Systems that only take a password still need a vault."
+[[lembrar.perguntas]]
+p = "How does it compare with an IAM role in AWS?"
+r = "The idea is the same: a temporary credential issued by the platform. The difference is the shape of the permission: in Azure, a role plus a scope in the tree; in AWS, a policy document."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: managed identities"
+url = "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"
+apoia = "The two types of identity, the life cycle of each and how the token is obtained with no secret in the code."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: scope in Azure RBAC"
+url = "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+apoia = "The four levels of scope and inheritance from top to bottom."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Meli, McNiece and Reaves (2019), How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories"
+url = "https://doi.org/10.14722/ndss.2019.23418"
+apoia = "A measurement of keys and secrets exposed in public repositories, the problem a managed identity avoids. DOI 10.14722/ndss.2019.23418."
+
+[[visuais]]
+id = "cracha"
+secao = "imagine"
+titulo = "The day pass opens one door and not the other"
+como = "Illustration. On the left, the pass with a name and an expiry. On the right, two doors: the green one opens and the red one stays shut."
+alt = "A pass with a photo, a name and an expiry of 6 pm next to two doors: the vaccine room open and the records room with a padlock"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><path d="M90 10 L90 46" fill="none" stroke="#f472b6" stroke-width="2.5"/><rect x="30" y="46" width="124" height="160" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><circle cx="92" cy="88" r="20" fill="#17202c" stroke="#e6edf3" stroke-width="2.5"/><path d="M60 136c4-24 60-24 64 0z" fill="#17202c" stroke="#e6edf3" stroke-width="2.5"/><text x="92" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">Iara</text><text x="92" y="186" text-anchor="middle" font-size="15" fill="#facc15">until 6 pm</text><path d="M158 126 L197 126" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M206 126 L194 133 L194 119z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M158 126 L204 126"/></circle><path d="M218 60h66v140h-66z" fill="#0b2a20" stroke="#34d399" stroke-width="3"/><path d="M218 60l40 16v136l-40-12z" fill="#34d399"/><circle cx="250" cy="142" r="4" fill="#0f1419"/><path d="M312 60h66v140h-66z" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M335 128v-10a10 10 0 0 1 20 0v10" fill="none" stroke="#fb8b8b" stroke-width="4"/><rect x="329" y="128" width="32" height="24" rx="4" fill="#fb8b8b"/><text x="251" y="230" text-anchor="middle" font-size="16" fill="#34d399">vaccines</text><text x="345" y="230" text-anchor="middle" font-size="16" fill="#fb8b8b">records</text></svg>
+'''
+
+[[visuais]]
+id = "conversa"
+secao = "rodar"
+titulo = "The secret never passes through the program"
+como = "Sequence. Read from top to bottom: first the token, then the access."
+alt = "The program asks Entra ID for a token, gets a short-lived one, shows it to the vault and gets the key it asked for"
+spec = '''{"type": "sequence", "title": "", "represents": "access without a password", "width": 640, "tipos": {"app": "Asks", "platform": "Issues", "gold": "Checks"}, "participants": [{"id": "a", "label": "Program", "kind": "app"}, {"id": "b", "label": "Entra ID", "kind": "platform"}, {"id": "c", "label": "Vault", "kind": "gold"}], "messages": [{"from": "a", "to": "b", "label": "I need a token", "kind": "sync"}, {"from": "b", "to": "a", "label": "short token", "kind": "return"}, {"from": "a", "to": "c", "label": "read + token", "kind": "sync"}, {"from": "c", "to": "a", "label": "200 or 403", "kind": "return"}]}'''

@@ -1,0 +1,185 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "First rule out any service that misses a requirement. Among those left, keep the one that asks the least work of your team."
+imagine = """
+If you sell food, you can rent a kitchen per order, share a fitted kitchen, rent an empty space and bring your own cooker, or build a whole restaurant. The more control you have, the more there is to clean at the end of the day.
+
+Someone who bakes one cake a week does not build a restaurant. Someone who needs a special oven cannot use the per-order kitchen. The requirement rules things out first; the daily work decides afterwards.
+"""
+
+[preveja]
+intro = "The four services are real; the set of features was cut down and the effort score, from 1 to 4, is this lesson's opinion. `set(needs) <= set(offers)` asks whether everything you need is inside what the service offers."
+codigo = '''
+services = {
+    "Functions": (["event", "scale to zero"], 1),
+    "App Service": (["website", "image"], 2),
+    "Container Apps": (["event", "scale to zero", "website", "image"], 3),
+    "AKS": (["event", "website", "image", "Kubernetes API"], 4),
+}
+def choose(needs):
+    fit = [(t, name) for name, (offers, t) in services.items() if set(needs) <= set(offers)]
+    return min(fit)[1] if fit else "none"
+
+print("thumbnails:", choose(["event", "scale to zero"]))
+print("video at night:", choose(["image", "scale to zero"]))
+print("own operator:", choose(["Kubernetes API"]))
+print("operator that sleeps:", choose(["Kubernetes API", "scale to zero"]))
+'''
+pergunta = "The video job needs its own container image and should cost nothing during the day. Does the program choose App Service, Container Apps or AKS?"
+resposta = "Container Apps. App Service accepts the image, but its plan stays reserved even when idle. AKS would cope, with more effort and nodes to look after. The last line shows `none`: sometimes the requirements fight each other, and the conversation goes back to whoever asked."
+
+[rodar]
+intro = "For each line of output, ask: which requirement ruled out the others? On the last one, no service was left."
+
+[[linhas]]
+n = 1
+faz = "Opens the table of services."
+porque = "Writing the table makes the team say what it knows about each."
+[[linhas]]
+n = 2
+faz = "Functions runs code when something happens."
+porque = "It asks for the least effort, but it imposes how you write the program."
+[[linhas]]
+n = 3
+faz = "App Service keeps a website up on a reserved plan."
+porque = "The plan charges for reserved capacity, and several websites can share it."
+[[linhas]]
+n = 4
+faz = "Container Apps runs your image without showing you Kubernetes."
+porque = "It joins scaling by event with containers."
+[[linhas]]
+n = 5
+faz = "AKS hands you Kubernetes."
+porque = "Responsibility for versions, nodes and networking comes with it."
+[[linhas]]
+n = 7
+faz = "Takes the list of what the workload needs."
+porque = "Only real requirements belong here, not preferences."
+[[linhas]]
+n = 8
+faz = "Keeps whoever meets everything, with the effort score first."
+porque = "Missing one requirement rules a service out, however good the rest is."
+[[linhas]]
+n = 9
+faz = "Picks the one with the least effort, or says there is none."
+porque = "`min` compares the first item of the pair, which is the score."
+[[linhas]]
+n = 11
+faz = "Tests thumbnails made for each uploaded photo."
+porque = "Short work, born from an event."
+[[linhas]]
+n = 12
+faz = "Tests video processing at night."
+porque = "The own image carries libraries the function does not bring."
+[[linhas]]
+n = 13
+faz = "Tests a program that controls Kubernetes itself."
+porque = "Only a service that shows the Kubernetes API will do."
+[[linhas]]
+n = 14
+faz = "Joins two requirements that do not live together in the table."
+porque = "An early \"none\" is better than a wrong choice."
+
+[arquitetura]
+decisao = "A fictional podcast company, with four people and no Kubernetes experience, processes audio at night and runs a small website. It put the audio on Container Apps and the website on App Service. The price is living with two ways to deploy."
+validade = "Review it if a need for the Kubernetes API appears, if services grow past a few dozen or if the audio runs almost all day. In that last case, reserved capacity may cost less than paying per use."
+[[arquitetura.opcoes]]
+nome = "Container Apps and App Service"
+ganha = "No server or cluster to look after."
+custa = "Two billing models and two ways to deploy."
+motivo = "Chosen: four people cannot sustain a cluster."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "AKS for everything"
+ganha = "One way to operate and full control."
+custa = "Version upgrades, nodes and networking become the team's job."
+motivo = "Refused: no requirement asks for the Kubernetes API."
+[[arquitetura.opcoes]]
+nome = "Functions for everything"
+ganha = "The least operational effort."
+custa = "The audio program would need rewriting in the functions model."
+motivo = "Refused: the audio library already works in a ready-made image."
+
+[quebre]
+intro = "The function scales on its own, so the team sets no limit. A peak arrives, and each copy of the function opens two connections to the database."
+codigo = '''
+DATABASE_LIMIT = 200
+peak = 5000
+per_instance = 16
+instances = peak // per_instance
+connections = instances * 2
+print(f"{instances} instances, {connections} connections")
+if connections > DATABASE_LIMIT:
+    raise ConnectionError(f"the database accepts {DATABASE_LIMIT}")
+'''
+ler = "The function did what it promised: it started 312 copies. What fell over was the database, which does not scale with it. The message appears at the database, but the cause is the missing limit on the function."
+conserto = '''
+DATABASE_LIMIT = 200
+peak = 5000
+per_instance = 16
+instances = min(peak // per_instance, 80)
+connections = instances * 2
+print(f"{instances} instances, {connections} connections")
+print("Requests waiting in the queue:", peak - instances * per_instance)
+'''
+porque = "The limit on copies comes from the most fragile part of the path. The rest of the peak waits in a queue, and waiting is a choice, not an accident. In the Flex Consumption plan, the maximum number of instances is a setting, and it can go up to 1,000."
+
+[agora]
+pedido = "Scaling to zero is not always cheaper. With made-up prices, a reserved plan costs 60 a month and the pay-per-use service costs 0.20 per hour running. From how many hours a day is the reserved plan worth it? Use 30 days."
+dica = "Work in hundredths to avoid adding fractions: 20 per hour."
+solucao = '''
+reserved = 6000
+for hours in (2, 8, 10, 11, 24):
+    per_use = 20 * hours * 30
+    better = "per use" if per_use < reserved else "no difference" if per_use == reserved else "reserved"
+    print(f"{hours}h a day: {per_use / 100:.0f} -> {better}")
+'''
+explica = "The sums break even at 10 hours a day. Below that, paying per use wins; above it, the reserved plan. Measure the real hours before you choose, and remember that starting from zero also makes the first person wait."
+
+[lembrar]
+resumo = "Requirements rule out, team effort breaks the tie, and the limit comes from the most fragile part."
+[[lembrar.perguntas]]
+p = "What is the most important difference between Container Apps and AKS?"
+r = "Container Apps gives no direct access to the Kubernetes API. If you need it, the way is AKS."
+[[lembrar.perguntas]]
+p = "Can Functions run in a container?"
+r = "Yes: functions can be hosted on Container Apps. The lesson's table covers the serverless plan where you send only the code."
+[[lembrar.perguntas]]
+p = "Why does a serverless function still need a limit?"
+r = "Because the database and the APIs it calls have a fixed capacity."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: compare container options"
+url = "https://learn.microsoft.com/en-us/azure/container-apps/compare-options"
+apoia = "What each service offers and the lack of direct access to the Kubernetes API in Container Apps."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: Azure Functions plans"
+url = "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"
+apoia = "The plans, the limit of 1,000 instances in Flex Consumption and hosting on Container Apps (read on 26 December 2026)."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schleier-Smith and others (2021), What serverless computing is and should become"
+url = "https://doi.org/10.1145/3406011"
+apoia = "What defines serverless computing and where it still limits programmers. DOI 10.1145/3406011."
+
+[[visuais]]
+id = "cozinhas"
+secao = "imagine"
+titulo = "More control, more cleaning at the end of the day"
+como = "Staircase. Climb from left to right: each step gives more control and asks for more work."
+alt = "Staircase with four steps: Functions, App Service, Container Apps and AKS"
+spec = '''{"type": "staircase", "title": "", "represents": "control and effort to run", "width": 640, "steps": [{"label": "Functions"}, {"label": "App Service"}, {"label": "Container Apps"}, {"label": "AKS"}], "markers": [{"at": 2, "label": "video at night"}]}'''
+
+[[visuais]]
+id = "funil"
+secao = "quebre"
+titulo = "The database is the narrow part of the path"
+como = "Illustration. Many copies of the function push connections into a database that accepts 200."
+alt = "Twelve blue squares that represent copies of the function point to a small database cylinder marked with 200 connections"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><rect x="24" y="40" width="34" height="30" rx="5"/><rect x="66" y="40" width="34" height="30" rx="5"/><rect x="108" y="40" width="34" height="30" rx="5"/><rect x="24" y="80" width="34" height="30" rx="5"/><rect x="66" y="80" width="34" height="30" rx="5"/><rect x="108" y="80" width="34" height="30" rx="5"/><rect x="24" y="120" width="34" height="30" rx="5"/><rect x="66" y="120" width="34" height="30" rx="5"/><rect x="108" y="120" width="34" height="30" rx="5"/><rect x="24" y="160" width="34" height="30" rx="5"/><rect x="66" y="160" width="34" height="30" rx="5"/><rect x="108" y="160" width="34" height="30" rx="5"/></g><path d="M152 40L262 98v36L152 190z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><path d="M284 84v64a40 14 0 0 0 80 0v-64" fill="#173a30" stroke="#34d399" stroke-width="3"/><ellipse cx="324" cy="84" rx="40" ry="14" fill="#1f5444" stroke="#34d399" stroke-width="3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M152 60 L262 112 L284 116"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.6s" repeatCount="indefinite" path="M152 170 L262 120 L284 116"/></circle><text x="84" y="220" text-anchor="middle" font-size="16" fill="#6aaeff">312 copies</text><text x="206" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">624</text><text x="324" y="190" text-anchor="middle" font-size="16" fill="#34d399">database</text><text x="324" y="212" text-anchor="middle" font-size="15" fill="#e6edf3">accepts 200</text></svg>
+'''

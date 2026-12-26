@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Azure, you group subscriptions in a tree and attach the rules to its branches. Each rule flows down to everything below."
+imagine = """
+A city's education department publishes a rule: every school has a fire extinguisher. Nobody copies the rule into each classroom. It holds for the network, for each school and for each room, because the room is inside the school.
+
+A technical college can add a rule of its own: in the lab, wear safety goggles. The school next door does not get that rule. The place in the tree decides what applies.
+"""
+
+[preveja]
+intro = "This is a model of inheritance in Azure Policy, in plain Python. The **tenant** is the company's directory in Entra ID. Inside it, a **management group** holds **subscriptions**, and a subscription is the unit that receives resources and billing. The `audit` effect notes the breach; the `deny` effect refuses the resource."
+codigo = '''
+parent = {"payments": "corp", "lab": "sandbox", "corp": "root", "sandbox": "root"}
+policies = {
+    "root": {"outside the region": "audit"},
+    "corp": {"public address": "deny"},
+}
+def assess(subscription, breach):
+    found, level = [], subscription
+    while level:
+        found.append(policies.get(level, {}).get(breach))
+        level = parent.get(level)
+    return "refused" if "deny" in found else "noted" if "audit" in found else "accepted"
+for subscription in ["payments", "lab"]:
+    for breach in ["public address", "outside the region"]:
+        print(f"{subscription}, {breach}: {assess(subscription, breach)}")
+'''
+pergunta = "A person with the Owner role, the strongest one, creates a resource with a public address in `payments`. Is the result accepted, noted or refused?"
+resposta = "Refused. The `payments` subscription sits inside `corp`, which has `deny` for a public address. The model does not even ask who created it, and neither does Azure Policy: it looks at the state of the resource, not at the person."
+
+[rodar]
+intro = "Follow the variable `level`. It starts at the subscription and climbs to the root. At each stop, the function asks whether there is a rule there."
+
+[[linhas]]
+n = 1
+faz = "Says who the parent of each subscription and each group is."
+porque = "Each node has a single parent, so there is only one path to the root."
+[[linhas]]
+n = 2
+faz = "Opens the set of rules, arranged by group."
+porque = "The rule lives on the group, not on each subscription."
+[[linhas]]
+n = 3
+faz = "Attaches to the root a rule that only notes."
+porque = "At the root it reaches everything, so starting with `audit` avoids stopping people already at work."
+[[linhas]]
+n = 4
+faz = "Attaches to the `corp` group a rule that refuses."
+porque = "Only the workloads linked to the company network lose public addresses."
+[[linhas]]
+n = 6
+faz = "Takes the subscription and the breach the resource would have."
+porque = "The resource is judged by what it is."
+[[linhas]]
+n = 7
+faz = "Starts with nothing found, at the subscription itself."
+porque = "A rule may be attached there as well."
+[[linhas]]
+n = 8
+faz = "Repeats while there is a level to visit."
+porque = "Past the root, `level` becomes `None` and the loop stops."
+[[linhas]]
+n = 9
+faz = "Keeps the effect this level has for the breach, or `None`."
+porque = "The effects add up; no level erases the one above."
+[[linhas]]
+n = 10
+faz = "Climbs to the parent."
+porque = "This is what makes the rule seem to flow down."
+[[linhas]]
+n = 11
+faz = "Picks the most restrictive effect found."
+porque = "A `deny` at any height wins, as the Azure Policy documentation describes."
+[[linhas]]
+n = 12
+faz = "Goes through the two subscriptions."
+porque = "They are on different branches."
+[[linhas]]
+n = 13
+faz = "Goes through the two breaches."
+porque = "One has a rule at the root; the other, on one branch only."
+[[linhas]]
+n = 14
+faz = "Shows the decision."
+porque = "The same resource gets different answers depending on its place."
+
+[arquitetura]
+decisao = "A fictional credit union has 12 subscriptions and a platform team of three. It chose a shallow tree: one group for the platform, one for internal workloads, one for exposed workloads and one for experiments. Every new rule enters as `audit`, is watched for two weeks and only then becomes `deny`. The price is living with known breaches for that time."
+validade = "Review it if a requirement appears that varies by country or by regulation, because then a group per location starts to make sense. Review it too if a group needs many exemptions: that is a sign it mixes workloads with different risks. Azure accepts up to six levels of groups, but Microsoft's guidance suggests three or four (read on 26 December 2026)."
+[[arquitetura.opcoes]]
+nome = "Shallow tree, by type of workload"
+ganha = "Few rules, attached where the risk changes."
+custa = "Someone has to decide which group each subscription joins."
+motivo = "Chosen: three people can explain the whole tree."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tree that mirrors the organisation chart"
+ganha = "Each department finds its own folder."
+custa = "Every reorganisation moves subscriptions and changes their rules."
+motivo = "Refused: the chart changes more often than the risk. Microsoft's guidance advises against it too."
+[[arquitetura.opcoes]]
+nome = "One subscription for everything"
+ganha = "Nothing to organise at the start."
+custa = "Test and production share limits, access and the bill."
+motivo = "Refused: a mistake in test reaches production."
+
+[quebre]
+intro = "**The wrong decision.** The team wants a fast fix and attaches the rule to the root as `deny` from day one. See what happens to the night's queue of deployments."
+codigo = '''
+effect = "deny"
+queue = [("payroll", True), ("invoices", False), ("portal", False), ("reports", True)]
+stopped = [name for name, compliant in queue if not compliant and effect == "deny"]
+print(f"Deployments stopped: {len(stopped)} of {len(queue)}")
+print("Who found out first: the teams, at dawn")
+'''
+ler = "There is no Python error. The damage is in the number: 2 of 4 deployments stopped, and nobody knew beforehand that they broke the rule. The rule may be right. What was missing was measuring who it would hit."
+conserto = '''
+effect = "audit"
+queue = [("payroll", True), ("invoices", False), ("portal", False), ("reports", True)]
+stopped = [name for name, compliant in queue if not compliant and effect == "deny"]
+warnings = [name for name, compliant in queue if not compliant]
+print(f"Deployments stopped: {len(stopped)} of {len(queue)}")
+print("Talk to them before deny:", ", ".join(warnings))
+'''
+porque = "With `audit`, the deployment goes through and the breach shows up in a report. The team fixes it or asks for an exemption with an end date, and `deny` arrives without a surprise."
+
+[agora]
+pedido = "A new subscription, created without choosing a group, sits directly under the root and escapes the rules on `corp`. Write a program that finds the subscriptions attached directly to the root."
+dica = "Separate groups from subscriptions. Whatever is someone's parent is a group."
+solucao = '''
+parent = {"corp": "root", "sandbox": "root", "payments": "corp", "ana-test": "root", "course": "sandbox"}
+groups = set(parent.values())
+loose = sorted(node for node, above in parent.items() if above == "root" and node not in groups)
+print("Without a group:", ", ".join(loose))
+for node in loose:
+    parent[node] = "sandbox"
+print("Now in:", parent[loose[0]])
+'''
+explica = "Only `ana-test` was loose. Microsoft's guidance suggests setting a default group for new subscriptions, such as the one for experiments, so that none is born under the root. The model has a limit: a group that is still empty would look like a subscription."
+
+[lembrar]
+resumo = "Attach the rule where the risk changes, start by noting and only then refuse."
+[[lembrar.perguntas]]
+p = "Does Azure Policy grant access to anyone?"
+r = "No. It judges the state of the resource. Access is granted by role-based control, Azure RBAC."
+[[lembrar.perguntas]]
+p = "Are an AWS SCP and an Azure Policy rule the same thing?"
+r = "No. An SCP limits the actions that the account's people and roles can take. Azure Policy mostly looks at how the resource ends up, and some effects even correct the resource."
+[[lembrar.perguntas]]
+p = "What does this model leave out?"
+r = "Exemptions, excluded scopes, the effects that change or create resources, and the time a rule takes to come into force."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: management groups"
+url = "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+apoia = "Inheritance, one parent per node and up to six levels of groups, not counting the root and the subscriptions."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: overview of Azure Policy"
+url = "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+apoia = "Azure Policy assesses the state of the resource, whoever made the change, and works alongside Azure RBAC."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Cloud Adoption Framework: management groups"
+url = "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+apoia = "A shallow tree that does not copy the organisation chart, and a default group for new subscriptions."
+
+[[fontes]]
+tipo = "norma"
+texto = "Hu and others (2020), NIST SP 800-210: General access control guidance for cloud systems"
+url = "https://doi.org/10.6028/nist.sp.800-210"
+apoia = "Public guidance on access control in IaaS, PaaS and SaaS. DOI 10.6028/nist.sp.800-210."
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "The rule on `corp` does not reach the lab"
+como = "Tree. Read from top to bottom: each box gets the rules of the boxes above it."
+alt = "Tree with the root at the top and a rule that notes; below it, corp with a rule that refuses and sandbox with no rule; inside them, the payments and lab subscriptions"
+spec = '''{"type": "tree", "title": "", "represents": "how rules are inherited", "tipos": {"platform": "Top", "control": "Has a rule", "app": "No rule", "gold": "Subscription"}, "nodes": [{"id": "r", "label": "root: audit", "kind": "platform"}, {"id": "c", "label": "corp: deny", "parent": "r", "kind": "control"}, {"id": "s", "label": "sandbox", "parent": "r", "kind": "app"}, {"id": "p", "label": "payments", "parent": "c", "kind": "gold"}, {"id": "l", "label": "lab", "parent": "s", "kind": "gold"}]}'''
+
+[[visuais]]
+id = "escola"
+secao = "imagine"
+titulo = "The same rule holds in the classroom and nobody copied it"
+como = "Illustration. The extinguisher applies to both schools. The goggles apply to the technical college only."
+alt = "A central building sends the extinguisher rule to two schools; the technical college also has a pair of safety goggles"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="120" y="14" width="160" height="50" rx="9" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/><text x="200" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">City network</text><path d="M200 64 L200 90 L100 90 L100 109" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M100 118 L93 106 L107 106z" fill="#facc15"/><path d="M200 64 L200 90 L300 90 L300 109" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M300 118 L293 106 L307 106z" fill="#facc15"/><path d="M40 150L100 120L160 150z" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><path d="M240 150L300 120L360 150z" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><rect x="48" y="150" width="104" height="62" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5"/><rect x="248" y="150" width="104" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><g fill="#fb8b8b"><rect x="62" y="172" width="13" height="28" rx="4"/><rect x="262" y="172" width="13" height="28" rx="4"/></g><g stroke="#e6edf3" stroke-width="3" fill="none"><path d="M68 172v-7h9M268 172v-7h9"/></g><g fill="none" stroke="#34d399" stroke-width="3"><circle cx="304" cy="186" r="11"/><circle cx="332" cy="186" r="11"/><path d="M315 186h6M293 184l-7-5"/></g><rect x="100" y="176" width="26" height="36" rx="3" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 64 L200 90 L100 90 L100 118"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 64 L200 90 L300 90 L300 118"/></circle><text x="100" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">Local school</text><text x="300" y="236" text-anchor="middle" font-size="16" fill="#e6edf3">Technical college</text></svg>
+'''

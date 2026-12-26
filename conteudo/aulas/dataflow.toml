@@ -1,0 +1,200 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Em um fluxo de eventos, agrupe pela hora em que a coisa aconteceu, e não pela hora em que a notícia chegou. Depois decida quanto esperar por quem se atrasa."
+imagine = """
+Em uma corrida de rua, o público manda fotos com a hora marcada pelo celular. As fotos do quilômetro 5 chegam misturadas com as do quilômetro 8, porque há trechos sem sinal. Para montar o álbum, você olha a hora da foto, e não a ordem de chegada.
+
+Mas o álbum precisa ser fechado em algum momento. Fechar cedo deixa fotos de fora. Esperar para sempre deixa todo mundo sem álbum.
+"""
+
+[preveja]
+intro = "No Google Cloud, o **Pub/Sub** recebe e entrega eventos, o **Dataflow** os processa, e o **Datastream** captura as mudanças de um banco. Este modelo mostra o centro da conta feita no Dataflow: janelas de 10 minutos e a **marca d'água**, que estima até que minuto os eventos já chegaram. Aqui ela é o maior minuto visto."
+codigo = '''
+chegadas = [(2, 10), (6, 20), (13, 5), (4, 7), (27, 8), (9, 3)]
+
+def somar(espera):
+    janelas, perdidos, marca = {}, 0, 0
+    for minuto, valor in chegadas:
+        inicio = minuto // 10 * 10
+        marca = max(marca, minuto)
+        if inicio + 10 + espera <= marca:
+            perdidos += valor
+        else:
+            janelas[inicio] = janelas.get(inicio, 0) + valor
+    return f"{janelas}, perdidos: {perdidos}"
+
+print("sem espera:", somar(0))
+print("espera de 10:", somar(10))
+'''
+pergunta = "A janela de 0 a 10 tem dois eventos atrasados: (4, 7) e (9, 3). Com espera de 10 minutos, entram os dois, só o primeiro ou nenhum?"
+resposta = "Só o primeiro. Quando (4, 7) chega, a marca está em 13, e a janela aceita até 20. Quando (9, 3) chega, a marca já está em 27. Sem espera, os dois se perdem, e a janela fica com 30 em vez de 40."
+
+[rodar]
+intro = "Olhe `marca` crescer. Ela nunca volta, mesmo quando chega um evento de um minuto antigo."
+
+[[linhas]]
+n = 1
+faz = "Lista os eventos na ordem de chegada: minuto e valor."
+porque = "O quarto e o sexto chegaram depois da hora deles."
+[[linhas]]
+n = 3
+faz = "Recebe quanto esperar por atrasados."
+porque = "É uma escolha de negócio, não um detalhe técnico."
+[[linhas]]
+n = 4
+faz = "Começa sem janelas, sem perdas e com a marca em 0."
+porque = "São os três estados que o processamento precisa guardar."
+[[linhas]]
+n = 5
+faz = "Passa por cada evento na ordem em que chegou."
+porque = "Em um fluxo real, esta lista não tem fim."
+[[linhas]]
+n = 6
+faz = "Descobre a janela pela hora do evento."
+porque = "O minuto 13 cai na janela que começa em 10."
+[[linhas]]
+n = 7
+faz = "Atualiza a marca com o maior minuto visto."
+porque = "O serviço real usa estimativas mais cuidadosas, que também podem errar."
+[[linhas]]
+n = 8
+faz = "Pergunta se a janela já fechou, contando a espera."
+porque = "Fecha quando a marca passa do fim mais a tolerância."
+[[linhas]]
+n = 9
+faz = "Conta o valor perdido."
+porque = "Guardar a perda é o que permite discutir a espera com números."
+[[linhas]]
+n = 10
+faz = "Trata o evento que ainda tem lugar."
+porque = "Atrasado não quer dizer perdido."
+[[linhas]]
+n = 11
+faz = "Soma na janela certa."
+porque = "A ordem de chegada não muda o resultado de quem entrou."
+[[linhas]]
+n = 12
+faz = "Devolve as janelas e a perda."
+porque = "Um total sem a perda ao lado engana."
+[[linhas]]
+n = 14
+faz = "Roda sem tolerância."
+porque = "O resultado sai cedo e incompleto."
+[[linhas]]
+n = 15
+faz = "Roda com 10 minutos de tolerância."
+porque = "O resultado melhora e demora mais para ser definitivo."
+
+[arquitetura]
+decisao = "Uma rede de bicicletas compartilhadas fictícia soma as retiradas por estação a cada 10 minutos. Os aparelhos das estações perdem o sinal com frequência. Ela escolheu Pub/Sub com Dataflow, com janela pela hora da retirada e espera de 15 minutos. O preço é manter um processamento sempre ligado."
+validade = "Reveja se ninguém usar o número antes do dia seguinte: aí uma carga por lote faz o mesmo por menos. Reveja a espera a cada três meses, com a medida de quantos eventos ficaram de fora."
+[[arquitetura.opcoes]]
+nome = "Pub/Sub e Dataflow"
+ganha = "Janela, atraso e agrupamento entre mensagens em um lugar só."
+custa = "Processamento ligado o tempo todo e um modelo novo para aprender."
+motivo = "Escolhida: o remanejo de bicicletas usa o número na hora."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Assinatura do Pub/Sub direto no BigQuery"
+ganha = "Nenhum processamento para manter; cada mensagem vira uma linha."
+custa = "A janela e o atraso ficam para as consultas."
+motivo = "Recusada: serve quando a mensagem não precisa de transformação pesada."
+[[arquitetura.opcoes]]
+nome = "Carga por lote de madrugada"
+ganha = "Mais barata e com menos trabalho para refazer."
+custa = "O número chega no dia seguinte."
+motivo = "Recusada: a estação vazia às 8h não espera até amanhã."
+
+[quebre]
+intro = "O consumidor grava no banco e cai antes de confirmar o recebimento. O Pub/Sub entrega a mensagem de novo, como prometeu."
+codigo = '''
+entregas = [("m1", 50), ("m2", 30), ("m1", 50)]
+total = 0
+for chave, valor in entregas:
+    total += valor
+print("total:", total)
+'''
+ler = "O total é 130 e deveria ser 80. A mensagem `m1` entrou duas vezes. Entregar pelo menos uma vez é o comportamento padrão: o serviço prefere repetir a perder."
+conserto = '''
+entregas = [("m1", 50), ("m2", 30), ("m1", 50)]
+gravadas = {}
+for chave, valor in entregas:
+    gravadas[chave] = valor
+print("total:", sum(gravadas.values()))
+'''
+porque = "Gravar pela chave torna a repetição inofensiva. O Dataflow processa cada registro uma vez **dentro** do processamento, mas não controla o que o seu código faz fora dele, como chamar uma API. O destino continua precisando de uma chave."
+
+[agora]
+pedido = "O Datastream lê o diário do banco e entrega mudanças. Elas podem chegar fora de ordem. Aplique as mudanças em uma cópia, usando a posição no diário para ignorar as antigas."
+dica = "Guarde a última posição aplicada para cada linha. Uma mudança com posição menor não entra. Guarde também a posição de quem foi apagado."
+solucao = '''
+mudancas = [
+    (1, "gravar", "ana", 100), (4, "gravar", "ana", 70), (2, "gravar", "ana", 90),
+    (5, "apagar", "leo", None), (3, "gravar", "leo", 40),
+]
+copia, posicoes = {}, {}
+for posicao, acao, quem, saldo in mudancas:
+    if posicao <= posicoes.get(quem, 0):
+        continue
+    posicoes[quem] = posicao
+    if acao == "apagar":
+        copia.pop(quem, None)
+    else:
+        copia[quem] = saldo
+print(copia)
+'''
+explica = "Ana termina com 70, da posição 4, e a mudança 2 foi ignorada. Leo não aparece: a gravação da posição 3 chegou depois do apagamento da 5. Sem guardar as posições, ele voltaria. Confira a lista de origens aceitas antes de contar com o serviço: em 26/12/2026 ela não cita o Db2, comum em sistemas de grande porte."
+
+[lembrar]
+resumo = "Agrupe pela hora do evento, escolha quanto esperar, meça o que ficou de fora e grave pela chave."
+[[lembrar.perguntas]]
+p = "O que a marca d'água promete?"
+r = "Nada com certeza. Ela é uma estimativa de até onde os eventos já chegaram."
+[[lembrar.perguntas]]
+p = "Quando dispensar o Dataflow?"
+r = "Quando cada mensagem pode ir para a tabela quase como veio. Uma assinatura do Pub/Sub grava direto no BigQuery."
+[[lembrar.perguntas]]
+p = "O que `exactly-once` do Dataflow não resolve?"
+r = "O efeito fora do processamento. Uma chamada a outro sistema pode ser repetida em uma nova tentativa."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau e outros (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "O modelo que separa hora do evento e hora do processamento, com janelas, marca d'água e atraso. DOI 10.14778/2824032.2824076."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: processamento exactly-once no Dataflow"
+url = "https://docs.cloud.google.com/dataflow/docs/concepts/exactly-once"
+apoia = "A garantia dentro do processamento e o limite dela para efeitos externos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: assinaturas do BigQuery no Pub/Sub"
+url = "https://docs.cloud.google.com/pubsub/docs/bigquery"
+apoia = "Gravar direto na tabela sem Dataflow e quando preferir o Dataflow."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: origens do Datastream"
+url = "https://docs.cloud.google.com/datastream/docs/sources"
+apoia = "Os bancos aceitos como origem, na página lida em 26/12/2026."
+
+[[visuais]]
+id = "corrida"
+secao = "imagine"
+titulo = "A foto vai para o álbum pela hora, não pela chegada"
+como = "Ilustração. As linhas ligam cada foto ao seu álbum. A foto das 8:04 chegou por último e ainda vai para o primeiro."
+alt = "Três fotos na ordem de chegada, com as horas 8:02, 8:13 e 8:04; a primeira e a terceira vão para o álbum das 8:00 e a segunda para o das 8:10"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><text x="200" y="24" text-anchor="middle" font-size="15" fill="#a9b7c6">ordem de chegada</text><rect x="24" y="38" width="100" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="74" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:02</text><rect x="150" y="38" width="100" height="62" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="200" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:13</text><rect x="276" y="38" width="100" height="62" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="326" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8:04</text><g fill="none" stroke-width="2.5"><path d="M326 100C326 150 130 120 116 166" stroke="#6aaeff"/><path d="M74 100C74 130 92 140 98 164" stroke="#6aaeff"/><path d="M200 100C200 130 286 130 290 164" stroke="#f472b6"/></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M326 100C326 150 130 120 116 166"/></circle><rect x="34" y="168" width="150" height="52" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="109" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">álbum 8:00</text><rect x="216" y="168" width="150" height="52" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="291" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">álbum 8:10</text><text x="109" y="242" text-anchor="middle" font-size="15" fill="#e6edf3">8:02 + 8:04</text><text x="291" y="242" text-anchor="middle" font-size="15" fill="#e6edf3">8:13</text></svg>
+'''
+
+[[visuais]]
+id = "espera"
+secao = "rodar"
+titulo = "Esperar mais recupera valor, e não tudo"
+como = "Colunas empilhadas. A parte de cima é o que ficou fora das janelas."
+alt = "Duas colunas de total 53: sem espera, 43 entraram e 10 se perderam; com espera de 10 minutos, 50 entraram e 3 se perderam"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "valor contado e perdido", "x": ["Sem espera", "Espera de 10"], "series": [{"name": "Contado", "values": [43, 50]}, {"name": "Perdido", "values": [10, 3]}]}'''

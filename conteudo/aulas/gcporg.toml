@@ -1,0 +1,194 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No Google Cloud, a permissão herdada só soma, mas uma política da organização pode ser trocada mais abaixo. Saber qual regra faz o quê evita surpresa."
+imagine = """
+Uma feira livre tem um regulamento da prefeitura, uma coordenação por setor e as barracas. Quem tem crachá da prefeitura entra em qualquer barraca. A coordenação do setor de comidas dá outros crachás, e a barraca dá os seus. Crachás se somam: ninguém de baixo tira o crachá de cima.
+
+O horário funciona de outro jeito. A prefeitura marca das 6h às 14h, e o setor de comidas pode afixar um horário próprio no lugar daquele. Quem lê só o aviso da prefeitura erra a hora.
+"""
+
+[preveja]
+intro = "Um modelo de duas heranças. O IAM diz **quem** pode agir. A política da organização, ou `Organization Policy`, diz **o que** pode existir, como as regiões aceitas. `southamerica-east1` fica em São Paulo e `southamerica-west1`, em Santiago."
+codigo = '''
+pai = {"folha": "producao", "producao": "org", "org": None}
+concede = {"org": ["auditoria"], "producao": ["plataforma"], "folha": ["equipe-folha"]}
+locais = {
+    "org": ["southamerica-east1", "southamerica-west1"],
+    "producao": ["southamerica-east1"],
+}
+def caminho(no):
+    while no:
+        yield no
+        no = pai[no]
+
+acesso = [grupo for no in caminho("folha") for grupo in concede.get(no, [])]
+permitidas = next(locais[no] for no in caminho("folha") if no in locais)
+print("Quem entra:", ", ".join(acesso))
+print("Onde pode criar:", ", ".join(permitidas))
+'''
+pergunta = "O projeto `folha` não tem política de local. Ele pode criar em São Paulo e Santiago, ou só em São Paulo?"
+resposta = "Só em São Paulo. Vale a política mais próxima no caminho para cima, que é a da pasta `producao`. Já o acesso junta os três níveis: a equipe da folha, a plataforma e a auditoria."
+
+[rodar]
+intro = "Compare as linhas de `acesso` e de `permitidas`. As duas usam o mesmo caminho; uma junta tudo e a outra para no primeiro."
+
+[[linhas]]
+n = 1
+faz = "Diz quem é o pai de cada nó."
+porque = "Projeto dentro de pasta, pasta dentro da organização."
+[[linhas]]
+n = 2
+faz = "Guarda os grupos com acesso dado em cada nível."
+porque = "Papéis vão para grupos, e não para pessoas soltas."
+[[linhas]]
+n = 3
+faz = "Abre as políticas de local."
+porque = "Elas tratam do recurso, não de quem cria."
+[[linhas]]
+n = 4
+faz = "A organização aceita duas regiões."
+porque = "É o ponto de partida para todos."
+[[linhas]]
+n = 5
+faz = "A pasta de produção define a própria lista."
+porque = "No modelo, ela substitui a de cima, como acontece quando a política não pede para herdar."
+[[linhas]]
+n = 7
+faz = "Define a subida pela árvore."
+porque = "As duas heranças usam o mesmo caminho."
+[[linhas]]
+n = 8
+faz = "Repete até passar da organização."
+porque = "O pai da organização é `None`."
+[[linhas]]
+n = 9
+faz = "Entrega um nó por vez."
+porque = "`yield` devolve e continua na próxima chamada."
+[[linhas]]
+n = 10
+faz = "Sobe um nível."
+porque = "Projeto, pasta, organização."
+[[linhas]]
+n = 12
+faz = "Junta os grupos de todos os níveis."
+porque = "A permissão efetiva é a união do que há no recurso e do que ele herda."
+[[linhas]]
+n = 13
+faz = "Pega a primeira política de local que aparecer."
+porque = "`next` para no primeiro resultado."
+[[linhas]]
+n = 14
+faz = "Mostra os três grupos."
+porque = "Tirar alguém da pasta não tira o acesso dado na organização."
+[[linhas]]
+n = 15
+faz = "Mostra a única região."
+porque = "O projeto não escreveu nada, e mesmo assim tem regra."
+
+[arquitetura]
+decisao = "Uma rede de hospitais fictícia agrupou os projetos em quatro pastas: plataforma, produção, não produção e experimentos. Os papéis vão para grupos nas pastas. As restrições de local e de chave ficam na organização, e só a equipe de plataforma pode editar políticas. O preço é uma fila de pedidos para exceções."
+validade = "Reveja quando uma pasta juntar cargas com exigências diferentes, por exemplo dados de pacientes e páginas públicas. O Google Cloud aceita até 10 níveis de pastas e 300 pastas filhas por pasta (lido em 26/12/2026), mas chegar perto disso é sinal de que a árvore copiou o organograma."
+[[arquitetura.opcoes]]
+nome = "Pastas por risco"
+ganha = "A regra fica onde o risco muda."
+custa = "Quem procura um projeto precisa conhecer a divisão."
+motivo = "Escolhida: a produção pede regras que o experimento não aguenta."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Pastas por hospital"
+ganha = "Cada unidade acha tudo em um lugar."
+custa = "A mesma regra precisaria ser repetida em cada pasta."
+motivo = "Recusada: a exigência é a mesma em todos os hospitais."
+[[arquitetura.opcoes]]
+nome = "Projetos direto na organização"
+ganha = "Nada para desenhar."
+custa = "Toda exceção vira regra em um projeto."
+motivo = "Recusada: são 60 projetos, e ninguém revisa 60 regras."
+
+[quebre]
+intro = "Uma equipe com permissão para editar políticas define, no próprio projeto, uma lista de locais mais larga. Ninguém da plataforma foi avisado."
+codigo = '''
+locais = {"producao": {"southamerica-east1"}, "folha": {"southamerica-east1", "southamerica-west1"}}
+for no in ["folha", "producao"]:
+    if no in locais:
+        permitidas = sorted(locais[no])
+        break
+print("Folha pode criar em:", ", ".join(permitidas))
+'''
+ler = "O projeto agora aceita Santiago. A pasta continua dizendo \"só São Paulo\", e quem olha só para ela acredita. Herança não é teto quando o nível de baixo pode trocar a regra."
+conserto = '''
+locais = {"producao": {"southamerica-east1"}, "folha": {"southamerica-east1", "southamerica-west1"}}
+a_mais = sorted(locais["folha"] - locais["producao"])
+if a_mais:
+    print("Mudança recusada na revisão, locais a mais:", ", ".join(a_mais))
+    locais["folha"] = locais["producao"]
+print("Folha pode criar em:", ", ".join(sorted(locais["folha"])))
+'''
+porque = "São duas defesas. A primeira é dar a poucas pessoas o papel que edita políticas. A segunda é conferir cada mudança por código: a lista do filho precisa caber dentro da lista do pai."
+
+[agora]
+pedido = "Antes de ligar uma restrição, veja quem ela atingiria. Simule o modo de teste, o **dry run**: com a lista nova valendo só no papel, mostre os recursos que seriam recusados."
+dica = "Percorra os recursos e guarde os que estão fora da lista nova, sem bloquear nada."
+solucao = '''
+nova = {"southamerica-east1"}
+pedidos = [("prontuarios", "southamerica-east1"), ("imagens", "us-central1"), ("painel", "global")]
+avisos = [(nome, regiao) for nome, regiao in pedidos if regiao not in nova]
+for nome, regiao in avisos:
+    print(f"seria recusado: {nome} em {regiao}")
+print(f"{len(pedidos)} criados, {len(avisos)} avisos")
+'''
+explica = "Nada foi bloqueado, e a equipe ganhou uma lista de conversas. O caso `global` merece atenção: alguns recursos não têm região, e uma restrição de local ligada sem teste pode quebrar justamente eles."
+
+[lembrar]
+resumo = "Acesso soma pelo caminho; política da organização vale a mais próxima, salvo quando pede para herdar."
+[[lembrar.perguntas]]
+p = "Como tirar um acesso dado lá em cima?"
+r = "Mudando lá em cima, ou com uma política de negação do IAM, que é avaliada antes das permissões."
+[[lembrar.perguntas]]
+p = "O que acontece quando a política de baixo pede para herdar?"
+r = "As listas são combinadas, e um valor negado vence um valor permitido."
+[[lembrar.perguntas]]
+p = "Qual é a diferença para o Azure Policy?"
+r = "No Azure Policy, as atribuições se acumulam e vence a mais restritiva. No Google Cloud, a política de um nível pode substituir a de cima."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: avaliação da hierarquia"
+url = "https://docs.cloud.google.com/organization-policy/hierarchy-evaluation"
+apoia = "Quando a política do nível substitui a de cima, quando as duas são combinadas e por que a negação vence."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: IAM e hierarquia de recursos"
+url = "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control"
+apoia = "A permissão efetiva é a união da política do recurso com a herdada."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: criar e gerenciar pastas"
+url = "https://docs.cloud.google.com/resource-manager/docs/creating-managing-folders"
+apoia = "Os limites de 10 níveis e de 300 pastas filhas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ferraiolo e outros (2001), Proposed NIST standard for role-based access control"
+url = "https://doi.org/10.1145/501978.501980"
+apoia = "O modelo de papéis, com hierarquia, em que papéis são dados a pessoas e permissões são dadas a papéis. DOI 10.1145/501978.501980."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "O crachá soma; o horário de baixo troca o de cima"
+como = "Ilustração. À esquerda, os crachás se acumulam na barraca. À direita, só o aviso mais próximo da barraca vale."
+alt = "Barraca de feira com toldo listrado; à esquerda dela, três crachás somados; à direita, o aviso das 6h às 14h riscado e o das 8h às 12h valendo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><g><path d="M130 96h140l14 34h-168z" fill="#fb8b8b"/><path d="M158 96h28l-4 34h-30zM214 96h28l12 34h-32z" fill="#e6edf3"/><path d="M130 130v88M270 130v88" stroke="#a9b7c6" stroke-width="5"/><rect x="122" y="172" width="156" height="46" rx="4" fill="#3a3314" stroke="#facc15" stroke-width="2.5"/></g><g fill="#34d399"><circle cx="150" cy="166" r="10"/><circle cx="172" cy="166" r="10"/></g><g fill="#facc15"><circle cx="212" cy="166" r="10"/><circle cx="234" cy="166" r="10"/></g><rect x="10" y="30" width="96" height="40" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="58" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">prefeitura</text><rect x="10" y="92" width="96" height="40" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2.5"/><text x="58" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">setor</text><rect x="10" y="154" width="96" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="58" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">barraca</text><text x="58" y="88" text-anchor="middle" font-size="16" fill="#e6edf3">+</text><text x="58" y="150" text-anchor="middle" font-size="16" fill="#e6edf3">+</text><rect x="296" y="30" width="94" height="40" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><text x="343" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">6h às 14h</text><path d="M300 66 L386 34" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><rect x="296" y="154" width="94" height="40" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="343" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">8h às 12h</text><path d="M343 72 L343 141" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M343 150 L336 138 L350 138z" fill="#94a3b8"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M343 72 L343 148"/></circle><text x="58" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">crachás</text><text x="343" y="238" text-anchor="middle" font-size="16" fill="#e6edf3">horário</text><text x="200" y="200" text-anchor="middle" font-size="16" fill="#e6edf3">Barraca 7</text></svg>
+'''
+
+[[visuais]]
+id = "arvore"
+secao = "linhas"
+titulo = "O projeto não escreveu nada e mesmo assim tem regra"
+como = "Árvore. Leia de cima para baixo: a pasta trocou a lista de regiões da organização."
+alt = "Árvore com a organização aceitando duas regiões, a pasta de produção aceitando só São Paulo e o projeto folha embaixo dela; ao lado, a pasta de testes sem lista própria"
+spec = '''{"type": "tree", "title": "", "represents": "a política de local mais próxima", "tipos": {"platform": "2 regiões", "control": "Só São Paulo", "app": "Sem lista", "gold": "Projeto"}, "nodes": [{"id": "o", "label": "org", "kind": "platform"}, {"id": "p", "label": "produção", "parent": "o", "kind": "control"}, {"id": "t", "label": "testes", "parent": "o", "kind": "app"}, {"id": "f", "label": "folha", "parent": "p", "kind": "gold"}]}'''

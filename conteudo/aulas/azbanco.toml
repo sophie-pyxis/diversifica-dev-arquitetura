@@ -1,0 +1,196 @@
+minutos = 19
+conferido = "2026-12-26"
+ideia = "Cada nível de consistência é um trato: quanto atraso você aceita na leitura e quanto paga por isso. O trato certo depende da pergunta."
+imagine = """
+O placar de um jogo aparece em telões de várias praças. No estádio, o placar está sempre certo. Em uma praça distante, o telão pode estar dois gols atrasado. Para quem passa na rua, tudo bem. Para quem decide se o jogo vai para a prorrogação, não.
+
+Existe um meio-termo: quem viu um gol no celular espera que o telão da praça mostre pelo menos aquele gol. O resto pode chegar depois.
+"""
+
+[preveja]
+intro = "O Azure Cosmos DB oferece cinco níveis de consistência. O modelo mostra três: `strong`, `session` e `eventual`. Uma cópia distante está duas versões atrasada, e esta pessoa já viu a versão 1. O custo está em **RU**, a unidade de cobrança do serviço, para ler um item de cerca de 1 KB."
+codigo = '''
+saldos = [100, 80, 50]
+ultima = len(saldos) - 1
+copia = ultima - 2
+
+def ler(nivel, vista):
+    if nivel == "strong":
+        versao = ultima
+    elif nivel == "session":
+        versao = max(copia, vista)
+    else:
+        versao = copia
+    return saldos[versao]
+
+for nivel, custo in [("strong", 2), ("session", 1), ("eventual", 1)]:
+    print(f"{nivel}: saldo {ler(nivel, vista=1)}, {custo} RU")
+'''
+pergunta = "O saldo verdadeiro é 50. O que a leitura `session` mostra: 100, 80 ou 50?"
+resposta = "Mostra 80. A pessoa já tinha visto a versão 1, e o nível `session` garante que ela não volte para trás. Ele não promete a última versão, que é 50. Só `strong` promete isso, e a leitura custa o dobro."
+
+[rodar]
+intro = "Acompanhe a variável `versao` em cada volta do laço. Três níveis leem três versões diferentes do mesmo saldo."
+
+[[linhas]]
+n = 1
+faz = "Guarda o histórico do saldo, da versão 0 à 2."
+porque = "Cada saque criou uma versão nova."
+[[linhas]]
+n = 2
+faz = "Calcula o número da última versão."
+porque = "É a verdade no momento."
+[[linhas]]
+n = 3
+faz = "Deixa a cópia distante duas versões atrás."
+porque = "A réplica assíncrona recebe as mudanças depois."
+[[linhas]]
+n = 5
+faz = "Recebe o nível pedido e a versão que a pessoa já viu."
+porque = "No serviço real, essa memória viaja em um token de sessão."
+[[linhas]]
+n = 6
+faz = "Testa se o pedido é `strong`."
+porque = "É a leitura que não aceita atraso."
+[[linhas]]
+n = 7
+faz = "Usa a última versão."
+porque = "Com várias regiões, a escrita só termina depois de confirmada nelas, e fica mais lenta."
+[[linhas]]
+n = 8
+faz = "Testa se o pedido é `session`."
+porque = "É o nível mais usado, segundo a documentação."
+[[linhas]]
+n = 9
+faz = "Usa a cópia ou o que a pessoa já viu, o que for mais novo."
+porque = "Ela sempre lê o que ela mesma escreveu."
+[[linhas]]
+n = 10
+faz = "Trata o caso restante, `eventual`."
+porque = "Não há promessa de ordem nem de prazo."
+[[linhas]]
+n = 11
+faz = "Usa a cópia como estiver."
+porque = "Serve para contagem de curtidas, não para saldo."
+[[linhas]]
+n = 12
+faz = "Devolve o saldo daquela versão."
+porque = "A pessoa não vê que ele é antigo."
+[[linhas]]
+n = 14
+faz = "Passa pelos três níveis com o custo de leitura de cada um."
+porque = "Ler de duas réplicas dobra o custo no nível mais forte."
+[[linhas]]
+n = 15
+faz = "Mostra o que cada nível respondeu."
+porque = "Atraso e preço ficam lado a lado."
+
+[arquitetura]
+decisao = "Uma cooperativa de crédito fictícia guarda o saldo no Azure SQL, com transação, e o histórico de acessos ao aplicativo no Cosmos DB, em `session`. Um cache em memória acelera a tela inicial, com validade curta. O preço é operar três serviços e combinar quem é a fonte de cada dado."
+validade = "Reveja se o saldo precisar ser escrito em mais de uma região ao mesmo tempo, porque a escolha muda de natureza. Reveja o cache antes de 30/09/2028: nessa data o Azure Cache for Redis será aposentado, e a Microsoft indica o Azure Managed Redis (lido em 26/12/2026)."
+[[arquitetura.opcoes]]
+nome = "Azure SQL para o saldo"
+ganha = "Transação entre conta e lançamento, com regras no banco."
+custa = "Escalar a escrita dá mais trabalho."
+motivo = "Escolhida: o erro aqui custa dinheiro de alguém."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Cosmos DB para tudo"
+ganha = "Escala pela chave e leitura perto da pessoa."
+custa = "Transação só entre itens da mesma partição lógica."
+motivo = "Recusada: uma transferência mexe em duas contas."
+[[arquitetura.opcoes]]
+nome = "Saldo só no cache"
+ganha = "Resposta muito rápida."
+custa = "Um reinício ou uma expulsão apaga o dado."
+motivo = "Recusada: cache é cópia, não fonte."
+
+[quebre]
+intro = "O caixa eletrônico autoriza um saque de 70 lendo o saldo com `eventual`, para economizar."
+codigo = '''
+saldo_real, saldo_na_copia = 50, 100
+saque = 70
+lido = saldo_na_copia
+if saque <= lido:
+    saldo_real -= saque
+print("Saldo depois do saque:", saldo_real)
+'''
+ler = "O saldo ficou em -20. Nenhuma linha falhou: a comparação foi feita com um número velho. O defeito aparece só quando a cópia está atrasada, por isso os testes no computador costumam passar."
+conserto = '''
+saldo_real, saldo_na_copia = 50, 100
+saque = 70
+lido = saldo_real
+if saque <= lido:
+    saldo_real -= saque
+print("Saldo depois do saque:", saldo_real)
+'''
+porque = "A decisão que move dinheiro lê a versão mais nova. No sistema real isso ainda não termina o trabalho: ler e escrever precisam acontecer na mesma transação, ou com uma condição de versão. Sem isso, dois saques ao mesmo tempo leem 50 e passam os dois."
+
+[agora]
+pedido = "No Cosmos DB, uma partição física entrega até 10.000 RU/s. Você contratou 40.000 RU/s em quatro partições, mas uma loja recebe 60% dos pedidos. Mostre quanto cada partição recebe e quanto é recusado."
+dica = "Multiplique o pedido total pela fatia de cada partição e compare com 10.000."
+solucao = '''
+pedido = 30_000
+fatias = {"loja-centro": 60, "loja-norte": 20, "loja-sul": 10, "loja-leste": 10}
+recusado = 0
+for nome, parte in fatias.items():
+    chega = pedido * parte // 100
+    recusado += max(0, chega - 10_000)
+    print(f"{nome}: {chega} RU/s", "acima do limite" if chega > 10_000 else "")
+print(f"Recusado: {recusado} de {pedido} RU/s")
+'''
+explica = "O total pedido, 30.000, cabe nos 40.000 contratados. Mesmo assim 8.000 são recusados, porque a partição do centro só entrega 10.000. Comprar mais não resolve uma chave ruim: a chave precisa espalhar os pedidos."
+
+[lembrar]
+resumo = "Pergunte quanto atraso a decisão aguenta; só então escolha o nível, o banco e o preço."
+[[lembrar.perguntas]]
+p = "Quais são os cinco níveis do Cosmos DB, do mais forte ao mais fraco?"
+r = "Strong, bounded staleness, session, consistent prefix e eventual."
+[[lembrar.perguntas]]
+p = "Por que a leitura `strong` custa o dobro?"
+r = "Porque consulta duas réplicas em vez de uma. O `bounded staleness` tem o mesmo custo de leitura."
+[[lembrar.perguntas]]
+p = "Como isso se compara ao DynamoDB?"
+r = "O DynamoDB oferece dois tipos de leitura em uma tabela, eventual e forte. O Cosmos DB tem mais pontos no meio do caminho."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: níveis de consistência do Cosmos DB"
+url = "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+apoia = "Os cinco níveis, a garantia de cada um e o custo de leitura em duas réplicas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: partições no Cosmos DB"
+url = "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning"
+apoia = "O limite de 10.000 RU/s por partição física, os 20 GB por partição lógica e o alcance da transação."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Learn: aposentadoria do Azure Cache for Redis"
+url = "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq"
+apoia = "A data de 30 de setembro de 2028 para Basic, Standard e Premium, e o destino indicado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Terry (2013), Replicated data consistency explained through baseball"
+url = "https://doi.org/10.1145/2500500"
+apoia = "A mesma aplicação precisa de garantias diferentes conforme quem lê, mostrada com o placar de um jogo. DOI 10.1145/2500500."
+
+[[visuais]]
+id = "telao"
+secao = "imagine"
+titulo = "O mesmo jogo, três placares"
+como = "Ilustração. No estádio está a última versão. O celular não volta para trás do que já viu. A praça distante mostra o que chegou."
+alt = "Estádio com placar 3 a 2, celular com placar 2 a 2 e telão de praça com placar 1 a 1"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><path d="M20 150a60 34 0 0 1 120 0v20h-120z" fill="#173a30" stroke="#34d399" stroke-width="3"/><path d="M34 150a46 22 0 0 1 92 0" fill="none" stroke="#34d399" stroke-width="2"/><rect x="42" y="40" width="76" height="48" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5"/><text x="80" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">3 x 2</text><path d="M80 88v32" stroke="#34d399" stroke-width="4"/><rect x="168" y="50" width="70" height="120" rx="10" fill="#1b2f4a" stroke="#6aaeff" stroke-width="3"/><circle cx="203" cy="158" r="5" fill="#6aaeff"/><text x="203" y="112" text-anchor="middle" font-size="20" font-weight="700" fill="#e6edf3">2 x 2</text><rect x="270" y="50" width="112" height="68" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2.5"/><text x="326" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">1 x 1</text><path d="M290 118v52M362 118v52" stroke="#f472b6" stroke-width="5"/><text x="80" y="200" text-anchor="middle" font-size="16" fill="#34d399">strong</text><text x="203" y="200" text-anchor="middle" font-size="16" fill="#6aaeff">session</text><text x="326" y="200" text-anchor="middle" font-size="16" fill="#f472b6">eventual</text><text x="80" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">2 RU</text><text x="203" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">1 RU</text><text x="326" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">1 RU</text></svg>
+'''
+
+[[visuais]]
+id = "quente"
+secao = "agora"
+titulo = "A chave ruim estoura uma partição e deixa três com folga"
+como = "Mapa de calor, em milhares de RU/s. O limite de cada partição é 10."
+alt = "Quatro partições: centro recebe 18 mil, norte 6 mil, sul 3 mil e leste 3 mil; só centro passa do limite de 10 mil"
+spec = '''{"type": "heatmap", "title": "", "represents": "milhares de RU/s por partição", "rows": ["Chega", "Recusado"], "cols": ["Centro", "Norte", "Sul", "Leste"], "values": [[18, 6, 3, 3], [8, 0, 0, 0]]}'''

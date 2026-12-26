@@ -1,0 +1,153 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No BigQuery, guardar e calcular são contas separadas. A capacidade de cálculo se mede em slots, e mais slots só ajudam enquanto houver trabalho para dividir."
+imagine = """
+Em uma lavanderia comunitária, as roupas ficam em armários e as máquinas ficam no salão. Você paga o armário por mês e as máquinas pelo uso. Guardar mais roupa não gasta máquina.
+
+Com 40 cestos e 4 máquinas, são 10 rodadas. Com 20 máquinas, são 2. Mas a última toalha precisa de uma lavagem inteira, com uma máquina ou com cem.
+"""
+
+[preveja]
+intro = "Um modelo de uma consulta do BigQuery. Cada etapa se divide em pedaços, e um **slot** é a unidade de cálculo que faz um pedaço por vez. Os números de pedaços são inventados. O serviço real decide a divisão sozinho e troca dados entre etapas por uma rede rápida, o que o modelo não mostra."
+codigo = '''
+from math import ceil
+
+etapas = {"ler": 40, "agrupar": 8, "ordenar": 1}
+
+def rodadas(slots):
+    return sum(ceil(pedacos / slots) for pedacos in etapas.values())
+
+for slots in (4, 20, 100, 400):
+    print(f"{slots} slots: {rodadas(slots)} rodadas")
+'''
+pergunta = "De 4 para 20 slots, a consulta cai de 13 para 4 rodadas. De 100 para 400, ela cai para uma, continua em 3 ou aumenta?"
+resposta = "Continua em 3. Com 100 slots, cada etapa já termina em uma rodada, e as etapas dependem umas das outras. Os outros 300 ficariam sem o que fazer nesta consulta."
+
+[rodar]
+intro = "Olhe onde a queda para. Esse é o limite do trabalho que dá para dividir, e não um limite de dinheiro."
+
+[[linhas]]
+n = 1
+faz = "Traz a função que arredonda para cima."
+porque = "Meio cesto também ocupa uma máquina inteira."
+[[linhas]]
+n = 3
+faz = "Descreve as três etapas e seus pedaços."
+porque = "Ler se divide bem; a ordenação final, aqui, não se divide."
+[[linhas]]
+n = 5
+faz = "Define a conta de rodadas."
+porque = "Os dados guardados não aparecem nela: são outra camada e outra fatura."
+[[linhas]]
+n = 6
+faz = "Soma as rodadas de cada etapa."
+porque = "Uma etapa espera a anterior, por isso soma, e não o maior valor."
+[[linhas]]
+n = 8
+faz = "Testa quatro capacidades."
+porque = "Só o número de slots muda; a consulta é a mesma."
+[[linhas]]
+n = 9
+faz = "Mostra o resultado de cada uma."
+porque = "A última comparação evita pagar por slots parados."
+
+[arquitetura]
+decisao = "Uma rede de cinemas fictícia faz poucas consultas no dia e um fechamento pesado à noite. Ela ficou no modo **sob demanda**, que cobra por dado lido, com um teto de bytes por consulta. O preço é acompanhar a fatura toda semana, porque uma consulta mal escrita pesa na hora."
+validade = "Reveja quando os TiB lidos por mês passarem do ponto de equilíbrio calculado no desafio, com o preço da sua região. Reveja também se surgir a exigência de prioridade entre equipes ou de recuperação entre regiões, porque isso depende da edição contratada."
+[[arquitetura.opcoes]]
+nome = "Sob demanda, com teto"
+ganha = "Dia sem consulta não custa cálculo."
+custa = "A fatura segue a qualidade do SQL."
+motivo = "Escolhida: o volume lido está muito abaixo do equilíbrio."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Reserva de slots com crescimento automático"
+ganha = "Gasto previsível e prioridade entre equipes."
+custa = "Alguém precisa medir e ajustar a reserva."
+motivo = "Recusada agora: haveria capacidade parada quase o dia todo."
+[[arquitetura.opcoes]]
+nome = "Compromisso de um ou três anos"
+ganha = "Desconto sobre o preço do slot."
+custa = "Paga mesmo sem usar."
+motivo = "Recusada: ainda não há três meses de medição."
+
+[quebre]
+intro = "O preço da reserva de 50 slots agradou, e a equipe contratou sem medir o trabalho do dia."
+codigo = '''
+slots = 50
+trabalho = 3000
+horas = trabalho / slots
+print(f"O trabalho de um dia leva {horas:.0f} horas")
+'''
+ler = "Um dia de trabalho leva 60 horas. A fila cresce todos os dias e nunca zera. O painel mostra os slots 100% ocupados, o que parece eficiência e é falta de capacidade."
+conserto = '''
+from math import ceil
+
+trabalho = 3000
+janela = 8
+slots = ceil(trabalho / janela / 50) * 50
+print(f"Reserva: {slots} slots")
+print(f"O trabalho de um dia leva {trabalho / slots:.1f} horas")
+'''
+porque = "A conta começa pelo trabalho medido, em slot-hora, e pelo prazo. O arredondamento para múltiplos de 50 segue a forma como a capacidade é vendida. Depois disso, compare o preço."
+
+[agora]
+pedido = "Ache o ponto de equilíbrio. Na página de preços lida em 26/12/2026, nos valores que ela mostra por padrão, a consulta sob demanda custa US$ 6,25 por TiB e o slot da edição Enterprise custa US$ 0,06 por hora. Quantos TiB por mês igualam 100 slots ligados por 720 horas?"
+dica = "Calcule o custo da reserva e divida pelo preço do TiB."
+solucao = '''
+reserva = 100 * 0.06 * 720
+equilibrio = reserva / 6.25
+print(f"Reserva: US$ {reserva:.0f}")
+print(f"Equilíbrio: {equilibrio:.0f} TiB")
+for lidos in (100, 1200):
+    print(lidos, "TiB:", "sob demanda" if lidos < equilibrio else "reserva")
+'''
+explica = "O empate fica em 691 TiB por mês. Abaixo disso, sob demanda custa menos. A conta tem limites: ignora o primeiro TiB gratuito do mês, o crescimento automático, os descontos e o armazenamento, que é cobrado à parte. E 100 slots precisam dar conta do trabalho. O preço muda por região: confira o da sua."
+
+[lembrar]
+resumo = "Guardar e calcular crescem separados; meça o trabalho antes de escolher como pagar pelos slots."
+[[lembrar.perguntas]]
+p = "O que é um slot?"
+r = "Uma unidade virtual de cálculo que o BigQuery usa para rodar partes de uma consulta."
+[[lembrar.perguntas]]
+p = "O que a separação entre armazenamento e cálculo permite?"
+r = "Guardar muito e consultar pouco sem manter máquinas ligadas, e aumentar um lado sem mexer no outro."
+[[lembrar.perguntas]]
+p = "Por que uma consulta pequena não fica mais rápida com mais slots?"
+r = "Porque há poucos pedaços para dividir e etapas que esperam umas pelas outras."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Melnik e outros (2020), Dremel: a decade of interactive SQL analysis at web scale"
+url = "https://doi.org/10.14778/3415478.3415568"
+apoia = "A retomada, dez anos depois, das ideias do sistema por trás do BigQuery, entre elas separar armazenamento e cálculo. DOI 10.14778/3415478.3415568."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: slots do BigQuery"
+url = "https://docs.cloud.google.com/bigquery/docs/slots"
+apoia = "O que é um slot e os dois modelos de cobrança do cálculo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: preços do BigQuery"
+url = "https://cloud.google.com/bigquery/pricing"
+apoia = "Os preços por TiB e por slot-hora e a venda em múltiplos de 50, lidos em 26/12/2026."
+
+[[visuais]]
+id = "lavanderia"
+secao = "imagine"
+titulo = "Armários e máquinas são contas diferentes"
+como = "Ilustração. À esquerda, o que está guardado. À direita, as máquinas que você usa quando precisa."
+alt = "Uma parede de armários ligada por uma esteira a quatro máquinas de lavar; os armários têm a etiqueta guardar e as máquinas, a etiqueta calcular"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"><rect x="18" y="50" width="44" height="40" rx="4"/><rect x="66" y="50" width="44" height="40" rx="4"/><rect x="114" y="50" width="44" height="40" rx="4"/><rect x="18" y="94" width="44" height="40" rx="4"/><rect x="66" y="94" width="44" height="40" rx="4"/><rect x="114" y="94" width="44" height="40" rx="4"/><rect x="18" y="138" width="44" height="40" rx="4"/><rect x="66" y="138" width="44" height="40" rx="4"/><rect x="114" y="138" width="44" height="40" rx="4"/></g><g fill="#6aaeff"><circle cx="54" cy="70" r="3"/><circle cx="102" cy="70" r="3"/><circle cx="150" cy="70" r="3"/><circle cx="54" cy="114" r="3"/><circle cx="102" cy="114" r="3"/><circle cx="150" cy="114" r="3"/><circle cx="54" cy="158" r="3"/><circle cx="102" cy="158" r="3"/><circle cx="150" cy="158" r="3"/></g><g fill="#173a30" stroke="#34d399" stroke-width="2.5"><rect x="244" y="50" width="62" height="60" rx="6"/><rect x="318" y="50" width="62" height="60" rx="6"/><rect x="244" y="118" width="62" height="60" rx="6"/><rect x="318" y="118" width="62" height="60" rx="6"/></g><g fill="#0f1419" stroke="#34d399" stroke-width="3"><circle cx="275" cy="84" r="17"/><circle cx="349" cy="84" r="17"/><circle cx="275" cy="152" r="17"/><circle cx="349" cy="152" r="17"/></g><path d="M166 114 L227 114" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M236 114 L224 121 L224 107z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="1.8s" repeatCount="indefinite" path="M166 114 L234 114"/></circle><text x="88" y="206" text-anchor="middle" font-size="16" fill="#6aaeff">guardar</text><text x="312" y="206" text-anchor="middle" font-size="16" fill="#34d399">calcular (slots)</text><text x="201" y="100" text-anchor="middle" font-size="15" fill="#facc15">lê</text></svg>
+'''
+
+[[visuais]]
+id = "queda"
+secao = "rodar"
+titulo = "Depois de certo ponto, slot a mais fica parado"
+como = "Gráfico de colunas. A altura é o número de rodadas da mesma consulta."
+alt = "Colunas com 13 rodadas para 4 slots, 4 para 20, 3 para 100 e 3 para 400"
+spec = '''{"type": "chart", "mode": "bar", "title": "", "represents": "rodadas da mesma consulta", "x": ["4 slots", "20 slots", "100 slots", "400 slots"], "series": [{"name": "Rodadas", "values": [13, 4, 3, 3]}]}'''

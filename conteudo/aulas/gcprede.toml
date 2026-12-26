@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Um perímetro de serviço impede que o dado saia para um projeto de fora, mesmo quando a pessoa tem permissão nos dois lados."
+imagine = """
+Uma biblioteca guarda obras raras em uma sala. Quem tem carteira de pesquisa entra, lê e anota. Na porta há um sensor: o livro não sai, nem na mão de quem tem a carteira.
+
+A carteira responde "quem é você?". O sensor responde "este livro pode atravessar esta porta?". São perguntas diferentes, e a sala precisa das duas.
+"""
+
+[preveja]
+intro = "Um modelo do **VPC Service Controls**, do Google Cloud. O IAM confere a pessoa; o perímetro confere se a cópia atravessa a fronteira do grupo de projetos. No modo de teste, chamado **dry run**, ele só avisa."
+codigo = '''
+perimetro = ["clientes", "relatorios"]
+acesso = {"rita": ["clientes", "relatorios", "pessoal"], "davi": ["relatorios"]}
+
+def copiar(quem, origem, destino, modo):
+    if origem not in acesso[quem] or destino not in acesso[quem]:
+        return "negado pelo IAM"
+    atravessa = (origem in perimetro) != (destino in perimetro)
+    if atravessa and modo == "ativo":
+        return "negado pelo perímetro"
+    return "copiado, com aviso" if atravessa else "copiado"
+
+print(copiar("davi", "clientes", "relatorios", "ativo"))
+print(copiar("rita", "clientes", "relatorios", "ativo"))
+print(copiar("rita", "clientes", "pessoal", "teste"))
+print(copiar("rita", "clientes", "pessoal", "ativo"))
+'''
+pergunta = "Rita tem permissão em `clientes` e no próprio projeto `pessoal`. Com o perímetro ativo, ela consegue copiar de um para o outro?"
+resposta = "Não consegue. O IAM deixaria, porque ela tem acesso aos dois. O perímetro nega, porque `pessoal` está do lado de fora. No modo de teste a mesma cópia passa e deixa um aviso."
+
+[rodar]
+intro = "Compare as quatro respostas e diga quem decidiu em cada uma: o IAM, o perímetro ou ninguém."
+
+[[linhas]]
+n = 1
+faz = "Lista os projetos de dentro."
+porque = "O perímetro protege serviços como BigQuery e Cloud Storage nesses projetos."
+[[linhas]]
+n = 2
+faz = "Diz a quais projetos cada pessoa tem acesso."
+porque = "Rita tem um projeto próprio, o que é comum em times de análise."
+[[linhas]]
+n = 4
+faz = "Recebe quem copia, de onde, para onde e o modo."
+porque = "A direção da cópia importa tanto quanto a pessoa."
+[[linhas]]
+n = 5
+faz = "Pergunta ao IAM se há acesso aos dois lados."
+porque = "Faltar um dos dois já encerra o pedido."
+[[linhas]]
+n = 6
+faz = "Nega por falta de permissão."
+porque = "Esta é a barreira que todo mundo já conhece."
+[[linhas]]
+n = 7
+faz = "Verifica se um lado está dentro e o outro, fora."
+porque = "Só essa mistura atravessa a fronteira."
+[[linhas]]
+n = 8
+faz = "Olha se o perímetro está valendo."
+porque = "Em teste, ele observa sem barrar."
+[[linhas]]
+n = 9
+faz = "Nega a travessia."
+porque = "A permissão da pessoa não muda a resposta."
+[[linhas]]
+n = 10
+faz = "Libera, com aviso quando houve travessia em teste."
+porque = "O aviso vai para o registro de auditoria."
+[[linhas]]
+n = 12
+faz = "Davi tenta ler `clientes` sem acesso."
+porque = "O IAM decide antes."
+[[linhas]]
+n = 13
+faz = "Rita copia entre dois projetos de dentro."
+porque = "O trabalho normal continua."
+[[linhas]]
+n = 14
+faz = "Rita copia para fora, em modo de teste."
+porque = "A equipe descobre a cópia sem quebrar nada."
+[[linhas]]
+n = 15
+faz = "Rita repete com o perímetro ativo."
+porque = "Uma senha roubada de Rita também pararia aqui."
+
+[arquitetura]
+decisao = "Uma editora fictícia tem oito projetos com dados de assinantes. Ela pôs os oito em uma **VPC compartilhada**, em que uma equipe cuida de sub-redes, rotas e firewall, e criou um perímetro em volta dos dados. O perímetro ficou 30 dias em teste antes de valer. O preço é aprovar cada saída legítima por escrito."
+validade = "Reveja se os dados deixarem de ser pessoais ou sigilosos: sem isso, o perímetro é trabalho sem retorno. Reveja a cada serviço novo, porque nem todo serviço do Google Cloud é coberto, e a lista oficial muda."
+[[arquitetura.opcoes]]
+nome = "IAM, rede compartilhada e perímetro"
+ganha = "Barra a cópia para fora mesmo com senha válida."
+custa = "Cada integração com terceiros precisa de uma regra de saída."
+motivo = "Escolhida: são dados de assinantes, e há projetos pessoais na empresa."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só IAM bem ajustado"
+ganha = "Menos peças para entender."
+custa = "Quem tem acesso legítimo aos dois lados pode copiar."
+motivo = "Recusada: uma credencial roubada teria o mesmo poder."
+[[arquitetura.opcoes]]
+nome = "Só firewall de rede"
+ganha = "A equipe já sabe usar."
+custa = "A cópia entre projetos acontece por chamada à API, sem passar pela rede da empresa."
+motivo = "Recusada: o firewall não vê essa cópia."
+
+[quebre]
+intro = "Um fornecedor precisa receber um relatório. Com pressa, a equipe cria uma regra de saída que libera qualquer destino."
+codigo = '''
+saida = ["*"]
+tentativas = ["fornecedor-grafica", "pessoal", "conta-desconhecida"]
+for destino in tentativas:
+    liberado = "*" in saida or destino in saida
+    print(destino, "liberado" if liberado else "negado")
+'''
+ler = "O perímetro continua ligado no painel, e as três cópias passam. A regra `*` devolveu a situação de antes, com uma diferença ruim: agora a equipe acha que está protegida."
+conserto = '''
+saida = ["fornecedor-grafica"]
+tentativas = ["fornecedor-grafica", "pessoal", "conta-desconhecida"]
+for destino in tentativas:
+    liberado = "*" in saida or destino in saida
+    print(destino, "liberado" if liberado else "negado")
+'''
+porque = "A regra de saída diz um destino, um serviço e uma identidade. Assim ela serve ao pedido do fornecedor e não ao resto do mundo. Escreva também a data em que ela deve ser revista."
+
+[agora]
+pedido = "Use os avisos de 30 dias de teste para montar a lista de saídas a discutir. Conte quantas vezes cada destino de fora apareceu e mostre do mais frequente ao menos frequente."
+dica = "`Counter(...).most_common()` conta e ordena."
+solucao = '''
+from collections import Counter
+
+avisos = ["grafica", "grafica", "pessoal", "grafica", "auditoria", "auditoria"]
+conhecidos = {"grafica", "auditoria"}
+for destino, vezes in Counter(avisos).most_common():
+    acao = "criar regra de saída" if destino in conhecidos else "conversar com quem copiou"
+    print(f"{destino}: {vezes}x, {acao}")
+'''
+explica = "Os dois destinos conhecidos ganham uma regra estreita antes da ativação, e ninguém fica parado no dia da virada. O destino pessoal vira uma conversa: pode ser uma necessidade real sem ferramenta adequada, e não má intenção."
+
+[lembrar]
+resumo = "O IAM diz quem pode; o perímetro diz até onde o dado pode ir. Comece em teste."
+[[lembrar.perguntas]]
+p = "O VPC Service Controls é um firewall?"
+r = "Não. O firewall olha pacotes na rede. O perímetro olha chamadas às APIs dos serviços, com origem e destino."
+[[lembrar.perguntas]]
+p = "O que a VPC compartilhada resolve?"
+r = "Uma equipe central cuida da rede de vários projetos, e cada projeto cuida das próprias cargas. Ela sozinha não impede a cópia de dados para fora."
+[[lembrar.perguntas]]
+p = "Ele impede toda saída de dados?"
+r = "Não. Ele reduz o risco nos serviços cobertos. Uma foto da tela ou um serviço fora da lista continuam sendo caminhos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: visão geral do VPC Service Controls"
+url = "https://docs.cloud.google.com/vpc-service-controls/docs/overview"
+apoia = "O que o perímetro barra, a separação em relação ao IAM e a recomendação de usar os dois."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: modo de teste do perímetro"
+url = "https://docs.cloud.google.com/vpc-service-controls/docs/dry-run-mode"
+apoia = "O dry run registra o que seria negado, sem negar."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Google Cloud: VPC compartilhada"
+url = "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+apoia = "O projeto que hospeda a rede, os projetos de serviço e o controle central."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Ullah e outros (2018), Data exfiltration: A review of external attack vectors and countermeasures"
+url = "https://doi.org/10.1016/j.jnca.2017.10.016"
+apoia = "Revisão dos caminhos usados em ataques para tirar dados e das defesas contra eles. DOI 10.1016/j.jnca.2017.10.016."
+
+[[visuais]]
+id = "sala"
+secao = "imagine"
+titulo = "A carteira abre a porta; o sensor segura o livro"
+como = "Ilustração. Dentro da linha verde o livro circula. Na porta, o sensor barra a saída."
+alt = "Sala com estante e dois projetos dentro de uma linha verde; na porta um sensor vermelho barra um livro que ia para fora"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="14" y="40" width="246" height="156" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5"/><rect x="30" y="70" width="98" height="60" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="79" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">clientes</text><rect x="148" y="70" width="98" height="60" rx="9" fill="#1b2f4a" stroke="#6aaeff" stroke-width="2.5"/><text x="197" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">relatórios</text><path d="M128 100 L137 100" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M146 100 L134 107 L134 93z" fill="#e6edf3"/><g stroke="#0f1419" stroke-width="1.5"><rect x="36" y="146" width="14" height="38" fill="#fb8b8b"/><rect x="50" y="152" width="12" height="32" fill="#facc15"/><rect x="62" y="142" width="16" height="42" fill="#6aaeff"/><rect x="78" y="150" width="12" height="34" fill="#c084fc"/><rect x="90" y="146" width="14" height="38" fill="#34d399"/></g><path d="M28 186h90" stroke="#a9b7c6" stroke-width="4"/><g stroke="#fb8b8b" stroke-width="5"><path d="M272 60v44M272 132v44"/></g><circle cx="272" cy="118" r="13" fill="#3a2226" stroke="#fb8b8b" stroke-width="3"/><path d="M265 111l14 14M279 111l-14 14" stroke="#fb8b8b" stroke-width="3"/><rect x="300" y="88" width="88" height="60" rx="9" fill="#2a3139" stroke="#94a3b8" stroke-width="2.5"/><text x="344" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">pessoal</text><path d="M286 118 L300 118" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M196 130 L196 160 L240 118 L256 118"/></circle><text x="137" y="26" text-anchor="middle" font-size="16" fill="#34d399">dentro do perímetro</text><text x="344" y="176" text-anchor="middle" font-size="16" fill="#a9b7c6">fora</text><text x="200" y="224" text-anchor="middle" font-size="15" fill="#e6edf3">quem pode + até onde o dado vai</text></svg>
+'''
+
+[[visuais]]
+id = "camadas"
+secao = "rodar"
+titulo = "Cada cópia responde a duas perguntas"
+como = "Mapa de decisão em tabela. Leia por linha: só a cópia entre projetos de dentro passa sem aviso."
+alt = "Matriz com quatro cópias e as respostas do IAM e do perímetro: Davi é negado pelo IAM; Rita para dentro passa nos dois; Rita para fora passa no IAM e é avisada ou negada no perímetro"
+spec = '''{"type": "matrix", "title": "", "represents": "quem decidiu em cada cópia", "width": 640, "labelWidth": 210, "rows": ["Davi, para dentro", "Rita, para dentro", "Rita, para fora, teste", "Rita, para fora, ativo"], "cols": ["IAM", "Perímetro"], "cells": {"Davi, para dentro|IAM": "nega", "Rita, para dentro|IAM": "passa", "Rita, para dentro|Perímetro": "passa", "Rita, para fora, teste|IAM": "passa", "Rita, para fora, teste|Perímetro": "avisa", "Rita, para fora, ativo|IAM": "passa", "Rita, para fora, ativo|Perímetro": "nega"}, "values": {"passa": "consumer", "avisa": "gold", "nega": "risk"}, "legend": {"passa": "passa", "avisa": "passa e avisa", "nega": "nega"}}'''
