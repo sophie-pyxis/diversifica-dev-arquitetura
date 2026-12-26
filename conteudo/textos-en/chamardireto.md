@@ -300,19 +300,21 @@ That is the design of this lesson and of its neighbour [aula:bordafina]. The cor
 ## The service that telephones itself
 The option "call the HTTP route itself" was refused in this lesson's decision because of its cost. There is a worse reason: it can lock up.
 
-A server answers with a fixed number of workers, which are threads or processes. The report occupies one worker and asks for the total through a route on the same server. That second request needs another worker. The program imitates the situation with a group of threads. Each report asks its own group for a total and only frees its slot after the answer. We count how many totals come out in three seconds.
+A server answers with a fixed number of workers, which are threads or processes. The report occupies one worker and asks for the total through a route on the same server. That second request needs another worker. The program imitates the situation with a group of threads. Each report asks its own group for a total and only frees its slot after the answer. The `Barrier` makes every report take its place before any of them asks, which is the worst case; without it, the result would depend on how fast the machine is. We count how many totals come out in one second.
 
 ```python rodar
 from concurrent.futures import ThreadPoolExecutor, wait
-from threading import Event, Semaphore
+from threading import Barrier, Event, Semaphore
 
 
 def answered(workers, reports):
     queue = ThreadPoolExecutor(max_workers=workers)
     asked, release = Semaphore(0), Event()
+    all_busy = Barrier(reports)
     totals = []
 
     def report():
+        all_busy.wait()
         totals.append(queue.submit(sum, [1, 2, 3]))
         asked.release()
         release.wait()
@@ -321,7 +323,7 @@ def answered(workers, reports):
         queue.submit(report)
     for _ in range(reports):
         asked.acquire()
-    ready = len(wait(totals, timeout=3).done)
+    ready = len(wait(totals, timeout=1).done)
     release.set()
     queue.shutdown()
     return ready

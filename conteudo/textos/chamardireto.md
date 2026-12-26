@@ -300,19 +300,21 @@ A tentação é escrever uma interface só e decidir depois onde ela roda. Waldo
 ## O serviço que telefona para si mesmo
 A opção "chamar a própria rota HTTP" foi recusada na decisão da aula por custo. Há um motivo pior: ela pode travar.
 
-Um servidor atende com um número fixo de atendentes, que são threads ou processos. O relatório ocupa um atendente e pede o total pela rota do mesmo servidor. Esse segundo pedido precisa de outro atendente. O programa imita a situação com um grupo de threads. Cada relatório pede um total ao próprio grupo e só desocupa a vaga depois da resposta. Contamos quantos totais saem em três segundos.
+Um servidor atende com um número fixo de atendentes, que são threads ou processos. O relatório ocupa um atendente e pede o total pela rota do mesmo servidor. Esse segundo pedido precisa de outro atendente. O programa imita a situação com um grupo de threads. Cada relatório pede um total ao próprio grupo e só desocupa a vaga depois da resposta. O `Barrier` faz todos ocuparem a vaga antes de qualquer um pedir, que é o pior caso; sem ele, o resultado dependeria da pressa da máquina. Contamos quantos totais saem em um segundo.
 
 ```python rodar
 from concurrent.futures import ThreadPoolExecutor, wait
-from threading import Event, Semaphore
+from threading import Barrier, Event, Semaphore
 
 
 def respondidos(atendentes, relatorios):
     fila = ThreadPoolExecutor(max_workers=atendentes)
     pediram, liberar = Semaphore(0), Event()
+    todos_ocupam = Barrier(relatorios)
     totais = []
 
     def relatorio():
+        todos_ocupam.wait()
         totais.append(fila.submit(sum, [1, 2, 3]))
         pediram.release()
         liberar.wait()
@@ -321,7 +323,7 @@ def respondidos(atendentes, relatorios):
         fila.submit(relatorio)
     for _ in range(relatorios):
         pediram.acquire()
-    prontos = len(wait(totais, timeout=3).done)
+    prontos = len(wait(totais, timeout=1).done)
     liberar.set()
     fila.shutdown()
     return prontos
