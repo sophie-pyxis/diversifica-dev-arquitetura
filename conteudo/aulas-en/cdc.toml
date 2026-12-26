@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "A database notes every change in a log before confirming it. Reading that log delivers inserts, updates and deletes, without querying the table over and over."
+imagine = """
+Checking the scoreboard every ten minutes tells you the match is 2-1. It does not tell you that a goal was disallowed, or in what order the goals came.
+
+Someone listening to the commentary knows everything: each play, in order, with the minute. **CDC**, change data capture, means listening to the database's commentary instead of glancing at the scoreboard.
+"""
+preparo = '''
+CREATE TABLE events (arrival INTEGER, lsn INTEGER, op TEXT, id INTEGER, balance INTEGER);
+INSERT INTO events VALUES
+  (1, 100, 'c', 1, 50),
+  (2, 120, 'u', 1, 30),
+  (3, 120, 'u', 1, 30),
+  (4, 110, 'u', 1, 40),
+  (5, 105, 'c', 2, 80),
+  (6, 130, 'd', 2, NULL);
+CREATE TABLE cards (id INTEGER PRIMARY KEY, balance INTEGER, lsn INTEGER);
+INSERT INTO cards VALUES (2, 80, 105);
+'''
+
+[preveja]
+intro = "These are bus card events, imitating what a log reader delivers. `lsn` is the position in the log and `op` is the operation: `c` creates, `u` updates, `d` deletes. One is repeated and one is out of order."
+codigo = '''
+MERGE INTO cards AS t
+USING (
+  SELECT * FROM events
+  QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1
+) AS s
+ON t.id = s.id
+WHEN MATCHED AND s.op = 'd' AND s.lsn > t.lsn THEN DELETE
+WHEN MATCHED AND s.lsn > t.lsn THEN UPDATE SET balance = s.balance, lsn = s.lsn
+WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT VALUES (s.id, s.balance, s.lsn);
+SELECT * FROM cards ORDER BY id;
+'''
+pergunta = "The last event to arrive for card 1 says the balance is 40. Which cards are left in the table: only card 1 with 30, only card 1 with 40, or both 1 and 2?"
+resposta = "Only card 1, with 30. The event with balance 40 arrived last, but its `lsn` is 110: it happened before 120. And card 2 was deleted at the source, so it leaves the target too."
+
+[rodar]
+intro = "Open the starting data and find the highest `lsn` for each card. Then compare it with the final table."
+
+[[linhas]]
+n = 1
+faz = "Says which table will change."
+porque = "`MERGE` inserts, updates and deletes in a single command."
+[[linhas]]
+n = 2
+faz = "Says where the changes come from."
+porque = "In brackets there is a query, not the raw table."
+[[linhas]]
+n = 3
+faz = "Reads all the events."
+porque = "They arrive at least once, so they may be repeated."
+[[linhas]]
+n = 4
+faz = "Keeps the event with the highest `lsn` for each card."
+porque = "It removes the repeat and the late one at once. `QUALIFY` filters by the result of a window function."
+[[linhas]]
+n = 5
+faz = "Gives the query the name `s`."
+porque = "`s` is the source and `t` is the target."
+[[linhas]]
+n = 6
+faz = "Matches the two sides by `id`."
+porque = "Each card has at most one row on either side."
+[[linhas]]
+n = 7
+faz = "Deletes the card that the source deleted."
+porque = "A copy of the current state would not show this: the row would have vanished."
+[[linhas]]
+n = 8
+faz = "Updates the balance if the event is newer than what is stored."
+porque = "Comparing `lsn` means that repeating the command does no damage."
+[[linhas]]
+n = 9
+faz = "Inserts the card that does not exist yet."
+porque = "A new card that has already been deleted does not go in."
+[[linhas]]
+n = 10
+faz = "Shows the target."
+porque = "It keeps the `lsn` next to the balance, to compare next time."
+
+[quebre]
+intro = "Someone ordered by arrival, because \"the last one is the newest\"."
+codigo = '''
+SELECT id, op, balance, lsn
+FROM events
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY arrival DESC) = 1
+ORDER BY id;
+'''
+ler = """
+Card 1 appears with 40, an old balance. The command does not fail, and the value is plausible, so nobody suspects anything.
+
+The order of arrival measures the network. The order of the log measures what happened in the database.
+"""
+conserto = '''
+SELECT id, op, balance, lsn
+FROM events
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1
+ORDER BY id;
+'''
+porque = "Order by the position in the source log. Only that says which change came later. If the events come from different databases, their positions cannot be compared with each other."
+
+[agora]
+pedido = "An old event for card 2 (`lsn` 105) arrives again **after** the deletion. Change the target so that the card does not come back to life: instead of deleting the row, mark it as deleted."
+dica = "Create a table with a `deleted` column and store `s.op = 'd'` in it. The stored `lsn` holds back the old event."
+solucao = '''
+CREATE TABLE target AS
+SELECT id, balance, lsn, op = 'd' AS deleted
+FROM events
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1;
+MERGE INTO target AS t
+USING (SELECT 2 AS id, 80 AS balance, 105 AS lsn, 'c' AS op) AS s
+ON t.id = s.id
+WHEN MATCHED AND s.lsn > t.lsn
+  THEN UPDATE SET balance = s.balance, lsn = s.lsn, deleted = (s.op = 'd')
+WHEN NOT MATCHED THEN INSERT VALUES (s.id, s.balance, s.lsn, s.op = 'd');
+SELECT * FROM target ORDER BY id;
+'''
+explica = "The deleted row is still there, with `lsn` 130, and holds back event 105. The price: every query has to filter out the deleted ones, and a request to delete personal data requires the content of the row to be really erased."
+
+[lembrar]
+resumo = "The log tells every change, in order; the target keeps the newest one per key."
+[[lembrar.perguntas]]
+p = "What does CDC see that a query by date does not?"
+r = "Deletions, and the changes that happened between two reads."
+[[lembrar.perguntas]]
+p = "The log reader was stopped for two days. What risk does that bring to the source database?"
+r = "In PostgreSQL, the database keeps the log that the reader has not confirmed yet. The source's disk may fill up. Measure that delay."
+[[lembrar.perguntas]]
+p = "Why is the first step usually a full copy?"
+r = "The log does not hold the whole history. The reader copies the starting state and then follows the changes from that point."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium: connector for PostgreSQL"
+url = "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+apoia = "Initial snapshot, create, update and delete events, and the care needed with the log kept at the source."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB: the MERGE INTO statement"
+url = "https://duckdb.org/docs/current/sql/statements/merge_into"
+apoia = "Insert, update and delete in one command, with conditions."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis and Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "The log does not usually contain the whole history, so capture also needs to copy the full state. Paper without peer review. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "narracao"
+secao = "imagine"
+titulo = "The scoreboard shows the end; the commentary shows every play"
+como = "Illustration. The scoreboard has a single result. The radio brings the list in order, with the disallowed goal."
+alt = "On the left a scoreboard reading 2-1; on the right a radio and four plays with their minutes, one marked as disallowed"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="18" y="50" width="142" height="86" rx="8" fill="#0b1016" stroke="#64748b" stroke-width="4"/><path d="M50 136v92M128 136v92" stroke="#64748b" stroke-width="7"/><text x="89" y="108" text-anchor="middle" font-family="monospace" font-size="42" font-weight="700" fill="#facc15">2-1</text><text x="89" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">scoreboard</text><g><rect x="190" y="50" width="62" height="58" rx="8" fill="#8a5a35"/><circle cx="212" cy="82" r="14" fill="#3b2414"/><circle cx="212" cy="82" r="6" fill="#8a5a35"/><path d="M234 70h10M234 80h10M234 90h10" stroke="#f3ead2" stroke-width="3"/><path d="M200 50l34-26" stroke="#cbd5e1" stroke-width="3"/><g class="move" fill="none" stroke="#34d399" stroke-width="3"><path d="M260 66q8 13 0 26M270 60q13 19 0 38"/><animate attributeName="opacity" values=".4;1;.4" dur="2.4s" repeatCount="indefinite"/></g></g><text x="292" y="38" font-size="16" font-weight="700" fill="#34d399">commentary</text><g font-size="15"><g fill="#e6edf3"><text x="190" y="140">12' home goal</text><text x="190" y="196">55' away goal</text><text x="190" y="224">80' home goal</text></g><text x="190" y="168" fill="#fb8b8b">31' disallowed goal</text></g><path d="M178 128v98" stroke="#34d399" stroke-width="3"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="3.4s" repeatCount="indefinite" path="M178 128v98"/></circle></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "The reader follows the log, not the table"
+como = "Sequence. Read from top to bottom. The first copy happens once; the rest repeats."
+alt = "The log reader copies the initial state of the database, receives changes in order and confirms how far it has read"
+spec = '''{"type":"sequence","title":"","represents":"change data capture","width":640,"tipos":{"source":"Source","app":"Capture"},"participants":[{"id":"a","label":"Database and log","kind":"source"},{"id":"b","label":"Log reader","kind":"app"}],"messages":[{"from":"b","to":"a","label":"copy the initial state","kind":"sync"},{"from":"a","to":"b","label":"change 120","kind":"return"},{"from":"a","to":"b","label":"deletion 130","kind":"return"},{"from":"b","to":"a","label":"confirm up to 130","kind":"sync"}]}'''

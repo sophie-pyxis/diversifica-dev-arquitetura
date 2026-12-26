@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Em vez de copiar tudo todo dia, guarde até onde você já leu e peça só o que veio depois. Volte um pouco no tempo, porque há registros que aparecem atrasados."
+imagine = """
+No grupo de mensagens da turma, você não relê tudo desde o primeiro dia. O aplicativo marca "novas mensagens", e você continua dali.
+
+Às vezes alguém estava sem sinal, e uma mensagem escrita às 9h58 só aparece às 10h05, acima da sua marca. Se você rolar um pouco para cima antes de continuar, não perde nada. Reler duas ou três mensagens não faz mal.
+"""
+
+[preveja]
+intro = "A origem tem registros com a hora da mudança. O pedido 3 mudou às 09:58, mas só ficou visível depois da primeira carga."
+codigo = '''
+origem = [{"id": 1, "mudou": "09:40"}, {"id": 2, "mudou": "10:00"}]
+destino = {}
+
+def carregar(desde):
+    novos = [linha for linha in origem if linha["mudou"] >= desde]
+    for linha in novos:
+        destino[linha["id"]] = linha
+    return max([linha["mudou"] for linha in novos], default=desde)
+
+marca = carregar("00:00")
+origem.append({"id": 3, "mudou": "09:58"})
+marca = carregar(marca)
+print("sem folga:", sorted(destino), "marca", marca)
+marca = max(marca, carregar("09:45"))
+print("com folga:", sorted(destino), "marca", marca)
+'''
+pergunta = "A segunda carga pede tudo a partir das 10:00. O pedido 3 entra nela, entra só na terceira, ou nunca entra?"
+resposta = "Só na terceira, que pediu a partir de 09:45. A segunda carga terminou sem erro e sem o pedido 3. Se a folga não existisse, ele ficaria de fora para sempre, porque a marca nunca volta."
+
+[rodar]
+intro = "Olhe `destino` nas três cargas. Na terceira, o pedido 2 é lido de novo e continua aparecendo uma vez só."
+
+[[linhas]]
+n = 1
+faz = "Cria a origem com dois pedidos."
+porque = "`mudou` é a hora da última mudança, escrita pela origem."
+[[linhas]]
+n = 2
+faz = "Cria o destino vazio."
+porque = "É um dicionário: cada `id` tem um lugar só."
+[[linhas]]
+n = 4
+faz = "Cria a função de carga."
+porque = "Ela recebe o ponto de partida; não decide sozinha."
+[[linhas]]
+n = 5
+faz = "Pega só o que mudou a partir daquela hora."
+porque = "O `>=` inclui registros com a mesma hora da marca. Com `>`, um empate seria perdido."
+[[linhas]]
+n = 6
+faz = "Passa por cada registro novo."
+porque = "Alguns já foram vistos. Isso é esperado."
+[[linhas]]
+n = 7
+faz = "Grava pelo `id`, trocando o que houver."
+porque = "É a **deduplicação**: reler não duplica. Vale enquanto a origem mostra só o estado atual de cada `id`."
+[[linhas]]
+n = 8
+faz = "Devolve a maior hora lida."
+porque = "É a **marca d'água**: até onde a leitura chegou."
+[[linhas]]
+n = 10
+faz = "Faz a primeira carga, desde o começo."
+porque = "A marca vai para 10:00."
+[[linhas]]
+n = 11
+faz = "Faz surgir o pedido 3, com hora 09:58."
+porque = "Imita uma transação que começou antes e só terminou depois."
+[[linhas]]
+n = 12
+faz = "Faz a segunda carga a partir da marca."
+porque = "O pedido 3 está antes da marca e passa despercebido."
+[[linhas]]
+n = 13
+faz = "Mostra o destino sem folga."
+porque = "Faltou um pedido e nada avisou."
+[[linhas]]
+n = 14
+faz = "Pede de novo a partir de 15 minutos antes da marca."
+porque = "É a **folga**. O `max` impede que a marca ande para trás."
+[[linhas]]
+n = 15
+faz = "Mostra o destino completo."
+porque = "Custou reler um pedido."
+
+[quebre]
+intro = "A marca é salva **antes** da gravação. No meio, o destino cai."
+codigo = '''
+origem = [{"id": 1, "mudou": "09:40"}, {"id": 2, "mudou": "10:00"}]
+destino, marca = {}, "00:00"
+
+def carregar(falha):
+    global marca
+    novos = [linha for linha in origem if linha["mudou"] > marca]
+    marca = max([linha["mudou"] for linha in novos], default=marca)
+    if falha:
+        return print("o destino caiu")
+    destino.update({linha["id"]: linha for linha in novos})
+
+carregar(falha=True)
+carregar(falha=False)
+print("marca", marca, "| no destino:", len(destino))
+'''
+ler = """
+A segunda carga roda bem e grava zero registros. A marca diz "li até 10:00", e o destino está vazio.
+
+A marca virou uma promessa que ninguém cumpriu. É uma perda silenciosa: o próximo relatório sai menor.
+"""
+conserto = '''
+origem = [{"id": 1, "mudou": "09:40"}, {"id": 2, "mudou": "10:00"}]
+destino, marca = {}, "00:00"
+
+def carregar(falha):
+    global marca
+    novos = [linha for linha in origem if linha["mudou"] > marca]
+    if falha:
+        return print("o destino caiu")
+    destino.update({linha["id"]: linha for linha in novos})
+    marca = max([linha["mudou"] for linha in novos], default=marca)
+
+carregar(falha=True)
+carregar(falha=False)
+print("marca", marca, "| no destino:", len(destino))
+'''
+porque = "Grave primeiro, avance a marca depois. Se algo cair entre os dois, a próxima carga repete um trecho, e a gravação por `id` absorve a repetição. Melhor ainda é gravar dado e marca na mesma transação."
+
+[agora]
+pedido = "Um pedido foi **apagado** na origem. Mostre que a carga incremental não percebe e escreva uma conferência que ache a diferença."
+dica = "Compare os conjuntos de `id` da origem e do destino."
+solucao = '''
+origem = {1: "09:40", 2: "10:00", 3: "10:10"}
+destino = dict(origem)
+marca = "10:10"
+
+del origem[2]
+novos = {i: hora for i, hora in origem.items() if hora >= marca}
+destino.update(novos)
+print("depois da carga:", sorted(destino))
+print("sobram no destino:", sorted(set(destino) - set(origem)))
+print("faltam no destino:", sorted(set(origem) - set(destino)))
+'''
+explica = "O que foi apagado não tem hora de mudança para ser buscado. Por isso a carga incremental anda junto com uma conferência periódica, ou com uma origem que marca a exclusão em uma coluna. A próxima aula mostra outro caminho: ler o log do banco."
+
+[lembrar]
+resumo = "Marca depois de gravar, folga para o atraso, chave para a repetição."
+[[lembrar.perguntas]]
+p = "Qual falha a folga evita, e qual a gravação por chave evita?"
+r = "A folga evita perder registros atrasados. A chave evita duplicar os que foram relidos."
+[[lembrar.perguntas]]
+p = "A folga é de 15 minutos e um registro atrasou 40. O que acontece?"
+r = "Ele fica de fora. Escolha a folga pelo atraso que você mediu e confira contagens com a origem de tempos em tempos."
+[[lembrar.perguntas]]
+p = "Por que o relógio do seu programa não serve de marca?"
+r = "Ele pode estar adiantado em relação à origem, e o trecho entre os dois se perde. Use a maior hora que veio nos dados."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jörg e Deßloch (2008), Towards generating ETL processes for incremental loading"
+url = "https://doi.org/10.1145/1451940.1451956"
+apoia = "A carga incremental captura mudanças na origem e as propaga; cada técnica de captura tem limites. DOI 10.1145/1451940.1451956."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs: juntar tabelas por chave"
+url = "https://delta-io.github.io/delta-rs/latest/usage/merging-tables/"
+apoia = "A gravação por chave em uma tabela Delta: atualiza se existe, insere se não existe."
+
+[[visuais]]
+id = "conversa"
+secao = "imagine"
+titulo = "Rolar um pouco para cima recupera a mensagem atrasada"
+como = "Ilustração. A linha amarela é a sua marca. A mensagem de 9h58 chegou depois e ficou acima dela. A faixa verde é a folga."
+alt = "Tela de conversa com mensagens de 9h40, 9h58 e 10h; a de 9h58 está acima da marca e dentro de uma faixa de folga"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="30" y="10" width="230" height="250" rx="22" fill="#0b1016" stroke="#64748b" stroke-width="4"/><rect x="40" y="82" width="210" height="112" fill="#123a2e"/><g fill="#2b3a4e"><rect x="48" y="32" width="150" height="38" rx="12"/><rect x="48" y="146" width="150" height="38" rx="12"/></g><rect x="92" y="92" width="150" height="38" rx="12" fill="#fb8b8b"/><path d="M40 196h210" stroke="#facc15" stroke-width="4"/><rect x="48" y="208" width="150" height="38" rx="12" fill="#2b3a4e"/><g font-size="16" fill="#e6edf3"><text x="60" y="57">9h40 ✓</text><text x="60" y="171">10h00 ✓</text><text x="60" y="233">10h05 nova</text></g><text x="104" y="117" font-size="16" font-weight="700" fill="#14181d">9h58 atrasada</text><g font-size="16" font-weight="700"><text x="274" y="132" fill="#34d399">folga</text><text x="274" y="202" fill="#facc15">marca</text></g><path d="M338 192v-96M332 104l6-9 6 9" stroke="#34d399" stroke-width="3" fill="none"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M338 192v-94"/></circle></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "quebre"
+titulo = "Grave primeiro; a marca anda no fim"
+como = "Estados de uma carga. Se a gravação falha, a carga volta ao começo com a mesma marca."
+alt = "Ler leva a gravar; gravar com sucesso leva a avançar a marca; gravar com falha volta para ler"
+spec = '''{"type":"state","title":"","represents":"uma carga","states":[{"id":"l","label":"Ler","col":0,"row":0,"initial":true},{"id":"g","label":"Gravar","col":1,"row":0},{"id":"m","label":"Avançar marca","col":1,"row":1,"final":true},{"id":"f","label":"Marca igual","col":0,"row":1}],"transitions":[{"from":"l","to":"g","label":"novos"},{"from":"g","to":"m","label":"deu certo"},{"from":"g","to":"f","label":"falhou"},{"from":"f","to":"l","label":"repete"}]}'''

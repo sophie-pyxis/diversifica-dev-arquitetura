@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Em vez de listar tarefas, você declara os dados que quer ter e de que cada um é feito. O orquestrador compara as datas e refaz só o que ficou velho."
+imagine = """
+Uma horta comunitária tinha uma lista de tarefas: regar, plantar, colher, montar cestas. Todo dia alguém seguia a lista inteira, mesmo quando nada tinha mudado.
+
+Um dia trocaram a lista por uma placa em cada coisa: "esta cesta é feita do canteiro 3". Agora a pergunta é outra: o canteiro 3 mudou depois que a cesta foi montada? A placa está no **ativo**, a coisa que se quer ter.
+"""
+
+[preveja]
+codigo = '''
+import networkx as nx
+
+ativos = nx.DiGraph([
+    ("semente", "canteiro"), ("canteiro", "cesta"),
+    ("ferramenta", "inventario"),
+])
+feito = {"semente": 9, "canteiro": 5, "cesta": 6, "ferramenta": 4, "inventario": 5}
+for ativo in nx.topological_sort(ativos):
+    pais = list(ativos.predecessors(ativo))
+    if any(feito[p] > feito[ativo] for p in pais):
+        print("refazer", ativo)
+        feito[ativo] = 10
+'''
+pergunta = "As sementes mudaram no dia 9. Quais ativos são refeitos: só o canteiro, o canteiro e a cesta, ou todos?"
+resposta = "O canteiro e a cesta. A cesta era mais nova que o canteiro antigo, mas ficou velha quando o canteiro foi refeito no dia 10. O inventário não depende das sementes."
+
+[rodar]
+intro = "Olhe `feito` mudar para 10. É uma simulação da ideia por trás de ferramentas como o Dagster. Elas guardam muito mais do que uma data."
+
+[[linhas]]
+n = 1
+faz = "Traz o NetworkX, para trabalhar com grafos."
+porque = "O grafo aqui é de dados, e não de tarefas."
+[[linhas]]
+n = 3
+faz = "Abre o grafo."
+porque = "Cada seta diz: o segundo é feito do primeiro."
+[[linhas]]
+n = 4
+faz = "Liga semente, canteiro e cesta."
+porque = "Isto já é a linhagem. Ela não precisa ser desenhada à parte."
+[[linhas]]
+n = 5
+faz = "Liga ferramenta e inventário."
+porque = "É outro ramo, sem ligação com o primeiro."
+[[linhas]]
+n = 7
+faz = "Registra o dia em que cada ativo foi feito."
+porque = "A semente é do dia 9, mais nova que o canteiro."
+[[linhas]]
+n = 8
+faz = "Percorre os ativos na ordem das dependências."
+porque = "O canteiro é avaliado antes da cesta."
+[[linhas]]
+n = 9
+faz = "Busca de que este ativo é feito."
+porque = "`predecessors` devolve quem tem seta chegando nele."
+[[linhas]]
+n = 10
+faz = "Pergunta se algum deles é mais novo."
+porque = "Se for, o ativo foi feito com material antigo."
+[[linhas]]
+n = 11
+faz = "Diz o que será refeito."
+porque = "Ninguém escreveu essa lista. Ela saiu das datas."
+[[linhas]]
+n = 12
+faz = "Atualiza o dia do ativo."
+porque = "É isto que faz a mudança chegar à cesta."
+
+[arquitetura]
+decisao = "A rede de hortas escolheu o Dagster. As fontes estão em lugares diferentes, a pergunta mais comum é \"de onde veio este número?\", e a equipe escreve Python. O preço é operar mais um sistema e aprender outro jeito de pensar."
+validade = """
+Reveja se quase todo o processamento for para uma plataforma só: o orquestrador dela passa a custar menos.
+
+A diferença é de dois pontos em notas inventadas. Uma nota diferente muda o resultado, então teste com um caso real antes de assinar.
+"""
+[[arquitetura.opcoes]]
+nome = "Dagster"
+ganha = "Linhagem, verificação bloqueante e partições no próprio ativo."
+custa = "Um sistema novo para operar e ensinar."
+motivo = "Escolhida: a linhagem responde à pergunta mais comum."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Airflow"
+ganha = "Conectores para muitos sistemas e muita gente que já conhece."
+custa = "Agendador, processador, banco e trabalhadores para cuidar."
+motivo = "Recusada por pouco. Seria a escolha se já existisse uma equipe operando."
+[[arquitetura.opcoes]]
+nome = "Lakeflow Jobs"
+ganha = "Nada para operar; dispara por tabela ou arquivo."
+custa = "Pensado para o trabalho dentro do Databricks."
+motivo = "Recusada: metade das fontes está fora."
+
+[quebre]
+intro = "Há uma verificação depois do canteiro: a colheita precisa pesar mais que zero. Hoje ela falhou."
+codigo = '''
+def rodar(bloqueante):
+    peso = 0
+    passou = peso > 0
+    print("verificação:", "ok" if passou else "falhou")
+    if passou or not bloqueante:
+        print(f"cesta entregue com {peso} kg")
+    else:
+        print("cesta anterior mantida")
+
+rodar(bloqueante=False)
+'''
+ler = "A verificação falhou, e a cesta vazia foi entregue mesmo assim. A falha ficou registrada em um painel que ninguém olha às 6h. No Dagster, este é o comportamento padrão: a verificação avisa, mas não impede."
+conserto = '''
+def rodar(bloqueante):
+    peso = 0
+    passou = peso > 0
+    print("verificação:", "ok" if passou else "falhou")
+    if passou or not bloqueante:
+        print(f"cesta entregue com {peso} kg")
+    else:
+        print("cesta anterior mantida")
+
+rodar(bloqueante=True)
+'''
+porque = "Marque como bloqueante a verificação cujo erro faria estrago em quem recebe. O que vem depois para, e a última versão boa continua valendo. As demais podem só avisar."
+
+[agora]
+pedido = "Responda a duas perguntas de quem cuida da horta: se a semente vier ruim, o que é afetado? E de onde veio a cesta?"
+dica = "O NetworkX tem `descendants`, que anda para a frente, e `ancestors`, que anda para trás."
+solucao = '''
+import networkx as nx
+
+ativos = nx.DiGraph([
+    ("semente", "canteiro"), ("agua", "canteiro"), ("canteiro", "cesta"),
+])
+print("Afetados pela semente:", sorted(nx.descendants(ativos, "semente")))
+print("Origem da cesta:", sorted(nx.ancestors(ativos, "cesta")))
+'''
+explica = "As duas respostas saíram do mesmo grafo que decide o que rodar. Em um orquestrador de tarefas, saber quem é afetado depende de um catálogo ao lado."
+
+[lembrar]
+resumo = "Declare o dado e de que ele é feito; a ordem, a linhagem e o que refazer saem daí."
+[[lembrar.perguntas]]
+p = "O Airflow também tem ativos. Qual a diferença?"
+r = "No Airflow 3, o ativo serve sobretudo para disparar DAGs, e a tarefa segue no centro. No Dagster, o ativo é o centro, com verificações e partições ligadas a ele."
+[[lembrar.perguntas]]
+p = "Quando o Lakeflow Jobs é a escolha natural?"
+r = "Quando os dados e o processamento já estão no Databricks. Ele dispara por horário, tabela ou arquivo, sem agendador para operar."
+[[lembrar.perguntas]]
+p = "Refazer um job a partir da falha é sempre seguro?"
+r = "Não. O Lakeflow repete a tarefa desde o começo dela. Se ela já tinha gravado metade acrescentando linhas, essa metade duplica."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Dagster: definir ativos (em inglês)"
+url = "https://dagster.io/docs/guides/build/assets/defining-assets"
+apoia = "O ativo como função que sabe de quais outros é feito. Página lida em dezembro de 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Dagster: verificações de ativos (em inglês)"
+url = "https://dagster.io/docs/guides/test/asset-checks"
+apoia = "Por padrão, uma verificação que falha não para o que vem depois; `blocking=True` para."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: reparar falhas de jobs (em inglês)"
+url = "https://docs.databricks.com/aws/en/jobs/repair-job-failures"
+apoia = "O reparo refaz as tarefas que não tiveram sucesso desde o começo delas e pode duplicar dado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mokhov, Mitchell e Peyton Jones (2018), Build systems à la carte"
+url = "https://doi.org/10.1145/3236774"
+apoia = "Um modo de comparar sistemas que refazem só o necessário. A ponte com ativos de dados é desta aula. DOI 10.1145/3236774."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "A placa diz de que cada coisa é feita"
+como = "Ilustração. As datas mostram por que o canteiro e a cesta estão velhos: a semente é mais nova que as duas."
+alt = "Saco de sementes do dia 9, canteiro do dia 5 e cesta do dia 6, ligados por setas"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><path d="M34 62q30-14 60 0l8 80H26z" fill="#e0c48a"/><path d="M38 62h52" stroke="#8a5a35" stroke-width="5"/><g fill="#6b4a2b"><ellipse cx="54" cy="106" rx="5" ry="8"/><ellipse cx="72" cy="112" rx="5" ry="8"/><ellipse cx="64" cy="90" rx="5" ry="8"/></g><path d="M146 112h108l10 32H136z" fill="#5f3d23"/><g stroke="#34d399" stroke-width="5" stroke-linecap="round"><path d="M164 112V88M200 112V80M236 112V88"/></g><g fill="#34d399"><ellipse cx="156" cy="84" rx="10" ry="6"/><ellipse cx="174" cy="84" rx="10" ry="6"/><ellipse cx="191" cy="74" rx="10" ry="6"/><ellipse cx="209" cy="74" rx="10" ry="6"/><ellipse cx="228" cy="84" rx="10" ry="6"/><ellipse cx="246" cy="84" rx="10" ry="6"/></g><path d="M304 100h78l-10 44h-58z" fill="#b98552"/><path d="M312 100q31-54 62 0" fill="none" stroke="#8a5a35" stroke-width="5"/><circle cx="326" cy="96" r="10" fill="#fb8b8b"/><circle cx="346" cy="92" r="11" fill="#34d399"/><circle cx="364" cy="97" r="9" fill="#facc15"/><path d="M106 120 L136 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M136 120L126 114L126 126z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M106 120 L136 120"/></circle><path d="M262 120 L301 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M301 120L291 114L291 126z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M262 120 L301 120"/></circle><text x="64" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">semente</text><text x="200" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">canteiro</text><text x="343" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">cesta</text><text x="64" y="200" font-size="16" fill="#34d399" text-anchor="middle">dia 9</text><text x="200" y="200" font-size="16" fill="#fb8b8b" text-anchor="middle">dia 5: velho</text><text x="343" y="200" font-size="16" fill="#fb8b8b" text-anchor="middle">dia 6: velha</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No Dagster, cada função é um dado, e não um passo"
+como = "Painel de código. `deps` diz de que a cesta é feita; `blocking` impede a entrega se a verificação falhar. Conferido na documentação do Dagster em dezembro de 2026."
+alt = "Código com dois assets, canteiro e cesta, e um asset_check bloqueante no canteiro"
+svg = '''
+<svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><rect x="8" y="12" width="384" height="340" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">defs/assets.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">import dagster as dg</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def canteiro(): ...</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset(deps=[canteiro])</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def cesta(): ...</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset_check(</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">asset=canteiro, blocking=True)</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def tem_peso():</text><text x="38" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">peso = 12</text><text x="38" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">return dg.AssetCheckResult(</text><text x="56" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">passed=peso &gt; 0)</text></svg>
+'''
+
+[[visuais]]
+id = "nota"
+secao = "linhas"
+titulo = "Para esta horta, o Dagster vence por dois pontos"
+como = "Matriz de decisão. Bolas cheias são notas altas, inventadas para a aula. O peso está entre parênteses."
+alt = "Matriz: Dagster soma 16, Airflow 14 e Lakeflow Jobs 12"
+spec = '''{"type":"decision","title":"","represents":"notas de 0 a 4","criteria":[{"name":"Linhagem","weight":2},{"name":"Sistemas variados","weight":2},{"name":"Pouco a operar","weight":1}],"options":[{"name":"Dagster","scores":[4,3,2],"chosen":true},{"name":"Airflow","scores":[2,4,2]},{"name":"Lakeflow","scores":[3,1,4]}]}'''

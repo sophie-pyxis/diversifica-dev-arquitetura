@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The lakehouse puts tables with transactions on top of open files, so that reports, data science and other programs read the same copy."
+imagine = """
+A museum had two collections. The store room kept everything, without labels. The exhibition room had chosen replicas, neatly arranged. When a piece was restored in the store room, the replica kept its old flaw.
+
+The museum brought the two together: one piece, labelled, with a rule about who may touch it. The exhibition and the researchers now look at the same piece.
+"""
+
+[preveja]
+intro = "The lake keeps the sales. The warehouse receives a copy at night. After the copy, one sale is corrected in the lake."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("lake/sales", pa.table({"id": [1, 2], "amount": [100, 50]}))
+warehouse = duckdb.connect()
+original = DeltaTable("lake/sales").to_pyarrow_table(engine="datafusion")
+warehouse.sql("CREATE TABLE sales AS SELECT * FROM original")
+DeltaTable("lake/sales").update(predicate="id = 2", updates={"amount": "80"})
+from_warehouse = warehouse.sql("SELECT sum(amount) FROM sales").fetchall()[0][0]
+from_lake = sum(DeltaTable("lake/sales").to_pyarrow_table(engine="datafusion")["amount"].to_pylist())
+print(f"dashboard: {from_warehouse}, scientist: {from_lake}")
+'''
+pergunta = "The dashboard reads the warehouse and the scientist reads the lake. Do both show 180, do both show 150, or does each show a different number?"
+resposta = "Each shows a different number: 150 on the dashboard and 180 for the scientist. No program failed. The copy stood still in time, and nobody told the readers."
+
+[rodar]
+intro = "Stop at line 9. The lake changes, and the warehouse table keeps its two old rows."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "Here it plays the part of the data warehouse."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow."
+porque = "It carries the data from one side to the other."
+[[linhas]]
+n = 3
+faz = "Brings in the Delta table pieces."
+porque = "They play the part of the lake with open tables."
+[[linhas]]
+n = 5
+faz = "Writes two sales to the lake."
+porque = "It is the original copy."
+[[linhas]]
+n = 6
+faz = "Opens an empty database in memory."
+porque = "A separate warehouse has its own storage."
+[[linhas]]
+n = 7
+faz = "Reads the sales from the lake."
+porque = "It is the start of the nightly load."
+[[linhas]]
+n = 8
+faz = "Copies the sales into the warehouse."
+porque = "From here on there are two truths."
+[[linhas]]
+n = 9
+faz = "Corrects sale 2 in the lake."
+porque = "The correction does not travel to the copy by itself."
+[[linhas]]
+n = 10
+faz = "Adds up in the warehouse."
+porque = "The dashboard takes this path."
+[[linhas]]
+n = 11
+faz = "Adds up in the lake."
+porque = "The scientist takes this other one."
+[[linhas]]
+n = 12
+faz = "Shows the two numbers."
+porque = "In a meeting, this becomes an argument about who got the sum wrong."
+
+[arquitetura]
+decisao = "Compare by use, not by name. Who reads, with which tool, with how much delay and at what running cost? If several engines need the same data, one copy in an open format avoids the divergence. It works only with a catalogue, an owner and a retention period."
+validade = "Review it if every use is a SQL report, or if the current warehouse serves you well. Migrating without a new use to pay for it is cost without gain."
+[[arquitetura.opcoes]]
+nome = "Lakehouse"
+ganha = "One open copy, with transactions, read by several engines."
+custa = "Someone has to look after files, catalogue and access."
+motivo = "Chosen: reports and models read the same sales."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Data warehouse"
+ganha = "Fast SQL, with much of the work done by the vendor."
+custa = "Images, audio and some programs are left out or need a copy."
+motivo = "Turned down: the models would read a second copy."
+[[arquitetura.opcoes]]
+nome = "Data lake without tables"
+ganha = "Stores any file for little money."
+custa = "With no transactions and no checked schema, each reader copes alone."
+motivo = "Turned down: the finance reports need stable numbers."
+
+[quebre]
+intro = "One team wrote loose Parquet files to a folder, without a table. A load stopped halfway."
+codigo = '''
+import duckdb
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+pq.write_table(pa.table({"id": [1, 2], "amount": [100, 50]}), "part-1.parquet")
+print("expected: 3 files, 300 pounds")
+print(duckdb.sql("SELECT sum(amount) FROM 'part-*.parquet'").fetchall()[0][0])
+'''
+ler = """
+The sum comes out as 150, with no warning. The reader saw the files that were in the folder and cannot know that two were missing.
+
+A folder does not say "the load has finished". That is what the log of an open table adds.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+parts = [pa.table({"id": [1, 2], "amount": [100, 50]}), pa.table({"id": [3], "amount": [90]}),
+         pa.table({"id": [4], "amount": [60]})]
+write_deltalake("lake/sales", pa.concat_tables(parts))
+sales = DeltaTable("lake/sales").to_pyarrow_table(engine="datafusion")
+print(sum(sales["amount"].to_pylist()))
+'''
+porque = "The three parts go in with a single commit. If the program stops before the commit, readers see nothing of the new load, and that is better than seeing half of it."
+
+[agora]
+pedido = "Make the dashboard and the scientist read the **same** Delta table: one with SQL in DuckDB, the other with Python. Correct a sale and show that both change together."
+dica = "Write a function `read()` that opens the table when called. DuckDB can query an Arrow variable by its name."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def show(moment):
+    sales = DeltaTable("lake/sales").to_pyarrow_table(engine="datafusion")
+    dashboard = duckdb.sql("SELECT sum(amount) FROM sales").fetchall()[0][0]
+    scientist = sum(sales["amount"].to_pylist())
+    print(moment, "dashboard:", dashboard, "scientist:", scientist)
+
+write_deltalake("lake/sales", pa.table({"id": [1, 2], "amount": [100, 50]}))
+show("before")
+DeltaTable("lake/sales").update(predicate="id = 2", updates={"amount": "80"})
+show("after")
+'''
+explica = "Two ways of reading, one piece of data: 150 in both, then 180 in both. One copy solves the divergence in the data. If each person invents their own formula for \"sales\", the numbers can still clash."
+
+[lembrar]
+resumo = "One open copy, with transactions and an owner, in place of several copies that grow old."
+[[lembrar.perguntas]]
+p = "What does the lakehouse add to a folder of Parquet files?"
+r = "Tables with commits, a checked schema, history and a catalogue with permissions."
+[[lembrar.perguntas]]
+p = "Is lakehouse the name of a product?"
+r = "No. It is a pattern that several vendors implement, with Delta Lake or Iceberg, for example."
+[[lembrar.perguntas]]
+p = "Does \"one copy\" forbid any copy?"
+r = "No. A temporary copy for a test does no harm. The problem is a business process that depends on copies that drift out of sync."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: guiding principles for the lakehouse"
+url = "https://docs.databricks.com/aws/en/lakehouse-architecture/guiding-principles"
+apoia = "Avoid copies that become silos, with the exception of temporary ones, and prefer open formats."
+[[fontes]]
+tipo = "cientifica"
+texto = "Harby and Zulkernine (2022), From Data Warehouse to Lakehouse: A Comparative Review"
+url = "https://doi.org/10.1109/bigdata55660.2022.10020719"
+apoia = "Compares the strengths and weaknesses of the warehouse and the data lake, and the aim of joining the two. DOI 10.1109/bigdata55660.2022.10020719."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "The replica keeps the flaw the piece no longer has"
+como = "Illustration. On the left, a piece and a replica that differ. On the right, a single piece, seen by two people."
+alt = "On the left a whole vase and a cracked replica; on the right a single vase on a pedestal with two people looking at it"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M196 24v206" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g><path d="M42 84h28v14q22 14 18 48-4 26-20 34H44q-16-8-20-34-4-34 18-48z" fill="#34d399"/><path d="M28 134h56" stroke="#0f3d2c" stroke-width="5"/><path d="M130 84h28v14q22 14 18 48-4 26-20 34h-24q-16-8-20-34-4-34 18-48z" fill="#94a3b8"/><path d="M116 134h56" stroke="#334155" stroke-width="5"/><path d="M150 86l-8 26 12 16-14 22 8 28" fill="none" stroke="#fb8b8b" stroke-width="4"/></g><g font-size="15" text-anchor="middle"><text x="56" y="206" fill="#34d399">store</text><text x="144" y="206" fill="#fb8b8b">replica</text><text x="98" y="236" fill="#e6edf3" font-weight="700" font-size="16">two copies</text></g><rect x="268" y="162" width="60" height="42" fill="#475569"/><path d="M284 68h28v14q22 14 18 44-4 26-20 34h-24q-16-8-20-34-4-30 18-44z" fill="#34d399" stroke="#facc15" stroke-width="3"/><path d="M270 116h56" stroke="#0f3d2c" stroke-width="5"/><g><circle cx="226" cy="124" r="13" fill="#6aaeff"/><path d="M208 204v-42q0-20 18-20t18 20v42z" fill="#6aaeff"/><circle cx="370" cy="124" r="13" fill="#c084fc"/><path d="M352 204v-42q0-20 18-20t18 20v42z" fill="#c084fc"/></g><path d="M240 120l22-6M356 120l-22-6" stroke="#e6edf3" stroke-width="2.500" stroke-dasharray="4 4"/><text x="298" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">one piece</text><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M240 120l22-6"/></circle><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M356 120l-22-6"/></circle></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "The lakehouse wins when there is more than one kind of use"
+como = "Matrix with scores made up for this case, from 0 to 4. The number in brackets is the weight. Change the weights and the winner may change."
+alt = "Matrix comparing lakehouse, warehouse and lake on one copy for all, ready SQL and little upkeep; the lakehouse has the highest total"
+spec = '''{"type":"decision","title":"","represents":"scores from 0 to 4","criteria":[{"name":"One copy","weight":3},{"name":"Reliable SQL","weight":2},{"name":"Little upkeep","weight":1}],"options":[{"name":"Lakehouse","scores":[4,3,2],"chosen":true},{"name":"Warehouse","scores":[1,4,3]},{"name":"Lake","scores":[3,1,2]}]}'''

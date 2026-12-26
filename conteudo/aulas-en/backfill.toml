@@ -1,0 +1,164 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Redoing a period safely means swapping the whole period in one go: delete that interval and write it again, in the same transaction."
+imagine = """
+The community kitchen's rota lives on a whiteboard, with one strip per day. Tuesday came out wrong. If you write the right version under the wrong one, nobody knows which counts.
+
+Whoever looks after the board wipes Tuesday's strip and writes all of it again. If they are interrupted and start over, the result is the same. Monday and Wednesday are not touched.
+"""
+preparo = '''
+CREATE TABLE bronze (day DATE, id INTEGER, meals INTEGER);
+INSERT INTO bronze VALUES
+  ('2026-03-02', 1, 40), ('2026-03-02', 2, 35),
+  ('2026-03-03', 3, 50), ('2026-03-03', 4, 25),
+  ('2026-03-04', 5, 60);
+CREATE TABLE silver (day DATE, id INTEGER, meals INTEGER);
+INSERT INTO silver VALUES
+  ('2026-03-02', 1, 40), ('2026-03-02', 2, 35),
+  ('2026-03-03', 3, 5), ('2026-03-03', 4, 2),
+  ('2026-03-04', 5, 60);
+'''
+
+[preveja]
+intro = "3 March was written wrongly in silver: 7 meals instead of 75. Bronze has the right data. The person on duty runs the fix and, to be on the safe side, runs it again."
+codigo = '''
+BEGIN;
+DELETE FROM silver WHERE day = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE day = DATE '2026-03-03';
+COMMIT;
+BEGIN;
+DELETE FROM silver WHERE day = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE day = DATE '2026-03-03';
+COMMIT;
+SELECT day, count(*) AS rows, sum(meals) AS meals
+FROM silver GROUP BY day ORDER BY day;
+'''
+pergunta = "After running it twice, does 3 March show 75, 150 or 157 meals?"
+resposta = "75, with 2 rows. The second run deleted what the first one had written and wrote the same again. The other days stayed as they were."
+
+[rodar]
+intro = "Follow the silver row count: 5, 3, 5, 3, 5. Between `BEGIN` and `COMMIT`, someone else querying the table still sees the previous version."
+
+[[linhas]]
+n = 1
+faz = "Starts a transaction."
+porque = "The commands that follow count together or not at all."
+[[linhas]]
+n = 2
+faz = "Deletes only 3 March in silver."
+porque = "The date is written out. The period is an input to the task, not \"today\"."
+[[linhas]]
+n = 3
+faz = "Writes 3 March from bronze."
+porque = "The filter is identical to the one in the `DELETE`. If they differed, there would be rows left over or missing."
+[[linhas]]
+n = 4
+faz = "Confirms the swap."
+porque = "This is when others start to see the corrected day."
+[[linhas]]
+n = 5
+faz = "Starts the second run."
+porque = "It imitates a new attempt after a doubt or a crash."
+[[linhas]]
+n = 6
+faz = "Deletes 3 March again."
+porque = "It removes what the first run wrote."
+[[linhas]]
+n = 7
+faz = "Writes 3 March again."
+porque = "Same input, same result: the task is **idempotent**."
+[[linhas]]
+n = 8
+faz = "Confirms again."
+porque = "Nothing changes for the readers."
+[[linhas]]
+n = 9
+faz = "Counts rows and adds up meals by day."
+porque = "The count is the quick proof that nothing was duplicated."
+[[linhas]]
+n = 10
+faz = "Groups and sorts by day."
+porque = "It also shows the neighbouring days, which were not supposed to change."
+
+[quebre]
+intro = "One fix was written with `INSERT` alone, \"so as not to lose anything\", and it ran twice."
+codigo = '''
+INSERT INTO silver SELECT * FROM bronze WHERE day = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE day = DATE '2026-03-03';
+SELECT day, count(*) AS rows, sum(meals) AS meals
+FROM silver GROUP BY day ORDER BY day;
+'''
+ler = """
+3 March has 6 rows and 157 meals: 7 from the wrong load and 75 twice. No command failed.
+
+The sign is in the count. The other days have one row per bronze record, and this one has three.
+"""
+conserto = '''
+BEGIN;
+DELETE FROM silver WHERE day = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE day = DATE '2026-03-03';
+COMMIT;
+SELECT day, count(*) AS rows, sum(meals) AS meals
+FROM silver GROUP BY day ORDER BY day;
+'''
+porque = "Trying again is a policy. Being idempotent is a property of the task. Without the second, each new attempt makes the damage worse."
+
+[agora]
+pedido = "Redo all three days in one go and then **prove** that silver and bronze are the same, without looking row by row."
+dica = "Use `BETWEEN` for the interval. `EXCEPT ALL` returns what is in one query and not in the other, counting repeats."
+solucao = '''
+BEGIN;
+DELETE FROM silver WHERE day BETWEEN DATE '2026-03-02' AND DATE '2026-03-04';
+INSERT INTO silver SELECT * FROM bronze WHERE day BETWEEN DATE '2026-03-02' AND DATE '2026-03-04';
+COMMIT;
+SELECT
+  (SELECT count(*) FROM (SELECT * FROM bronze EXCEPT ALL SELECT * FROM silver)) AS missing,
+  (SELECT count(*) FROM (SELECT * FROM silver EXCEPT ALL SELECT * FROM bronze)) AS extra;
+'''
+explica = "Zero on both sides. Here silver is a copy of bronze; in a real case, compare with the rule applied. For months of data, redo it in pieces, with few at the same time, so as not to overload the source."
+
+[lembrar]
+resumo = "Swap the whole interval, in the same transaction, with the date as an input."
+[[lembrar.perguntas]]
+p = "Why does `current_date` ruin a backfill?"
+r = "Redoing 3 March would load today instead. The date has to come from outside, as a parameter."
+[[lembrar.perguntas]]
+p = "What goes wrong if the `DELETE` and the `INSERT` are outside a transaction?"
+r = "A crash in the middle leaves the day empty, and anyone querying at that moment sees a hole."
+[[lembrar.perguntas]]
+p = "The task also sends an email. Is it still idempotent?"
+r = "No. The email goes out again on each run. Separate that effect or record that it has already been sent."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence Is Not a Medical Condition"
+url = "https://doi.org/10.1145/2181796.2187821"
+apoia = "Messages may be lost and retried, so a system has to behave well when it receives the same thing again. DOI 10.1145/2181796.2187821."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Airflow: Dag runs and data interval"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+apoia = "Each run can have a data interval: the period it should process."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: writing to a table"
+url = "https://delta-io.github.io/delta-rs/latest/usage/writing/"
+apoia = "In a Delta table, replacing only the rows that meet a condition, in one commit."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Wipe the strip for the day and write it again"
+como = "Illustration. Only the middle strip is wiped and redone. The other two are not touched."
+alt = "Whiteboard with three strips, Monday, Tuesday and Wednesday; an eraser moves across the Tuesday strip"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="20" y="16" width="360" height="206" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="7"/><rect x="24" y="88" width="352" height="62" fill="#fef3c7"/><path d="M24 87h352M24 151h352" stroke="#cbd5e1" stroke-width="3"/><g font-size="18" font-weight="700" fill="#1d2630"><text x="40" y="60">Monday</text><text x="40" y="126">Tuesday</text><text x="40" y="192">Wednesday</text></g><g font-size="17" fill="#334155"><text x="180" y="60">75 ✓</text><text x="180" y="126" fill="#15803d" font-weight="700">75</text><text x="180" y="192">60 ✓</text></g><path d="M222 120h132" stroke="#e2c879" stroke-width="22" stroke-linecap="round"/><g class="move"><rect x="290" y="98" width="62" height="24" rx="4" fill="#1d4ed8"/><rect x="290" y="120" width="62" height="14" rx="3" fill="#475569"/><animateTransform attributeName="transform" type="translate" values="0 0;-64 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="130" y="224" width="140" height="10" rx="4" fill="#94a3b8"/></svg>
+'''
+[[visuais]]
+id = "rodadas"
+secao = "quebre"
+titulo = "With INSERT alone, each run adds 75; with the swap, it stays at 75"
+como = "Lines. The upper one grows with each run; the lower one stays at the right value."
+alt = "Chart with two lines starting at 7: with INSERT it goes to 82, 157 and 232; with the swap it stays at 75"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"meals on 3 March","x":["before","run 1","run 2","run 3"],"series":[{"name":"INSERT","values":[7,82,157,232]},{"name":"Swap","values":[7,75,75,75]}]}'''

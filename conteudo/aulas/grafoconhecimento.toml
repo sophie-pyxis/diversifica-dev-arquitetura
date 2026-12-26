@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um grafo de conhecimento liga pessoas, sistemas e decisões com relações que têm nome e período. Assim você pergunta \"quem cuidava disso em fevereiro?\" e recebe uma resposta precisa."
+imagine = """
+Um clube de vôlei tem um mural com fotos e barbantes. O barbante azul quer dizer "treina"; o verde, "mora perto de"; o vermelho, "é responsável por". Sem a cor, todo barbante diria a mesma coisa: "tem a ver".
+
+Cada barbante ainda leva uma etiqueta com duas datas. Quando a treinadora muda, ninguém arranca o antigo: escreve a data do fim e prende um novo.
+"""
+
+[preveja]
+intro = "O `networkx` guarda pontos e ligações. Aqui, cada ligação tem um tipo (`key`) e um período."
+codigo = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Catraca", key="cuida_de", desde="2025-01", ate="2026-03")
+g.add_edge("Rui", "Catraca", key="cuida_de", desde="2026-03", ate="9999-12")
+g.add_edge("Decisão 7", "Catraca", key="altera", desde="2026-04", ate="9999-12")
+
+def ligados(alvo, tipo, mes):
+    entradas = g.in_edges(alvo, keys=True, data=True)
+    return [de for de, _, t, d in entradas if t == tipo and d["desde"] <= mes < d["ate"]]
+
+print("fevereiro:", ligados("Catraca", "cuida_de", "2026-02"))
+print("maio:", ligados("Catraca", "cuida_de", "2026-05"))
+'''
+pergunta = "Três ligações chegam à catraca. Quantos nomes aparecem em maio: um, dois ou três?"
+resposta = "Um: Rui. O período de Lia terminou em março, e a \"Decisão 7\" chega por outro tipo de relação. Sem o tipo e as datas, os três apareceriam juntos."
+
+[rodar]
+intro = "Compare fevereiro e maio. O grafo é o mesmo; muda a data da pergunta."
+
+[[linhas]]
+n = 1
+faz = "Traz o NetworkX."
+porque = "É uma biblioteca de grafos que roda em memória, boa para aprender e para volumes pequenos."
+[[linhas]]
+n = 3
+faz = "Cria um grafo com direção e com várias ligações entre os mesmos pontos."
+porque = "Lia pode cuidar de um sistema e também tê-lo construído. São duas ligações."
+[[linhas]]
+n = 4
+faz = "Liga Lia à catraca, com fim em março."
+porque = "A ligação antiga continua no grafo, com data de fim."
+[[linhas]]
+n = 5
+faz = "Liga Rui à catraca, a partir de março."
+porque = "`9999-12` é um jeito comum de dizer \"sem fim conhecido\"."
+[[linhas]]
+n = 6
+faz = "Liga uma decisão à catraca."
+porque = "Decisões também são pontos, para que se ache o motivo de uma mudança."
+[[linhas]]
+n = 8
+faz = "Cria a função que pergunta por alvo, tipo e mês."
+porque = "As três informações evitam uma resposta vaga."
+[[linhas]]
+n = 9
+faz = "Pega as ligações que chegam ao alvo."
+porque = "`keys` traz o tipo e `data` traz as datas."
+[[linhas]]
+n = 10
+faz = "Fica com as do tipo pedido que valiam no mês."
+porque = "O início entra e o fim não. Assim, em março só um nome responde."
+[[linhas]]
+n = 12
+faz = "Pergunta por fevereiro."
+porque = "Serve para entender uma falha antiga."
+[[linhas]]
+n = 13
+faz = "Pergunta por maio."
+porque = "Serve para saber quem procurar agora."
+
+[quebre]
+intro = "Com pressa, alguém pediu todos os vizinhos da catraca e chamou a lista de \"responsáveis\"."
+codigo = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Catraca", key="cuida_de", desde="2025-01", ate="2026-03")
+g.add_edge("Rui", "Catraca", key="cuida_de", desde="2026-03", ate="9999-12")
+g.add_edge("Decisão 7", "Catraca", key="altera", desde="2026-04", ate="9999-12")
+print("responsáveis:", list(g.predecessors("Catraca")))
+'''
+ler = """
+Aparecem três nomes: uma pessoa que já saiu, a pessoa certa e uma decisão. `predecessors` devolve quem aponta para o ponto, sem olhar tipo nem data.
+
+Estar ligado não é o mesmo que ser responsável.
+"""
+conserto = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Catraca", key="cuida_de", desde="2025-01", ate="2026-03")
+g.add_edge("Rui", "Catraca", key="cuida_de", desde="2026-03", ate="9999-12")
+g.add_edge("Decisão 7", "Catraca", key="altera", desde="2026-04", ate="9999-12")
+hoje = "2026-05"
+atuais = [de for de, _, tipo, d in g.in_edges("Catraca", keys=True, data=True)
+          if tipo == "cuida_de" and d["desde"] <= hoje < d["ate"]]
+print("responsáveis:", atuais)
+'''
+porque = "Filtre por tipo e por data em toda pergunta. Se a equipe esquece com frequência, ofereça uma função pronta, como `ligados`, em vez do grafo cru."
+
+[agora]
+pedido = "A catraca alimenta o sistema de bilhetes, cuidado por Noa. Partindo da \"Decisão 7\", mostre quem precisa ser avisado: quem cuida do que ela altera e do que vem logo depois."
+dica = "Ande para a frente com `g.out_edges(ponto, keys=True)` pelos tipos `altera` e `alimenta`. Depois procure quem cuida de cada sistema."
+solucao = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Rui", "Catraca", key="cuida_de")
+g.add_edge("Noa", "Bilhetes", key="cuida_de")
+g.add_edge("Catraca", "Bilhetes", key="alimenta")
+g.add_edge("Decisão 7", "Catraca", key="altera")
+
+def seguir(ponto, tipo):
+    return [para for _, para, t in g.out_edges(ponto, keys=True) if t == tipo]
+
+for sistema in seguir("Decisão 7", "altera"):
+    for afetado in [sistema, *seguir(sistema, "alimenta")]:
+        donos = [de for de, _, t in g.in_edges(afetado, keys=True) if t == "cuida_de"]
+        print(afetado, "->", donos)
+'''
+explica = "A resposta juntou quatro ligações de três tipos. Em tabelas, seriam várias junções escritas para esta pergunta. Para poucos tipos e perguntas fixas, as tabelas continuam sendo uma boa escolha."
+
+[lembrar]
+resumo = "Ligação boa tem direção, nome e período."
+[[lembrar.perguntas]]
+p = "Por que \"relacionado a\" é um tipo ruim?"
+r = "Não dá para perguntar nada preciso com ele. \"Cuida de\" e \"alimenta\" levam a ações diferentes."
+[[lembrar.perguntas]]
+p = "Uma pessoa mudou de função. O que você muda no grafo?"
+r = "Põe a data de fim na ligação antiga e cria uma nova. Apagar tiraria a história."
+[[lembrar.perguntas]]
+p = "O que mais uma ligação deveria guardar?"
+r = "A fonte. Sem ela, ninguém consegue conferir quem disse que Rui cuida da catraca."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hogan e outros (2021), Knowledge Graphs"
+url = "https://doi.org/10.1145/3447772"
+apoia = "Introdução aos grafos de conhecimento, com modelos de dados, consulta e validação. DOI 10.1145/3447772."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, RDF 1.1: conceitos"
+url = "https://www.w3.org/TR/rdf11-concepts/"
+apoia = "Um grafo como conjunto de trios de sujeito, predicado e objeto."
+[[fontes]]
+tipo = "oficial"
+texto = "NetworkX: a classe MultiDiGraph"
+url = "https://networkx.org/documentation/stable/reference/classes/multidigraph.html"
+apoia = "Ligações com direção, várias entre os mesmos pontos, cada uma com seus dados."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Cada barbante tem um significado e um período"
+como = "Ilustração. Os dois barbantes azuis dizem \"treina\", em épocas diferentes. O tracejado já terminou."
+alt = "Mural de cortiça com fotos de Lia, Rui e do time; dois barbantes de treina, um tracejado que terminou em março e um contínuo"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#6b4423"/><rect x="10" y="10" width="380" height="240" rx="4" fill="#c08a52"/><g fill="#fff"><rect x="28" y="30" width="84" height="88"/><rect x="28" y="150" width="84" height="88"/><rect x="270" y="80" width="104" height="100"/></g><g><rect x="36" y="38" width="68" height="52" fill="#93c5fd"/><circle cx="70" cy="58" r="12" fill="#7c4a2d"/><path d="M50 90q0-20 20-20t20 20z" fill="#c084fc"/><rect x="36" y="158" width="68" height="52" fill="#a7f3d0"/><circle cx="70" cy="178" r="12" fill="#f0c9a0"/><path d="M50 210q0-20 20-20t20 20z" fill="#1d4ed8"/><rect x="278" y="88" width="88" height="62" fill="#fde68a"/><circle cx="322" cy="119" r="22" fill="#fff" stroke="#1d2630" stroke-width="3"/><path d="M302 112q20 8 40-4M308 134q8-24 6-36M334 137q-2-20 6-30" fill="none" stroke="#1d2630" stroke-width="2.500"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#14181d"><text x="70" y="110">Lia</text><text x="70" y="230">Rui</text><text x="322" y="170">time</text></g><path d="M112 66L272 104" stroke="#1e3a8a" stroke-width="4" stroke-dasharray="9 7"/><path d="M112 192L272 154" stroke="#1e3a8a" stroke-width="4"/><g fill="#dc2626"><circle cx="112" cy="66" r="6"/><circle cx="272" cy="104" r="6"/><circle cx="112" cy="192" r="6"/><circle cx="272" cy="154" r="6"/></g><g font-size="15" fill="#14181d"><rect x="134" y="38" width="118" height="24" fill="#fff"/><text x="193" y="55" text-anchor="middle">treina até março</text><rect x="134" y="196" width="118" height="24" fill="#fff"/><text x="193" y="213" text-anchor="middle">treina hoje</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 192L272 154"/></circle></svg>
+'''
+[[visuais]]
+id = "impacto"
+secao = "agora"
+titulo = "A decisão chega a duas pessoas por caminhos diferentes"
+como = "Árvore. Comece na decisão e desça. O nome pequeno em cada caixa diz o tipo do ponto."
+alt = "A Decisão 7 altera a catraca, que tem Rui como responsável e alimenta o sistema de bilhetes, cuidado por Noa"
+spec = '''{"type":"tree","title":"","represents":"quem avisar","tipos":{"decision":"Decide","app":"Sistema","person":"Quem cuida"},"nodes":[{"id":"d","label":"Decisão 7","kind":"decision"},{"id":"c","label":"Catraca","parent":"d","kind":"app"},{"id":"r","label":"Rui","parent":"c","kind":"person"},{"id":"b","label":"Bilhetes","parent":"c","kind":"app"},{"id":"n","label":"Noa","parent":"b","kind":"person"}]}'''

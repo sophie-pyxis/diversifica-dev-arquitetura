@@ -1,0 +1,190 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Materializar é decidir como o resultado de um `SELECT` fica guardado: calculado na hora, gravado pronto ou só completado com o que mudou."
+imagine = """
+No terminal de ônibus há três jeitos de saber o horário. Perguntar no guichê, onde a pessoa consulta a lista do momento: demora, mas está sempre certo. Ler o cartaz impresso: é rápido, mas vale até a próxima impressão. Colar uma tira por cima do cartaz só na linha que mudou.
+
+O guichê é a **view**. O cartaz é a **tabela**. A tira colada é o **incremental**.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE viagem (linha VARCHAR);
+INSERT INTO viagem VALUES ('A'), ('A'), ('B');
+'''
+
+[preveja]
+codigo = '''
+CREATE VIEW como_view AS
+  SELECT linha, count(*) AS viagens FROM viagem GROUP BY linha;
+CREATE TABLE como_tabela AS
+  SELECT linha, count(*) AS viagens FROM viagem GROUP BY linha;
+
+INSERT INTO viagem VALUES ('A');
+
+SELECT 'view' AS origem, viagens FROM como_view WHERE linha = 'A'
+UNION ALL
+SELECT 'tabela', viagens FROM como_tabela WHERE linha = 'A'
+ORDER BY origem DESC;
+'''
+pergunta = "A linha A tinha 2 viagens e ganhou mais uma. A view e a tabela mostram o mesmo número?"
+resposta = "Não. A view mostra 3, porque refaz a conta na hora. A tabela mostra 2, o número de quando foi criada."
+
+[rodar]
+intro = "Compare as tabelas da memória antes e depois do `INSERT`: `viagem` cresce, e `como_tabela` não muda."
+
+[[linhas]]
+n = 1
+faz = "Dá o nome `como_view` a uma consulta."
+porque = "Nada é calculado agora. O banco guarda só o texto do `SELECT`."
+[[linhas]]
+n = 2
+faz = "Conta as viagens de cada linha."
+porque = "Cada leitura da view refaz esta conta."
+[[linhas]]
+n = 3
+faz = "Cria uma tabela com o resultado."
+porque = "Aqui a conta é feita uma vez, e o resultado vai para o disco ou para a memória."
+[[linhas]]
+n = 4
+faz = "Usa o mesmo `SELECT`."
+porque = "A lógica é igual. Só muda a forma de guardar."
+[[linhas]]
+n = 6
+faz = "Registra mais uma viagem da linha A."
+porque = "A origem mudou depois que os dois objetos nasceram."
+[[linhas]]
+n = 8
+faz = "Lê a contagem pela view."
+porque = "O dado é o mais novo possível."
+[[linhas]]
+n = 9
+faz = "Junta os dois resultados, um embaixo do outro."
+porque = "Assim dá para comparar na mesma tela."
+[[linhas]]
+n = 10
+faz = "Lê a contagem pela tabela."
+porque = "É rápido, e está atrasado até a próxima reconstrução."
+[[linhas]]
+n = 11
+faz = "Ordena pelo nome da origem."
+porque = "Deixa a saída previsível."
+
+[arquitetura]
+decisao = "O resumo de viagens virou tabela, reconstruída uma vez por dia. O painel do terminal faz 200 consultas por dia, muito acima da virada de 28. O atraso de até um dia foi aceito por escrito por quem usa o painel."
+validade = """
+Reveja se a reconstrução passar a demorar mais que a janela da madrugada: é o sinal para o incremental.
+
+Reveja se alguém precisar do número da última hora, porque um dia de atraso deixaria de servir.
+"""
+[[arquitetura.opcoes]]
+nome = "View"
+ganha = "Sempre atual, sem guardar nada."
+custa = "200 × 40 = 8.000 centavos por dia."
+motivo = "Recusada pelo custo de leitura."
+[[arquitetura.opcoes]]
+nome = "Tabela diária"
+ganha = "Leitura rápida: 200 × 4 + 1.000 = 1.800 centavos por dia."
+custa = "Até um dia de atraso."
+motivo = "Escolhida: custa menos de um quarto da view."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Incremental"
+ganha = "Reconstrução curta mesmo com muito dado."
+custa = "Chave sem nulos, filtro de atraso e recarga quando a regra muda."
+motivo = "Recusada por ora: a reconstrução cabe na madrugada."
+
+[quebre]
+intro = "Um incremental usa `MERGE`: atualiza a linha que já existe e insere a que falta. A chave é `linha`, e uma viagem veio sem linha."
+codigo = '''
+CREATE TABLE resumo AS SELECT NULL::VARCHAR AS linha, 4 AS viagens;
+CREATE TABLE novo AS SELECT NULL::VARCHAR AS linha, 5 AS viagens;
+MERGE INTO resumo USING novo ON resumo.linha = novo.linha
+WHEN MATCHED THEN UPDATE SET viagens = novo.viagens
+WHEN NOT MATCHED THEN INSERT VALUES (novo.linha, novo.viagens);
+SELECT * FROM resumo ORDER BY viagens;
+'''
+ler = "Não há erro, mas o grupo sem linha aparece duas vezes, com 4 e com 5. `NULL = NULL` não é verdadeiro, então o `MERGE` não achou a linha antiga e inseriu outra. A cada execução nasce mais uma."
+conserto = '''
+CREATE TABLE resumo AS SELECT 'sem linha' AS linha, 4 AS viagens;
+CREATE TABLE novo AS SELECT coalesce(NULL, 'sem linha') AS linha, 5 AS viagens;
+MERGE INTO resumo USING novo ON resumo.linha = novo.linha
+WHEN MATCHED THEN UPDATE SET viagens = novo.viagens
+WHEN NOT MATCHED THEN INSERT VALUES (novo.linha, novo.viagens);
+SELECT * FROM resumo ORDER BY viagens;
+'''
+porque = "Dê um valor à chave vazia com `coalesce` antes do `MERGE`, ou recuse a linha. A documentação do dbt avisa: colunas de `unique_key` não devem ter nulos."
+
+[agora]
+pedido = "Ler a view custa 40 centavos por consulta. Ler a tabela custa 4 centavos, mais 1.000 centavos por dia para reconstruí-la. Os preços são inventados. A partir de quantas consultas por dia a tabela fica mais barata?"
+dica = "Use `range(1, 101)` para gerar de 1 a 100 consultas e filtre onde a view custa mais."
+solucao = '''
+SELECT range AS consultas,
+       40 * range AS custo_view,
+       4 * range + 1000 AS custo_tabela
+FROM range(1, 101)
+WHERE 40 * range > 4 * range + 1000
+ORDER BY consultas
+LIMIT 1;
+'''
+explica = "A virada vem em 28 consultas por dia: 1.120 contra 1.112 centavos. Com 5 consultas por dia, a view ganha. O número muda com o preço, por isso o que vale guardar é a conta."
+
+[lembrar]
+resumo = "Comece com view, passe a tabela quando muita gente lê, e a incremental quando reconstruir fica lento."
+[[lembrar.perguntas]]
+p = "Quando empilhar views vira problema?"
+r = "Quando cada leitura refaz todas as contas de baixo. A última view paga por todas."
+[[lembrar.perguntas]]
+p = "O que é um modelo `ephemeral`?"
+r = "Um trecho que o dbt cola como CTE dentro de quem o usa. Não existe no banco e não pode ser consultado sozinho."
+[[lembrar.perguntas]]
+p = "E a visão materializada?"
+r = "Ela guarda o resultado, e em muitas plataformas o próprio banco cuida da atualização. Nem toda plataforma tem, e as opções são menores."
+[[lembrar.perguntas]]
+p = "A lógica do incremental mudou. O que fazer?"
+r = "Rodar com `--full-refresh`. Sem isso, a tabela mistura linhas da regra velha com linhas da regra nova."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: materializações (em inglês)"
+url = "https://docs.getdbt.com/docs/build/materializations"
+apoia = "As cinco materializações e o conselho de começar com view."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: configurar modelos incrementais (em inglês)"
+url = "https://docs.getdbt.com/docs/build/incremental-models"
+apoia = "`unique_key` sem nulos, `is_incremental()` e `--full-refresh`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gupta, Mumick e Subrahmanian (1993), Maintaining views incrementally"
+url = "https://doi.org/10.1145/170035.170066"
+apoia = "Como atualizar uma visão guardada calculando só o efeito das inserções, mudanças e exclusões. DOI 10.1145/170035.170066."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Guichê, cartaz ou tira colada: três formas de dar o mesmo horário"
+como = "Ilustração. O guichê sempre consulta a lista. O cartaz tem um número velho. A tira corrige só uma linha."
+alt = "Um guichê com relógio, um cartaz com linhas A, B e C e um cartaz igual com uma tira nova sobre a linha A"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="40" width="112" height="136" rx="8" fill="#16273d" stroke="#6aaeff" stroke-width="2.5"/><circle cx="70" cy="76" r="22" fill="#e6edf3"/><path d="M70 62v14l10 7" stroke="#1d2630" stroke-width="3" fill="none"/><path class="move" d="M70 76L70 58" stroke="#fb8b8b" stroke-width="2"><animateTransform attributeName="transform" type="rotate" from="0 70 76" to="360 70 76" dur="6s" repeatCount="indefinite"/></path><path d="M14 132h112" stroke="#6aaeff" stroke-width="6"/><text x="70" y="162" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">A: 3</text><rect x="144" y="40" width="112" height="136" rx="4" fill="#f3ead2"/><rect x="144" y="40" width="112" height="26" fill="#facc15"/><text x="200" y="59" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">Viagens</text><text x="200" y="98" font-size="18" fill="#1d2630" text-anchor="middle">A: 2</text><text x="200" y="130" font-size="18" fill="#1d2630" text-anchor="middle">B: 5</text><text x="200" y="162" font-size="18" fill="#1d2630" text-anchor="middle">C: 1</text><rect x="274" y="40" width="112" height="136" rx="4" fill="#f3ead2"/><rect x="274" y="40" width="112" height="26" fill="#34d399"/><text x="330" y="59" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">Viagens</text><text x="330" y="98" font-size="18" fill="#1d2630" text-anchor="middle">A: 2</text><text x="330" y="130" font-size="18" fill="#1d2630" text-anchor="middle">B: 5</text><text x="330" y="162" font-size="18" fill="#1d2630" text-anchor="middle">C: 1</text><g transform="rotate(-3 330 92)"><rect x="268" y="78" width="124" height="30" fill="#34d399"/><text x="330" y="99" font-size="18" fill="#10202a" text-anchor="middle" font-weight="700">A: 3</text></g><text x="70" y="206" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">view</text><text x="200" y="206" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">tabela</text><text x="330" y="206" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">incremental</text><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">a linha A acabou de ganhar uma viagem</text></svg>
+'''
+
+[[visuais]]
+id = "virada"
+secao = "agora"
+titulo = "Poucas leituras pedem view; muitas pedem tabela"
+como = "Linhas. Na horizontal, consultas por dia; na vertical, custo por dia em centavos. Elas se cruzam perto de 28."
+alt = "Duas linhas de custo: a da view sobe de 0 a 2.400, a da tabela vai de 1.000 a 1.240, e se cruzam perto de 28 consultas"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"custo por dia, em centavos","x":["0","10","20","30","40","50","60"],"series":[{"name":"View","values":[0,400,800,1200,1600,2000,2400]},{"name":"Tabela","values":[1000,1040,1080,1120,1160,1200,1240]}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "lembrar"
+titulo = "No dbt, trocar a forma de guardar é trocar uma linha"
+como = "Painel de código de um modelo incremental. O trecho com `is_incremental()` só entra quando a tabela já existe. Conferido na documentação do dbt 2.0."
+alt = "Arquivo resumo.sql com materialized incremental, unique_key linha e filtro dentro de is_incremental"
+svg = '''
+<svg viewBox="0 0 400 299" font-family="system-ui"><rect width="400" height="299" fill="#0f1419"/><rect x="8" y="12" width="384" height="277" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/resumo.sql</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">materialized='incremental',</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">unique_key='linha'</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">) }}</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select linha, mudou_em, viagens</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('viagem') }}</text><text x="20" y="188" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% if is_incremental() %}</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where mudou_em &gt;= (</text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select max(mudou_em) from {{ this }}</text><text x="20" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">)</text><text x="20" y="272" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% endif %}</text></svg>
+'''

@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A knowledge graph links people, systems and decisions with relationships that have a name and a period. That lets you ask \"who looked after this in February?\" and get a precise answer."
+imagine = """
+A volleyball club has a pinboard with photos and string. Blue string means "coaches"; green, "lives near"; red, "is responsible for". Without the colour, every string would say the same thing: "has something to do with".
+
+Each string also carries a tag with two dates. When the coach changes, nobody pulls the old one off: they write the end date and pin up a new one.
+"""
+
+[preveja]
+intro = "`networkx` stores points and links. Here, each link has a type (`key`) and a period."
+codigo = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Gate", key="looks_after", since="2025-01", until="2026-03")
+g.add_edge("Rui", "Gate", key="looks_after", since="2026-03", until="9999-12")
+g.add_edge("Decision 7", "Gate", key="changes", since="2026-04", until="9999-12")
+
+def linked(target, kind, month):
+    incoming = g.in_edges(target, keys=True, data=True)
+    return [by for by, _, k, d in incoming if k == kind and d["since"] <= month < d["until"]]
+
+print("February:", linked("Gate", "looks_after", "2026-02"))
+print("May:", linked("Gate", "looks_after", "2026-05"))
+'''
+pergunta = "Three links arrive at the gate. How many names appear in May: one, two or three?"
+resposta = "One: Rui. Lia's period ended in March, and \"Decision 7\" arrives through another type of relationship. Without the type and the dates, all three would appear together."
+
+[rodar]
+intro = "Compare February and May. The graph is the same; the date of the question changes."
+
+[[linhas]]
+n = 1
+faz = "Brings in NetworkX."
+porque = "It is a graph library that runs in memory, good for learning and for small volumes."
+[[linhas]]
+n = 3
+faz = "Creates a graph with direction and with several links between the same points."
+porque = "Lia may look after a system and may also have built it. Those are two links."
+[[linhas]]
+n = 4
+faz = "Links Lia to the gate, ending in March."
+porque = "The old link stays in the graph, with an end date."
+[[linhas]]
+n = 5
+faz = "Links Rui to the gate, from March onwards."
+porque = "`9999-12` is a common way of saying \"no known end\"."
+[[linhas]]
+n = 6
+faz = "Links a decision to the gate."
+porque = "Decisions are points too, so that you can find the reason for a change."
+[[linhas]]
+n = 8
+faz = "Creates the function that asks by target, type and month."
+porque = "The three pieces of information avoid a vague answer."
+[[linhas]]
+n = 9
+faz = "Takes the links that arrive at the target."
+porque = "`keys` brings the type and `data` brings the dates."
+[[linhas]]
+n = 10
+faz = "Keeps those of the requested type that were valid in the month."
+porque = "The start is included and the end is not. That way, in March only one name answers."
+[[linhas]]
+n = 12
+faz = "Asks about February."
+porque = "It helps to understand an old failure."
+[[linhas]]
+n = 13
+faz = "Asks about May."
+porque = "It helps to know whom to contact now."
+
+[quebre]
+intro = "In a hurry, someone asked for every neighbour of the gate and called the list \"people in charge\"."
+codigo = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Gate", key="looks_after", since="2025-01", until="2026-03")
+g.add_edge("Rui", "Gate", key="looks_after", since="2026-03", until="9999-12")
+g.add_edge("Decision 7", "Gate", key="changes", since="2026-04", until="9999-12")
+print("in charge:", list(g.predecessors("Gate")))
+'''
+ler = """
+Three names appear: a person who has moved on, the right person and a decision. `predecessors` returns whatever points to the node, without looking at type or date.
+
+Being linked is not the same as being in charge.
+"""
+conserto = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Lia", "Gate", key="looks_after", since="2025-01", until="2026-03")
+g.add_edge("Rui", "Gate", key="looks_after", since="2026-03", until="9999-12")
+g.add_edge("Decision 7", "Gate", key="changes", since="2026-04", until="9999-12")
+today = "2026-05"
+current = [by for by, _, kind, d in g.in_edges("Gate", keys=True, data=True)
+           if kind == "looks_after" and d["since"] <= today < d["until"]]
+print("in charge:", current)
+'''
+porque = "Filter by type and by date in every question. If the team often forgets, offer a ready-made function, such as `linked`, instead of the raw graph."
+
+[agora]
+pedido = "The gate feeds the ticketing system, which Noa looks after. Starting from \"Decision 7\", show who needs to be told: whoever looks after what it changes and what comes right after it."
+dica = "Walk forwards with `g.out_edges(node, keys=True)` along the `changes` and `feeds` types. Then look for who looks after each system."
+solucao = '''
+import networkx as nx
+
+g = nx.MultiDiGraph()
+g.add_edge("Rui", "Gate", key="looks_after")
+g.add_edge("Noa", "Ticketing", key="looks_after")
+g.add_edge("Gate", "Ticketing", key="feeds")
+g.add_edge("Decision 7", "Gate", key="changes")
+
+def follow(node, kind):
+    return [to for _, to, k in g.out_edges(node, keys=True) if k == kind]
+
+for system in follow("Decision 7", "changes"):
+    for affected in [system, *follow(system, "feeds")]:
+        owners = [by for by, _, k in g.in_edges(affected, keys=True) if k == "looks_after"]
+        print(affected, "->", owners)
+'''
+explica = "The answer put together four links of three types. In tables, that would be several joins written for this question. For few types and fixed questions, tables are still a good choice."
+
+[lembrar]
+resumo = "A good link has a direction, a name and a period."
+[[lembrar.perguntas]]
+p = "Why is \"related to\" a poor type?"
+r = "You cannot ask anything precise with it. \"Looks after\" and \"feeds\" lead to different actions."
+[[lembrar.perguntas]]
+p = "Someone changed roles. What do you change in the graph?"
+r = "Put the end date on the old link and create a new one. Deleting would remove the history."
+[[lembrar.perguntas]]
+p = "What else should a link store?"
+r = "The source. Without it, nobody can check who said that Rui looks after the gate."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Hogan and others (2021), Knowledge Graphs"
+url = "https://doi.org/10.1145/3447772"
+apoia = "An introduction to knowledge graphs, covering data models, querying and validation. DOI 10.1145/3447772."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, RDF 1.1 Concepts and Abstract Syntax"
+url = "https://www.w3.org/TR/rdf11-concepts/"
+apoia = "A graph as a set of subject, predicate and object triples."
+[[fontes]]
+tipo = "oficial"
+texto = "NetworkX: the MultiDiGraph class"
+url = "https://networkx.org/documentation/stable/reference/classes/multidigraph.html"
+apoia = "Links with direction, several between the same nodes, each with its own data."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "Each string has a meaning and a period"
+como = "Illustration. Both blue strings mean \"coaches\", at different times. The dashed one has ended."
+alt = "Cork board with photos of Lia, Rui and the team; two strings for coaches, a dashed one that ended in March and a solid one"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#6b4423"/><rect x="10" y="10" width="380" height="240" rx="4" fill="#c08a52"/><g fill="#fff"><rect x="28" y="30" width="84" height="88"/><rect x="28" y="150" width="84" height="88"/><rect x="270" y="80" width="104" height="100"/></g><g><rect x="36" y="38" width="68" height="52" fill="#93c5fd"/><circle cx="70" cy="58" r="12" fill="#7c4a2d"/><path d="M50 90q0-20 20-20t20 20z" fill="#c084fc"/><rect x="36" y="158" width="68" height="52" fill="#a7f3d0"/><circle cx="70" cy="178" r="12" fill="#f0c9a0"/><path d="M50 210q0-20 20-20t20 20z" fill="#1d4ed8"/><rect x="278" y="88" width="88" height="62" fill="#fde68a"/><circle cx="322" cy="119" r="22" fill="#fff" stroke="#1d2630" stroke-width="3"/><path d="M302 112q20 8 40-4M308 134q8-24 6-36M334 137q-2-20 6-30" fill="none" stroke="#1d2630" stroke-width="2.500"/></g><g font-size="15" font-weight="700" text-anchor="middle" fill="#14181d"><text x="70" y="110">Lia</text><text x="70" y="230">Rui</text><text x="322" y="170">team</text></g><path d="M112 66L272 104" stroke="#1e3a8a" stroke-width="4" stroke-dasharray="9 7"/><path d="M112 192L272 154" stroke="#1e3a8a" stroke-width="4"/><g fill="#dc2626"><circle cx="112" cy="66" r="6"/><circle cx="272" cy="104" r="6"/><circle cx="112" cy="192" r="6"/><circle cx="272" cy="154" r="6"/></g><g font-size="15" fill="#14181d"><rect x="134" y="38" width="118" height="24" fill="#fff"/><text x="193" y="55" text-anchor="middle">coached to Mar</text><rect x="134" y="196" width="118" height="24" fill="#fff"/><text x="193" y="213" text-anchor="middle">coaches now</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M112 192L272 154"/></circle></svg>
+'''
+[[visuais]]
+id = "impacto"
+secao = "agora"
+titulo = "The decision reaches two people along different paths"
+como = "Tree. Start at the decision and go down. The small label in each box gives the type of the node."
+alt = "Decision 7 changes the gate, which Rui looks after and which feeds the ticketing system, looked after by Noa"
+spec = '''{"type":"tree","title":"","represents":"who to tell","tipos":{"decision":"Choice","app":"System","person":"Looks after it"},"nodes":[{"id":"d","label":"Decision 7","kind":"decision"},{"id":"c","label":"Gate","parent":"d","kind":"app"},{"id":"r","label":"Rui","parent":"c","kind":"person"},{"id":"b","label":"Ticketing","parent":"c","kind":"app"},{"id":"n","label":"Noa","parent":"b","kind":"person"}]}'''

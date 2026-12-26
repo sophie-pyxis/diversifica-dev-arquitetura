@@ -1,0 +1,190 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "In Airflow, one part decides **when** a task is ready, another decides **where** it runs, and a database keeps the state of everything."
+imagine = """
+In a health centre, reception looks at the list and calls whoever is ready to be seen. A coordinator sends them to a free room. The clinicians work in the rooms. The records show every step.
+
+With two rooms and three people ready, one of them waits, however fast reception is. Hiring another receptionist doesn't create a room.
+"""
+
+[preveja]
+codigo = '''
+needs = {"triage": [], "blood": ["triage"], "x_ray": ["triage"],
+           "weight": ["triage"], "report": ["blood", "x_ray", "weight"]}
+slots = 2
+state = {t: "waiting" for t in needs}
+tick = 0
+while "waiting" in state.values():
+    tick += 1
+    ready = [t for t in needs if state[t] == "waiting"
+               and all(state[p] == "done" for p in needs[t])]
+    for task in ready[:slots]:
+        state[task] = "done"
+    print(f"{tick}: {ready[:slots]}")
+'''
+pergunta = "After triage, three tests are ready to start, but there are two slots. How many ticks until the report: 3, 4 or 5?"
+resposta = "Four. `weight` was ready on the second tick and only ran on the third, because there was no free slot. The report waits for all three."
+
+[rodar]
+intro = "Compare `ready` with what is printed on each pass. This simulates a single scheduler, where each task lasts one tick. Real Airflow runs several processes at the same time."
+
+[[linhas]]
+n = 1
+faz = "States what each task needs."
+porque = "In Airflow, the **DAG processor** reads the Python files and writes this to the database."
+[[linhas]]
+n = 2
+faz = "Completes the list: the report waits for three tests."
+porque = "A task with several incoming arrows waits for all of them."
+[[linhas]]
+n = 3
+faz = "Sets two slots."
+porque = "These are the rooms. In Airflow, they come from the workers and from the limits of each **pool**, a group of slots."
+[[linhas]]
+n = 4
+faz = "Marks them all as waiting."
+porque = "This dictionary plays the part of the metadata database."
+[[linhas]]
+n = 5
+faz = "Starts counting the ticks."
+porque = "The scheduler works in a loop, without stopping."
+[[linhas]]
+n = 6
+faz = "Repeats while any task is waiting."
+porque = "The state, not the clock, says whether the work is finished."
+[[linhas]]
+n = 7
+faz = "Counts one more tick."
+porque = "On each one, the scheduler looks at the state again."
+[[linhas]]
+n = 8
+faz = "Picks the waiting tasks."
+porque = "This is the **scheduler's** job: finding out who can start."
+[[linhas]]
+n = 9
+faz = "Requires everything it needs to be done."
+porque = "`all` of an empty list is true, so triage starts right away."
+[[linhas]]
+n = 10
+faz = "Takes only as many tasks as fit."
+porque = "This is where the **executor** comes in, handing the tasks to the workers."
+[[linhas]]
+n = 11
+faz = "Marks the task as done."
+porque = "In Airflow 3, the worker reports to the API server, with no direct access to the database."
+[[linhas]]
+n = 12
+faz = "Shows what ran on this tick."
+porque = "A full list on every tick points to a shortage of slots."
+
+[quebre]
+intro = "Each file in the folder should become a task. The list was built when the DAG was read, and one file arrived later."
+codigo = '''
+folder = ["a.csv", "b.csv"]
+tasks = [f"read {file}" for file in folder]
+
+folder.append("c.csv")
+for task in tasks:
+    print(task)
+'''
+ler = "Everything runs without an error, and `c.csv` is left out. The list `tasks` is a photo of the moment of reading. In real Airflow, the change only shows up when the DAG file is read again."
+conserto = '''
+folder = ["a.csv", "b.csv"]
+
+def plan():
+    return [f"read {file}" for file in folder]
+
+folder.append("c.csv")
+for task in plan():
+    print(task)
+'''
+porque = "Let a task list the files at run time, and create a copy of the next task for each item. In Airflow this is called **dynamic task mapping** and is written with `expand`. The default limit is 1,024 items per list."
+
+[agora]
+pedido = "Turn the simulation into a function that takes the number of slots and returns the ticks. Try 1 to 4 slots. From how many slots does adding more stop helping?"
+dica = "Create the `state` dictionary inside the function, so that each trial starts clean."
+solucao = '''
+needs = {"triage": [], "blood": ["triage"], "x_ray": ["triage"],
+           "weight": ["triage"], "report": ["blood", "x_ray", "weight"]}
+
+def ticks(slots):
+    finished, total = [], 0
+    while len(finished) < len(needs):
+        ready = [t for t in needs if t not in finished and all(p in finished for p in needs[t])]
+        finished += ready[:slots]
+        total += 1
+    return total
+
+for slots in range(1, 5):
+    print("Slots:", slots, "Ticks:", ticks(slots))
+'''
+explica = "With 3 slots it takes 3 ticks, and with 4 it stays the same. The limit is now the DAG itself: triage, tests and report are three steps in a row. More machines only help down to the longest path."
+
+[lembrar]
+resumo = "The scheduler finds who is ready, the executor finds where to run, and the database keeps the state."
+[[lembrar.perguntas]]
+p = "Is the executor a separate service?"
+r = "No. It is a setting that runs inside the scheduler. It is the workers that can live on other machines."
+[[lembrar.perguntas]]
+p = "What is the `triggerer` for?"
+r = "It watches tasks that are only waiting, without taking up a worker slot."
+[[lembrar.perguntas]]
+p = "How do two schedulers avoid picking the same task?"
+r = "They lock rows in the metadata database with `SELECT ... FOR UPDATE`. There is no other service deciding who is in charge."
+[[lembrar.perguntas]]
+p = "The tasks have been queued for an hour. Where do you look first?"
+r = "At the pool's slots and the workers. Then at tasks that hold a slot while only waiting."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: architecture overview"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+apoia = "Scheduler, executor, DAG processor, API server, metadata database, worker and triggerer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: scheduler"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html"
+apoia = "Several schedulers coordinated by row locks in the database."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: mapped tasks"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html"
+apoia = "Creating copies of a task at run time with `expand`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Deelman and others (2015), Pegasus, a workflow management system for science automation"
+url = "https://doi.org/10.1016/j.future.2014.10.008"
+apoia = "Another workflow management system, built for science, to compare with Airflow. DOI 10.1016/j.future.2014.10.008."
+
+[[visuais]]
+id = "posto"
+secao = "imagine"
+titulo = "A fast reception doesn't create rooms"
+como = "Illustration. Three people ready, two rooms. The third one waits."
+alt = "Reception desk with three people in line and two occupied rooms; one person stays in the corridor"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="12" y="120" width="96" height="44" rx="5" fill="#8a5a35"/><circle cx="60" cy="88" r="15" fill="#e0a978"/><path d="M38 120v-6a22 22 0 0 1 44 0v6z" fill="#34d399"/><text x="60" y="190" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">reception</text><rect x="272" y="14" width="112" height="84" rx="6" fill="#16273d" stroke="#6aaeff" stroke-width="2.5"/><text x="328" y="36" font-size="15" fill="#6aaeff" text-anchor="middle">room 1</text><circle cx="328" cy="58" r="11" fill="#8d5a3b"/><path d="M310 94v-8a18 16 0 0 1 36 0v8z" fill="#c084fc"/><rect x="272" y="126" width="112" height="84" rx="6" fill="#16273d" stroke="#6aaeff" stroke-width="2.5"/><text x="328" y="148" font-size="15" fill="#6aaeff" text-anchor="middle">room 2</text><circle cx="328" cy="170" r="11" fill="#8d5a3b"/><path d="M310 206v-8a18 16 0 0 1 36 0v8z" fill="#c084fc"/><circle cx="190" cy="176" r="12" fill="#c98f62"/><path d="M170 218v-10a20 18 0 0 1 40 0v10z" fill="#fb8b8b"/><text x="190" y="240" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">waits</text><path d="M112 130 L190 130 L190 56 L268 56" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M268 56L258 50L258 62z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M112 130 L190 130 L190 56 L268 56"/></circle><path d="M112 142 L240 142 L240 176 L268 176" fill="none" stroke="#6aaeff" stroke-width="2.5"/><path d="M268 176L258 170L258 182z" fill="#6aaeff"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M112 142 L240 142 L240 176 L268 176"/></circle><text x="190" y="44" font-size="16" fill="#a9b7c6" text-anchor="middle">2 slots</text></svg>
+'''
+
+[[visuais]]
+id = "pecas"
+secao = "linhas"
+titulo = "The parts of Airflow 3 and what each one does"
+como = "Component map. The worker talks to the API server, not to the database."
+alt = "Map: DAG files go to the processor, which writes to the database; the scheduler reads the database and sends work to the worker; the worker reports to the API server, which writes to the database"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#0f1419"/><rect x="12" y="14" width="164" height="54" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="94.0" y="36.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Processor</text><text x="94.0" y="56.6" font-size="15" fill="#a9b7c6" text-anchor="middle">reads the DAGs</text><rect x="224" y="14" width="164" height="54" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="306.0" y="36.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Scheduler</text><text x="306.0" y="56.6" font-size="15" fill="#a9b7c6" text-anchor="middle">and the executor</text><rect x="12" y="108" width="164" height="54" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="94.0" y="130.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Database</text><text x="94.0" y="150.6" font-size="15" fill="#a9b7c6" text-anchor="middle">keeps the state</text><rect x="224" y="108" width="164" height="54" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="306.0" y="130.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Worker</text><text x="306.0" y="150.6" font-size="15" fill="#a9b7c6" text-anchor="middle">runs the task</text><rect x="118" y="202" width="164" height="54" rx="9" fill="#3d2738" stroke="#f472b6" stroke-width="2"/><text x="200.0" y="224.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">API server</text><text x="200.0" y="244.6" font-size="15" fill="#a9b7c6" text-anchor="middle">and the screens</text><path d="M94 70 L94 105" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M94 105L88 95L100 95z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M94 70 L94 105"/></circle><path d="M178 122 L200 122 L200 41 L221 41" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M221 41L211 35L211 47z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.6s" repeatCount="indefinite" path="M178 122 L200 122 L200 41 L221 41"/></circle><path d="M306 70 L306 105" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M306 105L300 95L312 95z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M306 70 L306 105"/></circle><path d="M306 164 L306 229 L285 229" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M285 229L295 235L295 223z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M306 164 L306 229 L285 229"/></circle><path d="M116 229 L94 229 L94 165" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M94 165L100 175L88 175z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M116 229 L94 229 L94 165"/></circle></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In Airflow, one line with expand creates a task per file"
+como = "Code panel. `list_files` runs first; `read` gets one copy for each name. Checked against the Airflow 3.4.1 documentation."
+alt = "Python file: the task list_files returns names and read.expand creates one task per file"
+svg = '''
+<svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><rect x="8" y="12" width="384" height="340" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/tests.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.sdk import dag, task</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule="@daily")</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def tests():</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def list_files():</text><text x="56" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">return ["a.csv", "b.csv", "c.csv"]</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task(max_active_tis_per_dag=2)</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def read(file): ...</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">read.expand(file=list_files())</text><text x="20" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">tests()</text></svg>
+'''

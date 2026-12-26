@@ -1,0 +1,177 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Every commit leaves a version you can read again. That lasts as long as the old files exist, and keeping everything for ever is expensive."
+imagine = """
+A choir keeps its sheet music with notes. Each rehearsal produces a new copy, and the old ones go into a dated box. Someone asks "how did we sing it in March?", and the answer is in the box.
+
+Over time there are two jobs. Gather loose sheets into one booklet, so that nobody hunts for a page while singing. And empty the box of whatever is past the agreed date.
+"""
+
+[preveja]
+intro = "Five days, five small writes. Then the table is compacted: the small files become a larger one."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for day in range(1, 6):
+    reading = pa.table({"day": [day], "books": [day * 10]})
+    write_deltalake("lake/loans", reading, mode="append")
+table = DeltaTable("lake/loans")
+print("files before:", len(table.file_uris()))
+summary = table.optimize.compact()
+print("files after:", len(table.file_uris()))
+old = DeltaTable("lake/loans", version=1)
+print("rows at version 1:", old.to_pyarrow_table(engine="datafusion").num_rows)
+'''
+pergunta = "After compacting, does version 1 still open? And does it show 1, 2 or 5 rows?"
+resposta = "It opens and shows 2 rows. Versions are counted from 0, so version 1 is the second day. Compacting created a new file and a new commit; the five small files left the current list, but they are still on the disk."
+
+[rodar]
+intro = "Move forward to line 9 and look at the Disk box: one file comes in and none is deleted."
+
+[[linhas]]
+n = 1
+faz = "Brings in PyArrow."
+porque = "We build each write with it."
+[[linhas]]
+n = 2
+faz = "Brings in the pieces that read and write the Delta table."
+porque = "They are the same ones as in the lesson on open tables."
+[[linhas]]
+n = 4
+faz = "Repeats for days 1 to 5."
+porque = "It imitates a small daily load."
+[[linhas]]
+n = 5
+faz = "Builds one row with the loans of the day."
+porque = "Little data at a time is what produces small files."
+[[linhas]]
+n = 6
+faz = "Appends the row to the table."
+porque = "Each turn creates one file and one version, from 0 to 4."
+[[linhas]]
+n = 7
+faz = "Opens the latest version."
+porque = "It is the list of files that counts now."
+[[linhas]]
+n = 8
+faz = "Counts the files that count."
+porque = "There are five, with one row each."
+[[linhas]]
+n = 9
+faz = "Gathers the small files into a larger one."
+porque = "This is **compacting**. The content of the table does not change; what changes is how many files hold it."
+[[linhas]]
+n = 10
+faz = "Counts again."
+porque = "One file is left to open instead of five."
+[[linhas]]
+n = 11
+faz = "Opens the table as it was at version 1."
+porque = "The log still remembers which files counted."
+[[linhas]]
+n = 12
+faz = "Counts the rows of that version."
+porque = "It works because the old files still exist."
+
+[quebre]
+intro = "The disk filled up. Someone asks to clean up **now** every file that has left the list."
+codigo = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for day in range(1, 4):
+    write_deltalake("lake/loans", pa.table({"day": [day]}), mode="append")
+table = DeltaTable("lake/loans")
+table.optimize.compact()
+table.vacuum(retention_hours=0, dry_run=False)
+'''
+ler = """
+The message says the minimum period is 168 hours and that you asked for 0. That is 7 days.
+
+The package refused because someone may be reading an old version right now, or writing files that have not become a commit yet. Deleting now would break that work.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+for day in range(1, 4):
+    write_deltalake("lake/loans", pa.table({"day": [day]}), mode="append")
+table = DeltaTable("lake/loans")
+table.optimize.compact()
+print("to delete with a 7-day period:", len(table.vacuum(dry_run=True)))
+'''
+porque = "Use the default period and start with `dry_run=True`, which only lists what would go. Here the list is empty, because the files have only now left the table. If the disk filled up, compact with more care or add space; do not switch the safeguard off."
+
+[agora]
+pedido = "A bad load set the amounts to zero. Take the table back to the good version and show the sum and the current version number."
+dica = "`table.restore(0)` goes back to version 0. Compare `version()` before and after."
+solucao = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("lake/till", pa.table({"id": [1, 2], "amount": [50, 30]}))
+write_deltalake("lake/till", pa.table({"id": [1, 2], "amount": [0, 0]}), mode="overwrite")
+table = DeltaTable("lake/till")
+print("version", table.version(), sum(table.to_pyarrow_table(engine="datafusion")["amount"].to_pylist()))
+table.restore(0)
+print("version", table.version(), sum(table.to_pyarrow_table(engine="datafusion")["amount"].to_pylist()))
+'''
+explica = "Restoring does not erase the mistake from history. It creates version 2, with the same list of files as version 0. Version 1 stays on record, and you can investigate what happened."
+
+[lembrar]
+resumo = "Compacting gathers files. Cleaning up deletes the old ones and, with them, time travel."
+[[lembrar.perguntas]]
+p = "What does `VACUUM` take away from you?"
+r = "The files that the current version does not use and that are past the period. The versions that relied on them no longer open."
+[[lembrar.perguntas]]
+p = "An audit asks for the table as it was 40 days ago, and everything uses the defaults. Is it possible?"
+r = "Do not count on it. In the Databricks documentation, the default is 7 days for removed files and 30 days for the history. For long periods, keep a history table of your own."
+[[lembrar.perguntas]]
+p = "Does running compaction twice in a row change anything?"
+r = "The second time there are no small files to gather, so the content and the files stay as they are."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: table history and time travel"
+url = "https://docs.databricks.com/aws/en/tables/history"
+apoia = "Defaults of 30 days for the log and 7 days for removed files, and the warning not to use history for long-term archiving."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: compacting small files"
+url = "https://delta-io.github.io/delta-rs/latest/usage/optimize/small-file-compaction-with-optimize/"
+apoia = "What `optimize.compact()` does and why small files get in the way."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: managing tables"
+url = "https://delta-io.github.io/delta-rs/latest/usage/managing-tables/"
+apoia = "How to use `vacuum` and the period that protects the files."
+[[fontes]]
+tipo = "cientifica"
+texto = "Camacho-Rodríguez and others (2024), LST-Bench: Benchmarking Log-Structured Tables in the Cloud"
+url = "https://doi.org/10.1145/3639314"
+apoia = "Tables with a log, such as Delta Lake, Iceberg and Hudi, give transactions and time travel over files that do not change. DOI 10.1145/3639314."
+
+[[visuais]]
+id = "caixa"
+secao = "imagine"
+titulo = "The old version lives in the box until the clean-up"
+como = "Illustration. The green booklet is the current version. The box keeps the old copies, each with its month."
+alt = "An open music booklet next to a box with three old sheets labelled with months"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><g><path d="M20 70q42-20 84 0v128q-42-20-84 0zM104 70q42-20 84 0v128q-42-20-84 0z" fill="#e8f7ef" stroke="#34d399" stroke-width="4"/><g stroke="#94a3b8" stroke-width="1.500"><path d="M32 92h60M32 99h60M32 106h60M116 92h60M116 99h60M116 106h60M32 136h60M32 143h60M32 150h60M116 136h60M116 143h60M116 150h60"/></g><g fill="#1d2630"><ellipse cx="46" cy="104" rx="6" ry="4.500"/><ellipse cx="72" cy="97" rx="6" ry="4.500"/><ellipse cx="132" cy="97" rx="6" ry="4.500"/><ellipse cx="160" cy="104" rx="6" ry="4.500"/><ellipse cx="50" cy="141" rx="6" ry="4.500"/><ellipse cx="146" cy="148" rx="6" ry="4.500"/></g><g stroke="#1d2630" stroke-width="2"><path d="M52 104V82M78 97V76M138 97V76M166 104V82M56 141v-22M152 148v-22"/></g></g><text x="104" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#34d399">current version</text><g font-size="15" font-weight="700" text-anchor="middle"><g fill="#f3ead2"><rect x="232" y="52" width="104" height="90" rx="4"/><rect x="246" y="76" width="104" height="90" rx="4" stroke="#8a6d3b"/><rect x="260" y="100" width="104" height="90" rx="4" stroke="#8a6d3b"/></g><g fill="#1d2630"><text x="284" y="70">March</text><text x="298" y="94">April</text><text x="312" y="118">May</text></g></g><path d="M220 138h160v70H220z" fill="#8a5a35"/><path d="M220 138h160v12H220z" fill="#a3703f"/><text x="300" y="184" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">old versions</text><text x="300" y="232" text-anchor="middle" font-size="15" fill="#facc15">until time runs out</text><path d="M194 172h18M206 166l8 6-8 6" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M192 172h22"/></circle></svg>
+'''
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "A file leaves the table before it leaves the disk"
+como = "States of a data file. Follow the arrows from the light dot."
+alt = "A file starts in use, moves off the list when the table is compacted and is deleted when the period ends"
+spec = '''{"type":"state","title":"","represents":"the life of a file","states":[{"id":"u","label":"In use","col":0,"row":0,"initial":true},{"id":"f","label":"Off the list","col":1,"row":0},{"id":"a","label":"Deleted","col":1,"row":1,"final":true}],"transitions":[{"from":"u","to":"f","label":"compact"},{"from":"f","to":"a","label":"vacuum after 7 days"}]}'''
+[[visuais]]
+id = "abrir"
+secao = "lembrar"
+titulo = "Compacting changed how many files a read opens"
+como = "Before and after. The rows are the same; the number of files changes."
+alt = "Before, five files with five rows in total; after, one file with the same five rows"
+spec = '''{"type":"compare","title":"","represents":"before and after compacting","columns":[{"title":"Before","items":["5 files","5 rows","version 4"],"kind":"app"},{"title":"After","items":["1 file","5 rows","version 5"],"kind":"gold"}]}'''

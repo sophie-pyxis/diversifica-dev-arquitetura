@@ -1,0 +1,221 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "Um pipeline confiável só publica depois de passar por todas as portas. Se uma falha, quem consome continua com a última versão boa."
+imagine = """
+Um canal com eclusas leva barcos de um nível ao outro. O barco entra, a porta de trás fecha, a água é conferida, e só então a porta da frente abre. Nunca as duas ao mesmo tempo.
+
+Se algo está errado, a porta da frente fica fechada, e os barcos que já passaram seguem viagem. Um barco com defeito vai para o cais ao lado, e a fila continua.
+"""
+
+[preveja]
+codigo = '''
+boas = {"linhas": 199, "valor": 1990}
+separadas = {"linhas": 1, "valor": 10}
+razao = 2000
+publicado = "ontem"
+total = boas["linhas"] + separadas["linhas"]
+soma = boas["valor"] + separadas["valor"]
+portas = {
+    "quarentena até 1%": separadas["linhas"] <= 0.01 * total,
+    "bate com o razão": soma == razao,
+}
+for nome, passou in portas.items():
+    print(nome, "ok" if passou else "BLOQUEIA")
+if all(portas.values()):
+    publicado = "hoje"
+print(f"Publicado: {publicado}, {boas['linhas']} linhas, {separadas['linhas']} separada")
+'''
+pergunta = "Uma das 200 linhas chegou sem contrato. O que o Banco Alameda publica: a posição de ontem, a de hoje sem essa linha, ou a de hoje completa?"
+resposta = "A de hoje, com 199 linhas, e 1 linha fica separada. Uma em 200 é 0,5%, abaixo do limite de 1%. E a soma das boas com a separada bate com o razão, então nada se perdeu."
+
+[rodar]
+intro = "Olhe `portas` e depois `publicado`. O Banco Alameda e todos os números são fictícios. É uma simulação em memória: não há CDC, banco nem orquestrador."
+
+[[linhas]]
+n = 1
+faz = "Resume as linhas com contrato: quantas são e quanto valem."
+porque = "São as que podem ser publicadas."
+[[linhas]]
+n = 2
+faz = "Resume as linhas sem contrato."
+porque = "A quarentena guarda, em vez de jogar fora. Alguém vai corrigir."
+[[linhas]]
+n = 3
+faz = "Guarda o total do razão, o livro da contabilidade."
+porque = "É a fonte independente para comparar."
+[[linhas]]
+n = 4
+faz = "Diz que os consumidores veem a versão de ontem."
+porque = "No mundo real, é um apontador: uma view que aponta para a tabela boa."
+[[linhas]]
+n = 5
+faz = "Conta todas as linhas que chegaram."
+porque = "A fração separada é medida sobre o total, e não sobre as boas."
+[[linhas]]
+n = 6
+faz = "Soma tudo, inclusive o valor separado."
+porque = "Comparar só as boas daria uma diferença esperada e esconderia uma perda real."
+[[linhas]]
+n = 7
+faz = "Abre a lista de portas."
+porque = "Cada porta é uma regra com consequência."
+[[linhas]]
+n = 8
+faz = "Aceita até 1% de linhas separadas."
+porque = "Poucas linhas são ruído. Muitas são defeito na origem."
+[[linhas]]
+n = 9
+faz = "Exige que o total bata com o razão."
+porque = "Esta porta não tem tolerância: diferença de valor é sempre investigada."
+[[linhas]]
+n = 11
+faz = "Percorre as portas."
+porque = "Todas são avaliadas, para a equipe ver o quadro completo."
+[[linhas]]
+n = 12
+faz = "Mostra o resultado de cada uma."
+porque = "Este registro é a evidência para uma auditoria."
+[[linhas]]
+n = 13
+faz = "Exige que todas tenham passado."
+porque = "Uma porta fechada já segura a publicação."
+[[linhas]]
+n = 14
+faz = "Troca o apontador para a versão de hoje."
+porque = "É o último passo, e é rápido. Ninguém vê a tabela pela metade."
+[[linhas]]
+n = 15
+faz = "Mostra o que foi publicado."
+porque = "Quem consome precisa saber que uma linha ficou de fora."
+
+[arquitetura]
+decisao = "O Banco Alameda publica a posição de crédito por troca de apontador, depois de quatro controles: contrato de forma, quarentena até 1%, soma igual ao razão e disjuntor em 3 falhas. O prazo é 4h, e a carga termina às 3h15. Um novo teste de 20 minutos ainda cabe; refazer 3 horas, não."
+validade = """
+Reveja o limite de 1% com os números de três meses. Se a quarentena nunca for esvaziada, ela virou descarte.
+
+Reveja a ordem se o fechamento do mês exigir o dado do dia mesmo com ressalva. Essa é uma decisão da área de risco, por escrito.
+"""
+[[arquitetura.opcoes]]
+nome = "Conferir antes e trocar o apontador"
+ganha = "Ninguém vê dado errado; a volta é imediata."
+custa = "Guarda duas versões e atrasa a publicação em 15 minutos."
+motivo = "Escolhida: o erro publicado custa mais que o dado de ontem."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Publicar e avisar depois"
+ganha = "O dado sai 15 minutos antes."
+custa = "Decisões já tomadas com o número errado."
+motivo = "Recusada: o painel alimenta a provisão, e o erro não se desfaz."
+[[arquitetura.opcoes]]
+nome = "Parar tudo em qualquer falha"
+ganha = "A regra cabe em uma linha."
+custa = "Uma linha ruim em 200 deixa o banco sem posição nova."
+motivo = "Recusada: a equipe acabaria desligando a verificação."
+
+[quebre]
+intro = "Para ganhar tempo, a equipe publicou primeiro e conferiu depois. Hoje a soma veio errada."
+codigo = '''
+razao = 2000
+soma = 2600
+publicado = "ontem"
+
+publicado = "hoje"
+passou = soma == razao
+print("bate com o razão:", "ok" if passou else "BLOQUEIA")
+print("O painel mostra:", publicado)
+'''
+ler = "A porta diz `BLOQUEIA`, mas o painel já mostra a versão de hoje, com 600 a mais. A verificação funcionou e não protegeu ninguém, porque veio depois da publicação."
+conserto = '''
+razao = 2000
+soma = 2600
+publicado = "ontem"
+
+passou = soma == razao
+print("bate com o razão:", "ok" if passou else "BLOQUEIA")
+if passou:
+    publicado = "hoje"
+print("O painel mostra:", publicado)
+'''
+porque = "Escreva em uma área de preparo, confira ali e só então troque o apontador. Quem abre o painel vê a data da versão, para saber que está lendo a de ontem."
+
+[agora]
+pedido = "A porta do razão falhou três dias seguidos. Acrescente um disjuntor: com 3 falhas seguidas, ele abre e o pipeline para de tentar publicar até alguém olhar. Use os resultados `ok, falha, falha, falha, ok`."
+dica = "Guarde a contagem de falhas seguidas e um valor `disjuntor`. Um dia bom só zera a contagem se o disjuntor estiver fechado."
+solucao = '''
+falhas, disjuntor = 0, "fechado"
+for dia, passou in enumerate([True, False, False, False, True], 1):
+    if disjuntor == "aberto":
+        print(dia, "suspenso, chame a dona do dado")
+        continue
+    falhas = 0 if passou else falhas + 1
+    if falhas == 3:
+        disjuntor = "aberto"
+    print(dia, "publica" if passou else "mantém a versão boa", disjuntor)
+'''
+explica = "No dia 5 o dado voltou a bater, e mesmo assim nada foi publicado. É de propósito: depois de três falhas, uma pessoa confere a causa e fecha o disjuntor. Depois disso, os dias perdidos são refeitos, um lote por dia."
+
+[lembrar]
+resumo = "Separe o que é pouco, bloqueie o que é grave, publique por último e mantenha a versão boa no ar."
+[[lembrar.perguntas]]
+p = "Por que não bloquear por qualquer linha ruim?"
+r = "Porque a área de risco ficaria sem dado por um erro de uma linha. A reação segue o tamanho do dano."
+[[lembrar.perguntas]]
+p = "O orquestrador ficou verde e o número está errado. Como?"
+r = "Verde diz que as tarefas terminaram. Só a comparação com uma fonte independente, como o razão, diz algo sobre o número."
+[[lembrar.perguntas]]
+p = "A origem ganhou uma coluna nova. O contrato quebra?"
+r = "Não, se o modelo publicado lista as colunas que promete. A coluna nova fica de fora até alguém decidir incluí-la."
+
+[[fontes]]
+tipo = "norma"
+texto = "Comitê de Basileia (2013), BCBS 239: princípios para agregação de dados de risco e relatórios (em inglês)"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Por que bancos precisam provar que os números de risco são confiáveis, sobretudo os de importância global. Confira com o regulador local o que se aplica."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: comando build (em inglês)"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "Um teste que falha faz os modelos seguintes serem pulados. Lido na época do dbt 2.0."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: expectativas em pipelines (em inglês)"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "Avisar, descartar ou falhar quando uma linha viola a regra."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter e outros (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Verificação de qualidade declarada e automática, em produção. DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "eclusa"
+secao = "imagine"
+titulo = "A porta da frente só abre depois da conferência"
+como = "Ilustração. O barco espera entre as duas portas. O barco com defeito foi para o cais ao lado."
+alt = "Eclusa com um barco entre duas portas, água mais baixa à direita e um barco vermelho em um cais separado"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M0 76H252V150H0z" fill="#1f4e79"/><path d="M252 112H400V150H252z" fill="#1f4e79"/><path d="M0 150H400V168H0z" fill="#55657a"/><rect x="112" y="48" width="14" height="104" fill="#facc15"/><rect x="246" y="48" width="14" height="104" fill="#facc15"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="3s" repeatCount="indefinite"/><path d="M146 74h80l-14 24h-52z" fill="#34d399"/><path d="M184 74V34l26 30h-26" fill="#e6edf3"/></g><path d="M296 110h76l-13 22h-50z" fill="#6aaeff"/><path d="M332 110V74l24 28h-24" fill="#e6edf3"/><rect x="14" y="182" width="110" height="44" rx="5" fill="#16314a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M34 200h70l-12 18H46z" fill="#fb8b8b"/><text x="134" y="210" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">quarentena</text><text x="186" y="30" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">conferir</text><text x="334" y="62" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">publicado</text><text x="56" y="66" font-size="16" fill="#a9b7c6" text-anchor="middle">chegada</text><text x="330" y="196" font-size="15" fill="#a9b7c6" text-anchor="middle">ontem segue no ar</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "Do dado bruto ao apontador, com duas saídas laterais"
+como = "Fluxo. Leia de cima para baixo. À direita, o que acontece quando uma porta não passa."
+alt = "Fluxo: pagamentos vão ao preparo, depois às portas, depois à publicação; das portas saem a quarentena e a versão de ontem"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="14" y="14" width="180" height="52" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="104.0" y="35.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pagamentos</text><text x="104.0" y="55.6" font-size="15" fill="#a9b7c6" text-anchor="middle">contrato de entrada</text><rect x="14" y="98" width="180" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="119.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Preparo</text><text x="104.0" y="139.6" font-size="15" fill="#a9b7c6" text-anchor="middle">ninguém lê aqui</text><rect x="14" y="182" width="180" height="52" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="104.0" y="203.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Portas</text><text x="104.0" y="223.6" font-size="15" fill="#a9b7c6" text-anchor="middle">forma, 1%, razão</text><rect x="14" y="266" width="180" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="287.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Apontador</text><text x="104.0" y="307.6" font-size="15" fill="#a9b7c6" text-anchor="middle">versão de hoje</text><rect x="246" y="98" width="142" height="52" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="317.0" y="119.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarentena</text><text x="317.0" y="139.6" font-size="15" fill="#a9b7c6" text-anchor="middle">até 1%</text><rect x="246" y="182" width="142" height="52" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="317.0" y="203.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Ontem</text><text x="317.0" y="223.6" font-size="15" fill="#a9b7c6" text-anchor="middle">versão boa</text><path d="M104 68 L104 95" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 95L98 85L110 85z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M104 68 L104 95"/></circle><path d="M104 152 L104 179" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 179L98 169L110 169z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M104 152 L104 179"/></circle><path d="M104 236 L104 263" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M104 263L98 253L110 253z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M104 236 L104 263"/></circle><path d="M196 124 L243 124" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M243 124L233 118L233 130z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M196 124 L243 124"/></circle><path d="M196 208 L243 208" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M243 208L233 202L233 214z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M196 208 L243 208"/></circle><text x="220" y="174" font-size="15" fill="#fb8b8b" text-anchor="middle">falhou</text><text x="116" y="256" font-size="15" fill="#34d399" text-anchor="start">passou</text></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "No dbt, a porta do razão é uma consulta que precisa voltar vazia"
+como = "Painel de código. O modelo publicado lê `posicao_preparo`; se o teste falha, ele é pulado. A linha `depends_on` é necessária: o teste lê duas tabelas, e o dbt só pula quem depende das duas. Conferido na documentação do dbt 2.0."
+alt = "Dois arquivos: um teste SQL que compara a soma com o razão e o modelo publicado que lê o preparo"
+svg = '''
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><rect x="8" y="12" width="384" height="193" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">tests/bate_com_razao.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select p.soma, r.total</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from (</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select sum(valor) as soma</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('posicao_preparo') }}</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">) p</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cross join {{ ref('stg_razao') }} r</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where p.soma &lt;&gt; r.total</text><rect x="8" y="215" width="384" height="151" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 244H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="235" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/posicao_credito.sql</text><text x="20" y="265" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(materialized='table') }}</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">-- depends_on: {{ ref('stg_razao') }}</text><text x="20" y="307" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select contrato_id, saldo</text><text x="20" y="328" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('posicao_preparo') }}</text><text x="20" y="349" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where contrato_id is not null</text></svg>
+'''

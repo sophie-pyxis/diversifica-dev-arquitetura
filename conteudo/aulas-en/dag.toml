@@ -1,0 +1,170 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A DAG is a list of tasks with arrows that never lead back to the start. The orchestrator runs each task after the ones it waits for, and tries again when one fails."
+imagine = """
+A theatre company builds its set. First the floor, then the walls, then the paint. If a wall falls, the team puts the wall up again. Nobody redoes the floor.
+
+The stage manager has a board showing what is finished and who is waiting for whom. That board is what an alarm clock lacks: it rings at 6 am, but it doesn't know whether the floor is dry.
+"""
+
+[preveja]
+codigo = '''
+from graphlib import TopologicalSorter
+
+needs = {"paint": {"walls"}, "walls": {"floor"}, "floor": set()}
+failures = {"walls": 2}
+attempts = 0
+for task in TopologicalSorter(needs).static_order():
+    for attempt in range(1, 4):
+        attempts += 1
+        if attempt > failures.get(task, 0):
+            print(f"{task}: ok, attempt {attempt}")
+            break
+print(f"Total: {attempts}")
+'''
+pergunta = "The task `walls` fails twice before it works. How many attempts are made in total: 3, 5 or 9?"
+resposta = "Five: one for `floor`, three for `walls` and one for `paint`. The `floor` wasn't redone when `walls` failed."
+
+[rodar]
+intro = "Look at `task` and `attempt`. This is a simulation: the failures are set in advance, there is no clock, and the tasks run one at a time."
+
+[[linhas]]
+n = 1
+faz = "Brings in Python's dependency sorter."
+porque = "It refuses a graph with a circle in it."
+[[linhas]]
+n = 3
+faz = "States what each task waits for."
+porque = "The dependency is written down. Nobody has to guess when the previous one ends."
+[[linhas]]
+n = 4
+faz = "Sets `walls` to fail twice."
+porque = "It imitates a network drop that clears up on its own."
+[[linhas]]
+n = 5
+faz = "Starts the count at zero."
+porque = "Each attempt costs time and money. It is worth counting."
+[[linhas]]
+n = 6
+faz = "Goes through the tasks in the order of the arrows."
+porque = "`floor` comes first, even though it was written last."
+[[linhas]]
+n = 7
+faz = "Allows up to three attempts per task."
+porque = "Without a limit, a permanent error would run for ever."
+[[linhas]]
+n = 8
+faz = "Adds one more attempt."
+porque = "It counts the failed ones too."
+[[linhas]]
+n = 9
+faz = "Checks whether the set failures are over."
+porque = "`failures.get(task, 0)` is 0 for tasks that aren't in the dictionary."
+[[linhas]]
+n = 10
+faz = "Shows which attempt worked."
+porque = "A task that always passes on the third try is warning you of a problem."
+[[linhas]]
+n = 11
+faz = "Leaves the loop of attempts."
+porque = "It worked, so the next task can start."
+[[linhas]]
+n = 12
+faz = "Shows the total."
+porque = "1 + 3 + 1 = 5."
+
+[quebre]
+intro = "Someone wrote that the floor waits for the paint, so that it doesn't get stained."
+codigo = '''
+from graphlib import TopologicalSorter
+
+needs = {"paint": {"walls"}, "walls": {"floor"}, "floor": {"paint"}}
+print(list(TopologicalSorter(needs).static_order()))
+'''
+ler = "`CycleError` means a circle. The message shows the whole path, which starts and ends at the same task. None of the three can start, because each one waits for another."
+conserto = '''
+from graphlib import TopologicalSorter
+
+needs = {"paint": {"walls"}, "walls": {"floor"}, "floor": set(), "clean_floor": {"paint"}}
+print(list(TopologicalSorter(needs).static_order()))
+'''
+porque = "What the person wanted was a new task at the end: clean the floor after the painting. When a circle appears, look for two tasks hiding under one name."
+
+[agora]
+pedido = "A load writes 3 rows for day 27 and crashes before reporting that it finished. The orchestrator tries again. Compare two ways of writing: appending the rows, or replacing the whole day. How many rows remain with each?"
+dica = "To replace, remove everything for that day from the list and then append."
+solucao = '''
+def append_rows(table, day, rows):
+    table.extend((day, x) for x in rows)
+
+def replace_day(table, day, rows):
+    table[:] = [pair for pair in table if pair[0] != day]
+    table.extend((day, x) for x in rows)
+
+for write in [append_rows, replace_day]:
+    table = []
+    for attempt in range(2):
+        write(table, 27, ["a", "b", "c"])
+    print(write.__name__, len(table))
+'''
+explica = "Appending leaves 6 rows; replacing leaves 3. Retrying is a policy of the orchestrator. Being safe to repeat is a quality of the task, and you are the one who writes the task. In a database, the delete and the write go in the same transaction."
+
+[lembrar]
+resumo = "Arrows without circles, a limit on attempts and tasks that can repeat without duplicating."
+[[lembrar.perguntas]]
+p = "What does an orchestrator do that a time scheduler doesn't?"
+r = "It keeps the state of every task and respects dependencies. So it can redo only the part that failed."
+[[lembrar.perguntas]]
+p = "When does retrying not help?"
+r = "With permanent errors: an expired password, a removed column. In those cases, fail quickly and raise the alarm."
+[[lembrar.perguntas]]
+p = "Why wait longer and longer between attempts?"
+r = "To give the system time to recover. The waits added together have to fit within the delivery deadline."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: DAGs"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+apoia = "What a DAG is, dependencies and the role of tasks."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: tasks"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+apoia = "Task states, retries and timeouts."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Kahn (1962), Topological sorting of large networks"
+url = "https://doi.org/10.1145/368996.369025"
+apoia = "A method for putting a network of dependent activities in order. DOI 10.1145/368996.369025."
+
+[[visuais]]
+id = "palco"
+secao = "imagine"
+titulo = "Each part of the set waits for the one before"
+como = "Illustration. The numbers show the order: floor, wall, paint."
+alt = "Stage with curtains, wooden floor with the number 1, wall with the number 2 and a paint roller with the number 3"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="12" width="380" height="216" rx="6" fill="#1a1420"/><rect x="92" y="60" width="216" height="118" fill="#e6d3b0" stroke="#8a5a35" stroke-width="4"/><path d="M92 60h110v118h-110z" fill="#6aaeff"/><path d="M50 178H350L376 224H24z" fill="#8a5a35"/><path d="M130 178L112 224M200 178V224M270 178L288 224" stroke="#5f3d23" stroke-width="3"/><path d="M10 12H390V44Q340 60 290 44Q245 60 200 44Q155 60 110 44Q60 60 10 44z" fill="#b8324a"/><path d="M10 30Q58 120 24 224H10zM390 30Q342 120 376 224H390z" fill="#d1405a"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 56;0 0" dur="3.4s" repeatCount="indefinite"/><rect x="186" y="78" width="34" height="18" rx="4" fill="#facc15"/><path d="M220 87h14v22h-16v16" fill="none" stroke="#e6edf3" stroke-width="4"/></g><circle cx="230" cy="202" r="15" fill="#10202a" stroke="#34d399" stroke-width="3"/><text x="230" y="208" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">1</text><circle cx="276" cy="150" r="15" fill="#10202a" stroke="#34d399" stroke-width="3"/><text x="276" y="156" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">2</text><circle cx="130" cy="92" r="15" fill="#10202a" stroke="#facc15" stroke-width="3"/><text x="130" y="98" font-size="17" fill="#e6edf3" text-anchor="middle" font-weight="700">3</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In Airflow, retries and arrows live in Python code"
+como = "Code panel. The last line draws the arrows. The waits double: 2, 4 and 8 minutes. Checked against the Airflow 3.4.1 documentation."
+alt = "Python file with the DAG stage_set, three tasks with retries 3 and the line floor arrow walls arrow paint"
+svg = '''
+<svg viewBox="0 0 400 488" font-family="system-ui"><rect width="400" height="488" fill="#0f1419"/><rect x="8" y="12" width="384" height="466" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/stage_set.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from datetime import timedelta</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.sdk import dag, task</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule="0 6 * * *")</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def stage_set():</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def floor(): ...</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task(</text><text x="56" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">retries=3,</text><text x="56" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">retry_delay=timedelta(minutes=2),</text><text x="56" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">retry_exponential_backoff=2.0)</text><text x="38" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def walls(): ...</text><text x="20" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task</text><text x="38" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def paint(): ...</text><text x="20" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">floor() &gt;&gt; walls() &gt;&gt; paint()</text><text x="20" y="440" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="461" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">stage_set()</text></svg>
+'''
+
+[[visuais]]
+id = "estados"
+secao = "lembrar"
+titulo = "A failure goes back to the queue until the limit"
+como = "States. Follow the arrows from queued."
+alt = "States of a task: queued, running, done or failed for good; from running it goes back to queued when it fails"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><rect x="14" y="24" width="140" height="50" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="84.0" y="54.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">queued</text><rect x="246" y="24" width="140" height="50" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="316.0" y="54.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">running</text><rect x="14" y="146" width="140" height="50" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="84.0" y="176.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">done</text><rect x="246" y="146" width="140" height="50" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><text x="316.0" y="176.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">failed for good</text><path d="M156 40 L243 40" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M243 40L233 34L233 46z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M156 40 L243 40"/></circle><path d="M246 60 L157 60" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M157 60L167 66L167 54z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M246 60 L157 60"/></circle><path d="M280 76 L280 110 L84 110 L84 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M84 143L78 133L90 133z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M280 76 L280 110 L84 110 L84 143"/></circle><path d="M350 76 L350 143" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M350 143L344 133L356 133z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M350 76 L350 143"/></circle><text x="200" y="30" font-size="15" fill="#a9b7c6" text-anchor="middle">starts</text><text x="200" y="82" font-size="15" fill="#fb8b8b" text-anchor="middle">tries again</text><text x="180" y="104" font-size="15" fill="#34d399" text-anchor="middle">worked</text><text x="300" y="130" font-size="15" fill="#fb8b8b" text-anchor="middle">limit</text></svg>
+'''

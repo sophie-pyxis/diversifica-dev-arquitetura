@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Partir uma tabela em pastas ajuda a consulta a pular arquivos. Partir demais cria milhares de arquivos minúsculos, e abrir cada um tem um custo fixo."
+imagine = """
+Uma escola guarda as redações do ano. Com uma gaveta por mês, achar as de maio é abrir uma gaveta. Com uma gaveta por estudante e por dia, há milhares de gavetas com uma folha dentro.
+
+Abrir e fechar gaveta leva o mesmo tempo, tenha ela uma folha ou duzentas. Com gavetas demais, você passa o dia abrindo e fechando.
+"""
+
+[preveja]
+intro = "As mesmas 400 viagens de ônibus são gravadas duas vezes. A primeira cria uma pasta por dia (4 dias). A segunda, uma pasta por passageiro (400 pessoas)."
+codigo = '''
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def medir(coluna):
+    pq.write_to_dataset(viagens, f"lago/{coluna}", partition_cols=[coluna])
+    arquivos = list(Path(f"lago/{coluna}").rglob("*.parquet"))
+    kb = sum(arquivo.stat().st_size for arquivo in arquivos) // 1000
+    print(f"por {coluna}: {len(arquivos)} arquivos, {kb} KB")
+
+viagens = pa.table({"dia": [1, 2, 3, 4] * 100, "passageiro": range(400), "tarifa": [5] * 400})
+medir("dia")
+medir("passageiro")
+'''
+pergunta = "O dado é o mesmo. A segunda gravação ocupa o mesmo espaço, o dobro, ou dezenas de vezes mais?"
+resposta = "Dezenas de vezes mais: 5 KB em 4 arquivos contra 313 KB em 400 arquivos. Cada arquivo Parquet leva o próprio rodapé e a própria descrição das colunas. Com uma viagem por arquivo, quase tudo é embalagem."
+
+[rodar]
+intro = "Compare as duas linhas da tela. Olhe a quantidade de arquivos e depois o espaço."
+
+[[linhas]]
+n = 1
+faz = "Traz `Path`, para procurar arquivos."
+porque = "Vamos contar o que foi criado no disco."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Ele monta a tabela em memória."
+[[linhas]]
+n = 3
+faz = "Traz a parte que grava Parquet."
+porque = "É ela que sabe dividir a gravação em pastas."
+[[linhas]]
+n = 5
+faz = "Cria uma função que grava e mede."
+porque = "Assim as duas opções passam pela mesma medida."
+[[linhas]]
+n = 6
+faz = "Grava com uma pasta para cada valor da coluna."
+porque = "As pastas se chamam `dia=1`, `dia=2`. O valor fica no nome e o leitor pode pular pastas inteiras."
+[[linhas]]
+n = 7
+faz = "Acha todos os arquivos, em qualquer pasta."
+porque = "Cada pasta tem ao menos um arquivo."
+[[linhas]]
+n = 8
+faz = "Soma o tamanho dos arquivos em milhares de bytes."
+porque = "Mostra quanto espaço a divisão custou."
+[[linhas]]
+n = 9
+faz = "Mostra a contagem e o espaço."
+porque = "Os dois números juntos contam a história: muitos arquivos, cada um quase vazio."
+[[linhas]]
+n = 11
+faz = "Cria 400 viagens, com 4 dias e 400 passageiros."
+porque = "`dia` tem poucos valores diferentes. `passageiro` tem um valor por linha: isso se chama **alta cardinalidade**."
+[[linhas]]
+n = 12
+faz = "Mede a divisão por dia."
+porque = "Cada pasta recebe 100 viagens."
+[[linhas]]
+n = 13
+faz = "Mede a divisão por passageiro."
+porque = "Cada pasta recebe uma viagem."
+
+[arquitetura]
+decisao = "Comece sem partição. Divida em pastas só quando a tabela for grande, a consulta filtrar quase sempre pela mesma coluna, essa coluna tiver poucos valores e cada pasta ficar com um tamanho razoável."
+validade = "Os números são da plataforma. A documentação da Databricks, lida em dezembro de 2026, pede para não partir tabelas com menos de 1 TB e para conferir ao menos 1 GB por partição. Em outro motor, procure a recomendação dele. Reveja também se o filtro mais comum mudar."
+[[arquitetura.opcoes]]
+nome = "Sem partição, com compactação"
+ganha = "Poucos arquivos grandes; nada a decidir cedo demais."
+custa = "É preciso agendar a compactação."
+motivo = "Escolhida: a tabela de viagens tem 80 GB."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Uma pasta por dia"
+ganha = "O filtro por data pula pastas inteiras."
+custa = "Trocar a coluna depois exige regravar tudo."
+motivo = "Recusada por enquanto: 80 GB em 365 dias dão cerca de 0,2 GB por pasta."
+[[arquitetura.opcoes]]
+nome = "Uma pasta por passageiro"
+ganha = "Achar uma pessoa abre uma pasta só."
+custa = "Um arquivo minúsculo por pessoa e listagens lentas."
+motivo = "Recusada: o custo cresce com cada pessoa nova."
+
+[quebre]
+intro = "A empresa cresceu para 1.200 passageiros e alguém manteve a divisão por pessoa."
+codigo = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+viagens = pa.table({"dia": [1, 2, 3, 4] * 300, "passageiro": range(1200), "tarifa": [5] * 1200})
+pq.write_to_dataset(viagens, "lago/viagens", partition_cols=["passageiro"])
+'''
+ler = """
+A última linha diz que a gravação criaria 1.200 partições e passaria do limite de 1.024. É uma proteção do PyArrow, com um número que ele escolheu.
+
+Leia como um aviso sobre o desenho, não como um limite a aumentar.
+"""
+conserto = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+viagens = pa.table({"dia": [1, 2, 3, 4] * 300, "passageiro": range(1200), "tarifa": [5] * 1200})
+em_ordem = viagens.sort_by([("dia", "ascending"), ("passageiro", "ascending")])
+pq.write_table(em_ordem, "viagens.parquet")
+filtro = [("dia", "=", 2), ("passageiro", "=", 5)]
+print(pq.read_table("viagens.parquet", filters=filtro).to_pylist())
+'''
+porque = "Um arquivo só, com as linhas em ordem, já ajuda. O rodapé guarda o menor e o maior valor de cada coluna em cada grupo de linhas, e o leitor pula os grupos que não podem ter a resposta. Ordenar aproxima valores parecidos sem criar pastas."
+
+[agora]
+pedido = "Uma tabela tem 730 GB e dois anos de dados. Calcule o tamanho médio por pasta se ela for partida por mês, por dia e por dia e loja (300 lojas). Diga quais passam de 1 GB."
+dica = "Divida o total pela quantidade de pastas: 24 meses, 730 dias, 730 vezes 300."
+solucao = '''
+total_gb = 730
+pastas = {"mês": 24, "dia": 730, "dia e loja": 730 * 300}
+for divisao, quantas in pastas.items():
+    media = total_gb / quantas
+    avaliacao = "passa" if media >= 1 else "pequena demais"
+    print(f"por {divisao}: {quantas} pastas de {media:.3f} GB, {avaliacao}")
+'''
+explica = "Por dia, a média fica no limite. É uma média: um dia fraco fica abaixo. Por dia e loja, são 219.000 pastas de poucos megabytes. E, com menos de 1 TB no total, a recomendação citada é não partir."
+
+[lembrar]
+resumo = "Partição serve para pular dado. Se cada pasta fica minúscula, ela atrapalha."
+[[lembrar.perguntas]]
+p = "Por que partir por identificador de cliente costuma ser um erro?"
+r = "Há um valor por pessoa. Isso cria uma pasta e ao menos um arquivo minúsculo para cada uma."
+[[lembrar.perguntas]]
+p = "A tabela é partida por dia, mas a consulta filtra por loja. A partição ajuda?"
+r = "Não. Sem filtro por dia, o leitor precisa olhar todas as pastas."
+[[lembrar.perguntas]]
+p = "Um processo grava 8 arquivos a cada 30 segundos. Quantos são em um dia?"
+r = "São 2.880 gravações vezes 8: 23.040 arquivos. Por isso existe a compactação, que junta arquivos pequenos e aparece neste bloco."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: quando partir uma tabela"
+url = "https://docs.databricks.com/aws/en/tables/partitions"
+apoia = "Não partir abaixo de 1 TB, ao menos 1 GB por partição e o problema das colunas com muitos valores. Lido em dezembro de 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs: trabalhar com partições"
+url = "https://delta-io.github.io/delta-rs/latest/usage/working-with-partitions/"
+apoia = "Como o pacote `deltalake` grava e lê uma tabela partida."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dong e outros (2012), An optimized approach for storing and accessing small files on cloud storage"
+url = "https://doi.org/10.1016/j.jnca.2012.07.009"
+apoia = "Arquivos pequenos em armazenamento distribuído são tratados como um problema próprio, que pede otimização. DOI 10.1016/j.jnca.2012.07.009."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "Gavetas demais escondem o que está dentro"
+como = "Ilustração. À esquerda, quatro gavetas cheias. À direita, dezenas de gavetas com uma folha. O total de folhas é o mesmo."
+alt = "Um armário com quatro gavetas grandes ao lado de outro com quarenta gavetinhas quase vazias"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><defs><pattern id="part-gav" width="17" height="21" patternUnits="userSpaceOnUse" x="216" y="42"><rect x="1" y="1" width="15" height="19" rx="2" fill="#8a5a35"/><rect x="4" y="5" width="9" height="3" fill="#f3ead2"/><circle cx="8.500" cy="14" r="1.800" fill="#facc15"/></pattern></defs><rect width="400" height="260" fill="#17202c"/><rect x="24" y="36" width="156" height="180" rx="6" fill="#5b3a21"/><g fill="#8a5a35"><rect x="32" y="44" width="140" height="37" rx="4"/><rect x="32" y="86" width="140" height="37" rx="4"/><rect x="32" y="128" width="140" height="37" rx="4"/><rect x="32" y="170" width="140" height="37" rx="4"/></g><g fill="#f3ead2"><path d="M48 50h108v5H48zM48 57h108v5H48zM48 92h108v5H48zM48 99h108v5H48zM48 134h108v5H48zM48 141h108v5H48zM48 176h108v5H48zM48 183h108v5H48z"/></g><g fill="#facc15"><circle cx="102" cy="73" r="4"/><circle cx="102" cy="115" r="4"/><circle cx="102" cy="157" r="4"/><circle cx="102" cy="199" r="4"/></g><rect x="210" y="36" width="182" height="180" rx="6" fill="#5b3a21"/><rect x="216" y="42" width="170" height="168" fill="url(#part-gav)"/><g font-size="16" text-anchor="middle" font-weight="700"><text x="102" y="242" fill="#34d399">4 aberturas</text><text x="301" y="242" fill="#fb8b8b">80 aberturas</text></g><rect class="move" x="216" y="42" width="17" height="21" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="x" values="216;233;250;267;284;301;318;335;352;369" calcMode="discrete" dur="8s" repeatCount="indefinite"/></rect></svg>
+'''
+[[visuais]]
+id = "poda"
+secao = "linhas"
+titulo = "O filtro por dia abre uma pasta só"
+como = "Árvore. Comece na consulta, em cima. A pasta amarela é aberta; a cinza é pulada pelo nome, como todas as outras."
+alt = "Uma consulta por dia igual a 2 que abre a pasta dia=2 e pula a pasta dia=1"
+spec = '''{"type":"tree","title":"","represents":"poda de partição","tipos":{"app":"Consulta","silver":"Pulada","gold":"Aberta"},"nodes":[{"id":"q","label":"onde dia = 2","kind":"app"},{"id":"a","label":"dia=1/","parent":"q","kind":"silver"},{"id":"b","label":"dia=2/","parent":"q","kind":"gold"}]}'''

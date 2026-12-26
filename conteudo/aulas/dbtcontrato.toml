@@ -1,0 +1,158 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um contrato de modelo diz quais colunas e tipos a tabela terá. Se a consulta entrega outra forma, o modelo nem é construído."
+imagine = """
+A tomada da parede é uma promessa. Quem fabrica uma luminária não conhece a fiação da casa: confia no formato dos furos. A eletricista pode refazer toda a fiação por dentro sem avisar ninguém.
+
+Se ela trocar o formato dos furos, nada mais encaixa. O contrato protege a **forma** do encaixe. Ele não diz se a energia é boa, e para isso há outros testes.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+contrato = {"id": "INTEGER", "nome": "VARCHAR", "desde": "DATE"}
+
+def conferir(sql):
+    colunas = banco.sql(f"DESCRIBE {sql}").fetchall()
+    real = {c[0]: c[1] for c in colunas}
+    return "ok" if real == contrato else f"recusado {real}"
+
+print(conferir("SELECT DATE '2026-01-05' AS desde, 7 AS id, 'Rui' AS nome"))
+print(conferir("SELECT 7 AS id, 'Rui' AS nome, '2026-01-05' AS desde"))
+'''
+pergunta = "A primeira consulta traz as colunas em outra ordem. A segunda traz a data entre aspas, sem `DATE`. Qual delas é recusada?"
+resposta = "Só a segunda. O valor `'2026-01-05'` é texto, `VARCHAR`, e o contrato pede `DATE`. A ordem das colunas não importa, nem aqui nem no dbt."
+
+[rodar]
+intro = "Olhe `real` na segunda chamada. É uma simulação da conferência que o dbt faz antes de construir. Ela não mostra as restrições que o dbt envia ao banco."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele sabe dizer os tipos de uma consulta sem rodá-la por inteiro."
+[[linhas]]
+n = 3
+faz = "Abre o banco."
+porque = "Nenhuma tabela é criada nesta aula. Só conferimos a forma."
+[[linhas]]
+n = 4
+faz = "Escreve o contrato: nome e tipo de cada coluna."
+porque = "No dbt, o contrato precisa listar **todas** as colunas."
+[[linhas]]
+n = 6
+faz = "Define a conferência."
+porque = "Ela roda antes de criar a tabela, quando desistir ainda não custa nada."
+[[linhas]]
+n = 7
+faz = "Pede ao banco as colunas da consulta."
+porque = "`DESCRIBE` devolve uma linha por coluna."
+[[linhas]]
+n = 8
+faz = "Monta um dicionário de nome e tipo."
+porque = "Dicionários iguais têm os mesmos pares, em qualquer ordem."
+[[linhas]]
+n = 9
+faz = "Compara com o contrato e responde."
+porque = "Mostrar a forma real ajuda a achar a coluna errada."
+[[linhas]]
+n = 11
+faz = "Confere uma consulta certa, com as colunas trocadas de lugar."
+porque = "Quem usa a tabela pede colunas pelo nome."
+[[linhas]]
+n = 12
+faz = "Confere uma consulta com a data em texto."
+porque = "O valor parece igual na tela, mas somar dias a um texto falha para quem consome."
+
+[quebre]
+intro = "A equipe removeu a coluna `telefone` do modelo e publicou no lugar do antigo. Um painel ainda a usava."
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE membro AS SELECT 7 AS id, 'Rui' AS nome, '9999' AS telefone")
+banco.execute("CREATE OR REPLACE TABLE membro AS SELECT 7 AS id, 'Rui' AS nome")
+print(banco.sql("SELECT nome, telefone FROM membro").fetchall())
+'''
+ler = "O erro aparece no painel, e não em quem fez a mudança. Leia o nome da coluna na mensagem: ela existia ontem. Quem publicou só fica sabendo quando alguém reclama."
+conserto = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE membro_v1 AS SELECT 7 AS id, 'Rui' AS nome, '9999' AS telefone")
+banco.execute("CREATE TABLE membro_v2 AS SELECT 7 AS id, 'Rui' AS nome")
+banco.execute("CREATE VIEW membro AS SELECT * FROM membro_v1")
+print(banco.sql("SELECT nome, telefone FROM membro").fetchall())
+print(banco.sql("SELECT nome FROM membro_v2").fetchall())
+'''
+porque = "As duas versões convivem por um prazo. O nome sem número continua na versão 1 até a data combinada, e depois passa para a 2. No dbt isso é `latest_version` e `deprecation_date`."
+
+[agora]
+pedido = "Classifique quatro mudanças: remover coluna, acrescentar coluna, trocar tipo e corrigir uma conta sem mudar o tipo. Mostre quais pedem versão nova."
+dica = "Pergunte em cada caso: uma consulta escrita ontem ainda roda hoje, com os mesmos nomes e tipos?"
+solucao = '''
+quebra = {"remover coluna", "trocar tipo"}
+mudancas = ["remover coluna", "acrescentar coluna", "trocar tipo", "corrigir conta"]
+for tipo in mudancas:
+    print(tipo, "->", "versão nova" if tipo in quebra else "mesma versão")
+'''
+explica = "Corrigir uma conta não quebra o contrato, mas muda o número que as pessoas leem. A documentação do dbt não exige versão nova nesse caso. Avise mesmo assim quem usa."
+
+[lembrar]
+resumo = "O contrato garante a forma; a versão dá prazo a quem depende dela."
+[[lembrar.perguntas]]
+p = "Contrato substitui teste de dados?"
+r = "Não. Ele confere nomes e tipos antes de construir. Valor repetido ou fora da lista é trabalho do teste, depois."
+[[lembrar.perguntas]]
+p = "O contrato pode exigir chave única?"
+r = "Pode declarar, mas a maioria das plataformas analíticas só impõe `not_null`. A tabela da documentação do dbt mostra o caso de cada uma."
+[[lembrar.perguntas]]
+p = "Todo modelo deve ter contrato?"
+r = "Comece pelos públicos, que outras equipes usam. Em modelo que ainda muda toda semana, o contrato atrapalha."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: contratos de modelo (em inglês)"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+apoia = "A conferência antes de construir, as restrições por plataforma e o que conta como quebra."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: versões de modelo (em inglês)"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-versions"
+apoia = "`latest_version`, `deprecation_date` e por que acrescentar coluna não pede versão nova."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Raemaekers, van Deursen e Visser (2017), Semantic versioning and impact of breaking changes in the Maven repository"
+url = "https://doi.org/10.1016/j.jss.2016.04.008"
+apoia = "Estudo sobre versões e mudanças que quebram quem depende, em bibliotecas de código. A comparação com modelos de dados é desta aula. DOI 10.1016/j.jss.2016.04.008."
+
+[[visuais]]
+id = "tomada"
+secao = "imagine"
+titulo = "A fiação pode mudar; o formato dos furos, não"
+como = "Ilustração. O plugue encaixa na tomada redonda e não encaixa na quadrada, embora a fiação seja a mesma."
+alt = "Duas tomadas: a de furos redondos recebe o plugue, marcada como ok; a de furos quadrados não recebe, marcada com um X"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M74 14V48" stroke="#facc15" stroke-width="4"/><rect x="14" y="48" width="120" height="92" rx="12" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><path d="M326 14V48" stroke="#facc15" stroke-width="4"/><rect x="266" y="48" width="120" height="92" rx="12" fill="#e6edf3" stroke="#fb8b8b" stroke-width="4"/><circle cx="54" cy="94" r="9" fill="#1d2630"/><circle cx="94" cy="94" r="9" fill="#1d2630"/><rect x="297" y="85" width="18" height="18" fill="#1d2630"/><rect x="337" y="85" width="18" height="18" fill="#1d2630"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3s" repeatCount="indefinite"/><rect x="48" y="168" width="52" height="34" rx="8" fill="#c084fc"/><path d="M58 168v-16M90 168v-16" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3s" repeatCount="indefinite"/><rect x="300" y="168" width="52" height="34" rx="8" fill="#c084fc"/><path d="M310 168v-16M342 168v-16" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/></g><text x="200" y="82" font-size="15" fill="#a9b7c6" text-anchor="middle">fiação igual</text><text x="200" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">outra forma</text><text x="74" y="226" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">encaixa</text><text x="326" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">não encaixa</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, contrato e versões ficam no mesmo YAML"
+como = "Painel de código. A versão 2 tem todas as colunas, menos o telefone. Conferido na documentação do dbt 2.0."
+alt = "Arquivo YAML com contract enforced true, colunas com data_type, latest_version 1 e duas versões"
+svg = '''
+<svg viewBox="0 0 400 467" font-family="system-ui"><rect width="400" height="467" fill="#0f1419"/><rect x="8" y="12" width="384" height="445" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/membro.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: membro</text><text x="56" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">latest_version: 1</text><text x="56" y="125" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">contract: {enforced: true}</text><text x="56" y="167" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: id</text><text x="92" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_type: int</text><text x="92" y="230" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">constraints:</text><text x="110" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- type: not_null</text><text x="74" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: telefone</text><text x="92" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_type: varchar</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">versions:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- v: 1</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">deprecation_date: 2026-09-30</text><text x="74" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- v: 2</text><text x="92" y="398" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="110" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- include: all</text><text x="128" y="440" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">exclude: [telefone]</text></svg>
+'''
+
+[[visuais]]
+id = "prazo"
+secao = "lembrar"
+titulo = "A versão antiga sai por etapas, com data marcada"
+como = "Etapas. Leia da esquerda para a direita. As datas são exemplos."
+alt = "Quatro etapas: publicar a v2, avisar, trocar o padrão em junho e remover a v1 em setembro"
+spec = '''{"type":"chevrons","title":"","represents":"troca de versão","steps":[{"label":"Publicar v2","sub":"convive com v1"},{"label":"Avisar","sub":"quem usa"},{"label":"Trocar","sub":"30 de junho"},{"label":"Remover v1","sub":"30 de setembro"}]}'''

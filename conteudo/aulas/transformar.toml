@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Escolher a ferramenta de transformação é uma conta com pesos combinados antes das notas. Diferença pequena é empate, e o desempate vem do custo de sair."
+imagine = """
+Uma cooperativa de entregas precisa escolher um veículo. A bicicleta entra em qualquer rua, a van leva mais carga, o caminhão refrigerado só compensa em rota longa.
+
+Se cada pessoa defender o seu preferido, a reunião não termina. Se a cooperativa disser antes o que importa e quanto importa, a conversa muda: do gosto para a rota de amanhã.
+"""
+
+[preveja]
+codigo = '''
+pesos = {"governo": 40, "fluxo": 20, "custo_ci": 15, "saida": 25}
+notas = {
+    "dbt": {"governo": 5, "fluxo": 2, "custo_ci": 4, "saida": 4},
+    "SQLMesh": {"governo": 3, "fluxo": 2, "custo_ci": 5, "saida": 4},
+    "declarativo": {"governo": 4, "fluxo": 5, "custo_ci": 3, "saida": 2},
+}
+resultado = {}
+for nome, nota in notas.items():
+    resultado[nome] = sum(peso * nota[criterio] for criterio, peso in pesos.items())
+for nome, total in sorted(resultado.items(), key=lambda par: -par[1]):
+    print(f"{nome}: {total / 5:.0f}%")
+'''
+pergunta = "Os pesos somam 100 e as notas vão até 5. Quem fica na frente, e a diferença para o segundo é maior ou menor que 10 pontos?"
+resposta = "O dbt fica com 80%, o pipeline declarativo com 71% e o SQLMesh com 67%. São 9 pontos entre o primeiro e o segundo. As notas são inventadas para uma empresa fictícia: não são uma medição das ferramentas."
+
+[rodar]
+intro = "Veja `resultado` encher a cada volta. Depois pergunte qual nota, se mudasse em um ponto, viraria o jogo."
+
+[[linhas]]
+n = 1
+faz = "Define os pesos, que somam 100."
+porque = "Eles são combinados antes de alguém ver as notas. Senão, viram desculpa para o preferido."
+[[linhas]]
+n = 2
+faz = "Abre as notas por ferramenta."
+porque = "Cada nota deveria ter uma prova escrita: um teste, uma página, um preço."
+[[linhas]]
+n = 3
+faz = "Dá as notas do dbt."
+porque = "Ele tem contratos, versões e grupos; fluxo contínuo não é o seu forte."
+[[linhas]]
+n = 4
+faz = "Dá as notas do SQLMesh."
+porque = "Ele promove para produção trocando a referência de tabelas já calculadas, sem recalcular."
+[[linhas]]
+n = 5
+faz = "Dá as notas do pipeline declarativo."
+porque = "No Databricks, ele trata lote e fluxo juntos. O preço é a dependência das extensões da plataforma."
+[[linhas]]
+n = 7
+faz = "Cria o dicionário de totais."
+porque = "Começa vazio."
+[[linhas]]
+n = 8
+faz = "Percorre as ferramentas."
+porque = "A mesma conta vale para todas."
+[[linhas]]
+n = 9
+faz = "Multiplica cada nota pelo peso e soma."
+porque = "O máximo possível é 100 × 5 = 500."
+[[linhas]]
+n = 10
+faz = "Percorre os totais do maior para o menor."
+porque = "O sinal de menos inverte a ordem."
+[[linhas]]
+n = 11
+faz = "Mostra o total em porcentagem."
+porque = "Dividir por 5 leva 500 a 100."
+
+[arquitetura]
+decisao = "A cooperativa escolheu o dbt na distribuição aberta para os modelos de negócio. O trabalho é em lote, com oito pessoas que já sabem SQL, e o que mais pesa é contrato entre equipes. O preço é ficar sem um bom caminho para fluxo contínuo e montar o CI por conta própria."
+validade = """
+Reveja se o fluxo contínuo passar de um caso isolado para a maior parte das cargas.
+
+Reveja a cada mudança de licença ou de plano. As regras desta aula foram lidas em 26 de dezembro de 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "dbt aberto (v1 ou dbt OSS)"
+ganha = "Contratos, versões e grupos, com licença Apache 2.0."
+custa = "Agendamento, CI e catálogo ficam por conta da equipe."
+motivo = "Escolhida: atende ao maior peso, e o SQL sai junto na mudança."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Plataforma dbt"
+ganha = "CI, agenda e camada semântica prontos."
+custa = "Assinatura e termos próprios; alguns recursos pedem plano Enterprise."
+motivo = "Recusada por ora: o time já tem agendador e CI."
+[[arquitetura.opcoes]]
+nome = "SQLMesh"
+ganha = "Promove sem recalcular e mostra o impacto antes."
+custa = "A equipe não conhece, e o modelo de contratos é outro."
+motivo = "Recusada: o custo do CI ainda é baixo. Seria a primeira a rever."
+[[arquitetura.opcoes]]
+nome = "Pipeline declarativo"
+ganha = "Lote e fluxo juntos, com regras de qualidade no caminho."
+custa = "Prende mais à plataforma onde roda."
+motivo = "Recusada: quase não há fluxo contínuo hoje."
+
+[quebre]
+intro = "**A decisão errada.** A reunião terminou, e alguém ajustou os pesos depois de ver as notas, para o resultado \"fazer sentido\"."
+codigo = '''
+notas = {"dbt": (5, 2, 4, 4), "declarativo": (4, 5, 3, 2)}
+pesos = (25, 45, 15, 15)
+for nome, nota in notas.items():
+    print(nome, sum(p * n for p, n in zip(pesos, nota)) / 5)
+'''
+ler = "O programa roda, e o vencedor mudou: 67 contra 80. Nenhuma ferramenta melhorou de um dia para o outro. O peso do fluxo passou de 20 para 45 sem que o trabalho tivesse mudado."
+conserto = '''
+notas = {"dbt": (5, 2, 4, 4), "declarativo": (4, 5, 3, 2)}
+pesos = (40, 20, 15, 25)
+combinado_em = "2026-11-03"
+notas_em = "2026-11-10"
+assert combinado_em < notas_em, "pesos vieram depois das notas"
+for nome, nota in notas.items():
+    print(nome, sum(p * n for p, n in zip(pesos, nota)) / 5)
+'''
+porque = "Registre a data dos pesos e a das notas. Se o trabalho mudou de verdade, refaça os pesos com um motivo escrito e dê as notas de novo."
+
+[agora]
+pedido = "Teste a firmeza da decisão. Para cada critério, tire um ponto da nota do dbt e veja se ele continua na frente do declarativo, que tem 71%."
+dica = "Um ponto em um critério vale o peso dividido por 5."
+solucao = '''
+pesos = {"governo": 40, "fluxo": 20, "custo_ci": 15, "saida": 25}
+for criterio, peso in pesos.items():
+    novo = 80 - peso / 5
+    print(f"{criterio}: {novo:.0f}%", "segue na frente" if novo > 71 else "perde")
+'''
+explica = "Nenhum ponto sozinho vira o resultado, mas dois erros juntos podem virar: 8 e 5 somam 13, mais que os 9 de folga. Por isso o maior peso merece um teste real, com um modelo de vocês nas duas ferramentas."
+
+[lembrar]
+resumo = "Pesos antes das notas, prova para cada nota e um plano de saída antes de assinar."
+[[lembrar.perguntas]]
+p = "Dizer \"é open source\" encerra a conversa sobre licença do dbt?"
+r = "Não. Em dezembro de 2026, o dbt v1 e o dbt OSS são Apache 2.0. O dbt v2 é gratuito, mas proprietário, e a plataforma dbt tem termos próprios."
+[[lembrar.perguntas]]
+p = "Dá para usar duas ferramentas?"
+r = "Dá: por exemplo, declarativo na entrada contínua e dbt nos modelos de negócio. Você ganha encaixe e paga com duas formas de testar, publicar e contratar."
+[[lembrar.perguntas]]
+p = "O que o SQLMesh faz de diferente ao publicar?"
+r = "Ele calcula a versão nova em um ambiente à parte e promove trocando a referência, sem repetir a conta."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: licenças (em inglês)"
+url = "https://docs.getdbt.com/docs/dbt-licensing"
+apoia = "O que é Apache 2.0, o que é proprietário e o que é produto hospedado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLMesh: visão geral (em inglês)"
+url = "https://sqlmesh.readthedocs.io/en/stable/concepts/overview/"
+apoia = "Planos, ambientes virtuais, testes e auditorias."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: pipelines declarativos (em inglês)"
+url = "https://docs.databricks.com/aws/en/ldp/"
+apoia = "Lote e fluxo em SQL e Python, sobre o Apache Spark Declarative Pipelines."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vassiliadis (2009), A survey of extract–transform–load technology"
+url = "https://doi.org/10.4018/jdwm.2009070101"
+apoia = "Revisão dos problemas de cada etapa do ETL, que continuam ao trocar de ferramenta. A última parte é leitura desta aula. DOI 10.4018/jdwm.2009070101."
+
+[[visuais]]
+id = "total"
+secao = "linhas"
+titulo = "O dbt fica na frente, com folga pequena"
+como = "Barras. A altura é o total em porcentagem, com notas inventadas para a aula."
+alt = "Barras: dbt 80, declarativo 71, SQLMesh 67"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"total em porcentagem","x":["dbt","Declarativo","SQLMesh"],"series":[{"name":"Total","values":[80,71,67]}]}'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "O mesmo SELECT, três embalagens"
+como = "Painel de código. A regra de negócio é a mesma; muda o que fica em volta. Conferido na documentação do dbt 2.0, do SQLMesh e do Databricks em dezembro de 2026."
+alt = "O mesmo modelo de total escrito em dbt com ref, em SQLMesh com bloco MODEL e em SQL declarativo com MATERIALIZED VIEW"
+svg = '''
+<svg viewBox="0 0 400 390" font-family="system-ui"><rect width="400" height="390" fill="#0f1419"/><rect x="8" y="12" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dbt</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(materialized='table') }}</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select sum(peso) as total</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('entrega') }}</text><rect x="8" y="131" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 160H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="151" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">SQLMesh</text><text x="20" y="181" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">MODEL (name rota.total, kind FULL);</text><text x="20" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT sum(peso) AS total</text><text x="20" y="223" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM rota.entrega</text><rect x="8" y="250" width="384" height="130" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 279H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="270" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Declarativo (Databricks)</text><text x="20" y="300" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE OR REFRESH MATERIALIZED VIEW</text><text x="38" y="321" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">total AS</text><text x="20" y="342" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT sum(peso) AS total</text><text x="20" y="363" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM entrega</text></svg>
+'''
+
+[[visuais]]
+id = "rota"
+secao = "imagine"
+titulo = "A rota escolhe o veículo"
+como = "Ilustração. Cada veículo combina com um tipo de caminho."
+alt = "Bicicleta em rua estreita, van na avenida e caminhão na estrada"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M10 66H390" stroke="#55657a" stroke-width="8"/><path d="M10 66H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><path d="M10 134H390" stroke="#55657a" stroke-width="14"/><path d="M10 134H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><path d="M10 204H390" stroke="#55657a" stroke-width="20"/><path d="M10 204H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;70 0;0 0" dur="9s" repeatCount="indefinite"/><circle cx="40" cy="48" r="13" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="80" cy="48" r="13" fill="none" stroke="#34d399" stroke-width="4"/><path d="M40 48l14-22h18l8 22M54 26l8 22h-22M72 26l4-8h8" fill="none" stroke="#34d399" stroke-width="4"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;55 0;0 0" dur="7s" repeatCount="indefinite"/><path d="M26 88h64l18 18v20H26z" fill="#6aaeff"/><path d="M84 94h8l10 12H84z" fill="#10202a"/><circle cx="46" cy="126" r="8" fill="#e6edf3"/><circle cx="92" cy="126" r="8" fill="#e6edf3"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="8s" repeatCount="indefinite"/><rect x="20" y="152" width="92" height="40" fill="#c084fc"/><path d="M116 164h22l10 14v14h-32z" fill="#f472b6"/><circle cx="42" cy="194" r="8" fill="#e6edf3"/><circle cx="92" cy="194" r="8" fill="#e6edf3"/><circle cx="132" cy="194" r="8" fill="#e6edf3"/></g><text x="384" y="44" font-size="16" fill="#e6edf3" text-anchor="end">rua estreita</text><text x="384" y="112" font-size="16" fill="#e6edf3" text-anchor="end">avenida</text><text x="384" y="180" font-size="16" fill="#e6edf3" text-anchor="end">estrada longa</text></svg>
+'''

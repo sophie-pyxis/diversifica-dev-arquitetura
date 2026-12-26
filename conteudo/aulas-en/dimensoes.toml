@@ -1,0 +1,167 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "\"Is the data good?\" is too broad a question. Split it into six smaller ones, each with a sum: completeness, uniqueness, validity, consistency, accuracy and timeliness."
+imagine = """
+At the market, Célia receives a crate of mangoes. She counts whether they all came. She looks for repeated labels. She checks that everything in there is a mango, not a lemon. She compares the weight with the invoice. She cuts one open to taste it. And she asks when they were picked.
+
+Each test catches a problem the others do not. A full crate may still be unripe.
+"""
+preparo = '''
+CREATE TABLE readers (id INTEGER, email TEXT, age INTEGER, borrowed DATE, returned DATE);
+INSERT INTO readers VALUES
+  (1, 'ana@ex.org', 34, '2026-03-01', '2026-03-05'),
+  (2, 'davi@ex.org', 250, '2026-03-01', '2026-03-04'),
+  (3, NULL, 19, '2026-03-02', '2026-03-06'),
+  (4, NULL, 61, '2026-03-02', '2026-03-07'),
+  (5, 'iara@ex.org', 45, '2026-03-03', '2026-03-02'),
+  (6, 'noa@ex.org', 28, '2026-03-03', '2026-03-08'),
+  (7, 'rui@ex.org', 52, '2026-03-04', '2026-03-08'),
+  (8, 'zilda@ex.org', 70, '2026-03-04', '2026-03-09'),
+  (9, 'caio@ex.org', 12, '2026-03-05', '2026-03-09'),
+  (9, 'caio@ex.org', 12, '2026-03-05', '2026-03-09');
+CREATE TABLE sample (id INTEGER, confirmed_age INTEGER);
+INSERT INTO sample VALUES (1, 34), (6, 28), (7, 25), (8, 70);
+'''
+
+[preveja]
+intro = "These are ten rows about library readers. The `sample` table has four ages confirmed by telephone. Open the starting data before you answer."
+codigo = '''
+SELECT 100 * count(email) / count(*) AS completeness,
+       100 * count(DISTINCT id) / count(*) AS uniqueness,
+       100 * count(*) FILTER (WHERE age BETWEEN 0 AND 120) / count(age) AS validity,
+       100 * count(*) FILTER (WHERE returned >= borrowed) / count(*) AS consistency,
+       date_diff('day', max(returned), DATE '2026-03-10') AS days_old
+FROM readers;
+SELECT 100 * count(*) FILTER (WHERE age = confirmed_age) / count(*) AS accuracy
+FROM sample JOIN readers USING (id);
+'''
+pergunta = "The age 52 for person 7 is within the range 0 to 120. Does that mean it is right?"
+resposta = "No. Validity counts 52 as acceptable, but the person confirmed 25. Someone swapped the digits. That is why validity is 90 and accuracy, measured on the sample alone, is 75."
+
+[rodar]
+intro = "Read each column as a separate question. Look in the data for the row that brought each number down."
+
+[[linhas]]
+n = 1
+faz = "Counts filled-in emails over the total."
+porque = "**Completeness**: is what you need there? `count(email)` ignores `NULL`."
+[[linhas]]
+n = 2
+faz = "Counts different identifiers over the total."
+porque = "**Uniqueness**: does each person appear once? Number 9 appears twice."
+[[linhas]]
+n = 3
+faz = "Counts ages within a possible range."
+porque = "**Validity**: does the value follow the rule? 250 does not."
+[[linhas]]
+n = 4
+faz = "Counts returns made after the loan."
+porque = "**Consistency**: do the values agree with each other? Person 5 returned before borrowing."
+[[linhas]]
+n = 5
+faz = "Measures the days since the newest data."
+porque = "**Timeliness**: does the data arrive in time for its use? Today's date is fixed so that the lesson repeats the result."
+[[linhas]]
+n = 6
+faz = "Reads the readers table."
+porque = "Five measures come from a single read."
+[[linhas]]
+n = 7
+faz = "Compares with the confirmed value."
+porque = "**Accuracy**: does the value match reality? It can only be measured against an outside source."
+[[linhas]]
+n = 8
+faz = "Joins the sample to the table by `id`."
+porque = "Checking everything would be expensive. Four cases give a hint, not a certainty."
+
+[quebre]
+intro = "To \"simplify\" the dashboard, someone averaged the dimensions and approved anything above 80."
+codigo = '''
+WITH measures(dimension, score) AS (
+  VALUES ('completeness', 80), ('uniqueness', 90), ('validity', 90), ('consistency', 90), ('accuracy', 75)
+)
+SELECT avg(score) AS average, avg(score) > 80 AS approved FROM measures;
+'''
+ler = """
+An average of 85, and approved. The average hid that one reader is repeated, and a repeated key duplicates values in every join.
+
+The 90 for uniqueness and the 90 for validity do not weigh the same for whoever uses the data.
+"""
+conserto = '''
+WITH measures(dimension, score, minimum) AS (
+  VALUES ('completeness', 80, 70), ('uniqueness', 90, 100), ('validity', 90, 85),
+         ('consistency', 90, 90), ('accuracy', 75, 70)
+)
+SELECT dimension, score, minimum, score >= minimum AS approved FROM measures ORDER BY approved, dimension;
+'''
+porque = "Each dimension has its own minimum, chosen by the use. The minimums here are made up. A key calls for 100; an optional email can stay at 70."
+
+[agora]
+pedido = "A percentage does not tell you what to fix. List the rows with a problem and the name of the dimension that failed, leaving accuracy out."
+dica = "Write one query per rule, returning whoever breaks it, and combine them with `UNION ALL`."
+solucao = '''
+SELECT 'completeness' AS dimension, id FROM readers WHERE email IS NULL
+UNION ALL
+SELECT 'uniqueness', id FROM readers GROUP BY id HAVING count(*) > 1
+UNION ALL
+SELECT 'validity', id FROM readers WHERE age NOT BETWEEN 0 AND 120
+UNION ALL
+SELECT 'consistency', id FROM readers WHERE returned < borrowed
+ORDER BY dimension, id;
+'''
+explica = "Each rule became a query that returns whoever failed; zero rows means a pass. That is how several data testing tools work, as you will see in this block."
+
+[lembrar]
+resumo = "Six questions, six measures, and a minimum for each use."
+[[lembrar.perguntas]]
+p = "A column is 100% filled in. What does that not prove?"
+r = "That the values follow the rule, agree with each other or match reality. It may be full of \"not provided\"."
+[[lembrar.perguntas]]
+p = "What is the difference between valid and accurate?"
+r = "Valid follows the format and the range. Accurate matches the real world. A postcode may exist and not be that person's."
+[[lembrar.perguntas]]
+p = "Who chooses the minimum for each dimension?"
+r = "Whoever uses the data, together with whoever produces it, according to the consequence of an error."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Wang and Strong (1996), Beyond Accuracy: What Data Quality Means to Data Consumers"
+url = "https://doi.org/10.1080/07421222.1996.11518099"
+apoia = "For consumers, quality goes beyond accuracy and depends on the task. DOI 10.1080/07421222.1996.11518099."
+[[fontes]]
+tipo = "cientifica"
+texto = "Pipino, Lee and Wang (2002), Data quality assessment"
+url = "https://doi.org/10.1145/505248.506010"
+apoia = "Principles for creating quality measures that work in practice. DOI 10.1145/505248.506010."
+[[fontes]]
+tipo = "oficial"
+texto = "UK Government: Meet the data quality dimensions"
+url = "https://www.gov.uk/government/news/meet-the-data-quality-dimensions"
+apoia = "The six dimensions used in the lesson, as defined by DAMA UK."
+
+[[visuais]]
+id = "feira"
+secao = "imagine"
+titulo = "Six tests for one crate of mangoes"
+como = "Illustration. Each label around the crate is a different question about the same delivery."
+alt = "A crate of mangoes in the centre with six labels: all here, no repeats, all mangoes, weight matches, tasted and picked when"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#f59e0b"><ellipse cx="164" cy="112" rx="22" ry="17"/><ellipse cx="200" cy="106" rx="22" ry="17"/><ellipse cx="236" cy="112" rx="22" ry="17"/></g><g fill="#fde68a"><ellipse cx="158" cy="106" rx="8" ry="5"/><ellipse cx="194" cy="100" rx="8" ry="5"/><ellipse cx="230" cy="106" rx="8" ry="5"/></g><path d="M134 116h132v62H134z" fill="#a3703f"/><path d="M134 136h132M134 157h132M160 116v62M240 116v62" stroke="#6b4423" stroke-width="3"/><g stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"><path d="M108 54l42 56M200 54v32M292 54l-42 56M108 216l42-36M200 216v-34M292 216l-42-36"/></g><g stroke-width="2.500" fill="#0f1419"><rect x="10" y="22" width="118" height="34" rx="8" stroke="#6aaeff"/><rect x="140" y="22" width="120" height="34" rx="8" stroke="#facc15"/><rect x="272" y="22" width="118" height="34" rx="8" stroke="#34d399"/><rect x="10" y="214" width="118" height="34" rx="8" stroke="#c084fc"/><rect x="140" y="214" width="120" height="34" rx="8" stroke="#f472b6"/><rect x="272" y="214" width="118" height="34" rx="8" stroke="#fb8b8b"/></g><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="69" y="44">all here?</text><text x="200" y="44">no repeats?</text><text x="331" y="44">all mangoes?</text><text x="69" y="236">weight OK?</text><text x="200" y="236">tasted one?</text><text x="331" y="236">picked when?</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200 54v32"/></circle></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "Each dimension tells another part of the story"
+como = "Bars. Percentage for each dimension in the lesson. Accuracy comes from a sample of four people."
+alt = "Five bars: completeness 80, uniqueness 90, validity 90, consistency 90 and accuracy 75"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"score by dimension","x":["Complete","Unique","Valid","Consistent","Accurate"],"series":[{"name":"%","values":[80,90,90,90,75]}]}'''
+[[visuais]]
+id = "alvos"
+secao = "lembrar"
+titulo = "52 is valid, but it is not accurate"
+como = "Age ruler. The green band is what the rule accepts. The star is the confirmed value: 52 is inside the band and far from the star."
+alt = "Age ruler from 0 to 120: 250 is outside; 52 is inside, but the confirmed value is 25"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><rect x="30" y="86" width="204" height="26" rx="4" fill="#123a2e" stroke="#34d399" stroke-width="3"/><path d="M234 99h150" stroke="#475569" stroke-width="3" stroke-dasharray="6 6"/><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="32" y="134">0</text><text x="234" y="134">120</text></g><text x="132" y="164" font-size="15" fill="#34d399" text-anchor="middle">valid range</text><path d="M72 74l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#facc15" transform="translate(0 6)"/><text x="72" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">25 real</text><circle cx="118" cy="99" r="9" fill="#6aaeff"/><text x="162" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="#6aaeff">52 stored</text><path d="M118 88l22-20" stroke="#6aaeff" stroke-width="2"/><circle cx="352" cy="99" r="9" fill="#fb8b8b"/><text x="336" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="#fb8b8b">250 invalid</text><circle class="pulso" r="4" fill="#fff"><animateMotion dur="2.4s" repeatCount="indefinite" path="M118 99H78"/></circle></svg>
+'''

@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um sensor espera um acontecimento, como a chegada de um arquivo. A escolha importante é o que ele ocupa enquanto espera."
+imagine = """
+Em uma lanchonete cheia, cada mesa é preciosa. Se a pessoa que espera o pedido senta à mesa sem comer, quem já está com o prato na mão fica de pé.
+
+Muitas lanchonetes entregam um aparelho que vibra. A pessoa sai, a mesa fica livre, e ela volta quando o aparelho toca. O sensor comum segura a mesa. O **operador adiável** leva o aparelho.
+"""
+
+[preveja]
+codigo = '''
+def comeco(modo, vagas=2, chegada=3):
+    for minuto in range(10):
+        esperando = 2 if minuto < chegada else 0
+        ocupadas = esperando if modo == "poke" else 0
+        if ocupadas < vagas:
+            return minuto
+
+for modo in ["poke", "deferrable"]:
+    print(f"{modo}: o relatório começa no minuto {comeco(modo)}")
+'''
+pergunta = "Há 2 vagas. Dois sensores esperam arquivos que chegam no minuto 3, e um relatório já está pronto para rodar. Em qual minuto ele começa em cada modo?"
+resposta = "No modo `poke`, só no minuto 3: os dois sensores seguraram as vagas sem fazer nada. No modo adiável, no minuto 0, porque a espera não ocupa vaga."
+
+[rodar]
+intro = "O relatório nunca esperou o arquivo. Esperou uma vaga. É uma simulação em minutos inteiros. Ela não mostra o modo `reschedule` nem o processo que vigia as esperas."
+
+[[linhas]]
+n = 1
+faz = "Define a função, com 2 vagas e arquivo no minuto 3."
+porque = "Os valores padrão deixam comparar só o modo."
+[[linhas]]
+n = 2
+faz = "Percorre os minutos de 0 a 9."
+porque = "É o relógio da simulação."
+[[linhas]]
+n = 3
+faz = "Conta quantos sensores ainda esperam."
+porque = "Quando o arquivo chega, os dois terminam."
+[[linhas]]
+n = 4
+faz = "Diz quantas vagas a espera ocupa."
+porque = "`poke` quer dizer cutucar: o sensor fica na vaga e verifica de tempos em tempos."
+[[linhas]]
+n = 5
+faz = "Pergunta se sobrou vaga."
+porque = "O relatório precisa de uma."
+[[linhas]]
+n = 6
+faz = "Devolve o minuto em que o relatório começa."
+porque = "`return` encerra a função na primeira vaga livre."
+[[linhas]]
+n = 8
+faz = "Percorre os dois modos."
+porque = "Tudo o mais é igual entre eles."
+[[linhas]]
+n = 9
+faz = "Mostra o começo em cada modo."
+porque = "A diferença de 3 minutos aqui seriam 3 horas com um arquivo atrasado de verdade."
+
+[arquitetura]
+decisao = "A lanchonete passou os 50 sensores de arquivo para o modo adiável. Eles ocupavam 50 das 128 vagas do pool padrão, 39%, sem trabalhar. O preço é manter dois processos `triggerer` no ar e vigiar mais uma peça."
+validade = """
+Reveja se a origem passar a avisar que o arquivo chegou. Com aviso, o DAG pode ser agendado pelo dado, e o sensor some.
+
+Reveja se as esperas caírem para poucos segundos.
+"""
+[[arquitetura.opcoes]]
+nome = "Sensor adiável"
+ganha = "Nenhuma vaga de trabalho presa na espera."
+custa = "Um processo a mais, e o operador precisa ter suporte."
+motivo = "Escolhida: devolve 39% das vagas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sensor em reschedule"
+ganha = "Solta a vaga entre as verificações, sem processo novo."
+custa = "Cada verificação passa de novo pelo agendador."
+motivo = "Recusada: com 50 sensores por minuto, o agendador faria trabalho à toa. Serve se não houver triggerer."
+[[arquitetura.opcoes]]
+nome = "Mais vagas"
+ganha = "Nenhuma mudança no código."
+custa = "Máquinas pagas para esperar."
+motivo = "Recusada: aumenta a conta e esconde o problema."
+
+[quebre]
+intro = "Agora há uma vaga só. O sensor espera a limpeza terminar, e a limpeza precisa da vaga que o sensor ocupa."
+codigo = '''
+vagas = 1
+sensor_ocupa = 1
+limpou = False
+for minuto in range(60):
+    if vagas - sensor_ocupa > 0:
+        limpou = True
+if not limpou:
+    raise TimeoutError("o sensor esperou 60 minutos")
+print("ok")
+'''
+ler = "O erro diz que o tempo acabou, e parece culpa da limpeza. Mas ela nunca começou. Olhe o que ocupava a vaga: o próprio sensor. Um esperava o outro, e só o tempo limite desfez o nó."
+conserto = '''
+vagas = 1
+sensor_ocupa = 0
+limpou = False
+for minuto in range(60):
+    if vagas - sensor_ocupa > 0:
+        limpou = True
+if not limpou:
+    raise TimeoutError("o sensor esperou 60 minutos")
+print("ok")
+'''
+porque = "O sensor adiável não ocupa vaga, então a limpeza roda. Outra saída é um pool só para sensores. Em qualquer caso, defina um `timeout`: sem um limite curto, o nó fica escondido por dias."
+
+[agora]
+pedido = "Chegaram 1.500 arquivos. Cada arquivo leva 3 minutos, e 40 tarefas rodam por vez. O Airflow aceita, por padrão, até 1.024 cópias por lista. Junte os arquivos em lotes de 2 e calcule quantas tarefas são criadas e quanto tempo levam."
+dica = "Use `math.ceil`, que arredonda para cima. Um lote de 2 arquivos leva 6 minutos."
+solucao = '''
+import math
+
+arquivos = 1500
+lotes = math.ceil(arquivos / 2)
+ondas = math.ceil(lotes / 40)
+print("Cabe na lista?", lotes <= 1024)
+print(f"{lotes} tarefas, {ondas} ondas, {ondas * 6} minutos")
+'''
+explica = "São 750 tarefas em 19 ondas: 114 minutos. O teto de 40 protege o banco que recebe os dados. No Airflow ele se chama `max_active_tis_per_dag`. Aumentar o limite de 1.024 também é possível, mas pesa no agendador."
+
+[lembrar]
+resumo = "Quem só espera não deve segurar uma vaga de trabalho."
+[[lembrar.perguntas]]
+p = "Qual a diferença entre `poke` e `reschedule`?"
+r = "No `poke`, a vaga fica presa o tempo todo. No `reschedule`, só durante cada verificação, e entre elas a vaga fica livre."
+[[lembrar.perguntas]]
+p = "O que o modo adiável exige?"
+r = "Pelo menos um processo `triggerer` rodando e um operador que saiba se suspender. O `triggerer` cuida de até 1.000 esperas por padrão."
+[[lembrar.perguntas]]
+p = "Quando `poke` ainda serve?"
+r = "Quando a espera é de segundos e a verificação é constante. Aí soltar e pegar a vaga de novo custa mais."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: sensores (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html"
+apoia = "Os modos `poke` e `reschedule` e quando usar cada um."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: operadores adiáveis (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html"
+apoia = "Como a espera sai do trabalhador e vai para o triggerer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: tarefas mapeadas (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html"
+apoia = "Criar uma tarefa por item e limitar quantas rodam juntas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Welsh, Culler e Brewer (2001), SEDA: an architecture for well-conditioned, scalable internet services"
+url = "https://doi.org/10.1145/502034.502057"
+apoia = "Serviços movidos por eventos e filas, para que o excesso de pedidos não esgote os recursos. DOI 10.1145/502034.502057."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "Esperar em pé com o aparelho deixa a mesa para quem come"
+como = "Ilustração. Em cima, a espera ocupa as mesas. Embaixo, o aparelho avisa e as mesas ficam livres."
+alt = "Duas cenas: mesas ocupadas por pessoas esperando, e mesas livres com pessoas ao lado segurando aparelhos que vibram"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><ellipse cx="190" cy="74" rx="42" ry="14" fill="#8a5a35"/><path d="M190 74v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="190" cy="194" rx="42" ry="14" fill="#8a5a35"/><path d="M190 194v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="300" cy="74" rx="42" ry="14" fill="#8a5a35"/><path d="M300 74v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="300" cy="194" rx="42" ry="14" fill="#8a5a35"/><path d="M300 194v26" stroke="#8a5a35" stroke-width="7"/><circle cx="190" cy="34" r="12" fill="#8d5a3b"/><path d="M172 62v-4a18 13 0 0 1 36 0v4z" fill="#fb8b8b"/><text x="216" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">z</text><circle cx="300" cy="34" r="12" fill="#e0a978"/><path d="M282 62v-4a18 13 0 0 1 36 0v4z" fill="#fb8b8b"/><text x="326" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">z</text><circle cx="34" cy="164" r="12" fill="#8d5a3b"/><path d="M18 206v-14a16 14 0 0 1 32 0v14z" fill="#6aaeff"/><rect x="27" y="186" width="14" height="18" rx="3" fill="#facc15"/><circle cx="82" cy="164" r="12" fill="#e0a978"/><path d="M66 206v-14a16 14 0 0 1 32 0v14z" fill="#6aaeff"/><rect x="75" y="186" width="14" height="18" rx="3" fill="#facc15"/><g class="move" fill="none" stroke="#facc15" stroke-width="2.5"><path d="M20 182q-6 12 0 24M96 182q6 12 0 24"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/></path></g><g><path d="M174 186h32l-4 8h-24z" fill="#e6edf3"/><circle cx="190" cy="184" r="8" fill="#34d399"/></g><path d="M10 120H390" stroke="#3b4a5e" stroke-width="2"/><text x="12" y="40" font-size="18" fill="#fb8b8b" text-anchor="start" font-weight="700">poke</text><text x="12" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">mesas presas</text><text x="12" y="142" font-size="18" fill="#34d399" text-anchor="start" font-weight="700">adiável</text><text x="300" y="164" font-size="16" fill="#34d399" text-anchor="middle">livre</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "A espera muda de lugar, e a vaga fica livre"
+como = "Sequência. Leia de cima para baixo. O triggerer é o processo que vigia as esperas."
+alt = "Sequência: o trabalhador passa a espera ao triggerer, fica livre, e recebe o aviso quando o arquivo chega"
+spec = '''{"type":"sequence","title":"","represents":"uma espera adiável","width":560,"tipos":{"app":"Vaga","platform":"Vigia"},"participants":[{"id":"a","label":"Trabalhador","kind":"app"},{"id":"b","label":"Triggerer","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"espere este arquivo","kind":"sync"},{"from":"b","to":"a","label":"o arquivo chegou","kind":"return"}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No Airflow, uma opção muda o que a espera ocupa"
+como = "Painel de código. `deferrable=True` passa a espera ao triggerer; `timeout` está em segundos. Conferido na documentação do Airflow 3.4.1."
+alt = "Código com FileSensor, caminho do arquivo, deferrable igual a True e timeout de uma hora"
+svg = '''
+<svg viewBox="0 0 400 257" font-family="system-ui"><rect width="400" height="257" fill="#0f1419"/><rect x="8" y="12" width="384" height="235" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/pedidos.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.providers.standard \</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">.sensors.filesystem import FileSensor</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">chegou = FileSensor(</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">task_id="chegou",</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">filepath="/dados/_SUCCESS",</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">deferrable=True,</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">timeout=60 * 60,</text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">)</text></svg>
+'''

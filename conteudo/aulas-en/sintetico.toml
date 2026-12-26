@@ -1,0 +1,202 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "To test a program, create data made up from rules, without starting from real people. And be careful: calling data synthetic does not make it anonymous."
+imagine = """
+On a first aid course, the class practises on a dummy. Its chest sinks by the right amount and its mouth opens, because that is what the practice needs. It has no name, no address and no family.
+
+Now imagine a dummy made from a mould of a neighbour's face. It is rubber too, but everyone recognises her. The material does not say whose image it is.
+"""
+
+[preveja]
+intro = "The function classifies days of delay in returning books. The test uses made-up people, with the boundary values chosen by hand."
+codigo = '''
+import random
+
+def band(days):
+    if days == 0:
+        return "on time"
+    return "mild" if days <= 30 else "serious"
+
+draw = random.Random(42)
+boundaries = [0, 1, 30, 31]
+delays = boundaries + [draw.randint(0, 90) for _ in range(4)]
+people = [{"id": f"TEST-{n:03}", "delay": delay} for n, delay in enumerate(delays, 1)]
+for person in people[:4]:
+    print(person["id"], person["delay"], band(person["delay"]))
+print("total:", len(people))
+'''
+pergunta = "If there were only the random draw, without the `boundaries` list, would the test be certain to go through the values 30 and 31?"
+resposta = "No. A draw of four numbers may miss both, and boundaries are where the errors of `<` in place of `<=` live. That is why they are put in by hand, and the draw fills in the rest."
+
+[rodar]
+intro = "Look at the `delays` list: the first four are chosen, the other four are drawn and are the same on every run."
+
+[[linhas]]
+n = 1
+faz = "Brings in the random library."
+porque = "It generates variety without copying anyone."
+[[linhas]]
+n = 3
+faz = "Creates the function to be tested."
+porque = "The test data exists to exercise it."
+[[linhas]]
+n = 4
+faz = "Deals with whoever was not late."
+porque = "Zero is a case of its own."
+[[linhas]]
+n = 5
+faz = "Returns \"on time\"."
+porque = "The first boundary is between 0 and 1."
+[[linhas]]
+n = 6
+faz = "Separates mild from serious at 30 days."
+porque = "The second boundary is between 30 and 31."
+[[linhas]]
+n = 8
+faz = "Creates a draw with a fixed seed."
+porque = "The seed makes the test give the same result today and a year from now."
+[[linhas]]
+n = 9
+faz = "Lists the boundary values."
+porque = "They come from the rule, not from the real data."
+[[linhas]]
+n = 10
+faz = "Joins the boundaries with four drawn values."
+porque = "Choice and chance complement each other."
+[[linhas]]
+n = 11
+faz = "Builds the test people."
+porque = "The `TEST-` prefix makes it clear, on any screen, that these are not real people."
+[[linhas]]
+n = 12
+faz = "Goes through the first four."
+porque = "They are the boundaries."
+[[linhas]]
+n = 13
+faz = "Shows the classification."
+porque = "Compare it with the rule: 30 is mild and 31 is serious."
+[[linhas]]
+n = 14
+faz = "Shows how many people were created."
+porque = "For a volume test, change only the quantity."
+
+[arquitetura]
+decisao = "For everyday tests, generate from rules. If a test needs a pattern that exists only in the real data, ask for a privacy assessment first, cut down the fields and control access. The label \"synthetic\" does not replace that assessment."
+validade = "Review it when the program's rule changes, because the boundaries change with it, and when someone proposes generating data from production."
+[[arquitetura.opcoes]]
+nome = "Data generated from rules"
+ganha = "It does not start from any person; it covers boundaries on purpose."
+custa = "It does not bring the oddities nobody imagined."
+motivo = "Chosen for the automated tests."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Synthetic data learned from the real"
+ganha = "It imitates the distributions and combinations of the real data."
+custa = "It may reproduce unusual people; it calls for a risk assessment."
+motivo = "Turned down for this test: the gain does not pay for the risk."
+[[arquitetura.opcoes]]
+nome = "Copy of production with names replaced"
+ganha = "Everything looks real, because it is."
+custa = "It usually remains personal data, now in one more place."
+motivo = "Turned down: it widens who can see it without need."
+
+[quebre]
+intro = "The team replaced the names with codes and called the copy \"anonymous\". Someone has the neighbourhood birthday list. All the people here are made up."
+codigo = '''
+copy = [
+    {"code": "P1", "born": "1990-05-12", "district": "North", "debt": 0},
+    {"code": "P2", "born": "1948-11-03", "district": "Centre", "debt": 870},
+]
+birthdays = [{"name": "Zilda", "born": "1948-11-03", "district": "Centre"}]
+for row in copy:
+    for person in birthdays:
+        if (row["born"], row["district"]) == (person["born"], person["district"]):
+            print(row["code"], "is", person["name"], "and owes", row["debt"])
+'''
+ler = """
+The program reveals a person's debt from a copy with no names. Date of birth and district, together, already pointed to her.
+
+Replacing the name with a code is **pseudonymising**. Whoever has another piece of information can rebuild the link.
+"""
+conserto = '''
+import random
+
+draw = random.Random(7)
+test = [
+    {"code": f"TEST-{n}", "age": draw.choice([0, 17, 18, 60, 120]), "debt": draw.choice([0, 1, 9999])}
+    for n in range(1, 4)
+]
+for row in test:
+    print(row)
+print("fields taken from real people:", 0)
+'''
+porque = "These rows come from a list of values written by hand. No real person went into them, so there is nobody to find again. What protects is the **origin** of the data, not the name you give it."
+
+[agora]
+pedido = "A \"synthetic\" generator draws salaries from a real table. Count how many generated rows are equal to some real person, paying attention to the person with the unusual salary."
+dica = "Keep the real people in a set of tuples and check whether each generated row is in it."
+solucao = '''
+import random
+
+real = [("nursing", 34, 5200), ("reception", 51, 2900), ("director", 58, 41000), ("kitchen", 29, 2700)]
+draw = random.Random(3)
+generated = [draw.choice(real) for _ in range(6)]
+copied = [row for row in generated if row in set(real)]
+print(f"{len(copied)} of {len(generated)} rows repeat a real person")
+print("the director appears:", ("director", 58, 41000) in generated)
+'''
+explica = "This generator is bad on purpose: it draws whole people. Better generators mix and learn patterns, and even so they may give away whoever is unusual. Zero exact copies does not prove anonymity either: an almost identical row may be enough to recognise someone."
+
+[lembrar]
+resumo = "Generate from rules, force the boundaries and ask where the data came from."
+[[lembrar.perguntas]]
+p = "Is synthetic data always anonymous?"
+r = "No. If it was generated from real people, it may reveal information about them. Each case has to be assessed."
+[[lembrar.perguntas]]
+p = "I masked the ID number and the name. Can I treat it as anonymised under the LGPD, Brazil's data protection law?"
+r = "Not on that basis. The law treats data as anonymised when it cannot be reversed with reasonable effort, taking into account cost, time and technology."
+[[lembrar.perguntas]]
+p = "Why fix the seed?"
+r = "So that the test repeats. If it fails today, you can see the same failure tomorrow, with the same data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Stadler, Oprisanu and Troncoso (2020), Synthetic Data -- Anonymisation Groundhog Day"
+url = "https://doi.org/10.48550/arxiv.2011.07018"
+apoia = "Synthetic data from generative models either does not prevent inference attacks or loses its usefulness. DOI 10.48550/arxiv.2011.07018."
+[[fontes]]
+tipo = "norma"
+texto = "Lei 13.709/2018 (LGPD, Brazil's data protection law), original text in Portuguese"
+url = "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-publicacaooriginal-156212-pl.html"
+apoia = "Article 5, item III, defines anonymised data; article 6, item III, limits processing to the minimum necessary; article 12 deals with reversal by reasonable effort."
+[[fontes]]
+tipo = "cientifica"
+texto = "Jordon and others (2022), Synthetic Data -- what, why and how?"
+url = "https://doi.org/10.48550/arxiv.2205.03257"
+apoia = "An overview of synthetic data, with a focus on privacy, for people who are not specialists. DOI 10.48550/arxiv.2205.03257."
+
+[[visuais]]
+id = "boneco"
+secao = "imagine"
+titulo = "The mould matters more than the rubber"
+como = "Illustration. On the left, a dummy designed from measurements. On the right, one made from someone's face. Both are rubber."
+alt = "Two practice dummies: one with no features next to a ruler, the other with glasses, hair and a mole like those of a woman behind it"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M186 20v214" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g><path d="M46 206q0-54 46-54t46 54z" fill="#6aaeff"/><circle cx="92" cy="110" r="34" fill="#d6b89a"/><path d="M80 124h24" stroke="#8a6d53" stroke-width="4"/><circle cx="92" cy="182" r="10" fill="none" stroke="#fff" stroke-width="3"/><rect x="22" y="74" width="16" height="132" fill="#facc15"/><path d="M22 90h8M22 106h8M22 122h8M22 138h8M22 154h8M22 170h8M22 186h8" stroke="#14181d" stroke-width="2"/></g><g><g opacity=".55"><path d="M294 206q0-48 44-48t44 48z" fill="#c084fc"/><circle cx="338" cy="112" r="30" fill="#a5673f"/><path d="M306 112q-4-42 32-42t32 42q-8-22-32-22t-32 22z" fill="#1d1410"/><circle cx="326" cy="114" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="350" cy="114" r="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M334 114h8" stroke="#fff" stroke-width="3"/><circle cx="352" cy="130" r="3" fill="#1d1410"/></g><path d="M204 206q0-54 44-54t44 54z" fill="#f472b6"/><circle cx="248" cy="110" r="34" fill="#b9805a"/><path d="M212 110q-4-48 36-48t36 48q-8-26-36-26t-36 26z" fill="#1d1410"/><circle cx="235" cy="112" r="9" fill="none" stroke="#14181d" stroke-width="3"/><circle cx="262" cy="112" r="9" fill="none" stroke="#14181d" stroke-width="3"/><path d="M244 112h9" stroke="#14181d" stroke-width="3"/><circle cx="265" cy="130" r="3" fill="#14181d"/><path d="M238 132h18" stroke="#8a6d53" stroke-width="4"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="92" y="38" fill="#34d399">made from rules</text><text x="296" y="38" fill="#fb8b8b">made from someone</text></g><g font-size="15" text-anchor="middle" fill="#e6edf3"><text x="92" y="232">nobody to find</text><text x="296" y="232">recognisable</text></g><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M318 112H284"/></circle></svg>
+'''
+[[visuais]]
+id = "escolha"
+secao = "linhas"
+titulo = "The origin of the data decides the care it needs"
+como = "Tree. Answer the question at the top and follow it to the green or the red box."
+alt = "The question of whether the data started from real people leads to testing freely if not, and to a privacy assessment if so"
+spec = '''{"type":"tree","title":"","represents":"before testing","tipos":{"decision":"Question","consumer":"No","risk":"Yes"},"nodes":[{"id":"q","label":"From real people?","kind":"decision"},{"id":"n","label":"Test freely","parent":"q","kind":"consumer"},{"id":"s","label":"Assess the risk","parent":"q","kind":"risk"}]}'''
+[[visuais]]
+id = "fronteiras"
+secao = "agora"
+titulo = "The boundaries are chosen; the draw fills in the rest"
+como = "Ruler of days of delay. The yellow diamonds sit on both sides of each change of band."
+alt = "Three bands: on time at zero, mild from 1 to 30 and serious from 31, with diamonds at 0, 1, 30 and 31"
+svg = '''
+<svg viewBox="0 0 400 190" font-family="system-ui"><rect width="400" height="190" fill="#0f1419"/><rect x="16" y="80" width="68" height="34" fill="#123a2e" stroke="#34d399" stroke-width="3"/><rect x="84" y="80" width="150" height="34" fill="#3b3413" stroke="#facc15" stroke-width="3"/><rect x="234" y="80" width="150" height="34" fill="#4b1f24" stroke="#fb8b8b" stroke-width="3"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="50" y="66" fill="#34d399">on time</text><text x="159" y="66" fill="#facc15">mild</text><text x="309" y="66" fill="#fb8b8b">serious</text></g><g fill="#facc15" stroke="#0f1419" stroke-width="1.500"><path d="M66 97l10-10 10 10-10 10z" transform="translate(-10 0)"/><path d="M92 97l10-10 10 10-10 10z" transform="translate(-4 0)"/><path d="M206 97l10-10 10 10-10 10z"/><path d="M242 97l10-10 10 10-10 10z"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="66" y="138">0</text><text x="98" y="138">1</text><text x="216" y="138">30</text><text x="252" y="138">31</text></g><g fill="#6aaeff"><circle cx="132" cy="97" r="5"/><circle cx="170" cy="97" r="5"/><circle cx="300" cy="97" r="5"/><circle cx="350" cy="97" r="5"/></g><g font-size="15" fill="#a9b7c6"><path d="M30 166l8-8 8 8-8 8z" fill="#facc15"/><text x="54" y="171">chosen</text><circle cx="180" cy="166" r="5" fill="#6aaeff"/><text x="194" y="171">example of a draw</text></g><circle class="pulso" r="4" fill="#fff"><animateMotion dur="3s" repeatCount="indefinite" path="M216 97h36"/></circle></svg>
+'''

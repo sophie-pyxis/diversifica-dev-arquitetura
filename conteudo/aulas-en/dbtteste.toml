@@ -1,0 +1,182 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A data test looks for bad rows: if the query comes back empty, it passes. A unit test checks the SQL rule with inputs written by hand."
+imagine = """
+A choir takes care in two ways. Before the concert, the conductor strikes a known note on a tuning fork and checks that the tuner reads A. That tests the **instrument**.
+
+During the concert, she listens to the real voices and notices who has drifted off key. That tests the **sound** of that night. A perfect tuner doesn't stop someone singing flat, and one good night doesn't prove the tuner is right.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE rehearsal (id INT, voice TEXT)")
+db.execute("INSERT INTO rehearsal VALUES (1, 'high'), (2, NULL), (3, 'middle'), (3, 'low')")
+tests = {
+    "unique": "SELECT id FROM rehearsal GROUP BY id HAVING count(*) > 1",
+    "not_null": "SELECT id FROM rehearsal WHERE voice IS NULL",
+    "accepted_values": "SELECT id FROM rehearsal WHERE voice NOT IN ('high', 'low')",
+}
+for name, sql in tests.items():
+    failures = db.sql(sql).fetchall()
+    print(name, "passed" if not failures else f"failed: {failures}")
+'''
+pergunta = "Person 2 has an empty voice. Will the `accepted_values` test flag row 2 as well, or only row 3?"
+resposta = "Only row 3. Comparing `NULL` with a list gives neither true nor false, so row 2 doesn't come back in the query. It is `not_null` that catches the empty value. That is why the two tests go together."
+
+[rodar]
+intro = "Watch the variable `failures` on each pass: an empty list means the test passed. This simulates the idea behind dbt, without YAML and without the `dbt test` command."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "dbt tests are also queries that run in the database."
+[[linhas]]
+n = 3
+faz = "Opens the database in memory."
+porque = "Every run starts clean."
+[[linhas]]
+n = 4
+faz = "Creates the table to be tested."
+porque = "In dbt, it would be the result of a model."
+[[linhas]]
+n = 5
+faz = "Writes four rows with three defects."
+porque = "There is an empty voice, a voice outside the list and a repeated `id`."
+[[linhas]]
+n = 6
+faz = "Opens the dictionary of tests."
+porque = "The names are those of dbt's generic tests."
+[[linhas]]
+n = 7
+faz = "Looks for a repeated `id`."
+porque = "The query asks for the error, not for what is right."
+[[linhas]]
+n = 8
+faz = "Looks for an empty voice."
+porque = "`IS NULL` is how you find a missing value; `=` never does."
+[[linhas]]
+n = 9
+faz = "Looks for a voice outside the agreed list."
+porque = "A new value may be a mistake or something new. The test makes someone decide."
+[[linhas]]
+n = 11
+faz = "Goes through the tests."
+porque = "They all follow the same pass rule."
+[[linhas]]
+n = 12
+faz = "Runs the query and keeps the rows."
+porque = "The rows that come back are the evidence of the defect."
+[[linhas]]
+n = 13
+faz = "Says whether it passed or shows the bad rows."
+porque = "Zero rows means: I didn't find this error."
+
+[quebre]
+intro = "The rule says: up to 3 absences is `ok`. Today's data has nobody with exactly 3 absences, so the data tests pass. The unit test makes that case up."
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+band = "CASE WHEN absences < 3 THEN 'ok' ELSE 'talk' END"
+given = [2, 3, 4]
+expected = ["ok", "ok", "talk"]
+result = []
+for absences in given:
+    result.append(db.sql(f"SELECT {band} FROM (SELECT {absences} AS absences)").fetchall()[0][0])
+assert result == expected, f"got {result}"
+'''
+ler = "The message shows the list that came out. Compare it with the expected one: the difference is in the middle, the case with 3 absences. The SQL used `<`, and the rule said **up to** 3."
+conserto = '''
+import duckdb
+
+db = duckdb.connect()
+band = "CASE WHEN absences <= 3 THEN 'ok' ELSE 'talk' END"
+given = [2, 3, 4]
+expected = ["ok", "ok", "talk"]
+result = []
+for absences in given:
+    result.append(db.sql(f"SELECT {band} FROM (SELECT {absences} AS absences)").fetchall()[0][0])
+assert result == expected, f"got {result}"
+print(result)
+'''
+porque = "Errors live at the edges. In the unit test, write the limit itself, one below and one above. It runs in development and in CI; in production it doesn't help, because the inputs never change."
+
+[agora]
+pedido = "Write a **singular** test, a query made for a single rule: no rehearsal may have more people present than seats. Show the bad rows and decide: if there are any, the result is `error`."
+dica = "The query looks for `present > seats`. An empty list is a pass."
+solucao = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE rehearsal AS FROM (VALUES (1, 30, 28), (2, 30, 33)) t(id, seats, present)")
+failures = db.sql("SELECT id, seats, present FROM rehearsal WHERE present > seats").fetchall()
+print("error" if failures else "pass", failures)
+'''
+explica = "Rehearsal 2 has 33 people for 30 seats. In dbt, this file goes in the `tests` folder. The severity can be `error` or `warn`. In `dbt build`, a failing test set to `error` makes the following models be skipped; with `warn`, they still run."
+
+[lembrar]
+resumo = "The data test watches what arrived; the unit test watches the rule you wrote."
+[[lembrar.perguntas]]
+p = "Which four generic tests come with dbt?"
+r = "`unique`, `not_null`, `accepted_values` and `relationships`. The last one checks that the key exists in the other table."
+[[lembrar.perguntas]]
+p = "All the tests passed. Is the data right?"
+r = "It is free of the errors you looked for. An error nobody foresaw stays invisible."
+[[lembrar.perguntas]]
+p = "Why not run the unit test in production every day?"
+r = "Its inputs are fixed, so the result only changes when the code changes. It belongs in CI."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: data tests"
+url = "https://docs.getdbt.com/docs/build/data-tests"
+apoia = "Tests return failing rows; the four generic ones; singular tests; `arguments` required in dbt 2."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: unit tests"
+url = "https://docs.getdbt.com/docs/build/unit-tests"
+apoia = "Static inputs, expected output and the advice to run them only in development and CI."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: build command"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "A failing test makes the dependents be skipped."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter and others (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Quality rules that are declared and translated into queries, the idea of \"unit tests for data\". DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "afinador"
+secao = "imagine"
+titulo = "One test checks the tuner; the other listens to the choir"
+como = "Illustration. On the left, a known note and the needle in the centre. On the right, a real voice off key."
+alt = "Tuner with its needle on A next to three people singing, one of them off key"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="16" y="50" width="160" height="112" rx="12" fill="#2a3139" stroke="#6aaeff" stroke-width="2.5"/><path d="M40 134a56 56 0 0 1 112 0" fill="none" stroke="#a9b7c6" stroke-width="4"/><path d="M96 134V84" stroke="#facc15" stroke-width="4"/><circle cx="96" cy="134" r="6" fill="#facc15"/><text x="96" y="74" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">A</text><text x="96" y="32" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">unit test</text><text x="96" y="190" font-size="16" fill="#a9b7c6" text-anchor="middle">known note</text><text x="96" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">checks the rule</text><text x="298" y="32" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">data test</text><g><circle cx="234" cy="104" r="16" fill="#8d5a3b"/><ellipse cx="234" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M210 164v-18a24 24 0 0 1 48 0v18z" fill="#c084fc"/></g><text x="246" y="72" font-size="24" fill="#34d399" text-anchor="middle" font-weight="700">♪</text><g><circle cx="296" cy="104" r="16" fill="#e0a978"/><ellipse cx="296" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M272 164v-18a24 24 0 0 1 48 0v18z" fill="#6aaeff"/></g><text x="308" y="72" font-size="24" fill="#34d399" text-anchor="middle" font-weight="700">♪</text><g><circle cx="358" cy="104" r="16" fill="#c98f62"/><ellipse cx="358" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M334 164v-18a24 24 0 0 1 48 0v18z" fill="#fb8b8b"/></g><text x="370" y="72" font-size="24" fill="#fb8b8b" text-anchor="middle" font-weight="700">♯?</text><text x="298" y="190" font-size="16" fill="#a9b7c6" text-anchor="middle">today's voices</text><text x="298" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">checks what arrived</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, both kinds live in the model's YAML"
+como = "Code panel. Data tests at the top; a unit test at the bottom. Checked against the dbt 2.0 documentation."
+alt = "YAML file with not_null and accepted_values on the voice column and a unit test with given and expect"
+svg = '''
+<svg viewBox="0 0 400 425" font-family="system-ui"><rect width="400" height="425" fill="#0f1419"/><rect x="8" y="12" width="384" height="403" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/rehearsal.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: rehearsal</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: voice</text><text x="92" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_tests:</text><text x="110" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- not_null</text><text x="110" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- accepted_values:</text><text x="146" y="209" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">arguments:</text><text x="164" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">values: [high, low]</text><text x="20" y="251" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">unit_tests:</text><text x="38" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: absence_limit</text><text x="56" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">model: band</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">given:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- input: ref('rehearsal')</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">rows: [{absences: 3}]</text><text x="56" y="377" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expect:</text><text x="74" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">rows: [{band: ok}]</text></svg>
+'''
+
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "Each test sees an error the other can't"
+como = "Matrix. Read by row: which test flags each defect."
+alt = "Matrix: a wrong rule at the edge is seen by the unit test; a new source value and a repeated id are seen by the data test"
+spec = '''{"type":"matrix","title":"","represents":"which test flags each defect","width":640,"labelWidth":200,"rows":["Wrong rule at the edge","New value in the source","Repeated id"],"cols":["Unit test","Data test"],"cells":{"Wrong rule at the edge|Unit test":"flags it","New value in the source|Data test":"flags it","Repeated id|Data test":"flags it"},"values":{"flags it":"consumer"},"legend":{"flags it":"this test flags it"}}'''

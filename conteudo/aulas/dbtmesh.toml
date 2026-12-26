@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Um projeto grande se divide como uma casa: cada grupo tem um dono, e só alguns modelos ficam abertos para os outros grupos."
+imagine = """
+Uma cooperativa de artesanato tem um balcão e uma sala dos fundos. No balcão fica o que qualquer pessoa pode levar. Nos fundos ficam peças pela metade, moldes e rascunhos.
+
+Se um cliente entra nos fundos e passa a depender de um novelo de linha que estava ali por acaso, a equipe já não pode arrumar a sala sem prejudicar alguém. **Público** é o balcão. **Privado** é a sala dos fundos.
+"""
+
+[preveja]
+codigo = '''
+modelos = {
+    "limpa_matricula": {"grupo": "secretaria", "acesso": "private", "ref": []},
+    "aluno_oficial": {"grupo": "secretaria", "acesso": "public", "ref": ["limpa_matricula"]},
+    "boletim": {"grupo": "notas", "acesso": "protected", "ref": ["aluno_oficial", "limpa_matricula"]},
+}
+for nome, modelo in modelos.items():
+    for alvo in modelo["ref"]:
+        dono = modelos[alvo]
+        pode = dono["acesso"] != "private" or dono["grupo"] == modelo["grupo"]
+        print(f"{nome} -> {alvo}: {'ok' if pode else 'recusado'}")
+'''
+pergunta = "Três `ref` são verificados. Quantos são recusados: 0, 1 ou 2?"
+resposta = "Um. O modelo `boletim`, do grupo `notas`, tentou usar `limpa_matricula`, que é privado da `secretaria`. O modelo `aluno_oficial` usou o mesmo alvo e passou, porque é do mesmo grupo."
+
+[rodar]
+intro = "Avance até a última volta do laço e olhe `dono` e `pode`. É uma simulação pequena da regra do dbt: não há SQL, e só três modelos."
+
+[[linhas]]
+n = 1
+faz = "Abre o dicionário de modelos do projeto."
+porque = "Todos estão no mesmo projeto. A fronteira ainda é só uma regra escrita."
+[[linhas]]
+n = 2
+faz = "Descreve um modelo de limpeza, privado."
+porque = "É detalhe interno. A secretaria quer poder mudá-lo sem avisar ninguém."
+[[linhas]]
+n = 3
+faz = "Descreve o modelo público da secretaria."
+porque = "É a promessa do grupo aos outros. Por isso pede mais cuidado ao mudar."
+[[linhas]]
+n = 4
+faz = "Descreve o boletim, com dois `ref`."
+porque = "`protected` é o padrão do dbt: aberto a todo o projeto, fechado para outros projetos."
+[[linhas]]
+n = 6
+faz = "Percorre os modelos."
+porque = "O dbt faz esta verificação ao ler os arquivos, antes de rodar qualquer SQL."
+[[linhas]]
+n = 7
+faz = "Percorre os `ref` de cada um."
+porque = "Cada `ref` é uma dependência que alguém vai ter de manter."
+[[linhas]]
+n = 8
+faz = "Busca a ficha do modelo pedido."
+porque = "Quem decide o acesso é o dono do alvo, não quem pede."
+[[linhas]]
+n = 9
+faz = "Libera se o alvo não é privado, ou se os grupos são iguais."
+porque = "São as duas únicas portas de entrada."
+[[linhas]]
+n = 10
+faz = "Mostra a decisão."
+porque = "O nome dos dois lados ajuda a conversar com a equipe certa."
+
+[arquitetura]
+decisao = "A escola ficou com um projeto só, com grupos e modelos novos em `private`. São 60 modelos e duas equipes, e a verificação ainda é rápida (números inventados para a aula). O preço é que todas as equipes dividem a mesma fila de revisão."
+validade = """
+Reveja quando uma equipe esperar pela outra para publicar toda semana, ou quando a leitura do projeto passar do tempo que o time aceita.
+
+Reveja também se um dado precisar ficar isolado por regra de segurança.
+"""
+[[arquitetura.opcoes]]
+nome = "Um projeto com grupos e acesso"
+ganha = "Um só lugar para revisar, e a fronteira já é verificada."
+custa = "Todos dividem a mesma fila e a mesma versão do dbt."
+motivo = "Escolhida: resolve a dependência indevida sem plano pago."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Vários projetos com referência entre eles"
+ganha = "Cada equipe publica no seu ritmo."
+custa = "Plano Enterprise e coordenação de versões."
+motivo = "Recusada por ora: duas equipes não pagam esse custo."
+[[arquitetura.opcoes]]
+nome = "Tudo aberto para todos"
+ganha = "Nenhuma regra para aprender."
+custa = "Qualquer limpeza interna pode quebrar outra equipe."
+motivo = "Recusada: foi o que causou a última quebra."
+
+[quebre]
+intro = "Agora a verificação para tudo na primeira violação, como o dbt faz."
+codigo = '''
+modelos = {
+    "limpa_matricula": {"grupo": "secretaria", "acesso": "private"},
+    "boletim": {"grupo": "notas", "acesso": "protected"},
+}
+
+def ref(nome, alvo):
+    dono = modelos[alvo]
+    if dono["acesso"] == "private" and dono["grupo"] != modelos[nome]["grupo"]:
+        raise PermissionError(f"{alvo} é privado do grupo {dono['grupo']}")
+    return f"escola.{alvo}"
+
+print(ref("boletim", "limpa_matricula"))
+'''
+ler = "Leia a última linha: ela diz qual modelo foi pedido e de que grupo ele é. O nosso código usa `PermissionError`; o dbt mostra `DbtReferenceError`, com a mesma informação. O erro aparece antes de qualquer gasto no banco."
+conserto = '''
+modelos = {
+    "limpa_matricula": {"grupo": "secretaria", "acesso": "private"},
+    "aluno_oficial": {"grupo": "secretaria", "acesso": "public"},
+    "boletim": {"grupo": "notas", "acesso": "protected"},
+}
+
+def ref(nome, alvo):
+    dono = modelos[alvo]
+    if dono["acesso"] == "private" and dono["grupo"] != modelos[nome]["grupo"]:
+        raise PermissionError(f"{alvo} é privado do grupo {dono['grupo']}")
+    return f"escola.{alvo}"
+
+print(ref("boletim", "aluno_oficial"))
+'''
+porque = "O conserto usa o modelo público. Trocar `private` por `public` também calaria o erro, mas transformaria um rascunho em promessa. Se falta uma coluna no modelo público, peça ao dono dele."
+
+[agora]
+pedido = "A escola separou o trabalho em dois projetos: `secretaria` e `notas`. Entre projetos, só passa o que é `public`. Mostre a decisão para os três pedidos: um modelo público de outro projeto, um protegido de outro projeto e um protegido do mesmo projeto."
+dica = "Compare primeiro o projeto. Se for o mesmo, `protected` passa. Se for outro, só `public`."
+solucao = '''
+modelos = {
+    "aluno_oficial": {"projeto": "secretaria", "acesso": "public"},
+    "limpa_matricula": {"projeto": "secretaria", "acesso": "protected"},
+    "boletim": {"projeto": "notas", "acesso": "protected"},
+}
+pedidos = [("notas", "aluno_oficial"), ("notas", "limpa_matricula"), ("notas", "boletim")]
+for projeto, alvo in pedidos:
+    dono = modelos[alvo]
+    pode = dono["acesso"] == "public" or dono["projeto"] == projeto
+    print(f"{projeto} -> {alvo}: {'ok' if pode else 'recusado'}")
+'''
+explica = "Vários projetos ligados assim formam o padrão que o dbt chama de **Mesh**. A referência direta entre projetos pede um plano Enterprise da plataforma dbt. Sem ele, dá para instalar o outro projeto como pacote; aí o bloqueio só vale se o pacote ligar `restrict-access: true`."
+
+[lembrar]
+resumo = "Dê um dono a cada grupo, deixe o interno privado e abra só o que você promete manter."
+[[lembrar.perguntas]]
+p = "Um modelo `public` já pode ser lido por qualquer analista no banco?"
+r = "Não. O acesso do dbt decide quem pode usar `ref`. A permissão de leitura é dada no banco ou no catálogo."
+[[lembrar.perguntas]]
+p = "Quais sinais pedem mais de um projeto?"
+r = "O projeto ficou lento pelo número de modelos, as equipes têm ritmos diferentes ou a segurança exige isolamento."
+[[lembrar.perguntas]]
+p = "Por que não começar com vários projetos?"
+r = "Porque cada fronteira cobra contrato, versão e coordenação. Os grupos dentro de um projeto mostram onde a fronteira real está."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: acesso a modelos e grupos (em inglês)"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-access"
+apoia = "Os três níveis de acesso, o padrão `protected` e a diferença entre acesso no dbt e permissão no banco."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: sobre o dbt Mesh (em inglês)"
+url = "https://docs.getdbt.com/docs/mesh/about-mesh"
+apoia = "Os sinais para dividir o projeto e os planos que permitem referência entre projetos."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "Dividir um sistema de modo que cada parte esconda uma decisão que pode mudar. DOI 10.1145/361598.361623."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "O balcão é público; a sala dos fundos, não"
+como = "Ilustração. A pessoa pega o que está no balcão. A seta vermelha para na porta dos fundos."
+alt = "Loja com balcão à frente e sala dos fundos fechada; o pedido chega ao balcão e é barrado na porta"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="150" y="16" width="234" height="96" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="267" y="42" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">sala dos fundos</text><g fill="#55657a"><rect x="224" y="58" width="36" height="40" rx="3"/><rect x="270" y="70" width="46" height="28" rx="3"/><circle cx="346" cy="84" r="14"/></g><rect x="156" y="46" width="42" height="66" rx="3" fill="#8a5a35"/><circle cx="190" cy="80" r="3.5" fill="#facc15"/><rect x="150" y="176" width="234" height="18" rx="4" fill="#b98552"/><rect x="160" y="194" width="214" height="42" fill="#7a5432"/><rect x="196" y="140" width="40" height="36" rx="4" fill="#34d399"/><path d="M290 176l10-36h34l10 36z" fill="#6aaeff"/><text x="267" y="221" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">balcão: público</text><circle cx="46" cy="146" r="17" fill="#e0a978"/><path d="M20 228v-34a26 26 0 0 1 52 0v34z" fill="#c084fc"/><path d="M80 186 L144 186" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M144 186L134 180L134 192z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M80 186 L144 186"/></circle><path d="M46 122 L46 78 L134 78" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M134 78L124 72L124 84z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M46 122 L46 78 L134 78"/></circle><path d="M138 66l16 24M154 66l-16 24" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, grupo e acesso são linhas de configuração"
+como = "Painel de código em YAML. A ordem dos blocos é: dono, depois modelos. Conferido na documentação do dbt 2.0."
+alt = "Arquivo YAML com o grupo secretaria, seu e-mail, um modelo público e um privado"
+svg = '''
+<svg viewBox="0 0 400 341" font-family="system-ui"><rect width="400" height="341" fill="#0f1419"/><rect x="8" y="12" width="384" height="319" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/secretaria.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">groups:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: secretaria</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">owner:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">email: secretaria@example.com</text><text x="20" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: aluno_oficial</text><text x="56" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">group: secretaria</text><text x="74" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">access: public</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: limpa_matricula</text><text x="56" y="272" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">group: secretaria</text><text x="74" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">access: private</text></svg>
+'''
+
+[[visuais]]
+id = "degraus"
+secao = "lembrar"
+titulo = "A fronteira fica mais forte e mais cara a cada degrau"
+como = "Escada. Suba só quando o degrau atual causar dor."
+alt = "Escada com três degraus: um projeto, grupos com acesso, vários projetos"
+spec = '''{"type":"staircase","title":"","represents":"fronteiras entre equipes","width":640,"steps":[{"label":"Um projeto"},{"label":"Grupos e acesso"},{"label":"Vários projetos"}],"markers":[{"at":1,"label":"a escola está aqui"}]}'''

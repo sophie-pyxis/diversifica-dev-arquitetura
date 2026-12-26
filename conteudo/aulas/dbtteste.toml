@@ -1,0 +1,182 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um teste de dados procura linhas erradas: se a consulta volta vazia, passou. Um teste unitário confere a regra do SQL com entradas escritas à mão."
+imagine = """
+Um coral tem dois cuidados. Antes do concerto, a regente toca uma nota conhecida no diapasão e confere se o afinador marca lá. É o teste do **instrumento**.
+
+Durante o concerto, ela ouve as vozes de verdade e nota quem saiu do tom. É o teste do **som** daquela noite. Um afinador perfeito não impede alguém de desafinar, e uma noite boa não prova que o afinador está certo.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE ensaio (id INT, voz TEXT)")
+banco.execute("INSERT INTO ensaio VALUES (1, 'aguda'), (2, NULL), (3, 'média'), (3, 'grave')")
+testes = {
+    "unique": "SELECT id FROM ensaio GROUP BY id HAVING count(*) > 1",
+    "not_null": "SELECT id FROM ensaio WHERE voz IS NULL",
+    "accepted_values": "SELECT id FROM ensaio WHERE voz NOT IN ('aguda', 'grave')",
+}
+for nome, sql in testes.items():
+    falhas = banco.sql(sql).fetchall()
+    print(nome, "passou" if not falhas else f"falhou: {falhas}")
+'''
+pergunta = "A pessoa 2 está com a voz vazia. O teste `accepted_values` vai acusar a linha 2 também, ou só a linha 3?"
+resposta = "Só a linha 3. Comparar `NULL` com uma lista não dá verdadeiro nem falso, então a linha 2 não volta na consulta. Quem pega o vazio é o `not_null`. Por isso os dois testes andam juntos."
+
+[rodar]
+intro = "Veja a variável `falhas` em cada volta: lista vazia quer dizer aprovado. É uma simulação da ideia do dbt, sem YAML e sem o comando `dbt test`."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Os testes do dbt também são consultas que rodam no banco."
+[[linhas]]
+n = 3
+faz = "Abre o banco na memória."
+porque = "Cada execução começa limpa."
+[[linhas]]
+n = 4
+faz = "Cria a tabela que será testada."
+porque = "No dbt, ela seria o resultado de um modelo."
+[[linhas]]
+n = 5
+faz = "Grava quatro linhas com três defeitos."
+porque = "Há uma voz vazia, uma voz fora da lista e um `id` repetido."
+[[linhas]]
+n = 6
+faz = "Abre o dicionário de testes."
+porque = "Os nomes são os dos testes genéricos do dbt."
+[[linhas]]
+n = 7
+faz = "Procura `id` repetido."
+porque = "A consulta pergunta pelo erro, e não pelo acerto."
+[[linhas]]
+n = 8
+faz = "Procura voz vazia."
+porque = "`IS NULL` é o único jeito de achar ausência."
+[[linhas]]
+n = 9
+faz = "Procura voz fora da lista combinada."
+porque = "Um valor novo pode ser erro ou novidade. O teste faz alguém decidir."
+[[linhas]]
+n = 11
+faz = "Percorre os testes."
+porque = "Todos seguem a mesma regra de aprovação."
+[[linhas]]
+n = 12
+faz = "Roda a consulta e guarda as linhas."
+porque = "As linhas que voltam são a prova do defeito."
+[[linhas]]
+n = 13
+faz = "Diz se passou ou mostra as linhas ruins."
+porque = "Zero linhas quer dizer: não achei esse erro."
+
+[quebre]
+intro = "A regra diz: até 3 faltas é `ok`. Os dados de hoje não têm ninguém com 3 faltas, então os testes de dados passam. O teste unitário fabrica esse caso."
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+faixa = "CASE WHEN faltas < 3 THEN 'ok' ELSE 'conversar' END"
+entrada = [2, 3, 4]
+esperado = ["ok", "ok", "conversar"]
+saida = []
+for faltas in entrada:
+    saida.append(banco.sql(f"SELECT {faixa} FROM (SELECT {faltas} AS faltas)").fetchall()[0][0])
+assert saida == esperado, f"saiu {saida}"
+'''
+ler = "A mensagem mostra a lista que saiu. Compare com a esperada: a diferença está no meio, no caso de 3 faltas. O SQL usou `<`, e a regra dizia **até** 3."
+conserto = '''
+import duckdb
+
+banco = duckdb.connect()
+faixa = "CASE WHEN faltas <= 3 THEN 'ok' ELSE 'conversar' END"
+entrada = [2, 3, 4]
+esperado = ["ok", "ok", "conversar"]
+saida = []
+for faltas in entrada:
+    saida.append(banco.sql(f"SELECT {faixa} FROM (SELECT {faltas} AS faltas)").fetchall()[0][0])
+assert saida == esperado, f"saiu {saida}"
+print(saida)
+'''
+porque = "Erros moram nas bordas. Escreva no teste unitário o valor do limite, um abaixo e um acima. Ele roda no desenvolvimento e no CI; em produção não ajuda, porque as entradas nunca mudam."
+
+[agora]
+pedido = "Escreva um teste **singular**, uma consulta feita para uma regra só: nenhum ensaio pode ter mais presentes que cadeiras. Mostre as linhas ruins e decida: se houver alguma, o resultado é `error`."
+dica = "A consulta procura `presentes > cadeiras`. Lista vazia é aprovação."
+solucao = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE ensaio AS FROM (VALUES (1, 30, 28), (2, 30, 33)) t(id, cadeiras, presentes)")
+falhas = banco.sql("SELECT id, cadeiras, presentes FROM ensaio WHERE presentes > cadeiras").fetchall()
+print("error" if falhas else "pass", falhas)
+'''
+explica = "O ensaio 2 tem 33 pessoas para 30 cadeiras. No dbt, este arquivo fica na pasta `tests`. A gravidade pode ser `error` ou `warn`. No `dbt build`, um teste com `error` que falha faz os modelos seguintes serem pulados; com `warn`, eles rodam."
+
+[lembrar]
+resumo = "O teste de dados vigia o que chegou; o teste unitário vigia a regra que você escreveu."
+[[lembrar.perguntas]]
+p = "Quais são os quatro testes genéricos que vêm com o dbt?"
+r = "`unique`, `not_null`, `accepted_values` e `relationships`. O último confere se a chave existe na outra tabela."
+[[lembrar.perguntas]]
+p = "Todos os testes passaram. O dado está certo?"
+r = "Está livre dos erros que você procurou. Um erro que ninguém previu continua invisível."
+[[lembrar.perguntas]]
+p = "Por que não rodar o teste unitário em produção todo dia?"
+r = "As entradas são fixas, então o resultado só muda quando o código muda. O lugar dele é o CI."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: testes de dados (em inglês)"
+url = "https://docs.getdbt.com/docs/build/data-tests"
+apoia = "Testes devolvem linhas que falham; os quatro genéricos; testes singulares; `arguments` obrigatório no dbt 2."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: testes unitários (em inglês)"
+url = "https://docs.getdbt.com/docs/build/unit-tests"
+apoia = "Entradas estáticas, saída esperada e a recomendação de rodar só em desenvolvimento e CI."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: comando build (em inglês)"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "Um teste que falha faz os dependentes serem pulados."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter e outros (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Regras de qualidade declaradas e traduzidas em consultas, a ideia de \"teste unitário para dados\". DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "afinador"
+secao = "imagine"
+titulo = "Um teste confere o afinador; o outro ouve o coral"
+como = "Ilustração. À esquerda, nota conhecida e ponteiro no centro. À direita, uma voz real fora do tom."
+alt = "Afinador com ponteiro no lá ao lado de três pessoas cantando, uma delas desafinada"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="16" y="50" width="160" height="112" rx="12" fill="#2a3139" stroke="#6aaeff" stroke-width="2.5"/><path d="M40 134a56 56 0 0 1 112 0" fill="none" stroke="#a9b7c6" stroke-width="4"/><path d="M96 134V84" stroke="#facc15" stroke-width="4"/><circle cx="96" cy="134" r="6" fill="#facc15"/><text x="96" y="74" font-size="18" fill="#34d399" text-anchor="middle" font-weight="700">lá</text><text x="96" y="32" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">teste unitário</text><text x="96" y="190" font-size="16" fill="#a9b7c6" text-anchor="middle">nota conhecida</text><text x="96" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">confere a regra</text><text x="298" y="32" font-size="17" fill="#f472b6" text-anchor="middle" font-weight="700">teste de dados</text><g><circle cx="234" cy="104" r="16" fill="#8d5a3b"/><ellipse cx="234" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M210 164v-18a24 24 0 0 1 48 0v18z" fill="#c084fc"/></g><text x="246" y="72" font-size="24" fill="#34d399" text-anchor="middle" font-weight="700">♪</text><g><circle cx="296" cy="104" r="16" fill="#e0a978"/><ellipse cx="296" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M272 164v-18a24 24 0 0 1 48 0v18z" fill="#6aaeff"/></g><text x="308" y="72" font-size="24" fill="#34d399" text-anchor="middle" font-weight="700">♪</text><g><circle cx="358" cy="104" r="16" fill="#c98f62"/><ellipse cx="358" cy="111" rx="4" ry="5" fill="#1d2630"/><path d="M334 164v-18a24 24 0 0 1 48 0v18z" fill="#fb8b8b"/></g><text x="370" y="72" font-size="24" fill="#fb8b8b" text-anchor="middle" font-weight="700">♯?</text><text x="298" y="190" font-size="16" fill="#a9b7c6" text-anchor="middle">vozes de hoje</text><text x="298" y="212" font-size="16" fill="#a9b7c6" text-anchor="middle">confere o que chegou</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, os dois tipos ficam no YAML do modelo"
+como = "Painel de código. Em cima, testes de dados; embaixo, um teste unitário. Conferido na documentação do dbt 2.0."
+alt = "Arquivo YAML com not_null e accepted_values na coluna voz e um teste unitário com given e expect"
+svg = '''
+<svg viewBox="0 0 400 425" font-family="system-ui"><rect width="400" height="425" fill="#0f1419"/><rect x="8" y="12" width="384" height="403" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/ensaio.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: ensaio</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: voz</text><text x="92" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_tests:</text><text x="110" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- not_null</text><text x="110" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- accepted_values:</text><text x="146" y="209" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">arguments:</text><text x="164" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">values: [aguda, grave]</text><text x="20" y="251" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">unit_tests:</text><text x="38" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: limite_de_faltas</text><text x="56" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">model: faixa</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">given:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- input: ref('ensaio')</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">rows: [{faltas: 3}]</text><text x="56" y="377" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expect:</text><text x="74" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">rows: [{faixa: ok}]</text></svg>
+'''
+
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "Cada teste enxerga um erro que o outro não vê"
+como = "Matriz. Leia por linha: qual teste acusa cada defeito."
+alt = "Matriz: regra errada na borda é vista pelo teste unitário; valor novo na origem e id repetido são vistos pelo teste de dados"
+spec = '''{"type":"matrix","title":"","represents":"quem acusa cada defeito","width":640,"labelWidth":200,"rows":["Regra errada na borda","Valor novo na origem","id repetido"],"cols":["Unitário","De dados"],"cells":{"Regra errada na borda|Unitário":"acusa","Valor novo na origem|De dados":"acusa","id repetido|De dados":"acusa"},"values":{"acusa":"consumer"},"legend":{"acusa":"este teste acusa"}}'''

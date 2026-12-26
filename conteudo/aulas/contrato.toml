@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um contrato de dados é um texto com versão, em que quem produz promete o formato, o significado, a qualidade e o prazo. Ele só protege alguém quando uma máquina o confere."
+imagine = """
+Você encomenda um bolo por telefone: "para sábado, com frutas". No sábado chega um bolo com nozes, e uma convidada é alérgica. Ninguém mentiu; cada um entendeu de um jeito.
+
+A confeitaria seguinte usa um pedido por escrito: sabor, tamanho, hora, o que não pode ter e um telefone para mudanças. Quando o fornecedor de frutas falta, ela liga antes de trocar.
+"""
+
+[preveja]
+intro = "O contrato está em YAML, um formato de texto comum para configuração. A cantina produz os dados; quem usa é o relatório da escola."
+codigo = '''
+import yaml
+
+contrato = yaml.safe_load("""
+dona: cantina
+versao: 1.0.0
+campos: {id: int, valor_centavos: int}
+""")
+TIPOS = {"int": int, "str": str}
+
+def violacoes(linha):
+    campos = contrato["campos"].items()
+    return [f"{c} deveria ser {t}" for c, t in campos if not isinstance(linha.get(c), TIPOS[t])]
+
+print(violacoes({"id": 1, "valor_centavos": 1250}))
+print(violacoes({"id": 2, "valor_centavos": 12.5}))
+print(violacoes({"id": 3, "valor": 1250}))
+'''
+pergunta = "Na terceira linha, o valor está certo, mas a coluna se chama `valor`. O contrato aceita, reclama ou o programa para?"
+resposta = "Reclama: para o contrato, `valor_centavos` não veio. O nome faz parte da promessa, porque é nele que está a unidade."
+
+[rodar]
+intro = "Compare as três listas. A primeira é vazia: nenhuma promessa foi quebrada."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca que lê YAML."
+porque = "Pessoas e máquinas leem o mesmo arquivo."
+[[linhas]]
+n = 3
+faz = "Lê o texto do contrato."
+porque = "`safe_load` lê só dados e não cria objetos perigosos."
+[[linhas]]
+n = 4
+faz = "Diz quem é a dona do dado."
+porque = "Sem dona, uma quebra não tem a quem ser relatada."
+[[linhas]]
+n = 5
+faz = "Dá uma versão ao contrato."
+porque = "Permite dizer \"isto muda a partir da versão 2\"."
+[[linhas]]
+n = 6
+faz = "Lista os campos e os tipos."
+porque = "`valor_centavos` põe a unidade no nome e evita uma dúvida cara."
+[[linhas]]
+n = 7
+faz = "Fecha o texto do contrato."
+porque = "Na vida real ele fica em um arquivo próprio, no repositório de quem produz."
+[[linhas]]
+n = 8
+faz = "Liga os nomes de tipo do contrato aos do Python."
+porque = "O contrato não deve depender de uma linguagem."
+[[linhas]]
+n = 10
+faz = "Cria a função que confere uma linha."
+porque = "Ela serve aos dois lados: quem produz testa antes, quem usa confere na chegada."
+[[linhas]]
+n = 11
+faz = "Pega os pares de campo e tipo."
+porque = "As regras vêm do contrato. Mudar o contrato muda a conferência."
+[[linhas]]
+n = 12
+faz = "Devolve uma mensagem para cada promessa quebrada."
+porque = "`get` devolve `None` quando o campo falta, e `None` não é número."
+[[linhas]]
+n = 14
+faz = "Confere uma linha correta."
+porque = "A lista vazia quer dizer aprovada."
+[[linhas]]
+n = 15
+faz = "Confere um valor em reais, com vírgula."
+porque = "12.5 seria somado como 12 centavos e meio."
+[[linhas]]
+n = 16
+faz = "Confere uma linha com o nome trocado."
+porque = "Trocar o nome quebra quem lê, mesmo com o valor igual."
+
+[quebre]
+intro = "Sem contrato, a cantina passou a mandar reais no lugar de centavos. O relatório soma o que recebe."
+codigo = '''
+ontem = [{"id": 1, "valor_centavos": 1250}]
+hoje = [{"id": 2, "valor_centavos": 12.5}, {"id": 3, "valor_centavos": 8.0}]
+total = sum(linha["valor_centavos"] for linha in ontem + hoje) / 100
+print(f"Total: R$ {total:.2f}")
+'''
+ler = """
+Aparece 12.71 onde deveria haver 33.00. Python soma inteiro com decimal sem reclamar, e o total parece possível.
+
+Ninguém mudou o relatório. Mudou uma promessa que nunca foi escrita.
+"""
+conserto = '''
+campos = {"id": int, "valor_centavos": int}
+hoje = [{"id": 2, "valor_centavos": 12.5}, {"id": 3, "valor_centavos": 8.0}]
+ruins = [linha["id"] for linha in hoje
+         if any(not isinstance(linha.get(c), t) for c, t in campos.items())]
+if ruins:
+    print("Carga recusada. Linhas fora do contrato:", ruins)
+    print("Avisar: cantina")
+'''
+porque = "A conferência acontece antes da soma e diz a quem avisar. O melhor lugar para ela é nos testes de quem produz, porque ali a mudança é barrada antes de sair."
+
+[agora]
+pedido = "Escreva uma função que compare duas versões do contrato e diga se a mudança é compatível. Teste com uma coluna nova e com uma coluna que trocou de nome."
+dica = "Remover um campo ou mudar o tipo quebra quem lê. Acrescentar não quebra."
+solucao = '''
+def comparar(antes, depois):
+    quebras = [c for c, tipo in antes.items() if depois.get(c) != tipo]
+    novos = sorted(set(depois) - set(antes))
+    if quebras:
+        return f"incompatível, versão maior: {quebras}"
+    return f"compatível, versão menor: {novos}" if novos else "sem mudança"
+
+v1 = {"id": "int", "valor_centavos": "int"}
+print(comparar(v1, {"id": "int", "valor_centavos": "int", "turno": "str"}))
+print(comparar(v1, {"id": "int", "total": "int"}))
+'''
+explica = "Rode essa comparação na revisão de cada mudança. Na incompatível, publique a versão nova ao lado da antiga, avise quem usa e combine a data em que a antiga sai."
+
+[lembrar]
+resumo = "Promessa escrita, com dona e versão, conferida por máquina."
+[[lembrar.perguntas]]
+p = "O que um contrato tem que um teste não tem?"
+r = "A promessa entre duas equipes: dona, significado, prazo e regra para mudar. O teste verifica se ela é cumprida."
+[[lembrar.perguntas]]
+p = "Quem escreve o contrato?"
+r = "Quem produz é responsável por ele, e o conteúdo é combinado com quem usa. Um contrato que só um lado conhece não evita surpresa."
+[[lembrar.perguntas]]
+p = "Toda tabela precisa de contrato?"
+r = "Não. Comece pelas que outra equipe usa para decidir ou cobrar. Dentro da mesma equipe, um teste costuma bastar."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Data Contract Standard: definição"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/"
+apoia = "Um padrão aberto em YAML, com seções para esquema, qualidade, equipe, suporte e nível de serviço."
+[[fontes]]
+tipo = "cientifica"
+texto = "Meyer (1992), Applying 'design by contract'"
+url = "https://doi.org/10.1109/2.161279"
+apoia = "A ideia de contrato entre partes de um programa, de onde vem a comparação. DOI 10.1109/2.161279."
+
+[[visuais]]
+id = "bolo"
+secao = "imagine"
+titulo = "O pedido escrito evita o ingrediente errado"
+como = "Ilustração. À esquerda, o pedido por escrito com quatro itens. À direita, o bolo que o cumpre."
+alt = "Uma folha de pedido com sabor, hora, sem nozes e telefone, ligada por uma seta a um bolo com frutas"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="20" y="26" width="166" height="208" rx="6" fill="#fffbe8"/><path d="M20 62h166" stroke="#d98686" stroke-width="2"/><text x="34" y="52" font-size="17" font-weight="700" fill="#1d2630">Pedido v1</text><g font-size="16" fill="#1d2630"><text x="34" y="92">sabor: frutas</text><text x="34" y="124">sábado, 15h</text><text x="34" y="156" font-weight="700" fill="#b91c1c">sem nozes</text><text x="34" y="188">mudou? ligue</text></g><path d="M36 214q12-18 20-4t16-6 16 4 22-8" fill="none" stroke="#1d4ed8" stroke-width="3"/><path d="M196 140h42M230 133l9 7-9 7" stroke="#facc15" stroke-width="4" fill="none"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M196 140h42"/></circle><g><ellipse cx="318" cy="206" rx="72" ry="12" fill="#cbd5e1"/><rect x="262" y="140" width="112" height="62" rx="6" fill="#f0c48a"/><path d="M262 168h112" stroke="#fb8b8b" stroke-width="8"/><path d="M262 140h112v14q-9 12-18 0-10 12-19 0-9 12-19 0-9 12-19 0-9 12-18 0-10 12-19 0z" fill="#fff"/><g fill="#dc2626"><circle cx="284" cy="131" r="10"/><circle cx="318" cy="129" r="10"/><circle cx="352" cy="131" r="10"/></g><g fill="#34d399"><circle cx="301" cy="133" r="7"/><circle cx="335" cy="133" r="7"/></g></g></svg>
+'''
+[[visuais]]
+id = "mudanca"
+secao = "agora"
+titulo = "A conferência barra a quebra antes de ela sair"
+como = "Árvore. Comece na mudança proposta, em cima. Cada lado mostra o que acontece depois da conferência."
+alt = "Uma mudança no contrato passa pela conferência: se compatível, publica; se incompatível, cria a versão 2 ao lado"
+spec = '''{"type":"tree","title":"","represents":"mudar o contrato","tipos":{"source":"Proposta","consumer":"Compatível","risk":"Incompatível"},"nodes":[{"id":"m","label":"Nova versão","kind":"source"},{"id":"a","label":"Publica a 1.1","parent":"m","kind":"consumer"},{"id":"b","label":"Cria a 2.0 ao lado","parent":"m","kind":"risk"}]}'''

@@ -1,0 +1,190 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "To materialise is to decide how the result of a `SELECT` is kept: calculated on the spot, stored ready to read, or topped up with what changed."
+imagine = """
+At a bus station there are three ways to find out the times. Ask at the desk, where someone checks the current list: it takes a while, but it is always right. Read the printed poster: it is quick, but only as good as the last print run. Stick a strip of paper over the poster, only on the line that changed.
+
+The desk is the **view**. The poster is the **table**. The strip is the **incremental**.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE trip (line VARCHAR);
+INSERT INTO trip VALUES ('A'), ('A'), ('B');
+'''
+
+[preveja]
+codigo = '''
+CREATE VIEW as_view AS
+  SELECT line, count(*) AS trips FROM trip GROUP BY line;
+CREATE TABLE as_table AS
+  SELECT line, count(*) AS trips FROM trip GROUP BY line;
+
+INSERT INTO trip VALUES ('A');
+
+SELECT 'view' AS source, trips FROM as_view WHERE line = 'A'
+UNION ALL
+SELECT 'table', trips FROM as_table WHERE line = 'A'
+ORDER BY source DESC;
+'''
+pergunta = "Line A had 2 trips and gained one more. Do the view and the table show the same number?"
+resposta = "No. The view shows 3, because it redoes the sum on the spot. The table shows 2, the number from when it was created."
+
+[rodar]
+intro = "Compare the tables in memory before and after the `INSERT`: `trip` grows, and `as_table` doesn't change."
+
+[[linhas]]
+n = 1
+faz = "Gives the name `as_view` to a query."
+porque = "Nothing is calculated now. The database stores only the text of the `SELECT`."
+[[linhas]]
+n = 2
+faz = "Counts the trips for each line."
+porque = "Each time the view is read, this sum is done again."
+[[linhas]]
+n = 3
+faz = "Creates a table with the result."
+porque = "Here the sum is done once, and the result goes to disk or memory."
+[[linhas]]
+n = 4
+faz = "Uses the same `SELECT`."
+porque = "The logic is the same. Only the way it is kept changes."
+[[linhas]]
+n = 6
+faz = "Records one more trip for line A."
+porque = "The source changed after both objects were created."
+[[linhas]]
+n = 8
+faz = "Reads the count through the view."
+porque = "The data is as fresh as it can be."
+[[linhas]]
+n = 9
+faz = "Puts both results together, one below the other."
+porque = "This lets you compare them on the same screen."
+[[linhas]]
+n = 10
+faz = "Reads the count through the table."
+porque = "It is quick, and out of date until the next rebuild."
+[[linhas]]
+n = 11
+faz = "Sorts by the source name."
+porque = "It keeps the output predictable."
+
+[arquitetura]
+decisao = "The trip summary became a table, rebuilt once a day. The station's dashboard makes 200 queries a day, far above the turning point of 28. The people who use the dashboard accepted a delay of up to one day in writing."
+validade = """
+Review it if the rebuild starts to take longer than the overnight window: that is the sign to go incremental.
+
+Review it if someone needs the number from the last hour, because a day's delay would no longer do.
+"""
+[[arquitetura.opcoes]]
+nome = "View"
+ganha = "Always current, with nothing stored."
+custa = "200 × 40 = 8,000p a day."
+motivo = "Turned down because of the reading cost."
+[[arquitetura.opcoes]]
+nome = "Daily table"
+ganha = "Quick reads: 200 × 4 + 1,000 = 1,800p a day."
+custa = "Up to a day out of date."
+motivo = "Chosen: it costs less than a quarter of the view."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Incremental"
+ganha = "A short rebuild even with a lot of data."
+custa = "Null-free keys, a filter for late data and a reload when the rule changes."
+motivo = "Turned down for now: the rebuild fits in the night."
+
+[quebre]
+intro = "An incremental uses `MERGE`: it updates the row that already exists and inserts the missing one. The key is `line`, and one trip arrived with no line."
+codigo = '''
+CREATE TABLE summary AS SELECT NULL::VARCHAR AS line, 4 AS trips;
+CREATE TABLE incoming AS SELECT NULL::VARCHAR AS line, 5 AS trips;
+MERGE INTO summary USING incoming ON summary.line = incoming.line
+WHEN MATCHED THEN UPDATE SET trips = incoming.trips
+WHEN NOT MATCHED THEN INSERT VALUES (incoming.line, incoming.trips);
+SELECT * FROM summary ORDER BY trips;
+'''
+ler = "There is no error, but the group with no line appears twice, with 4 and with 5. `NULL = NULL` isn't true, so the `MERGE` didn't find the old row and inserted another. Every run adds one more."
+conserto = '''
+CREATE TABLE summary AS SELECT 'no line' AS line, 4 AS trips;
+CREATE TABLE incoming AS SELECT coalesce(NULL, 'no line') AS line, 5 AS trips;
+MERGE INTO summary USING incoming ON summary.line = incoming.line
+WHEN MATCHED THEN UPDATE SET trips = incoming.trips
+WHEN NOT MATCHED THEN INSERT VALUES (incoming.line, incoming.trips);
+SELECT * FROM summary ORDER BY trips;
+'''
+porque = "Give the empty key a value with `coalesce` before the `MERGE`, or reject the row. The dbt documentation warns that `unique_key` columns shouldn't contain nulls."
+
+[agora]
+pedido = "Reading the view costs 40p per query. Reading the table costs 4p, plus 1,000p a day to rebuild it. The prices are invented. From how many queries a day does the table become cheaper?"
+dica = "Use `range(1, 101)` to generate 1 to 100 queries and filter where the view costs more."
+solucao = '''
+SELECT range AS queries,
+       40 * range AS view_cost,
+       4 * range + 1000 AS table_cost
+FROM range(1, 101)
+WHERE 40 * range > 4 * range + 1000
+ORDER BY queries
+LIMIT 1;
+'''
+explica = "The turning point is 28 queries a day: 1,120p against 1,112p. With 5 queries a day, the view wins. The number changes with the price, so the sum is what is worth keeping."
+
+[lembrar]
+resumo = "Start with a view, move to a table when many people read it, and to an incremental when rebuilding gets slow."
+[[lembrar.perguntas]]
+p = "When does stacking views become a problem?"
+r = "When every read redoes all the sums below it. The last view pays for all of them."
+[[lembrar.perguntas]]
+p = "What is an `ephemeral` model?"
+r = "A piece that dbt pastes as a CTE into whatever uses it. It doesn't exist in the database and can't be queried on its own."
+[[lembrar.perguntas]]
+p = "What about a materialised view?"
+r = "It stores the result, and on many platforms the database itself takes care of refreshing it. Not every platform has one, and there are fewer options."
+[[lembrar.perguntas]]
+p = "The incremental logic changed. What should you do?"
+r = "Run it with `--full-refresh`. Otherwise the table mixes rows from the old rule with rows from the new one."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: materializations"
+url = "https://docs.getdbt.com/docs/build/materializations"
+apoia = "The five materialisations and the advice to start with a view."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: configure incremental models"
+url = "https://docs.getdbt.com/docs/build/incremental-models"
+apoia = "`unique_key` without nulls, `is_incremental()` and `--full-refresh`."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gupta, Mumick and Subrahmanian (1993), Maintaining views incrementally"
+url = "https://doi.org/10.1145/170035.170066"
+apoia = "How to update a stored view by calculating only the effect of inserts, changes and deletes. DOI 10.1145/170035.170066."
+
+[[visuais]]
+id = "terminal"
+secao = "imagine"
+titulo = "Desk, poster or strip: three ways to give the same times"
+como = "Illustration. The desk always checks the list. The poster has an old number. The strip corrects only one line."
+alt = "A desk with a clock, a poster with lines A, B and C, and the same poster with a new strip over line A"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="14" y="40" width="112" height="136" rx="8" fill="#16273d" stroke="#6aaeff" stroke-width="2.5"/><circle cx="70" cy="76" r="22" fill="#e6edf3"/><path d="M70 62v14l10 7" stroke="#1d2630" stroke-width="3" fill="none"/><path class="move" d="M70 76L70 58" stroke="#fb8b8b" stroke-width="2"><animateTransform attributeName="transform" type="rotate" from="0 70 76" to="360 70 76" dur="6s" repeatCount="indefinite"/></path><path d="M14 132h112" stroke="#6aaeff" stroke-width="6"/><text x="70" y="162" font-size="18" fill="#e6edf3" text-anchor="middle" font-weight="700">A: 3</text><rect x="144" y="40" width="112" height="136" rx="4" fill="#f3ead2"/><rect x="144" y="40" width="112" height="26" fill="#facc15"/><text x="200" y="59" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">Trips</text><text x="200" y="98" font-size="18" fill="#1d2630" text-anchor="middle">A: 2</text><text x="200" y="130" font-size="18" fill="#1d2630" text-anchor="middle">B: 5</text><text x="200" y="162" font-size="18" fill="#1d2630" text-anchor="middle">C: 1</text><rect x="274" y="40" width="112" height="136" rx="4" fill="#f3ead2"/><rect x="274" y="40" width="112" height="26" fill="#34d399"/><text x="330" y="59" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">Trips</text><text x="330" y="98" font-size="18" fill="#1d2630" text-anchor="middle">A: 2</text><text x="330" y="130" font-size="18" fill="#1d2630" text-anchor="middle">B: 5</text><text x="330" y="162" font-size="18" fill="#1d2630" text-anchor="middle">C: 1</text><g transform="rotate(-3 330 92)"><rect x="268" y="78" width="124" height="30" fill="#34d399"/><text x="330" y="99" font-size="18" fill="#10202a" text-anchor="middle" font-weight="700">A: 3</text></g><text x="70" y="206" font-size="17" fill="#6aaeff" text-anchor="middle" font-weight="700">view</text><text x="200" y="206" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">table</text><text x="330" y="206" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">incremental</text><text x="200" y="28" font-size="16" fill="#a9b7c6" text-anchor="middle">line A has gained a trip</text></svg>
+'''
+
+[[visuais]]
+id = "virada"
+secao = "agora"
+titulo = "Few reads call for a view; many call for a table"
+como = "Lines. Queries per day run across; the daily cost in pence runs up. They cross near 28."
+alt = "Two cost lines: the view rises from 0 to 2,400, the table goes from 1,000 to 1,240, and they cross near 28 queries"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"cost per day, in pence","x":["0","10","20","30","40","50","60"],"series":[{"name":"View","values":[0,400,800,1200,1600,2000,2400]},{"name":"Table","values":[1000,1040,1080,1120,1160,1200,1240]}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "lembrar"
+titulo = "In dbt, changing how a result is kept means changing one line"
+como = "Code panel for an incremental model. The part with `is_incremental()` is only used once the table exists. Checked against the dbt 2.0 documentation."
+alt = "File summary.sql with materialized incremental, unique_key line and a filter inside is_incremental"
+svg = '''
+<svg viewBox="0 0 400 299" font-family="system-ui"><rect width="400" height="299" fill="#0f1419"/><rect x="8" y="12" width="384" height="277" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/summary.sql</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">materialized='incremental',</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">unique_key='line'</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">) }}</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select line, changed_at, trips</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('trip') }}</text><text x="20" y="188" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% if is_incremental() %}</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where changed_at &gt;= (</text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select max(changed_at) from {{ this }}</text><text x="20" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">)</text><text x="20" y="272" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% endif %}</text></svg>
+'''

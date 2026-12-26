@@ -1,0 +1,180 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Splitting a table into folders helps a query skip files. Splitting too much creates thousands of tiny files, and opening each one has a fixed cost."
+imagine = """
+A school keeps the year's essays. With one drawer per month, finding May's means opening one drawer. With one drawer per student and per day, there are thousands of drawers with a single sheet inside.
+
+Opening and closing a drawer takes the same time, whether it holds one sheet or two hundred. With too many drawers, you spend the day opening and closing.
+"""
+
+[preveja]
+intro = "The same 400 bus trips are written twice. The first time creates one folder per day (4 days). The second, one folder per passenger (400 people)."
+codigo = '''
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+def measure(column):
+    pq.write_to_dataset(trips, f"lake/{column}", partition_cols=[column])
+    files = list(Path(f"lake/{column}").rglob("*.parquet"))
+    kb = sum(file.stat().st_size for file in files) // 1000
+    print(f"by {column}: {len(files)} files, {kb} KB")
+
+trips = pa.table({"day": [1, 2, 3, 4] * 100, "passenger": range(400), "fare": [5] * 400})
+measure("day")
+measure("passenger")
+'''
+pergunta = "The data is the same. Does the second write take the same space, twice as much, or dozens of times more?"
+resposta = "Dozens of times more: 5 KB in 4 files against 311 KB in 400 files. Each Parquet file carries its own footer and its own description of the columns. With one trip per file, almost everything is packaging."
+
+[rodar]
+intro = "Compare the two lines on the screen. Look at the number of files and then at the space."
+
+[[linhas]]
+n = 1
+faz = "Brings in `Path`, to look for files."
+porque = "We are going to count what was created on the disk."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow."
+porque = "It builds the table in memory."
+[[linhas]]
+n = 3
+faz = "Brings in the part that writes Parquet."
+porque = "It is the part that knows how to split the write into folders."
+[[linhas]]
+n = 5
+faz = "Creates a function that writes and measures."
+porque = "This way both options go through the same measurement."
+[[linhas]]
+n = 6
+faz = "Writes with one folder for each value of the column."
+porque = "The folders are called `day=1`, `day=2`. The value is in the name, and the reader can skip whole folders."
+[[linhas]]
+n = 7
+faz = "Finds all the files, in any folder."
+porque = "Each folder has at least one file."
+[[linhas]]
+n = 8
+faz = "Adds up the file sizes in thousands of bytes."
+porque = "It shows how much space the split cost."
+[[linhas]]
+n = 9
+faz = "Shows the count and the space."
+porque = "The two numbers together tell the story: many files, each almost empty."
+[[linhas]]
+n = 11
+faz = "Creates 400 trips, with 4 days and 400 passengers."
+porque = "`day` has few different values. `passenger` has one value per row: this is called **high cardinality**."
+[[linhas]]
+n = 12
+faz = "Measures the split by day."
+porque = "Each folder receives 100 trips."
+[[linhas]]
+n = 13
+faz = "Measures the split by passenger."
+porque = "Each folder receives one trip."
+
+[arquitetura]
+decisao = "Start without partitions. Split into folders only when the table is large, queries almost always filter on the same column, that column has few values and each folder ends up with a reasonable size."
+validade = "The numbers belong to the platform. The Databricks documentation, read in December 2026, says not to partition tables below 1 TB and to check for at least 1 GB per partition. On another engine, look up its own advice. Review it too if the most common filter changes."
+[[arquitetura.opcoes]]
+nome = "No partitions, with compaction"
+ganha = "Few large files; nothing decided too early."
+custa = "Compaction has to be scheduled."
+motivo = "Chosen: the trips table has 80 GB."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "One folder per day"
+ganha = "A date filter skips whole folders."
+custa = "Changing the column later means rewriting everything."
+motivo = "Turned down for now: 80 GB over 365 days is about 0.2 GB per folder."
+[[arquitetura.opcoes]]
+nome = "One folder per passenger"
+ganha = "Finding one person opens a single folder."
+custa = "One tiny file per person and slow listings."
+motivo = "Turned down: the cost grows with every new person."
+
+[quebre]
+intro = "The company grew to 1,200 passengers and someone kept the split by person."
+codigo = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+trips = pa.table({"day": [1, 2, 3, 4] * 300, "passenger": range(1200), "fare": [5] * 1200})
+pq.write_to_dataset(trips, "lake/trips", partition_cols=["passenger"])
+'''
+ler = """
+The last line says the write would create 1,200 partitions and go over the limit of 1,024. It is a PyArrow safeguard, with a number it chose.
+
+Read it as a warning about the design, not as a limit to raise.
+"""
+conserto = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+trips = pa.table({"day": [1, 2, 3, 4] * 300, "passenger": range(1200), "fare": [5] * 1200})
+in_order = trips.sort_by([("day", "ascending"), ("passenger", "ascending")])
+pq.write_table(in_order, "trips.parquet")
+condition = [("day", "=", 2), ("passenger", "=", 5)]
+print(pq.read_table("trips.parquet", filters=condition).to_pylist())
+'''
+porque = "A single file, with the rows in order, already helps. The footer keeps the smallest and largest value of each column in each row group, and the reader skips the groups that cannot hold the answer. Sorting brings similar values together without creating folders."
+
+[agora]
+pedido = "A table has 730 GB and two years of data. Work out the average size per folder if it is split by month, by day, and by day and shop (300 shops). Say which ones reach 1 GB."
+dica = "Divide the total by the number of folders: 24 months, 730 days, 730 times 300."
+solucao = '''
+total_gb = 730
+folders = {"month": 24, "day": 730, "day and shop": 730 * 300}
+for split, how_many in folders.items():
+    average = total_gb / how_many
+    verdict = "reaches 1 GB" if average >= 1 else "too small"
+    print(f"by {split}: {how_many} folders of {average:.3f} GB, {verdict}")
+'''
+explica = "By day, the average sits right at the limit. It is an average: a quiet day falls below. By day and shop, there are 219,000 folders of a few megabytes. And, with less than 1 TB in total, the advice quoted is not to partition."
+
+[lembrar]
+resumo = "A partition is there to skip data. If each folder ends up tiny, it gets in the way."
+[[lembrar.perguntas]]
+p = "Why is partitioning by customer identifier usually a mistake?"
+r = "There is one value per person. That creates a folder and at least one tiny file for each."
+[[lembrar.perguntas]]
+p = "The table is partitioned by day, but the query filters by shop. Does the partition help?"
+r = "No. Without a filter on the day, the reader has to look at every folder."
+[[lembrar.perguntas]]
+p = "A process writes 8 files every 30 seconds. How many is that in a day?"
+r = "It is 2,880 writes times 8: 23,040 files. That is why compaction exists: it gathers small files, and it appears later in this block."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: when to partition a table"
+url = "https://docs.databricks.com/aws/en/tables/partitions"
+apoia = "Do not partition below 1 TB, at least 1 GB per partition, and the problem with columns that have many values. Read in December 2026."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: working with partitions"
+url = "https://delta-io.github.io/delta-rs/latest/usage/working-with-partitions/"
+apoia = "How the `deltalake` package writes and reads a partitioned table."
+[[fontes]]
+tipo = "cientifica"
+texto = "Dong and others (2012), An optimized approach for storing and accessing small files on cloud storage"
+url = "https://doi.org/10.1016/j.jnca.2012.07.009"
+apoia = "Small files in distributed storage are treated as a problem of their own, which calls for optimisation. DOI 10.1016/j.jnca.2012.07.009."
+
+[[visuais]]
+id = "gavetas"
+secao = "imagine"
+titulo = "Too many drawers hide what is inside"
+como = "Illustration. On the left, four full drawers. On the right, dozens of drawers with one sheet. The total number of sheets is the same."
+alt = "A cabinet with four large drawers next to another with forty little drawers that are almost empty"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><defs><pattern id="part-gav" width="17" height="21" patternUnits="userSpaceOnUse" x="216" y="42"><rect x="1" y="1" width="15" height="19" rx="2" fill="#8a5a35"/><rect x="4" y="5" width="9" height="3" fill="#f3ead2"/><circle cx="8.500" cy="14" r="1.800" fill="#facc15"/></pattern></defs><rect width="400" height="260" fill="#17202c"/><rect x="24" y="36" width="156" height="180" rx="6" fill="#5b3a21"/><g fill="#8a5a35"><rect x="32" y="44" width="140" height="37" rx="4"/><rect x="32" y="86" width="140" height="37" rx="4"/><rect x="32" y="128" width="140" height="37" rx="4"/><rect x="32" y="170" width="140" height="37" rx="4"/></g><g fill="#f3ead2"><path d="M48 50h108v5H48zM48 57h108v5H48zM48 92h108v5H48zM48 99h108v5H48zM48 134h108v5H48zM48 141h108v5H48zM48 176h108v5H48zM48 183h108v5H48z"/></g><g fill="#facc15"><circle cx="102" cy="73" r="4"/><circle cx="102" cy="115" r="4"/><circle cx="102" cy="157" r="4"/><circle cx="102" cy="199" r="4"/></g><rect x="210" y="36" width="182" height="180" rx="6" fill="#5b3a21"/><rect x="216" y="42" width="170" height="168" fill="url(#part-gav)"/><g font-size="16" text-anchor="middle" font-weight="700"><text x="102" y="242" fill="#34d399">4 to open</text><text x="301" y="242" fill="#fb8b8b">80 to open</text></g><rect class="move" x="216" y="42" width="17" height="21" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="x" values="216;233;250;267;284;301;318;335;352;369" calcMode="discrete" dur="8s" repeatCount="indefinite"/></rect></svg>
+'''
+[[visuais]]
+id = "poda"
+secao = "linhas"
+titulo = "A filter on the day opens a single folder"
+como = "Tree. Start at the query, at the top. The yellow folder is opened; the grey one is skipped by name, like all the others."
+alt = "A query for day equal to 2 that opens the day=2 folder and skips the day=1 folder"
+spec = '''{"type":"tree","title":"","represents":"partition pruning","tipos":{"app":"Query","silver":"Skipped","gold":"Opened"},"nodes":[{"id":"q","label":"where day = 2","kind":"app"},{"id":"a","label":"day=1/","parent":"q","kind":"silver"},{"id":"b","label":"day=2/","parent":"q","kind":"gold"}]}'''

@@ -1,0 +1,168 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A data contract is a versioned text in which the producer promises the format, the meaning, the quality and the timing. It protects someone only when a machine checks it."
+imagine = """
+You order a cake over the phone: "for Saturday, with fruit". On Saturday a cake with nuts arrives, and one guest is allergic. Nobody lied; each side understood something different.
+
+The next bakery uses a written order: flavour, size, time, what must not be in it and a number to call about changes. When the fruit supplier lets them down, they call before swapping.
+"""
+
+[preveja]
+intro = "The contract is in YAML, a text format that is common for configuration. The canteen produces the data; the school report uses it."
+codigo = '''
+import yaml
+
+contract = yaml.safe_load("""
+owner: canteen
+version: 1.0.0
+fields: {id: int, amount_pence: int}
+""")
+TYPES = {"int": int, "str": str}
+
+def violations(row):
+    fields = contract["fields"].items()
+    return [f"{f} should be {t}" for f, t in fields if not isinstance(row.get(f), TYPES[t])]
+
+print(violations({"id": 1, "amount_pence": 1250}))
+print(violations({"id": 2, "amount_pence": 12.5}))
+print(violations({"id": 3, "amount": 1250}))
+'''
+pergunta = "In the third row, the amount is right, but the column is called `amount`. Does the contract accept it, complain, or does the program stop?"
+resposta = "It complains: as far as the contract is concerned, `amount_pence` did not come. The name is part of the promise, because it carries the unit."
+
+[rodar]
+intro = "Compare the three lists. The first is empty: no promise was broken."
+
+[[linhas]]
+n = 1
+faz = "Brings in the library that reads YAML."
+porque = "People and machines read the same file."
+[[linhas]]
+n = 3
+faz = "Reads the contract text."
+porque = "`safe_load` reads data only and does not create dangerous objects."
+[[linhas]]
+n = 4
+faz = "Says who owns the data."
+porque = "Without an owner, there is nobody to report a break to."
+[[linhas]]
+n = 5
+faz = "Gives the contract a version."
+porque = "It lets you say \"this changes from version 2\"."
+[[linhas]]
+n = 6
+faz = "Lists the fields and the types."
+porque = "`amount_pence` puts the unit in the name and avoids an expensive doubt."
+[[linhas]]
+n = 7
+faz = "Closes the contract text."
+porque = "In real life it lives in a file of its own, in the producer's repository."
+[[linhas]]
+n = 8
+faz = "Links the type names in the contract to Python's."
+porque = "The contract should not depend on one language."
+[[linhas]]
+n = 10
+faz = "Creates the function that checks a row."
+porque = "It serves both sides: the producer tests beforehand, the user checks on arrival."
+[[linhas]]
+n = 11
+faz = "Takes the pairs of field and type."
+porque = "The rules come from the contract. Changing the contract changes the check."
+[[linhas]]
+n = 12
+faz = "Returns a message for each broken promise."
+porque = "`get` returns `None` when the field is missing, and `None` is not a number."
+[[linhas]]
+n = 14
+faz = "Checks a correct row."
+porque = "The empty list means it passed."
+[[linhas]]
+n = 15
+faz = "Checks an amount in pounds, with a decimal point."
+porque = "12.5 would be added up as twelve and a half pence."
+[[linhas]]
+n = 16
+faz = "Checks a row with the wrong name."
+porque = "Changing the name breaks the readers, even with the same value."
+
+[quebre]
+intro = "With no contract, the canteen started sending pounds instead of pence. The report adds up what it receives."
+codigo = '''
+yesterday = [{"id": 1, "amount_pence": 1250}]
+today = [{"id": 2, "amount_pence": 12.5}, {"id": 3, "amount_pence": 8.0}]
+total = sum(row["amount_pence"] for row in yesterday + today) / 100
+print(f"Total: £{total:.2f}")
+'''
+ler = """
+It shows 12.71 where there should be 33.00. Python adds a whole number to a decimal without complaint, and the total looks possible.
+
+Nobody changed the report. What changed was a promise that was never written down.
+"""
+conserto = '''
+fields = {"id": int, "amount_pence": int}
+today = [{"id": 2, "amount_pence": 12.5}, {"id": 3, "amount_pence": 8.0}]
+bad = [row["id"] for row in today
+       if any(not isinstance(row.get(f), t) for f, t in fields.items())]
+if bad:
+    print("Load rejected. Rows outside the contract:", bad)
+    print("Notify: canteen")
+'''
+porque = "The check happens before the sum and says whom to notify. The best place for it is in the producer's tests, because there the change is stopped before it leaves."
+
+[agora]
+pedido = "Write a function that compares two versions of the contract and says whether the change is compatible. Test it with a new column and with a renamed column."
+dica = "Removing a field or changing its type breaks the readers. Adding one does not."
+solucao = '''
+def compare(before, after):
+    breaks = [f for f, kind in before.items() if after.get(f) != kind]
+    new = sorted(set(after) - set(before))
+    if breaks:
+        return f"incompatible, major version: {breaks}"
+    return f"compatible, minor version: {new}" if new else "no change"
+
+v1 = {"id": "int", "amount_pence": "int"}
+print(compare(v1, {"id": "int", "amount_pence": "int", "shift": "str"}))
+print(compare(v1, {"id": "int", "total": "int"}))
+'''
+explica = "Run this comparison when each change is reviewed. For an incompatible one, publish the new version next to the old one, tell the users and agree on the date when the old one goes away."
+
+[lembrar]
+resumo = "A written promise, with an owner and a version, checked by a machine."
+[[lembrar.perguntas]]
+p = "What does a contract have that a test does not?"
+r = "The promise between two teams: owner, meaning, timing and a rule for changes. The test checks whether it is kept."
+[[lembrar.perguntas]]
+p = "Who writes the contract?"
+r = "The producer is responsible for it, and the content is agreed with the users. A contract that only one side knows does not prevent surprises."
+[[lembrar.perguntas]]
+p = "Does every table need a contract?"
+r = "No. Start with the ones another team uses to decide or to charge. Within the same team, a test is usually enough."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Open Data Contract Standard: definition"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/"
+apoia = "An open standard in YAML, with sections for schema, quality, team, support and service level."
+[[fontes]]
+tipo = "cientifica"
+texto = "Meyer (1992), Applying 'design by contract'"
+url = "https://doi.org/10.1109/2.161279"
+apoia = "The idea of a contract between parts of a program, where the comparison comes from. DOI 10.1109/2.161279."
+
+[[visuais]]
+id = "bolo"
+secao = "imagine"
+titulo = "The written order avoids the wrong ingredient"
+como = "Illustration. On the left, the written order with four items. On the right, the cake that meets it."
+alt = "An order sheet with flavour, time, no nuts and phone, linked by an arrow to a cake with fruit"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="20" y="26" width="166" height="208" rx="6" fill="#fffbe8"/><path d="M20 62h166" stroke="#d98686" stroke-width="2"/><text x="34" y="52" font-size="17" font-weight="700" fill="#1d2630">Order v1</text><g font-size="16" fill="#1d2630"><text x="34" y="92">flavour: fruit</text><text x="34" y="124">Saturday, 3pm</text><text x="34" y="156" font-weight="700" fill="#b91c1c">no nuts</text><text x="34" y="188">changes? call</text></g><path d="M36 214q12-18 20-4t16-6 16 4 22-8" fill="none" stroke="#1d4ed8" stroke-width="3"/><path d="M196 140h42M230 133l9 7-9 7" stroke="#facc15" stroke-width="4" fill="none"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M196 140h42"/></circle><g><ellipse cx="318" cy="206" rx="72" ry="12" fill="#cbd5e1"/><rect x="262" y="140" width="112" height="62" rx="6" fill="#f0c48a"/><path d="M262 168h112" stroke="#fb8b8b" stroke-width="8"/><path d="M262 140h112v14q-9 12-18 0-10 12-19 0-9 12-19 0-9 12-19 0-9 12-18 0-10 12-19 0z" fill="#fff"/><g fill="#dc2626"><circle cx="284" cy="131" r="10"/><circle cx="318" cy="129" r="10"/><circle cx="352" cy="131" r="10"/></g><g fill="#34d399"><circle cx="301" cy="133" r="7"/><circle cx="335" cy="133" r="7"/></g></g></svg>
+'''
+[[visuais]]
+id = "mudanca"
+secao = "agora"
+titulo = "The check stops the break before it leaves"
+como = "Tree. Start at the proposed change, at the top. Each side shows what happens after the check."
+alt = "A contract change goes through the check: if compatible, it is published; if incompatible, version 2 is created alongside"
+spec = '''{"type":"tree","title":"","represents":"changing the contract","tipos":{"source":"Proposal","consumer":"Compatible","risk":"Incompatible"},"nodes":[{"id":"m","label":"New version","kind":"source"},{"id":"a","label":"Publish 1.1","parent":"m","kind":"consumer"},{"id":"b","label":"Add 2.0 alongside","parent":"m","kind":"risk"}]}'''

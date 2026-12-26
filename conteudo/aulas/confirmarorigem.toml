@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Antes de um processo seu depender do dado de outra equipe, peça a quem é dono que confirme por escrito o que o dado significa, quando chega e como as mudanças serão avisadas."
+imagine = """
+Seu bloco de prédios vai regar a horta com a água do poço do vizinho. A água está ali, a torneira abre. Você poderia só ligar a mangueira.
+
+Mas o poço tem dono. A água é tratada? Em agosto ele seca? O vizinho pretende fechá-lo? Uma conversa de cinco minutos e um bilhete assinado evitam uma horta perdida.
+"""
+
+[preveja]
+intro = "Duas origens de dados, com o que se sabe sobre cada uma. `None` quer dizer que ninguém confirmou."
+codigo = '''
+essencial = ["dona", "significado", "horario", "aviso_de_mudanca"]
+origens = {
+    "matriculas": {"dona": "Secretaria", "significado": "alunos ativos no dia",
+                   "horario": "6h", "aviso_de_mudanca": "30 dias"},
+    "mensalidades": {"dona": "Financeiro", "significado": None,
+                     "horario": "parece ser 7h", "aviso_de_mudanca": None},
+}
+for nome, ficha in origens.items():
+    faltam = [item for item in essencial if ficha.get(item) is None]
+    print(nome, "pronta" if not faltam else f"falta confirmar: {faltam}")
+'''
+pergunta = "O horário de `mensalidades` diz \"parece ser 7h\". O programa aponta isso como pendente?"
+resposta = "Não. Ele aponta só `significado` e `aviso_de_mudanca`. \"Parece ser 7h\" é um palpite, mas está preenchido, e o programa não sabe a diferença. É o tipo de lacuna que passa pela revisão."
+
+[rodar]
+intro = "Compare a lista de pendências com a ficha de `mensalidades`. Procure o que a conferência deixou passar."
+
+[[linhas]]
+n = 1
+faz = "Lista o que é preciso saber antes de depender."
+porque = "É uma lista curta de propósito. Quem responde é outra equipe, com o próprio trabalho a fazer."
+[[linhas]]
+n = 2
+faz = "Guarda as fichas das origens."
+porque = "Uma ficha por origem, no repositório, com histórico."
+[[linhas]]
+n = 3
+faz = "Registra a dona e o significado das matrículas."
+porque = "\"Ativos no dia\" evita a dúvida entre inscritos e frequentes."
+[[linhas]]
+n = 4
+faz = "Registra o horário e o aviso de mudança."
+porque = "Trinta dias dão tempo de adaptar o seu lado."
+[[linhas]]
+n = 5
+faz = "Registra as mensalidades, sem significado confirmado."
+porque = "Valor cobrado ou valor pago? Os totais são diferentes."
+[[linhas]]
+n = 6
+faz = "Registra um palpite e uma ausência."
+porque = "O palpite é mais perigoso, porque parece resposta."
+[[linhas]]
+n = 8
+faz = "Passa por cada origem."
+porque = "A conferência é igual para todas, inclusive as \"de confiança\"."
+[[linhas]]
+n = 9
+faz = "Junta os itens sem resposta."
+porque = "Testa se há algo escrito, não se é verdade."
+[[linhas]]
+n = 10
+faz = "Mostra se dá para depender da origem."
+porque = "Uma pendência não proíbe explorar o dado; proíbe pôr em produção."
+
+[arquitetura]
+decisao = "Explore à vontade com o acesso que você já tem. Para pôr em produção, tenha a confirmação escrita da equipe dona, com nome e data. Enquanto ela não vem, use o dado com o rótulo \"provisório\" e um plano para quando estiver errado."
+validade = "A confirmação envelhece. Reveja quando a origem mudar de sistema ou de dona, ou na data combinada."
+[[arquitetura.opcoes]]
+nome = "Produção depois da confirmação escrita"
+ganha = "As duas equipes sabem o que foi prometido."
+custa = "Alguns dias de espera e uma conversa a mais."
+motivo = "Escolhida: o número decide cobranças de famílias."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Produção com suposição"
+ganha = "Começa hoje."
+custa = "O erro aparece depois, já em uso, e ninguém sabe quem decidiu."
+motivo = "Recusada: cobrar errado custa mais que esperar."
+[[arquitetura.opcoes]]
+nome = "Exploração marcada como provisória"
+ganha = "O trabalho anda enquanto a resposta não chega."
+custa = "Rótulos provisórios costumam ficar para sempre sem uma data de fim."
+motivo = "Aceita só até a confirmação, com prazo."
+
+[quebre]
+intro = "Uma equipe supôs que `valor` vinha em reais. O nome não dizia, e ninguém perguntou."
+codigo = '''
+mensalidades = [{"aluno": 1, "valor": 12000}, {"aluno": 2, "valor": 9550}]
+total = sum(m["valor"] for m in mensalidades)
+print(f"A cobrar este mês: R$ {total:.2f}")
+'''
+ler = """
+Sai R$ 21550.00 para dois alunos. O cálculo está certo; a suposição, não. O campo guarda centavos.
+
+Aqui o exagero salta aos olhos. Com valores menores ou milhares de linhas, passaria.
+"""
+conserto = '''
+acordo = {"campo": "valor", "unidade": "centavos", "confirmado_por": "Financeiro", "data": "2026-03-10"}
+divisor = {"centavos": 100, "reais": 1}[acordo["unidade"]]
+mensalidades = [{"aluno": 1, "valor": 12000}, {"aluno": 2, "valor": 9550}]
+total = sum(m["valor"] for m in mensalidades) / divisor
+print(f"A cobrar este mês: R$ {total:.2f}")
+print("unidade confirmada por", acordo["confirmado_por"], "em", acordo["data"])
+'''
+porque = "A unidade saiu da cabeça de alguém e virou um dado com fonte e data. Se o Financeiro mudar para reais, há um lugar para mudar e uma pessoa para avisar."
+
+[agora]
+pedido = "Escreva o pedido de confirmação. Para cada item sem resposta ou com palpite, gere uma pergunta fechada, que a outra equipe consiga responder em uma linha."
+dica = "Marque cada item como `confirmado`, `suposto` ou `desconhecido`. Uma suposição vira \"é isto mesmo?\"."
+solucao = '''
+ficha = {
+    "dona": ("Financeiro", "confirmado"),
+    "horario": ("7h", "suposto"),
+    "unidade de valor": ("centavos", "suposto"),
+    "aviso de mudança": (None, "desconhecido"),
+}
+print("Olá! Antes de usar mensalidades em produção, precisamos confirmar:")
+numero = 0
+for item, (valor, situacao) in ficha.items():
+    if situacao == "confirmado":
+        continue
+    numero = numero + 1
+    pergunta = f"é {valor}?" if situacao == "suposto" else "qual é?"
+    print(f"{numero}. {item}: {pergunta}")
+print("Podem responder até 17 de março? Sem a resposta, o painel sai marcado como provisório.")
+'''
+explica = "São três perguntas curtas, um prazo e o que acontece sem resposta. O programa agora separa o que é sabido do que é suposto, que era a falha da primeira conferência."
+
+[lembrar]
+resumo = "Ter acesso ao dado não é ter um acordo sobre ele."
+[[lembrar.perguntas]]
+p = "O que perguntar primeiro a quem é dono do dado?"
+r = "O que cada linha representa e em que unidade, quando chega, e como vocês saberão de uma mudança."
+[[lembrar.perguntas]]
+p = "Por que por escrito, se já conversamos?"
+r = "As pessoas mudam de equipe e lembram coisas diferentes. O texto permite conferir e corrigir."
+[[lembrar.perguntas]]
+p = "A equipe dona não responde. O que você faz?"
+r = "Mostra o risco a quem decide, mantém o uso como provisório e pergunta quem pode responder. Silêncio não é confirmação."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sambasivan e outros (2021), Data Cascades in High-Stakes AI"
+url = "https://doi.org/10.1145/3411764.3445518"
+apoia = "Entrevistas com 53 profissionais: problemas de dados passam despercebidos, aparecem tarde e muitas vezes eram evitáveis. DOI 10.1145/3411764.3445518."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Data Contract Standard: definição"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/"
+apoia = "Um padrão aberto com seções para esquema, qualidade, suporte, equipe e nível de serviço."
+
+[[visuais]]
+id = "poco"
+secao = "imagine"
+titulo = "O bilhete assinado vale mais que a torneira aberta"
+como = "Ilustração. À esquerda, o poço do vizinho; à direita, a horta. O bilhete no meio é o acordo entre os dois."
+alt = "Um poço ligado por mangueira a uma horta com três plantas; acima da mangueira há um bilhete assinado com três itens marcados"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 206h400v54H0z" fill="#3f2d1d"/><g><rect x="22" y="146" width="84" height="62" fill="#94a3b8"/><path d="M22 166h84M22 186h84M50 146v20M78 146v20M36 166v20M64 166v20M92 166v20M50 186v20M78 186v20" stroke="#475569" stroke-width="2"/><path d="M32 146V84M96 146V84" stroke="#8a5a35" stroke-width="7"/><path d="M14 90l50-38 50 38z" fill="#b45309"/><path d="M64 90v36" stroke="#e6edf3" stroke-width="2"/><path d="M54 126h20l-3 18H57z" fill="#6aaeff"/></g><path d="M106 194q40 26 92 14t92-6" fill="none" stroke="#34d399" stroke-width="7"/><circle class="pulso" r="6" fill="#6aaeff"><animateMotion dur="3s" repeatCount="indefinite" path="M106 194q40 26 92 14t92-6"/></circle><g fill="#34d399"><path d="M306 206v-34q-16 0-18-18 18 0 18 18 0-22 18-22 0 20-18 22"/><path d="M344 206v-42q-16 0-18-18 18 0 18 18 0-22 18-22 0 20-18 22"/><path d="M378 206v-30q-13 0-15-14 15 0 15 14 0-16 14-16 0 14-14 16"/></g><g stroke="#34d399" stroke-width="5"><path d="M306 206v-34M344 206v-42M378 206v-30"/></g><g transform="rotate(-3 200 90)"><rect x="132" y="22" width="150" height="138" rx="4" fill="#fffbe8"/><g font-size="15" fill="#1d2630"><text x="144" y="50">✓ água tratada</text><text x="144" y="76">✓ das 6h às 9h</text><text x="144" y="102">✓ aviso: 30 dias</text></g><path d="M150 140q12-20 20-4t16-6 16 4 20-8" fill="none" stroke="#1d4ed8" stroke-width="3"/></g></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "agora"
+titulo = "Só a resposta confirmada leva à produção"
+como = "Estados de uma origem. Comece em Explorar. O prazo impede que o provisório fique para sempre."
+alt = "Explorar leva a Perguntar; com resposta escrita vai a Produção; sem resposta vai a Provisório, que volta ao começo no prazo"
+spec = '''{"type":"state","title":"","represents":"antes de depender","states":[{"id":"e","label":"Explorar","col":0,"row":0,"initial":true},{"id":"p","label":"Perguntar","col":1,"row":0},{"id":"r","label":"Provisório","col":0,"row":1},{"id":"o","label":"Produção","col":1,"row":1,"final":true}],"transitions":[{"from":"e","to":"p","label":"usar"},{"from":"p","to":"o","label":"confirmado"},{"from":"p","to":"r","label":"silêncio"},{"from":"r","to":"e","label":"no prazo"}]}'''

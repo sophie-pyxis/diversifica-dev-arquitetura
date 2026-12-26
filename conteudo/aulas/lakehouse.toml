@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O lakehouse põe tabelas com transação sobre arquivos abertos, para que relatório, ciência de dados e outros programas leiam a mesma cópia."
+imagine = """
+Um museu tinha dois acervos. A reserva guardava tudo, sem etiqueta. A sala de exposição tinha réplicas escolhidas e bem arrumadas. Quando uma peça era restaurada na reserva, a réplica continuava com o defeito antigo.
+
+O museu juntou os dois: uma peça só, etiquetada, com regra de quem pode tocar. A exposição e a pesquisa passaram a olhar a mesma peça.
+"""
+
+[preveja]
+intro = "O lago guarda as vendas. O armazém recebe uma cópia à noite. Depois da cópia, uma venda é corrigida no lago."
+codigo = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("lago/vendas", pa.table({"id": [1, 2], "valor": [100, 50]}))
+armazem = duckdb.connect()
+original = DeltaTable("lago/vendas").to_pyarrow_table(engine="datafusion")
+armazem.sql("CREATE TABLE vendas AS SELECT * FROM original")
+DeltaTable("lago/vendas").update(predicate="id = 2", updates={"valor": "80"})
+do_armazem = armazem.sql("SELECT sum(valor) FROM vendas").fetchall()[0][0]
+do_lago = sum(DeltaTable("lago/vendas").to_pyarrow_table(engine="datafusion")["valor"].to_pylist())
+print(f"painel: {do_armazem}, cientista: {do_lago}")
+'''
+pergunta = "O painel lê o armazém e a cientista lê o lago. Os dois mostram 180, os dois mostram 150, ou cada um mostra um número?"
+resposta = "Cada um mostra um número: 150 no painel e 180 para a cientista. Nenhum programa falhou. A cópia ficou parada no tempo, e ninguém avisou quem lê."
+
+[rodar]
+intro = "Pare na linha 9. O lago muda, e a tabela do armazém continua com duas linhas antigas."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Aqui ele faz o papel de armazém de dados."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow."
+porque = "Ele leva os dados de um lado ao outro."
+[[linhas]]
+n = 3
+faz = "Traz as peças da tabela Delta."
+porque = "Elas fazem o papel do lago com tabelas abertas."
+[[linhas]]
+n = 5
+faz = "Grava duas vendas no lago."
+porque = "É a cópia de origem."
+[[linhas]]
+n = 6
+faz = "Abre um banco vazio em memória."
+porque = "Um armazém separado tem o próprio armazenamento."
+[[linhas]]
+n = 7
+faz = "Lê as vendas do lago."
+porque = "É o começo da carga noturna."
+[[linhas]]
+n = 8
+faz = "Copia as vendas para dentro do armazém."
+porque = "A partir daqui existem duas verdades."
+[[linhas]]
+n = 9
+faz = "Corrige a venda 2 no lago."
+porque = "A correção não viaja sozinha até a cópia."
+[[linhas]]
+n = 10
+faz = "Soma no armazém."
+porque = "O painel usa este caminho."
+[[linhas]]
+n = 11
+faz = "Soma no lago."
+porque = "A cientista usa este outro."
+[[linhas]]
+n = 12
+faz = "Mostra os dois números."
+porque = "Em uma reunião, isso vira discussão sobre quem errou a conta."
+
+[arquitetura]
+decisao = "Compare pelos usos, não pelo nome. Quem lê, com qual ferramenta, com quanto atraso e a que custo de operação? Se vários motores precisam do mesmo dado, uma cópia em formato aberto evita a divergência. Isso só funciona com catálogo, dono e prazo de guarda."
+validade = "Reveja se todos os usos forem relatórios em SQL, ou se o armazém atual atender bem. Migrar sem um uso novo que pague a conta é custo sem ganho."
+[[arquitetura.opcoes]]
+nome = "Lakehouse"
+ganha = "Uma cópia aberta, com transação, lida por vários motores."
+custa = "Alguém precisa cuidar de arquivos, catálogo e acesso."
+motivo = "Escolhida: relatórios e modelos leem as mesmas vendas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Armazém de dados"
+ganha = "SQL rápido, com muito trabalho feito pelo fornecedor."
+custa = "Imagens, áudio e alguns programas ficam de fora ou exigem cópia."
+motivo = "Recusada: os modelos leriam uma segunda cópia."
+[[arquitetura.opcoes]]
+nome = "Data lake sem tabelas"
+ganha = "Guarda qualquer arquivo por pouco dinheiro."
+custa = "Sem transação nem esquema conferido, cada leitor se vira."
+motivo = "Recusada: os relatórios do financeiro pedem números estáveis."
+
+[quebre]
+intro = "Uma equipe gravou Parquet solto em uma pasta, sem tabela. Uma carga parou no meio."
+codigo = '''
+import duckdb
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+pq.write_table(pa.table({"id": [1, 2], "valor": [100, 50]}), "parte-1.parquet")
+print("esperado: 3 arquivos, 300 reais")
+print(duckdb.sql("SELECT sum(valor) FROM 'parte-*.parquet'").fetchall()[0][0])
+'''
+ler = """
+A soma sai 150, sem aviso. O leitor viu os arquivos que estavam na pasta e não tem como saber que faltavam dois.
+
+Uma pasta não diz "a carga terminou". É isso que o log de uma tabela aberta acrescenta.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+partes = [pa.table({"id": [1, 2], "valor": [100, 50]}), pa.table({"id": [3], "valor": [90]}),
+          pa.table({"id": [4], "valor": [60]})]
+write_deltalake("lago/vendas", pa.concat_tables(partes))
+vendas = DeltaTable("lago/vendas").to_pyarrow_table(engine="datafusion")
+print(sum(vendas["valor"].to_pylist()))
+'''
+porque = "As três partes entram em um commit só. Se o programa parar antes do commit, quem lê não vê nada da carga nova, e isso é melhor que ver metade."
+
+[agora]
+pedido = "Faça o painel e a cientista lerem a **mesma** tabela Delta: um com SQL no DuckDB, outro com Python. Corrija uma venda e mostre que os dois mudam juntos."
+dica = "Escreva uma função `ler()` que abre a tabela na hora. O DuckDB consulta uma variável Arrow pelo nome."
+solucao = '''
+import duckdb
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+def mostrar(momento):
+    vendas = DeltaTable("lago/vendas").to_pyarrow_table(engine="datafusion")
+    painel = duckdb.sql("SELECT sum(valor) FROM vendas").fetchall()[0][0]
+    cientista = sum(vendas["valor"].to_pylist())
+    print(momento, "painel:", painel, "cientista:", cientista)
+
+write_deltalake("lago/vendas", pa.table({"id": [1, 2], "valor": [100, 50]}))
+mostrar("antes")
+DeltaTable("lago/vendas").update(predicate="id = 2", updates={"valor": "80"})
+mostrar("depois")
+'''
+explica = "Dois jeitos de ler, um dado só: 150 nos dois, depois 180 nos dois. Uma cópia resolve a divergência do dado. Se cada pessoa inventar a própria fórmula de \"venda\", os números ainda podem brigar."
+
+[lembrar]
+resumo = "Uma cópia aberta, com transação e dono, no lugar de várias cópias que envelhecem."
+[[lembrar.perguntas]]
+p = "O que o lakehouse acrescenta a uma pasta de arquivos Parquet?"
+r = "Tabelas com commit, esquema conferido, histórico e um catálogo com permissões."
+[[lembrar.perguntas]]
+p = "Lakehouse é o nome de um produto?"
+r = "Não. É um padrão que vários fornecedores implementam, com Delta Lake ou Iceberg, por exemplo."
+[[lembrar.perguntas]]
+p = "\"Uma cópia\" proíbe qualquer cópia?"
+r = "Não. Uma cópia temporária de teste não faz mal. O problema é um processo de negócio depender de cópias que saem de sincronia."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: princípios do lakehouse"
+url = "https://docs.databricks.com/aws/en/lakehouse-architecture/guiding-principles"
+apoia = "Evitar cópias que viram silos, com a ressalva das cópias temporárias, e preferir formatos abertos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Harby e Zulkernine (2022), From Data Warehouse to Lakehouse: A Comparative Review"
+url = "https://doi.org/10.1109/bigdata55660.2022.10020719"
+apoia = "Compara forças e fraquezas de armazém e data lake e o objetivo de juntar os dois. DOI 10.1109/bigdata55660.2022.10020719."
+
+[[visuais]]
+id = "museu"
+secao = "imagine"
+titulo = "A réplica guarda o defeito que a peça já não tem"
+como = "Ilustração. À esquerda, peça e réplica diferentes. À direita, uma peça só, vista por duas pessoas."
+alt = "À esquerda um vaso inteiro e uma réplica rachada; à direita um só vaso em um pedestal com duas pessoas olhando"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M196 24v206" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g><path d="M42 84h28v14q22 14 18 48-4 26-20 34H44q-16-8-20-34-4-34 18-48z" fill="#34d399"/><path d="M28 134h56" stroke="#0f3d2c" stroke-width="5"/><path d="M130 84h28v14q22 14 18 48-4 26-20 34h-24q-16-8-20-34-4-34 18-48z" fill="#94a3b8"/><path d="M116 134h56" stroke="#334155" stroke-width="5"/><path d="M150 86l-8 26 12 16-14 22 8 28" fill="none" stroke="#fb8b8b" stroke-width="4"/></g><g font-size="15" text-anchor="middle"><text x="56" y="206" fill="#34d399">reserva</text><text x="144" y="206" fill="#fb8b8b">réplica</text><text x="98" y="236" fill="#e6edf3" font-weight="700" font-size="16">duas cópias</text></g><rect x="268" y="162" width="60" height="42" fill="#475569"/><path d="M284 68h28v14q22 14 18 44-4 26-20 34h-24q-16-8-20-34-4-30 18-44z" fill="#34d399" stroke="#facc15" stroke-width="3"/><path d="M270 116h56" stroke="#0f3d2c" stroke-width="5"/><g><circle cx="226" cy="124" r="13" fill="#6aaeff"/><path d="M208 204v-42q0-20 18-20t18 20v42z" fill="#6aaeff"/><circle cx="370" cy="124" r="13" fill="#c084fc"/><path d="M352 204v-42q0-20 18-20t18 20v42z" fill="#c084fc"/></g><path d="M240 120l22-6M356 120l-22-6" stroke="#e6edf3" stroke-width="2.500" stroke-dasharray="4 4"/><text x="298" y="236" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">uma peça</text><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M240 120l22-6"/></circle><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M356 120l-22-6"/></circle></svg>
+'''
+[[visuais]]
+id = "notas"
+secao = "linhas"
+titulo = "O lakehouse ganha quando há mais de um tipo de uso"
+como = "Matriz com notas inventadas para este caso, de 0 a 4. O número entre parênteses é o peso. Mude os pesos e o vencedor pode mudar."
+alt = "Matriz que compara lakehouse, armazém e lago em uma cópia para todos, SQL pronto e pouca operação; o lakehouse tem o maior total"
+spec = '''{"type":"decision","title":"","represents":"notas de 0 a 4","criteria":[{"name":"Uma cópia","weight":3},{"name":"SQL confiável","weight":2},{"name":"Pouca operação","weight":1}],"options":[{"name":"Lakehouse","scores":[4,3,2],"chosen":true},{"name":"Armazém","scores":[1,4,3]},{"name":"Lago","scores":[3,1,2]}]}'''

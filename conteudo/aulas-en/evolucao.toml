@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The source will change. Decide beforehand what to do with each kind of change: accept the one that breaks nobody, isolate the one that needs a person, and reject the one that takes away something essential."
+imagine = """
+The office of a dance school receives enrolment forms. If one day the form comes with a new field, "nickname", you can store it and carry on. If the date of birth says "last year", the form goes into a tray and someone calls the family.
+
+If the form comes without the person's name, there is nothing to be done with it: it goes back to the sender.
+"""
+
+[preveja]
+intro = "The function compares the agreed schema with what arrived and chooses the response. The three files are made up."
+codigo = '''
+agreed = {"id": "int", "amount": "int"}
+arrivals = {
+    "Monday": {"id": "int", "amount": "int", "voucher": "str"},
+    "Tuesday": {"id": "int", "amount": "str"},
+    "Wednesday": {"amount": "int"},
+}
+
+def respond(arrived):
+    if set(agreed) - set(arrived):
+        return "reject"
+    if any(arrived[field] != kind for field, kind in agreed.items()):
+        return "isolate"
+    return "accept and notify" if set(arrived) - set(agreed) else "accept"
+
+for day, fields in arrivals.items():
+    print(day, "->", respond(fields))
+'''
+pergunta = "On Monday an extra column arrived. Is Monday's load accepted, isolated or rejected?"
+resposta = "Accepted, with a notice. Anyone reading `id` and `amount` keeps reading the same. Tuesday's is isolated, because the type of `amount` changed. Wednesday's is rejected: without `id` you cannot tell which order it is."
+
+[rodar]
+intro = "Step through the final loop and see each day's response appear on the screen."
+
+[[linhas]]
+n = 1
+faz = "Stores the agreed schema: names and types."
+porque = "Without a written agreement, every change looks normal."
+[[linhas]]
+n = 2
+faz = "Stores what arrived on three days."
+porque = "Only the schemas, without the data. The check is cheap."
+[[linhas]]
+n = 3
+faz = "On Monday the `voucher` column came in."
+porque = "It is an addition."
+[[linhas]]
+n = 4
+faz = "On Tuesday, `amount` came as text."
+porque = "The name is the same and the meaning may have changed."
+[[linhas]]
+n = 5
+faz = "On Wednesday `id` was missing."
+porque = "It is a removal, and of the key."
+[[linhas]]
+n = 8
+faz = "Creates the function that chooses the response."
+porque = "The rule lives in one place and can be tested."
+[[linhas]]
+n = 9
+faz = "Checks whether any agreed field is missing."
+porque = "It comes first because it is the most serious change."
+[[linhas]]
+n = 10
+faz = "Rejects the load."
+porque = "Nothing is written, and the producer is notified."
+[[linhas]]
+n = 11
+faz = "Checks whether any type changed."
+porque = "`any` stops at the first case it finds."
+[[linhas]]
+n = 12
+faz = "Isolates the load in a separate place."
+porque = "The data is not lost and does not contaminate the good table."
+[[linhas]]
+n = 13
+faz = "Accepts; if a new column came, notifies."
+porque = "The notice stops the column from spending months with no owner and no description."
+[[linhas]]
+n = 15
+faz = "Goes through each day."
+porque = "In production, this runs before each write."
+[[linhas]]
+n = 16
+faz = "Shows the decision."
+porque = "Record the decision next to the load, so that you can explain it later."
+
+[arquitetura]
+decisao = "Define the response by kind of change, before it happens, and write down who is notified. The default response to anything nobody foresaw is to isolate: the data is kept and the good table stays intact."
+validade = "Review it if isolated loads sit for days with nobody looking at them, or if almost every change is of the same kind and can be automated."
+[[arquitetura.opcoes]]
+nome = "A response for each kind of change"
+ganha = "What is safe goes through; what is doubtful waits without being lost."
+custa = "Rules have to be written, and someone has to look after the isolated queue."
+motivo = "Chosen: the source changes several times a year, and three teams use the table."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Accept everything"
+ganha = "The load never stops."
+custa = "Mixed types and ownerless columns reach the reports."
+motivo = "Turned down: the error shows up far away, in the consumer's hands."
+[[arquitetura.opcoes]]
+nome = "Reject any difference"
+ganha = "The table never changes without approval."
+custa = "A new, harmless column stops the whole day."
+motivo = "Turned down here; it suits data under strict regulation."
+
+[quebre]
+intro = "Now with a Delta table. A column arrives that the table does not know."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+write_deltalake("lake/orders", pa.table({"id": [1], "amount": [30]}))
+new = pa.table({"id": [2], "amount": [45], "voucher": ["CHEERS"]})
+write_deltalake("lake/orders", new, mode="append")
+'''
+ler = """
+`SchemaMismatchError` says the schemas do not match: 3 fields arrived and the table has 2.
+
+That is the package's default response: reject. The table was not changed.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("lake/orders", pa.table({"id": [1], "amount": [30]}))
+new = pa.table({"id": [2], "amount": [45], "voucher": ["CHEERS"]})
+write_deltalake("lake/orders", new, mode="append", schema_mode="merge")
+rows = DeltaTable("lake/orders").to_pyarrow_table(engine="datafusion").to_pylist()
+for row in sorted(rows, key=lambda x: x["id"]):
+    print(row)
+'''
+porque = "`schema_mode=\"merge\"` adds the column, and the old orders get `None` in it. Use it after you have decided to accept, not as a default to silence the error."
+
+[agora]
+pedido = "The source renamed `amount` to `total`. To the machine, one column vanished and another appeared. Write a function that suspects a rename and shows the question to ask."
+dica = "Compare the ones that vanished with the ones that appeared and look for pairs of the same type."
+solucao = '''
+agreed = {"id": "int", "amount": "int"}
+arrived = {"id": "int", "total": "int", "voucher": "str"}
+
+vanished = sorted(set(agreed) - set(arrived))
+appeared = sorted(set(arrived) - set(agreed))
+print("vanished:", vanished, "| appeared:", appeared)
+for old in vanished:
+    for new in appeared:
+        if agreed[old] == arrived[new]:
+            print(f"Ask the source: is {old} now called {new}? Is the unit the same?")
+'''
+explica = "The program only raises the suspicion. `total` might include delivery, for example. Some formats give each column a fixed number, and a rename stops being a mystery: that is how Iceberg works."
+
+[lembrar]
+resumo = "Accept additions, isolate what is doubtful, reject what loses the key."
+[[lembrar.perguntas]]
+p = "Why is adding an optional column usually safe?"
+r = "Existing readers ask for the columns by name and are not affected. Anyone using `SELECT *` or the column position may be."
+[[lembrar.perguntas]]
+p = "The type changed from a 32-bit to a 64-bit integer. Is that the same as changing from number to text?"
+r = "No. Widening the integer keeps every value, and formats such as Iceberg allow it. Number to text changes what you can do with the data."
+[[lembrar.perguntas]]
+p = "Which change will no schema check notice?"
+r = "A change of meaning: the same name and the same type, but in pence instead of pounds. That takes an agreement with the source."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roddick (1995), A survey of schema versioning issues for database systems"
+url = "https://doi.org/10.1016/0950-5849(95)91494-k"
+apoia = "A survey of schema versions in databases, an old and well-known problem. DOI 10.1016/0950-5849(95)91494-k."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Iceberg specification"
+url = "https://iceberg.apache.org/spec/"
+apoia = "Columns identified by a fixed number, and the list of allowed type changes."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: writing to a table"
+url = "https://delta-io.github.io/delta-rs/latest/usage/writing/"
+apoia = "The default refusal when the schema differs, and the `schema_mode=\"merge\"` option."
+
+[[visuais]]
+id = "bandejas"
+secao = "imagine"
+titulo = "Three forms, three destinations"
+como = "Illustration. Each form has one difference marked in yellow. The tray below shows where it goes."
+alt = "Three forms: one with an extra field is kept, one with an odd date goes to the waiting tray, one without a name goes back"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#f3ead2"><rect x="18" y="20" width="112" height="124" rx="5"/><rect x="144" y="20" width="112" height="124" rx="5"/><rect x="270" y="20" width="112" height="124" rx="5"/></g><g font-size="15" fill="#1d2630"><text x="28" y="46">name ✓</text><text x="28" y="76">date ✓</text><text x="154" y="46">name ✓</text><text x="280" y="76">date ✓</text></g><g fill="#facc15"><rect x="24" y="92" width="100" height="30" rx="4"/><rect x="150" y="60" width="100" height="30" rx="4"/><rect x="276" y="28" width="100" height="30" rx="4"/></g><g font-size="15" font-weight="700" fill="#14181d"><text x="30" y="112">+ nickname</text><text x="156" y="80">date: "?"</text><text x="282" y="48">no name</text></g><g stroke-width="3" fill="none"><path d="M74 150v36M68 178l6 9 6-9" stroke="#34d399"/><path d="M200 150v36M194 178l6 9 6-9" stroke="#facc15"/><path d="M326 186v-36M320 158l6-9 6 9" stroke="#fb8b8b"/></g><g><path d="M20 196h108v44H20z" fill="#123a2e" stroke="#34d399" stroke-width="3"/><path d="M146 196h108v44H146z" fill="#3b3413" stroke="#facc15" stroke-width="3"/><path d="M272 196h108v44H272z" fill="#4b1f24" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="74" y="224" fill="#34d399">accept</text><text x="200" y="224" fill="#facc15">isolate</text><text x="326" y="224" fill="#fb8b8b">reject</text></g><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M74 150v36"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 150v36"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.2s" repeatCount="indefinite" path="M326 186v-36"/></circle></svg>
+'''
+[[visuais]]
+id = "escada"
+secao = "linhas"
+titulo = "The more serious the change, the stronger the response"
+como = "Staircase. Climb from the mildest change to the most serious."
+alt = "Three steps: new column, accept; different type, isolate; missing key, reject"
+spec = '''{"type":"staircase","title":"","represents":"response by change","steps":[{"label":"New column","sub":"accept"},{"label":"Different type","sub":"isolate"},{"label":"Key missing","sub":"reject"}]}'''

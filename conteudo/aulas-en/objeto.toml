@@ -1,0 +1,211 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Object storage keeps pairs: a key, which is text, and some content. The slash in the key looks like a folder, but it is one more character."
+imagine = """
+In a theatre cloakroom, you hand over your coat and get a ticket: `blue/row-3/27`. To collect it, you show the whole ticket. The attendant does not walk to a room called "blue"; they look for the ticket with that text.
+
+If someone asks for "every coat whose ticket starts with blue", it can be found. But there is no blue room to rename or empty in one go.
+"""
+
+[preveja]
+intro = "This code uses `moto`, which imitates Amazon S3 inside your computer. Nothing goes out to the internet."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+def show(**filters):
+    answer = s3.list_objects_v2(Bucket="archive", **filters)
+    print("objects:", [item["Key"] for item in answer["Contents"]])
+    print("prefixes:", [group["Prefix"] for group in answer.get("CommonPrefixes", [])])
+
+keys = ["minutes/may.txt", "photos/2026/choir.jpg", "photos/2026/stage.jpg", "photos/cover.jpg"]
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="archive")
+    for key in keys:
+        s3.put_object(Bucket="archive", Key=key, Body=b"content")
+    show(Prefix="photos/")
+    show(Prefix="photos/", Delimiter="/")
+'''
+pergunta = "Nobody created a `2026` folder. What does the second listing show: three photos, one photo and one prefix, or an error?"
+resposta = "One photo and one prefix. `Delimiter` asked for everything with another slash after `photos/` to be summarised. The service worked out the `photos/2026/` group on the spot, from the keys."
+
+[rodar]
+intro = "Compare the two listings. The list of stored objects is the same; only the question changes."
+
+[[linhas]]
+n = 1
+faz = "Brings in `boto3`, the package that talks to AWS."
+porque = "It is the same code that would talk to the real service."
+[[linhas]]
+n = 2
+faz = "Brings in the AWS imitation."
+porque = "With it you learn without an account, without cost and without risk."
+[[linhas]]
+n = 4
+faz = "Creates a function that lists with the filters it receives."
+porque = "Both listings use the same code; only the filter changes."
+[[linhas]]
+n = 5
+faz = "Asks for the list of objects in the bucket."
+porque = "A bucket is the container that receives the objects."
+[[linhas]]
+n = 6
+faz = "Shows the keys of the objects in the answer."
+porque = "`Contents` holds the objects that were not summarised."
+[[linhas]]
+n = 7
+faz = "Shows the summarised prefixes, if there are any."
+porque = "`CommonPrefixes` appears only when there is a delimiter."
+[[linhas]]
+n = 9
+faz = "Lists four keys, each with the whole path."
+porque = "The key is the unique identifier of the object inside the bucket."
+[[linhas]]
+n = 10
+faz = "Turns the imitation on while the block runs."
+porque = "Outside the block, the calls would go to the real cloud."
+[[linhas]]
+n = 11
+faz = "Creates the S3 client in a region."
+porque = "A bucket always belongs to a region."
+[[linhas]]
+n = 12
+faz = "Creates the bucket."
+porque = "Inside it, the keys form a flat list."
+[[linhas]]
+n = 13
+faz = "Goes through each key."
+porque = "Each object is written on its own."
+[[linhas]]
+n = 14
+faz = "Writes an object with that key."
+porque = "There was no need to create `photos/` first."
+[[linhas]]
+n = 15
+faz = "Asks for the objects whose key starts with `photos/`."
+porque = "A prefix is the start of the key text. The ones inside `2026` appear too, because they start the same way."
+[[linhas]]
+n = 16
+faz = "Asks the same question with a delimiter."
+porque = "Only `cover.jpg` has no other slash after the prefix. The `2026` group exists in the answer, not in the storage."
+
+[quebre]
+intro = "Someone wants to delete the 2026 \"folder\" and asks to delete the prefix."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="archive")
+    for key in ["photos/2026/choir.jpg", "photos/2026/stage.jpg"]:
+        s3.put_object(Bucket="archive", Key=key, Body=b"content")
+    answer = s3.delete_object(Bucket="archive", Key="photos/2026/")
+    print("code", answer["ResponseMetadata"]["HTTPStatusCode"])
+    print("left", s3.list_objects_v2(Bucket="archive")["KeyCount"])
+'''
+ler = """
+There is no error: code 204 means "done, no content to return". But the two objects are still there.
+
+The request was to delete the object whose key is exactly `photos/2026/`. That object does not exist, and deleting what does not exist counts as success.
+"""
+conserto = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="archive")
+    for key in ["photos/2026/choir.jpg", "photos/2026/stage.jpg"]:
+        s3.put_object(Bucket="archive", Key=key, Body=b"content")
+    found = s3.list_objects_v2(Bucket="archive", Prefix="photos/2026/")["Contents"]
+    for item in found:
+        s3.delete_object(Bucket="archive", Key=item["Key"])
+    print("deleted", len(found))
+    print("left", s3.list_objects_v2(Bucket="archive")["KeyCount"])
+'''
+porque = "List by prefix and delete each key. Check the count afterwards, because the success answer does not say how many objects went away. A listing returns up to 1,000 keys per page; with more than that, you have to ask for the next pages."
+
+[agora]
+pedido = "Change the start of the keys from `photos/` to `images/`. Count how many requests to the service it took, leaving the listing out."
+dica = "There is no renaming a prefix: copy each object with `copy_object` and delete the old one. `key.replace(\"photos/\", \"images/\", 1)` builds the new key."
+solucao = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="archive")
+    for number in range(3):
+        s3.put_object(Bucket="archive", Key=f"photos/{number}.jpg", Body=b"content")
+    requests = 0
+    for item in s3.list_objects_v2(Bucket="archive", Prefix="photos/")["Contents"]:
+        old = item["Key"]
+        new = old.replace("photos/", "images/", 1)
+        s3.copy_object(Bucket="archive", Key=new, CopySource={"Bucket": "archive", "Key": old})
+        s3.delete_object(Bucket="archive", Key=old)
+        requests = requests + 2
+    print([item["Key"] for item in s3.list_objects_v2(Bucket="archive")["Contents"]])
+    print("requests:", requests)
+'''
+explica = "Three objects took six requests. On your computer's disk, renaming a folder is a single operation. With a million objects it is two million requests, and halfway through both \"folders\" exist in part. That is why open tables, which you will meet in this block, swap a list in the log instead of renaming files."
+
+[lembrar]
+resumo = "The key is one whole text. The folder is a way of displaying things, not a place."
+[[lembrar.perguntas]]
+p = "What is a prefix?"
+r = "The start of the key text. Listing by prefix returns only the keys that start that way."
+[[lembrar.perguntas]]
+p = "Why does renaming a \"folder\" with many objects take so long?"
+r = "Each object is copied with the new key and the old one is deleted. The cost grows with the number of objects."
+[[lembrar.perguntas]]
+p = "After you write an object to S3, does the next reader see the new version?"
+r = "Yes. S3 promises strong read-after-write consistency for writing, replacing and deleting an object. That holds per object, not for several at once."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3 guide: organising objects using prefixes"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-prefixes.html"
+apoia = "A prefix is the start of the key name, it is not a directory, and the delimiter rolls up the keys that share a prefix."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3 guide: copying, moving and renaming objects"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/copy-object.html"
+apoia = "With the copy operation, renaming means copying the object and deleting the original."
+[[fontes]]
+tipo = "oficial"
+texto = "Amazon S3 guide: what it is"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+apoia = "Bucket, object and key, and strong read-after-write consistency."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bornholt and others (2021), Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"
+url = "https://doi.org/10.1145/3477132.3483540"
+apoia = "The S3 storage node is described as a key-value store. DOI 10.1145/3477132.3483540."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "The ticket leads to the coat, without going through any room"
+como = "Illustration. The yellow ticket holds the whole key text. The dot goes straight from it to the coat."
+alt = "A ticket with the text blue/row-3/27 linked by an arrow to one of three coats hanging on a rail"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="18" y="96" width="158" height="68" rx="10" fill="#facc15"/><circle cx="36" cy="130" r="7" fill="#17202c"/><text x="104" y="122" text-anchor="middle" font-size="15" fill="#14181d">key</text><text x="110" y="146" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#14181d">blue/row-3/27</text><path d="M214 40h172" stroke="#a9b7c6" stroke-width="6" stroke-linecap="round"/><path d="M222 40v196M378 40v196" stroke="#64748b" stroke-width="5"/><g fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M252 42v14M300 42v14M348 42v14"/></g><g><path d="M252 56l22 16 6 62h-14v44h-28v-44h-14l6-62z" fill="#475569"/><path d="M348 56l22 16 6 62h-14v38h-28v-38h-14l6-62z" fill="#475569"/><path d="M300 56l22 16 6 62h-14v62h-28v-62h-14l6-62z" fill="#6aaeff" stroke="#facc15" stroke-width="4"/></g><path d="M180 130h38q34 0 60-6" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180 130h38q34 0 60-6"/></circle><text x="300" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">content</text><text x="18" y="196" font-size="15" fill="#a9b7c6">the whole text</text><text x="18" y="216" font-size="15" fill="#a9b7c6">is the address</text></svg>
+'''
+[[visuais]]
+id = "plana"
+secao = "linhas"
+titulo = "The list is flat; the delimiter draws the folder"
+como = "On the left, what is stored: four separate keys. On the right, the answer with a prefix and a delimiter: one object and one group."
+alt = "Four keys in a flat list on the left; on the right, the result with cover.jpg and the 2026 group that sums up two keys"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" font-weight="700"><text x="16" y="28" fill="#6aaeff">stored</text><text x="248" y="28" fill="#34d399">answer</text></g><g fill="#17202c" stroke="#475569" stroke-width="2"><rect x="14" y="42" width="196" height="36" rx="6"/></g><g fill="#17202c" stroke="#6aaeff" stroke-width="2"><rect x="14" y="88" width="196" height="36" rx="6"/><rect x="14" y="134" width="196" height="36" rx="6"/><rect x="14" y="180" width="196" height="36" rx="6"/></g><g font-family="monospace" font-size="14" fill="#e6edf3"><text x="22" y="65" fill="#a9b7c6">minutes/may.txt</text><text x="22" y="111">photos/2026/choir.jpg</text><text x="22" y="157">photos/2026/stage.jpg</text><text x="22" y="203">photos/cover.jpg</text></g><rect x="248" y="100" width="138" height="60" rx="8" fill="#3b3413" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="258" y="125" font-family="monospace" font-size="14" fill="#facc15" font-weight="700">photos/2026/</text><text x="258" y="148" font-size="15" fill="#e6edf3">group of 2</text><rect x="248" y="180" width="138" height="36" rx="6" fill="#123a2e" stroke="#34d399" stroke-width="3"/><text x="258" y="203" font-family="monospace" font-size="14" fill="#34d399">cover.jpg</text><g stroke="#facc15" stroke-width="2.5" fill="none"><path d="M212 106L244 124M212 152L244 136"/></g><path d="M212 198h32" stroke="#34d399" stroke-width="2.5"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M212 106L244 124"/></circle><circle class="pulso" r="4" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M212 198h32"/></circle></svg>
+'''
+[[visuais]]
+id = "renomear"
+secao = "agora"
+titulo = "Changing the prefix takes two requests per object"
+como = "Sequence. Read from top to bottom. The last two calls are repeated for every object."
+alt = "The program lists the keys, copies each object to the new key and deletes the old one"
+spec = '''{"type":"sequence","title":"","represents":"renaming by copying","width":640,"tipos":{"app":"Code","platform":"Service"},"participants":[{"id":"a","label":"Your program","kind":"app"},{"id":"b","label":"Bucket","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"list photos/","kind":"sync"},{"from":"b","to":"a","label":"3 keys","kind":"return"},{"from":"a","to":"b","label":"copy to images/","kind":"sync"},{"from":"a","to":"b","label":"delete the old one","kind":"sync"}]}'''

@@ -1,0 +1,221 @@
+minutos = 20
+conferido = "2026-12-26"
+ideia = "A reliable pipeline publishes only after passing every gate. If one fails, the consumers keep the last good version."
+imagine = """
+A canal with locks carries boats from one level to another. The boat goes in, the back gate closes, the water is checked, and only then does the front gate open. Never both at once.
+
+If something is wrong, the front gate stays shut, and the boats that have already passed go on their way. A faulty boat goes to the side dock, and the queue keeps moving.
+"""
+
+[preveja]
+codigo = '''
+good = {"rows": 199, "amount": 1990}
+set_aside = {"rows": 1, "amount": 10}
+ledger = 2000
+published = "yesterday"
+total = good["rows"] + set_aside["rows"]
+sum_all = good["amount"] + set_aside["amount"]
+gates = {
+    "quarantine up to 1%": set_aside["rows"] <= 0.01 * total,
+    "matches the ledger": sum_all == ledger,
+}
+for name, passed in gates.items():
+    print(name, "ok" if passed else "BLOCKS")
+if all(gates.values()):
+    published = "today"
+print(f"Published: {published}, {good['rows']} rows, {set_aside['rows']} set aside")
+'''
+pergunta = "One of the 200 rows arrived without a loan number. What does Banco Alameda publish: yesterday's position, today's without that row, or today's in full?"
+resposta = "Today's, with 199 rows, and 1 row is set aside. One in 200 is 0.5%, below the 1% limit. And the good rows plus the one set aside match the ledger, so nothing was lost."
+
+[rodar]
+intro = "Look at `gates` and then `published`. Banco Alameda and all the numbers are fictional. This is an in-memory simulation: there is no CDC, database or orchestrator."
+
+[[linhas]]
+n = 1
+faz = "Sums up the rows with a loan number: how many there are and what they are worth."
+porque = "These can be published."
+[[linhas]]
+n = 2
+faz = "Sums up the rows without one."
+porque = "Quarantine keeps them, instead of throwing them away. Someone will correct them."
+[[linhas]]
+n = 3
+faz = "Stores the ledger total, the accounts' own figure."
+porque = "It is the independent source to compare with."
+[[linhas]]
+n = 4
+faz = "States that consumers see yesterday's version."
+porque = "In the real world, this is a pointer: a view that points to the good table."
+[[linhas]]
+n = 5
+faz = "Counts all the rows that arrived."
+porque = "The fraction set aside is measured against the total, not against the good rows."
+[[linhas]]
+n = 6
+faz = "Adds up everything, including the amount set aside."
+porque = "Comparing only the good ones would give an expected difference and hide a real loss."
+[[linhas]]
+n = 7
+faz = "Opens the list of gates."
+porque = "Each gate is a rule with a consequence."
+[[linhas]]
+n = 8
+faz = "Accepts up to 1% of rows set aside."
+porque = "A few rows are noise. Many are a defect at the source."
+[[linhas]]
+n = 9
+faz = "Requires the total to match the ledger."
+porque = "This gate has no tolerance: a difference in value is always investigated."
+[[linhas]]
+n = 11
+faz = "Goes through the gates."
+porque = "All of them are evaluated, so that the team sees the whole picture."
+[[linhas]]
+n = 12
+faz = "Shows the result of each one."
+porque = "This record is evidence for an audit."
+[[linhas]]
+n = 13
+faz = "Requires all of them to have passed."
+porque = "One closed gate is enough to hold the publication."
+[[linhas]]
+n = 14
+faz = "Moves the pointer to today's version."
+porque = "It is the last step, and it is quick. Nobody sees a half-finished table."
+[[linhas]]
+n = 15
+faz = "Shows what was published."
+porque = "Consumers need to know that one row was left out."
+
+[arquitetura]
+decisao = "Banco Alameda publishes its credit position by moving a pointer, after four controls: a contract for the shape, quarantine up to 1%, a total equal to the ledger, and a breaker at 3 failures. The deadline is 4 am, and the load ends at 3.15 am. A 20-minute retry still fits; redoing 3 hours doesn't."
+validade = """
+Review the 1% limit with three months of figures. If nobody ever empties the quarantine, it has become a bin.
+
+Review the order if the month-end close requires the day's data even with a caveat. That is a decision for the risk team, in writing.
+"""
+[[arquitetura.opcoes]]
+nome = "Check first and move the pointer"
+ganha = "Nobody sees wrong data; going back is immediate."
+custa = "Keeps two versions and delays publication by 15 minutes."
+motivo = "Chosen: a published error costs more than yesterday's data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Publish and warn afterwards"
+ganha = "The data comes out 15 minutes earlier."
+custa = "Decisions already taken on the wrong number."
+motivo = "Turned down: the dashboard feeds the loan-loss provision, and the error can't be undone."
+[[arquitetura.opcoes]]
+nome = "Stop everything on any failure"
+ganha = "The rule fits in one line."
+custa = "One bad row in 200 leaves the bank without a new position."
+motivo = "Turned down: the team would end up switching the check off."
+
+[quebre]
+intro = "To save time, the team published first and checked afterwards. Today the total came out wrong."
+codigo = '''
+ledger = 2000
+sum_all = 2600
+published = "yesterday"
+
+published = "today"
+passed = sum_all == ledger
+print("matches the ledger:", "ok" if passed else "BLOCKS")
+print("The dashboard shows:", published)
+'''
+ler = "The gate says `BLOCKS`, but the dashboard already shows today's version, with 600 too much. The check worked and protected nobody, because it came after the publication."
+conserto = '''
+ledger = 2000
+sum_all = 2600
+published = "yesterday"
+
+passed = sum_all == ledger
+print("matches the ledger:", "ok" if passed else "BLOCKS")
+if passed:
+    published = "today"
+print("The dashboard shows:", published)
+'''
+porque = "Write to a staging area, check it there and only then move the pointer. The dashboard shows the date of the version, so that readers know they are looking at yesterday's."
+
+[agora]
+pedido = "The ledger gate has failed three days in a row. Add a breaker: after 3 failures in a row, it opens and the pipeline stops trying to publish until someone looks. Use the results `ok, fail, fail, fail, ok`."
+dica = "Keep the count of failures in a row and a `breaker` value. A good day only resets the count if the breaker is closed."
+solucao = '''
+failures, breaker = 0, "closed"
+for day, passed in enumerate([True, False, False, False, True], 1):
+    if breaker == "open":
+        print(day, "suspended, call the data owner")
+        continue
+    failures = 0 if passed else failures + 1
+    if failures == 3:
+        breaker = "open"
+    print(day, "publishes" if passed else "keeps the good version", breaker)
+'''
+explica = "On day 5 the data matched again, and still nothing was published. That is deliberate: after three failures, a person checks the cause and closes the breaker. After that, the missing days are redone, one batch per day."
+
+[lembrar]
+resumo = "Set aside what is minor, block what is serious, publish last and keep the good version available."
+[[lembrar.perguntas]]
+p = "Why not block on any bad row?"
+r = "Because the risk team would have no data over a one-row error. The response follows the size of the harm."
+[[lembrar.perguntas]]
+p = "The orchestrator is green and the number is wrong. How?"
+r = "Green says the tasks finished. Only a comparison with an independent source, such as the ledger, says anything about the number."
+[[lembrar.perguntas]]
+p = "The source gained a new column. Does the contract break?"
+r = "No, if the published model lists the columns it promises. The new column stays out until someone decides to include it."
+
+[[fontes]]
+tipo = "norma"
+texto = "Basel Committee (2013), BCBS 239: Principles for effective risk data aggregation and risk reporting"
+url = "https://www.bis.org/publ/bcbs239.htm"
+apoia = "Why banks have to be able to rely on their risk figures, above all those of global importance. Check with the local regulator what applies."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: build command"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "A failing test makes the following models be skipped. Read when dbt 2.0 was current."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: pipeline expectations"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "Warn, drop or fail when a row breaks the rule."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter and others (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Declared, automatic quality checks in production. DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "eclusa"
+secao = "imagine"
+titulo = "The front gate only opens after the check"
+como = "Illustration. The boat waits between the two gates. The faulty boat has gone to the side dock."
+alt = "Canal lock with a boat between two gates, lower water on the right and a red boat in a separate dock"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M0 76H252V150H0z" fill="#1f4e79"/><path d="M252 112H400V150H252z" fill="#1f4e79"/><path d="M0 150H400V168H0z" fill="#55657a"/><rect x="112" y="48" width="14" height="104" fill="#facc15"/><rect x="246" y="48" width="14" height="104" fill="#facc15"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="3s" repeatCount="indefinite"/><path d="M146 74h80l-14 24h-52z" fill="#34d399"/><path d="M184 74V34l26 30h-26" fill="#e6edf3"/></g><path d="M296 110h76l-13 22h-50z" fill="#6aaeff"/><path d="M332 110V74l24 28h-24" fill="#e6edf3"/><rect x="14" y="182" width="110" height="44" rx="5" fill="#16314a" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M34 200h70l-12 18H46z" fill="#fb8b8b"/><text x="134" y="210" font-size="16" fill="#fb8b8b" text-anchor="start" font-weight="700">quarantine</text><text x="186" y="30" font-size="16" fill="#facc15" text-anchor="middle" font-weight="700">check</text><text x="334" y="62" font-size="16" fill="#6aaeff" text-anchor="middle" font-weight="700">published</text><text x="56" y="66" font-size="16" fill="#a9b7c6" text-anchor="middle">arrival</text><text x="330" y="196" font-size="15" fill="#a9b7c6" text-anchor="middle">yesterday stays up</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "From raw data to the pointer, with two side exits"
+como = "Flow. Read from top to bottom. On the right, what happens when a gate doesn't pass."
+alt = "Flow: payments go to staging, then to the gates, then to publication; quarantine and yesterday's version branch off from the gates"
+svg = '''
+<svg viewBox="0 0 400 330" font-family="system-ui"><rect width="400" height="330" fill="#0f1419"/><rect x="14" y="14" width="180" height="52" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="104.0" y="35.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Payments</text><text x="104.0" y="55.6" font-size="15" fill="#a9b7c6" text-anchor="middle">input contract</text><rect x="14" y="98" width="180" height="52" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="104.0" y="119.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Staging</text><text x="104.0" y="139.6" font-size="15" fill="#a9b7c6" text-anchor="middle">nobody reads here</text><rect x="14" y="182" width="180" height="52" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="104.0" y="203.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Gates</text><text x="104.0" y="223.6" font-size="15" fill="#a9b7c6" text-anchor="middle">shape, 1%, ledger</text><rect x="14" y="266" width="180" height="52" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="104.0" y="287.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Pointer</text><text x="104.0" y="307.6" font-size="15" fill="#a9b7c6" text-anchor="middle">today's version</text><rect x="246" y="98" width="142" height="52" rx="9" fill="#3a2226" stroke="#fb8b8b" stroke-width="2" stroke-dasharray="6 4"/><text x="317.0" y="119.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Quarantine</text><text x="317.0" y="139.6" font-size="15" fill="#a9b7c6" text-anchor="middle">up to 1%</text><rect x="246" y="182" width="142" height="52" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="317.0" y="203.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Yesterday</text><text x="317.0" y="223.6" font-size="15" fill="#a9b7c6" text-anchor="middle">good version</text><path d="M104 68 L104 95" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 95L98 85L110 85z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M104 68 L104 95"/></circle><path d="M104 152 L104 179" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M104 179L98 169L110 169z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M104 152 L104 179"/></circle><path d="M104 236 L104 263" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M104 263L98 253L110 253z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M104 236 L104 263"/></circle><path d="M196 124 L243 124" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M243 124L233 118L233 130z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M196 124 L243 124"/></circle><path d="M196 208 L243 208" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M243 208L233 202L233 214z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M196 208 L243 208"/></circle><text x="220" y="174" font-size="15" fill="#fb8b8b" text-anchor="middle">failed</text><text x="116" y="256" font-size="15" fill="#34d399" text-anchor="start">passed</text></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "In dbt, the ledger gate is a query that has to come back empty"
+como = "Code panel. The published model reads `position_staging`; if the test fails, it is skipped. The `depends_on` line is needed: the test reads two tables, and dbt only skips a model that depends on both. Checked against the dbt 2.0 documentation."
+alt = "Two files: a SQL test that compares the total with the ledger and the published model that reads the staging area"
+svg = '''
+<svg viewBox="0 0 400 376" font-family="system-ui"><rect width="400" height="376" fill="#0f1419"/><rect x="8" y="12" width="384" height="193" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">tests/matches_ledger.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select p.total, l.total</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from (</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select sum(amount) as total</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('position_staging') }}</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">) p</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cross join {{ ref('stg_ledger') }} l</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where p.total &lt;&gt; l.total</text><rect x="8" y="215" width="384" height="151" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 244H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="235" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/credit_position.sql</text><text x="20" y="265" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(materialized='table') }}</text><text x="20" y="286" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">-- depends_on: {{ ref('stg_ledger') }}</text><text x="20" y="307" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select loan_id, balance</text><text x="20" y="328" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('position_staging') }}</text><text x="20" y="349" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">where loan_id is not null</text></svg>
+'''

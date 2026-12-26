@@ -1,0 +1,158 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A model contract says which columns and types the table will have. If the query produces another shape, the model isn't even built."
+imagine = """
+The socket on the wall is a promise. The person who makes a lamp doesn't know the wiring of the house: they trust the shape of the holes. The electrician can redo all the wiring inside without telling anyone.
+
+If she changes the shape of the holes, nothing fits any more. The contract protects the **shape** of the connection. It doesn't say whether the power is good, and there are other tests for that.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+contract = {"id": "INTEGER", "name": "VARCHAR", "joined": "DATE"}
+
+def check(sql):
+    columns = db.sql(f"DESCRIBE {sql}").fetchall()
+    actual = {c[0]: c[1] for c in columns}
+    return "ok" if actual == contract else f"refused {actual}"
+
+print(check("SELECT DATE '2026-01-05' AS joined, 7 AS id, 'Rui' AS name"))
+print(check("SELECT 7 AS id, 'Rui' AS name, '2026-01-05' AS joined"))
+'''
+pergunta = "The first query returns the columns in a different order. The second has the date in quotes, without `DATE`. Which one is refused?"
+resposta = "Only the second. The value `'2026-01-05'` is text, `VARCHAR`, and the contract asks for `DATE`. The order of the columns doesn't matter, here or in dbt."
+
+[rodar]
+intro = "Look at `actual` in the second call. This simulates the check dbt makes before building. It doesn't show the constraints dbt sends to the database."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It can tell you the types of a query without running all of it."
+[[linhas]]
+n = 3
+faz = "Opens the database."
+porque = "No table is created in this lesson. We only check the shape."
+[[linhas]]
+n = 4
+faz = "Writes the contract: the name and type of each column."
+porque = "In dbt, the contract has to list **every** column."
+[[linhas]]
+n = 6
+faz = "Defines the check."
+porque = "It runs before the table is created, when giving up still costs nothing."
+[[linhas]]
+n = 7
+faz = "Asks the database for the query's columns."
+porque = "`DESCRIBE` returns one row per column."
+[[linhas]]
+n = 8
+faz = "Builds a dictionary of names and types."
+porque = "Equal dictionaries have the same pairs, in any order."
+[[linhas]]
+n = 9
+faz = "Compares with the contract and answers."
+porque = "Showing the actual shape helps you find the wrong column."
+[[linhas]]
+n = 11
+faz = "Checks a correct query with the columns moved around."
+porque = "People who use the table ask for columns by name."
+[[linhas]]
+n = 12
+faz = "Checks a query with the date as text."
+porque = "The value looks the same on screen, but adding days to text fails for whoever consumes it."
+
+[quebre]
+intro = "The team removed the `phone` column from the model and published it in place of the old one. A dashboard was still using it."
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE member AS SELECT 7 AS id, 'Rui' AS name, '0999' AS phone")
+db.execute("CREATE OR REPLACE TABLE member AS SELECT 7 AS id, 'Rui' AS name")
+print(db.sql("SELECT name, phone FROM member").fetchall())
+'''
+ler = "The error shows up in the dashboard, not for the person who made the change. Read the column name in the message: it existed yesterday. Whoever published it only finds out when someone complains."
+conserto = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE member_v1 AS SELECT 7 AS id, 'Rui' AS name, '0999' AS phone")
+db.execute("CREATE TABLE member_v2 AS SELECT 7 AS id, 'Rui' AS name")
+db.execute("CREATE VIEW member AS SELECT * FROM member_v1")
+print(db.sql("SELECT name, phone FROM member").fetchall())
+print(db.sql("SELECT name FROM member_v2").fetchall())
+'''
+porque = "Both versions live side by side for a while. The name without a number stays on version 1 until the agreed date, then moves to version 2. In dbt this is `latest_version` and `deprecation_date`."
+
+[agora]
+pedido = "Classify four changes: remove a column, add a column, change a type, and fix a calculation without changing the type. Show which ones need a new version."
+dica = "For each case, ask: does a query written yesterday still run today, with the same names and types?"
+solucao = '''
+breaking = {"remove column", "change type"}
+changes = ["remove column", "add column", "change type", "fix calculation"]
+for kind in changes:
+    print(kind, "->", "new version" if kind in breaking else "same version")
+'''
+explica = "Fixing a calculation doesn't break the contract, but it changes the number people read. The dbt documentation doesn't require a new version in this case. Tell the users anyway."
+
+[lembrar]
+resumo = "The contract guarantees the shape; the version gives time to those who depend on it."
+[[lembrar.perguntas]]
+p = "Does a contract replace data tests?"
+r = "No. It checks names and types before building. Repeated values or values outside a list are the test's job, afterwards."
+[[lembrar.perguntas]]
+p = "Can the contract require a unique key?"
+r = "It can declare it, but most analytical platforms only enforce `not_null`. The table in the dbt documentation shows each case."
+[[lembrar.perguntas]]
+p = "Should every model have a contract?"
+r = "Start with the public ones, which other teams use. In a model that still changes every week, a contract gets in the way."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: model contracts"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+apoia = "The check before building, the constraints by platform and what counts as a breaking change."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: model versions"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-versions"
+apoia = "`latest_version`, `deprecation_date` and why adding a column doesn't need a new version."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Raemaekers, van Deursen and Visser (2017), Semantic versioning and impact of breaking changes in the Maven repository"
+url = "https://doi.org/10.1016/j.jss.2016.04.008"
+apoia = "A study of versions and of changes that break dependents, in code libraries. The comparison with data models is this lesson's. DOI 10.1016/j.jss.2016.04.008."
+
+[[visuais]]
+id = "tomada"
+secao = "imagine"
+titulo = "The wiring can change; the shape of the holes can't"
+como = "Illustration. The plug fits the round socket and doesn't fit the square one, though the wiring is the same."
+alt = "Two sockets: the one with round holes takes the plug, marked ok; the one with square holes doesn't, marked with a cross"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><path d="M74 14V48" stroke="#facc15" stroke-width="4"/><rect x="14" y="48" width="120" height="92" rx="12" fill="#e6edf3" stroke="#34d399" stroke-width="4"/><path d="M326 14V48" stroke="#facc15" stroke-width="4"/><rect x="266" y="48" width="120" height="92" rx="12" fill="#e6edf3" stroke="#fb8b8b" stroke-width="4"/><circle cx="54" cy="94" r="9" fill="#1d2630"/><circle cx="94" cy="94" r="9" fill="#1d2630"/><rect x="297" y="85" width="18" height="18" fill="#1d2630"/><rect x="337" y="85" width="18" height="18" fill="#1d2630"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3s" repeatCount="indefinite"/><rect x="48" y="168" width="52" height="34" rx="8" fill="#c084fc"/><path d="M58 168v-16M90 168v-16" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3s" repeatCount="indefinite"/><rect x="300" y="168" width="52" height="34" rx="8" fill="#c084fc"/><path d="M310 168v-16M342 168v-16" stroke="#e6edf3" stroke-width="7" stroke-linecap="round"/></g><text x="200" y="82" font-size="15" fill="#a9b7c6" text-anchor="middle">same wiring</text><text x="200" y="104" font-size="15" fill="#a9b7c6" text-anchor="middle">new shape</text><text x="74" y="226" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">fits</text><text x="326" y="226" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">doesn't fit</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, the contract and the versions live in the same YAML"
+como = "Code panel. Version 2 has every column except the phone. Checked against the dbt 2.0 documentation."
+alt = "YAML file with contract enforced true, columns with data_type, latest_version 1 and two versions"
+svg = '''
+<svg viewBox="0 0 400 467" font-family="system-ui"><rect width="400" height="467" fill="#0f1419"/><rect x="8" y="12" width="384" height="445" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/member.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: member</text><text x="56" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">latest_version: 1</text><text x="56" y="125" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">contract: {enforced: true}</text><text x="56" y="167" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: id</text><text x="92" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_type: int</text><text x="92" y="230" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">constraints:</text><text x="110" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- type: not_null</text><text x="74" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: phone</text><text x="92" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">data_type: varchar</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">versions:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- v: 1</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">deprecation_date: 2026-09-30</text><text x="74" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- v: 2</text><text x="92" y="398" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="110" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- include: all</text><text x="128" y="440" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">exclude: [phone]</text></svg>
+'''
+
+[[visuais]]
+id = "prazo"
+secao = "lembrar"
+titulo = "The old version leaves in stages, with a set date"
+como = "Stages. Read from left to right. The dates are examples."
+alt = "Four stages: publish v2, tell people, switch the default in June and remove v1 in September"
+spec = '''{"type":"chevrons","title":"","represents":"changing version","steps":[{"label":"Publish v2","sub":"next to v1"},{"label":"Tell","sub":"the users"},{"label":"Switch","sub":"30 June"},{"label":"Remove v1","sub":"30 September"}]}'''

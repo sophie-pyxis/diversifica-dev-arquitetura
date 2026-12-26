@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Três perguntas baratas pegam muitas falhas antes de quem usa o dado: ele é recente? Veio na quantidade esperada? Tem o formato combinado?"
+imagine = """
+Na padaria, antes de abrir, alguém olha a prateleira por dez segundos. O pão é de hoje ou de ontem? Há uns duzentos, como em toda terça, ou só trinta? É pão mesmo, ou veio bolo na caixa errada?
+
+Ninguém provou nada ainda. Mesmo assim, esses três olhares evitam a maior parte das reclamações da manhã.
+"""
+
+[preveja]
+intro = "São 10h da manhã. A carga das vendas terminou às 9h55, sem erro. Os números são inventados."
+codigo = '''
+from datetime import datetime
+
+agora = datetime(2026, 3, 10, 10, 0)
+venda_mais_nova = datetime(2026, 3, 9, 18, 0)
+horas = (agora - venda_mais_nova).total_seconds() / 3600
+tercas = [200, 210, 190, 200]
+razao = 130 / (sum(tercas) / len(tercas))
+combinado, chegou = ["id", "loja", "valor"], ["id", "loja", "valor"]
+alertas = {
+    "frescor": horas > 2,
+    "volume": not 0.7 <= razao <= 1.3,
+    "esquema": combinado != chegou,
+}
+print(f"{horas:.0f} horas, razão {razao:.2f}")
+print([nome for nome, disparou in alertas.items() if disparou])
+'''
+pergunta = "A carga acabou há cinco minutos e sem erro. Quantos alertas disparam: nenhum, um ou dois?"
+resposta = "Dois: frescor e volume. A carga rodou agora, mas a venda mais nova é de 16 horas atrás. E chegaram 65% do que costuma chegar em uma terça. O esquema está igual."
+
+[rodar]
+intro = "Olhe `horas` e `razao` quando aparecerem. São elas que os alertas comparam."
+
+[[linhas]]
+n = 1
+faz = "Traz o tipo de data e hora."
+porque = "Frescor é uma conta com horas."
+[[linhas]]
+n = 3
+faz = "Fixa o momento da verificação."
+porque = "Em produção, seria o relógio. Aqui é fixo para o resultado se repetir."
+[[linhas]]
+n = 4
+faz = "Guarda a hora da venda mais nova na tabela."
+porque = "É a hora do **fato**, não a da carga."
+[[linhas]]
+n = 5
+faz = "Calcula a idade do dado em horas."
+porque = "É a medida de frescor."
+[[linhas]]
+n = 6
+faz = "Guarda a quantidade das últimas quatro terças."
+porque = "Terça se compara com terça. Contra o domingo, todo começo de semana seria um alarme."
+[[linhas]]
+n = 7
+faz = "Divide o que chegou hoje pela média."
+porque = "Uma razão serve para tabelas de qualquer tamanho."
+[[linhas]]
+n = 8
+faz = "Guarda as duas listas de colunas, em ordem alfabética."
+porque = "Compara a estrutura sem ler o conteúdo."
+[[linhas]]
+n = 9
+faz = "Junta os três alertas."
+porque = "Nenhum deles exige conhecer a regra do negócio."
+[[linhas]]
+n = 10
+faz = "Dispara se o dado passar de 2 horas."
+porque = "O limite vem de quem usa: em quanto tempo um dado velho atrapalha?"
+[[linhas]]
+n = 11
+faz = "Dispara se a razão sair da faixa."
+porque = "Vigie os dois lados: dado demais costuma ser repetição."
+[[linhas]]
+n = 12
+faz = "Dispara se as colunas mudarem."
+porque = "Aqui compara só os nomes. Tipos também devem entrar."
+[[linhas]]
+n = 14
+faz = "Mostra as medidas."
+porque = "O número ajuda quem recebe o alerta a julgar a gravidade."
+[[linhas]]
+n = 15
+faz = "Mostra os alertas que dispararam."
+porque = "Uma lista vazia quer dizer \"sem sinal\", não \"tudo certo\"."
+
+[quebre]
+intro = "Um monitor mede o frescor pela hora em que a carga terminou."
+codigo = '''
+from datetime import datetime
+
+agora = datetime(2026, 3, 10, 10, 0)
+carga_terminou = datetime(2026, 3, 10, 9, 55)
+horas = (agora - carga_terminou).total_seconds() / 3600
+print("atrasado" if horas > 2 else "em dia")
+'''
+ler = """
+"Em dia", enquanto o painel mostra as vendas de ontem. O monitor respondeu a outra pergunta: "o programa rodou?".
+
+Uma carga que roda na hora certa e lê um arquivo velho passa por ele todo dia.
+"""
+conserto = '''
+from datetime import datetime
+
+agora = datetime(2026, 3, 10, 10, 0)
+vendas = [datetime(2026, 3, 9, 17, 30), datetime(2026, 3, 9, 18, 0)]
+horas = (agora - max(vendas)).total_seconds() / 3600
+print("atrasado" if horas > 2 else "em dia")
+'''
+porque = "Meça pelo fato mais novo que está na tabela, no ponto em que a pessoa a consulta. Cuidado com a madrugada: sem vendas, o dado envelhece sem que nada tenha quebrado."
+
+[agora]
+pedido = "A faixa de 0,7 a 1,3 é um chute. Troque por uma regra baseada na variação do passado: alerte quando o valor se afastar da média mais de três desvios-padrão. Teste com 130 e com 195."
+dica = "`statistics.mean` e `statistics.stdev` fazem as contas. Desvio-padrão mede quanto os valores costumam se afastar da média."
+solucao = '''
+from statistics import mean, stdev
+
+tercas = [200, 210, 190, 200, 205, 195, 198, 202]
+media, desvio = mean(tercas), stdev(tercas)
+print(f"média {media:.0f}, desvio {desvio:.1f}")
+for hoje in [130, 195]:
+    distancia = (hoje - media) / desvio
+    print(hoje, f"{distancia:.1f} desvios", "ALERTA" if abs(distancia) > 3 else "normal")
+'''
+explica = "O limite agora se ajusta a cada tabela: uma que varia muito tolera mais. Três desvios é uma regra de partida, não uma lei. Com poucas semanas, ou depois de um feriado, desconfie dela."
+
+[lembrar]
+resumo = "Recente, na quantidade esperada, no formato combinado."
+[[lembrar.perguntas]]
+p = "Por que a hora do fim da carga não mede frescor?"
+r = "Ela diz quando o programa rodou. O dado que ele leu pode ser velho."
+[[lembrar.perguntas]]
+p = "Os três alertas estão calados. O dado está certo?"
+r = "Não dá para afirmar. Valores trocados, por exemplo, passam pelos três. Eles são o primeiro filtro, não o único."
+[[lembrar.perguntas]]
+p = "Quem define que 2 horas é o limite?"
+r = "Quem toma decisões com o dado. A equipe técnica diz quanto custa cumprir."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bouzeghoub (2004), A framework for analysis of data freshness"
+url = "https://doi.org/10.1145/1012453.1012464"
+apoia = "Há várias definições e medidas de frescor, conforme o uso e a forma de sincronizar. DOI 10.1145/1012453.1012464."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook: processamento de dados"
+url = "https://sre.google/workbook/data-processing/"
+apoia = "Formas de escrever uma meta de frescor e o conselho de medir de ponta a ponta."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: origens e frescor"
+url = "https://docs.getdbt.com/docs/build/sources"
+apoia = "O frescor medido por uma coluna da tabela, com um limite de aviso e outro de erro."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Três olhares antes de abrir a loja"
+como = "Ilustração. Cada prateleira mostra um problema: pão de ontem, pouco pão e bolo no lugar de pão."
+alt = "Três prateleiras: pães com etiqueta de ontem, dois pães onde cabem seis e um bolo entre os pães"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g stroke="#8a5a35" stroke-width="9"><path d="M14 82h250M14 166h250M14 250h250"/></g><g fill="#d9954a"><g><ellipse cx="42" cy="62" rx="21" ry="15"/><ellipse cx="88" cy="62" rx="21" ry="15"/><ellipse cx="134" cy="62" rx="21" ry="15"/><ellipse cx="180" cy="62" rx="21" ry="15"/><ellipse cx="226" cy="62" rx="21" ry="15"/></g><g><ellipse cx="42" cy="146" rx="21" ry="15"/><ellipse cx="88" cy="146" rx="21" ry="15"/></g><g><ellipse cx="42" cy="230" rx="21" ry="15"/><ellipse cx="88" cy="230" rx="21" ry="15"/><ellipse cx="226" cy="230" rx="21" ry="15"/></g></g><g fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"><ellipse cx="134" cy="146" rx="21" ry="15"/><ellipse cx="180" cy="146" rx="21" ry="15"/><ellipse cx="226" cy="146" rx="21" ry="15"/></g><g stroke="#8a4b14" stroke-width="2.500"><path d="M34 56l7 9M46 54l7 9M80 56l7 9M92 54l7 9M126 56l7 9M138 54l7 9M172 56l7 9M184 54l7 9M218 56l7 9M230 54l7 9M34 140l7 9M46 138l7 9M80 140l7 9M92 138l7 9M34 224l7 9M46 222l7 9M80 224l7 9M92 222l7 9M218 224l7 9M230 222l7 9"/></g><g><path d="M130 212h58v32h-58z" fill="#f472b6"/><path d="M130 212h58v9q-7 9-14 0-8 9-15 0-8 9-15 0-7 9-14 0z" fill="#fff"/><path d="M159 212v-14" stroke="#facc15" stroke-width="4"/></g><rect x="84" y="24" width="94" height="24" rx="4" fill="#f3ead2"/><text x="131" y="41" text-anchor="middle" font-size="15" fill="#1d2630">de ontem</text><g font-size="17" font-weight="700"><text x="282" y="60" fill="#facc15">frescor</text><text x="282" y="144" fill="#6aaeff">volume</text><text x="282" y="228" fill="#f472b6">esquema</text></g><rect class="move" x="10" y="18" width="256" height="70" rx="6" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="y" values="18;102;186" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/></rect></svg>
+'''
+[[visuais]]
+id = "tercas"
+secao = "agora"
+titulo = "Hoje chegou bem menos que nas últimas terças"
+como = "Barras. Compare a última com as quatro anteriores, todas do mesmo dia da semana."
+alt = "Quatro barras perto de 200 e a de hoje com 130"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"vendas às terças","x":["10/2","17/2","24/2","3/3","hoje"],"series":[{"name":"vendas","values":[200,210,190,200,130]}]}'''

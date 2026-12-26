@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Data testing tools ask the same question: which rows break the rule? They differ in where they run, in how the rule is written and in what happens when it fails."
+imagine = """
+In a bicycle workshop, to find out whether the tyre is full, you can use your thumb, a hand gauge or the pump with a dial. They all answer the same question.
+
+You choose by the place: on the road, your thumb; at the bench, the pump. Buying all three to measure the same tyre three times does not inflate the tyre.
+"""
+
+[preveja]
+intro = "This code imitates three **ways of judging**. None of the tools is installed here; the lesson shows the idea, not the real commands. Twenty deliveries, one of them with no amount."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE deliveries AS SELECT i AS id, CASE WHEN i <> 7 THEN 10 END AS amount FROM range(20) t(i)")
+failures = len(duckdb.sql("SELECT * FROM deliveries WHERE amount IS NULL").fetchall())
+total = duckdb.sql("SELECT count(*) FROM deliveries").fetchall()[0][0]
+right = (total - failures) / total
+percentage = 100 * failures / total
+print("no row may fail:", "passes" if failures == 0 else f"fails ({failures} row)")
+print("at least 90% right:", "passes" if right >= 0.90 else "fails")
+print("less than 5% failures:", "passes" if percentage < 5 else "fails")
+'''
+pergunta = "One row in twenty failed, or 5%. Do the three ways give the same verdict?"
+resposta = "No. The first and the third fail it; the second passes it. The data is the same and so is the count. What changed is the limit someone wrote."
+
+[rodar]
+intro = "Look at `failures` and `total`. All the verdicts come from those two numbers."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It plays the part of the database where the data lives."
+[[linhas]]
+n = 3
+faz = "Creates twenty deliveries, with number 7 missing its amount."
+porque = "A `CASE` without `ELSE` returns `NULL`."
+[[linhas]]
+n = 4
+faz = "Fetches the rows that break the rule and counts them."
+porque = "This is the central idea of a dbt test: a query that returns whoever failed. Zero rows is a pass."
+[[linhas]]
+n = 5
+faz = "Counts all the deliveries."
+porque = "Without the total there is no percentage."
+[[linhas]]
+n = 6
+faz = "Works out the share that is right."
+porque = "Great Expectations has an option like this, called `mostly`."
+[[linhas]]
+n = 7
+faz = "Works out the percentage of failures."
+porque = "A Soda contract can have a percentage limit."
+[[linhas]]
+n = 8
+faz = "Judges with zero tolerance."
+porque = "That is dbt's default, and it accepts other limits too."
+[[linhas]]
+n = 9
+faz = "Judges by the share that is right."
+porque = "95% is above 90%."
+[[linhas]]
+n = 10
+faz = "Judges by the share that failed."
+porque = "5 is not less than 5. The detail of the `<` decides."
+
+[arquitetura]
+decisao = "Choose by the point where the rule has to act. Data already in the warehouse and transformed with dbt: a dbt test. A file from outside, before it comes in, in a Python program: Great Expectations. A contract read by several teams: Soda or another contract checker."
+validade = "Checked in the documentation in December 2026. Review features and licences before deciding: in Soda, for example, some percentage limits and the comparison between tables depend on the plan."
+[[arquitetura.opcoes]]
+nome = "dbt tests"
+ganha = "The rule lives next to the model and runs with the same command."
+custa = "It only sees what is already in the database."
+motivo = "Chosen: the team already transforms everything with dbt."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Great Expectations"
+ganha = "It checks data in Python, at any stage, and triggers actions."
+custa = "More code and one more part to maintain."
+motivo = "Turned down for now: there are few files from outside."
+[[arquitetura.opcoes]]
+nome = "Soda"
+ganha = "A YAML contract that people outside programming can read."
+custa = "It would repeat rules that are already in dbt."
+motivo = "Turned down for now; it comes back when there are contracts between teams."
+
+[quebre]
+intro = "The rule is \"the amount must be greater than zero\". Someone looked for the amounts that are **not** greater than zero."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE deliveries AS SELECT * FROM (VALUES (1, 10), (2, NULL), (3, 25)) t(id, amount)")
+failures = duckdb.sql("SELECT id FROM deliveries WHERE NOT (amount > 0)").fetchall()
+print("failures:", failures, "->", "passes" if not failures else "fails")
+'''
+ler = """
+The test passes, with a delivery that has no amount in the table. In SQL, `NULL > 0` is neither true nor false: it is `NULL`. `NOT` of `NULL` is still `NULL`, and `WHERE` returns only what is true.
+
+The faulty row does not appear on either side.
+"""
+conserto = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE deliveries AS SELECT * FROM (VALUES (1, 10), (2, NULL), (3, 25)) t(id, amount)")
+failures = duckdb.sql("SELECT id FROM deliveries WHERE amount IS NULL OR amount <= 0").fetchall()
+print("failures:", failures, "->", "passes" if not failures else "fails")
+'''
+porque = "Deal with missing values in a rule of their own, and test the test itself: give it a bad row and see whether it complains. Changing tools does not fix a badly written rule."
+
+[agora]
+pedido = "Write four generic tests, inspired by the ones that come with dbt: no nulls, no repeats, value in a list and link to another table. Show how many rows fail each one."
+dica = "Each test is the text of a query that returns the failures. For the link, use `LEFT JOIN` and look for whoever has no match."
+solucao = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE districts AS SELECT * FROM (VALUES ('Centre'), ('North')) t(name)")
+duckdb.sql("""CREATE TABLE deliveries AS SELECT * FROM (VALUES
+  (1, 'Centre', 'done'), (2, 'North', 'lost'), (2, 'East', 'done'), (NULL, 'North', 'on its way')) t(id, district, status)""")
+tests = {
+    "no nulls": "SELECT * FROM deliveries WHERE id IS NULL",
+    "no repeats": "SELECT id FROM deliveries WHERE id IS NOT NULL GROUP BY id HAVING count(*) > 1",
+    "value in list": "SELECT * FROM deliveries WHERE status NOT IN ('done', 'on its way')",
+    "link": "SELECT e.* FROM deliveries e LEFT JOIN districts b ON e.district = b.name WHERE b.name IS NULL",
+}
+for name, query in tests.items():
+    print(name, "->", len(duckdb.sql(query).fetchall()), "failure(s)")
+'''
+explica = "In dbt these tests are called `not_null`, `unique`, `accepted_values` and `relationships`. You wrote their core. The tools add the rest: running in order, keeping the failures, notifying and documenting."
+
+[lembrar]
+resumo = "Choose by the place where the rule acts, not by the length of the feature list."
+[[lembrar.perguntas]]
+p = "What does a dbt test return when everything is right?"
+r = "Zero rows. The test is a query that looks for whatever breaks the rule."
+[[lembrar.perguntas]]
+p = "Why not put the same rule in all three tools?"
+r = "That is three limits to maintain. One day they diverge, and nobody knows which one counts. Choose the point and record the exceptions."
+[[lembrar.perguntas]]
+p = "All the tests passed. Is the data right?"
+r = "It passed what someone remembered to ask. Each new incident should become a new rule."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: data tests"
+url = "https://docs.getdbt.com/docs/build/data-tests"
+apoia = "A test is a query that returns failing rows; four generic tests come built in."
+[[fontes]]
+tipo = "oficial"
+texto = "Great Expectations: create an Expectation"
+url = "https://docs.greatexpectations.io/docs/core/define_expectations/create_an_expectation/"
+apoia = "The `mostly` option, which passes by percentage, and the severity of the failure."
+[[fontes]]
+tipo = "oficial"
+texto = "Soda: contract language reference"
+url = "https://docs.soda.io/reference/contract-language-reference"
+apoia = "Checks in YAML, with limits by count or percentage, and notes about licences."
+[[fontes]]
+tipo = "cientifica"
+texto = "Foidl and others (2024), Data pipeline quality"
+url = "https://doi.org/10.1016/j.jss.2023.111855"
+apoia = "Incorrect data types were the most common cause of the data problems studied, at 33%. DOI 10.1016/j.jss.2023.111855."
+
+[[visuais]]
+id = "pneu"
+secao = "imagine"
+titulo = "Three gauges, one question: is the tyre full?"
+como = "Illustration. The three tools point to the same tyre. Choose by where you are."
+alt = "A bicycle wheel in the centre and three gauges around it: a thumb, a hand gauge and a pump with a dial"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="none"><circle cx="200" cy="112" r="74" stroke="#0a0e12" stroke-width="16"/><circle cx="200" cy="112" r="64" stroke="#cbd5e1" stroke-width="4"/><g stroke="#64748b" stroke-width="1.500"><path d="M136 112h128M200 48v128M155 67l90 90M245 67l-90 90M141 88l118 48M141 136l118-48M176 53l48 118M224 53l-48 118"/></g></g><circle cx="200" cy="112" r="9" fill="#cbd5e1"/><g><path d="M18 100h42q0-16 14-16 6 0 6 8v12l12 6v28q0 12-14 12H18z" fill="#c68642"/><path d="M60 122h28M60 134h26" stroke="#8a5a2b" stroke-width="2"/></g><path d="M96 118h22M111 112l8 6-8 6" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="170" y="218" width="96" height="16" rx="5" fill="#6aaeff"/><rect x="152" y="222" width="20" height="8" fill="#cbd5e1"/><path d="M184 218v7M198 218v7M212 218v7M226 218v7M240 218v7" stroke="#0f1419" stroke-width="2"/></g><path d="M200 214v-14M194 207l6-8 6 8" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="336" y="76" width="16" height="104" fill="#34d399"/><path d="M344 76V48M322 46h44" stroke="#cbd5e1" stroke-width="7"/><path d="M322 184h44" stroke="#cbd5e1" stroke-width="8"/><circle cx="344" cy="150" r="20" fill="#f3ead2" stroke="#0f1419" stroke-width="3"/><path d="M344 150l9-11" stroke="#dc2626" stroke-width="3"/><path d="M324 158q-28 12-40-28" fill="none" stroke="#0a0e12" stroke-width="5"/></g><path d="M310 112h-26M291 106l-8 6 8 6" stroke="#facc15" stroke-width="3" fill="none"/><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="54" y="178">on the road</text><text x="216" y="256">in your bag</text><text x="344" y="212">at the bench</text></g><circle class="pulso" r="4" fill="#fff"><animateMotion dur="2s" repeatCount="indefinite" path="M96 118h20"/></circle></svg>
+'''
+[[visuais]]
+id = "onde"
+secao = "linhas"
+titulo = "Each tool acts at one point along the way"
+como = "Matrix. Read the question by row and the tool by column. The marks show the most natural place, not the only possible one."
+alt = "Matrix: a file before it comes in suits GX, a SQL model suits dbt, a contract between teams suits Soda"
+spec = '''{"type":"matrix","title":"","represents":"where each one acts","width":640,"labelWidth":200,"rows":["Incoming file","SQL model","Contract across teams"],"cols":["dbt","GX","Soda"],"cells":{"SQL model|dbt":"yes","Incoming file|GX":"yes","Contract across teams|Soda":"yes"},"values":{"yes":"consumer"},"legend":{"yes":"natural place"}}'''

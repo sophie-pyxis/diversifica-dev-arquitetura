@@ -1,0 +1,181 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Cada camada faz uma promessa diferente. A bronze guarda o que chegou, a silver guarda o que foi conferido, e a gold guarda o que está pronto para uma pergunta."
+imagine = """
+Na cozinha de um restaurante, as caixas da entrega ficam na despensa como vieram, com a nota fiscal. Na bancada, os legumes são lavados, os estragados são separados e tudo é cortado do mesmo jeito. No balcão, sai o prato que alguém pediu.
+
+Se o molho sair errado, ninguém liga para a fazenda: volta à bancada ou à despensa e refaz.
+"""
+preparo = '''
+CREATE TABLE bronze (id TEXT, loja TEXT, valor TEXT, recebido_em TEXT);
+INSERT INTO bronze VALUES
+  ('1', ' centro ', '30', '2026-03-02 08:00'),
+  ('1', ' centro ', '30', '2026-03-02 08:05'),
+  ('2', 'Norte', '45', '2026-03-02 08:00'),
+  ('3', 'norte', 'dez', '2026-03-02 08:00'),
+  ('4', 'Centro', '20', '2026-03-02 08:00');
+'''
+
+[preveja]
+intro = "A bronze tem cinco linhas, todas em texto. A venda 1 chegou duas vezes, e a venda 3 veio com o valor por extenso."
+codigo = '''
+CREATE TABLE silver AS
+SELECT DISTINCT CAST(id AS INTEGER) AS id,
+       lower(trim(loja)) AS loja,
+       CAST(valor AS INTEGER) AS valor
+FROM bronze
+WHERE TRY_CAST(valor AS INTEGER) IS NOT NULL;
+CREATE TABLE gold AS
+SELECT loja, sum(valor) AS total FROM silver GROUP BY loja;
+SELECT * FROM gold ORDER BY loja;
+'''
+pergunta = "Qual é o total da loja do centro: 80, 50 ou 20?"
+resposta = "50. A venda 1 entrou uma vez, com 30, e a venda 4 soma 20. Ela só pôde ser contada uma vez porque a silver tirou a repetição e escreveu a loja sempre do mesmo jeito."
+
+[rodar]
+intro = "Olhe a contagem de linhas de cada tabela: bronze 5, silver 3, gold 2. A bronze não muda."
+
+[[linhas]]
+n = 1
+faz = "Cria a tabela da camada conferida."
+porque = "Ela nasce da bronze e pode ser refeita a qualquer momento."
+[[linhas]]
+n = 2
+faz = "Tira linhas repetidas e converte `id` em número."
+porque = "Repetição e texto no lugar de número são comuns no dado que chega."
+[[linhas]]
+n = 3
+faz = "Tira espaços e põe a loja em minúsculas."
+porque = "Sem isso, ` centro ` e `Centro` seriam duas lojas."
+[[linhas]]
+n = 4
+faz = "Converte o valor em número."
+porque = "Só depois da conversão dá para somar."
+[[linhas]]
+n = 5
+faz = "Lê da bronze."
+porque = "A bronze é só lida. Ela guarda a prova do que chegou."
+[[linhas]]
+n = 6
+faz = "Fica só com valores que viram número."
+porque = "`TRY_CAST` devolve `NULL` em vez de parar. A venda 3 fica de fora, e alguém precisa saber disso."
+[[linhas]]
+n = 7
+faz = "Cria a tabela pronta para uso."
+porque = "Cada gold responde a uma necessidade clara."
+[[linhas]]
+n = 8
+faz = "Soma por loja, a partir da silver."
+porque = "Ler da silver garante que toda gold use a mesma limpeza."
+[[linhas]]
+n = 9
+faz = "Mostra o resultado em ordem."
+porque = "É o que o painel leria."
+
+[arquitetura]
+decisao = "Escreva a promessa de cada camada antes de criar tabelas: o que entra, o que é conferido, quem pode ler e por quanto tempo fica. As três camadas são um padrão recomendado, não uma obrigação."
+validade = "Reveja se uma camada só copiar a anterior. Uma camada que não acrescenta garantia acrescenta custo e atraso."
+[[arquitetura.opcoes]]
+nome = "Três camadas"
+ganha = "Dá para refazer tudo a partir do bruto e saber o que cada tabela garante."
+custa = "Mais armazenamento, mais etapas e mais atraso."
+motivo = "Escolhida: cinco fontes diferentes e oito painéis leem os mesmos dados."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Duas camadas, bruto e pronto"
+ganha = "Menos peças para uma equipe pequena."
+custa = "A limpeza se repete em cada tabela pronta."
+motivo = "Recusada aqui, mas boa para uma fonte e um painel."
+[[arquitetura.opcoes]]
+nome = "Painel direto na bronze"
+ganha = "Entrega no mesmo dia."
+custa = "Cada painel limpa do seu jeito, e os números divergem."
+motivo = "Recusada: a repetição viraria venda a mais."
+
+[quebre]
+intro = "Com pressa, alguém montou a gold direto da bronze."
+codigo = '''
+SELECT loja, sum(TRY_CAST(valor AS INTEGER)) AS total
+FROM bronze
+GROUP BY loja
+ORDER BY loja;
+'''
+ler = """
+Nenhum erro, e quatro lojas onde há duas. O centro aparece com 60 em uma linha, por causa da repetição, e com 20 em outra.
+
+A loja `norte` mostra `NULL`: o único valor dela não virou número. Um painel esconderia isso como um espaço em branco.
+"""
+conserto = '''
+WITH silver AS (
+  SELECT DISTINCT CAST(id AS INTEGER) AS id, lower(trim(loja)) AS loja, CAST(valor AS INTEGER) AS valor
+  FROM bronze
+  WHERE TRY_CAST(valor AS INTEGER) IS NOT NULL
+)
+SELECT loja, sum(valor) AS total FROM silver GROUP BY loja ORDER BY loja;
+'''
+porque = "A limpeza mora em um lugar só, a silver. Se a regra mudar, muda uma vez, e todas as tabelas prontas acompanham."
+
+[agora]
+pedido = "Prove que nenhuma linha sumiu sem explicação. Conte as linhas da bronze, as aceitas, as repetidas e as rejeitadas, e verifique se a conta fecha."
+dica = "Rejeitada é a que não vira número. Repetida é a válida que sobra depois de contar os `id` diferentes. Crie a silver e conte as aceitas nela."
+solucao = '''
+CREATE TABLE silver AS
+SELECT DISTINCT id, lower(trim(loja)) AS loja, CAST(valor AS INTEGER) AS valor
+FROM bronze WHERE TRY_CAST(valor AS INTEGER) IS NOT NULL;
+WITH contas AS (
+  SELECT count(*) AS bronze,
+         (SELECT count(*) FROM silver) AS aceitas,
+         count(TRY_CAST(valor AS INTEGER))
+           - count(DISTINCT id) FILTER (WHERE TRY_CAST(valor AS INTEGER) IS NOT NULL) AS repetidas,
+         count(*) FILTER (WHERE TRY_CAST(valor AS INTEGER) IS NULL) AS rejeitadas
+  FROM bronze
+)
+SELECT *, bronze = aceitas + repetidas + rejeitadas AS fecha FROM contas;
+'''
+explica = "São 5 = 3 + 1 + 1. As aceitas são contadas na tabela silver já gravada; repetidas e rejeitadas, na bronze. Por isso a conta pode falhar, e é aí que ela ajuda: se faltar uma linha, pare e procure antes de publicar."
+
+[lembrar]
+resumo = "Bronze prova, silver confere, gold responde."
+[[lembrar.perguntas]]
+p = "Por que não corrigir o erro direto na bronze?"
+r = "Ela é a prova do que chegou. Se for mudada, você perde a chance de refazer a silver e de mostrar o que a origem mandou."
+[[lembrar.perguntas]]
+p = "Medallion diz se a silver deve ser estrela, 3FN ou vault?"
+r = "Não. Ele organiza a qualidade por etapas. O modelo de cada camada é outra decisão."
+[[lembrar.perguntas]]
+p = "A bronze guarda dados pessoais como chegaram. O que isso exige?"
+r = "Acesso restrito, prazo de guarda e um jeito de atender pedidos de exclusão. \"Guardar tudo\" não vale como regra."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: arquitetura medallion"
+url = "https://docs.databricks.com/aws/en/lakehouse/medallion"
+apoia = "O conteúdo de cada camada e o aviso de que o padrão é recomendado, não obrigatório."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Fabric: medallion no lakehouse"
+url = "https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture"
+apoia = "O mesmo padrão em outro fornecedor."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hai e outros (2023), Data Lakes: A Survey of Functions and Systems"
+url = "https://doi.org/10.1109/tkde.2023.3270101"
+apoia = "Data lakes guardam o dado bruto no formato original e precisam de funções próprias de organização. DOI 10.1109/tkde.2023.3270101."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Despensa, bancada e balcão têm regras diferentes"
+como = "Ilustração. Leia de cima para baixo: a caixa como chegou, o legume conferido e o prato pronto."
+alt = "Três prateleiras: caixa fechada com nota, tábua com legumes cortados e um separado, e um prato servido"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><g stroke="#475569" stroke-width="5"><path d="M16 92h368M16 180h368M16 268h368"/></g><g><rect x="30" y="34" width="104" height="54" fill="#a3703f"/><path d="M30 52h104M30 70h104M58 34v54M106 34v54" stroke="#6b4423" stroke-width="3"/><circle cx="52" cy="30" r="11" fill="#fb8b8b"/><circle cx="78" cy="28" r="11" fill="#34d399"/><circle cx="106" cy="30" r="11" fill="#facc15"/><rect x="122" y="40" width="30" height="38" fill="#f3ead2" transform="rotate(8 137 59)"/><path d="M128 52h18M127 60h18M126 68h12" stroke="#1d2630" stroke-width="2"/></g><g><rect x="30" y="156" width="124" height="18" rx="5" fill="#c08a52"/><g fill="#34d399"><circle cx="46" cy="146" r="9"/><circle cx="66" cy="146" r="9"/><circle cx="86" cy="146" r="9"/></g><g fill="#facc15"><circle cx="106" cy="146" r="9"/></g><circle cx="138" cy="146" r="10" fill="#4b3a3a" stroke="#fb8b8b" stroke-width="3"/><path d="M131 139l14 14" stroke="#fb8b8b" stroke-width="3"/></g><g><ellipse cx="90" cy="252" rx="64" ry="12" fill="#e6edf3"/><path d="M50 248q40-44 80 0z" fill="#fb8b8b"/><circle cx="76" cy="234" r="6" fill="#34d399"/><circle cx="98" cy="230" r="6" fill="#facc15"/></g><path class="move" d="M78 214q-8-8 0-16M100 212q-8-8 0-16" stroke="#a9b7c6" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="0 4;0 -4;0 4" dur="3s" repeatCount="indefinite"/></path><g font-size="18" font-weight="700"><text x="190" y="50" fill="#f0a868">Bronze</text><text x="190" y="138" fill="#cbd5e1">Silver</text><text x="190" y="226" fill="#facc15">Gold</text></g><g font-size="15" fill="#e6edf3"><text x="190" y="74">como chegou</text><text x="190" y="162">conferido e igual</text><text x="190" y="250">pronto para servir</text></g></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "agora"
+titulo = "Cinco linhas entram e as cinco têm destino"
+como = "Cascata. Comece pela barra da bronze. Cada queda tem um motivo, e o que sobra é a silver."
+alt = "Cinco linhas na bronze, menos uma repetida, menos uma rejeitada, resultam em três na silver"
+spec = '''{"type":"waterfall","title":"","represents":"conferência das linhas","steps":[{"label":"Bronze","value":5,"total":true},{"label":"Repetida","value":-1},{"label":"Rejeitada","value":-1},{"label":"Silver","value":3,"total":true}]}'''

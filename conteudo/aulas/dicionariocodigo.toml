@@ -1,0 +1,168 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Escreva a descrição junto do código e gere o dicionário a partir dele. Assim existe um texto só, e a publicação falha quando ele falta."
+imagine = """
+Em um museu, a etiqueta da vitrine e o catálogo impresso eram escritos por equipes diferentes. Um dia a data de um vaso foi corrigida no catálogo, e a etiqueta ficou com a antiga por dois anos.
+
+Agora existe uma ficha por peça. A máquina imprime a etiqueta e o catálogo a partir dela. Ninguém corrige etiqueta à mão: corrige a ficha e imprime de novo.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE peca (id INT, ano INT, sala TEXT)")
+banco.execute("COMMENT ON COLUMN peca.id IS 'Número de registro'")
+banco.execute("COMMENT ON COLUMN peca.ano IS 'Ano estimado de fabricação'")
+colunas = banco.sql("""SELECT column_name, data_type, comment FROM duckdb_columns()
+    WHERE table_name = 'peca' ORDER BY column_index""").fetchall()
+for nome, tipo, nota in colunas:
+    print(f"{nome} ({tipo}): {nota or 'SEM DESCRIÇÃO'}")
+'''
+pergunta = "A tabela tem três colunas e só dois comentários. O dicionário mostra 2 ou 3 colunas?"
+resposta = "Três. A lista vem da própria tabela, então `sala` aparece mesmo sem descrição. Um dicionário escrito à mão teria só o que alguém lembrou de escrever."
+
+[rodar]
+intro = "Olhe `colunas`: são as linhas que o banco sabe sobre si mesmo. É um gerador mínimo, que mostra texto na tela em vez de publicar uma página."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Muitos bancos guardam comentários do mesmo jeito."
+[[linhas]]
+n = 3
+faz = "Abre o banco."
+porque = "A descrição vai morar aqui, ao lado da tabela."
+[[linhas]]
+n = 4
+faz = "Cria a tabela de peças."
+porque = "As colunas e os tipos já são metade do dicionário."
+[[linhas]]
+n = 5
+faz = "Descreve a coluna `id`."
+porque = "O comentário fica gravado no banco, e não em um documento separado."
+[[linhas]]
+n = 6
+faz = "Descreve a coluna `ano`."
+porque = "Dizer que é uma estimativa evita um uso errado."
+[[linhas]]
+n = 7
+faz = "Pergunta ao banco quais colunas existem."
+porque = "`duckdb_columns()` é uma tabela sobre as tabelas."
+[[linhas]]
+n = 8
+faz = "Filtra a tabela e mantém a ordem das colunas."
+porque = "Assim a saída não muda de uma execução para outra."
+[[linhas]]
+n = 9
+faz = "Percorre as colunas."
+porque = "Uma coluna nova entra sozinha na próxima geração."
+[[linhas]]
+n = 10
+faz = "Mostra nome, tipo e descrição, ou avisa que falta."
+porque = "Um buraco à vista tem chance de ser preenchido."
+
+[quebre]
+intro = "O aviso na tela não mudou nada por meses. A equipe pôs uma verificação antes de publicar."
+codigo = '''
+colunas = {
+    "id": "Número de registro",
+    "ano": "Ano estimado de fabricação",
+    "sala": "",
+}
+sem = [nome for nome, nota in colunas.items() if not nota]
+assert not sem, f"sem descrição: {sem}"
+print("Dicionário publicado")
+'''
+ler = "`AssertionError` mostra a coluna que falta. É o mesmo aviso de antes, só que agora ele impede a publicação, e quem criou a coluna o vê no próprio pedido de mudança."
+conserto = '''
+colunas = {
+    "id": "Número de registro",
+    "ano": "Ano estimado de fabricação",
+    "sala": "Sala onde a peça está hoje; muda em cada exposição",
+}
+sem = [nome for nome, nota in colunas.items() if not nota]
+assert not sem, f"sem descrição: {sem}"
+print("Dicionário publicado")
+'''
+porque = "Escreva o que o nome não conta. \"Sala da peça\" passaria na verificação e não ajudaria ninguém. A máquina confere se existe texto; se ele presta, só uma pessoa revisando sabe."
+
+[agora]
+pedido = "Um painel mostra um número estranho. Com as dependências declaradas no código, mostre de onde ele vem e quem mais usa a tabela `peca`."
+dica = "`ancestors` anda para trás e `descendants` anda para a frente. Ordene as respostas."
+solucao = '''
+import networkx as nx
+
+grafo = nx.DiGraph([
+    ("registro", "peca"), ("peca", "visitas_por_sala"),
+    ("visitas_por_sala", "painel"), ("peca", "etiquetas"),
+])
+print("De onde vem o painel:", sorted(nx.ancestors(grafo, "painel")))
+print("Quem usa peca:", sorted(nx.descendants(grafo, "peca")))
+'''
+explica = "Isto é linhagem técnica: diz de que tabelas o número veio. Ela não diz por que a regra é aquela. O motivo fica na descrição da métrica e no registro da decisão."
+
+[lembrar]
+resumo = "Descreva no código, gere a página e barre o que não tem descrição."
+[[lembrar.perguntas]]
+p = "Por que o dicionário escrito à parte envelhece?"
+r = "Porque mudar a tabela não obriga ninguém a mudar o texto, e nada falha quando os dois discordam."
+[[lembrar.perguntas]]
+p = "O que um dicionário de **métricas** tem a mais que o de colunas?"
+r = "Fórmula, janela de tempo, filtros, quem responde por ela e a versão com a data em que passou a valer."
+[[lembrar.perguntas]]
+p = "Como o painel entra na linhagem?"
+r = "Alguém o declara. No dbt isso se chama `exposure`: nome, tipo, quem responde e os modelos de que ele depende."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: documentação (em inglês)"
+url = "https://docs.getdbt.com/docs/build/documentation"
+apoia = "Descrições ao lado do modelo e a página gerada a partir delas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: exposures (em inglês)"
+url = "https://docs.getdbt.com/docs/build/exposures"
+apoia = "Declarar um painel, quem responde por ele e do que ele depende."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: linhagem (em inglês)"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "Linhagem capturada das consultas, até o nível de coluna."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy e outros (2016), Goods: organizing Google's datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "Extrair os metadados dos próprios dados, em vez de pedir que cada equipe os escreva. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "Uma ficha, duas impressões"
+como = "Ilustração. A ficha no centro alimenta a etiqueta da vitrine e o catálogo. Corrija só a ficha."
+alt = "Vitrine com um vaso e etiqueta 1720, ficha central com 1720 e catálogo aberto com 1720, ligados por setas que saem da ficha"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="26" width="104" height="128" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="3"/><path d="M56 44h24v14q22 14 16 42q-4 24-28 24t-28-24q-6-28 16-42z" fill="#fb8b8b"/><path d="M42 88h52" stroke="#facc15" stroke-width="5"/><rect x="28" y="130" width="80" height="22" rx="2" fill="#f3ead2"/><text x="68" y="147" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><rect x="150" y="62" width="100" height="74" rx="4" fill="#f3ead2" stroke="#34d399" stroke-width="4"/><path d="M150 86h100" stroke="#d98686" stroke-width="2"/><text x="200" y="80" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">ficha 31</text><text x="200" y="118" font-size="22" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><path d="M330 58q-26-12-48 0v84q22-12 48 0q26-12 48 0V58q-22-12-48 0z" fill="#f3ead2"/><path d="M330 58v84" stroke="#a9b7c6" stroke-width="3"/><path d="M292 78h28M292 92h28M340 78h28" stroke="#8a6d3b" stroke-width="3"/><text x="354" y="112" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><path d="M148 99 L123 99" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M123 99L133 105L133 93z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M148 99 L123 99"/></circle><path d="M252 99 L279 99" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M279 99L269 93L269 105z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M252 99 L279 99"/></circle><text x="68" y="180" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">etiqueta</text><text x="200" y="180" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">fonte única</text><text x="330" y="180" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">catálogo</text><text x="200" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">impressos pela máquina, nunca à mão</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, descrição e painel ficam no mesmo YAML do modelo"
+como = "Painel de código. `dbt docs generate` lê estes textos para montar o site de documentação. Conferido na documentação do dbt 2.0."
+alt = "YAML com descrição da coluna ano e um exposure do tipo dashboard com dona e dependência"
+svg = '''
+<svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><rect x="8" y="12" width="384" height="340" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/peca.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: peca</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: ano</text><text x="92" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">description: &gt;</text><text x="110" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">Ano estimado de fabricação</text><text x="20" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">exposures:</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: painel_visitas</text><text x="56" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: dashboard</text><text x="56" y="251" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">owner:</text><text x="74" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">name: Equipe do museu</text><text x="74" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">email: museu@example.com</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">depends_on:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- ref('visitas_por_sala')</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "Sem descrição, a publicação para no meio"
+como = "Etapas. Leia da esquerda para a direita. A terceira é a que barra."
+alt = "Quatro etapas: descrever no código, revisar, verificar o que falta e gerar a página"
+spec = '''{"type":"chevrons","title":"","represents":"do código à página","steps":[{"label":"Descrever","sub":"no código"},{"label":"Revisar","sub":"uma pessoa"},{"label":"Verificar","sub":"falta algo?"},{"label":"Gerar","sub":"a página"}]}'''

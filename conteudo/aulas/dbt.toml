@@ -1,0 +1,215 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "No dbt, cada modelo é um `SELECT` em um arquivo. A função `ref` diz de qual modelo ele depende, e a ferramenta descobre a ordem sozinha."
+imagine = """
+Em uma cozinha comunitária, cada receita fica em uma ficha. A ficha da lasanha diz: "use o molho da ficha 2". Ninguém copia a receita do molho para dentro da ficha da lasanha.
+
+Quem chega cedo lê as fichas e entende que o molho vem primeiro. Se o molho mudar, muda em um lugar só. **Modelo** é a ficha, e `ref` é a frase que aponta para outra ficha.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+from graphlib import TopologicalSorter
+from jinja2 import Template
+
+modelos = {
+    "total_feira": "SELECT sum(valor) AS total FROM {{ ref('stg_venda') }}",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM venda",
+}
+grafo = {nome: [] for nome in modelos}
+for nome, sql in modelos.items():
+    Template(sql).render(ref=grafo[nome].append)
+ordem = list(TopologicalSorter(grafo).static_order())
+banco = duckdb.connect()
+banco.execute("CREATE TABLE venda AS SELECT unnest(['10', '25']) AS valor")
+for nome in ordem:
+    banco.execute(f"CREATE VIEW {nome} AS " + Template(modelos[nome]).render(ref=str))
+print(ordem, banco.sql("SELECT total FROM total_feira").fetchall())
+'''
+pergunta = "O modelo `total_feira` foi escrito primeiro. Qual modelo é criado primeiro no banco: `total_feira` ou `stg_venda`?"
+resposta = "Primeiro `stg_venda`, depois `total_feira`, que mostra 35. A ordem veio do `ref`, não da posição no arquivo."
+
+[rodar]
+intro = "Olhe a variável `grafo` mudar na linha 11: cada `ref` lido vira uma dependência. Depois veja `ordem`."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB, que faz o papel do banco analítico."
+porque = "O dbt não guarda dados. Ele manda SQL para um banco que já existe."
+[[linhas]]
+n = 2
+faz = "Traz o organizador de dependências do Python."
+porque = "Ordem topológica quer dizer: ninguém roda antes daquilo de que depende."
+[[linhas]]
+n = 3
+faz = "Traz o Jinja, que preenche espaços em um texto."
+porque = "O dbt usa o Jinja: o que está entre `{{ }}` é calculado antes de o SQL ir ao banco."
+[[linhas]]
+n = 5
+faz = "Abre o dicionário de modelos."
+porque = "No dbt, cada item é um arquivo `.sql` na pasta `models`."
+[[linhas]]
+n = 6
+faz = "Escreve o modelo final, com `ref` no lugar do nome da tabela."
+porque = "O `ref` serve para duas coisas: dizer a dependência e escrever o nome certo."
+[[linhas]]
+n = 7
+faz = "Escreve o modelo de limpeza, que troca texto por número."
+porque = "O prefixo `stg_` vem de **staging**, a camada que só ajusta tipos e nomes da origem."
+[[linhas]]
+n = 9
+faz = "Cria uma lista vazia de dependências para cada modelo."
+porque = "Um modelo sem `ref` precisa aparecer no grafo mesmo assim."
+[[linhas]]
+n = 10
+faz = "Percorre os modelos."
+porque = "Esta primeira volta só lê. Nada vai ao banco."
+[[linhas]]
+n = 11
+faz = "Preenche o SQL e anota cada `ref` encontrado."
+porque = "A função passada como `ref` é o `append` da lista, então o nome pedido fica guardado."
+[[linhas]]
+n = 12
+faz = "Calcula a ordem."
+porque = "Se houvesse um círculo de dependências, esta linha daria erro."
+[[linhas]]
+n = 13
+faz = "Abre um banco vazio na memória."
+porque = "Os modelos vão nascer aqui."
+[[linhas]]
+n = 14
+faz = "Cria a tabela de origem, com valores em texto."
+porque = "Dado bruto costuma chegar assim, sem tipo certo."
+[[linhas]]
+n = 15
+faz = "Percorre os modelos na ordem calculada."
+porque = "Agora sim o SQL vai rodar."
+[[linhas]]
+n = 16
+faz = "Preenche o SQL com o nome real e cria a view."
+porque = "No dbt você escreve só o `SELECT`. A ferramenta põe o `CREATE` em volta."
+[[linhas]]
+n = 17
+faz = "Mostra a ordem e o total."
+porque = "10 + 25 = 35, já como número."
+
+[quebre]
+intro = "Alguém escreveu o nome da tabela direto, sem `ref`. O SQL parece igual."
+codigo = '''
+import duckdb
+from graphlib import TopologicalSorter
+from jinja2 import Template
+
+modelos = {
+    "total_feira": "SELECT sum(valor) AS total FROM stg_venda",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM venda",
+}
+grafo = {nome: [] for nome in modelos}
+for nome, sql in modelos.items():
+    Template(sql).render(ref=grafo[nome].append)
+banco = duckdb.connect()
+banco.execute("CREATE TABLE venda AS SELECT unnest(['10', '25']) AS valor")
+for nome in TopologicalSorter(grafo).static_order():
+    banco.execute(f"CREATE VIEW {nome} AS " + modelos[nome])
+'''
+ler = "A última linha diz `Table with name stg_venda does not exist`: a tabela não existe. Sem `ref`, o grafo ficou vazio e o programa tentou criar `total_feira` primeiro. Em um banco onde `stg_venda` já existe de ontem, o erro não aparece, e o total sai com dado velho."
+conserto = '''
+import duckdb
+from graphlib import TopologicalSorter
+from jinja2 import Template
+
+modelos = {
+    "total_feira": "SELECT sum(valor) AS total FROM {{ ref('stg_venda') }}",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM venda",
+}
+grafo = {nome: [] for nome in modelos}
+for nome, sql in modelos.items():
+    Template(sql).render(ref=grafo[nome].append)
+banco = duckdb.connect()
+banco.execute("CREATE TABLE venda AS SELECT unnest(['10', '25']) AS valor")
+for nome in TopologicalSorter(grafo).static_order():
+    banco.execute(f"CREATE VIEW {nome} AS " + Template(modelos[nome]).render(ref=str))
+print(banco.sql("SELECT total FROM total_feira").fetchall())
+'''
+porque = "Toda dependência entre modelos passa por `ref`. Para a tabela que vem de fora, o dbt tem a função irmã `source`, declarada em um arquivo YAML."
+
+[agora]
+pedido = "Ponha uma camada no meio: `venda_grande` guarda só as vendas acima de 15. O total passa a depender dela. Mostre as dependências e a ordem."
+dica = "São três modelos e dois `ref`. O modelo do total não cita mais `stg_venda`."
+solucao = '''
+from graphlib import TopologicalSorter
+from jinja2 import Template
+
+modelos = {
+    "total_feira": "SELECT sum(valor) AS total FROM {{ ref('venda_grande') }}",
+    "venda_grande": "SELECT valor FROM {{ ref('stg_venda') }} WHERE valor > 15",
+    "stg_venda": "SELECT CAST(valor AS INT) AS valor FROM venda",
+}
+grafo = {nome: [] for nome in modelos}
+for nome, sql in modelos.items():
+    Template(sql).render(ref=grafo[nome].append)
+    print(nome, "depende de", grafo[nome])
+print(list(TopologicalSorter(grafo).static_order()))
+'''
+explica = "A camada do meio tem um nome no guia do dbt: **intermediate**. A última camada, que a área de negócio lê, chama-se **mart**. Staging, intermediate e marts organizam a lógica do SQL. Não são a mesma coisa que bronze, silver e gold, que falam da qualidade do dado."
+
+[lembrar]
+resumo = "Escreva um `SELECT` por arquivo, ligue os arquivos com `ref` e deixe a ordem com a ferramenta."
+[[lembrar.perguntas]]
+p = "O que o `ref` faz além de escrever o nome da tabela?"
+r = "Registra a dependência no grafo. É dele que saem a ordem, a linhagem e a escolha do que rodar."
+[[lembrar.perguntas]]
+p = "O que é trabalho da camada staging?"
+r = "Ajustar tipos e nomes, um modelo por tabela de origem. A regra de negócio fica nas camadas seguintes."
+[[lembrar.perguntas]]
+p = "O que esta simulação não mostra?"
+r = "Não há arquivos, perfis de conexão, testes nem execução em paralelo. Ela só mostra o `ref` e a ordem."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: guia de estrutura de projeto (em inglês)"
+url = "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview"
+apoia = "As camadas staging, intermediate e marts, e o caminho do dado da forma da origem à forma do negócio."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: Jinja e macros (em inglês)"
+url = "https://docs.getdbt.com/docs/build/jinja-macros"
+apoia = "O uso do Jinja dentro do SQL. Página consultada na época do dbt 2.0."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Feldman (1979), Make — a program for maintaining computer programs"
+url = "https://doi.org/10.1002/spe.4380090402"
+apoia = "A ideia mais antiga por trás do dbt: registrar as relações entre as partes e refazer o que precisa, na ordem. DOI 10.1002/spe.4380090402."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "Cada ficha aponta para a ficha de que precisa"
+como = "Ilustração. As setas vão do que é feito primeiro para o que usa o resultado. O ponto mostra o caminho."
+alt = "Três fichas de cozinha ligadas por setas: tomate cru vira molho, e molho vira lasanha"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="16" y="20" width="368" height="210" rx="10" fill="#3b2a1e"/><path d="M16 150H384" stroke="#55402e" stroke-width="3"/><g><rect x="32" y="36" width="132" height="86" rx="4" fill="#f3ead2"/><path d="M32 62h132" stroke="#d98686" stroke-width="2"/><circle cx="98" cy="36" r="7" fill="#6aaeff"/><text x="98" y="56" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Origem</text><text x="98" y="86" font-size="15" fill="#1d2630" text-anchor="middle">tomate</text><text x="98" y="108" font-size="15" fill="#1d2630" text-anchor="middle">cru</text></g><g><rect x="236" y="36" width="132" height="86" rx="4" fill="#f3ead2"/><path d="M236 62h132" stroke="#d98686" stroke-width="2"/><circle cx="302" cy="36" r="7" fill="#34d399"/><text x="302" y="56" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Molho</text><text x="302" y="86" font-size="15" fill="#1d2630" text-anchor="middle">usa: tomate</text><text x="302" y="108" font-size="15" fill="#1d2630" text-anchor="middle">coar</text></g><g><rect x="134" y="144" width="132" height="86" rx="4" fill="#f3ead2"/><path d="M134 170h132" stroke="#d98686" stroke-width="2"/><circle cx="200" cy="144" r="7" fill="#facc15"/><text x="200" y="164" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Lasanha</text><text x="200" y="194" font-size="15" fill="#1d2630" text-anchor="middle">usa: molho</text><text x="200" y="216" font-size="15" fill="#1d2630" text-anchor="middle">montar</text></g><path d="M166 79 L234 79" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M234 79L224 73L224 85z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M166 79 L234 79"/></circle><path d="M302 124 L302 187 L268 187" fill="none" stroke="#e6edf3" stroke-width="2.5"/><path d="M268 187L278 193L278 181z" fill="#e6edf3"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M302 124 L302 187 L268 187"/></circle></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "No dbt, os mesmos modelos são dois arquivos"
+como = "Painel de código. Leia de cima para baixo. Conferido na documentação do dbt 2.0, lançado em setembro de 2026."
+alt = "Dois arquivos SQL do dbt: stg_venda lê a origem com source, e total_feira lê stg_venda com ref"
+svg = '''
+<svg viewBox="0 0 400 271" font-family="system-ui"><rect width="400" height="271" fill="#0f1419"/><rect x="8" y="12" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/staging/stg_venda.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cast(valor as int) as valor</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ source('feira', 'venda') }}</text><rect x="8" y="131" width="384" height="130" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 160H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="151" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/marts/total_feira.sql</text><text x="20" y="181" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(materialized='table') }}</text><text x="20" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select</text><text x="38" y="223" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sum(valor) as total</text><text x="20" y="244" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('stg_venda') }}</text></svg>
+'''
+
+[[visuais]]
+id = "grafo"
+secao = "rodar"
+titulo = "O grafo nasce dos ref, e a ordem nasce do grafo"
+como = "Fluxo. Leia da esquerda para a direita: o que está antes da seta é criado antes."
+alt = "Fluxo: a tabela venda alimenta stg_venda, que alimenta total_feira"
+svg = '''
+<svg viewBox="0 0 400 120" font-family="system-ui"><rect width="400" height="120" fill="#0f1419"/><rect x="8" y="30" width="108" height="62" rx="9" fill="#16273d" stroke="#6aaeff" stroke-width="2"/><text x="62.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">venda</text><text x="62.0" y="76.2" font-size="15" fill="#a9b7c6" text-anchor="middle">origem</text><rect x="146" y="30" width="108" height="62" rx="9" fill="#322a46" stroke="#c084fc" stroke-width="2"/><text x="200.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">stg_venda</text><text x="200.0" y="76.2" font-size="15" fill="#a9b7c6" text-anchor="middle">staging</text><rect x="284" y="30" width="108" height="62" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="56.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">total_feira</text><text x="338.0" y="76.2" font-size="15" fill="#a9b7c6" text-anchor="middle">mart</text><path d="M118 61 L144 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M144 61L134 55L134 67z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M118 61 L144 61"/></circle><path d="M256 61 L282 61" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M282 61L272 55L272 67z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M256 61 L282 61"/></circle></svg>
+'''

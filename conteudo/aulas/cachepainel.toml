@@ -1,0 +1,218 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Um painel repete as mesmas perguntas. O cache evita repetir a conta, o agregado deixa cada conta pequena, e a versão do dado diz quando jogar o resultado fora."
+imagine = """
+Em um campeonato de bairro, todo mundo pergunta à mesa quantos gols cada equipe fez. A mesa folheia a pilha de súmulas e conta. Na décima pergunta, alguém escreve o total em uma lousa.
+
+A lousa responde na hora. Só há um perigo: a súmula nova chegou, e ninguém apagou a lousa. Uma lousa que mostra até qual jogo ela conta resolve a dúvida.
+"""
+
+[preveja]
+codigo = '''
+cache = {}
+versao = 1
+lidas = 0
+
+def gols(equipe):
+    global lidas
+    chave = (equipe, versao)
+    if chave not in cache:
+        lidas += 1000
+        cache[chave] = versao * 10
+    return cache[chave]
+
+for abertura in range(3):
+    print("Azul", gols("Azul"), "linhas lidas:", lidas)
+versao = 2
+print("Azul", gols("Azul"), "linhas lidas:", lidas)
+'''
+pergunta = "O painel foi aberto quatro vezes, e a tabela mudou antes da última. Quantas linhas foram lidas ao todo: 1.000, 2.000 ou 4.000?"
+resposta = "Foram 2.000. A primeira abertura fez a conta, duas usaram o cache, e a mudança de versão obrigou a refazer. O número novo, 20, apareceu na hora."
+
+[rodar]
+intro = "Olhe `cache` ganhar uma segunda chave quando `versao` muda. É uma simulação: `versao * 10` faz o papel da consulta, e cada uma lê 1.000 linhas, um número inventado."
+
+[[linhas]]
+n = 1
+faz = "Cria o cache vazio."
+porque = "É a lousa: guarda respostas prontas."
+[[linhas]]
+n = 2
+faz = "Diz que a tabela está na versão 1."
+porque = "Tabelas abertas, como você viu, já numeram as versões."
+[[linhas]]
+n = 3
+faz = "Zera o contador de linhas lidas."
+porque = "Em muitos serviços, ler menos é pagar menos."
+[[linhas]]
+n = 5
+faz = "Define a pergunta do gráfico."
+porque = "Cada gráfico do painel é uma consulta como esta."
+[[linhas]]
+n = 6
+faz = "Diz que vai mudar o contador de fora."
+porque = "Sem `global`, a soma daria erro."
+[[linhas]]
+n = 7
+faz = "Monta a chave com a equipe e a versão."
+porque = "É a versão na chave que impede o número velho."
+[[linhas]]
+n = 8
+faz = "Pergunta se a resposta já existe."
+porque = "A mesma equipe na mesma versão tem sempre a mesma resposta."
+[[linhas]]
+n = 9
+faz = "Conta a leitura."
+porque = "Só acontece quando o cache não ajuda."
+[[linhas]]
+n = 10
+faz = "Faz a conta e guarda."
+porque = "A próxima pessoa não espera."
+[[linhas]]
+n = 11
+faz = "Devolve a resposta guardada."
+porque = "Vale para os dois casos: conta nova ou antiga."
+[[linhas]]
+n = 13
+faz = "Imita três aberturas do painel."
+porque = "Pessoas diferentes, mesma pergunta."
+[[linhas]]
+n = 14
+faz = "Mostra o número e o total lido."
+porque = "O contador para em 1.000 depois da primeira."
+[[linhas]]
+n = 15
+faz = "Registra que a tabela mudou."
+porque = "Chegou uma súmula nova."
+[[linhas]]
+n = 16
+faz = "Pergunta de novo."
+porque = "A chave antiga não serve mais, e a conta é refeita."
+
+[arquitetura]
+decisao = "O campeonato guardou uma tabela por equipe e por dia, refeita a cada carga, e deixou o cache ligado por cima dela. O painel tem 200 aberturas por dia e poucos filtros. O preço é manter mais uma tabela e aceitar que cortes novos precisem de pedido."
+validade = """
+Reveja se os filtros livres crescerem: cada combinação nova passa ao lado do cache e do agregado.
+
+Reveja se a decisão exigir o gol do último minuto. Nesse caso, o cache quase nunca acerta, e o caminho é fluxo.
+"""
+[[arquitetura.opcoes]]
+nome = "Agregado com cache por cima"
+ganha = "57,6 GB por dia, e a primeira abertura já é rápida."
+custa = "Uma tabela a mais, com grão fixo."
+motivo = "Escolhida: a pergunta é sempre a mesma."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Só o cache"
+ganha = "Nenhuma tabela nova."
+custa = "11.520 GB por dia, e uma espera longa depois de cada carga."
+motivo = "Recusada: a tabela muda 24 vezes por dia."
+[[arquitetura.opcoes]]
+nome = "Máquina maior"
+ganha = "Nada muda no desenho."
+custa = "Continua lendo 96.000 GB por dia."
+motivo = "Recusada: paga mais para repetir a mesma conta."
+
+[quebre]
+intro = "Alguém simplificou a chave: só o nome da equipe."
+codigo = '''
+cache = {}
+versao = 1
+
+def gols(equipe):
+    if equipe not in cache:
+        cache[equipe] = versao * 10
+    return cache[equipe]
+
+print(gols("Azul"))
+versao = 2
+print(gols("Azul"))
+'''
+ler = "As duas linhas mostram 10, e a segunda deveria mostrar 20. O painel ficou rápido e errado. Como não há erro, a queixa costuma vir de quem comparou com outra fonte."
+conserto = '''
+cache = {}
+versao = 1
+
+def gols(equipe):
+    chave = (equipe, versao)
+    if chave not in cache:
+        cache[chave] = versao * 10
+    return cache[chave]
+
+print(gols("Azul"))
+versao = 2
+print(gols("Azul"))
+'''
+porque = "Ponha na chave tudo o que muda a resposta: a versão do dado, os filtros e, quando há permissão por linha, quem pergunta. E mostre no painel até quando vai o dado."
+
+[agora]
+pedido = "Um painel tem 12 gráficos e 200 aberturas por dia, e a tabela muda de hora em hora. Cada consulta lê 40 GB na tabela de eventos ou 0,2 GB em uma tabela já somada. Calcule os GB por dia em três desenhos: sem nada, com cache e com cache mais agregado. Os volumes são inventados."
+dica = "Com cache, cada gráfico faz no máximo uma conta por hora: 24 por dia."
+solucao = '''
+graficos, aberturas = 12, 200
+sem_nada = graficos * aberturas * 40
+com_cache = graficos * 24 * 40
+com_agregado = graficos * 24 * 0.2
+print(f"Sem nada: {sem_nada} GB")
+print(f"Cache: {com_cache} GB")
+print(f"Cache e agregado: {com_agregado:.1f} GB")
+'''
+explica = "De 96.000 para 11.520 e depois para 57,6 GB. O cache corta a repetição, e o agregado corta o tamanho. O preço do agregado é o grão fixo: um corte que ele não prevê volta à tabela grande."
+
+[lembrar]
+resumo = "Cache para a repetição, agregado para o tamanho e a versão do dado para saber quando refazer."
+[[lembrar.perguntas]]
+p = "Por que a primeira pessoa da manhã espera mais?"
+r = "A carga da madrugada invalidou o cache. Rode as consultas do painel logo depois da carga, antes de alguém abrir."
+[[lembrar.perguntas]]
+p = "Uma visão materializada nunca fica velha?"
+r = "Depende do banco. No PostgreSQL, ela só muda com `REFRESH MATERIALIZED VIEW`. Outros atualizam sozinhos."
+[[lembrar.perguntas]]
+p = "O cache do Databricks SQL dura quanto?"
+r = "Até 24 horas, e é invalidado quando as tabelas de origem mudam. Conferido em dezembro de 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: cache de consultas (em inglês)"
+url = "https://docs.databricks.com/aws/en/sql/user/queries/query-caching"
+apoia = "Os tipos de cache, a duração de 24 horas e a invalidação quando a tabela muda."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL 19: visões materializadas (em inglês)"
+url = "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+apoia = "Leitura mais rápida, dado nem sempre atual e o comando de atualização."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Harinarayan, Rajaraman e Ullman (1996), Implementing data cubes efficiently"
+url = "https://doi.org/10.1145/233269.233333"
+apoia = "Quais agregados guardar quando não dá para guardar todos. DOI 10.1145/233269.233333."
+
+[[visuais]]
+id = "lousa"
+secao = "imagine"
+titulo = "A lousa responde rápido e diz até onde contou"
+como = "Ilustração. À esquerda, a pilha de súmulas. À direita, a lousa, com o número do último jogo em amarelo."
+alt = "Pilha alta de folhas de jogo ao lado de uma lousa com gols de duas equipes e a frase até o jogo 14"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="24" y="186" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="28" y="171" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="32" y="156" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="24" y="141" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="28" y="126" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="32" y="111" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="24" y="96" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="28" y="81" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="32" y="66" width="96" height="13" rx="2" fill="#d9cda8"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 -10;0 0;0 -10" dur="3s" repeatCount="indefinite"/><rect x="30" y="44" width="96" height="14" rx="2" fill="#facc15"/></g><text x="78" y="30" font-size="15" fill="#facc15" text-anchor="middle">jogo 15 chegou</text><rect x="190" y="34" width="194" height="150" rx="6" fill="#1f4a38" stroke="#8a5a35" stroke-width="8"/><text x="210" y="78" font-size="20" fill="#e6edf3" text-anchor="start">Azul</text><text x="364" y="78" font-size="24" fill="#e6edf3" text-anchor="end" font-weight="700">20</text><text x="210" y="116" font-size="20" fill="#e6edf3" text-anchor="start">Verde</text><text x="364" y="116" font-size="24" fill="#e6edf3" text-anchor="end" font-weight="700">17</text><text x="287" y="162" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">até o jogo 14</text><path d="M140 140 L184 140" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M184 140L174 134L174 146z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 140 L184 140"/></circle><text x="72" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">súmulas</text><text x="287" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">lousa</text></svg>
+'''
+
+[[visuais]]
+id = "queda"
+secao = "linhas"
+titulo = "Cada ideia corta uma parte diferente da conta"
+como = "Cascata, em GB por dia. A primeira queda é o cache; a segunda, o agregado. Volumes inventados."
+alt = "Cascata: 96.000 sem nada, menos 84.480 com cache, menos 11.462,4 com agregado, restam 57,6"
+spec = '''{"type":"waterfall","title":"","represents":"GB lidos por dia","steps":[{"label":"Sem nada","value":96000,"total":true},{"label":"Cache","value":-84480},{"label":"Agregado","value":-11462.4},{"label":"Fica","value":57.6,"total":true}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No PostgreSQL, o agregado é uma visão que você manda atualizar"
+como = "Painel de código. A coluna `ate_jogo` mostra o quanto o número é atual. Conferido no PostgreSQL 19."
+alt = "SQL que cria uma visão materializada com total de gols por equipe e último jogo, e o comando de atualização"
+svg = '''
+<svg viewBox="0 0 400 271" font-family="system-ui"><rect width="400" height="271" fill="#0f1419"/><rect x="8" y="12" width="384" height="172" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">placar.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE MATERIALIZED VIEW placar AS</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT equipe,</text><text x="83" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sum(gols) AS gols,</text><text x="83" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">max(jogo) AS ate_jogo</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM sumula</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">GROUP BY equipe;</text><rect x="8" y="194" width="384" height="67" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 223H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="214" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">depois de cada carga</text><text x="20" y="244" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">REFRESH MATERIALIZED VIEW placar;</text></svg>
+'''

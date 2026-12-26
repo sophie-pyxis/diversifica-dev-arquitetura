@@ -1,0 +1,218 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A dashboard repeats the same questions. The cache avoids repeating the sum, the summary table makes each sum small, and the data version says when to throw a result away."
+imagine = """
+In a neighbourhood tournament, everyone asks the officials how many goals each team has scored. They leaf through the pile of match sheets and count. By the tenth question, someone writes the total on a chalkboard.
+
+The board answers at once. There is only one danger: a new match sheet has arrived, and nobody wiped the board. A board that says which match it counts up to settles the doubt.
+"""
+
+[preveja]
+codigo = '''
+cache = {}
+version = 1
+rows_read = 0
+
+def goals(team):
+    global rows_read
+    key = (team, version)
+    if key not in cache:
+        rows_read += 1000
+        cache[key] = version * 10
+    return cache[key]
+
+for opening in range(3):
+    print("Blues", goals("Blues"), "rows read:", rows_read)
+version = 2
+print("Blues", goals("Blues"), "rows read:", rows_read)
+'''
+pergunta = "The dashboard was opened four times, and the table changed before the last one. How many rows were read in total: 1,000, 2,000 or 4,000?"
+resposta = "It was 2,000. The first opening did the sum, two used the cache, and the change of version forced it to be redone. The new number, 20, appeared straight away."
+
+[rodar]
+intro = "Watch `cache` gain a second key when `version` changes. This is a simulation: `version * 10` plays the part of the query, and each one reads 1,000 rows, an invented number."
+
+[[linhas]]
+n = 1
+faz = "Creates the empty cache."
+porque = "This is the board: it holds finished answers."
+[[linhas]]
+n = 2
+faz = "States that the table is at version 1."
+porque = "Open tables, as you have seen, already number their versions."
+[[linhas]]
+n = 3
+faz = "Sets the count of rows read to zero."
+porque = "In many services, reading less means paying less."
+[[linhas]]
+n = 5
+faz = "Defines the chart's question."
+porque = "Each chart on the dashboard is a query like this one."
+[[linhas]]
+n = 6
+faz = "Says it will change the outside counter."
+porque = "Without `global`, the addition would raise an error."
+[[linhas]]
+n = 7
+faz = "Builds the key from the team and the version."
+porque = "It is the version in the key that prevents the old number."
+[[linhas]]
+n = 8
+faz = "Asks whether the answer already exists."
+porque = "The same team at the same version always has the same answer."
+[[linhas]]
+n = 9
+faz = "Counts the read."
+porque = "It only happens when the cache doesn't help."
+[[linhas]]
+n = 10
+faz = "Does the sum and stores it."
+porque = "The next person doesn't wait."
+[[linhas]]
+n = 11
+faz = "Returns the stored answer."
+porque = "This applies in both cases: a new sum or an old one."
+[[linhas]]
+n = 13
+faz = "Imitates three openings of the dashboard."
+porque = "Different people, same question."
+[[linhas]]
+n = 14
+faz = "Shows the number and the total read."
+porque = "The counter stays at 1,000 after the first."
+[[linhas]]
+n = 15
+faz = "Records that the table has changed."
+porque = "A new match sheet has arrived."
+[[linhas]]
+n = 16
+faz = "Asks again."
+porque = "The old key no longer matches, and the sum is redone."
+
+[arquitetura]
+decisao = "The tournament kept a table by team and by day, rebuilt on every load, and left the cache on above it. The dashboard has 200 openings a day and few filters. The price is maintaining one more table and accepting that new slices have to be requested."
+validade = """
+Review it if free filters grow: each new combination goes past both the cache and the summary.
+
+Review it if a decision needs the goal from the last minute. In that case the cache almost never hits, and streaming is the way.
+"""
+[[arquitetura.opcoes]]
+nome = "Summary with a cache above it"
+ganha = "57.6 GB a day, and even the first opening is quick."
+custa = "One more table, with a fixed grain."
+motivo = "Chosen: the question is always the same."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Only the cache"
+ganha = "No new table."
+custa = "11,520 GB a day, and a long wait after every load."
+motivo = "Turned down: the table changes 24 times a day."
+[[arquitetura.opcoes]]
+nome = "A bigger machine"
+ganha = "The design doesn't change."
+custa = "It still reads 96,000 GB a day."
+motivo = "Turned down: it pays more to repeat the same sum."
+
+[quebre]
+intro = "Someone made the key simpler: only the name of the team."
+codigo = '''
+cache = {}
+version = 1
+
+def goals(team):
+    if team not in cache:
+        cache[team] = version * 10
+    return cache[team]
+
+print(goals("Blues"))
+version = 2
+print(goals("Blues"))
+'''
+ler = "Both lines show 10, and the second should show 20. The dashboard became fast and wrong. As there is no error, the complaint usually comes from someone who compared it with another source."
+conserto = '''
+cache = {}
+version = 1
+
+def goals(team):
+    key = (team, version)
+    if key not in cache:
+        cache[key] = version * 10
+    return cache[key]
+
+print(goals("Blues"))
+version = 2
+print(goals("Blues"))
+'''
+porque = "Put in the key everything that changes the answer: the data version, the filters and, where there are row-level permissions, who is asking. And show on the dashboard how recent the data is."
+
+[agora]
+pedido = "A dashboard has 12 charts and 200 openings a day, and the table changes every hour. Each query reads 40 GB from the event table or 0.2 GB from a table already summed up. Work out the GB per day for three designs: nothing, with a cache, and with a cache plus a summary table. The volumes are invented."
+dica = "With a cache, each chart does at most one sum per hour: 24 a day."
+solucao = '''
+charts, openings = 12, 200
+nothing = charts * openings * 40
+with_cache = charts * 24 * 40
+with_summary = charts * 24 * 0.2
+print(f"Nothing: {nothing} GB")
+print(f"Cache: {with_cache} GB")
+print(f"Cache and summary: {with_summary:.1f} GB")
+'''
+explica = "From 96,000 to 11,520 and then to 57.6 GB. The cache cuts the repetition, and the summary cuts the size. The price of the summary is its fixed grain: a slice it doesn't cover goes back to the big table."
+
+[lembrar]
+resumo = "A cache for repetition, a summary for size and the data version to know when to redo it."
+[[lembrar.perguntas]]
+p = "Why does the first person in the morning wait longer?"
+r = "The overnight load invalidated the cache. Run the dashboard's queries right after the load, before anyone opens it."
+[[lembrar.perguntas]]
+p = "Does a materialised view never go stale?"
+r = "It depends on the database. In PostgreSQL, it only changes with `REFRESH MATERIALIZED VIEW`. Others refresh by themselves."
+[[lembrar.perguntas]]
+p = "How long does the Databricks SQL cache last?"
+r = "Up to 24 hours, and it is invalidated when the underlying tables change. Checked in December 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: query caching"
+url = "https://docs.databricks.com/aws/en/sql/user/queries/query-caching"
+apoia = "The types of cache, the 24-hour life and invalidation when the table changes."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL 19: materialized views"
+url = "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+apoia = "Faster reads, data that isn't always current and the refresh command."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Harinarayan, Rajaraman and Ullman (1996), Implementing data cubes efficiently"
+url = "https://doi.org/10.1145/233269.233333"
+apoia = "Which summaries to store when you can't store them all. DOI 10.1145/233269.233333."
+
+[[visuais]]
+id = "lousa"
+secao = "imagine"
+titulo = "The board answers quickly and says how far it counted"
+como = "Illustration. On the left, the pile of match sheets. On the right, the board, with the last match number in yellow."
+alt = "Tall pile of match sheets next to a chalkboard with the goals of two teams and the words up to match 14"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><rect x="24" y="186" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="28" y="171" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="32" y="156" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="24" y="141" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="28" y="126" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="32" y="111" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="24" y="96" width="96" height="13" rx="2" fill="#d9cda8"/><rect x="28" y="81" width="96" height="13" rx="2" fill="#f3ead2"/><rect x="32" y="66" width="96" height="13" rx="2" fill="#d9cda8"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 -10;0 0;0 -10" dur="3s" repeatCount="indefinite"/><rect x="30" y="44" width="96" height="14" rx="2" fill="#facc15"/></g><text x="78" y="30" font-size="15" fill="#facc15" text-anchor="middle">match 15 is in</text><rect x="190" y="34" width="194" height="150" rx="6" fill="#1f4a38" stroke="#8a5a35" stroke-width="8"/><text x="210" y="78" font-size="20" fill="#e6edf3" text-anchor="start">Blues</text><text x="364" y="78" font-size="24" fill="#e6edf3" text-anchor="end" font-weight="700">20</text><text x="210" y="116" font-size="20" fill="#e6edf3" text-anchor="start">Greens</text><text x="364" y="116" font-size="24" fill="#e6edf3" text-anchor="end" font-weight="700">17</text><text x="287" y="162" font-size="18" fill="#facc15" text-anchor="middle" font-weight="700">up to match 14</text><path d="M140 140 L184 140" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M184 140L174 134L174 146z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M140 140 L184 140"/></circle><text x="72" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">match sheets</text><text x="287" y="222" font-size="16" fill="#a9b7c6" text-anchor="middle">chalkboard</text></svg>
+'''
+
+[[visuais]]
+id = "queda"
+secao = "linhas"
+titulo = "Each idea cuts a different part of the bill"
+como = "Waterfall, in GB per day. The first drop is the cache; the second, the summary. Invented volumes."
+alt = "Waterfall: 96,000 with nothing, minus 84,480 with the cache, minus 11,462.4 with the summary, leaving 57.6"
+spec = '''{"type":"waterfall","title":"","represents":"GB read per day","steps":[{"label":"Nothing","value":96000,"total":true},{"label":"Cache","value":-84480},{"label":"Summary","value":-11462.4},{"label":"Left","value":57.6,"total":true}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In PostgreSQL, the summary is a view that you tell to refresh"
+como = "Code panel. The `up_to_match` column shows how recent the number is. Checked against PostgreSQL 19."
+alt = "SQL that creates a materialised view with total goals by team and last match, and the refresh command"
+svg = '''
+<svg viewBox="0 0 400 271" font-family="system-ui"><rect width="400" height="271" fill="#0f1419"/><rect x="8" y="12" width="384" height="172" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">scoreboard.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE MATERIALIZED VIEW scoreboard AS</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT team,</text><text x="83" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sum(goals) AS goals,</text><text x="83" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">max(match_no) AS up_to_match</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM match_sheet</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">GROUP BY team;</text><rect x="8" y="194" width="384" height="67" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 223H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="214" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">after each load</text><text x="20" y="244" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">REFRESH MATERIALIZED VIEW scoreboard;</text></svg>
+'''

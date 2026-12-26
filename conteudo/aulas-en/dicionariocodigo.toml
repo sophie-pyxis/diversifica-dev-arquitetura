@@ -1,0 +1,168 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Write the description next to the code and generate the dictionary from it. That way there is one text, and publishing fails when it is missing."
+imagine = """
+In a museum, the display label and the printed catalogue were written by different teams. One day the date of a vase was corrected in the catalogue, and the label kept the old one for two years.
+
+Now there is one record per piece. The machine prints both the label and the catalogue from it. Nobody corrects a label by hand: they correct the record and print again.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE piece (id INT, year INT, room TEXT)")
+db.execute("COMMENT ON COLUMN piece.id IS 'Registration number'")
+db.execute("COMMENT ON COLUMN piece.year IS 'Estimated year it was made'")
+columns = db.sql("""SELECT column_name, data_type, comment FROM duckdb_columns()
+    WHERE table_name = 'piece' ORDER BY column_index""").fetchall()
+for name, kind, note in columns:
+    print(f"{name} ({kind}): {note or 'NO DESCRIPTION'}")
+'''
+pergunta = "The table has three columns and only two comments. Does the dictionary show 2 or 3 columns?"
+resposta = "Three. The list comes from the table itself, so `room` appears even without a description. A hand-written dictionary would only have what someone remembered to write."
+
+[rodar]
+intro = "Look at `columns`: these are the rows the database knows about itself. This is a minimal generator that prints text on the screen instead of publishing a page."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "Many databases store comments in the same way."
+[[linhas]]
+n = 3
+faz = "Opens the database."
+porque = "The description will live here, next to the table."
+[[linhas]]
+n = 4
+faz = "Creates the table of pieces."
+porque = "The columns and types are already half the dictionary."
+[[linhas]]
+n = 5
+faz = "Describes the `id` column."
+porque = "The comment is stored in the database, not in a separate document."
+[[linhas]]
+n = 6
+faz = "Describes the `year` column."
+porque = "Saying it is an estimate prevents misuse."
+[[linhas]]
+n = 7
+faz = "Asks the database which columns exist."
+porque = "`duckdb_columns()` is a table about the tables."
+[[linhas]]
+n = 8
+faz = "Filters the table and keeps the column order."
+porque = "This way the output doesn't change from one run to the next."
+[[linhas]]
+n = 9
+faz = "Goes through the columns."
+porque = "A new column joins by itself the next time it is generated."
+[[linhas]]
+n = 10
+faz = "Shows the name, type and description, or warns that it is missing."
+porque = "A visible gap has a chance of being filled."
+
+[quebre]
+intro = "The warning on the screen changed nothing for months. The team added a check before publishing."
+codigo = '''
+columns = {
+    "id": "Registration number",
+    "year": "Estimated year it was made",
+    "room": "",
+}
+missing = [name for name, note in columns.items() if not note]
+assert not missing, f"no description: {missing}"
+print("Dictionary published")
+'''
+ler = "`AssertionError` shows the missing column. It is the same warning as before, but now it stops the publication, and the person who created the column sees it in their own change request."
+conserto = '''
+columns = {
+    "id": "Registration number",
+    "year": "Estimated year it was made",
+    "room": "Room where the piece is today; it changes with each exhibition",
+}
+missing = [name for name, note in columns.items() if not note]
+assert not missing, f"no description: {missing}"
+print("Dictionary published")
+'''
+porque = "Write what the name doesn't tell. \"Room of the piece\" would pass the check and help nobody. The machine checks that there is text; only a person reviewing it knows whether it is any good."
+
+[agora]
+pedido = "A dashboard shows a strange number. With the dependencies declared in code, show where it comes from and who else uses the `piece` table."
+dica = "`ancestors` walks backwards and `descendants` walks forwards. Sort the answers."
+solucao = '''
+import networkx as nx
+
+graph = nx.DiGraph([
+    ("register", "piece"), ("piece", "visits_by_room"),
+    ("visits_by_room", "dashboard"), ("piece", "labels"),
+])
+print("Where the dashboard comes from:", sorted(nx.ancestors(graph, "dashboard")))
+print("Who uses piece:", sorted(nx.descendants(graph, "piece")))
+'''
+explica = "This is technical lineage: it says which tables the number came from. It doesn't say why the rule is what it is. The reason lives in the metric's description and in the decision record."
+
+[lembrar]
+resumo = "Describe it in the code, generate the page and block whatever has no description."
+[[lembrar.perguntas]]
+p = "Why does a separate dictionary go out of date?"
+r = "Because changing the table doesn't force anyone to change the text, and nothing fails when the two disagree."
+[[lembrar.perguntas]]
+p = "What does a dictionary of **metrics** have beyond one of columns?"
+r = "The formula, the time window, the filters, who answers for it and the version with the date it took effect."
+[[lembrar.perguntas]]
+p = "How does the dashboard get into the lineage?"
+r = "Someone declares it. In dbt this is called an `exposure`: name, type, who answers for it and the models it depends on."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: documentation"
+url = "https://docs.getdbt.com/docs/build/documentation"
+apoia = "Descriptions next to the model and the page generated from them."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: exposures"
+url = "https://docs.getdbt.com/docs/build/exposures"
+apoia = "Declaring a dashboard, who answers for it and what it depends on."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: lineage"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "Lineage captured from queries, down to column level."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy and others (2016), Goods: organizing Google's datasets"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "Extracting metadata from the data itself, instead of asking each team to write it. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "ficha"
+secao = "imagine"
+titulo = "One record, two printouts"
+como = "Illustration. The record in the centre feeds the display label and the catalogue. Correct only the record."
+alt = "Display case with a vase and a label reading 1720, central record with 1720 and open catalogue with 1720, joined by arrows leaving the record"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="26" width="104" height="128" rx="4" fill="#16273d" stroke="#6aaeff" stroke-width="3"/><path d="M56 44h24v14q22 14 16 42q-4 24-28 24t-28-24q-6-28 16-42z" fill="#fb8b8b"/><path d="M42 88h52" stroke="#facc15" stroke-width="5"/><rect x="28" y="130" width="80" height="22" rx="2" fill="#f3ead2"/><text x="68" y="147" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><rect x="150" y="62" width="100" height="74" rx="4" fill="#f3ead2" stroke="#34d399" stroke-width="4"/><path d="M150 86h100" stroke="#d98686" stroke-width="2"/><text x="200" y="80" font-size="15" fill="#1d2630" text-anchor="middle" font-weight="700">record 31</text><text x="200" y="118" font-size="22" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><path d="M330 58q-26-12-48 0v84q22-12 48 0q26-12 48 0V58q-22-12-48 0z" fill="#f3ead2"/><path d="M330 58v84" stroke="#a9b7c6" stroke-width="3"/><path d="M292 78h28M292 92h28M340 78h28" stroke="#8a6d3b" stroke-width="3"/><text x="354" y="112" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">1720</text><path d="M148 99 L123 99" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M123 99L133 105L133 93z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M148 99 L123 99"/></circle><path d="M252 99 L279 99" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M279 99L269 93L269 105z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M252 99 L279 99"/></circle><text x="68" y="180" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">label</text><text x="200" y="180" font-size="16" fill="#34d399" text-anchor="middle" font-weight="700">single source</text><text x="330" y="180" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">catalogue</text><text x="200" y="214" font-size="15" fill="#a9b7c6" text-anchor="middle">printed by the machine, never by hand</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, the description and the dashboard live in the model's YAML"
+como = "Code panel. `dbt docs generate` reads these texts to build the documentation site. Checked against the dbt 2.0 documentation."
+alt = "YAML with a description for the year column and an exposure of type dashboard with an owner and a dependency"
+svg = '''
+<svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><rect x="8" y="12" width="384" height="340" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/piece.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: piece</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">columns:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: year</text><text x="92" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">description: &gt;</text><text x="110" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">Estimated year it was made</text><text x="20" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">exposures:</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: visits_dashboard</text><text x="56" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: dashboard</text><text x="56" y="251" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">owner:</text><text x="74" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">name: Museum team</text><text x="74" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">email: museum@example.com</text><text x="56" y="314" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">depends_on:</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- ref('visits_by_room')</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "lembrar"
+titulo = "Without a description, publishing stops halfway"
+como = "Stages. Read from left to right. The third one is the barrier."
+alt = "Four stages: describe in code, review, check for gaps and generate the page"
+spec = '''{"type":"chevrons","title":"","represents":"from code to page","steps":[{"label":"Describe","sub":"in the code"},{"label":"Review","sub":"a person"},{"label":"Check","sub":"any gaps?"},{"label":"Generate","sub":"the page"}]}'''

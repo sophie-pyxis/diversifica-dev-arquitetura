@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A metric definition can live in the BI tool, in the transformation project, in the catalogue or in a separate service. The place decides who can read it."
+imagine = """
+A coffee cooperative needs a standard sack so that weighings can be compared. If the sack is locked in the office, only the office weighs correctly. The other farms use buckets that look similar.
+
+If it stands in the shared barn, everyone checks against it there. The place doesn't change the weight of the sack. It changes how many people weigh the same way.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE harvest (region TEXT, year INT, sacks INT, hectares INT)")
+db.execute("INSERT INTO harvest VALUES ('north', 2025, 30, 10), ('north', 2026, 50, 10), ('south', 2026, 20, 10)")
+metric = {"name": "crop_yield", "formula": "sum(sacks) / sum(hectares)", "slices": ["region", "year"]}
+
+def query(slice_by):
+    if slice_by not in metric["slices"]:
+        raise ValueError(f"slice not allowed: {slice_by}")
+    return f"SELECT {slice_by}, {metric['formula']} FROM harvest GROUP BY {slice_by} ORDER BY {slice_by}"
+
+for slice_by in ["region", "year"]:
+    print(slice_by, db.sql(query(slice_by)).fetchall())
+'''
+pergunta = "The program answers two questions: yield by region and by year. How many times is the formula written in the code: 1, 2 or 3?"
+resposta = "Once. The function builds one SQL query per question, always with the same formula. The north yields 4 sacks per hectare and the south, 2."
+
+[rodar]
+intro = "Watch `slice_by` change while the formula stays the same. This is a semantic layer in miniature: one table, with no joins, permissions or cache."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It stores the data. The metric definition lives outside it."
+[[linhas]]
+n = 3
+faz = "Opens the database."
+porque = "The numbers are invented."
+[[linhas]]
+n = 4
+faz = "Creates the harvest table."
+porque = "The grain is a region in a year."
+[[linhas]]
+n = 5
+faz = "Writes three harvests."
+porque = "The north appears in two years."
+[[linhas]]
+n = 6
+faz = "Defines the metric: name, formula and allowed slices."
+porque = "This is the content the tools keep in YAML."
+[[linhas]]
+n = 8
+faz = "Defines the part that turns a question into SQL."
+porque = "The person picks the slice, and the layer writes the sum."
+[[linhas]]
+n = 9
+faz = "Checks that the slice is allowed."
+porque = "Not every slice makes sense for every metric."
+[[linhas]]
+n = 10
+faz = "Refuses with a clear message."
+porque = "An error is better than a meaningless number."
+[[linhas]]
+n = 11
+faz = "Builds the SQL."
+porque = "The formula goes into every query unchanged."
+[[linhas]]
+n = 13
+faz = "Goes through both questions."
+porque = "They could be a dashboard and an analysis notebook."
+[[linhas]]
+n = 14
+faz = "Runs it and shows the answer."
+porque = "Both come from the same definition."
+
+[arquitetura]
+decisao = "The cooperative put the definition in the catalogue of the platform where the data already lives. The dashboard, the notebook and the assistant read from there, with the same permissions as the tables. The price is rewriting the definitions if it ever changes platform. There are 12 metrics, an invented number."
+validade = """
+Review it if a second data platform comes in: a definition tied to one of them would leave the other out.
+
+Review it if the metrics grow beyond a few dozen and rewriting them becomes a project.
+"""
+[[arquitetura.opcoes]]
+nome = "In the BI tool's model"
+ganha = "Ready to use, with no new part."
+custa = "The notebook and the assistant are left out without integration."
+motivo = "Turned down: there are already three readers."
+[[arquitetura.opcoes]]
+nome = "In the platform's catalogue"
+ganha = "Inherits permissions and lineage."
+custa = "Tied to the platform."
+motivo = "Chosen: the data and the readers are already there."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "In the dbt project, with MetricFlow"
+ganha = "The metric is reviewed along with the model."
+custa = "Serving the tools through dbt's layer needs a paid account."
+motivo = "Turned down: the cooperative doesn't use dbt today."
+[[arquitetura.opcoes]]
+nome = "In a separate service, such as Cube"
+ganha = "Independent of the platform and the BI tool."
+custa = "One more service to keep running."
+motivo = "Turned down: two people look after everything."
+
+[quebre]
+intro = "Someone asked for the yield by farmer. The metric doesn't provide for that slice."
+codigo = '''
+metric = {"formula": "sum(sacks) / sum(hectares)", "slices": ["region", "year"]}
+
+def query(slice_by):
+    if slice_by not in metric["slices"]:
+        raise ValueError(f"slice not allowed: {slice_by}")
+    return f"SELECT {slice_by}, {metric['formula']} FROM harvest GROUP BY {slice_by}"
+
+print(query("farmer"))
+'''
+ler = "The message says which slice was requested. The common reaction is to copy the formula into the dashboard and add the slice there. That is the day the second definition is born."
+conserto = '''
+metric = {"formula": "sum(sacks) / sum(hectares)", "slices": ["region", "year", "farmer"]}
+
+def query(slice_by):
+    if slice_by not in metric["slices"]:
+        raise ValueError(f"slice not allowed: {slice_by}")
+    return f"SELECT {slice_by}, {metric['formula']} FROM harvest GROUP BY {slice_by}"
+
+print(query("farmer"))
+'''
+porque = "Add the slice to the definition, with a review. First confirm that the data exists at that grain: if hectares are only measured by region, slicing by farmer would give a false number."
+
+[agora]
+pedido = "The cooperative needs three readers to use the metric: the dashboard, the analysis notebook and an AI assistant. For each possible place, show who is left out."
+dica = "Use sets. The difference `needs - readers` gives whoever is left out."
+solucao = '''
+needs = {"dashboard", "notebook", "assistant"}
+places = {
+    "only in the dashboard": {"dashboard"},
+    "ready-made table": {"dashboard", "notebook", "assistant"},
+    "below the tools": {"dashboard", "notebook", "assistant"},
+}
+for name, readers in places.items():
+    print(f"{name}: left out {sorted(needs - readers)}")
+'''
+explica = "The ready-made table also serves all three. It loses on another point: it is already summed at a fixed grain, and a finished ratio can't be added up again. With few slices, it may still be enough."
+
+[lembrar]
+resumo = "Put the definition below all the tools that need it."
+[[lembrar.perguntas]]
+p = "The company has a single BI tool. Does it need a separate layer?"
+r = "Perhaps not. A definition in the BI model is reviewed in one place. The sum changes when a second reader appears."
+[[lembrar.perguntas]]
+p = "MetricFlow is open. Is the dbt semantic layer product open too?"
+r = "No. The engine is under the Apache 2.0 licence. The APIs and integrations of the dbt Semantic Layer need a Starter or Enterprise account."
+[[lembrar.perguntas]]
+p = "What makes it possible to change layers later?"
+r = "A good star schema underneath, with a clear grain. The formulas are rewritten; the tables stay."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: dbt Semantic Layer"
+url = "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl"
+apoia = "Moving the definition out of the BI tool and the plans required."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: metric views"
+url = "https://docs.databricks.com/aws/en/metric-views/"
+apoia = "A definition in the catalogue, read by SQL, dashboards, agents and external BI."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Cube: data modelling"
+url = "https://docs.cube.dev/docs/data-modeling/overview"
+apoia = "Cubes with measures, dimensions and joins, in a separate service."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri, Dayal and Narasayya (2011), An overview of business intelligence technology"
+url = "https://doi.org/10.1145/1978542.1978562"
+apoia = "An overview of the parts of a BI architecture. DOI 10.1145/1978542.1978562."
+
+[[visuais]]
+id = "galpao"
+secao = "imagine"
+titulo = "The standard sack in the barn serves everyone"
+como = "Illustration. The green lines are those who check against the shared sack. The dashed red line can't reach the locked one."
+alt = "Office with a padlock and a sack inside on the left; open barn with a sack on the right and three farms connected to it"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="22" y="52" width="110" height="88" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><path d="M14 52l63-34 63 34z" fill="#55657a"/><path d="M60 80q17-8 34 0l6 48H54z" fill="#c9a26b"/><rect x="66" y="104" width="22" height="18" rx="3" fill="#facc15"/><path d="M70 104v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#facc15" stroke-width="3.5"/><rect x="224" y="52" width="140" height="88" fill="#3a1f1c" stroke="#fb8b8b" stroke-width="3"/><path d="M214 52l80-38 80 38z" fill="#b8324a"/><path d="M274 74q20-9 40 0l7 58h-54z" fill="#e0c48a"/><text x="294" y="112" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">60 kg</text><rect x="204" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M198 196l26-18 26 18z" fill="#34d399"/><rect x="274" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M268 196l26-18 26 18z" fill="#34d399"/><rect x="344" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M338 196l26-18 26 18z" fill="#34d399"/><path d="M224 176 L224 160 L270 160 L270 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M270 143L276 153L264 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M224 176 L224 160 L270 160 L270 143"/></circle><path d="M294 176 L294 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M294 143L300 153L288 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M294 176 L294 143"/></circle><path d="M364 176 L364 160 L318 160 L318 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M318 143L324 153L312 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M364 176 L364 160 L318 160 L318 143"/></circle><rect x="57" y="196" width="40" height="26" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><path d="M51 196l26-18 26 18z" fill="#fb8b8b"/><path d="M77 176V146" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 5"/><text x="77" y="240" font-size="15" fill="#fb8b8b" text-anchor="middle">only the office</text><text x="294" y="240" font-size="15" fill="#34d399" text-anchor="middle">every farm</text></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "The same metric at two addresses"
+como = "Code panel. At the top, in the Databricks catalogue (format 1.1); below, in Cube. Checked in December 2026."
+alt = "Metric view in YAML with source, fields and measures, and a cube with dimensions and measures, both with the yield formula"
+svg = '''
+<svg viewBox="0 0 400 523" font-family="system-ui"><rect width="400" height="523" fill="#0f1419"/><rect x="8" y="12" width="384" height="214" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">metric view</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">version: 1.1</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">source: main.gold.harvest</text><text x="20" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">fields:</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: region</text><text x="56" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: region</text><text x="20" y="167" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">measures:</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: crop_yield</text><text x="56" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: SUM(sacks) / SUM(hectares)</text><rect x="8" y="236" width="384" height="277" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 265H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="256" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">model/harvest.yml</text><text x="20" y="286" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cubes:</text><text x="38" y="307" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: harvest</text><text x="56" y="328" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql_table: gold.harvest</text><text x="56" y="349" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dimensions:</text><text x="74" y="370" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: region</text><text x="92" y="391" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql: region</text><text x="92" y="412" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: string</text><text x="56" y="433" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">measures:</text><text x="74" y="454" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: crop_yield</text><text x="92" y="475" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql: SUM(sacks) / SUM(hectares)</text><text x="92" y="496" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: number</text></svg>
+'''
+
+[[visuais]]
+id = "lugares"
+secao = "linhas"
+titulo = "Each place reaches different readers"
+como = "Matrix. Read by row. An empty cell means the reader can't reach the definition. In transformation, readers go through a service that publishes the metrics."
+alt = "Matrix of four places by three readers: in the BI model only the dashboard reads; transformation, catalogue and separate service reach all three"
+spec = '''{"type":"matrix","title":"","represents":"who reads the definition","width":640,"labelWidth":190,"rows":["BI model","Transformation","Catalogue","Separate service"],"cols":["Dashboard","Notebook","Assistant"],"cells":{"BI model|Dashboard":"reads","Transformation|Dashboard":"reads","Transformation|Notebook":"reads","Transformation|Assistant":"reads","Catalogue|Dashboard":"reads","Catalogue|Notebook":"reads","Catalogue|Assistant":"reads","Separate service|Dashboard":"reads","Separate service|Notebook":"reads","Separate service|Assistant":"reads"},"values":{"reads":"consumer"},"legend":{"reads":"reaches the definition"}}'''

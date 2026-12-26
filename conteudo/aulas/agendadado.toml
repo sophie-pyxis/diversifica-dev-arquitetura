@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Em vez de marcar um horário e torcer para o dado estar pronto, o trabalho começa quando os dados de que ele precisa chegam."
+imagine = """
+Uma padaria tinha clientes que chegavam sempre às 7h, porque o pão costumava sair às 6h50. No dia em que o forno atrasou, levaram pão de ontem e nem perceberam.
+
+A padaria pôs um sino. Quando a fornada sai, o sino toca. Ninguém leva pão velho. Mas, se o forno quebra, o sino não toca, e alguém precisa estranhar o silêncio.
+"""
+
+[preveja]
+codigo = '''
+precisa = ["estoque", "vendas"]
+chegou = []
+eventos = [("06:10", "estoque"), ("06:40", "estoque"),
+           ("07:20", "vendas"), ("07:50", "estoque")]
+for hora, ativo in eventos:
+    if ativo not in chegou:
+        chegou.append(ativo)
+    if sorted(chegou) == sorted(precisa):
+        print(f"{hora}: roda o painel")
+        chegou = []
+print("Na espera:", chegou)
+'''
+pergunta = "O painel precisa de `estoque` e de `vendas`. Houve quatro avisos. Quantas vezes o painel roda: 1, 2 ou 4?"
+resposta = "Uma vez, às 07:20, quando os dois já tinham chegado. Os dois avisos de estoque contam como um só. O último aviso fica guardado, à espera de novas vendas."
+
+[rodar]
+intro = "Olhe `chegou` encher e esvaziar. É uma simulação da regra do Airflow para vários ativos: todos precisam ter sido atualizados desde a última execução."
+
+[[linhas]]
+n = 1
+faz = "Lista os dados de que o painel precisa."
+porque = "No Airflow, cada um é um **asset**: um nome para um conjunto de dados."
+[[linhas]]
+n = 2
+faz = "Começa sem nenhum aviso."
+porque = "Guarda o que chegou desde a última execução."
+[[linhas]]
+n = 3
+faz = "Abre a lista de avisos, em ordem de hora."
+porque = "O estoque foi atualizado duas vezes antes das vendas."
+[[linhas]]
+n = 4
+faz = "Completa a lista."
+porque = "O aviso das 07:50 vem depois de o painel rodar."
+[[linhas]]
+n = 5
+faz = "Percorre os avisos."
+porque = "Não há relógio marcando a hora de rodar."
+[[linhas]]
+n = 6
+faz = "Pergunta se este ativo ainda não tinha chegado."
+porque = "Um aviso repetido não muda nada."
+[[linhas]]
+n = 7
+faz = "Anota a chegada."
+porque = "Agora falta um a menos."
+[[linhas]]
+n = 8
+faz = "Compara com a lista do que é preciso."
+porque = "`sorted` põe em ordem, para a ordem de chegada não importar."
+[[linhas]]
+n = 9
+faz = "Roda o painel."
+porque = "O dado está completo. Não foi preciso adivinhar uma folga."
+[[linhas]]
+n = 10
+faz = "Esvazia a lista."
+porque = "A próxima execução exige avisos novos dos dois."
+[[linhas]]
+n = 11
+faz = "Mostra o que ficou à espera."
+porque = "O estoque já chegou para a próxima vez."
+
+[arquitetura]
+decisao = "A padaria passou o painel para o agendamento por dado, com um alerta de frescor de 26 horas. O horário fixo errava um dia em cada quatro. O preço é que toda carga precisa declarar o que produz, e o silêncio precisa de vigia."
+validade = """
+Reveja se alguma origem estiver fora do orquestrador e não puder avisar. Nesse caso, um sensor volta a ter lugar.
+
+Reveja se o consumidor tiver hora marcada por contrato: combine a hora com o dado.
+"""
+[[arquitetura.opcoes]]
+nome = "Agendar pelo dado"
+ganha = "Começa assim que tudo chega, sem folga adivinhada."
+custa = "Se o produtor falha, nada roda e nada reclama."
+motivo = "Escolhida, junto com o alerta de frescor."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Horário fixo com folga"
+ganha = "A hora é conhecida por todos."
+custa = "Dado velho nos dias de atraso e espera nos outros."
+motivo = "Recusada: errou um dia em quatro."
+[[arquitetura.opcoes]]
+nome = "Sensor antes do painel"
+ganha = "Funciona com origem que não sabe avisar."
+custa = "Verifica de tempos em tempos e precisa de tempo limite."
+motivo = "Recusada aqui: as cargas já rodam no mesmo orquestrador."
+
+[quebre]
+intro = "Hoje a carga de vendas falhou. Veja o que o programa conta para a equipe."
+codigo = '''
+precisa = ["estoque", "vendas"]
+chegou = []
+for hora, ativo in [("06:10", "estoque"), ("06:40", "estoque")]:
+    if ativo not in chegou:
+        chegou.append(ativo)
+if sorted(chegou) == sorted(precisa):
+    print("roda o painel")
+print("Fim do dia, nenhum erro")
+'''
+ler = "A mensagem é verdadeira e engana. O painel não rodou, e ninguém foi avisado, porque uma tarefa que não começou não falha. Quem abre o painel vê os números de ontem sem saber."
+conserto = '''
+precisa = ["estoque", "vendas"]
+chegou = []
+for hora, ativo in [("06:10", "estoque"), ("06:40", "estoque")]:
+    if ativo not in chegou:
+        chegou.append(ativo)
+if sorted(chegou) == sorted(precisa):
+    print("roda o painel")
+ultima, agora, limite = 0, 27, 26
+if agora - ultima > limite:
+    print("ALERTA: painel sem dado novo há", agora - ultima, "horas. Falta:", [a for a in precisa if a not in chegou])
+'''
+porque = "Meça a idade do **dado**, em separado do agendamento. O alerta de frescor é o relógio que continua fazendo sentido: ele não manda rodar, só estranha o silêncio."
+
+[agora]
+pedido = "Compare as duas formas em quatro dias. O dado ficou pronto às 6h40, 6h50, 7h20 e 6h55. O relógio roda às 7h. Conte em quantos dias cada forma mostrou dado velho e quantos minutos se perderam esperando o relógio."
+dica = "Escreva as horas em minutos a partir da meia-noite: 7h é 420."
+solucao = '''
+dias = [400, 410, 440, 415]
+relogio = 420
+velhos = [pronto for pronto in dias if pronto > relogio]
+espera = sum(relogio - pronto for pronto in dias if pronto <= relogio)
+print(f"Relógio: {len(velhos)} dia com dado velho, {espera} min parados")
+print("Pelo dado: 0 dias com dado velho, 0 min parados")
+'''
+explica = "O relógio errou um dia e desperdiçou 35 minutos nos outros. Aumentar a folga para 7h30 corrige o dia errado e cobra mais espera de todos os outros."
+
+[lembrar]
+resumo = "Comece quando o dado chega e vigie à parte o dado que não chegou."
+[[lembrar.perguntas]]
+p = "O produtor falhou. O consumidor roda?"
+r = "Não. O Airflow só marca o ativo como atualizado quando a tarefa termina bem. Daí a necessidade do alerta de frescor."
+[[lembrar.perguntas]]
+p = "O Airflow olha se o arquivo mudou de verdade?"
+r = "Não. Ele acredita na tarefa que declarou o ativo em `outlets`. Se ela terminou bem sem gravar nada, o aviso sai do mesmo jeito."
+[[lembrar.perguntas]]
+p = "Dá para combinar horário e dado?"
+r = "Dá. No Airflow 3.4, `AssetAndTimeSchedule` cria a execução só quando a hora chegou e todos os ativos foram atualizados."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: agendamento por ativos (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html"
+apoia = "O aviso só sai quando a tarefa termina bem; vários ativos; `AssetAndTimeSchedule`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: gatilhos de jobs (em inglês)"
+url = "https://docs.databricks.com/aws/en/jobs/triggers"
+apoia = "A mesma ideia em outra ferramenta: iniciar quando uma tabela muda ou um arquivo chega."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster e outros (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Quem publica e quem consome ficam separados no tempo, no espaço e na sincronia. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "sino"
+secao = "imagine"
+titulo = "O sino toca quando o pão sai, e não às 7h"
+como = "Ilustração. O relógio à esquerda não sabe do forno. O sino está ligado a ele."
+alt = "Relógio marcando 7h separado do forno; do forno com pães sai uma linha até um sino que balança"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><circle cx="68" cy="84" r="42" fill="#f3ead2" stroke="#a9b7c6" stroke-width="5"/><path d="M68 84V54M68 84L54 107" stroke="#1d2630" stroke-width="5" stroke-linecap="round"/><text x="68" y="152" font-size="16" fill="#a9b7c6" text-anchor="middle">7h, sempre</text><rect x="138" y="58" width="128" height="116" rx="10" fill="#7a3b2a"/><path d="M154 160v-46a48 40 0 0 1 96 0v46z" fill="#2a120c"/><path d="M154 160h96" stroke="#facc15" stroke-width="5"/><g fill="#e0a35a"><ellipse cx="182" cy="146" rx="18" ry="11"/><ellipse cx="222" cy="146" rx="18" ry="11"/><ellipse cx="202" cy="130" rx="18" ry="11"/></g><text x="202" y="196" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">forno</text><path d="M268 116 L328 116" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M328 116L318 110L318 122z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M268 116 L328 116"/></circle><path d="M340 40h28" stroke="#a9b7c6" stroke-width="5"/><g class="move"><animateTransform attributeName="transform" type="rotate" values="-13 354 44;13 354 44;-13 354 44" dur="1.8s" repeatCount="indefinite"/><path d="M354 46a22 22 0 0 1 20 22v20l8 11h-56l8-11V68a22 22 0 0 1 20-22z" fill="#facc15"/><circle cx="354" cy="105" r="6" fill="#facc15"/></g><text x="350" y="152" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">saiu!</text><text x="68" y="176" font-size="15" fill="#fb8b8b" text-anchor="middle">não vê o forno</text></svg>
+'''
+
+[[visuais]]
+id = "avisos"
+secao = "rodar"
+titulo = "Quatro avisos, uma execução"
+como = "Linha do tempo. Cada ponto é um aviso. A estrela marca quando os dois dados já tinham chegado."
+alt = "Duas faixas, estoque com avisos às 06:10, 06:40 e 07:50 e vendas às 07:20; o painel roda às 07:20"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="12" y="49" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">estoque</text><path d="M104 44H384" stroke="#3b4a5e" stroke-width="3"/><text x="12" y="99" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">vendas</text><path d="M104 94H384" stroke="#3b4a5e" stroke-width="3"/><text x="12" y="155" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">painel</text><path d="M104 150H384" stroke="#3b4a5e" stroke-width="3"/><circle cx="130" cy="44" r="9" fill="#6aaeff"/><circle cx="196" cy="44" r="9" fill="#6aaeff"/><circle cx="350" cy="44" r="9" fill="#6aaeff"/><circle cx="284" cy="94" r="9" fill="#f472b6"/><path d="M284 104V136" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M196 54V120H284" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M284 133l5 12h13l-10 8 4 13-12-8-12 8 4-13-10-8h13z" fill="#facc15"/><text x="130" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">06:10</text><text x="196" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">06:40</text><text x="284" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">07:20</text><text x="350" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">07:50</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No Airflow, o produtor declara o ativo e o consumidor o espera"
+como = "Painel de código. O nome em `outlets` é o mesmo que aparece em `schedule`. Conferido na documentação do Airflow 3.4.1."
+alt = "Código com dois assets, uma tarefa com outlets vendas e um DAG painel com schedule estoque e vendas"
+svg = '''
+<svg viewBox="0 0 400 467" font-family="system-ui"><rect width="400" height="467" fill="#0f1419"/><rect x="8" y="12" width="384" height="445" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/padaria.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.sdk import Asset, dag, task</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">estoque = Asset("estoque")</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">vendas = Asset("vendas")</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule="0 6 * * *")</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def carga():</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task(outlets=[vendas])</text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def gravar(): ...</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">gravar()</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule=[estoque, vendas])</text><text x="20" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def painel():</text><text x="38" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task</text><text x="38" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def somar(): ...</text><text x="38" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">somar()</text><text x="20" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">carga()</text><text x="20" y="440" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">painel()</text></svg>
+'''

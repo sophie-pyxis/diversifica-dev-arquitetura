@@ -1,0 +1,161 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Batch processes a set of data that has an end, every so often. Streaming processes each event as it arrives. Choose by the value of getting the data one minute earlier."
+imagine = """
+At home, you can wash each glass as soon as it is used, or let the dishes pile up and wash them all at night. Washing straight away needs someone always near the sink. Letting them pile up takes fewer trips, but the glass goes back to the cupboard later.
+
+If there is one glass for the whole house, waiting is expensive. If there are twenty, the evening will do.
+"""
+
+[preveja]
+intro = "Three ways of processing, with the average delay in minutes and the cost per month. **All the numbers are made up for the lesson.** The value of a minute is how much is lost per day for each minute of delay."
+codigo = '''
+options = {"hourly batch": (35, 2400), "5-minute batches": (4, 5000), "streaming": (1, 18000)}
+
+def total_cost(option, value_of_a_minute):
+    delay, machine = options[option]
+    return delay * value_of_a_minute * 30 + machine
+
+for use, value in {"reconciliation": 0, "stock": 10, "fraud": 300}.items():
+    best = min(options, key=lambda name: total_cost(name, value))
+    print(f"{use}: {best}, {total_cost(best, value)} pounds a month")
+'''
+pergunta = "Does the same way win for all three uses, or does each use get its own?"
+resposta = "Each use gets its own: hourly batch for reconciliation, 5-minute batches for stock and streaming for fraud. The technology did not change. What changed is the price of waiting."
+
+[rodar]
+intro = "Step through the loop and watch `value` and `best` change together."
+
+[[linhas]]
+n = 1
+faz = "Stores the delay and machine cost of each option."
+porque = "Streaming costs more because it stays on all the time."
+[[linhas]]
+n = 3
+faz = "Creates the total cost function."
+porque = "Comparing the machine bill alone would hide the loss."
+[[linhas]]
+n = 4
+faz = "Splits the delay and the cost of the option."
+porque = "The two numbers pull in opposite directions."
+[[linhas]]
+n = 5
+faz = "Adds the loss over 30 days to the machine."
+porque = "It assumes that every minute loses the same amount. In real life, the first minute may weigh more."
+[[linhas]]
+n = 7
+faz = "Goes through three uses with different values."
+porque = "In reconciliation, nobody acts before the next day: waiting costs nothing."
+[[linhas]]
+n = 8
+faz = "Picks the option with the lowest total cost."
+porque = "`key` says what to compare for each name."
+[[linhas]]
+n = 9
+faz = "Shows the choice and the cost."
+porque = "You can discuss the number with whoever pays and whoever uses it."
+
+[arquitetura]
+decisao = "For each use, measure the value of a minute and work out the total cost. Take batch as the starting point, short batches when minutes matter, and streaming when the loss avoided pays for the machine and the upkeep."
+validade = "Review it when the value of a minute changes, because of a new rule or a new scam, and when the machine price changes."
+[[arquitetura.opcoes]]
+nome = "5-minute batches"
+ganha = "A delay of minutes with the same way of working as batch."
+custa = "It creates more small files and runs more often."
+motivo = "Chosen for stock: the lowest total cost, 6,200 a month in the lesson's sum."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Hourly batch"
+ganha = "It costs little and is straightforward to redo."
+custa = "The average delay is over half an hour."
+motivo = "Turned down for stock: 12,900 a month."
+[[arquitetura.opcoes]]
+nome = "Streaming"
+ganha = "A delay of about a minute."
+custa = "It is always on, and order, repeats and late events need care."
+motivo = "Turned down for stock: 18,300 a month. It wins for fraud."
+
+[quebre]
+intro = "In the meeting, the comparison used the machine price alone."
+codigo = '''
+options = {"hourly batch": (35, 2400), "5-minute batches": (4, 5000), "streaming": (1, 18000)}
+value_of_a_minute = 300
+chosen = min(options, key=lambda name: options[name][1])
+delay, machine = options[chosen]
+print("fraud:", chosen)
+print("loss per month:", delay * value_of_a_minute * 30)
+'''
+ler = """
+The program picks the hourly batch, which saves 15,600 a month on machines. The second line shows the price of that: 315,000 lost a month.
+
+The machine cost shows up on an invoice. Nobody sends you a bill for the loss caused by the delay.
+"""
+conserto = '''
+options = {"hourly batch": (35, 2400), "5-minute batches": (4, 5000), "streaming": (1, 18000)}
+value_of_a_minute = 300
+chosen = min(options, key=lambda name: options[name][0] * value_of_a_minute * 30 + options[name][1])
+delay, machine = options[chosen]
+print("fraud:", chosen)
+print("loss per month:", delay * value_of_a_minute * 30)
+'''
+porque = "Put loss and machine in the same sum. The opposite mistake exists too: asking for streaming everywhere, with nobody acting on the data before the end of the day."
+
+[agora]
+pedido = "Find the value of a minute at which streaming breaks even with 5-minute batches. Check the answer with one value below and one above."
+dica = "Streaming costs 13,000 more and avoids 3 minutes of delay, 30 times a month."
+solucao = '''
+options = {"5-minute batches": (4, 5000), "streaming": (1, 18000)}
+break_even = (18000 - 5000) / ((4 - 1) * 30)
+print(f"break-even: {break_even:.2f} pounds a minute")
+for value in [144, 145]:
+    totals = {name: delay * value * 30 + machine for name, (delay, machine) in options.items()}
+    print(value, "->", min(totals, key=totals.get))
+'''
+explica = "The break-even point is the most useful result of the sum. The discussion stops being \"real time or not\" and becomes \"is a minute worth more or less than this?\", which can be measured."
+
+[lembrar]
+resumo = "Ask what a minute is worth before choosing the technology."
+[[lembrar.perguntas]]
+p = "What separates batch from streaming?"
+r = "Batch works on a set that has an end. Streaming works on events that never stop arriving."
+[[lembrar.perguntas]]
+p = "What are short batches, or micro-batches?"
+r = "A middle way: small groups of events processed at short intervals. Spark Structured Streaming works this way by default."
+[[lembrar.perguntas]]
+p = "The board asks for \"everything in real time\". What do you reply?"
+r = "Ask which decision changes if the data arrives one minute earlier, and who makes it. Show the total cost for each use."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Correctness, delay and cost cannot all be at their best at once when the data has no end. DOI 10.14778/2824032.2824076."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Spark: Structured Streaming programming guide"
+url = "https://spark.apache.org/docs/latest/streaming/index.html"
+apoia = "Processing in small batches as the default mode of the streaming engine."
+
+[[visuais]]
+id = "louca"
+secao = "imagine"
+titulo = "Washing straight away keeps someone busy; piling up makes the glass wait"
+como = "Illustration. At the top, one glass at a time goes through the sink. At the bottom, the pile waits for the evening."
+alt = "At the top, a glass moves to the tap; at the bottom, a pile of plates next to a moon"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="134" fill="#1b3042"/><rect y="136" width="400" height="134" fill="#1a1d33"/><g><path d="M214 96h110v-8h-110z" fill="#94a3b8"/><path d="M222 96h94l-8 26h-78z" fill="#64748b"/><path d="M296 88V44q0-14-16-14t-16 14v8" fill="none" stroke="#cbd5e1" stroke-width="8"/><path class="move" d="M264 56v30" stroke="#6aaeff" stroke-width="5" stroke-dasharray="7 5"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M40 72h26l-4 38H44z" fill="#cfe8ff" stroke="#6aaeff" stroke-width="3"/><path d="M84 92h112M188 86l10 6-10 6" stroke="#facc15" stroke-width="3" fill="none"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M84 92h108"/></circle></g><g><g fill="#e6edf3" stroke="#94a3b8" stroke-width="2"><ellipse cx="96" cy="246" rx="58" ry="10"/><ellipse cx="96" cy="234" rx="58" ry="10"/><ellipse cx="96" cy="222" rx="58" ry="10"/><ellipse cx="96" cy="210" rx="58" ry="10"/><ellipse cx="96" cy="198" rx="58" ry="10"/></g><path d="M330 188a30 30 0 1 0 26 46 24 24 0 1 1-26-46z" fill="#facc15"/><path d="M170 222h104M266 216l10 6-10 6" stroke="#a9b7c6" stroke-width="3" stroke-dasharray="7 6" fill="none"/></g><g font-size="17" font-weight="700" fill="#e6edf3"><text x="18" y="30">streaming: glass by glass</text><text x="18" y="164">batch: all in the evening</text></g></svg>
+'''
+[[visuais]]
+id = "total"
+secao = "linhas"
+titulo = "For stock, the middle way costs least"
+como = "Bars. Total cost per month, with loss and machine added, for a minute worth 10. Made-up numbers."
+alt = "Three bars: hourly batch 12,900, 5-minute batches 6,200 and streaming 18,300"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"total cost per month","x":["Hourly batch","5-min batches","Streaming"],"series":[{"name":"pounds","values":[12900,6200,18300]}]}'''
+[[visuais]]
+id = "regra"
+secao = "lembrar"
+titulo = "High value per minute and people ready to act call for streaming"
+como = "Quadrant. Further right, a minute is worth more. Further up, someone acts at once. Positions are illustrative."
+alt = "Fraud at the top right, stock in the middle and reconciliation at the bottom left"
+spec = '''{"type":"quadrant","title":"","represents":"three uses","tipos":{"risk":"Use"},"x":{"label":"Value of a minute","low":"low","high":"high"},"y":{"label":"Action","low":"next day","high":"at once"},"points":[{"label":"Fraud","x":0.8,"y":0.85},{"label":"Stock","x":0.4,"y":0.6},{"label":"Reconciliation","x":0.1,"y":0.12}]}'''

@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Se a carga falha na conferência várias vezes seguidas, pare de publicar e deixe no ar a última versão boa. Depois de uma pausa, teste uma carga antes de voltar ao normal."
+imagine = """
+Um fio em curto faz o disjuntor da casa cair. Ele não conserta o fio; impede que o problema chegue às tomadas. Quem insiste em religar a cada segundo arrisca um incêndio.
+
+O jeito certo é esperar, desligar o aparelho suspeito e religar uma vez. Se segurar, a casa volta ao normal. Se cair de novo, o defeito continua lá.
+"""
+
+[preveja]
+intro = "Cinco versões de uma tabela chegam em ordem. `passou` diz se a versão passou na conferência. O disjuntor abre depois de duas falhas seguidas."
+codigo = '''
+LIMITE = 2
+publicada, falhas, estado = "v0", 0, "fechado"
+cargas = [("v1", True), ("v2", False), ("v3", False), ("v4", True), ("v5", True)]
+for versao, passou in cargas:
+    if estado == "aberto":
+        estado = "meio aberto"
+        print(f"{versao}: em pausa, painel lê {publicada}")
+        continue
+    falhas = 0 if passou else falhas + 1
+    if passou:
+        publicada, estado = versao, "fechado"
+    elif falhas >= LIMITE or estado == "meio aberto":
+        estado = "aberto"
+    print(f"{versao}: {estado}, painel lê {publicada}")
+'''
+pergunta = "A versão v4 estava boa. Quando ela chega, o painel passa a ler v4, continua em v1 ou fica vazio?"
+resposta = "Continua em v1. O disjuntor estava aberto e aquela carga nem foi tentada. Esse é o preço da pausa: uma versão boa esperou. Na seguinte, v5 passa no teste e o painel anda."
+
+[rodar]
+intro = "Siga `estado` e `publicada`. Repare que `publicada` nunca recebe uma versão reprovada."
+
+[[linhas]]
+n = 1
+faz = "Define quantas falhas seguidas abrem o disjuntor."
+porque = "Uma falha pode ser azar. Duas seguidas pedem uma pessoa."
+[[linhas]]
+n = 2
+faz = "Começa com v0 no ar e o disjuntor fechado."
+porque = "Fechado quer dizer \"passa\", como na elétrica."
+[[linhas]]
+n = 3
+faz = "Lista as cargas e o resultado da conferência."
+porque = "A conferência roda em uma área separada, antes de publicar."
+[[linhas]]
+n = 4
+faz = "Passa por cada carga, em ordem."
+porque = "Uma volta é uma execução do pipeline."
+[[linhas]]
+n = 5
+faz = "Pergunta se o disjuntor está aberto."
+porque = "Aberto quer dizer \"não tente\"."
+[[linhas]]
+n = 6
+faz = "Encerra a pausa: a próxima carga será um teste."
+porque = "Aqui a pausa dura uma carga. Na prática, use um tempo ou a liberação de alguém."
+[[linhas]]
+n = 7
+faz = "Mostra que nada foi tentado."
+porque = "Quem usa precisa saber que lê uma versão antiga."
+[[linhas]]
+n = 8
+faz = "Pula para a carga seguinte."
+porque = "Economiza máquina e evita repetir o mesmo erro."
+[[linhas]]
+n = 9
+faz = "Zera ou aumenta a contagem de falhas."
+porque = "Só contam falhas **seguidas**."
+[[linhas]]
+n = 10
+faz = "Verifica se a carga passou."
+porque = "Vale tanto no normal quanto no teste."
+[[linhas]]
+n = 11
+faz = "Publica a versão e fecha o disjuntor."
+porque = "Publicar é trocar um nome: o painel passa a apontar para a versão nova."
+[[linhas]]
+n = 12
+faz = "Verifica se deve abrir."
+porque = "Reprovar no teste abre na hora, sem segunda chance."
+[[linhas]]
+n = 13
+faz = "Abre o disjuntor."
+porque = "Em produção, é aqui que a pessoa responsável é chamada."
+[[linhas]]
+n = 14
+faz = "Mostra o estado e o que o painel lê."
+porque = "São as duas informações que o plantão procura primeiro."
+
+[arquitetura]
+decisao = "Separe preparar de publicar. Toda carga é gravada e conferida em uma área à parte; só a aprovada vira a versão que as pessoas leem. O disjuntor entra quando as falhas se repetem, para parar de gastar e chamar alguém."
+validade = "Reveja se servir o dado antigo for pior que servir um dado com falha conhecida, como em um alerta de segurança. Defina também por quanto tempo a versão antiga ainda é aceitável."
+[[arquitetura.opcoes]]
+nome = "Versão boa no ar e disjuntor"
+ganha = "O painel nunca mostra uma carga reprovada."
+custa = "O dado envelhece, e uma versão boa pode esperar."
+motivo = "Escolhida: um preço de ontem serve; um preço errado gera reembolso."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tentar de novo sem limite"
+ganha = "Resolve sozinho as falhas passageiras."
+custa = "Com um erro permanente, gasta máquina e não avisa ninguém."
+motivo = "Recusada como única defesa. Duas ou três novas tentativas continuam úteis."
+[[arquitetura.opcoes]]
+nome = "Publicar e corrigir depois"
+ganha = "O dado está sempre fresco."
+custa = "Decisões são tomadas com o número errado."
+motivo = "Recusada: não dá para desfazer uma compra já feita."
+
+[quebre]
+intro = "Aqui a carga é gravada direto na tabela do painel, e a conferência vem depois."
+codigo = '''
+painel = {"café": 12, "chá": 8}
+nova_carga = {"café": 0, "chá": 0}
+
+painel.update(nova_carga)
+if any(preco <= 0 for preco in painel.values()):
+    print("ALERTA: preço zerado")
+print("o painel mostra", painel)
+'''
+ler = "O alerta saiu, e o painel já mostra tudo a zero. A conferência funcionou, tarde demais: a versão boa foi trocada antes."
+conserto = '''
+painel = {"café": 12, "chá": 8}
+nova_carga = {"café": 0, "chá": 0}
+
+preparo = painel | nova_carga
+if any(preco <= 0 for preco in preparo.values()):
+    print("ALERTA: preço zerado, nada foi publicado")
+else:
+    painel = preparo
+print("o painel mostra", painel)
+'''
+porque = "Grave à parte, confira e só então troque. Em uma tabela aberta, isso pode ser uma tabela de preparo ou um ramo separado, se o formato oferecer."
+
+[agora]
+pedido = "Junte uma **meta de frescor**. A versão boa pode ter no máximo 2 dias. Para uma sequência de dias com o disjuntor aberto, mostre a idade do dado e avise quando a meta for quebrada."
+dica = "Guarde o dia da última publicação. A idade é o dia de hoje menos esse dia."
+solucao = '''
+META_DIAS = 2
+passou_no_dia = {1: True, 2: False, 3: False, 4: False, 5: True}
+publicado_no_dia = 0
+quebras = 0
+for dia, passou in passou_no_dia.items():
+    if passou:
+        publicado_no_dia = dia
+    idade = dia - publicado_no_dia
+    quebras += idade > META_DIAS
+    print(f"dia {dia}: dado de {idade} dia(s)", "META QUEBRADA" if idade > META_DIAS else "ok")
+print(f"dentro da meta em {1 - quebras / len(passou_no_dia):.0%} dos dias")
+'''
+explica = "O disjuntor protege contra dado errado, e a meta de frescor diz por quanto tempo essa proteção é aceitável. No dia 4, alguém precisa decidir: corrigir às pressas, publicar com ressalva ou tirar o painel do ar."
+
+[lembrar]
+resumo = "Confira antes de publicar, sirva o último bom e teste antes de voltar."
+[[lembrar.perguntas]]
+p = "O que quer dizer \"meio aberto\"?"
+r = "A pausa acabou e uma carga é tentada como teste. Se passa, tudo volta ao normal; se falha, o disjuntor abre de novo."
+[[lembrar.perguntas]]
+p = "Em que o disjuntor difere de um bloqueio comum?"
+r = "O bloqueio age sobre uma carga. O disjuntor lembra das anteriores e para de tentar por um tempo."
+[[lembrar.perguntas]]
+p = "O painel deve avisar que está com dado antigo?"
+r = "Sim, com a data da versão. Sem isso, a pessoa decide como se fosse o dado de hoje."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Fowler, Circuit Breaker"
+url = "https://martinfowler.com/bliki/CircuitBreaker.html"
+apoia = "O padrão original para chamadas entre sistemas, com os estados fechado, aberto e meio aberto. Usá-lo em cargas de dados é uma adaptação."
+[[fontes]]
+tipo = "cientifica"
+texto = "Montesi e Weber (2016), Circuit Breakers, Discovery, and API Gateways in Microservices"
+url = "https://doi.org/10.48550/arxiv.1609.05830"
+apoia = "Uma revisão do disjuntor entre serviços e de onde colocá-lo. Artigo sem revisão por pares. DOI 10.48550/arxiv.1609.05830."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: origens e frescor"
+url = "https://docs.getdbt.com/docs/build/sources"
+apoia = "Limites de aviso e de erro para a idade do dado na origem."
+
+[[visuais]]
+id = "quadroluz"
+secao = "imagine"
+titulo = "O disjuntor caiu e a casa segue com a luz de reserva"
+como = "Ilustração. O fio com defeito está à esquerda. A chave está para baixo, aberta. A lâmpada usa a bateria: a última versão boa."
+alt = "Fio com faísca chega a uma chave aberta; do outro lado, uma lâmpada acesa ligada a uma bateria com o texto v1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M14 104h96" stroke="#fb8b8b" stroke-width="6"/><path d="M52 70l-10 30h14l-8 34 30-42H62l12-22z" fill="#facc15"/><rect x="110" y="40" width="106" height="136" rx="8" fill="#cbd5e1"/><rect x="134" y="62" width="58" height="92" rx="6" fill="#475569"/><rect x="142" y="110" width="42" height="38" rx="4" fill="#fb8b8b"/><g font-size="15" font-weight="700" text-anchor="middle"><text x="163" y="96" fill="#e6edf3">aberto</text></g><path d="M222 104h28" stroke="#64748b" stroke-width="6" stroke-dasharray="6 6"/><g><circle cx="318" cy="82" r="36" fill="#fef08a"/><path d="M302 112h32v20h-32z" fill="#94a3b8"/><path d="M302 119h32M302 126h32" stroke="#475569" stroke-width="2"/><path d="M308 86l6 12 4-14 4 14 6-12" stroke="#a16207" stroke-width="2.500" fill="none"/><path class="move" d="M318 34v-14M364 82h16M352 48l12-10M284 48l-12-10" stroke="#facc15" stroke-width="4" stroke-linecap="round"><animate attributeName="opacity" values=".5;1;.5" dur="3s" repeatCount="indefinite"/></path></g><path d="M318 132v44" stroke="#34d399" stroke-width="6"/><rect x="274" y="176" width="84" height="40" rx="6" fill="#123a2e" stroke="#34d399" stroke-width="4"/><path d="M358 188h9v16h-9z" fill="#34d399"/><text x="316" y="202" text-anchor="middle" font-size="18" font-weight="700" fill="#34d399">v1</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M318 176v-42"/></circle><g font-size="15" text-anchor="middle"><text x="62" y="162" fill="#fb8b8b">carga ruim</text><text x="316" y="242" fill="#34d399">última versão boa</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "Só uma carga aprovada fecha o disjuntor"
+como = "Estados. Comece em Fechado. Duas falhas abrem; a pausa leva ao teste. Se o teste falha, ele abre de novo."
+alt = "Fechado vai para Aberto com duas falhas; Aberto vai para Meio aberto após a pausa; Meio aberto volta a Fechado se passar"
+spec = '''{"type":"state","title":"","represents":"estados do disjuntor","states":[{"id":"f","label":"Fechado","col":0,"row":0,"initial":true},{"id":"a","label":"Aberto","col":1,"row":0},{"id":"m","label":"Meio aberto","col":0,"row":1}],"transitions":[{"from":"f","to":"a","label":"2 falhas"},{"from":"a","to":"m","label":"pausa"},{"from":"m","to":"f","label":"passou"}]}'''

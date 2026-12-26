@@ -1,0 +1,184 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Instead of copying everything every day, note how far you have read and ask only for what came afterwards. Go back a little in time, because some records show up late."
+imagine = """
+In the class group chat, you do not reread everything since day one. The app marks "new messages", and you carry on from there.
+
+Sometimes someone had no signal, and a message written at 9:58 only shows up at 10:05, above your marker. If you scroll up a little before carrying on, you miss nothing. Rereading two or three messages does no harm.
+"""
+
+[preveja]
+intro = "The source has records with the time of the change. Order 3 changed at 09:58, but became visible only after the first load."
+codigo = '''
+source = [{"id": 1, "changed": "09:40"}, {"id": 2, "changed": "10:00"}]
+target = {}
+
+def load(since):
+    new = [row for row in source if row["changed"] >= since]
+    for row in new:
+        target[row["id"]] = row
+    return max([row["changed"] for row in new], default=since)
+
+mark = load("00:00")
+source.append({"id": 3, "changed": "09:58"})
+mark = load(mark)
+print("no overlap:", sorted(target), "mark", mark)
+mark = max(mark, load("09:45"))
+print("with overlap:", sorted(target), "mark", mark)
+'''
+pergunta = "The second load asks for everything from 10:00 onwards. Does order 3 come in then, only in the third one, or never?"
+resposta = "Only in the third one, which asked from 09:45. The second load finished with no error and without order 3. If there were no overlap, it would be left out for ever, because the mark never goes back."
+
+[rodar]
+intro = "Watch `target` across the three loads. In the third one, order 2 is read again and still appears only once."
+
+[[linhas]]
+n = 1
+faz = "Creates the source with two orders."
+porque = "`changed` is the time of the last change, written by the source."
+[[linhas]]
+n = 2
+faz = "Creates the empty target."
+porque = "It is a dictionary: each `id` has a single place."
+[[linhas]]
+n = 4
+faz = "Creates the load function."
+porque = "It receives the starting point; it does not decide on its own."
+[[linhas]]
+n = 5
+faz = "Takes only what changed from that time onwards."
+porque = "The `>=` includes records with the same time as the mark. With `>`, a tie would be lost."
+[[linhas]]
+n = 6
+faz = "Goes through each new record."
+porque = "Some have been seen before. That is expected."
+[[linhas]]
+n = 7
+faz = "Writes by `id`, replacing whatever is there."
+porque = "This is **deduplication**: rereading does not duplicate. It holds as long as the source shows only the current state of each `id`."
+[[linhas]]
+n = 8
+faz = "Returns the latest time read."
+porque = "This is the **high watermark**: how far the reading got."
+[[linhas]]
+n = 10
+faz = "Runs the first load, from the beginning."
+porque = "The mark goes to 10:00."
+[[linhas]]
+n = 11
+faz = "Makes order 3 appear, with the time 09:58."
+porque = "It imitates a transaction that started earlier and finished only later."
+[[linhas]]
+n = 12
+faz = "Runs the second load from the mark."
+porque = "Order 3 is before the mark and goes unnoticed."
+[[linhas]]
+n = 13
+faz = "Shows the target without the overlap."
+porque = "One order is missing and nothing said so."
+[[linhas]]
+n = 14
+faz = "Asks again from 15 minutes before the mark."
+porque = "This is the **overlap**. `max` stops the mark from moving backwards."
+[[linhas]]
+n = 15
+faz = "Shows the complete target."
+porque = "It cost rereading one order."
+
+[quebre]
+intro = "The mark is saved **before** the write. Halfway through, the target goes down."
+codigo = '''
+source = [{"id": 1, "changed": "09:40"}, {"id": 2, "changed": "10:00"}]
+target, mark = {}, "00:00"
+
+def load(fails):
+    global mark
+    new = [row for row in source if row["changed"] > mark]
+    mark = max([row["changed"] for row in new], default=mark)
+    if fails:
+        return print("the target went down")
+    target.update({row["id"]: row for row in new})
+
+load(fails=True)
+load(fails=False)
+print("mark", mark, "| in the target:", len(target))
+'''
+ler = """
+The second load runs fine and writes zero records. The mark says "read up to 10:00", and the target is empty.
+
+The mark became a promise nobody kept. It is a silent loss: the next report comes out smaller.
+"""
+conserto = '''
+source = [{"id": 1, "changed": "09:40"}, {"id": 2, "changed": "10:00"}]
+target, mark = {}, "00:00"
+
+def load(fails):
+    global mark
+    new = [row for row in source if row["changed"] > mark]
+    if fails:
+        return print("the target went down")
+    target.update({row["id"]: row for row in new})
+    mark = max([row["changed"] for row in new], default=mark)
+
+load(fails=True)
+load(fails=False)
+print("mark", mark, "| in the target:", len(target))
+'''
+porque = "Write first, move the mark afterwards. If something fails between the two, the next load repeats a stretch, and writing by `id` absorbs the repeat. Better still is writing data and mark in the same transaction."
+
+[agora]
+pedido = "An order was **deleted** at the source. Show that the incremental load does not notice, and write a check that finds the difference."
+dica = "Compare the sets of `id` values in the source and in the target."
+solucao = '''
+source = {1: "09:40", 2: "10:00", 3: "10:10"}
+target = dict(source)
+mark = "10:10"
+
+del source[2]
+new = {i: time for i, time in source.items() if time >= mark}
+target.update(new)
+print("after the load:", sorted(target))
+print("extra in the target:", sorted(set(target) - set(source)))
+print("missing in the target:", sorted(set(source) - set(target)))
+'''
+explica = "What was deleted has no change time to be fetched by. That is why an incremental load goes together with a periodic check, or with a source that marks deletions in a column. The next lesson shows another way: reading the database log."
+
+[lembrar]
+resumo = "Mark after writing, overlap for lateness, a key for repeats."
+[[lembrar.perguntas]]
+p = "Which failure does the overlap avoid, and which one does writing by key avoid?"
+r = "The overlap avoids losing late records. The key avoids duplicating the ones that were reread."
+[[lembrar.perguntas]]
+p = "The overlap is 15 minutes and one record was 40 minutes late. What happens?"
+r = "It is left out. Choose the overlap from the lateness you have measured, and compare counts with the source from time to time."
+[[lembrar.perguntas]]
+p = "Why is your program's clock not a good mark?"
+r = "It may be ahead of the source, and the stretch between the two is lost. Use the latest time that came in the data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Jörg and Deßloch (2008), Towards generating ETL processes for incremental loading"
+url = "https://doi.org/10.1145/1451940.1451956"
+apoia = "Incremental loading captures changes at the source and propagates them; each capture technique has limits. DOI 10.1145/1451940.1451956."
+[[fontes]]
+tipo = "oficial"
+texto = "delta-rs documentation: merging tables"
+url = "https://delta-io.github.io/delta-rs/latest/usage/merging-tables/"
+apoia = "Writing by key in a Delta table: update if it exists, insert if it does not."
+
+[[visuais]]
+id = "conversa"
+secao = "imagine"
+titulo = "Scrolling up a little recovers the late message"
+como = "Illustration. The yellow line is your marker. The 9:58 message arrived later and ended up above it. The green band is the overlap."
+alt = "Chat screen with messages from 9:40, 9:58 and 10:00; the 9:58 one is above the marker and inside an overlap band"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><rect x="30" y="10" width="230" height="250" rx="22" fill="#0b1016" stroke="#64748b" stroke-width="4"/><rect x="40" y="82" width="210" height="112" fill="#123a2e"/><g fill="#2b3a4e"><rect x="48" y="32" width="150" height="38" rx="12"/><rect x="48" y="146" width="150" height="38" rx="12"/></g><rect x="92" y="92" width="150" height="38" rx="12" fill="#fb8b8b"/><path d="M40 196h210" stroke="#facc15" stroke-width="4"/><rect x="48" y="208" width="150" height="38" rx="12" fill="#2b3a4e"/><g font-size="16" fill="#e6edf3"><text x="60" y="57">9:40 ✓</text><text x="60" y="171">10:00 ✓</text><text x="60" y="233">10:05 new</text></g><text x="104" y="117" font-size="16" font-weight="700" fill="#14181d">9:58 late</text><g font-size="16" font-weight="700"><text x="274" y="132" fill="#34d399">overlap</text><text x="274" y="202" fill="#facc15">mark</text></g><path d="M338 192v-96M332 104l6-9 6 9" stroke="#34d399" stroke-width="3" fill="none"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.4s" repeatCount="indefinite" path="M338 192v-94"/></circle></svg>
+'''
+[[visuais]]
+id = "ordem"
+secao = "quebre"
+titulo = "Write first; the mark moves at the end"
+como = "States of a load. If the write fails, the load goes back to the start with the same mark."
+alt = "Read leads to write; a successful write leads to moving the mark; a failed write goes back to read"
+spec = '''{"type":"state","title":"","represents":"one load","states":[{"id":"l","label":"Read","col":0,"row":0,"initial":true},{"id":"g","label":"Write","col":1,"row":0},{"id":"m","label":"Move the mark","col":1,"row":1,"final":true},{"id":"f","label":"Same mark","col":0,"row":1}],"transitions":[{"from":"l","to":"g","label":"new rows"},{"from":"g","to":"m","label":"success"},{"from":"g","to":"f","label":"failed"},{"from":"f","to":"l","label":"repeat"}]}'''

@@ -1,0 +1,182 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Quando uma regra falha, há três reações: bloquear a carga, separar as linhas ruins ou só avisar. Escolha pela consequência de o erro chegar a quem usa."
+imagine = """
+No portão de um festival, um ingresso amassado passa, com um sorriso. Um ingresso que não lê vai para uma mesa ao lado, onde alguém resolve com calma, e a fila anda. Se o sistema mostra que a lotação passou do limite, o portão fecha para todos.
+
+Fechar o portão por um ingresso amassado seria um exagero. Deixar passar a superlotação seria um perigo.
+"""
+
+[preveja]
+intro = "Uma carga de 10.000 pagamentos. Cada regra tem um limite de falhas e uma reação para quando fica abaixo dele. Limites inventados para a aula."
+codigo = '''
+TOTAL = 10_000
+regras = {
+    "soma não bate com o razão": (0.00, "bloquear"),
+    "pagamento sem contrato": (0.01, "quarentena"),
+    "canal desconhecido": (0.05, "avisar"),
+}
+falhas = {"soma não bate com o razão": 0, "pagamento sem contrato": 60, "canal desconhecido": 300}
+
+for regra, (limite, reacao) in regras.items():
+    taxa = falhas[regra] / TOTAL
+    if taxa > limite:
+        reacao = "bloquear"
+    print(f"{regra}: {taxa:.1%} -> {reacao if taxa else 'seguir'}")
+'''
+pergunta = "Há 300 linhas com canal desconhecido e só 60 sem contrato. Qual das duas falhas tem a reação mais forte?"
+resposta = "A de 60. Pagamento sem contrato não serve para ninguém, então as linhas saem para a quarentena. Canal desconhecido pode ser um canal novo, legítimo: avisa e segue. A quantidade sozinha não decide."
+
+[rodar]
+intro = "Siga `taxa`, `limite` e `reacao` em cada volta."
+
+[[linhas]]
+n = 1
+faz = "Guarda o tamanho da carga."
+porque = "Sem o total, \"60 falhas\" não quer dizer nada."
+[[linhas]]
+n = 2
+faz = "Cria o quadro de regras."
+porque = "As reações são combinadas antes, com calma, e não durante o incidente."
+[[linhas]]
+n = 3
+faz = "A soma com a contabilidade não tolera falha."
+porque = "O razão é o registro oficial das contas. Se não bate, algo está errado na carga inteira."
+[[linhas]]
+n = 4
+faz = "Pagamento sem contrato tolera até 1%."
+porque = "Poucas linhas isoladas podem esperar separadas."
+[[linhas]]
+n = 5
+faz = "Canal desconhecido tolera até 5%."
+porque = "O dado continua útil mesmo sem o canal."
+[[linhas]]
+n = 7
+faz = "Guarda quantas linhas falharam em cada regra."
+porque = "Em produção, viria de consultas."
+[[linhas]]
+n = 9
+faz = "Passa por cada regra."
+porque = "Limite e reação andam juntos."
+[[linhas]]
+n = 10
+faz = "Calcula a taxa de falha."
+porque = "A taxa permite comparar dias grandes e pequenos."
+[[linhas]]
+n = 11
+faz = "Verifica se passou do limite."
+porque = "Falha demais muda a natureza do problema: deixa de ser linha ruim e vira origem ruim."
+[[linhas]]
+n = 12
+faz = "Troca a reação para bloqueio."
+porque = "Nada avança, e quem usa continua com a última carga boa."
+[[linhas]]
+n = 13
+faz = "Mostra a decisão."
+porque = "Registre a taxa junto, para explicar depois."
+
+[arquitetura]
+decisao = "Para cada regra, responda: o que acontece se o erro chegar a quem usa? Dá para desfazer? Quantas linhas são? Bloqueie o que invalida o conjunto, ponha em quarentena o que é ruim linha a linha e avise sobre o que é tolerável."
+validade = "Reveja quando uma regra bloquear cargas boas com frequência, quando a quarentena só crescer ou quando o uso do dado mudar."
+[[arquitetura.opcoes]]
+nome = "Reação por regra"
+ganha = "Só para tudo quando vale a pena parar."
+custa = "É preciso escolher limites e cuidar da quarentena."
+motivo = "Escolhida: os mesmos pagamentos alimentam a contabilidade e um painel de tendência."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Bloquear sempre"
+ganha = "Nenhum erro conhecido passa."
+custa = "Uma linha ruim atrasa todo mundo, e as pessoas passam a desligar regras."
+motivo = "Recusada: 0,6% de linhas soltas não justifica um dia sem dados."
+[[arquitetura.opcoes]]
+nome = "Só avisar"
+ganha = "O dado nunca atrasa."
+custa = "O erro chega à contabilidade, e o aviso vira ruído."
+motivo = "Recusada: desfazer um fechamento errado custa caro."
+
+[quebre]
+intro = "Alguém resolveu \"separar\" as linhas ruins filtrando. Sumiram da tabela e de todo lugar."
+codigo = '''
+pagamentos = [{"id": 1, "contrato": "C1", "valor": 50}, {"id": 2, "contrato": None, "valor": 900},
+              {"id": 3, "contrato": "C2", "valor": 70}]
+bons = [p for p in pagamentos if p["contrato"]]
+print("publicados:", len(bons), "| total:", sum(p["valor"] for p in bons))
+'''
+ler = """
+Dois publicados, total 120. Parece limpo. O pagamento de 900, o maior do dia, foi embora sem deixar registro.
+
+Filtrar em silêncio não é quarentena. É perda.
+"""
+conserto = '''
+pagamentos = [{"id": 1, "contrato": "C1", "valor": 50}, {"id": 2, "contrato": None, "valor": 900},
+              {"id": 3, "contrato": "C2", "valor": 70}]
+bons = [p for p in pagamentos if p["contrato"]]
+quarentena = [p | {"motivo": "sem contrato"} for p in pagamentos if not p["contrato"]]
+print("publicados:", len(bons), "| total:", sum(p["valor"] for p in bons))
+print("em quarentena:", quarentena)
+print("a conta fecha:", len(bons) + len(quarentena) == len(pagamentos))
+'''
+porque = "Quarentena guarda a linha, o motivo e tem alguém para esvaziá-la. E quem usa o dado precisa saber que falta algo: publique a contagem junto."
+
+[agora]
+pedido = "Bloquear também custa. Publicar um erro custa 500.000; servir o dado de ontem custa 20.000. A partir de que chance de o alerta ser verdadeiro vale a pena bloquear? Compare três regras com acerto de 1%, 10% e 60%."
+dica = "Publicar custa, em média, a chance vezes 500.000. Bloqueie quando isso passar de 20.000."
+solucao = '''
+custo_do_erro, custo_do_atraso = 500_000, 20_000
+print(f"bloquear acima de {custo_do_atraso / custo_do_erro:.0%}")
+for regra, acerto in {"valor fora da média": 0.01, "queda de volume": 0.10, "soma não bate": 0.60}.items():
+    perda = acerto * custo_do_erro
+    print(f"{regra}: publicar custa {perda:.0f} em média ->", "bloquear" if perda > custo_do_atraso else "avisar")
+'''
+explica = "O ponto de virada é 4%. No fechamento do mês, o atraso custa mais e a virada sobe. A conta usa médias: se um único erro pode causar um dano que não se desfaz, ela não é suficiente para decidir."
+
+[lembrar]
+resumo = "A consequência do erro escolhe a reação."
+[[lembrar.perguntas]]
+p = "O que uma quarentena precisa ter para não virar um depósito esquecido?"
+r = "O motivo de cada linha, alguém responsável, um prazo e a medida do item mais antigo."
+[[lembrar.perguntas]]
+p = "Uma regra nova acaba de ser escrita. Com qual reação começar?"
+r = "Em geral, com aviso. Meça quantas vezes ela acerta e depois endureça. Regra que protege chave ou contabilidade é exceção."
+[[lembrar.perguntas]]
+p = "Bloquear quer dizer que quem usa fica sem dado?"
+r = "Não precisa. Mantenha a última carga aprovada no ar e mostre a data dela."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: expectativas de qualidade"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "Três reações para um registro inválido: manter com aviso, descartar ou falhar."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: padrões de expectativas"
+url = "https://docs.databricks.com/aws/en/ldp/expectation-patterns"
+apoia = "O padrão de quarentena, que separa registros válidos e inválidos."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: o comando build"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "Um teste que falha faz os modelos seguintes serem pulados, conforme a gravidade."
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter e outros (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Regras declaradas sobre os dados, verificadas em escala como testes de unidade. DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "portao"
+secao = "imagine"
+titulo = "O mesmo portão, três reações"
+como = "Ilustração. Em cima, o ingresso amassado passa. No meio, o que não lê vai para a mesa. Embaixo, a lotação fecha o portão."
+alt = "Três faixas: ingresso amassado e portão aberto, ingresso sem leitura e uma mesa, multidão e portão fechado"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><path d="M0 90h400M0 180h400" stroke="#334155" stroke-width="2"/><g><path d="M20 34l24-6 22 6 24-5v34l-22 5-24-5-24 5z" fill="#facc15"/><path d="M34 34l8 30M62 34l-6 28" stroke="#a16207" stroke-width="2"/><path d="M20 124h70v34H20z" fill="#facc15"/><path d="M30 130v22M36 130v22M44 130v22M50 130v22" stroke="#14181d" stroke-width="3"/><path d="M64 132l16 18M80 132l-16 18" stroke="#b91c1c" stroke-width="4"/><g fill="#6aaeff"><circle cx="28" cy="212" r="9"/><circle cx="50" cy="212" r="9"/><circle cx="72" cy="212" r="9"/><circle cx="94" cy="212" r="9"/><path d="M16 246q0-22 12-22t12 22zM38 246q0-22 12-22t12 22zM60 246q0-22 12-22t12 22zM82 246q0-22 12-22t12 22z"/></g></g><g stroke-width="4" fill="none"><path d="M110 46h48M150 39l9 7-9 7" stroke="#34d399"/><path d="M110 141h48M150 134l9 7-9 7" stroke="#facc15"/><path d="M118 232h40" stroke="#fb8b8b"/></g><g><path d="M176 20v56M244 20v56" stroke="#a9b7c6" stroke-width="7"/><path d="M176 28l-14 8v32l14 8zM244 28l14 8v32l-14 8z" fill="#34d399"/><path d="M172 138h76v9h-76z" fill="#c08a52"/><path d="M180 147v20M240 147v20" stroke="#c08a52" stroke-width="6"/><circle cx="210" cy="116" r="9" fill="#f0c9a0"/><path d="M194 138q0-14 16-14t16 14z" fill="#c084fc"/><path d="M176 196v60M244 196v60" stroke="#a9b7c6" stroke-width="7"/><path d="M180 204h60v46h-60z" fill="#7f1d1d"/><path d="M190 204v46M200 204v46M210 204v46M220 204v46M230 204v46" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="17" font-weight="700"><text x="276" y="54" fill="#34d399">avisar</text><text x="276" y="146" fill="#facc15">quarentena</text><text x="276" y="234" fill="#fb8b8b">bloquear</text></g><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2s" repeatCount="indefinite" path="M110 46h48"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M110 141h48"/></circle></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "As linhas boas seguem; as ruins têm destino"
+como = "Árvore. Comece na carga, em cima. Cada caixa de baixo mostra quantas linhas foram para cada lado."
+alt = "Carga de 10.000 linhas dividida em 9.940 publicadas e 60 em quarentena"
+spec = '''{"type":"tree","title":"","represents":"destino das linhas","tipos":{"source":"Carga","consumer":"Publicadas","risk":"Quarentena"},"nodes":[{"id":"c","label":"10.000 linhas","kind":"source"},{"id":"p","label":"9.940 linhas","parent":"c","kind":"consumer"},{"id":"q","label":"60 linhas","parent":"c","kind":"risk"}]}'''

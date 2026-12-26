@@ -1,0 +1,169 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Before one of your processes depends on another team's data, ask the owner to confirm in writing what the data means, when it arrives and how changes will be announced."
+imagine = """
+Your block of flats is going to water its vegetable garden from the neighbour's well. The water is there, the tap opens. You could connect the hose and be done.
+
+But the well has an owner. Is the water treated? Does it dry up in August? Is the neighbour planning to close it? A five-minute chat and a signed note avoid a lost garden.
+"""
+
+[preveja]
+intro = "Two data sources, with what is known about each. `None` means nobody has confirmed it."
+codigo = '''
+essential = ["owner", "meaning", "time", "change_notice"]
+sources = {
+    "enrolments": {"owner": "Office", "meaning": "students active on the day",
+                   "time": "6am", "change_notice": "30 days"},
+    "fees": {"owner": "Finance", "meaning": None,
+             "time": "seems to be 7am", "change_notice": None},
+}
+for name, sheet in sources.items():
+    missing = [item for item in essential if sheet.get(item) is None]
+    print(name, "ready" if not missing else f"to confirm: {missing}")
+'''
+pergunta = "The time for `fees` says \"seems to be 7am\". Does the program flag it as pending?"
+resposta = "No. It flags only `meaning` and `change_notice`. \"Seems to be 7am\" is a guess, but the field is filled in, and the program cannot tell the difference. That is the kind of gap that gets through a review."
+
+[rodar]
+intro = "Compare the list of pending items with the sheet for `fees`. Look for what the check let through."
+
+[[linhas]]
+n = 1
+faz = "Lists what you need to know before you depend on it."
+porque = "It is short on purpose. The people answering are another team, with their own work to do."
+[[linhas]]
+n = 2
+faz = "Stores the sheets for the sources."
+porque = "One sheet per source, in the repository, with history."
+[[linhas]]
+n = 3
+faz = "Records the owner and the meaning of the enrolments."
+porque = "\"Active on the day\" avoids the doubt between enrolled and attending."
+[[linhas]]
+n = 4
+faz = "Records the time and the change notice."
+porque = "Thirty days give you time to adapt your side."
+[[linhas]]
+n = 5
+faz = "Records the fees, with no confirmed meaning."
+porque = "Amount charged or amount paid? The totals are different."
+[[linhas]]
+n = 6
+faz = "Records a guess and a gap."
+porque = "The guess is more dangerous, because it looks like an answer."
+[[linhas]]
+n = 8
+faz = "Goes through each source."
+porque = "The check is the same for all, including the \"trusted\" ones."
+[[linhas]]
+n = 9
+faz = "Gathers the items with no answer."
+porque = "It tests whether something is written, not whether it is true."
+[[linhas]]
+n = 10
+faz = "Shows whether you can depend on the source."
+porque = "A pending item does not stop you exploring the data; it stops you going to production."
+
+[arquitetura]
+decisao = "Explore as much as you like with the access you already have. To go to production, have written confirmation from the owning team, with a name and a date. Until it comes, use the data with a \"provisional\" label and a plan for when it turns out to be wrong."
+validade = "Confirmation grows old. Review it when the source changes system or owner, or on the agreed date."
+[[arquitetura.opcoes]]
+nome = "Production after written confirmation"
+ganha = "Both teams know what was promised."
+custa = "A few days of waiting and one more conversation."
+motivo = "Chosen: the number decides what families are charged."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Production on an assumption"
+ganha = "It starts today."
+custa = "The error shows up later, already in use, and nobody knows who decided."
+motivo = "Turned down: charging wrongly costs more than waiting."
+[[arquitetura.opcoes]]
+nome = "Exploration marked as provisional"
+ganha = "Work moves on while the answer is pending."
+custa = "Provisional labels tend to stay for ever without an end date."
+motivo = "Accepted only until confirmation, with a deadline."
+
+[quebre]
+intro = "One team assumed that `amount` was in pounds. The name did not say, and nobody asked."
+codigo = '''
+fees = [{"student": 1, "amount": 12000}, {"student": 2, "amount": 9550}]
+total = sum(f["amount"] for f in fees)
+print(f"To charge this month: £{total:.2f}")
+'''
+ler = """
+It shows £21550.00 for two students. The sum is right; the assumption is not. The field holds pence.
+
+Here the exaggeration is plain to see. With smaller amounts or thousands of rows, it would get through.
+"""
+conserto = '''
+agreement = {"field": "amount", "unit": "pence", "confirmed_by": "Finance", "date": "2026-03-10"}
+divisor = {"pence": 100, "pounds": 1}[agreement["unit"]]
+fees = [{"student": 1, "amount": 12000}, {"student": 2, "amount": 9550}]
+total = sum(f["amount"] for f in fees) / divisor
+print(f"To charge this month: £{total:.2f}")
+print("unit confirmed by", agreement["confirmed_by"], "on", agreement["date"])
+'''
+porque = "The unit left someone's head and became a piece of data with a source and a date. If Finance changes to pounds, there is one place to change and one person to notify."
+
+[agora]
+pedido = "Write the confirmation request. For each item with no answer or with a guess, generate a closed question that the other team can answer in one line."
+dica = "Mark each item as `confirmed`, `assumed` or `unknown`. An assumption becomes \"is this right?\"."
+solucao = '''
+sheet = {
+    "owner": ("Finance", "confirmed"),
+    "time": ("7am", "assumed"),
+    "unit of amount": ("pence", "assumed"),
+    "change notice": (None, "unknown"),
+}
+print("Hello! Before we use fees in production, we need to confirm:")
+number = 0
+for item, (value, status) in sheet.items():
+    if status == "confirmed":
+        continue
+    number = number + 1
+    question = f"is it {value}?" if status == "assumed" else "what is it?"
+    print(f"{number}. {item}: {question}")
+print("Could you reply by 17 March? Without an answer, the dashboard will be marked as provisional.")
+'''
+explica = "Three short questions, a deadline and what happens without an answer. The program now separates what is known from what is assumed, which was the flaw in the first check."
+
+[lembrar]
+resumo = "Having access to data is not the same as having an agreement about it."
+[[lembrar.perguntas]]
+p = "What should you ask the data owner first?"
+r = "What each row represents and in which unit, when it arrives, and how you will hear about a change."
+[[lembrar.perguntas]]
+p = "Why in writing, if you have already talked?"
+r = "People change teams and remember things differently. A text can be checked and corrected."
+[[lembrar.perguntas]]
+p = "The owning team does not reply. What do you do?"
+r = "Show the risk to whoever decides, keep the use provisional and ask who can answer. Silence is not confirmation."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Sambasivan and others (2021), Data Cascades in High-Stakes AI"
+url = "https://doi.org/10.1145/3411764.3445518"
+apoia = "Interviews with 53 practitioners: data problems go unnoticed, show up late and were often avoidable. DOI 10.1145/3411764.3445518."
+[[fontes]]
+tipo = "oficial"
+texto = "Open Data Contract Standard: definition"
+url = "https://bitol-io.github.io/open-data-contract-standard/latest/"
+apoia = "An open standard with sections for schema, quality, support, team and service level."
+
+[[visuais]]
+id = "poco"
+secao = "imagine"
+titulo = "A signed note is worth more than an open tap"
+como = "Illustration. On the left, the neighbour's well; on the right, the garden. The note in the middle is the agreement between the two."
+alt = "A well linked by a hose to a garden with three plants; above the hose there is a signed note with three ticked items"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M0 206h400v54H0z" fill="#3f2d1d"/><g><rect x="22" y="146" width="84" height="62" fill="#94a3b8"/><path d="M22 166h84M22 186h84M50 146v20M78 146v20M36 166v20M64 166v20M92 166v20M50 186v20M78 186v20" stroke="#475569" stroke-width="2"/><path d="M32 146V84M96 146V84" stroke="#8a5a35" stroke-width="7"/><path d="M14 90l50-38 50 38z" fill="#b45309"/><path d="M64 90v36" stroke="#e6edf3" stroke-width="2"/><path d="M54 126h20l-3 18H57z" fill="#6aaeff"/></g><path d="M106 194q40 26 92 14t92-6" fill="none" stroke="#34d399" stroke-width="7"/><circle class="pulso" r="6" fill="#6aaeff"><animateMotion dur="3s" repeatCount="indefinite" path="M106 194q40 26 92 14t92-6"/></circle><g fill="#34d399"><path d="M306 206v-34q-16 0-18-18 18 0 18 18 0-22 18-22 0 20-18 22"/><path d="M344 206v-42q-16 0-18-18 18 0 18 18 0-22 18-22 0 20-18 22"/><path d="M378 206v-30q-13 0-15-14 15 0 15 14 0-16 14-16 0 14-14 16"/></g><g stroke="#34d399" stroke-width="5"><path d="M306 206v-34M344 206v-42M378 206v-30"/></g><g transform="rotate(-3 200 90)"><rect x="132" y="22" width="150" height="138" rx="4" fill="#fffbe8"/><g font-size="15" fill="#1d2630"><text x="144" y="50">✓ treated water</text><text x="144" y="76">✓ 6am to 9am</text><text x="144" y="102">✓ 30 days' notice</text></g><path d="M150 140q12-20 20-4t16-6 16 4 20-8" fill="none" stroke="#1d4ed8" stroke-width="3"/></g></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "agora"
+titulo = "Only a confirmed answer leads to production"
+como = "States of a source. Start at Exploring. The deadline stops the provisional state from lasting for ever."
+alt = "Exploring leads to Asking; with a written answer it goes to Production; without one it goes to Provisional, which returns to the start at the deadline"
+spec = '''{"type":"state","title":"","represents":"before you depend on it","states":[{"id":"e","label":"Exploring","col":0,"row":0,"initial":true},{"id":"p","label":"Asking","col":1,"row":0},{"id":"r","label":"Provisional","col":0,"row":1},{"id":"o","label":"Production","col":1,"row":1,"final":true}],"transitions":[{"from":"e","to":"p","label":"to use"},{"from":"p","to":"o","label":"confirmed"},{"from":"p","to":"r","label":"no reply"},{"from":"r","to":"e","label":"at deadline"}]}'''

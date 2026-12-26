@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "As ferramentas de teste de dados fazem a mesma pergunta: quais linhas quebram a regra? Elas diferem em onde rodam, em como a regra é escrita e no que acontece quando ela falha."
+imagine = """
+Em uma oficina de bicicletas, para saber se o pneu está cheio, dá para usar o polegar, um calibrador de mão ou a bomba com medidor. Todos respondem à mesma pergunta.
+
+Você escolhe pelo lugar: na rua, o polegar; na bancada, a bomba. Comprar os três para medir o mesmo pneu três vezes não enche o pneu.
+"""
+
+[preveja]
+intro = "Este código imita três **formas de julgar**. Nenhuma das ferramentas está instalada aqui; a aula mostra a ideia, não os comandos reais. Vinte entregas, uma delas sem valor."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE entregas AS SELECT i AS id, CASE WHEN i <> 7 THEN 10 END AS valor FROM range(20) t(i)")
+falhas = len(duckdb.sql("SELECT * FROM entregas WHERE valor IS NULL").fetchall())
+total = duckdb.sql("SELECT count(*) FROM entregas").fetchall()[0][0]
+certas = (total - falhas) / total
+percentual = 100 * falhas / total
+print("nenhuma linha pode falhar:", "passa" if falhas == 0 else f"falha ({falhas} linha)")
+print("ao menos 90% certas:", "passa" if certas >= 0.90 else "falha")
+print("menos de 5% de falhas:", "passa" if percentual < 5 else "falha")
+'''
+pergunta = "Uma linha em vinte falhou, ou 5%. As três formas dão o mesmo veredito?"
+resposta = "Não. A primeira e a terceira reprovam; a segunda aprova. O dado é o mesmo e a contagem também. O que mudou foi o limite que alguém escreveu."
+
+[rodar]
+intro = "Olhe `falhas` e `total`. Todos os vereditos saem desses dois números."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele faz o papel do banco onde os dados moram."
+[[linhas]]
+n = 3
+faz = "Cria vinte entregas, com a de número 7 sem valor."
+porque = "Um `CASE` sem `ELSE` devolve `NULL`."
+[[linhas]]
+n = 4
+faz = "Busca as linhas que quebram a regra e as conta."
+porque = "É a ideia central do teste do dbt: uma consulta que devolve quem falhou. Zero linhas é aprovação."
+[[linhas]]
+n = 5
+faz = "Conta todas as entregas."
+porque = "Sem o total não há porcentagem."
+[[linhas]]
+n = 6
+faz = "Calcula a parte certa."
+porque = "O Great Expectations tem uma opção assim, chamada `mostly`."
+[[linhas]]
+n = 7
+faz = "Calcula a porcentagem de falhas."
+porque = "Um contrato do Soda pode ter um limite em porcentagem."
+[[linhas]]
+n = 8
+faz = "Julga com tolerância zero."
+porque = "É o padrão do dbt, que também aceita outros limites."
+[[linhas]]
+n = 9
+faz = "Julga pela parte certa."
+porque = "95% passa de 90%."
+[[linhas]]
+n = 10
+faz = "Julga pela parte que falhou."
+porque = "5 não é menor que 5. O detalhe do `<` decide."
+
+[arquitetura]
+decisao = "Escolha pelo ponto em que a regra precisa agir. Dado já no armazém e transformado com dbt: teste do dbt. Arquivo de fora, antes de entrar, em um programa Python: Great Expectations. Contrato lido por várias equipes: Soda ou outro verificador de contratos."
+validade = "Conferido na documentação em dezembro de 2026. Reveja recursos e licenças antes de decidir: no Soda, por exemplo, alguns limites em porcentagem e a comparação entre tabelas dependem do plano."
+[[arquitetura.opcoes]]
+nome = "Testes do dbt"
+ganha = "A regra mora junto do modelo e roda no mesmo comando."
+custa = "Só vê o que já está no banco."
+motivo = "Escolhida: a equipe já transforma tudo com dbt."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Great Expectations"
+ganha = "Confere dados em Python, em qualquer etapa, e dispara ações."
+custa = "Mais código e mais uma peça para manter."
+motivo = "Recusada por agora: os arquivos de fora são poucos."
+[[arquitetura.opcoes]]
+nome = "Soda"
+ganha = "Contrato em YAML que gente de fora da programação consegue ler."
+custa = "Repetiria regras que já estão no dbt."
+motivo = "Recusada por agora; volta à mesa quando houver contratos entre equipes."
+
+[quebre]
+intro = "A regra é \"o valor tem de ser maior que zero\". Alguém procurou os valores que **não** são maiores que zero."
+codigo = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE entregas AS SELECT * FROM (VALUES (1, 10), (2, NULL), (3, 25)) t(id, valor)")
+falhas = duckdb.sql("SELECT id FROM entregas WHERE NOT (valor > 0)").fetchall()
+print("falhas:", falhas, "->", "passa" if not falhas else "falha")
+'''
+ler = """
+O teste passa, com uma entrega sem valor na tabela. Em SQL, `NULL > 0` não é verdadeiro nem falso: é `NULL`. O `NOT` de `NULL` continua `NULL`, e o `WHERE` só devolve o que é verdadeiro.
+
+A linha com problema não aparece em lado nenhum.
+"""
+conserto = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE entregas AS SELECT * FROM (VALUES (1, 10), (2, NULL), (3, 25)) t(id, valor)")
+falhas = duckdb.sql("SELECT id FROM entregas WHERE valor IS NULL OR valor <= 0").fetchall()
+print("falhas:", falhas, "->", "passa" if not falhas else "falha")
+'''
+porque = "Trate a ausência em uma regra própria e teste o próprio teste: dê a ele uma linha ruim e veja se reclama. Trocar de ferramenta não resolve uma regra mal escrita."
+
+[agora]
+pedido = "Escreva quatro testes genéricos, inspirados nos que vêm com o dbt: sem nulo, sem repetição, valor em uma lista e ligação com outra tabela. Mostre quantas linhas falham em cada um."
+dica = "Cada teste é um texto de consulta que devolve as falhas. Para a ligação, use `LEFT JOIN` e procure quem ficou sem par."
+solucao = '''
+import duckdb
+
+duckdb.sql("CREATE TABLE bairros AS SELECT * FROM (VALUES ('Centro'), ('Norte')) t(nome)")
+duckdb.sql("""CREATE TABLE entregas AS SELECT * FROM (VALUES
+  (1, 'Centro', 'feita'), (2, 'Norte', 'perdida'), (2, 'Leste', 'feita'), (NULL, 'Norte', 'a caminho')) t(id, bairro, situacao)""")
+testes = {
+    "sem nulo": "SELECT * FROM entregas WHERE id IS NULL",
+    "sem repetição": "SELECT id FROM entregas WHERE id IS NOT NULL GROUP BY id HAVING count(*) > 1",
+    "valor na lista": "SELECT * FROM entregas WHERE situacao NOT IN ('feita', 'a caminho')",
+    "ligação": "SELECT e.* FROM entregas e LEFT JOIN bairros b ON e.bairro = b.nome WHERE b.nome IS NULL",
+}
+for nome, consulta in testes.items():
+    print(nome, "->", len(duckdb.sql(consulta).fetchall()), "falha(s)")
+'''
+explica = "No dbt esses testes se chamam `not_null`, `unique`, `accepted_values` e `relationships`. Você escreveu o miolo deles. As ferramentas acrescentam o resto: rodar na ordem, guardar as falhas, avisar e documentar."
+
+[lembrar]
+resumo = "Escolha pelo lugar em que a regra age, não pelo tamanho da lista de recursos."
+[[lembrar.perguntas]]
+p = "O que um teste do dbt devolve quando tudo está certo?"
+r = "Zero linhas. O teste é uma consulta que procura quem quebra a regra."
+[[lembrar.perguntas]]
+p = "Por que não pôr a mesma regra nas três ferramentas?"
+r = "São três limites para manter. Um dia eles divergem, e ninguém sabe qual vale. Escolha o ponto e registre as exceções."
+[[lembrar.perguntas]]
+p = "Todos os testes passaram. O dado está certo?"
+r = "Passou no que alguém lembrou de perguntar. Cada incidente novo deve virar uma regra nova."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: testes de dados"
+url = "https://docs.getdbt.com/docs/build/data-tests"
+apoia = "Um teste é uma consulta que devolve as linhas que falham; quatro testes genéricos já vêm prontos."
+[[fontes]]
+tipo = "oficial"
+texto = "Great Expectations: criar uma expectativa"
+url = "https://docs.greatexpectations.io/docs/core/define_expectations/create_an_expectation/"
+apoia = "A opção `mostly`, que aprova por porcentagem, e a gravidade da falha."
+[[fontes]]
+tipo = "oficial"
+texto = "Soda: linguagem do contrato"
+url = "https://docs.soda.io/reference/contract-language-reference"
+apoia = "Verificações em YAML, com limites por contagem ou porcentagem e avisos sobre licença."
+[[fontes]]
+tipo = "cientifica"
+texto = "Foidl e outros (2024), Data pipeline quality"
+url = "https://doi.org/10.1016/j.jss.2023.111855"
+apoia = "Tipos de dado incorretos foram a causa mais comum dos problemas de dados estudados, com 33%. DOI 10.1016/j.jss.2023.111855."
+
+[[visuais]]
+id = "pneu"
+secao = "imagine"
+titulo = "Três medidores, uma pergunta: o pneu está cheio?"
+como = "Ilustração. As três ferramentas apontam para o mesmo pneu. Escolha pelo lugar em que você está."
+alt = "Uma roda de bicicleta no centro e três medidores em volta: um polegar, um calibrador de mão e uma bomba com relógio"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="none"><circle cx="200" cy="112" r="74" stroke="#0a0e12" stroke-width="16"/><circle cx="200" cy="112" r="64" stroke="#cbd5e1" stroke-width="4"/><g stroke="#64748b" stroke-width="1.500"><path d="M136 112h128M200 48v128M155 67l90 90M245 67l-90 90M141 88l118 48M141 136l118-48M176 53l48 118M224 53l-48 118"/></g></g><circle cx="200" cy="112" r="9" fill="#cbd5e1"/><g><path d="M18 100h42q0-16 14-16 6 0 6 8v12l12 6v28q0 12-14 12H18z" fill="#c68642"/><path d="M60 122h28M60 134h26" stroke="#8a5a2b" stroke-width="2"/></g><path d="M96 118h22M111 112l8 6-8 6" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="170" y="218" width="96" height="16" rx="5" fill="#6aaeff"/><rect x="152" y="222" width="20" height="8" fill="#cbd5e1"/><path d="M184 218v7M198 218v7M212 218v7M226 218v7M240 218v7" stroke="#0f1419" stroke-width="2"/></g><path d="M200 214v-14M194 207l6-8 6 8" stroke="#facc15" stroke-width="3" fill="none"/><g><rect x="336" y="76" width="16" height="104" fill="#34d399"/><path d="M344 76V48M322 46h44" stroke="#cbd5e1" stroke-width="7"/><path d="M322 184h44" stroke="#cbd5e1" stroke-width="8"/><circle cx="344" cy="150" r="20" fill="#f3ead2" stroke="#0f1419" stroke-width="3"/><path d="M344 150l9-11" stroke="#dc2626" stroke-width="3"/><path d="M324 158q-28 12-40-28" fill="none" stroke="#0a0e12" stroke-width="5"/></g><path d="M310 112h-26M291 106l-8 6 8 6" stroke="#facc15" stroke-width="3" fill="none"/><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="54" y="178">na rua</text><text x="216" y="256">na mochila</text><text x="344" y="212">na bancada</text></g><circle class="pulso" r="4" fill="#fff"><animateMotion dur="2s" repeatCount="indefinite" path="M96 118h20"/></circle></svg>
+'''
+[[visuais]]
+id = "onde"
+secao = "linhas"
+titulo = "Cada ferramenta age em um ponto do caminho"
+como = "Matriz. Leia por linha a pergunta e por coluna a ferramenta. Os sinais mostram o ponto mais natural, não o único possível."
+alt = "Matriz: arquivo antes de entrar combina com GX, modelo SQL com dbt, contrato entre equipes com Soda"
+spec = '''{"type":"matrix","title":"","represents":"onde cada uma age","width":640,"labelWidth":200,"rows":["Arquivo que chega","Modelo em SQL","Contrato entre times"],"cols":["dbt","GX","Soda"],"cells":{"Modelo em SQL|dbt":"sim","Arquivo que chega|GX":"sim","Contrato entre times|Soda":"sim"},"values":{"sim":"consumer"},"legend":{"sim":"lugar natural"}}'''

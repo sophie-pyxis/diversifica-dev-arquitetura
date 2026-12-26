@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "O arquivo de um DAG descreve o trabalho. Quando ele mesmo trabalha, consulta banco ou pergunta que dia é hoje, tudo fica lento e o passado não pode ser refeito."
+imagine = """
+Um maestro dá a entrada, marca o tempo e olha para cada naipe. Ele não toca os instrumentos. Se resolvesse tocar todos os solos, os músicos ficariam parados, e uma gripe dele cancelaria o concerto.
+
+O orquestrador é o maestro. O banco, o Spark e o dbt são os músicos. E a partitura precisa dizer "página 12", e não "a página de agora": só assim dá para ensaiar de novo.
+"""
+
+[preveja]
+codigo = '''
+consultas = 0
+
+def consulta_cara():
+    global consultas
+    consultas += 1
+    return ["samba", "choro"]
+
+pesado = "musicas = consulta_cara()\ndef tarefa():\n    return len(musicas)"
+leve = "def tarefa():\n    return len(consulta_cara())"
+for nome, arquivo in [("pesado", pesado), ("leve", leve)]:
+    consultas = 0
+    for leitura in range(5):
+        exec(arquivo)
+    print(f"{nome}: {consultas} consultas")
+'''
+pergunta = "O Airflow lê o arquivo do DAG de novo a toda hora. Depois de 5 leituras, sem rodar nenhuma tarefa, quantas consultas cada versão fez?"
+resposta = "A versão pesada fez 5, uma por leitura. A leve fez 0, porque a consulta está dentro da função, e definir uma função não a executa."
+
+[rodar]
+intro = "Olhe `consultas` subir na primeira metade e ficar em zero na segunda. O `exec` roda um texto como código: aqui ele imita o processador de DAGs. Fora de uma simulação, evite `exec`."
+
+[[linhas]]
+n = 1
+faz = "Começa a contagem em zero."
+porque = "Vai contar cada ida ao banco."
+[[linhas]]
+n = 3
+faz = "Define uma consulta que custa caro."
+porque = "No mundo real, ela levaria segundos e pagaria por leitura."
+[[linhas]]
+n = 4
+faz = "Diz que vai mudar a variável de fora."
+porque = "Sem `global`, a soma daria erro."
+[[linhas]]
+n = 5
+faz = "Soma uma consulta."
+porque = "É o nosso medidor."
+[[linhas]]
+n = 6
+faz = "Devolve duas músicas."
+porque = "O resultado não importa aqui. O que conta é quantas vezes ele foi pedido."
+[[linhas]]
+n = 8
+faz = "Guarda a versão pesada: a consulta fica fora da função."
+porque = "Código fora de função roda a cada leitura do arquivo."
+[[linhas]]
+n = 9
+faz = "Guarda a versão leve: a consulta fica dentro."
+porque = "Só roda quando a tarefa rodar."
+[[linhas]]
+n = 10
+faz = "Percorre as duas versões."
+porque = "As duas dão o mesmo resultado quando a tarefa roda."
+[[linhas]]
+n = 11
+faz = "Zera o medidor."
+porque = "Cada versão começa do zero."
+[[linhas]]
+n = 12
+faz = "Imita cinco leituras do arquivo."
+porque = "Em um dia real são centenas ou milhares."
+[[linhas]]
+n = 13
+faz = "Lê o arquivo como o Python leria."
+porque = "Ler um arquivo Python é executar o que está no nível de fora."
+[[linhas]]
+n = 14
+faz = "Mostra o total de cada versão."
+porque = "Nenhuma tarefa rodou, e a versão pesada já gastou."
+
+[quebre]
+intro = "Os dias 1, 2 e 3 precisam ser refeitos. A tarefa descobre o dia olhando o calendário. Hoje é dia 30."
+codigo = '''
+hoje = 30
+gravado = {}
+
+def tarefa(intervalo):
+    dia = hoje
+    gravado[dia] = f"dados do dia {dia}"
+
+for intervalo in [1, 2, 3]:
+    tarefa(intervalo)
+print(gravado)
+'''
+ler = "Três execuções verdes e um só registro, do dia 30. Os dias 1, 2 e 3 continuam errados. Se a tarefa acrescentasse linhas em vez de trocar, o dia 30 ainda estaria triplicado."
+conserto = '''
+hoje = 30
+gravado = {}
+
+def tarefa(intervalo):
+    dia = intervalo
+    gravado[dia] = f"dados do dia {dia}"
+
+for intervalo in [1, 2, 3]:
+    tarefa(intervalo)
+print(gravado)
+'''
+porque = "Use a data que o orquestrador entrega. No Airflow ela se chama `logical_date`, e o período é o `data_interval`. No Airflow 3, um agendamento como `@daily` tem, por padrão, início e fim iguais, os dois na hora do disparo. Se você precisa do dia inteiro, use `CronDataIntervalTimetable`."
+
+[agora]
+pedido = "Um reprocesso cobre 5 dias: o 1 e o 2 terminaram bem, o 3 falhou, e o 4 e o 5 nunca rodaram. Mostre quais dias rodam em cada modo do Airflow: `none` só cria os que faltam, `failed` cria os que faltam e refaz os que falharam, `completed` refaz todos."
+dica = "Guarde, para cada modo, a lista de estados que ele aceita rodar."
+solucao = '''
+estados = {1: "ok", 2: "ok", 3: "falhou", 4: None, 5: None}
+modos = {
+    "none": [None],
+    "failed": [None, "falhou"],
+    "completed": [None, "falhou", "ok"],
+}
+for modo, aceita in modos.items():
+    print(modo, [dia for dia, estado in estados.items() if estado in aceita])
+'''
+explica = "Use `failed` para uma queda de rede e `completed` quando a regra estava errada em todos os dias. Os dois só são seguros se a tarefa troca o dia inteiro. Limite também quantos dias rodam juntos, com `--max-active-runs`."
+
+[lembrar]
+resumo = "O DAG aponta e marca o tempo; o trabalho pesado e a data vêm de fora dele."
+[[lembrar.perguntas]]
+p = "Posso passar uma tabela de 2 milhões de linhas de uma tarefa para outra?"
+r = "Pelo XCom, não: ele é feito para mensagens pequenas. Grave o dado no armazenamento e passe o caminho."
+[[lembrar.perguntas]]
+p = "Por que um DAG gigante é um risco?"
+r = "Uma falha atinge gente demais, e a leitura fica lenta. Separe por assunto e ligue os DAGs pelos dados que produzem."
+[[lembrar.perguntas]]
+p = "O `INSERT` puro é sempre errado?"
+r = "Em uma tarefa com nova tentativa, sim: ele duplica. Troque o período inteiro ou use `UPSERT`, que atualiza a linha se a chave já existe."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: boas práticas (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+apoia = "Código no topo do arquivo, tarefa como transação, `UPSERT`, `now()` e XCom."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: execuções de DAG (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+apoia = "Intervalo de dados e data lógica, com o padrão novo do Airflow 3."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: reprocesso (em inglês)"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+apoia = "Os modos `none`, `failed` e `completed` e o limite de execuções juntas."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Foidl e outros (2024), Data pipeline quality: influencing factors, root causes of data-related issues, and processing problem areas for developers"
+url = "https://doi.org/10.1016/j.jss.2023.111855"
+apoia = "Uma classificação de 41 fatores que afetam a qualidade de um pipeline, entre eles o desenvolvimento e a operação. DOI 10.1016/j.jss.2023.111855."
+
+[[visuais]]
+id = "maestro"
+secao = "imagine"
+titulo = "O maestro aponta; quem toca é a orquestra"
+como = "Ilustração. As linhas saem da batuta e chegam a três músicos com nomes de ferramentas."
+alt = "Maestrina de batuta na mão e três músicos com estantes chamadas banco, Spark e dbt"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="24" y="196" width="92" height="22" rx="4" fill="#8a5a35"/><circle cx="70" cy="80" r="19" fill="#8d5a3b"/><path d="M50 78q0-26 20-26t20 26q-8-10-20-10t-20 10z" fill="#1d120c"/><path d="M42 196v-62a28 26 0 0 1 56 0v62z" fill="#c084fc"/><g class="move"><animateTransform attributeName="transform" type="rotate" values="-10 92 128;12 92 128;-10 92 128" dur="2.2s" repeatCount="indefinite"/><path d="M92 128l34-26" stroke="#8d5a3b" stroke-width="9" stroke-linecap="round"/><path d="M126 102l30-24" stroke="#e6edf3" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="352" cy="22" r="13" fill="#e0a978"/><path d="M332 66v-12a20 16 0 0 1 40 0v12z" fill="#6aaeff"/><rect x="222" y="18" width="96" height="36" rx="4" fill="#2a3139" stroke="#6aaeff" stroke-width="2.5"/><text x="270" y="42" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">banco</text><circle cx="352" cy="100" r="13" fill="#c98f62"/><path d="M332 144v-12a20 16 0 0 1 40 0v12z" fill="#34d399"/><rect x="222" y="96" width="96" height="36" rx="4" fill="#2a3139" stroke="#34d399" stroke-width="2.5"/><text x="270" y="120" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">Spark</text><circle cx="352" cy="178" r="13" fill="#8d5a3b"/><path d="M332 222v-12a20 16 0 0 1 40 0v12z" fill="#f472b6"/><rect x="222" y="174" width="96" height="36" rx="4" fill="#2a3139" stroke="#f472b6" stroke-width="2.5"/><text x="270" y="198" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">dbt</text><path d="M166 84 L190 84 L190 36 L218 36" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M218 36L208 30L208 42z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M166 84 L190 84 L190 36 L218 36"/></circle><path d="M166 96 L190 96 L190 114 L218 114" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M218 114L208 108L208 120z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M166 96 L190 96 L190 114 L218 114"/></circle><path d="M166 108 L178 108 L178 192 L218 192" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M218 192L208 186L208 198z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M166 108 L178 108 L178 192 L218 192"/></circle></svg>
+'''
+
+[[visuais]]
+id = "contagem"
+secao = "rodar"
+titulo = "A mesma consulta, em outro lugar, deixa de custar a cada leitura"
+como = "Barras. A altura é o número de consultas depois de 5 leituras do arquivo, sem nenhuma tarefa rodar."
+alt = "Barras: versão pesada 5 consultas, versão leve 0"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"consultas sem rodar tarefa","x":["pesado","leve"],"series":[{"name":"consultas","values":[5,0]}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No Airflow, a data chega como parâmetro"
+como = "Painel de código. Nada roda no topo: a importação pesada e a consulta ficam dentro da tarefa. Conferido na documentação do Airflow 3.4.1."
+alt = "Código com uma tarefa que recebe logical_date, importa duckdb dentro da função e usa a data como dia"
+svg = '''
+<svg viewBox="0 0 400 523" font-family="system-ui"><rect width="400" height="523" fill="#0f1419"/><rect x="8" y="12" width="384" height="319" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/ensaio.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.sdk import dag, task</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule="@daily")</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def ensaio():</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task(retries=2)</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def gravar(logical_date=None):</text><text x="56" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">import duckdb</text><text x="56" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dia = logical_date.date()</text><text x="56" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">...</text><text x="20" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="38" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">gravar()</text><text x="20" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">ensaio()</text><rect x="8" y="341" width="384" height="172" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 370H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="361" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">refazer três dias</text><text x="20" y="391" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">airflow backfill create \</text><text x="38" y="412" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--dag-id ensaio \</text><text x="38" y="433" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--from-date 2026-12-01 \</text><text x="38" y="454" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--to-date 2026-12-03 \</text><text x="38" y="475" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--reprocess-behavior completed \</text><text x="38" y="496" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--max-active-runs 2</text></svg>
+'''

@@ -1,0 +1,209 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "A definição de uma métrica pode morar na ferramenta de BI, no projeto de transformação, no catálogo ou em um serviço à parte. O lugar decide quem consegue lê-la."
+imagine = """
+Uma cooperativa de café precisa de uma saca padrão para comparar as pesagens. Se a saca fica trancada no escritório, só o escritório pesa certo. As outras fazendas usam baldes parecidos.
+
+Se ela fica no galpão comum, todos conferem ali. O lugar não muda o peso da saca. Muda quantas pessoas pesam igual.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+banco = duckdb.connect()
+banco.execute("CREATE TABLE colheita (regiao TEXT, ano INT, sacas INT, hectares INT)")
+banco.execute("INSERT INTO colheita VALUES ('norte', 2025, 30, 10), ('norte', 2026, 50, 10), ('sul', 2026, 20, 10)")
+metrica = {"nome": "rendimento", "formula": "sum(sacas) / sum(hectares)", "cortes": ["regiao", "ano"]}
+
+def consulta(corte):
+    if corte not in metrica["cortes"]:
+        raise ValueError(f"corte não permitido: {corte}")
+    return f"SELECT {corte}, {metrica['formula']} FROM colheita GROUP BY {corte} ORDER BY {corte}"
+
+for corte in ["regiao", "ano"]:
+    print(corte, banco.sql(consulta(corte)).fetchall())
+'''
+pergunta = "O programa responde a duas perguntas: rendimento por região e por ano. Quantas vezes a fórmula está escrita no código: 1, 2 ou 3?"
+resposta = "Uma. A função monta um SQL para cada pergunta, sempre com a mesma fórmula. O norte rende 4 sacas por hectare e o sul, 2."
+
+[rodar]
+intro = "Olhe `corte` mudar e a fórmula ficar igual. É uma camada semântica em miniatura: uma tabela só, sem junções, permissões nem cache."
+
+[[linhas]]
+n = 1
+faz = "Traz o DuckDB."
+porque = "Ele guarda o dado. A definição da métrica fica fora dele."
+[[linhas]]
+n = 3
+faz = "Abre o banco."
+porque = "Os números são inventados."
+[[linhas]]
+n = 4
+faz = "Cria a tabela de colheitas."
+porque = "O grão é uma região em um ano."
+[[linhas]]
+n = 5
+faz = "Grava três colheitas."
+porque = "O norte aparece em dois anos."
+[[linhas]]
+n = 6
+faz = "Define a métrica: nome, fórmula e cortes permitidos."
+porque = "É o conteúdo que as ferramentas guardam em YAML."
+[[linhas]]
+n = 8
+faz = "Define quem transforma pergunta em SQL."
+porque = "A pessoa escolhe o corte, e a camada escreve a conta."
+[[linhas]]
+n = 9
+faz = "Verifica se o corte é permitido."
+porque = "Nem todo corte faz sentido para toda métrica."
+[[linhas]]
+n = 10
+faz = "Recusa com uma mensagem clara."
+porque = "Um erro é melhor que um número sem sentido."
+[[linhas]]
+n = 11
+faz = "Monta o SQL."
+porque = "A fórmula entra igual em todas as consultas."
+[[linhas]]
+n = 13
+faz = "Percorre as duas perguntas."
+porque = "Poderiam ser um painel e um caderno de análise."
+[[linhas]]
+n = 14
+faz = "Roda e mostra a resposta."
+porque = "As duas vêm da mesma definição."
+
+[arquitetura]
+decisao = "A cooperativa pôs a definição no catálogo da plataforma onde os dados já estão. O painel, o caderno e o assistente leem dali, com a mesma permissão das tabelas. O preço é reescrever as definições se um dia trocar de plataforma. São 12 métricas, um número inventado."
+validade = """
+Reveja se uma segunda plataforma de dados entrar: a definição presa a uma delas deixaria a outra de fora.
+
+Reveja se o número de métricas passar de dezenas e a reescrita virar um projeto.
+"""
+[[arquitetura.opcoes]]
+nome = "No modelo da ferramenta de BI"
+ganha = "Pronto para uso, sem peça nova."
+custa = "O caderno e o assistente ficam de fora sem integração."
+motivo = "Recusada: já existem três leitores."
+[[arquitetura.opcoes]]
+nome = "No catálogo da plataforma"
+ganha = "Herda permissão e linhagem."
+custa = "Fica preso à plataforma."
+motivo = "Escolhida: os dados e os leitores já estão lá."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "No projeto dbt, com MetricFlow"
+ganha = "A métrica é revisada junto com o modelo."
+custa = "Servir as ferramentas pela camada do dbt exige conta paga."
+motivo = "Recusada: a cooperativa não usa dbt hoje."
+[[arquitetura.opcoes]]
+nome = "Em um serviço à parte, como o Cube"
+ganha = "Independe da plataforma e do BI."
+custa = "Mais um serviço para manter no ar."
+motivo = "Recusada: duas pessoas cuidam de tudo."
+
+[quebre]
+intro = "Uma pessoa pediu o rendimento por produtora. A métrica não prevê esse corte."
+codigo = '''
+metrica = {"formula": "sum(sacas) / sum(hectares)", "cortes": ["regiao", "ano"]}
+
+def consulta(corte):
+    if corte not in metrica["cortes"]:
+        raise ValueError(f"corte não permitido: {corte}")
+    return f"SELECT {corte}, {metrica['formula']} FROM colheita GROUP BY {corte}"
+
+print(consulta("produtora"))
+'''
+ler = "A mensagem diz qual corte foi pedido. A reação comum é copiar a fórmula para o painel e acrescentar o corte lá. Nesse dia nasce a segunda definição."
+conserto = '''
+metrica = {"formula": "sum(sacas) / sum(hectares)", "cortes": ["regiao", "ano", "produtora"]}
+
+def consulta(corte):
+    if corte not in metrica["cortes"]:
+        raise ValueError(f"corte não permitido: {corte}")
+    return f"SELECT {corte}, {metrica['formula']} FROM colheita GROUP BY {corte}"
+
+print(consulta("produtora"))
+'''
+porque = "Acrescente o corte na definição, com revisão. Antes, confirme que o dado existe nesse grão: se os hectares só são medidos por região, o corte por produtora daria um número falso."
+
+[agora]
+pedido = "A cooperativa precisa que três leitores usem a métrica: o painel, o caderno de análise e um assistente de IA. Para cada lugar possível, mostre quem fica de fora."
+dica = "Use conjuntos. A diferença `precisa - quem` dá quem ficou de fora."
+solucao = '''
+precisa = {"painel", "caderno", "assistente"}
+lugares = {
+    "só no painel": {"painel"},
+    "tabela pronta": {"painel", "caderno", "assistente"},
+    "abaixo das ferramentas": {"painel", "caderno", "assistente"},
+}
+for nome, quem in lugares.items():
+    print(f"{nome}: fora {sorted(precisa - quem)}")
+'''
+explica = "A tabela pronta também atende aos três. Ela perde em outro ponto: já vem somada em um grão fixo, e uma razão pronta não pode ser somada de novo. Com poucos cortes, ela ainda pode ser suficiente."
+
+[lembrar]
+resumo = "Ponha a definição abaixo de todas as ferramentas que precisam dela."
+[[lembrar.perguntas]]
+p = "A empresa tem um BI só. Precisa de camada separada?"
+r = "Talvez não. A definição no modelo do BI é revisada em um lugar. A conta muda quando aparece o segundo leitor."
+[[lembrar.perguntas]]
+p = "O MetricFlow é aberto. O produto de camada semântica do dbt também?"
+r = "Não. O motor tem licença Apache 2.0. As APIs e integrações da dbt Semantic Layer pedem conta Starter ou Enterprise."
+[[lembrar.perguntas]]
+p = "O que facilita trocar de camada depois?"
+r = "Um bom modelo estrela embaixo, com grão claro. As fórmulas são reescritas; as tabelas ficam."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: dbt Semantic Layer (em inglês)"
+url = "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl"
+apoia = "Tirar a definição do BI e os planos exigidos."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: visões de métricas (em inglês)"
+url = "https://docs.databricks.com/aws/en/metric-views/"
+apoia = "Definição no catálogo, lida por SQL, painéis, agentes e BI externo."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Cube: modelo de dados (em inglês)"
+url = "https://docs.cube.dev/docs/data-modeling/overview"
+apoia = "Cubos com medidas, dimensões e junções, em um serviço à parte."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Chaudhuri, Dayal e Narasayya (2011), An overview of business intelligence technology"
+url = "https://doi.org/10.1145/1978542.1978562"
+apoia = "Uma visão geral das peças de uma arquitetura de BI. DOI 10.1145/1978542.1978562."
+
+[[visuais]]
+id = "galpao"
+secao = "imagine"
+titulo = "A saca padrão no galpão serve a todos"
+como = "Ilustração. As linhas verdes são quem confere na saca comum. A linha tracejada vermelha não alcança a saca trancada."
+alt = "Escritório com cadeado e uma saca dentro à esquerda; galpão aberto com uma saca à direita e três fazendas ligadas a ele"
+svg = '''
+<svg viewBox="0 0 400 246" font-family="system-ui"><rect width="400" height="246" fill="#0f1419"/><rect x="22" y="52" width="110" height="88" fill="#2a3139" stroke="#94a3b8" stroke-width="3"/><path d="M14 52l63-34 63 34z" fill="#55657a"/><path d="M60 80q17-8 34 0l6 48H54z" fill="#c9a26b"/><rect x="66" y="104" width="22" height="18" rx="3" fill="#facc15"/><path d="M70 104v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#facc15" stroke-width="3.5"/><rect x="224" y="52" width="140" height="88" fill="#3a1f1c" stroke="#fb8b8b" stroke-width="3"/><path d="M214 52l80-38 80 38z" fill="#b8324a"/><path d="M274 74q20-9 40 0l7 58h-54z" fill="#e0c48a"/><text x="294" y="112" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">60 kg</text><rect x="204" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M198 196l26-18 26 18z" fill="#34d399"/><rect x="274" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M268 196l26-18 26 18z" fill="#34d399"/><rect x="344" y="196" width="40" height="26" fill="#173a30" stroke="#34d399" stroke-width="2"/><path d="M338 196l26-18 26 18z" fill="#34d399"/><path d="M224 176 L224 160 L270 160 L270 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M270 143L276 153L264 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M224 176 L224 160 L270 160 L270 143"/></circle><path d="M294 176 L294 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M294 143L300 153L288 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M294 176 L294 143"/></circle><path d="M364 176 L364 160 L318 160 L318 143" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M318 143L324 153L312 153z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M364 176 L364 160 L318 160 L318 143"/></circle><rect x="57" y="196" width="40" height="26" fill="#3a2226" stroke="#fb8b8b" stroke-width="2"/><path d="M51 196l26-18 26 18z" fill="#fb8b8b"/><path d="M77 176V146" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 5"/><text x="77" y="240" font-size="15" fill="#fb8b8b" text-anchor="middle">só o escritório</text><text x="294" y="240" font-size="15" fill="#34d399" text-anchor="middle">todas as fazendas</text></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "A mesma métrica em dois endereços"
+como = "Painel de código. Em cima, no catálogo do Databricks (formato 1.1); embaixo, no Cube. Conferido em dezembro de 2026."
+alt = "Metric view em YAML com source, fields e measures, e cubo com dimensions e measures, os dois com a fórmula do rendimento"
+svg = '''
+<svg viewBox="0 0 400 523" font-family="system-ui"><rect width="400" height="523" fill="#0f1419"/><rect x="8" y="12" width="384" height="214" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">metric view</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">version: 1.1</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">source: main.gold.colheita</text><text x="20" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">fields:</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: regiao</text><text x="56" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: regiao</text><text x="20" y="167" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">measures:</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: rendimento</text><text x="56" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: SUM(sacas) / SUM(hectares)</text><rect x="8" y="236" width="384" height="277" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 265H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="256" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">model/colheita.yml</text><text x="20" y="286" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cubes:</text><text x="38" y="307" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: colheita</text><text x="56" y="328" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql_table: gold.colheita</text><text x="56" y="349" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dimensions:</text><text x="74" y="370" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: regiao</text><text x="92" y="391" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql: regiao</text><text x="92" y="412" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: string</text><text x="56" y="433" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">measures:</text><text x="74" y="454" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: rendimento</text><text x="92" y="475" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sql: SUM(sacas) / SUM(hectares)</text><text x="92" y="496" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: number</text></svg>
+'''
+
+[[visuais]]
+id = "lugares"
+secao = "linhas"
+titulo = "Cada lugar alcança leitores diferentes"
+como = "Matriz. Leia por linha. O espaço vazio quer dizer que o leitor não alcança a definição. Na transformação, quem lê passa por um serviço que publica as métricas."
+alt = "Matriz de quatro lugares por três leitores: no modelo do BI só o painel lê; transformação, catálogo e serviço à parte alcançam os três"
+spec = '''{"type":"matrix","title":"","represents":"quem lê a definição","width":640,"labelWidth":190,"rows":["Modelo do BI","Transformação","Catálogo","Serviço à parte"],"cols":["Painel","Caderno","Assistente"],"cells":{"Modelo do BI|Painel":"lê","Transformação|Painel":"lê","Transformação|Caderno":"lê","Transformação|Assistente":"lê","Catálogo|Painel":"lê","Catálogo|Caderno":"lê","Catálogo|Assistente":"lê","Serviço à parte|Painel":"lê","Serviço à parte|Caderno":"lê","Serviço à parte|Assistente":"lê"},"values":{"lê":"consumer"},"legend":{"lê":"alcança a definição"}}'''

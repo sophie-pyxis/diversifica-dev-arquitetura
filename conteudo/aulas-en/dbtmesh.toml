@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A large project is divided like a house: each group has an owner, and only some models are open to the other groups."
+imagine = """
+A craft cooperative has a counter and a back room. The counter holds what anyone may take. The back room holds half-finished pieces, patterns and drafts.
+
+If a customer walks into the back room and starts relying on a skein of thread that happened to be there, the team can no longer tidy the room without harming someone. **Public** is the counter. **Private** is the back room.
+"""
+
+[preveja]
+codigo = '''
+models = {
+    "clean_enrolment": {"group": "office", "access": "private", "ref": []},
+    "official_student": {"group": "office", "access": "public", "ref": ["clean_enrolment"]},
+    "report_card": {"group": "marks", "access": "protected", "ref": ["official_student", "clean_enrolment"]},
+}
+for name, model in models.items():
+    for target in model["ref"]:
+        owner = models[target]
+        allowed = owner["access"] != "private" or owner["group"] == model["group"]
+        print(f"{name} -> {target}: {'ok' if allowed else 'refused'}")
+'''
+pergunta = "Three `ref`s are checked. How many are refused: 0, 1 or 2?"
+resposta = "One. The model `report_card`, in the group `marks`, tried to use `clean_enrolment`, which is private to `office`. The model `official_student` used the same target and passed, because it is in the same group."
+
+[rodar]
+intro = "Move forward to the last pass of the loop and look at `owner` and `allowed`. This is a small simulation of the dbt rule: there is no SQL, and only three models."
+
+[[linhas]]
+n = 1
+faz = "Opens the dictionary of models in the project."
+porque = "They are all in the same project. The boundary is still only a written rule."
+[[linhas]]
+n = 2
+faz = "Describes a cleaning model, which is private."
+porque = "It is an internal detail. The office wants to be free to change it without telling anyone."
+[[linhas]]
+n = 3
+faz = "Describes the office's public model."
+porque = "It is the group's promise to the others. That is why changing it takes more care."
+[[linhas]]
+n = 4
+faz = "Describes the report card, with two `ref`s."
+porque = "`protected` is the dbt default: open to the whole project, closed to other projects."
+[[linhas]]
+n = 6
+faz = "Goes through the models."
+porque = "dbt makes this check when it reads the files, before running any SQL."
+[[linhas]]
+n = 7
+faz = "Goes through each one's `ref`s."
+porque = "Each `ref` is a dependency that someone will have to maintain."
+[[linhas]]
+n = 8
+faz = "Finds the record of the requested model."
+porque = "Access is decided by the owner of the target, not by whoever asks."
+[[linhas]]
+n = 9
+faz = "Allows it if the target isn't private, or if the groups match."
+porque = "These are the only two ways in."
+[[linhas]]
+n = 10
+faz = "Shows the decision."
+porque = "Naming both sides helps you talk to the right team."
+
+[arquitetura]
+decisao = "The school stayed with a single project, with groups and new models set to `private`. There are 60 models and two teams, and the check is still quick (numbers invented for the lesson). The price is that all the teams share the same review queue."
+validade = """
+Review it when one team has to wait for the other every week in order to publish, or when reading the project takes longer than the team accepts.
+
+Review it too if some data has to be isolated for security reasons.
+"""
+[[arquitetura.opcoes]]
+nome = "One project with groups and access"
+ganha = "A single place to review, and the boundary is already checked."
+custa = "Everyone shares the same queue and the same dbt version."
+motivo = "Chosen: it solves unwanted dependencies without a paid plan."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Several projects with references between them"
+ganha = "Each team publishes at its own speed."
+custa = "An Enterprise plan and coordination of versions."
+motivo = "Turned down for now: two teams don't justify that cost."
+[[arquitetura.opcoes]]
+nome = "Everything open to everyone"
+ganha = "No rules to learn."
+custa = "Any internal tidying can break another team."
+motivo = "Turned down: it caused the last breakage."
+
+[quebre]
+intro = "Now the check stops everything at the first violation, as dbt does."
+codigo = '''
+models = {
+    "clean_enrolment": {"group": "office", "access": "private"},
+    "report_card": {"group": "marks", "access": "protected"},
+}
+
+def ref(name, target):
+    owner = models[target]
+    if owner["access"] == "private" and owner["group"] != models[name]["group"]:
+        raise PermissionError(f"{target} is private to the group {owner['group']}")
+    return f"school.{target}"
+
+print(ref("report_card", "clean_enrolment"))
+'''
+ler = "Read the last line: it says which model was requested and which group it belongs to. Our code uses `PermissionError`; dbt shows `DbtReferenceError`, with the same information. The error appears before anything is spent on the database."
+conserto = '''
+models = {
+    "clean_enrolment": {"group": "office", "access": "private"},
+    "official_student": {"group": "office", "access": "public"},
+    "report_card": {"group": "marks", "access": "protected"},
+}
+
+def ref(name, target):
+    owner = models[target]
+    if owner["access"] == "private" and owner["group"] != models[name]["group"]:
+        raise PermissionError(f"{target} is private to the group {owner['group']}")
+    return f"school.{target}"
+
+print(ref("report_card", "official_student"))
+'''
+porque = "The fix uses the public model. Changing `private` to `public` would also silence the error, but it would turn a draft into a promise. If the public model lacks a column, ask its owner."
+
+[agora]
+pedido = "The school split its work into two projects: `office` and `marks`. Between projects, only what is `public` gets through. Show the decision for three requests: a public model from another project, a protected one from another project and a protected one from the same project."
+dica = "Compare the project first. If it is the same, `protected` passes. If it is another one, only `public` does."
+solucao = '''
+models = {
+    "official_student": {"project": "office", "access": "public"},
+    "clean_enrolment": {"project": "office", "access": "protected"},
+    "report_card": {"project": "marks", "access": "protected"},
+}
+requests = [("marks", "official_student"), ("marks", "clean_enrolment"), ("marks", "report_card")]
+for project, target in requests:
+    owner = models[target]
+    allowed = owner["access"] == "public" or owner["project"] == project
+    print(f"{project} -> {target}: {'ok' if allowed else 'refused'}")
+'''
+explica = "Several projects connected like this form the pattern dbt calls **Mesh**. Direct references between projects need an Enterprise plan of the dbt platform. Without one, you can install the other project as a package; the block then only applies if the package turns on `restrict-access: true`."
+
+[lembrar]
+resumo = "Give each group an owner, keep the internals private and open only what you promise to maintain."
+[[lembrar.perguntas]]
+p = "Can any analyst already read a `public` model in the database?"
+r = "No. Access in dbt decides who can use `ref`. Read permission is granted in the database or the catalogue."
+[[lembrar.perguntas]]
+p = "What signs call for more than one project?"
+r = "The project has slowed down because of the number of models, the teams work at different speeds, or security requires isolation."
+[[lembrar.perguntas]]
+p = "Why not start with several projects?"
+r = "Because each boundary costs contracts, versions and coordination. Groups inside one project show where the real boundary is."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: model access and groups"
+url = "https://docs.getdbt.com/docs/mesh/govern/model-access"
+apoia = "The three access levels, the `protected` default and the difference between dbt access and database permissions."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: about dbt Mesh"
+url = "https://docs.getdbt.com/docs/mesh/about-mesh"
+apoia = "The signs that a project should be split and the plans that allow references between projects."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Parnas (1972), On the criteria to be used in decomposing systems into modules"
+url = "https://doi.org/10.1145/361598.361623"
+apoia = "Divide a system so that each part hides a decision that may change. DOI 10.1145/361598.361623."
+
+[[visuais]]
+id = "balcao"
+secao = "imagine"
+titulo = "The counter is public; the back room isn't"
+como = "Illustration. The person takes what is on the counter. The red arrow stops at the back-room door."
+alt = "Shop with a counter at the front and a closed back room; the request reaches the counter and is stopped at the door"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="150" y="16" width="234" height="96" rx="8" fill="#2a3139" stroke="#94a3b8" stroke-width="2"/><text x="267" y="42" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">back room</text><g fill="#55657a"><rect x="224" y="58" width="36" height="40" rx="3"/><rect x="270" y="70" width="46" height="28" rx="3"/><circle cx="346" cy="84" r="14"/></g><rect x="156" y="46" width="42" height="66" rx="3" fill="#8a5a35"/><circle cx="190" cy="80" r="3.5" fill="#facc15"/><rect x="150" y="176" width="234" height="18" rx="4" fill="#b98552"/><rect x="160" y="194" width="214" height="42" fill="#7a5432"/><rect x="196" y="140" width="40" height="36" rx="4" fill="#34d399"/><path d="M290 176l10-36h34l10 36z" fill="#6aaeff"/><text x="267" y="221" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">counter: public</text><circle cx="46" cy="146" r="17" fill="#e0a978"/><path d="M20 228v-34a26 26 0 0 1 52 0v34z" fill="#c084fc"/><path d="M80 186 L144 186" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M144 186L134 180L134 192z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M80 186 L144 186"/></circle><path d="M46 122 L46 78 L134 78" fill="none" stroke="#fb8b8b" stroke-width="2.5"/><path d="M134 78L124 72L124 84z" fill="#fb8b8b"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M46 122 L46 78 L134 78"/></circle><path d="M138 66l16 24M154 66l-16 24" stroke="#fb8b8b" stroke-width="4"/></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, group and access are lines of configuration"
+como = "Code panel in YAML. The blocks come in this order: owner, then models. Checked against the dbt 2.0 documentation."
+alt = "YAML file with the group office, its email, one public model and one private model"
+svg = '''
+<svg viewBox="0 0 400 341" font-family="system-ui"><rect width="400" height="341" fill="#0f1419"/><rect x="8" y="12" width="384" height="319" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/office.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">groups:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: office</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">owner:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">email: office@example.com</text><text x="20" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: official_student</text><text x="56" y="188" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">group: office</text><text x="74" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">access: public</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: clean_enrolment</text><text x="56" y="272" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">group: office</text><text x="74" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">access: private</text></svg>
+'''
+
+[[visuais]]
+id = "degraus"
+secao = "lembrar"
+titulo = "The boundary gets stronger and more expensive at each step"
+como = "Staircase. Climb only when the current step starts to hurt."
+alt = "Staircase with three steps: one project, groups with access, several projects"
+spec = '''{"type":"staircase","title":"","represents":"boundaries between teams","width":640,"steps":[{"label":"One project"},{"label":"Groups, access"},{"label":"Many projects"}],"markers":[{"at":1,"label":"the school is here"}]}'''

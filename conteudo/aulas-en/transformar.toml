@@ -1,0 +1,193 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Choosing a transformation tool is a sum with weights agreed before the scores. A small gap is a tie, and the cost of leaving breaks the tie."
+imagine = """
+A delivery cooperative has to choose a vehicle. The bicycle gets down any street, the van carries more, and the refrigerated lorry only pays off on long routes.
+
+If everyone argues for their favourite, the meeting never ends. If the cooperative first says what matters and how much, the conversation changes: from taste to tomorrow's route.
+"""
+
+[preveja]
+codigo = '''
+weights = {"governance": 40, "streaming": 20, "ci_cost": 15, "exit": 25}
+scores = {
+    "dbt": {"governance": 5, "streaming": 2, "ci_cost": 4, "exit": 4},
+    "SQLMesh": {"governance": 3, "streaming": 2, "ci_cost": 5, "exit": 4},
+    "declarative": {"governance": 4, "streaming": 5, "ci_cost": 3, "exit": 2},
+}
+result = {}
+for name, score in scores.items():
+    result[name] = sum(weight * score[criterion] for criterion, weight in weights.items())
+for name, total in sorted(result.items(), key=lambda pair: -pair[1]):
+    print(f"{name}: {total / 5:.0f}%")
+'''
+pergunta = "The weights add up to 100 and the scores go up to 5. Who comes first, and is the gap to second place more or less than 10 points?"
+resposta = "dbt gets 80%, the declarative pipeline 71% and SQLMesh 67%. That is 9 points between first and second. The scores are invented for a fictional company: they don't measure the tools."
+
+[rodar]
+intro = "Watch `result` fill up on each pass. Then ask which score, if it moved by one point, would turn the outcome around."
+
+[[linhas]]
+n = 1
+faz = "Sets the weights, which add up to 100."
+porque = "They are agreed before anyone sees the scores. Otherwise they become an excuse for the favourite."
+[[linhas]]
+n = 2
+faz = "Opens the scores for each tool."
+porque = "Each score should have written evidence: a test, a page, a price."
+[[linhas]]
+n = 3
+faz = "Gives the scores for dbt."
+porque = "It has contracts, versions and groups; continuous streaming isn't its strength."
+[[linhas]]
+n = 4
+faz = "Gives the scores for SQLMesh."
+porque = "It promotes to production by switching references to tables already calculated, without recalculating."
+[[linhas]]
+n = 5
+faz = "Gives the scores for the declarative pipeline."
+porque = "On Databricks, it handles batch and streaming together. The price is depending on the platform's extensions."
+[[linhas]]
+n = 7
+faz = "Creates the dictionary of totals."
+porque = "It starts empty."
+[[linhas]]
+n = 8
+faz = "Goes through the tools."
+porque = "The same sum applies to all of them."
+[[linhas]]
+n = 9
+faz = "Multiplies each score by its weight and adds them up."
+porque = "The highest possible total is 100 × 5 = 500."
+[[linhas]]
+n = 10
+faz = "Goes through the totals from highest to lowest."
+porque = "The minus sign reverses the order."
+[[linhas]]
+n = 11
+faz = "Shows the total as a percentage."
+porque = "Dividing by 5 turns 500 into 100."
+
+[arquitetura]
+decisao = "The cooperative chose dbt in its open distribution for the business models. The work is in batches, eight people already know SQL, and contracts between teams weigh the most. The price is having no good route for continuous streaming and having to set up CI themselves."
+validade = """
+Review it if continuous streaming grows from an isolated case to most of the workloads.
+
+Review it whenever a licence or plan changes. The rules in this lesson were read on 26 December 2026.
+"""
+[[arquitetura.opcoes]]
+nome = "Open dbt (v1 or dbt OSS)"
+ganha = "Contracts, versions and groups, under the Apache 2.0 licence."
+custa = "Scheduling, CI and the catalogue are up to the team."
+motivo = "Chosen: it meets the largest weight, and the SQL comes with you if you leave."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "dbt platform"
+ganha = "CI, scheduling and semantic layer ready to use."
+custa = "A subscription and its own terms; some features need an Enterprise plan."
+motivo = "Turned down for now: the team already has a scheduler and CI."
+[[arquitetura.opcoes]]
+nome = "SQLMesh"
+ganha = "Promotes without recalculating and shows the impact first."
+custa = "The team doesn't know it, and its approach to contracts is different."
+motivo = "Turned down: the cost of CI is still low. It would be the first to revisit."
+[[arquitetura.opcoes]]
+nome = "Declarative pipeline"
+ganha = "Batch and streaming together, with quality rules along the way."
+custa = "Ties you more closely to the platform it runs on."
+motivo = "Turned down: there is almost no continuous streaming today."
+
+[quebre]
+intro = "**The wrong decision.** The meeting was over, and someone adjusted the weights after seeing the scores, so that the result would \"make sense\"."
+codigo = '''
+scores = {"dbt": (5, 2, 4, 4), "declarative": (4, 5, 3, 2)}
+weights = (25, 45, 15, 15)
+for name, score in scores.items():
+    print(name, sum(p * n for p, n in zip(weights, score)) / 5)
+'''
+ler = "The program runs, and the winner has changed: 67 against 80. No tool improved overnight. The weight for streaming went from 20 to 45, though the work hadn't changed."
+conserto = '''
+scores = {"dbt": (5, 2, 4, 4), "declarative": (4, 5, 3, 2)}
+weights = (40, 20, 15, 25)
+weights_on = "2026-11-03"
+scores_on = "2026-11-10"
+assert weights_on < scores_on, "the weights came after the scores"
+for name, score in scores.items():
+    print(name, sum(p * n for p, n in zip(weights, score)) / 5)
+'''
+porque = "Record the date of the weights and the date of the scores. If the work really has changed, redo the weights with a written reason and score again."
+
+[agora]
+pedido = "Test how firm the decision is. For each criterion, take one point off the score for dbt and see whether it stays ahead of the declarative option, which has 71%."
+dica = "One point in a criterion is worth the weight divided by 5."
+solucao = '''
+weights = {"governance": 40, "streaming": 20, "ci_cost": 15, "exit": 25}
+for criterion, weight in weights.items():
+    new_total = 80 - weight / 5
+    print(f"{criterion}: {new_total:.0f}%", "stays ahead" if new_total > 71 else "loses")
+'''
+explica = "No single point changes the result, but two mistakes together can: 8 and 5 add up to 13, more than the 9-point gap. That is why the largest weight deserves a real trial, with one of your own models in both tools."
+
+[lembrar]
+resumo = "Weights before scores, evidence for every score and an exit plan before you sign."
+[[lembrar.perguntas]]
+p = "Does saying \"it's open source\" settle the question of the dbt licence?"
+r = "No. As of December 2026, dbt v1 and dbt OSS are under Apache 2.0. dbt v2 is free but proprietary, and the dbt platform has its own terms."
+[[lembrar.perguntas]]
+p = "Can you use two tools?"
+r = "You can: for example, declarative for continuous intake and dbt for business models. You gain fit and pay with two ways to test, publish and hire."
+[[lembrar.perguntas]]
+p = "What does SQLMesh do differently when publishing?"
+r = "It calculates the new version in a separate environment and promotes it by switching the reference, without repeating the work."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: licensing"
+url = "https://docs.getdbt.com/docs/dbt-licensing"
+apoia = "What is Apache 2.0, what is proprietary and what is a hosted product."
+
+[[fontes]]
+tipo = "oficial"
+texto = "SQLMesh: overview"
+url = "https://sqlmesh.readthedocs.io/en/stable/concepts/overview/"
+apoia = "Plans, virtual environments, tests and audits."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: declarative pipelines"
+url = "https://docs.databricks.com/aws/en/ldp/"
+apoia = "Batch and streaming in SQL and Python, on Apache Spark Declarative Pipelines."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Vassiliadis (2009), A survey of extract–transform–load technology"
+url = "https://doi.org/10.4018/jdwm.2009070101"
+apoia = "A review of the problems at each stage of ETL, which remain when the tool changes. That last part is this lesson's reading. DOI 10.4018/jdwm.2009070101."
+
+[[visuais]]
+id = "total"
+secao = "linhas"
+titulo = "dbt comes first, by a small margin"
+como = "Bars. The height is the total as a percentage, with scores invented for the lesson."
+alt = "Bars: dbt 80, declarative 71, SQLMesh 67"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"total as a percentage","x":["dbt","Declarative","SQLMesh"],"series":[{"name":"Total","values":[80,71,67]}]}'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "The same SELECT, three wrappers"
+como = "Code panel. The business rule is the same; what goes around it changes. Checked against the dbt 2.0, SQLMesh and Databricks documentation in December 2026."
+alt = "The same total model written in dbt with ref, in SQLMesh with a MODEL block and in declarative SQL with MATERIALIZED VIEW"
+svg = '''
+<svg viewBox="0 0 400 390" font-family="system-ui"><rect width="400" height="390" fill="#0f1419"/><rect x="8" y="12" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dbt</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(materialized='table') }}</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select sum(weight) as total</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('delivery') }}</text><rect x="8" y="131" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 160H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="151" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">SQLMesh</text><text x="20" y="181" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">MODEL (name route.total, kind FULL);</text><text x="20" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT sum(weight) AS total</text><text x="20" y="223" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM route.delivery</text><rect x="8" y="250" width="384" height="130" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 279H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="270" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">Declarative (Databricks)</text><text x="20" y="300" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE OR REFRESH MATERIALIZED VIEW</text><text x="38" y="321" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">total AS</text><text x="20" y="342" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT sum(weight) AS total</text><text x="20" y="363" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM delivery</text></svg>
+'''
+
+[[visuais]]
+id = "rota"
+secao = "imagine"
+titulo = "The route chooses the vehicle"
+como = "Illustration. Each vehicle suits a kind of road."
+alt = "Bicycle on a narrow street, van on an avenue and lorry on a motorway"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M10 66H390" stroke="#55657a" stroke-width="8"/><path d="M10 66H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><path d="M10 134H390" stroke="#55657a" stroke-width="14"/><path d="M10 134H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><path d="M10 204H390" stroke="#55657a" stroke-width="20"/><path d="M10 204H390" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;70 0;0 0" dur="9s" repeatCount="indefinite"/><circle cx="40" cy="48" r="13" fill="none" stroke="#34d399" stroke-width="4"/><circle cx="80" cy="48" r="13" fill="none" stroke="#34d399" stroke-width="4"/><path d="M40 48l14-22h18l8 22M54 26l8 22h-22M72 26l4-8h8" fill="none" stroke="#34d399" stroke-width="4"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;55 0;0 0" dur="7s" repeatCount="indefinite"/><path d="M26 88h64l18 18v20H26z" fill="#6aaeff"/><path d="M84 94h8l10 12H84z" fill="#10202a"/><circle cx="46" cy="126" r="8" fill="#e6edf3"/><circle cx="92" cy="126" r="8" fill="#e6edf3"/></g><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="8s" repeatCount="indefinite"/><rect x="20" y="152" width="92" height="40" fill="#c084fc"/><path d="M116 164h22l10 14v14h-32z" fill="#f472b6"/><circle cx="42" cy="194" r="8" fill="#e6edf3"/><circle cx="92" cy="194" r="8" fill="#e6edf3"/><circle cx="132" cy="194" r="8" fill="#e6edf3"/></g><text x="384" y="44" font-size="16" fill="#e6edf3" text-anchor="end">narrow street</text><text x="384" y="112" font-size="16" fill="#e6edf3" text-anchor="end">avenue</text><text x="384" y="180" font-size="16" fill="#e6edf3" text-anchor="end">long motorway</text></svg>
+'''

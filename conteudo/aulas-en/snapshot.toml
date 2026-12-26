@@ -1,0 +1,182 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A snapshot compares the source with the last photo it kept. When something has changed, it closes the old row and opens a new one."
+imagine = """
+A school noticeboard is wiped and rewritten every week. Nobody knows what was on it in March. Someone on the staff starts taking a photo of the board every day at 8 am, and keeps the photo only when something has changed.
+
+With the photos, you can go back to any day. But a notice that went up at 10 am and came down at 3 pm was never photographed. A snapshot has the same strength and the same limit.
+"""
+
+[preveja]
+codigo = '''
+history = []
+
+def photo(source):
+    for id_, plan, start in source:
+        open_row = [h for h in history if h["id"] == id_ and h["end"] is None]
+        if open_row and open_row[0]["start"] == start:
+            continue
+        if open_row:
+            open_row[0]["end"] = start
+        history.append({"id": id_, "plan": plan, "start": start, "end": None})
+
+photo([(7, "monthly", 1)])
+photo([(7, "yearly", 10)])
+photo([(7, "yearly", 10)])
+for h in history:
+    print(h)
+'''
+pergunta = "Three photos were taken of the same person. How many rows does the history keep: 1, 2 or 3?"
+resposta = "Two. The third photo was the same as the second, so nothing was written. The first row was closed on day 10, and the second is still open, with an empty `end`."
+
+[rodar]
+intro = "Look at `history` after each call to `photo`. This is a simulation in plain Python. dbt does the same thing with SQL in the database, and the numbers are invented."
+
+[[linhas]]
+n = 1
+faz = "Starts with an empty history."
+porque = "It only grows. It is the only copy of a past that the source has already erased."
+[[linhas]]
+n = 3
+faz = "Defines one photo of the source."
+porque = "The function sees only the state at the moment it runs."
+[[linhas]]
+n = 4
+faz = "Goes through the source rows."
+porque = "Each row carries the `id`, the value and the date of the last change."
+[[linhas]]
+n = 5
+faz = "Looks for this person's open row."
+porque = "Open means it has no end date: it is the version that is valid now."
+[[linhas]]
+n = 6
+faz = "Compares the change date."
+porque = "This is the dbt `timestamp` strategy. The other one, `check`, compares the column values."
+[[linhas]]
+n = 7
+faz = "Skips when nothing has changed."
+porque = "That is why running it twice doesn't duplicate the history."
+[[linhas]]
+n = 8
+faz = "Checks whether there was an earlier version."
+porque = "A new person has nothing to close."
+[[linhas]]
+n = 9
+faz = "Closes the old version on the date of the change."
+porque = "The end of one is the start of the next. There is no gap between them."
+[[linhas]]
+n = 10
+faz = "Writes the new version, still open."
+porque = "In dbt, the columns are called `dbt_valid_from` and `dbt_valid_to`."
+[[linhas]]
+n = 12
+faz = "First photo: monthly plan since day 1."
+porque = "It creates the first row."
+[[linhas]]
+n = 13
+faz = "Second photo: the plan became yearly on day 10."
+porque = "The source has already forgotten the monthly plan. The history hasn't."
+[[linhas]]
+n = 14
+faz = "Third photo, the same as the second."
+porque = "It shows that repeating is safe."
+[[linhas]]
+n = 15
+faz = "Goes through the history."
+porque = "The order is the order of arrival."
+[[linhas]]
+n = 16
+faz = "Shows each version."
+porque = "This shape is the type 2 dimension you saw in SCD."
+
+[quebre]
+intro = "A common question: which plan was valid on day 15? Someone compared the day with the start and end of each row."
+codigo = '''
+history = [
+    {"plan": "monthly", "start": 1, "end": 10},
+    {"plan": "yearly", "start": 10, "end": None},
+]
+day = 15
+for h in history:
+    if h["start"] <= day < h["end"]:
+        print(f"Day {day}: {h['plan']}")
+'''
+ler = "The message says that `<` can't compare a number with `NoneType`. The open row has no end. In SQL it would be worse: comparing with `NULL` raises no error, it only hides the current version from the result."
+conserto = '''
+history = [
+    {"plan": "monthly", "start": 1, "end": 10},
+    {"plan": "yearly", "start": 10, "end": None},
+]
+day = 15
+for h in history:
+    if h["start"] <= day and (h["end"] is None or day < h["end"]):
+        print(f"Day {day}: {h['plan']}")
+'''
+porque = "Handle the open row before comparing. In dbt, the `dbt_valid_to_current` option replaces the empty value with a distant date, such as 9999-12-31, and the comparison works again without a special case."
+
+[agora]
+pedido = "The plan changed on day 3 and again on day 5. The photos are taken on days 1 and 7. Show which plans the history kept and which one was lost."
+dica = "For each photo day, the plan seen is the last change dated on or before that day."
+solucao = '''
+changes = [(1, "monthly"), (3, "quarterly"), (5, "yearly")]
+kept = []
+for day in [1, 7]:
+    seen = [plan for start, plan in changes if start <= day]
+    kept.append(seen[-1])
+lost = [plan for start, plan in changes if plan not in kept]
+print("Kept:", kept)
+print("Lost:", lost)
+'''
+explica = "The quarterly plan came and went between two photos. Taking photos more often reduces the loss, but doesn't remove it. If every change matters, use CDC, which reads the database log."
+
+[lembrar]
+resumo = "The source forgets; the snapshot keeps one version per photo, with a start and an end."
+[[lembrar.perguntas]]
+p = "Can you rebuild a deleted snapshot?"
+r = "No. The source no longer has the past. That is why it lives in a separate schema, with restricted permissions, and dbt ignores `--full-refresh` for it."
+[[lembrar.perguntas]]
+p = "What if the row is deleted in the source?"
+r = "By default dbt does nothing, and the row seems to be valid for ever. The `hard_deletes` option lets you close the row or record the deletion."
+[[lembrar.perguntas]]
+p = "When should you use `check` instead of `timestamp`?"
+r = "When the source has no reliable change date. You list the columns dbt should compare."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: snapshots"
+url = "https://docs.getdbt.com/docs/build/snapshots"
+apoia = "The `timestamp` and `check` strategies, `hard_deletes`, the loss of changes between runs and good practices."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Faisal and Sarwar (2014), Handling slowly changing dimensions in data warehouses"
+url = "https://doi.org/10.1016/j.jss.2014.03.072"
+apoia = "A peer-reviewed article on the same problem: dimensions that change over time in a data warehouse. DOI 10.1016/j.jss.2014.03.072."
+
+[[visuais]]
+id = "mural"
+secao = "imagine"
+titulo = "The notice that lived between two photos was never kept"
+como = "Illustration. Read from left to right, along time. The cameras are the photos; the red notice fell in between."
+alt = "Timeline with two cameras, at 8 am on two days, and three notices: the middle one, between the photos, is dashed"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><path d="M20 176H384" stroke="#a9b7c6" stroke-width="3"/><path d="M388 176l-12-6v12z" fill="#a9b7c6"/><rect x="24" y="30" width="92" height="76" rx="4" fill="#f3ead2" stroke="#34d399" stroke-width="3" /><circle cx="70" cy="30" r="6" fill="#fb8b8b"/><text x="70" y="66" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Theatre</text><text x="70" y="90" font-size="15" fill="#1d2630" text-anchor="middle">8 am</text><rect x="154" y="30" width="92" height="76" rx="4" fill="#3a2226" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="6 5"/><circle cx="200" cy="30" r="6" fill="#fb8b8b"/><text x="200" y="66" font-size="16" fill="#fb8b8b" text-anchor="middle" font-weight="700">Fair</text><text x="200" y="90" font-size="15" fill="#fb8b8b" text-anchor="middle">10 to 3 pm</text><rect x="284" y="30" width="92" height="76" rx="4" fill="#f3ead2" stroke="#34d399" stroke-width="3" /><circle cx="330" cy="30" r="6" fill="#fb8b8b"/><text x="330" y="66" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">Exam</text><text x="330" y="90" font-size="15" fill="#1d2630" text-anchor="middle">8 am</text><g><rect x="46" y="130" width="48" height="32" rx="5" fill="#55657a"/><rect x="61" y="123" width="18" height="9" fill="#55657a"/><circle cx="70" cy="146" r="11" fill="#16273d" stroke="#e6edf3" stroke-width="3"/><circle cx="70" cy="176" r="6" fill="#facc15"/></g><g><rect x="306" y="130" width="48" height="32" rx="5" fill="#55657a"/><rect x="321" y="123" width="18" height="9" fill="#55657a"/><circle cx="330" cy="146" r="11" fill="#16273d" stroke="#e6edf3" stroke-width="3"/><circle cx="330" cy="176" r="6" fill="#facc15"/></g><text x="70" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">Monday's photo</text><text x="330" y="206" font-size="15" fill="#a9b7c6" text-anchor="middle">Tuesday's photo</text><text x="200" y="206" font-size="15" fill="#fb8b8b" text-anchor="middle">no photo</text></svg>
+'''
+
+[[visuais]]
+id = "vida"
+secao = "linhas"
+titulo = "Each version starts open and closes when the next one arrives"
+como = "States. Start at the light dot and follow the arrows."
+alt = "States of a row: open; stays open if the photo is the same; closed when the value changes"
+spec = '''{"type":"state","title":"","represents":"the life of a version","states":[{"id":"a","label":"Open","col":0,"row":0,"initial":true},{"id":"f","label":"Closed","col":1,"row":0,"final":true},{"id":"n","label":"New version","col":1,"row":1}],"transitions":[{"from":"a","to":"f","label":"changed"},{"from":"f","to":"n","label":"opens"}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, the snapshot is a block of YAML"
+como = "Code panel. `updated_at` is the column compared at each photo. Checked against the dbt 2.0 documentation."
+alt = "Snapshot YAML file with relation, unique key, timestamp strategy, change column and hard_deletes"
+svg = '''
+<svg viewBox="0 0 400 257" font-family="system-ui"><rect width="400" height="257" fill="#0f1419"/><rect x="8" y="12" width="384" height="235" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">snapshots/member_history.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">snapshots:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: member_history</text><text x="56" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">relation: ref('stg_member')</text><text x="56" y="125" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">config:</text><text x="74" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">schema: snapshots</text><text x="74" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">unique_key: id</text><text x="74" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">strategy: timestamp</text><text x="74" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">updated_at: changed_at</text><text x="74" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">hard_deletes: new_record</text></svg>
+'''

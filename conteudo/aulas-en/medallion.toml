@@ -1,0 +1,181 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Each layer makes a different promise. Bronze keeps what arrived, silver keeps what was checked, and gold keeps what is ready for a question."
+imagine = """
+In a restaurant kitchen, the delivery crates sit in the pantry as they came, with the invoice. On the worktop, the vegetables are washed, the spoiled ones are set aside and everything is cut the same way. At the counter, out comes the dish someone ordered.
+
+If the sauce goes wrong, nobody rings the farm: you go back to the worktop or the pantry and make it again.
+"""
+preparo = '''
+CREATE TABLE bronze (id TEXT, shop TEXT, amount TEXT, received_at TEXT);
+INSERT INTO bronze VALUES
+  ('1', ' centre ', '30', '2026-03-02 08:00'),
+  ('1', ' centre ', '30', '2026-03-02 08:05'),
+  ('2', 'North', '45', '2026-03-02 08:00'),
+  ('3', 'north', 'ten', '2026-03-02 08:00'),
+  ('4', 'Centre', '20', '2026-03-02 08:00');
+'''
+
+[preveja]
+intro = "Bronze has five rows, all as text. Sale 1 arrived twice, and sale 3 came with its amount in words."
+codigo = '''
+CREATE TABLE silver AS
+SELECT DISTINCT CAST(id AS INTEGER) AS id,
+       lower(trim(shop)) AS shop,
+       CAST(amount AS INTEGER) AS amount
+FROM bronze
+WHERE TRY_CAST(amount AS INTEGER) IS NOT NULL;
+CREATE TABLE gold AS
+SELECT shop, sum(amount) AS total FROM silver GROUP BY shop;
+SELECT * FROM gold ORDER BY shop;
+'''
+pergunta = "What is the total for the centre shop: 80, 50 or 20?"
+resposta = "50. Sale 1 went in once, with 30, and sale 4 adds 20. It could be counted once only because silver removed the repeat and always wrote the shop in the same way."
+
+[rodar]
+intro = "Look at the row count of each table: bronze 5, silver 3, gold 2. Bronze does not change."
+
+[[linhas]]
+n = 1
+faz = "Creates the table for the checked layer."
+porque = "It comes from bronze and can be rebuilt at any time."
+[[linhas]]
+n = 2
+faz = "Removes repeated rows and turns `id` into a number."
+porque = "Repeats and text in place of numbers are common in data that arrives."
+[[linhas]]
+n = 3
+faz = "Removes spaces and puts the shop in lower case."
+porque = "Without this, ` centre ` and `Centre` would be two shops."
+[[linhas]]
+n = 4
+faz = "Turns the amount into a number."
+porque = "You can only add up after the conversion."
+[[linhas]]
+n = 5
+faz = "Reads from bronze."
+porque = "Bronze is only read. It holds the evidence of what arrived."
+[[linhas]]
+n = 6
+faz = "Keeps only the amounts that turn into a number."
+porque = "`TRY_CAST` returns `NULL` instead of stopping. Sale 3 is left out, and someone needs to know that."
+[[linhas]]
+n = 7
+faz = "Creates the table that is ready to use."
+porque = "Each gold table answers a clear need."
+[[linhas]]
+n = 8
+faz = "Adds up by shop, from silver."
+porque = "Reading from silver makes every gold table use the same clean-up."
+[[linhas]]
+n = 9
+faz = "Shows the result in order."
+porque = "It is what the dashboard would read."
+
+[arquitetura]
+decisao = "Write down the promise of each layer before creating tables: what goes in, what is checked, who may read it and how long it stays. The three layers are a recommended pattern, not an obligation."
+validade = "Review it if a layer only copies the previous one. A layer that adds no guarantee adds cost and delay."
+[[arquitetura.opcoes]]
+nome = "Three layers"
+ganha = "Everything can be rebuilt from the raw data, and you know what each table guarantees."
+custa = "More storage, more steps and more delay."
+motivo = "Chosen: five different sources and eight dashboards read the same data."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Two layers, raw and ready"
+ganha = "Fewer parts for a small team."
+custa = "The clean-up is repeated in each ready table."
+motivo = "Turned down here, but good for one source and one dashboard."
+[[arquitetura.opcoes]]
+nome = "Dashboard straight on bronze"
+ganha = "Delivered the same day."
+custa = "Each dashboard cleans in its own way, and the numbers diverge."
+motivo = "Turned down: the repeat would become an extra sale."
+
+[quebre]
+intro = "In a hurry, someone built gold straight from bronze."
+codigo = '''
+SELECT shop, sum(TRY_CAST(amount AS INTEGER)) AS total
+FROM bronze
+GROUP BY shop
+ORDER BY shop;
+'''
+ler = """
+No error, and four shops where there are two. The centre appears with 60 on one row, because of the repeat, and with 20 on another.
+
+The shop `north` shows `NULL`: its only amount did not turn into a number. A dashboard would hide that as a blank space.
+"""
+conserto = '''
+WITH silver AS (
+  SELECT DISTINCT CAST(id AS INTEGER) AS id, lower(trim(shop)) AS shop, CAST(amount AS INTEGER) AS amount
+  FROM bronze
+  WHERE TRY_CAST(amount AS INTEGER) IS NOT NULL
+)
+SELECT shop, sum(amount) AS total FROM silver GROUP BY shop ORDER BY shop;
+'''
+porque = "The clean-up lives in one place, silver. If the rule changes, it changes once, and all the ready tables follow."
+
+[agora]
+pedido = "Prove that no row vanished without an explanation. Count the bronze rows, the accepted ones, the repeated ones and the rejected ones, and check whether the sum closes."
+dica = "Rejected means it does not turn into a number. Repeated means the valid rows left over after counting the different `id` values. Create silver and count the accepted rows there."
+solucao = '''
+CREATE TABLE silver AS
+SELECT DISTINCT id, lower(trim(shop)) AS shop, CAST(amount AS INTEGER) AS amount
+FROM bronze WHERE TRY_CAST(amount AS INTEGER) IS NOT NULL;
+WITH counts AS (
+  SELECT count(*) AS bronze,
+         (SELECT count(*) FROM silver) AS accepted,
+         count(TRY_CAST(amount AS INTEGER))
+           - count(DISTINCT id) FILTER (WHERE TRY_CAST(amount AS INTEGER) IS NOT NULL) AS repeated,
+         count(*) FILTER (WHERE TRY_CAST(amount AS INTEGER) IS NULL) AS rejected
+  FROM bronze
+)
+SELECT *, bronze = accepted + repeated + rejected AS closes FROM counts;
+'''
+explica = "It is 5 = 3 + 1 + 1. The accepted rows are counted in the silver table, already written; the repeated and rejected ones, in bronze. That is why the sum can fail, and that is when it helps: if a row is missing, stop and look before you publish."
+
+[lembrar]
+resumo = "Bronze proves, silver checks, gold answers."
+[[lembrar.perguntas]]
+p = "Why not fix the error directly in bronze?"
+r = "It is the evidence of what arrived. If it is changed, you lose the chance to rebuild silver and to show what the source sent."
+[[lembrar.perguntas]]
+p = "Does medallion say whether silver should be a star, 3NF or a vault?"
+r = "No. It organises quality in stages. The model in each layer is another decision."
+[[lembrar.perguntas]]
+p = "Bronze keeps personal data as it arrived. What does that require?"
+r = "Restricted access, a retention period and a way to answer deletion requests. \"Keep everything\" does not work as a rule."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: medallion architecture"
+url = "https://docs.databricks.com/aws/en/lakehouse/medallion"
+apoia = "What each layer contains, and the note that the pattern is recommended, not required."
+[[fontes]]
+tipo = "oficial"
+texto = "Microsoft Fabric: medallion in the lakehouse"
+url = "https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture"
+apoia = "The same pattern from another vendor."
+[[fontes]]
+tipo = "cientifica"
+texto = "Hai and others (2023), Data Lakes: A Survey of Functions and Systems"
+url = "https://doi.org/10.1109/tkde.2023.3270101"
+apoia = "Data lakes keep raw data in its original format and need their own functions for organising it. DOI 10.1109/tkde.2023.3270101."
+
+[[visuais]]
+id = "cozinha"
+secao = "imagine"
+titulo = "Pantry, worktop and counter have different rules"
+como = "Illustration. Read from top to bottom: the crate as it came, the checked vegetables and the finished dish."
+alt = "Three shelves: a crate with its invoice, a board with cut vegetables and one set aside, and a served dish"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><g stroke="#475569" stroke-width="5"><path d="M16 92h368M16 180h368M16 268h368"/></g><g><rect x="30" y="34" width="104" height="54" fill="#a3703f"/><path d="M30 52h104M30 70h104M58 34v54M106 34v54" stroke="#6b4423" stroke-width="3"/><circle cx="52" cy="30" r="11" fill="#fb8b8b"/><circle cx="78" cy="28" r="11" fill="#34d399"/><circle cx="106" cy="30" r="11" fill="#facc15"/><rect x="122" y="40" width="30" height="38" fill="#f3ead2" transform="rotate(8 137 59)"/><path d="M128 52h18M127 60h18M126 68h12" stroke="#1d2630" stroke-width="2"/></g><g><rect x="30" y="156" width="124" height="18" rx="5" fill="#c08a52"/><g fill="#34d399"><circle cx="46" cy="146" r="9"/><circle cx="66" cy="146" r="9"/><circle cx="86" cy="146" r="9"/></g><g fill="#facc15"><circle cx="106" cy="146" r="9"/></g><circle cx="138" cy="146" r="10" fill="#4b3a3a" stroke="#fb8b8b" stroke-width="3"/><path d="M131 139l14 14" stroke="#fb8b8b" stroke-width="3"/></g><g><ellipse cx="90" cy="252" rx="64" ry="12" fill="#e6edf3"/><path d="M50 248q40-44 80 0z" fill="#fb8b8b"/><circle cx="76" cy="234" r="6" fill="#34d399"/><circle cx="98" cy="230" r="6" fill="#facc15"/></g><path class="move" d="M78 214q-8-8 0-16M100 212q-8-8 0-16" stroke="#a9b7c6" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="0 4;0 -4;0 4" dur="3s" repeatCount="indefinite"/></path><g font-size="18" font-weight="700"><text x="190" y="50" fill="#f0a868">Bronze</text><text x="190" y="138" fill="#cbd5e1">Silver</text><text x="190" y="226" fill="#facc15">Gold</text></g><g font-size="15" fill="#e6edf3"><text x="190" y="74">as it arrived</text><text x="190" y="162">checked and uniform</text><text x="190" y="250">ready to serve</text></g></svg>
+'''
+[[visuais]]
+id = "conta"
+secao = "agora"
+titulo = "Five rows go in and all five are accounted for"
+como = "Waterfall. Start with the bronze bar. Each drop has a reason, and what is left is silver."
+alt = "Five rows in bronze, minus one repeat, minus one rejected, result in three in silver"
+spec = '''{"type":"waterfall","title":"","represents":"row reconciliation","steps":[{"label":"Bronze","value":5,"total":true},{"label":"Repeat","value":-1},{"label":"Rejected","value":-1},{"label":"Silver","value":3,"total":true}]}'''

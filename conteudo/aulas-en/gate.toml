@@ -1,0 +1,182 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "When a rule fails, there are three responses: block the load, set the bad rows aside, or only warn. Choose by the consequence of the error reaching the users."
+imagine = """
+At the gate of a festival, a crumpled ticket gets through, with a smile. A ticket that will not scan goes to a side table, where someone sorts it out calmly, and the queue moves on. If the system shows that the venue is over capacity, the gate closes for everyone.
+
+Closing the gate over a crumpled ticket would be an overreaction. Letting the crowd exceed the limit would be a danger.
+"""
+
+[preveja]
+intro = "A load of 10,000 payments. Each rule has a failure limit and a response for when it stays below it. The limits are made up for the lesson."
+codigo = '''
+TOTAL = 10_000
+rules = {
+    "sum does not match the ledger": (0.00, "block"),
+    "payment without contract": (0.01, "quarantine"),
+    "unknown channel": (0.05, "warn"),
+}
+failures = {"sum does not match the ledger": 0, "payment without contract": 60, "unknown channel": 300}
+
+for rule, (limit, response) in rules.items():
+    rate = failures[rule] / TOTAL
+    if rate > limit:
+        response = "block"
+    print(f"{rule}: {rate:.1%} -> {response if rate else 'continue'}")
+'''
+pergunta = "There are 300 rows with an unknown channel and only 60 without a contract. Which of the two failures gets the stronger response?"
+resposta = "The one with 60. A payment without a contract is no use to anyone, so the rows go into quarantine. An unknown channel may be a new, legitimate one: warn and continue. The quantity alone does not decide."
+
+[rodar]
+intro = "Follow `rate`, `limit` and `response` on each turn."
+
+[[linhas]]
+n = 1
+faz = "Stores the size of the load."
+porque = "Without the total, \"60 failures\" means nothing."
+[[linhas]]
+n = 2
+faz = "Creates the table of rules."
+porque = "The responses are agreed beforehand, calmly, and not during the incident."
+[[linhas]]
+n = 3
+faz = "The match with the accounts tolerates no failure."
+porque = "The ledger is the official record of the accounts. If it does not match, something is wrong with the whole load."
+[[linhas]]
+n = 4
+faz = "A payment without a contract tolerates up to 1%."
+porque = "A few isolated rows can wait on the side."
+[[linhas]]
+n = 5
+faz = "An unknown channel tolerates up to 5%."
+porque = "The data is still useful without the channel."
+[[linhas]]
+n = 7
+faz = "Stores how many rows failed each rule."
+porque = "In production, it would come from queries."
+[[linhas]]
+n = 9
+faz = "Goes through each rule."
+porque = "The limit and the response go together."
+[[linhas]]
+n = 10
+faz = "Works out the failure rate."
+porque = "The rate lets you compare large and small days."
+[[linhas]]
+n = 11
+faz = "Checks whether it is over the limit."
+porque = "Too many failures change the nature of the problem: it is no longer bad rows but a bad source."
+[[linhas]]
+n = 12
+faz = "Switches the response to a block."
+porque = "Nothing moves forward, and the users keep the last good load."
+[[linhas]]
+n = 13
+faz = "Shows the decision."
+porque = "Record the rate with it, so that you can explain it later."
+
+[arquitetura]
+decisao = "For each rule, answer: what happens if the error reaches the users? Can it be undone? How many rows are there? Block what invalidates the whole set, quarantine what is bad row by row, and warn about what is tolerable."
+validade = "Review it when a rule often blocks good loads, when the quarantine only grows, or when the use of the data changes."
+[[arquitetura.opcoes]]
+nome = "A response for each rule"
+ganha = "Everything stops only when stopping is worth it."
+custa = "Limits have to be chosen and the quarantine looked after."
+motivo = "Chosen: the same payments feed the accounts and a trend dashboard."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Always block"
+ganha = "No known error gets through."
+custa = "One bad row delays everyone, and people start switching rules off."
+motivo = "Turned down: 0.6% of stray rows does not justify a day without data."
+[[arquitetura.opcoes]]
+nome = "Only warn"
+ganha = "The data is never late."
+custa = "The error reaches the accounts, and the warning becomes noise."
+motivo = "Turned down: undoing a wrong closing of the books is expensive."
+
+[quebre]
+intro = "Someone decided to \"set aside\" the bad rows by filtering. They vanished from the table and from everywhere else."
+codigo = '''
+payments = [{"id": 1, "contract": "C1", "amount": 50}, {"id": 2, "contract": None, "amount": 900},
+            {"id": 3, "contract": "C2", "amount": 70}]
+good = [p for p in payments if p["contract"]]
+print("published:", len(good), "| total:", sum(p["amount"] for p in good))
+'''
+ler = """
+Two published, total 120. It looks tidy. The payment of 900, the largest of the day, left without a trace.
+
+Filtering in silence is not quarantine. It is loss.
+"""
+conserto = '''
+payments = [{"id": 1, "contract": "C1", "amount": 50}, {"id": 2, "contract": None, "amount": 900},
+            {"id": 3, "contract": "C2", "amount": 70}]
+good = [p for p in payments if p["contract"]]
+quarantine = [p | {"reason": "no contract"} for p in payments if not p["contract"]]
+print("published:", len(good), "| total:", sum(p["amount"] for p in good))
+print("in quarantine:", quarantine)
+print("the count closes:", len(good) + len(quarantine) == len(payments))
+'''
+porque = "Quarantine keeps the row and the reason, and has someone to empty it. And the users need to know that something is missing: publish the count alongside."
+
+[agora]
+pedido = "Blocking has a cost too. Publishing an error costs 500,000; serving yesterday's data costs 20,000. From what chance of the alert being true is it worth blocking? Compare three rules that are right 1%, 10% and 60% of the time."
+dica = "Publishing costs, on average, the chance times 500,000. Block when that is more than 20,000."
+solucao = '''
+cost_of_error, cost_of_delay = 500_000, 20_000
+print(f"block above {cost_of_delay / cost_of_error:.0%}")
+for rule, right in {"unusual amount": 0.01, "drop in volume": 0.10, "sum does not match": 0.60}.items():
+    loss = right * cost_of_error
+    print(f"{rule}: publishing costs {loss:.0f} on average ->", "block" if loss > cost_of_delay else "warn")
+'''
+explica = "The turning point is 4%. At the end of the month, the delay costs more and the turning point rises. The sum uses averages: if a single error can cause damage that cannot be undone, it is not enough to decide."
+
+[lembrar]
+resumo = "The consequence of the error chooses the response."
+[[lembrar.perguntas]]
+p = "What does a quarantine need so that it does not become a forgotten storeroom?"
+r = "The reason for each row, someone in charge, a deadline and a measure of the oldest item."
+[[lembrar.perguntas]]
+p = "You have written a new rule. Which response should it start with?"
+r = "Usually a warning. Measure how often it is right, and then tighten it. A rule that protects a key or the accounts is an exception."
+[[lembrar.perguntas]]
+p = "Does blocking mean the users are left without data?"
+r = "It does not have to. Keep the last approved load available and show its date."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: data quality expectations"
+url = "https://docs.databricks.com/aws/en/ldp/expectations"
+apoia = "Three responses to an invalid record: keep with a warning, drop or fail."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: expectation patterns"
+url = "https://docs.databricks.com/aws/en/ldp/expectation-patterns"
+apoia = "The quarantine pattern, which separates valid and invalid records."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: the build command"
+url = "https://docs.getdbt.com/reference/commands/build"
+apoia = "A failing test causes the following models to be skipped, depending on severity."
+[[fontes]]
+tipo = "cientifica"
+texto = "Schelter and others (2018), Automating large-scale data quality verification"
+url = "https://doi.org/10.14778/3229863.3229867"
+apoia = "Rules declared over the data and verified at scale, like unit tests. DOI 10.14778/3229863.3229867."
+
+[[visuais]]
+id = "portao"
+secao = "imagine"
+titulo = "The same gate, three responses"
+como = "Illustration. At the top, the crumpled ticket goes through. In the middle, the one that will not scan goes to the table. At the bottom, overcrowding closes the gate."
+alt = "Three strips: crumpled ticket and open gate, unreadable ticket and a table, crowd and closed gate"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><path d="M0 90h400M0 180h400" stroke="#334155" stroke-width="2"/><g><path d="M20 34l24-6 22 6 24-5v34l-22 5-24-5-24 5z" fill="#facc15"/><path d="M34 34l8 30M62 34l-6 28" stroke="#a16207" stroke-width="2"/><path d="M20 124h70v34H20z" fill="#facc15"/><path d="M30 130v22M36 130v22M44 130v22M50 130v22" stroke="#14181d" stroke-width="3"/><path d="M64 132l16 18M80 132l-16 18" stroke="#b91c1c" stroke-width="4"/><g fill="#6aaeff"><circle cx="28" cy="212" r="9"/><circle cx="50" cy="212" r="9"/><circle cx="72" cy="212" r="9"/><circle cx="94" cy="212" r="9"/><path d="M16 246q0-22 12-22t12 22zM38 246q0-22 12-22t12 22zM60 246q0-22 12-22t12 22zM82 246q0-22 12-22t12 22z"/></g></g><g stroke-width="4" fill="none"><path d="M110 46h48M150 39l9 7-9 7" stroke="#34d399"/><path d="M110 141h48M150 134l9 7-9 7" stroke="#facc15"/><path d="M118 232h40" stroke="#fb8b8b"/></g><g><path d="M176 20v56M244 20v56" stroke="#a9b7c6" stroke-width="7"/><path d="M176 28l-14 8v32l14 8zM244 28l14 8v32l-14 8z" fill="#34d399"/><path d="M172 138h76v9h-76z" fill="#c08a52"/><path d="M180 147v20M240 147v20" stroke="#c08a52" stroke-width="6"/><circle cx="210" cy="116" r="9" fill="#f0c9a0"/><path d="M194 138q0-14 16-14t16 14z" fill="#c084fc"/><path d="M176 196v60M244 196v60" stroke="#a9b7c6" stroke-width="7"/><path d="M180 204h60v46h-60z" fill="#7f1d1d"/><path d="M190 204v46M200 204v46M210 204v46M220 204v46M230 204v46" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="17" font-weight="700"><text x="276" y="54" fill="#34d399">warn</text><text x="276" y="146" fill="#facc15">quarantine</text><text x="276" y="234" fill="#fb8b8b">block</text></g><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2s" repeatCount="indefinite" path="M110 46h48"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.6s" repeatCount="indefinite" path="M110 141h48"/></circle></svg>
+'''
+[[visuais]]
+id = "fluxo"
+secao = "linhas"
+titulo = "The good rows move on; the bad ones have a destination"
+como = "Tree. Start at the load, at the top. Each box below shows how many rows went each way."
+alt = "Load of 10,000 rows split into 9,940 published and 60 in quarantine"
+spec = '''{"type":"tree","title":"","represents":"where the rows go","tipos":{"source":"Load","consumer":"Published","risk":"Quarantine"},"nodes":[{"id":"c","label":"10,000 rows","kind":"source"},{"id":"p","label":"9,940 rows","parent":"c","kind":"consumer"},{"id":"q","label":"60 rows","parent":"c","kind":"risk"}]}'''

@@ -1,0 +1,178 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O catálogo guarda fatos sobre os dados: nome, dono, local e permissão. A linhagem liga cada tabela às que a produziram, e com ela você descobre de onde veio um número."
+imagine = """
+Na estação de trem, o quadro de linhas não carrega ninguém. Ele diz que linhas existem, quem as opera e por onde passam. Se um passageiro chega atrasado, você segue a linha para trás, estação por estação, até achar a que parou.
+
+O mesmo quadro responde a outra pergunta: "se eu fechar esta estação, quem fica sem trem?". É seguir a linha para a frente.
+"""
+
+[preveja]
+intro = "O dicionário diz de quais tabelas cada tabela é feita. Os nomes são inventados."
+codigo = '''
+vem_de = {
+    "painel_multas": ["gold_multas"],
+    "gold_multas": ["silver_emprestimos", "silver_pessoas"],
+    "silver_emprestimos": ["bronze_emprestimos"],
+    "silver_pessoas": ["bronze_cadastro"],
+}
+
+def origens(tabela):
+    pais = vem_de.get(tabela, [])
+    if not pais:
+        return {tabela}
+    return set().union(*[origens(pai) for pai in pais])
+
+print(sorted(origens("painel_multas")))
+print(sorted(origens("silver_pessoas")))
+'''
+pergunta = "O número do painel está estranho. Quantas tabelas de origem você precisa investigar: 1, 2 ou 5?"
+resposta = "Duas: `bronze_cadastro` e `bronze_emprestimos`. A função anda para trás até achar tabelas que não vêm de nenhuma outra. As intermediárias também podem ter erro, mas a busca já tem começo e fim."
+
+[rodar]
+intro = "Olhe as duas linhas da tela. A segunda pergunta começa mais perto da origem e tem só uma resposta."
+
+[[linhas]]
+n = 1
+faz = "Cria o mapa de linhagem."
+porque = "É um grafo guardado em dicionário: a tabela e as tabelas que a alimentam."
+[[linhas]]
+n = 2
+faz = "Diz de onde vem o painel."
+porque = "Um painel também é um ponto da linhagem, não só tabelas."
+[[linhas]]
+n = 3
+faz = "Diz que a tabela de multas junta duas tabelas."
+porque = "Aqui o caminho se divide."
+[[linhas]]
+n = 4
+faz = "Liga os empréstimos à origem."
+porque = "A bronze guarda o que chegou do sistema."
+[[linhas]]
+n = 5
+faz = "Liga as pessoas ao cadastro."
+porque = "É outro sistema, com outro dono."
+[[linhas]]
+n = 8
+faz = "Cria a função que procura as origens."
+porque = "Ela funciona a partir de qualquer ponto do mapa."
+[[linhas]]
+n = 9
+faz = "Busca as tabelas anteriores; sem registro, usa uma lista vazia."
+porque = "Quem não está no mapa é tratado como origem. Cuidado: também pode ser um buraco no mapa."
+[[linhas]]
+n = 10
+faz = "Pergunta se não há tabela anterior."
+porque = "É a condição de parada da recursão."
+[[linhas]]
+n = 11
+faz = "Devolve a própria tabela."
+porque = "Ela é uma origem."
+[[linhas]]
+n = 12
+faz = "Junta as origens de todas as anteriores."
+porque = "O conjunto evita contar duas vezes uma origem usada por dois caminhos."
+[[linhas]]
+n = 14
+faz = "Procura as origens do painel."
+porque = "Responde \"de onde veio este número?\"."
+[[linhas]]
+n = 15
+faz = "Procura as origens das pessoas."
+porque = "Mostra que a pergunta vale para qualquer tabela."
+
+[quebre]
+intro = "Alguém vai mudar o cadastro e pergunta quem será afetado. A resposta sai do mesmo mapa, mas em um só passo."
+codigo = '''
+vem_de = {
+    "painel_multas": ["gold_multas"],
+    "gold_multas": ["silver_emprestimos", "silver_pessoas"],
+    "silver_pessoas": ["bronze_cadastro"],
+}
+afetadas = [t for t, pais in vem_de.items() if "bronze_cadastro" in pais]
+print("afetadas:", afetadas)
+'''
+ler = """
+Aparece só `silver_pessoas`. A lista parece curta e segura, mas está incompleta: a tabela de multas e o painel dependem dela, um passo adiante.
+
+O erro é olhar só os vizinhos. O impacto passa de tabela em tabela.
+"""
+conserto = '''
+vem_de = {
+    "painel_multas": ["gold_multas"],
+    "gold_multas": ["silver_emprestimos", "silver_pessoas"],
+    "silver_pessoas": ["bronze_cadastro"],
+}
+
+def afetadas(tabela):
+    diretas = [t for t, pais in vem_de.items() if tabela in pais]
+    return set(diretas).union(*[afetadas(t) for t in diretas])
+
+print("afetadas:", sorted(afetadas("bronze_cadastro")))
+'''
+porque = "A função repete a pergunta para cada tabela encontrada, até não haver mais ninguém à frente. São três pontos a avisar, e não um."
+
+[agora]
+pedido = "Junte catálogo e linhagem. Para uma mudança em `bronze_cadastro`, mostre cada ponto afetado com a equipe dona, e avise quando não houver dono."
+dica = "Guarde os donos em outro dicionário e use `.get(nome, \"SEM DONO\")`."
+solucao = '''
+vem_de = {
+    "painel_multas": ["gold_multas"],
+    "gold_multas": ["silver_emprestimos", "silver_pessoas"],
+    "silver_pessoas": ["bronze_cadastro"],
+}
+donos = {"silver_pessoas": "Cadastro", "gold_multas": "Financeiro"}
+
+def afetadas(tabela):
+    diretas = [t for t, pais in vem_de.items() if tabela in pais]
+    return set(diretas).union(*[afetadas(t) for t in diretas])
+
+for nome in sorted(afetadas("bronze_cadastro")):
+    print(nome, "->", donos.get(nome, "SEM DONO"))
+'''
+explica = "O painel não tem dono registrado. A linhagem achou o ponto; o catálogo mostrou que falta a quem avisar. Os dois precisam estar em dia para a mudança ser segura."
+
+[lembrar]
+resumo = "Para trás, a causa. Para a frente, o impacto."
+[[lembrar.perguntas]]
+p = "O catálogo guarda os dados?"
+r = "Não. Guarda fatos sobre eles: nome, esquema, dono, local, permissão e descrição."
+[[lembrar.perguntas]]
+p = "A linhagem automática mostra tudo?"
+r = "Não. Ela mostra o que a ferramenta viu passar. Uma planilha exportada à mão ou um programa de fora pode não aparecer."
+[[lembrar.perguntas]]
+p = "O OpenLineage descreve a linhagem com quais três peças?"
+r = "Trabalho (`Job`), execução (`Run`) e conjunto de dados (`Dataset`)."
+
+[[fontes]]
+tipo = "oficial"
+texto = "OpenLineage: modelo de objetos"
+url = "https://openlineage.io/docs/spec/object-model"
+apoia = "Trabalho, execução e conjunto de dados como base de um registro aberto de linhagem."
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: linhagem no Unity Catalog"
+url = "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+apoia = "A captura automática de linhagem e a lista de limites."
+[[fontes]]
+tipo = "cientifica"
+texto = "Halevy e outros (2016), Goods"
+url = "https://doi.org/10.1145/2882903.2903730"
+apoia = "Um catálogo interno que coleta dono, data, esquema e procedência de conjuntos de dados espalhados. DOI 10.1145/2882903.2903730."
+
+[[visuais]]
+id = "linhas"
+secao = "imagine"
+titulo = "Seguir a linha para trás leva à estação que parou"
+como = "Mapa de linhas. O número estranho está à direita. O ponto anda para trás até a estação vermelha, que é a causa."
+alt = "Duas linhas de trem que se juntam e chegam ao painel; a origem da linha de baixo está marcada com um X"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M50 70h100l70 55" stroke="#6aaeff"/><path d="M50 180h100l70-55" stroke="#c084fc"/><path d="M220 125h130" stroke="#34d399"/></g><g fill="#0f1419" stroke="#e6edf3" stroke-width="4"><circle cx="50" cy="70" r="11"/><circle cx="150" cy="70" r="11"/><circle cx="150" cy="180" r="11"/><circle cx="235" cy="125" r="12"/></g><circle cx="50" cy="180" r="14" fill="#4b1f24" stroke="#fb8b8b" stroke-width="4"/><path d="M44 174l12 12M56 174l-12 12" stroke="#fb8b8b" stroke-width="4"/><rect x="334" y="104" width="50" height="42" rx="5" fill="#3b3413" stroke="#facc15" stroke-width="4"/><text x="359" y="134" text-anchor="middle" font-size="24" font-weight="700" fill="#facc15">?</text><g font-size="15" fill="#e6edf3" text-anchor="middle"><text x="62" y="44">empréstimos</text><text x="150" y="44">silver</text><text x="62" y="216" fill="#fb8b8b" font-weight="700">cadastro</text><text x="150" y="216">silver</text><text x="250" y="98">multas</text><text x="355" y="170" fill="#facc15">painel</text></g><circle class="pulso" r="6" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M332 125H220L150 180H66"/></circle></svg>
+'''
+[[visuais]]
+id = "impacto"
+secao = "agora"
+titulo = "Mudar o cadastro chega até o painel"
+como = "Etapas. Leia da esquerda para a direita: cada tabela alimenta a seguinte."
+alt = "Quatro etapas em ordem: cadastro, pessoas, multas e painel"
+spec = '''{"type":"chevrons","title":"","represents":"quem é afetado","steps":[{"label":"Cadastro","sub":"vai mudar"},{"label":"Pessoas","sub":"1 passo"},{"label":"Multas","sub":"2 passos"},{"label":"Painel","sub":"3 passos"}]}'''

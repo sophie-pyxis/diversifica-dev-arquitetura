@@ -1,0 +1,211 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Um armazenamento de objetos guarda pares: uma chave, que é um texto, e um conteúdo. A barra na chave parece pasta, mas é só mais um caractere."
+imagine = """
+Na chapelaria de um teatro, você entrega o casaco e recebe uma ficha: `azul/fila-3/27`. Para buscar, mostra a ficha inteira. A atendente não anda até uma sala chamada "azul"; ela procura a ficha com aquele texto.
+
+Se alguém pedir "todos os casacos cuja ficha começa com azul", dá para achar. Mas não existe uma sala azul para trocar de nome ou esvaziar de uma vez.
+"""
+
+[preveja]
+intro = "Este código usa o `moto`, que imita o Amazon S3 dentro do seu computador. Nada sai para a internet."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+def listar(**filtro):
+    resposta = s3.list_objects_v2(Bucket="acervo", **filtro)
+    print("objetos:", [objeto["Key"] for objeto in resposta["Contents"]])
+    print("prefixos:", [grupo["Prefix"] for grupo in resposta.get("CommonPrefixes", [])])
+
+chaves = ["atas/maio.txt", "fotos/2026/coro.jpg", "fotos/2026/palco.jpg", "fotos/capa.jpg"]
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="acervo")
+    for chave in chaves:
+        s3.put_object(Bucket="acervo", Key=chave, Body=b"conteudo")
+    listar(Prefix="fotos/")
+    listar(Prefix="fotos/", Delimiter="/")
+'''
+pergunta = "Ninguém criou uma pasta `2026`. O que a segunda listagem mostra: três fotos, uma foto e um prefixo, ou um erro?"
+resposta = "Uma foto e um prefixo. O `Delimiter` pediu para resumir tudo o que tem mais uma barra depois de `fotos/`. O serviço calculou o grupo `fotos/2026/` na hora, a partir das chaves."
+
+[rodar]
+intro = "Compare as duas listagens. A lista de objetos guardados é a mesma; muda só a pergunta."
+
+[[linhas]]
+n = 1
+faz = "Traz o `boto3`, o pacote que conversa com a AWS."
+porque = "É o mesmo código que falaria com o serviço real."
+[[linhas]]
+n = 2
+faz = "Traz a imitação da AWS."
+porque = "Com ela você aprende sem conta, sem custo e sem risco."
+[[linhas]]
+n = 4
+faz = "Cria uma função que lista com os filtros recebidos."
+porque = "As duas listagens usam o mesmo código; só o filtro muda."
+[[linhas]]
+n = 5
+faz = "Pede a lista de objetos do balde."
+porque = "Um balde é o contêiner que recebe os objetos."
+[[linhas]]
+n = 6
+faz = "Mostra as chaves dos objetos da resposta."
+porque = "`Contents` traz os objetos que ninguém resumiu."
+[[linhas]]
+n = 7
+faz = "Mostra os prefixos resumidos, se houver."
+porque = "`CommonPrefixes` só aparece quando há delimitador."
+[[linhas]]
+n = 9
+faz = "Lista quatro chaves, cada uma com o caminho inteiro."
+porque = "A chave é o identificador único do objeto dentro do balde."
+[[linhas]]
+n = 10
+faz = "Liga a imitação enquanto o bloco roda."
+porque = "Fora do bloco, as chamadas iriam para a nuvem de verdade."
+[[linhas]]
+n = 11
+faz = "Cria o cliente do S3 em uma região."
+porque = "O balde sempre pertence a uma região."
+[[linhas]]
+n = 12
+faz = "Cria o balde."
+porque = "Dentro dele, as chaves formam uma lista plana."
+[[linhas]]
+n = 13
+faz = "Passa por cada chave."
+porque = "Cada objeto é gravado sozinho."
+[[linhas]]
+n = 14
+faz = "Grava um objeto com aquela chave."
+porque = "Não foi preciso criar `fotos/` antes."
+[[linhas]]
+n = 15
+faz = "Pede os objetos cuja chave começa com `fotos/`."
+porque = "Prefixo é o começo do texto da chave. As de dentro de `2026` também aparecem, porque o começo é igual."
+[[linhas]]
+n = 16
+faz = "Faz a mesma pergunta com um delimitador."
+porque = "Só `capa.jpg` não tem outra barra depois do prefixo. O grupo `2026` existe na resposta, não no armazenamento."
+
+[quebre]
+intro = "Alguém quer apagar a \"pasta\" de 2026 e manda apagar o prefixo."
+codigo = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="acervo")
+    for chave in ["fotos/2026/coro.jpg", "fotos/2026/palco.jpg"]:
+        s3.put_object(Bucket="acervo", Key=chave, Body=b"conteudo")
+    resposta = s3.delete_object(Bucket="acervo", Key="fotos/2026/")
+    print("código", resposta["ResponseMetadata"]["HTTPStatusCode"])
+    print("sobraram", s3.list_objects_v2(Bucket="acervo")["KeyCount"])
+'''
+ler = """
+Não há erro: o código 204 quer dizer "feito, sem conteúdo para devolver". Mas os dois objetos continuam lá.
+
+O pedido foi apagar o objeto cuja chave é exatamente `fotos/2026/`. Esse objeto não existe, e apagar o que não existe conta como sucesso.
+"""
+conserto = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="acervo")
+    for chave in ["fotos/2026/coro.jpg", "fotos/2026/palco.jpg"]:
+        s3.put_object(Bucket="acervo", Key=chave, Body=b"conteudo")
+    achados = s3.list_objects_v2(Bucket="acervo", Prefix="fotos/2026/")["Contents"]
+    for objeto in achados:
+        s3.delete_object(Bucket="acervo", Key=objeto["Key"])
+    print("apagados", len(achados))
+    print("sobraram", s3.list_objects_v2(Bucket="acervo")["KeyCount"])
+'''
+porque = "Liste pelo prefixo e apague cada chave. Confira a contagem depois, porque a resposta de sucesso não diz quantos objetos saíram. Uma listagem devolve até 1.000 chaves por página; com mais que isso, é preciso pedir as páginas seguintes."
+
+[agora]
+pedido = "Mude o começo das chaves de `fotos/` para `imagens/`. Conte quantos pedidos ao serviço isso custou, sem contar a listagem."
+dica = "Não existe renomear o prefixo: copie cada objeto com `copy_object` e apague o antigo. `chave.replace(\"fotos/\", \"imagens/\", 1)` monta a chave nova."
+solucao = '''
+import boto3
+from moto import mock_aws
+
+with mock_aws():
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket="acervo")
+    for numero in range(3):
+        s3.put_object(Bucket="acervo", Key=f"fotos/{numero}.jpg", Body=b"conteudo")
+    pedidos = 0
+    for objeto in s3.list_objects_v2(Bucket="acervo", Prefix="fotos/")["Contents"]:
+        antiga = objeto["Key"]
+        nova = antiga.replace("fotos/", "imagens/", 1)
+        s3.copy_object(Bucket="acervo", Key=nova, CopySource={"Bucket": "acervo", "Key": antiga})
+        s3.delete_object(Bucket="acervo", Key=antiga)
+        pedidos = pedidos + 2
+    print([objeto["Key"] for objeto in s3.list_objects_v2(Bucket="acervo")["Contents"]])
+    print("pedidos:", pedidos)
+'''
+explica = "Três objetos custaram seis pedidos. No disco do seu computador, trocar o nome da pasta é uma operação só. Com um milhão de objetos, são dois milhões de pedidos, e no meio do caminho as duas \"pastas\" existem pela metade. É por isso que as tabelas abertas, que você verá neste bloco, trocam uma lista no log em vez de renomear arquivos."
+
+[lembrar]
+resumo = "A chave é um texto inteiro. A pasta é um jeito de mostrar, não um lugar."
+[[lembrar.perguntas]]
+p = "O que é um prefixo?"
+r = "O começo do texto da chave. Listar por prefixo devolve só as chaves que começam assim."
+[[lembrar.perguntas]]
+p = "Por que renomear uma \"pasta\" com muitos objetos demora?"
+r = "Cada objeto é copiado com a chave nova e o antigo é apagado. O custo cresce com o número de objetos."
+[[lembrar.perguntas]]
+p = "Depois de gravar um objeto no S3, quem lê em seguida vê a versão nova?"
+r = "Sim. O S3 promete leitura forte depois da escrita para gravar, trocar e apagar um objeto. Isso vale por objeto, não para vários de uma vez."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do Amazon S3: organizar objetos com prefixos"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-prefixes.html"
+apoia = "Prefixo é o começo do nome da chave, não é um diretório, e o delimitador resume as chaves com prefixo comum."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do Amazon S3: copiar, mover e renomear objetos"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/copy-object.html"
+apoia = "Com a operação de cópia, renomear é copiar o objeto e apagar o original."
+[[fontes]]
+tipo = "oficial"
+texto = "Guia do Amazon S3: o que é"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+apoia = "Balde, objeto e chave, e a leitura forte depois da escrita."
+[[fontes]]
+tipo = "cientifica"
+texto = "Bornholt e outros (2021), Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"
+url = "https://doi.org/10.1145/3477132.3483540"
+apoia = "O nó de armazenamento do S3 é descrito como um guardador de chave e valor. DOI 10.1145/3477132.3483540."
+
+[[visuais]]
+id = "chapelaria"
+secao = "imagine"
+titulo = "A ficha leva ao casaco, sem passar por sala nenhuma"
+como = "Ilustração. A ficha amarela tem o texto inteiro da chave. O ponto vai direto dela ao casaco."
+alt = "Uma ficha com o texto azul/fila-3/27 ligada por uma seta a um dos três casacos pendurados em uma arara"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="18" y="96" width="158" height="68" rx="10" fill="#facc15"/><circle cx="36" cy="130" r="7" fill="#17202c"/><text x="104" y="122" text-anchor="middle" font-size="15" fill="#14181d">chave</text><text x="110" y="146" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#14181d">azul/fila-3/27</text><path d="M214 40h172" stroke="#a9b7c6" stroke-width="6" stroke-linecap="round"/><path d="M222 40v196M378 40v196" stroke="#64748b" stroke-width="5"/><g fill="none" stroke="#a9b7c6" stroke-width="3"><path d="M252 42v14M300 42v14M348 42v14"/></g><g><path d="M252 56l22 16 6 62h-14v44h-28v-44h-14l6-62z" fill="#475569"/><path d="M348 56l22 16 6 62h-14v38h-28v-38h-14l6-62z" fill="#475569"/><path d="M300 56l22 16 6 62h-14v62h-28v-62h-14l6-62z" fill="#6aaeff" stroke="#facc15" stroke-width="4"/></g><path d="M180 130h38q34 0 60-6" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180 130h38q34 0 60-6"/></circle><text x="300" y="222" text-anchor="middle" font-size="15" fill="#e6edf3">conteúdo</text><text x="18" y="196" font-size="15" fill="#a9b7c6">o texto inteiro</text><text x="18" y="216" font-size="15" fill="#a9b7c6">é o endereço</text></svg>
+'''
+[[visuais]]
+id = "plana"
+secao = "linhas"
+titulo = "A lista é plana; o delimitador desenha a pasta"
+como = "À esquerda, o que está guardado: quatro chaves soltas. À direita, a resposta com prefixo e delimitador: um objeto e um grupo."
+alt = "Quatro chaves em uma lista plana à esquerda; à direita, o resultado com capa.jpg e o grupo 2026 que resume duas chaves"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><g font-size="15" font-weight="700"><text x="16" y="28" fill="#6aaeff">guardado</text><text x="248" y="28" fill="#34d399">resposta</text></g><g fill="#17202c" stroke="#475569" stroke-width="2"><rect x="14" y="42" width="196" height="36" rx="6"/></g><g fill="#17202c" stroke="#6aaeff" stroke-width="2"><rect x="14" y="88" width="196" height="36" rx="6"/><rect x="14" y="134" width="196" height="36" rx="6"/><rect x="14" y="180" width="196" height="36" rx="6"/></g><g font-family="monospace" font-size="14" fill="#e6edf3"><text x="22" y="65" fill="#a9b7c6">atas/maio.txt</text><text x="22" y="111">fotos/2026/coro.jpg</text><text x="22" y="157">fotos/2026/palco.jpg</text><text x="22" y="203">fotos/capa.jpg</text></g><rect x="248" y="100" width="138" height="60" rx="8" fill="#3b3413" stroke="#facc15" stroke-width="3" stroke-dasharray="7 5"/><text x="258" y="125" font-family="monospace" font-size="14" fill="#facc15" font-weight="700">fotos/2026/</text><text x="258" y="148" font-size="15" fill="#e6edf3">grupo de 2</text><rect x="248" y="180" width="138" height="36" rx="6" fill="#123a2e" stroke="#34d399" stroke-width="3"/><text x="258" y="203" font-family="monospace" font-size="14" fill="#34d399">capa.jpg</text><g stroke="#facc15" stroke-width="2.5" fill="none"><path d="M212 106L244 124M212 152L244 136"/></g><path d="M212 198h32" stroke="#34d399" stroke-width="2.5"/><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M212 106L244 124"/></circle><circle class="pulso" r="4" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M212 198h32"/></circle></svg>
+'''
+[[visuais]]
+id = "renomear"
+secao = "agora"
+titulo = "Trocar o prefixo custa dois pedidos por objeto"
+como = "Sequência. Leia de cima para baixo. As duas últimas chamadas se repetem para cada objeto."
+alt = "O programa lista as chaves, copia cada objeto para a chave nova e apaga a antiga"
+spec = '''{"type":"sequence","title":"","represents":"renomear por cópia","width":640,"tipos":{"app":"Código","platform":"Serviço"},"participants":[{"id":"a","label":"Seu programa","kind":"app"},{"id":"b","label":"Balde","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"lista fotos/","kind":"sync"},{"from":"b","to":"a","label":"3 chaves","kind":"return"},{"from":"a","to":"b","label":"copia para imagens/","kind":"sync"},{"from":"a","to":"b","label":"apaga a antiga","kind":"sync"}]}'''

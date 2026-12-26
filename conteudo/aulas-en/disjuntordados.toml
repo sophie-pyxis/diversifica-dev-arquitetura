@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "If the load fails its checks several times in a row, stop publishing and keep the last good version available. After a pause, test one load before going back to normal."
+imagine = """
+A short circuit trips the breaker at home. The breaker does not repair the wire; it stops the problem from reaching the sockets. Resetting it every second risks a fire.
+
+The right way is to wait, unplug the suspect appliance and reset it once. If it holds, the house goes back to normal. If it trips again, the fault is still there.
+"""
+
+[preveja]
+intro = "Five versions of a table arrive in order. `passed` says whether the version passed its checks. The breaker opens after two failures in a row."
+codigo = '''
+LIMIT = 2
+published, failures, state = "v0", 0, "closed"
+loads = [("v1", True), ("v2", False), ("v3", False), ("v4", True), ("v5", True)]
+for version, passed in loads:
+    if state == "open":
+        state = "half-open"
+        print(f"{version}: paused, dashboard reads {published}")
+        continue
+    failures = 0 if passed else failures + 1
+    if passed:
+        published, state = version, "closed"
+    elif failures >= LIMIT or state == "half-open":
+        state = "open"
+    print(f"{version}: {state}, dashboard reads {published}")
+'''
+pergunta = "Version v4 was good. When it arrives, does the dashboard start reading v4, stay on v1 or go blank?"
+resposta = "It stays on v1. The breaker was open and that load was not even attempted. This is the price of the pause: a good version waited. On the next one, v5 passes the test and the dashboard moves on."
+
+[rodar]
+intro = "Follow `state` and `published`. Notice that `published` never receives a version that failed."
+
+[[linhas]]
+n = 1
+faz = "Defines how many failures in a row open the breaker."
+porque = "One failure may be bad luck. Two in a row call for a person."
+[[linhas]]
+n = 2
+faz = "Starts with v0 available and the breaker closed."
+porque = "Closed means \"lets through\", as in electrical wiring."
+[[linhas]]
+n = 3
+faz = "Lists the loads and the result of the checks."
+porque = "The checks run in a separate area, before publishing."
+[[linhas]]
+n = 4
+faz = "Goes through each load, in order."
+porque = "One turn is one run of the pipeline."
+[[linhas]]
+n = 5
+faz = "Asks whether the breaker is open."
+porque = "Open means \"do not try\"."
+[[linhas]]
+n = 6
+faz = "Ends the pause: the next load will be a test."
+porque = "Here the pause lasts one load. In practice, use a length of time or someone's approval."
+[[linhas]]
+n = 7
+faz = "Shows that nothing was attempted."
+porque = "The users need to know that they are reading an old version."
+[[linhas]]
+n = 8
+faz = "Skips to the next load."
+porque = "It saves machine time and avoids repeating the same error."
+[[linhas]]
+n = 9
+faz = "Resets or increases the failure count."
+porque = "Only failures **in a row** count."
+[[linhas]]
+n = 10
+faz = "Checks whether the load passed."
+porque = "It applies both in normal running and in the test."
+[[linhas]]
+n = 11
+faz = "Publishes the version and closes the breaker."
+porque = "Publishing means swapping a name: the dashboard starts to point to the new version."
+[[linhas]]
+n = 12
+faz = "Checks whether it should open."
+porque = "Failing the test opens it at once, with no second chance."
+[[linhas]]
+n = 13
+faz = "Opens the breaker."
+porque = "In production, this is where the person in charge is called."
+[[linhas]]
+n = 14
+faz = "Shows the state and what the dashboard reads."
+porque = "These are the two things the person on duty looks for first."
+
+[arquitetura]
+decisao = "Separate preparing from publishing. Every load is written and checked in a side area; only an approved one becomes the version people read. The breaker comes in when failures repeat, to stop spending and call someone."
+validade = "Review it if serving old data is worse than serving data with a known flaw, as in a safety alert. Define as well how long the old version remains acceptable."
+[[arquitetura.opcoes]]
+nome = "Good version available, plus a breaker"
+ganha = "The dashboard never shows a load that failed."
+custa = "The data ages, and a good version may have to wait."
+motivo = "Chosen: yesterday's price will do; a wrong price leads to refunds."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Retry without a limit"
+ganha = "It clears temporary failures by itself."
+custa = "With a permanent error, it burns machine time and tells nobody."
+motivo = "Turned down as the only defence. Two or three retries are still useful."
+[[arquitetura.opcoes]]
+nome = "Publish and fix later"
+ganha = "The data is always fresh."
+custa = "Decisions are made with the wrong number."
+motivo = "Turned down: a purchase already made cannot be undone."
+
+[quebre]
+intro = "Here the load is written straight into the dashboard's table, and the check comes afterwards."
+codigo = '''
+dashboard = {"coffee": 12, "tea": 8}
+new_load = {"coffee": 0, "tea": 0}
+
+dashboard.update(new_load)
+if any(price <= 0 for price in dashboard.values()):
+    print("ALERT: price is zero")
+print("the dashboard shows", dashboard)
+'''
+ler = "The alert went out, and the dashboard already shows everything at zero. The check worked, too late: the good version had already been replaced."
+conserto = '''
+dashboard = {"coffee": 12, "tea": 8}
+new_load = {"coffee": 0, "tea": 0}
+
+staged = dashboard | new_load
+if any(price <= 0 for price in staged.values()):
+    print("ALERT: price is zero, nothing was published")
+else:
+    dashboard = staged
+print("the dashboard shows", dashboard)
+'''
+porque = "Write to one side, check, and only then swap. In an open table, that can be a staging table or a separate branch, if the format offers it."
+
+[agora]
+pedido = "Add a **freshness target**. The good version may be at most 2 days old. For a run of days with the breaker open, show the age of the data and say when the target is broken."
+dica = "Keep the day of the last publication. The age is today's day minus that day."
+solucao = '''
+TARGET_DAYS = 2
+passed_on_day = {1: True, 2: False, 3: False, 4: False, 5: True}
+published_on_day = 0
+breaches = 0
+for day, passed in passed_on_day.items():
+    if passed:
+        published_on_day = day
+    age = day - published_on_day
+    breaches += age > TARGET_DAYS
+    print(f"day {day}: data {age} day(s) old", "TARGET BROKEN" if age > TARGET_DAYS else "ok")
+print(f"within target on {1 - breaches / len(passed_on_day):.0%} of days")
+'''
+explica = "The breaker protects against wrong data, and the freshness target says for how long that protection is acceptable. On day 4, someone has to decide: fix it in a hurry, publish with a warning or take the dashboard down."
+
+[lembrar]
+resumo = "Check before publishing, serve the last good version and test before going back."
+[[lembrar.perguntas]]
+p = "What does \"half-open\" mean?"
+r = "The pause is over and one load is tried as a test. If it passes, everything goes back to normal; if it fails, the breaker opens again."
+[[lembrar.perguntas]]
+p = "How does the breaker differ from an ordinary block?"
+r = "A block acts on one load. The breaker remembers the previous ones and stops trying for a while."
+[[lembrar.perguntas]]
+p = "Should the dashboard say that its data is old?"
+r = "Yes, with the date of the version. Without it, people decide as if it were today's data."
+
+[[fontes]]
+tipo = "tecnica"
+texto = "Fowler, Circuit Breaker"
+url = "https://martinfowler.com/bliki/CircuitBreaker.html"
+apoia = "The original pattern for calls between systems, with closed, open and half-open states. Using it for data loads is an adaptation."
+[[fontes]]
+tipo = "cientifica"
+texto = "Montesi and Weber (2016), Circuit Breakers, Discovery, and API Gateways in Microservices"
+url = "https://doi.org/10.48550/arxiv.1609.05830"
+apoia = "A review of the circuit breaker between services and of where to place it. Paper without peer review. DOI 10.48550/arxiv.1609.05830."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: sources and freshness"
+url = "https://docs.getdbt.com/docs/build/sources"
+apoia = "Warning and error limits for the age of the source data."
+
+[[visuais]]
+id = "quadroluz"
+secao = "imagine"
+titulo = "The breaker tripped and the house runs on the backup light"
+como = "Illustration. The faulty wire is on the left. The switch is down, open. The lamp runs on the battery: the last good version."
+alt = "A sparking wire reaches an open switch; on the other side, a lit lamp is connected to a battery with the text v1"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><path d="M14 104h96" stroke="#fb8b8b" stroke-width="6"/><path d="M52 70l-10 30h14l-8 34 30-42H62l12-22z" fill="#facc15"/><rect x="110" y="40" width="106" height="136" rx="8" fill="#cbd5e1"/><rect x="134" y="62" width="58" height="92" rx="6" fill="#475569"/><rect x="142" y="110" width="42" height="38" rx="4" fill="#fb8b8b"/><g font-size="15" font-weight="700" text-anchor="middle"><text x="163" y="96" fill="#e6edf3">open</text></g><path d="M222 104h28" stroke="#64748b" stroke-width="6" stroke-dasharray="6 6"/><g><circle cx="318" cy="82" r="36" fill="#fef08a"/><path d="M302 112h32v20h-32z" fill="#94a3b8"/><path d="M302 119h32M302 126h32" stroke="#475569" stroke-width="2"/><path d="M308 86l6 12 4-14 4 14 6-12" stroke="#a16207" stroke-width="2.500" fill="none"/><path class="move" d="M318 34v-14M364 82h16M352 48l12-10M284 48l-12-10" stroke="#facc15" stroke-width="4" stroke-linecap="round"><animate attributeName="opacity" values=".5;1;.5" dur="3s" repeatCount="indefinite"/></path></g><path d="M318 132v44" stroke="#34d399" stroke-width="6"/><rect x="274" y="176" width="84" height="40" rx="6" fill="#123a2e" stroke="#34d399" stroke-width="4"/><path d="M358 188h9v16h-9z" fill="#34d399"/><text x="316" y="202" text-anchor="middle" font-size="18" font-weight="700" fill="#34d399">v1</text><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2s" repeatCount="indefinite" path="M318 176v-42"/></circle><g font-size="15" text-anchor="middle"><text x="62" y="162" fill="#fb8b8b">bad load</text><text x="316" y="242" fill="#34d399">last good version</text></g></svg>
+'''
+[[visuais]]
+id = "estados"
+secao = "linhas"
+titulo = "Only an approved load closes the breaker"
+como = "States. Start at Closed. Two failures open it; the pause leads to the test. If the test fails, it opens again."
+alt = "Closed goes to Open after two failures; Open goes to Half-open after the pause; Half-open returns to Closed if it passes"
+spec = '''{"type":"state","title":"","represents":"breaker states","states":[{"id":"f","label":"Closed","col":0,"row":0,"initial":true},{"id":"a","label":"Open","col":1,"row":0},{"id":"m","label":"Half-open","col":0,"row":1}],"transitions":[{"from":"f","to":"a","label":"2 fails"},{"from":"a","to":"m","label":"pause"},{"from":"m","to":"f","label":"passed"}]}'''

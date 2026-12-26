@@ -1,0 +1,154 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A macro is a piece of SQL with a name. It keeps a rule in one place, and a package carries ready-made macros from one project to another."
+imagine = """
+A post office stamps hundreds of envelopes a day. The stamp has a fixed part and a space for the date. If the office moves, you change the stamp, not every envelope.
+
+But a stamp for every single word would be a nuisance: nobody could find anything on the desk. And a stamp that came from somewhere else deserves a look before its first use.
+"""
+
+[preveja]
+codigo = '''
+from jinja2 import DictLoader, Environment
+
+files = {
+    "money.sql": "{% macro pounds(column) %}round({{ column }} / 100.0, 2){% endmacro %}",
+    "till.sql": "{% import 'money.sql' as m %}SELECT {{ m.pounds('amount_pence') }} FROM till",
+    "donation.sql": "{% import 'money.sql' as m %}SELECT {{ m.pounds('fee_pence') }} FROM donation",
+}
+env = Environment(loader=DictLoader(files))
+for model in ["till.sql", "donation.sql"]:
+    print(env.get_template(model).render())
+'''
+pergunta = "What reaches the database: the word `pounds`, or the SQL already expanded, with the `round`?"
+resposta = "The expanded SQL. The macro disappears before the database sees anything. Both models got the same rule, each with its own column."
+
+[rodar]
+intro = "Look at the two printed lines: that is the text that would go to the database. We use Jinja on its own. In dbt, the project's macros are already visible, without the `import`."
+
+[[linhas]]
+n = 1
+faz = "Brings in Jinja's file loader and its environment."
+porque = "The environment knows how to find a file by its name."
+[[linhas]]
+n = 3
+faz = "Opens the three files, kept in a dictionary."
+porque = "This way the lesson runs without creating folders."
+[[linhas]]
+n = 4
+faz = "Writes the macro, with one parameter."
+porque = "The rule that turns pence into pounds lives only here."
+[[linhas]]
+n = 5
+faz = "Writes the till model, which calls the macro."
+porque = "The column name goes in quotes, because it is text to be pasted in."
+[[linhas]]
+n = 6
+faz = "Writes the donations model, with another column."
+porque = "Same rule, different data. This is when a macro pays off."
+[[linhas]]
+n = 8
+faz = "Creates the environment with these files."
+porque = "In dbt, the command that compiles the project does this."
+[[linhas]]
+n = 9
+faz = "Goes through both models."
+porque = "The macro isn't a model, so it isn't in the list."
+[[linhas]]
+n = 10
+faz = "Fills in and shows the final SQL."
+porque = "Reading the compiled SQL is the first step in finding a macro error."
+
+[quebre]
+intro = "Someone forgot the quotes around the column name."
+codigo = '''
+import duckdb
+from jinja2 import Template
+
+text = """{% macro pounds(column) %}round({{ column }} / 100.0, 2){% endmacro %}
+SELECT {{ pounds(amount_pence) }} AS amount FROM (SELECT 1250 AS amount_pence)"""
+sql = Template(text).render()
+print(sql)
+print(duckdb.sql(sql).fetchall())
+'''
+ler = "Look at the line printed before the error: `round( / 100.0, 2)`. Without quotes, Jinja looked for a variable with that name, didn't find it and pasted nothing. The database only sees a division sign with nothing before it."
+conserto = '''
+import duckdb
+from jinja2 import StrictUndefined, Template
+
+text = """{% macro pounds(column) %}round({{ column }} / 100.0, 2){% endmacro %}
+SELECT {{ pounds('amount_pence') }} AS amount FROM (SELECT 1250 AS amount_pence)"""
+sql = Template(text, undefined=StrictUndefined).render().strip()
+print(sql)
+print(duckdb.sql(sql).fetchall())
+'''
+porque = "Pass the column name in quotes. `StrictUndefined` makes Jinja complain straight away when a variable is missing, instead of pasting nothing. In dbt, open the `target/compiled` folder to read the final SQL."
+
+[agora]
+pedido = "A package has published versions 0.7.0, 0.7.2 and 0.8.0. The project accepts from 0.7.0 up to, but not including, 0.8.0. Show which version is used and store the choice in a dictionary called `lock`."
+dica = "Write each version as a tuple of numbers, such as `(0, 7, 2)`. Python compares tuples from left to right."
+solucao = '''
+published = [(0, 7, 0), (0, 7, 2), (0, 8, 0)]
+accepted = [version for version in published if (0, 7, 0) <= version < (0, 8, 0)]
+lock = {"dbt_utils": ".".join(str(n) for n in max(accepted))}
+print(lock)
+'''
+explica = "Version 0.7.2 is used. dbt records this choice in `package-lock.yml`, and the next installs use the same version until someone asks for a change. Locking gives you repeatable installs. It doesn't guarantee security: read what changed before you upgrade."
+
+[lembrar]
+resumo = "A macro for a rule that should change in one place; repeated SQL when that is clearer."
+[[lembrar.perguntas]]
+p = "Does every repeated piece deserve a macro?"
+r = "No. The dbt documentation prefers readability. A one-line filter in three models is better repeated."
+[[lembrar.perguntas]]
+p = "Why does a package deserve a review?"
+r = "Because its code runs in your database with your permissions."
+[[lembrar.perguntas]]
+p = "What happens when you change a macro used by 120 models?"
+r = "The SQL of all 120 changes at once. Treat it as a platform change: more review and testing before publishing."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: Jinja and macros"
+url = "https://docs.getdbt.com/docs/build/jinja-macros"
+apoia = "Macros compared to functions, quotes around the column name and readability over avoiding repetition."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: packages"
+url = "https://docs.getdbt.com/docs/build/packages"
+apoia = "Version ranges, `package-lock.yml`, `dbt deps --upgrade` and the warning for packages that aren't pinned."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "He, Vasilescu and Kästner (2025), Pinning is futile: you need more than local dependency versioning to defend against supply chain attacks"
+url = "https://doi.org/10.1145/3715728"
+apoia = "In the npm ecosystem, pinning versions isn't enough as a defence. That is why the lesson talks about repeatability, not security. DOI 10.1145/3715728."
+
+[[visuais]]
+id = "carimbo"
+secao = "imagine"
+titulo = "One stamp, many envelopes"
+como = "Illustration. The fixed part comes from the stamp; only what is in yellow changes from one envelope to the next."
+alt = "A stamp above two envelopes; each gets the same text with a different column name"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><g class="move"><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="2.6s" repeatCount="indefinite"/><path d="M184 14h32v34h-32z" fill="#8a5a35"/><rect x="150" y="48" width="100" height="22" rx="4" fill="#b98552"/><rect x="156" y="70" width="88" height="10" fill="#fb8b8b"/></g><rect x="14" y="118" width="176" height="104" rx="6" fill="#f3ead2"/><path d="M14 118l88 44l88-44" fill="none" stroke="#cdbf9a" stroke-width="2.5"/><text x="102" y="188" font-size="15" fill="#a33b3b" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">round(</text><rect x="32" y="194" width="140" height="22" rx="3" fill="#facc15"/><text x="102" y="210" font-size="15" fill="#1d2630" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">amount_pence</text><rect x="210" y="118" width="176" height="104" rx="6" fill="#f3ead2"/><path d="M210 118l88 44l88-44" fill="none" stroke="#cdbf9a" stroke-width="2.5"/><text x="298" y="188" font-size="15" fill="#a33b3b" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">round(</text><rect x="228" y="194" width="140" height="22" rx="3" fill="#facc15"/><text x="298" y="210" font-size="15" fill="#1d2630" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">fee_pence</text><text x="82" y="60" font-size="16" fill="#fb8b8b" text-anchor="middle">fixed rule</text><text x="320" y="60" font-size="16" fill="#facc15" text-anchor="middle">column varies</text><path d="M170 94 L110 94 L110 114" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M110 114L104 104L116 104z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M170 94 L110 94 L110 114"/></circle><path d="M230 94 L290 94 L290 114" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M290 114L284 104L296 104z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M230 94 L290 94 L290 114"/></circle></svg>
+'''
+
+[[visuais]]
+id = "arquivos"
+secao = "agora"
+titulo = "In dbt, macro, model and package live in three files"
+como = "Code panel. The third file accepts fixes within the same minor version. The number is an example. Checked against the dbt 2.0 documentation."
+alt = "Three files: the pounds macro, the till model that calls it and packages.yml with a version range"
+svg = '''
+<svg viewBox="0 0 400 369" font-family="system-ui"><rect width="400" height="369" fill="#0f1419"/><rect x="8" y="12" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">macros/pounds.sql</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% macro pounds(column) %}</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">round({{ column }} / 100.0, 2)</text><text x="20" y="104" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{% endmacro %}</text><rect x="8" y="131" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 160H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="151" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/till.sql</text><text x="20" y="181" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select</text><text x="38" y="202" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ pounds('amount_pence') }} as amount</text><text x="20" y="223" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('stg_till') }}</text><rect x="8" y="250" width="384" height="109" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 279H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="270" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">packages.yml</text><text x="20" y="300" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">packages:</text><text x="38" y="321" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- package: dbt-labs/dbt_utils</text><text x="56" y="342" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">version: ["&gt;=1.3.0", "&lt;1.4.0"]</text></svg>
+'''
+
+[[visuais]]
+id = "valea"
+secao = "lembrar"
+titulo = "A macro pays off when the rule appears often and changes together"
+como = "Quadrant. The good macro is at the top right; at the bottom left, repeat the SQL."
+alt = "Quadrant with days overdue and pence to pounds in the high corner, and the active filter in the low corner"
+spec = '''{"type":"quadrant","tipos":{"app":"Rule"},"title":"","represents":"when to create a macro","x":{"label":"Models using it","low":"few","high":"many"},"y":{"label":"Changes together","low":"no","high":"yes"},"points":[{"label":"Days overdue","x":0.72,"y":0.85,"kind":"app"},{"label":"Pence","x":0.62,"y":0.65,"kind":"app"},{"label":"Active filter","x":0.15,"y":0.2,"kind":"app"}]}'''

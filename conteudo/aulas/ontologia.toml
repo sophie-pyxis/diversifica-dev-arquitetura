@@ -1,0 +1,164 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Uma ontologia diz quais tipos de coisa existem e como podem se ligar. Comece pelas perguntas que ela deve responder; elas dizem o que entra e o que fica de fora."
+imagine = """
+Uma família vai reformar a casa. Quem começa pelos móveis erra. A arquiteta pergunta primeiro: "a avó consegue entrar sem degrau? Dá para cozinhar olhando a criança?".
+
+Cada pergunta pede algo na planta: uma rampa, uma abertura entre a cozinha e a sala. O que nenhuma pergunta pede pode esperar.
+"""
+
+[preveja]
+intro = "Um centro cultural quer organizar o que sabe sobre as oficinas. Cada relação tem três partes: tipo de origem, verbo e tipo de destino."
+codigo = '''
+modelo = [
+    ("Pessoa", "conduz", "Oficina"),
+    ("Oficina", "acontece_em", "Sala"),
+]
+perguntas = {
+    "Quem conduz a oficina?": ("Pessoa", "conduz", "Oficina"),
+    "Em que sala ela acontece?": ("Oficina", "acontece_em", "Sala"),
+    "A sala tem rampa?": ("Sala", "oferece", "Recurso"),
+}
+for pergunta, relacao in perguntas.items():
+    situacao = "responde" if relacao in modelo else f"falta {relacao}"
+    print(pergunta, situacao)
+'''
+pergunta = "Quantas das três perguntas o modelo atual responde: uma, duas ou as três?"
+resposta = "Duas. A pergunta sobre a rampa mostra o que falta: um tipo `Recurso` e a relação `oferece`. Ninguém precisou cadastrar uma sala para descobrir isso."
+
+[rodar]
+intro = "Avance pelo laço. Em cada volta, a relação da pergunta é procurada na lista `modelo`."
+
+[[linhas]]
+n = 1
+faz = "Cria a lista de relações permitidas."
+porque = "É uma ontologia em miniatura: diz o que pode existir, não quem existe."
+[[linhas]]
+n = 2
+faz = "Permite que uma pessoa conduza uma oficina."
+porque = "O verbo tem direção: a pessoa conduz a oficina, não o contrário."
+[[linhas]]
+n = 3
+faz = "Permite que uma oficina aconteça em uma sala."
+porque = "Verbos precisos evitam ligações vagas como \"relacionado a\"."
+[[linhas]]
+n = 5
+faz = "Cria a lista de perguntas de competência."
+porque = "**Pergunta de competência** é uma pergunta que o modelo pronto deve conseguir responder."
+[[linhas]]
+n = 6
+faz = "Liga a primeira pergunta à relação que ela usa."
+porque = "Traduzir a pergunta para o modelo é o teste."
+[[linhas]]
+n = 7
+faz = "Faz o mesmo para a sala."
+porque = "Cada pergunta deixa claro do que depende."
+[[linhas]]
+n = 8
+faz = "Faz o mesmo para a rampa."
+porque = "Veio de quem usa o espaço. Quem só olha os sistemas costuma esquecer dela."
+[[linhas]]
+n = 10
+faz = "Passa por cada pergunta e sua relação."
+porque = "É um teste automático do modelo."
+[[linhas]]
+n = 11
+faz = "Verifica se a relação existe."
+porque = "Quando falta, a mensagem já diz o que acrescentar."
+[[linhas]]
+n = 12
+faz = "Mostra a situação de cada pergunta."
+porque = "Dá para rever com quem fez as perguntas, sem falar de tecnologia."
+
+[quebre]
+intro = "Os dados entram sem conferência. Alguém trocou a ordem de um registro."
+codigo = '''
+tipos = {"Nara": "Pessoa", "Violão": "Oficina", "Sala 2": "Sala"}
+fatos = [("Nara", "conduz", "Violão"), ("Sala 2", "conduz", "Violão")]
+quem = [origem for origem, verbo, destino in fatos if verbo == "conduz" and destino == "Violão"]
+print("Quem conduz Violão:", quem)
+'''
+ler = """
+Não há erro, e a resposta diz que uma sala conduz a oficina. O programa procurou o verbo certo e achou um fato que não faz sentido.
+
+O tipo de cada coisa estava em `tipos`, mas ninguém o consultou.
+"""
+conserto = '''
+modelo = {("Pessoa", "conduz", "Oficina"), ("Oficina", "acontece_em", "Sala")}
+tipos = {"Nara": "Pessoa", "Violão": "Oficina", "Sala 2": "Sala"}
+fatos = [("Nara", "conduz", "Violão"), ("Sala 2", "conduz", "Violão")]
+for origem, verbo, destino in fatos:
+    permitido = (tipos[origem], verbo, tipos[destino]) in modelo
+    print("aceito" if permitido else "recusado", (origem, verbo, destino))
+'''
+porque = "Confira cada fato na entrada, com o próprio modelo. Em sistemas que usam padrões da web, a linguagem SHACL faz esse papel: descreve regras e devolve um relatório do que as descumpre."
+
+[agora]
+pedido = "O modelo cresceu e ganhou \"Sala tem cor Cor\". Mostre quais relações nenhuma pergunta usa."
+dica = "Guarde o modelo em um conjunto, com chaves `{}`. Junte em outro as relações das perguntas e subtraia."
+solucao = '''
+modelo = {
+    ("Pessoa", "conduz", "Oficina"),
+    ("Oficina", "acontece_em", "Sala"),
+    ("Sala", "oferece", "Recurso"),
+    ("Sala", "tem_cor", "Cor"),
+}
+perguntas = {
+    "Quem conduz oficinas em salas com rampa?": [
+        ("Pessoa", "conduz", "Oficina"),
+        ("Oficina", "acontece_em", "Sala"),
+        ("Sala", "oferece", "Recurso"),
+    ],
+}
+usadas = {relacao for relacoes in perguntas.values() for relacao in relacoes}
+print("sem pergunta:", sorted(modelo - usadas))
+print("faltando:", sorted(usadas - modelo))
+'''
+explica = "A cor da sala não serve a nenhuma pergunta registrada. Ou alguém tem uma pergunta que ainda não foi escrita, ou a relação é custo sem uso. A pergunta maior também mostra que uma resposta pode atravessar três relações."
+
+[lembrar]
+resumo = "Primeiro as perguntas, depois os tipos e os verbos."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre a ontologia e os dados?"
+r = "A ontologia diz que pessoas podem conduzir oficinas. O dado diz que Nara conduz a de violão."
+[[lembrar.perguntas]]
+p = "Como saber se o modelo está pronto?"
+r = "Quando responde às perguntas combinadas, com dados de verdade, e quem perguntou concorda com a resposta."
+[[lembrar.perguntas]]
+p = "Preciso de uma ontologia para um cadastro com três tabelas?"
+r = "Em geral, não. As perguntas ajudam sempre; a ontologia formal compensa quando muitas equipes ou sistemas precisam do mesmo significado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Grüninger e Fox (1995), The Role of Competency Questions in Enterprise Engineering"
+url = "https://doi.org/10.1007/978-0-387-34847-6_3"
+apoia = "Trata do papel das perguntas de competência em modelos de empresa. DOI 10.1007/978-0-387-34847-6_3."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, OWL 2: guia introdutório"
+url = "https://www.w3.org/TR/owl2-primer/"
+apoia = "Classes, propriedades e indivíduos em uma linguagem padrão de ontologias."
+[[fontes]]
+tipo = "norma"
+texto = "W3C, SHACL: linguagem de restrições de forma"
+url = "https://www.w3.org/TR/shacl/"
+apoia = "Uma linguagem para validar grafos RDF contra um conjunto de condições."
+
+[[visuais]]
+id = "planta"
+secao = "imagine"
+titulo = "Cada pergunta pede uma parte da planta"
+como = "Ilustração. Ligue cada número da pergunta ao mesmo número na planta: a rampa e a abertura."
+alt = "Planta de uma casa com cozinha e sala; a rampa na entrada tem o número 1 e a abertura entre os cômodos tem o número 2"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#12324a"/><g stroke="#1d4766" stroke-width="1"><path d="M0 30h400M0 60h400M0 90h400M0 120h400M0 150h400M0 180h400M40 0v200M80 0v200M120 0v200M160 0v200M200 0v200M240 0v200M280 0v200M320 0v200M360 0v200"/></g><g fill="none" stroke="#e6edf3" stroke-width="6"><path d="M130 22h230v154H186M130 22v154M250 22v44M250 128v48"/></g><g font-size="16" fill="#e6edf3" text-anchor="middle"><text x="190" y="66">cozinha</text><text x="306" y="66">sala</text></g><path d="M250 68v58" stroke="#34d399" stroke-width="5" stroke-dasharray="7 6"/><path d="M134 176h48l-24 0" stroke="#facc15" stroke-width="5"/><path d="M42 200l92-24h48v24z" fill="#facc15" opacity=".85"/><g font-size="16" font-weight="700" text-anchor="middle"><circle cx="104" cy="164" r="14" fill="#facc15"/><text x="104" y="170" fill="#14181d">1</text><circle cx="250" cy="98" r="14" fill="#34d399"/><text x="250" y="104" fill="#14181d">2</text></g><rect y="206" width="400" height="64" fill="#0f1419"/><g font-size="16" fill="#e6edf3"><circle cx="24" cy="224" r="10" fill="#facc15"/><text x="42" y="230">Dá para entrar sem degrau?</text><circle cx="24" cy="252" r="10" fill="#34d399"/><text x="42" y="258">Dá para cozinhar e ver a criança?</text></g><g font-size="14" font-weight="700" text-anchor="middle" fill="#14181d"><text x="24" y="229">1</text><text x="24" y="257">2</text></g><circle class="pulso" r="5" fill="#fff"><animateMotion dur="3s" repeatCount="indefinite" path="M46 198L158 170"/></circle></svg>
+'''
+[[visuais]]
+id = "modelo"
+secao = "agora"
+titulo = "Uma pergunta pode atravessar três relações"
+como = "Caminho em U. Comece em Pessoa e siga as setas até Recurso. Cada seta é um verbo do modelo."
+alt = "Pessoa conduz Oficina, Oficina acontece em Sala, Sala oferece Recurso"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><g stroke-width="3"><rect x="16" y="30" width="118" height="52" rx="10" fill="#1e3a5f" stroke="#6aaeff"/><rect x="266" y="30" width="118" height="52" rx="10" fill="#3b2a55" stroke="#c084fc"/><rect x="266" y="150" width="118" height="52" rx="10" fill="#123a2e" stroke="#34d399"/><rect x="16" y="150" width="118" height="52" rx="10" fill="#3b3413" stroke="#facc15"/></g><g font-size="17" font-weight="700" fill="#e6edf3" text-anchor="middle"><text x="75" y="62">Pessoa</text><text x="325" y="62">Oficina</text><text x="325" y="182">Sala</text><text x="75" y="182">Recurso</text></g><g stroke="#a9b7c6" stroke-width="3" fill="none"><path d="M136 56h122M250 50l9 6-9 6M325 84v58M319 134l6 9 6-9M264 176H142M150 170l-9 6 9 6"/></g><g font-size="16" fill="#a9b7c6"><text x="198" y="46" text-anchor="middle">conduz</text><text x="314" y="118" text-anchor="end">acontece em</text><text x="203" y="166" text-anchor="middle">oferece</text></g><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M136 56H325V176H142"/></circle></svg>
+'''

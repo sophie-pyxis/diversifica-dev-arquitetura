@@ -91,6 +91,7 @@ def test_partes_da_aula(caminho):
         >= 2
     )
     assert all(v["alt"] and v["como"] for v in a["visuais"])
+    assert {v["secao"] for v in a["visuais"]} <= set(gerar.SECOES[:-1]), "secao desconhecida"
     assert "arquitetura" in a or ficha.tipo != "arquitetura"
     if a.get("linguagem", "python") == "python":
         ast.parse(a["agora"]["solucao"])

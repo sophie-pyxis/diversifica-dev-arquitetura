@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Monitoring needs measuring too. How much does it cover? Who finds the problems first? How many alerts deserved attention?"
+imagine = """
+A building has smoke detectors. Is that enough to sleep soundly? It depends. Is there a detector on every floor? Who noticed the last small fire, the device or a resident? How many times has it gone off because of toast?
+
+A detector that goes off every day ends up with its battery removed. One that never goes off may have no battery.
+"""
+
+[preveja]
+intro = "The figures for one quarter in a made-up company."
+codigo = '''
+from statistics import median
+
+critical_tables, monitored = 50, 38
+alerts, useful_alerts = 400, 60
+incidents = [
+    ("team", 5), ("team", 12), ("team", 9),
+    ("consumer", 240), ("consumer", 95), ("consumer", 600), ("consumer", 180), ("consumer", 310),
+]
+from_outside = [minutes for who, minutes in incidents if who == "consumer"]
+print(f"coverage: {monitored / critical_tables:.0%}")
+print(f"useful alerts: {useful_alerts / alerts:.0%}")
+print(f"found by consumers: {len(from_outside) / len(incidents):.1%}")
+print(f"minutes to notice: {median(m for _, m in incidents):.0f}")
+'''
+pergunta = "Coverage is 76%, which looks good. Who found most of the problems: the team or the data consumers?"
+resposta = "The consumers: 62.5%. And only 15% of the alerts called for any action. The monitoring is broad and shallow: it watches many tables and warns about what does not matter."
+
+[rodar]
+intro = "Read the four measures together. None of them tells the story alone."
+
+[[linhas]]
+n = 1
+faz = "Brings in the median."
+porque = "It is the middle value. An extreme case of 600 minutes does not pull it the way it would pull the average."
+[[linhas]]
+n = 3
+faz = "Stores how many tables matter and how many are watched."
+porque = "Count only the critical ones. Covering tables nobody uses inflates the number."
+[[linhas]]
+n = 4
+faz = "Stores how many alerts went out and how many called for action."
+porque = "\"Useful\" means that someone had to do something."
+[[linhas]]
+n = 5
+faz = "Creates the list of incidents: who noticed and after how many minutes."
+porque = "Recording who noticed takes a second and is worth a lot."
+[[linhas]]
+n = 6
+faz = "Three were noticed by the team."
+porque = "They took minutes."
+[[linhas]]
+n = 7
+faz = "Five were noticed by consumers."
+porque = "They took hours, with the wrong data already in use."
+[[linhas]]
+n = 9
+faz = "Picks out the ones that came from outside."
+porque = "They are the ones the monitoring missed."
+[[linhas]]
+n = 10
+faz = "Works out the coverage."
+porque = "It says where nobody is looking: 12 tables."
+[[linhas]]
+n = 11
+faz = "Works out the useful share of the alerts."
+porque = "With 340 false alarms, the person on duty learns to ignore them."
+[[linhas]]
+n = 12
+faz = "Works out the share found by consumers."
+porque = "It is the most honest measure, because it counts what got away."
+[[linhas]]
+n = 13
+faz = "Shows the middle time until someone noticed."
+porque = "Count from when the problem started, not from the alert."
+
+[quebre]
+intro = "The on-call dashboard shows \"all green\" when there are no alerts."
+codigo = '''
+todays_alerts = []
+print("all green" if not todays_alerts else f"{len(todays_alerts)} alerts")
+'''
+ler = """
+"All green". But the empty list has two explanations: nothing broke, or the monitor itself stopped.
+
+The program treats silence as good news.
+"""
+conserto = '''
+from datetime import datetime
+
+now = datetime(2026, 3, 10, 10, 0)
+last_check = datetime(2026, 3, 9, 22, 0)
+todays_alerts = []
+hours = (now - last_check).total_seconds() / 3600
+if hours > 1:
+    print(f"BLIND: the monitor has not run for {hours:.0f} hours")
+else:
+    print("all green" if not todays_alerts else f"{len(todays_alerts)} alerts")
+'''
+porque = "The monitor leaves a sign of life on each run, and another system checks that the sign is recent. That way silence becomes a state of its own, with a colour of its own."
+
+[agora]
+pedido = "Decide where to start cutting the noise. For each monitor, work out the useful share and how many false alarms it raised. Sort by the false ones."
+dica = "False alarms are the alerts minus the useful ones. `sorted` with `key` and `reverse=True` puts the largest first."
+solucao = '''
+monitors = {"sales freshness": (30, 24), "visit volume": (290, 12), "general schema": (80, 24)}
+
+def false_alarms(name):
+    total, useful = monitors[name]
+    return total - useful
+
+for name in sorted(monitors, key=false_alarms, reverse=True):
+    total, useful = monitors[name]
+    print(f"{name}: {false_alarms(name)} false, {useful / total:.0%} useful")
+'''
+explica = "A single monitor raises 278 of the 340 false alarms. Recalibrating its limit pays off more than creating ten monitors. Do not switch it off before looking at its 12 hits: one of them may have been serious."
+
+[lembrar]
+resumo = "Measure what got away, what was noise and whether the monitor is alive."
+[[lembrar.perguntas]]
+p = "What is the difference between data quality and data observability?"
+r = "Quality is the state of the data. Observability is the ability to notice that state from the signals it gives off."
+[[lembrar.perguntas]]
+p = "Coverage reached 100%. Is the job done?"
+r = "No. They may all have a default limit that was never adjusted. Look at how many problems are still found by consumers."
+[[lembrar.perguntas]]
+p = "The program finished with no error and the table is empty. What kind of signal was missing?"
+r = "A signal about the content, such as volume or freshness. The execution signal only says that the program ran."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Polyzotis and others (2017), Data Management Challenges in Production Machine Learning"
+url = "https://doi.org/10.1145/3035918.3054782"
+apoia = "Understanding and validating data are among the challenges of keeping models in production. DOI 10.1145/3035918.3054782."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook: Data Processing Pipelines"
+url = "https://sre.google/workbook/data-processing/"
+apoia = "Measuring from end to end, because the whole is what people notice."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry: signals"
+url = "https://opentelemetry.io/docs/concepts/signals/"
+apoia = "The kinds of signal a system gives off, such as metrics, logs and traces."
+
+[[visuais]]
+id = "detector"
+secao = "imagine"
+titulo = "Having a detector does not tell you whether it works"
+como = "Illustration of a building. There is no detector on the top floor. In the middle it goes off because of toast. At the bottom it has no battery."
+alt = "Three-storey building: the third floor has no detector, the second has one going off above a toaster, the first has one switched off"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><path d="M14 40l106-32 106 32z" fill="#8a5a35"/><rect x="20" y="40" width="200" height="228" fill="#26364a" stroke="#64748b" stroke-width="5"/><path d="M20 116h200M20 192h200" stroke="#64748b" stroke-width="5"/><g fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 4"><circle cx="120" cy="54" r="10"/></g><g><path d="M102 119h36v9q-18 9-36 0z" fill="#e6edf3"/><circle cx="120" cy="126" r="3" fill="#dc2626"/><g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M92 128q-8 7-6 16M148 128q8 7 6 16"/><animate attributeName="opacity" values=".45;1;.45" dur="2.4s" repeatCount="indefinite"/></g><rect x="92" y="164" width="56" height="25" rx="6" fill="#94a3b8"/><path d="M102 164v-12q8-8 16 0v12zM122 164v-12q8-8 16 0v12z" fill="#c08a52"/></g><g><path d="M102 195h36v9q-18 9-36 0z" fill="#64748b"/><rect x="104" y="226" width="36" height="18" rx="3" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M140 231h5v8h-5z" fill="#fb8b8b"/><path d="M110 248l24-26" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="16" fill="#e6edf3"><text x="238" y="74">no detector</text><text x="238" y="96" font-size="15" fill="#6aaeff">coverage</text><text x="238" y="150">false alarm</text><text x="238" y="172" font-size="15" fill="#facc15">useful alerts</text><text x="238" y="226">no battery</text><text x="238" y="248" font-size="15" fill="#fb8b8b">sign of life</text></g></svg>
+'''
+[[visuais]]
+id = "falsos"
+secao = "agora"
+titulo = "A single monitor makes almost all the noise"
+como = "Bars. False alarms from each monitor in the quarter."
+alt = "Three bars: visit volume 278, general schema 56 and sales freshness 6"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"false alarms","x":["Visit volume","General schema","Sales freshness"],"series":[{"name":"false","values":[278,56,6]}]}'''
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "When the team notices, it takes minutes; from outside, hours"
+como = "Time ruler in hours. Each dot is an incident. Green: the team noticed. Pink with an outline: a consumer noticed."
+alt = "Three team dots together near zero and five consumer dots spread between 1.5 and 10 hours"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><path d="M30 130h350" stroke="#64748b" stroke-width="3"/><g stroke="#64748b" stroke-width="3"><path d="M30 124v12M96 124v12M162 124v12M228 124v12M294 124v12M360 124v12"/></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="30" y="156">0</text><text x="96" y="156">2</text><text x="162" y="156">4</text><text x="228" y="156">6</text><text x="294" y="156">8</text><text x="360" y="156">10</text></g><text x="195" y="182" font-size="15" fill="#a9b7c6" text-anchor="middle">hours until someone noticed</text><g fill="#34d399"><circle cx="33" cy="112" r="7"/><circle cx="35" cy="96" r="7"/><circle cx="37" cy="80" r="7"/></g><g fill="#f472b6" stroke="#fff" stroke-width="2"><circle cx="82" cy="112" r="8"/><circle cx="129" cy="112" r="8"/><circle cx="162" cy="112" r="8"/><circle cx="200" cy="112" r="8"/><circle cx="360" cy="112" r="8"/></g><g font-size="16" font-weight="700"><text x="22" y="58" fill="#34d399">the team</text><text x="140" y="80" fill="#f472b6">the consumers</text></g><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M30 130h330"/></circle></svg>
+'''

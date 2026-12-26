@@ -1,0 +1,172 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Instead of building the whole project for every change request, CI compares it with what is in production and builds only what changed and what depends on it."
+imagine = """
+A garage changes the brakes on a bus. Before letting it go, the team tests the brakes and everything that depends on them: stopping, the hill, the brake light. They don't take the air conditioning apart.
+
+For that, the mechanic needs two things: a record of how the bus was before, and a map of what connects to what. Without the old record, she can't tell what changed.
+"""
+
+[preveja]
+codigo = '''
+import networkx as nx
+
+graph = nx.DiGraph([
+    ("stg_wheel", "brake"), ("brake", "service"),
+    ("brake", "panel"), ("oil", "engine"), ("engine", "service"),
+])
+production = {name: "v1" for name in graph}
+request = production | {"brake": "v2"}
+changed = [name for name in graph if request[name] != production[name]]
+build = list(changed)
+for name in changed:
+    build = sorted({*build, *nx.descendants(graph, name)})
+print(f"{len(build)} of {len(graph)}:", build)
+'''
+pergunta = "The request changed only the `brake` model. How many of the 6 models does CI build: 1, 3 or 6?"
+resposta = "Three: `brake` and the two that depend on it. `engine` also feeds `service`, but it didn't change, so it doesn't need to be rebuilt."
+
+[rodar]
+intro = "Look at `changed` and then watch `build` grow. The text `v1` stands for the contents of each file. dbt compares much more than this, using a file called `manifest.json`."
+
+[[linhas]]
+n = 1
+faz = "Brings in NetworkX, a package for working with graphs."
+porque = "It already knows how to walk along dependencies."
+[[linhas]]
+n = 3
+faz = "Opens a graph with arrows."
+porque = "Each arrow goes from the feeder to the user."
+[[linhas]]
+n = 4
+faz = "Connects the wheel to the brake and the brake to the service."
+porque = "These are the project's `ref`s, seen the other way round."
+[[linhas]]
+n = 5
+faz = "Connects the brake to the panel, and the oil and engine to the service."
+porque = "The engine doesn't go through the brake. It is the path CI can skip."
+[[linhas]]
+n = 7
+faz = "Records the version of each model in production."
+porque = "This is the old record. Without it there is nothing to compare."
+[[linhas]]
+n = 8
+faz = "Copies the record and changes only the brake."
+porque = "This is the state of the change request."
+[[linhas]]
+n = 9
+faz = "Picks out the models that differ."
+porque = "In dbt, this is the `state:modified` selector."
+[[linhas]]
+n = 10
+faz = "Starts the list with the ones that changed."
+porque = "`list(...)` makes a copy, so the original isn't touched."
+[[linhas]]
+n = 11
+faz = "Goes through each changed model."
+porque = "One request can change several."
+[[linhas]]
+n = 12
+faz = "Adds everything that depends on it, directly or indirectly."
+porque = "This is the `+` sign in `state:modified+`. The set avoids repeating a model that depends on two."
+[[linhas]]
+n = 13
+faz = "Shows how many will be built, and which."
+porque = "This number should appear in CI: zero is a warning sign."
+
+[quebre]
+intro = "CI was set up to compare with the `target` folder. But dbt writes the new state to that same folder, over the old one."
+codigo = '''
+production = {"brake": "v1", "panel": "v1"}
+request = {"brake": "v2", "panel": "v1"}
+
+target = dict(production)
+target.update(request)
+changed = [name for name in request if request[name] != target[name]]
+print(f"Models to build: {len(changed)}")
+print("CI", "green" if len(changed) == 0 else "...")
+'''
+ler = "CI went green without building anything. The request was compared with itself, so nothing looked different. A green result that comes too fast deserves the question: how many models were tested?"
+conserto = '''
+production = {"brake": "v1", "panel": "v1"}
+request = {"brake": "v2", "panel": "v1"}
+
+state = dict(production)
+target = dict(request)
+changed = [name for name in request if target[name] != state[name]]
+print(f"Models to build: {len(changed)}")
+print("CI", "green" if len(changed) == 0 else f"builds {changed}")
+'''
+porque = "Keep the production `manifest.json` in a separate folder and point `--state` at it. And make CI show how many models it built."
+
+[agora]
+pedido = "CI builds `brake` in a temporary schema, `pr_42`. It depends on `stg_wheel`, which wasn't built there. Write `resolve(name)`: it returns `pr_42.name` if the model is in the list to build, and `prod.name` if it isn't."
+dica = "One line with `if` and `else` does it. The list to build is a set."
+solucao = '''
+build = {"brake", "service", "panel"}
+
+def resolve(name):
+    return f"pr_42.{name}" if name in build else f"prod.{name}"
+
+for name in ["stg_wheel", "brake", "engine"]:
+    print(name, "->", resolve(name))
+'''
+explica = "This is `defer`: whatever you didn't build is read from production. In real dbt, it also uses your own copy if one already exists in the schema. Watch out for a test that crosses two tables: it may compare yours with the production one."
+
+[lembrar]
+resumo = "Keep the production state, compare, build what changed and what follows, and read the rest from production."
+[[lembrar.perguntas]]
+p = "The source data changed, but the code didn't. Does `state:modified` catch it?"
+r = "No. It compares code and configuration. So it suits CI, not the daily job that has to run every time."
+[[lembrar.perguntas]]
+p = "Someone changed a macro used across the project. What does CI do?"
+r = "It marks every model that uses it as modified. CI is no longer short, and that is correct."
+[[lembrar.perguntas]]
+p = "How much do you save?"
+r = "It depends on the graph. In an invented example, 27 out of 400 models at £3 each come to £81 instead of £1,200 per run."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: caveats to state comparison"
+url = "https://docs.getdbt.com/reference/node-selection/state-comparison-caveats"
+apoia = "Macros, variables, the overwritten `target` folder and the comparison of code, not data."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: defer"
+url = "https://docs.getdbt.com/reference/node-selection/defer"
+apoia = "When a `ref` is read from production and the risk of tests across environments."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shi, Zhao and Marinov (2019), Understanding and improving regression test selection in continuous integration"
+url = "https://doi.org/10.1109/ISSRE.2019.00031"
+apoia = "Running only the affected tests saves time in CI, but less than expected, because the selection has a cost too. DOI 10.1109/ISSRE.2019.00031."
+
+[[visuais]]
+id = "onda"
+secao = "rodar"
+titulo = "The change only runs forwards"
+como = "Graph. The thick border marks what changed; green is built with it; grey is read from production."
+alt = "Graph of six models: brake changed, service and panel are rebuilt, stg_wheel, oil and engine stay grey"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="30" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="62.0" y="57.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">stg_wheel</text><rect x="148" y="30" width="104" height="44" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="57.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">brake</text><rect x="145" y="27" width="110" height="50" rx="11" fill="none" stroke="#facc15" stroke-width="4"/><rect x="286" y="30" width="104" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="57.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">panel</text><rect x="286" y="112" width="104" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="139.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">service</text><rect x="10" y="184" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="62.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">oil</text><rect x="148" y="184" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="200.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">engine</text><path d="M116 52 L142 52" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M142 52L132 46L132 58z" fill="#a9b7c6"/><path d="M258 52 L283 52" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M283 52L273 46L273 58z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M258 52 L283 52"/></circle><path d="M200 80 L200 134 L283 134" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M283 134L273 128L273 140z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M200 80 L200 134 L283 134"/></circle><path d="M116 206 L145 206" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M145 206L135 200L135 212z" fill="#a9b7c6"/><path d="M254 206 L338 206 L338 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M338 160L344 170L332 170z" fill="#a9b7c6"/><text x="200" y="20" font-size="15" fill="#facc15" text-anchor="middle">changed</text><text x="76" y="122" font-size="15" fill="#a9b7c6" text-anchor="middle">grey: read from</text><text x="76" y="142" font-size="15" fill="#a9b7c6" text-anchor="middle">production</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, it is one command with three options"
+como = "Terminal panel. The `prod-state` folder holds the production manifest. Checked against the dbt 2.0 documentation."
+alt = "dbt build command with select state:modified+, defer and state pointing to the prod-state folder"
+svg = '''
+<svg viewBox="0 0 400 194" font-family="system-ui"><rect width="400" height="194" fill="#0f1419"/><rect x="8" y="12" width="384" height="172" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">CI terminal</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cp prod/manifest.json prod-state/</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dbt build \</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--select "state:modified+" \</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--defer \</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--state prod-state</text></svg>
+'''
+
+[[visuais]]
+id = "economia"
+secao = "lembrar"
+titulo = "Only 27 of the 400 models go through CI"
+como = "Funnel. Invented numbers: from the whole project to the models that changed."
+alt = "Funnel: 400 models in the project, 27 built, 3 changed"
+spec = '''{"type":"funnel","title":"","represents":"models in CI","stages":[{"label":"In the project","value":400},{"label":"Built","value":27},{"label":"Changed","value":3}]}'''

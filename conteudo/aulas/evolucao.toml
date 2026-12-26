@@ -1,0 +1,197 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "A origem vai mudar. Decida antes o que fazer com cada tipo de mudança: aceitar a que não quebra ninguém, isolar a que precisa de alguém e recusar a que tira o que é essencial."
+imagine = """
+A secretaria de uma escola de dança recebe fichas de matrícula. Se um dia a ficha vem com um campo novo, "apelido", dá para guardar e seguir. Se a data de nascimento chega escrita como "ano passado", a ficha vai para uma bandeja, e alguém liga para a família.
+
+Se a ficha vem sem o nome da pessoa, não há o que fazer com ela: volta para quem mandou.
+"""
+
+[preveja]
+intro = "A função compara o esquema combinado com o que chegou e escolhe a reação. Os três arquivos são inventados."
+codigo = '''
+combinado = {"id": "int", "valor": "int"}
+chegadas = {
+    "segunda": {"id": "int", "valor": "int", "cupom": "str"},
+    "terça": {"id": "int", "valor": "str"},
+    "quarta": {"valor": "int"},
+}
+
+def reagir(chegou):
+    if set(combinado) - set(chegou):
+        return "recusar"
+    if any(chegou[campo] != tipo for campo, tipo in combinado.items()):
+        return "isolar"
+    return "aceitar e avisar" if set(chegou) - set(combinado) else "aceitar"
+
+for dia, campos in chegadas.items():
+    print(dia, "->", reagir(campos))
+'''
+pergunta = "Na segunda chegou uma coluna a mais. A carga de segunda é aceita, isolada ou recusada?"
+resposta = "Aceita, com aviso. Quem lê `id` e `valor` continua lendo igual. A de terça é isolada, porque o tipo de `valor` mudou. A de quarta é recusada: sem `id` não dá para saber de qual pedido se trata."
+
+[rodar]
+intro = "Avance pelo laço final e veja a reação de cada dia aparecer na tela."
+
+[[linhas]]
+n = 1
+faz = "Guarda o esquema combinado: nomes e tipos."
+porque = "Sem um combinado escrito, toda mudança parece normal."
+[[linhas]]
+n = 2
+faz = "Guarda o que chegou em três dias."
+porque = "Só os esquemas, sem os dados. A verificação é barata."
+[[linhas]]
+n = 3
+faz = "Na segunda veio a coluna `cupom`."
+porque = "É um acréscimo."
+[[linhas]]
+n = 4
+faz = "Na terça, `valor` veio como texto."
+porque = "O nome é o mesmo e o significado pode ter mudado."
+[[linhas]]
+n = 5
+faz = "Na quarta faltou `id`."
+porque = "É uma remoção, e da chave."
+[[linhas]]
+n = 8
+faz = "Cria a função que escolhe a reação."
+porque = "A regra fica em um lugar só e pode ser testada."
+[[linhas]]
+n = 9
+faz = "Verifica se falta algum campo combinado."
+porque = "Vem primeiro por ser a mudança mais grave."
+[[linhas]]
+n = 10
+faz = "Recusa a carga."
+porque = "Nada é gravado, e quem produz é avisado."
+[[linhas]]
+n = 11
+faz = "Verifica se algum tipo mudou."
+porque = "`any` para no primeiro caso que encontra."
+[[linhas]]
+n = 12
+faz = "Isola a carga em um lugar separado."
+porque = "O dado não se perde e não contamina a tabela boa."
+[[linhas]]
+n = 13
+faz = "Aceita; se veio coluna nova, avisa."
+porque = "O aviso evita que a coluna fique meses sem dono nem descrição."
+[[linhas]]
+n = 15
+faz = "Passa por cada dia."
+porque = "Em produção, isso roda antes de cada gravação."
+[[linhas]]
+n = 16
+faz = "Mostra a decisão."
+porque = "Registre a decisão junto com a carga, para explicar depois."
+
+[arquitetura]
+decisao = "Defina a reação por tipo de mudança, antes que ela aconteça, e escreva quem é avisado. A reação padrão para o que ninguém previu é isolar: o dado fica guardado e a tabela boa fica intacta."
+validade = "Reveja se as cargas isoladas ficarem dias sem que alguém as olhe, ou se quase toda mudança for do mesmo tipo e puder ser automatizada."
+[[arquitetura.opcoes]]
+nome = "Reação por tipo de mudança"
+ganha = "O que é seguro passa; o que é duvidoso espera sem se perder."
+custa = "É preciso escrever as regras e ter alguém para a fila isolada."
+motivo = "Escolhida: a origem muda várias vezes por ano, e três equipes usam a tabela."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Aceitar tudo"
+ganha = "A carga nunca para."
+custa = "Tipos misturados e colunas sem dono chegam aos relatórios."
+motivo = "Recusada: o erro aparece longe, na mão de quem consome."
+[[arquitetura.opcoes]]
+nome = "Recusar qualquer diferença"
+ganha = "A tabela nunca muda sem aprovação."
+custa = "Uma coluna nova e inofensiva para o dia inteiro."
+motivo = "Recusada aqui; serve para dados com exigência regulatória forte."
+
+[quebre]
+intro = "Agora em uma tabela Delta. Chega uma coluna que a tabela não conhece."
+codigo = '''
+import pyarrow as pa
+from deltalake import write_deltalake
+
+write_deltalake("lago/pedidos", pa.table({"id": [1], "valor": [30]}))
+novo = pa.table({"id": [2], "valor": [45], "cupom": ["VIVA"]})
+write_deltalake("lago/pedidos", novo, mode="append")
+'''
+ler = """
+`SchemaMismatchError` diz que os esquemas não combinam: chegaram 3 campos e a tabela tem 2.
+
+É a reação padrão do pacote: recusar. A tabela não foi alterada.
+"""
+conserto = '''
+import pyarrow as pa
+from deltalake import DeltaTable, write_deltalake
+
+write_deltalake("lago/pedidos", pa.table({"id": [1], "valor": [30]}))
+novo = pa.table({"id": [2], "valor": [45], "cupom": ["VIVA"]})
+write_deltalake("lago/pedidos", novo, mode="append", schema_mode="merge")
+linhas = DeltaTable("lago/pedidos").to_pyarrow_table(engine="datafusion").to_pylist()
+for linha in sorted(linhas, key=lambda x: x["id"]):
+    print(linha)
+'''
+porque = "`schema_mode=\"merge\"` acrescenta a coluna, e os pedidos antigos ficam com `None` nela. Use depois de decidir aceitar, não como padrão para calar o erro."
+
+[agora]
+pedido = "A origem trocou o nome de `valor` para `total`. Para a máquina, uma coluna sumiu e outra surgiu. Escreva uma função que suspeite de troca de nome e mostre a pergunta a fazer."
+dica = "Compare as que sumiram com as que surgiram e procure pares do mesmo tipo."
+solucao = '''
+combinado = {"id": "int", "valor": "int"}
+chegou = {"id": "int", "total": "int", "cupom": "str"}
+
+sumiram = sorted(set(combinado) - set(chegou))
+surgiram = sorted(set(chegou) - set(combinado))
+print("sumiram:", sumiram, "| surgiram:", surgiram)
+for antiga in sumiram:
+    for nova in surgiram:
+        if combinado[antiga] == chegou[nova]:
+            print(f"Pergunte à origem: {antiga} agora se chama {nova}? A unidade é a mesma?")
+'''
+explica = "O programa só levanta a suspeita. `total` pode incluir a entrega, por exemplo. Alguns formatos dão a cada coluna um número fixo, e a troca de nome deixa de ser um mistério: é assim no Iceberg."
+
+[lembrar]
+resumo = "Aceite o acréscimo, isole o duvidoso, recuse o que perde a chave."
+[[lembrar.perguntas]]
+p = "Por que acrescentar uma coluna opcional costuma ser seguro?"
+r = "Quem já lê a tabela pede as colunas pelo nome e não é afetado. Quem usa `SELECT *` ou a posição da coluna pode ser."
+[[lembrar.perguntas]]
+p = "O tipo mudou de inteiro de 32 para 64 bits. É a mesma coisa que mudar de número para texto?"
+r = "Não. Alargar o inteiro preserva todos os valores, e formatos como o Iceberg permitem. Número para texto muda o que dá para fazer com o dado."
+[[lembrar.perguntas]]
+p = "Qual mudança nenhum verificador de esquema percebe?"
+r = "A de significado: o mesmo nome e o mesmo tipo, mas em centavos em vez de reais. Para isso é preciso combinar com a origem."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Roddick (1995), A survey of schema versioning issues for database systems"
+url = "https://doi.org/10.1016/0950-5849(95)91494-k"
+apoia = "Um levantamento sobre versões de esquema em bancos de dados, um problema antigo e conhecido. DOI 10.1016/0950-5849(95)91494-k."
+[[fontes]]
+tipo = "oficial"
+texto = "Especificação do Apache Iceberg"
+url = "https://iceberg.apache.org/spec/"
+apoia = "Colunas identificadas por número fixo e a lista de mudanças de tipo permitidas."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs: gravar em uma tabela"
+url = "https://delta-io.github.io/delta-rs/latest/usage/writing/"
+apoia = "A recusa padrão quando o esquema difere e a opção `schema_mode=\"merge\"`."
+
+[[visuais]]
+id = "bandejas"
+secao = "imagine"
+titulo = "Três fichas, três destinos"
+como = "Ilustração. Cada ficha tem uma diferença marcada em amarelo. A bandeja embaixo mostra para onde ela vai."
+alt = "Três fichas: uma com campo a mais vai para guardar, uma com data estranha vai para a bandeja de espera, uma sem nome volta"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g fill="#f3ead2"><rect x="18" y="20" width="112" height="124" rx="5"/><rect x="144" y="20" width="112" height="124" rx="5"/><rect x="270" y="20" width="112" height="124" rx="5"/></g><g font-size="15" fill="#1d2630"><text x="28" y="46">nome ✓</text><text x="28" y="76">data ✓</text><text x="154" y="46">nome ✓</text><text x="280" y="76">data ✓</text></g><g fill="#facc15"><rect x="24" y="92" width="100" height="30" rx="4"/><rect x="150" y="60" width="100" height="30" rx="4"/><rect x="276" y="28" width="100" height="30" rx="4"/></g><g font-size="15" font-weight="700" fill="#14181d"><text x="30" y="112">+ apelido</text><text x="156" y="80">data: "?"</text><text x="282" y="48">sem nome</text></g><g stroke-width="3" fill="none"><path d="M74 150v36M68 178l6 9 6-9" stroke="#34d399"/><path d="M200 150v36M194 178l6 9 6-9" stroke="#facc15"/><path d="M326 186v-36M320 158l6-9 6 9" stroke="#fb8b8b"/></g><g><path d="M20 196h108v44H20z" fill="#123a2e" stroke="#34d399" stroke-width="3"/><path d="M146 196h108v44H146z" fill="#3b3413" stroke="#facc15" stroke-width="3"/><path d="M272 196h108v44H272z" fill="#4b1f24" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="16" font-weight="700" text-anchor="middle"><text x="74" y="224" fill="#34d399">aceitar</text><text x="200" y="224" fill="#facc15">isolar</text><text x="326" y="224" fill="#fb8b8b">recusar</text></g><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="2.2s" repeatCount="indefinite" path="M74 150v36"/></circle><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 150v36"/></circle><circle class="pulso" r="5" fill="#fb8b8b"><animateMotion dur="2.2s" repeatCount="indefinite" path="M326 186v-36"/></circle></svg>
+'''
+[[visuais]]
+id = "escada"
+secao = "linhas"
+titulo = "Quanto mais grave a mudança, mais forte a reação"
+como = "Escada. Suba da mudança mais leve para a mais grave."
+alt = "Três degraus: coluna nova, aceitar; tipo diferente, isolar; chave ausente, recusar"
+spec = '''{"type":"staircase","title":"","represents":"reação por mudança","steps":[{"label":"Coluna nova","sub":"aceitar"},{"label":"Tipo diferente","sub":"isolar"},{"label":"Sem a chave","sub":"recusar"}]}'''

@@ -1,0 +1,200 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "The file format decides how much you have to read. JSON and Avro keep each record together; Parquet keeps each column together."
+imagine = """
+A club keeps one card per member, with name, city and monthly fee. To serve one person, the card is great: everything about them is there. To add up the fees, you have to open every card and skip the rest.
+
+Now imagine three sheets: one with names only, one with cities only, one with fees only, always in the same order of people. Adding up became quick, because you pick up one sheet. Putting one person's card together became more work.
+"""
+
+[preveja]
+intro = "The same 900 orders go into two formats: JSON text with one record per line, and a Parquet file without compression."
+codigo = '''
+import json
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+amounts = list(range(9)) * 100
+orders = pa.table({"id": range(900), "city": ["Leeds"] * 900, "amount": amounts})
+as_json = "\n".join(map(json.dumps, orders.to_pylist())).encode()
+pq.write_table(orders, "orders.parquet", compression="none")
+footer = pq.ParquetFile("orders.parquet").metadata
+amount = footer.row_group(0).column(2)
+print(f"Whole JSON: {len(as_json)} bytes")
+print(f"Column {amount.path_in_schema}: {amount.total_compressed_size} bytes")
+'''
+pergunta = "To add up the amounts, a JSON reader needs the whole text. Does the Parquet `amount` column take about half of that, a tenth, or far less than a tenth?"
+resposta = "Far less than a tenth: 618 bytes against 37,689. Two effects add up. The reader fetches one column instead of three. And the column has only nine different values, which Parquet swaps for short codes."
+
+[rodar]
+intro = "Go to line 9 and look at `footer`. It says where each column is without anyone reading the data."
+
+[[linhas]]
+n = 1
+faz = "Brings in the JSON library."
+porque = "JSON is the most common text format in the APIs you have already built."
+[[linhas]]
+n = 2
+faz = "Brings in PyArrow, which keeps tables in memory by column."
+porque = "It is the bridge between Python dictionaries and Parquet."
+[[linhas]]
+n = 3
+faz = "Brings in the part of PyArrow that reads and writes Parquet."
+porque = "A Parquet file is binary: you cannot open it in a text editor."
+[[linhas]]
+n = 5
+faz = "Repeats the numbers from 0 to 8 a hundred times."
+porque = "Values that repeat are common in real data, such as region, status and type."
+[[linhas]]
+n = 6
+faz = "Builds a table with 900 orders and three columns."
+porque = "Here the data is already by column: each list is a whole column."
+[[linhas]]
+n = 7
+faz = "Turns each order into one line of JSON, in bytes."
+porque = "`map` applies `json.dumps` to each record. The names `id`, `city` and `amount` are repeated 900 times."
+[[linhas]]
+n = 8
+faz = "Writes the same table to Parquet, without compression."
+porque = "Turning compression off shows the gain that comes from the layout and the codes alone."
+[[linhas]]
+n = 9
+faz = "Reads the footer of the file."
+porque = "Parquet keeps the address and size of each column at the end of the file. The reader starts there."
+[[linhas]]
+n = 10
+faz = "Takes the description of the third column in the first row group."
+porque = "A large file has several row groups. This one has one."
+[[linhas]]
+n = 11
+faz = "Shows the size of the JSON."
+porque = "To find the amounts, the program goes through every character."
+[[linhas]]
+n = 12
+faz = "Shows the size of the `amount` column."
+porque = "That is what the sum has to fetch, besides the footer."
+
+[arquitetura]
+decisao = "Ask how the data will be read. The whole record, one at a time? Prefer a row format. A few columns of many rows? Prefer Parquet. Many platforms use both: rows on the way in, columns for analysis."
+validade = "Review it if the reading changes. If almost every query asks for all the columns, the gain from Parquet shrinks and only compression is left."
+[[arquitetura.opcoes]]
+nome = "Parquet for analysis"
+ganha = "Reads few columns and compresses well."
+custa = "Writing record by record works badly; the file is written in blocks."
+motivo = "Chosen for the sales table: the reports add up 3 of 50 columns."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Avro for messages"
+ganha = "A compact record, with a defined schema and rules for changing it."
+custa = "To add up one column, the reader goes through whole records."
+motivo = "Turned down for the reports. It is still good for sending one event at a time."
+[[arquitetura.opcoes]]
+nome = "JSON for everything"
+ganha = "Anyone can open and read it."
+custa = "It repeats names, takes more space and accepts mixed types."
+motivo = "Turned down as an analysis format. It works at the edge, for receiving and debugging."
+
+[quebre]
+intro = "One system sent an amount in quotes. JSON accepted it without complaint."
+codigo = '''
+import json
+
+lines = ['{"id": 1, "amount": 30}', '{"id": 2, "amount": "45"}']
+total = 0
+for line in lines:
+    total = total + json.loads(line)["amount"]
+print(total)
+'''
+ler = """
+`TypeError` says Python does not add a number to text. The error shows up at reading time, far from whoever wrote the bad data.
+
+The JSON text is valid. It does not promise that `amount` is a number on every line.
+"""
+conserto = '''
+import json
+import pyarrow as pa
+
+lines = ['{"id": 1, "amount": 30}', '{"id": 2, "amount": "45"}']
+amounts = [int(json.loads(line)["amount"]) for line in lines]
+column = pa.array(amounts, type=pa.int64())
+print(column.type, sum(amounts))
+'''
+porque = "Convert once, on the way in, and store it with a single type. From then on the column is `int64` for everyone. Parquet and Avro keep the schema in the file itself; JSON does not."
+
+[agora]
+pedido = "Show the size of **every** column in the Parquet file, and read only the `amount` column from the file to add it up."
+dica = "`footer.num_columns` says how many columns there are. `pq.read_table(file, columns=[...])` reads only the ones you ask for."
+solucao = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+amounts = list(range(9)) * 100
+orders = pa.table({"id": range(900), "city": ["Leeds"] * 900, "amount": amounts})
+pq.write_table(orders, "orders.parquet", compression="none")
+footer = pq.ParquetFile("orders.parquet").metadata
+for i in range(footer.num_columns):
+    column = footer.row_group(0).column(i)
+    print(f"{column.path_in_schema}: {column.total_compressed_size} bytes")
+read = pq.read_table("orders.parquet", columns=["amount"])
+print(read.column_names, sum(read["amount"].to_pylist()))
+'''
+explica = "`id` is the heaviest column, because no value repeats. `city` almost vanishes: one name, stored once, and a code that says \"same as before\"."
+
+[lembrar]
+resumo = "A whole record calls for rows; a few columns of many rows call for columns."
+[[lembrar.perguntas]]
+p = "Why does Parquet keep the metadata at the end of the file?"
+r = "The writer only knows the sizes after writing the columns. At the end, the file can be written in a single pass."
+[[lembrar.perguntas]]
+p = "Avro is also binary and has a schema. What sets it apart from Parquet?"
+r = "Avro keeps the fields of one record together. Parquet keeps the values of one column together, inside each row group."
+[[lembrar.perguntas]]
+p = "A query uses all 50 columns. Does Parquet still win by reading fewer columns?"
+r = "No. What is left is the gain from compression, and there is the cost of putting the rows back together."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Parquet documentation: file format"
+url = "https://parquet.apache.org/docs/file-format/"
+apoia = "Row groups, column chunks and metadata written after the data, so that the file can be written in a single pass."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Avro 1.12.0 specification"
+url = "https://avro.apache.org/docs/1.12.0/specification/"
+apoia = "The schema travels with the file and records are stored in blocks, which may be compressed."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi, Madden and Hachem (2008), Column-stores vs. row-stores"
+url = "https://doi.org/10.1145/1376616.1376712"
+apoia = "Column stores read only the attributes an analytical query uses, and splitting columns inside a row store does not give the same result. DOI 10.1145/1376616.1376712."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8259: the JSON format"
+url = "https://www.rfc-editor.org/rfc/rfc8259.html"
+apoia = "JSON is a text format with objects, arrays, strings, numbers, `true`, `false` and `null`."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "Cards keep the person together; sheets keep the subject together"
+como = "Illustration. On the left, one card per person. On the right, one sheet per column. The yellow outline marks what you have to touch to add up the fees."
+alt = "Three member cards, all outlined in yellow, next to three column sheets where only the fee sheet is outlined"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="94" y="28" fill="#6aaeff">by row</text><text x="296" y="28" fill="#34d399">by column</text></g><path d="M188 44v194" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g fill="#f3ead2" stroke="#facc15" stroke-width="4"><rect x="18" y="44" width="152" height="58" rx="6"/><rect x="18" y="112" width="152" height="58" rx="6"/><rect x="18" y="180" width="152" height="58" rx="6"/></g><g font-size="15" fill="#1d2630"><text x="28" y="67" font-weight="700">Ana</text><text x="28" y="90">Recife</text><text x="158" y="80" text-anchor="end" font-weight="700" font-size="18">30</text><text x="28" y="135" font-weight="700">Davi</text><text x="28" y="158">Belém</text><text x="158" y="148" text-anchor="end" font-weight="700" font-size="18">45</text><text x="28" y="203" font-weight="700">Iara</text><text x="28" y="226">Natal</text><text x="158" y="216" text-anchor="end" font-weight="700" font-size="18">30</text></g><g fill="#f3ead2"><rect x="206" y="60" width="54" height="162" rx="6"/><rect x="268" y="60" width="62" height="162" rx="6"/></g><rect x="338" y="60" width="48" height="162" rx="6" fill="#f3ead2" stroke="#facc15" stroke-width="4"/><g font-size="15" fill="#1d2630" text-anchor="middle"><text x="233" y="96">Ana</text><text x="233" y="146">Davi</text><text x="233" y="196">Iara</text><text x="299" y="96">Recife</text><text x="299" y="146">Belém</text><text x="299" y="196">Natal</text><g font-weight="700" font-size="18"><text x="362" y="97">30</text><text x="362" y="147">45</text><text x="362" y="197">30</text></g></g><rect class="move" x="342" y="66" width="40" height="8" rx="4" fill="#facc15"><animate attributeName="y" values="66;208;66" dur="4s" repeatCount="indefinite"/></rect><text x="200" y="262" text-anchor="middle" font-size="15" fill="#a9b7c6">add up: touch 3 cards or 1 sheet</text></svg>
+'''
+[[visuais]]
+id = "arquivo"
+secao = "linhas"
+titulo = "The reader goes to the footer and then to a single column"
+como = "A slice through a Parquet file. Start at the footer, at the bottom, and follow the dot to the requested column. The others are not read."
+alt = "A Parquet file with three column chunks in one row group and a footer; an arrow leaves the footer and reaches the amounts column chunk"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="26" y="16" width="300" height="228" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><text x="42" y="40" font-size="15" fill="#a9b7c6">row group 0</text><g fill="#223042" stroke="#475569" stroke-width="2"><rect x="42" y="50" width="268" height="34" rx="5"/><rect x="42" y="90" width="268" height="34" rx="5"/></g><rect x="42" y="130" width="268" height="34" rx="5" fill="#123a2e" stroke="#34d399" stroke-width="3"/><g font-size="16" fill="#e6edf3"><text x="54" y="73">id</text><text x="54" y="113">city</text><text x="54" y="153" font-weight="700" fill="#34d399">amount</text></g><g font-size="15" text-anchor="end" fill="#a9b7c6"><text x="298" y="73">not read</text><text x="298" y="113">not read</text><text x="298" y="153" fill="#34d399" font-weight="700">read</text></g><rect x="42" y="190" width="268" height="42" rx="5" fill="#3b3413" stroke="#facc15" stroke-width="3"/><text x="54" y="217" font-size="16" fill="#facc15" font-weight="700">footer: where each one is</text><path d="M314 211h44v-64h-40" fill="none" stroke="#facc15" stroke-width="3"/><path d="M326 141l-10 6 10 6z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M314 211h44v-64h-40"/></circle></svg>
+'''
+[[visuais]]
+id = "tamanho"
+secao = "agora"
+titulo = "Without repetition a column is heavy; with repetition it almost vanishes"
+como = "Bars. Compare the heights: bytes of each column in the same file with 900 rows."
+alt = "Three bars with the bytes of each column: id is by far the tallest, amount is small and city is almost invisible"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"bytes per column","x":["id","amount","city"],"series":[{"name":"bytes","values":[8425,618,74]}]}'''

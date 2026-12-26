@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "Three low-cost questions catch many failures before the data's users do: is it recent? Did the expected amount arrive? Is it in the agreed shape?"
+imagine = """
+At the bakery, before opening, someone looks at the shelf for ten seconds. Is the bread from today or yesterday? Are there about two hundred loaves, as on every Tuesday, or only thirty? Is it bread at all, or did cakes come in the wrong box?
+
+Nobody has tasted anything yet. Even so, those three glances prevent most of the morning's complaints.
+"""
+
+[preveja]
+intro = "It is 10 o'clock in the morning. The sales load finished at 9:55, with no error. The numbers are made up."
+codigo = '''
+from datetime import datetime
+
+now = datetime(2026, 3, 10, 10, 0)
+newest_sale = datetime(2026, 3, 9, 18, 0)
+hours = (now - newest_sale).total_seconds() / 3600
+tuesdays = [200, 210, 190, 200]
+ratio = 130 / (sum(tuesdays) / len(tuesdays))
+agreed, arrived = ["amount", "id", "shop"], ["amount", "id", "shop"]
+alerts = {
+    "freshness": hours > 2,
+    "volume": not 0.7 <= ratio <= 1.3,
+    "schema": agreed != arrived,
+}
+print(f"{hours:.0f} hours, ratio {ratio:.2f}")
+print([name for name, fired in alerts.items() if fired])
+'''
+pergunta = "The load finished five minutes ago with no error. How many alerts fire: none, one or two?"
+resposta = "Two: freshness and volume. The load ran a moment ago, but the newest sale is 16 hours old. And 65% of what usually comes on a Tuesday arrived. The schema is the same."
+
+[rodar]
+intro = "Look at `hours` and `ratio` when they appear. They are what the alerts compare."
+
+[[linhas]]
+n = 1
+faz = "Brings in the date and time type."
+porque = "Freshness is a sum with hours."
+[[linhas]]
+n = 3
+faz = "Fixes the moment of the check."
+porque = "In production, it would be the clock. Here it is fixed so that the result repeats."
+[[linhas]]
+n = 4
+faz = "Stores the time of the newest sale in the table."
+porque = "It is the time of the **fact**, not of the load."
+[[linhas]]
+n = 5
+faz = "Works out the age of the data in hours."
+porque = "This is the measure of freshness."
+[[linhas]]
+n = 6
+faz = "Stores the amount from the last four Tuesdays."
+porque = "Tuesday is compared with Tuesday. Against Sunday, every start of the week would be an alarm."
+[[linhas]]
+n = 7
+faz = "Divides what arrived today by the average."
+porque = "A ratio works for tables of any size."
+[[linhas]]
+n = 8
+faz = "Stores the two lists of columns, in alphabetical order."
+porque = "It compares the structure without reading the content."
+[[linhas]]
+n = 9
+faz = "Gathers the three alerts."
+porque = "None of them requires knowing the business rule."
+[[linhas]]
+n = 10
+faz = "Fires if the data is over 2 hours old."
+porque = "The limit comes from the users: how soon does old data cause trouble?"
+[[linhas]]
+n = 11
+faz = "Fires if the ratio leaves the band."
+porque = "Watch both sides: too much data is often a repeat."
+[[linhas]]
+n = 12
+faz = "Fires if the columns change."
+porque = "Here it compares the names only. Types should go in too."
+[[linhas]]
+n = 14
+faz = "Shows the measures."
+porque = "The number helps whoever gets the alert to judge how serious it is."
+[[linhas]]
+n = 15
+faz = "Shows the alerts that fired."
+porque = "An empty list means \"no sign\", not \"all is well\"."
+
+[quebre]
+intro = "One monitor measures freshness by the time the load finished."
+codigo = '''
+from datetime import datetime
+
+now = datetime(2026, 3, 10, 10, 0)
+load_finished = datetime(2026, 3, 10, 9, 55)
+hours = (now - load_finished).total_seconds() / 3600
+print("late" if hours > 2 else "up to date")
+'''
+ler = """
+"Up to date", while the dashboard shows yesterday's sales. The monitor answered another question: "did the program run?".
+
+A load that runs on time and reads an old file gets past it every day.
+"""
+conserto = '''
+from datetime import datetime
+
+now = datetime(2026, 3, 10, 10, 0)
+sales = [datetime(2026, 3, 9, 17, 30), datetime(2026, 3, 9, 18, 0)]
+hours = (now - max(sales)).total_seconds() / 3600
+print("late" if hours > 2 else "up to date")
+'''
+porque = "Measure by the newest fact in the table, at the point where people query it. Watch out for the small hours: with no sales, the data ages without anything being broken."
+
+[agora]
+pedido = "The band from 0.7 to 1.3 is a guess. Replace it with a rule based on past variation: alert when the value is more than three standard deviations away from the average. Test it with 130 and with 195."
+dica = "`statistics.mean` and `statistics.stdev` do the sums. The standard deviation measures how far the values usually are from the average."
+solucao = '''
+from statistics import mean, stdev
+
+tuesdays = [200, 210, 190, 200, 205, 195, 198, 202]
+average, deviation = mean(tuesdays), stdev(tuesdays)
+print(f"average {average:.0f}, deviation {deviation:.1f}")
+for today in [130, 195]:
+    distance = (today - average) / deviation
+    print(today, f"{distance:.1f} deviations", "ALERT" if abs(distance) > 3 else "normal")
+'''
+explica = "The limit now adapts to each table: one that varies a lot tolerates more. Three deviations is a starting rule, not a law. With only a few weeks of data, or after a bank holiday, be wary of it."
+
+[lembrar]
+resumo = "Recent, in the expected amount, in the agreed shape."
+[[lembrar.perguntas]]
+p = "Why does the end time of the load not measure freshness?"
+r = "It says when the program ran. The data it read may be old."
+[[lembrar.perguntas]]
+p = "All three alerts are quiet. Is the data right?"
+r = "You cannot say so. Swapped values, for example, get past all three. They are the first filter, not the only one."
+[[lembrar.perguntas]]
+p = "Who decides that 2 hours is the limit?"
+r = "The people who make decisions with the data. The technical team says what it costs to meet it."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Bouzeghoub (2004), A framework for analysis of data freshness"
+url = "https://doi.org/10.1145/1012453.1012464"
+apoia = "There are several definitions and measures of freshness, depending on the use and on how data is synchronised. DOI 10.1145/1012453.1012464."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook: Data Processing Pipelines"
+url = "https://sre.google/workbook/data-processing/"
+apoia = "Ways of writing a freshness target, and the advice to measure from end to end."
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: sources and freshness"
+url = "https://docs.getdbt.com/docs/build/sources"
+apoia = "Freshness measured from a column in the table, with one limit for a warning and another for an error."
+
+[[visuais]]
+id = "padaria"
+secao = "imagine"
+titulo = "Three glances before opening the shop"
+como = "Illustration. Each shelf shows one problem: yesterday's bread, too little bread, and cake in place of bread."
+alt = "Three shelves: loaves labelled yesterday, two loaves where six would fit and a cake among the loaves"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g stroke="#8a5a35" stroke-width="9"><path d="M14 82h250M14 166h250M14 250h250"/></g><g fill="#d9954a"><g><ellipse cx="42" cy="62" rx="21" ry="15"/><ellipse cx="88" cy="62" rx="21" ry="15"/><ellipse cx="134" cy="62" rx="21" ry="15"/><ellipse cx="180" cy="62" rx="21" ry="15"/><ellipse cx="226" cy="62" rx="21" ry="15"/></g><g><ellipse cx="42" cy="146" rx="21" ry="15"/><ellipse cx="88" cy="146" rx="21" ry="15"/></g><g><ellipse cx="42" cy="230" rx="21" ry="15"/><ellipse cx="88" cy="230" rx="21" ry="15"/><ellipse cx="226" cy="230" rx="21" ry="15"/></g></g><g fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"><ellipse cx="134" cy="146" rx="21" ry="15"/><ellipse cx="180" cy="146" rx="21" ry="15"/><ellipse cx="226" cy="146" rx="21" ry="15"/></g><g stroke="#8a4b14" stroke-width="2.500"><path d="M34 56l7 9M46 54l7 9M80 56l7 9M92 54l7 9M126 56l7 9M138 54l7 9M172 56l7 9M184 54l7 9M218 56l7 9M230 54l7 9M34 140l7 9M46 138l7 9M80 140l7 9M92 138l7 9M34 224l7 9M46 222l7 9M80 224l7 9M92 222l7 9M218 224l7 9M230 222l7 9"/></g><g><path d="M130 212h58v32h-58z" fill="#f472b6"/><path d="M130 212h58v9q-7 9-14 0-8 9-15 0-8 9-15 0-7 9-14 0z" fill="#fff"/><path d="M159 212v-14" stroke="#facc15" stroke-width="4"/></g><rect x="84" y="24" width="94" height="24" rx="4" fill="#f3ead2"/><text x="131" y="41" text-anchor="middle" font-size="15" fill="#1d2630">yesterday</text><g font-size="17" font-weight="700"><text x="282" y="60" fill="#facc15">freshness</text><text x="282" y="144" fill="#6aaeff">volume</text><text x="282" y="228" fill="#f472b6">schema</text></g><rect class="move" x="10" y="18" width="256" height="70" rx="6" fill="none" stroke="#facc15" stroke-width="3"><animate attributeName="y" values="18;102;186" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/></rect></svg>
+'''
+[[visuais]]
+id = "tercas"
+secao = "agora"
+titulo = "Far less arrived today than on recent Tuesdays"
+como = "Bars. Compare the last one with the four before it, all from the same day of the week."
+alt = "Four bars near 200 and today's at 130"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"Tuesday sales","x":["10/2","17/2","24/2","3/3","today"],"series":[{"name":"sales","values":[200,210,190,200,130]}]}'''

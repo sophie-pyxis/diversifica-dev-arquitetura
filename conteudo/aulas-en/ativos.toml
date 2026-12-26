@@ -1,0 +1,201 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Instead of listing tasks, you declare the data you want to have and what each piece is made from. The orchestrator compares the dates and redoes only what is out of date."
+imagine = """
+A community garden had a list of tasks: water, plant, harvest, make up baskets. Every day someone followed the whole list, even when nothing had changed.
+
+One day they replaced the list with a label on each thing: "this basket is made from bed 3". Now the question is different: has bed 3 changed since the basket was made up? The label is on the **asset**, the thing you want to have.
+"""
+
+[preveja]
+codigo = '''
+import networkx as nx
+
+assets = nx.DiGraph([
+    ("seeds", "bed"), ("bed", "basket"),
+    ("tools", "inventory"),
+])
+made_on = {"seeds": 9, "bed": 5, "basket": 6, "tools": 4, "inventory": 5}
+for asset in nx.topological_sort(assets):
+    parents = list(assets.predecessors(asset))
+    if any(made_on[p] > made_on[asset] for p in parents):
+        print("redo", asset)
+        made_on[asset] = 10
+'''
+pergunta = "The seeds changed on day 9. Which assets are redone: only the bed, the bed and the basket, or all of them?"
+resposta = "The bed and the basket. The basket was newer than the old bed, but became out of date when the bed was redone on day 10. The inventory doesn't depend on the seeds."
+
+[rodar]
+intro = "Watch `made_on` change to 10. This simulates the idea behind tools such as Dagster. They keep much more than a date."
+
+[[linhas]]
+n = 1
+faz = "Brings in NetworkX, for working with graphs."
+porque = "The graph here is made of data, not tasks."
+[[linhas]]
+n = 3
+faz = "Opens the graph."
+porque = "Each arrow says: the second is made from the first."
+[[linhas]]
+n = 4
+faz = "Connects seeds, bed and basket."
+porque = "This is already the lineage. It doesn't have to be drawn separately."
+[[linhas]]
+n = 5
+faz = "Connects tools and inventory."
+porque = "It is another branch, not connected to the first."
+[[linhas]]
+n = 7
+faz = "Records the day each asset was made."
+porque = "The seeds are from day 9, newer than the bed."
+[[linhas]]
+n = 8
+faz = "Goes through the assets in dependency order."
+porque = "The bed is evaluated before the basket."
+[[linhas]]
+n = 9
+faz = "Finds what this asset is made from."
+porque = "`predecessors` returns whatever has an arrow pointing to it."
+[[linhas]]
+n = 10
+faz = "Asks whether any of them is newer."
+porque = "If so, the asset was made from old material."
+[[linhas]]
+n = 11
+faz = "States what will be redone."
+porque = "Nobody wrote this list. It came from the dates."
+[[linhas]]
+n = 12
+faz = "Updates the asset's day."
+porque = "This is what carries the change to the basket."
+
+[arquitetura]
+decisao = "The garden network chose Dagster. The sources live in different places, the most common question is \"where did this number come from?\", and the team writes Python. The price is operating one more system and learning another way of thinking."
+validade = """
+Review it if almost all the processing moves to a single platform: its own orchestrator then costs less.
+
+The gap is two points, on invented scores. One different score changes the result, so try a real case before you sign.
+"""
+[[arquitetura.opcoes]]
+nome = "Dagster"
+ganha = "Lineage, blocking checks and partitions on the asset itself."
+custa = "A new system to operate and teach."
+motivo = "Chosen: lineage answers the most common question."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Airflow"
+ganha = "Connectors for many systems and many people who already know it."
+custa = "A scheduler, processor, database and workers to look after."
+motivo = "Turned down by a small margin. It would be the choice if a team were already operating it."
+[[arquitetura.opcoes]]
+nome = "Lakeflow Jobs"
+ganha = "Nothing to operate; triggers by table or file."
+custa = "Designed for work inside Databricks."
+motivo = "Turned down: half of the sources are outside it."
+
+[quebre]
+intro = "There is a check after the bed: the harvest must weigh more than zero. Today it failed."
+codigo = '''
+def run(blocking):
+    weight = 0
+    passed = weight > 0
+    print("check:", "ok" if passed else "failed")
+    if passed or not blocking:
+        print(f"basket delivered with {weight} kg")
+    else:
+        print("previous basket kept")
+
+run(blocking=False)
+'''
+ler = "The check failed, and the empty basket was delivered anyway. The failure was recorded on a screen that nobody looks at at 6 am. In Dagster, this is the default behaviour: the check reports, but doesn't stop anything."
+conserto = '''
+def run(blocking):
+    weight = 0
+    passed = weight > 0
+    print("check:", "ok" if passed else "failed")
+    if passed or not blocking:
+        print(f"basket delivered with {weight} kg")
+    else:
+        print("previous basket kept")
+
+run(blocking=True)
+'''
+porque = "Mark a check as blocking when its error would harm whoever receives the data. What comes next stops, and the last good version stays in place. The others can stay as warnings."
+
+[agora]
+pedido = "Answer two questions from the people who look after the garden: if the seeds turn out bad, what is affected? And where did the basket come from?"
+dica = "NetworkX has `descendants`, which walks forwards, and `ancestors`, which walks backwards."
+solucao = '''
+import networkx as nx
+
+assets = nx.DiGraph([
+    ("seeds", "bed"), ("water", "bed"), ("bed", "basket"),
+])
+print("Affected by the seeds:", sorted(nx.descendants(assets, "seeds")))
+print("Origin of the basket:", sorted(nx.ancestors(assets, "basket")))
+'''
+explica = "Both answers came from the same graph that decides what to run. In a task orchestrator, knowing who is affected depends on a catalogue alongside it."
+
+[lembrar]
+resumo = "Declare the data and what it is made from; the order, the lineage and what to redo follow."
+[[lembrar.perguntas]]
+p = "Airflow has assets too. What is the difference?"
+r = "In Airflow 3, the asset is mainly used to trigger DAGs, and the task stays at the centre. In Dagster, the asset is the centre, with checks and partitions attached to it."
+[[lembrar.perguntas]]
+p = "When is Lakeflow Jobs the natural choice?"
+r = "When the data and the processing are already on Databricks. It triggers by time, table or file, with no scheduler to operate."
+[[lembrar.perguntas]]
+p = "Is it always safe to repair a job from the point of failure?"
+r = "No. Lakeflow repeats the task from its beginning. If it had already written half by appending rows, that half is duplicated."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Dagster: defining assets"
+url = "https://dagster.io/docs/guides/build/assets/defining-assets"
+apoia = "The asset as a function that knows which others it is made from. Page read in December 2026."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Dagster: asset checks"
+url = "https://dagster.io/docs/guides/test/asset-checks"
+apoia = "By default, a failed check doesn't stop what comes next; `blocking=True` does."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: repair job failures"
+url = "https://docs.databricks.com/aws/en/jobs/repair-job-failures"
+apoia = "A repair redoes unsuccessful tasks from their beginning and can duplicate data."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Mokhov, Mitchell and Peyton Jones (2018), Build systems à la carte"
+url = "https://doi.org/10.1145/3236774"
+apoia = "A way to compare systems that rebuild only what is needed. The link to data assets is this lesson's. DOI 10.1145/3236774."
+
+[[visuais]]
+id = "horta"
+secao = "imagine"
+titulo = "The label says what each thing is made from"
+como = "Illustration. The dates show why the bed and the basket are out of date: the seeds are newer."
+alt = "Bag of seeds from day 9, bed from day 5 and basket from day 6, joined by arrows"
+svg = '''
+<svg viewBox="0 0 400 220" font-family="system-ui"><rect width="400" height="220" fill="#0f1419"/><path d="M34 62q30-14 60 0l8 80H26z" fill="#e0c48a"/><path d="M38 62h52" stroke="#8a5a35" stroke-width="5"/><g fill="#6b4a2b"><ellipse cx="54" cy="106" rx="5" ry="8"/><ellipse cx="72" cy="112" rx="5" ry="8"/><ellipse cx="64" cy="90" rx="5" ry="8"/></g><path d="M146 112h108l10 32H136z" fill="#5f3d23"/><g stroke="#34d399" stroke-width="5" stroke-linecap="round"><path d="M164 112V88M200 112V80M236 112V88"/></g><g fill="#34d399"><ellipse cx="156" cy="84" rx="10" ry="6"/><ellipse cx="174" cy="84" rx="10" ry="6"/><ellipse cx="191" cy="74" rx="10" ry="6"/><ellipse cx="209" cy="74" rx="10" ry="6"/><ellipse cx="228" cy="84" rx="10" ry="6"/><ellipse cx="246" cy="84" rx="10" ry="6"/></g><path d="M304 100h78l-10 44h-58z" fill="#b98552"/><path d="M312 100q31-54 62 0" fill="none" stroke="#8a5a35" stroke-width="5"/><circle cx="326" cy="96" r="10" fill="#fb8b8b"/><circle cx="346" cy="92" r="11" fill="#34d399"/><circle cx="364" cy="97" r="9" fill="#facc15"/><path d="M106 120 L136 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M136 120L126 114L126 126z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M106 120 L136 120"/></circle><path d="M262 120 L301 120" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M301 120L291 114L291 126z" fill="#a9b7c6"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M262 120 L301 120"/></circle><text x="64" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">seeds</text><text x="200" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">bed</text><text x="343" y="176" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">basket</text><text x="64" y="200" font-size="16" fill="#34d399" text-anchor="middle">day 9</text><text x="200" y="200" font-size="16" fill="#fb8b8b" text-anchor="middle">day 5: old</text><text x="343" y="200" font-size="16" fill="#fb8b8b" text-anchor="middle">day 6: old</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In Dagster, each function is a piece of data, not a step"
+como = "Code panel. `deps` says what the basket is made from; `blocking` stops the delivery if the check fails. Checked against the Dagster documentation in December 2026."
+alt = "Code with two assets, bed and basket, and a blocking asset_check on the bed"
+svg = '''
+<svg viewBox="0 0 400 362" font-family="system-ui"><rect width="400" height="362" fill="#0f1419"/><rect x="8" y="12" width="384" height="340" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">defs/assets.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">import dagster as dg</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def bed(): ...</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset(deps=[bed])</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def basket(): ...</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dg.asset_check(</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">asset=bed, blocking=True)</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def has_weight():</text><text x="38" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">weight = 12</text><text x="38" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">return dg.AssetCheckResult(</text><text x="56" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">passed=weight &gt; 0)</text></svg>
+'''
+
+[[visuais]]
+id = "nota"
+secao = "linhas"
+titulo = "For this garden, Dagster wins by two points"
+como = "Decision matrix. Full circles are high scores, invented for the lesson. The weight is in brackets."
+alt = "Matrix: Dagster scores 16, Airflow 14 and Lakeflow Jobs 12"
+spec = '''{"type":"decision","title":"","represents":"scores from 0 to 4","criteria":[{"name":"Lineage","weight":2},{"name":"Varied systems","weight":2},{"name":"Little to run","weight":1}],"options":[{"name":"Dagster","scores":[4,3,2],"chosen":true},{"name":"Airflow","scores":[2,4,2]},{"name":"Lakeflow","scores":[3,1,4]}]}'''

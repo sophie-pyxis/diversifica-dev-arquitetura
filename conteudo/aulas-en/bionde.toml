@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "The dashboard can read straight from the lakehouse or from a small copy in a database. The choice depends on how many people ask at once, the delay you accept and who looks after the copy."
+imagine = """
+A library keeps millions of books in the basement. Researchers go down and find everything. But in exam week, three hundred people want the same book at 9 am, and the stairs jam.
+
+The team puts twenty copies on a shelf by the entrance. The queue disappears. In exchange, someone has to refresh the shelf and remove from it any book withdrawn from the collection.
+"""
+
+[preveja]
+codigo = '''
+people, queries = 300, 10
+total = people * queries
+designs = {
+    "straight from the lakehouse": {"seconds": 2, "slots": 50, "delay": 0},
+    "serving database": {"seconds": 0.05, "slots": 50, "delay": 15},
+}
+for name, d in designs.items():
+    wait = total * d["seconds"] / d["slots"]
+    print(f"{name}: {wait:.0f} s in the queue, data {d['delay']} min old")
+'''
+pergunta = "At 9 am, 300 people open a dashboard with 10 queries each. How long does it take to serve them all in each design: seconds or minutes?"
+resposta = "Straight from the lakehouse, 120 seconds. From the serving database, 3 seconds, with data that is 15 minutes older. All the times are invented for the lesson."
+
+[rodar]
+intro = "Look at `wait` on both passes. The sum assumes that no query hit the cache. If they are all the same and the cache hits, the lakehouse answers much faster."
+
+[[linhas]]
+n = 1
+faz = "States how many people and how many queries per dashboard."
+porque = "Each chart is usually one query."
+[[linhas]]
+n = 2
+faz = "Works out the total number of queries."
+porque = "That is 3,000 in the same minute. It is the burst, not the daily average, that jams things."
+[[linhas]]
+n = 3
+faz = "Opens the two designs."
+porque = "Both show the same number. The path and its age change."
+[[linhas]]
+n = 4
+faz = "Describes the direct read."
+porque = "2 seconds per query, with 50 running at once and no copying delay."
+[[linhas]]
+n = 5
+faz = "Describes the serving database."
+porque = "The table is small and already summed, so each query is short."
+[[linhas]]
+n = 7
+faz = "Goes through the designs."
+porque = "The same burst applies to both."
+[[linhas]]
+n = 8
+faz = "Works out how long the queue takes to clear."
+porque = "Total work divided by how many work at once."
+[[linhas]]
+n = 9
+faz = "Shows the queue and the delay."
+porque = "The two numbers go together. One without the other misleads."
+
+[arquitetura]
+decisao = "The library published only the summary for the 9 am dashboard in a database, with totals by branch and no names, every 15 minutes. Free exploration still goes straight to the lakehouse. The price is a copy to refresh, protect and watch."
+validade = """
+Review it if a cache or a service that scales by itself starts to handle the burst: the copy can go.
+
+Review it if 15 minutes stops being acceptable, or if someone asks for names in the copy.
+"""
+[[arquitetura.opcoes]]
+nome = "Summary published in a database"
+ganha = "Serves 3,000 queries in seconds, at a fixed cost."
+custa = "A copy to refresh and protect, 15 minutes behind."
+motivo = "Chosen for the 9 am dashboard."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Everything straight from the lakehouse"
+ganha = "A single copy, with permissions and lineage in one place."
+custa = "A queue in the burst, or more machines running for one minute of the day."
+motivo = "Turned down for the burst, kept for free exploration."
+[[arquitetura.opcoes]]
+nome = "Copy every table to the database"
+ganha = "A single address for BI."
+custa = "Personal data held twice and a huge load every day."
+motivo = "Turned down: 15 reads a day don't justify copying 2 billion rows."
+
+[quebre]
+intro = "Someone asked to be removed. The team deleted the record in the lakehouse and closed the ticket."
+codigo = '''
+lake = {"Rui": 3, "Dara": 5}
+copy_ = dict(lake)
+
+del lake["Rui"]
+print("Lakehouse:", sorted(lake))
+print("Dashboard:", sorted(copy_))
+'''
+ler = "The lakehouse no longer has Rui, and the dashboard still does. The copy was made earlier and nobody told the database. Every copy of personal data is one more place to delete, protect and audit."
+conserto = '''
+lake = {"Rui": 3, "Dara": 5}
+copy_ = dict(lake)
+
+del lake["Rui"]
+copy_ = dict(lake)
+print("Lakehouse:", sorted(lake))
+print("Dashboard:", sorted(copy_))
+'''
+porque = "Treat the copy as disposable: it is rebuilt whole from the lakehouse, and the deletion comes with it. Better still, publish only totals, with nobody's name."
+
+[agora]
+pedido = "Another team wants to copy a table of 2 billion rows into the database. There are 15 people who open the dashboard once a day. Each direct read costs £2. The copy costs £2,500 a month, used or not. Compare a 30-day month and find from how many reads a month the copy pays off. Invented prices."
+dica = "Compare 15 × 30 × 2 with 2,500. The turning point is 2,500 divided by 2."
+solucao = '''
+reads = 15 * 30
+direct_cost = reads * 2
+copy_cost = 2500
+print(f"Direct: {direct_cost}, copy: {copy_cost}")
+print("Reads a month to pay off: more than", copy_cost // 2)
+'''
+explica = "It is £900 against £2,500: the direct read wins. The copy only pays off above 1,250 reads a month. A few people scanning a lot of data is the kind of work a lakehouse is good at."
+
+[lembrar]
+resumo = "Publish what is small, curated and heavily read; everything else reads straight from the source."
+[[lembrar.perguntas]]
+p = "Doesn't copying to a database bring back the problem of having several copies?"
+r = "Partly, yes, and on purpose. That is why the copy is small, has an owner, shows the age of the data and can be rebuilt at any time."
+[[lembrar.perguntas]]
+p = "Where does the bottleneck appear in each design?"
+r = "In the lakehouse, in the queue of the query service. In PostgreSQL, in the connections: the default is typically 100. A **pooler**, which shares a few connections among many people, helps."
+[[lembrar.perguntas]]
+p = "Where does the metric formula live?"
+r = "On the lakehouse side. The database receives the finished number and doesn't redo the rule."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: SQL warehouse sizing, scaling and queuing"
+url = "https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior"
+apoia = "A queue of up to 1,000 queries and the advice of one cluster for every 10 concurrent queries on the classic and pro types."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL 19: connections"
+url = "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+apoia = "The connection limit, typically 100 by default."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker and Cetintemel (2005), \"One size fits all\": an idea whose time has come and gone"
+url = "https://doi.org/10.1109/ICDE.2005.1"
+apoia = "A single database doesn't serve very different workloads well. DOI 10.1109/ICDE.2005.1."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "The basement has everything; the entrance shelf has what everyone asks for"
+como = "Illustration. The green arrow is the shelf being refreshed. The people around it don't take the stairs."
+alt = "Cross-section of a building: in the basement, full shelves and one person researching; on the ground floor, a small shelf with several people"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="10" y="12" width="380" height="106" fill="#1c2a3a"/><rect x="10" y="126" width="380" height="118" fill="#231c2e"/><path d="M10 122H390" stroke="#8a5a35" stroke-width="8"/><rect x="238" y="56" width="74" height="58" fill="#7a5432"/><rect x="244" y="66" width="7" height="18" fill="#f472b6"/><rect x="253" y="66" width="7" height="18" fill="#6aaeff"/><rect x="262" y="66" width="7" height="18" fill="#34d399"/><rect x="271" y="66" width="7" height="18" fill="#facc15"/><rect x="280" y="66" width="7" height="18" fill="#f472b6"/><rect x="289" y="66" width="7" height="18" fill="#6aaeff"/><rect x="298" y="66" width="7" height="18" fill="#34d399"/><rect x="244" y="92" width="7" height="18" fill="#f472b6"/><rect x="253" y="92" width="7" height="18" fill="#6aaeff"/><rect x="262" y="92" width="7" height="18" fill="#34d399"/><rect x="271" y="92" width="7" height="18" fill="#facc15"/><rect x="280" y="92" width="7" height="18" fill="#f472b6"/><rect x="289" y="92" width="7" height="18" fill="#6aaeff"/><rect x="298" y="92" width="7" height="18" fill="#34d399"/><circle cx="132" cy="72" r="10" fill="#8d5a3b"/><path d="M118 116v-18a14 13 0 0 1 28 0v18z" fill="#6aaeff"/><circle cx="166" cy="72" r="10" fill="#e0a978"/><path d="M152 116v-18a14 13 0 0 1 28 0v18z" fill="#c084fc"/><circle cx="200" cy="72" r="10" fill="#c98f62"/><path d="M186 116v-18a14 13 0 0 1 28 0v18z" fill="#fb8b8b"/><circle cx="346" cy="72" r="10" fill="#8d5a3b"/><path d="M332 116v-18a14 13 0 0 1 28 0v18z" fill="#34d399"/><rect x="24" y="146" width="84" height="88" fill="#5f3d23"/><rect x="29" y="150" width="6" height="22" fill="#f472b6"/><rect x="37" y="150" width="6" height="22" fill="#6aaeff"/><rect x="45" y="150" width="6" height="22" fill="#34d399"/><rect x="53" y="150" width="6" height="22" fill="#facc15"/><rect x="61" y="150" width="6" height="22" fill="#c084fc"/><rect x="69" y="150" width="6" height="22" fill="#f472b6"/><rect x="77" y="150" width="6" height="22" fill="#6aaeff"/><rect x="85" y="150" width="6" height="22" fill="#34d399"/><rect x="93" y="150" width="6" height="22" fill="#facc15"/><rect x="29" y="178" width="6" height="22" fill="#6aaeff"/><rect x="37" y="178" width="6" height="22" fill="#34d399"/><rect x="45" y="178" width="6" height="22" fill="#facc15"/><rect x="53" y="178" width="6" height="22" fill="#c084fc"/><rect x="61" y="178" width="6" height="22" fill="#f472b6"/><rect x="69" y="178" width="6" height="22" fill="#6aaeff"/><rect x="77" y="178" width="6" height="22" fill="#34d399"/><rect x="85" y="178" width="6" height="22" fill="#facc15"/><rect x="93" y="178" width="6" height="22" fill="#c084fc"/><rect x="29" y="206" width="6" height="22" fill="#34d399"/><rect x="37" y="206" width="6" height="22" fill="#facc15"/><rect x="45" y="206" width="6" height="22" fill="#c084fc"/><rect x="53" y="206" width="6" height="22" fill="#f472b6"/><rect x="61" y="206" width="6" height="22" fill="#6aaeff"/><rect x="69" y="206" width="6" height="22" fill="#34d399"/><rect x="77" y="206" width="6" height="22" fill="#facc15"/><rect x="85" y="206" width="6" height="22" fill="#c084fc"/><rect x="93" y="206" width="6" height="22" fill="#f472b6"/><rect x="118" y="146" width="84" height="88" fill="#5f3d23"/><rect x="123" y="150" width="6" height="22" fill="#f472b6"/><rect x="131" y="150" width="6" height="22" fill="#6aaeff"/><rect x="139" y="150" width="6" height="22" fill="#34d399"/><rect x="147" y="150" width="6" height="22" fill="#facc15"/><rect x="155" y="150" width="6" height="22" fill="#c084fc"/><rect x="163" y="150" width="6" height="22" fill="#f472b6"/><rect x="171" y="150" width="6" height="22" fill="#6aaeff"/><rect x="179" y="150" width="6" height="22" fill="#34d399"/><rect x="187" y="150" width="6" height="22" fill="#facc15"/><rect x="123" y="178" width="6" height="22" fill="#6aaeff"/><rect x="131" y="178" width="6" height="22" fill="#34d399"/><rect x="139" y="178" width="6" height="22" fill="#facc15"/><rect x="147" y="178" width="6" height="22" fill="#c084fc"/><rect x="155" y="178" width="6" height="22" fill="#f472b6"/><rect x="163" y="178" width="6" height="22" fill="#6aaeff"/><rect x="171" y="178" width="6" height="22" fill="#34d399"/><rect x="179" y="178" width="6" height="22" fill="#facc15"/><rect x="187" y="178" width="6" height="22" fill="#c084fc"/><rect x="123" y="206" width="6" height="22" fill="#34d399"/><rect x="131" y="206" width="6" height="22" fill="#facc15"/><rect x="139" y="206" width="6" height="22" fill="#c084fc"/><rect x="147" y="206" width="6" height="22" fill="#f472b6"/><rect x="155" y="206" width="6" height="22" fill="#6aaeff"/><rect x="163" y="206" width="6" height="22" fill="#34d399"/><rect x="171" y="206" width="6" height="22" fill="#facc15"/><rect x="179" y="206" width="6" height="22" fill="#c084fc"/><rect x="187" y="206" width="6" height="22" fill="#f472b6"/><rect x="302" y="146" width="84" height="88" fill="#5f3d23"/><rect x="307" y="150" width="6" height="22" fill="#f472b6"/><rect x="315" y="150" width="6" height="22" fill="#6aaeff"/><rect x="323" y="150" width="6" height="22" fill="#34d399"/><rect x="331" y="150" width="6" height="22" fill="#facc15"/><rect x="339" y="150" width="6" height="22" fill="#c084fc"/><rect x="347" y="150" width="6" height="22" fill="#f472b6"/><rect x="355" y="150" width="6" height="22" fill="#6aaeff"/><rect x="363" y="150" width="6" height="22" fill="#34d399"/><rect x="371" y="150" width="6" height="22" fill="#facc15"/><rect x="307" y="178" width="6" height="22" fill="#6aaeff"/><rect x="315" y="178" width="6" height="22" fill="#34d399"/><rect x="323" y="178" width="6" height="22" fill="#facc15"/><rect x="331" y="178" width="6" height="22" fill="#c084fc"/><rect x="339" y="178" width="6" height="22" fill="#f472b6"/><rect x="347" y="178" width="6" height="22" fill="#6aaeff"/><rect x="355" y="178" width="6" height="22" fill="#34d399"/><rect x="363" y="178" width="6" height="22" fill="#facc15"/><rect x="371" y="178" width="6" height="22" fill="#c084fc"/><rect x="307" y="206" width="6" height="22" fill="#34d399"/><rect x="315" y="206" width="6" height="22" fill="#facc15"/><rect x="323" y="206" width="6" height="22" fill="#c084fc"/><rect x="331" y="206" width="6" height="22" fill="#f472b6"/><rect x="339" y="206" width="6" height="22" fill="#6aaeff"/><rect x="347" y="206" width="6" height="22" fill="#34d399"/><rect x="355" y="206" width="6" height="22" fill="#facc15"/><rect x="363" y="206" width="6" height="22" fill="#c084fc"/><rect x="371" y="206" width="6" height="22" fill="#f472b6"/><circle cx="252" cy="180" r="10" fill="#e0a978"/><path d="M238 236v-26a14 13 0 0 1 28 0v26z" fill="#facc15"/><path d="M282 234 L282 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 118L288 128L276 128z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M282 234 L282 118"/></circle><text x="22" y="34" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">entrance: many people, little data</text><text x="232" y="142" font-size="15" fill="#e6edf3" text-anchor="middle">basement</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "Publishing means swapping the whole table in one transaction"
+como = "Code panel for PostgreSQL. Nobody sees a half-finished table: readers who arrive during the swap wait for the `COMMIT`. The last column gives the age of the data."
+alt = "SQL that creates the new table with totals and publication time, drops the old one and renames inside a transaction"
+svg = '''
+<svg viewBox="0 0 400 257" font-family="system-ui"><rect width="400" height="257" fill="#0f1419"/><rect x="8" y="12" width="384" height="235" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">publish.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">BEGIN;</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE TABLE summary_new AS</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT day, branch, total,</text><text x="101" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">now() AS published_at</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM lakehouse_load;</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">DROP TABLE summary;</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">ALTER TABLE summary_new</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">RENAME TO summary;</text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">COMMIT;</text></svg>
+'''
+
+[[visuais]]
+id = "onde"
+secao = "linhas"
+titulo = "Many people and little data call for the copy; the opposite calls for the source"
+como = "Quadrant. Further right, more people at once. Further up, more data per query."
+alt = "Quadrant: 9 am dashboard at the bottom right, free exploration at the top left, monthly report at the bottom left"
+spec = '''{"type":"quadrant","tipos":{"app":"Use"},"title":"","represents":"where BI should read","x":{"label":"People at once","low":"few","high":"many"},"y":{"label":"Data per query","low":"little","high":"a lot"},"points":[{"label":"9 am dashboard","x":0.68,"y":0.2,"kind":"app"},{"label":"Exploration","x":0.15,"y":0.85,"kind":"app"},{"label":"Monthly report","x":0.12,"y":0.3,"kind":"app"}]}'''

@@ -1,0 +1,175 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "O painel pode ler direto do lakehouse ou de uma cópia pequena em um banco. A escolha depende de quantas pessoas perguntam juntas, do atraso aceito e de quem cuida da cópia."
+imagine = """
+Uma biblioteca guarda milhões de livros no subsolo. Quem pesquisa desce e encontra tudo. Mas, na semana de provas, trezentas pessoas querem o mesmo livro às 9h, e a escada trava.
+
+A equipe põe vinte exemplares em uma estante na entrada. A fila some. Em troca, alguém precisa renovar a estante e recolher dali o livro que foi retirado do acervo.
+"""
+
+[preveja]
+codigo = '''
+pessoas, consultas = 300, 10
+total = pessoas * consultas
+desenhos = {
+    "direto no lakehouse": {"segundos": 2, "vagas": 50, "atraso": 0},
+    "banco publicado": {"segundos": 0.05, "vagas": 50, "atraso": 15},
+}
+for nome, d in desenhos.items():
+    espera = total * d["segundos"] / d["vagas"]
+    print(f"{nome}: {espera:.0f} s de fila, dado com {d['atraso']} min de atraso")
+'''
+pergunta = "Às 9h, 300 pessoas abrem um painel com 10 consultas cada. Quanto tempo leva para atender a todas em cada desenho: segundos ou minutos?"
+resposta = "Direto no lakehouse, 120 segundos. No banco publicado, 3 segundos, com um dado 15 minutos mais velho. Todos os tempos são inventados para a aula."
+
+[rodar]
+intro = "Olhe `espera` nas duas voltas. A conta supõe que nenhuma consulta caiu no cache. Se todas forem iguais e o cache acertar, o lakehouse responde muito mais rápido."
+
+[[linhas]]
+n = 1
+faz = "Diz quantas pessoas e quantas consultas por painel."
+porque = "Cada gráfico costuma ser uma consulta."
+[[linhas]]
+n = 2
+faz = "Calcula o total de consultas."
+porque = "São 3.000 no mesmo minuto. É a rajada, e não a média do dia, que trava."
+[[linhas]]
+n = 3
+faz = "Abre os dois desenhos."
+porque = "Os dois mostram o mesmo número. Mudam o caminho e a idade dele."
+[[linhas]]
+n = 4
+faz = "Descreve a leitura direta."
+porque = "2 segundos por consulta, com 50 rodando juntas e sem atraso de cópia."
+[[linhas]]
+n = 5
+faz = "Descreve o banco publicado."
+porque = "A tabela é pequena e já somada, por isso cada consulta é curta."
+[[linhas]]
+n = 7
+faz = "Percorre os desenhos."
+porque = "A mesma rajada vale para os dois."
+[[linhas]]
+n = 8
+faz = "Calcula o tempo para esvaziar a fila."
+porque = "Total de trabalho dividido por quantos trabalham ao mesmo tempo."
+[[linhas]]
+n = 9
+faz = "Mostra a fila e o atraso."
+porque = "Os dois números andam juntos. Um sem o outro engana."
+
+[arquitetura]
+decisao = "A biblioteca publicou em um banco só o resumo do painel das 9h, com totais por unidade e sem nomes, a cada 15 minutos. A pesquisa livre continua direto no lakehouse. O preço é uma cópia para renovar, proteger e vigiar."
+validade = """
+Reveja se o cache ou um serviço que cresce sozinho passar a atender a rajada: a cópia pode sair.
+
+Reveja se os 15 minutos deixarem de ser aceitos, ou se pedirem nomes na cópia.
+"""
+[[arquitetura.opcoes]]
+nome = "Resumo publicado em um banco"
+ganha = "Atende 3.000 consultas em segundos, com custo fixo."
+custa = "Uma cópia para renovar e proteger, com 15 minutos de atraso."
+motivo = "Escolhida para o painel das 9h."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Tudo direto no lakehouse"
+ganha = "Uma cópia só, com permissão e linhagem em um lugar."
+custa = "Fila na rajada, ou mais máquinas ligadas para um minuto do dia."
+motivo = "Recusada para a rajada, mantida para a pesquisa livre."
+[[arquitetura.opcoes]]
+nome = "Copiar todas as tabelas para o banco"
+ganha = "Um endereço só para o BI."
+custa = "Dado pessoal em dobro e uma carga enorme todo dia."
+motivo = "Recusada: 15 leituras por dia não pagam 2 bilhões de linhas copiadas."
+
+[quebre]
+intro = "Uma pessoa pediu para ser removida. A equipe apagou o registro no lakehouse e encerrou o chamado."
+codigo = '''
+lago = {"Rui": 3, "Dara": 5}
+copia = dict(lago)
+
+del lago["Rui"]
+print("Lakehouse:", sorted(lago))
+print("Painel:", sorted(copia))
+'''
+ler = "O lakehouse não tem mais o Rui, e o painel ainda tem. A cópia foi feita antes e ninguém avisou o banco. Toda cópia de dado pessoal é mais um lugar para apagar, proteger e auditar."
+conserto = '''
+lago = {"Rui": 3, "Dara": 5}
+copia = dict(lago)
+
+del lago["Rui"]
+copia = dict(lago)
+print("Lakehouse:", sorted(lago))
+print("Painel:", sorted(copia))
+'''
+porque = "Trate a cópia como descartável: ela é refeita inteira a partir do lakehouse, e a exclusão chega junto. Melhor ainda é publicar só totais, sem nome de ninguém."
+
+[agora]
+pedido = "Outra equipe quer copiar uma tabela de 2 bilhões de linhas para o banco. São 15 pessoas que abrem o painel uma vez por dia. Cada leitura direta custa 2 reais. A cópia custa 2.500 reais por mês, use ou não. Compare o mês de 30 dias e ache a partir de quantas leituras por mês a cópia compensa. Preços inventados."
+dica = "Compare 15 × 30 × 2 com 2.500. A virada é 2.500 dividido por 2."
+solucao = '''
+leituras = 15 * 30
+custo_direto = leituras * 2
+custo_copia = 2500
+print(f"Direto: {custo_direto}, cópia: {custo_copia}")
+print("Leituras por mês para compensar: mais de", custo_copia // 2)
+'''
+explica = "São 900 contra 2.500: a leitura direta ganha. A cópia só passa a valer acima de 1.250 leituras por mês. Pouca gente varrendo muito dado é o trabalho em que o lakehouse é bom."
+
+[lembrar]
+resumo = "Publique o que é pequeno, curado e muito lido; o resto lê direto da fonte."
+[[lembrar.perguntas]]
+p = "Copiar para um banco não recria o problema de ter várias cópias?"
+r = "Em parte, sim, e de propósito. Por isso a cópia é pequena, tem dono, mostra a idade do dado e pode ser refeita a qualquer hora."
+[[lembrar.perguntas]]
+p = "Onde aparece o gargalo em cada desenho?"
+r = "No lakehouse, na fila do serviço de consultas. No PostgreSQL, nas conexões: o padrão costuma ser 100. Um **pooler**, que divide poucas conexões entre muita gente, ajuda."
+[[lembrar.perguntas]]
+p = "Onde fica a fórmula da métrica?"
+r = "No lado do lakehouse. O banco recebe o número pronto e não refaz a regra."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: fila e escala de SQL warehouses (em inglês)"
+url = "https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior"
+apoia = "Fila de até 1.000 consultas e a recomendação de um cluster para cada 10 consultas simultâneas nos tipos classic e pro."
+
+[[fontes]]
+tipo = "oficial"
+texto = "PostgreSQL 19: conexões (em inglês)"
+url = "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+apoia = "O limite de conexões, que costuma ser 100 por padrão."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Stonebraker e Cetintemel (2005), \"One size fits all\": an idea whose time has come and gone"
+url = "https://doi.org/10.1109/ICDE.2005.1"
+apoia = "Um banco só não atende bem a cargas muito diferentes. DOI 10.1109/ICDE.2005.1."
+
+[[visuais]]
+id = "biblioteca"
+secao = "imagine"
+titulo = "O acervo tem tudo; a estante da entrada tem o que todos pedem"
+como = "Ilustração. A seta verde é a renovação da estante. As pessoas em volta dela não descem a escada."
+alt = "Corte de um prédio: no subsolo, estantes cheias e uma pessoa pesquisando; no térreo, uma estante pequena com várias pessoas"
+svg = '''
+<svg viewBox="0 0 400 256" font-family="system-ui"><rect width="400" height="256" fill="#0f1419"/><rect x="10" y="12" width="380" height="106" fill="#1c2a3a"/><rect x="10" y="126" width="380" height="118" fill="#231c2e"/><path d="M10 122H390" stroke="#8a5a35" stroke-width="8"/><rect x="238" y="56" width="74" height="58" fill="#7a5432"/><rect x="244" y="66" width="7" height="18" fill="#f472b6"/><rect x="253" y="66" width="7" height="18" fill="#6aaeff"/><rect x="262" y="66" width="7" height="18" fill="#34d399"/><rect x="271" y="66" width="7" height="18" fill="#facc15"/><rect x="280" y="66" width="7" height="18" fill="#f472b6"/><rect x="289" y="66" width="7" height="18" fill="#6aaeff"/><rect x="298" y="66" width="7" height="18" fill="#34d399"/><rect x="244" y="92" width="7" height="18" fill="#f472b6"/><rect x="253" y="92" width="7" height="18" fill="#6aaeff"/><rect x="262" y="92" width="7" height="18" fill="#34d399"/><rect x="271" y="92" width="7" height="18" fill="#facc15"/><rect x="280" y="92" width="7" height="18" fill="#f472b6"/><rect x="289" y="92" width="7" height="18" fill="#6aaeff"/><rect x="298" y="92" width="7" height="18" fill="#34d399"/><circle cx="132" cy="72" r="10" fill="#8d5a3b"/><path d="M118 116v-18a14 13 0 0 1 28 0v18z" fill="#6aaeff"/><circle cx="166" cy="72" r="10" fill="#e0a978"/><path d="M152 116v-18a14 13 0 0 1 28 0v18z" fill="#c084fc"/><circle cx="200" cy="72" r="10" fill="#c98f62"/><path d="M186 116v-18a14 13 0 0 1 28 0v18z" fill="#fb8b8b"/><circle cx="346" cy="72" r="10" fill="#8d5a3b"/><path d="M332 116v-18a14 13 0 0 1 28 0v18z" fill="#34d399"/><rect x="24" y="146" width="84" height="88" fill="#5f3d23"/><rect x="29" y="150" width="6" height="22" fill="#f472b6"/><rect x="37" y="150" width="6" height="22" fill="#6aaeff"/><rect x="45" y="150" width="6" height="22" fill="#34d399"/><rect x="53" y="150" width="6" height="22" fill="#facc15"/><rect x="61" y="150" width="6" height="22" fill="#c084fc"/><rect x="69" y="150" width="6" height="22" fill="#f472b6"/><rect x="77" y="150" width="6" height="22" fill="#6aaeff"/><rect x="85" y="150" width="6" height="22" fill="#34d399"/><rect x="93" y="150" width="6" height="22" fill="#facc15"/><rect x="29" y="178" width="6" height="22" fill="#6aaeff"/><rect x="37" y="178" width="6" height="22" fill="#34d399"/><rect x="45" y="178" width="6" height="22" fill="#facc15"/><rect x="53" y="178" width="6" height="22" fill="#c084fc"/><rect x="61" y="178" width="6" height="22" fill="#f472b6"/><rect x="69" y="178" width="6" height="22" fill="#6aaeff"/><rect x="77" y="178" width="6" height="22" fill="#34d399"/><rect x="85" y="178" width="6" height="22" fill="#facc15"/><rect x="93" y="178" width="6" height="22" fill="#c084fc"/><rect x="29" y="206" width="6" height="22" fill="#34d399"/><rect x="37" y="206" width="6" height="22" fill="#facc15"/><rect x="45" y="206" width="6" height="22" fill="#c084fc"/><rect x="53" y="206" width="6" height="22" fill="#f472b6"/><rect x="61" y="206" width="6" height="22" fill="#6aaeff"/><rect x="69" y="206" width="6" height="22" fill="#34d399"/><rect x="77" y="206" width="6" height="22" fill="#facc15"/><rect x="85" y="206" width="6" height="22" fill="#c084fc"/><rect x="93" y="206" width="6" height="22" fill="#f472b6"/><rect x="118" y="146" width="84" height="88" fill="#5f3d23"/><rect x="123" y="150" width="6" height="22" fill="#f472b6"/><rect x="131" y="150" width="6" height="22" fill="#6aaeff"/><rect x="139" y="150" width="6" height="22" fill="#34d399"/><rect x="147" y="150" width="6" height="22" fill="#facc15"/><rect x="155" y="150" width="6" height="22" fill="#c084fc"/><rect x="163" y="150" width="6" height="22" fill="#f472b6"/><rect x="171" y="150" width="6" height="22" fill="#6aaeff"/><rect x="179" y="150" width="6" height="22" fill="#34d399"/><rect x="187" y="150" width="6" height="22" fill="#facc15"/><rect x="123" y="178" width="6" height="22" fill="#6aaeff"/><rect x="131" y="178" width="6" height="22" fill="#34d399"/><rect x="139" y="178" width="6" height="22" fill="#facc15"/><rect x="147" y="178" width="6" height="22" fill="#c084fc"/><rect x="155" y="178" width="6" height="22" fill="#f472b6"/><rect x="163" y="178" width="6" height="22" fill="#6aaeff"/><rect x="171" y="178" width="6" height="22" fill="#34d399"/><rect x="179" y="178" width="6" height="22" fill="#facc15"/><rect x="187" y="178" width="6" height="22" fill="#c084fc"/><rect x="123" y="206" width="6" height="22" fill="#34d399"/><rect x="131" y="206" width="6" height="22" fill="#facc15"/><rect x="139" y="206" width="6" height="22" fill="#c084fc"/><rect x="147" y="206" width="6" height="22" fill="#f472b6"/><rect x="155" y="206" width="6" height="22" fill="#6aaeff"/><rect x="163" y="206" width="6" height="22" fill="#34d399"/><rect x="171" y="206" width="6" height="22" fill="#facc15"/><rect x="179" y="206" width="6" height="22" fill="#c084fc"/><rect x="187" y="206" width="6" height="22" fill="#f472b6"/><rect x="302" y="146" width="84" height="88" fill="#5f3d23"/><rect x="307" y="150" width="6" height="22" fill="#f472b6"/><rect x="315" y="150" width="6" height="22" fill="#6aaeff"/><rect x="323" y="150" width="6" height="22" fill="#34d399"/><rect x="331" y="150" width="6" height="22" fill="#facc15"/><rect x="339" y="150" width="6" height="22" fill="#c084fc"/><rect x="347" y="150" width="6" height="22" fill="#f472b6"/><rect x="355" y="150" width="6" height="22" fill="#6aaeff"/><rect x="363" y="150" width="6" height="22" fill="#34d399"/><rect x="371" y="150" width="6" height="22" fill="#facc15"/><rect x="307" y="178" width="6" height="22" fill="#6aaeff"/><rect x="315" y="178" width="6" height="22" fill="#34d399"/><rect x="323" y="178" width="6" height="22" fill="#facc15"/><rect x="331" y="178" width="6" height="22" fill="#c084fc"/><rect x="339" y="178" width="6" height="22" fill="#f472b6"/><rect x="347" y="178" width="6" height="22" fill="#6aaeff"/><rect x="355" y="178" width="6" height="22" fill="#34d399"/><rect x="363" y="178" width="6" height="22" fill="#facc15"/><rect x="371" y="178" width="6" height="22" fill="#c084fc"/><rect x="307" y="206" width="6" height="22" fill="#34d399"/><rect x="315" y="206" width="6" height="22" fill="#facc15"/><rect x="323" y="206" width="6" height="22" fill="#c084fc"/><rect x="331" y="206" width="6" height="22" fill="#f472b6"/><rect x="339" y="206" width="6" height="22" fill="#6aaeff"/><rect x="347" y="206" width="6" height="22" fill="#34d399"/><rect x="355" y="206" width="6" height="22" fill="#facc15"/><rect x="363" y="206" width="6" height="22" fill="#c084fc"/><rect x="371" y="206" width="6" height="22" fill="#f472b6"/><circle cx="252" cy="180" r="10" fill="#e0a978"/><path d="M238 236v-26a14 13 0 0 1 28 0v26z" fill="#facc15"/><path d="M282 234 L282 118" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M282 118L288 128L276 128z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M282 234 L282 118"/></circle><text x="22" y="34" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="700">entrada: muitos, pouco dado</text><text x="232" y="142" font-size="15" fill="#e6edf3" text-anchor="middle">subsolo</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "Publicar é trocar a tabela inteira em uma transação"
+como = "Painel de código para PostgreSQL. Ninguém vê a tabela pela metade: quem chega durante a troca espera o `COMMIT`. A última coluna diz a idade do dado."
+alt = "SQL que cria a tabela nova com totais e hora de publicação, apaga a antiga e renomeia dentro de uma transação"
+svg = '''
+<svg viewBox="0 0 400 257" font-family="system-ui"><rect width="400" height="257" fill="#0f1419"/><rect x="8" y="12" width="384" height="235" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">publicar.sql</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">BEGIN;</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">CREATE TABLE resumo_novo AS</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">SELECT dia, unidade, total,</text><text x="101" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">now() AS publicado_em</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">FROM carga_do_lakehouse;</text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">DROP TABLE resumo;</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">ALTER TABLE resumo_novo</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">RENAME TO resumo;</text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">COMMIT;</text></svg>
+'''
+
+[[visuais]]
+id = "onde"
+secao = "linhas"
+titulo = "Muita gente e pouco dado pedem a cópia; o contrário pede a fonte"
+como = "Quadrante. À direita, mais gente ao mesmo tempo. Em cima, mais dado por consulta."
+alt = "Quadrante: painel das 9h à direita e embaixo, pesquisa livre à esquerda e em cima, relatório mensal à esquerda e embaixo"
+spec = '''{"type":"quadrant","tipos":{"app":"Uso"},"title":"","represents":"onde o BI deve ler","x":{"label":"Gente ao mesmo tempo","low":"pouca","high":"muita"},"y":{"label":"Dado por consulta","low":"pouco","high":"muito"},"points":[{"label":"Painel das 9h","x":0.68,"y":0.2,"kind":"app"},{"label":"Pesquisa livre","x":0.15,"y":0.85,"kind":"app"},{"label":"Relatório mensal","x":0.12,"y":0.3,"kind":"app"}]}'''

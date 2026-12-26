@@ -1,0 +1,164 @@
+minutos = 15
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Refazer um período com segurança é trocar o período inteiro de uma vez: apagar aquele intervalo e gravar de novo, na mesma transação."
+imagine = """
+A escala da cozinha comunitária fica em um quadro branco, com uma faixa por dia. Terça saiu errada. Se você escrever a versão certa embaixo da errada, ninguém sabe qual vale.
+
+Quem cuida do quadro apaga a faixa de terça e a escreve inteira de novo. Se for interrompida e recomeçar, o resultado é o mesmo. Segunda e quarta não são tocadas.
+"""
+preparo = '''
+CREATE TABLE bronze (dia DATE, id INTEGER, refeicoes INTEGER);
+INSERT INTO bronze VALUES
+  ('2026-03-02', 1, 40), ('2026-03-02', 2, 35),
+  ('2026-03-03', 3, 50), ('2026-03-03', 4, 25),
+  ('2026-03-04', 5, 60);
+CREATE TABLE silver (dia DATE, id INTEGER, refeicoes INTEGER);
+INSERT INTO silver VALUES
+  ('2026-03-02', 1, 40), ('2026-03-02', 2, 35),
+  ('2026-03-03', 3, 5), ('2026-03-03', 4, 2),
+  ('2026-03-04', 5, 60);
+'''
+
+[preveja]
+intro = "O dia 3 foi gravado errado na silver: 7 refeições em vez de 75. A bronze tem o dado certo. A pessoa de plantão roda a correção e, por insegurança, roda outra vez."
+codigo = '''
+BEGIN;
+DELETE FROM silver WHERE dia = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE dia = DATE '2026-03-03';
+COMMIT;
+BEGIN;
+DELETE FROM silver WHERE dia = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE dia = DATE '2026-03-03';
+COMMIT;
+SELECT dia, count(*) AS linhas, sum(refeicoes) AS refeicoes
+FROM silver GROUP BY dia ORDER BY dia;
+'''
+pergunta = "Depois de rodar duas vezes, o dia 3 mostra 75, 150 ou 157 refeições?"
+resposta = "75, com 2 linhas. A segunda rodada apagou o que a primeira gravou e gravou igual. Os outros dias ficaram como estavam."
+
+[rodar]
+intro = "Acompanhe a contagem da silver: 5, 3, 5, 3, 5. Entre o `BEGIN` e o `COMMIT`, outra pessoa que consulte a tabela ainda vê a versão anterior."
+
+[[linhas]]
+n = 1
+faz = "Começa uma transação."
+porque = "Os comandos seguintes valem juntos ou não valem."
+[[linhas]]
+n = 2
+faz = "Apaga só o dia 3 na silver."
+porque = "A data vem escrita. O período é uma entrada da tarefa, não \"hoje\"."
+[[linhas]]
+n = 3
+faz = "Grava o dia 3 a partir da bronze."
+porque = "O filtro é idêntico ao do `DELETE`. Se fossem diferentes, sobraria ou faltaria linha."
+[[linhas]]
+n = 4
+faz = "Confirma a troca."
+porque = "É aqui que os outros passam a ver o dia corrigido."
+[[linhas]]
+n = 5
+faz = "Começa a segunda rodada."
+porque = "Imita uma nova tentativa depois de uma dúvida ou queda."
+[[linhas]]
+n = 6
+faz = "Apaga o dia 3 de novo."
+porque = "Remove o que a primeira rodada gravou."
+[[linhas]]
+n = 7
+faz = "Grava o dia 3 de novo."
+porque = "Mesma entrada, mesmo resultado: a tarefa é **idempotente**."
+[[linhas]]
+n = 8
+faz = "Confirma de novo."
+porque = "Nada muda para quem lê."
+[[linhas]]
+n = 9
+faz = "Conta linhas e soma refeições por dia."
+porque = "A contagem é a prova rápida de que nada duplicou."
+[[linhas]]
+n = 10
+faz = "Agrupa e ordena por dia."
+porque = "Mostra também os dias vizinhos, que não podiam mudar."
+
+[quebre]
+intro = "Uma correção foi escrita só com `INSERT`, \"para não perder nada\", e rodou duas vezes."
+codigo = '''
+INSERT INTO silver SELECT * FROM bronze WHERE dia = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE dia = DATE '2026-03-03';
+SELECT dia, count(*) AS linhas, sum(refeicoes) AS refeicoes
+FROM silver GROUP BY dia ORDER BY dia;
+'''
+ler = """
+O dia 3 tem 6 linhas e 157 refeições: 7 da carga errada e duas vezes 75. Nenhum comando falhou.
+
+O sinal está na contagem. Os outros dias têm uma linha por registro da bronze, e este tem três.
+"""
+conserto = '''
+BEGIN;
+DELETE FROM silver WHERE dia = DATE '2026-03-03';
+INSERT INTO silver SELECT * FROM bronze WHERE dia = DATE '2026-03-03';
+COMMIT;
+SELECT dia, count(*) AS linhas, sum(refeicoes) AS refeicoes
+FROM silver GROUP BY dia ORDER BY dia;
+'''
+porque = "Tentar de novo é uma política. Ser idempotente é uma propriedade da tarefa. Sem a segunda, cada nova tentativa piora o estrago."
+
+[agora]
+pedido = "Refaça os três dias de uma vez e depois **prove** que silver e bronze são iguais, sem olhar linha por linha."
+dica = "Use `BETWEEN` no intervalo. `EXCEPT ALL` devolve o que há em uma consulta e não há na outra, contando repetições."
+solucao = '''
+BEGIN;
+DELETE FROM silver WHERE dia BETWEEN DATE '2026-03-02' AND DATE '2026-03-04';
+INSERT INTO silver SELECT * FROM bronze WHERE dia BETWEEN DATE '2026-03-02' AND DATE '2026-03-04';
+COMMIT;
+SELECT
+  (SELECT count(*) FROM (SELECT * FROM bronze EXCEPT ALL SELECT * FROM silver)) AS faltam,
+  (SELECT count(*) FROM (SELECT * FROM silver EXCEPT ALL SELECT * FROM bronze)) AS sobram;
+'''
+explica = "Zero dos dois lados. Aqui a silver é uma cópia da bronze; em um caso real, compare com a regra aplicada. Para meses de dados, refaça em pedaços, com poucos ao mesmo tempo, para não sobrecarregar a origem."
+
+[lembrar]
+resumo = "Troque o intervalo inteiro, na mesma transação, com a data como entrada."
+[[lembrar.perguntas]]
+p = "Por que `current_date` estraga um reprocessamento?"
+r = "Refazer o dia 3 passaria a carregar o dia de hoje. A data precisa vir de fora, como parâmetro."
+[[lembrar.perguntas]]
+p = "O que dá errado se o `DELETE` e o `INSERT` ficarem fora de uma transação?"
+r = "Uma queda no meio deixa o dia vazio, e quem consulta naquele momento vê um buraco."
+[[lembrar.perguntas]]
+p = "A tarefa também envia um e-mail. Ela continua idempotente?"
+r = "Não. O e-mail sai de novo a cada rodada. Separe esse efeito ou registre que já foi enviado."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Helland (2012), Idempotence Is Not a Medical Condition"
+url = "https://doi.org/10.1145/2181796.2187821"
+apoia = "Mensagens podem se perder e ser repetidas, e por isso o sistema precisa se comportar bem quando recebe a mesma coisa de novo. DOI 10.1145/2181796.2187821."
+[[fontes]]
+tipo = "oficial"
+texto = "Apache Airflow: execuções e intervalo de dados"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+apoia = "Cada execução pode ter um intervalo de dados: o período que ela deve processar."
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do delta-rs: gravar em uma tabela"
+url = "https://delta-io.github.io/delta-rs/latest/usage/writing/"
+apoia = "Em uma tabela Delta, trocar só as linhas que atendem a uma condição, em um commit."
+
+[[visuais]]
+id = "quadro"
+secao = "imagine"
+titulo = "Apague a faixa do dia e escreva de novo"
+como = "Ilustração. Só a faixa do meio é apagada e refeita. As outras duas não são tocadas."
+alt = "Quadro branco com três faixas, segunda, terça e quarta; um apagador passa pela faixa de terça"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#17202c"/><rect x="20" y="16" width="360" height="206" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="7"/><rect x="24" y="88" width="352" height="62" fill="#fef3c7"/><path d="M24 87h352M24 151h352" stroke="#cbd5e1" stroke-width="3"/><g font-size="18" font-weight="700" fill="#1d2630"><text x="40" y="60">segunda</text><text x="40" y="126">terça</text><text x="40" y="192">quarta</text></g><g font-size="17" fill="#334155"><text x="180" y="60">75 ✓</text><text x="180" y="126" fill="#15803d" font-weight="700">75</text><text x="180" y="192">60 ✓</text></g><path d="M222 120h132" stroke="#e2c879" stroke-width="22" stroke-linecap="round"/><g class="move"><rect x="290" y="98" width="62" height="24" rx="4" fill="#1d4ed8"/><rect x="290" y="120" width="62" height="14" rx="3" fill="#475569"/><animateTransform attributeName="transform" type="translate" values="0 0;-64 0;0 0" dur="3s" repeatCount="indefinite"/></g><rect x="130" y="224" width="140" height="10" rx="4" fill="#94a3b8"/></svg>
+'''
+[[visuais]]
+id = "rodadas"
+secao = "quebre"
+titulo = "Só com INSERT, cada rodada soma 75; com a troca, fica em 75"
+como = "Linhas. A de cima cresce a cada rodada; a de baixo fica no valor certo."
+alt = "Gráfico com duas linhas a partir de 7: com INSERT vai a 82, 157 e 232; com a troca fica em 75"
+spec = '''{"type":"chart","mode":"line","title":"","represents":"refeições do dia 3","x":["antes","1ª rodada","2ª rodada","3ª rodada"],"series":[{"name":"INSERT","values":[7,82,157,232]},{"name":"Troca","values":[7,75,75,75]}]}'''

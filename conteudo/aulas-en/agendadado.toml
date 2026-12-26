@@ -1,0 +1,197 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Instead of setting a time and hoping the data is ready, the work starts when the data it needs arrives."
+imagine = """
+A bakery had customers who always came at 7 am, because the bread was usually out by 6.50. On the day the oven ran late, they took home yesterday's bread and didn't even notice.
+
+The bakery put up a bell. When the batch comes out, the bell rings. Nobody takes old bread. But if the oven breaks, the bell stays silent, and someone has to notice the silence.
+"""
+
+[preveja]
+codigo = '''
+needs = ["stock", "sales"]
+arrived = []
+events = [("06:10", "stock"), ("06:40", "stock"),
+           ("07:20", "sales"), ("07:50", "stock")]
+for time, asset in events:
+    if asset not in arrived:
+        arrived.append(asset)
+    if sorted(arrived) == sorted(needs):
+        print(f"{time}: run the dashboard")
+        arrived = []
+print("Pending:", arrived)
+'''
+pergunta = "The dashboard needs `stock` and `sales`. There were four announcements. How many times does the dashboard run: 1, 2 or 4?"
+resposta = "Once, at 07:20, when both had arrived. The two stock announcements count as one. The last one is kept, waiting for new sales."
+
+[rodar]
+intro = "Watch `arrived` fill up and empty. This simulates the Airflow rule for several assets: all of them must have been updated since the last run."
+
+[[linhas]]
+n = 1
+faz = "Lists the data the dashboard needs."
+porque = "In Airflow, each one is an **asset**: a name for a set of data."
+[[linhas]]
+n = 2
+faz = "Starts with no announcements."
+porque = "It keeps what has arrived since the last run."
+[[linhas]]
+n = 3
+faz = "Opens the list of announcements, in time order."
+porque = "Stock was updated twice before sales."
+[[linhas]]
+n = 4
+faz = "Completes the list."
+porque = "The 07:50 announcement comes after the dashboard runs."
+[[linhas]]
+n = 5
+faz = "Goes through the announcements."
+porque = "No clock is setting the time to run."
+[[linhas]]
+n = 6
+faz = "Asks whether this asset hadn't arrived yet."
+porque = "A repeated announcement changes nothing."
+[[linhas]]
+n = 7
+faz = "Records the arrival."
+porque = "Now there is one fewer to wait for."
+[[linhas]]
+n = 8
+faz = "Compares with the list of what is needed."
+porque = "`sorted` puts them in order, so the order of arrival doesn't matter."
+[[linhas]]
+n = 9
+faz = "Runs the dashboard."
+porque = "The data is complete. No spare time had to be guessed."
+[[linhas]]
+n = 10
+faz = "Empties the list."
+porque = "The next run needs new announcements from both."
+[[linhas]]
+n = 11
+faz = "Shows what is still pending."
+porque = "Stock has already arrived for next time."
+
+[arquitetura]
+decisao = "The bakery moved the dashboard to scheduling by data, with a 26-hour freshness alert. The fixed time was wrong one day in four. The price is that every load has to declare what it produces, and silence needs someone watching."
+validade = """
+Review it if a source lives outside the orchestrator and can't announce anything. In that case, a sensor has its place again.
+
+Review it if the consumer has a contractual time: combine the time with the data.
+"""
+[[arquitetura.opcoes]]
+nome = "Schedule by data"
+ganha = "Starts as soon as everything arrives, with no guessed margin."
+custa = "If the producer fails, nothing runs and nothing complains."
+motivo = "Chosen, together with the freshness alert."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Fixed time with a margin"
+ganha = "Everyone knows the time."
+custa = "Old data on late days and waiting on the others."
+motivo = "Turned down: it was wrong one day in four."
+[[arquitetura.opcoes]]
+nome = "A sensor before the dashboard"
+ganha = "Works with a source that can't announce."
+custa = "Checks every so often and needs a time limit."
+motivo = "Turned down here: the loads already run in the same orchestrator."
+
+[quebre]
+intro = "Today the sales load failed. See what the program tells the team."
+codigo = '''
+needs = ["stock", "sales"]
+arrived = []
+for time, asset in [("06:10", "stock"), ("06:40", "stock")]:
+    if asset not in arrived:
+        arrived.append(asset)
+if sorted(arrived) == sorted(needs):
+    print("run the dashboard")
+print("End of the day, no errors")
+'''
+ler = "The message is true and misleading. The dashboard didn't run, and nobody was told, because a task that never started can't fail. Whoever opens the dashboard sees yesterday's numbers without knowing it."
+conserto = '''
+needs = ["stock", "sales"]
+arrived = []
+for time, asset in [("06:10", "stock"), ("06:40", "stock")]:
+    if asset not in arrived:
+        arrived.append(asset)
+if sorted(arrived) == sorted(needs):
+    print("run the dashboard")
+last_run, now, limit = 0, 27, 26
+if now - last_run > limit:
+    print("ALERT: no new dashboard data for", now - last_run, "hours. Missing:", [a for a in needs if a not in arrived])
+'''
+porque = "Measure the age of the **data**, separately from the scheduling. The freshness alert is the one clock that still makes sense: it doesn't tell anything to run, it only notices the silence."
+
+[agora]
+pedido = "Compare both ways over four days. The data was ready at 6.40, 6.50, 7.20 and 6.55. The clock runs at 7 am. Count on how many days each way showed old data, and how many minutes were lost waiting for the clock."
+dica = "Write the times as minutes since midnight: 7 am is 420."
+solucao = '''
+days = [400, 410, 440, 415]
+clock = 420
+stale = [ready_at for ready_at in days if ready_at > clock]
+idle = sum(clock - ready_at for ready_at in days if ready_at <= clock)
+print(f"Clock: {len(stale)} day with old data, {idle} min idle")
+print("By data: 0 days with old data, 0 min idle")
+'''
+explica = "The clock got one day wrong and wasted 35 minutes on the others. Moving it to 7.30 fixes the bad day and makes all the others wait longer."
+
+[lembrar]
+resumo = "Start when the data arrives, and watch separately for the data that didn't."
+[[lembrar.perguntas]]
+p = "The producer failed. Does the consumer run?"
+r = "No. Airflow only marks the asset as updated when the task succeeds. Hence the need for a freshness alert."
+[[lembrar.perguntas]]
+p = "Does Airflow check whether the file has really changed?"
+r = "No. It trusts the task that declared the asset in `outlets`. If it finished well without writing anything, the announcement goes out all the same."
+[[lembrar.perguntas]]
+p = "Can you combine time and data?"
+r = "Yes. In Airflow 3.4, `AssetAndTimeSchedule` creates the run only when the time has come and all the assets have been updated."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: asset-aware scheduling"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html"
+apoia = "The announcement only goes out when the task succeeds; several assets; `AssetAndTimeSchedule`."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: job triggers"
+url = "https://docs.databricks.com/aws/en/jobs/triggers"
+apoia = "The same idea in another tool: start when a table changes or a file arrives."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Eugster and others (2003), The many faces of publish/subscribe"
+url = "https://doi.org/10.1145/857076.857078"
+apoia = "Publishers and consumers are separated in time, space and synchronisation. DOI 10.1145/857076.857078."
+
+[[visuais]]
+id = "sino"
+secao = "imagine"
+titulo = "The bell rings when the bread is out, not at 7 am"
+como = "Illustration. The clock on the left knows nothing about the oven. The bell is connected to it."
+alt = "Clock showing 7 o'clock, separate from the oven; from the oven with loaves a line goes to a swinging bell"
+svg = '''
+<svg viewBox="0 0 400 230" font-family="system-ui"><rect width="400" height="230" fill="#0f1419"/><circle cx="68" cy="84" r="42" fill="#f3ead2" stroke="#a9b7c6" stroke-width="5"/><path d="M68 84V54M68 84L54 107" stroke="#1d2630" stroke-width="5" stroke-linecap="round"/><text x="68" y="152" font-size="16" fill="#a9b7c6" text-anchor="middle">7 am, always</text><rect x="138" y="58" width="128" height="116" rx="10" fill="#7a3b2a"/><path d="M154 160v-46a48 40 0 0 1 96 0v46z" fill="#2a120c"/><path d="M154 160h96" stroke="#facc15" stroke-width="5"/><g fill="#e0a35a"><ellipse cx="182" cy="146" rx="18" ry="11"/><ellipse cx="222" cy="146" rx="18" ry="11"/><ellipse cx="202" cy="130" rx="18" ry="11"/></g><text x="202" y="196" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">oven</text><path d="M268 116 L328 116" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M328 116L318 110L318 122z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M268 116 L328 116"/></circle><path d="M340 40h28" stroke="#a9b7c6" stroke-width="5"/><g class="move"><animateTransform attributeName="transform" type="rotate" values="-13 354 44;13 354 44;-13 354 44" dur="1.8s" repeatCount="indefinite"/><path d="M354 46a22 22 0 0 1 20 22v20l8 11h-56l8-11V68a22 22 0 0 1 20-22z" fill="#facc15"/><circle cx="354" cy="105" r="6" fill="#facc15"/></g><text x="350" y="152" font-size="17" fill="#facc15" text-anchor="middle" font-weight="700">ready!</text><text x="68" y="176" font-size="15" fill="#fb8b8b" text-anchor="middle">can't see the oven</text></svg>
+'''
+
+[[visuais]]
+id = "avisos"
+secao = "rodar"
+titulo = "Four announcements, one run"
+como = "Timeline. Each dot is an announcement. The star marks when both sets of data had arrived."
+alt = "Two lanes, stock with announcements at 06:10, 06:40 and 07:50 and sales at 07:20; the dashboard runs at 07:20"
+svg = '''
+<svg viewBox="0 0 400 210" font-family="system-ui"><rect width="400" height="210" fill="#0f1419"/><text x="12" y="49" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">stock</text><path d="M104 44H384" stroke="#3b4a5e" stroke-width="3"/><text x="12" y="99" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">sales</text><path d="M104 94H384" stroke="#3b4a5e" stroke-width="3"/><text x="12" y="155" font-size="16" fill="#e6edf3" text-anchor="start" font-weight="700">dashboard</text><path d="M104 150H384" stroke="#3b4a5e" stroke-width="3"/><circle cx="130" cy="44" r="9" fill="#6aaeff"/><circle cx="196" cy="44" r="9" fill="#6aaeff"/><circle cx="350" cy="44" r="9" fill="#6aaeff"/><circle cx="284" cy="94" r="9" fill="#f472b6"/><path d="M284 104V136" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M196 54V120H284" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M284 133l5 12h13l-10 8 4 13-12-8-12 8 4-13-10-8h13z" fill="#facc15"/><text x="130" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">06:10</text><text x="196" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">06:40</text><text x="284" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">07:20</text><text x="350" y="194" font-size="15" fill="#a9b7c6" text-anchor="middle">07:50</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In Airflow, the producer declares the asset and the consumer waits for it"
+como = "Code panel. The name in `outlets` is the same one that appears in `schedule`. Checked against the Airflow 3.4.1 documentation."
+alt = "Code with two assets, a task with outlets sales and a dashboard DAG with schedule stock and sales"
+svg = '''
+<svg viewBox="0 0 400 467" font-family="system-ui"><rect width="400" height="467" fill="#0f1419"/><rect x="8" y="12" width="384" height="445" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/bakery.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.sdk import Asset, dag, task</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">stock = Asset("stock")</text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">sales = Asset("sales")</text><text x="20" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule="0 6 * * *")</text><text x="20" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def load():</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task(outlets=[sales])</text><text x="38" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def write(): ...</text><text x="38" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">write()</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@dag(schedule=[stock, sales])</text><text x="20" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def dashboard():</text><text x="38" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">@task</text><text x="38" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">def add_up(): ...</text><text x="38" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">add_up()</text><text x="20" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">load()</text><text x="20" y="440" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dashboard()</text></svg>
+'''

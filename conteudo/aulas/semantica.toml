@@ -1,0 +1,154 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "Uma métrica tem um nome, uma fórmula e uma pessoa responsável. Escreva a fórmula uma vez e faça todos lerem dela, em vez de copiar a conta para cada painel."
+imagine = """
+Depois do jogo, a rádio diz que o estádio teve 57% de ocupação. O jornal diz 38%. As duas redações receberam os mesmos números por setor.
+
+A rádio tirou a média das porcentagens dos setores. O jornal somou as pessoas e dividiu pelos lugares. Ninguém mentiu, e só uma conta responde à pergunta. Se o clube publicasse a fórmula junto com o número, as duas diriam o mesmo.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE jogo (setor VARCHAR, pagantes INT, presentes INT, lugares INT);
+INSERT INTO jogo VALUES ('norte', 95, 90, 100), ('sul', 115, 100, 400);
+'''
+
+[preveja]
+codigo = '''
+CREATE MACRO taxa(parte, todo) AS round(100.0 * sum(parte) / sum(todo), 1);
+
+SELECT setor, taxa(presentes, lugares) AS ocupacao
+FROM jogo
+GROUP BY setor
+ORDER BY setor;
+
+SELECT taxa(presentes, lugares) AS ocupacao
+FROM jogo;
+'''
+pergunta = "O setor norte teve 90 pessoas em 100 lugares. O sul, 100 em 400. A ocupação do estádio é 57,5% ou 38%?"
+resposta = "É 38%: 190 pessoas em 500 lugares. A mesma definição serviu para os setores e para o estádio, porque ela soma primeiro e divide depois."
+
+[rodar]
+intro = "Compare as duas respostas: a fórmula foi escrita uma vez, na linha 1. A macro do DuckDB faz o papel da camada que guarda métricas. Os números são inventados."
+
+[[linhas]]
+n = 1
+faz = "Define a métrica: soma as partes, divide pela soma do todo."
+porque = "Quem usa escolhe o corte. A conta não muda."
+[[linhas]]
+n = 3
+faz = "Pede a ocupação de cada setor."
+porque = "A consulta usa a métrica pelo nome, sem repetir a fórmula."
+[[linhas]]
+n = 4
+faz = "Lê a tabela do jogo."
+porque = "O grão é uma linha por setor."
+[[linhas]]
+n = 5
+faz = "Agrupa por setor."
+porque = "A soma e a divisão são refeitas dentro de cada grupo."
+[[linhas]]
+n = 6
+faz = "Ordena os setores."
+porque = "Deixa a saída previsível."
+[[linhas]]
+n = 8
+faz = "Pede a mesma métrica, sem corte."
+porque = "O total do estádio é recalculado a partir das pessoas, e não dos setores."
+[[linhas]]
+n = 9
+faz = "Lê a mesma tabela."
+porque = "As duas consultas não têm como discordar da fórmula."
+
+[quebre]
+intro = "Um painel já mostrava a ocupação por setor. Para o total, alguém tirou a média da coluna."
+codigo = '''
+SELECT avg(pct) AS ocupacao
+FROM (
+  SELECT setor, 100.0 * presentes / lugares AS pct
+  FROM jogo
+);
+'''
+ler = "O resultado é 57,5, e nada na tela avisa. A média deu o mesmo peso a um setor de 100 lugares e a outro de 400. O erro cresce quando os grupos têm tamanhos diferentes."
+conserto = '''
+SELECT round(100.0 * sum(presentes) / sum(lugares), 1) AS ocupacao
+FROM jogo;
+'''
+porque = "Uma razão não se soma nem se tira a média. Guarde o numerador e o denominador, some cada um e divida por último. É isso que uma camada semântica faz sozinha em qualquer corte."
+
+[agora]
+pedido = "O marketing chama de \"público\" quem pagou ingresso. A segurança chama de \"público\" quem entrou. Crie uma definição para cada um, com nomes que não se confundem, e mostre as duas."
+dica = "Uma view serve de lugar único. Ela soma duas colunas diferentes. A tabela já tem `pagantes` e `presentes`."
+solucao = '''
+CREATE VIEW metricas AS
+  SELECT sum(pagantes) AS publico_pagante, sum(presentes) AS publico_presente
+  FROM jogo;
+
+SELECT * FROM metricas;
+'''
+explica = "Foram 210 pagantes e 190 presentes. Nenhum dos dois está errado: são duas perguntas com o mesmo nome. A área de negócio escolhe qual vai ao relatório oficial, e a outra segue viva com nome próprio."
+
+[lembrar]
+resumo = "Um nome, uma fórmula, uma pessoa responsável; o corte fica por conta de quem pergunta."
+[[lembrar.perguntas]]
+p = "O que uma definição precisa ter além da fórmula?"
+r = "A tabela e o grão de onde vem, os cortes permitidos, os filtros, quem responde por ela e a versão com data."
+[[lembrar.perguntas]]
+p = "Uma camada semântica conserta dado errado?"
+r = "Não. Ela garante que todos façam a mesma conta. Se a entrada está errada, todos veem o mesmo erro."
+[[lembrar.perguntas]]
+p = "Duas diretorias trazem números diferentes para o mesmo nome. O que fazer na reunião?"
+r = "Pedir as duas fórmulas antes de discutir os números. Quase sempre são duas métricas. Dê um nome a cada uma e escolha a oficial."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: sobre o MetricFlow (em inglês)"
+url = "https://docs.getdbt.com/docs/build/about-metricflow"
+apoia = "Métricas definidas uma vez em YAML, com tipos como simples e razão."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: visões de métricas (em inglês)"
+url = "https://docs.databricks.com/aws/en/metric-views/"
+apoia = "Separar a medida dos campos de agrupamento, para calcular certo em qualquer corte."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray e outros (1997), Data cube: a relational aggregation operator generalizing group-by, cross-tab, and sub-totals"
+url = "https://doi.org/10.1023/A:1009726021843"
+apoia = "O artigo que descreve subtotais e totais em vários cortes como uma só operação. DOI 10.1023/A:1009726021843."
+
+[[fontes]]
+tipo = "autora"
+texto = "Lean: como eu definiria valor quando cada área usa uma medida"
+url = "https://dev.to/sophie-pyxis/lean-como-eu-definiria-valor-quando-cada-area-usa-uma-medida-2eoi"
+apoia = "O mesmo problema visto pela conversa entre as áreas."
+
+[[visuais]]
+id = "estadio"
+secao = "imagine"
+titulo = "Setores de tamanhos diferentes não valem o mesmo na média"
+como = "Ilustração. Cada barra é um setor; a parte clara são pessoas. O setor sul é quatro vezes maior."
+alt = "Campo de futebol entre dois setores: norte pequeno e quase cheio, sul grande e quase vazio"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="150" y="28" width="100" height="30" rx="5" fill="#2a3139" stroke="#34d399" stroke-width="2"/><rect x="152" y="30" width="87" height="26" rx="3" fill="#34d399"/><text x="200" y="20" font-size="16" fill="#e6edf3" text-anchor="middle">norte: 90 / 100</text><rect x="70" y="72" width="260" height="72" fill="#1f5a3c" stroke="#e6edf3" stroke-width="2"/><path d="M200 72v72" stroke="#e6edf3" stroke-width="2"/><circle cx="200" cy="108" r="18" fill="none" stroke="#e6edf3" stroke-width="2"/><circle class="move" cx="200" cy="108" r="5" fill="#facc15"><animate attributeName="cx" values="110;290;110" dur="5s" repeatCount="indefinite"/></circle><rect x="20" y="158" width="360" height="34" rx="5" fill="#2a3139" stroke="#f472b6" stroke-width="2"/><rect x="22" y="160" width="89" height="30" rx="3" fill="#f472b6"/><text x="250" y="181" font-size="16" fill="#e6edf3" text-anchor="middle">sul: 100 / 400</text><text x="104" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">média: 57,5%</text><text x="296" y="232" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">soma: 38%</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, a razão é declarada com numerador e denominador"
+como = "Painel de código. As duas métricas simples somam; a terceira divide no corte pedido. É um trecho: faltam as colunas de chave e de data. Formato do dbt 1.12 em diante e do 2.0."
+alt = "YAML com métricas presentes e lugares do tipo simple e ocupacao do tipo ratio"
+svg = '''
+<svg viewBox="0 0 400 446" font-family="system-ui"><rect width="400" height="446" fill="#0f1419"/><rect x="8" y="12" width="384" height="424" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/jogo.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: jogo</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">semantic_model:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">enabled: true</text><text x="56" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">metrics:</text><text x="74" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: presentes</text><text x="92" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: simple</text><text x="92" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">agg: sum</text><text x="92" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: presentes</text><text x="74" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: lugares</text><text x="92" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: simple</text><text x="92" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">agg: sum</text><text x="92" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: lugares</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: ocupacao</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">description: "pessoas / lugares"</text><text x="92" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: ratio</text><text x="92" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">numerator: presentes</text><text x="92" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">denominator: lugares</text></svg>
+'''
+
+[[visuais]]
+id = "ficha"
+secao = "lembrar"
+titulo = "Sem dono e versão, a métrica é só uma conta"
+como = "Ficha. Leia de cima para baixo. As duas linhas em amarelo são as mais esquecidas."
+alt = "Ficha da métrica ocupação com fórmula, grão, cortes, dono e versão"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="12" width="368" height="212" rx="8" fill="#f3ead2"/><rect x="16" y="12" width="368" height="34" rx="8" fill="#16273d"/><text x="200" y="35" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">ocupacao</text><text x="32" y="74" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Fórmula</text><text x="140" y="74" font-size="16" fill="#1d2630" text-anchor="start">presentes / lugares</text><text x="32" y="108" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Grão</text><text x="140" y="108" font-size="16" fill="#1d2630" text-anchor="start">setor em um jogo</text><text x="32" y="142" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Cortes</text><text x="140" y="142" font-size="16" fill="#1d2630" text-anchor="start">setor, jogo, mês</text><rect x="20" y="155" width="360" height="31" fill="#facc15"/><text x="32" y="176" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Responde</text><text x="140" y="176" font-size="16" fill="#1d2630" text-anchor="start">bilheteria do clube</text><rect x="20" y="189" width="360" height="31" fill="#facc15"/><text x="32" y="210" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Versão</text><text x="140" y="210" font-size="16" fill="#1d2630" text-anchor="start">1, desde 1/12/2026</text></svg>
+'''

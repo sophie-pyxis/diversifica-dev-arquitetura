@@ -1,0 +1,188 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "A sensor waits for something to happen, such as a file arriving. The important choice is what it takes up while it waits."
+imagine = """
+In a busy café, every table is precious. If someone waiting for their order sits at a table without eating, the person already holding a plate has to stand.
+
+Many cafés hand out a buzzer. The person steps away, the table stays free, and they come back when it goes off. A plain sensor holds the table. A **deferrable operator** takes the buzzer.
+"""
+
+[preveja]
+codigo = '''
+def start(mode, slots=2, arrival=3):
+    for minute in range(10):
+        waiting = 2 if minute < arrival else 0
+        busy = waiting if mode == "poke" else 0
+        if busy < slots:
+            return minute
+
+for mode in ["poke", "deferrable"]:
+    print(f"{mode}: the report starts at minute {start(mode)}")
+'''
+pergunta = "There are 2 slots. Two sensors wait for files that arrive at minute 3, and a report is already ready to run. At which minute does it start in each mode?"
+resposta = "In `poke` mode, only at minute 3: the two sensors held the slots while doing nothing. In deferrable mode, at minute 0, because the wait takes up no slot."
+
+[rodar]
+intro = "The report never waited for the file. It waited for a slot. This is a simulation in whole minutes. It doesn't show the `reschedule` mode or the process that watches the waits."
+
+[[linhas]]
+n = 1
+faz = "Defines the function, with 2 slots and the file at minute 3."
+porque = "The default values let you compare only the mode."
+[[linhas]]
+n = 2
+faz = "Goes through minutes 0 to 9."
+porque = "This is the simulation's clock."
+[[linhas]]
+n = 3
+faz = "Counts how many sensors are still waiting."
+porque = "When the file arrives, both finish."
+[[linhas]]
+n = 4
+faz = "States how many slots the wait takes up."
+porque = "`poke` means to prod: the sensor stays in the slot and checks every so often."
+[[linhas]]
+n = 5
+faz = "Asks whether there is a free slot."
+porque = "The report needs one."
+[[linhas]]
+n = 6
+faz = "Returns the minute when the report starts."
+porque = "`return` ends the function at the first free slot."
+[[linhas]]
+n = 8
+faz = "Goes through both modes."
+porque = "Everything else is the same between them."
+[[linhas]]
+n = 9
+faz = "Shows the start in each mode."
+porque = "The 3-minute gap here would be 3 hours with a file that is really late."
+
+[arquitetura]
+decisao = "The café moved its 50 file sensors to deferrable mode. They were taking up 50 of the 128 slots in the default pool, 39%, without doing any work. The price is keeping two `triggerer` processes running and watching one more part."
+validade = """
+Review it if the source starts announcing that the file has arrived. With an announcement, the DAG can be scheduled by the data, and the sensor disappears.
+
+Review it if the waits drop to a few seconds.
+"""
+[[arquitetura.opcoes]]
+nome = "Deferrable sensor"
+ganha = "No work slot held during the wait."
+custa = "One more process, and the operator needs to support it."
+motivo = "Chosen: it gives back 39% of the slots."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Sensor in reschedule mode"
+ganha = "Frees the slot between checks, with no new process."
+custa = "Every check goes through the scheduler again."
+motivo = "Turned down: with 50 sensors a minute, the scheduler would do needless work. It suits a setup with no triggerer."
+[[arquitetura.opcoes]]
+nome = "More slots"
+ganha = "No change to the code."
+custa = "Machines paid to wait."
+motivo = "Turned down: it raises the bill and hides the problem."
+
+[quebre]
+intro = "Now there is only one slot. The sensor waits for the cleaning to finish, and the cleaning needs the slot the sensor holds."
+codigo = '''
+slots = 1
+sensor_holds = 1
+cleaned = False
+for minute in range(60):
+    if slots - sensor_holds > 0:
+        cleaned = True
+if not cleaned:
+    raise TimeoutError("the sensor waited 60 minutes")
+print("ok")
+'''
+ler = "The error says time ran out, and the cleaning seems to be at fault. But it never started. Look at what was holding the slot: the sensor itself. Each waited for the other, and only the time limit untied the knot."
+conserto = '''
+slots = 1
+sensor_holds = 0
+cleaned = False
+for minute in range(60):
+    if slots - sensor_holds > 0:
+        cleaned = True
+if not cleaned:
+    raise TimeoutError("the sensor waited 60 minutes")
+print("ok")
+'''
+porque = "The deferrable sensor holds no slot, so the cleaning runs. Another way out is a pool only for sensors. In either case, set a `timeout`: without a short limit, the knot stays hidden for days."
+
+[agora]
+pedido = "1,500 files have arrived. Each file takes 3 minutes, and 40 tasks run at a time. By default, Airflow accepts up to 1,024 copies per list. Group the files into batches of 2 and work out how many tasks are created and how long they take."
+dica = "Use `math.ceil`, which rounds up. A batch of 2 files takes 6 minutes."
+solucao = '''
+import math
+
+files = 1500
+batches = math.ceil(files / 2)
+waves = math.ceil(batches / 40)
+print("Fits in the list?", batches <= 1024)
+print(f"{batches} tasks, {waves} waves, {waves * 6} minutes")
+'''
+explica = "That makes 750 tasks in 19 waves: 114 minutes. The ceiling of 40 protects the database that receives the data. In Airflow it is called `max_active_tis_per_dag`. Raising the 1,024 limit is also possible, but it adds load to the scheduler."
+
+[lembrar]
+resumo = "Whatever is only waiting shouldn't hold a work slot."
+[[lembrar.perguntas]]
+p = "What is the difference between `poke` and `reschedule`?"
+r = "With `poke`, the slot is held the whole time. With `reschedule`, only during each check, and it is free in between."
+[[lembrar.perguntas]]
+p = "What does deferrable mode require?"
+r = "At least one `triggerer` process running and an operator that knows how to suspend itself. The `triggerer` handles up to 1,000 waits by default."
+[[lembrar.perguntas]]
+p = "When is `poke` still fine?"
+r = "When the wait lasts seconds and the checks are constant. Then releasing and taking the slot again costs more."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: sensors"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html"
+apoia = "The `poke` and `reschedule` modes and when to use each."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: deferrable operators"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html"
+apoia = "How the wait leaves the worker and goes to the triggerer."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Airflow 3.4.1: mapped tasks"
+url = "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html"
+apoia = "Creating one task per item and limiting how many run together."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Welsh, Culler and Brewer (2001), SEDA: an architecture for well-conditioned, scalable internet services"
+url = "https://doi.org/10.1145/502034.502057"
+apoia = "Services driven by events and queues, so that too many requests don't exhaust the resources. DOI 10.1145/502034.502057."
+
+[[visuais]]
+id = "mesas"
+secao = "imagine"
+titulo = "Waiting with a buzzer leaves the table for those who are eating"
+como = "Illustration. At the top, waiting takes up the tables. Below, the buzzer calls and the tables stay free."
+alt = "Two scenes: tables taken by people waiting, and free tables with people to one side holding buzzers"
+svg = '''
+<svg viewBox="0 0 400 244" font-family="system-ui"><rect width="400" height="244" fill="#0f1419"/><ellipse cx="190" cy="74" rx="42" ry="14" fill="#8a5a35"/><path d="M190 74v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="190" cy="194" rx="42" ry="14" fill="#8a5a35"/><path d="M190 194v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="300" cy="74" rx="42" ry="14" fill="#8a5a35"/><path d="M300 74v26" stroke="#8a5a35" stroke-width="7"/><ellipse cx="300" cy="194" rx="42" ry="14" fill="#8a5a35"/><path d="M300 194v26" stroke="#8a5a35" stroke-width="7"/><circle cx="190" cy="34" r="12" fill="#8d5a3b"/><path d="M172 62v-4a18 13 0 0 1 36 0v4z" fill="#fb8b8b"/><text x="216" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">z</text><circle cx="300" cy="34" r="12" fill="#e0a978"/><path d="M282 62v-4a18 13 0 0 1 36 0v4z" fill="#fb8b8b"/><text x="326" y="30" font-size="16" fill="#a9b7c6" text-anchor="middle">z</text><circle cx="34" cy="164" r="12" fill="#8d5a3b"/><path d="M18 206v-14a16 14 0 0 1 32 0v14z" fill="#6aaeff"/><rect x="27" y="186" width="14" height="18" rx="3" fill="#facc15"/><circle cx="82" cy="164" r="12" fill="#e0a978"/><path d="M66 206v-14a16 14 0 0 1 32 0v14z" fill="#6aaeff"/><rect x="75" y="186" width="14" height="18" rx="3" fill="#facc15"/><g class="move" fill="none" stroke="#facc15" stroke-width="2.5"><path d="M20 182q-6 12 0 24M96 182q6 12 0 24"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/></path></g><g><path d="M174 186h32l-4 8h-24z" fill="#e6edf3"/><circle cx="190" cy="184" r="8" fill="#34d399"/></g><path d="M10 120H390" stroke="#3b4a5e" stroke-width="2"/><text x="12" y="40" font-size="18" fill="#fb8b8b" text-anchor="start" font-weight="700">poke</text><text x="12" y="62" font-size="15" fill="#a9b7c6" text-anchor="start">tables held</text><text x="12" y="142" font-size="18" fill="#34d399" text-anchor="start" font-weight="700">deferrable</text><text x="300" y="164" font-size="16" fill="#34d399" text-anchor="middle">free</text></svg>
+'''
+
+[[visuais]]
+id = "caminho"
+secao = "rodar"
+titulo = "The wait moves elsewhere, and the slot is freed"
+como = "Sequence. Read from top to bottom. The triggerer is the process that watches the waits."
+alt = "Sequence: the worker hands the wait to the triggerer, is free, and gets the message when the file arrives"
+spec = '''{"type":"sequence","title":"","represents":"a deferrable wait","width":560,"tipos":{"app":"Slot","platform":"Watcher"},"participants":[{"id":"a","label":"Worker","kind":"app"},{"id":"b","label":"Triggerer","kind":"platform"}],"messages":[{"from":"a","to":"b","label":"wait for this file","kind":"sync"},{"from":"b","to":"a","label":"the file has arrived","kind":"return"}]}'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In Airflow, one option changes what the wait takes up"
+como = "Code panel. `deferrable=True` hands the wait to the triggerer; `timeout` is in seconds. Checked against the Airflow 3.4.1 documentation."
+alt = "Code with FileSensor, file path, deferrable set to True and a one-hour timeout"
+svg = '''
+<svg viewBox="0 0 400 257" font-family="system-ui"><rect width="400" height="257" fill="#0f1419"/><rect x="8" y="12" width="384" height="235" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">dags/orders.py</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from airflow.providers.standard \</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">.sensors.filesystem import FileSensor</text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">arrived = FileSensor(</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">task_id="arrived",</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">filepath="/data/_SUCCESS",</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">deferrable=True,</text><text x="38" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">timeout=60 * 60,</text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">)</text></svg>
+'''

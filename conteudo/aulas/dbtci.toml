@@ -1,0 +1,172 @@
+minutos = 17
+conferido = "2026-12-26"
+ideia = "Em vez de construir o projeto inteiro a cada pedido de mudança, o CI compara com o que está em produção e constrói só o que mudou e o que depende disso."
+imagine = """
+Uma oficina troca o freio de um ônibus. Antes de liberar, testa o freio e tudo que depende dele: a parada, a rampa, a luz de freio. Não desmonta o ar-condicionado.
+
+Para isso, a mecânica precisa de duas coisas: a ficha de como o ônibus estava antes e o mapa do que se liga a quê. Sem a ficha antiga, ela não sabe o que mudou.
+"""
+
+[preveja]
+codigo = '''
+import networkx as nx
+
+grafo = nx.DiGraph([
+    ("stg_roda", "freio"), ("freio", "revisao"),
+    ("freio", "painel"), ("oleo", "motor"), ("motor", "revisao"),
+])
+producao = {nome: "v1" for nome in grafo}
+pedido = producao | {"freio": "v2"}
+mudou = [nome for nome in grafo if pedido[nome] != producao[nome]]
+construir = list(mudou)
+for nome in mudou:
+    construir = sorted({*construir, *nx.descendants(grafo, nome)})
+print(f"{len(construir)} de {len(grafo)}:", construir)
+'''
+pergunta = "O pedido mudou só o modelo `freio`. Quantos dos 6 modelos o CI constrói: 1, 3 ou 6?"
+resposta = "Três: `freio` e os dois que dependem dele. O `motor` também alimenta a `revisao`, mas não mudou, então não precisa ser refeito."
+
+[rodar]
+intro = "Olhe `mudou` e depois `construir` crescer. O texto `v1` faz o papel do conteúdo de cada arquivo. O dbt compara muito mais do que isso, a partir de um arquivo chamado `manifest.json`."
+
+[[linhas]]
+n = 1
+faz = "Traz o NetworkX, um pacote para trabalhar com grafos."
+porque = "Ele já sabe andar pelas dependências."
+[[linhas]]
+n = 3
+faz = "Abre um grafo com setas."
+porque = "A seta vai de quem alimenta para quem usa."
+[[linhas]]
+n = 4
+faz = "Liga a roda ao freio e o freio à revisão."
+porque = "São os `ref` do projeto, vistos ao contrário."
+[[linhas]]
+n = 5
+faz = "Liga o freio ao painel, e o óleo e o motor à revisão."
+porque = "O motor não passa pelo freio. É o caminho que o CI pode pular."
+[[linhas]]
+n = 7
+faz = "Registra a versão de cada modelo em produção."
+porque = "É a ficha antiga. Sem ela não existe comparação."
+[[linhas]]
+n = 8
+faz = "Copia o registro e troca só o freio."
+porque = "É o estado do pedido de mudança."
+[[linhas]]
+n = 9
+faz = "Separa os modelos diferentes."
+porque = "No dbt, este é o seletor `state:modified`."
+[[linhas]]
+n = 10
+faz = "Começa a lista pelos que mudaram."
+porque = "`list(...)` faz uma cópia, para não mexer na lista original."
+[[linhas]]
+n = 11
+faz = "Percorre cada modelo mudado."
+porque = "Um pedido pode mudar vários."
+[[linhas]]
+n = 12
+faz = "Acrescenta todos que dependem dele, direta ou indiretamente."
+porque = "É o sinal `+` em `state:modified+`. O conjunto evita repetir um modelo que depende de dois."
+[[linhas]]
+n = 13
+faz = "Mostra quantos e quais serão construídos."
+porque = "Este número precisa aparecer no CI: zero é um sinal de alerta."
+
+[quebre]
+intro = "O CI foi montado para comparar com a pasta `target`. Só que o dbt grava o estado novo nessa mesma pasta, por cima do antigo."
+codigo = '''
+producao = {"freio": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "painel": "v1"}
+
+target = dict(producao)
+target.update(pedido)
+mudou = [nome for nome in pedido if pedido[nome] != target[nome]]
+print(f"Modelos a construir: {len(mudou)}")
+print("CI", "verde" if len(mudou) == 0 else "...")
+'''
+ler = "O CI ficou verde sem construir nada. O pedido foi comparado com ele mesmo, então nada parecia diferente. Um verde rápido demais merece a pergunta: quantos modelos foram testados?"
+conserto = '''
+producao = {"freio": "v1", "painel": "v1"}
+pedido = {"freio": "v2", "painel": "v1"}
+
+estado = dict(producao)
+target = dict(pedido)
+mudou = [nome for nome in pedido if target[nome] != estado[nome]]
+print(f"Modelos a construir: {len(mudou)}")
+print("CI", "verde" if len(mudou) == 0 else f"constrói {mudou}")
+'''
+porque = "Guarde o `manifest.json` de produção em uma pasta separada e aponte `--state` para ela. E faça o CI mostrar quantos modelos construiu."
+
+[agora]
+pedido = "O CI constrói `freio` em um esquema temporário, `pr_42`. Ele depende de `stg_roda`, que não foi construído ali. Escreva `resolver(nome)`: devolve `pr_42.nome` se o modelo está na lista a construir, e `prod.nome` se não está."
+dica = "Uma linha com `if` e `else` resolve. A lista a construir é um conjunto."
+solucao = '''
+construir = {"freio", "revisao", "painel"}
+
+def resolver(nome):
+    return f"pr_42.{nome}" if nome in construir else f"prod.{nome}"
+
+for nome in ["stg_roda", "freio", "motor"]:
+    print(nome, "->", resolver(nome))
+'''
+explica = "Isto é o `defer`: o que você não construiu é lido da produção. No dbt real, ele também usa a sua cópia se ela já existir no esquema. Cuidado com um teste que cruza duas tabelas: ele pode comparar a sua com a de produção."
+
+[lembrar]
+resumo = "Guarde o estado de produção, compare, construa o que mudou e o que vem depois, e leia o resto da produção."
+[[lembrar.perguntas]]
+p = "O dado da origem mudou, mas o código não. O `state:modified` pega?"
+r = "Não. Ele compara código e configuração. Por isso serve ao CI, e não ao trabalho diário que precisa rodar sempre."
+[[lembrar.perguntas]]
+p = "Alguém mudou uma macro usada em todo o projeto. O que o CI faz?"
+r = "Marca como modificados todos os modelos que a usam. O CI deixa de ser curto, e isso é o certo."
+[[lembrar.perguntas]]
+p = "Quanto se economiza?"
+r = "Depende do grafo. Em um exemplo inventado, 27 de 400 modelos a 3 reais dão 81 em vez de 1.200 por execução."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: cuidados na comparação de estado (em inglês)"
+url = "https://docs.getdbt.com/reference/node-selection/state-comparison-caveats"
+apoia = "Macros, variáveis, a pasta `target` sobrescrita e a comparação de código, não de dado."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: defer (em inglês)"
+url = "https://docs.getdbt.com/reference/node-selection/defer"
+apoia = "Quando um `ref` é lido da produção e o risco de testes entre ambientes."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Shi, Zhao e Marinov (2019), Understanding and improving regression test selection in continuous integration"
+url = "https://doi.org/10.1109/ISSRE.2019.00031"
+apoia = "Rodar só os testes afetados economiza tempo no CI, mas menos do que se imaginava, porque a seleção também custa. DOI 10.1109/ISSRE.2019.00031."
+
+[[visuais]]
+id = "onda"
+secao = "rodar"
+titulo = "A mudança só corre para a frente"
+como = "Grafo. O contorno grosso marca o que mudou; o verde é construído junto; o cinza é lido da produção."
+alt = "Grafo de seis modelos: freio mudou, revisao e painel são reconstruídos, stg_roda, oleo e motor ficam em cinza"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="10" y="30" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="62.0" y="57.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">stg_roda</text><rect x="148" y="30" width="104" height="44" rx="9" fill="#3a3415" stroke="#facc15" stroke-width="2"/><text x="200.0" y="57.6" font-size="16" fill="#e6edf3" text-anchor="middle" font-weight="700">freio</text><rect x="145" y="27" width="110" height="50" rx="11" fill="none" stroke="#facc15" stroke-width="4"/><rect x="286" y="30" width="104" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="57.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">painel</text><rect x="286" y="112" width="104" height="44" rx="9" fill="#173a30" stroke="#34d399" stroke-width="2"/><text x="338.0" y="139.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">revisao</text><rect x="10" y="184" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="62.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">oleo</text><rect x="148" y="184" width="104" height="44" rx="9" fill="#2a3139" stroke="#a9b7c6" stroke-width="2" stroke-dasharray="6 4"/><text x="200.0" y="211.2" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="700">motor</text><path d="M116 52 L142 52" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M142 52L132 46L132 58z" fill="#a9b7c6"/><path d="M258 52 L283 52" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M283 52L273 46L273 58z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M258 52 L283 52"/></circle><path d="M200 80 L200 134 L283 134" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M283 134L273 128L273 140z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="-1s" repeatCount="indefinite" path="M200 80 L200 134 L283 134"/></circle><path d="M116 206 L145 206" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M145 206L135 200L135 212z" fill="#a9b7c6"/><path d="M254 206 L338 206 L338 160" fill="none" stroke="#a9b7c6" stroke-width="2.5"/><path d="M338 160L344 170L332 170z" fill="#a9b7c6"/><text x="200" y="20" font-size="15" fill="#facc15" text-anchor="middle">mudou</text><text x="76" y="122" font-size="15" fill="#a9b7c6" text-anchor="middle">cinza: vem da</text><text x="76" y="142" font-size="15" fill="#a9b7c6" text-anchor="middle">produção</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "No dbt, é um comando com três opções"
+como = "Painel de terminal. A pasta `prod-state` guarda o manifesto de produção. Conferido na documentação do dbt 2.0."
+alt = "Comando dbt build com select state:modified+, defer e state apontando para a pasta prod-state"
+svg = '''
+<svg viewBox="0 0 400 194" font-family="system-ui"><rect width="400" height="194" fill="#0f1419"/><rect x="8" y="12" width="384" height="172" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">terminal do CI</text><text x="20" y="62" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">cp prod/manifest.json prod-state/</text><text x="20" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace"></text><text x="20" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">dbt build \</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--select "state:modified+" \</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--defer \</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">--state prod-state</text></svg>
+'''
+
+[[visuais]]
+id = "economia"
+secao = "lembrar"
+titulo = "Só 27 dos 400 modelos entram no CI"
+como = "Funil. Números inventados: do projeto todo aos modelos que mudaram."
+alt = "Funil: 400 modelos no projeto, 27 construídos, 3 mudados"
+spec = '''{"type":"funnel","title":"","represents":"modelos no CI","stages":[{"label":"No projeto","value":400},{"label":"Feitos","value":27},{"label":"Mudados","value":3}]}'''

@@ -1,0 +1,154 @@
+minutos = 16
+conferido = "2026-12-26"
+ideia = "A metric has one name, one formula and one person responsible. Write the formula once and have everyone read from it, instead of copying the sum into every dashboard."
+imagine = """
+After the match, the radio says the stadium was 57% full. The newspaper says 38%. Both newsrooms were given the same figures for each stand.
+
+The radio averaged the percentages of the stands. The newspaper added up the people and divided by the seats. Nobody lied, and only one sum answers the question. If the club published the formula along with the number, both would say the same.
+"""
+linguagem = "sql"
+preparo = '''
+CREATE TABLE match (stand VARCHAR, paying INT, present INT, seats INT);
+INSERT INTO match VALUES ('north', 95, 90, 100), ('south', 115, 100, 400);
+'''
+
+[preveja]
+codigo = '''
+CREATE MACRO rate(part, whole) AS round(100.0 * sum(part) / sum(whole), 1);
+
+SELECT stand, rate(present, seats) AS occupancy
+FROM match
+GROUP BY stand
+ORDER BY stand;
+
+SELECT rate(present, seats) AS occupancy
+FROM match;
+'''
+pergunta = "The north stand had 90 people in 100 seats. The south, 100 in 400. Is the stadium's occupancy 57.5% or 38%?"
+resposta = "It is 38%: 190 people in 500 seats. The same definition worked for the stands and for the stadium, because it adds first and divides afterwards."
+
+[rodar]
+intro = "Compare the two answers: the formula was written once, on line 1. The DuckDB macro plays the part of the layer that stores metrics. The numbers are invented."
+
+[[linhas]]
+n = 1
+faz = "Defines the metric: adds up the parts, divides by the sum of the whole."
+porque = "The user chooses how to slice it. The sum doesn't change."
+[[linhas]]
+n = 3
+faz = "Asks for the occupancy of each stand."
+porque = "The query uses the metric by name, without repeating the formula."
+[[linhas]]
+n = 4
+faz = "Reads the match table."
+porque = "The grain is one row per stand."
+[[linhas]]
+n = 5
+faz = "Groups by stand."
+porque = "The sum and the division are redone within each group."
+[[linhas]]
+n = 6
+faz = "Sorts the stands."
+porque = "It keeps the output predictable."
+[[linhas]]
+n = 8
+faz = "Asks for the same metric, with no slicing."
+porque = "The stadium total is recalculated from the people, not from the stands."
+[[linhas]]
+n = 9
+faz = "Reads the same table."
+porque = "The two queries have no way to disagree on the formula."
+
+[quebre]
+intro = "A dashboard already showed the occupancy by stand. For the total, someone averaged the column."
+codigo = '''
+SELECT avg(pct) AS occupancy
+FROM (
+  SELECT stand, 100.0 * present / seats AS pct
+  FROM match
+);
+'''
+ler = "The result is 57.5, and nothing on the screen warns you. The average gave the same weight to a stand with 100 seats and one with 400. The error grows when the groups differ in size."
+conserto = '''
+SELECT round(100.0 * sum(present) / sum(seats), 1) AS occupancy
+FROM match;
+'''
+porque = "A ratio can't be added up or averaged. Keep the numerator and the denominator, add up each one and divide last. That is what a semantic layer does by itself for any slice."
+
+[agora]
+pedido = "Marketing uses \"attendance\" for people who paid for a ticket. Security uses \"attendance\" for people who came in. Create a definition for each, with names that can't be confused, and show both."
+dica = "A view can be the single place. It adds up two different columns. The table already has `paying` and `present`."
+solucao = '''
+CREATE VIEW metrics AS
+  SELECT sum(paying) AS paid_attendance, sum(present) AS actual_attendance
+  FROM match;
+
+SELECT * FROM metrics;
+'''
+explica = "210 paid and 190 were present. Neither is wrong: they are two questions sharing one name. The business chooses which one goes in the official report, and the other lives on under its own name."
+
+[lembrar]
+resumo = "One name, one formula, one person responsible; the slicing is up to whoever asks."
+[[lembrar.perguntas]]
+p = "What does a definition need besides the formula?"
+r = "The table and grain it comes from, the slices allowed, the filters, who answers for it and a dated version."
+[[lembrar.perguntas]]
+p = "Does a semantic layer fix wrong data?"
+r = "No. It makes sure that everyone does the same sum. If the input is wrong, everyone sees the same error."
+[[lembrar.perguntas]]
+p = "Two directors bring different numbers for the same name. What do you do in the meeting?"
+r = "Ask for both formulas before discussing the numbers. They are almost always two metrics. Give each one a name and choose the official one."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: about MetricFlow"
+url = "https://docs.getdbt.com/docs/build/about-metricflow"
+apoia = "Metrics defined once in YAML, with types such as simple and ratio."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Databricks: metric views"
+url = "https://docs.databricks.com/aws/en/metric-views/"
+apoia = "Separating the measure from the grouping fields, so that any slice is calculated correctly."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Gray and others (1997), Data cube: a relational aggregation operator generalizing group-by, cross-tab, and sub-totals"
+url = "https://doi.org/10.1023/A:1009726021843"
+apoia = "The article that describes subtotals and totals across several slices as a single operation. DOI 10.1023/A:1009726021843."
+
+[[fontes]]
+tipo = "autora"
+texto = "Lean | Como eu definiria valor quando cada área usa uma medida (in Portuguese)"
+url = "https://dev.to/sophie-pyxis/lean-como-eu-definiria-valor-quando-cada-area-usa-uma-medida-2eoi"
+apoia = "The same problem seen through the conversation between departments."
+
+[[visuais]]
+id = "estadio"
+secao = "imagine"
+titulo = "Stands of different sizes don't count the same in an average"
+como = "Illustration. Each bar is a stand; the bright part is people. The south stand is four times bigger."
+alt = "Football pitch between two stands: north, small and almost full, and south, large and almost empty"
+svg = '''
+<svg viewBox="0 0 400 250" font-family="system-ui"><rect width="400" height="250" fill="#0f1419"/><rect x="150" y="28" width="100" height="30" rx="5" fill="#2a3139" stroke="#34d399" stroke-width="2"/><rect x="152" y="30" width="87" height="26" rx="3" fill="#34d399"/><text x="200" y="20" font-size="16" fill="#e6edf3" text-anchor="middle">north: 90 / 100</text><rect x="70" y="72" width="260" height="72" fill="#1f5a3c" stroke="#e6edf3" stroke-width="2"/><path d="M200 72v72" stroke="#e6edf3" stroke-width="2"/><circle cx="200" cy="108" r="18" fill="none" stroke="#e6edf3" stroke-width="2"/><circle class="move" cx="200" cy="108" r="5" fill="#facc15"><animate attributeName="cx" values="110;290;110" dur="5s" repeatCount="indefinite"/></circle><rect x="20" y="158" width="360" height="34" rx="5" fill="#2a3139" stroke="#f472b6" stroke-width="2"/><rect x="22" y="160" width="89" height="30" rx="3" fill="#f472b6"/><text x="250" y="181" font-size="16" fill="#e6edf3" text-anchor="middle">south: 100 / 400</text><text x="104" y="232" font-size="17" fill="#fb8b8b" text-anchor="middle" font-weight="700">average: 57.5%</text><text x="296" y="232" font-size="17" fill="#34d399" text-anchor="middle" font-weight="700">sum: 38%</text></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, a ratio is declared with a numerator and a denominator"
+como = "Code panel. The two simple metrics add up; the third divides at the requested slice. This is an extract: the key and date columns are left out. Format for dbt 1.12 onwards and 2.0."
+alt = "YAML with metrics present and seats of type simple and occupancy of type ratio"
+svg = '''
+<svg viewBox="0 0 400 446" font-family="system-ui"><rect width="400" height="446" fill="#0f1419"/><rect x="8" y="12" width="384" height="424" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/match.yml</text><text x="20" y="62" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">models:</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: match</text><text x="56" y="104" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">semantic_model:</text><text x="74" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">enabled: true</text><text x="56" y="146" font-size="15" fill="#8fbfff" text-anchor="start" font-family="ui-monospace, Menlo, monospace">metrics:</text><text x="74" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: present</text><text x="92" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: simple</text><text x="92" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">agg: sum</text><text x="92" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: present</text><text x="74" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: seats</text><text x="92" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: simple</text><text x="92" y="293" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">agg: sum</text><text x="92" y="314" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">expr: seats</text><text x="74" y="335" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">- name: occupancy</text><text x="92" y="356" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">description: "people / seats"</text><text x="92" y="377" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">type: ratio</text><text x="92" y="398" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">numerator: present</text><text x="92" y="419" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">denominator: seats</text></svg>
+'''
+
+[[visuais]]
+id = "ficha"
+secao = "lembrar"
+titulo = "Without an owner and a version, a metric is only a sum"
+como = "Record card. Read from top to bottom. The two yellow rows are the ones most often forgotten."
+alt = "Record card for the occupancy metric with formula, grain, slices, owner and version"
+svg = '''
+<svg viewBox="0 0 400 236" font-family="system-ui"><rect width="400" height="236" fill="#0f1419"/><rect x="16" y="12" width="368" height="212" rx="8" fill="#f3ead2"/><rect x="16" y="12" width="368" height="34" rx="8" fill="#16273d"/><text x="200" y="35" font-size="18" fill="#6aaeff" text-anchor="middle" font-weight="700" font-family="ui-monospace, Menlo, monospace">occupancy</text><text x="32" y="74" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Formula</text><text x="140" y="74" font-size="16" fill="#1d2630" text-anchor="start">present / seats</text><text x="32" y="108" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Grain</text><text x="140" y="108" font-size="16" fill="#1d2630" text-anchor="start">stand in a match</text><text x="32" y="142" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Slices</text><text x="140" y="142" font-size="16" fill="#1d2630" text-anchor="start">stand, match, month</text><rect x="20" y="155" width="360" height="31" fill="#facc15"/><text x="32" y="176" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Owner</text><text x="140" y="176" font-size="16" fill="#1d2630" text-anchor="start">the ticket office</text><rect x="20" y="189" width="360" height="31" fill="#facc15"/><text x="32" y="210" font-size="16" fill="#1d2630" text-anchor="start" font-weight="700">Version</text><text x="140" y="210" font-size="16" fill="#1d2630" text-anchor="start">1, since 1 December 2026</text></svg>
+'''

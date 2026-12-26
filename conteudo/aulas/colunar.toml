@@ -1,0 +1,200 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O formato do arquivo decide quanto você precisa ler. JSON e Avro guardam cada registro junto; Parquet guarda cada coluna junta."
+imagine = """
+Um clube guarda uma ficha por pessoa sócia, com nome, cidade e mensalidade. Para atender alguém, a ficha é ótima: tudo daquela pessoa está ali. Para somar as mensalidades, é preciso abrir todas as fichas e pular o resto.
+
+Agora imagine três folhas: uma só com nomes, uma só com cidades, uma só com mensalidades, sempre na mesma ordem de pessoas. Somar ficou rápido, porque você pega uma folha. Montar a ficha de uma pessoa ficou mais trabalhoso.
+"""
+
+[preveja]
+intro = "Os mesmos 900 pedidos vão para dois formatos: um texto JSON com um registro por linha e um arquivo Parquet sem compressão."
+codigo = '''
+import json
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+valores = list(range(9)) * 100
+pedidos = pa.table({"id": range(900), "cidade": ["Recife"] * 900, "valor": valores})
+em_json = "\n".join(map(json.dumps, pedidos.to_pylist())).encode()
+pq.write_table(pedidos, "pedidos.parquet", compression="none")
+rodape = pq.ParquetFile("pedidos.parquet").metadata
+valor = rodape.row_group(0).column(2)
+print(f"JSON inteiro: {len(em_json)} bytes")
+print(f"Coluna {valor.path_in_schema}: {valor.total_compressed_size} bytes")
+'''
+pergunta = "Para somar os valores, o leitor de JSON precisa do texto inteiro. A coluna `valor` do Parquet ocupa perto da metade disso, de um décimo, ou bem menos que um décimo?"
+resposta = "Bem menos que um décimo: 618 bytes contra 39.489. Dois efeitos se somam. O leitor busca uma coluna em vez de três. E a coluna tem só nove valores diferentes, que o Parquet troca por códigos curtos."
+
+[rodar]
+intro = "Vá até a linha 9 e olhe `rodape`. Ele diz onde cada coluna está sem que ninguém leia os dados."
+
+[[linhas]]
+n = 1
+faz = "Traz a biblioteca de JSON."
+porque = "JSON é o formato de texto mais comum nas APIs que você já fez."
+[[linhas]]
+n = 2
+faz = "Traz o PyArrow, que guarda tabelas em memória por coluna."
+porque = "Ele é a ponte entre os dicionários do Python e o Parquet."
+[[linhas]]
+n = 3
+faz = "Traz a parte do PyArrow que lê e grava Parquet."
+porque = "Um Parquet é binário: não dá para abrir em um editor de texto."
+[[linhas]]
+n = 5
+faz = "Repete os números de 0 a 8 cem vezes."
+porque = "Valores que se repetem são comuns em dados reais, como estado, status e tipo."
+[[linhas]]
+n = 6
+faz = "Monta uma tabela com 900 pedidos e três colunas."
+porque = "Aqui o dado já está por coluna: cada lista é uma coluna inteira."
+[[linhas]]
+n = 7
+faz = "Transforma cada pedido em uma linha de JSON e conta em bytes."
+porque = "`map` aplica `json.dumps` a cada registro. Os nomes `id`, `cidade` e `valor` se repetem 900 vezes."
+[[linhas]]
+n = 8
+faz = "Grava a mesma tabela em Parquet, sem compressão."
+porque = "Desligar a compressão mostra o ganho que vem só da organização e dos códigos."
+[[linhas]]
+n = 9
+faz = "Lê o rodapé do arquivo."
+porque = "O Parquet guarda no fim do arquivo o endereço e o tamanho de cada coluna. O leitor começa por ali."
+[[linhas]]
+n = 10
+faz = "Pega a descrição da terceira coluna no primeiro grupo de linhas."
+porque = "Um arquivo grande tem vários grupos de linhas. Este tem um só."
+[[linhas]]
+n = 11
+faz = "Mostra o tamanho do JSON."
+porque = "Para achar os valores, o programa passa por todos os caracteres."
+[[linhas]]
+n = 12
+faz = "Mostra o tamanho da coluna `valor`."
+porque = "É o que a soma precisa buscar, além do rodapé."
+
+[arquitetura]
+decisao = "Pergunte como o dado será lido. O registro inteiro, um por vez? Prefira um formato por linha. Poucas colunas de muitas linhas? Prefira Parquet. Muitas plataformas usam os dois: a entrada por linha, a análise por coluna."
+validade = "Reveja se a leitura mudar. Se quase toda consulta pede todas as colunas, o ganho do Parquet diminui e resta a compressão."
+[[arquitetura.opcoes]]
+nome = "Parquet para análise"
+ganha = "Lê poucas colunas e comprime bem."
+custa = "Gravar registro por registro é ruim; o arquivo é escrito em blocos."
+motivo = "Escolhida para a tabela de vendas: os relatórios somam 3 de 50 colunas."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Avro para mensagens"
+ganha = "Registro compacto, com o esquema definido e regras para ele mudar."
+custa = "Para somar uma coluna, o leitor passa pelos registros inteiros."
+motivo = "Recusada para os relatórios. Continua boa para enviar um evento por vez."
+[[arquitetura.opcoes]]
+nome = "JSON em tudo"
+ganha = "Qualquer pessoa abre e lê."
+custa = "Repete nomes, ocupa mais e aceita tipos misturados."
+motivo = "Recusada como formato de análise. Serve na borda, para receber e depurar."
+
+[quebre]
+intro = "Um sistema mandou um valor entre aspas. O JSON aceitou sem reclamar."
+codigo = '''
+import json
+
+linhas = ['{"id": 1, "valor": 30}', '{"id": 2, "valor": "45"}']
+total = 0
+for linha in linhas:
+    total = total + json.loads(linha)["valor"]
+print(total)
+'''
+ler = """
+`TypeError` diz que o Python não soma número com texto. O erro aparece na leitura, longe de quem gravou o dado errado.
+
+O texto JSON é válido. Ele não promete que `valor` seja número em todas as linhas.
+"""
+conserto = '''
+import json
+import pyarrow as pa
+
+linhas = ['{"id": 1, "valor": 30}', '{"id": 2, "valor": "45"}']
+valores = [int(json.loads(linha)["valor"]) for linha in linhas]
+coluna = pa.array(valores, type=pa.int64())
+print(coluna.type, sum(valores))
+'''
+porque = "Converta uma vez, na entrada, e guarde com um tipo só. A partir daí a coluna é `int64` para todo mundo. Parquet e Avro guardam o esquema no próprio arquivo; o JSON não."
+
+[agora]
+pedido = "Mostre o tamanho de **cada** coluna do Parquet e leia do arquivo só a coluna `valor` para somá-la."
+dica = "`rodape.num_columns` diz quantas colunas há. `pq.read_table(arquivo, columns=[...])` lê só as pedidas."
+solucao = '''
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+valores = list(range(9)) * 100
+pedidos = pa.table({"id": range(900), "cidade": ["Recife"] * 900, "valor": valores})
+pq.write_table(pedidos, "pedidos.parquet", compression="none")
+rodape = pq.ParquetFile("pedidos.parquet").metadata
+for i in range(rodape.num_columns):
+    coluna = rodape.row_group(0).column(i)
+    print(f"{coluna.path_in_schema}: {coluna.total_compressed_size} bytes")
+lida = pq.read_table("pedidos.parquet", columns=["valor"])
+print(lida.column_names, sum(lida["valor"].to_pylist()))
+'''
+explica = "`id` é a coluna mais pesada, porque nenhum valor se repete. `cidade` quase some: um nome só, guardado uma vez, e um código que diz \"igual ao anterior\"."
+
+[lembrar]
+resumo = "Registro inteiro pede linha; poucas colunas de muitas linhas pedem coluna."
+[[lembrar.perguntas]]
+p = "Por que o Parquet guarda os metadados no fim do arquivo?"
+r = "Quem grava só conhece os tamanhos depois de escrever as colunas. No fim, dá para gravar em uma passada."
+[[lembrar.perguntas]]
+p = "Avro também é binário e tem esquema. O que o separa do Parquet?"
+r = "Avro guarda os campos de um registro juntos. Parquet guarda os valores de uma coluna juntos, dentro de cada grupo de linhas."
+[[lembrar.perguntas]]
+p = "Uma consulta usa todas as 50 colunas. O Parquet ainda ganha por ler menos colunas?"
+r = "Não. Resta o ganho da compressão, e há o custo de remontar as linhas."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Documentação do Apache Parquet: formato do arquivo"
+url = "https://parquet.apache.org/docs/file-format/"
+apoia = "Grupos de linhas, blocos por coluna e metadados gravados depois dos dados, para permitir a escrita em uma passada."
+[[fontes]]
+tipo = "oficial"
+texto = "Especificação do Apache Avro 1.12.0"
+url = "https://avro.apache.org/docs/1.12.0/specification/"
+apoia = "O esquema acompanha o arquivo e os registros são guardados em blocos, que podem ser comprimidos."
+[[fontes]]
+tipo = "cientifica"
+texto = "Abadi, Madden e Hachem (2008), Column-stores vs. row-stores"
+url = "https://doi.org/10.1145/1376616.1376712"
+apoia = "Bancos por coluna leem só os atributos da consulta analítica, e separar colunas em um banco por linha não dá o mesmo resultado. DOI 10.1145/1376616.1376712."
+[[fontes]]
+tipo = "norma"
+texto = "RFC 8259: o formato JSON"
+url = "https://www.rfc-editor.org/rfc/rfc8259.html"
+apoia = "JSON é um formato de texto com objetos, listas, textos, números, `true`, `false` e `null`."
+
+[[visuais]]
+id = "fichas"
+secao = "imagine"
+titulo = "Fichas juntam a pessoa; folhas juntam o assunto"
+como = "Ilustração. À esquerda, uma ficha por pessoa. À direita, uma folha por coluna. A moldura amarela marca o que você precisa tocar para somar as mensalidades."
+alt = "Três fichas de pessoas, todas com moldura amarela, ao lado de três folhas por coluna, em que só a folha de mensalidades tem moldura"
+svg = '''
+<svg viewBox="0 0 400 270" font-family="system-ui"><rect width="400" height="270" fill="#17202c"/><g font-size="16" font-weight="700" text-anchor="middle"><text x="94" y="28" fill="#6aaeff">por linha</text><text x="296" y="28" fill="#34d399">por coluna</text></g><path d="M188 44v194" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/><g fill="#f3ead2" stroke="#facc15" stroke-width="4"><rect x="18" y="44" width="152" height="58" rx="6"/><rect x="18" y="112" width="152" height="58" rx="6"/><rect x="18" y="180" width="152" height="58" rx="6"/></g><g font-size="15" fill="#1d2630"><text x="28" y="67" font-weight="700">Ana</text><text x="28" y="90">Recife</text><text x="158" y="80" text-anchor="end" font-weight="700" font-size="18">30</text><text x="28" y="135" font-weight="700">Davi</text><text x="28" y="158">Belém</text><text x="158" y="148" text-anchor="end" font-weight="700" font-size="18">45</text><text x="28" y="203" font-weight="700">Iara</text><text x="28" y="226">Natal</text><text x="158" y="216" text-anchor="end" font-weight="700" font-size="18">30</text></g><g fill="#f3ead2"><rect x="206" y="60" width="54" height="162" rx="6"/><rect x="268" y="60" width="62" height="162" rx="6"/></g><rect x="338" y="60" width="48" height="162" rx="6" fill="#f3ead2" stroke="#facc15" stroke-width="4"/><g font-size="15" fill="#1d2630" text-anchor="middle"><text x="233" y="96">Ana</text><text x="233" y="146">Davi</text><text x="233" y="196">Iara</text><text x="299" y="96">Recife</text><text x="299" y="146">Belém</text><text x="299" y="196">Natal</text><g font-weight="700" font-size="18"><text x="362" y="97">30</text><text x="362" y="147">45</text><text x="362" y="197">30</text></g></g><rect class="move" x="342" y="66" width="40" height="8" rx="4" fill="#facc15"><animate attributeName="y" values="66;208;66" dur="4s" repeatCount="indefinite"/></rect><text x="200" y="262" text-anchor="middle" font-size="15" fill="#a9b7c6">somar: tocar 3 fichas ou 1 folha</text></svg>
+'''
+[[visuais]]
+id = "arquivo"
+secao = "linhas"
+titulo = "O leitor vai ao rodapé e depois a uma coluna só"
+como = "Corte de um arquivo Parquet. Comece pelo rodapé, embaixo, e siga o ponto até a coluna pedida. As outras ficam sem leitura."
+alt = "Arquivo Parquet com três blocos de coluna em um grupo de linhas e um rodapé; uma seta sai do rodapé e chega ao bloco da coluna de valores"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#0f1419"/><rect x="26" y="16" width="300" height="228" rx="10" fill="#17202c" stroke="#64748b" stroke-width="2"/><text x="42" y="40" font-size="15" fill="#a9b7c6">grupo de linhas 0</text><g fill="#223042" stroke="#475569" stroke-width="2"><rect x="42" y="50" width="268" height="34" rx="5"/><rect x="42" y="90" width="268" height="34" rx="5"/></g><rect x="42" y="130" width="268" height="34" rx="5" fill="#123a2e" stroke="#34d399" stroke-width="3"/><g font-size="16" fill="#e6edf3"><text x="54" y="73">id</text><text x="54" y="113">cidade</text><text x="54" y="153" font-weight="700" fill="#34d399">valor</text></g><g font-size="15" text-anchor="end" fill="#a9b7c6"><text x="298" y="73">não lida</text><text x="298" y="113">não lida</text><text x="298" y="153" fill="#34d399" font-weight="700">lida</text></g><rect x="42" y="190" width="268" height="42" rx="5" fill="#3b3413" stroke="#facc15" stroke-width="3"/><text x="54" y="217" font-size="16" fill="#facc15" font-weight="700">rodapé: onde está cada uma</text><path d="M314 211h44v-64h-40" fill="none" stroke="#facc15" stroke-width="3"/><path d="M326 141l-10 6 10 6z" fill="#facc15"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" repeatCount="indefinite" path="M314 211h44v-64h-40"/></circle></svg>
+'''
+[[visuais]]
+id = "tamanho"
+secao = "agora"
+titulo = "Sem repetição, a coluna pesa; com repetição, quase some"
+como = "Barras. Compare a altura: bytes de cada coluna do mesmo arquivo com 900 linhas."
+alt = "Três barras com os bytes de cada coluna: id é a maior de longe, valor é pequena e cidade é quase invisível"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"bytes por coluna","x":["id","valor","cidade"],"series":[{"name":"bytes","values":[8425,618,77]}]}'''

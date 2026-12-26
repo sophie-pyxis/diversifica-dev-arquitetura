@@ -1,0 +1,166 @@
+minutos = 20
+conferido = "2026-12-26"
+linguagem = "sql"
+ideia = "Um banco anota cada mudança em um log antes de confirmá-la. Ler esse log entrega inserções, mudanças e exclusões, sem ficar consultando a tabela."
+imagine = """
+Olhar o placar a cada dez minutos diz que o jogo está 2 a 1. Não conta que houve um gol anulado, nem em que ordem os gols saíram.
+
+Quem ouve a narração sabe tudo: cada lance, na ordem, com o minuto. **CDC**, a captura de mudanças, é ouvir a narração do banco em vez de espiar o placar.
+"""
+preparo = '''
+CREATE TABLE eventos (chegada INTEGER, lsn INTEGER, op TEXT, id INTEGER, saldo INTEGER);
+INSERT INTO eventos VALUES
+  (1, 100, 'c', 1, 50),
+  (2, 120, 'u', 1, 30),
+  (3, 120, 'u', 1, 30),
+  (4, 110, 'u', 1, 40),
+  (5, 105, 'c', 2, 80),
+  (6, 130, 'd', 2, NULL);
+CREATE TABLE cartoes (id INTEGER PRIMARY KEY, saldo INTEGER, lsn INTEGER);
+INSERT INTO cartoes VALUES (2, 80, 105);
+'''
+
+[preveja]
+intro = "São eventos de cartões de ônibus, imitando o que um leitor de log entrega. `lsn` é a posição no log e `op` é a operação: `c` cria, `u` muda, `d` apaga. Há um repetido e um fora de ordem."
+codigo = '''
+MERGE INTO cartoes AS t
+USING (
+  SELECT * FROM eventos
+  QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1
+) AS s
+ON t.id = s.id
+WHEN MATCHED AND s.op = 'd' AND s.lsn > t.lsn THEN DELETE
+WHEN MATCHED AND s.lsn > t.lsn THEN UPDATE SET saldo = s.saldo, lsn = s.lsn
+WHEN NOT MATCHED AND s.op <> 'd' THEN INSERT VALUES (s.id, s.saldo, s.lsn);
+SELECT * FROM cartoes ORDER BY id;
+'''
+pergunta = "O último evento a chegar do cartão 1 diz saldo 40. Quais cartões ficam na tabela: só o 1 com 30, só o 1 com 40, ou o 1 e o 2?"
+resposta = "Só o cartão 1, com 30. O evento de saldo 40 chegou por último, mas tem `lsn` 110: aconteceu antes do 120. E o cartão 2 foi apagado na origem, então sai do destino também."
+
+[rodar]
+intro = "Abra os dados de partida e ache o maior `lsn` de cada cartão. Depois compare com a tabela final."
+
+[[linhas]]
+n = 1
+faz = "Diz qual tabela vai mudar."
+porque = "`MERGE` insere, muda e apaga em um comando só."
+[[linhas]]
+n = 2
+faz = "Diz de onde vêm as mudanças."
+porque = "Entre parênteses está uma consulta, não a tabela crua."
+[[linhas]]
+n = 3
+faz = "Lê todos os eventos."
+porque = "Eles chegam ao menos uma vez, então podem se repetir."
+[[linhas]]
+n = 4
+faz = "Fica com o evento de maior `lsn` de cada cartão."
+porque = "Tira o repetido e o atrasado de uma vez. `QUALIFY` filtra pelo resultado de uma função de janela."
+[[linhas]]
+n = 5
+faz = "Dá o nome `s` à consulta."
+porque = "`s` é a origem e `t` é o destino."
+[[linhas]]
+n = 6
+faz = "Casa os dois lados pelo `id`."
+porque = "Cada cartão tem uma linha no máximo, dos dois lados."
+[[linhas]]
+n = 7
+faz = "Apaga o cartão que a origem apagou."
+porque = "Uma cópia do estado atual não mostraria isso: a linha teria sumido."
+[[linhas]]
+n = 8
+faz = "Muda o saldo se o evento é mais novo que o gravado."
+porque = "A comparação de `lsn` faz a repetição do comando não estragar nada."
+[[linhas]]
+n = 9
+faz = "Insere o cartão que ainda não existe."
+porque = "Um cartão novo que já foi apagado não entra."
+[[linhas]]
+n = 10
+faz = "Mostra o destino."
+porque = "Ele guarda o `lsn` junto do saldo, para comparar na próxima vez."
+
+[quebre]
+intro = "Alguém ordenou pela chegada, porque \"o último é o mais novo\"."
+codigo = '''
+SELECT id, op, saldo, lsn
+FROM eventos
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY chegada DESC) = 1
+ORDER BY id;
+'''
+ler = """
+O cartão 1 aparece com 40, um saldo antigo. O comando não falha, e o valor é plausível, por isso ninguém desconfia.
+
+A ordem de chegada mede a rede. A ordem do log mede o que aconteceu no banco.
+"""
+conserto = '''
+SELECT id, op, saldo, lsn
+FROM eventos
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1
+ORDER BY id;
+'''
+porque = "Ordene pela posição no log de origem. Só ela diz qual mudança veio depois. Se os eventos vêm de bancos diferentes, as posições não se comparam entre si."
+
+[agora]
+pedido = "Um evento velho do cartão 2 (`lsn` 105) chega de novo **depois** da exclusão. Mude o destino para que o cartão não volte à vida: em vez de apagar a linha, marque-a como apagada."
+dica = "Crie uma tabela com a coluna `apagado` e grave `s.op = 'd'` nela. O `lsn` guardado barra o evento velho."
+solucao = '''
+CREATE TABLE destino AS
+SELECT id, saldo, lsn, op = 'd' AS apagado
+FROM eventos
+QUALIFY row_number() OVER (PARTITION BY id ORDER BY lsn DESC) = 1;
+MERGE INTO destino AS t
+USING (SELECT 2 AS id, 80 AS saldo, 105 AS lsn, 'c' AS op) AS s
+ON t.id = s.id
+WHEN MATCHED AND s.lsn > t.lsn
+  THEN UPDATE SET saldo = s.saldo, lsn = s.lsn, apagado = (s.op = 'd')
+WHEN NOT MATCHED THEN INSERT VALUES (s.id, s.saldo, s.lsn, s.op = 'd');
+SELECT * FROM destino ORDER BY id;
+'''
+explica = "A linha apagada continua ali, com `lsn` 130, e barra o evento 105. O preço: toda consulta precisa filtrar os apagados, e um pedido de exclusão de dados pessoais exige apagar de verdade o conteúdo da linha."
+
+[lembrar]
+resumo = "O log conta cada mudança, na ordem; o destino fica com a mais nova por chave."
+[[lembrar.perguntas]]
+p = "O que o CDC vê que uma consulta por data não vê?"
+r = "Exclusões e as mudanças que aconteceram entre duas leituras."
+[[lembrar.perguntas]]
+p = "O leitor do log ficou dois dias parado. Que risco isso traz para o banco de origem?"
+r = "No PostgreSQL, o banco guarda o log que o leitor ainda não confirmou. O disco da origem pode encher. Meça esse atraso."
+[[lembrar.perguntas]]
+p = "Por que o primeiro passo costuma ser uma cópia completa?"
+r = "O log não guarda toda a história. O leitor copia o estado de partida e depois segue as mudanças daquele ponto."
+
+[[fontes]]
+tipo = "oficial"
+texto = "Debezium: conector para PostgreSQL"
+url = "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+apoia = "Cópia inicial, eventos de criação, mudança e exclusão, e o cuidado com o log retido na origem."
+[[fontes]]
+tipo = "oficial"
+texto = "DuckDB: o comando MERGE INTO"
+url = "https://duckdb.org/docs/current/sql/statements/merge_into"
+apoia = "Inserir, mudar e apagar em um comando, com condições."
+[[fontes]]
+tipo = "cientifica"
+texto = "Andreakis e Papapanagiotou (2020), DBLog: A Watermark Based Change-Data-Capture Framework"
+url = "https://doi.org/10.48550/arxiv.2010.12597"
+apoia = "O log não costuma ter toda a história, então a captura precisa também copiar o estado completo. Artigo sem revisão por pares. DOI 10.48550/arxiv.2010.12597."
+
+[[visuais]]
+id = "narracao"
+secao = "imagine"
+titulo = "O placar mostra o fim; a narração mostra cada lance"
+como = "Ilustração. O placar tem um número só. O rádio traz a lista em ordem, com o gol anulado."
+alt = "À esquerda um placar 2 a 1; à direita um rádio e quatro lances com o minuto, um deles riscado como anulado"
+svg = '''
+<svg viewBox="0 0 400 260" font-family="system-ui"><rect width="400" height="260" fill="#17202c"/><rect x="18" y="50" width="142" height="86" rx="8" fill="#0b1016" stroke="#64748b" stroke-width="4"/><path d="M50 136v92M128 136v92" stroke="#64748b" stroke-width="7"/><text x="89" y="108" text-anchor="middle" font-family="monospace" font-size="42" font-weight="700" fill="#facc15">2-1</text><text x="89" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#facc15">placar</text><g><rect x="190" y="50" width="62" height="58" rx="8" fill="#8a5a35"/><circle cx="212" cy="82" r="14" fill="#3b2414"/><circle cx="212" cy="82" r="6" fill="#8a5a35"/><path d="M234 70h10M234 80h10M234 90h10" stroke="#f3ead2" stroke-width="3"/><path d="M200 50l34-26" stroke="#cbd5e1" stroke-width="3"/><g class="move" fill="none" stroke="#34d399" stroke-width="3"><path d="M260 66q8 13 0 26M270 60q13 19 0 38"/><animate attributeName="opacity" values=".4;1;.4" dur="2.4s" repeatCount="indefinite"/></g></g><text x="292" y="38" font-size="16" font-weight="700" fill="#34d399">narração</text><g font-size="15"><g fill="#e6edf3"><text x="190" y="140">12' gol da casa</text><text x="190" y="196">55' gol visitante</text><text x="190" y="224">80' gol da casa</text></g><text x="190" y="168" fill="#fb8b8b">31' gol anulado</text></g><path d="M178 128v98" stroke="#34d399" stroke-width="3"/><circle class="pulso" r="5" fill="#34d399"><animateMotion dur="3.4s" repeatCount="indefinite" path="M178 128v98"/></circle></svg>
+'''
+[[visuais]]
+id = "caminho"
+secao = "linhas"
+titulo = "O leitor segue o log, não a tabela"
+como = "Sequência. Leia de cima para baixo. A primeira cópia acontece uma vez; o resto se repete."
+alt = "O leitor de log copia o estado inicial do banco, recebe mudanças em ordem e confirma até onde leu"
+spec = '''{"type":"sequence","title":"","represents":"captura de mudanças","width":640,"tipos":{"source":"Origem","app":"Captura"},"participants":[{"id":"a","label":"Banco e seu log","kind":"source"},{"id":"b","label":"Leitor do log","kind":"app"}],"messages":[{"from":"b","to":"a","label":"copia o estado inicial","kind":"sync"},{"from":"a","to":"b","label":"mudança 120","kind":"return"},{"from":"a","to":"b","label":"exclusão 130","kind":"return"},{"from":"b","to":"a","label":"confirma até 130","kind":"sync"}]}'''

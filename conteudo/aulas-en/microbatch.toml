@@ -1,0 +1,222 @@
+minutos = 18
+conferido = "2026-12-26"
+ideia = "Microbatch splits an event table into batches of time. Each batch is deleted and rebuilt whole, so it can run again without creating duplicates."
+imagine = """
+A neighbourhood library sums up its loans in a diary, one page per day. If someone finds a lost slip from Tuesday, the team doesn't scribble on the page or stick a note at the end of the diary. They rewrite Tuesday's page from scratch.
+
+The other pages stay as they were. That is how microbatch treats time.
+"""
+
+[preveja]
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE loan (day INT, books INT)")
+db.execute("CREATE TABLE per_day (day INT, total INT)")
+db.execute("INSERT INTO loan VALUES (1, 3), (2, 5)")
+
+def batch(day):
+    db.execute("BEGIN")
+    db.execute("DELETE FROM per_day WHERE day = ?", [day])
+    db.execute("INSERT INTO per_day SELECT day, sum(books) FROM loan WHERE day = ? GROUP BY day", [day])
+    db.execute("COMMIT")
+
+for day in [1, 2]:
+    batch(day)
+db.execute("INSERT INTO loan VALUES (1, 4)")
+batch(1)
+print(db.sql("FROM per_day ORDER BY day").fetchall())
+'''
+pergunta = "A loan from day 1 arrived late, and the batch for day 1 ran again. What total does day 1 show: 3, 7 or 10?"
+resposta = "It shows 7, which is 3 + 4. The batch deleted the old row for day 1 before writing the new one. If it had only appended, there would be two rows for day 1, with 3 and 7, adding up to 10."
+
+[rodar]
+intro = "Follow the variable `day`. Lines 8 to 12 are the batch. The numbers are invented, and DuckDB plays the warehouse: this is a simulation of what dbt does for you."
+
+[[linhas]]
+n = 1
+faz = "Brings in DuckDB."
+porque = "It runs inside the program, with no server."
+[[linhas]]
+n = 3
+faz = "Opens a database in memory."
+porque = "Both tables in this lesson live here."
+[[linhas]]
+n = 4
+faz = "Creates the event table."
+porque = "The `day` column says **when the event happened**. In dbt this is called `event_time`."
+[[linhas]]
+n = 5
+faz = "Creates the summary table, one row per day."
+porque = "This is the grain of the table: each row stands for one day."
+[[linhas]]
+n = 6
+faz = "Adds one loan on day 1 and another on day 2."
+porque = "This is what had arrived by the first run."
+[[linhas]]
+n = 8
+faz = "Defines the batch for one day."
+porque = "The day comes from outside. The batch doesn't ask the clock what day it is."
+[[linhas]]
+n = 9
+faz = "Opens a transaction."
+porque = "Readers never see the day deleted and not yet rebuilt."
+[[linhas]]
+n = 10
+faz = "Deletes the summary for that day only."
+porque = "The `?` takes its value from the list. The other days aren't touched."
+[[linhas]]
+n = 11
+faz = "Adds up that day's events and writes the result."
+porque = "The same time filter applies to the delete and to the insert."
+[[linhas]]
+n = 12
+faz = "Commits both changes together."
+porque = "If something fails halfway, the old day still stands."
+[[linhas]]
+n = 14
+faz = "Goes through both days."
+porque = "In dbt, the tool builds this list from `begin` and `batch_size`."
+[[linhas]]
+n = 15
+faz = "Runs the batch for the day."
+porque = "Each batch is a separate query, so you can redo a single one."
+[[linhas]]
+n = 16
+faz = "Records a loan from day 1 that arrived late."
+porque = "This happens whenever a source goes offline for a few hours."
+[[linhas]]
+n = 17
+faz = "Redoes the batch for day 1."
+porque = "dbt redoes earlier batches through the `lookback` setting, which defaults to 1."
+[[linhas]]
+n = 18
+faz = "Shows the summary in day order."
+porque = "Day 1 was corrected, and day 2 stayed the same."
+
+[arquitetura]
+decisao = "The library chose daily microbatch for loans, because each one has a date and rarely changes. A defect lasting 30 days costs 30 batches, not three years of reading. For the members' register, which changes without an event date, it kept `merge` by key."
+validade = """
+Review the decision if loans start being corrected months later on a regular basis, because a short `lookback` would no longer cover the delay.
+
+Review it too if the table becomes so small that rebuilding everything costs pennies.
+"""
+[[arquitetura.opcoes]]
+nome = "Daily microbatch"
+ganha = "Redoes only the affected period and repeats only the failed batch."
+custa = "Needs a reliable time column in every source table."
+motivo = "Chosen: 30 days at £2 (an invented price) come to £60."
+escolhida = true
+[[arquitetura.opcoes]]
+nome = "Incremental with merge by key"
+ganha = "Corrects a row by its key, even without a date."
+custa = "Compares with the target table, and the time filter is written by hand."
+motivo = "Turned down for loans, used for the members' register."
+[[arquitetura.opcoes]]
+nome = "Rebuild the whole table"
+ganha = "It has the fewest moving parts, and corrects any error."
+custa = "Reads 1,095 days for every fix: £2,190."
+motivo = "Turned down on cost. It becomes valid again if the table is small."
+
+[quebre]
+intro = "Here the filter is the one in a hand-written incremental: take only what is newer than the last date stored."
+codigo = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE loan AS FROM (VALUES (1, 3), (2, 5)) t(day, books)")
+db.execute("CREATE TABLE per_day AS SELECT day, sum(books) AS total FROM loan GROUP BY day")
+db.execute("INSERT INTO loan VALUES (1, 4)")
+db.execute("""INSERT INTO per_day SELECT day, sum(books) FROM loan
+    WHERE day > (SELECT max(day) FROM per_day) GROUP BY day""")
+print(db.sql("FROM per_day ORDER BY day").fetchall())
+'''
+ler = "No error appears, but day 1 still shows 3. The late loan has `day = 1`, lower than the stored maximum, which is 2. The filter left it out, and nothing warns you."
+conserto = '''
+import duckdb
+
+db = duckdb.connect()
+db.execute("CREATE TABLE loan AS FROM (VALUES (1, 3), (2, 5)) t(day, books)")
+db.execute("CREATE TABLE per_day AS SELECT day, sum(books) AS total FROM loan GROUP BY day")
+db.execute("INSERT INTO loan VALUES (1, 4)")
+db.execute("DELETE FROM per_day WHERE day >= 1")
+db.execute("""INSERT INTO per_day SELECT day, sum(books) FROM loan
+    WHERE day >= 1 GROUP BY day""")
+print(db.sql("FROM per_day ORDER BY day").fetchall())
+'''
+porque = "Go back a few days in the filter and delete those same days before writing. The window has to cover the usual longest delay of the source. Whatever arrives later needs that period to be reprocessed."
+
+[agora]
+pedido = "The batch for day 3 failed because the network dropped. Run days 1 to 5, record the ones that failed, then redo only those. Count how many batches ran in total."
+dica = "Use a list called `failed`. On the second attempt, go through that list instead of the five days."
+solucao = '''
+def run(day, attempt):
+    broken = day == 3 and attempt == 1
+    print(f"Attempt {attempt}, day {day}:", "failed" if broken else "ok")
+    return not broken
+
+failed = [day for day in range(1, 6) if not run(day, 1)]
+for day in failed:
+    run(day, 2)
+print("Batches run:", 5 + len(failed))
+'''
+explica = "It ran 6 batches, not 10. In dbt, `dbt retry` does this for the batches that failed. To redo an old period, use `--event-time-start` and `--event-time-end`, always both. dbt reads these dates in UTC, so in summer its day isn't the same as the British day."
+
+[lembrar]
+resumo = "One batch per period, deleted and rebuilt whole, guided by the time of the event."
+[[lembrar.perguntas]]
+p = "Why can a batch run twice?"
+r = "Because it replaces the whole period. With the same input, the final result is the same."
+[[lembrar.perguntas]]
+p = "When is microbatch the wrong choice?"
+r = "When rows change without a reliable event date, such as someone's address. There, the key is a better guide than time."
+[[lembrar.perguntas]]
+p = "What happens if the source table has no `event_time` declared?"
+r = "dbt can't filter that source, and every batch reads all of it. It works, but it is expensive."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: microbatch incremental models"
+url = "https://docs.getdbt.com/docs/build/incremental-microbatch"
+apoia = "`event_time`, `begin`, `batch_size`, `lookback`, UTC, `dbt retry` and reprocessing by period."
+
+[[fontes]]
+tipo = "oficial"
+texto = "dbt: incremental strategies"
+url = "https://docs.getdbt.com/docs/build/incremental-strategy"
+apoia = "What `append`, `merge` and `delete+insert` do with new and old rows."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Akidau and others (2015), The dataflow model"
+url = "https://doi.org/10.14778/2824032.2824076"
+apoia = "Data arrives out of order, and you can't maximise correctness, speed and cost all at once. DOI 10.14778/2824032.2824076."
+
+[[visuais]]
+id = "diario"
+secao = "imagine"
+titulo = "Only the late day's page is rewritten"
+como = "Illustration. Each page is a day. The dashed page was torn out, and the new one took its place."
+alt = "Diary with three pages; the page for day 1 with total 3 goes out and another with total 7 comes in; days 2 and 3 don't change"
+svg = '''
+<svg viewBox="0 0 400 240" font-family="system-ui"><rect width="400" height="240" fill="#0f1419"/><rect x="24" y="110" width="104" height="104" rx="5" fill="#f3ead2"/><path d="M24 138h104" stroke="#d98686" stroke-width="2"/><text x="76" y="130" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">day 1</text><text x="76" y="186" font-size="32" fill="#1d2630" text-anchor="middle" font-weight="700">7</text><rect x="148" y="110" width="104" height="104" rx="5" fill="#f3ead2"/><path d="M148 138h104" stroke="#d98686" stroke-width="2"/><text x="200" y="130" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">day 2</text><text x="200" y="186" font-size="32" fill="#1d2630" text-anchor="middle" font-weight="700">5</text><rect x="272" y="110" width="104" height="104" rx="5" fill="#f3ead2"/><path d="M272 138h104" stroke="#d98686" stroke-width="2"/><text x="324" y="130" font-size="16" fill="#1d2630" text-anchor="middle" font-weight="700">day 3</text><text x="324" y="186" font-size="32" fill="#1d2630" text-anchor="middle" font-weight="700">6</text><rect x="24" y="110" width="104" height="104" rx="5" fill="none" stroke="#34d399" stroke-width="5"/><g transform="rotate(-7 80 50)"><rect x="30" y="18" width="92" height="62" rx="5" fill="#3a2226" stroke="#fb8b8b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="76" y="60" font-size="28" fill="#fb8b8b" text-anchor="middle" font-weight="700">3</text></g><text x="142" y="48" font-size="16" fill="#fb8b8b" text-anchor="start">old page for day 1</text><text x="142" y="72" font-size="15" fill="#a9b7c6" text-anchor="start">goes out whole</text><path d="M76 86 L76 107" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M76 107L70 97L82 97z" fill="#34d399"/><circle class="pulso" r="5" fill="#facc15"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M76 86 L76 107"/></circle></svg>
+'''
+
+[[visuais]]
+id = "arquivo"
+secao = "agora"
+titulo = "In dbt, five settings replace the hand-written loop"
+como = "Code panel. The yellow line opens the settings; the end is the SELECT. Checked against the dbt 2.0 documentation; microbatch has existed since version 1.9."
+alt = "File per_day.sql with materialized incremental, microbatch strategy, event_time, begin and batch_size"
+svg = '''
+<svg viewBox="0 0 400 299" font-family="system-ui"><rect width="400" height="299" fill="#0f1419"/><rect x="8" y="12" width="384" height="277" rx="8" fill="#17202c" stroke="#3b4a5e" stroke-width="2"/><path d="M8 41H392" stroke="#3b4a5e" stroke-width="2"/><text x="20" y="32" font-size="15" fill="#facc15" text-anchor="start" font-weight="700">models/per_day.sql</text><text x="20" y="62" font-size="15" fill="#facc15" text-anchor="start" font-family="ui-monospace, Menlo, monospace">{{ config(</text><text x="38" y="83" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">materialized='incremental',</text><text x="38" y="104" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">incremental_strategy='microbatch',</text><text x="38" y="125" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">event_time='day',</text><text x="38" y="146" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">begin='2026-01-01',</text><text x="38" y="167" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">batch_size='day',</text><text x="38" y="188" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">lookback=3</text><text x="20" y="209" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">) }}</text><text x="20" y="230" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">select day, sum(books) as total</text><text x="20" y="251" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">from {{ ref('loan') }}</text><text x="20" y="272" font-size="15" fill="#e6edf3" text-anchor="start" font-family="ui-monospace, Menlo, monospace">group by day</text></svg>
+'''
+
+[[visuais]]
+id = "custo"
+secao = "linhas"
+titulo = "Redoing 30 batches costs far less than redoing 3 years"
+como = "Bars. The height is the cost of reprocessing. Price invented for the lesson: £2 per day of data read."
+alt = "Bars: redoing 30 days costs 60, redoing 1,095 days costs 2,190"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"cost of reprocessing, in pounds","x":["30 batches","whole table"],"series":[{"name":"Cost","values":[60,2190]}]}'''

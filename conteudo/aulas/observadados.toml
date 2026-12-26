@@ -1,0 +1,171 @@
+minutos = 15
+conferido = "2026-12-26"
+ideia = "O monitoramento também precisa ser medido. Quanto ele cobre? Quem descobre os problemas primeiro? Quantos alertas mereciam atenção?"
+imagine = """
+Um prédio tem detectores de fumaça. Dá para dormir com tranquilidade? Depende. Há detector em todos os andares? Quem percebeu o último princípio de incêndio, o aparelho ou uma moradora? Quantas vezes ele apitou por causa de torrada?
+
+Um detector que apita todo dia acaba com a pilha retirada. Um que nunca apita pode estar sem pilha.
+"""
+
+[preveja]
+intro = "Os números de um trimestre em uma empresa inventada."
+codigo = '''
+from statistics import median
+
+tabelas_criticas, com_monitor = 50, 38
+alertas, alertas_uteis = 400, 60
+incidentes = [
+    ("time", 5), ("time", 12), ("time", 9),
+    ("consumidor", 240), ("consumidor", 95), ("consumidor", 600), ("consumidor", 180), ("consumidor", 310),
+]
+de_fora = [minutos for quem, minutos in incidentes if quem == "consumidor"]
+print(f"cobertura: {com_monitor / tabelas_criticas:.0%}")
+print(f"alertas úteis: {alertas_uteis / alertas:.0%}")
+print(f"achados por quem consome: {len(de_fora) / len(incidentes):.1%}")
+print(f"minutos até perceber: {median(m for _, m in incidentes):.0f}")
+'''
+pergunta = "A cobertura é de 76%, o que parece bom. Quem descobriu a maior parte dos problemas: o time ou quem consome o dado?"
+resposta = "Quem consome: 62,5%. E só 15% dos alertas pediam alguma ação. O monitoramento é largo e raso: olha muitas tabelas e avisa sobre o que não importa."
+
+[rodar]
+intro = "Leia as quatro medidas juntas. Nenhuma, sozinha, conta a história."
+
+[[linhas]]
+n = 1
+faz = "Traz a mediana."
+porque = "É o valor do meio. Um caso extremo de 600 minutos não a puxa como puxaria a média."
+[[linhas]]
+n = 3
+faz = "Guarda quantas tabelas importam e quantas são vigiadas."
+porque = "Conte só as críticas. Cobrir tabelas que ninguém usa infla o número."
+[[linhas]]
+n = 4
+faz = "Guarda quantos alertas saíram e quantos pediram ação."
+porque = "\"Útil\" quer dizer que alguém precisou fazer algo."
+[[linhas]]
+n = 5
+faz = "Cria a lista de incidentes: quem percebeu e em quantos minutos."
+porque = "Registrar quem percebeu leva um segundo e vale muito."
+[[linhas]]
+n = 6
+faz = "Três foram percebidos pelo time."
+porque = "Levaram minutos."
+[[linhas]]
+n = 7
+faz = "Cinco foram percebidos por quem consome."
+porque = "Levaram horas, com o dado errado já em uso."
+[[linhas]]
+n = 9
+faz = "Separa os que vieram de fora."
+porque = "São os que o monitoramento deixou escapar."
+[[linhas]]
+n = 10
+faz = "Calcula a cobertura."
+porque = "Diz para onde ninguém está olhando: 12 tabelas."
+[[linhas]]
+n = 11
+faz = "Calcula a parte útil dos alertas."
+porque = "Com 340 alarmes falsos, a pessoa de plantão aprende a ignorar."
+[[linhas]]
+n = 12
+faz = "Calcula a parte achada por quem consome."
+porque = "É a medida mais honesta, porque conta o que escapou."
+[[linhas]]
+n = 13
+faz = "Mostra o tempo do meio até alguém perceber."
+porque = "Conte desde que o problema começou, não desde o alerta."
+
+[quebre]
+intro = "O painel do plantão mostra \"tudo verde\" quando não há alertas."
+codigo = '''
+alertas_de_hoje = []
+print("tudo verde" if not alertas_de_hoje else f"{len(alertas_de_hoje)} alertas")
+'''
+ler = """
+"Tudo verde". Mas a lista vazia tem duas explicações: nada quebrou, ou o próprio monitor parou.
+
+O programa trata silêncio como boa notícia.
+"""
+conserto = '''
+from datetime import datetime
+
+agora = datetime(2026, 3, 10, 10, 0)
+ultima_verificacao = datetime(2026, 3, 9, 22, 0)
+alertas_de_hoje = []
+horas = (agora - ultima_verificacao).total_seconds() / 3600
+if horas > 1:
+    print(f"CEGO: o monitor não roda há {horas:.0f} horas")
+else:
+    print("tudo verde" if not alertas_de_hoje else f"{len(alertas_de_hoje)} alertas")
+'''
+porque = "O monitor deixa um sinal de vida a cada rodada, e outro sistema confere se o sinal é recente. Assim o silêncio vira um estado próprio, com cor própria."
+
+[agora]
+pedido = "Decida por onde começar a reduzir o ruído. Para cada monitor, calcule a parte útil e quantos alarmes falsos ele gerou. Ordene pelos falsos."
+dica = "Falsos são os alertas menos os úteis. `sorted` com `key` e `reverse=True` põe o maior primeiro."
+solucao = '''
+monitores = {"frescor vendas": (30, 24), "volume visitas": (290, 12), "esquema geral": (80, 24)}
+
+def falsos(nome):
+    total, uteis = monitores[nome]
+    return total - uteis
+
+for nome in sorted(monitores, key=falsos, reverse=True):
+    total, uteis = monitores[nome]
+    print(f"{nome}: {falsos(nome)} falsos, {uteis / total:.0%} úteis")
+'''
+explica = "Um monitor só gera 278 dos 340 alarmes falsos. Recalibrar o limite dele rende mais que criar dez monitores. Não o desligue antes de ver os 12 acertos: algum deles pode ter sido grave."
+
+[lembrar]
+resumo = "Meça o que escapou, o que foi ruído e se o monitor está vivo."
+[[lembrar.perguntas]]
+p = "Qual é a diferença entre qualidade e observabilidade de dados?"
+r = "Qualidade é o estado do dado. Observabilidade é a capacidade de perceber esse estado pelos sinais que ele emite."
+[[lembrar.perguntas]]
+p = "A cobertura chegou a 100%. O trabalho acabou?"
+r = "Não. Todas podem ter um limite padrão que nunca foi ajustado. Veja quantos problemas ainda são achados por quem consome."
+[[lembrar.perguntas]]
+p = "O programa terminou sem erro e a tabela ficou vazia. Que tipo de sinal faltou?"
+r = "Um sinal sobre o conteúdo, como volume ou frescor. O sinal de execução só diz que o programa rodou."
+
+[[fontes]]
+tipo = "cientifica"
+texto = "Polyzotis e outros (2017), Data Management Challenges in Production Machine Learning"
+url = "https://doi.org/10.1145/3035918.3054782"
+apoia = "Entender e validar dados aparece entre os desafios de quem mantém modelos em produção. DOI 10.1145/3035918.3054782."
+[[fontes]]
+tipo = "tecnica"
+texto = "Google, The Site Reliability Workbook: processamento de dados"
+url = "https://sre.google/workbook/data-processing/"
+apoia = "Medir de ponta a ponta, porque é o conjunto que a pessoa percebe."
+[[fontes]]
+tipo = "oficial"
+texto = "OpenTelemetry: sinais"
+url = "https://opentelemetry.io/docs/concepts/signals/"
+apoia = "Os tipos de sinal que um sistema emite, como métricas, logs e rastros."
+
+[[visuais]]
+id = "detector"
+secao = "imagine"
+titulo = "Ter detector não diz se ele funciona"
+como = "Ilustração de um prédio. No alto não há detector. No meio ele apita por torrada. Embaixo está sem pilha."
+alt = "Prédio de três andares: o terceiro sem detector, o segundo com detector apitando sobre uma torradeira, o primeiro com detector apagado"
+svg = '''
+<svg viewBox="0 0 400 280" font-family="system-ui"><rect width="400" height="280" fill="#17202c"/><path d="M14 40l106-32 106 32z" fill="#8a5a35"/><rect x="20" y="40" width="200" height="228" fill="#26364a" stroke="#64748b" stroke-width="5"/><path d="M20 116h200M20 192h200" stroke="#64748b" stroke-width="5"/><g fill="none" stroke="#fb8b8b" stroke-width="3" stroke-dasharray="5 4"><circle cx="120" cy="54" r="10"/></g><g><path d="M102 119h36v9q-18 9-36 0z" fill="#e6edf3"/><circle cx="120" cy="126" r="3" fill="#dc2626"/><g class="move" fill="none" stroke="#facc15" stroke-width="3"><path d="M92 128q-8 7-6 16M148 128q8 7 6 16"/><animate attributeName="opacity" values=".45;1;.45" dur="2.4s" repeatCount="indefinite"/></g><rect x="92" y="164" width="56" height="25" rx="6" fill="#94a3b8"/><path d="M102 164v-12q8-8 16 0v12zM122 164v-12q8-8 16 0v12z" fill="#c08a52"/></g><g><path d="M102 195h36v9q-18 9-36 0z" fill="#64748b"/><rect x="104" y="226" width="36" height="18" rx="3" fill="none" stroke="#fb8b8b" stroke-width="3"/><path d="M140 231h5v8h-5z" fill="#fb8b8b"/><path d="M110 248l24-26" stroke="#fb8b8b" stroke-width="3"/></g><g font-size="16" fill="#e6edf3"><text x="238" y="74">sem detector</text><text x="238" y="96" font-size="15" fill="#6aaeff">cobertura</text><text x="238" y="150">apita à toa</text><text x="238" y="172" font-size="15" fill="#facc15">alertas úteis</text><text x="238" y="226">sem pilha</text><text x="238" y="248" font-size="15" fill="#fb8b8b">sinal de vida</text></g></svg>
+'''
+[[visuais]]
+id = "falsos"
+secao = "agora"
+titulo = "Um monitor sozinho faz quase todo o barulho"
+como = "Barras. Alarmes falsos de cada monitor no trimestre."
+alt = "Três barras: volume de visitas 278, esquema geral 56 e frescor de vendas 6"
+spec = '''{"type":"chart","mode":"bar","title":"","represents":"alarmes falsos","x":["Volume visitas","Esquema geral","Frescor vendas"],"series":[{"name":"falsos","values":[278,56,6]}]}'''
+[[visuais]]
+id = "quem"
+secao = "lembrar"
+titulo = "Quando o time percebe, são minutos; quando é de fora, são horas"
+como = "Régua de tempo em horas. Cada ponto é um incidente. Verde: o time percebeu. Rosa com borda: quem consome percebeu."
+alt = "Três pontos do time juntos perto do zero e cinco de quem consome espalhados entre 1,5 e 10 horas"
+svg = '''
+<svg viewBox="0 0 400 200" font-family="system-ui"><rect width="400" height="200" fill="#0f1419"/><path d="M30 130h350" stroke="#64748b" stroke-width="3"/><g stroke="#64748b" stroke-width="3"><path d="M30 124v12M96 124v12M162 124v12M228 124v12M294 124v12M360 124v12"/></g><g font-size="15" fill="#a9b7c6" text-anchor="middle"><text x="30" y="156">0</text><text x="96" y="156">2</text><text x="162" y="156">4</text><text x="228" y="156">6</text><text x="294" y="156">8</text><text x="360" y="156">10</text></g><text x="195" y="182" font-size="15" fill="#a9b7c6" text-anchor="middle">horas até alguém perceber</text><g fill="#34d399"><circle cx="33" cy="112" r="7"/><circle cx="35" cy="96" r="7"/><circle cx="37" cy="80" r="7"/></g><g fill="#f472b6" stroke="#fff" stroke-width="2"><circle cx="82" cy="112" r="8"/><circle cx="129" cy="112" r="8"/><circle cx="162" cy="112" r="8"/><circle cx="200" cy="112" r="8"/><circle cx="360" cy="112" r="8"/></g><g font-size="16" font-weight="700"><text x="22" y="58" fill="#34d399">o time</text><text x="140" y="80" fill="#f472b6">quem consome</text></g><circle class="pulso" r="4" fill="#facc15"><animateMotion dur="4s" repeatCount="indefinite" path="M30 130h330"/></circle></svg>
+'''
